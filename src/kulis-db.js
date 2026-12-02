@@ -379,7 +379,11 @@ const KDB = {
   async getReal() { const s = await getDoc(doc(db, "users", KDB.uid, "gizli", "foto")); return s.exists() ? s.data() : null; },
   saveReal(av, banner) { return setDoc(doc(db, "users", KDB.uid, "gizli", "foto"), { av: av || null, banner: banner || null, ts: serverTimestamp() }); },
   adminDelReal(uid) { return deleteDoc(doc(db, "users", uid, "gizli", "foto")); },
-  async getTurn() { const s = await getDoc(doc(db, "config", "turn")); return s.exists() ? s.data() : null; },
+  // TURN bilgisi arama anında sunucudan (turnAl) gelir; sunucu fonksiyonu yoksa eski yoldan okunur
+  async getTurn(peer) {
+    if (peer) { try { const r = await callFn("turnAl", { peer }); if (r.data && r.data.u) return r.data; } catch (e) { if (e && e.code === "functions/permission-denied") return null; } }
+    try { const s = await getDoc(doc(db, "config", "turn")); return s.exists() ? s.data() : null; } catch (e) { return null; }
+  },
   // Dosya yükle: dir "p" (profil görselleri) ya da "m" (mesaj ekleri). İndirme bağlantısını döndürür.
   async upload(dir, blob, ext) {
     const { getStorage, ref: sRef, uploadBytes, getDownloadURL } = await fbSt(); const st = getStorage(app);
@@ -447,7 +451,10 @@ const KDB = {
   listenMyAnon(cb) { stop("anon"); unsubs.anon = onSnapshot(collection(db, "users", KDB.uid, "anon"), s => cb(s.docs.map(d => d.id)), e => cb([])); },
 
   // ---------- Davet ----------
-  async refInfo() { const s = await getDoc(doc(db, "users", KDB.uid, "private", "ref")).catch(() => null); return s && s.exists() ? s.data() : { count: 0 }; },
+  async refInfo() {
+    const [s, b] = await Promise.all([getDoc(doc(db, "users", KDB.uid, "private", "ref")).catch(() => null), getDoc(doc(db, "premiumBanka", KDB.uid)).catch(() => null)]);
+    return { count: 0, ...(s && s.exists() ? s.data() : {}), bankaGun: b && b.exists() ? (b.data().gun || 0) : 0 };
+  },
 
   // ---------- Moderatörler ve öne çıkarma ----------
   async isMod() { try { const s = await getDoc(doc(db, "config", "mods")); return s.exists() && (s.data().uids || []).includes(KDB.uid); } catch (e) { return false; } },

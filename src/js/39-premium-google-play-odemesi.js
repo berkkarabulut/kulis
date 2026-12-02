@@ -57,7 +57,7 @@ function showPremiumRemote(src){
   const FARK={sohbet:["Sınırsız mesaj ve sohbet","İtiraflara sınırsız cevap"],ses:["Sohbet paketindeki her şey","Sesli arama"],tam:["Sohbet + Ses'teki her şey","Görüntülü arama","Eşleş'te sınırsız kaydırma ve geri alma","Seni beğenenleri gör"]};
   const draw=()=>{const T=TIERS.find(x=>x.k===tier),PER=PERIODS.find(x=>x[0]===per),fiyat=k=>playPrices[skuOf(k,per)]||TIERS.find(x=>x.k===k).pr[per];
    openSheet(`<h2>Kulis Premium</h2>
-   <p class="prem-free">${IC.spark}<span><b>Ücretsiz olanlar:</b> itiraf yazmak ve okumak, her sohbette 20 mesaj, profil fotoğrafı ve Perde, görüldü ve yazıyor bilgisi. Premium sadece sınırları kaldırır.</span></p>
+   <p class="prem-free">${IC.spark}<span><b>Ücretsiz olanlar:</b> itiraf yazmak ve okumak, sohbet etmek, profil fotoğrafı ve Perde, görüldü ve yazıyor bilgisi. Premium sohbeti sınırsız yapar, arama ve ekstra özellikleri açar.</span></p>
    ${state.premUntil?`<p class="hint" style="margin:0 0 10px">Premium üyeliğin ${new Date(state.premUntil).toLocaleDateString("tr-TR")} tarihine kadar açık. <a href="${ABONE_URL}" target="_blank" rel="noopener">Aboneliğimi yönet / iptal et</a></p>`:""}
    <div class="seg3 pr-per" role="radiogroup" aria-label="Süre">${PERIODS.map(([k,n])=>`<button role="radio" aria-checked="${per===k}" data-per="${k}">${n}</button>`).join("")}</div>
    <small class="pr-per-a">${PER[2]}</small>

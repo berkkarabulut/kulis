@@ -49,6 +49,18 @@ service cloud.firestore {
     }
     // herkese açık profil görseli: boş ya da hazır görsel. Gerçek fotoğraflar perde arkasında (gizli/foto)
     function img(v) { return v == null || (v is string && v.matches('preset:[a-z0-9]{1,8}')); }
+    // profil rengi sadece #RRGGBB (sayfaya kod sızdırılmasın)
+    function hexC(v) { return v is string && v.matches('#[0-9A-Fa-f]{6}'); }
+    // itiraf/yorumdaki yazar özeti: sadece bilinen alanlar, güvenli değerler
+    function snap(a) {
+      return a is map && a.keys().hasOnly(['n','c','s','g','age','av'])
+        && (!('n' in a) || str(a.n, 1, 20))
+        && (!('c' in a) || a.c == null || hexC(a.c))
+        && (!('s' in a) || a.s == null || (a.s is string && a.s.matches('[a-z_]{2,14}')))
+        && (!('g' in a) || a.g == null || a.g in ['Kadın','Erkek','Belirtmeyeyim'])
+        && (!('age' in a) || a.age == null || str(a.age, 0, 8))
+        && (!('av' in a) || img(a.av));
+    }
 
     // ---- Hız sınırı: her kullanıcının users/{uid}/meta/rl belgesinde son yazma zamanları durur.
     // Bir itiraf/yorum/mesaj yazılırken aynı işlemde ilgili alan "şimdi" yapılmak zorunda; kural bir öncekiyle arada süre arar.
@@ -83,12 +95,17 @@ service cloud.firestore {
         && request.resource.data.keys().hasOnly(['n','c','s','g','age','bio','av','banner','guest','createdAt','lastSeen'])
         && str(request.resource.data.n, 3, 20) && clean(request.resource.data.n)
         && request.resource.data.g in ['Kadın','Erkek']
+        && (!('c' in request.resource.data) || hexC(request.resource.data.c))
+        && img(request.resource.data.get('av', null)) && img(request.resource.data.get('banner', null))
+        && (!('s' in request.resource.data) || (request.resource.data.s is string && request.resource.data.s.matches('[a-z_]{2,14}')))
+        && (!('age' in request.resource.data) || request.resource.data.age == null || str(request.resource.data.age, 0, 8))
         && request.resource.data.createdAt == request.time;
       // burç ve yaş aralığı sonradan değiştirilemez; cinsiyet sadece "Belirtmeyeyim"den bir kez seçilebilir
       allow update: if isMe(uid)
         && changed().hasOnly(['n','c','bio','av','banner','lastSeen','g'])
         && (!('g' in changed()) || (resource.data.g == 'Belirtmeyeyim' && request.resource.data.g in ['Kadın','Erkek']))
         && (!('n' in changed()) || (str(request.resource.data.n, 3, 20) && clean(request.resource.data.n)))
+        && (!('c' in changed()) || hexC(request.resource.data.c))
         && (!('bio' in changed()) || (str(request.resource.data.bio, 0, 120) && clean(request.resource.data.bio)))
         && (!('av' in changed()) || img(request.resource.data.av))
         && (!('banner' in changed()) || img(request.resource.data.banner));
@@ -293,6 +310,7 @@ service cloud.firestore {
         && (!('q' in request.resource.data) || (request.resource.data.cat == 'soru' && str(request.resource.data.q, 5, 200)))
         && request.resource.data.r == {'bende': 0, 'saril': 0, 'yok': 0}
         && request.resource.data.cm == 0
+        && (!('a' in request.resource.data) || snap(request.resource.data.a))
         && request.resource.data.ts == request.time
         && stamped('postAt');
       // öne çıkarma sadece moderatör: feat = bitiş zamanı (ms) ya da null
@@ -316,6 +334,8 @@ service cloud.firestore {
       match /comments/{cid} {
         allow read: if signedIn();
         allow create: if signedIn() && request.resource.data.uid == request.auth.uid
+          && request.resource.data.keys().hasOnly(['uid','t','ts','a','re'])
+          && (!('a' in request.resource.data) || snap(request.resource.data.a))
           && str(request.resource.data.t, 1, 300) && clean(request.resource.data.t)
           && (!('re' in request.resource.data) || (request.resource.data.re is map
                 && request.resource.data.re.keys().hasOnly(['id','n']) && str(request.resource.data.re.id, 1, 40) && str(request.resource.data.re.n, 1, 20)))
@@ -400,6 +420,11 @@ service cloud.firestore {
       allow read: if isAdmin();
       allow write: if false;
     }
+    // Açılış döneminde kazanılan Premium günleri (davet ödülü): sunucu yazar, sahibi okur
+    match /premiumBanka/{uid} {
+      allow read: if isMe(uid);
+      allow write: if false;
+    }
     match /istatistik/{gun} {
       allow read: if isAdmin();
       allow write: if false;
@@ -416,7 +441,9 @@ service cloud.firestore {
             && request.resource.data[k].diff(resource.data.get(k, {})).affectedKeys().hasOnly([request.auth.uid])
             && request.resource.data[k][request.auth.uid] is int); }
       allow read: if member();
+      // açılırken sadece bilinen alanlar; mesaj sayacı (n) kullanıcı tarafından başlatılamaz (ücretsiz sınırı atlatma engeli)
       allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['members','reqBy','status','match','from','last','lastBy','lastAt'])
         && request.resource.data.members is list && request.resource.data.members.size() == 2
         && request.auth.uid in request.resource.data.members
         && cid == (request.resource.data.members[0] < request.resource.data.members[1]

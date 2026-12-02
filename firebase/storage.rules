@@ -24,12 +24,14 @@ service firebase.storage {
       allow delete: if ok() && request.auth.uid == uid;
     }
 
+    // Mesaj medyası: SDK ile sadece sahibi okur/listeler. Sohbetteki karşı taraf dosyayı mesajdaki
+    // tahmin edilemez indirme bağlantısıyla (token) görür; bu bağlantı kurallardan bağımsız çalışır.
     match /m/{uid}/{file} {
-      allow read: if ok();
+      allow read: if ok() && request.auth.uid == uid;
       allow create: if ok() && request.auth.uid == uid
         && request.resource.size < 8 * 1024 * 1024
         && (request.resource.contentType.matches('image/(jpeg|png|webp)')
-            || request.resource.contentType.matches('audio/.*'));
+            || request.resource.contentType.matches('audio/(webm|ogg|mp4|mpeg|aac|x-m4a|wav)(;.*)?'));
       allow delete: if ok() && request.auth.uid == uid;
     }
 

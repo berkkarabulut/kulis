@@ -348,6 +348,50 @@ await t("Kişi kendine kredi yazamaz", () => setDoc(doc(A, "users/ua/private/kre
 await t("Kişi kendi kredisini okur", () => getDoc(doc(A, "users/ua/private/kredi")), true);
 await t("Üye itirafını kendisi öne çıkaramaz (sunucu yapar)", () => updateDoc(doc(A, "posts/pz"), { feat: Date.now() + 864e5 }), false);
 
+// ---- Güvenlik (Aralık 2026): sayfaya kod sızdırma, mesaj sayacı hilesi, davet bankası ----
+const P = ctx("upa"), Q = ctx("upb"), Sx = ctx("upc");
+await env.withSecurityRulesDisabled(async c => { const d = c.firestore();
+  await setDoc(doc(d, "users/upb"), { n: "testupb", g: "Kadın" });
+  await setDoc(doc(d, "users/upc"), { n: "testupc", g: "Erkek", c: "#FF8A65" });
+  await setDoc(doc(d, "premiumBanka/upa"), { gun: 7 });
+});
+const yeniProfil = (d, uid, extra = {}) => setDoc(doc(d, "users", uid), { n: "test" + uid, c: "#FF8A65", s: "koc", g: "Erkek", age: "25-29", bio: "", av: null, banner: null, guest: false, createdAt: serverTimestamp(), lastSeen: serverTimestamp(), ...extra });
+await t("Profil rengine kod yazılamaz (açılışta)", () => yeniProfil(P, "upa", { c: "red;background:url(x)" }), false);
+await t("Profil görseline adres yazılamaz (açılışta)", () => yeniProfil(P, "upa", { av: "x\" onerror=\"alert(1)" }), false);
+await t("Normal profil açılır", () => yeniProfil(P, "upa"), true);
+await t("Profil rengi sonradan koda çevrilemez", () => updateDoc(doc(P, "users/upa"), { c: "#FFF\"><img src=x>" }), false);
+await t("Profil rengi başka geçerli renge çevrilir", () => updateDoc(doc(P, "users/upa"), { c: "#7CC4FF" }), true);
+async function itirafAs(d, uid, a) {
+  const b = writeBatch(d);
+  b.set(doc(collection(d, "posts")), { uid, t: "bu bir deneme itirafıdır uzunca", cat: "ask", r: { bende: 0, saril: 0, yok: 0 }, cm: 0, ts: serverTimestamp(), a });
+  b.set(rl(d, uid), { postAt: serverTimestamp() }, { merge: true });
+  return b.commit();
+}
+await t("İtiraftaki yazar görseline kod gömülemez", () => itirafAs(Q, "upb", { n: "testupb", c: "#FF8A65", s: "koc", g: "Kadın", age: "", av: "x\" onerror=\"alert(1)" }), false);
+await t("İtiraftaki yazar rengine kod gömülemez", () => itirafAs(Q, "upb", { n: "testupb", c: "#000;}</style><script>", s: "koc", g: "Kadın", age: "", av: null }), false);
+await t("İtiraftaki yazar özetine fazladan alan eklenemez", () => itirafAs(Q, "upb", { n: "testupb", c: "#FF8A65", s: "koc", g: "Kadın", age: "", av: null, html: "<b>" }), false);
+await t("Normal itiraf (yazar özetiyle) paylaşılır", () => itirafAs(Q, "upb", { n: "testupb", c: "#FF8A65", s: "koc", g: "Kadın", age: "", av: "preset:a1" }), true);
+async function yorumGuv(d, uid, extra) {
+  const b = writeBatch(d);
+  b.set(doc(collection(d, "posts", "pz", "comments")), { uid, t: "yorum", ts: serverTimestamp(), ...extra });
+  b.set(rl(d, uid), { cmAt: serverTimestamp() }, { merge: true });
+  return b.commit();
+}
+await t("Yorumdaki yazar rengine kod gömülemez", () => yorumGuv(Sx, "upc", { a: { n: "testupc", c: "url(x)", s: "koc", g: "Erkek", age: "", av: null } }), false);
+await t("Yoruma bilinmeyen alan eklenemez", () => yorumGuv(Sx, "upc", { hack: 1 }), false);
+async function sohbetAc(d, from, to, extra = {}) {
+  const cid = [from, to].sort().join("_"), b = writeBatch(d);
+  b.set(doc(d, "chats", cid), { members: [from, to].sort(), reqBy: from, status: "wait", match: false, from: null, last: "selam", lastBy: from, lastAt: serverTimestamp(), ...extra });
+  b.set(rl(d, from), { chAt: serverTimestamp() }, { merge: true });
+  return b.commit();
+}
+await t("Sohbet sayacı eksiden başlatılamaz (ücretsiz sınır hilesi)", () => sohbetAc(Sx, "upc", "upb", { n: -100000 }), false);
+await t("Sohbete bilinmeyen alan eklenemez", () => sohbetAc(Sx, "upc", "upb", { hack: 1 }), false);
+await t("Normal mesaj isteği açılır", () => sohbetAc(Sx, "upc", "upb"), true);
+await t("Kişi kendi Premium bankasını okur", () => getDoc(doc(P, "premiumBanka/upa")), true);
+await t("Başkasının Premium bankası okunamaz", () => getDoc(doc(Q, "premiumBanka/upa")), false);
+await t("Kişi kendine Premium günü yazamaz", () => setDoc(doc(P, "premiumBanka/upa"), { gun: 999 }), false);
+
 await env.cleanup();
 console.log(fail ? `\n${fail} senaryo TUTMADI, yükleme durduruldu.` : "\nTüm senaryolar tamam.");
 process.exit(fail ? 1 : 0);

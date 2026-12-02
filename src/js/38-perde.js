@@ -228,11 +228,12 @@ async function turnPushOff(){await KDB.disablePush().catch(()=>{});LSset("kulis_
 document.addEventListener("click",e=>{const b=e.target.closest("[data-push]");if(!b)return;const a=b.dataset.push;
   if(a==="on")turnPushOn(b);else if(a==="off")turnPushOff();else if(a==="x"){LSset("kulis_push_x",Date.now()+7*864e5);b.closest(".push-card").remove()}});
 async function showInviteRemote(){
-  const url="https://kulistr.com/?ref="+KDB.uid,text="Kulis'te takma adla itiraf ediliyor, burç uyumuna göre eşleşiliyor. Bu linkle gel: "+url;
+  const url="https://kulistr.com/?ref="+KDB.uid+"&utm_source=davet",text="Kulis'te takma adla itiraf ediliyor, burç uyumuna göre eşleşiliyor. Bu linkle gelirsen 1 hafta Premium hediye: "+url;
   track("davet");
-  const draw=c=>{const n=c.count||0,left=3-(n%3);openSheet(`<h2>Arkadaşını davet et</h2>
-    <p class="muted" style="font-size:14px;margin:6px 0 14px">Senin linkinle katılan her <b>3 kişi</b> için <b>1 hafta Premium</b> kazanırsın. Katılan kişinin e-postasını doğrulaması gerekir.</p>
-    <div class="adm-stats" style="grid-template-columns:1fr 1fr;margin-bottom:14px"><div><b>${n}</b><small>Seninle katılan</small></div><div><b>${left}</b><small>Sonraki ödüle kalan</small></div></div>
+  const draw=c=>{const n=c.count||0,ak=c.aktif||0,kh=c.kazanilanHafta||0,bh=Math.round((c.bankaGun||0)/7);openSheet(`<h2>Arkadaşını davet et</h2>
+    <p class="muted" style="font-size:14px;margin:6px 0 14px">Senin linkinle katılan arkadaşın <b>hemen 1 hafta Premium</b> kazanır. Arkadaşın Kulis'e <b>2 farklı gün</b> girince sen de <b>1 hafta Premium</b> kazanırsın (ayda en fazla 4 ödül).${R.acilis?" Açılış döneminde her şey zaten açık; kazanılan haftalar birikir, Premium satışı başlayınca hesaba eklenir.":""}</p>
+    <div class="adm-stats" style="grid-template-columns:1fr 1fr 1fr;margin-bottom:14px"><div><b>${n}</b><small>Seninle katılan</small></div><div><b>${ak}</b><small>Aktif olan</small></div><div><b>${kh}</b><small>Kazandığın hafta</small></div></div>
+    ${bh?`<p class="hint" style="margin:-6px 0 12px">Biriken: <b>${bh} hafta</b> Premium, satış başlayınca hesabında.</p>`:""}
     <div class="box" style="padding:10px 12px;font-size:13.5px;overflow-wrap:anywhere">${esc(url)}</div>
     <div style="display:grid;gap:8px;margin-top:12px"><button class="btn wide" id="invS">Paylaş</button><button class="btn line wide" id="invC">Linki kopyala</button></div>`);
     $("#invC").onclick=async()=>{try{await navigator.clipboard.writeText(text);toast("Davet linki kopyalandı")}catch(e){toast(url)}};

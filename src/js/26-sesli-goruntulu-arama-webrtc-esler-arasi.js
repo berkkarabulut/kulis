@@ -1,8 +1,9 @@
 /* ============ SESLİ / GÖRÜNTÜLÜ ARAMA (WebRTC, eşler arası) ============ */
 // Ses ve görüntü iki telefon arasında doğrudan akar; sunucu sadece bağlantı bilgisini taşır.
 const ICE={iceServers:[{urls:["stun:stun.l.google.com:19302","stun:stun1.l.google.com:19302","stun:stun2.l.google.com:19302"]}]};
-// TURN (aktarma sunucusu): bilgileri config/turn belgesinden, sadece giriş yapmış kullanıcılara gelir
-function loadTurn(){if(R.turnOk||!KDB.getTurn)return;KDB.getTurn().then(t=>{if(t&&Array.isArray(t.urls)&&t.u&&t.p&&!R.turnOk){R.turnOk=1;ICE.iceServers.push({urls:t.urls,username:t.u,credential:t.p})}}).catch(()=>{})}
+// TURN (aktarma sunucusu): bilgiler arama anında sunucudan gelir (sadece açık sohbeti olan iki kişiye)
+function loadTurn(peer){if(!peer||R.turnOk||!KDB.getTurn)return Promise.resolve();return KDB.getTurn(peer).then(t=>{if(t&&Array.isArray(t.urls)&&t.u&&t.p&&!R.turnOk){R.turnOk=1;ICE.iceServers.push({urls:t.urls,username:t.u,credential:t.p})}}).catch(()=>{})}
+const turnBekle=peer=>Promise.race([loadTurn(peer),new Promise(r=>setTimeout(r,3500))]);
 const CALL={id:null};
 const RING_MS=40000;
 // paket kilidi: Sohbet paketinde arama yok, Sohbet + Ses'te sadece sesli, Kulis Tam'da hepsi
@@ -77,6 +78,7 @@ async function startCallRemote(kind,c){
   Object.assign(CALL,{peer:c.u,type,role:"out",phase:"ring",chat:c,mute:false,camOff:false,facing:"user"});
   callDraw();ringStart(true);
   try{
+    await turnBekle(c.u);
     const pc=newPC("fc");const off=await pc.createOffer();await pc.setLocalDescription(off);
     CALL.id=await KDB.callStart(c.u,type,{type:off.type,sdp:off.sdp});
     CALL.pend.forEach(x=>KDB.addCand(CALL.id,"fc",x));CALL.pend=[];
@@ -107,6 +109,7 @@ async function acceptCall(){
   try{k.local=await getMedia(k.type)}catch(e){toast(k.type==="video"?"Kamera ve mikrofon izni gerekli":"Mikrofon izni gerekli");KDB.callUpdate(k.id,{status:"decline"}).catch(()=>{});callCleanup();return}
   k.phase="connecting";callDraw();
   try{
+    await turnBekle(k.peer);
     const pc=newPC("tc");await pc.setRemoteDescription(k.offer);const ans=await pc.createAnswer();await pc.setLocalDescription(ans);
     await KDB.callUpdate(k.id,{status:"accept",answer:{type:ans.type,sdp:ans.sdp}});
     KDB.listenCand(k.id,"fc",x=>k.pc&&k.pc.addIceCandidate(x).catch(()=>{}));

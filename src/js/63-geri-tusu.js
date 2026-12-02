@@ -4,7 +4,8 @@
 {
   let sekmeYigin=[],sonSekme=null,donuyor=false;
   const by=i=>document.getElementById(i),acik=s=>{const e=by(s);return !!(e&&e.classList.contains("open"))};
-  const kokte=()=>!acik("scrim")&&!acik("adm")&&!acik("legal")&&!acik("chat")&&!acik("callscr")&&!sekmeYigin.length&&state.tab==="akis";
+  const msfAcik=()=>!!by("msfDuvar")||(!!by("msfGeri")&&by("onb")&&!by("onb").hidden);
+  const kokte=()=>!msfAcik()&&!acik("scrim")&&!acik("adm")&&!acik("legal")&&!acik("chat")&&!acik("callscr")&&!sekmeYigin.length&&state.tab==="akis";
   const bekciVar=()=>!!(history.state&&history.state.kg);
   const bekciKoy=()=>{try{if(!kokte()&&!bekciVar())history.pushState({kg:1},"",location.href)}catch(e){}};
   const sonra=()=>setTimeout(bekciKoy,0);
@@ -12,11 +13,15 @@
     if(!donuyor&&sonSekme&&state.tab!==sonSekme){const i=sekmeYigin.lastIndexOf(state.tab);if(i>=0)sekmeYigin.length=i;else sekmeYigin.push(sonSekme);if(state.tab==="akis")sekmeYigin=[];if(sekmeYigin.length>15)sekmeYigin.shift()}
     sonSekme=state.tab;const s=r0.apply(this,arguments);sonra();return s};
   const os0=openSheet;openSheet=function(){const s=os0.apply(this,arguments);sonra();return s};
+  if(typeof misafirDuvar==="function"){const md0=misafirDuvar;misafirDuvar=function(){const s=md0.apply(this,arguments);sonra();return s}}
+  if(typeof misafirKayit==="function"){const mk0=misafirKayit;misafirKayit=function(){const s=mk0.apply(this,arguments);sonra();return s}}
   const oc0=openChat;openChat=function(){const s=oc0.apply(this,arguments);sonra();return s};
   // yönetim paneli / yasal metin gibi geç yüklenen pencereler için: her dokunuştan sonra bir kez bak
   document.addEventListener("click",()=>{setTimeout(bekciKoy,450)});
   function geriIsle(){
     if(acik("callscr")){toast("Aramadayken geri gidilmez, kapatmak için kırmızı tuşa bas");return}
+    // misafir: üyelik penceresi ya da misafirin açtığı kayıt ekranı geri ile kapanır, siteden atmaz
+    {const d=by("msfDuvar");if(d){d.remove();return}const g=by("msfGeri");if(g&&by("onb")&&!by("onb").hidden){g.click();return}}
     if(acik("scrim")){tryCloseSheet();return}
     if(acik("legal")){const x=by("lgX");if(x)x.click();else by("legal").classList.remove("open");return}
     if(acik("adm")){if(typeof closeAdmin==="function")closeAdmin();else by("adm").classList.remove("open");return}

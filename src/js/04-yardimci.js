@@ -11,7 +11,7 @@ document.addEventListener("keydown",e=>{if(e.key!=="Escape")return;if(!$("#onb")
 function grow(t){t.style.height="auto";t.style.height=Math.min(t.scrollHeight,150)+"px"}
 function save(){try{localStorage.setItem("itiraf_me",JSON.stringify(state.me))}catch(e){}}
 const userOf=k=>k==="me"?state.me:U[k];
-function av(k,size=36,noZ){const u=userOf(k),ph=(k!=="me"&&u.realAv)||u.photo;return `<span class="av" style="width:${size}px;height:${size}px;background:${ph?"var(--yuzey2)":u.c};font-size:${size*.42}px">${ph?`<img src="${presetURI(ph)}" alt="">`:esc(u.n.charAt(0).toLocaleUpperCase("tr"))}${noZ?"":`<span class="z glyph">${Z[u.s].g}</span>`}</span>`}
+function av(k,size=36,noZ){const u=userOf(k),ph=(k!=="me"&&u.realAv)||u.photo;return `<span class="av" style="width:${size}px;height:${size}px;background:${ph?"var(--yuzey2)":(/^#[0-9A-Fa-f]{6}$/.test(u.c||"")?u.c:"#7CC4FF")};font-size:${size*.42}px">${ph?`<img src="${esc(presetURI(ph))}" alt="">`:esc(u.n.charAt(0).toLocaleUpperCase("tr"))}${noZ?"":`<span class="z glyph">${Z[u.s].g}</span>`}</span>`}
 const isPrem=k=>k==="me"?(state.premium&&!(R.acilis&&!state.premUntil)):!!(U[k]&&U[k].prem);// açılışta herkese açık olduğu için tacı sadece gerçek abonelik gösterir
 const PB='<svg class="pb" viewBox="0 0 24 24" aria-label="Premium üye" role="img"><title>Premium üye</title><path fill="#E9B96E" d="M4 8l4.5 4L12 5l3.5 7L20 8l-1.6 10H5.6z"/><rect x="5.5" y="19" width="13" height="2" rx="1" fill="#E9B96E"/></svg>';
 const pb=k=>isPrem(k)?PB:"";

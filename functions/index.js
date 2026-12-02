@@ -344,36 +344,111 @@ exports.misafirAkis = onCall({ enforceAppCheck: false, maxInstances: 5 }, async 
 });
 
 // ---------------- Davet ödülü ----------------
-const DAVET_ESIK = 3, ODUL_GUN = 7;
+// Davetle gelen kişi: hesabını açınca 1 hafta Premium.
+// Davet eden: davet ettiği kişi Kulis'e 2 farklı gün girince 1 hafta Premium (ayda en fazla 4 ödül).
+// Açılış döneminde herkes zaten Premium olduğu için kazanılan günler premiumBanka/{uid} içinde birikir,
+// açılış kapanınca (config/genel.acilis false olunca) hesaplara eklenir.
+// Hile engeli: davet linki sadece hesap ilk açılırken (1 saat içinde) geçerli, her kişi bir kez sayılır.
+const ODUL_GUN = 7, DAVET_AY_SINIR = 4;
+async function premiumGunEkle(uid, gun, neden) {
+  if (await acilisAcik()) {
+    await db.doc(`premiumBanka/${uid}`).set({ gun: FV.increment(gun), son: neden, updatedAt: FV.serverTimestamp() }, { merge: true });
+    return "banka";
+  }
+  const premRef = db.doc(`users/${uid}/private/premium`);
+  await db.runTransaction(async tx => {
+    const p = await tx.get(premRef);
+    const cur = p.exists && (p.data().until || 0) > Date.now() ? p.data().until : Date.now();
+    tx.set(premRef, { active: true, until: cur + gun * 864e5, productId: p.exists && p.data().productId && p.data().productId !== "davet" ? p.data().productId : "davet", state: p.exists && p.data().state && p.data().state !== "DAVET_ODULU" ? p.data().state : "DAVET_ODULU", updatedAt: FV.serverTimestamp() }, { merge: true });
+    tx.set(db.doc(`users/${uid}`), { prem: true }, { merge: true });
+  });
+  return "hesap";
+}
+const bildirimBirak = (to, from, text) => db.collection(`users/${to}/notifs`).add({ from, type: "like", text, go: null, read: false, ts: FV.serverTimestamp() }).catch(() => {});
 exports.davetOdulu = onDocumentCreated("users/{uid}/private/info", async (event) => {
   const d = event.data && event.data.data();
   const uid = event.params.uid;
   const ref = d && typeof d.ref === "string" ? d.ref.trim() : "";
-  if (!ref || ref === uid || ref.length > 64) return;
-  const refUser = await db.doc(`users/${ref}`).get();
-  if (!refUser.exists) return;
-  const cntRef = db.doc(`users/${ref}/private/ref`), premRef = db.doc(`users/${ref}/private/premium`);
-  let rewarded = false;
-  await db.runTransaction(async tx => {
-    const c = await tx.get(cntRef), p = await tx.get(premRef);
+  if (!ref || ref === uid || !/^[A-Za-z0-9]{10,40}$/.test(ref)) return;
+  const [refUser, me] = await Promise.all([db.doc(`users/${ref}`).get(), db.doc(`users/${uid}`).get()]);
+  if (!refUser.exists || !me.exists) return;
+  const ca = me.data().createdAt, created = ca && ca.toMillis ? ca.toMillis() : 0;
+  if (!created || Date.now() - created > 36e5) return; // davet sadece yeni açılan hesapta geçerli
+  const myRef = db.doc(`users/${uid}/private/ref`), cntRef = db.doc(`users/${ref}/private/ref`);
+  const yeni = await db.runTransaction(async tx => {
+    const [m, c] = await Promise.all([tx.get(myRef), tx.get(cntRef)]);
+    if (m.exists && m.data().geldi) return false;
     const list = c.exists ? (c.data().uids || []) : [];
-    if (list.includes(uid)) return;
-    list.push(uid);
-    const count = list.length;
-    tx.set(cntRef, { uids: list.slice(-500), count, updatedAt: FV.serverTimestamp() }, { merge: true });
-    if (count % DAVET_ESIK === 0) {
-      const cur = p.exists && p.data().until > Date.now() ? p.data().until : Date.now();
-      const until = cur + ODUL_GUN * 864e5;
-      tx.set(premRef, { active: true, until, productId: p.exists && p.data().productId && p.data().productId !== "davet" ? p.data().productId : "davet", state: "DAVET_ODULU", updatedAt: FV.serverTimestamp() }, { merge: true });
-      tx.set(db.doc(`users/${ref}`), { prem: true }, { merge: true });
-      rewarded = true;
-    }
+    if (list.includes(uid)) return false;
+    tx.set(myRef, { geldi: ref, geldiTs: FV.serverTimestamp() }, { merge: true });
+    tx.set(cntRef, { uids: [...list, uid].slice(-500), count: list.length + 1, bekleyen: FV.arrayUnion(uid), updatedAt: FV.serverTimestamp() }, { merge: true });
+    return true;
   });
-  await db.collection(`users/${ref}/notifs`).add({
-    from: uid, type: "like",
-    text: rewarded ? `davetinle katıldı. ${DAVET_ESIK} kişi tamam, 1 hafta Premium kazandın!` : "davetinle Kulis'e katıldı",
-    go: null, read: false, ts: FV.serverTimestamp()
+  if (!yeni) return;
+  const nerede = await premiumGunEkle(uid, ODUL_GUN, "davetle-katildi");
+  await bildirimBirak(uid, ref, nerede === "banka"
+    ? "seni Kulis'e davet etti. Hoş geldin hediyen 1 hafta Premium; açılış döneminde her şey zaten açık, Premium satışı başlayınca hesabına eklenecek."
+    : "seni Kulis'e davet etti. Hoş geldin hediyen 1 hafta Premium hesabında!");
+  await bildirimBirak(ref, uid, "davetinle Kulis'e katıldı. 2 farklı gün girince sen de 1 hafta Premium kazanacaksın.");
+});
+// Davetle gelen kişi 2. farklı gününe girince davet edene ödül (gorevDurum çağırır)
+async function davetAktif(uid) {
+  const myRef = db.doc(`users/${uid}/private/ref`);
+  const m = await myRef.get();
+  if (!m.exists || !m.data().geldi || m.data().aktifSayildi) return;
+  const ref = m.data().geldi, cntRef = db.doc(`users/${ref}/private/ref`);
+  const sonuc = await db.runTransaction(async tx => {
+    const [m2, c] = await Promise.all([tx.get(myRef), tx.get(cntRef)]);
+    if (!m2.exists || m2.data().aktifSayildi) return null;
+    const cd = c.exists ? c.data() : {}, ay = trGun(Date.now()).slice(0, 7);
+    const ayOdul = cd.odulAy === ay ? (cd.odulAySay || 0) : 0, ver = ayOdul < DAVET_AY_SINIR;
+    tx.set(myRef, { aktifSayildi: true }, { merge: true });
+    tx.set(cntRef, { bekleyen: FV.arrayRemove(uid), aktif: FV.increment(1), updatedAt: FV.serverTimestamp(),
+      ...(ver ? { odulAy: ay, odulAySay: ayOdul + 1, kazanilanHafta: FV.increment(1) } : {}) }, { merge: true });
+    return ver;
   });
+  if (sonuc === null) return;
+  const userOk = await db.doc(`users/${ref}`).get();
+  if (!userOk.exists) return;
+  if (!sonuc) { await bildirimBirak(ref, uid, `davetinle geldi ve aktif oldu. Bu ayki ${DAVET_AY_SINIR} davet ödülünü doldurdun, yeni ödüller gelecek ay.`); return; }
+  const nerede = await premiumGunEkle(ref, ODUL_GUN, "davet");
+  await bildirimBirak(ref, uid, nerede === "banka"
+    ? "davetinle gelip Kulis'te 2. gününü tamamladı. 1 hafta Premium kazandın, Premium satışı başlayınca hesabına eklenecek."
+    : "davetinle gelip Kulis'te 2. gününü tamamladı. 1 hafta Premium kazandın!");
+}
+// Açılış dönemi kapanınca biriken Premium günlerini hesaplara ekle
+exports.premiumBankaUygula = onDocumentWritten("config/genel", async (event) => {
+  const once = event.data && event.data.before && event.data.before.exists ? event.data.before.data() : {};
+  const sonra = event.data && event.data.after && event.data.after.exists ? event.data.after.data() : {};
+  if (!(once.acilis === true && sonra.acilis !== true)) return;
+  const s = await db.collection("premiumBanka").get();
+  for (const d of s.docs) {
+    const gun = d.data().gun || 0;
+    try {
+      if (gun > 0) {
+        await premiumGunEkle(d.id, gun, "banka");
+        await bildirimBirak(d.id, d.id, `biriktirdiğin ${Math.round(gun / 7)} hafta Premium hesabına eklendi!`);
+      }
+      await d.ref.delete();
+    } catch (e) { logger.warn("premiumBanka", { uid: d.id, err: String(e && e.message) }); }
+  }
+});
+
+// ---------------- Arama aktarma sunucusu (TURN) ----------------
+// TURN bilgisi herkese açık ayar belgesinden değil, buradan verilir: sadece doğrulanmış, banlı olmayan,
+// karşı tarafla açık sohbeti olan ve engellenmemiş kişiye, arama anında.
+exports.turnAl = onCall({ enforceAppCheck: false, maxInstances: 10 }, async (req) => {
+  const me = req.auth && req.auth.uid;
+  if (!me || !(req.auth.token && req.auth.token.email_verified)) throw new HttpsError("unauthenticated", "giris");
+  const peer = String((req.data && req.data.peer) || "");
+  if (!/^[A-Za-z0-9]{10,40}$/.test(peer) || peer === me) throw new HttpsError("invalid-argument", "peer");
+  const cid = me < peer ? `${me}_${peer}` : `${peer}_${me}`;
+  const [c, b1, b2, ban, t] = await Promise.all([db.doc(`chats/${cid}`).get(), db.doc(`users/${peer}/blocks/${me}`).get(),
+    db.doc(`users/${me}/blocks/${peer}`).get(), db.doc(`bans/${me}`).get(), db.doc("config/turn").get()]);
+  if (ban.exists || !c.exists || c.data().status !== "open" || b1.exists || b2.exists) throw new HttpsError("permission-denied", "sohbet");
+  const d = t.exists ? t.data() : {};
+  if (!Array.isArray(d.urls) || !d.u || !d.p) return {};
+  return { urls: d.urls, u: d.u, p: d.p };
 });
 
 // ---------------- Perde ----------------
@@ -738,6 +813,7 @@ exports.gorevDurum = onCall({ enforceAppCheck: false, maxInstances: 10 }, async 
     if (Object.keys(yeni).length) tx.set(ref, yeni, { merge: true });
     return { ...d, ...yeni, gunler: yeni.gunler || gunler };
   });
+  if ((g.gunler || []).length >= 2) await davetAktif(uid).catch(e => logger.warn("davetAktif", { uid, err: String(e && e.message) }));
   const [u, push, posts, anon, davet] = await Promise.all([
     db.doc(`users/${uid}`).get(),
     db.collection(`users/${uid}/push`).limit(1).get(),
