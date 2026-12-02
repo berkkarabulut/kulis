@@ -1,0 +1,22 @@
+# Kulis Reels yapım seti
+
+Her sabah 09:00'a hazır olan Instagram Reels videoları bu araçlarla yapılır. Örnek: `ornek-2026-12-03.html` (3 Aralık, "Annene söyleyemediğin bir cümle var mı?").
+
+## Akış
+1. Siteyi derle: `node build/derle.mjs --out /tmp/kdist`, `cp -r icons /tmp/kdist/`, `/tmp/kdist` içinde `python3 -m http.server 8799`.
+2. Uygulama ekranları (demo modu, koyu tema, 390x844 @3x): `python3 ekran.py` → s_akis, s_itiraf, s_kesfet, s_sohbet, s_profil.jpg; `python3 ekran_uzun.py` → kayan akış için s_akis_uzun.jpg. `nav.jpg` = s_akis.jpg'nin alt 300 px'i. `logo.svg` = icons/logo.svg.
+3. Müzik: `python3 muzik.py` → muzik.wav (numpy ile üretilir, telifsiz; ~-13 LUFS). Her gün tempo/akor/melodi değiştir.
+4. Sahne dosyası: ornek html'i kopyala, metinleri ve sahneleri o günün konusuna göre değiştir. `window.frame(t)` her kareyi zamana göre çizer (deterministik).
+5. Kontrol kareleri: `python3 kare.py 1.6,4.3,9.5,...` → k_<t>.jpg. Tam render'dan önce mutlaka bak.
+6. Render: `python3 render.py` (sahne başına bir mp4, 30 fps, libx264 crf 18 veryfast), sonra concat + müzik:
+   `ffmpeg -f concat -safe 0 -i liste.txt -c copy video.mp4` ve `ffmpeg -i video.mp4 -i muzik.wav -map 0:v -map 1:a -c:v copy -c:a aac -b:a 256k -shortest -movflags +faststart kulis-reels-<tarih>.mp4`
+
+## Tarz kuralları
+- Koyu gece arka planı, kadife perde ve sahne ışığı, mercan (#FF8A65) vurgu, lila-beyaz (#F1E9FF) italik serif başlıklar (Crimson Text), DM Sans gövde.
+- Gerçek uygulama ekranları telefon çerçevesinde. Kapanış: logo, "Herkesin bir kulisi var.", kulistr.com hapı.
+- İlk cümle en güçlü kanca. Yazılar ekranın ortasında (y 180–1600): alttaki açıklama ve sağdaki Instagram butonları kapatmasın.
+- Örnek itiraflar uydurmadır ve "örnek itiraflar" diye etiketlenir; gerçek kullanıcı içeriği kullanılmaz.
+- 30–45 sn. Müzik kendi üretimimiz (telifsiz).
+- Hedefleme ya da metinde cinsel yönelim, sağlık, kimlik gibi kişisel nitelik ima edilmez (Meta kuralı).
+
+`gecmis.md`: yapılan videoların konusu, kancası ve açıklaması. Aynı kancayı tekrarlama.
