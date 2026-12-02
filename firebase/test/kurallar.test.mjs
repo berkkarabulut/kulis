@@ -390,6 +390,8 @@ await t("Sohbete bilinmeyen alan eklenemez", () => sohbetAc(Sx, "upc", "upb", { 
 await t("Normal mesaj isteği açılır", () => sohbetAc(Sx, "upc", "upb"), true);
 await t("Kişi kendi Premium bankasını okur", () => getDoc(doc(P, "premiumBanka/upa")), true);
 await t("Başkasının Premium bankası okunamaz", () => getDoc(doc(Q, "premiumBanka/upa")), false);
+await t("TURN bilgisi istemciden okunamaz", () => getDoc(doc(P, "config/turn")), false);
+await t("Diğer ayarlar okunabilir", () => getDoc(doc(P, "config/genel")), true);
 await t("Kişi kendine Premium günü yazamaz", () => setDoc(doc(P, "premiumBanka/upa"), { gun: 999 }), false);
 
 await env.cleanup();
