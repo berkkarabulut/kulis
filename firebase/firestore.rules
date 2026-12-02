@@ -77,7 +77,8 @@ service cloud.firestore {
 
     // Ayarlar: yönetici listesi sadece Firebase panelinden; yasaklı kelimeler yönetici panelinden
     match /config/{doc} {
-      allow read: if signedIn();
+      // TURN bilgisi (config/turn) istemciye kapalı: sadece turnAl sunucu fonksiyonu okur
+      allow read: if signedIn() && doc != 'turn';
       allow write: if (doc == 'genel' && isAdmin()
           && request.resource.data.keys().hasOnly(['acilis','acilisBas','updatedAt'])
           && request.resource.data.acilis is bool)
