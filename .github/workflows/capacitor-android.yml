@@ -44,6 +44,7 @@ jobs:
             cp ../android/app/src/main/res/mipmap-$d/ic_launcher.png $RES/mipmap-$d/ic_launcher.png
             cp ../android/app/src/main/res/mipmap-$d/ic_launcher.png $RES/mipmap-$d/ic_launcher_round.png
             rm -f $RES/mipmap-$d/ic_launcher_foreground.png
+            mkdir -p $RES/drawable-$d && cp ../android/app/src/main/res/drawable-$d/ic_notification.png $RES/drawable-$d/ 2>/dev/null || true
           done
           # Firebase (Google girişi) ayarı ve Google hesap seçicisi
           cp google-services.json android/app/google-services.json
@@ -53,7 +54,7 @@ jobs:
           p='android/app/src/main/AndroidManifest.xml';s=open(p).read()
           f='''<intent-filter android:autoVerify="true"><action android:name="android.intent.action.VIEW" /><category android:name="android.intent.category.DEFAULT" /><category android:name="android.intent.category.BROWSABLE" /><data android:scheme="https" android:host="kulistr.com" /></intent-filter>'''
           i=s.index('</activity>');s=s[:i]+f+s[i:]
-          s=s.replace('<uses-permission android:name="android.permission.INTERNET" />','<uses-permission android:name="android.permission.INTERNET" />\n    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />',1)
+          s=s.replace('<uses-permission android:name="android.permission.INTERNET" />','<uses-permission android:name="android.permission.INTERNET" />\n    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />\n    <uses-permission android:name="android.permission.CAMERA" />\n    <uses-permission android:name="android.permission.RECORD_AUDIO" />\n    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />',1)
           open(p,'w').write(s)
           PY
           # Sürüm numarası: TWA 1.0.6 (6) üstünde kalsın

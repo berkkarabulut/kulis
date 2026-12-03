@@ -228,6 +228,7 @@ function testLoginButton(){
 const IS_IOS=/iPhone|iPad|iPod/.test(navigator.userAgent),IS_STANDALONE=matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
 function pushState(){
   if(!REMOTE||!R.pushOk){if(IS_IOS&&!IS_STANDALONE)return "ios";return "yok"}
+  if(IS_CAP||typeof Notification==="undefined")return LS("kulis_push_on",false)?"acik":"kapali";
   return Notification.permission==="granted"&&LS("kulis_push_on",false)?"acik":Notification.permission==="denied"?"engelli":"kapali";
 }
 function pushCard(where){
@@ -239,7 +240,7 @@ function pushCard(where){
 }
 async function turnPushOn(btn){
   if(btn)btn.disabled=true;
-  try{const p=await Notification.requestPermission();if(p!=="granted"){toast("Bildirim izni verilmedi");if(btn)btn.disabled=false;return}
+  try{if(!IS_CAP){const p=await Notification.requestPermission();if(p!=="granted"){toast("Bildirim izni verilmedi");if(btn)btn.disabled=false;return}}
     await KDB.enablePush();LSset("kulis_push_on",true);toast("Bildirimler açık");track("bildirim_acik");render();if($("#scrim").classList.contains("open"))showNotifs()}
   catch(e){if(btn)btn.disabled=false;toast("Bildirim açılamadı: "+(e.code||e.message))}
 }

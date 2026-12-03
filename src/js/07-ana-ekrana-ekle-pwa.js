@@ -2,7 +2,7 @@
 let instEvt=null;
 addEventListener("beforeinstallprompt",e=>{e.preventDefault();instEvt=e;if(state.tab==="akis"&&state.me)render()});
 addEventListener("appinstalled",()=>{instEvt=null;toast("Kulis ana ekranına eklendi");render()});
-const isStandalone=()=>matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
+const isStandalone=()=>IS_CAP||matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
 const isIOS=()=>/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
 const isMobile=()=>isIOS()||/android/i.test(navigator.userAgent);
 const inAppBrowser=()=>/Instagram|FBAN|FBAV|TikTok|musical_ly|Snapchat|Line\//i.test(navigator.userAgent);

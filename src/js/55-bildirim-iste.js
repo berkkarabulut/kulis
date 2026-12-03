@@ -5,8 +5,9 @@
      "Şimdi değil" derse 3 gün sonra yeniden sorar. Tarayıcı "engelle" dediyse bir daha sormaz. */
 const BILDIRIM_SOR_ARA=3*864e5;
 function bildirimSorUygun(){
-  if(!REMOTE||!state.me||!R.uid||!R.pushOk||typeof Notification==="undefined")return false;
-  if(Notification.permission!=="default")return false;
+  if(!REMOTE||!state.me||!R.uid||!R.pushOk)return false;
+  if(IS_CAP){if(LS("kulis_push_on",false))return false}
+  else{if(typeof Notification==="undefined"||Notification.permission!=="default")return false}
   if(LS("kulis_push_sor",0)>Date.now())return false;
   if(!popupHakki())return false;
   if($("#scrim")&&$("#scrim").classList.contains("open"))return false;

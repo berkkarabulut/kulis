@@ -35,6 +35,9 @@ async function capGoogleCred() {
   if (!t) throw Object.assign(new Error("Google girişi iptal edildi"), { code: "auth/popup-closed-by-user" });
   return GoogleAuthProvider.credential(t);
 }
+const capPush = () => { try { return !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform() && window.Capacitor.Plugins && window.Capacitor.Plugins.FirebaseMessaging); } catch (e) { return false; } };
+// Uygulamada bildirime dokununca ilgili sayfaya git
+try { if (capPush()) window.Capacitor.Plugins.FirebaseMessaging.addListener("notificationActionPerformed", e => { try { const l = e && e.notification && e.notification.data && e.notification.data.link; if (l && new URL(l).hostname === "kulistr.com") location.href = l; } catch (x) {} }); } catch (e) {}
 // Uygulamada kulistr.com linkleri (ör. e-postadaki giriş linki) uygulamanın içinde açılsın
 try { if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App) window.Capacitor.Plugins.App.addListener("appUrlOpen", e => { try { if (new URL(e.url).hostname === "kulistr.com") location.href = e.url; } catch (x) {} }); } catch (e) {}
 
@@ -447,8 +450,19 @@ const KDB = {
   stopMsgs() { stop("msgs"); },
 
   // ---------- Telefona bildirim ----------
-  async pushSupported() { try { return !IS_TEST && "Notification" in window && "serviceWorker" in navigator && await (await fbMsg()).isSupported(); } catch (e) { return false; } },
+  async pushSupported() { if (capPush()) return !IS_TEST; try { return !IS_TEST && "Notification" in window && "serviceWorker" in navigator && await (await fbMsg()).isSupported(); } catch (e) { return false; } },
   async enablePush() {
+    if (capPush()) {
+      // Capacitor uygulaması: telefonun kendi bildirim sistemi (FCM, native anahtar)
+      const M = window.Capacitor.Plugins.FirebaseMessaging;
+      const p = await M.requestPermissions();
+      if (!p || p.receive !== "granted") throw new Error("bildirim izni verilmedi");
+      const { token } = await M.getToken();
+      if (!token) throw new Error("anahtar alınamadı");
+      await setDoc(doc(db, "users", KDB.uid, "push", token), { ts: serverTimestamp(), ua: "kulis-app " + navigator.userAgent.slice(0, 140) });
+      try { localStorage.setItem("kulis_push", token); } catch (e) {}
+      return token;
+    }
     const reg = await navigator.serviceWorker.register("sw.js");
     await navigator.serviceWorker.ready;
     const { getMessaging, getToken } = await fbMsg();
@@ -461,11 +475,12 @@ const KDB = {
   async disablePush() {
     let t = null; try { t = localStorage.getItem("kulis_push"); localStorage.removeItem("kulis_push"); } catch (e) {}
     if (t) await deleteDoc(doc(db, "users", KDB.uid, "push", t)).catch(() => {});
+    if (capPush()) { try { await window.Capacitor.Plugins.FirebaseMessaging.deleteToken(); } catch (e) {} return; }
     try { const { getMessaging, deleteToken } = await fbMsg(); await deleteToken(getMessaging(app)); } catch (e) {}
   },
   // her açılışta anahtarı tazele (Google zamanla yeniler)
   async refreshPush() {
-    try { if (Notification.permission !== "granted" || !localStorage.getItem("kulis_push")) return; const old = localStorage.getItem("kulis_push"); const t = await KDB.enablePush(); if (old && old !== t) await deleteDoc(doc(db, "users", KDB.uid, "push", old)).catch(() => {}); } catch (e) {}
+    try { if (!localStorage.getItem("kulis_push") || (!capPush() && Notification.permission !== "granted")) return; const old = localStorage.getItem("kulis_push"); const t = await KDB.enablePush(); if (old && old !== t) await deleteDoc(doc(db, "users", KDB.uid, "push", old)).catch(() => {}); } catch (e) {}
   },
 
   // ---------- Anonim itiraf (sunucu yazar) ----------

@@ -40,7 +40,8 @@ async function sendPush(uid, data, ttlSec) {
   const res = await admin.messaging().sendEachForMulticast({
     tokens, data,
     webpush: { headers: { Urgency: "high", TTL: String(ttlSec || 86400) } },
-    android: { priority: "high", ttl: (ttlSec || 86400) * 1000 }
+    // android.notification sadece Capacitor uygulamasının native anahtarlarında görünür; web (ve eski TWA) anahtarları webpush ile devam eder
+    android: { priority: "high", ttl: (ttlSec || 86400) * 1000, notification: { title: String(data.title || "Kulis"), body: String(data.body || ""), tag: String(data.tag || "kulis"), icon: "ic_notification", color: "#FF8A65" } }
   });
   const dead = [];
   res.responses.forEach((r, i) => {
