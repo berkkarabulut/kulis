@@ -14,7 +14,14 @@ Her sabah 09:00'a hazır olan Instagram Reels videoları bu araçlarla yapılır
 ## Tarz kuralları
 - Koyu gece arka planı, kadife perde ve sahne ışığı, mercan (#FF8A65) vurgu, lila-beyaz (#F1E9FF) italik serif başlıklar (Crimson Text), DM Sans gövde.
 - Gerçek uygulama ekranları telefon çerçevesinde. Kapanış: logo, "Herkesin bir kulisi var.", kulistr.com hapı.
-- İlk cümle en güçlü kanca. Yazılar ekranın ortasında (y 180–1600): alttaki açıklama ve sağdaki Instagram butonları kapatmasın.
+- İlk cümle en güçlü kanca.
+- **Instagram güvenli alanı (1080x1920 videoda, 3 Aralık'ta telefonda denendi):**
+  - Üst **0–320 px boş kalsın**: "Reels / Arkadaşlar" başlığı ve + butonu buraya biniyor (3 Aralık videosunda y 170'teki başlık bu yüzden okunmadı). Başlıklar en erken y 340'tan başlasın.
+  - Alt **1520 px'ten aşağısı boş**: kullanıcı adı, açıklama ve ilerleme çubuğu orada.
+  - Sağ kenarda **x 860'tan sağı, y 1050–1700 arası boş**: beğen/yorum/paylaş butonları.
+  - Uzun telefonlarda video yanlardan kırpılıyor: önemli her şey **x 110–970** arasında kalsın.
+  - Telefon mockup'ı ve başlık birlikte bu alana sığmıyorsa telefonu küçült (genişlik ~470–500 px) ya da başlığı telefonun üstüne bindir.
+  - Her kontrol karesinde bu alanları yarı saydam kırmızıyla işaretleyip kendin bak.
 - Örnek itiraflar uydurmadır ve "örnek itiraflar" diye etiketlenir; gerçek kullanıcı içeriği kullanılmaz.
 - 30–45 sn. Müzik kendi üretimimiz (telifsiz).
 - Hedefleme ya da metinde cinsel yönelim, sağlık, kimlik gibi kişisel nitelik ima edilmez (Meta kuralı).
