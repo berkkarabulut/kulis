@@ -1,0 +1,15 @@
+{
+  "appId": "com.kulistr.app",
+  "appName": "Kulis",
+  "webDir": "www",
+  "server": {
+    "url": "https://kulistr.com/?src=cap",
+    "androidScheme": "https",
+    "allowNavigation": ["kulistr.com", "*.kulistr.com", "kulis-1647d.firebaseapp.com", "kulis-test.firebaseapp.com"]
+  },
+  "android": {
+    "backgroundColor": "#0B1220",
+    "allowMixedContent": false,
+    "webContentsDebuggingEnabled": false
+  }
+}
