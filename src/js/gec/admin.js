@@ -229,7 +229,7 @@ function huniHTML(all){
   const yeni=all.filter(u=>u.created>=bas.getTime());
   const itiraf=yeni.filter(u=>u.posts>0);
   const uygun=yeni.filter(u=>now-u.created>=24*36e5),dondu=uygun.filter(u=>u.seen-u.created>=20*36e5);
-  const adim=[["Üye olmadan siteye girdi",top("misafir"),"Misafir vitrini açıldı"],["Üyelik penceresini gördü",top("duvar"),"Bir yere dokundu ya da sona kaydırdı"],["Kayıt ekranını açtı",top("kayitAc"),"Google / e-posta düğmesine bastı"],
+  const adim=[["Üye olmadan siteye girdi",top("misafir"),"Misafir vitrini açıldı"],["Instagram/TikTok içinden açtı",top("webview"),"Uygulamanın kendi tarayıcısı: Google girişi çalışmaz"],["Tarayıcıya geç düğmesine bastı",top("tarayiciAc"),"Gerçek tarayıcıya geçmeye çalıştı"],["Tarayıcıda açıldı",top("tgGeldi"),"Geçiş başarılı: Chrome/Safari"],["Üyelik penceresini gördü",top("duvar"),"Bir yere dokundu ya da sona kaydırdı"],["Kayıt ekranını açtı",top("kayitAc"),"Google / e-posta düğmesine bastı"],
     ["Üye oldu",yeni.length,"Bu dönemde açılan hesap"],["İtiraf yazdı",itiraf.length,"Yeni üyelerden (anonimler hariç)"]];
   const enCok=Math.max(1,...adim.map(a=>a[1]));
   const yuz=(a,b)=>b?Math.round(a*100/b)+"%":"—";

@@ -185,13 +185,31 @@ async function remoteFinishOnb(){
   catch(e){remoteLoading(false);toast("Kayıt tamamlanamadı: "+(e.code||e.message))}
 }
 const IN_WEBVIEW=/Instagram|FBAN|FBAV|FB_IAB|WhatsApp|TikTok|musical_ly|BytedanceWebview|Snapchat|Line\/|Twitter|; wv\)/i.test(navigator.userAgent);
+// Instagram/TikTok/WhatsApp içindeki tarayıcıdan gerçek tarayıcıya tek dokunuşla geçiş
+// Android: intent:// ile Chrome/varsayılan tarayıcı; iPhone: x-safari-https:// ile Safari. Olmazsa adım adım tarif.
+const IS_ANDROID=/Android/i.test(navigator.userAgent),IS_IPHONE=/iPhone|iPad|iPod/i.test(navigator.userAgent);
+const WV_APP=/Instagram/i.test(navigator.userAgent)?"Instagram":/TikTok|musical_ly|Bytedance/i.test(navigator.userAgent)?"TikTok":/WhatsApp/i.test(navigator.userAgent)?"WhatsApp":/FBAN|FBAV|FB_IAB/i.test(navigator.userAgent)?"Facebook":"bu uygulama";
+function tarayiciUrl(){const u=new URL(location.href);u.searchParams.set("tg","1");u.hash="";return u}
+function tarayiciyaGec(neden){
+  try{if(typeof msfSay==="function")msfSay("tarayiciAc")}catch(e){}
+  try{track("tarayiciya_gec",{neden:neden||"",app:WV_APP})}catch(e){}
+  const u=tarayiciUrl();
+  try{if(IS_ANDROID)location.href=`intent://${u.host}${u.pathname}${u.search}#Intent;scheme=https;S.browser_fallback_url=${encodeURIComponent(u.href)};end`;
+    else if(IS_IPHONE)location.href="x-safari-"+u.href}catch(e){}
+  setTimeout(()=>{if(document.visibilityState==="visible"&&!document.querySelector(".wv-yardim"))showWebviewHelp()},1600);
+}
 function showWebviewHelp(){
-  const g=document.createElement("div");g.className="cf-scrim";g.setAttribute("role","dialog");g.setAttribute("aria-modal","true");
-  g.innerHTML=`<div class="cf"><h2>Tarayıcıda aç</h2><p class="muted" style="font-size:14px;margin:6px 0 14px">Kulis'i bir uygulamanın içinden (WhatsApp, Instagram, TikTok gibi) açmışsın. Google bu pencerelerde girişe izin vermiyor. Sağ üstteki menüden <b>Chrome'da aç</b> ya da <b>Tarayıcıda aç</b>'a bas, veya linki kopyalayıp tarayıcına yapıştır.</p>
-    <div style="display:grid;gap:8px"><button class="btn wide" id="wvC">Linki kopyala</button><button class="btn line wide" id="wvX">Tamam</button></div></div>`;
+  const menu=IS_IPHONE?"sağ üstteki <b>•••</b> düğmesine":"sağ üstteki <b>⋮</b> düğmesine";
+  const secim=IS_IPHONE?(WV_APP==="Instagram"?"<b>Harici tarayıcıda aç</b>":"<b>Tarayıcıda aç</b> ya da <b>Safari'de aç</b>"):"<b>Tarayıcıda aç</b> ya da <b>Chrome'da aç</b>";
+  const g=document.createElement("div");g.className="cf-scrim wv-yardim";g.setAttribute("role","dialog");g.setAttribute("aria-modal","true");
+  g.innerHTML=`<div class="cf"><h2>Tarayıcıda devam et</h2><p class="muted" style="font-size:14px;margin:6px 0 12px">Kulis şu an ${esc(WV_APP)}'ın kendi penceresinde açık. Google bu pencerelerde girişe izin vermiyor, gerçek tarayıcıda 2 saniyede üye olursun.</p>
+    <ol class="wv-adim"><li>${menu} dokun</li><li>${secim} seç</li><li>Açılan sayfada <b>Google ile devam et</b></li></ol>
+    <div style="display:grid;gap:8px;margin-top:14px"><button class="btn wide" id="wvT">Tekrar dene: tarayıcıda aç</button><button class="btn line wide" id="wvC">Linki kopyala</button><button class="dice" id="wvX" style="margin:2px auto 0;display:flex">Kapat</button></div></div>`;
   document.body.appendChild(g);
+  g.onclick=e=>{if(e.target===g)g.remove()};
   g.querySelector("#wvX").onclick=()=>g.remove();
-  g.querySelector("#wvC").onclick=async()=>{try{await navigator.clipboard.writeText("https://kulistr.com/");toast("Link kopyalandı, tarayıcına yapıştır")}catch(e){toast("kulistr.com")}};
+  g.querySelector("#wvT").onclick=()=>{g.remove();tarayiciyaGec("tekrar")};
+  g.querySelector("#wvC").onclick=async()=>{const l=tarayiciUrl().href;try{await navigator.clipboard.writeText(l);toast("Link kopyalandı, tarayıcına yapıştır")}catch(e){toast("kulistr.com")}};
 }
 // sitede oluşan hataları (aynısını tekrar tekrar değil) yönetici paneline bildir
 const ERR_SEEN=new Set();let errLast=0;
@@ -246,7 +264,7 @@ function remoteInit(){
     if($("#onb").hidden)return;
     const pv=e.target.closest("[data-prov]");
     if(pv&&pv.dataset.prov==="google"){e.stopImmediatePropagation();e.preventDefault();
-      if(IN_WEBVIEW){showWebviewHelp();return}
+      if(IN_WEBVIEW){tarayiciyaGec("google");return}
       if(!window.KDB){toast("Bir saniye, bağlantı kuruluyor… Tekrar dokun.");return}
       KDB.google().then(u=>remoteAfterAuth(u,"google")).catch(err=>{const c=err&&err.code;if(c==="auth/popup-closed-by-user"||c==="auth/cancelled-popup-request")return;
         if(c==="auth/user-disabled"){showBanned(null);return}

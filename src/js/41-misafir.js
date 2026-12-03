@@ -15,6 +15,9 @@ function misafirBasla(){
   state.tab="akis";state.cat="hepsi";state.sort="populer";
   document.body.classList.add("misafir");
   render();track("misafir_giris");
+  if(IN_WEBVIEW)msfSay("webview");
+  // Instagram'dan tarayıcıya geçip gelen kişi: sayaç + kaldığı yerden üyelik ekranı
+  try{const q=new URLSearchParams(location.search);if(q.get("tg")==="1"&&!IN_WEBVIEW){msfSay("tgGeldi");q.delete("tg");history.replaceState(null,"",location.pathname+(q.toString()?"?"+q:""));MSF.tgAc=true}}catch(e){}
   fetch(MSF_URL,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({data:{cid:cihazId()}})})
     .then(r=>r.ok?r.json():Promise.reject(new Error("durum "+r.status)))
     .then(j=>{
@@ -38,6 +41,7 @@ function misafirBitir(){
 function misafirKayit(google){
   const d=$("#msfDuvar");d&&d.remove();
   msfSay("kayitAc");
+  if(google&&IN_WEBVIEW){tarayiciyaGec("misafir");return}
   startOnb();
   if(!$("#msfGeri")){const b=document.createElement("button");b.id="msfGeri";b.className="ib";b.setAttribute("aria-label","Kapat, itiraflara dön");b.innerHTML=IC.close;
     b.onclick=()=>{$("#onb").hidden=true;b.remove();render()};$("#onb").appendChild(b)}
@@ -70,6 +74,9 @@ if(REMOTE){
     vA0();
     if(!MSF.on)return;
     view.insertAdjacentHTML("afterbegin",`<div class="msf-ust"><b>Kulis'te bugün en çok konuşulanlar</b><span>Üye olmadan ilk 5 itirafı okuyabilirsin.</span></div>`);
+    if(IN_WEBVIEW)view.insertAdjacentHTML("afterbegin",`<div class="msf-tg"><span>📱 <b>${esc(WV_APP)} içindesin.</b> Üye olmak için tarayıcıda aç, kaldığın yerden devam et.</span><button class="btn sm" data-tg>Tarayıcıda aç</button></div>`);
+    view.querySelectorAll("[data-tg]").forEach(b=>b.onclick=()=>tarayiciyaGec("serit"));
+    if(MSF.tgAc){MSF.tgAc=false;setTimeout(()=>{if(MSF.on&&!state.me)misafirKayit()},700)}
     view.insertAdjacentHTML("beforeend",`<div class="msf-son" id="msfSon"><div class="msf-hayal" aria-hidden="true"><i></i><i></i><i></i></div>
       <div class="msf-son-in"><b>Devamı üyelere açık</b><p>Bütün itirafları görmek, tepki vermek ve yorum yazmak için üye ol. 30 saniye sürer.</p>
       <button class="btn wide" data-msf-ac="google">Google ile devam et</button><button class="btn line wide" data-msf-ac="kayit">E-posta ile üye ol</button></div></div>`);
@@ -85,7 +92,7 @@ if(REMOTE){
   document.addEventListener("click",e=>{
     if(!MSF.on||!$("#onb").hidden)return;
     const t=e.target;
-    if(t.closest("#msfDuvar,#ckb,#msfSon,#toast,.toast,#tstBtn,#remLoad"))return;
+    if(t.closest("#msfDuvar,#ckb,#msfSon,#toast,.toast,#tstBtn,#remLoad,.msf-tg,.wv-yardim"))return;
     if($("#scrim")&&$("#scrim").classList.contains("open")&&t.closest("#scrim"))return; // açık yasal metin vb.
     const el=t.closest("button,a,input,textarea,select,label,[data-open],[data-u],[role=button]");
     if(!el)return;

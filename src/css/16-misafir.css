@@ -109,3 +109,9 @@ body.misafir .cats,body.misafir .feed-head,body.misafir .acts2 .ib.dm{display:no
 .it.ilk-vurgu{animation:ilkVurgu 1.6s ease}
 @keyframes ilkVurgu{0%,100%{box-shadow:none}25%,60%{box-shadow:0 0 0 2px var(--nar)}}
 @media (prefers-reduced-motion:reduce){.it.ilk-vurgu{animation:none;box-shadow:0 0 0 2px var(--nar)}.ilk-bar i{transition:none}}
+
+/* Instagram/TikTok içindeki tarayıcıdan gelenler için şerit ve yardım */
+.msf-tg{display:flex;align-items:center;gap:12px;margin:0 0 14px;padding:12px 14px;border-radius:18px;background:rgba(255,138,101,.12);border:1px solid rgba(255,138,101,.4);font-size:14px;line-height:1.4}
+.msf-tg span{flex:1}
+.msf-tg .btn{flex:none;white-space:nowrap}
+.wv-adim{margin:0;padding-left:22px;display:grid;gap:8px;font-size:15px;line-height:1.45;text-align:left}
