@@ -245,7 +245,17 @@ const ilkA=[["Üye oldu",yeni.length,"Bu dönemde açılan hesap"],["İlk tepkis
       <div class="hn-s hn-don"><div class="hn-t"><b>Ertesi gün geri döndü</b><small>Üye olduktan 20+ saat sonra tekrar girdi (24 saati dolanlar arasından)</small></div><div class="hn-bar"><i style="width:${uygun.length?dondu.length*100/uygun.length:0}%"></i></div><div class="hn-n"><b>${dondu.length}/${uygun.length}</b><small>${yuz(dondu.length,uygun.length)}</small></div></div></div>
     <h3 class="hn-h" style="font-size:17px;margin:18px 2px 6px">Yeni üyenin ilk adımları</h3><div class="hn">${ilkSatir}</div><p class="hint" style="margin:6px 2px 10px">İlk adım sayaçları 25 Kasım 2026'dan sonra üye olanlar için tutuluyor.</p>
     <p class="hint" style="margin:10px 2px">Sayılar artık tekil kişi: aynı kişi sayfayı kaç kez açarsa açsın günde bir kez sayılır (27 Kasım akşamından itibaren; önceki günlerde tekrar girişler de sayılıyordu). Misafir sayaçları 24 Kasım 2026'dan itibaren tutuluyor. Son görülmesini gizleyenler "geri döndü" hesabında eksik kalabilir. Üye sayısı son 200 üyeden hesaplanır.</p>
+    <h3 class="hn-h" style="font-size:17px;margin:18px 2px 6px">Reklam kaynakları</h3>${kaynakHTML(ist)}
     <table class="hn-tab"><thead><tr><th>Gün</th><th>Misafir</th><th>Pencere</th><th>Kayıt ekranı</th><th>Üye</th></tr></thead><tbody>${gunler.reverse().slice(0,30).map(g=>`<tr><td>${new Date(g.k+"T12:00:00").toLocaleDateString("tr-TR",{day:"numeric",month:"short"})}</td><td>${g.m}</td><td>${g.d}</td><td>${g.ka}</td><td>${g.u}</td></tr>`).join("")}</tbody></table>`;
+}
+
+// ---- Reklam kaynakları: ?k=kod linkiyle gelen tekil kişi ve o koddan açılan hesap ----
+const KAYNAK_AD=Object.fromEntries([...Array.from({length:12},(_,i)=>["b"+(i+1),"Burç sayfası "+(i+1)]),...Array.from({length:6},(_,i)=>["tt"+(i+1),"TikTok öne çıkarma "+(i+1)]),["fb1","Facebook grubu 1"],["fb2","Facebook grubu 2"],["fb3","Facebook grubu 3"],["ig","Kendi Instagram'ımız"]]);
+function kaynakHTML(ist){
+  const top=k=>ist.reduce((a,x)=>a+(x[k+"_t"]!=null?x[k+"_t"]:(x[k]||0)),0);
+  const l=Object.keys(KAYNAK_AD).map(k=>({k,g:top("k_"+k),u:ist.reduce((a,x)=>a+(x["uye_k_"+k]||0),0)})).filter(x=>x.g||x.u).sort((a,b)=>b.u-a.u||b.g-a.g);
+  if(!l.length)return `<p class="hint" style="margin:0 2px 10px">Bu dönemde kaynak linkiyle (kulistr.com/?k=b1 gibi) gelen olmadı.</p>`;
+  return `<table class="hn-tab"><thead><tr><th>Kaynak</th><th>Geldi</th><th>Üye</th><th>Oran</th></tr></thead><tbody>${l.map(x=>`<tr><td>${KAYNAK_AD[x.k]} <small class="muted">(${x.k})</small></td><td>${x.g}</td><td>${x.u}</td><td>${x.g?Math.round(x.u*100/x.g)+"%":"—"}</td></tr>`).join("")}</tbody></table><p class="hint" style="margin:6px 2px 12px">"Geldi" günde bir kez sayılan tekil kişi. "Üye" o linkle gelip 30 gün içinde hesap açan. Üye başı maliyet = o kaynağa ödenen para ÷ üye.</p>`;
 }
 
 // ---- Bildirim gönder: yönetici yazar, önce kendine dener, sonra herkese yollar ----

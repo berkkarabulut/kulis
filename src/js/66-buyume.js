@@ -154,3 +154,7 @@ function kulisSaatiSerit(){
 }catch(e){}}}
 // bildirim simgeleri ve ayar etiketi
 try{NIC.kulissaati="spark";NIC.haftanin="spark";const hz=NOTIF_KINDS.find(k=>k[0]==="hatirla");if(hz)hz[1]="Hatırlatmalar (Kulis Saati, birkaç gün girmeyince, serin bozulmak üzereyken)"}catch(e){}
+
+// ---------- 7) Reklam kaynağı sayacı ----------
+// ?k=b1 gibi bir linkle gelindiyse "k_b1" sayılır (cihaz başına günde bir). Üye olunca sunucu "uye_k_b1" sayar. Admin › Huni › Kaynaklar.
+try{if(KAYNAK_YENI&&typeof msfSay==="function")msfSay("k_"+KAYNAK_YENI)}catch(e){}

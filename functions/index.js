@@ -209,7 +209,8 @@ exports.sikayetSonucu = onDocumentUpdated("reports/{rid}", async (event) => {
 // Misafirin huni adımları: üyelik penceresini gördü (duvar), kayıt ekranını açtı (kayitAc). Sadece bu iki sayı artırılabilir.
 exports.misafirOlay = onCall({ enforceAppCheck: false, maxInstances: 5 }, async (req) => {
   const o = req.data && req.data.olay;
-  if (["duvar", "kayitAc", "ilkTepki", "ilkItiraf", "ilkBegeni", "ilkBitti", "webview", "tarayiciAc", "tgGeldi", "uyumSayfa", "uyumKatil", "cevapSayfa"].includes(o)) await Promise.all([say(o), sayTekil(o, req.data.cid)]);
+  if (["duvar", "kayitAc", "ilkTepki", "ilkItiraf", "ilkBegeni", "ilkBitti", "webview", "tarayiciAc", "tgGeldi", "uyumSayfa", "uyumKatil", "cevapSayfa"].includes(o)
+    || (typeof o === "string" && o.startsWith("k_") && KAYNAK_RE.test(o.slice(2)))) await Promise.all([say(o), sayTekil(o, req.data.cid)]);
   return { ok: true };
 });
 
@@ -365,9 +366,12 @@ async function premiumGunEkle(uid, gun, neden) {
   return "hesap";
 }
 const bildirimBirak = (to, from, text) => db.collection(`users/${to}/notifs`).add({ from, type: "like", text, go: null, read: false, ts: FV.serverTimestamp() }).catch(() => {});
+// Reklam/tanıtım kaynak kodları: b1-b12 burç sayfaları, tt1-tt6 TikTok öne çıkarma, fb1-fb3 Facebook grupları, ig kendi Instagram'ımız
+const KAYNAK_RE = /^(b([1-9]|1[0-2])|tt[1-6]|fb[1-3]|ig)$/;
 exports.davetOdulu = onDocumentCreated("users/{uid}/private/info", async (event) => {
   const d = event.data && event.data.data();
   const uid = event.params.uid;
+  if (d && typeof d.k === "string" && KAYNAK_RE.test(d.k)) await say("uye_k_" + d.k); // hangi kaynaktan üye geldi (sadece sayı)
   const ref = d && typeof d.ref === "string" ? d.ref.trim() : "";
   if (!ref || ref === uid || !/^[A-Za-z0-9]{10,40}$/.test(ref)) return;
   const [refUser, me] = await Promise.all([db.doc(`users/${ref}`).get(), db.doc(`users/${uid}`).get()]);
