@@ -51,13 +51,17 @@ jobs:
           grep -q rgcfaIncludeGoogle android/variables.gradle || sed -i 's/^ext {/ext {\n    rgcfaIncludeGoogle = true/' android/variables.gradle
           # Google Play otomatik koruma minSdk 24 istiyor
           sed -i 's/minSdkVersion = [0-9]*/minSdkVersion = 24/' android/variables.gradle
-          grep minSdkVersion android/variables.gradle
+          # Play en az hedef API 36 istiyor
+          sed -i 's/compileSdkVersion = [0-9]*/compileSdkVersion = 36/; s/targetSdkVersion = [0-9]*/targetSdkVersion = 36/' android/variables.gradle
+          echo "android.suppressUnsupportedCompileSdk=36" >> android/gradle.properties
+          yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager "platforms;android-36" >/dev/null || true
+          grep -E "minSdkVersion|compileSdkVersion|targetSdkVersion" android/variables.gradle
           # kulistr.com linkleri (e-posta giriş linki dahil) uygulamada açılsın: App Links
           python3 - <<'PY'
           p='android/app/src/main/AndroidManifest.xml';s=open(p).read()
           f='''<intent-filter android:autoVerify="true"><action android:name="android.intent.action.VIEW" /><category android:name="android.intent.category.DEFAULT" /><category android:name="android.intent.category.BROWSABLE" /><data android:scheme="https" android:host="kulistr.com" /></intent-filter>'''
           i=s.index('</activity>');s=s[:i]+f+s[i:]
-          s=s.replace('<uses-permission android:name="android.permission.INTERNET" />','<uses-permission android:name="android.permission.INTERNET" />\n    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />\n    <uses-permission android:name="android.permission.CAMERA" />\n    <uses-permission android:name="android.permission.RECORD_AUDIO" />\n    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />',1)
+          s=s.replace('<uses-permission android:name="android.permission.INTERNET" />','<uses-permission android:name="android.permission.INTERNET" />\n    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />\n    <uses-permission android:name="android.permission.CAMERA" />\n    <uses-permission android:name="android.permission.RECORD_AUDIO" />\n    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />\n    <uses-feature android:name="android.hardware.camera" android:required="false" />\n    <uses-feature android:name="android.hardware.camera.autofocus" android:required="false" />\n    <uses-feature android:name="android.hardware.microphone" android:required="false" />\n    <uses-feature android:name="android.hardware.touchscreen" android:required="false" />',1)
           open(p,'w').write(s)
           PY
           # Sürüm numarası: TWA 1.0.6 (6) üstünde kalsın
