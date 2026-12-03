@@ -5,11 +5,17 @@
   "server": {
     "url": "https://kulistr.com/?src=cap",
     "androidScheme": "https",
-    "allowNavigation": ["kulistr.com", "*.kulistr.com", "kulis-1647d.firebaseapp.com", "kulis-test.firebaseapp.com"]
+    "allowNavigation": [
+      "kulistr.com",
+      "*.kulistr.com",
+      "kulis-1647d.firebaseapp.com",
+      "kulis-test.firebaseapp.com"
+    ]
   },
   "android": {
     "backgroundColor": "#0B1220",
     "allowMixedContent": false,
-    "webContentsDebuggingEnabled": false
+    "webContentsDebuggingEnabled": false,
+    "adjustMarginsForEdgeToEdge": "force"
   }
 }
