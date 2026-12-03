@@ -142,7 +142,8 @@ function haftaninKart(){
 // ---------- 6) Kulis Saati ----------
 function kulisSaatiAcik(){const d=new Date(Date.now()+3*36e5),h=d.getUTCHours(),m=d.getUTCMinutes();return h===21&&m<45}
 function kulisSaatiSerit(){
-  if(!state.me||!kulisSaatiAcik())return "";
+  // 4 Aralık: ayrı şerit kaldırıldı, Kulis Saati artık Günün sorusu kartında canlı etiket olarak görünüyor (qCard).
+  return "";
   return `<div class="ks-serit" id="ksSerit"><span class="ks-nokta"></span><div><b>Kulis Saati</b><small>Şu an herkes burada. Günün sorusunu cevapla, bir itiraf bırak.</small></div><button class="btn sm" id="ksGo">Cevapla</button></div>`;
 }
 {const vAkisB=vAkis;vAkis=function(){vAkisB();try{

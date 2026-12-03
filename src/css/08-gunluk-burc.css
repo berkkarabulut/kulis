@@ -22,3 +22,13 @@
 .dh-chips{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
 .dh-chips div{padding:10px;border-radius:14px;background:var(--yuzey);display:flex;flex-direction:column;gap:2px}
 .dh-chips small{font-size:11.5px;color:var(--soluk)}.dh-chips b{font-size:14px}
+/* 4 Aralık: ince burç şeridi + dönem sekmeleri */
+.dh.dh-ince{padding:8px 12px 8px 8px;gap:10px;margin-bottom:14px;border-radius:16px}
+.dh-ince .dh-z{width:34px;height:34px;border-radius:11px;font-size:18px}
+.dh-ince .dh-t small{font-size:14px;font-weight:700;color:var(--kagit)}
+.dh-sek{font-size:12px;color:var(--soluk);white-space:nowrap}
+@media(max-width:360px){.dh-sek{display:none}}
+.dh-sekme{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:4px;margin:-4px 0 12px;border-radius:14px;background:var(--yuzey);border:1px solid var(--cizgi)}
+.dh-sekme button{height:36px;border-radius:10px;font-size:14px;font-weight:700;color:var(--soluk)}
+.dh-sekme button[aria-selected="true"]{background:rgba(var(--altin-rgb),.16);color:var(--altin)}
+.dh-chips.dh-chips2{grid-template-columns:repeat(2,1fr)}
