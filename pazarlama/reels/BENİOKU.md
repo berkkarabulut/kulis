@@ -1,6 +1,6 @@
 # Kulis Reels yapım seti
 
-Her sabah 09:00'a hazır olan Instagram Reels videoları bu araçlarla yapılır. Örnek: `ornek-2026-12-03.html` (3 Aralık, "Annene söyleyemediğin bir cümle var mı?").
+Her sabah 09:00'a hazır olan Instagram Reels videoları bu araçlarla yapılır. Esas alınacak örnek: `ornek-2026-12-03-v2.html` (anonim soru linki, 124 BPM house, vuruşa oturan kesmeler). Eski sakin örnek: `ornek-2026-12-03.html` (artık bu tarz istenmiyor). Özellik ekranları için `ekran_soru.py` bir örnek: demo modda özelliği açıp ekran görüntüsü alır.
 
 ## Akış
 1. Siteyi derle: `node build/derle.mjs --out /tmp/kdist`, `cp -r icons /tmp/kdist/`, `/tmp/kdist` içinde `python3 -m http.server 8799`.
