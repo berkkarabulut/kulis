@@ -26,7 +26,7 @@ function drawChat(){
   $("#chatIn").querySelectorAll("[data-play]").forEach(b=>b.onclick=()=>playVoice(b));
   const cRep=$("#cRep");if(cRep)cRep.onclick=()=>showChatReport(c);
   const pdB=$("#pdB");if(pdB)pdB.onclick=()=>{if(perdeState(c.u)==="onda"){const r=$(".perde-req");r&&r.scrollIntoView({block:"center",behavior:"smooth"});return}perdeAction(c)};
-  const prOk=$("#prOk");if(prOk)prOk.onclick=()=>{prOk.disabled=true;KDB.perdeKabul(c.u).catch(e=>{prOk.disabled=false;toast(writeErr(e,"perde"))})};
+  const prOk=$("#prOk");if(prOk)prOk.onclick=()=>{prOk.disabled=true;KDB.perdeKabul(c.u).then(()=>{try{KDB.notify(c.u,"perde","perdeyi açtı 🎭 Artık birbirinizi görüyorsunuz.",{chat:R.uid})}catch(e){}}).catch(e=>{prOk.disabled=false;toast(writeErr(e,"perde"))})};
   const prNo=$("#prNo");if(prNo)prNo.onclick=()=>KDB.perdeKapat(c.u).then(()=>toast("Perde isteği reddedildi")).catch(e=>toast(writeErr(e,"perde")));
   $("#chatIn").querySelectorAll("[data-zoom]").forEach(b=>b.onclick=()=>zoomImg(b.dataset.zoom));
   [$("#wallGo"),$("#wallGo2")].forEach(b=>b&&(b.onclick=()=>showPremium("mesaj")));

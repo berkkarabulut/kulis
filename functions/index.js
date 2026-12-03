@@ -17,9 +17,9 @@ const FV = admin.firestore.FieldValue;
 setGlobalOptions({ region: "europe-west1", maxInstances: 10 });
 
 const SITE = "https://kulistr.com/";
-const TITLES = { soru: "Yeni anonim soru", super: "Süper beğeni", dogrula: "Profil doğrulama", seri: "Serin bozulmasın", cm: "Yeni yorum", react: "İtirafına tepki", req: "Mesaj isteği", dm: "Yeni mesaj", match: "Eşleştiniz", like: "Biri seni beğendi", call: "Cevapsız arama", perde: "Perde", rapor: "Şikâyetin sonuçlandı", kilometre: "İtirafın ilgi görüyor", duyuru: "Kulis", hatirla: "Kulis'te seni bekleyenler var" };
+const TITLES = { kulissaati: "Kulis Saati 🔴", haftanin: "Haftanın itirafı 👑", soru: "Yeni anonim soru", super: "Süper beğeni", dogrula: "Profil doğrulama", seri: "Serin bozulmasın", cm: "Yeni yorum", react: "İtirafına tepki", req: "Mesaj isteği", dm: "Yeni mesaj", match: "Eşleştiniz", like: "Biri seni beğendi", call: "Cevapsız arama", perde: "Perde", rapor: "Şikâyetin sonuçlandı", kilometre: "İtirafın ilgi görüyor", duyuru: "Kulis", hatirla: "Kulis'te seni bekleyenler var" };
 // bazı bildirim türleri ayarlarda başka bir anahtarla açılıp kapanır
-const TUR_AYAR = { kilometre: "react", super: "like", seri: "hatirla" };
+const TUR_AYAR = { kilometre: "react", super: "like", seri: "hatirla", kulissaati: "hatirla", haftanin: "react" };
 
 // ---------------- Kullanıcı ayarları ----------------
 // users/{uid}/settings/main: n (bildirim türü -> açık/kapalı), quiet + qFrom/qTo (Türkiye saatiyle sessiz saatler)
@@ -209,7 +209,7 @@ exports.sikayetSonucu = onDocumentUpdated("reports/{rid}", async (event) => {
 // Misafirin huni adımları: üyelik penceresini gördü (duvar), kayıt ekranını açtı (kayitAc). Sadece bu iki sayı artırılabilir.
 exports.misafirOlay = onCall({ enforceAppCheck: false, maxInstances: 5 }, async (req) => {
   const o = req.data && req.data.olay;
-  if (["duvar", "kayitAc", "ilkTepki", "ilkItiraf", "ilkBegeni", "ilkBitti", "webview", "tarayiciAc", "tgGeldi"].includes(o)) await Promise.all([say(o), sayTekil(o, req.data.cid)]);
+  if (["duvar", "kayitAc", "ilkTepki", "ilkItiraf", "ilkBegeni", "ilkBitti", "webview", "tarayiciAc", "tgGeldi", "uyumSayfa", "uyumKatil", "cevapSayfa"].includes(o)) await Promise.all([say(o), sayTekil(o, req.data.cid)]);
   return { ok: true };
 });
 
@@ -607,6 +607,16 @@ exports.anonimSoru = onCall({ enforceAppCheck: false, maxInstances: 5 }, async (
   if (!nk.exists || !nk.data().uid) throw new HttpsError("not-found", "kisi");
   const uid = nk.data().uid;
   if (await db.doc(`bans/${uid}`).get().then(x => x.exists)) throw new HttpsError("not-found", "kisi");
+  // itiraf cevap linkinden geldiyse (i = itiraf kimliği) soru, o itirafa cevap olarak işaretlenir
+  let onEk = "";
+  const iid = String((req.data && req.data.i) || "");
+  if (/^[A-Za-z0-9]{10,40}$/.test(iid)) {
+    const ps = await db.doc(`posts/${iid}`).get().catch(() => null);
+    if (ps && ps.exists && ps.data().uid === uid && !ps.data().anon && !ps.data().gizli) {
+      const it = String(ps.data().t || "").replace(/\s+/g, " "), kisa = it.length > 50 ? it.slice(0, 48).trim() + "…" : it;
+      onEk = `↪ “${kisa}” itirafına: `;
+    }
+  }
   const st = await settingsOf(uid);
   if (st.soru === false) throw new HttpsError("failed-precondition", "kapali");
   const mod = await db.doc("config/moderation").get();
@@ -622,7 +632,7 @@ exports.anonimSoru = onCall({ enforceAppCheck: false, maxInstances: 5 }, async (
     if ((b.exists ? b.data().n : 0) >= 200) throw new HttpsError("resource-exhausted", "hedef");
     tx.set(rl, { n: FV.increment(1), sil: admin.firestore.Timestamp.fromMillis(Date.now() + 2 * 864e5) }, { merge: true });
     tx.set(hedef, { n: FV.increment(1), sil: admin.firestore.Timestamp.fromMillis(Date.now() + 2 * 864e5) }, { merge: true });
-    tx.set(db.collection(`users/${uid}/sorular`).doc(), { t, ts: FV.serverTimestamp() });
+    tx.set(db.collection(`users/${uid}/sorular`).doc(), { t: (onEk + t).slice(0, 380), ts: FV.serverTimestamp() });
     tx.set(db.collection(`users/${uid}/notifs`).doc(), { type: "soru", text: "Biri sana anonim bir soru sordu. Cevapla, istersen hikâyende paylaş.", go: { tab: "ben", soru: 1 }, ts: FV.serverTimestamp(), read: false });
   });
   await say("soru");
@@ -863,4 +873,86 @@ exports.adminBildirimDurum = onCall({ enforceAppCheck: false, timeoutSeconds: 12
     durum[u.id] = { acik: !p.empty, cihaz };
   }));
   return { durum };
+});
+
+
+// ======================= Büyüme ve tutundurma (Aralık 2026) =======================
+// İtiraf cevap linki sayfası: linke gelen (üye olmayan) kişiye itirafın metnini gösterir. Sadece adı görünen,
+// gizlenmemiş itiraflar; yazarın kimliği yerine sadece takma adı döner.
+exports.itirafOzet = onCall({ enforceAppCheck: false, maxInstances: 5 }, async (req) => {
+  const pid = String((req.data && req.data.pid) || "");
+  if (!/^[A-Za-z0-9]{10,40}$/.test(pid)) throw new HttpsError("invalid-argument", "pid");
+  const p = await db.doc(`posts/${pid}`).get();
+  if (!p.exists || p.data().anon || p.data().gizli) throw new HttpsError("not-found", "yok");
+  const d = p.data(), u = await db.doc(`users/${d.uid}`).get();
+  if (!u.exists || await db.doc(`bans/${d.uid}`).get().then(x => x.exists)) throw new HttpsError("not-found", "yok");
+  await say("cevapSayfa");
+  return { t: String(d.t || "").slice(0, 500), cat: d.cat || "", n: u.data().n || "", s: u.data().s || "" };
+});
+
+// Haftanın itirafı: her pazartesi 10:00'da son 7 günün en çok tepki alan itirafı seçilir.
+// Yazarı Kadın ise "İtiraf Kraliçesi", Erkek ise "İtiraf Kralı" unvanı alır; config/haftanin'e yazılır, yazara haber gider.
+exports.haftaninItirafi = onSchedule({ schedule: "0 10 * * 1", timeZone: "Europe/Istanbul", region: "europe-west1", timeoutSeconds: 120 }, async () => {
+  const bas = admin.firestore.Timestamp.fromMillis(Date.now() - 7 * 864e5);
+  const s = await db.collection("posts").where("ts", ">=", bas).limit(1000).get();
+  const top = r => Object.values(r || {}).reduce((x, y) => x + (+y || 0), 0);
+  let en = null;
+  s.docs.forEach(d => { const x = d.data(); if (x.gizli) return; const p = top(x.r) + 2 * (x.cm || 0); if (!en || p > en.p) en = { d, p }; });
+  if (!en || en.p < 3) { logger.info("haftanin: aday yok"); return; }
+  const x = en.d.data();
+  let uid = x.uid, g = x.a && x.a.g, n = x.a && x.a.n;
+  if (x.anon) { const o = await db.doc(`anonOwners/${en.d.id}`).get().catch(() => null); uid = o && o.exists ? o.data().uid : null; g = x.ag || g; n = null; }
+  if (uid && uid !== "anon" && !g) { const u = await db.doc(`users/${uid}`).get().catch(() => null); g = u && u.exists ? u.data().g : null; }
+  const unvan = g === "Kadın" ? "İtiraf Kraliçesi" : g === "Erkek" ? "İtiraf Kralı" : "İtiraf Yıldızı";
+  await db.doc("config/haftanin").set({ pid: en.d.id, t: String(x.t || "").slice(0, 160), unvan, n: n || null, anon: !!x.anon, puan: en.p, hafta: gunId(), ts: FV.serverTimestamp() });
+  if (uid && uid !== "anon") await db.collection(`users/${uid}/notifs`).add({ type: "haftanin", text: `Bu haftanın ${unvan} sensin 👑 İtirafın ${en.p} tepki aldı. Hikâyende paylaş!`, go: { post: en.d.id }, ts: FV.serverTimestamp(), read: false });
+});
+
+// Kulis Saati: her akşam 21:00'de bildirimi açık olanlara "şimdi herkes burada" bildirimi (ayarlardan "Hatırlatmalar" ile kapanır)
+const KS_METIN = ["Kulis Saati başladı. Şu an herkes burada, bugünün sorusuna sen ne diyorsun?", "Saat 21:00, perde açıldı. Bugün içinde ne var, yaz rahatla.", "Kulis Saati: akış şimdi en hareketli halinde. Bir itiraf oku, bir tane de sen bırak.", "Herkes kulise geldi. Bugünün sorusunu kaçırma.", "Kulis Saati 🔴 Biri tam şu an senin gibi düşünüyor olabilir."];
+exports.kulisSaati = onSchedule({ schedule: "0 21 * * *", timeZone: "Europe/Istanbul", region: "europe-west1", timeoutSeconds: 300 }, async () => {
+  if ((await db.doc("config/genel").get().catch(() => null))?.data()?.kulisSaati === false) return;
+  const t = await db.collectionGroup("push").get();
+  const uids = [...new Set(t.docs.map(d => d.ref.parent.parent && d.ref.parent.parent.id).filter(Boolean))];
+  const metin = KS_METIN[new Date().getUTCDate() % KS_METIN.length];
+  for (let i = 0; i < uids.length; i += 50) {
+    await Promise.all(uids.slice(i, i + 50).map(async uid => {
+      if (await db.doc(`bans/${uid}`).get().then(x => x.exists).catch(() => true)) return;
+      await db.collection(`users/${uid}/notifs`).add({ type: "kulissaati", text: metin, go: null, ts: FV.serverTimestamp(), read: false }).catch(() => {});
+    }));
+  }
+  logger.info("kulisSaati", { kisi: uids.length });
+});
+
+// Perde hatırlatması (her akşam 20:00):
+// - 24 saattir cevaplanmamış perde isteği: karşı tarafa bir kez "perde sırası sende"
+// - 3 günden eski, en az 30 mesajlı ama perdesi hiç açılmamış sohbet: iki tarafa bir kez "perdeyi açmaya ne dersiniz?"
+exports.perdeHatirlat = onSchedule({ schedule: "0 20 * * *", timeZone: "Europe/Istanbul", region: "europe-west1", timeoutSeconds: 300 }, async () => {
+  const gun = 864e5, simdi = Date.now();
+  const ist = await db.collection("perde").where("status", "==", "istek").limit(500).get();
+  for (const d of ist.docs) {
+    const x = d.data(), ts = x.ts && x.ts.toMillis ? x.ts.toMillis() : simdi;
+    if (simdi - ts < gun || x.hatirlatildi) continue;
+    const hedef = (x.members || []).find(m => m !== x.by);
+    if (!hedef) continue;
+    await db.collection(`users/${hedef}/notifs`).add({ from: x.by, type: "perde", text: "perdeyi açmanı bekliyor. Sıra sende 🎭", go: { chat: x.by }, ts: FV.serverTimestamp(), read: false }).catch(() => {});
+    await db.doc(`perdeDurt/${d.id}`).set({ istek: true, ts: FV.serverTimestamp() }, { merge: true });
+    await d.ref.update({ hatirlatildi: true }).catch(() => {});
+  }
+  const ch = await db.collection("chats").where("n", ">=", 30).limit(500).get();
+  for (const d of ch.docs) {
+    const x = d.data();
+    if (x.status !== "open") continue;
+    const ac = x.lastAt && x.lastAt.toMillis ? x.lastAt.toMillis() : 0;
+    if (!ac || simdi - ac > 7 * gun) continue;            // ölü sohbetlere yazma
+    const [p, dr] = await Promise.all([db.doc(`perde/${d.id}`).get(), db.doc(`perdeDurt/${d.id}`).get()]);
+    if (p.exists || (dr.exists && dr.data().sohbet)) continue;
+    const [a, b] = x.members || [];
+    if (!a || !b) continue;
+    await Promise.all([
+      db.collection(`users/${a}/notifs`).add({ from: b, type: "perde", text: "ile epey konuştunuz. Perdeyi açmaya ne dersin? 🎭", go: { chat: b }, ts: FV.serverTimestamp(), read: false }),
+      db.collection(`users/${b}/notifs`).add({ from: a, type: "perde", text: "ile epey konuştunuz. Perdeyi açmaya ne dersin? 🎭", go: { chat: a }, ts: FV.serverTimestamp(), read: false })
+    ]).catch(() => {});
+    await db.doc(`perdeDurt/${d.id}`).set({ sohbet: true, ts: FV.serverTimestamp() }, { merge: true });
+  }
 });

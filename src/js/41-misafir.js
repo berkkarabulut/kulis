@@ -54,9 +54,9 @@ function misafirDuvar(neden){
   const baslik={tepki:"Tepki vermek için üye ol",yorum:"Yorumları okumak için üye ol",mesaj:"Mesaj atmak için üye ol",itiraf:"İtiraf etmek için üye ol",sekme:"Devam etmek için üye ol",profil:"Profilleri görmek için üye ol"}[neden]||"Devamını görmek için üye ol";
   const g=document.createElement("div");g.id="msfDuvar";g.setAttribute("role","dialog");g.setAttribute("aria-modal","true");g.setAttribute("aria-labelledby","msfB");
   g.innerHTML=`<div class="msf-kart"><button class="ib msf-x" aria-label="Kapat">${IC.close}</button>
-    <img src="icons/icon-192.png" alt="" width="56" height="56">
+    <div class="msf-tease" aria-hidden="true"><i></i><i></i><i></i><span>🔒 Diğer itiraflar üyelere açık</span></div>
     <h2 id="msfB">${baslik}</h2>
-    <p>Kulis'te herkes takma adla yazar. Bütün itirafları oku, tepki ver, yorum yaz, sana uyan kişilerle eşleş.</p>
+    <p>Google ile <b>10 saniyede</b> üye ol, hepsini oku, tepki ver, sana uyan kişilerle eşleş. Herkes takma adla yazar, gerçek adın hiçbir yerde görünmez.</p>
     <button class="btn wide" data-msf="google">Google ile devam et</button>
     <button class="btn line wide" data-msf="kayit">E-posta ile üye ol</button>
     <small>Adın ve e-postan gizli kalır, kimse görmez.</small></div>`;

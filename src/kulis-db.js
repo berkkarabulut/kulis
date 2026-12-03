@@ -541,7 +541,9 @@ const KDB = {
   },
   // ---------- Anonim sorular ----------
   gifAra(q) { return callFn("gifAra", { q: q || "" }).then(r => (r.data && r.data.r) || []); },
-  anonimSoru(n, t) { return callFn("anonimSoru", { n, t }).then(r => r.data); },
+  anonimSoru(n, t, i) { return callFn("anonimSoru", i ? { n, t, i } : { n, t }).then(r => r.data); },
+  itirafOzet(pid) { return callFn("itirafOzet", { pid }).then(r => r.data); },
+  async haftanin() { const s = await getDoc(doc(db, "config", "haftanin")).catch(() => null); if (!s || !s.exists()) return null; const d = s.data(); return { ...d, ts: d.ts ? ms(d.ts) : 0 }; },
   listenSorular(cb) {
     stop("sorular");
     unsubs.sorular = onSnapshot(query(collection(db, "users", KDB.uid, "sorular"), orderBy("ts", "desc"), limit(60)),

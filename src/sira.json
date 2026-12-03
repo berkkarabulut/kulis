@@ -83,7 +83,8 @@
   "62-kulis-hesabi.js",
   "63-geri-tusu.js",
   "64-kenar-susu.js",
-  "65-yakinlastirma-yok.js"
+  "65-yakinlastirma-yok.js",
+  "66-buyume.js"
  ],
  "gec": {
   "admin": [

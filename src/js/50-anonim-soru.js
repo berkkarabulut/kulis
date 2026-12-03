@@ -27,7 +27,7 @@ function soruSayfasi(){
   $("#soruKapat").onclick=kapat;
   go.onclick=async()=>{
     const v=t.value.trim();if(v.length<3)return;go.disabled=true;go.textContent="Gönderiliyor…";
-    try{const K=await soruKdb();await K.anonimSoru(SORU_N,v);track("soru_gonder");
+    try{const K=await soruKdb();await K.anonimSoru(SORU_N,v,window.SORU_I||null);track("soru_gonder");
       el.querySelector(".soru-k").innerHTML=`<div class="soru-logo">Kulis<span>.</span></div><h1>Sorun gitti 🤫</h1>
         <p class="muted">@${esc(SORU_N)} cevaplarsa Kulis'te görürsün. Sen de kendi linkini al, arkadaşların sana anonim sorsun.</p>
         <button class="btn gold wide" id="soruKatil" style="margin-top:18px">Ben de link istiyorum</button>
@@ -41,7 +41,7 @@ function soruSayfasi(){
   };
   setTimeout(()=>t.focus(),300);
 }
-if(SORU_N){if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",soruSayfasi);else setTimeout(soruSayfasi,0)}
+if(SORU_N){if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",()=>soruSayfasi());else setTimeout(()=>soruSayfasi(),0)}
 // --- sahibi: sorularım ---
 async function soruStory(){
   try{await Promise.all(['italic 400 100px Newsreader','400 64px Newsreader','700 34px Figtree'].map(f=>document.fonts.load(f)))}catch(e){}
