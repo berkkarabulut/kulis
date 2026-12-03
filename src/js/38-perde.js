@@ -185,7 +185,7 @@ async function remoteFinishOnb(){
   try{await KDB.createProfile(pub,priv);track("kayit",{yontem:ob.provider});ilkBasla();remoteEnterApp(pub,priv);toast(`Hoş geldin ${n}`)}
   catch(e){remoteLoading(false);toast("Kayıt tamamlanamadı: "+(e.code||e.message))}
 }
-const IN_WEBVIEW=/Instagram|FBAN|FBAV|FB_IAB|WhatsApp|TikTok|musical_ly|BytedanceWebview|Snapchat|Line\/|Twitter|; wv\)/i.test(navigator.userAgent);
+const IN_WEBVIEW=!IS_CAP&&/Instagram|FBAN|FBAV|FB_IAB|WhatsApp|TikTok|musical_ly|BytedanceWebview|Snapchat|Line\/|Twitter|; wv\)/i.test(navigator.userAgent);
 // Instagram/TikTok/WhatsApp içindeki tarayıcıdan gerçek tarayıcıya tek dokunuşla geçiş
 // Android: intent:// ile Chrome/varsayılan tarayıcı; iPhone: x-safari-https:// ile Safari. Olmazsa adım adım tarif.
 const IS_ANDROID=/Android/i.test(navigator.userAgent),IS_IPHONE=/iPhone|iPad|iPod/i.test(navigator.userAgent);

@@ -5,7 +5,8 @@ import { initializeAppCheck, ReCaptchaEnterpriseProvider } from "https://www.gst
 import {
   initializeAuth, indexedDBLocalPersistence, browserLocalPersistence, browserPopupRedirectResolver, onAuthStateChanged, signInAnonymously, GoogleAuthProvider, signInWithPopup,
   sendSignInLinkToEmail, isSignInWithEmailLink, signInWithEmailLink, signOut, linkWithPopup,
-  deleteUser, reauthenticateWithPopup, connectAuthEmulator, signInWithCustomToken
+  deleteUser, reauthenticateWithPopup, connectAuthEmulator, signInWithCustomToken,
+  signInWithCredential, linkWithCredential, reauthenticateWithCredential
 } from "https://www.gstatic.com/firebasejs/12.8.0/firebase-auth.js";
 import {
   initializeFirestore, persistentLocalCache, persistentMultipleTabManager,
@@ -25,6 +26,17 @@ const rt = async () => { if (KDB.isTest || !KDB.uid) return null; const m = awai
 let fnsInst = null;
 // sunucu fonksiyonunu çağır (europe-west1)
 const callFn = async (name, data) => { const m = await fbFns(); if (!fnsInst) fnsInst = m.getFunctions(app, "europe-west1"); return m.httpsCallable(fnsInst, name)(data); };
+
+// Capacitor uygulaması: native Google girişi eklentisi (@capacitor-firebase/authentication, skipNativeAuth)
+const capGoogle = () => { try { return !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform() && window.Capacitor.Plugins && window.Capacitor.Plugins.FirebaseAuthentication); } catch (e) { return false; } };
+async function capGoogleCred() {
+  const r = await window.Capacitor.Plugins.FirebaseAuthentication.signInWithGoogle();
+  const t = r && r.credential && r.credential.idToken;
+  if (!t) throw Object.assign(new Error("Google girişi iptal edildi"), { code: "auth/popup-closed-by-user" });
+  return GoogleAuthProvider.credential(t);
+}
+// Uygulamada kulistr.com linkleri (ör. e-postadaki giriş linki) uygulamanın içinde açılsın
+try { if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App) window.Capacitor.Plugins.App.addListener("appUrlOpen", e => { try { if (new URL(e.url).hostname === "kulistr.com") location.href = e.url; } catch (x) {} }); } catch (e) {}
 
 // /beta/ adresi ayrı test veritabanını kullanır; canlı kullanıcıların verisine dokunmaz
 const IS_TEST = /\/beta\//.test(location.pathname);
@@ -80,6 +92,14 @@ const KDB = {
   // ---------- Giriş ----------
   onAuth(cb) { return onAuthStateChanged(auth, cb); },
   async google() {
+    // Capacitor uygulamasında Google kendi penceresini WebView içinde açtırmıyor: telefonun Google hesap seçicisi kullanılır
+    if (capGoogle()) {
+      const cred = await capGoogleCred();
+      if (auth.currentUser && auth.currentUser.isAnonymous) {
+        try { return (await linkWithCredential(auth.currentUser, cred)).user; } catch (e) { /* hesap zaten varsa normal giriş */ }
+      }
+      return (await signInWithCredential(auth, cred)).user;
+    }
     const p = new GoogleAuthProvider(); p.setCustomParameters({ prompt: "select_account" });
     if (auth.currentUser && auth.currentUser.isAnonymous) {
       try { return (await linkWithPopup(auth.currentUser, p, browserPopupRedirectResolver)).user; } catch (e) { /* hesap zaten varsa normal giriş */ }
@@ -163,7 +183,9 @@ const KDB = {
     try { await deleteUser(u); }
     catch (e) {
       if (e.code === "auth/requires-recent-login" && u.providerData.some(p => p.providerId === "google.com")) {
-        await reauthenticateWithPopup(u, new GoogleAuthProvider(), browserPopupRedirectResolver); await deleteUser(u);
+        if (capGoogle()) await reauthenticateWithCredential(u, await capGoogleCred());
+        else await reauthenticateWithPopup(u, new GoogleAuthProvider(), browserPopupRedirectResolver);
+        await deleteUser(u);
       } else { await signOut(auth); }
     }
   },

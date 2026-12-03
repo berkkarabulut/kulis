@@ -1,0 +1,56 @@
+{
+  "project_info": {
+    "project_number": "165708007413",
+    "firebase_url": "https://kulis-1647d-default-rtdb.europe-west1.firebasedatabase.app",
+    "project_id": "kulis-1647d",
+    "storage_bucket": "kulis-1647d.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:165708007413:android:db2643c571a37a9bfb82bc",
+        "android_client_info": {
+          "package_name": "com.kulistr.app"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "165708007413-ns93gea0odho9odk29g08n7rus2p1j4l.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.kulistr.app",
+            "certificate_hash": "9137fa8b234cb05a12b11b08cdceb51e2d08778e"
+          }
+        },
+        {
+          "client_id": "165708007413-phnoeet771lngjg6gbpolipupl2l8mmt.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.kulistr.app",
+            "certificate_hash": "5cf00f55fa7d32f2ab26b2cb23a3ac1ca35e967e"
+          }
+        },
+        {
+          "client_id": "165708007413-hl83fheau1s7kso6cao5s0r3hmhgdpqi.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBjVOl4Czr7avaaeWY5jyIbW9qVrLsTZKc"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "165708007413-hl83fheau1s7kso6cao5s0r3hmhgdpqi.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
