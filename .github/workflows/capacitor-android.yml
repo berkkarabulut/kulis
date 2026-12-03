@@ -49,6 +49,9 @@ jobs:
           # Firebase (Google girişi) ayarı ve Google hesap seçicisi
           cp google-services.json android/app/google-services.json
           grep -q rgcfaIncludeGoogle android/variables.gradle || sed -i 's/^ext {/ext {\n    rgcfaIncludeGoogle = true/' android/variables.gradle
+          # Google Play otomatik koruma minSdk 24 istiyor
+          sed -i 's/minSdkVersion = [0-9]*/minSdkVersion = 24/' android/variables.gradle
+          grep minSdkVersion android/variables.gradle
           # kulistr.com linkleri (e-posta giriş linki dahil) uygulamada açılsın: App Links
           python3 - <<'PY'
           p='android/app/src/main/AndroidManifest.xml';s=open(p).read()
