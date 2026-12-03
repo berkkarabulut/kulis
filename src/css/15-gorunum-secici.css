@@ -71,6 +71,7 @@
 .qc.qc-ince{padding:12px 14px}
 .qc-ince b{font-size:19px}
 .qc-ince .qc-f{margin-top:8px}
+.qc-ince .qc-f .btn,.qc-ince .qc-see{min-height:44px;display:inline-flex;align-items:center}
 .qc-canli{border-color:rgba(226,92,143,.45);background:linear-gradient(135deg,rgba(226,92,143,.12),transparent 70%),var(--yuzey)}
 .qc-canli small{display:flex;align-items:center;gap:8px;color:#FF8FA8}
 .qc-canli .ks-nokta{width:9px;height:9px}

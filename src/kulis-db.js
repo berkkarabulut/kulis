@@ -37,14 +37,16 @@ async function capGoogleCred() {
 }
 const IS_CAP_DB = () => { try { return !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()); } catch (e) { return false; } };
 const capPush = () => { try { return !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform() && window.Capacitor.Plugins && window.Capacitor.Plugins.FirebaseMessaging); } catch (e) { return false; } };
+// Sadece https://kulistr.com adresine git (javascript: vb. şemaları ve başka alan adlarını reddet)
+const guvenliKulisUrl = u => { try { const x = new URL(u); return x.origin === "https://kulistr.com" ? x.href : ""; } catch (e) { return ""; } };
 // Uygulamada bildirime dokununca ilgili sayfaya git
-try { if (capPush()) window.Capacitor.Plugins.FirebaseMessaging.addListener("notificationActionPerformed", e => { try { const l = e && e.notification && e.notification.data && e.notification.data.link; if (l && new URL(l).hostname === "kulistr.com") location.href = l; } catch (x) {} }); } catch (e) {}
+try { if (capPush()) window.Capacitor.Plugins.FirebaseMessaging.addListener("notificationActionPerformed", e => { try { const l = guvenliKulisUrl(e && e.notification && e.notification.data && e.notification.data.link); if (l) location.href = l; } catch (x) {} }); } catch (e) {}
 // Uygulamada kulistr.com linkleri (ör. e-postadaki giriş linki) uygulamanın içinde açılsın
 try { if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App) {
   const CA = window.Capacitor.Plugins.App;
-  CA.addListener("appUrlOpen", e => { try { if (new URL(e.url).hostname === "kulistr.com") { sessionStorage.setItem("kulis_acilan", e.url); location.href = e.url; } } catch (x) {} });
+  CA.addListener("appUrlOpen", e => { try { const u = guvenliKulisUrl(e && e.url); if (u) { try { sessionStorage.setItem("kulis_acilan", u); } catch (y) {} location.href = u; } } catch (x) {} });
   // Uygulama kapalıyken linkle açıldıysa (ör. e-posta giriş linki) o adrese git; aynı linki bir kez işle
-  CA.getLaunchUrl().then(r => { try { const u = r && r.url; if (u && new URL(u).hostname === "kulistr.com" && sessionStorage.getItem("kulis_acilan") !== u && location.href !== u) { sessionStorage.setItem("kulis_acilan", u); location.href = u; } } catch (x) {} }).catch(() => {});
+  CA.getLaunchUrl().then(r => { try { const u = guvenliKulisUrl(r && r.url); let once = ""; try { once = sessionStorage.getItem("kulis_acilan") || ""; } catch (y) {} if (u && once !== u && location.href !== u) { try { sessionStorage.setItem("kulis_acilan", u); } catch (y) {} location.href = u; } } catch (x) {} }).catch(() => {});
 } } catch (e) {}
 
 // /beta/ adresi ayrı test veritabanını kullanır; canlı kullanıcıların verisine dokunmaz
@@ -463,7 +465,7 @@ const KDB = {
       // Capacitor uygulaması: telefonun kendi bildirim sistemi (FCM, native anahtar)
       const M = window.Capacitor.Plugins.FirebaseMessaging;
       const p = await M.requestPermissions();
-      if (!p || p.receive !== "granted") throw new Error("bildirim izni verilmedi");
+      if (!p || p.receive !== "granted") { try { localStorage.setItem("kulis_push_red", "true"); } catch (e) {} throw new Error("bildirim izni verilmedi"); }
       const { token } = await M.getToken();
       if (!token) throw new Error("anahtar alınamadı");
       await setDoc(doc(db, "users", KDB.uid, "push", token), { ts: serverTimestamp(), ua: "kulis-app " + navigator.userAgent.slice(0, 140) });

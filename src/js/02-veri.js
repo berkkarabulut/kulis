@@ -1,6 +1,6 @@
 /* ============ VERİ ============ */
 // Capacitor uygulaması (Android/iPhone) içinde mi? ?src=cap ile açılır, oturum boyunca hatırlanır.
-const IS_CAP=(()=>{try{if(new URLSearchParams(location.search).get("src")==="cap")sessionStorage.setItem("kulis_cap","1");return sessionStorage.getItem("kulis_cap")==="1"||!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform())}catch(e){return false}})();
+const IS_CAP=(()=>{let nat=false,ss=false;try{nat=!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform())}catch(e){}try{if(new URLSearchParams(location.search).get("src")==="cap")sessionStorage.setItem("kulis_cap","1");ss=sessionStorage.getItem("kulis_cap")==="1"}catch(e){}return nat||ss})();
 const SIGNS=[["koc","Koç","♈",0],["boga","Boğa","♉",1],["ikizler","İkizler","♊",2],["yengec","Yengeç","♋",3],["aslan","Aslan","♌",0],["basak","Başak","♍",1],["terazi","Terazi","♎",2],["akrep","Akrep","♏",3],["yay","Yay","♐",0],["oglak","Oğlak","♑",1],["kova","Kova","♒",2],["balik","Balık","♓",3]].map(([k,n,g,e],i)=>({k,n,g:g+"︎",e,i}));
 const Z=Object.fromEntries(SIGNS.map(s=>[s.k,s]));
 const EL=["Ateş","Toprak","Hava","Su"];

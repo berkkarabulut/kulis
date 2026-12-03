@@ -8,7 +8,7 @@ function qCard(){
   return `<div class="qc qc-ince${ks?" qc-canli":""}"><small>${ks?`<span class="ks-nokta"></span>Kulis Saati · şu an herkes burada`:"Günün sorusu"}</small><b>${esc(q.t)}</b><div class="qc-f"><span>${n?`${n} cevap`:"İlk cevabı sen yaz"}</span>${n?`<button class="qc-see" data-cat="soru">Cevapları gör</button>`:""}<button class="btn sm" id="qcGo">Cevapla</button></div></div>`;
 }
 function dailyCard(){
-  const me=state.me;if(!me)return "";const r=daily(me.s);
+  const me=state.me;if(!me||!Z[me.s])return "";
   return `<button class="dh dh-ince" id="dhCard" style="--acc:${me.c||"#E8505B"}"><span class="dh-z">${Z[me.s].g}</span><span class="dh-t"><small>${Z[me.s].n} için bugün</small></span><span class="dh-sek">Günlük · Haftalık · Aylık</span><span class="dh-go">${IC.chev}</span></button>`;
 }
 function dots(n){return `<span class="dh-dots" aria-label="5 üzerinden ${n}">${[1,2,3,4,5].map(i=>`<i class="${i<=n?"on":""}"></i>`).join("")}</span>`}

@@ -6,7 +6,7 @@
 const BILDIRIM_SOR_ARA=3*864e5;
 function bildirimSorUygun(){
   if(!REMOTE||!state.me||!R.uid||!R.pushOk)return false;
-  if(IS_CAP){if(LS("kulis_push_on",false))return false}
+  if(IS_CAP){if(LS("kulis_push_on",false)||LS("kulis_push_red",false))return false}
   else{if(typeof Notification==="undefined"||Notification.permission!=="default")return false}
   if(LS("kulis_push_sor",0)>Date.now())return false;
   if(!popupHakki())return false;

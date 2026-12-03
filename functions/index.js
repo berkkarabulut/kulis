@@ -46,7 +46,7 @@ async function sendPush(uid, data, ttlSec) {
   const dead = [];
   res.responses.forEach((r, i) => {
     const c = r.error && r.error.code;
-    if (c === "messaging/registration-token-not-registered" || c === "messaging/invalid-registration-token" || c === "messaging/invalid-argument") dead.push(tokens[i]);
+    if (c === "messaging/registration-token-not-registered" || c === "messaging/invalid-registration-token") dead.push(tokens[i]);
   });
   await Promise.all(dead.map(t => db.doc(`users/${uid}/push/${t}`).delete().catch(() => {})));
   logger.info("push", { uid, tag: data.tag, sent: res.successCount, failed: res.failureCount });

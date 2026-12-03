@@ -5,3 +5,5 @@
 :root[data-theme="light"] .feat .it{box-shadow:none;background:none}
 :root[data-theme="light"] .brand-ic,:root[data-theme="light"] .wel-ic{box-shadow:0 6px 16px rgba(15,31,27,.18)}
 :root[data-theme="light"] .wel-hero::before{opacity:.6}
+/* Kulis Saati canlı şeridi: açık modda okunur pembe */
+:root[data-theme="light"] .qc-canli small{color:#C2335F}

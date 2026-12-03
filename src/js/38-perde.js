@@ -285,9 +285,10 @@ function remoteInit(){
     if(KDB.isLink()&&!IS_CAP&&/[?&]app=1(&|$)/.test(location.search)&&/Android/i.test(navigator.userAgent)&&!localStorage.getItem("kulis_mail")){
       // Link uygulamadan istendi ama telefonda tarayıcıda açıldı: girişi uygulamada tamamlat
       remoteLoading(false);
-      const hedef="intent://kulistr.com"+location.pathname+location.search+"#Intent;scheme=https;package=com.kulistr.app;end";
+      const hedef="intent://kulistr.com"+location.pathname+location.search+"#Intent;scheme=https;package=com.kulistr.app;S.browser_fallback_url="+encodeURIComponent("https://play.google.com/store/apps/details?id=com.kulistr.app")+";end";
       const d=document.createElement("div");d.className="uyg-ac";
-      d.innerHTML=`<div class="uyg-ac-kart"><div class="uyg-ac-k">K</div><h2>Girişi uygulamada tamamla</h2><p>Bu bağlantıyı Kulis uygulamasından istedin. Aşağıdaki butona bas, uygulama açılsın ve giriş orada tamamlansın.</p><a class="uyg-ac-btn" href="${hedef}">Kulis uygulamasında aç</a><button class="uyg-ac-ikinci" type="button">Tarayıcıda devam et</button></div>`;
+      d.innerHTML=`<div class="uyg-ac-kart"><img class="uyg-ac-k" src="icons/icon-192.png" width="64" height="64" alt="Kulis"><h2>Girişi uygulamada tamamla</h2><p>Bu bağlantıyı Kulis uygulamasından istedin. Aşağıdaki butona bas, uygulama açılsın ve giriş orada tamamlansın.</p><a class="uyg-ac-btn">Kulis uygulamasında aç</a><button class="uyg-ac-ikinci" type="button">Tarayıcıda devam et</button></div>`;
+      d.querySelector(".uyg-ac-btn").setAttribute("href",hedef);
       document.body.appendChild(d);
       await new Promise(r=>d.querySelector(".uyg-ac-ikinci").onclick=()=>r(true));
       d.remove();remoteLoading(true);
@@ -295,7 +296,7 @@ function remoteInit(){
     if(KDB.isLink()){
       let mail=localStorage.getItem("kulis_mail");
       if(!mail){remoteLoading(false);mail=prompt("Güvenlik için e-posta adresini tekrar yaz")||"";remoteLoading(true)}
-      try{const u=await KDB.finishLink(mail);await remoteAfterAuth(u,"email");return}catch(e){toast("Giriş bağlantısı geçersiz ya da süresi dolmuş. Tekrar dene.")}
+      try{const u=await KDB.finishLink(mail);await remoteAfterAuth(u,"email");return}catch(e){try{history.replaceState(null,"",location.pathname)}catch(x){}toast("Giriş bağlantısı geçersiz ya da süresi dolmuş. Tekrar dene.")}
     }
     let first=true;
     KDB.onAuth(u=>{if(!first)return;first=false;

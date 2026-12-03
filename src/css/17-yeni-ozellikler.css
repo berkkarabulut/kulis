@@ -378,8 +378,8 @@ button,a,input,textarea,select,label{touch-action:manipulation}
 /* E-posta giriş linki telefonda tarayıcıda açılınca: uygulamada aç */
 .uyg-ac{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;padding:24px;background:var(--sheet,#0B1220)}
 .uyg-ac-kart{max-width:360px;width:100%;text-align:center;color:var(--kagit,#fff)}
-.uyg-ac-k{width:64px;height:64px;margin:0 auto 18px;border-radius:18px;display:flex;align-items:center;justify-content:center;background:var(--nar,#FF8A65);color:var(--on-nar,#fff);font:italic 700 34px var(--display,serif)}
+.uyg-ac-k{display:block;width:64px;height:64px;margin:0 auto 18px;border-radius:18px;box-shadow:0 0 0 1px rgba(var(--kagit-rgb),.10),0 10px 24px rgba(0,0,0,.4)}
 .uyg-ac-kart h2{font:italic 600 26px/1.2 var(--display,serif);margin:0 0 10px}
 .uyg-ac-kart p{font:15px/1.5 var(--body,sans-serif);color:var(--soluk,#aab);margin:0 0 22px}
-.uyg-ac-btn{display:block;min-height:48px;line-height:48px;border-radius:14px;background:var(--nar,#FF8A65);color:var(--on-nar,#fff);font:600 16px var(--body,sans-serif);text-decoration:none}
+.uyg-ac-btn{display:flex;align-items:center;justify-content:center;min-height:48px;border-radius:14px;background:var(--nar,#FF8A65);color:var(--on-nar,#fff);font:600 16px var(--body,sans-serif);text-decoration:none}
 .uyg-ac-ikinci{margin-top:12px;min-height:44px;width:100%;border:0;background:none;color:var(--soluk,#aab);font:15px var(--body,sans-serif);text-decoration:underline;cursor:pointer}
