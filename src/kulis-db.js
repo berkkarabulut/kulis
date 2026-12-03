@@ -35,11 +35,17 @@ async function capGoogleCred() {
   if (!t) throw Object.assign(new Error("Google girişi iptal edildi"), { code: "auth/popup-closed-by-user" });
   return GoogleAuthProvider.credential(t);
 }
+const IS_CAP_DB = () => { try { return !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()); } catch (e) { return false; } };
 const capPush = () => { try { return !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform() && window.Capacitor.Plugins && window.Capacitor.Plugins.FirebaseMessaging); } catch (e) { return false; } };
 // Uygulamada bildirime dokununca ilgili sayfaya git
 try { if (capPush()) window.Capacitor.Plugins.FirebaseMessaging.addListener("notificationActionPerformed", e => { try { const l = e && e.notification && e.notification.data && e.notification.data.link; if (l && new URL(l).hostname === "kulistr.com") location.href = l; } catch (x) {} }); } catch (e) {}
 // Uygulamada kulistr.com linkleri (ör. e-postadaki giriş linki) uygulamanın içinde açılsın
-try { if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App) window.Capacitor.Plugins.App.addListener("appUrlOpen", e => { try { if (new URL(e.url).hostname === "kulistr.com") location.href = e.url; } catch (x) {} }); } catch (e) {}
+try { if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App) {
+  const CA = window.Capacitor.Plugins.App;
+  CA.addListener("appUrlOpen", e => { try { if (new URL(e.url).hostname === "kulistr.com") { sessionStorage.setItem("kulis_acilan", e.url); location.href = e.url; } } catch (x) {} });
+  // Uygulama kapalıyken linkle açıldıysa (ör. e-posta giriş linki) o adrese git; aynı linki bir kez işle
+  CA.getLaunchUrl().then(r => { try { const u = r && r.url; if (u && new URL(u).hostname === "kulistr.com" && sessionStorage.getItem("kulis_acilan") !== u && location.href !== u) { sessionStorage.setItem("kulis_acilan", u); location.href = u; } } catch (x) {} }).catch(() => {});
+} } catch (e) {}
 
 // /beta/ adresi ayrı test veritabanını kullanır; canlı kullanıcıların verisine dokunmaz
 const IS_TEST = /\/beta\//.test(location.pathname);
@@ -112,7 +118,8 @@ const KDB = {
   async anon() { return (await signInAnonymously(auth)).user; },
   get email() { return (auth.currentUser && auth.currentUser.email) || ""; },
   async sendLink(email) {
-    const url = location.origin + location.pathname;
+    // Uygulamadan istendiyse linke işaret koy: link telefonda tarayıcıda açılırsa "uygulamada aç" butonu çıksın
+    const url = location.origin + location.pathname + (IS_CAP_DB() ? "?app=1" : "");
     await sendSignInLinkToEmail(auth, email, { url, handleCodeInApp: true });
     localStorage.setItem("kulis_mail", email);
   },

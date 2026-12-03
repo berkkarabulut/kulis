@@ -282,6 +282,16 @@ function remoteInit(){
     const lsOturum=Object.keys(localStorage).some(k=>k.startsWith("firebase:authUser"));
     if(!R.started&&!R.onbErken&&!lsOturum&&!l.some(d=>d.name==="firebaseLocalStorageDb")){R.onbErken=true;remoteLoading(false);misafirBasla()}}).catch(()=>{})}catch(e){}
   const go=async()=>{
+    if(KDB.isLink()&&!IS_CAP&&/[?&]app=1(&|$)/.test(location.search)&&/Android/i.test(navigator.userAgent)&&!localStorage.getItem("kulis_mail")){
+      // Link uygulamadan istendi ama telefonda tarayıcıda açıldı: girişi uygulamada tamamlat
+      remoteLoading(false);
+      const hedef="intent://kulistr.com"+location.pathname+location.search+"#Intent;scheme=https;package=com.kulistr.app;end";
+      const d=document.createElement("div");d.className="uyg-ac";
+      d.innerHTML=`<div class="uyg-ac-kart"><div class="uyg-ac-k">K</div><h2>Girişi uygulamada tamamla</h2><p>Bu bağlantıyı Kulis uygulamasından istedin. Aşağıdaki butona bas, uygulama açılsın ve giriş orada tamamlansın.</p><a class="uyg-ac-btn" href="${hedef}">Kulis uygulamasında aç</a><button class="uyg-ac-ikinci" type="button">Tarayıcıda devam et</button></div>`;
+      document.body.appendChild(d);
+      await new Promise(r=>d.querySelector(".uyg-ac-ikinci").onclick=()=>r(true));
+      d.remove();remoteLoading(true);
+    }
     if(KDB.isLink()){
       let mail=localStorage.getItem("kulis_mail");
       if(!mail){remoteLoading(false);mail=prompt("Güvenlik için e-posta adresini tekrar yaz")||"";remoteLoading(true)}
