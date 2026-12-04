@@ -27,6 +27,8 @@ function popupKullan(){LSset("kulis_popup_gun",yerelGun())}
 const UYGULAMA={android:"yakinda",ios:"yakinda"};
 const UYG_IC='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M10.5 18.5h3"/></svg>';
 function uygHTML(baslik,metin){
+  // Uygulamanın içindeyken mağaza kartları ve "ana ekrana ekle" gereksiz: sadece başlık ve metin
+  if(typeof IS_CAP!=="undefined"&&IS_CAP)return `<div class="uyg"><b class="uyg-b">${baslik||"Çok yakında"}</b><p>${metin||"Bu özellik çok yakında açılıyor."}</p></div>`;
   const k=(ad,d)=>d==="yakinda"?`<div class="uyg-k"><span class="uyg-ki" aria-hidden="true">${UYG_IC}</span><span><b>${ad}</b><small>Çok yakında</small></span></div>`:`<a class="uyg-k" href="${d}" target="_blank" rel="noopener"><span class="uyg-ki" aria-hidden="true">${UYG_IC}</span><span><b>${ad}</b><small>Hemen indir</small></span></a>`;
   return `<div class="uyg"><b class="uyg-b">${baslik||"Kulis uygulamaları yolda"}</b><p>${metin||"Android ve iPhone uygulamaları çok yakında mağazalarda. O zamana kadar Kulis'i tarayıcından kullanabilir ya da ana ekranına ekleyip uygulama gibi açabilirsin."}</p>
   <div class="uyg-l">${k("Android",UYGULAMA.android)}${k("iPhone",UYGULAMA.ios)}</div>${isStandalone()?"":`<button class="btn line wide uyg-ekle" data-uygekle>Ana ekrana ekle</button>`}</div>`}

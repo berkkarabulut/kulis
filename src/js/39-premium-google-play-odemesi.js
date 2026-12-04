@@ -64,7 +64,7 @@ function showPremiumRemote(src){
    <div class="pr-kart" role="radiogroup" aria-label="Paket">${TIERS.map(x=>`<button class="pr-k" role="radio" aria-checked="${tier===x.k}" data-tier="${x.k}">
       <span class="pr-k-u"><b>${x.n}</b>${x.k==="ses"?`<i>Önerilen</i>`:""}<span class="pr-f">${fiyat(x.k)}</span></span>
       <span class="pr-k-l">${FARK[x.k].map(t=>`<span>${IC.chk}${t}</span>`).join("")}</span></button>`).join("")}</div>
-   ${web?`${uygHTML("Premium, uygulamalarla birlikte açılıyor","Kulis'in Android ve iPhone uygulamaları çok yakında mağazalarda. Premium'u oradan alabileceksin, aldığın üyelik aynı hesapla web'de de geçerli olacak. O zamana kadar itiraf, sohbet ve eşleşme ücretsiz.")}
+   ${web?`${IS_CAP?uygHTML("Premium çok yakında","Premium paketleri yakında burada açılacak. Açılış döneminde itiraf, sohbet ve eşleşme ücretsiz."):uygHTML("Premium, uygulamalarla birlikte açılıyor","Kulis'in Android ve iPhone uygulamaları çok yakında mağazalarda. Premium'u oradan alabileceksin, aldığın üyelik aynı hesapla web'de de geçerli olacak. O zamana kadar itiraf, sohbet ve eşleşme ücretsiz.")}
      <button class="btn line wide" id="buyX" style="margin-top:8px">Kapat</button>
      ${state.premUntil?`<p class="hint" style="text-align:center;margin-top:10px">Aboneliğini <a href="${ABONE_URL}" target="_blank" rel="noopener">Google Play > Abonelikler</a>'den istediğin zaman iptal edebilirsin.</p>`:""}`
     :`<button class="btn gold wide" id="buy" style="margin-top:12px">${T.n}, ${PER[1].toLocaleLowerCase("tr")} ${fiyat(tier)} ile abone ol</button>
