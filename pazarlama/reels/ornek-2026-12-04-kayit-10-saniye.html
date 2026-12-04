@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1080px;height:1920px;overflow:hidden;background:#07070C}
+body{font-family:"DM Sans",sans-serif;color:#F4EEE6;position:relative}
+.abs{position:absolute}
+#bg{inset:0;background:radial-gradient(55% 32% at 50% 22%,rgba(220,207,255,.08),transparent 70%),radial-gradient(60% 35% at 50% 85%,rgba(255,138,101,.06),transparent 70%)}
+.st{position:absolute;border-radius:50%;background:#F1E9FF}
+.h{left:110px;width:860px;font-family:"Crimson Text",serif;font-style:italic;font-weight:600;color:#F4EEE6;line-height:1.14}
+.h .c{color:#FF8A65}
+.sub{left:110px;width:860px;font-size:38px;line-height:1.35;color:rgba(244,238,230,.7)}
+#dots{left:110px;top:560px;display:flex;gap:18px}
+#dots i{width:22px;height:22px;border-radius:50%;border:2px solid rgba(255,138,101,.55);background:transparent}
+#win{left:110px;width:760px;top:620px;height:860px;overflow:hidden;-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 60px,#000 calc(100% - 60px),transparent 100%)}
+#feed{position:relative;padding-top:60px}
+.cd{margin-bottom:24px;padding:30px 34px;border-radius:30px;background:rgba(244,238,230,.06);border:1.5px solid rgba(244,238,230,.10)}
+.cd small{display:flex;align-items:center;gap:14px;font-size:27px;color:rgba(244,238,230,.5);font-weight:500;margin-bottom:14px}
+.cd small b{color:rgba(255,138,101,.9);font-weight:600}
+.cd small em{font-style:normal;margin-left:auto;font-size:25px;color:rgba(220,207,255,.6)}
+.cd p{font-family:"Crimson Text",serif;font-size:44px;line-height:1.22;color:#F4EEE6}
+#c6{position:relative}
+#c6 .bl{transition:none}
+#lock{position:absolute;left:50%;top:50%;width:96px;height:96px;margin:-48px 0 0 -48px;border-radius:50%;background:rgba(7,7,12,.75);border:2px solid rgba(255,138,101,.7);display:flex;align-items:center;justify-content:center}
+/* üyelik ekranı (sitedeki misafir duvarının birebir metinleri) */
+#ph{left:110px;top:540px;width:440px;height:900px;border-radius:56px;background:#0E1020;border:2px solid rgba(244,238,230,.14);overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.6)}
+#ph .sh{position:absolute;left:0;right:0;bottom:0;padding:34px 26px 38px;border-radius:34px 34px 0 0;background:#F4F1EA;color:#1B1E2B;text-align:center}
+#ph .sh .k{font-size:22px;font-weight:600;color:#6A6F80;margin-bottom:16px}
+#ph .sh h3{font-family:"Crimson Text",serif;font-size:46px;font-weight:600;line-height:1.1;margin-bottom:14px}
+#ph .sh p{font-size:22px;line-height:1.45;color:#4A4F60;margin-bottom:22px}
+#ph .sh .g{height:70px;border-radius:18px;background:#0F9D7A;color:#fff;font-weight:700;font-size:25px;display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:12px;position:relative}
+#ph .sh .e{height:64px;border-radius:18px;border:1.5px solid #CFCBC0;font-weight:600;font-size:23px;display:flex;align-items:center;justify-content:center;margin-bottom:14px}
+#ph .sh .n{font-size:19px;color:#8A8E9A}
+#ring{position:absolute;inset:-6px;border-radius:20px;border:3px solid rgba(255,138,101,.0)}
+#ph .blur{position:absolute;left:24px;right:24px;top:90px;filter:blur(6px);opacity:.55}
+#ph .blur div{height:120px;border-radius:22px;background:rgba(244,238,230,.08);margin-bottom:18px}
+#ph .nick{position:absolute;left:30px;right:30px;top:120px;opacity:0}
+#ph .nick label{display:block;font-size:26px;color:rgba(244,238,230,.55);margin-bottom:10px}
+#ph .nick .in{height:84px;border-radius:18px;border:2px solid #FF8A65;background:rgba(244,238,230,.05);display:flex;align-items:center;padding:0 22px;font-size:34px;color:#F4EEE6}
+#ph .nick .hint{margin-top:14px;font-size:23px;color:rgba(244,238,230,.5);line-height:1.4}
+#ph .in2{position:absolute;inset:0;opacity:0;padding:110px 24px}
+#ph .in2 .cd{padding:22px 24px;border-radius:22px;margin-bottom:16px}
+#ph .in2 .cd p{font-size:32px}
+#ph .in2 .cd small{font-size:21px;margin-bottom:8px}
+#sw{left:600px;top:540px;width:370px;text-align:left}
+#sw .t{font-size:104px;font-weight:700;letter-spacing:1px;font-variant-numeric:tabular-nums;color:#F4EEE6}
+#sw .t.ok{color:#FF8A65}
+#sw .l{font-size:28px;color:rgba(244,238,230,.5);margin-top:4px}
+.ck{left:600px;width:370px;display:flex;gap:18px;align-items:flex-start;opacity:0}
+.ck i{flex:0 0 46px;height:46px;border-radius:14px;border:2px solid rgba(255,138,101,.75);display:flex;align-items:center;justify-content:center}
+.ck i svg{width:28px;height:28px}
+.ck div b{display:block;font-size:34px;font-weight:700;line-height:1.2}
+.ck div span{display:block;font-size:28px;line-height:1.3;color:rgba(244,238,230,.6);margin-top:6px}
+#end{left:110px;width:860px;top:540px;text-align:center;opacity:0}
+#logo{width:160px;height:160px;border-radius:40px;overflow:hidden;margin:0 auto 46px;box-shadow:0 0 0 1px rgba(244,238,230,.1),0 18px 40px rgba(0,0,0,.5)}
+#logo img{width:100%;height:100%;display:block}
+#end h2{font-family:"Crimson Text",serif;font-style:italic;font-weight:600;font-size:80px;line-height:1.1;margin-bottom:46px}
+#end .bt{margin:0 auto;width:640px;height:104px;border-radius:30px;background:#FF8A65;color:#1A0E0A;font-size:40px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:16px}
+#end .kr{margin:34px auto 0;display:inline-flex;align-items:center;gap:14px;padding:14px 26px;border-radius:999px;border:1.5px solid rgba(255,214,120,.45);background:rgba(255,214,120,.08);font-size:30px;color:#FFE2A8;font-weight:600}
+#end .url{margin:44px auto 0;display:inline-block;padding:18px 40px;border-radius:999px;background:rgba(244,238,230,.08);border:1.5px solid rgba(244,238,230,.16);font-size:46px;font-weight:700}
+#end .url span{color:#FF8A65}
+</style></head><body>
+<div id="bg" class="abs"></div><div id="stars"></div>
+
+<div id="h1" class="abs h" style="top:350px;font-size:68px">Misafirken sadece <span class="c">beş itiraf</span> okuyabilirsin.</div>
+<div id="dots" class="abs"><i></i><i></i><i></i><i></i><i></i></div>
+<div id="win" class="abs"><div id="feed">
+ <div class="cd"><small><b>gecekusu</b> · Akrep <em>Örnek</em></small><p>Bütün gün aynı şarkıyı dinledim ve hâlâ sıkılmadım.</p></div>
+ <div class="cd"><small><b>mavi_balina</b> · Balık <em>Örnek</em></small><p>Mesajı yazdım, sildim, tekrar yazdım. Sonra hiç göndermedim.</p></div>
+ <div class="cd"><small><b>sessizsokak</b> · Yengeç <em>Örnek</em></small><p>Spor salonuna yazıldım, üç aydır sadece bir kere gittim.</p></div>
+ <div class="cd"><small><b>kuzeyyildizi</b> · Oğlak <em>Örnek</em></small><p>Kimse görmeden sokak kedisine mama bırakıyorum.</p></div>
+ <div class="cd"><small><b>gri_bulut</b> · Terazi <em>Örnek</em></small><p>İşten erken çıkıp sahile gittim, kimseye söylemedim.</p></div>
+ <div class="cd" id="c6"><div class="bl" id="c6b"><small><b>aydede</b> · Koç <em>Örnek</em></small><p>Bugün ilk kez birine “hayır” dedim ve dünya yıkılmadı.</p></div>
+  <div id="lock"><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#FF8A65" stroke-width="1.8" stroke-linecap="round"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path id="shk" d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></svg></div></div>
+</div></div>
+<div id="h2" class="abs h" style="top:350px;font-size:68px;opacity:0">Altıncısı kilitli.<br><span class="c">Okumak için üye ol.</span></div>
+
+<div id="h3" class="abs h" style="top:350px;font-size:66px;opacity:0">Üye olmak <span class="c">10 saniye</span> sürüyor.</div>
+<div id="ph" class="abs" style="opacity:0">
+ <div class="blur"><div></div><div></div><div></div></div>
+ <div class="nick"><div style="font-family:Crimson Text,serif;font-style:italic;font-size:44px;margin-bottom:34px">Profilini oluştur</div><label>Takma adın</label><div class="in">gecekusu</div><div class="hint">Herkes seni bu adla görür.</div></div>
+ <div class="in2"><div class="cd"><small><b>gecekusu</b> · Akrep</small><p>Hoş geldin.</p></div><div class="cd"><small><b>aydede</b> · Koç</small><p>Bugün ilk kez birine “hayır” dedim…</p></div><div class="cd"><small><b>mavi_balina</b> · Balık</small><p>Mesajı yazdım, sildim…</p></div></div>
+ <div class="sh" id="sheet"><div class="k">🔒 Diğer itiraflar üyelere açık</div><h3>Devam etmek için üye ol</h3><p>Herkes takma adla yazar, gerçek adın hiçbir yerde görünmez.</p><div class="g"><span id="ring"></span>Google ile devam et</div><div class="e">E-posta ile üye ol</div><div class="n">Adın ve e-postan gizli kalır, kimse görmez.</div></div>
+</div>
+<div id="sw" class="abs" style="opacity:0"><div class="t" id="swt">00:00</div><div class="l">Süre tutuyoruz</div></div>
+<div id="k1" class="abs ck" style="top:770px"><i><svg viewBox="0 0 24 24" fill="none" stroke="#FF8A65" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i><div><b>Google’a dokun.</b><span>Form yok, şifre yok.</span></div></div>
+<div id="k2" class="abs ck" style="top:910px"><i><svg viewBox="0 0 24 24" fill="none" stroke="#FF8A65" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i><div><b>Takma adını seç.</b><span>Gerçek adın ve e-postan kimseye görünmez.</span></div></div>
+<div id="k3" class="abs ck" style="top:1090px;width:250px"><i><svg viewBox="0 0 24 24" fill="none" stroke="#FF8A65" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i><div><b>İçeridesin.</b><span>Şu an her şey ücretsiz.</span></div></div>
+
+<div id="h4" class="abs h" style="top:350px;font-size:68px;opacity:0">Altıncı itiraf<br><span class="c">artık senin.</span></div>
+
+<div id="end" class="abs"><div id="logo"><img src="logo.svg"></div><h2>10 saniyede<br>aramıza katıl.</h2><div class="bt">Google ile üye ol</div><div class="kr">👑 İlk üyelere Kurucu üye rozeti</div><br><div class="url">kulistr<span>.</span>com</div></div>
+<script>
+const $=i=>document.getElementById(i);
+const cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),pr=(t,a,b)=>cl((t-a)/(b-a));
+const ease=x=>x<.5?2*x*x:1-Math.pow(-2*x+2,2)/2;
+let sd=5;const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647;
+const S=[];for(let i=0;i<70;i++){const d=document.createElement('div');d.className='st';const r=1+rnd()*2.2;d.style.width=d.style.height=r+'px';$('stars').appendChild(d);S.push({d,x:rnd()*1080,y:rnd()*1920,a:.12+rnd()*.4,p:rnd()*6,v:3+rnd()*8})}
+const C=[...document.querySelectorAll('#feed .cd')];
+const op=(id,v)=>$(id).style.opacity=v;
+window.frame=function(t){
+  S.forEach(s=>{s.d.style.left=s.x+'px';s.d.style.top=((s.y-s.v*t)%1920+1920)%1920+'px';s.d.style.opacity=s.a*(.7+.3*Math.sin(t*.8+s.p))});
+  // SAHNE 1-2: akış (0-14.5)
+  const A=1-pr(t,13.6,14.6);
+  op('h1',pr(t,.2,1.2)*(1-pr(t,9.6,10.4)));
+  op('h2',pr(t,10.4,11.4)*A);
+  op('dots',pr(t,.6,1.4)*A);
+  const dl=[...$('dots').children];dl.forEach((d,i)=>{const on=pr(t,1.6+i*1.5,2.2+i*1.5);d.style.background=`rgba(255,138,101,${.9*on})`});
+  op('win',pr(t,.5,1.6)*A);
+  C.forEach((c,i)=>{if(i<5){const a=ease(pr(t,1.2+i*1.5,2.4+i*1.5));c.style.opacity=a;c.style.transform=`translateY(${(1-a)*28}px)`}});
+  const a6=ease(pr(t,8.8,10.0));C[5].style.opacity=a6;C[5].style.transform=`translateY(${(1-a6)*28}px)`;
+  $('c6b').style.filter='blur(14px)';op('lock',a6);
+  const fh=$('feed').scrollHeight,wh=860;
+  $('feed').style.transform=`translateY(${-Math.max(0,fh-wh+20)*ease(pr(t,4.5,10.5))-260*ease(pr(t,26.4,28.0))}px)`;
+  // SAHNE 3: 10 saniye (14.6-26)
+  const B=pr(t,14.6,15.8)*(1-pr(t,25.4,26.4));
+  op('h3',B);op('ph',B);op('sw',B);
+  $('ph').style.transform=`translateY(${(1-ease(pr(t,14.6,16.0)))*40}px)`;
+  const T0=16.2,T1=24.2;const sec=Math.min(10,Math.max(0,(t-T0)/(T1-T0)*10));
+  $('swt').textContent='00:'+String(Math.floor(sec)).padStart(2,'0');$('swt').classList.toggle('ok',sec>=10);
+  // ekran içi adımlar
+  const g=pr(t,16.6,17.6)*(1-pr(t,18.6,19.2));$('ring').style.borderColor=`rgba(255,138,101,${.9*g})`;
+  const sheetOut=ease(pr(t,18.8,19.8));$('sheet').style.transform=`translateY(${sheetOut*110}%)`;
+  document.querySelector('#ph .nick').style.opacity=pr(t,19.6,20.4)*(1-pr(t,22.4,23.0));
+  document.querySelector('#ph .blur').style.opacity=.55*(1-pr(t,19.0,19.8));
+  document.querySelector('#ph .in2').style.opacity=pr(t,23.0,23.9);
+  [['k1',17.4],['k2',20.6],['k3',23.6]].forEach(([id,s])=>{const a=ease(pr(t,s,s+1.0));$(id).style.opacity=a*B;$(id).style.transform=`translateY(${(1-a)*18}px)`});
+  // SAHNE 4: kilit açılır (26.2-31)
+  const D=pr(t,26.2,27.2)*(1-pr(t,30.6,31.4));
+  op('h4',D);
+  if(t>=26){op('win',D);op('dots',0);C.forEach((c,i)=>{c.style.opacity=i==5?1:.25});
+    const u=ease(pr(t,27.0,28.8));$('c6b').style.filter=`blur(${14*(1-u)}px)`;op('lock',1-u);
+    $('shk').setAttribute('d',u>0?'M8 10.5V8a4 4 0 0 1 8 0':'M8 10.5V8a4 4 0 0 1 8 0v2.5');}
+  // SAHNE 5: kapanış (31.4-38)
+  op('end',ease(pr(t,31.6,32.8)));
+};
+window.frame(0);
+</script></body></html>
