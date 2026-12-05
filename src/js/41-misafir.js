@@ -43,6 +43,7 @@ function misafirKayit(google){
   msfSay("kayitAc");
   if(google&&IN_WEBVIEW){tarayiciyaGec("misafir");return}
   startOnb();
+  if(!google){ob.provider="email";ob.codeSent=false;ob.kod="";drawOnb();try{track("kayit_eposta_ac",{wv:IN_WEBVIEW?WV_APP:""})}catch(e){}}
   if(!$("#msfGeri")){const b=document.createElement("button");b.id="msfGeri";b.className="ib";b.setAttribute("aria-label","Kapat, itiraflara dön");b.innerHTML=IC.close;
     b.onclick=()=>{$("#onb").hidden=true;b.remove();render()};$("#onb").appendChild(b)}
   if(google){const g=$('#onb [data-prov="google"]');if(g)g.click()}
@@ -56,9 +57,11 @@ function misafirDuvar(neden){
   g.innerHTML=`<div class="msf-kart"><button class="ib msf-x" aria-label="Kapat">${IC.close}</button>
     <div class="msf-tease" aria-hidden="true"><i></i><i></i><i></i><span>🔒 Diğer itiraflar üyelere açık</span></div>
     <h2 id="msfB">${baslik}</h2>
-    <p>Google ile <b>10 saniyede</b> üye ol, hepsini oku, tepki ver, sana uyan kişilerle eşleş. Herkes takma adla yazar, gerçek adın hiçbir yerde görünmez.</p>
+    ${IN_WEBVIEW?`<p>E-postanla <b>30 saniyede</b> üye ol, hepsini oku, tepki ver, sana uyan kişilerle eşleş. Herkes takma adla yazar, gerçek adın hiçbir yerde görünmez.</p>
+    <button class="btn wide" data-msf="kayit">E-posta ile üye ol</button>
+    <button class="btn line wide" data-msf="google">Google ile (tarayıcıda açılır)</button>`:`<p>Google ile <b>10 saniyede</b> üye ol, hepsini oku, tepki ver, sana uyan kişilerle eşleş. Herkes takma adla yazar, gerçek adın hiçbir yerde görünmez.</p>
     <button class="btn wide" data-msf="google">Google ile devam et</button>
-    <button class="btn line wide" data-msf="kayit">E-posta ile üye ol</button>
+    <button class="btn line wide" data-msf="kayit">E-posta ile üye ol</button>`}
     <small>Adın ve e-postan gizli kalır, kimse görmez.</small></div>`;
   document.body.appendChild(g);
   g.onclick=e=>{const b=e.target.closest("[data-msf]");if(b){misafirKayit(b.dataset.msf==="google");return}
@@ -74,12 +77,12 @@ if(REMOTE){
     vA0();
     if(!MSF.on)return;
     view.insertAdjacentHTML("afterbegin",`<div class="msf-ust"><b>Kulis'te bugün en çok konuşulanlar</b><span>Üye olmadan ilk 5 itirafı okuyabilirsin.</span></div>`);
-    if(IN_WEBVIEW)view.insertAdjacentHTML("afterbegin",`<div class="msf-tg"><span>📱 <b>${esc(WV_APP)} içindesin.</b> Üye olmak için tarayıcıda aç, kaldığın yerden devam et.</span><button class="btn sm" data-tg>Tarayıcıda aç</button></div>`);
+    if(IN_WEBVIEW)view.insertAdjacentHTML("afterbegin",`<div class="msf-tg"><span>📱 <b>${esc(WV_APP)} içindesin.</b> E-postanla buradan üye olabilir ya da tarayıcıda açabilirsin.</span><button class="btn sm" data-tg>Tarayıcıda aç</button></div>`);
     view.querySelectorAll("[data-tg]").forEach(b=>b.onclick=()=>tarayiciyaGec("serit"));
     if(MSF.tgAc){MSF.tgAc=false;setTimeout(()=>{if(MSF.on&&!state.me)misafirKayit()},700)}
     view.insertAdjacentHTML("beforeend",`<div class="msf-son" id="msfSon"><div class="msf-hayal" aria-hidden="true"><i></i><i></i><i></i></div>
       <div class="msf-son-in"><b>Devamı üyelere açık</b><p>Bütün itirafları görmek, tepki vermek ve yorum yazmak için üye ol. 30 saniye sürer.</p>
-      <button class="btn wide" data-msf-ac="google">Google ile devam et</button><button class="btn line wide" data-msf-ac="kayit">E-posta ile üye ol</button></div></div>`);
+      ${IN_WEBVIEW?`<button class="btn wide" data-msf-ac="kayit">E-posta ile üye ol</button><button class="btn line wide" data-msf-ac="google">Google ile (tarayıcıda açılır)</button>`:`<button class="btn wide" data-msf-ac="google">Google ile devam et</button><button class="btn line wide" data-msf-ac="kayit">E-posta ile üye ol</button>`}</div></div>`);
     view.querySelectorAll("[data-msf-ac]").forEach(b=>b.onclick=()=>misafirKayit(b.dataset.msfAc==="google"));
     // 5. itirafın sonuna kaydırarak gelince üyelik penceresi bir kez kendiliğinden açılır (sayfa açılır açılmaz değil)
     if(!MSF.kaydirma){MSF.kaydirma=()=>{if(!MSF.on||MSF.gozuktu||scrollY<80)return;const s=$("#msfSon");if(!s)return;

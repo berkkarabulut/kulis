@@ -203,12 +203,15 @@ function showWebviewHelp(){
   const menu=IS_IPHONE?"sağ üstteki <b>•••</b> düğmesine":"sağ üstteki <b>⋮</b> düğmesine";
   const secim=IS_IPHONE?(WV_APP==="Instagram"?"<b>Harici tarayıcıda aç</b>":"<b>Tarayıcıda aç</b> ya da <b>Safari'de aç</b>"):"<b>Tarayıcıda aç</b> ya da <b>Chrome'da aç</b>";
   const g=document.createElement("div");g.className="cf-scrim wv-yardim";g.setAttribute("role","dialog");g.setAttribute("aria-modal","true");
-  g.innerHTML=`<div class="cf"><h2>Tarayıcıda devam et</h2><p class="muted" style="font-size:14px;margin:6px 0 12px">Kulis şu an ${esc(WV_APP)}'ın kendi penceresinde açık. Google bu pencerelerde girişe izin vermiyor, gerçek tarayıcıda 2 saniyede üye olursun.</p>
+  g.innerHTML=`<div class="cf"><h2>Tarayıcıda devam et</h2><p class="muted" style="font-size:14px;margin:6px 0 12px">Kulis şu an ${esc(WV_APP)}'ın kendi penceresinde açık. Google bu pencerelerde girişe izin vermiyor. En kolayı: <b>e-postanla burada hemen üye ol.</b></p>
+    <div style="display:grid;gap:8px;margin:4px 0 14px"><button class="btn wide" id="wvE">E-posta ile hemen üye ol</button></div>
+    <p class="muted" style="font-size:13px;margin:0 0 6px">Google ile girmek istersen:</p>
     <ol class="wv-adim"><li>${menu} dokun</li><li>${secim} seç</li><li>Açılan sayfada <b>Google ile devam et</b></li></ol>
-    <div style="display:grid;gap:8px;margin-top:14px"><button class="btn wide" id="wvT">Tekrar dene: tarayıcıda aç</button><button class="btn line wide" id="wvC">Linki kopyala</button><button class="dice" id="wvX" style="margin:2px auto 0;display:flex">Kapat</button></div></div>`;
+    <div style="display:grid;gap:8px;margin-top:14px"><button class="btn line wide" id="wvT">Tarayıcıda açmayı tekrar dene</button><button class="btn line wide" id="wvC">Linki kopyala</button><button class="dice" id="wvX" style="margin:2px auto 0;display:flex">Kapat</button></div></div>`;
   document.body.appendChild(g);
   g.onclick=e=>{if(e.target===g)g.remove()};
   g.querySelector("#wvX").onclick=()=>g.remove();
+  g.querySelector("#wvE").onclick=()=>{g.remove();try{track("wv_eposta")}catch(e){}if(typeof MSF!=="undefined"&&MSF.on&&typeof misafirKayit==="function"){misafirKayit(false)}else{$("#onb").hidden=false;ob.provider="email";ob.codeSent=false;ob.kod="";drawOnb()}};
   g.querySelector("#wvT").onclick=()=>{g.remove();tarayiciyaGec("tekrar")};
   g.querySelector("#wvC").onclick=async()=>{const l=tarayiciUrl().href;try{await navigator.clipboard.writeText(l);toast("Link kopyalandı, tarayıcına yapıştır")}catch(e){toast("kulistr.com")}};
 }
