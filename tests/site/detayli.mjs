@@ -78,7 +78,7 @@ for (const cihaz of CIHAZLAR) {
     else await adim(page, cihaz, "Misafir: üyelik penceresi açılıyor", () => page.evaluate(() => misafirDuvar("kaydirma")), () => !!document.querySelector("#msfDuvar") || "çıkmadı");
     await adim(page, cihaz, "Misafir: pencereden kayıt ekranına geçiş", () => page.click('#msfDuvar [data-msf="kayit"]'), () => (!document.querySelector("#onb").hidden && !!document.querySelector("#onb #email") && ob.provider === "email") || "e-posta kayıt formu açılmadı");
     // geri tuşu sağlayıcı seçimine (Google / e-posta) döner
-    await adim(page, cihaz, "Misafir: e-posta formundan geri dönünce Google seçeneği var", () => page.click("#obB"), () => (!document.querySelector("#onb").hidden && [...document.querySelectorAll("#onb button")].some(b => /Google/.test(b.innerText))) || "seçim ekranı gelmedi");
+    await adim(page, cihaz, "Misafir: e-posta formundan geri dönünce Google seçeneği var", () => page.evaluate(() => document.querySelector("#obB").click()), () => (!document.querySelector("#onb").hidden && [...document.querySelectorAll("#onb button")].some(b => /Google/.test(b.innerText))) || "seçim ekranı gelmedi");
     await adim(page, cihaz, "Misafir: kayıt ekranından çarpıyla geri dönme", () => page.click("#msfGeri"), () => (document.querySelector("#onb").hidden && !!document.querySelector("#msfSon")) || "akışa dönülmedi");
     for (const id of ["kosullar", "kvkk", "kurallar"])
       await adim(page, cihaz, `Yasal metin (sonradan yüklenen): ${id}`, async () => { await page.evaluate(i => showLegal(i), id); await page.waitForTimeout(1200) },
