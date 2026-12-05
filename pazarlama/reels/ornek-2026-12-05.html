@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8">
+<!-- Kulis Reels 5 Aralık 2026: "Adın sende kalır" (takma ad). Format: isim kartı + görünür/görünmez kartları. Sakin: fade, yavaş kayma, daktilo. -->
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1080px;height:1920px;overflow:hidden;background:#07070C}
+body{font-family:"DM Sans",sans-serif;color:#F4EEE6;position:relative}
+.abs{position:absolute}
+#bg{inset:0;background:radial-gradient(55% 30% at 50% 24%,rgba(220,207,255,.09),transparent 70%),radial-gradient(60% 35% at 50% 82%,rgba(255,138,101,.07),transparent 70%)}
+.st{position:absolute;border-radius:50%;background:#F1E9FF}
+.h{left:110px;width:860px;font-family:"Crimson Text",serif;font-style:italic;font-weight:600;color:#F4EEE6;line-height:1.12;opacity:0}
+.c{color:#FF8A65}.l{color:#DCCFFF}
+.sub{left:110px;width:860px;font-size:44px;line-height:1.35;color:rgba(244,238,230,.72);opacity:0}
+.cur{display:inline-block;width:5px;height:.9em;margin-left:6px;background:#FF8A65;vertical-align:-0.08em;border-radius:2px}
+/* isim kartı */
+#tag{left:110px;top:760px;width:740px;height:520px;border-radius:44px;overflow:hidden;background:#12131F;border:2px solid rgba(244,238,230,.12);box-shadow:0 30px 80px rgba(0,0,0,.55);opacity:0}
+#tag .top{height:150px;background:linear-gradient(135deg,#FF8A65,#F4A58A);display:flex;flex-direction:column;justify-content:center;padding:0 48px;color:#1A0E0A}
+#tag .top b{font-family:"Crimson Text",serif;font-style:italic;font-size:64px;font-weight:600;line-height:1}
+#tag .top span{font-size:30px;font-weight:600;opacity:.75;margin-top:6px}
+#tag .bd{position:relative;padding:40px 48px}
+#tag .lb{font-size:26px;letter-spacing:2px;color:rgba(244,238,230,.45);font-weight:600;margin-bottom:10px}
+#rn{position:relative;display:inline-block;font-family:"Crimson Text",serif;font-size:76px;line-height:1.05;color:#F4EEE6;min-height:80px}
+#strike{position:absolute;left:0;top:52%;height:4px;border-radius:2px;background:#FF8A65;width:0}
+#nk{margin-top:30px;opacity:0}
+#nkn{font-family:"Crimson Text",serif;font-style:italic;font-weight:600;font-size:92px;line-height:1;color:#FF8A65}
+#cap1{left:110px;width:740px;top:1320px;font-size:42px;line-height:1.35;color:rgba(244,238,230,.78);opacity:0}
+/* görünür / görünmez */
+.bx{left:110px;width:740px;border-radius:36px;padding:38px 44px;opacity:0}
+#bxA{top:600px;background:rgba(255,138,101,.08);border:2px solid rgba(255,138,101,.35)}
+#bxB{top:1010px;background:rgba(220,207,255,.07);border:2px solid rgba(220,207,255,.30)}
+.bx h4{display:flex;align-items:center;gap:16px;font-size:34px;font-weight:700;margin-bottom:22px}
+.bx h4 svg{width:44px;height:44px}
+.it{display:flex;align-items:center;gap:20px;font-size:44px;font-weight:500;margin-top:18px;opacity:0}
+.it i{flex:0 0 16px;height:16px;border-radius:50%}
+#bxA .it i{background:#FF8A65}#bxB .it i{background:#DCCFFF}
+/* örnek itiraf */
+#card{left:110px;top:640px;width:740px;padding:40px 44px 48px;border-radius:36px;background:rgba(244,238,230,.06);border:1.5px solid rgba(244,238,230,.12);opacity:0}
+#card .hd{display:flex;align-items:center;gap:18px;margin-bottom:24px}
+#card .av{width:64px;height:64px;border-radius:50%;background:linear-gradient(135deg,#FF8A65,#DCCFFF)}
+#card .nm{font-size:34px;font-weight:700;color:#FF8A65}
+#card .tg{margin-left:auto;font-size:24px;color:rgba(220,207,255,.75);border:1.5px solid rgba(220,207,255,.35);padding:6px 16px;border-radius:999px}
+#ct{font-family:"Crimson Text",serif;font-size:56px;line-height:1.2;min-height:268px}
+#cap2{left:110px;width:740px;top:1130px;font-size:42px;line-height:1.35;color:rgba(244,238,230,.78);opacity:0}
+/* kapanış */
+#end{left:110px;width:860px;top:500px;text-align:center;opacity:0}
+#logo{width:170px;height:170px;border-radius:42px;overflow:hidden;margin:0 auto 44px;box-shadow:0 0 0 1px rgba(244,238,230,.1),0 18px 40px rgba(0,0,0,.5)}
+#logo img{width:100%;height:100%;display:block}
+#end h2{font-family:"Crimson Text",serif;font-style:italic;font-weight:600;font-size:82px;line-height:1.1;margin-bottom:40px}
+#end .kr{display:inline-flex;align-items:center;gap:14px;padding:14px 28px;border-radius:999px;border:1.5px solid rgba(255,214,120,.45);background:rgba(255,214,120,.08);font-size:32px;color:#FFE2A8;font-weight:600}
+#end .url{margin:40px auto 0;display:inline-block;padding:20px 46px;border-radius:999px;background:rgba(244,238,230,.08);border:1.5px solid rgba(244,238,230,.18);font-size:50px;font-weight:700}
+#end .url span{color:#FF8A65}
+#end .fr{margin-top:34px;font-size:40px;color:rgba(244,238,230,.75)}
+</style></head><body>
+<div id="bg" class="abs"></div><div id="stars"></div>
+
+<!-- SAHNE 1-2 -->
+<div id="h1" class="abs h" style="top:360px;font-size:92px"></div>
+<div id="s1" class="abs sub" style="top:600px">Sadece ne düşündüğünü.</div>
+<div id="h2" class="abs h" style="top:380px;font-size:92px">Adın <span class="c">sende</span> kalır.</div>
+<div id="s2" class="abs sub" style="top:520px">Kayıt olurken yazarsın, diğer üyelere gösterilmez.</div>
+<div id="tag" class="abs">
+ <div class="top"><b>Merhaba,</b><span>Benim adım</span></div>
+ <div class="bd">
+  <div class="lb">GERÇEK ADIN</div>
+  <div id="rn"><span id="rnt"></span><div id="strike"></div></div>
+  <div id="nk"><div class="lb">TAKMA ADIN</div><div id="nkn"></div></div>
+ </div>
+</div>
+<div id="cap1" class="abs">Diğer üyeler seni <span class="c">takma adınla</span> tanır.</div>
+
+<!-- SAHNE 3 -->
+<div id="h3" class="abs h" style="top:380px;font-size:84px">Peki kim <span class="c">neyi</span> görür?</div>
+<div id="bxA" class="abs bx">
+ <h4><svg viewBox="0 0 24 24" fill="none" stroke="#FF8A65" stroke-width="1.8" stroke-linecap="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>Diğer üyelerin gördüğü</h4>
+ <div class="it"><i></i>Takma adın</div>
+ <div class="it"><i></i>Paylaştığın itiraflar</div>
+</div>
+<div id="bxB" class="abs bx">
+ <h4><svg viewBox="0 0 24 24" fill="none" stroke="#DCCFFF" stroke-width="1.8" stroke-linecap="round"><path d="M2 12s3.6-7 10-7c2 0 3.8.7 5.3 1.7M22 12s-3.6 7-10 7c-2 0-3.8-.7-5.3-1.7"/><path d="M3 3l18 18"/></svg>Diğer üyelerin görmediği</h4>
+ <div class="it"><i></i>Adın ve soyadın</div>
+ <div class="it"><i></i>E-posta adresin</div>
+</div>
+
+<!-- SAHNE 4 -->
+<div id="h4" class="abs h" style="top:380px;font-size:92px">İçinden geçeni <span class="c">yaz.</span></div>
+<div id="card" class="abs">
+ <div class="hd"><div class="av"></div><div class="nm">Gecekuşu</div><div class="tg">Örnek itiraf</div></div>
+ <div id="ct"></div>
+</div>
+<div id="cap2" class="abs">Altında adın değil, <span class="c">takma adın</span> olur.</div>
+
+<!-- SAHNE 5 -->
+<div id="end" class="abs">
+ <div id="logo"><img src="logo.svg"></div>
+ <h2>Takma adını seç,<br><span class="c">aramıza katıl.</span></h2>
+ <div class="kr">★ İlk üyelere Kurucu üye rozeti</div><br>
+ <div class="url">kulistr<span>.com</span></div>
+ <div class="fr">Şimdilik her şey ücretsiz.</div>
+</div>
+
+<script>
+const $=i=>document.getElementById(i);
+const cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),pr=(t,a,b)=>cl((t-a)/(b-a));
+const ease=x=>x<.5?2*x*x:1-Math.pow(-2*x+2,2)/2;
+let sd=7;const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647;
+const S=[];for(let i=0;i<70;i++){const d=document.createElement('div');d.className='st';const r=1+rnd()*2.2;d.style.width=d.style.height=r+'px';$('stars').appendChild(d);S.push({d,x:rnd()*1080,y:rnd()*1920,a:.12+rnd()*.4,p:rnd()*6,v:3+rnd()*8})}
+const op=(id,v)=>$(id).style.opacity=v;
+// daktilo: segmentler [metin, sınıf]
+function typed(el,segs,t,a,b,cursor){
+  const tot=segs.reduce((s,x)=>s+[...x[0]].length,0);let n=Math.floor(tot*pr(t,a,b)+1e-6),h='';
+  for(const [s,c] of segs){const ch=[...s];const k=Math.min(n,ch.length);n-=k;const part=ch.slice(0,k).join('');if(part)h+=c?`<span class="${c}">${part}</span>`:part;}
+  if(cursor&&t>=a-0.3&&t<b+0.8)h+=`<span class="cur" style="opacity:${.55+.45*Math.cos(t*4)}"></span>`;
+  el.innerHTML=h;
+}
+const slide=(id,a)=>{$(id).style.transform=`translateY(${(1-a)*24}px)`};
+window.frame=function(t){
+  S.forEach(s=>{s.d.style.left=s.x+'px';s.d.style.top=((s.y-s.v*t)%1920+1920)%1920+'px';s.d.style.opacity=s.a*(.7+.3*Math.sin(t*.8+s.p))});
+  // SAHNE 1 (0-7.2): kanca
+  const o1=1-pr(t,6.6,7.3);
+  op('h1',o1);typed($('h1'),[['Burada adını ',''],['kimse','c'],[' bilmeyecek.','']],t,0.2,2.6,true);
+  const s1=ease(pr(t,3.0,4.0));op('s1',s1*o1);slide('s1',s1);
+  // isim kartı (4.4-15.6)
+  const tg=ease(pr(t,4.4,5.6))*(1-pr(t,15.2,16.0));op('tag',tg);$('tag').style.transform=`translateY(${(1-ease(pr(t,4.4,5.6)))*30}px)`;
+  typed($('rnt'),[['Ayşe Yılmaz','']],t,5.4,6.6,false);
+  $('strike').style.width=(100*ease(pr(t,9.4,10.6)))+'%';
+  $('rnt').style.opacity=1-.7*pr(t,9.6,10.8);
+  op('nk',pr(t,10.8,11.4));typed($('nkn'),[['Gecekuşu','']],t,11.2,12.4,false);
+  // SAHNE 2 (7.3-16): başlık değişir
+  const o2=ease(pr(t,7.4,8.4))*(1-pr(t,15.2,16.0));op('h2',o2);
+  const s2=ease(pr(t,8.0,9.0));op('s2',s2*(1-pr(t,15.2,16.0)));slide('s2',s2);
+  const c1=ease(pr(t,12.8,13.8));op('cap1',c1*(1-pr(t,15.2,16.0)));slide('cap1',c1);
+  // SAHNE 3 (16-24.4): kim neyi görür
+  const o3=1-pr(t,23.6,24.4);
+  op('h3',ease(pr(t,16.2,17.2))*o3);
+  const a=ease(pr(t,17.0,18.0)),b=ease(pr(t,19.6,20.6));
+  op('bxA',a*o3);slide('bxA',a);op('bxB',b*o3);slide('bxB',b);
+  [...$('bxA').querySelectorAll('.it')].forEach((e,i)=>{const v=ease(pr(t,17.8+i*.8,18.6+i*.8));e.style.opacity=v;e.style.transform=`translateX(${(1-v)*-16}px)`});
+  [...$('bxB').querySelectorAll('.it')].forEach((e,i)=>{const v=ease(pr(t,20.4+i*.8,21.2+i*.8));e.style.opacity=v;e.style.transform=`translateX(${(1-v)*-16}px)`});
+  // SAHNE 4 (24.4-31.2): örnek itiraf
+  const o4=1-pr(t,30.4,31.2);
+  op('h4',ease(pr(t,24.6,25.6))*o4);
+  const cd=ease(pr(t,25.0,26.0));op('card',cd*o4);slide('card',cd);
+  typed($('ct'),[['Her sabah aynı kafede aynı şarkıyı çalmalarını rica ediyorum. Sebebini kimse bilmiyor.','']],t,25.8,29.0,true);
+  const c2=ease(pr(t,28.8,29.8));op('cap2',c2*o4);slide('cap2',c2);
+  // SAHNE 5 (31.2-38): kapanış
+  const e=ease(pr(t,31.4,32.8));op('end',e);$('end').style.transform=`translateY(${(1-e)*24}px)`;
+};
+window.frame(0);
+</script></body></html>
