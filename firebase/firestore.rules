@@ -172,9 +172,10 @@ service cloud.firestore {
       match /settings/{d} {
         allow read: if signedIn();
         allow create, update: if isMe(uid) && d == 'main'
-          && request.resource.data.keys().hasOnly(['n','quiet','qFrom','qTo','callVoice','callVideo','dm','okundu','yaziyor','songor','seo','iz','soru','mail','mailHaber','updatedAt'])
+          && request.resource.data.keys().hasOnly(['n','quiet','qFrom','qTo','callVoice','callVideo','dm','okundu','yaziyor','songor','seo','iz','soru','mail','mailHaber','onizlemeGizle','updatedAt'])
           && (!('mail' in request.resource.data) || request.resource.data.mail is bool)
           && (!('mailHaber' in request.resource.data) || request.resource.data.mailHaber is bool)
+          && (!('onizlemeGizle' in request.resource.data) || request.resource.data.onizlemeGizle is bool)
           && (!('seo' in request.resource.data) || request.resource.data.seo is bool)
           && (!('songor' in request.resource.data) || request.resource.data.songor is bool)
           && (!('iz' in request.resource.data) || request.resource.data.iz is bool)

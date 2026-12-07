@@ -407,7 +407,10 @@ exports.bildirimTelefona = onDocumentCreated("users/{uid}/notifs/{nid}", async (
     const f = await db.doc(`users/${n.from}`).get().catch(() => null);
     if (f && f.exists && f.data().n) who = f.data().n;
   }
-  await sendPush(uid, { title: TITLES[n.type] || "Kulis", body: `${who} ${n.text || ""}`.slice(0, 180), link, tag: n.type || "kulis" });
+  // "Bildirimde mesaj içeriğini gizle" açıksa telefona sadece "sana mesaj gönderdi" gider (uygulama içinde içerik görünür)
+  let metin = String(n.text || "");
+  if (st.onizlemeGizle === true && (n.type === "dm" || n.type === "req")) metin = n.type === "req" ? "sana mesaj isteği gönderdi" : "sana yeni mesaj gönderdi";
+  await sendPush(uid, { title: TITLES[n.type] || "Kulis", body: `${who} ${metin}`.slice(0, 180), link, tag: n.type || "kulis" });
 });
 
 // ---------------- Gelen arama bildirimi ----------------

@@ -35,7 +35,7 @@ function drawChat(){
   t.onkeydown=e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();$("#mGo").click()}};
   $("#mGo").onclick=()=>{const v=t.value.trim();if(!v)return;track("mesaj");const mc=modCheck(v,"mesaj");if(mc){$("#mWarn").innerHTML=`<p class="warn">${mc}</p>`;return}const bad=contactBlock(v);
     if(bad){$("#mWarn").innerHTML=`<p class="warn">Bu mesaj gönderilmedi: ${bad} paylaşılamaz. Sohbetler sitede kalır, böylece iki taraf da güvende olur.</p>`;return}
-    if(REMOTE){if(c.status==="wait"){toast("Karşı taraf isteğini kabul edince yazabilirsin");return}t.value="";$("#mGo").disabled=true;const wasMine=c.lastBy===R.uid,omRe=cevapAl();KDB.sendMsg(c.id,v,omRe).then(()=>{askPushOnce("mesaj");if(!R.loggedMsg){R.loggedMsg=1;KDB.logAccess&&KDB.logAccess("mesaj")}if(!wasMine)KDB.notify(c.u,"dm","sana yeni mesaj gönderdi",{chat:R.uid})}).catch(e=>{
+    if(REMOTE){if(c.status==="wait"){toast("Karşı taraf isteğini kabul edince yazabilirsin");return}t.value="";$("#mGo").disabled=true;const wasMine=c.lastBy===R.uid,omRe=cevapAl();KDB.sendMsg(c.id,v,omRe).then(()=>{askPushOnce("mesaj");if(!R.loggedMsg){R.loggedMsg=1;KDB.logAccess&&KDB.logAccess("mesaj")}if(!wasMine)KDB.notify(c.u,"dm",mesajOnizleme(v),{chat:R.uid})}).catch(e=>{
       // sunucu ücretsiz sınırı uyguladıysa premium ekranını göster
       if(e&&e.code==="permission-denied"&&!state.premium&&(c.srvN||0)>=FREE_LIMIT){c.msgs=c.msgs.filter(x=>x!==om);drawChat();const mi=$("#mIn");if(mi)mi.value=v;showPremium("sohbet");return}
       toast(writeErr(e,"mesaj"))});const om={me:true,t:v,re:omRe};c.msgs.push(om);drawChat();{const x=$("#mIn");if(x&&document.activeElement!==x)x.focus({preventScroll:true})}if(typeof sohbetEnAlta==="function")sohbetEnAlta();return}
@@ -45,3 +45,6 @@ function drawChat(){
       if(!state.premium&&ci.msgs.length>=FREE_LIMIT&&!ci.extra){ci.extra=true;setTimeout(()=>{ci.msgs.push({me:false,t:"Tamam söylüyorum, Kızılay'daki yerin adı şu, gelince beraber gideriz belki."});if(state.chats[openIdx]===ci)drawChat();else{ci.unread=true;render()}},3500)}},2300);
     setTimeout(()=>{const x=$("#mIn");x&&x.focus()},30)};
 }
+
+// mesaj bildiriminde içerik: "sana yazdı: “Selam, itirafını okudum…”" (emoji ortadan bölünmez)
+function mesajOnizleme(v){const h=Array.from(String(v||"").replace(/\s+/g," ").trim());const k=h.slice(0,80).join("");return k?`sana yazdı: “${k}${h.length>80?"…":""}”`:"sana yeni mesaj gönderdi"}

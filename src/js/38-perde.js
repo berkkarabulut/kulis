@@ -84,7 +84,9 @@ function remoteStartListeners(){
       const other=c.members.find(x=>x!==me)||c.members[0];
       const o=R.chats[c.id]||(R.chats[c.id]={id:c.id,u:other,msgs:[]});
       Object.assign(o,{u:other,from:c.from,status:c.status,match:!!c.match,reqBy:c.reqBy,lastBy:c.lastBy,lastAt:c.lastAt,last:c.last,srvN:c.n||0,ty:(c.ty||{})[other]||0,seenO:(c.seen||{})[other]||0});
-      if(!o.msgs.length&&c.last)o.msgs=[{me:c.lastBy===me,t:c.last}];
+      // sohbet açık değilse listede sunucudaki son mesaj görünsün (önceden açılıp kapanan sohbette eski mesaj kalıyordu)
+      const acikId=openIdx>=0&&state.chats[openIdx]?state.chats[openIdx].id:null;
+      if(c.last!=null&&(!o.msgs.length||(acikId!==c.id&&(c.lastAt||0)>((o.msgs[o.msgs.length-1]||{}).ts||0)&&o.msgs[o.msgs.length-1].t!==c.last)))o.msgs=[{me:c.lastBy===me,t:c.last,ts:c.lastAt}];
       o.unread=c.lastBy&&c.lastBy!==me&&(c.lastAt||0)>(seen[c.id]||0);
       if(c.match)sw.matched.add(other);
       if(c.status==="wait"&&c.reqBy!==me)reqs.push({u:other,first:c.last||"",from:c.from,cid:c.id});else chats.push(o);

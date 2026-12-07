@@ -34,6 +34,7 @@ function showSettings(){
       ${pushState()==="acik"?"":`<p class="hint" style="margin:6px 0 8px">Telefon bildirimleri şu an kapalı. ${pushState()==="kapali"?`<button class="lnk" data-push="on">Aç</button>`:""}</p>`}
       <h3 class="ayar-h">Hangi bildirimler gelsin?</h3>
       ${NOTIF_KINDS.map(([k,l])=>swHTML("n."+k,n[k]!==false,l,"")).join("")}
+      ${swHTML("onizlemeGizle",S.onizlemeGizle===true,"Bildirimde mesaj içeriğini gizle","Açarsan telefon bildiriminde mesajın kendisi değil sadece “sana mesaj gönderdi” yazar. Kilit ekranında başkası görmesin istiyorsan aç.")}
       <h3 class="ayar-h">E-posta</h3>
       ${swHTML("mail",S.mail!==false,"E-posta bildirimleri","Yeni mesaj, eşleşme, beğeni ya da yorum gelince mailine kısaca haber veririz. O an Kulis'teysen göndermeyiz. Mailde kimin yazdığı ve ne yazdığı yer almaz.")}
       ${swHTML("mailHaber",S.mailHaber!==false,"Kulis Saati daveti","O gün henüz girmediysen akşam 20:30'da, 21:00'deki Kulis Saati'ni hatırlatan kısa bir mail.")}
