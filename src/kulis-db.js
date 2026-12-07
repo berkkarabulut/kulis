@@ -309,7 +309,10 @@ const KDB = {
   block(uid) { return setDoc(doc(db, "users", KDB.uid, "blocks", uid), { ts: serverTimestamp() }); },
   listenBlocks(cb) { stop("blocks"); unsubs.blocks = onSnapshot(collection(db, "users", KDB.uid, "blocks"), s => cb(s.docs.map(d => d.id)), e => console.warn("blocks", e)); },
   // yönetici: toplu bildirim (duyuru) gönder, geçmişini oku
-  async duyuru(metin, hedef, uid) { return (await callFn("duyuruGonder", { metin, hedef, uid })).data; },
+  async duyuru(metin, hedef, uid, mail) { return (await callFn("duyuruGonder", { metin, hedef, uid, mail: !!mail })).data; },
+  // yönetici: Brevo anahtarını kaydet (config/mail istemciye okumaya kapalı), kendine deneme maili at
+  async mailAyarla(key, gonderen) { await setDoc(doc(db, "config", "mail"), { key, gonderen, updatedAt: Date.now() }, { merge: true }); },
+  async mailDeneme() { return (await callFn("mailDeneme", {})).data; },
   async duyuruGecmis() { const s = await getDocs(query(collection(db, "duyurular"), orderBy("ts", "desc"), limit(20))); return s.docs.map(d => ({ id: d.id, ...d.data(), ts: ms(d.data().ts) })); },
   // yönetici: son N günün huni sayaçları (istatistik/YYYY-AA-GG)
   async istatistik(n = 60) { const s = await getDocs(collection(db, "istatistik")); return s.docs.map(d => ({ gun: d.id, ...d.data() })).sort((a, b) => b.gun.localeCompare(a.gun)).slice(0, n); }, // günde 1 belge: dizin gerektirmesin diye sıralama burada

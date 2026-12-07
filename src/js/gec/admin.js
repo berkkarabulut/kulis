@@ -274,8 +274,14 @@ function duyuruHTML(all){
       <input id="duyAra" class="city-search" type="search" placeholder="Takma adla ara" autocomplete="off" style="width:100%;padding:11px 12px;margin-top:8px">
       <div id="duyListe" class="duy-liste"></div>
     </div>
+    <label class="set-row" style="margin-top:12px;align-items:flex-start;gap:10px;cursor:pointer"><input type="checkbox" id="duyMail" style="margin-top:4px;width:20px;height:20px;flex:0 0 20px" ${ADM.duyMail?"checked":""}><span><b>Mail olarak da gönder</b><small>Sadece telefon bildirimi olmayanlara ve 1 gündür girmeyenlere gider. Yalnızca hizmet duyurusu yaz (yeni özellik, bakım gibi). İndirim, kampanya, reklam içeren mail İYS kaydı ister, atma.</small></span></label>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px"><button class="btn line" id="duyDene">Önce bana gönder</button><button class="btn" id="duyHerkes">${ADM.kime==="kisi"?"Ona gönder":"Herkese gönder"}</button></div>
-    <h3 class="ayar-h" style="margin-top:18px">Son gönderilenler</h3><div id="duyGecmis"><p class="hint">Yükleniyor…</p></div>`;
+    <h3 class="ayar-h" style="margin-top:18px">Son gönderilenler</h3><div id="duyGecmis"><p class="hint">Yükleniyor…</p></div>
+    <h3 class="ayar-h" style="margin-top:22px">E-posta bildirimleri (Brevo)</h3>
+    <p class="hint" style="margin:0 0 8px">Brevo'daki API anahtarını buraya yapıştır. Anahtar sunucuda saklanır, hiçbir üyeye (sana da) geri gösterilmez. Değiştirmek için yenisini yapıştırıp kaydetmen yeterli.</p>
+    <input id="mlKey" class="city-search" type="password" autocomplete="off" placeholder="xkeysib-… (Brevo API anahtarı)" style="width:100%;padding:11px 12px">
+    <input id="mlGon" class="city-search" type="email" autocomplete="off" value="bildirim@kulistr.com" style="width:100%;padding:11px 12px;margin-top:8px" aria-label="Gönderen adresi">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px"><button class="btn line" id="mlKaydet">Anahtarı kaydet</button><button class="btn line" id="mlDene">Bana deneme maili at</button></div>`;
 }
 function duyuruGecmisCiz(){const b=$("#duyGecmis");if(!b)return;const l=R.duyG||[];
   b.innerHTML=l.length?l.map(d=>`<div class="adm-rep"><div class="adm-rh"><b>${d.hedef?"Sadece "+esc(d.hedefN||"bir kişi"):d.kisi+" kişi"}</b><small>${relTime(d.ts)}</small></div><p style="margin:4px 0 0">${esc(d.metin)}</p></div>`).join(""):`<p class="hint">Henüz duyuru gönderilmedi.</p>`}
@@ -287,10 +293,16 @@ function duyuruBagla(){
     if(hedef==="kisi"&&!kisi){toast("Önce kişiyi seç");return}
     if(hedef==="herkes"&&!confirm(`Bu bildirim bütün üyelere gidecek:\n\n"${m}"\n\nGönderilsin mi?`))return;
     if(hedef==="kisi"&&!confirm(`Bu bildirim sadece ${kisi.n} adlı üyeye gidecek:\n\n"${m}"\n\nGönderilsin mi?`))return;
-    btn.disabled=true;try{const r=await KDB.duyuru(m,hedef,kisi&&kisi.uid);
+    const ml=!!($("#duyMail")&&$("#duyMail").checked);
+    btn.disabled=true;try{const r=await KDB.duyuru(m,hedef,kisi&&kisi.uid,ml);
       toast(hedef==="deneme"?"Sana gönderildi, telefonuna bak":hedef==="kisi"?(r.telefon?`${kisi.n} kişisine gönderildi, telefonuna da gitti`:`${kisi.n} kişisine gönderildi. Telefonu bildirime kayıtlı değil, uygulamayı açınca görecek`):`${r.gitti} kişiye gönderildi`);
       if(hedef!=="deneme"){t.value="";R.duyG=null;openAdminRemote()}}
     catch(e){toast("Gönderilemedi: "+(e.code||e.message))}finally{btn.disabled=false}};
+  {const dm=$("#duyMail");if(dm)dm.onchange=()=>{ADM.duyMail=dm.checked}}
+  {const k=$("#mlKaydet");if(k)k.onclick=async()=>{const key=$("#mlKey").value.trim(),g=$("#mlGon").value.trim().toLowerCase();
+    if(key.length<20){toast("Önce Brevo API anahtarını yapıştır");return}if(!/^[^@ ]+@kulistr\.com$/.test(g)){toast("Gönderen adresi @kulistr.com ile bitmeli");return}
+    k.disabled=true;try{await KDB.mailAyarla(key,g);$("#mlKey").value="";toast("Kaydedildi. Şimdi kendine deneme maili at")}catch(e){toast("Kaydedilemedi: "+(e.code||e.message))}finally{k.disabled=false}}}
+  {const d=$("#mlDene");if(d)d.onclick=async()=>{d.disabled=true;try{const r=await KDB.mailDeneme();toast(`Deneme maili ${r.to} adresine gönderildi, gelen kutusuna (ve spam'e) bak`)}catch(e){const c=String(e.message||e.code||"");toast(c.includes("ayarsiz")?"Önce Brevo anahtarını kaydet":"Gönderilemedi: "+c.slice(0,140))}finally{d.disabled=false}}}
   $("#duyDene").onclick=e=>gonder("deneme",e.currentTarget);$("#duyHerkes").onclick=e=>gonder(ADM.kime==="kisi"?"kisi":"herkes",e.currentTarget);
   document.querySelectorAll("[data-kime]").forEach(b=>b.onclick=()=>{ADM.kime=b.dataset.kime;const m=t.value;openAdminRemote();const t2=$("#duyMetin");if(t2){t2.value=m;t2.oninput&&t2.oninput()}});
   duyuruKisiCiz();

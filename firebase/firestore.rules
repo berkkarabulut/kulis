@@ -78,11 +78,15 @@ service cloud.firestore {
     // Ayarlar: yönetici listesi sadece Firebase panelinden; yasaklı kelimeler yönetici panelinden
     match /config/{doc} {
       // TURN bilgisi (config/turn) istemciye kapalı: sadece turnAl sunucu fonksiyonu okur
-      allow read: if signedIn() && doc != 'turn';
+      allow read: if signedIn() && doc != 'turn' && doc != 'mail';
       allow write: if (doc == 'genel' && isAdmin()
           && request.resource.data.keys().hasOnly(['acilis','acilisBas','updatedAt','herkesGorsun'])
           && request.resource.data.acilis is bool
           && (!('herkesGorsun' in request.resource.data) || request.resource.data.herkesGorsun is bool))
+        || (doc == 'mail' && isAdmin()
+          && request.resource.data.keys().hasOnly(['key','gonderen','gizli','updatedAt'])
+          && request.resource.data.key is string && request.resource.data.key.size() < 200
+          && request.resource.data.gonderen is string && request.resource.data.gonderen.matches('^[^@ ]+@kulistr[.]com$'))
         || (doc == 'moderation' && isAdmin()
         && request.resource.data.keys().hasOnly(['re','words','updatedAt'])
         && request.resource.data.re is string && request.resource.data.re.size() < 20000)
@@ -162,7 +166,8 @@ service cloud.firestore {
       match /settings/{d} {
         allow read: if signedIn();
         allow create, update: if isMe(uid) && d == 'main'
-          && request.resource.data.keys().hasOnly(['n','quiet','qFrom','qTo','callVoice','callVideo','dm','okundu','yaziyor','songor','seo','iz','soru','updatedAt'])
+          && request.resource.data.keys().hasOnly(['n','quiet','qFrom','qTo','callVoice','callVideo','dm','okundu','yaziyor','songor','seo','iz','soru','mail','updatedAt'])
+          && (!('mail' in request.resource.data) || request.resource.data.mail is bool)
           && (!('seo' in request.resource.data) || request.resource.data.seo is bool)
           && (!('songor' in request.resource.data) || request.resource.data.songor is bool)
           && (!('iz' in request.resource.data) || request.resource.data.iz is bool)
