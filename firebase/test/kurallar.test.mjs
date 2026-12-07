@@ -340,12 +340,17 @@ await t("Listede olmayan tepki reddedilir", () => updateDoc(doc(A, "chats/ua_ub/
 await t("Başkası adına tepki konamaz", () => updateDoc(doc(A, "chats/ua_ub/messages/mt"), { "tp.ub": "😂" }), false);
 await t("Tepkiyle birlikte metin değiştirilemez", () => updateDoc(doc(A, "chats/ua_ub/messages/mt"), { "tp.ua": "😂", t: "değişti" }), false);
 await t("Sohbet dışındaki kişi tepki koyamaz", () => updateDoc(doc(C, "chats/ua_ub/messages/mt"), { "tp.uc": "😂" }), false);
-// kendi mesajını silme (iki taraftan)
+// kendi mesajını silme (iki taraftan), sadece gönderdikten sonraki 10 dakika içinde
 { const { deleteField: dF } = await import("firebase/firestore");
-  await t("Başkasının mesajı silinemez", () => updateDoc(doc(A, "chats/ua_ub/messages/mt"), { t: "", sil: true, tp: dF() }), false);
-  await t("Silerken metin başka bir şeyle değiştirilemez", () => updateDoc(doc(B, "chats/ua_ub/messages/mt"), { t: "değişti", sil: true, tp: dF() }), false);
-  await t("Kişi kendi mesajını siler", () => updateDoc(doc(B, "chats/ua_ub/messages/mt"), { t: "", sil: true, tp: dF() }), true);
-  await t("Silinen mesaj geri getirilemez", () => updateDoc(doc(B, "chats/ua_ub/messages/mt"), { t: "geri", sil: false }), false); }
+  await env.withSecurityRulesDisabled(async c => { const d = c.firestore();
+    await setDoc(doc(d, "chats/ua_ub/messages/myeni"), { uid: "ub", t: "yeni mesaj", ts: new Date() });
+    await setDoc(doc(d, "chats/ua_ub/messages/meski"), { uid: "ub", t: "eski mesaj", ts: new Date(Date.now() - 11 * 60e3) }); });
+  await t("Başkasının mesajı silinemez", () => updateDoc(doc(A, "chats/ua_ub/messages/myeni"), { t: "", sil: true }), false);
+  await t("Silerken metin başka bir şeyle değiştirilemez", () => updateDoc(doc(B, "chats/ua_ub/messages/myeni"), { t: "değişti", sil: true }), false);
+  await t("10 dakikadan eski mesaj silinemez", () => updateDoc(doc(B, "chats/ua_ub/messages/meski"), { t: "", sil: true }), false);
+  await t("Kişi kendi mesajını 10 dakika içinde siler", () => updateDoc(doc(B, "chats/ua_ub/messages/myeni"), { t: "", sil: true, tp: dF() }), true);
+await t("Silinen mesaj geri getirilemez", () => updateDoc(doc(B, "chats/ua_ub/messages/myeni"), { t: "geri", sil: false }), false);
+}
 await wait(1300);
 await t("Alıntılı cevap gönderilir", () => msgAs(B, "ub", "ua_ub", { t: "aynen", re: { id: "mt", t: "tepki bekleyen", u: "ub" } }), true);
 await wait(1300);

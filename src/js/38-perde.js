@@ -91,7 +91,7 @@ function remoteStartListeners(){
     });
     const openId=openIdx>=0&&state.chats[openIdx]?state.chats[openIdx].id:null;
     state.chats=chats;state.requests=reqs;
-    if(openId){openIdx=state.chats.findIndex(c=>c.id===openId)}
+    if(openId){openIdx=state.chats.findIndex(c=>c.id===openId);if(openIdx<0&&!SOHBET_SILIYORUM.has(openId)){$("#chat").classList.remove("open");toast("Bu sohbet silindi")}}
     render();sohbetDurum();
   });
   setPremiumFrom(null);KDB.listenPremium(setPremiumFrom);playRestore();

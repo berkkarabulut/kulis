@@ -509,6 +509,7 @@ service cloud.firestore {
           && request.auth.uid in get(/databases/$(database)/documents/chats/$(cid)).data.members
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['t','img','aud','dur','g','re','tp','sil'])
           && request.resource.data.sil == true && request.resource.data.t == ''
+          && request.time < resource.data.ts + duration.value(10, 'm')
           && !('img' in request.resource.data) && !('aud' in request.resource.data) && !('g' in request.resource.data)
           && !('re' in request.resource.data) && !('tp' in request.resource.data) && !('dur' in request.resource.data);
         // emoji tepkisi: sohbetin üyesi, sadece kendi tepkisini (tp.<uid>) koyar ya da kaldırır

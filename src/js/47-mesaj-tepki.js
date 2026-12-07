@@ -5,6 +5,10 @@
 const TEPKI_E=["❤️","😂","😮","😢","👍","🔥"];
 let CEVAP=null;// {id,t,u}
 const SECIM=new Set();let SECMOD=false;// toplu silme: seçili kendi mesajların
+const SIL_SURE=10*60e3;// mesaj gönderildikten sonra en fazla 10 dakika içinde silinebilir (kural da aynı)
+const silinebilir=m=>m&&m.me&&!m.sil&&!m.mod&&m.id&&(!m.ts||Date.now()-m.ts<SIL_SURE-15e3);
+const SIL_SURE_YAZI="Mesajlar sadece gönderildikten sonraki 10 dakika içinde silinebilir";
+const SOHBET_SILIYORUM=new Set();
 function cevapAl(){const r=CEVAP;CEVAP=null;const b=$("#cvBar");if(b)b.remove();return r}
 function cevapAd(uid){const c=state.chats[openIdx];if(!REMOTE)return uid==="me"?"Sen":(c&&U[c.u]?U[c.u].n:"");return uid===R.uid?"Sen":(c&&U[c.u]?U[c.u].n:"")}
 {const mhT=msgHTML;msgHTML=function(m,lk){
@@ -21,8 +25,9 @@ function mesajMenu(el){
   const c=state.chats[openIdx];if(!c)return;const id=el.dataset.mid,m=c.msgs.find(x=>x.id===id);if(!m)return;
   const benim=m.tp&&m.tp[REMOTE?R.uid:"me"];
   openSheet(`<div class="mm-e" role="group" aria-label="Tepki ver">${TEPKI_E.map(e=>`<button class="mm-eb${benim===e?" on":""}" data-tpe="${e}" aria-label="${e} tepkisi">${e}</button>`).join("")}</div>
-    <div class="menu"><button id="mmCv">${IC.reply||IC.dm}Cevapla</button>${m.t?`<button id="mmKp">${IC.copy||IC.share}Kopyala</button>`:""}${m.me&&REMOTE?`<button id="mmSil" class="danger">${IC.trash||IC.close}Sil</button><button id="mmSec">${IC.chk||IC.spark}Birden fazla seç</button>`:""}<button id="mmX">${IC.close}Vazgeç</button></div>`);
+    <div class="menu"><button id="mmCv">${IC.reply||IC.dm}Cevapla</button>${m.t?`<button id="mmKp">${IC.copy||IC.share}Kopyala</button>`:""}${REMOTE&&silinebilir(m)?`<button id="mmSil" class="danger">${IC.trash||IC.close}Sil</button><button id="mmSec">${IC.chk||IC.spark}Birden fazla seç</button>`:""}${REMOTE&&c.id?`<button id="mmSs" class="danger">${IC.close}Sohbeti sil</button>`:""}<button id="mmX">${IC.close}Vazgeç</button></div>`);
   {const sb=$("#mmSil");if(sb)sb.onclick=()=>{closeSheet();mesajSilOnay([id])}}
+  {const ss=$("#mmSs");if(ss)ss.onclick=()=>{closeSheet();sohbetSilOnay([c.id])}}
   {const sc=$("#mmSec");if(sc)sc.onclick=()=>{closeSheet();SECMOD=true;SECIM.clear();SECIM.add(id);drawChat()}}
   $("#sheet").querySelectorAll("[data-tpe]").forEach(b=>b.onclick=()=>{
     const e=b.dataset.tpe,yeni=benim===e?null:e;closeSheet();track("mesaj_tepki");
@@ -36,8 +41,10 @@ function cevapla(m){const c=state.chats[openIdx];if(!c||!m)return;CEVAP={id:m.id
 // Silme: sadece kendi mesajların, iki taraftan da kalkar
 function mesajSilOnay(ids){
   const c=state.chats[openIdx];if(!c||!REMOTE||!c.id)return;
-  ids=ids.filter(id=>{const m=c.msgs.find(x=>x.id===id);return m&&m.me&&!m.sil&&!m.mod});
-  if(!ids.length){toast("Sadece kendi mesajlarını silebilirsin");return}
+  const tum=ids.map(id=>c.msgs.find(x=>x.id===id)).filter(Boolean);
+  ids=tum.filter(silinebilir).map(m=>m.id);
+  if(!ids.length){toast(tum.some(m=>m.me)?SIL_SURE_YAZI:"Sadece kendi mesajlarını silebilirsin");return}
+  if(ids.length<tum.length)toast(`${tum.length-ids.length} mesaj 10 dakikayı geçtiği için silinemez`);
   openSheet(`<h2 style="font-size:22px">${ids.length>1?ids.length+" mesaj":"Mesaj"} silinsin mi?</h2><p class="muted" style="font-size:14px;margin:6px 0 16px">Karşı taraftan da silinir. Yerinde "Bu mesaj silindi" yazar. Geri alınamaz.</p>
     <div style="display:grid;gap:8px"><button class="btn wide" id="silEvet" style="background:var(--nar);color:var(--on-nar)">Sil</button><button class="btn line wide" id="silHayir">Vazgeç</button></div>`);
   $("#silHayir").onclick=closeSheet;
@@ -69,6 +76,7 @@ function mesajDokunmaBagla(){
   box.addEventListener("contextmenu",e=>{const el=hedef(e);if(el){e.preventDefault();if(!SECMOD)mesajMenu(el)}});
   box.addEventListener("click",e=>{if(!SECMOD)return;const el=hedef(e);if(!el)return;e.preventDefault();const m=mesaj(el);
     if(!m||!m.me){toast("Sadece kendi mesajlarını seçebilirsin");return}
+    if(!silinebilir(m)&&!SECIM.has(m.id)){toast(SIL_SURE_YAZI);return}
     if(SECIM.has(m.id))SECIM.delete(m.id);else SECIM.add(m.id);el.classList.toggle("sec",SECIM.has(m.id));secimCubuk()},true);
   box.addEventListener("pointerdown",e=>{const el=hedef(e);if(!el||SECMOD)return;
     kay={el,x0:e.clientX,y0:e.clientY,dx:0,yatay:false,id:e.pointerId};
@@ -81,10 +89,73 @@ function mesajDokunmaBagla(){
     k.el.style.transition="transform .2s";k.el.style.transform="";k.el.classList.remove("kay-sag","kay-sol");
     const m=mesaj(k.el);if(!m)return;
     if(k.dx>=64){if(navigator.vibrate)navigator.vibrate(10);cevapla(m)}
-    else if(k.dx<=-64){if(m.me&&REMOTE)mesajSilOnay([m.id]);else toast("Sadece kendi mesajlarını silebilirsin")}};
+    else if(k.dx<=-64){if(!m.me)toast("Sadece kendi mesajlarını silebilirsin");else if(!silinebilir(m))toast(SIL_SURE_YAZI);else if(REMOTE)mesajSilOnay([m.id])}};
   box.addEventListener("pointerup",bitir);box.addEventListener("pointercancel",bitir);
   box.addEventListener("scroll",()=>clearTimeout(zam),{passive:true});
   box.addEventListener("dblclick",e=>{const el=hedef(e);if(el&&!SECMOD)mesajMenu(el)});
 }
 {const dcTp=drawChat;drawChat=function(){dcTp();try{mesajDokunmaBagla();secimCubuk();if(CEVAP)cevapCubuk();else{const b=$("#cvBar");if(b)b.remove()}}catch(e){}}}
 {const ccSec=closeChat;closeChat=function(){SECMOD=false;SECIM.clear();return ccSec.apply(this,arguments)}}
+
+/* ============ SOHBET SİLME (iki taraftan) + TOPLU SOHBET SİLME ============
+   Mesajlar listesinde "Düzenle" ile seç, ya da sohbete uzun bas. Silmeden önce "karşı taraftan da silinecek" onayı.
+   Mesajlar, dosyaları ve perde kaydı sunucuda (sohbetTemizle) silinir. */
+const SSEC=new Set();let SSECMOD=false;
+function sohbetSilOnay(cids){
+  cids=cids.filter(Boolean);if(!cids.length||!REMOTE)return;
+  const adlar=cids.map(id=>{const c=state.chats.find(x=>x.id===id);return c&&U[c.u]?U[c.u].n:null}).filter(Boolean);
+  openSheet(`<h2 style="font-size:22px">${cids.length>1?cids.length+" sohbet":"Sohbet"} silinsin mi?</h2>
+    <p class="muted" style="font-size:14px;margin:6px 0 16px">${cids.length===1&&adlar[0]?`<b>${esc(adlar[0])}</b> ile olan sohbet`:"Seçtiğin sohbetler"} <b>karşı taraftan da silinecek</b>. Bütün mesajlar, fotoğraflar ve sesler gider. Geri alınamaz. Emin misin?</p>
+    <div style="display:grid;gap:8px"><button class="btn wide" id="ssEvet" style="background:var(--nar);color:var(--on-nar)">Evet, iki taraftan da sil</button><button class="btn line wide" id="ssHayir">Vazgeç</button></div>`);
+  $("#ssHayir").onclick=closeSheet;
+  $("#ssEvet").onclick=()=>{const b=$("#ssEvet");b.disabled=true;cids.forEach(id=>SOHBET_SILIYORUM.add(id));
+    const acik=openIdx>=0&&state.chats[openIdx]&&cids.includes(state.chats[openIdx].id);
+    KDB.sohbetSil(cids).then(()=>{closeSheet();SSECMOD=false;SSEC.clear();if(acik)closeChat();else render();track("sohbet_sil",{n:cids.length});toast(cids.length>1?`${cids.length} sohbet silindi`:"Sohbet silindi")})
+    .catch(e=>{b.disabled=false;cids.forEach(id=>SOHBET_SILIYORUM.delete(id));toast("Silinemedi: "+(e.code||e.message))})};
+}
+function sohbetSecCubuk(){
+  let b=$("#ssBar");
+  if(!SSECMOD||state.tab!=="mesajlar"){if(b)b.remove();return}
+  if(!b){b=document.createElement("div");b.id="ssBar";b.className="sec-bar ss-bar";document.body.appendChild(b)}
+  b.innerHTML=`<button id="ssX" aria-label="Seçimi bitir">${IC.close}</button><b>${SSEC.size} sohbet seçildi</b><button id="ssSil" class="danger" ${SSEC.size?"":"disabled"}>Sil</button>`;
+  $("#ssX").onclick=()=>{SSECMOD=false;SSEC.clear();render()};
+  $("#ssSil").onclick=()=>sohbetSilOnay([...SSEC]);
+}
+{const vm0=vMesajlar;vMesajlar=function(){vm0.apply(this,arguments);try{
+  if(!REMOTE||!state.chats.length){SSECMOD=false;SSEC.clear();sohbetSecCubuk();return}
+  const h=[...view.querySelectorAll("h3")].find(x=>x.textContent.trim()==="Sohbetler");
+  if(h){h.classList.add("ss-h");const d=document.createElement("button");d.className="dice ss-duz";d.id="ssDuz";d.textContent=SSECMOD?"Bitti":"Düzenle";h.appendChild(d);
+    d.onclick=()=>{SSECMOD=!SSECMOD;SSEC.clear();render()}}
+  view.querySelectorAll("[data-chat]").forEach(r=>{const c=state.chats[+r.dataset.chat];if(!c)return;r.dataset.cid=c.id;
+    if(SSECMOD){r.classList.add("ss-sec");r.classList.toggle("ss-on",SSEC.has(c.id));r.setAttribute("aria-pressed",SSEC.has(c.id))}});
+  if(!view._ssBagli){view._ssBagli=1;let zam=null,x0=0,y0=0;
+    view.addEventListener("click",e=>{if(!SSECMOD)return;const r=e.target.closest&&e.target.closest("[data-chat]");if(!r||!r.dataset.cid)return;
+      e.preventDefault();e.stopPropagation();const id=r.dataset.cid;if(SSEC.has(id))SSEC.delete(id);else SSEC.add(id);
+      r.classList.toggle("ss-on",SSEC.has(id));r.setAttribute("aria-pressed",SSEC.has(id));sohbetSecCubuk()},true);
+    view.addEventListener("pointerdown",e=>{if(SSECMOD||state.tab!=="mesajlar")return;const r=e.target.closest&&e.target.closest("[data-chat]");if(!r||!r.dataset.cid)return;
+      x0=e.clientX;y0=e.clientY;clearTimeout(zam);zam=setTimeout(()=>{zam=null;r._uzun=1;if(navigator.vibrate)navigator.vibrate(12);
+        openSheet(`<div class="menu"><button id="ssTek" class="danger">${IC.close}Sohbeti sil</button><button id="ssCok">${IC.chk||IC.spark}Birden fazla seç</button><button id="ssV">Vazgeç</button></div>`);
+        $("#ssTek").onclick=()=>{closeSheet();sohbetSilOnay([r.dataset.cid])};$("#ssCok").onclick=()=>{closeSheet();SSECMOD=true;SSEC.clear();SSEC.add(r.dataset.cid);render()};$("#ssV").onclick=closeSheet},500)});
+    view.addEventListener("pointermove",e=>{if(zam&&(Math.abs(e.clientX-x0)>8||Math.abs(e.clientY-y0)>8)){clearTimeout(zam);zam=null}});
+    ["pointerup","pointercancel"].forEach(t=>view.addEventListener(t,()=>{clearTimeout(zam);zam=null}));
+    view.addEventListener("click",e=>{const r=e.target.closest&&e.target.closest("[data-chat]");if(r&&r._uzun){r._uzun=0;e.preventDefault();e.stopPropagation()}},true);
+    view.addEventListener("contextmenu",e=>{const r=e.target.closest&&e.target.closest("[data-chat]");if(r&&r.dataset.cid&&state.tab==="mesajlar"&&!SSECMOD){e.preventDefault();sohbetSilOnay([r.dataset.cid])}});
+  }
+  sohbetSecCubuk()}catch(e){}}}
+{const rnSs=render;render=function(){const r=rnSs.apply(this,arguments);try{if(state.tab!=="mesajlar"&&SSECMOD){SSECMOD=false;SSEC.clear()}sohbetSecCubuk()}catch(e){}return r}}
+/* Sohbet en son mesajda açılsın: GIF/fotoğraf sonradan yüklenip yükseklik değişince aşağıda kalmaya devam et.
+   Kişi kendisi yukarı kaydırırsa (eski mesaj okuyorsa) dokunma. */
+function altaKilitBagla(){
+  const box=$("#msgs");if(!box)return;
+  if(!box._altaBagli){box._altaBagli=1;box._kilit=true;box._sonY=0;
+    const alta=()=>{if(box._kilit){box._prog=true;box.scrollTop=box.scrollHeight;requestAnimationFrame(()=>box._prog=false)}};
+    box.addEventListener("load",e=>{if(e.target&&(e.target.tagName==="IMG"))alta()},true);
+    box.addEventListener("loadedmetadata",alta,true);
+    box.addEventListener("scroll",()=>{if(box._prog)return;const uzak=box.scrollHeight-box.scrollTop-box.clientHeight;
+      if(box.scrollTop<box._sonY-4&&uzak>150)box._kilit=false;else if(uzak<40)box._kilit=true;box._sonY=box.scrollTop},{passive:true});
+    if(typeof ResizeObserver==="function"){const ro=new ResizeObserver(alta);[...box.children].forEach(x=>ro.observe(x));box._ro=ro;
+      new MutationObserver(l=>l.forEach(r=>r.addedNodes.forEach(n=>{if(n.nodeType===1)ro.observe(n)}))).observe(box,{childList:true})}
+  }
+  if(typeof SOHBET_SON_ALTA!=="undefined"&&SOHBET_SON_ALTA){box._kilit=true;box._prog=true;box.scrollTop=box.scrollHeight;requestAnimationFrame(()=>box._prog=false)}
+}
+{const dcAlt=drawChat;drawChat=function(){dcAlt.apply(this,arguments);try{altaKilitBagla()}catch(e){}}}

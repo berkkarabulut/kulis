@@ -650,6 +650,8 @@ const KDB = {
       await b.commit();
     }
   },
+  // sohbet sil: iki taraftan da kalkar (mesajlar ve dosyaları sunucuda sohbetTemizle siler)
+  async sohbetSil(cids) { for (let i = 0; i < cids.length; i += 400) { const b = writeBatch(db); cids.slice(i, i + 400).forEach(id => b.delete(doc(db, "chats", id))); await b.commit(); } },
   mesajTepki(cid, mid, e) { return updateDoc(doc(db, "chats", cid, "messages", mid), { ["tp." + KDB.uid]: e || deleteField() }); },
   // ---------- Selfie doğrulama ----------
   async dogrulamaGonder(blob, poz) {

@@ -879,6 +879,15 @@ exports.mesajDosyaTemizle = onDocumentUpdated("chats/{cid}/messages/{mid}", asyn
   if (!a.mod && !a.sil) return;                          // moderatör ya da sahibi sildiyse dosya da gider
   await Promise.all([b.img, b.aud].filter(Boolean).map(u => delPath(pathOfUrl(u))));
 });
+// Sohbet silinince (iki taraftan): mesajlar, fotoğraf/ses dosyaları ve perde kaydı da silinir
+exports.sohbetTemizle = onDocumentDeleted("chats/{cid}", async (event) => {
+  const cid = event.params.cid, ref = db.collection(`chats/${cid}/messages`);
+  const s = await ref.get().catch(() => null);
+  if (s) await Promise.all(s.docs.flatMap(d => [d.get("img"), d.get("aud")]).filter(Boolean).map(u => delPath(pathOfUrl(u)).catch(() => {})));
+  await db.recursiveDelete(ref).catch(e => logger.warn("sohbetTemizle", String(e && e.message)));
+  await Promise.all([db.doc(`perde/${cid}`).delete(), db.doc(`perdeDurt/${cid}`).delete()].map(p => p.catch(() => {})));
+  logger.info("sohbetTemizle", { mesaj: s ? s.size : 0 });
+});
 // perde fotoğrafı değişince ya da kaldırılınca eskisi silinir
 exports.perdeDosyaTemizle = onDocumentWritten("users/{uid}/gizli/foto", async (event) => {
   const b = (event.data.before && event.data.before.data()) || {}, a = (event.data.after && event.data.after.data()) || {};
