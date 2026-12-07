@@ -41,7 +41,7 @@ function drawOnb(){
       <label class="lbl" for="email">E-posta</label><input class="city-search" style="margin-top:6px" id="email" type="email" value="${esc(ob.email)}" autocomplete="email" maxlength="80" ${ob.provider!=="email"&&ob.email?"readonly":""}>
       ${ob.provider==="email"&&ob.codeSent&&!REMOTE?`<label class="lbl" for="kod">E-postana gelen 6 haneli kod</label><input class="city-search" style="margin-top:6px;letter-spacing:.4em;font-size:20px;text-align:center" id="kod" inputmode="numeric" maxlength="6" value="${esc(ob.kod)}">`:""}
       <p class="hint" style="margin-top:12px" ${REMOTE?"hidden":""}>Prototip: gerçek sürümde ${ob.provider==="email"?"kod e-postana gelir":`bu alanlar ${pn} hesabından otomatik dolar`}. ${ob.provider==="email"?"Şimdilik herhangi 6 rakam kabul edilir.":""}</p>
-      <button class="dice" id="chg" style="margin-top:6px">Başka yöntemle giriş yap</button>`;
+      <button class="dice" id="chg" style="margin-top:6px">Başka yöntemle giriş yap</button>${ob.provider==="email"&&REMOTE?`<button class="dice" id="girisGec" style="margin-top:6px">Zaten üyeyim, sadece giriş yapacağım</button>`:""}`;
       if(ob.provider==="email"&&!ob.codeSent){cta=REMOTE?"Giriş bağlantısı gönder":"Doğrulama kodu gönder";ok=nameOk&&emOk}
       else if(ob.provider==="email"){cta="Doğrula";ok=nameOk&&emOk&&/^\d{6}$/.test(ob.kod)}
       else {cta="Devam";ok=nameOk&&emOk}
@@ -81,6 +81,7 @@ function drawOnb(){
       $("#email").oninput=e=>{ob.email=e.target.value;if(ob.codeSent){ob.codeSent=false;ob.kod="";drawOnb();return}upd()};
       const k=$("#kod");if(k)k.oninput=e=>{ob.kod=e.target.value.replace(/\D/g,"");e.target.value=ob.kod;upd()};
       $("#chg").onclick=()=>{ob.provider=null;drawOnb()};
+      const gg=$("#girisGec");if(gg)gg.onclick=()=>{ob.provider="girisMail";drawOnb()};
       if(!ob.ad)setTimeout(()=>{const a=$("#ad");a&&a.focus()},120)}}
   if(s===1){const n=$("#nk");n.oninput=()=>{ob.n=n.value.replace(/\s/g,"").toLocaleLowerCase("tr");if(n.value!==ob.n)n.value=ob.n;$("#obN").disabled=ob.n.length<3};
     document.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>{ob.c=b.dataset.c;drawOnb()});if(!ob.n)setTimeout(()=>n.focus(),120)}
