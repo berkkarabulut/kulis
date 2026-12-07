@@ -167,6 +167,42 @@ async function mailDogrudan(uid, metin, konu, havuz) {
   logger.info("mail", { tur: "duyuru" });
   return "gitti";
 }
+// Giriş bağlantısı maili: Firebase'in kendi gönderdiği mail (firebaseapp.com) Hotmail/Outlook'a çoğu zaman düşmüyor.
+// Bağlantıyı Firebase üretir, maili Brevo kulistr.com adresinden gönderir. Kötüye kullanıma karşı adres başına saatte 4, IP başına saatte 10.
+exports.girisMaili = onCall({ enforceAppCheck: false, maxInstances: 5 }, async (req) => {
+  const email = String((req.data && req.data.email) || "").trim().toLowerCase();
+  if (!/^[^\s@]{1,64}@[^\s@]{1,190}\.[^\s@]{2,}$/.test(email)) throw new HttpsError("invalid-argument", "eposta");
+  const m = await mailAyari();
+  if (!m) throw new HttpsError("failed-precondition", "ayarsiz");
+  const saat = Math.floor(Date.now() / 36e5), oz = s => crypto.createHash("sha256").update(s).digest("hex").slice(0, 32);
+  const ip = String((req.rawRequest && (req.rawRequest.headers["x-forwarded-for"] || req.rawRequest.ip)) || "").split(",")[0].trim();
+  const sayac = async (ad, tavan) => db.runTransaction(async tx => {
+    const ref = db.doc(`girisLimit/${ad}_${saat}`), d = await tx.get(ref), n = d.exists ? d.data().n || 0 : 0;
+    if (n >= tavan) return false;
+    tx.set(ref, { n: n + 1, ts: FV.serverTimestamp() }, { merge: true });
+    return true;
+  });
+  if (!(await sayac("e" + oz(email), 4))) throw new HttpsError("resource-exhausted", "cok");
+  if (ip && !(await sayac("i" + oz(ip), 10))) throw new HttpsError("resource-exhausted", "cok");
+  if (!(await mailKota("islem"))) throw new HttpsError("resource-exhausted", "kota");
+  const istenen = String((req.data && req.data.url) || "");
+  const url = /^https:\/\/kulistr\.com\/(beta\/)?(\?app=1)?$/.test(istenen) ? istenen : SITE + (req.data && req.data.app === true ? "?app=1" : "");
+  const link = await admin.auth().generateSignInWithEmailLink(email, { url, handleCodeInApp: true });
+  const r = await fetch("https://api.brevo.com/v3/smtp/email", {
+    method: "POST",
+    headers: { "api-key": m.key, "content-type": "application/json", accept: "application/json" },
+    body: JSON.stringify({
+      sender: { name: "Kulis", email: m.gonderen }, to: [{ email }], subject: "Kulis'e giriş bağlantın",
+      htmlContent: mailHTML("Kulis'e giriş bağlantın", "Kulis'e girmek için aşağıdaki düğmeye bas. Bağlantı tek kullanımlık ve kısa süre geçerli.\nBu isteği sen yapmadıysan bu maili yok sayabilirsin.", link, "Bu maili Kulis'e giriş yapmak istediğin için aldın.", link)
+        .replace(">Kulis'i aç<", ">Kulis'e giriş yap<").replace(">Bu mailleri bir daha gönderme<", "><"),
+      textContent: `Kulis'e girmek için bu bağlantıya bas:\n${link}\n\nBu isteği sen yapmadıysan bu maili yok sayabilirsin.`,
+      tags: ["giris"]
+    })
+  });
+  if (!r.ok) { logger.warn("giris-mail-hata", { durum: r.status }); throw new HttpsError("internal", "gonderilemedi"); }
+  logger.info("giris-mail");
+  return { ok: true };
+});
 // Yönetici: kendi adresine deneme maili (koşullara bakmadan)
 exports.mailDeneme = onCall({ enforceAppCheck: false, maxInstances: 2 }, async (req) => {
   const me = req.auth && req.auth.uid;

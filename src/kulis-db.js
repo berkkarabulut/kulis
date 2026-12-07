@@ -121,8 +121,17 @@ const KDB = {
   get email() { return (auth.currentUser && auth.currentUser.email) || ""; },
   async sendLink(email) {
     // Uygulamadan istendiyse linke işaret koy: link telefonda tarayıcıda açılırsa "uygulamada aç" butonu çıksın
-    const url = location.origin + location.pathname + (IS_CAP_DB() ? "?app=1" : "");
-    await sendSignInLinkToEmail(auth, email, { url, handleCodeInApp: true });
+    // Önce kendi alan adımızdan (Brevo, kulistr.com) gönder: Hotmail/Outlook Firebase'in kendi mailini çoğu zaman teslim etmiyor.
+    // Sunucu tarafı ayarlı değilse ya da hata verirse Firebase'in kendi mailine düş. Çok sık istekte hatayı aynen yukarı ilet.
+    let gitti = false;
+    if (location.hostname === "kulistr.com" || location.hostname === "www.kulistr.com") {
+      try { await callFn("girisMaili", { email, app: IS_CAP_DB(), url: location.origin + location.pathname + (IS_CAP_DB() ? "?app=1" : "") }); gitti = true; }
+      catch (e) { const c = String((e && (e.code || e.message)) || ""); if (/resource-exhausted/.test(c)) { const x = new Error("cok"); x.code = "auth/quota-exceeded"; throw x; } }
+    }
+    if (!gitti) {
+      const url = location.origin + location.pathname + (IS_CAP_DB() ? "?app=1" : "");
+      await sendSignInLinkToEmail(auth, email, { url, handleCodeInApp: true });
+    }
     localStorage.setItem("kulis_mail", email);
   },
   isLink() { return isSignInWithEmailLink(auth, location.href); },
