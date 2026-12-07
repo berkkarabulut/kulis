@@ -340,6 +340,12 @@ await t("Listede olmayan tepki reddedilir", () => updateDoc(doc(A, "chats/ua_ub/
 await t("Başkası adına tepki konamaz", () => updateDoc(doc(A, "chats/ua_ub/messages/mt"), { "tp.ub": "😂" }), false);
 await t("Tepkiyle birlikte metin değiştirilemez", () => updateDoc(doc(A, "chats/ua_ub/messages/mt"), { "tp.ua": "😂", t: "değişti" }), false);
 await t("Sohbet dışındaki kişi tepki koyamaz", () => updateDoc(doc(C, "chats/ua_ub/messages/mt"), { "tp.uc": "😂" }), false);
+// kendi mesajını silme (iki taraftan)
+{ const { deleteField: dF } = await import("firebase/firestore");
+  await t("Başkasının mesajı silinemez", () => updateDoc(doc(A, "chats/ua_ub/messages/mt"), { t: "", sil: true, tp: dF() }), false);
+  await t("Silerken metin başka bir şeyle değiştirilemez", () => updateDoc(doc(B, "chats/ua_ub/messages/mt"), { t: "değişti", sil: true, tp: dF() }), false);
+  await t("Kişi kendi mesajını siler", () => updateDoc(doc(B, "chats/ua_ub/messages/mt"), { t: "", sil: true, tp: dF() }), true);
+  await t("Silinen mesaj geri getirilemez", () => updateDoc(doc(B, "chats/ua_ub/messages/mt"), { t: "geri", sil: false }), false); }
 await wait(1300);
 await t("Alıntılı cevap gönderilir", () => msgAs(B, "ub", "ua_ub", { t: "aynen", re: { id: "mt", t: "tepki bekleyen", u: "ub" } }), true);
 await wait(1300);

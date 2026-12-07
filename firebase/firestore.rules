@@ -504,6 +504,13 @@ service cloud.firestore {
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['t','img','aud','dur','mod','g'])
           && request.resource.data.mod == true && request.resource.data.t == ''
           && !('img' in request.resource.data) && !('aud' in request.resource.data) && !('g' in request.resource.data);
+        // kişi kendi mesajını siler: içerik boşalır, "sil" işareti kalır; karşı taraftan da kalkar
+        allow update: if signedIn() && resource.data.uid == request.auth.uid
+          && request.auth.uid in get(/databases/$(database)/documents/chats/$(cid)).data.members
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['t','img','aud','dur','g','re','tp','sil'])
+          && request.resource.data.sil == true && request.resource.data.t == ''
+          && !('img' in request.resource.data) && !('aud' in request.resource.data) && !('g' in request.resource.data)
+          && !('re' in request.resource.data) && !('tp' in request.resource.data) && !('dur' in request.resource.data);
         // emoji tepkisi: sohbetin üyesi, sadece kendi tepkisini (tp.<uid>) koyar ya da kaldırır
         allow update: if signedIn() && request.auth.uid in get(/databases/$(database)/documents/chats/$(cid)).data.members
           && changed().hasOnly(['tp'])

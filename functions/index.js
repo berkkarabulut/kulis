@@ -876,7 +876,7 @@ async function delPath(p) {
 // moderatör bildirilen fotoğraflı/sesli mesajı kaldırınca dosyası da silinir
 exports.mesajDosyaTemizle = onDocumentUpdated("chats/{cid}/messages/{mid}", async (event) => {
   const b = event.data.before.data() || {}, a = event.data.after.data() || {};
-  if (!a.mod) return;
+  if (!a.mod && !a.sil) return;                          // moderatör ya da sahibi sildiyse dosya da gider
   await Promise.all([b.img, b.aud].filter(Boolean).map(u => delPath(pathOfUrl(u))));
 });
 // perde fotoğrafı değişince ya da kaldırılınca eskisi silinir

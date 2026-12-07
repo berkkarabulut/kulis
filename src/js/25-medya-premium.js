@@ -5,6 +5,7 @@ function waveHTML(seed){let h="";for(let i=0;i<26;i++){const v=6+((seed*31+i*17)
 const fmt=s=>`${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}`;
 function msgHTML(m,lk){
   if(m.mod)return `<div class="m ${m.me?"me":"them"} modded">🛡️ Bu mesaj moderatör tarafından silindi</div>`;
+  if(m.sil)return `<div class="m ${m.me?"me":"them"} modded silindi">${m.me?"Bu mesajı sildin":"Bu mesaj silindi"}</div>`;
   const cls=`m ${m.me?"me":"them"} ${lk?"locked":""}`;
   if((m.kind==="img"||m.kind==="vid")&&!m.src)return `<div class="${cls}"><span style="opacity:.75">${m.kind==="vid"?"Video":"Fotoğraf"} gönderildi</span></div>`;
   if(m.kind==="img")return `<div class="${cls} media"><img src="${esc(m.src)}" alt="Gönderilen fotoğraf" loading="lazy" data-zoom="${esc(m.src)}"></div>`;

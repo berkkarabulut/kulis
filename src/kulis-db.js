@@ -641,6 +641,15 @@ const KDB = {
     return j;
   },
   // ---------- Mesaj tepkisi ----------
+  // kendi mesajlarını sil: iki taraftan da kalkar (içerik boşalır, "silindi" işareti kalır). En fazla 100'lük paketler.
+  async mesajSil(cid, mids, sonMuydu) {
+    for (let i = 0; i < mids.length; i += 100) {
+      const b = writeBatch(db);
+      mids.slice(i, i + 100).forEach(id => b.update(doc(db, "chats", cid, "messages", id), { t: "", sil: true, img: deleteField(), aud: deleteField(), dur: deleteField(), g: deleteField(), re: deleteField(), tp: deleteField() }));
+      if (sonMuydu && i + 100 >= mids.length) b.update(doc(db, "chats", cid), { last: "Mesaj silindi" });
+      await b.commit();
+    }
+  },
   mesajTepki(cid, mid, e) { return updateDoc(doc(db, "chats", cid, "messages", mid), { ["tp." + KDB.uid]: e || deleteField() }); },
   // ---------- Selfie doğrulama ----------
   async dogrulamaGonder(blob, poz) {

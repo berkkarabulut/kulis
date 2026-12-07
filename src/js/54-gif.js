@@ -26,11 +26,18 @@ function gifSec(c){
   const yukle=async q=>{const ben=++sira,l=$("#gifL");if(!l)return;
     try{const r=await gifGetir(q);if(ben!==sira||!$("#gifL"))return;
       l.innerHTML=r.length?r.map(g=>`<button class="gif-i" role="listitem" data-gid="${esc(g.id)}" style="aspect-ratio:${g.w}/${g.h}" aria-label="Bu GIF'i gönder"><img src="${GIF_URL(esc(g.id))}" alt="" loading="lazy" decoding="async"></button>`).join(""):`<p class="muted gif-d">Bununla ilgili GIF bulamadık, başka bir kelime dene.</p>`;
-      l.querySelectorAll("[data-gid]").forEach(b=>b.onclick=()=>{closeSheet();gifGonder(c,b.dataset.gid)})}
+      l.querySelectorAll("[data-gid]").forEach(b=>b.onclick=()=>gifOniz(c,b.dataset.gid,b.style.aspectRatio))}
     catch(e){if(ben===sira&&$("#gifL"))$("#gifL").innerHTML=`<p class="muted gif-d">${gifHata(e)}</p>`}};
   const q=$("#gifQ");q.oninput=()=>{clearTimeout(zam);zam=setTimeout(()=>yukle(q.value),450)};
   q.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();clearTimeout(zam);yukle(q.value)}};
   yukle("");track("gif_ac");
+}
+// GIF'e dokununca hemen gitmesin: önce büyük önizleme, sonra Gönder / Başka GIF seç
+function gifOniz(c,id,oran){
+  const p=$("#sheet .gif-p");if(!p)return;const eski=p.innerHTML,q=($("#gifQ")||{}).value||"";
+  p.innerHTML=`<h3 class="gif-b">Bu GIF gitsin mi?</h3><div class="gif-oniz"><img src="${GIF_URL(esc(id))}" alt="Seçilen GIF" style="aspect-ratio:${esc(oran||"1")}"><div class="gif-ob"><button class="btn line" id="gifGeri">Başka GIF seç</button><button class="btn" id="gifGit">Gönder</button></div></div><p class="gif-a">Powered by GIPHY</p>`;
+  $("#gifGit").onclick=()=>{closeSheet();gifGonder(c,id)};
+  $("#gifGeri").onclick=()=>{closeSheet();gifSec(c);const g=$("#gifQ");if(g&&q){g.value=q;g.oninput&&g.oninput()}};
 }
 function gifGonder(c,id){
   if(!/^[A-Za-z0-9]{4,40}$/.test(id))return;
