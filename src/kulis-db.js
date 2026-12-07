@@ -379,11 +379,14 @@ const KDB = {
     const cid = chatId(KDB.uid, toUid), ref = doc(db, "chats", cid);
     const ex = await getDoc(ref).catch(() => null);
     if (ex && ex.exists()) { await KDB.sendMsg(cid, first); return cid; }
+    // 1) isteği aç  2) ilk mesajı normal mesaj gibi gönder (sohbet sayacı n bir artar).
+    // İkisini tek pakette yazmak, mesaj kuralındaki "önceki sayaç + 1" şartına takılıyordu (sohbet henüz yoktu) → 3-7 Aralık arası yeni istekler gitmedi.
     const b = writeBatch(db);
     b.set(ref, { members: [KDB.uid, toUid].sort(), reqBy: KDB.uid, status: "wait", match: false, from: fromText || null, last: first, lastBy: KDB.uid, lastAt: serverTimestamp() });
-    b.set(doc(collection(db, "chats", cid, "messages")), { uid: KDB.uid, t: first, ts: serverTimestamp() });
-    stamp(b, "chAt", "msgAt");
+    stamp(b, "chAt");
     await b.commit();
+    try { await KDB.sendMsg(cid, first); }
+    catch (e) { await new Promise(r => setTimeout(r, 1200)); await KDB.sendMsg(cid, first); } // mesaj hız sınırı (1 sn) için bir kez daha dene
     return cid;
   },
   acceptChat(cid) { return updateDoc(doc(db, "chats", cid), { status: "open" }); },
