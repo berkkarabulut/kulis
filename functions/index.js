@@ -139,9 +139,9 @@ async function mailYedek(uid, n, st) {
     const dref = db.doc(`mailDurum/${uid}`);
     const ok = await db.runTransaction(async tx => {
       const d = await tx.get(dref);
-      const son = (d.exists && d.data()[tur]) || 0;
-      if (simdi - son < 3600 * 1000) return false;      // aynı türde saatte en fazla 1 (art arda 10 mesaja 10 mail gitmesin)
-      tx.set(dref, { [tur]: simdi }, { merge: true });
+      const son = (d.exists && d.data().bildirimSon) || 0;
+      if (simdi - son < 24 * 3600 * 1000) return false; // kişi başı günde en fazla 1 bildirim maili (tür fark etmez)
+      tx.set(dref, { bildirimSon: simdi, [tur]: simdi }, { merge: true });
       return true;
     });
     if (!ok) return;
