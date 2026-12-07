@@ -227,6 +227,8 @@ const KDB = {
     unsubs.posts = onSnapshot(query(collection(db, "posts"), orderBy("ts", "desc"), limit(150)),
       s => cb(s.docs.map(d => ({ id: d.id, ...d.data(), ts: ms(d.data().ts) }))), e => console.warn("posts", e));
   },
+  // son itiraf zamanı (anonim dahil, sunucu da buraya yazar): hata mesajının doğru olması için
+  async sonItirafMs() { try { const s = await getDoc(rlRef()); const v = s.exists() && s.data().postAt; return v && v.toMillis ? v.toMillis() : 0; } catch (e) { return 0; } },
   async addPost(p, author) {
     const b = writeBatch(db), ref = doc(collection(db, "posts"));
     b.set(ref, {

@@ -25,7 +25,17 @@ function showConfess(opt={}){
     const mc=modCheck(v,"itiraf");if(mc){$("#cfWarn").innerHTML=`<p class="warn">${mc}</p>`;return}
     const anonOn=!!($("#cfAnon")&&$("#cfAnon").checked);
     if(REMOTE&&anonOn){g.disabled=true;KDB.anonPost(v,cat).then(()=>{closeSheet();askPushOnce("itiraf");state.tab="akis";state.cat="hepsi";state.sort="yeni";render();scrollTo(0,0);toast("Anonim itirafın akışta");track("itiraf_yazildi",{kategori:cat,anonim:1})}).catch(e=>{g.disabled=false;const m=String(e&&e.message||"");toast(/hiz/.test(m)?"İki itiraf arasında en az 15 dakika olmalı.":/kelime/.test(m)?"İtirafında yasaklı bir kelime var.":"Anonim itiraf gönderilemedi: "+(e.code||m))});return}
-    if(REMOTE){g.disabled=true;KDB.addPost(QM?{t:v,cat,q:opt.q}:{t:v,cat},authorSnap()).then(()=>{closeSheet();askPushOnce("itiraf");KDB.logAccess&&KDB.logAccess("itiraf");state.tab="akis";state.cat=QM?"soru":"hepsi";state.sort="yeni";render();scrollTo(0,0);toast("İtirafın akışta paylaşıldı");track("itiraf_yazildi",{kategori:cat})}).catch(e=>{g.disabled=false;toast(writeErr(e,"itiraf"))});return}
+    if(REMOTE){g.disabled=true;const basari=()=>{closeSheet();askPushOnce("itiraf");KDB.logAccess&&KDB.logAccess("itiraf");state.tab="akis";state.cat=QM?"soru":"hepsi";state.sort="yeni";render();scrollTo(0,0);toast("İtirafın akışta paylaşıldı");track("itiraf_yazildi",{kategori:cat})};
+      const gonder=()=>KDB.addPost(QM?{t:v,cat,q:opt.q}:{t:v,cat},authorSnap());
+      // "15 dakika" yazısı sadece gerçekten 15 dakika dolmadıysa çıksın; değilse bir kez daha dene, olmazsa doğru sebebi söyle ve kaydet
+      gonder().then(basari).catch(async e=>{
+        if(!e||e.code!=="permission-denied"){g.disabled=false;toast(writeErr(e,"itiraf"));return}
+        const son=KDB.sonItirafMs?await KDB.sonItirafMs():0,kalan=Math.ceil((son+15*60e3-Date.now())/60e3);
+        if(son&&kalan>0){g.disabled=false;toast(`İki itiraf arasında 15 dakika olmalı. ${kalan} dakika sonra tekrar dene.`);return}
+        await new Promise(r=>setTimeout(r,1500));
+        gonder().then(basari).catch(e2=>{g.disabled=false;
+          try{reportError(`itiraf reddedildi: ${e2&&e2.code} uzunluk=${v.length} kat=${cat} son=${son?Math.round((Date.now()-son)/60e3)+"dk":"yok"} yazar=${JSON.stringify(authorSnap())}`,"itiraf")}catch(x){}
+          toast("İtirafın gönderilemedi. İçinde engellenen bir ifade olabilir; birkaç kelimesini değiştirip tekrar dene.")})});return}
     const p={id:"m"+Date.now(),u:"me",cat,t:v,ago:"Şimdi",r:{bende:0,saril:0,yok:0},cm:[],today:true,day:dayKey(),ts:Date.now()};
     state.myPosts.unshift(p);closeSheet();
     state.tab="akis";state.cat="hepsi";state.sort="yeni";render();scrollTo(0,0);toast("İtirafın akışta paylaşıldı");track("itiraf_yazildi",{kategori:cat});

@@ -463,6 +463,20 @@ exports.tepkiRekoru = onDocumentUpdated("posts/{pid}", async (event) => {
   await db.collection(`users/${uid}/notifs`).add({ type: "kilometre", text: `İtirafına ${esik} kişi tepki verdi 🎉 Yorumlara bir bak.`, go: { post: event.params.pid }, ts: FV.serverTimestamp(), read: false });
 });
 
+// Anonim itirafa yorum gelince sahibine bildirim. Tarayıcı anonim itirafın sahibini bilmediği (bilmemesi gerektiği) için
+// bu bildirimi sunucu bırakır; sahibin kim olduğu yorumu yazana hiçbir şekilde dönmez.
+exports.anonimYorumBildirimi = onDocumentCreated("posts/{pid}/comments/{cid}", async (event) => {
+  const c = event.data && event.data.data();
+  if (!c || !c.uid) return;
+  const p = await db.doc(`posts/${event.params.pid}`).get().catch(() => null);
+  if (!p || !p.exists || !p.data().anon) return;
+  const o = await db.doc(`anonOwners/${event.params.pid}`).get().catch(() => null);
+  const sahip = o && o.exists ? o.data().uid : null;
+  if (!sahip || sahip === c.uid) return;                     // kendi itirafına kendi yorumu
+  if (await db.doc(`users/${sahip}/blocks/${c.uid}`).get().then(x => x.exists).catch(() => false)) return;
+  await db.collection(`users/${sahip}/notifs`).add({ from: c.uid, type: "cm", text: `anonim itirafına yorum yaptı: “${String(c.t || "").slice(0, 60)}”`, go: { post: event.params.pid }, ts: FV.serverTimestamp(), read: false });
+});
+
 // ---------------- Sen yokken: geri çağırma ----------------
 // Her akşam 19:40 (Türkiye): 2-6 gündür girmeyen ve okumadığı bildirimi olan ya da akışta yeni itiraf birikmiş kişilere
 // tek bir hatırlatma gider. Aynı kişiye en fazla 5 günde bir. Ayarlardan "Hatırlatmalar" kapatılabilir; sessiz saatlere uyar.
