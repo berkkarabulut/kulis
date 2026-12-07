@@ -381,7 +381,7 @@ button,a,input,textarea,select,label{touch-action:manipulation}
 .uyg-ac-k{display:block;width:64px;height:64px;margin:0 auto 18px;border-radius:18px;box-shadow:0 0 0 1px rgba(var(--kagit-rgb),.10),0 10px 24px rgba(0,0,0,.4)}
 .uyg-ac-kart h2{font:italic 600 26px/1.2 var(--display,serif);margin:0 0 10px}
 .uyg-ac-kart p{font:15px/1.5 var(--body,sans-serif);color:var(--soluk,#aab);margin:0 0 22px}
-.uyg-ac-btn{display:flex;align-items:center;justify-content:center;min-height:48px;border-radius:14px;background:var(--nar,#FF8A65);color:var(--on-nar,#fff);font:600 16px var(--body,sans-serif);text-decoration:none}
+.uyg-ac-btn{width:100%;border:0;cursor:pointer;display:flex;align-items:center;justify-content:center;min-height:48px;border-radius:14px;background:var(--nar,#FF8A65);color:var(--on-nar,#fff);font:600 16px var(--body,sans-serif);text-decoration:none}
 .uyg-ac-ikinci{margin-top:12px;min-height:44px;width:100%;border:0;background:none;color:var(--soluk,#aab);font:15px var(--body,sans-serif);text-decoration:underline;cursor:pointer}
 /* Yönetici paneli: ana gruplar + alt sekmeler */
 .adm-grp{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:4px;padding:4px;border-radius:16px;background:var(--yuzey);margin:6px 0 8px;position:sticky;top:0;z-index:3}

@@ -297,9 +297,22 @@ function remoteInit(){
       d.remove();remoteLoading(true);
     }
     if(KDB.isLink()){
+      // Sayfa içi kutu: Outlook/Instagram gibi uygulama içi tarayıcılar prompt() penceresini göstermeyebiliyor
+      const kutu=(baslik,metin,dugme,mailSor,ikinci)=>new Promise(r=>{const d=document.createElement("div");d.className="uyg-ac";
+        d.innerHTML=`<div class="uyg-ac-kart"><img class="uyg-ac-k" src="icons/icon-192.png" width="64" height="64" alt="Kulis"><h2>${baslik}</h2><p>${metin}</p>${mailSor?`<input class="city-search" id="lkMail" type="email" inputmode="email" autocomplete="email" placeholder="E-posta adresin" style="width:100%;padding:12px;margin:4px 0 12px">`:""}<button class="uyg-ac-btn" type="button">${dugme}</button>${ikinci?`<button class="uyg-ac-ikinci" type="button">${ikinci}</button>`:""}</div>`;
+        document.body.appendChild(d);const i=d.querySelector("#lkMail");if(i)setTimeout(()=>i.focus(),100);
+        const bit=v=>{d.remove();r(v)};d.querySelector(".uyg-ac-btn").onclick=()=>{if(i){const v=i.value.trim();if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)){i.focus();return}bit(v)}else bit(true)};
+        if(i)i.onkeydown=e=>{if(e.key==="Enter")d.querySelector(".uyg-ac-btn").click()};const s=d.querySelector(".uyg-ac-ikinci");if(s)s.onclick=()=>bit(false)});
       let mail=localStorage.getItem("kulis_mail");
-      if(!mail){remoteLoading(false);mail=prompt("Güvenlik için e-posta adresini tekrar yaz")||"";remoteLoading(true)}
-      try{const u=await KDB.finishLink(mail);await remoteAfterAuth(u,"email");return}catch(e){try{history.replaceState(null,"",location.pathname)}catch(x){}toast("Giriş bağlantısı geçersiz ya da süresi dolmuş. Tekrar dene.")}
+      if(!mail){remoteLoading(false);mail=await kutu("Girişi tamamla","Bu bağlantıyı başka bir cihazda ya da başka bir tarayıcıda istemişsin. Güvenlik için e-posta adresini bir kez daha yaz.","Girişi tamamla",true);remoteLoading(true)}
+      try{const u=await KDB.finishLink(mail);await remoteAfterAuth(u,"email");return}
+      catch(e){try{history.replaceState(null,"",location.pathname)}catch(x){}remoteLoading(false);
+        const c=e&&e.code||"",yanlis=c==="auth/invalid-email";
+        const tekrar=await kutu(yanlis?"E-posta uyuşmadı":"Bu bağlantı artık çalışmıyor",
+          yanlis?"Yazdığın adres, bağlantının gönderildiği adresle aynı değil. Yeni bir bağlantı isteyip tekrar dene.":`Giriş bağlantıları tek kullanımlık ve kısa süreli. Hotmail/Outlook bazen bağlantıyı güvenlik taraması için önceden açtığından, sen basınca kullanılmış görünebilir. ${mail?`<b>${esc(mail)}</b> adresine yenisini gönderelim, en son gelen maile bas.`:"Yeni bir bağlantı iste."}`,
+          mail&&!yanlis?"Yeni bağlantı gönder":"Girişe dön",false,mail&&!yanlis?"Vazgeç":null);
+        if(tekrar&&mail&&!yanlis){try{await KDB.sendLink(mail);toast("Yeni giriş bağlantısı gönderildi. Mailine bak (Gereksiz klasörüne de).")}catch(x){toast("Gönderilemedi: "+(x.code||x.message))}}
+        remoteLoading(true)}
     }
     let first=true;
     KDB.onAuth(u=>{if(!first)return;first=false;
