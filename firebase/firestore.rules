@@ -355,7 +355,18 @@ service cloud.firestore {
                 && request.resource.data.re.keys().hasOnly(['id','n']) && str(request.resource.data.re.id, 1, 40) && str(request.resource.data.re.n, 1, 20)))
           && request.resource.data.ts == request.time && stamped('cmAt');
         allow delete: if signedIn() && (resource.data.uid == request.auth.uid || isMod());
-        allow update: if false;
+        // yorum beğen (up) / beğenme (down): sayaç, ancak bu kişinin oy belgesindeki değişiklik kadar oynar
+        function oyPath() { return /databases/$(database)/documents/posts/$(pid)/comments/$(cid)/oy/$(request.auth.uid); }
+        function oyOnce() { return exists(oyPath()) ? get(oyPath()).data.k : ''; }
+        function oySonra() { return existsAfter(oyPath()) ? getAfter(oyPath()).data.k : ''; }
+        function oyOk(k) { return request.resource.data.get(k, 0) - resource.data.get(k, 0) == (oySonra() == k ? 1 : 0) - (oyOnce() == k ? 1 : 0); }
+        allow update: if signedIn() && changed().hasOnly(['up','down']) && oyOk('up') && oyOk('down')
+          && request.resource.data.get('up', 0) >= 0 && request.resource.data.get('down', 0) >= 0;
+        match /oy/{uid} {
+          allow read: if signedIn();
+          allow create, update: if isMe(uid) && request.resource.data.keys().hasOnly(['k']) && request.resource.data.k in ['up','down'];
+          allow delete: if isMe(uid);
+        }
       }
     }
 

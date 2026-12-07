@@ -18,7 +18,8 @@ if(REMOTE){
   loadData=function(){const d=LS(LKEY,null);if(!d)return;const today=d.day===dayKey();state.react=d.react||{};state.replied=new Set(today?d.replied||[]:[]);if(d.sw){sw.done=new Set(d.sw.done||[]);sw.used=today?d.sw.used||0:0;sw.hist=d.sw.hist||[]}};
   loadData();
   // Eşleş havuzu: karşı cinsin gerçek itirafları
-  swipePool=function(){const tg=swTarget();return (R.mapped||[]).filter(p=>p.u!=="me"&&U[p.uid]&&U[p.uid].g===tg&&!sw.done.has(p.id)&&!state.hidden.has("p:"+p.id)&&!state.hidden.has("u:"+p.uid)).map(p=>({id:p.id,u:p.uid,cat:p.cat,t:p.t}))};
+  // anonim itiraflar da gelir (yazarın cinsiyeti karşı cinsse); beğeni yazara anonim kalarak iletilir, eşleşme olmaz
+  swipePool=function(){const tg=swTarget();return (R.mapped||[]).filter(p=>p.u!=="me"&&!sw.done.has(p.id)&&!state.hidden.has("p:"+p.id)&&(p.anon?p.ag===tg:(U[p.uid]&&U[p.uid].g===tg&&!state.hidden.has("u:"+p.uid)))).map(p=>p.anon?{id:p.id,u:"anon",anon:true,cat:p.cat,t:p.t}:{id:p.id,u:p.uid,cat:p.cat,t:p.t})};
   // yorumlar canlı
   const showPost0=showPost;
   showPost=function(id){

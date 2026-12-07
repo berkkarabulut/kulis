@@ -72,7 +72,7 @@ function remoteStartListeners(){
   KDB.listenUsers(list=>{R.usersRaw=list;list.forEach(u=>putUser(u.id,u));if($("#adm.open")&&ADM.tab==="uye"&&!document.activeElement.closest("#adm input"))openAdminRemote();refreshStats();if(state.tab==="kesfet")rerender()});
   if(KDB.listenMyAnon)KDB.listenMyAnon(ids=>{R.myAnon=new Set(ids);if(R.posts&&R.posts.length){R.mapped=R.posts.map(mapPost);state.myPosts=R.mapped.filter(p=>p.u==="me");rerender()}});
   KDB.listenPosts(list=>{R.posts=list;const mapped=list.map(mapPost);state.myPosts=mapped.filter(p=>p.u==="me");R.mapped=mapped;refreshStats();
-    if(!$("#scrim").classList.contains("open")||!R.cmPid)rerender()});
+    if(!$("#scrim").classList.contains("open")||!R.cmPid)rerender();tepkilerimiYukle(list.map(p=>p.id))});
   if(KDB.listenIncoming)KDB.listenIncoming(list=>{const d=list.sort((a,b)=>b.ts-a.ts)[0];if(d)showIncoming(d)});
   if(KDB.listenSettings)KDB.listenSettings(st=>{R.settings=st;R.settingsOk=true});
   KDB.listenNotifs(list=>{state.notifs=list.map(n=>({id:n.id,type:n.type,u:n.from,text:n.text,go:n.go,ts:n.ts,read:!!n.read}));render()});
@@ -147,6 +147,20 @@ function remoteLoading(on){
 function showBanned(b){remoteLoading(false);const g=document.createElement("div");g.className="cf-scrim";g.setAttribute("role","alertdialog");
   g.innerHTML=`<div class="cf"><h2>Hesabın kapatıldı</h2><p class="muted" style="font-size:14px;margin:8px 0 14px">Hesabın Kulis Topluluk Kuralları'na aykırılık nedeniyle kapatıldı${b&&b.reason?` (${esc(b.reason)})`:""}. Bir hata olduğunu düşünüyorsan mberkarabulut@gmail.com adresine yazabilirsin.</p><button class="btn wide" id="banOk">Tamam</button></div>`;
   document.body.appendChild(g);$("#banOk").onclick=()=>{g.remove();location.reload()}}
+// Benim tepkilerim sunucudan: tepki (Sarıl / Bende de / Yok artık) sunucuya kaydediliyordu ama hangisine benim bastığım
+// sadece bu cihazda tutuluyordu; tekrar girişte ya da başka cihazda düğme seçili görünmüyordu. Her itiraf için oturumda bir kez okunur.
+const TEPKI_SORULDU=new Set();
+async function tepkilerimiYukle(pids){
+  if(!REMOTE||!KDB.benimTepkim||!R.uid)return;
+  const yeni=pids.filter(id=>id&&!TEPKI_SORULDU.has(id));if(!yeni.length)return;
+  yeni.forEach(id=>TEPKI_SORULDU.add(id));
+  let degisti=false;
+  for(let i=0;i<yeni.length;i+=40){
+    const sonuc=await Promise.all(yeni.slice(i,i+40).map(id=>KDB.benimTepkim(id).then(k=>[id,k]).catch(()=>[id,undefined])));
+    sonuc.forEach(([id,k])=>{if(k===undefined)return;const v=k||null;if((state.react[id]||null)!==v){state.react[id]=v;degisti=true}});
+  }
+  if(degisti){try{saveData()}catch(e){}if(!$("#scrim").classList.contains("open")||!R.cmPid)rerender()}
+}
 async function remoteAfterAuth(user,provider){
   if(KDB.myBan){const b=await KDB.myBan();if(b){await KDB.signOut().catch(()=>{});showBanned(b);return}}
   // sadece e-postası doğrulanmış hesaplar (Google veya e-posta bağlantısı) girebilir

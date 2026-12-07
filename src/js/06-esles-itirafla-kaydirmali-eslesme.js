@@ -83,7 +83,7 @@ function vEsles(){
   const top=$("#swTop"),c=pool[0];
   $("#swNo").onclick=()=>fling(top,c,false);
   $("#swYes").onclick=()=>fling(top,c,true);
-  $("#swProf").onclick=()=>showProfile(c.u);
+  $("#swProf").onclick=()=>{if(c.anon){toast("Bu itiraf anonim, yazarın profili gizli");return}showProfile(c.u)};
   $("#swUndo").onclick=undoSwipe;
   dragCard(top,c);
 }
@@ -110,6 +110,7 @@ function decide(c,like){
   sw.done.add(c.id);sw.used++;sw.hist.push({id:c.id,u:c.u,like});
   if(sw.front===c.u)sw.front=null;
   let m=false;
+  if(REMOTE&&c.anon){vEsles();if(like&&KDB.anonBegen)KDB.anonBegen(c.id).then(()=>toast("Beğenin bu anonim itirafın sahibine iletildi. O isterse sana yazabilir.")).catch(e=>toast("Beğeni iletilemedi: "+(e.code||e.message)));return}
   if(REMOTE){vEsles();if(like)KDB.like(c.u,c.id).then(cid=>{if(cid){sw.matched.add(c.u);sw.hist[sw.hist.length-1].match=true;track("eslesme");KDB.notify(c.u,"match","ile eşleştin",{chat:R.uid,kesfet:1});showMatch(c)}else toast(`${U[c.u].n} itirafını beğendiğini görmeyecek, sadece o da seni beğenirse eşleşirsiniz`)}).catch(e=>toast("Beğeni kaydedilemedi: "+(e.code||e.message)));return}
   if(like&&LIKED_ME.has(c.u)&&!sw.matched.has(c.u)){sw.matched.add(c.u);sw.hist[sw.hist.length-1].match=true;m=true;track("eslesme");notify("match",c.u,"ile eşleştin",{chat:c.u,kesfet:1},Date.now(),true)}
   vEsles();

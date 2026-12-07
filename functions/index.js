@@ -238,6 +238,25 @@ exports.girisKoduKullan = onCall({ enforceAppCheck: false, maxInstances: 5 }, as
   logger.info("giris-kodu");
   return { token };
 });
+// Keşfet'te anonim itirafa sağa kaydırma: beğeni yazara bildirim olarak gider. Yazarın kimliği beğenene asla dönmez, eşleşme olmaz.
+exports.anonBegen = onCall({ enforceAppCheck: false, maxInstances: 5 }, async (req) => {
+  const a = req.auth;
+  if (!a || !a.token.email_verified) throw new HttpsError("unauthenticated", "giris");
+  const pid = String((req.data && req.data.pid) || "");
+  if (!/^[A-Za-z0-9]{10,40}$/.test(pid)) throw new HttpsError("invalid-argument", "pid");
+  if (await banli(a.uid)) throw new HttpsError("permission-denied", "ban");
+  const p = await db.doc(`posts/${pid}`).get();
+  if (!p.exists || !p.data().anon) throw new HttpsError("not-found", "yok");
+  const o = await db.doc(`anonOwners/${pid}`).get();
+  const sahip = o.exists ? o.data().uid : null;
+  if (!sahip || sahip === a.uid) return { ok: true };
+  const ref = db.doc(`anonBegeni/${pid}_${a.uid}`);
+  const ilk = await db.runTransaction(async tx => { const d = await tx.get(ref); if (d.exists) return false; tx.set(ref, { ts: FV.serverTimestamp() }); return true; });
+  if (!ilk) return { ok: true };
+  if (await db.doc(`users/${sahip}/blocks/${a.uid}`).get().then(x => x.exists).catch(() => false)) return { ok: true };
+  await db.collection(`users/${sahip}/notifs`).add({ from: a.uid, type: "like", text: "anonim itirafını Keşfet'te beğendi 💫", go: { post: pid }, ts: FV.serverTimestamp(), read: false });
+  return { ok: true };
+});
 // Yönetici paneli: kimin kaç anonim itirafı var (anonOwners istemciye kapalı; sadece sayı döner)
 exports.adminAnonSayilari = onCall({ enforceAppCheck: false, maxInstances: 3 }, async (req) => {
   const me = req.auth && req.auth.uid;

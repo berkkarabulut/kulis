@@ -249,6 +249,20 @@ const KDB = {
     return ref.id;
   },
   deletePost(pid) { return deleteDoc(doc(db, "posts", pid)); },
+  // yorum oyu: k = "up" | "down" | null (geri al); eski = önceki oyum
+  async yorumOy(pid, cid, k, eski) {
+    const b = writeBatch(db), cref = doc(db, "posts", pid, "comments", cid), oref = doc(db, "posts", pid, "comments", cid, "oy", KDB.uid);
+    const upd = {};
+    if (eski && eski !== k) upd[eski] = increment(-1);
+    if (k && k !== eski) upd[k] = increment(1);
+    if (!Object.keys(upd).length) return;
+    b.update(cref, upd);
+    if (k) b.set(oref, { k }); else b.delete(oref);
+    await b.commit();
+  },
+  async benimOylarim(pid, cids) { const r = await Promise.all(cids.map(c => getDoc(doc(db, "posts", pid, "comments", c, "oy", KDB.uid)).then(s => [c, s.exists() ? s.data().k : null]).catch(() => [c, undefined]))); return Object.fromEntries(r.filter(x => x[1] !== undefined)); },
+  async anonBegen(pid) { return (await callFn("anonBegen", { pid })).data; },
+  async benimTepkim(pid) { const s = await getDoc(doc(db, "posts", pid, "reactions", KDB.uid)); return s.exists() ? s.data().k || null : null; },
   async react(pid, newK, oldK) {
     const b = writeBatch(db), pref = doc(db, "posts", pid), rref = doc(db, "posts", pid, "reactions", KDB.uid);
     const upd = {};
