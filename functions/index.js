@@ -725,7 +725,8 @@ exports.perdeFoto = onCall({ enforceAppCheck: false, memory: "256MiB" }, async (
 async function rolesOf(uid) {
   const [a, m] = await Promise.all([db.doc("config/admins").get(), db.doc("config/mods").get()]);
   const admins = (a.exists && a.data().uids) || [], mods = (m.exists && m.data().uids) || [];
-  return { admin: admins.includes(uid), mod: admins.includes(uid) || mods.includes(uid) };
+  const owner = admins.includes(uid), staff = owner || mods.includes(uid);
+  return { owner, admin: staff, mod: staff };  // moderatörler de tam yönetici; moderatör listesini sadece sahip değiştirir (kurallarda)
 }
 exports.banla = onCall({ enforceAppCheck: false }, async (req) => {
   const me = req.auth && req.auth.uid;

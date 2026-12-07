@@ -71,7 +71,7 @@ function openAdminRemote(){
   const errs=R.errors||[];
   const sayi={uye:all.length,sikayet:openReps.length,mod:(R.mods||[]).length||null,destek:(R.ekipList||[]).filter(x=>x.staffUnread).length||null,dogru:(R.dgBek||[]).length||null,hata:errs.length||null};
   const modIzin=["sikayet","destek","dogru"];
-  const gruplar=ADM_GRUP.map(g=>Object.assign({},g,{alt:g.alt.filter(([k])=>R.admin||modIzin.includes(k))})).filter(g=>g.alt.length);
+  const gruplar=ADM_GRUP.map(g=>Object.assign({},g,{alt:g.alt.filter(([k])=>(R.admin||modIzin.includes(k))&&(k!=="mod"||R.owner))})).filter(g=>g.alt.length);
   if(!gruplar.some(g=>g.alt.some(([k])=>k===ADM.tab)))ADM.tab=gruplar[0].alt[0][0];
   const aktifG=gruplar.find(g=>g.alt.some(([k])=>k===ADM.tab));ADM.son[aktifG.k]=ADM.tab;
   let body="";
@@ -94,7 +94,7 @@ function openAdminRemote(){
           <div><dt>Telefon bildirimi</dt><dd>${!R.bdDurum?"Yükleniyor…":bd[u.uid]&&bd[u.uid].acik?"Açık ("+esc(bd[u.uid].cihaz.join(", "))+")":"Kapalı"}</dd></div>
           <div><dt>Kullanıcı kimliği</dt><dd class="au-id">${u.uid}</dd></div></dl>
           ${u.me?"":`<button class="btn line sm" data-audu="${u.uid}" style="margin:8px 0">Bildirim gönder</button>`}
-          ${u.me?"":ADM.confirm===u.uid?`<div class="au-del"><p>Silmek için takma adı yaz: <b>${esc(u.n)}</b></p><div class="adm-add"><input class="city-search" id="auDelIn" autocomplete="off" maxlength="20"><button class="btn au-danger-fill" id="auDelGo" disabled>Kalıcı sil</button></div><button class="dice" id="auDelX" style="margin-top:8px">Vazgeç</button></div>`
+          ${u.me||(R.owners||[]).includes(u.uid)?"":ADM.confirm===u.uid?`<div class="au-del"><p>Silmek için takma adı yaz: <b>${esc(u.n)}</b></p><div class="adm-add"><input class="city-search" id="auDelIn" autocomplete="off" maxlength="20"><button class="btn au-danger-fill" id="auDelGo" disabled>Kalıcı sil</button></div><button class="dice" id="auDelX" style="margin-top:8px">Vazgeç</button></div>`
             :`<button class="btn line" data-admdm="${u.uid}" style="height:40px;margin-top:12px;margin-right:8px">Mesaj gönder</button><button class="btn line" data-audg="${u.uid}" style="height:40px;margin-top:12px;margin-right:8px">${((R.usersRaw||[]).find(x=>x.id===u.uid)||{}).dg?"Doğrulama rozetini kaldır":"✓ Doğrulanmış rozeti ver"}</button>${R.bans&&R.bans.has(u.uid)?`<button class="btn line" data-auunban="${u.uid}" style="height:40px;margin-top:12px;margin-right:8px">Banı kaldır</button>`:(R.mods||[]).includes(u.uid)?"":`<button class="btn line" data-auban="${u.uid}" style="height:40px;margin-top:12px;margin-right:8px;color:var(--nar)">Banla</button>`}<button class="btn line" data-aureal="${u.uid}" style="height:40px;margin-top:12px;margin-right:8px">Perde fotoğrafını sil</button><button class="btn line au-danger" data-audel="${u.uid}" style="height:40px;margin-top:12px">Hesabı sil</button>`}
         </div>`:""}</div>`};
     body=`<div class="adm-stats au-stats">
@@ -133,7 +133,7 @@ function openAdminRemote(){
       ${l.length?l.map(x=>`<button class="adm-rep ek-row" data-ekt="${x.id}"><div class="adm-rh"><b>${esc(admName(x.id))}</b>${x.staffUnread?`<span class="adm-ban" style="background:rgba(212,175,90,.2);color:#E9C77A">Yeni cevap</span>`:""}<small>${relTime(x.lastAt)}</small></div><p style="margin:4px 0 0">${x.lastStaff?"Ekip: ":""}${esc(x.last||"")}</p></button>`).join(""):`<p class="muted" style="font-size:14px;padding:18px 4px">Henüz yazışma yok.</p>`}`;
   } else if(ADM.tab==="mod"){
     const mods=R.mods||[];const nm=id=>{const u=(R.usersRaw||[]).find(x=>x.id===id);return u?u.n:id.slice(0,8)+"…"};
-    body=`<p class="hint" style="margin:0 0 10px">Moderatörler itirafları 24 saat öne çıkarabilir, şikâyetleri görüp sonuçlandırabilir, itiraf ve yorum silebilir. Kullanıcıların gizli bilgilerini göremezler. Paneli açmak için onlar da logoya 5 kez dokunur.</p>
+    body=`<p class="hint" style="margin:0 0 10px">Moderatörler panelde senin gördüğün her şeyi görür ve yapar: üyelerin gizli bilgileri, ban, hesap silme, bildirim ve mail gönderme, site ayarları. Sadece moderatör ekleyip çıkarmak sende kalır; kimse seni banlayamaz ya da silemez. Paneli açmak için logoya 5 kez dokunurlar.</p>
     ${mods.length?mods.map(id=>`<div class="adm-rep" style="display:flex;align-items:center;gap:10px"><b style="flex:1">${esc(nm(id))}</b><button class="btn line" data-modx="${id}" style="height:36px;font-size:13.5px">Çıkar</button></div>`).join(""):`<p class="muted" style="font-size:14px;padding:8px 4px">Henüz moderatör yok.</p>`}
     <div class="adm-add"><input class="city-search" id="modN" placeholder="Takma ad" maxlength="20" autocomplete="off"><button class="btn" id="modAdd">Moderatör yap</button></div>`;
   } else if(ADM.tab==="duyuru"){
