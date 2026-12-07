@@ -197,7 +197,10 @@ const ekipYaz = (d, from, uid, staff, role, t = "Merhaba, şikâyetin hakkında 
 };
 await t("Kullanıcı ekip yazışmasını kendisi başlatamaz", () => ekipYaz(C, "uc", "uc", false), false);
 await t("Sıradan üye başkasına ekip olarak yazamaz", () => ekipYaz(C, "uc", "ub", true, "Moderatör"), false);
-await t("Moderatör kendini yönetici gösteremez", () => ekipYaz(MOD, "umod", "ub", true, "Yönetici"), false);
+// 8 Aralık 2026: moderatörler tam yönetici; ama moderatör listesi ve sahibin hesabı sadece sahipte
+await t("Moderatör artık yönetici olarak yazabilir", () => ekipYaz(MOD, "umod", "ub", true, "Yönetici"), true);
+await t("Moderatör, moderatör listesini değiştiremez", () => setDoc(doc(MOD, "config/mods"), { uids: ["umod", "uc"], updatedAt: 1 }), false);
+await t("Moderatör sahibin hesabını silemez", () => deleteDoc(doc(MOD, "users/uadmin")), false);
 await t("Moderatör kullanıcıya ekip mesajı atar", () => ekipYaz(MOD, "umod", "ub", true, "Moderatör"), true);
 await t("Yönetici kullanıcıya ekip mesajı atar", () => ekipYaz(ADM_, "uadmin", "uc", true, "Yönetici"), true);
 await t("Kullanıcı kendi ekip yazışmasını okur", () => getDocs(collection(B, "ekip/ub/m")), true);

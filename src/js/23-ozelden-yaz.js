@@ -9,10 +9,14 @@ function startDM(k,fromId){
    <div id="dmWarn"></div>
    <button class="btn wide" id="dmGo" disabled style="margin-top:10px">İsteği gönder</button>
    <p class="hint" style="text-align:center">Numara, Instagram ve benzeri iletişim bilgileri otomatik engellenir.</p>`);
-  const t=$("#dmIn"),g=$("#dmGo");
-  t.oninput=()=>{grow(t);g.disabled=t.value.trim().length<3;$("#dmWarn").innerHTML=""};
+  const t=$("#dmIn"),g=$("#dmGo");let kapali=null;
+  // karşı tarafın "Kimler bana yazabilir?" ayarı: sadece eşleşme / kimse ise baştan söyle, boşuna yazdırma
+  const dmKapali=st=>st&&st.dm==="eslesme"?`${esc(U[k].n)} sadece eşleştiği kişilerden mesaj alıyor. Keşfet'te birbirinizi beğenirseniz sohbet kendiliğinden açılır.`:st&&st.dm==="kimse"?`${esc(U[k].n)} şu an yeni mesaj almıyor.`:null;
+  if(REMOTE&&KDB.getSettings)KDB.getSettings(k).then(st=>{kapali=dmKapali(st);if(kapali&&$("#dmWarn")){$("#dmWarn").innerHTML=`<p class="warn">${kapali}</p>`;g.disabled=true}});
+  t.oninput=()=>{grow(t);g.disabled=!!kapali||t.value.trim().length<3;if(!kapali)$("#dmWarn").innerHTML=""};
   g.onclick=()=>{const v=t.value.trim(),bad=contactBlock(v),mc=modCheck(v,"mesaj");if(mc){$("#dmWarn").innerHTML=`<p class="warn">${mc}</p>`;return}if(bad){$("#dmWarn").innerHTML=`<p class="warn">Mesajında ${bad} var gibi görünüyor. Güvenliğin için iletişim bilgisi paylaşılamaz.</p>`;return}
-    if(REMOTE){g.disabled=true;KDB.startChat(k,p?p.t:null,v).then(()=>{closeSheet();askPushOnce("mesaj");KDB.logAccess&&KDB.logAccess("mesaj");toast(`İstek gönderildi. ${U[k].n} kabul edince sohbet açılır.`);KDB.notify(k,"req","sana mesaj isteği gönderdi",{tab:"mesajlar"})}).catch(e=>{g.disabled=false;toast(writeErr(e,"istek"))});return}
+    if(REMOTE){g.disabled=true;KDB.startChat(k,p?p.t:null,v).then(()=>{closeSheet();askPushOnce("mesaj");KDB.logAccess&&KDB.logAccess("mesaj");toast(`İstek gönderildi. ${U[k].n} kabul edince sohbet açılır.`);KDB.notify(k,"req","sana mesaj isteği gönderdi",{tab:"mesajlar"})}).catch(e=>{g.disabled=false;const yaz=m=>{const w=$("#dmWarn");if(w)w.innerHTML=`<p class="warn">${m}</p>`;else toast(m)};
+      if(e&&e.code==="permission-denied"&&KDB.getSettings)KDB.getSettings(k).then(st=>{const m=dmKapali(st);if(m){kapali=m;g.disabled=true;yaz(m)}else yaz(writeErr(e,"istek"))});else toast(writeErr(e,"istek"))});return}
     const c={u:k,from:p?p.t:null,msgs:[{me:true,t:v}],status:"wait",unread:false};state.chats.unshift(c);closeSheet();render();
     toast(`İstek gönderildi. ${U[k].n} kabul edince sohbet açılır.`);
     setTimeout(()=>{c.status="open";c.unread=true;c.msgs.push({me:false,t:replyFor(c)});notify("dm",k,"mesaj isteğini kabul etti",{chat:k});toast(`${U[k].n} isteğini kabul etti`);render();if(openIdx===state.chats.indexOf(c))drawChat()},4500);};
