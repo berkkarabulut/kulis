@@ -203,6 +203,41 @@ exports.girisMaili = onCall({ enforceAppCheck: false, maxInstances: 5 }, async (
   logger.info("giris-mail");
   return { ok: true };
 });
+// ---------------- Giriş kodu: girişli cihazdan 6 haneli kod al, başka cihaza (iPhone ana ekran uygulaması gibi) yazıp gir ----------------
+// iPhone'da ana ekrandaki Kulis, Safari/Chrome'dan ayrı çalışıyor; Google ve mail girişi tarayıcıda tamamlanıp uygulamaya dönmüyor.
+// Kod 5 dakika geçerli, tek kullanımlık. Kod üretmek: kişi başı saatte 6. Kod denemek: IP başı saatte 15.
+exports.girisKoduAl = onCall({ enforceAppCheck: false, maxInstances: 3 }, async (req) => {
+  const a = req.auth;
+  if (!a || !a.token.email_verified) throw new HttpsError("unauthenticated", "giris");
+  if (await banli(a.uid)) throw new HttpsError("permission-denied", "ban");
+  const saat = Math.floor(Date.now() / 36e5), lref = db.doc(`girisLimit/k${a.uid}_${saat}`);
+  const ok = await db.runTransaction(async tx => { const d = await tx.get(lref), n = d.exists ? d.data().n || 0 : 0; if (n >= 6) return false; tx.set(lref, { n: n + 1, ts: FV.serverTimestamp() }, { merge: true }); return true; });
+  if (!ok) throw new HttpsError("resource-exhausted", "cok");
+  for (let i = 0; i < 5; i++) {
+    const kod = String(crypto.randomInt(0, 1e6)).padStart(6, "0"), ref = db.doc(`girisKod/${kod}`);
+    const yazildi = await db.runTransaction(async tx => { const d = await tx.get(ref); if (d.exists && d.data().exp > Date.now()) return false; tx.set(ref, { uid: a.uid, exp: Date.now() + 5 * 60e3 }); return true; });
+    if (yazildi) return { kod, sure: 300 };
+  }
+  throw new HttpsError("unavailable", "tekrar");
+});
+exports.girisKoduKullan = onCall({ enforceAppCheck: false, maxInstances: 5 }, async (req) => {
+  const kod = String((req.data && req.data.kod) || "").replace(/\D/g, "");
+  if (kod.length !== 6) throw new HttpsError("invalid-argument", "kod");
+  const ip = String((req.rawRequest && (req.rawRequest.headers["x-forwarded-for"] || req.rawRequest.ip)) || "").split(",")[0].trim();
+  const saat = Math.floor(Date.now() / 36e5), oz = crypto.createHash("sha256").update(ip || "yok").digest("hex").slice(0, 32);
+  const lref = db.doc(`girisLimit/d${oz}_${saat}`);
+  const izin = await db.runTransaction(async tx => { const d = await tx.get(lref), n = d.exists ? d.data().n || 0 : 0; if (n >= 15) return false; tx.set(lref, { n: n + 1, ts: FV.serverTimestamp() }, { merge: true }); return true; });
+  if (!izin) throw new HttpsError("resource-exhausted", "cok");
+  const ref = db.doc(`girisKod/${kod}`);
+  const uid = await db.runTransaction(async tx => { const d = await tx.get(ref); if (!d.exists) return null; tx.delete(ref); return d.data().exp > Date.now() ? d.data().uid : null; });
+  if (!uid) throw new HttpsError("not-found", "gecersiz");
+  if (await banli(uid)) throw new HttpsError("permission-denied", "ban");
+  let token;
+  try { token = await admin.auth().createCustomToken(uid); }
+  catch (e) { logger.error("giris-kodu-token", { hata: String(e.message || e).slice(0, 300) }); throw new HttpsError("internal", "token"); }
+  logger.info("giris-kodu");
+  return { token };
+});
 // Yönetici paneli: kimin kaç anonim itirafı var (anonOwners istemciye kapalı; sadece sayı döner)
 exports.adminAnonSayilari = onCall({ enforceAppCheck: false, maxInstances: 3 }, async (req) => {
   const me = req.auth && req.auth.uid;

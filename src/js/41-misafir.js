@@ -38,12 +38,12 @@ function misafirBitir(){
   if(MSF.kaydirma){removeEventListener("scroll",MSF.kaydirma);MSF.kaydirma=null}
 }
 // kayıt / giriş ekranını aç; misafir isterse çarpıyla akışa geri dönebilir
-function misafirKayit(google,giris){
+function misafirKayit(google,giris,kod){
   const d=$("#msfDuvar");d&&d.remove();
   msfSay("kayitAc");
   if(google&&IN_WEBVIEW){tarayiciyaGec("misafir");return}
   startOnb();
-  if(!google){ob.provider=giris?"girisMail":"email";ob.codeSent=false;ob.kod="";drawOnb();try{track("kayit_eposta_ac",{wv:IN_WEBVIEW?WV_APP:""})}catch(e){}}
+  if(!google){ob.provider=kod?"kod":giris?"girisMail":"email";ob.codeSent=false;ob.kod="";drawOnb();try{track("kayit_eposta_ac",{wv:IN_WEBVIEW?WV_APP:""})}catch(e){}}
   if(!$("#msfGeri")){const b=document.createElement("button");b.id="msfGeri";b.className="ib";b.setAttribute("aria-label","Kapat, itiraflara dön");b.innerHTML=IC.close;
     b.onclick=()=>{$("#onb").hidden=true;b.remove();render()};$("#onb").appendChild(b)}
   if(google){const g=$('#onb [data-prov="google"]');if(g)g.click()}
@@ -59,12 +59,12 @@ function misafirDuvar(neden){
     <h2 id="msfB">${baslik}</h2>
     ${IN_WEBVIEW?`<p>E-postanla <b>30 saniyede</b> üye ol, hepsini oku, tepki ver, sana uyan kişilerle eşleş. Herkes takma adla yazar, gerçek adın hiçbir yerde görünmez.</p>
     <button class="btn wide" data-msf="kayit">E-posta ile üye ol</button>
-    <button class="btn line wide" data-msf="google">Google ile (tarayıcıda açılır)</button><button class="btn line wide msf-giris" data-msf="giris">Zaten üyeyim, giriş yap</button>`:`<p>Google ile <b>10 saniyede</b> üye ol, hepsini oku, tepki ver, sana uyan kişilerle eşleş. Herkes takma adla yazar, gerçek adın hiçbir yerde görünmez.</p>
+    <button class="btn line wide" data-msf="google">Google ile (tarayıcıda açılır)</button><button class="btn line wide msf-giris" data-msf="giris">Zaten üyeyim, giriş yap</button><button class="dice msf-kod" data-msf="kod" style="margin:4px auto 0">Giriş kodum var</button>`:`<p>Google ile <b>10 saniyede</b> üye ol, hepsini oku, tepki ver, sana uyan kişilerle eşleş. Herkes takma adla yazar, gerçek adın hiçbir yerde görünmez.</p>
     <button class="btn wide" data-msf="google">Google ile devam et</button>
-    <button class="btn line wide" data-msf="kayit">E-posta ile üye ol</button><button class="btn line wide msf-giris" data-msf="giris">Zaten üyeyim, giriş yap</button>`}
+    <button class="btn line wide" data-msf="kayit">E-posta ile üye ol</button><button class="btn line wide msf-giris" data-msf="giris">Zaten üyeyim, giriş yap</button><button class="dice msf-kod" data-msf="kod" style="margin:4px auto 0">Giriş kodum var</button>`}
     <small>Adın ve e-postan gizli kalır, kimse görmez.</small></div>`;
   document.body.appendChild(g);
-  g.onclick=e=>{const b=e.target.closest("[data-msf]");if(b){misafirKayit(b.dataset.msf==="google",b.dataset.msf==="giris");return}
+  g.onclick=e=>{const b=e.target.closest("[data-msf]");if(b){misafirKayit(b.dataset.msf==="google",b.dataset.msf==="giris",b.dataset.msf==="kod");return}
     if(e.target===g||e.target.closest(".msf-x"))g.remove()};
 }
 if(REMOTE){

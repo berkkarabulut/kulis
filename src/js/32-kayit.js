@@ -24,10 +24,17 @@ function drawOnb(){
        <button class="btn line wide" data-prov="apple" style="height:54px;gap:12px"><svg width="18" height="20" viewBox="0 0 17 20" fill="currentColor"><path d="M14.1 10.6c0-2.6 2.1-3.8 2.2-3.9-1.2-1.8-3.1-2-3.7-2-1.6-.2-3.1.9-3.9.9-.8 0-2.1-.9-3.4-.9C3.6 4.8 2 5.8 1.1 7.3c-1.9 3.2-.5 8 1.3 10.6.9 1.3 1.9 2.7 3.3 2.6 1.3-.1 1.8-.8 3.4-.8 1.6 0 2 .8 3.4.8 1.4 0 2.3-1.3 3.2-2.6 1-1.5 1.4-2.9 1.4-3-.1 0-2.9-1.1-3-4.3zM11.5 3c.7-.9 1.2-2 1.1-3.2-1 0-2.3.7-3 1.6-.7.8-1.2 2-1.1 3.1 1.1.1 2.3-.6 3-1.5z"/></svg>Apple ile devam et</button>
        <div style="display:flex;align-items:center;gap:10px;color:var(--soluk);font-size:13px;margin:6px 0"><i style="flex:1;height:1px;background:var(--cizgi)"></i>veya<i style="flex:1;height:1px;background:var(--cizgi)"></i></div>
        <button class="btn line wide" data-prov="email" style="height:54px">E-posta ile üye ol</button>
-       <button class="btn line wide" data-prov="girisMail" style="height:54px">Zaten üyeyim, e-postayla giriş yap</button></div>
+       <button class="btn line wide" data-prov="girisMail" style="height:54px">Zaten üyeyim, e-postayla giriş yap</button>
+       ${REMOTE?`<button class="dice" data-prov="kod" style="margin:2px auto 0">Giriş kodum var</button>`:""}</div>
+      ${REMOTE&&isIOS()&&isStandalone()?`<p class="warn" style="margin-top:12px">iPhone'da ana ekrandaki Kulis'te Google girişi bazen Safari'ye kaçıyor. Safari ya da Chrome'da Kulis'e girişliysen orada <b>Ayarlar → Başka cihazda giriş kodu</b>'ndan kod al ve burada <b>Giriş kodum var</b>'a yaz.</p>`:""}
       <p class="hint" style="margin-top:18px">Devam ederek <a href="kosullar.html" data-legal="kosullar">kullanım koşullarını</a> kabul etmiş olursun. Verilerinin nasıl işlendiğini <a href="gizlilik.html" data-legal="kvkk">KVKK aydınlatma metninde</a> bulabilirsin.</p>
       `;
       cta="";ok=false;
+    } else if(ob.provider==="kod"){
+      body=`<h1>Giriş kodu</h1><p class="lead">Kulis'e girişli olduğun cihazda <b>Ayarlar → Başka cihazda giriş kodu</b>'na bas, çıkan 6 haneli kodu buraya yaz.</p>
+      <input class="city-search" style="margin-top:10px;letter-spacing:.4em;font-size:24px;text-align:center" id="gkIn" inputmode="numeric" autocomplete="one-time-code" maxlength="6" value="${esc(ob.kod||"")}">
+      <button class="dice" id="chg" style="margin-top:10px">Başka yöntemle giriş yap</button>`;
+      cta="Giriş yap";ok=/^\d{6}$/.test(ob.kod||"");
     } else if(ob.provider==="girisMail"){
       body=`<h1>E-postayla giriş</h1><p class="lead">Üye olurken kullandığın e-posta adresini yaz. Şifre yok, mailine bir giriş bağlantısı gelecek.</p>
       <label class="lbl" for="email">E-posta</label><input class="city-search" style="margin-top:6px" id="email" type="email" value="${esc(ob.email)}" autocomplete="email" inputmode="email" maxlength="80">
@@ -74,7 +81,8 @@ function drawOnb(){
       <div class="ob-foot" style="display:grid;gap:8px"><button class="btn wide" id="oq1">Düzenlemeye dön</button><button class="btn line wide" id="oq2">Kaydetmeden çık</button></div>`;
     $("#oq1").onclick=drawOnb;$("#oq2").onclick=()=>{ob.editing=false;$("#onb").hidden=true;toast("Değişiklikler kaydedilmedi")}};$("#obN").onclick=obNext;
   if(s===0){document.querySelectorAll("[data-prov]").forEach(b=>b.onclick=()=>{ob.provider=b.dataset.prov;ob.codeSent=false;ob.kod="";drawOnb()});
-    if(ob.provider==="girisMail"){const e=$("#email");e.oninput=()=>{ob.email=e.value;$("#obN").disabled=!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(ob.email.trim())};
+    if(ob.provider==="kod"){const k=$("#gkIn");k.oninput=()=>{ob.kod=k.value.replace(/\D/g,"").slice(0,6);k.value=ob.kod;$("#obN").disabled=ob.kod.length!==6;if(ob.kod.length===6)$("#obN").click()};$("#chg").onclick=()=>{ob.provider=null;ob.kod="";drawOnb()};setTimeout(()=>k.focus(),120)}
+    else     if(ob.provider==="girisMail"){const e=$("#email");e.oninput=()=>{ob.email=e.value;$("#obN").disabled=!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(ob.email.trim())};
       e.onkeydown=x=>{if(x.key==="Enter"&&!$("#obN").disabled)$("#obN").click()};$("#chg").onclick=()=>{ob.provider=null;drawOnb()};setTimeout(()=>e.focus(),120)}
     else if(ob.provider){const upd=()=>{const emOk=/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(ob.email.trim()),nameOk=ob.ad.trim().length>=2&&ob.soyad.trim().length>=2;$("#obN").disabled=!(nameOk&&emOk&&(ob.provider!=="email"||!ob.codeSent||/^\d{6}$/.test(ob.kod)))};
       $("#ad").oninput=e=>{ob.ad=e.target.value;upd()};$("#soyad").oninput=e=>{ob.soyad=e.target.value;upd()};
@@ -118,6 +126,9 @@ function mailBakEkrani(em,giris){
 }
 function obNext(){
   if(ob.step===STEPS-1&&!ob.editing&&!ob.confirmed){confirmIdentity();return}
+  if(REMOTE&&ob.step===0&&ob.provider==="kod"){const b=$("#obN");if(b.disabled&&b.dataset.gk)return;b.disabled=true;b.dataset.gk=1;
+    KDB.girisKoduIleGir(ob.kod).then(u=>{ob.kod="";$("#onb").hidden=true;const g=$("#msfGeri");g&&g.remove();remoteAfterAuth(u,"google")})
+    .catch(e=>{b.disabled=false;delete b.dataset.gk;const c=String(e&&(e.code||e.message)||"");toast(/not-found|gecersiz/.test(c)?"Kod yanlış ya da süresi dolmuş. Diğer cihazdan yeni kod al.":/resource-exhausted|cok/.test(c)?"Çok fazla deneme oldu, biraz sonra tekrar dene.":/ban/.test(c)?"Bu hesap kapatılmış.":"Giriş olmadı: "+c.slice(0,80))});return}
   if(REMOTE&&ob.step===0&&(ob.provider==="email"||ob.provider==="girisMail")&&!(window.KDB&&KDB.uid)){const em=ob.email.trim(),giris=ob.provider==="girisMail";$("#obN").disabled=true;
     KDB.sendLink(em).then(()=>{if(!giris)LSset("kulis_ob",{ad:ob.ad,soyad:ob.soyad,email:em});mailBakEkrani(em,giris)})
     .catch(e=>{$("#obN").disabled=false;toast(e&&e.code==="auth/invalid-email"?"Bu e-posta adresi geçersiz görünüyor, kontrol et.":e&&e.code==="auth/quota-exceeded"?"Şu an çok fazla giriş isteği var, birkaç dakika sonra tekrar dene.":"Bağlantı gönderilemedi: "+(e.code||e.message))});return}

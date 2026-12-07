@@ -324,6 +324,9 @@ const KDB = {
   // yönetici: toplu bildirim (duyuru) gönder, geçmişini oku
   async duyuru(metin, hedef, uid, kanal, konu) { return (await callFn("duyuruGonder", { metin, hedef, uid, kanal: kanal || "bildirim", konu: konu || "" })).data; },
   // yönetici: mail durumu / otomatik mail anahtarı / örnek mail ({islem:"oto",tur,acik} | {islem:"ornek",tur} | {})
+  // giriş kodu: girişli cihazda kod al, diğer cihazda kodla gir
+  async girisKoduAl() { return (await callFn("girisKoduAl", {})).data; },
+  async girisKoduIleGir(kod) { const r = await callFn("girisKoduKullan", { kod }); return (await signInWithCustomToken(auth, r.data.token)).user; },
   async adminAnonSayilari() { return (await callFn("adminAnonSayilari", {})).data || {}; },
   async mailPanel(d) { return (await callFn("mailPanel", d || {})).data; },
   // yönetici: Brevo anahtarını kaydet (config/mail istemciye okumaya kapalı), kendine deneme maili at

@@ -44,7 +44,9 @@ function showSettings(){
       ${R.acilis&&!state.premUntil?`<div class="set-row"><span><b>Açılış dönemi: her şey ücretsiz</b><small>Mesaj, arama ve eşleşmede sınır yok. Android ve iPhone uygulamaları çıkınca Premium başlayacak; açılışta katılanlara Kurucu üye rozeti, kurucu görevlerini bitirene 1 ay Premium hediye.</small></span></div>`:""}
       ${!R.acilis&&!state.premUntil&&!IN_APP?(IS_CAP?`<div class="set-row"><span><b>Premium çok yakında</b><small>Açılış döneminde her şey ücretsiz. Premium paketleri yakında burada açılacak.</small></span></div>`:`<div class="set-row"><span><b>Premium uygulamalarla geliyor</b><small>Android ve iPhone uygulamaları çok yakında mağazalarda. Premium'u oradan alabileceksin.</small></span></div>`):""}
       ${state.premUntil||(IN_APP&&!R.acilis)?`<a class="set-row" href="${ABONE_URL}" target="_blank" rel="noopener"><span><b>Aboneliğimi yönet / iptal et</b><small>Google Play'den, istediğin zaman. İptal edersen dönem sonuna kadar premium kalır.</small></span></a>`:""}`,acikGrup==="premium")}
+    ${REMOTE?`<button class="set-row" id="girisKoduAl" style="margin-top:14px"><span><b>Başka cihazda giriş kodu</b><small>iPhone'da ana ekrandaki Kulis'e ya da başka bir telefona 6 haneli kodla gir. Google ve mail gerekmez.</small></span></button>`:""}
     <button class="btn wide" style="margin-top:18px" onclick="closeSheet()">Tamam</button>`);
+  {const gk=$("#girisKoduAl");if(gk)gk.onclick=girisKoduGoster}
   // aynı anda tek grup açık kalsın, hangisinin açık olduğu hatırlansın
   $("#sheet").querySelectorAll(".ayar-grup").forEach(d=>d.addEventListener("toggle",()=>{if(!d.open)return;R.ayarGrup=d.dataset.grup;$("#sheet").querySelectorAll(".ayar-grup").forEach(x=>{if(x!==d)x.open=false})}));
   const save=d=>{R.settings=Object.assign({},R.settings||{},d);KDB.saveSettings(d).catch(e=>toast("Kaydedilemedi: "+(e.code||e.message)));if("songor" in d&&typeof durumGonder==="function")durumGonder()};
@@ -78,4 +80,16 @@ async function showBlocked(){
     KDB.unblock(id).then(()=>{state.hidden.delete("u:"+id);(R.mapped||[]).filter(p=>p.uid===id).forEach(p=>state.hidden.delete("p:"+p.id));saveData();
       b.closest(".eng-row").remove();toast("Engel kaldırıldı");if(!box.children.length)box.innerHTML=`<p class="hint">Engellediğin kimse kalmadı.</p>`})
       .catch(e=>{b.disabled=false;toast("Olmadı: "+(e.code||e.message))})});
+}
+
+// Başka cihazda giriş kodu: 6 haneli, 5 dakika geçerli, tek kullanımlık
+async function girisKoduGoster(){
+  let r;try{r=await KDB.girisKoduAl()}catch(e){toast(/resource-exhausted|cok/.test(String(e.code||e.message))?"Çok fazla kod istedin, biraz sonra tekrar dene.":"Kod alınamadı: "+(e.code||e.message));return}
+  const bitis=Date.now()+r.sure*1000;
+  openSheet(`<h2 style="font-size:24px">Giriş kodun</h2>
+    <p class="muted" style="font-size:14px;margin:6px 0 16px">Diğer cihazda Kulis'i aç, <b>Giriş kodum var</b>'a bas ve bu kodu yaz. Kodu kimseyle paylaşma: bu kodla hesabına girilir.</p>
+    <div class="gk-kod" aria-label="Giriş kodu">${r.kod.slice(0,3)} ${r.kod.slice(3)}</div>
+    <p class="hint" style="text-align:center" id="gkSure"></p>
+    <button class="btn wide" style="margin-top:14px" onclick="closeSheet()">Tamam</button>`);
+  const t=setInterval(()=>{const el=$("#gkSure");if(!el){clearInterval(t);return}const k=Math.max(0,Math.round((bitis-Date.now())/1000));el.textContent=k?`${Math.floor(k/60)}:${String(k%60).padStart(2,"0")} sonra geçersiz olur`:"Kodun süresi doldu, yenisini al.";if(!k)clearInterval(t)},1000);
 }
