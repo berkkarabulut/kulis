@@ -561,6 +561,7 @@ const KDB = {
     stop("genel");
     unsubs.genel = onSnapshot(doc(db, "config", "genel"), s => cb(s.exists() ? s.data() : null), e => cb(null));
   },
+  async setHerkesGorsun(acik) { await setDoc(doc(db, "config", "genel"), { herkesGorsun: !!acik, updatedAt: Date.now() }, { merge: true }); },
   async setAcilis(acik) { await setDoc(doc(db, "config", "genel"), { acilis: !!acik, updatedAt: Date.now(), ...(acik ? { acilisBas: Date.now() } : {}) }, { merge: true }); },
   // ---------- Premium (Google Play) ----------
   listenPremium(cb) {

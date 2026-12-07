@@ -7,7 +7,8 @@ if(REMOTE){
   Object.keys(U).forEach(k=>delete U[k]);
   U.anon={n:"Anonim",s:"koc",c:"#8A93A6",g:null,age:"",bio:"",stat:[0,0,0],since:""};
   POSTS.length=0;
-  allPosts=function(){if(R.admin&&LS("kulis_adm_hepsi",true))return (R.mapped||[]).slice();// yönetici: cinsiyet ayrımı olmadan hepsi
+  allPosts=function(){if((R.admin&&LS("kulis_adm_hepsi",true))||R.herkesGorsun)return (R.mapped||[]).slice();// yönetici ya da "herkes herkesi görsün" açık: cinsiyet ayrımı yok (Eşleş etkilenmez)
+    // yönetici: cinsiyet ayrımı olmadan hepsi
     return (R.mapped||[]).filter(p=>p.u==="me"||p.uid===KULIS_HESAP||(p.anon?(()=>{const t=swTarget();return !t||p.ag===t})():genderOk(p.uid)))};
   seedDemo=function(){seeded=true};
   // yerel kayıt: sadece bu cihaza ait küçük tercihler (tepkilerim, kaydırdıklarım)
