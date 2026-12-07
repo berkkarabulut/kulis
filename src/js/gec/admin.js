@@ -58,7 +58,7 @@ function relTime(ts){if(!ts)return "bilinmiyor";const m=Math.floor((Date.now()-t
 const fmtDate=ts=>ts?new Date(ts).toLocaleDateString("tr-TR",{day:"numeric",month:"long",year:"numeric"})+" "+new Date(ts).toLocaleTimeString("tr-TR",{hour:"2-digit",minute:"2-digit"}):"—";
 function admUsers(){
   const posts={};(R.posts||[]).forEach(p=>{posts[p.uid]=(posts[p.uid]||0)+1});
-  return (R.usersRaw||[]).map(u=>({uid:u.id,n:u.n,c:u.c,s:u.s,g:u.g,age:u.age,av:u.av,prem:!!u.prem,dg:!!u.dg,created:u.createdAt||0,seen:Math.max(u.lastSeen||0,u.createdAt||0),posts:posts[u.id]||0,me:u.id===R.uid}));
+  return (R.usersRaw||[]).map(u=>({uid:u.id,n:u.n,c:u.c,s:u.s,g:u.g,age:u.age,av:u.av,prem:!!u.prem,dg:!!u.dg,created:u.createdAt||0,seen:Math.max(u.lastSeen||0,u.createdAt||0),posts:(posts[u.id]||0)+((R.anonSay||{})[u.id]||0),anon:(R.anonSay||{})[u.id]||0,me:u.id===R.uid}));
 }
 function openAdminRemote(){
   try{const t=sessionStorage.getItem("kulis_adm_ac");if(t){sessionStorage.removeItem("kulis_adm_ac");ADM.tab=t;ADM.dm=null}}catch(e){}
@@ -75,6 +75,7 @@ function openAdminRemote(){
   if(!gruplar.some(g=>g.alt.some(([k])=>k===ADM.tab)))ADM.tab=gruplar[0].alt[0][0];
   const aktifG=gruplar.find(g=>g.alt.some(([k])=>k===ADM.tab));ADM.son[aktifG.k]=ADM.tab;
   let body="";
+  if(ADM.tab==="uye"&&R.admin&&!R.anonSay&&!R.anonYuk&&KDB.adminAnonSayilari){R.anonYuk=true;KDB.adminAnonSayilari().then(d=>{R.anonSay=d||{};R.anonYuk=false;if($("#adm.open")&&ADM.tab==="uye")openAdminRemote()}).catch(()=>{R.anonSay={};R.anonYuk=false})}
   if(ADM.tab==="uye"&&!R.bdDurum&&!R.bdYuk){R.bdYuk=true;KDB.adminBildirimDurum().then(d=>{R.bdDurum=d||{};R.bdYuk=false;if($("#adm.open")&&ADM.tab==="uye")openAdminRemote()}).catch(()=>{R.bdDurum={};R.bdYuk=false})}
   const bd=R.bdDurum||{},bdAcik=all.filter(u=>bd[u.uid]&&bd[u.uid].acik),bdKapali=all.filter(u=>R.bdDurum&&!(bd[u.uid]&&bd[u.uid].acik));
   if(ADM.tab==="uye"){
@@ -86,7 +87,7 @@ function openAdminRemote(){
       return `<div class="au ${op?"op":""}"><button class="au-row" data-au="${u.uid}" aria-expanded="${op}">
         <span class="au-av" style="background:${esc(u.c||"#7CC4FF")}">${esc((u.n||"?").charAt(0).toLocaleUpperCase("tr"))}<i class="${on?"on":""}"></i></span>
         <span class="au-main"><b>${esc(u.n||"?")}${u.me?" <em>sen</em>":""}${u.prem?` <em class="pr">Premium</em>`:""}${u.dg?` <span class="dg" title="Doğrulanmış">✓</span>`:""}${R.bans&&R.bans.has(u.uid)?`<span class="adm-ban">Banlı</span>`:""}${R.bdDurum?(bd[u.uid]&&bd[u.uid].acik?` <span class="au-bd on" title="Bildirim açık: ${esc(bd[u.uid].cihaz.join(", "))}">🔔</span>`:` <span class="au-bd" title="Bildirim kapalı">🔕</span>`):""}</b><small>${z.g} ${z.n} · ${esc(u.g||"—")} · ${esc(u.age||"—")}</small></span>
-        <span class="au-side"><span class="${on?"au-on":""}">${on?"Şu an sitede":relTime(u.seen)}</span><small>${u.posts} itiraf</small></span></button>
+        <span class="au-side"><span class="${on?"au-on":""}">${on?"Şu an sitede":relTime(u.seen)}</span><small>${u.posts} itiraf${u.anon?` <span title="Anonim itiraf sayısı">(${u.anon} anonim)</span>`:""}</small></span></button>
         ${op?`<div class="au-det">
           <dl><div><dt>Kayıt</dt><dd>${fmtDate(u.created)}</dd></div><div><dt>Son görülme</dt><dd>${on?"Şu an sitede":fmtDate(u.seen)}</dd></div>
           ${pv===undefined?`<div><dt>Gizli bilgiler</dt><dd class="muted">Yükleniyor…</dd></div>`:pv===null?`<div><dt>Gizli bilgiler</dt><dd class="muted">Görülemedi</dd></div>`:

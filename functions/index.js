@@ -203,6 +203,21 @@ exports.girisMaili = onCall({ enforceAppCheck: false, maxInstances: 5 }, async (
   logger.info("giris-mail");
   return { ok: true };
 });
+// Yönetici paneli: kimin kaç anonim itirafı var (anonOwners istemciye kapalı; sadece sayı döner)
+exports.adminAnonSayilari = onCall({ enforceAppCheck: false, maxInstances: 3 }, async (req) => {
+  const me = req.auth && req.auth.uid;
+  if (!me) throw new HttpsError("unauthenticated", "giris");
+  if (!(await rolesOf(me)).admin) throw new HttpsError("permission-denied", "yetki");
+  const s = await db.collection("anonOwners").select("uid").limit(5000).get();
+  const say = {};
+  // silinmiş itirafların kaydı kalmış olabilir: sadece hâlâ duran itirafları say
+  for (let i = 0; i < s.docs.length; i += 300) {
+    const parca = s.docs.slice(i, i + 300);
+    const postlar = await db.getAll(...parca.map(d => db.doc(`posts/${d.id}`)), { fieldMask: ["anon"] });
+    postlar.forEach((p, j) => { const u = parca[j].get("uid"); if (p.exists && u) say[u] = (say[u] || 0) + 1; });
+  }
+  return say;
+});
 // Yönetici: kendi adresine deneme maili (koşullara bakmadan)
 exports.mailDeneme = onCall({ enforceAppCheck: false, maxInstances: 2 }, async (req) => {
   const me = req.auth && req.auth.uid;
