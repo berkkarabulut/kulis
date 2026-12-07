@@ -378,9 +378,8 @@ function gecmisHTML(){
 
 // ---- İletişim > Otomatik: Hatırlatma, Kulis Saati, Tekrar keşfet ----
 const OTO_KART=[
-  {k:"hatirla",n:"Hatırlatma",ne:"Her gün 11:30",kime:"Okunmamış mesajı, beğenisi ya da eşleşmesi olan ve 1–14 gündür girmeyen üyeler. Telefon bildirimi açık olana sadece 7 günden fazla girmediyse gider.",sik:"Aynı kişiye en fazla 3 günde bir, girmediği sürece en fazla 3 kez. Günde en fazla 90 mail."},
-  {k:"ks",n:"Kulis Saati",ne:"Her gün 20:30",kime:"Telefon bildirimi olmayan ve son 30 gün içinde girmiş üyeler (telefonu olanlara 21:00 bildirimi zaten gidiyor).",sik:"Aynı kişiye haftada en fazla 1. Günde en fazla 25 mail."},
-  {k:"kesfet",n:"Tekrar keşfet",ne:"Her gün 12:30",kime:"14–90 gündür girmeyen üyeler.",sik:"Aynı kişiye en fazla 2 haftada bir, en fazla 3 kez. Günde en fazla 35 mail."}];
+  {k:"anlik",n:"Bildirim mailleri",ne:"Gelişme oldukça, anında",kime:"Yeni mesaj, mesaj isteği, eşleşme, beğeni, süper beğeni, yorum, anonim soru, cevapsız arama ve perde olduğunda o kişiye. O an sitedeyse gitmez, bildirimi orada görüyor. Mailde kimin yazdığı ve ne yazdığı görünmez.",sik:"Aynı türde kişi başı saatte en fazla 1 (art arda 10 mesaja 10 mail gitmez)."},
+  {k:"ks",n:"Kulis Saati",ne:"Her gün 20:30",kime:"Son 90 günde girmiş ama bugün henüz girmemiş bütün üyeler.",sik:"Kişi başı günde 1. Günde en fazla 150 mail."}];
 function otoHTML(){
   if(!R.mailP&&!R.mailPY){R.mailPY=true;KDB.mailPanel().then(d=>{R.mailP=d;R.mailPY=false;if($("#adm.open")&&ADM.tab==="oto")openAdminRemote()}).catch(e=>{R.mailPY=false;R.mailP={hata:String(e.message||e.code)};if($("#adm.open")&&ADM.tab==="oto")openAdminRemote()})}
   setTimeout(otoBagla,0);
@@ -389,13 +388,13 @@ function otoHTML(){
   if(p.hata)return `<p class="hint">Mail durumu okunamadı: ${esc(p.hata)}</p><button class="dice" id="otoYenile">Tekrar dene</button>`;
   const s=p.sayac||{top:0,oto:0};
   return `<div class="oto-ust"><span><b>${p.ayarli?"Mail hazır":"Brevo anahtarı yok"}</b><small>${p.ayarli?`Bugün ${s.top}/${p.tavan} mail gitti, ${s.oto}/${p.otoTavan} tanesi otomatik.`:"Önce Sistem → Ayarlar'dan anahtarı kaydet."}</small></span><button class="dice" id="otoYenile">Yenile</button></div>
-    <p class="hint" style="margin:0 0 12px">Kişi başı günde en fazla 1 otomatik mail gider. Banlıya, mailleri kapatana ve "Hatırlatma ve davet mailleri"ni kapatana gitmez. Her mailin altında tek tıkla çıkma linki var.</p>
+    <p class="hint" style="margin:0 0 12px">Banlıya ve mailleri kapatana gitmez. Her mailin altında tek tıkla çıkma linki var. Brevo günde 300 mail gönderiyor; 270'te dururuz, bildirim mailleri için her gün en az 120 yer kalır.</p>
     ${OTO_KART.map(c=>{const acik=p.oto&&p.oto[c.k],r=p.rapor&&p.rapor[c.k],o=p.ornek&&p.ornek[c.k];
       return `<div class="oto-k ${acik?"acik":""}"><div class="oto-b"><span><b>${c.n}</b><small>${c.ne}</small></span>
         <button class="set-row oto-sw" data-oto="${c.k}" role="switch" aria-checked="${!!acik}" aria-label="${c.n} ${acik?"açık":"kapalı"}" ${p.ayarli?"":"disabled"}><i class="tgl"><i></i></i></button></div>
         <p><b>Kime:</b> ${c.kime}</p><p><b>Sıklık:</b> ${c.sik}</p>
         ${o?`<div class="oto-oz"><small>Örnek mail</small><strong>${esc(o.konu)}</strong><span>${esc(o.metin)}</span></div>`:""}
-        <div class="oto-alt"><small>${r?`Son çalışma ${relTime(r.ts)}: ${r.gitti} kişiye gitti${r.aday>r.gitti?` (${r.aday} uygun kişi)`:""}${r.not==="kota"?", günlük sınır doldu":""}`:"Henüz çalışmadı"}</small><button class="dice" data-otoor="${c.k}" ${p.ayarli?"":"disabled"}>Bana örnek gönder</button></div></div>`}).join("")}`;
+        <div class="oto-alt"><small>${c.k==="anlik"?"Her bildirimle tek tek gider":r?`Son çalışma ${relTime(r.ts)}: ${r.gitti} kişiye gitti${r.aday>r.gitti?` (${r.aday} uygun kişi)`:""}${r.not==="kota"?", günlük sınır doldu":r.not==="tavan"?", 150 sınırına gelindi":""}`:"Henüz çalışmadı"}</small><button class="dice" data-otoor="${c.k}" ${p.ayarli?"":"disabled"}>Bana örnek gönder</button></div></div>`}).join("")}`;
 }
 function otoBagla(){
   const y=$("#otoYenile");if(y&&!y.dataset.b){y.dataset.b=1;y.onclick=()=>{R.mailP=null;openAdminRemote()}}
