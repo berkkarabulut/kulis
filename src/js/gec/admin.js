@@ -274,7 +274,7 @@ function duyuruHTML(all){
       <input id="duyAra" class="city-search" type="search" placeholder="Takma adla ara" autocomplete="off" style="width:100%;padding:11px 12px;margin-top:8px">
       <div id="duyListe" class="duy-liste"></div>
     </div>
-    <label class="set-row" style="margin-top:12px;align-items:flex-start;gap:10px;cursor:pointer"><input type="checkbox" id="duyMail" style="margin-top:4px;width:20px;height:20px;flex:0 0 20px" ${ADM.duyMail?"checked":""}><span><b>Mail olarak da gönder</b><small>Sadece telefon bildirimi olmayanlara ve 1 gündür girmeyenlere gider. Yalnızca hizmet duyurusu yaz (yeni özellik, bakım gibi). İndirim, kampanya, reklam içeren mail İYS kaydı ister, atma.</small></span></label>
+    <label class="set-row" style="margin-top:12px;align-items:flex-start;gap:10px;cursor:pointer"><input type="checkbox" id="duyMail" style="margin-top:4px;width:20px;height:20px;flex:0 0 20px" ${ADM.duyMail?"checked":""}><span><b>Mail olarak da gönder</b><small>"Bir kişiye" seçiliyse mail ona direkt gider. "Herkese" seçiliyse sadece telefon bildirimi olmayanlara ve 1 gündür girmeyenlere gider. Mailleri kapatmış olana hiç gitmez. Yalnızca hizmet duyurusu yaz (yeni özellik, bakım gibi). İndirim, kampanya, reklam içeren mail İYS kaydı ister, atma.</small></span></label>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px"><button class="btn line" id="duyDene">Önce bana gönder</button><button class="btn" id="duyHerkes">${ADM.kime==="kisi"?"Ona gönder":"Herkese gönder"}</button></div>
     <h3 class="ayar-h" style="margin-top:18px">Son gönderilenler</h3><div id="duyGecmis"><p class="hint">Yükleniyor…</p></div>
     <h3 class="ayar-h" style="margin-top:22px">E-posta bildirimleri (Brevo)</h3>
@@ -295,7 +295,8 @@ function duyuruBagla(){
     if(hedef==="kisi"&&!confirm(`Bu bildirim sadece ${kisi.n} adlı üyeye gidecek:\n\n"${m}"\n\nGönderilsin mi?`))return;
     const ml=!!($("#duyMail")&&$("#duyMail").checked);
     btn.disabled=true;try{const r=await KDB.duyuru(m,hedef,kisi&&kisi.uid,ml);
-      toast(hedef==="deneme"?"Sana gönderildi, telefonuna bak":hedef==="kisi"?(r.telefon?`${kisi.n} kişisine gönderildi, telefonuna da gitti`:`${kisi.n} kişisine gönderildi. Telefonu bildirime kayıtlı değil, uygulamayı açınca görecek`):`${r.gitti} kişiye gönderildi`);
+      const MD={gitti:" Mail de gitti.",kapali:" Mail gitmedi: bu kişi e-posta bildirimlerini kapatmış.","eposta-yok":" Mail gitmedi: doğrulanmış e-postası yok.",ayarsiz:" Mail gitmedi: Brevo anahtarı kayıtlı değil.",hata:" Mail gönderilemedi, sonra tekrar dene."};const mt=r&&r.mail?(MD[r.mail]||""):"";
+      toast((hedef==="deneme"?"Sana gönderildi, telefonuna bak.":hedef==="kisi"?(r.telefon?`${kisi.n} kişisine gönderildi, telefonuna da gitti.`:`${kisi.n} kişisine gönderildi. Telefonu bildirime kayıtlı değil, uygulamayı açınca görecek.`):`${r.gitti} kişiye gönderildi.`)+mt);
       if(hedef!=="deneme"){t.value="";R.duyG=null;openAdminRemote()}}
     catch(e){toast("Gönderilemedi: "+(e.code||e.message))}finally{btn.disabled=false}};
   {const dm=$("#duyMail");if(dm)dm.onchange=()=>{ADM.duyMail=dm.checked}}

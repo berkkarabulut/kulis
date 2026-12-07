@@ -130,6 +130,19 @@ async function mailYedek(uid, n, st) {
     logger.info("mail", { tur });
   } catch (e) { logger.warn("mail-hata", { hata: String(e.message || e).slice(0, 200) }); }
 }
+// Yönetici panelinden tek kişiye doğrudan mail: "telefonu yok / girmedi" şartı aranmaz, kişi mailleri kapattıysa gitmez
+async function mailDogrudan(uid, metin) {
+  const m = await mailAyari();
+  if (!m) return "ayarsiz";
+  const st = await settingsOf(uid);
+  if (st.mail === false) return "kapali";
+  const au = await admin.auth().getUser(uid).catch(() => null);
+  if (!au || !au.email || !au.emailVerified) return "eposta-yok";
+  const kapat = `${KAPAT_URL}?u=${encodeURIComponent(uid)}&t=${kapatImza(m.gizli, uid)}`;
+  await mailGonder(m, au.email, MAIL_KONU.duyuru, String(metin).slice(0, 400), kapat);
+  logger.info("mail", { tur: "duyuru-kisi" });
+  return "gitti";
+}
 // Yönetici: kendi adresine deneme maili (koşullara bakmadan)
 exports.mailDeneme = onCall({ enforceAppCheck: false, maxInstances: 2 }, async (req) => {
   const me = req.auth && req.auth.uid;
@@ -677,8 +690,14 @@ exports.duyuruGonder = onCall({ enforceAppCheck: false, timeoutSeconds: 300 }, a
   if (!(await rolesOf(me)).admin) throw new HttpsError("permission-denied", "yetki");
   const metin = String((req.data && req.data.metin) || "").trim().slice(0, 180), hedef = req.data && req.data.hedef;
   if (metin.length < 3) throw new HttpsError("invalid-argument", "metin");
-  const kayit = { type: "duyuru", text: metin, go: null, ts: FV.serverTimestamp(), read: false, ...(req.data && req.data.mail === true ? { mail: true } : {}) };
-  if (hedef === "deneme") { await db.collection(`users/${me}/notifs`).add(kayit); return { gitti: 1 }; }
+  const mailIste = !!(req.data && req.data.mail === true);
+  const kayit = { type: "duyuru", text: metin, go: null, ts: FV.serverTimestamp(), read: false, ...(mailIste && hedef === "herkes" ? { mail: true } : {}) };
+  if (hedef === "deneme") {
+    await db.collection(`users/${me}/notifs`).add(kayit);
+    let mail = null;
+    if (mailIste) { try { mail = await mailDogrudan(me, metin); } catch (e) { mail = "hata"; logger.warn("mail-hata", { hata: String(e.message || e).slice(0, 200) }); } }
+    return { gitti: 1, mail };
+  }
   if (hedef === "kisi") {
     const uid = String((req.data && req.data.uid) || "");
     if (!/^[A-Za-z0-9]{10,64}$/.test(uid)) throw new HttpsError("invalid-argument", "kisi");
@@ -686,9 +705,11 @@ exports.duyuruGonder = onCall({ enforceAppCheck: false, timeoutSeconds: 300 }, a
     if (!u.exists) throw new HttpsError("not-found", "kisi");
     await db.collection(`users/${uid}/notifs`).add(kayit);
     const tel = !(await db.collection(`users/${uid}/push`).limit(1).get()).empty;
-    await db.collection("duyurular").add({ metin, by: me, kisi: 1, hedef: uid, hedefN: u.data().n || "", ts: FV.serverTimestamp() });
-    logger.info("duyuru-kisi", { telefon: tel });
-    return { gitti: 1, telefon: tel };
+    let mail = null;
+    if (mailIste) { try { mail = await mailDogrudan(uid, metin); } catch (e) { mail = "hata"; logger.warn("mail-hata", { hata: String(e.message || e).slice(0, 200) }); } }
+    await db.collection("duyurular").add({ metin, by: me, kisi: 1, hedef: uid, hedefN: u.data().n || "", ...(mailIste ? { mail: mail || "yok" } : {}), ts: FV.serverTimestamp() });
+    logger.info("duyuru-kisi", { telefon: tel, mail });
+    return { gitti: 1, telefon: tel, mail };
   }
   if (hedef !== "herkes") throw new HttpsError("invalid-argument", "hedef");
   const us = await db.collection("users").select().get();
