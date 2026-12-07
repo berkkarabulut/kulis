@@ -457,3 +457,11 @@ button,a,input,textarea,select,label{touch-action:manipulation}
 .row.ss-sec::before{content:"";position:absolute;left:10px;top:50%;width:22px;height:22px;margin-top:-11px;border-radius:50%;border:2px solid var(--soluk)}
 .row.ss-sec.ss-on::before{background:var(--nar);border-color:var(--nar);box-shadow:inset 0 0 0 3px var(--murekkep)}
 .ss-bar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(76px + env(safe-area-inset-bottom));width:min(480px,calc(100% - 24px));z-index:60;border:1px solid var(--cizgi);border-radius:16px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+
+/* yorum beğen / beğenme */
+.cm-alt{display:flex;align-items:center;gap:6px;margin-top:4px}
+.cm-oy{display:inline-flex;gap:4px}
+.cm-oy button{display:inline-flex;align-items:center;gap:5px;min-height:36px;min-width:44px;padding:0 10px;border-radius:99px;border:1px solid var(--cizgi);font-size:13px;color:var(--soluk);background:none}
+.cm-oy button span{font-variant-numeric:tabular-nums;font-weight:700}
+.cm-oy button[aria-pressed=true]{background:rgba(var(--nar-rgb),.16);border-color:rgba(var(--nar-rgb),.55);color:var(--kagit)}
+.cm-alt .cm-yan{margin:0}

@@ -4,7 +4,7 @@ function showPost(id){
   const cms=p.cm.map((c,i)=>({c,i})).filter(({i})=>!state.hidden.has("c:"+p.id+":"+i));
   openSheet(`<div class="sheet-head"><h2>Yorumlar <span class="muted" style="font-family:var(--body);font-size:15px">${cms.length}</span></h2><button class="x" id="ex" aria-label="Kapat">${IC.close}</button></div>
    ${postHTML(p,{full:true}).replace('<article class="it">','<article class="it" style="margin-bottom:6px">')}
-   <div>${cms.length?cms.map(({c,i})=>`<div class="cm${c.re?" cm-re":""}"><div class="who" style="width:100%">${who(c.u,c.ago)}${c.u==="me"?"":`<button class="ib" style="margin-left:auto" data-report="c:${p.id}:${i}" aria-label="Yorumu şikâyet et">${IC.flag}</button>`}</div>${c.re?`<small class="cm-to">↳ ${esc(c.re.n)} kişisine cevap</small>`:""}<p>${esc(c.t)}</p>${c.u==="me"||c.u==="anon"?"":`<button class="cm-yan" data-yan="${i}">Yanıtla</button>`}</div>`).join(""):`<p class="empty">İlk yorumu sen yaz. Yorumun takma adınla ve burcunla görünür.</p>`}</div>
+   <div>${cms.length?cms.map(({c,i})=>`<div class="cm${c.re?" cm-re":""}"><div class="who" style="width:100%">${who(c.u,c.ago)}${c.u==="me"?"":`<button class="ib" style="margin-left:auto" data-report="c:${p.id}:${i}" aria-label="Yorumu şikâyet et">${IC.flag}</button>`}</div>${c.re?`<small class="cm-to">↳ ${esc(c.re.n)} kişisine cevap</small>`:""}<p>${esc(c.t)}</p><div class="cm-alt">${REMOTE&&c.id?yorumOyHTML(p.id,c,i):""}${c.u==="me"||c.u==="anon"?"":`<button class="cm-yan" data-yan="${i}">Yanıtla</button>`}</div></div>`).join(""):`<p class="empty">İlk yorumu sen yaz. Yorumun takma adınla ve burcunla görünür.</p>`}</div>
    <div id="cmReBox"></div>
    <div class="composer2">${av("me",36)}<div class="box"><textarea id="cmIn" rows="1" maxlength="300" placeholder="Yorum yaz"></textarea><button class="go" id="cmGo" disabled>Gönder</button></div></div>
    <div id="cmWarn"></div>`);
@@ -12,6 +12,7 @@ function showPost(id){
   const t=$("#cmIn"),g=$("#cmGo");let re=null;
   const reCiz=()=>{$("#cmReBox").innerHTML=re?`<div class="cm-rechip"><span>↳ <b>${esc(re.n)}</b> kişisine cevap yazıyorsun</span><button class="ib" id="cmReX" aria-label="Cevabı iptal et">${IC.close}</button></div>`:"";const x=$("#cmReX");if(x)x.onclick=()=>{re=null;reCiz()}};
   $("#sheet").querySelectorAll("[data-yan]").forEach(b=>b.onclick=()=>{const c=p.cm[+b.dataset.yan];if(!c)return;re={id:String(c.id||b.dataset.yan),n:(U[c.u]&&U[c.u].n||"kullanıcı").slice(0,20),uid:c.uid||c.u};reCiz();t.focus()});
+  yorumOyBagla(p);
   t.oninput=()=>{grow(t);g.disabled=t.value.trim().length<2};
   g.onclick=()=>{const v=t.value.trim();const mc=modCheck(v,"yorum");if(mc){$("#cmWarn").innerHTML=`<p class="warn">${mc}</p>`;return}const bad=contactBlock(v);if(bad){$("#cmWarn").innerHTML=`<p class="warn">Yorumlarda ${bad} paylaşılamaz. Tanışmak istersen “Özelden yaz”ı kullan.</p>`;return}
     if(!state.premium&&p.u!=="me"&&!state.replied.has(p.u)&&state.replied.size>=3){premiumGate("Bugün daha fazla kişiye cevap yazamazsın","Ücretsiz planda günde sınırlı sayıda kişinin itirafına cevap yazabilirsin. Herkese sınırsız cevap yazmak için Premium'a geç.",()=>g.click());return}
@@ -42,4 +43,25 @@ function showMore(id){
   if(!mine){$("#m2").onclick=()=>showReport("p:"+p.id);
     if($("#m3"))$("#m3").onclick=()=>{if(REMOTE)KDB.block(p.uid).catch(()=>{});allPosts().filter(x=>x.u===p.u).forEach(x=>state.hidden.add("p:"+x.id));closeSheet();toast(`${U[p.u].n} engellendi. İtirafları ve mesajları sana görünmeyecek.`);render()}}
   $("#m4").onclick=closeSheet;
+}
+
+/* ---- Yorum beğen 👍 / beğenme 👎: her kişinin tek oyu, tekrar basınca geri alınır, sayılar herkese görünür ---- */
+const YORUM_OY={};// pid -> {cid: "up"|"down"|null}
+function yorumOyHTML(pid,c,i){const b=(YORUM_OY[pid]||{})[c.id]||null;
+  return `<span class="cm-oy"><button data-oy="${i}:up" aria-pressed="${b==="up"}" aria-label="Yorumu beğen">👍<span>${c.up||0}</span></button><button data-oy="${i}:down" aria-pressed="${b==="down"}" aria-label="Yorumu beğenme">👎<span>${c.down||0}</span></button></span>`}
+function yorumOyBagla(p){
+  if(!REMOTE||!KDB.yorumOy)return;
+  const cms=(p.cm||[]).filter(c=>c.id);
+  // oylarımı sunucudan bir kez oku (tekrar girişte de seçili görünsün)
+  const bilinen=YORUM_OY[p.id]||(YORUM_OY[p.id]={}),sor=cms.map(c=>c.id).filter(id=>!(id in bilinen));
+  if(sor.length){sor.forEach(id=>bilinen[id]=null);KDB.benimOylarim(p.id,sor).then(r=>{let d=false;Object.entries(r).forEach(([id,k])=>{if(bilinen[id]!==k){bilinen[id]=k;d=true}});if(d)$("#sheet").querySelectorAll("[data-oy]").forEach(b=>{const[i,k]=b.dataset.oy.split(":"),c=p.cm[+i];if(c)b.setAttribute("aria-pressed",bilinen[c.id]===k)})}).catch(()=>{})}
+  $("#sheet").querySelectorAll("[data-oy]").forEach(b=>b.onclick=()=>{
+    const[i,k]=b.dataset.oy.split(":"),c=p.cm[+i];if(!c||!c.id||b.disabled)return;
+    if(c.u==="me"){toast("Kendi yorumuna oy veremezsin");return}
+    const eski=bilinen[c.id]||null,yeni=eski===k?null:k;
+    const ciz=()=>{const kutu=b.closest(".cm-oy");if(!kutu)return;kutu.querySelectorAll("[data-oy]").forEach(x=>{const kk=x.dataset.oy.split(":")[1];x.setAttribute("aria-pressed",bilinen[c.id]===kk);x.querySelector("span").textContent=c[kk]||0})};
+    if(eski)c[eski]=Math.max(0,(c[eski]||0)-1);if(yeni)c[yeni]=(c[yeni]||0)+1;bilinen[c.id]=yeni;ciz();
+    const kb=b.closest(".cm-oy").querySelectorAll("button");kb.forEach(x=>x.disabled=true);
+    KDB.yorumOy(p.id,c.id,yeni,eski).catch(e=>{if(yeni)c[yeni]=Math.max(0,(c[yeni]||0)-1);if(eski)c[eski]=(c[eski]||0)+1;bilinen[c.id]=eski;ciz();toast("Oy kaydedilemedi: "+(e.code||e.message))}).finally(()=>kb.forEach(x=>x.disabled=false));
+    if(yeni)track("yorum_oy",{k:yeni})});
 }

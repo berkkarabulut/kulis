@@ -340,6 +340,14 @@ await t("Listede olmayan tepki reddedilir", () => updateDoc(doc(A, "chats/ua_ub/
 await t("Başkası adına tepki konamaz", () => updateDoc(doc(A, "chats/ua_ub/messages/mt"), { "tp.ub": "😂" }), false);
 await t("Tepkiyle birlikte metin değiştirilemez", () => updateDoc(doc(A, "chats/ua_ub/messages/mt"), { "tp.ua": "😂", t: "değişti" }), false);
 await t("Sohbet dışındaki kişi tepki koyamaz", () => updateDoc(doc(C, "chats/ua_ub/messages/mt"), { "tp.uc": "😂" }), false);
+// yorum beğen / beğenme: sayaç sadece kişinin kendi oyu kadar oynar
+{ await env.withSecurityRulesDisabled(c => setDoc(doc(c.firestore(), "posts/poy/comments/c1"), { uid: "ua", t: "yorum", ts: new Date() }));
+  const oy = (d, uid, upd, k) => { const b = writeBatch(d); b.update(doc(d, "posts/poy/comments/c1"), upd); if (k) b.set(doc(d, `posts/poy/comments/c1/oy/${uid}`), { k }); return b.commit(); };
+  await t("Yorum beğenilir", () => oy(B, "ub", { up: increment(1) }, "up"), true);
+  await t("Aynı kişi ikinci kez beğenemez", () => oy(B, "ub", { up: increment(1) }, "up"), false);
+  await t("Sayaç elle şişirilemez", () => updateDoc(doc(C, "posts/poy/comments/c1"), { up: increment(5) }), false);
+  await t("Beğeniden beğenmemeye geçilir", () => oy(B, "ub", { up: increment(-1), down: increment(1) }, "down"), true);
+  await t("Başkası adına oy yazılamaz", () => setDoc(doc(B, "posts/poy/comments/c1/oy/uc"), { k: "up" }), false); }
 // kendi mesajını silme (iki taraftan), sadece gönderdikten sonraki 10 dakika içinde
 { const { deleteField: dF } = await import("firebase/firestore");
   await env.withSecurityRulesDisabled(async c => { const d = c.firestore();
