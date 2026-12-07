@@ -465,3 +465,6 @@ button,a,input,textarea,select,label{touch-action:manipulation}
 .cm-oy button span{font-variant-numeric:tabular-nums;font-weight:700}
 .cm-oy button[aria-pressed=true]{background:rgba(var(--nar-rgb),.16);border-color:rgba(var(--nar-rgb),.55);color:var(--kagit)}
 .cm-alt .cm-yan{margin:0}
+
+/* uzun basınca iPhone'un "Kopyala / Araştır / Çeviri" seçimi çıkmasın: sohbet listesi, mesaj balonları, alttan açılan menüler */
+.row[data-chat],.row[data-chat] *,.msgs .m,.msgs .m *,.menu,.menu *,.mm-e,.mm-e *,.sec-bar,.sec-bar *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}

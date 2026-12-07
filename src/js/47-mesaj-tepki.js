@@ -22,6 +22,7 @@ function cevapAd(uid){const c=state.chats[openIdx];if(!REMOTE)return uid==="me"?
     h+=`<div class="m-tp ${m.me?"me":"them"}"><span${benim?' class="ben"':""}>${Object.entries(say).map(([e,n])=>e+(n>1?" "+n:"")).join(" ")}</span></div>`}
   return h}}
 function mesajMenu(el){
+  try{const sl=window.getSelection&&window.getSelection();if(sl)sl.removeAllRanges()}catch(e){}
   const c=state.chats[openIdx];if(!c)return;const id=el.dataset.mid,m=c.msgs.find(x=>x.id===id);if(!m)return;
   const benim=m.tp&&m.tp[REMOTE?R.uid:"me"];
   openSheet(`<div class="mm-e" role="group" aria-label="Tepki ver">${TEPKI_E.map(e=>`<button class="mm-eb${benim===e?" on":""}" data-tpe="${e}" aria-label="${e} tepkisi">${e}</button>`).join("")}</div>
@@ -133,7 +134,7 @@ function sohbetSecCubuk(){
       e.preventDefault();e.stopPropagation();const id=r.dataset.cid;if(SSEC.has(id))SSEC.delete(id);else SSEC.add(id);
       r.classList.toggle("ss-on",SSEC.has(id));r.setAttribute("aria-pressed",SSEC.has(id));sohbetSecCubuk()},true);
     view.addEventListener("pointerdown",e=>{if(SSECMOD||state.tab!=="mesajlar")return;const r=e.target.closest&&e.target.closest("[data-chat]");if(!r||!r.dataset.cid)return;
-      x0=e.clientX;y0=e.clientY;clearTimeout(zam);zam=setTimeout(()=>{zam=null;r._uzun=1;if(navigator.vibrate)navigator.vibrate(12);
+      x0=e.clientX;y0=e.clientY;clearTimeout(zam);zam=setTimeout(()=>{zam=null;r._uzun=1;try{const sl=window.getSelection&&window.getSelection();if(sl)sl.removeAllRanges()}catch(x){}if(navigator.vibrate)navigator.vibrate(12);
         openSheet(`<div class="menu"><button id="ssTek" class="danger">${IC.close}Sohbeti sil</button><button id="ssCok">${IC.chk||IC.spark}Birden fazla seç</button><button id="ssV">Vazgeç</button></div>`);
         $("#ssTek").onclick=()=>{closeSheet();sohbetSilOnay([r.dataset.cid])};$("#ssCok").onclick=()=>{closeSheet();SSECMOD=true;SSEC.clear();SSEC.add(r.dataset.cid);render()};$("#ssV").onclick=closeSheet},500)});
     view.addEventListener("pointermove",e=>{if(zam&&(Math.abs(e.clientX-x0)>8||Math.abs(e.clientY-y0)>8)){clearTimeout(zam);zam=null}});
