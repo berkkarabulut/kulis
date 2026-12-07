@@ -84,7 +84,7 @@ service cloud.firestore {
           && request.resource.data.acilis is bool
           && (!('herkesGorsun' in request.resource.data) || request.resource.data.herkesGorsun is bool))
         || (doc == 'mail' && isAdmin()
-          && request.resource.data.keys().hasOnly(['key','gonderen','gizli','updatedAt'])
+          && request.resource.data.keys().hasOnly(['key','gonderen','gizli','oto','updatedAt'])
           && request.resource.data.key is string && request.resource.data.key.size() < 200
           && request.resource.data.gonderen is string && request.resource.data.gonderen.matches('^[^@ ]+@kulistr[.]com$'))
         || (doc == 'moderation' && isAdmin()
@@ -166,8 +166,9 @@ service cloud.firestore {
       match /settings/{d} {
         allow read: if signedIn();
         allow create, update: if isMe(uid) && d == 'main'
-          && request.resource.data.keys().hasOnly(['n','quiet','qFrom','qTo','callVoice','callVideo','dm','okundu','yaziyor','songor','seo','iz','soru','mail','updatedAt'])
+          && request.resource.data.keys().hasOnly(['n','quiet','qFrom','qTo','callVoice','callVideo','dm','okundu','yaziyor','songor','seo','iz','soru','mail','mailHaber','updatedAt'])
           && (!('mail' in request.resource.data) || request.resource.data.mail is bool)
+          && (!('mailHaber' in request.resource.data) || request.resource.data.mailHaber is bool)
           && (!('seo' in request.resource.data) || request.resource.data.seo is bool)
           && (!('songor' in request.resource.data) || request.resource.data.songor is bool)
           && (!('iz' in request.resource.data) || request.resource.data.iz is bool)

@@ -36,6 +36,7 @@ function showSettings(){
       ${NOTIF_KINDS.map(([k,l])=>swHTML("n."+k,n[k]!==false,l,"")).join("")}
       <h3 class="ayar-h">E-posta</h3>
       ${swHTML("mail",S.mail!==false,"E-posta bildirimleri","Telefon bildirimin kapalıyken ya da bir süredir girmediğinde yeni mesaj ve eşleşmeleri mailine kısaca haber veririz. Mailde kimin yazdığı ve ne yazdığı yer almaz.")}
+      ${swHTML("mailHaber",S.mailHaber!==false,"Hatırlatma ve davet mailleri","Okunmamış bildirimlerini hatırlatan, Kulis Saati'ne çağıran ve bir süredir girmediğinde haber veren mailler. Ayda birkaç kereden fazla gelmez.")}
       <h3 class="ayar-h">Sessiz saatler</h3>
       ${swHTML("quiet",!!S.quiet,"Sessiz saatleri aç","Bu saatlerde telefonuna bildirim gelmez, uygulama içinde yine görünür")}
       <div class="set-q" ${S.quiet?"":"hidden"}><label>Başlangıç<select id="qF">${hrs(qf)}</select></label><label>Bitiş<select id="qT">${hrs(qt)}</select></label></div>`,acikGrup==="bildirim")}

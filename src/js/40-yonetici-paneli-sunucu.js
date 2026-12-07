@@ -1,5 +1,5 @@
 /* ============ YÖNETİCİ PANELİ (sunucu) ============ */
-const ADM={tab:"uye",q:"",f:"hepsi",open:null,priv:{},confirm:null,ban:null,conv:null};
+const ADM={tab:"uye",q:"",f:"hepsi",open:null,priv:{},confirm:null,ban:null,conv:null,son:{}};
 
 const WEL=REMOTE?{U:Object.assign({},U),P:POSTS.slice()}:null;
 if(REMOTE){

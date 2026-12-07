@@ -309,7 +309,9 @@ const KDB = {
   block(uid) { return setDoc(doc(db, "users", KDB.uid, "blocks", uid), { ts: serverTimestamp() }); },
   listenBlocks(cb) { stop("blocks"); unsubs.blocks = onSnapshot(collection(db, "users", KDB.uid, "blocks"), s => cb(s.docs.map(d => d.id)), e => console.warn("blocks", e)); },
   // yönetici: toplu bildirim (duyuru) gönder, geçmişini oku
-  async duyuru(metin, hedef, uid, mail) { return (await callFn("duyuruGonder", { metin, hedef, uid, mail: !!mail })).data; },
+  async duyuru(metin, hedef, uid, kanal, konu) { return (await callFn("duyuruGonder", { metin, hedef, uid, kanal: kanal || "bildirim", konu: konu || "" })).data; },
+  // yönetici: mail durumu / otomatik mail anahtarı / örnek mail ({islem:"oto",tur,acik} | {islem:"ornek",tur} | {})
+  async mailPanel(d) { return (await callFn("mailPanel", d || {})).data; },
   // yönetici: Brevo anahtarını kaydet (config/mail istemciye okumaya kapalı), kendine deneme maili at
   async mailAyarla(key, gonderen) { await setDoc(doc(db, "config", "mail"), { key, gonderen, updatedAt: Date.now() }, { merge: true }); },
   async mailDeneme() { return (await callFn("mailDeneme", {})).data; },

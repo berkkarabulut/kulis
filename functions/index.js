@@ -74,36 +74,55 @@ async function mailAyari() {
 }
 const kapatImza = (gizli, uid) => crypto.createHmac("sha256", gizli).update("mailKapat:" + uid).digest("hex").slice(0, 32);
 const htmlKac = t => String(t).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-function mailHTML(baslik, metin, kapat) {
+function mailHTML(baslik, metin, kapat, alt, link) {
   return `<!DOCTYPE html><html lang="tr"><body style="margin:0;background:#0B1220;font-family:Arial,Helvetica,sans-serif">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#0B1220;padding:32px 12px"><tr><td align="center">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:480px;background:#141B2D;border-radius:20px;padding:32px 28px;color:#F4EEE6">
 <tr><td style="font-family:Georgia,serif;font-style:italic;font-size:30px;color:#F4EEE6;padding-bottom:18px">Kulis<span style="color:#FF8A65">.</span></td></tr>
 <tr><td style="font-size:20px;font-weight:bold;line-height:1.35;padding-bottom:12px">${htmlKac(baslik)}</td></tr>
-<tr><td style="font-size:16px;line-height:1.55;color:#C9C3BA;padding-bottom:26px">${htmlKac(metin)}</td></tr>
-<tr><td><a href="${SITE}?src=mail" style="display:inline-block;background:#FF8A65;color:#1A0E0A;font-weight:bold;font-size:16px;text-decoration:none;padding:14px 26px;border-radius:14px">Kulis'i aç</a></td></tr>
-<tr><td style="font-size:12px;line-height:1.5;color:#8A8E9A;padding-top:30px">Bu maili Kulis hesabındaki bildirimler için aldın. Kimin yazdığını ve ne yazdığını mailde göstermiyoruz.<br><a href="${kapat}" style="color:#8A8E9A">Bu mailleri bir daha gönderme</a></td></tr>
+<tr><td style="font-size:16px;line-height:1.55;color:#C9C3BA;padding-bottom:26px">${htmlKac(metin).replace(/\n/g, "<br>")}</td></tr>
+<tr><td><a href="${link || SITE + "?src=mail"}" style="display:inline-block;background:#FF8A65;color:#1A0E0A;font-weight:bold;font-size:16px;text-decoration:none;padding:14px 26px;border-radius:14px">Kulis'i aç</a></td></tr>
+<tr><td style="font-size:12px;line-height:1.5;color:#8A8E9A;padding-top:30px">${htmlKac(alt || "Bu maili Kulis hesabındaki bildirimler için aldın. Kimin yazdığını ve ne yazdığını mailde göstermiyoruz.")}<br><a href="${kapat}" style="color:#8A8E9A">Bu mailleri bir daha gönderme</a></td></tr>
 </table></td></tr></table></body></html>`;
 }
-async function mailGonder(m, to, konu, metin, kapat) {
+async function mailGonder(m, to, konu, metin, kapat, o) {
+  o = o || {};
+  const link = SITE + "?src=mail" + (o.etiket ? "-" + o.etiket : "");
   const r = await fetch("https://api.brevo.com/v3/smtp/email", {
     method: "POST",
     headers: { "api-key": m.key, "content-type": "application/json", accept: "application/json" },
     body: JSON.stringify({
       sender: { name: "Kulis", email: m.gonderen }, to: [{ email: to }], subject: konu,
-      htmlContent: mailHTML(konu, metin, kapat),
-      textContent: `${metin}\n\nKulis'i aç: ${SITE}?src=mail\n\nBu mailleri bir daha almamak için: ${kapat}`,
+      htmlContent: mailHTML(o.baslik || konu, metin, kapat, o.alt, link),
+      textContent: `${metin}\n\nKulis'i aç: ${link}\n\nBu mailleri bir daha almamak için: ${kapat}`,
       headers: { "List-Unsubscribe": `<${kapat}>`, "List-Unsubscribe-Post": "List-Unsubscribe=One-Click" },
-      tags: ["bildirim"]
+      tags: [o.etiket || "bildirim"]
     })
   });
   if (!r.ok) throw new Error("brevo " + r.status + " " + (await r.text()).slice(0, 200));
 }
+// Brevo ücretsiz plan günde 300 mail. 270'te dururuz; otomatik mailler (hatırlatma, Kulis Saati, tekrar keşfet, herkese mail)
+// en fazla 150 harcar, böylece mesaj/eşleşme mailleri için her gün en az 120 yer kalır.
+const MAIL_TAVAN = 270, MAIL_OTO_TAVAN = 150;
+const mailGun = () => new Date(Date.now() + 3 * 36e5).toISOString().slice(0, 10);
+async function mailKota(havuz) {
+  const ref = db.doc(`mailSayac/${mailGun()}`);
+  return db.runTransaction(async tx => {
+    const d = await tx.get(ref), v = d.exists ? d.data() : {};
+    const top = v.top || 0, oto = v.oto || 0;
+    if (top >= MAIL_TAVAN) return false;
+    if (havuz === "oto" && oto >= MAIL_OTO_TAVAN) return false;
+    tx.set(ref, { top: top + 1, ...(havuz === "oto" ? { oto: oto + 1 } : {}) }, { merge: true });
+    return true;
+  });
+}
+const banli = uid => db.doc(`bans/${uid}`).get().then(x => x.exists).catch(() => true);
+const kapatLinki = (m, uid, k) => `${KAPAT_URL}?u=${encodeURIComponent(uid)}&t=${kapatImza(m.gizli, uid)}${k ? "&k=" + k : ""}`;
 async function mailYedek(uid, n, st) {
   try {
     const tur = MAIL_TUR[n.type];
     if (!tur) return;
-    if (tur === "duyuru" && n.mail !== true) return;   // duyuru sadece admin "mail de gitsin" dediyse
+    if (tur === "duyuru") return;                       // duyuru mailleri artık duyuruGonder'den doğrudan gider
     if (st.mail === false) return;                      // kullanıcı kapattı
     const m = await mailAyari();
     if (!m) return;                                     // Brevo henüz ayarlanmadı
@@ -113,34 +132,36 @@ async function mailYedek(uid, n, st) {
     if (simdi - ls < 30 * 60 * 1000) return;            // şu an sitede (son 30 dk içinde girmiş)
     const telefonVar = !(await db.collection(`users/${uid}/push`).limit(1).get()).empty;
     if (telefonVar && simdi - ls < 24 * 3600 * 1000) return; // telefon bildirimi var ve son 1 günde girmiş
+    if (await banli(uid)) return;
     const dref = db.doc(`mailDurum/${uid}`);
     const ok = await db.runTransaction(async tx => {
       const d = await tx.get(dref);
       const son = (d.exists && d.data()[tur]) || 0;
-      if (tur !== "duyuru" && simdi - son < 24 * 3600 * 1000) return false; // tür başına günde 1
+      if (simdi - son < 24 * 3600 * 1000) return false; // tür başına günde 1
       tx.set(dref, { [tur]: simdi }, { merge: true });
       return true;
     });
     if (!ok) return;
     const au = await admin.auth().getUser(uid).catch(() => null);
     if (!au || !au.email || !au.emailVerified) return;
-    const kapat = `${KAPAT_URL}?u=${encodeURIComponent(uid)}&t=${kapatImza(m.gizli, uid)}`;
-    const metin = tur === "duyuru" ? String(n.text || "").slice(0, 400) : MAIL_METIN[tur];
-    await mailGonder(m, au.email, MAIL_KONU[tur], metin, kapat);
+    if (!(await mailKota("islem"))) { logger.warn("mail-kota-doldu", { tur }); return; }
+    await mailGonder(m, au.email, MAIL_KONU[tur], MAIL_METIN[tur], kapatLinki(m, uid), { etiket: tur });
     logger.info("mail", { tur });
   } catch (e) { logger.warn("mail-hata", { hata: String(e.message || e).slice(0, 200) }); }
 }
-// Yönetici panelinden tek kişiye doğrudan mail: "telefonu yok / girmedi" şartı aranmaz, kişi mailleri kapattıysa gitmez
-async function mailDogrudan(uid, metin) {
+// Yönetici panelinden doğrudan mail: "telefonu yok / girmedi" şartı aranmaz; banlıya ve mailleri kapatana gitmez
+async function mailDogrudan(uid, metin, konu, havuz) {
   const m = await mailAyari();
   if (!m) return "ayarsiz";
+  if (await banli(uid)) return "banli";
   const st = await settingsOf(uid);
   if (st.mail === false) return "kapali";
   const au = await admin.auth().getUser(uid).catch(() => null);
   if (!au || !au.email || !au.emailVerified) return "eposta-yok";
-  const kapat = `${KAPAT_URL}?u=${encodeURIComponent(uid)}&t=${kapatImza(m.gizli, uid)}`;
-  await mailGonder(m, au.email, MAIL_KONU.duyuru, String(metin).slice(0, 400), kapat);
-  logger.info("mail", { tur: "duyuru-kisi" });
+  if (!(await mailKota(havuz || "islem"))) return "kota";
+  await mailGonder(m, au.email, String(konu || MAIL_KONU.duyuru).slice(0, 80), String(metin).slice(0, 600), kapatLinki(m, uid),
+    { etiket: "duyuru", alt: "Bu maili Kulis ekibi gönderdi, çünkü Kulis üyesisin." });
+  logger.info("mail", { tur: "duyuru" });
   return "gitti";
 }
 // Yönetici: kendi adresine deneme maili (koşullara bakmadan)
@@ -152,22 +173,159 @@ exports.mailDeneme = onCall({ enforceAppCheck: false, maxInstances: 2 }, async (
   if (!m) throw new HttpsError("failed-precondition", "ayarsiz");
   const au = await admin.auth().getUser(me);
   if (!au.email) throw new HttpsError("failed-precondition", "eposta-yok");
-  const kapat = `${KAPAT_URL}?u=${encodeURIComponent(me)}&t=${kapatImza(m.gizli, me)}`;
-  try { await mailGonder(m, au.email, MAIL_KONU.mesaj, MAIL_METIN.mesaj + " (Bu bir deneme mailidir.)", kapat); }
+  try { await mailGonder(m, au.email, MAIL_KONU.mesaj, MAIL_METIN.mesaj + " (Bu bir deneme mailidir.)", kapatLinki(m, me)); }
   catch (e) { throw new HttpsError("internal", String(e.message || e).slice(0, 200)); }
   return { to: au.email };
 });
-// Maildeki "bu mailleri bir daha gönderme" linki: imza doğruysa e-posta bildirimlerini kapatır
+// Maildeki "bu mailleri bir daha gönderme" linki: imza doğruysa e-posta bildirimlerini kapatır.
+// k=haber: sadece hatırlatma/davet maillerini kapatır, mesaj ve eşleşme mailleri devam eder.
 exports.mailKapat = onRequest({ maxInstances: 3 }, async (req, res) => {
-  const uid = String(req.query.u || ""), t = String(req.query.t || "");
+  const uid = String(req.query.u || ""), t = String(req.query.t || ""), haber = req.query.k === "haber";
   const sayfa = (b, p) => res.status(200).set("content-type", "text/html; charset=utf-8").send(`<!DOCTYPE html><html lang="tr"><meta name="viewport" content="width=device-width,initial-scale=1"><body style="margin:0;background:#0B1220;color:#F4EEE6;font-family:Arial,sans-serif;display:flex;min-height:100vh;align-items:center;justify-content:center;text-align:center;padding:24px"><div><div style="font-family:Georgia,serif;font-style:italic;font-size:34px;margin-bottom:18px">Kulis<span style="color:#FF8A65">.</span></div><h1 style="font-size:22px">${b}</h1><p style="color:#C9C3BA">${p}</p><p><a href="${SITE}" style="color:#FF8A65">Kulis'e dön</a></p></div></body></html>`);
   if (!/^[A-Za-z0-9]{10,64}$/.test(uid) || !/^[a-f0-9]{32}$/.test(t)) return sayfa("Link geçersiz", "Bu bağlantı bozuk görünüyor.");
   const m = await mailAyari();
   if (!m) return sayfa("Link geçersiz", "Bu bağlantı artık çalışmıyor.");
   const a = Buffer.from(kapatImza(m.gizli, uid)), b = Buffer.from(t);
   if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) return sayfa("Link geçersiz", "Bu bağlantı bozuk görünüyor.");
+  if (haber) {
+    await db.doc(`users/${uid}/settings/main`).set({ mailHaber: false, updatedAt: Date.now() }, { merge: true });
+    return sayfa("Tamam, hatırlatma ve davet maili göndermeyeceğiz", "Yeni mesaj ve eşleşme mailleri gelmeye devam eder. Onları da kapatmak istersen Kulis'te Ayarlar → Bildirimler.");
+  }
   await db.doc(`users/${uid}/settings/main`).set({ mail: false, updatedAt: Date.now() }, { merge: true });
   return sayfa("Tamam, artık mail göndermeyeceğiz", "Kulis e-posta bildirimleri kapandı. İstersen Kulis'te Ayarlar → Bildirimler'den yeniden açabilirsin.");
+});
+
+// ---------------- Otomatik mailler: Hatırlatma (11:30), Tekrar keşfet (12:30), Kulis Saati (20:30) ----------------
+// Kişi başı günde en fazla 1 otomatik mail. Banlıya, mailleri kapatana ve "hatırlatma ve davet" maillerini kapatana gitmez.
+// Açma/kapama: config/mail.oto { hatirla, ks, kesfet } (yönetici panelinden, mailPanel fonksiyonuyla). Tanımlı değilse açık sayılır.
+const OTO = {
+  hatirla: { ad: "Hatırlatma", tavan: 90, saat: 11 },
+  kesfet: { ad: "Tekrar keşfet", tavan: 35, saat: 12 },
+  ks: { ad: "Kulis Saati", tavan: 25, saat: 20 }
+};
+const OTO_ALT = "Bu maili Kulis üyesi olduğun için aldın. Ayda birkaç kereden fazla göndermiyoruz.";
+function otoMetin(tur, x, gun) {
+  const sec = l => l[gun % l.length];
+  if (tur === "hatirla") {
+    const n = x.n || 1;
+    return sec([
+      { konu: `Kulis'te okunmamış ${n} bildirimin var`, metin: `Sen yokken sana ${n} yeni bildirim geldi. Kimin ne dediğini mailde göstermiyoruz, bakmak için Kulis'e girmen yeterli.` },
+      { konu: n > 1 ? `${n} kişi sana bir şey bıraktı` : "Biri sana bir şey bıraktı", metin: `Kulis'te seni bekleyen ${n} yeni bildirim var. Mesaj mı, beğeni mi, eşleşme mi? Girip görmen lazım.` },
+      { konu: "Kulis'te seni bekleyenler var", metin: `Son girişinden beri ${n} yeni bildirimin birikti. Takma adın hâlâ seni bekliyor.` }
+    ]);
+  }
+  if (tur === "kesfet") {
+    const k = x.k || 0;
+    return sec([
+      { konu: "Sen yokken Kulis'te neler oldu", metin: `${k > 5 ? `Son iki haftada ${k} yeni itiraf yazıldı. ` : ""}Takma adın hâlâ duruyor, kimse kim olduğunu bilmiyor. Bir tane oku, istersen sen de içini dök.` },
+      { konu: "Bu gece kimse kim olduğunu bilmeyecek", metin: `Kulis'e bir süredir uğramadın. İtiraflar akmaya devam ediyor${k > 5 ? `, son iki haftada ${k} tane` : ""}. Gir, bir tanesine tepki bırak.` },
+      { konu: "Takma adın seni bekliyor", metin: "Söyleyemediğin bir şey varsa Kulis hâlâ burada. Anonim yaz, rahatla, kimse kim olduğunu bilmesin." }
+    ]);
+  }
+  return sec([
+    { konu: "Bu akşam 21:00'de Kulis Saati", metin: "Her akşam 21:00'de herkes Kulis'te oluyor. Bugünün sorusu açıldı, itiraflar en hareketli halinde. Takma adınla gel." },
+    { konu: "21:00'de perde açılıyor", metin: "Kulis Saati'nde akış en kalabalık hali. Bir itiraf oku, bir tane de sen bırak, kim olduğunu kimse bilmeyecek." },
+    { konu: "Bu akşam Kulis'e uğra", metin: "Saat 21:00'de Kulis Saati başlıyor. Bugünün sorusuna sen ne diyorsun?" }
+  ]);
+}
+const otoAcik = (m, tur) => !(m.oto && m.oto[tur] === false);
+async function otoGonder(m, tur, uid, x, gun) {
+  const au = await admin.auth().getUser(uid).catch(() => null);
+  if (!au || !au.email || !au.emailVerified) return "eposta-yok";
+  if (!(await mailKota("oto"))) return "kota";
+  const t = otoMetin(tur, x, gun);
+  await mailGonder(m, au.email, t.konu, t.metin, kapatLinki(m, uid, "haber"), { etiket: tur, alt: OTO_ALT });
+  return "gitti";
+}
+async function otoCalistir(tur, m) {
+  const simdi = Date.now(), G = 864e5, gun = Math.floor(simdi / G), o = OTO[tur];
+  let aday = 0, gitti = 0, son = null;
+  let sorgu;
+  if (tur === "hatirla") sorgu = db.collection("users").where("lastSeen", "<=", admin.firestore.Timestamp.fromMillis(simdi - 1 * G)).where("lastSeen", ">=", admin.firestore.Timestamp.fromMillis(simdi - 14 * G));
+  else if (tur === "kesfet") sorgu = db.collection("users").where("lastSeen", "<=", admin.firestore.Timestamp.fromMillis(simdi - 14 * G)).where("lastSeen", ">=", admin.firestore.Timestamp.fromMillis(simdi - 90 * G));
+  else sorgu = db.collection("users").where("lastSeen", "<=", admin.firestore.Timestamp.fromMillis(simdi - 1 * G)).where("lastSeen", ">=", admin.firestore.Timestamp.fromMillis(simdi - 30 * G));
+  const us = await sorgu.limit(600).get();
+  let k = 0;
+  if (tur === "kesfet") k = (await db.collection("posts").where("ts", ">=", admin.firestore.Timestamp.fromMillis(simdi - 14 * G)).count().get()).data().count;
+  for (const u of us.docs) {
+    if (gitti >= o.tavan) break;
+    const uid = u.id, ls = u.data().lastSeen && u.data().lastSeen.toMillis ? u.data().lastSeen.toMillis() : 0;
+    if (await banli(uid)) continue;
+    const st = await settingsOf(uid);
+    if (st.mail === false || st.mailHaber === false) continue;
+    const dref = db.doc(`mailDurum/${uid}`), d = (await dref.get()).data() || {};
+    if (simdi - (d.otoSon || 0) < 20 * 3600 * 1000) continue;            // kişi başı günde 1 otomatik mail
+    const tSon = d[tur + "Son"] || 0, tSay = tSon > ls ? (d[tur + "Say"] || 0) : 0; // geri döndüyse sayaç sıfırlanır
+    const telefon = !(await db.collection(`users/${uid}/push`).limit(1).get()).empty;
+    const x = {};
+    if (tur === "hatirla") {
+      if (simdi - tSon < 3 * G || tSay >= 3) continue;
+      if (telefon && simdi - ls < 7 * G) continue;                        // telefonuna zaten bildirim gidiyor
+      const ok = await db.collection(`users/${uid}/notifs`).where("read", "==", false).limit(50).get();
+      x.n = ok.docs.filter(n => ["dm", "req", "match", "like", "super"].includes(n.data().type) && n.data().ts && n.data().ts.toMillis && simdi - n.data().ts.toMillis() > 12 * 3600 * 1000).length;
+      if (!x.n) continue;
+    } else if (tur === "kesfet") {
+      if (simdi - tSon < 14 * G || tSay >= 3) continue;
+      x.k = k;
+    } else {
+      if (telefon) continue;                                              // telefonu olana 21:00 bildirimi zaten gidiyor
+      if (simdi - tSon < 7 * G) continue;
+    }
+    aday++;
+    let r;
+    try { r = await otoGonder(m, tur, uid, x, gun); } catch (e) { r = "hata"; logger.warn("oto-mail-hata", { tur, hata: String(e.message || e).slice(0, 200) }); }
+    if (r === "kota") { son = "kota"; break; }
+    if (r !== "gitti") continue;
+    await dref.set({ otoSon: simdi, [tur + "Son"]: simdi, [tur + "Say"]: tSay + 1 }, { merge: true });
+    gitti++;
+  }
+  await db.doc(`mailRapor/${tur}`).set({ ts: simdi, aday, gitti, not: son || null });
+  logger.info("oto-mail", { tur, aday, gitti, not: son });
+  return { aday, gitti, not: son };
+}
+exports.mailOtomatik = onSchedule({ schedule: "30 11,12,20 * * *", timeZone: "Europe/Istanbul", region: "europe-west1", timeoutSeconds: 540 }, async () => {
+  const m = await mailAyari();
+  if (!m) return;
+  const saat = (new Date().getUTCHours() + 3) % 24;
+  const tur = Object.keys(OTO).find(k => OTO[k].saat === saat);
+  if (!tur || !otoAcik(m, tur)) return;
+  await otoCalistir(tur, m);
+});
+// Yönetici paneli: mail durumu, otomatik mail anahtarları ve "bana örnek gönder"
+exports.mailPanel = onCall({ enforceAppCheck: false, maxInstances: 3 }, async (req) => {
+  const me = req.auth && req.auth.uid;
+  if (!me) throw new HttpsError("unauthenticated", "giris");
+  if (!(await rolesOf(me)).admin) throw new HttpsError("permission-denied", "yetki");
+  const islem = req.data && req.data.islem;
+  if (islem === "oto") {
+    const tur = String(req.data.tur || ""), acik = req.data.acik === true;
+    if (!OTO[tur]) throw new HttpsError("invalid-argument", "tur");
+    await db.doc("config/mail").set({ oto: { [tur]: acik } }, { merge: true });
+  }
+  const m = await mailAyari();
+  if (islem === "ornek") {
+    const tur = String(req.data.tur || "");
+    if (!OTO[tur]) throw new HttpsError("invalid-argument", "tur");
+    if (!m) throw new HttpsError("failed-precondition", "ayarsiz");
+    const au = await admin.auth().getUser(me);
+    if (!au.email) throw new HttpsError("failed-precondition", "eposta-yok");
+    const t = otoMetin(tur, { n: 3, k: 24 }, Math.floor(Date.now() / 864e5));
+    try { await mailGonder(m, au.email, "[Örnek] " + t.konu, t.metin, kapatLinki(m, me, "haber"), { etiket: tur, alt: OTO_ALT }); }
+    catch (e) { throw new HttpsError("internal", String(e.message || e).slice(0, 200)); }
+    return { to: au.email };
+  }
+  const [sayac, ...rap] = await Promise.all([db.doc(`mailSayac/${mailGun()}`).get(), ...Object.keys(OTO).map(k => db.doc(`mailRapor/${k}`).get())]);
+  const rapor = {};
+  Object.keys(OTO).forEach((k, i) => { rapor[k] = rap[i].exists ? rap[i].data() : null; });
+  const oto = {};
+  Object.keys(OTO).forEach(k => { oto[k] = m ? otoAcik(m, k) : false; });
+  const gun = Math.floor(Date.now() / 864e5), ornek = {};
+  Object.keys(OTO).forEach(k => { ornek[k] = otoMetin(k, { n: 3, k: 24 }, gun); });
+  return {
+    ayarli: !!m, gonderen: m ? m.gonderen : null, oto, rapor, ornek,
+    sayac: sayac.exists ? { top: sayac.data().top || 0, oto: sayac.data().oto || 0 } : { top: 0, oto: 0 },
+    tavan: MAIL_TAVAN, otoTavan: MAIL_OTO_TAVAN
+  };
 });
 
 // ---------------- Telefona bildirim ----------------
@@ -684,45 +842,53 @@ exports.hesapDosyaTemizle = onDocumentDeleted("users/{uid}", async (event) => {
 // ---------------- Yöneticiden duyuru (toplu bildirim) ----------------
 // Sadece yönetici. "deneme": yalnızca gönderene; "herkes": bütün üyelere. Her kişiye bir bildirim kaydı yazılır,
 // telefona gönderimi bildirimTelefona yapar (kişinin "Kulis duyuruları" ayarına ve sessiz saatlerine uyar).
-exports.duyuruGonder = onCall({ enforceAppCheck: false, timeoutSeconds: 300 }, async (req) => {
+exports.duyuruGonder = onCall({ enforceAppCheck: false, timeoutSeconds: 540 }, async (req) => {
   const me = req.auth && req.auth.uid;
   if (!me) throw new HttpsError("unauthenticated", "giris");
   if (!(await rolesOf(me)).admin) throw new HttpsError("permission-denied", "yetki");
-  const metin = String((req.data && req.data.metin) || "").trim().slice(0, 180), hedef = req.data && req.data.hedef;
+  const d = req.data || {}, hedef = d.hedef;
+  // kanal: "bildirim" (uygulama içi + telefon), "mail", "ikisi". Eski istemci: mail:true -> ikisi
+  const kanal = ["bildirim", "mail", "ikisi"].includes(d.kanal) ? d.kanal : (d.mail === true ? "ikisi" : "bildirim");
+  const bildirim = kanal !== "mail", mailIste = kanal !== "bildirim";
+  const metin = String(d.metin || "").trim().slice(0, bildirim ? 180 : 600);
+  const konu = String(d.konu || "").trim().slice(0, 80) || MAIL_KONU.duyuru;
   if (metin.length < 3) throw new HttpsError("invalid-argument", "metin");
-  const mailIste = !!(req.data && req.data.mail === true);
-  const kayit = { type: "duyuru", text: metin, go: null, ts: FV.serverTimestamp(), read: false, ...(mailIste && hedef === "herkes" ? { mail: true } : {}) };
+  const kayit = { type: "duyuru", text: metin.slice(0, 180), go: null, ts: FV.serverTimestamp(), read: false };
+  const mailAt = async (uid, havuz) => { try { return await mailDogrudan(uid, metin, konu, havuz); } catch (e) { logger.warn("mail-hata", { hata: String(e.message || e).slice(0, 200) }); return "hata"; } };
   if (hedef === "deneme") {
-    await db.collection(`users/${me}/notifs`).add(kayit);
-    let mail = null;
-    if (mailIste) { try { mail = await mailDogrudan(me, metin); } catch (e) { mail = "hata"; logger.warn("mail-hata", { hata: String(e.message || e).slice(0, 200) }); } }
+    if (bildirim) await db.collection(`users/${me}/notifs`).add(kayit);
+    const mail = mailIste ? await mailAt(me) : null;
     return { gitti: 1, mail };
   }
   if (hedef === "kisi") {
-    const uid = String((req.data && req.data.uid) || "");
+    const uid = String(d.uid || "");
     if (!/^[A-Za-z0-9]{10,64}$/.test(uid)) throw new HttpsError("invalid-argument", "kisi");
     const u = await db.doc(`users/${uid}`).get();
     if (!u.exists) throw new HttpsError("not-found", "kisi");
-    await db.collection(`users/${uid}/notifs`).add(kayit);
+    if (bildirim) await db.collection(`users/${uid}/notifs`).add(kayit);
     const tel = !(await db.collection(`users/${uid}/push`).limit(1).get()).empty;
-    let mail = null;
-    if (mailIste) { try { mail = await mailDogrudan(uid, metin); } catch (e) { mail = "hata"; logger.warn("mail-hata", { hata: String(e.message || e).slice(0, 200) }); } }
-    await db.collection("duyurular").add({ metin, by: me, kisi: 1, hedef: uid, hedefN: u.data().n || "", ...(mailIste ? { mail: mail || "yok" } : {}), ts: FV.serverTimestamp() });
-    logger.info("duyuru-kisi", { telefon: tel, mail });
-    return { gitti: 1, telefon: tel, mail };
+    const mail = mailIste ? await mailAt(uid) : null;
+    await db.collection("duyurular").add({ metin, kanal, ...(mailIste ? { konu, mail: mail || "yok" } : {}), by: me, kisi: 1, hedef: uid, hedefN: u.data().n || "", ts: FV.serverTimestamp() });
+    logger.info("duyuru-kisi", { kanal, telefon: tel, mail });
+    return { gitti: 1, telefon: bildirim && tel, mail };
   }
   if (hedef !== "herkes") throw new HttpsError("invalid-argument", "hedef");
   const us = await db.collection("users").select().get();
-  let b = db.batch(), n = 0, top = 0;
+  let b = db.batch(), n = 0, top = 0, mailGitti = 0, mailKota = false;
+  const HERKES_MAIL_TAVAN = 100;
   for (const u of us.docs) {
-    if (await db.doc(`bans/${u.id}`).get().then(x => x.exists)) continue;
-    b.set(db.collection(`users/${u.id}/notifs`).doc(), kayit); n++; top++;
-    if (n >= 400) { await b.commit(); b = db.batch(); n = 0; }
+    if (await banli(u.id)) continue;
+    if (bildirim) { b.set(db.collection(`users/${u.id}/notifs`).doc(), kayit); n++; if (n >= 400) { await b.commit(); b = db.batch(); n = 0; } }
+    top++;
+    if (mailIste && !mailKota && mailGitti < HERKES_MAIL_TAVAN) {
+      const r = await mailAt(u.id, "oto");
+      if (r === "gitti") mailGitti++; else if (r === "kota" || r === "ayarsiz") mailKota = true;
+    }
   }
   if (n) await b.commit();
-  await db.collection("duyurular").add({ metin, by: me, kisi: top, ts: FV.serverTimestamp() });
-  logger.info("duyuru", { kisi: top });
-  return { gitti: top };
+  await db.collection("duyurular").add({ metin, kanal, ...(mailIste ? { konu, mailGitti } : {}), by: me, kisi: top, ts: FV.serverTimestamp() });
+  logger.info("duyuru", { kanal, kisi: top, mailGitti });
+  return { gitti: bildirim ? top : 0, mailGitti: mailIste ? mailGitti : null, mailDoldu: mailKota || mailGitti >= HERKES_MAIL_TAVAN };
 });
 
 
