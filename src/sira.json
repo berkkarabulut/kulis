@@ -18,7 +18,8 @@
   "16-misafir.css",
   "17-yeni-ozellikler.css",
   "18-sade-akis.css",
-  "19-genel-ipucu.css"
+  "19-genel-ipucu.css",
+  "20-profil-duzen.css"
  ],
  "js": [
   "01-giris.js",
@@ -90,7 +91,8 @@
   "67-sohbet-ipucu.js",
   "68-otomatik-yenile.js",
   "69-sade-akis.js",
-  "70-genel-ipucu.js"
+  "70-genel-ipucu.js",
+  "71-profil-duzen.js"
  ],
  "gec": {
   "admin": [
