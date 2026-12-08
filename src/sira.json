@@ -17,7 +17,8 @@
   "15-gorunum-secici.css",
   "16-misafir.css",
   "17-yeni-ozellikler.css",
-  "18-sade-akis.css"
+  "18-sade-akis.css",
+  "19-genel-ipucu.css"
  ],
  "js": [
   "01-giris.js",
@@ -88,7 +89,8 @@
   "66-buyume.js",
   "67-sohbet-ipucu.js",
   "68-otomatik-yenile.js",
-  "69-sade-akis.js"
+  "69-sade-akis.js",
+  "70-genel-ipucu.js"
  ],
  "gec": {
   "admin": [
