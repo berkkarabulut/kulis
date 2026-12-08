@@ -77,11 +77,11 @@ jobs:
           HEDEF: ${{ steps.yay.outputs.hedef }}
           VER: ${{ steps.yay.outputs.ver }}
         run: |
-          mkdir -p /tmp/sinyal && cd /tmp/sinyal && npm i --no-save --no-audit --no-fund firebase-admin@12 >/dev/null
+          mkdir -p /tmp/sinyal && cd /tmp/sinyal && npm i --no-save --no-audit --no-fund @google-cloud/firestore@7 >/dev/null
           node -e '
-            const a=require("firebase-admin");a.initializeApp({projectId:"kulis-1647d"});
+            const {Firestore}=require("@google-cloud/firestore");const db=new Firestore({projectId:"kulis-1647d"});
             const h=process.env.HEDEF==="canli"?"canli":"beta",v=process.env.VER;
-            a.firestore().doc("config/surum").set({[h]:v,[h+"Ts"]:Date.now()},{merge:true})
+            db.doc("config/surum").set({[h]:v,[h+"Ts"]:Date.now()},{merge:true})
               .then(()=>console.log("Yenileme sinyali gönderildi:",h,v)).catch(e=>{console.error("Sinyal gönderilemedi:",e.message);process.exit(1)});'
       - name: Giriş yardımcı dosyaları yerinde mi
         continue-on-error: true
