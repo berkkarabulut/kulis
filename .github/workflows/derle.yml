@@ -49,7 +49,8 @@ jobs:
           for f in handler iframe; do al "$B/auth/$f" "$T/$f.html" || OK=0; done
           for f in handler.js iframe.js; do al "$B/auth/$f" "$T/$f" || OK=0; done
           al "$B/auth/experiments.js" "$T/experiments.js" || rm -f "$T/experiments.js"
-          al "$B/firebase/init.json" "$T/init.json" || OK=0
+          # init.json Firebase'de yok (site Firebase Hosting'de değil): sitenin zaten herkese açık bağlantı ayarlarından yazılır
+          printf '%s' '{"apiKey":"AIzaSyDA7rTiYY8NZHbnXAoUt7u0LiWyXlPolDg","authDomain":"kulistr.com","projectId":"kulis-1647d","storageBucket":"kulis-1647d.firebasestorage.app","messagingSenderId":"165708007413","appId":"1:165708007413:web:7dd69b4ef7c40f01fb82bc"}' > "$T/init.json"
           if [ "$OK" = 1 ]; then mkdir -p __/auth __/firebase; cp "$T"/handler.html "$T"/iframe.html "$T"/handler.js "$T"/iframe.js __/auth/; [ -f "$T/experiments.js" ] && cp "$T/experiments.js" __/auth/; cp "$T/init.json" __/firebase/init.json; ls -la __/auth; grep -o '<script[^>]*src="[^"]*"' __/auth/handler.html __/auth/iframe.html || true; else echo "UYARI: giriş yardımcı dosyaları alınamadı"; fi
           git config user.name "kulis-derleyici"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A "$D/assets" "$D/sw.js" "$D/index.html" kulis-db.js beta/kulis-db.js 2>/dev/null || true
