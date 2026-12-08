@@ -1,13 +1,35 @@
 // Kulis service worker: sayfa her zaman ağdan taze gelir, internet yoksa son kopya açılır.
 // Ayrıca telefona/tarayıcıya gelen anlık bildirimleri (Firebase Cloud Messaging) gösterir.
-const CACHE = "kulis-f6ca8fef8c";
+const CACHE = "kulis-2053dae75e";
+// Hız: adı içeriğinden gelen dosyalar (assets/) ve yazı tipleri güncellemede silinmez, ayrı kutularda kalır.
+// Böylece bir güncellemede sadece gerçekten değişen dosya yeniden iner.
+const VARLIK_KUTU = "kulis-varlik", FONT_KUTU = "kulis-font";
+const VARLIK = ["assets/app.5159368cd9.js","assets/kulis-db.958049a803.js","assets/gec-admin.c63b2dfbc2.js","assets/gec-yasal.0eeec9715b.js"];
+const KALICI = [VARLIK_KUTU, FONT_KUTU];
 const CORE = ["./", "./index.html", "./manifest.webmanifest", "./icons/icon-192.png", "./icons/icon-512.png", "./icons/apple-touch-icon.png"];
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE)).then(() => self.skipWaiting()));
 });
 self.addEventListener("activate", e => {
-  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));
+  e.waitUntil((async () => {
+    const ks = await caches.keys();
+    await Promise.all(ks.filter(k => k !== CACHE && !KALICI.includes(k)).map(k => caches.delete(k)));
+    // artık kullanılmayan eski sürüm dosyalarını at (telefonda yer kaplamasın)
+    try {
+      const vk = await caches.open(VARLIK_KUTU), guncel = new Set(VARLIK.map(v => new URL(v, self.registration.scope).href));
+      for (const r of await vk.keys()) if (!guncel.has(r.url)) await vk.delete(r);
+    } catch (err) {}
+    await self.clients.claim();
+  })());
 });
+// degismez: adı içeriğinden gelen dosya, telefonda varsa hiç yeniden indirilmez
+function kutuIle(e, r, kutu, degismez) {
+  e.respondWith(caches.open(kutu).then(c => c.match(r).then(hit => {
+    if (hit && degismez) return hit;
+    const net = fetch(r).then(res => { if (res.ok || res.type === "opaque") { const cp = res.clone(); c.put(r, cp); } return res; });
+    return hit || net;
+  })));
+}
 self.addEventListener("fetch", e => {
   const r = e.request;
   if (r.method !== "GET") return;
@@ -18,12 +40,9 @@ self.addEventListener("fetch", e => {
       .catch(() => caches.match("./index.html")));
     return;
   }
-  if (url.origin === location.origin || url.host.endsWith("fonts.gstatic.com") || url.host.endsWith("fonts.googleapis.com")) {
-    e.respondWith(caches.match(r).then(hit => {
-      const net = fetch(r).then(res => { if (res.ok || res.type === "opaque") { const cp = res.clone(); caches.open(CACHE).then(c => c.put(r, cp)); } return res; });
-      return hit || net;
-    }));
-  }
+  if (url.origin === location.origin && /\/assets\/[^/]+\.[0-9a-f]{10}\.js$/.test(url.pathname)) return kutuIle(e, r, VARLIK_KUTU, true);
+  if (url.host.endsWith("fonts.gstatic.com") || url.host.endsWith("fonts.googleapis.com")) return kutuIle(e, r, FONT_KUTU, url.host.endsWith("fonts.gstatic.com"));
+  if (url.origin === location.origin) return kutuIle(e, r, CACHE);
 });
 
 // ---- Anlık bildirim ----
