@@ -1,0 +1,25 @@
+/* ============ SADE AKIŞ (9 Aralık 2026) ============ */
+/* haftanın itirafı: tek satır */
+.hk-ince{display:flex;align-items:center;gap:12px;margin:0 0 12px;padding:10px 12px 10px 14px;border-radius:16px;border:1px solid rgba(233,185,110,.45);background:linear-gradient(135deg,rgba(233,185,110,.13),rgba(255,138,101,.06));cursor:pointer;min-height:56px}
+.hk-ince:focus-visible{outline:2px solid var(--vurgu,#FF8A65);outline-offset:2px}
+.hk-tac{font-size:20px;line-height:1;flex:none}
+.hk-m{display:flex;flex-direction:column;min-width:0;flex:1}
+.hk-m small{font-size:12px;color:#E9B96E;font-weight:600;letter-spacing:.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hk-m b{font-family:var(--display);font-style:italic;font-weight:400;font-size:15.5px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+.hk-ok{flex:none;display:flex;opacity:.55}
+.hk-ok svg{width:18px;height:18px}
+/* kategoriden akışa dönüş */
+.kat-geri{display:flex;align-items:center;gap:10px;margin:0 0 12px}
+.kat-geri-b{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px 0 10px;border-radius:999px;border:1px solid var(--cizgi);background:var(--yuzey);color:inherit;font:inherit;font-size:14px;font-weight:600;cursor:pointer}
+.kat-geri-b svg{width:16px;height:16px}
+.kat-geri b{font-size:15px}
+/* üst bardaki burç düğmesi */
+.burc-btn .burc-g{font-size:19px;line-height:1;display:block}
+.burc-btn[hidden]{display:none}
+/* günün sorusu: tek satır */
+.qc.qc-tek{display:flex;align-items:center;gap:12px;padding:10px 10px 10px 14px;margin:0 0 12px;border-radius:16px}
+.qc-tek-m{display:flex;flex-direction:column;min-width:0;flex:1}
+.qc-tek-m small{display:flex;align-items:center;gap:4px;flex-wrap:wrap;font-size:12px}
+.qc-tek-m b{font-size:16px;line-height:1.3;margin-top:2px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.qc-tek .btn.sm{flex:none;min-height:44px}
+.qc-tek-see{background:none;border:0;padding:0;margin:0;font:inherit;font-size:12px;font-weight:600;color:inherit;text-decoration:underline;text-underline-offset:2px;cursor:pointer;min-height:24px}
