@@ -52,7 +52,8 @@ const t1 = await cihaz(devices["iPhone 13"]);
 kaydet("Telefonda iki deneme itirafı Eşleş'te görünüyor", JSON.stringify((await kartlar(t1.p)).sort()) === JSON.stringify([PID1, PID2]), JSON.stringify(await kartlar(t1.p)));
 for (const yon of ["#swYes", "#swNo"]) {
   await t1.p.evaluate(ids => { while (swipePool()[0] && !ids.includes(swipePool()[0].id)) { const c = swipePool()[0]; sw.done.add(c.id) } vEsles(); }, [PID1, PID2]);
-  await t1.p.waitForSelector(yon); await t1.p.click(yon); await t1.p.waitForTimeout(1500);
+  try { await t1.p.waitForSelector(yon, { timeout: 8000 }); } catch (e) { console.log("TEŞHİS", JSON.stringify(await t1.p.evaluate(() => ({ tab: state.tab, ks: ($("#ksBody") || {}).innerText, view: document.querySelector("#view") && document.querySelector("#view").innerText.slice(0, 300), havuz: swipePool().length, used: sw.used, me: state.me && state.me.g })))); throw e; }
+  await t1.p.click(yon); await t1.p.waitForTimeout(1500);
 }
 kaydet("Kaydırınca ikisi de telefonda kayboldu", (await kartlar(t1.p)).length === 0, JSON.stringify(await kartlar(t1.p)));
 const k1 = await oku(`users/${B.uid}/kaydir/${PID1}`), k2 = await oku(`users/${B.uid}/kaydir/${PID2}`);
