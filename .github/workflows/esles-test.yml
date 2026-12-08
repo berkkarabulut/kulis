@@ -1,0 +1,37 @@
+name: Eşleş 1 hafta testi (emülatörde)
+# Eşleş: kaydırılan itiraf 1 hafta gelmez, her cihazda. Canlı veriye dokunmaz.
+on:
+  workflow_dispatch: {}
+  push:
+    paths: ["src/js/06-esles-itirafla-kaydirmali-eslesme.js", "src/js/40-yonetici-paneli-sunucu.js", "src/kulis-db.js", "firebase/firestore.rules", "tests/site/esles-hafta.mjs", ".github/workflows/esles-test.yml"]
+permissions: { contents: read }
+concurrency:
+  group: esles-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21 }
+      - name: Siteyi derle
+        run: |
+          npm i --no-save --no-audit --no-fund typescript@5.7.3
+          node build/derle.mjs --out dist
+      - name: Araçları kur
+        run: |
+          cd tests/site && npm i --no-save --no-audit --no-fund playwright@1.49.1 && npx playwright install --with-deps chromium
+      - name: Eşleş 1 hafta senaryoları
+        run: |
+          (cd dist && python3 -m http.server 8765 >/dev/null 2>&1 &)
+          sleep 1
+          cp tests/site/esles-hafta.mjs tests/site/_esles.mjs
+          npx -y firebase-tools@latest emulators:exec --only auth,firestore,database --project kulis-1647d "node tests/site/_esles.mjs"
+        env: {}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: esles-ekranlari, path: /tmp/esles-bilgisayar.png }

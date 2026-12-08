@@ -14,12 +14,17 @@ if(REMOTE){
   // yerel kayıt: sadece bu cihaza ait küçük tercihler (tepkilerim, kaydırdıklarım)
   const LKEY="kulis_beta_local";
   save=function(){remoteSyncMe()};
-  saveData=function(){if(!state.me)return;LSset(LKEY,{day:dayKey(),react:state.react,replied:[...state.replied],sw:{done:[...sw.done],used:sw.used,hist:sw.hist}})};
-  loadData=function(){const d=LS(LKEY,null);if(!d)return;const today=d.day===dayKey();state.react=d.react||{};state.replied=new Set(today?d.replied||[]:[]);if(d.sw){sw.done=new Set(d.sw.done||[]);sw.used=today?d.sw.used||0:0;sw.hist=d.sw.hist||[]}};
+  saveData=function(){if(!state.me)return;LSset(LKEY,{day:dayKey(),react:state.react,replied:[...state.replied],sw:{done:[...sw.done],zaman:sw.zaman,used:sw.used,hist:sw.hist.slice(-50)}})};
+  loadData=function(){const d=LS(LKEY,null);if(!d)return;const today=d.day===dayKey();state.react=d.react||{};state.replied=new Set(today?d.replied||[]:[]);if(d.sw){/* kaydırılan kart 1 hafta gelmez: eski kayıtlar (zamanı yok) bugünden sayılır */const z=d.sw.zaman||{},sinir=Date.now()-7*864e5;(d.sw.done||[]).forEach(id=>{if(!z[id])z[id]=Date.now()});
+    sw.zaman={};for(const id in z)if(z[id]>sinir)sw.zaman[id]=z[id];sw.done=new Set(Object.keys(sw.zaman));sw.used=today?d.sw.used||0:0;sw.hist=d.sw.hist||[]}};
   loadData();
   // Eşleş havuzu: karşı cinsin gerçek itirafları
   // anonim itiraflar da gelir (yazarın cinsiyeti karşı cinsse); beğeni yazara anonim kalarak iletilir, eşleşme olmaz
-  swipePool=function(){const tg=swTarget();return (R.mapped||[]).filter(p=>p.u!=="me"&&!sw.done.has(p.id)&&!state.hidden.has("p:"+p.id)&&(p.anon?p.ag===tg:(U[p.uid]&&U[p.uid].g===tg&&!state.hidden.has("u:"+p.uid)))).map(p=>p.anon?{id:p.id,u:"anon",anon:true,cat:p.cat,t:p.t}:{id:p.id,u:p.uid,cat:p.cat,t:p.t})};
+  // kaydırılanlar hesaba bağlı tutulur: başka cihazda kaydırılan itiraf da 1 hafta gelmez
+  const ve0=vEsles;vEsles=function(){if(KDB.uid&&R.haftaUid!==KDB.uid){R.haftaUid=KDB.uid;R.hafta=new Set();
+      KDB.kaydirdiklarim().then(s=>{if(R.haftaUid!==KDB.uid)return;R.hafta=s;if(document.querySelector("#deck")&&!sw.busy&&!document.querySelector(".swc.drag"))vEsles()}).catch(e=>console.warn("kaydirdiklarim",e&&e.code))}
+    return ve0.apply(this,arguments)};
+  swipePool=function(){const tg=swTarget();return (R.mapped||[]).filter(p=>p.u!=="me"&&!sw.done.has(p.id)&&!(R.hafta&&R.hafta.has(p.id))&&!state.hidden.has("p:"+p.id)&&(p.anon?p.ag===tg:(U[p.uid]&&U[p.uid].g===tg&&!state.hidden.has("u:"+p.uid)))).map(p=>p.anon?{id:p.id,u:"anon",anon:true,cat:p.cat,t:p.t}:{id:p.id,u:p.uid,cat:p.cat,t:p.t})};
   // yorumlar canlı
   const showPost0=showPost;
   showPost=function(id){

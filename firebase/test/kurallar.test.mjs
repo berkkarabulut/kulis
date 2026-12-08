@@ -313,6 +313,12 @@ await env.withSecurityRulesDisabled(async c => {
   await setDoc(doc(d, "chats/ua_ub/messages/mt"), { uid: "ub", t: "tepki bekleyen", ts: 3 });
   await setDoc(doc(d, "dogrulama/uc"), { path: "v/uc/a.jpg", poz: "iki parmak", ts: 1, durum: "bekliyor" });
 });
+await t("Eşleş: kendi kaydırdığını kaydeder", () => setDoc(doc(A, "users/ua/kaydir/post123"), { ts: serverTimestamp() }), true);
+await t("Eşleş: kendi kaydırdıklarını okur", () => getDoc(doc(A, "users/ua/kaydir/post123")), true);
+await t("Eşleş: başkasının kaydırdıkları okunamaz", () => getDoc(doc(B, "users/ua/kaydir/post123")), false);
+await t("Eşleş: başkası adına kaydırma yazılamaz", () => setDoc(doc(B, "users/ua/kaydir/post999"), { ts: serverTimestamp() }), false);
+await t("Eşleş: kaydırmaya fazladan alan yazılamaz", () => setDoc(doc(A, "users/ua/kaydir/post124"), { ts: serverTimestamp(), x: 1 }), false);
+await t("Eşleş: kendi kaydırmasını geri alır (siler)", () => deleteDoc(doc(A, "users/ua/kaydir/post123")), true);
 await t("Profil ziyareti iz bırakır", () => setDoc(doc(A, "users/ub/ziyaret/ua"), { ts: serverTimestamp() }), true);
 await t("Profil sahibi ziyaretçilerini okur", () => getDoc(doc(B, "users/ub/ziyaret/ua")), true);
 await t("Başkasının ziyaretçileri okunamaz", () => getDoc(doc(C, "users/ub/ziyaret/ua")), false);

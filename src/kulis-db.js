@@ -198,6 +198,7 @@ const KDB = {
     await wipe(collection(db, "users", uid, "notifs"));
     await wipe(collection(db, "users", uid, "blocks"));
     await wipe(collection(db, "users", uid, "kayit"));
+    await wipe(collection(db, "users", uid, "kaydir"));
     await deleteDoc(doc(db, "users", uid, "settings", "main")).catch(() => {});
     await deleteDoc(doc(db, "users", uid, "gizli", "foto")).catch(() => {});
     await wipe(query(collection(db, "perde"), where("members", "array-contains", uid)));
@@ -628,6 +629,17 @@ const KDB = {
     return j;
   },
 
+  // ---------- Eşleş: kaydırılan itiraf 1 hafta bir daha gösterilmez (hesaba bağlı, her cihazda aynı) ----------
+  kaydir(pid) { if (KDB.uid && pid) return setDoc(doc(db, "users", KDB.uid, "kaydir", String(pid)), { ts: serverTimestamp() }).catch(e => console.warn("kaydir", e.code)); },
+  kaydirGeriAl(pid) { if (KDB.uid && pid) return deleteDoc(doc(db, "users", KDB.uid, "kaydir", String(pid))).catch(() => {}); },
+  async kaydirdiklarim() {
+    const uid = KDB.uid; if (!uid) return new Set();
+    const sinir = new Date(Date.now() - 7 * 864e5), kol = collection(db, "users", uid, "kaydir");
+    const s = await getDocs(query(kol, where("ts", ">", sinir), limit(3000)));
+    // süresi dolanları arada temizle
+    getDocs(query(kol, where("ts", "<=", sinir), limit(200))).then(e => e.docs.forEach(d => deleteDoc(d.ref).catch(() => {}))).catch(() => {});
+    return new Set(s.docs.map(d => d.id));
+  },
   // ---------- Profil ziyaretleri ----------
   ziyaret(to) { return setDoc(doc(db, "users", to, "ziyaret", KDB.uid), { ts: serverTimestamp() }); },
   listenZiyaret(cb) {

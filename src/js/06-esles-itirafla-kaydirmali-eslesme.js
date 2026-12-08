@@ -16,7 +16,7 @@ const LIKED_ME=new Set(!REMOTE&&(()=>{try{return localStorage.getItem("arcana_de
 const genderOk=uid=>{const t=state.me?swTarget():null;if(!t)return true;const u=U[uid];return !!u&&u.g===t};
 const swTarget=()=>state.me.g==="Kadın"?"Erkek":state.me.g==="Erkek"?"Kadın":null;
 const FREE_SWIPES=12;
-const sw={done:new Set(),hist:[],used:0,mode:"eslesme",matched:new Set(),front:null,busy:false};
+const sw={done:new Set(),zaman:{},hist:[],used:0,mode:"eslesme",matched:new Set(),front:null,busy:false};
 function swipePool(){
   if(!DEMO)return [];
   const all=[];const a=POSTS.map(p=>({id:p.id,u:p.u,cat:p.cat,t:p.t})),b=SWIPE_EXTRA.map((p,i)=>({id:"s"+i,...p}));
@@ -107,7 +107,8 @@ function fling(el,c,like,dx=0,dy=0){
 }
 function decide(c,like){
   if(like)track("begen");
-  sw.done.add(c.id);sw.used++;sw.hist.push({id:c.id,u:c.u,like});
+  sw.done.add(c.id);(sw.zaman||(sw.zaman={}))[c.id]=Date.now();sw.used++;sw.hist.push({id:c.id,u:c.u,like});
+  if(REMOTE&&KDB.kaydir){KDB.kaydir(c.id);if(R.hafta)R.hafta.add(c.id)}
   if(sw.front===c.u)sw.front=null;
   let m=false;
   if(REMOTE&&c.anon){vEsles();if(like&&KDB.anonBegen)KDB.anonBegen(c.id).then(()=>toast("Beğenin bu anonim itirafın sahibine iletildi. O isterse sana yazabilir.")).catch(e=>toast("Beğeni iletilemedi: "+(e.code||e.message)));return}
@@ -120,7 +121,7 @@ function undoSwipe(){
   if(REMOTE?!hasFeat("tam"):!state.premium){premiumGate("Son kartı geri al","Yanlışlıkla geçtiğin itirafı geri getirmek Premium ile açılır.",()=>vKesfet());return}
   const h=sw.hist[sw.hist.length-1];if(!h){toast("Geri alınacak kart yok");return}
   if(h.match){toast("Eşleşme geri alınamaz");return}
-  sw.hist.pop();sw.done.delete(h.id);sw.used=Math.max(0,sw.used-1);sw.front=h.u;vEsles();
+  sw.hist.pop();sw.done.delete(h.id);if(sw.zaman)delete sw.zaman[h.id];if(REMOTE&&KDB.kaydirGeriAl){KDB.kaydirGeriAl(h.id);if(R.hafta)R.hafta.delete(h.id)}sw.used=Math.max(0,sw.used-1);sw.front=h.u;vEsles();
 }
 function showMatch(c){
   const u=U[c.u],p=uyum(state.me.s,u.s);

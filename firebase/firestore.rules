@@ -142,6 +142,12 @@ service cloud.firestore {
           && rp(request.resource.data.get('av', null)) && rp(request.resource.data.get('banner', null));
         allow delete: if isMe(uid) || (isAdmin() && !ownerUid(uid));
       }
+      // Eşleş: kişinin kaydırdığı itiraflar 1 hafta bir daha gösterilmez. Belge kimliği = itiraf, içerik sadece zaman. Sadece sahibi görür.
+      match /kaydir/{pid} {
+        allow read, delete: if isMe(uid);
+        allow create, update: if isMe(uid) && pid.size() <= 40
+          && request.resource.data.keys().hasOnly(['ts']) && request.resource.data.ts == request.time;
+      }
       // Profil ziyaretleri: ziyaretçi kendi adına iz bırakır (belge kimliği = ziyaretçi, içerik sadece zaman). Sahibi okur ve siler.
       match /ziyaret/{vid} {
         allow read, delete: if isMe(uid);
