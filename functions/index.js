@@ -13,7 +13,7 @@ const admin = require("firebase-admin");
 
 admin.initializeApp();
 const db = admin.firestore();
-const FV = admin.firestore.FieldValue;
+const FV = require("firebase-admin/firestore").FieldValue; // yeni firebase-admin sürümlerinde admin.firestore.FieldValue olmayabiliyor
 setGlobalOptions({ region: "europe-west1", maxInstances: 10 });
 
 const SITE = "https://kulistr.com/";

@@ -80,7 +80,9 @@ try {
         bilgi: /Profilim → Ayarlar → Başka cihazda giriş kodu/.test(document.querySelector("#onb").innerText) };
     });
     kaydet(`[${ad}] giriş ekranında E-posta, Google, Giriş kodum var + bilgi var, Apple yok`, k.eposta && k.google && k.kod && k.bilgi && !k.apple, JSON.stringify(k));
-    kaydet(`[${ad}] giriş ekranında yatay taşma yok`, (await tasma(page)) <= 2, String(await tasma(page)));
+    const genis = await page.evaluate(() => [...document.querySelectorAll("#onb *")].filter(e => e.getBoundingClientRect().right > innerWidth + 1 && e.offsetParent)
+      .slice(0, 4).map(e => `${e.tagName.toLowerCase()}.${String(e.className).slice(0, 30)}#${e.id} sağ=${Math.round(e.getBoundingClientRect().right)} gen=${Math.round(e.getBoundingClientRect().width)} "${(e.innerText || "").slice(0, 30)}"`).join(" ; "));
+    kaydet(`[${ad}] giriş ekranında yatay taşma yok`, (await tasma(page)) <= 2, String(await tasma(page)) + " " + genis);
     await page.screenshot({ path: `${EKRAN}/1-giris-${ad}.png`, fullPage: true });
     await page.click('#onb [data-prov="eposta"]');
     kaydet(`[${ad}] e-posta ekranı açılıyor, Kod gönder başta kapalı`, await page.evaluate(() => !!$("#kim") && $("#obN").disabled));
