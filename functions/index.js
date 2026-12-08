@@ -393,6 +393,7 @@ exports.mailPanel = onCall({ enforceAppCheck: false, maxInstances: 3 }, async (r
 exports.bildirimTelefona = onDocumentCreated("users/{uid}/notifs/{nid}", async (event) => {
   const n = event.data && event.data.data();
   if (!n) return;
+  if (n.srv) return;                           // mesaj bildirimlerini mesajBildirimi kendisi gönderiyor
   const uid = event.params.uid;
   const st = await settingsOf(uid);
   if (st.n && st.n[TUR_AYAR[n.type] || n.type] === false) return; // bu türü kapatmış
@@ -411,6 +412,39 @@ exports.bildirimTelefona = onDocumentCreated("users/{uid}/notifs/{nid}", async (
   let metin = String(n.text || "");
   if (st.onizlemeGizle === true && (n.type === "dm" || n.type === "req")) metin = n.type === "req" ? "sana mesaj isteği gönderdi" : "sana yeni mesaj gönderdi";
   await sendPush(uid, { title: TITLES[n.type] || "Kulis", body: `${who} ${metin}`.slice(0, 180), link, tag: n.type || "kulis" });
+});
+
+// ---------------- Mesaj bildirimi (WhatsApp gibi) ----------------
+// Her mesajda: başlık gönderenin takma adı, metin mesajın kendisi (fotoğraf/ses/GIF için kısa etiket). Aynı sohbetten gelenler
+// telefonda tek bildirimde toplanır (aynı etiket, son mesajla güncellenir). Uygulama içi listede sohbet başına tek satır: "3 yeni mesaj".
+// Site açık ve görünürken telefona bildirim gösterilmez (sw.js). İstek aşamasındaki ilk mesaj için "req" bildirimi zaten gidiyor.
+exports.mesajBildirimi = onDocumentCreated("chats/{cid}/messages/{mid}", async (event) => {
+  const m = event.data && event.data.data();
+  if (!m || !m.uid || m.mod || m.sil || m.kind === "call") return;
+  const cid = event.params.cid;
+  const c = await db.doc(`chats/${cid}`).get().catch(() => null);
+  if (!c || !c.exists || c.data().status !== "open") return;
+  const to = (c.data().members || []).find(x => x !== m.uid);
+  if (!to) return;
+  if (await db.doc(`users/${to}/blocks/${m.uid}`).get().then(x => x.exists).catch(() => false)) return;
+  const f = await db.doc(`users/${m.uid}`).get().catch(() => null);
+  const who = (f && f.exists && f.data().n) || "Biri";
+  const kes = (s, k) => { const h = Array.from(String(s || "").replace(/\s+/g, " ").trim()); return h.slice(0, k).join("") + (h.length > k ? "…" : ""); };
+  const icerik = m.t ? kes(m.t, 120) : m.img ? "📷 Fotoğraf" : m.aud ? "🎤 Sesli mesaj" : m.g ? "GIF" : "Yeni mesaj";
+  // uygulama içi: sohbet başına tek bildirim, okunmamış mesaj sayısıyla
+  const nref = db.doc(`users/${to}/notifs/dm_${cid}`);
+  const sayi = await db.runTransaction(async tx => {
+    const d = await tx.get(nref), eski = d.exists ? d.data() : null;
+    const n = eski && eski.read === false ? (eski.n || 1) + 1 : 1;
+    tx.set(nref, { from: m.uid, type: "dm", srv: true, n, text: n > 1 ? `${n} yeni mesaj · “${kes(icerik, 60)}”` : `sana yazdı: “${kes(icerik, 80)}”`, go: { chat: m.uid }, ts: FV.serverTimestamp(), read: false });
+    return n;
+  }).catch(e => { logger.warn("mesajBildirimi-not", String(e && e.message)); return 1; });
+  const st = await settingsOf(to);
+  await mailYedek(to, { type: "dm" }, st);
+  if (st.n && st.n.dm === false) return;       // mesaj bildirimlerini kapatmış
+  if (inQuiet(st)) return;
+  const body = st.onizlemeGizle === true ? (sayi > 1 ? `${sayi} yeni mesaj` : "Yeni mesaj") : (sayi > 1 ? `${icerik}  (${sayi} yeni mesaj)` : icerik);
+  await sendPush(to, { title: who, body: body.slice(0, 180), link: SITE + "?nf=" + encodeURIComponent(`dm_${cid}`), tag: `dm-${cid}` });
 });
 
 // ---------------- Gelen arama bildirimi ----------------

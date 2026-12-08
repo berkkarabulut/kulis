@@ -160,3 +160,8 @@ function altaKilitBagla(){
   if(typeof SOHBET_SON_ALTA!=="undefined"&&SOHBET_SON_ALTA){box._kilit=true;box._prog=true;box.scrollTop=box.scrollHeight;requestAnimationFrame(()=>box._prog=false)}
 }
 {const dcAlt=drawChat;drawChat=function(){dcAlt.apply(this,arguments);try{altaKilitBagla()}catch(e){}}}
+
+// sohbet açılınca o sohbetin mesaj bildirimi okundu olur (WhatsApp gibi)
+{const ocBil=openChat;openChat=function(i){const r=ocBil.apply(this,arguments);try{const c=state.chats[i];if(REMOTE&&c&&c.id&&KDB.markNotifsRead){
+  const ids=(state.notifs||[]).filter(n=>!n.read&&(n.id==="dm_"+c.id||(n.type==="dm"&&n.go&&n.go.chat===c.u))).map(n=>n.id);
+  if(ids.length){ids.forEach(id=>{const n=state.notifs.find(x=>x.id===id);if(n)n.read=true});KDB.markNotifsRead(ids).catch(()=>{});try{updateBell()}catch(e){}}}}catch(e){}return r}}
