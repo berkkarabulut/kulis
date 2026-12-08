@@ -53,6 +53,7 @@ kaydet("Telefonda iki deneme itirafı Eşleş'te görünüyor", JSON.stringify((
 for (const yon of ["#swYes", "#swNo"]) {
   await t1.p.evaluate(ids => { while (swipePool()[0] && !ids.includes(swipePool()[0].id)) { const c = swipePool()[0]; sw.done.add(c.id) } vEsles(); }, [PID1, PID2]);
   try { await t1.p.waitForSelector(yon, { timeout: 8000 }); } catch (e) { console.log("TEŞHİS", JSON.stringify(await t1.p.evaluate(() => ({ tab: state.tab, ks: ($("#ksBody") || {}).innerText, view: document.querySelector("#view") && document.querySelector("#view").innerText.slice(0, 300), havuz: swipePool().length, used: sw.used, me: state.me && state.me.g })))); throw e; }
+  await t1.p.evaluate(() => { try { if (document.querySelector("#scrim.open")) closeSheet(); } catch (e) {} }); await t1.p.waitForTimeout(400);
   await t1.p.click(yon); await t1.p.waitForTimeout(1500);
 }
 kaydet("Kaydırınca ikisi de telefonda kayboldu", (await kartlar(t1.p)).length === 0, JSON.stringify(await kartlar(t1.p)));
