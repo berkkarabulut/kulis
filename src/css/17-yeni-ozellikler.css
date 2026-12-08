@@ -468,3 +468,18 @@ button,a,input,textarea,select,label{touch-action:manipulation}
 
 /* uzun basınca iPhone'un "Kopyala / Araştır / Çeviri" seçimi çıkmasın: sohbet listesi, mesaj balonları, alttan açılan menüler */
 .row[data-chat],.row[data-chat] *,.msgs .m,.msgs .m *,.menu,.menu *,.mm-e,.mm-e *,.sec-bar,.sec-bar *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+
+/* sohbet başlığı: burç adın yanında, son görülme alt satırda tam görünsün */
+.chat-h .who-ch{gap:8px}
+.chat-h .who-ch b{display:flex;align-items:center;gap:5px;min-width:0}
+.chat-h .who-ch b .ad{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chat-h .who-ch b>:not(.ad):not(.burc){flex-shrink:0}
+.chat-h .who-ch .burc{flex:0 0 auto;font-style:normal;font-weight:500;font-size:12px;color:var(--soluk);white-space:nowrap}
+.chat-h .who-ch .burc::before{content:"·";margin-right:4px;opacity:.7}
+.chat-h .who-ch small{font-size:12px}
+.chat-h .who-ch small:empty{display:none}
+.chat-h .hb{width:36px}
+.chat-h .who-ch .burc.sim{font-size:0}
+.chat-h .who-ch .burc.sim::after{content:attr(data-g);font-size:13px}
+@media (min-width:700px){.chat-in{max-width:560px}}
+@media (max-width:440px){.chat-h{gap:2px;padding-left:6px;padding-right:6px}.chat-h .back{width:30px}.chat-h .hb{width:34px}.chat-h .who-ch{gap:7px}}

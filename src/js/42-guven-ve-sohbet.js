@@ -49,9 +49,22 @@ function durumYazi(k){
 }
 function sohbetBaslik(c){
   const sm=$("#chatIn .chat-h .who small"),u=U[c.u];if(!sm||!u||c.status==="wait")return;
-  const dy=durumYazi(c.u),t=`${Z[u.s].n}${dy?", "+dy:""}`;if(sm.textContent!==t)sm.textContent=t;
-  sm.classList.toggle("on",dy==="çevrimiçi");
+  const dy=durumYazi(c.u);if((sm.dataset.tam||sm.textContent)!==dy){sm.textContent=dy;delete sm.dataset.tam}
+  sm.classList.toggle("on",dy==="çevrimiçi");durumSigdir();
 }
+/* Dar ekranda son görülme sığmazsa kısa hali yazılır ("bugün 02:22'de görüldü" -> "bugün 02:22"), tamamı üstüne basılı tutunca görünür */
+function durumKisa(t){return t.replace(/'de görüldü$/,"").replace(/ önce görüldü$/," önce").replace(/^dün görüldü$/,"dün").replace(/^az önce görüldü$/,"az önce").replace(/^uzun süredir görülmedi$/,"uzun süredir yok")}
+function durumSigdir(){
+  // isim satırı sığmazsa burcun adı yerine simgesi yazılır (çok dar telefonlar)
+  const bb=$("#chatIn .chat-h .who-ch b"),bz=bb&&bb.querySelector(".burc"),ad=bb&&bb.querySelector(".ad");
+  if(bz){bz.classList.remove("sim");const r=bz.getBoundingClientRect().right,br=bb.getBoundingClientRect().right;
+    if(r>br+1||bb.scrollWidth>bb.clientWidth+1||(ad&&ad.scrollWidth>ad.clientWidth+1))bz.classList.add("sim")}
+  const sm=$("#chatIn .chat-h .who-ch small");if(!sm)return;
+  const tam=sm.dataset.tam||sm.textContent;if(sm.dataset.tam)sm.textContent=tam;
+  sm.title=tam;
+  if(tam&&sm.scrollWidth>sm.clientWidth+1){const k=durumKisa(tam);if(k!==tam){sm.dataset.tam=tam;sm.textContent=k}}
+}
+addEventListener("resize",()=>{if(openIdx>=0)durumSigdir()});
 function sohbetUyari(){
   const box=$("#msgs");if(!box||$("#sdUy"))return;
   const o=box.querySelector(".origin"),d=document.createElement("div");
@@ -61,7 +74,7 @@ function sohbetUyari(){
 {
   const dc0=drawChat;
   drawChat=function(){
-    dc0();sohbetUyari();
+    dc0();sohbetUyari();durumSigdir();
     if(!REMOTE)return;
     const c=state.chats[openIdx];if(!c)return;
     // karşı tarafın anlık durumunu ve yazıyor bilgisini dinle (sohbet değişince eskisini bırak)
