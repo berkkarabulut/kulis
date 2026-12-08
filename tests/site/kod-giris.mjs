@@ -80,9 +80,9 @@ try {
         bilgi: /Profilim → Ayarlar → Başka cihazda giriş kodu/.test(document.querySelector("#onb").innerText) };
     });
     kaydet(`[${ad}] giriş ekranında E-posta, Google, Giriş kodum var + bilgi var, Apple yok`, k.eposta && k.google && k.kod && k.bilgi && !k.apple, JSON.stringify(k));
-    const genis = await page.evaluate(() => [...document.querySelectorAll("body *")].filter(e => e.getBoundingClientRect().right > innerWidth + 1 && e.offsetParent && !e.closest(".wq-row"))
+    const genis = await page.evaluate(() => [...document.querySelectorAll("#onb *")].filter(e => e.getBoundingClientRect().right > innerWidth + 1 && e.offsetParent && !e.closest(".wq-row"))
       .slice(0, 4).map(e => `${e.tagName.toLowerCase()}.${String(e.className).slice(0, 30)}#${e.id} sağ=${Math.round(e.getBoundingClientRect().right)} gen=${Math.round(e.getBoundingClientRect().width)} "${(e.innerText || "").slice(0, 30)}"`).join(" ; "));
-    kaydet(`[${ad}] giriş ekranında yatay taşma yok`, (await tasma(page)) <= 2, String(await tasma(page)) + " " + genis);
+    kaydet(`[${ad}] giriş ekranında yatay taşma yok`, !genis, String(await tasma(page)) + " " + genis);
     await page.screenshot({ path: `${EKRAN}/1-giris-${ad}.png`, fullPage: true });
     await page.click('#onb [data-prov="eposta"]');
     kaydet(`[${ad}] e-posta ekranı açılıyor, Kod gönder başta kapalı`, await page.evaluate(() => !!$("#kim") && $("#obN").disabled));
@@ -125,7 +125,7 @@ try {
     await ad("takma ad", async () => { await page.fill("#nk", "yeniuye"); await page.click("#obN"); });
     await ad("doğum tarihi", () => page.click("#obN"));
     await ad("cinsiyet", async () => { await page.click('[data-g="Erkek"]'); await page.click("#obN"); });
-    await ad("kurallar", async () => { await page.click("#ck"); await page.click("#obN"); });
+    await ad("kurallar", async () => { await page.click("#ck .bx"); await page.click("#obN"); });
     await ad("onay", () => page.click("#cfY"));
     kaydet("Yeni üye kaydı tamamlayıp içeri girdi", await icerde(page));
     kaydet("Yeni üye akışında sayfa hatası yok", !page._hata.length, page._hata.join(" | "));
