@@ -85,7 +85,8 @@
   "64-kenar-susu.js",
   "65-yakinlastirma-yok.js",
   "66-buyume.js",
-  "67-sohbet-ipucu.js"
+  "67-sohbet-ipucu.js",
+  "68-otomatik-yenile.js"
  ],
  "gec": {
   "admin": [

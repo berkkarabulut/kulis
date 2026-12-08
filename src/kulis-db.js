@@ -602,6 +602,11 @@ const KDB = {
     stop("genel");
     unsubs.genel = onSnapshot(doc(db, "config", "genel"), s => cb(s.exists() ? s.data() : null), e => cb(null));
   },
+  // ---------- Yayın sinyali (config/surum): canlıya alınınca yayın sistemi yeni sürüm kodunu yazar, açık uygulamalar yenilenir ----------
+  listenSurum(cb) {
+    stop("surum");
+    unsubs.surum = onSnapshot(doc(db, "config", "surum"), s => cb(s.exists() ? s.data() : null), () => {});
+  },
   async setHerkesGorsun(acik) { await setDoc(doc(db, "config", "genel"), { herkesGorsun: !!acik, updatedAt: Date.now() }, { merge: true }); },
   async setAcilis(acik) { await setDoc(doc(db, "config", "genel"), { acilis: !!acik, updatedAt: Date.now(), ...(acik ? { acilisBas: Date.now() } : {}) }, { merge: true }); },
   // ---------- Premium (Google Play) ----------
