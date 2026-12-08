@@ -3,6 +3,40 @@ const ADJ=["gece","sessiz","mavi","yorgun","kırmızı","eski","yarım","uykusuz
 const rndNick=()=>ADJ[Math.floor(Math.random()*ADJ.length)]+NOUN[Math.floor(Math.random()*NOUN.length)];
 const ob={step:0,provider:null,email:"",ad:"",soyad:"",tel:"",kod:"",codeSent:false,n:"",c:COLORS[0],d:12,m:3,y:1997,g:null,ok:false,inst:true};
 const STEPS=5;
+const GOOGLE_SVG=`<svg width="20" height="20" viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>`;
+/* E-posta kodu ile giriş/üyelik: e-posta ya da takma ad → maile 6 haneli kod (10 dk) → kodu yaz, gir */
+const kimOk=v=>{v=String(v||"").trim();return v.includes("@")?/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v):/^@?[^\s@/]{3,16}$/.test(v)};
+const kodYeniKalan=()=>Math.max(0,Math.ceil(((ob.kodGon||0)+60e3-Date.now())/1000));
+function kodSureMetni(){const k=Math.max(0,Math.ceil(((ob.kodBitis||0)-Date.now())/1000));return k>0?`Kod ${Math.floor(k/60)}:${String(k%60).padStart(2,"0")} dakika daha geçerli.`:"Kodun süresi doldu. Tekrar gönder'e basıp yenisini iste."}
+let kodSaat=null;
+function kodSaatKur(){clearInterval(kodSaat);kodSaat=setInterval(()=>{const s=$("#kodSure"),y=$("#kodYeni");if(!s){clearInterval(kodSaat);return}
+  s.textContent=kodSureMetni();if(y&&!y.dataset.gid){const k=kodYeniKalan();y.disabled=k>0;y.textContent=k>0?`Tekrar gönder (${k})`:"Tekrar gönder"}},1000)}
+function kodHata(e,gonder){const c=String(e&&(e.message||e.code)||""),cd=String(e&&e.code||"");
+  if(/ban/.test(c))return "Bu hesap kapatılmış.";
+  if(gonder){if(/takma/.test(c))return "Bu takma adla bir hesap bulamadık. E-posta adresini yazmayı dene.";
+    if(/eposta/.test(c))return "Bu e-posta adresi geçersiz görünüyor, kontrol et.";
+    if(/kota/.test(c))return "Şu an kod gönderemiyoruz. Birkaç dakika sonra tekrar dene ya da Google ile gir.";
+    if(/cok|resource-exhausted/.test(c+cd))return "Çok fazla kod istendi. Biraz bekleyip tekrar dene.";
+    return "Kod gönderilemedi. İnternetini kontrol edip tekrar dene."}
+  if(/yanlis/.test(c)){const k=e&&e.details&&e.details.kalan;return k?`Kod yanlış. ${k} deneme hakkın kaldı.`:"Kod yanlış."}
+  if(/yandi/.test(c))return "Çok fazla yanlış deneme oldu, kod iptal edildi. Yeni kod iste.";
+  if(/sure|gecersiz/.test(c))return "Kodun süresi dolmuş ya da kullanılmış. Yeni kod iste.";
+  if(/cok|resource-exhausted/.test(c+cd))return "Çok fazla deneme oldu. Biraz bekleyip tekrar dene.";
+  return "Giriş olmadı. İnternetini kontrol edip tekrar dene."}
+async function kodIste(yeniden){
+  const kim=String(ob.kim||"").trim();const b=$(yeniden?"#kodYeni":"#obN");if(b){b.disabled=true;b.dataset.gid=1}
+  try{const r=await KDB.kodGonder(kim);Object.assign(ob,{kodRef:r.ref,kodHedef:r.hedef,kodBitis:Date.now()+(r.sure||600)*1000,kodGon:Date.now(),kod:""});
+    try{track("kod_istendi",{takma:!kim.includes("@")})}catch(e){}
+    drawOnb();if(yeniden)toast("Yeni kod gönderildi. En son gelen kodu yaz.")}
+  catch(e){if(b){b.disabled=false;delete b.dataset.gid}toast(kodHata(e,true))}}
+async function kodIleGir(){
+  const b=$("#obN");if(!b||b.dataset.gid)return;b.disabled=true;b.dataset.gid=1;
+  try{const r=await KDB.kodIleGir(ob.kodRef,ob.kod);clearInterval(kodSaat);Object.assign(ob,{kodRef:null,kod:"",kim:""});
+    try{track("kod_giris",{yeni:r.yeni})}catch(e){}
+    $("#onb").hidden=true;const g=$("#msfGeri");g&&g.remove();remoteAfterAuth(r.user,"email")}
+  catch(e){delete b.dataset.gid;const c=String(e&&(e.message||e.code)||"");toast(kodHata(e,false));
+    if(/yandi|sure|gecersiz/.test(c)){ob.kod="";ob.kodRef=null;ob.kodBitis=0;ob.kodGon=0;clearInterval(kodSaat);drawOnb()}
+    else{ob.kod="";const i=$("#epIn");if(i){i.value="";i.focus()}b.disabled=true}}}
 const range=(a,b,f=x=>x)=>Array.from({length:b-a+1},(_,i)=>[a+i,f(a+i)]);
 function wheel(id,items,sel){return `<div class="wheel" id="${id}" tabindex="0" aria-label="${id}"><div class="pad"></div>${items.map(([v,l])=>`<button data-v="${v}" class="${v==sel?"sel":""}" tabindex="-1">${l}</button>`).join("")}<div class="pad"></div></div>`}
 function bindWheel(id,cb){const w=document.getElementById(id);if(!w)return;const bs=[...w.querySelectorAll("button")];w.scrollTop=Math.max(0,bs.findIndex(b=>b.classList.contains("sel")))*40;let tm;
@@ -16,7 +50,36 @@ function drawOnb(){
   if(ob.g&&ob.g!=="Kadın"&&ob.g!=="Erkek")ob.g=null;
   const s=ob.step;let body="",cta="Devam",ok=true;
   if(s===0){const emOk=/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(ob.email.trim()),nameOk=ob.ad.trim().length>=2&&ob.soyad.trim().length>=2;
-    if(!ob.provider){
+    if(!ob.provider&&REMOTE){
+      body=`${welcomeHero()}
+      <p class="lead wel-lead">Adın ve e-postan gizli kalır, herkes seni takma adınla görür.</p>
+      <div style="display:grid;gap:10px;margin-top:12px">
+       <button class="btn wide" data-prov="eposta" style="height:54px;gap:10px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3.5 7l8.5 6 8.5-6"/></svg>E-posta ile giriş</button>
+       <button class="btn line wide" data-prov="google" style="height:54px;gap:12px">${GOOGLE_SVG}Google ile giriş</button>
+       <p class="hint gk-not" style="margin:0 2px">Üye değilsen de buradan başla. E-postana gelen kodla hesabın kendiliğinden açılır, şifre gerekmez.</p>
+       <div style="display:flex;align-items:center;gap:10px;color:var(--soluk);font-size:13px;margin:4px 0"><i style="flex:1;height:1px;background:var(--cizgi)"></i>veya<i style="flex:1;height:1px;background:var(--cizgi)"></i></div>
+       <button class="btn line wide" data-prov="kod" style="height:50px">Giriş kodum var</button>
+       <p class="hint gk-not" style="margin:0 2px">Giriş kodunu, Kulis'e girişli olduğun başka bir telefonda ya da tarayıcıda <b>Profilim → Ayarlar → Başka cihazda giriş kodu</b>'na basarak alırsın. Kod 1 dakika geçerli.</p></div>
+      <p class="hint" style="margin-top:18px">Devam ederek <a href="kosullar.html" data-legal="kosullar">kullanım koşullarını</a> kabul etmiş olursun. Verilerinin nasıl işlendiğini <a href="gizlilik.html" data-legal="kvkk">KVKK aydınlatma metninde</a> bulabilirsin.</p>
+      `;
+      cta="";ok=false;
+    } else if(ob.provider==="eposta"&&!ob.kodRef){
+      body=`<h1>E-posta ile giriş</h1><p class="lead">E-posta adresini ya da takma adını yaz. Mailine 6 haneli bir giriş kodu göndereceğiz. Üye değilsen e-postanı yaz, hesabın kodla açılır.</p>
+      <label class="lbl" for="kim">E-posta adresin ya da takma adın</label><input class="city-search" style="margin-top:6px" id="kim" value="${esc(ob.kim||"")}" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="80">
+      <p class="hint" style="margin-top:10px">Şifre yok. Her girişte mailine yeni bir kod gelir.</p>
+      <button class="dice" id="chg" style="margin-top:10px">Başka yöntemle giriş yap</button>`;
+      cta="Kod gönder";ok=kimOk(ob.kim);
+    } else if(ob.provider==="eposta"){
+      const ms=MS_MAIL.test(ob.kodHedef||"");
+      body=`<h1>Kodu yaz</h1><p class="lead"><b>${esc(ob.kodHedef||"")}</b> adresine 6 haneli bir giriş kodu gönderdik.</p>
+      <input class="city-search" style="margin-top:10px;letter-spacing:.4em;font-size:24px;text-align:center" id="epIn" inputmode="numeric" autocomplete="one-time-code" maxlength="6" aria-label="Giriş kodu" value="${esc(ob.kod||"")}">
+      <p class="hint" id="kodSure" style="margin-top:8px;text-align:center">${kodSureMetni()}</p>
+      ${ms?`<p class="warn" style="margin-top:10px">Hotmail/Outlook kullanıyorsun: mail çoğu zaman <b>Gereksiz E-posta</b> klasörüne düşüyor, oraya da bak.</p>`:`<p class="hint" style="margin-top:6px">Mail gelmediyse <b>Spam</b> ya da <b>Gereksiz</b> klasörüne bak.</p>`}
+      <div style="display:grid;gap:4px;margin-top:8px;justify-items:center"><button class="dice" id="kodYeni" ${kodYeniKalan()>0?"disabled":""}>${kodYeniKalan()>0?`Tekrar gönder (${kodYeniKalan()})`:"Tekrar gönder"}</button>
+      <button class="dice" id="kodDegis">Farklı e-posta ya da takma ad yaz</button>
+      <button class="dice" id="chg">Başka yöntemle giriş yap</button></div>`;
+      cta="Giriş yap";ok=/^\d{6}$/.test(ob.kod||"");
+    } else if(!ob.provider){
       body=`${welcomeHero()}
       <p class="lead wel-lead">Adın ve e-postan gizli kalır, herkes seni takma adınla görür.</p>
       <div style="display:grid;gap:10px;margin-top:12px">
@@ -26,12 +89,11 @@ function drawOnb(){
        <button class="btn line wide" data-prov="email" style="height:54px">E-posta ile üye ol</button>
        <button class="btn line wide" data-prov="girisMail" style="height:54px">Zaten üyeyim, e-postayla giriş yap</button>
        ${REMOTE?`<button class="dice" data-prov="kod" style="margin:2px auto 0">Giriş kodum var</button>`:""}</div>
-      ${REMOTE&&isIOS()&&isStandalone()?`<p class="warn" style="margin-top:12px">iPhone'da ana ekrandaki Kulis'te Google girişi bazen Safari'ye kaçıyor. Safari ya da Chrome'da Kulis'e girişliysen orada <b>Ayarlar → Başka cihazda giriş kodu</b>'ndan kod al ve burada <b>Giriş kodum var</b>'a yaz.</p>`:""}
       <p class="hint" style="margin-top:18px">Devam ederek <a href="kosullar.html" data-legal="kosullar">kullanım koşullarını</a> kabul etmiş olursun. Verilerinin nasıl işlendiğini <a href="gizlilik.html" data-legal="kvkk">KVKK aydınlatma metninde</a> bulabilirsin.</p>
       `;
       cta="";ok=false;
     } else if(ob.provider==="kod"){
-      body=`<h1>Giriş kodu</h1><p class="lead">Kulis'e girişli olduğun cihazda <b>Ayarlar → Başka cihazda giriş kodu</b>'na bas, çıkan 6 haneli kodu buraya yaz.</p>
+      body=`<h1>Giriş kodu</h1><p class="lead">Kulis'e girişli olduğun başka bir telefonda ya da tarayıcıda <b>Profilim → Ayarlar → Başka cihazda giriş kodu</b>'na bas, çıkan 6 haneli kodu 1 dakika içinde buraya yaz.</p>
       <input class="city-search" style="margin-top:10px;letter-spacing:.4em;font-size:24px;text-align:center" id="gkIn" inputmode="numeric" autocomplete="one-time-code" maxlength="6" value="${esc(ob.kod||"")}">
       <button class="dice" id="chg" style="margin-top:10px">Başka yöntemle giriş yap</button>`;
       cta="Giriş yap";ok=/^\d{6}$/.test(ob.kod||"");
@@ -45,12 +107,12 @@ function drawOnb(){
       body=`<h1>Bilgilerin</h1><p class="lead">${ob.provider==="email"?(REMOTE?(window.KDB&&KDB.uid?"E-postan doğrulandı.":"E-postana bir giriş bağlantısı göndereceğiz."):"E-postana bir doğrulama kodu göndereceğiz."):`${pn} hesabından gelen bilgileri kontrol et.`} Bu bilgiler hiçbir kullanıcıya gösterilmez.</p>
       <label class="lbl" for="ad">Ad</label><input class="city-search" style="margin-top:6px" id="ad" value="${esc(ob.ad)}" autocomplete="given-name" maxlength="30">
       <label class="lbl" for="soyad">Soyad</label><input class="city-search" style="margin-top:6px" id="soyad" value="${esc(ob.soyad)}" autocomplete="family-name" maxlength="30">
-      <label class="lbl" for="email">E-posta</label><input class="city-search" style="margin-top:6px" id="email" type="email" value="${esc(ob.email)}" autocomplete="email" maxlength="80" ${ob.provider!=="email"&&ob.email?"readonly":""}>
+      <label class="lbl" for="email">E-posta</label><input class="city-search" style="margin-top:6px" id="email" type="email" value="${esc(ob.email)}" autocomplete="email" maxlength="80" ${(ob.provider!=="email"||(REMOTE&&window.KDB&&KDB.uid))&&ob.email?"readonly":""}>
       ${ob.provider==="email"&&ob.codeSent&&!REMOTE?`<label class="lbl" for="kod">E-postana gelen 6 haneli kod</label><input class="city-search" style="margin-top:6px;letter-spacing:.4em;font-size:20px;text-align:center" id="kod" inputmode="numeric" maxlength="6" value="${esc(ob.kod)}">`:""}
       <p class="hint" style="margin-top:12px" ${REMOTE?"hidden":""}>Prototip: gerçek sürümde ${ob.provider==="email"?"kod e-postana gelir":`bu alanlar ${pn} hesabından otomatik dolar`}. ${ob.provider==="email"?"Şimdilik herhangi 6 rakam kabul edilir.":""}</p>
-      <button class="dice" id="chg" style="margin-top:6px">Başka yöntemle giriş yap</button>${ob.provider==="email"&&REMOTE?`<button class="dice" id="girisGec" style="margin-top:6px">Zaten üyeyim, sadece giriş yapacağım</button>`:""}`;
+      <button class="dice" id="chg" style="margin-top:6px">Başka yöntemle giriş yap</button>${ob.provider==="email"&&REMOTE&&!(window.KDB&&KDB.uid)?`<button class="dice" id="girisGec" style="margin-top:6px">Zaten üyeyim, sadece giriş yapacağım</button>`:""}`;
       if(ob.provider==="email"&&!ob.codeSent){cta=REMOTE?"Giriş bağlantısı gönder":"Doğrulama kodu gönder";ok=nameOk&&emOk}
-      else if(ob.provider==="email"){cta="Doğrula";ok=nameOk&&emOk&&/^\d{6}$/.test(ob.kod)}
+      else if(ob.provider==="email"){cta=REMOTE&&window.KDB&&KDB.uid?"Devam":"Doğrula";ok=nameOk&&emOk&&/^\d{6}$/.test(ob.kod)}
       else {cta="Devam";ok=nameOk&&emOk}
     }}
   if(s===1){body=`<h1>Söyleyemediklerin burada.</h1><p class="lead">Takma adınla itiraf et, başkalarının itiraflarını oku, seni anlayanla özelden yazış. Gerçek adın hiçbir yerde görünmez.</p>
@@ -75,13 +137,18 @@ function drawOnb(){
   $("#onbIn").classList.toggle("wel",s===0&&!ob.provider);
   $("#onbIn").innerHTML=`${ob.editing?`<button class="ob-back show" id="obX" style="float:right">Vazgeç</button>`:""}<button class="ob-back ${(s>0||ob.provider)&&!(ob.editing&&s===1)?"show":""}" id="obB">${IC.back}Geri</button><div class="steps">${Array.from({length:STEPS},(_,i)=>`<i class="${i<=s?"on":""}"></i>`).join("")}</div>
    <div class="step">${body}</div><div class="ob-foot">${cta?`<button class="btn wide" id="obN" ${ok?"":"disabled"}>${cta}</button>`:`<button id="obN" hidden></button>`}</div>`;
-  $("#obB").onclick=()=>{if(ob.step===0){ob.provider=null}else{ob.step--;if(ob.step===0&&ob.provider==="guest")ob.provider=null}drawOnb()};
+  $("#obB").onclick=()=>{if(ob.step===0){clearInterval(kodSaat);if(ob.provider==="eposta"&&ob.kodRef){ob.kodRef=null;ob.kod=""}else ob.provider=null}else{ob.step--;if(ob.step===0&&ob.provider==="guest")ob.provider=null}drawOnb()};
   const sk=$("#skipBtn");if(sk)sk.onclick=()=>{ob.provider="guest";ob.ad="";ob.soyad="";ob.email="";ob.step=1;drawOnb();$("#onb").scrollTop=0};
   const ox=$("#obX");if(ox)ox.onclick=()=>{const box=$("#onbIn");box.innerHTML=`<div class="step" style="padding-top:40px"><h1>Değişiklikler kaydedilmedi</h1><p class="lead">Hesap bilgilerinde yaptığın değişiklikleri kaydetmeden çıkarsan hepsi kaybolur.</p></div>
       <div class="ob-foot" style="display:grid;gap:8px"><button class="btn wide" id="oq1">Düzenlemeye dön</button><button class="btn line wide" id="oq2">Kaydetmeden çık</button></div>`;
     $("#oq1").onclick=drawOnb;$("#oq2").onclick=()=>{ob.editing=false;$("#onb").hidden=true;toast("Değişiklikler kaydedilmedi")}};$("#obN").onclick=obNext;
-  if(s===0){document.querySelectorAll("[data-prov]").forEach(b=>b.onclick=()=>{ob.provider=b.dataset.prov;ob.codeSent=false;ob.kod="";drawOnb()});
-    if(ob.provider==="kod"){const k=$("#gkIn");k.oninput=()=>{ob.kod=k.value.replace(/\D/g,"").slice(0,6);k.value=ob.kod;$("#obN").disabled=ob.kod.length!==6;if(ob.kod.length===6)$("#obN").click()};$("#chg").onclick=()=>{ob.provider=null;ob.kod="";drawOnb()};setTimeout(()=>k.focus(),120)}
+  if(s===0){document.querySelectorAll("[data-prov]").forEach(b=>b.onclick=()=>{ob.provider=b.dataset.prov;ob.codeSent=false;ob.kod="";ob.kodRef=null;drawOnb()});
+    if(ob.provider==="eposta"&&!ob.kodRef){const k=$("#kim");k.oninput=()=>{ob.kim=k.value;$("#obN").disabled=!kimOk(ob.kim)};
+      k.onkeydown=x=>{if(x.key==="Enter"&&!$("#obN").disabled)$("#obN").click()};$("#chg").onclick=()=>{ob.provider=null;drawOnb()};setTimeout(()=>k.focus(),120)}
+    else if(ob.provider==="eposta"){const k=$("#epIn");k.oninput=()=>{ob.kod=k.value.replace(/\D/g,"").slice(0,6);k.value=ob.kod;const n=$("#obN");if(!n.dataset.gid)n.disabled=ob.kod.length!==6;if(ob.kod.length===6)n.click()};
+      $("#kodYeni").onclick=()=>kodIste(true);$("#kodDegis").onclick=()=>{ob.kodRef=null;ob.kod="";clearInterval(kodSaat);drawOnb()};
+      $("#chg").onclick=()=>{ob.provider=null;ob.kodRef=null;ob.kod="";clearInterval(kodSaat);drawOnb()};kodSaatKur();setTimeout(()=>k.focus(),120)}
+    else if(ob.provider==="kod"){const k=$("#gkIn");k.oninput=()=>{ob.kod=k.value.replace(/\D/g,"").slice(0,6);k.value=ob.kod;$("#obN").disabled=ob.kod.length!==6;if(ob.kod.length===6)$("#obN").click()};$("#chg").onclick=()=>{ob.provider=null;ob.kod="";drawOnb()};setTimeout(()=>k.focus(),120)}
     else     if(ob.provider==="girisMail"){const e=$("#email");e.oninput=()=>{ob.email=e.value;$("#obN").disabled=!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(ob.email.trim())};
       e.onkeydown=x=>{if(x.key==="Enter"&&!$("#obN").disabled)$("#obN").click()};$("#chg").onclick=()=>{ob.provider=null;drawOnb()};setTimeout(()=>e.focus(),120)}
     else if(ob.provider){const upd=()=>{const emOk=/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(ob.email.trim()),nameOk=ob.ad.trim().length>=2&&ob.soyad.trim().length>=2;$("#obN").disabled=!(nameOk&&emOk&&(ob.provider!=="email"||!ob.codeSent||/^\d{6}$/.test(ob.kod)))};
@@ -126,6 +193,7 @@ function mailBakEkrani(em,giris){
 }
 function obNext(){
   if(ob.step===STEPS-1&&!ob.editing&&!ob.confirmed){confirmIdentity();return}
+  if(REMOTE&&ob.step===0&&ob.provider==="eposta"){if(ob.kodRef)kodIleGir();else kodIste(false);return}
   if(REMOTE&&ob.step===0&&ob.provider==="kod"){const b=$("#obN");if(b.disabled&&b.dataset.gk)return;b.disabled=true;b.dataset.gk=1;
     KDB.girisKoduIleGir(ob.kod).then(u=>{ob.kod="";$("#onb").hidden=true;const g=$("#msfGeri");g&&g.remove();remoteAfterAuth(u,"google")})
     .catch(e=>{b.disabled=false;delete b.dataset.gk;const c=String(e&&(e.code||e.message)||"");toast(/not-found|gecersiz/.test(c)?"Kod yanlış ya da süresi dolmuş. Diğer cihazdan yeni kod al.":/resource-exhausted|cok/.test(c)?"Çok fazla deneme oldu, biraz sonra tekrar dene.":/ban/.test(c)?"Bu hesap kapatılmış.":"Giriş olmadı: "+c.slice(0,80))});return}

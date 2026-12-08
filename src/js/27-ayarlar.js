@@ -83,14 +83,17 @@ async function showBlocked(){
       .catch(e=>{b.disabled=false;toast("Olmadı: "+(e.code||e.message))})});
 }
 
-// Başka cihazda giriş kodu: 6 haneli, 5 dakika geçerli, tek kullanımlık
+// Başka cihazda giriş kodu: 6 haneli, 1 dakika geçerli, tek kullanımlık
 async function girisKoduGoster(){
   let r;try{r=await KDB.girisKoduAl()}catch(e){toast(/resource-exhausted|cok/.test(String(e.code||e.message))?"Çok fazla kod istedin, biraz sonra tekrar dene.":"Kod alınamadı: "+(e.code||e.message));return}
   const bitis=Date.now()+r.sure*1000;
+  const sure=()=>{const k=Math.max(0,Math.round((bitis-Date.now())/1000));return [k,k?`${Math.floor(k/60)}:${String(k%60).padStart(2,"0")} sonra geçersiz olur`:"Kodun süresi doldu."]};
   openSheet(`<h2 style="font-size:24px">Giriş kodun</h2>
-    <p class="muted" style="font-size:14px;margin:6px 0 16px">Diğer cihazda Kulis'i aç, <b>Giriş kodum var</b>'a bas ve bu kodu yaz. Kodu kimseyle paylaşma: bu kodla hesabına girilir.</p>
+    <p class="muted" style="font-size:14px;margin:6px 0 16px">Diğer cihazda Kulis'i aç, <b>Giriş kodum var</b>'a bas ve bu kodu <b>1 dakika içinde</b> yaz. Kodu kimseyle paylaşma: bu kodla hesabına girilir. Kulis Ekibi kodunu asla istemez.</p>
     <div class="gk-kod" aria-label="Giriş kodu">${r.kod.slice(0,3)} ${r.kod.slice(3)}</div>
-    <p class="hint" style="text-align:center" id="gkSure"></p>
-    <button class="btn wide" style="margin-top:14px" onclick="closeSheet()">Tamam</button>`);
-  const t=setInterval(()=>{const el=$("#gkSure");if(!el){clearInterval(t);return}const k=Math.max(0,Math.round((bitis-Date.now())/1000));el.textContent=k?`${Math.floor(k/60)}:${String(k%60).padStart(2,"0")} sonra geçersiz olur`:"Kodun süresi doldu, yenisini al.";if(!k)clearInterval(t)},1000);
+    <p class="hint" style="text-align:center" id="gkSure">${sure()[1]}</p>
+    <button class="btn line wide" style="margin-top:10px" id="gkYeni" hidden>Yeni kod al</button>
+    <button class="btn wide" style="margin-top:10px" onclick="closeSheet()">Tamam</button>`);
+  const y=$("#gkYeni");if(y)y.onclick=()=>{y.disabled=true;girisKoduGoster()};
+  const t=setInterval(()=>{const el=$("#gkSure");if(!el){clearInterval(t);return}const [k,m]=sure();el.textContent=m;if(!k){clearInterval(t);const b=$("#gkYeni");if(b)b.hidden=false;const kd=document.querySelector(".gk-kod");if(kd)kd.style.opacity=".35"}},1000);
 }

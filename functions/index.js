@@ -205,7 +205,7 @@ exports.girisMaili = onCall({ enforceAppCheck: false, maxInstances: 5 }, async (
 });
 // ---------------- Giriş kodu: girişli cihazdan 6 haneli kod al, başka cihaza (iPhone ana ekran uygulaması gibi) yazıp gir ----------------
 // iPhone'da ana ekrandaki Kulis, Safari/Chrome'dan ayrı çalışıyor; Google ve mail girişi tarayıcıda tamamlanıp uygulamaya dönmüyor.
-// Kod 5 dakika geçerli, tek kullanımlık. Kod üretmek: kişi başı saatte 6. Kod denemek: IP başı saatte 15.
+// Kod 1 dakika geçerli, tek kullanımlık. Kod üretmek: kişi başı saatte 6. Kod denemek: IP başı saatte 15.
 exports.girisKoduAl = onCall({ enforceAppCheck: false, maxInstances: 3 }, async (req) => {
   const a = req.auth;
   if (!a || !a.token.email_verified) throw new HttpsError("unauthenticated", "giris");
@@ -215,8 +215,8 @@ exports.girisKoduAl = onCall({ enforceAppCheck: false, maxInstances: 3 }, async 
   if (!ok) throw new HttpsError("resource-exhausted", "cok");
   for (let i = 0; i < 5; i++) {
     const kod = String(crypto.randomInt(0, 1e6)).padStart(6, "0"), ref = db.doc(`girisKod/${kod}`);
-    const yazildi = await db.runTransaction(async tx => { const d = await tx.get(ref); if (d.exists && d.data().exp > Date.now()) return false; tx.set(ref, { uid: a.uid, exp: Date.now() + 5 * 60e3 }); return true; });
-    if (yazildi) return { kod, sure: 300 };
+    const yazildi = await db.runTransaction(async tx => { const d = await tx.get(ref); if (d.exists && d.data().exp > Date.now()) return false; tx.set(ref, { uid: a.uid, exp: Date.now() + 60e3 }); return true; });
+    if (yazildi) return { kod, sure: 60 };
   }
   throw new HttpsError("unavailable", "tekrar");
 });
@@ -237,6 +237,121 @@ exports.girisKoduKullan = onCall({ enforceAppCheck: false, maxInstances: 5 }, as
   catch (e) { logger.error("giris-kodu-token", { hata: String(e.message || e).slice(0, 300) }); throw new HttpsError("internal", "token"); }
   logger.info("giris-kodu");
   return { token };
+});
+// ---------------- E-posta kodu ile giriş ve üyelik ----------------
+// Link yok: maile 6 haneli kod gider, kişi kodu Kulis'in içinde yazar. Ana ekrandaki uygulamadan hiç çıkmadan girilir.
+// Kişi e-postasını ya da takma adını yazabilir. Takma adla istenirse kod yine hesabın kendi mailine gider, ekranda mail yarım gösterilir.
+// Kod 10 dakika geçerli, tek kullanımlık, 5 yanlış denemede yanar. Kod istemek: adres başına saatte 4, IP başına saatte 10.
+// Hesap yoksa (yeni üye) kod doğrulanınca e-postası doğrulanmış hesap açılır. Google ile açılmış hesaba aynı Gmail'le kodla da girilir.
+const KOD_SURE = 10 * 60e3, KOD_DENEME = 5;
+const ozet = s => crypto.createHash("sha256").update(String(s)).digest("hex");
+const ipOf = req => String((req.rawRequest && (req.rawRequest.headers["x-forwarded-for"] || req.rawRequest.ip)) || "").split(",")[0].trim();
+const EMU_FN = process.env.FUNCTIONS_EMULATOR === "true";
+const maskele = e => {
+  const [l, d] = String(e).split("@"), p = String(d || "").split("."), tld = p.length > 1 ? p.pop() : "";
+  return `${(l || "")[0] || ""}•••@${(p.join(".") || "")[0] || ""}•••${tld ? "." + tld : ""}`;
+};
+const saatSayac = (ad, tavan) => db.runTransaction(async tx => {
+  const ref = db.doc(`girisLimit/${ad}_${Math.floor(Date.now() / 36e5)}`), d = await tx.get(ref), n = d.exists ? d.data().n || 0 : 0;
+  if (n >= tavan) return false;
+  tx.set(ref, { n: n + 1, ts: FV.serverTimestamp() }, { merge: true });
+  return true;
+});
+function kodMailHTML(kod, nick) {
+  const k = `${kod.slice(0, 3)} ${kod.slice(3)}`;
+  return `<!DOCTYPE html><html lang="tr"><body style="margin:0;background:#0B1220;font-family:Arial,Helvetica,sans-serif">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#0B1220;padding:32px 12px"><tr><td align="center">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:480px;background:#141B2D;border-radius:20px;padding:32px 28px;color:#F4EEE6">
+<tr><td style="font-family:Georgia,serif;font-style:italic;font-size:30px;color:#F4EEE6;padding-bottom:18px">Kulis<span style="color:#FF8A65">.</span></td></tr>
+<tr><td style="font-size:20px;font-weight:bold;line-height:1.35;padding-bottom:12px">Giriş kodun</td></tr>
+<tr><td style="font-size:16px;line-height:1.55;color:#C9C3BA;padding-bottom:18px">Bu kodu Kulis'teki kod ekranına yaz. Kod <b style="color:#F4EEE6">10 dakika</b> geçerli ve tek kullanımlık.</td></tr>
+<tr><td style="font-size:36px;font-weight:bold;letter-spacing:8px;color:#FF8A65;padding:6px 0 22px">${k}</td></tr>
+${nick ? `<tr><td style="font-size:15px;line-height:1.5;color:#C9C3BA;padding-bottom:18px">Takma adın: <b style="color:#F4EEE6">${htmlKac(nick)}</b></td></tr>` : ""}
+<tr><td style="font-size:14px;line-height:1.5;color:#C9C3BA;padding-bottom:6px">Bu kodu kimseyle paylaşma. Kulis Ekibi kodunu asla istemez.</td></tr>
+<tr><td style="font-size:12px;line-height:1.5;color:#8A8E9A;padding-top:22px">Bu maili Kulis'e giriş yapmak istendiği için aldın. Bu isteği sen yapmadıysan maili yok sayabilirsin, kod kullanılmazsa kendiliğinden geçersiz olur.</td></tr>
+</table></td></tr></table></body></html>`;
+}
+exports.epostaKoduGonder = onCall({ enforceAppCheck: false, maxInstances: 5 }, async (req) => {
+  const kim = String((req.data && req.data.kim) || "").trim();
+  if (kim.length < 3 || kim.length > 254) throw new HttpsError("invalid-argument", "bos");
+  const ip = ipOf(req);
+  if (ip && !(await saatSayac("i" + ozet(ip).slice(0, 32), 10))) throw new HttpsError("resource-exhausted", "cok");
+  let email, maske = false;
+  if (kim.includes("@")) {
+    email = kim.toLowerCase();
+    if (!/^[^\s@]{1,64}@[^\s@]{1,190}\.[^\s@]{2,}$/.test(email)) throw new HttpsError("invalid-argument", "eposta");
+  } else {
+    const n = kim.replace(/^@/, "").toLocaleLowerCase("tr");
+    if (!/^[^\s/]{3,16}$/.test(n)) throw new HttpsError("not-found", "takma");
+    const s = await db.doc(`nicks/${n}`).get().catch(() => null);
+    const uid = s && s.exists && s.data().uid;
+    const au = uid ? await admin.auth().getUser(uid).catch(() => null) : null;
+    if (!au || !au.email) throw new HttpsError("not-found", "takma");
+    email = au.email.toLowerCase(); maske = true;
+  }
+  if (!(await saatSayac("e" + ozet(email).slice(0, 32), 4))) throw new HttpsError("resource-exhausted", "cok");
+  // mailde takma adı da yazalım: takma adını unutan buradan öğrenir
+  let nick = "";
+  const var0 = await admin.auth().getUserByEmail(email).catch(() => null);
+  if (var0) {
+    if (await banli(var0.uid)) throw new HttpsError("permission-denied", "ban");
+    const u = await db.doc(`users/${var0.uid}`).get().catch(() => null);
+    nick = (u && u.exists && u.data().n) || "";
+  }
+  const m = EMU_FN ? null : await mailAyari();
+  if (!EMU_FN && !m) throw new HttpsError("failed-precondition", "ayarsiz");
+  if (!EMU_FN && !(await mailKota("islem"))) throw new HttpsError("resource-exhausted", "kota");
+  const kod = String(crypto.randomInt(0, 1e6)).padStart(6, "0"), ref = ozet("kod:" + email).slice(0, 40);
+  await db.doc(`epostaKod/${ref}`).set({ email, h: ozet(ref + ":" + kod), exp: Date.now() + KOD_SURE, deneme: 0, ts: FV.serverTimestamp() });
+  if (EMU_FN) { await db.doc("_test/sonKod").set({ email, kod, nick }); }
+  else {
+    const r = await fetch("https://api.brevo.com/v3/smtp/email", {
+      method: "POST",
+      headers: { "api-key": m.key, "content-type": "application/json", accept: "application/json" },
+      body: JSON.stringify({
+        sender: { name: "Kulis", email: m.gonderen }, to: [{ email }], subject: `Kulis giriş kodun: ${kod}`,
+        htmlContent: kodMailHTML(kod, nick),
+        textContent: `Kulis giriş kodun: ${kod}\n\nBu kodu Kulis'teki kod ekranına yaz. Kod 10 dakika geçerli ve tek kullanımlık.${nick ? `\nTakma adın: ${nick}` : ""}\n\nBu kodu kimseyle paylaşma. Kulis Ekibi kodunu asla istemez.\nBu isteği sen yapmadıysan maili yok sayabilirsin.`,
+        tags: ["giris-kod"]
+      })
+    });
+    if (!r.ok) { await db.doc(`epostaKod/${ref}`).delete().catch(() => {}); logger.warn("kod-mail-hata", { durum: r.status }); throw new HttpsError("internal", "gonderilemedi"); }
+  }
+  logger.info("kod-mail", { takmaAdla: maske, yeni: !var0 });
+  return { ref, hedef: maske ? maskele(email) : email, sure: KOD_SURE / 1000 };
+});
+exports.epostaKoduGir = onCall({ enforceAppCheck: false, maxInstances: 5 }, async (req) => {
+  const ref = String((req.data && req.data.ref) || "").replace(/[^a-f0-9]/g, "").slice(0, 40);
+  const kod = String((req.data && req.data.kod) || "").replace(/\D/g, "");
+  if (ref.length !== 40 || kod.length !== 6) throw new HttpsError("invalid-argument", "kod");
+  const ip = ipOf(req);
+  if (!(await saatSayac("v" + ozet(ip || "yok").slice(0, 32), 30))) throw new HttpsError("resource-exhausted", "cok");
+  const dref = db.doc(`epostaKod/${ref}`);
+  const s = await db.runTransaction(async tx => {
+    const d = await tx.get(dref);
+    if (!d.exists) return { hata: "gecersiz" };
+    const v = d.data();
+    if (!(v.exp > Date.now())) { tx.delete(dref); return { hata: "sure" }; }
+    if (v.h !== ozet(ref + ":" + kod)) {
+      const n = (v.deneme || 0) + 1;
+      if (n >= KOD_DENEME) { tx.delete(dref); return { hata: "yandi" }; }
+      tx.update(dref, { deneme: n });
+      return { hata: "yanlis", kalan: KOD_DENEME - n };
+    }
+    tx.delete(dref);
+    return { email: v.email };
+  });
+  if (s.hata) throw new HttpsError(s.hata === "yanlis" ? "invalid-argument" : "not-found", s.hata, s.kalan ? { kalan: s.kalan } : undefined);
+  let au = await admin.auth().getUserByEmail(s.email).catch(e => { if (e && e.code === "auth/user-not-found") return null; throw e; });
+  let yeni = false;
+  if (!au) { au = await admin.auth().createUser({ email: s.email, emailVerified: true }); yeni = true; }
+  else if (!au.emailVerified) { au = await admin.auth().updateUser(au.uid, { emailVerified: true }); }
+  if (au.disabled || await banli(au.uid)) throw new HttpsError("permission-denied", "ban");
+  let token;
+  try { token = await admin.auth().createCustomToken(au.uid); }
+  catch (e) { logger.error("kod-token", { hata: String(e.message || e).slice(0, 300) }); throw new HttpsError("internal", "token"); }
+  logger.info("kod-giris", { yeni });
+  return { token, yeni };
 });
 // Keşfet'te anonim itirafa sağa kaydırma: beğeni yazara bildirim olarak gider. Yazarın kimliği beğenene asla dönmez, eşleşme olmaz.
 exports.anonBegen = onCall({ enforceAppCheck: false, maxInstances: 5 }, async (req) => {

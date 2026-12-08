@@ -1,0 +1,36 @@
+name: Kod ile giriş testi (emülatörde)
+# E-posta kodu, takma adla giriş ve "Giriş kodum var" akışını Firebase emülatörlerinde gerçek tarayıcıyla dener. Canlı veriye dokunmaz.
+on:
+  workflow_dispatch: {}
+  push:
+    paths: ["src/js/32-kayit.js", "src/js/41-misafir.js", "src/js/27-ayarlar.js", "src/kulis-db.js", "functions/index.js", "tests/site/kod-giris.mjs", ".github/workflows/kod-giris-test.yml"]
+permissions: { contents: read }
+concurrency: { group: kod-giris-${{ github.ref }}, cancel-in-progress: true }
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21 }
+      - name: Siteyi derle
+        run: |
+          npm i --no-save --no-audit --no-fund typescript@5.7.3
+          node build/derle.mjs --out dist
+      - name: Araçları kur
+        run: |
+          npm install --prefix functions --no-audit --no-fund
+          cd tests/site && npm i --no-save --no-audit --no-fund playwright@1.49.1 && npx playwright install --with-deps chromium
+      - name: Kodla giriş senaryoları
+        run: |
+          (cd dist && python3 -m http.server 8765 >/dev/null 2>&1 &)
+          sleep 1
+          cp tests/site/kod-giris.mjs tests/site/_kod.mjs
+          npx -y firebase-tools@latest emulators:exec --only auth,firestore,functions --project kulis-1647d "node tests/site/_kod.mjs"
+        env: { EKRAN_DIR: /tmp/kod-ekran }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: kod-giris-ekranlari, path: /tmp/kod-ekran }

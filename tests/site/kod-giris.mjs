@@ -1,0 +1,238 @@
+// E-posta kodu ile giriş / üyelik ve "Giriş kodum var" testi. Firebase emülatörlerinde (auth, firestore, functions) ve
+// sitenin derlenmiş kopyasında gerçek tarayıcıyla çalışır; canlı veriye dokunmaz, mail göndermez (emülatörde kod _test/sonKod'a yazılır).
+// Kullanım (CI): firebase emulators:exec --only auth,firestore,functions --project kulis-1647d "node tests/site/kod-giris.mjs"
+import pw from "playwright";
+import fs from "fs";
+const { chromium, devices } = pw;
+const SITE = (process.env.SITE || "http://localhost:8765/") + "?emu";
+const P = "kulis-1647d", AUTH = "http://127.0.0.1:9099", FS = "http://127.0.0.1:8080";
+const OWNER = { Authorization: "Bearer owner", "Content-Type": "application/json" };
+const EKRAN = process.env.EKRAN_DIR || "kod-ekran";
+fs.mkdirSync(EKRAN, { recursive: true });
+
+const sonuc = [], sorun = [];
+const kaydet = (ad, ok, not = "") => { sonuc.push({ ad, ok }); console.log((ok ? "✅ " : "❌ ") + ad + (not ? " — " + not : "")); if (!ok) sorun.push(ad + ": " + not); };
+const val = v => v === null ? { nullValue: null } : v instanceof Date ? { timestampValue: v.toISOString() } : typeof v === "boolean" ? { booleanValue: v }
+  : typeof v === "number" ? (Number.isInteger(v) ? { integerValue: String(v) } : { doubleValue: v }) : typeof v === "string" ? { stringValue: v }
+  : { mapValue: { fields: Object.fromEntries(Object.entries(v).map(([k, x]) => [k, val(x)])) } };
+async function yaz(yol, veri) {
+  const r = await fetch(`${FS}/v1/projects/${P}/databases/(default)/documents/${yol}`, { method: "PATCH", headers: OWNER, body: JSON.stringify({ fields: val(veri).mapValue.fields }) });
+  if (!r.ok) throw new Error(yol + " yazılamadı: " + r.status + " " + await r.text());
+}
+async function sonKod() {
+  for (let i = 0; i < 20; i++) {
+    const r = await fetch(`${FS}/v1/projects/${P}/databases/(default)/documents/_test/sonKod`, { headers: OWNER });
+    if (r.ok) { const f = (await r.json()).fields; return { email: f.email.stringValue, kod: f.kod.stringValue, nick: f.nick && f.nick.stringValue }; }
+    await new Promise(r => setTimeout(r, 300));
+  }
+  throw new Error("kod bulunamadı");
+}
+const kodSil = () => fetch(`${FS}/v1/projects/${P}/databases/(default)/documents/_test/sonKod`, { method: "DELETE", headers: OWNER });
+async function authKullanici(email) {
+  const r = await fetch(`${AUTH}/identitytoolkit.googleapis.com/v1/projects/${P}/accounts:lookup`, { method: "POST", headers: OWNER, body: JSON.stringify({ email: [email] }) });
+  const j = await r.json(); return (j.users || [])[0] || null;
+}
+
+// Google ile önceden üye olmuş biri (aynı Gmail ile kodla girebilmeli, aynı hesaba)
+const GUID = "googleUye00000000000000000001";
+{
+  const r = await fetch(`${AUTH}/identitytoolkit.googleapis.com/v1/projects/${P}/accounts`, { method: "POST", headers: OWNER, body: JSON.stringify({ localId: GUID, email: "eskiuye@gmail.com", emailVerified: true, displayName: "Eski Üye" }) });
+  if (!r.ok) throw new Error("hesap açılamadı: " + await r.text());
+  await yaz("users/" + GUID, { n: "eskiuye", c: "#FF8A65", s: "yengec", g: "Kadın", age: "25-29", bio: "", createdAt: new Date(), lastSeen: new Date() });
+  await yaz(`users/${GUID}/private/info`, { ad: "Eski", soyad: "Üye", email: "eskiuye@gmail.com", b: { d: 1, m: 7, y: 1998 }, provider: "google" });
+  await yaz("nicks/eskiuye", { uid: GUID });
+}
+
+const browser = await chromium.launch();
+async function sayfa(ayar) {
+  const ctx = await browser.newContext({ ...(ayar || devices["iPhone 13"]), locale: "tr-TR", serviceWorkers: "block" });
+  await ctx.addInitScript(() => { try { localStorage.setItem("arcana_consent", "no"); } catch (e) {} });
+  const page = await ctx.newPage();
+  page._hata = [];
+  page.on("pageerror", e => page._hata.push(String(e).slice(0, 300)));
+  await page.goto(SITE, { waitUntil: "load" });
+  await page.waitForFunction(() => window.KDB && typeof startOnb === "function", null, { timeout: 20000 });
+  await page.waitForTimeout(1500);
+  return { ctx, page };
+}
+const toast = page => page.evaluate(() => document.querySelector("#toast").textContent);
+const tasma = page => page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+const girisAc = page => page.evaluate(() => { document.querySelectorAll("#msfDuvar,.cf-scrim").forEach(x => x.remove()); ob.provider = null; ob.kodRef = null; ob.step = 0; startOnb(); });
+async function kodIste(page, kim) {
+  await page.click('#onb [data-prov="eposta"]');
+  await page.fill("#kim", kim);
+  await page.click("#obN");
+  await page.waitForSelector("#epIn", { timeout: 15000 });
+}
+const yazKod = async (page, kod) => { await page.fill("#epIn", ""); await page.type("#epIn", kod, { delay: 30 }); };
+const icerde = page => page.waitForFunction(() => window.KDB && KDB.uid && state.me && $("#onb").hidden, null, { timeout: 25000 }).then(() => true).catch(() => false);
+
+try {
+  // 1) Giriş ekranı: 3 seçenek + kodun nereden alınacağı bilgisi, her ekran boyutunda taşma yok
+  const BOY = [["kucuk-320", { viewport: { width: 320, height: 640 }, isMobile: true, hasTouch: true }], ["iphone", devices["iPhone 13"]], ["android", devices["Pixel 7"]], ["tablet", { viewport: { width: 820, height: 1180 } }], ["bilgisayar", { viewport: { width: 1366, height: 800 } }]];
+  for (const [ad, ayar] of BOY) {
+    const { ctx, page } = await sayfa(ayar);
+    await girisAc(page);
+    await page.waitForTimeout(400);
+    const k = await page.evaluate(() => {
+      const t = [...document.querySelectorAll("#onb button")].filter(b => b.offsetParent).map(b => b.innerText.trim());
+      return { eposta: t.includes("E-posta ile giriş"), google: t.includes("Google ile giriş"), kod: t.includes("Giriş kodum var"), apple: t.some(x => /Apple/.test(x)),
+        bilgi: /Profilim → Ayarlar → Başka cihazda giriş kodu/.test(document.querySelector("#onb").innerText) };
+    });
+    kaydet(`[${ad}] giriş ekranında E-posta, Google, Giriş kodum var + bilgi var, Apple yok`, k.eposta && k.google && k.kod && k.bilgi && !k.apple, JSON.stringify(k));
+    kaydet(`[${ad}] giriş ekranında yatay taşma yok`, (await tasma(page)) <= 2, String(await tasma(page)));
+    await page.screenshot({ path: `${EKRAN}/1-giris-${ad}.png`, fullPage: true });
+    await page.click('#onb [data-prov="eposta"]');
+    kaydet(`[${ad}] e-posta ekranı açılıyor, Kod gönder başta kapalı`, await page.evaluate(() => !!$("#kim") && $("#obN").disabled));
+    await page.fill("#kim", "a b");
+    kaydet(`[${ad}] geçersiz yazıda Kod gönder kapalı`, await page.evaluate(() => $("#obN").disabled));
+    await page.screenshot({ path: `${EKRAN}/2-eposta-${ad}.png`, fullPage: true });
+    kaydet(`[${ad}] sayfa hatası yok`, !page._hata.length, page._hata.join(" | "));
+    await ctx.close();
+  }
+
+  // 2) Yeni üye: e-posta yaz → kod → yanlış kod → doğru kod → bilgiler → takma ad → içeride
+  {
+    const { ctx, page } = await sayfa();
+    await girisAc(page);
+    await kodSil();
+    await kodIste(page, "Yeni.Uye@Test.kulis");
+    const k = await sonKod();
+    kaydet("Kod maili doğru adrese (küçük harfle) üretildi", k.email === "yeni.uye@test.kulis", k.email);
+    kaydet("Kod ekranında hedef adres tam yazıyor", await page.evaluate(() => /yeni\.uye@test\.kulis/.test($("#onb").innerText)));
+    kaydet("Kod ekranında süre sayacı (10 dk) var", await page.evaluate(() => /Kod (9|10):\d\d dakika daha geçerli/.test($("#kodSure").textContent)), await page.evaluate(() => $("#kodSure").textContent));
+    kaydet("Tekrar gönder başta kapalı (60 sn)", await page.evaluate(() => $("#kodYeni").disabled && /Tekrar gönder \(\d+\)/.test($("#kodYeni").textContent)));
+    kaydet("Spam/Gereksiz klasörü uyarısı var", await page.evaluate(() => /Spam|Gereksiz/.test($("#onb").innerText)));
+    await page.screenshot({ path: `${EKRAN}/3-kod-ekrani.png`, fullPage: true });
+    const yanlis = k.kod === "111111" ? "222222" : "111111";
+    await yazKod(page, yanlis);
+    await page.waitForFunction(() => /yanlış/.test(document.querySelector("#toast").textContent), null, { timeout: 15000 }).catch(() => {});
+    kaydet("Yanlış kodda '4 deneme hakkın kaldı' yazıyor", /4 deneme hakkın kaldı/.test(await toast(page)), await toast(page));
+    kaydet("Yanlış koddan sonra kutu boşalıyor, ekranda kalıyor", await page.evaluate(() => !!$("#epIn") && $("#epIn").value === ""));
+    await yazKod(page, k.kod);
+    await page.waitForSelector("#ad", { timeout: 25000 });
+    const b = await page.evaluate(() => ({ ro: $("#email").readOnly, mail: $("#email").value, dogru: /E-postan doğrulandı/.test($("#onb").innerText), zaten: !!$("#girisGec"), cta: $("#obN").textContent }));
+    kaydet("Yeni üye bilgi ekranına geçti: e-posta dolu ve kilitli, 'doğrulandı' yazıyor", b.ro && b.mail === "yeni.uye@test.kulis" && b.dogru && !b.zaten && b.cta === "Devam", JSON.stringify(b));
+    const au = await authKullanici("yeni.uye@test.kulis");
+    kaydet("Firebase'de e-postası doğrulanmış hesap açıldı", !!au && au.emailVerified === true, JSON.stringify(au && { e: au.email, v: au.emailVerified }));
+    await page.screenshot({ path: `${EKRAN}/4-bilgiler.png`, fullPage: true });
+    await page.fill("#ad", "Yeni"); await page.fill("#soyad", "Üye"); await page.click("#obN");
+    await page.fill("#nk", "yeniuye"); await page.click("#obN");
+    await page.click("#obN");
+    await page.click('[data-g="Erkek"]'); await page.click("#obN");
+    await page.click("#ck"); await page.click("#obN");
+    await page.click("#cfY");
+    kaydet("Yeni üye kaydı tamamlayıp içeri girdi", await icerde(page));
+    kaydet("Yeni üye akışında sayfa hatası yok", !page._hata.length, page._hata.join(" | "));
+    await page.evaluate(() => KDB.signOut());
+    await ctx.close();
+  }
+
+  // 3) Takma adla giriş: kod hesabın mailine gider, ekranda mail yarım görünür, mailde takma ad yazar
+  {
+    const { ctx, page } = await sayfa(devices["Pixel 7"]);
+    await girisAc(page);
+    await kodSil();
+    await kodIste(page, "YeniUye");
+    const k = await sonKod();
+    kaydet("Takma adla istenince kod hesabın kendi mailine gitti", k.email === "yeni.uye@test.kulis", k.email);
+    kaydet("Kod mailinde takma ad yazıyor", k.nick === "yeniuye", k.nick);
+    const metin = await page.evaluate(() => $("#onb").innerText);
+    kaydet("Ekranda mail yarım gösteriliyor (y•••@t•••.kulis), tam mail görünmüyor", /y•••@t•••\.kulis/.test(metin) && !/yeni\.uye@/.test(metin), metin.slice(0, 160));
+    await page.screenshot({ path: `${EKRAN}/5-takma-ad.png`, fullPage: true });
+    await yazKod(page, k.kod);
+    kaydet("Takma adla kayıtlı hesaba direkt girdi (kayıt ekranı yok)", await icerde(page));
+    kaydet("Aynı hesap (takma ad yeniuye)", await page.evaluate(() => state.me && state.me.n === "yeniuye"));
+    await page.evaluate(() => KDB.signOut());
+    await ctx.close();
+  }
+
+  // 4) Google ile üye olmuş kişi aynı Gmail'i yazınca kodla aynı hesaba girer
+  {
+    const { ctx, page } = await sayfa();
+    await girisAc(page);
+    await kodSil();
+    await kodIste(page, "eskiuye@gmail.com");
+    const k = await sonKod();
+    await yazKod(page, k.kod);
+    kaydet("Google üyesi aynı Gmail'le kodla girdi", await icerde(page));
+    kaydet("Google üyesinin aynı hesabı açıldı (uid aynı)", await page.evaluate(u => KDB.uid === u, GUID));
+    // 5) Giriş kodum var: bu cihazdan 1 dakikalık kod al
+    await page.evaluate(() => girisKoduGoster());
+    await page.waitForSelector(".gk-kod", { timeout: 15000 });
+    const cihazKod = (await page.evaluate(() => document.querySelector(".gk-kod").textContent)).replace(/\D/g, "");
+    const sure = await page.evaluate(() => $("#gkSure").textContent);
+    const icerik = await page.evaluate(() => document.querySelector("#scrim").innerText);
+    kaydet("Ayarlar'daki giriş kodu 1 dakika geçerli gösteriliyor", /^(1:00|0:5\d) sonra geçersiz olur$/.test(sure) && /1 dakika içinde/.test(icerik) && /asla istemez/.test(icerik), sure);
+    await page.screenshot({ path: `${EKRAN}/6-ayarlar-giris-kodu.png`, fullPage: true });
+    const ikinci = await sayfa(devices["iPhone 13"]);
+    await girisAc(ikinci.page);
+    await ikinci.page.click('#onb [data-prov="kod"]');
+    kaydet("Giriş kodum var ekranında Profilim → Ayarlar bilgisi var", await ikinci.page.evaluate(() => /Profilim → Ayarlar → Başka cihazda giriş kodu/.test($("#onb").innerText) && /1 dakika/.test($("#onb").innerText)));
+    await ikinci.page.screenshot({ path: `${EKRAN}/7-giris-kodum-var.png`, fullPage: true });
+    await ikinci.page.type("#gkIn", cihazKod, { delay: 30 });
+    kaydet("İkinci cihaz giriş koduyla aynı hesaba girdi", await icerde(ikinci.page) && await ikinci.page.evaluate(u => KDB.uid === u, GUID));
+    await ikinci.ctx.close();
+    // süresi dolan cihaz kodu
+    await page.evaluate(() => closeSheet());
+    await page.evaluate(() => girisKoduGoster());
+    await page.waitForSelector(".gk-kod");
+    const eskiKod = (await page.evaluate(() => document.querySelector(".gk-kod").textContent)).replace(/\D/g, "");
+    await page.waitForTimeout(62000);
+    kaydet("1 dakika sonra 'süresi doldu' ve 'Yeni kod al' görünüyor", await page.evaluate(() => /süresi doldu/.test($("#gkSure").textContent) && !$("#gkYeni").hidden));
+    const ucuncu = await sayfa();
+    await girisAc(ucuncu.page);
+    await ucuncu.page.click('#onb [data-prov="kod"]');
+    await ucuncu.page.type("#gkIn", eskiKod, { delay: 30 });
+    await ucuncu.page.waitForTimeout(3000);
+    kaydet("Süresi dolan giriş koduyla girilemiyor", await ucuncu.page.evaluate(() => !KDB.uid && /süresi dolmuş/.test(document.querySelector("#toast").textContent)), await toast(ucuncu.page));
+    await ucuncu.ctx.close();
+    await ctx.close();
+  }
+
+  // 6) 5 yanlış denemede kod yanar, olmayan takma ad, geri tuşu
+  {
+    const { ctx, page } = await sayfa();
+    await girisAc(page);
+    await page.click('#onb [data-prov="eposta"]');
+    await page.fill("#kim", "boylebiriyok");
+    await page.click("#obN");
+    await page.waitForFunction(() => /bulamadık/.test(document.querySelector("#toast").textContent), null, { timeout: 15000 }).catch(() => {});
+    kaydet("Olmayan takma adda 'bulamadık' yazıyor, ekranda kalıyor", /bulamadık/.test(await toast(page)) && await page.evaluate(() => !!$("#kim") && !$("#obN").disabled), await toast(page));
+    await page.click("#obB");
+    await kodSil();
+    await kodIste(page, "deneme5@test.kulis");
+    const k = await sonKod();
+    const yanlis = k.kod === "333333" ? "444444" : "333333";
+    for (let i = 0; i < 5; i++) { await yazKod(page, yanlis); await page.waitForTimeout(1800); }
+    kaydet("5 yanlışta kod iptal, yeni kod istemek için e-posta ekranına dönüldü", /iptal edildi/.test(await toast(page)) && await page.evaluate(() => !!$("#kim") && $("#kim").value === "deneme5@test.kulis"), await toast(page));
+    await page.click("#obN");
+    await page.waitForSelector("#epIn");
+    await yazKod(page, k.kod);
+    await page.waitForTimeout(2500);
+    kaydet("Yanan eski kod artık işe yaramıyor", await page.evaluate(() => !KDB.uid));
+    await page.click("#obB");
+    kaydet("Kod ekranında Geri, e-posta ekranına dönüyor", await page.evaluate(() => !!$("#kim")));
+    await page.click("#obB");
+    kaydet("E-posta ekranında Geri, giriş seçeneklerine dönüyor", await page.evaluate(() => !!document.querySelector('#onb [data-prov="google"]')));
+    kaydet("Hata senaryolarında sayfa hatası yok", !page._hata.length, page._hata.join(" | "));
+    await ctx.close();
+  }
+
+  // 7) Misafir penceresinden e-posta koduna geçiş
+  {
+    const { ctx, page } = await sayfa();
+    await page.evaluate(() => { if (typeof misafirDuvar === "function") { MSF.on = true; misafirDuvar("tepki"); } });
+    await page.waitForTimeout(400);
+    const var1 = await page.evaluate(() => !!document.querySelector('#msfDuvar [data-msf="kayit"]') && !document.querySelector("#msfDuvar .msf-giris"));
+    kaydet("Misafir penceresinde 'E-posta ile devam et' var, eski 'Zaten üyeyim' yok", var1);
+    await page.screenshot({ path: `${EKRAN}/8-misafir-pencere.png`, fullPage: true });
+    if (var1) { await page.click('#msfDuvar [data-msf="kayit"]'); kaydet("Misafir penceresinden e-posta kod ekranı açılıyor", await page.evaluate(() => ob.provider === "eposta" && !!$("#kim"))); }
+    await ctx.close();
+  }
+} catch (e) {
+  kaydet("Test beklenmedik şekilde durdu", false, String(e && e.stack || e).slice(0, 800));
+}
+await browser.close();
+console.log(`\n${sonuc.filter(x => x.ok).length}/${sonuc.length} kontrol geçti`);
+if (sorun.length) { console.log("SORUNLAR:\n" + sorun.join("\n")); process.exit(1); }
