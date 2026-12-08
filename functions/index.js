@@ -831,6 +831,7 @@ const sayTekil = async (alan, cid) => {
 // Her cihaz günde bir kez çağırır. IP adresinden yaklaşık il bulunur ve sadece il bazında toplam artırılır;
 // IP hiçbir yere yazılmaz (gizlilik metninde yazdığı gibi). IP-şehir veritabanı (geoip-lite) ilk çağrıda yüklenir.
 let GEOIP = null;
+const IL_ADI = [null, "Adana", "Adıyaman", "Afyonkarahisar", "Ağrı", "Amasya", "Ankara", "Antalya", "Artvin", "Aydın", "Balıkesir", "Bilecik", "Bingöl", "Bitlis", "Bolu", "Burdur", "Bursa", "Çanakkale", "Çankırı", "Çorum", "Denizli", "Diyarbakır", "Edirne", "Elazığ", "Erzincan", "Erzurum", "Eskişehir", "Gaziantep", "Giresun", "Gümüşhane", "Hakkari", "Hatay", "Isparta", "Mersin", "İstanbul", "İzmir", "Kars", "Kastamonu", "Kayseri", "Kırklareli", "Kırşehir", "Kocaeli", "Konya", "Kütahya", "Malatya", "Manisa", "Kahramanmaraş", "Mardin", "Muğla", "Muş", "Nevşehir", "Niğde", "Ordu", "Rize", "Sakarya", "Samsun", "Siirt", "Sinop", "Sivas", "Tekirdağ", "Tokat", "Trabzon", "Tunceli", "Şanlıurfa", "Uşak", "Van", "Yozgat", "Zonguldak", "Aksaray", "Bayburt", "Karaman", "Kırıkkale", "Batman", "Şırnak", "Bartın", "Ardahan", "Iğdır", "Yalova", "Karabük", "Kilis", "Osmaniye", "Düzce"];
 exports.sehirSay = onCall({ enforceAppCheck: false, maxInstances: 3, memory: "512MiB" }, async (req) => {
   const cid = req.data && req.data.cid;
   if (typeof cid !== "string" || !/^[a-z0-9]{8,32}$/.test(cid)) return { ok: true };
@@ -842,7 +843,8 @@ exports.sehirSay = onCall({ enforceAppCheck: false, maxInstances: 3, memory: "51
     const ip = String(h["x-forwarded-for"] || "").split(",")[0].trim() || (req.rawRequest && req.rawRequest.ip) || "";
     if (!GEOIP) GEOIP = require("geoip-lite");
     const l = ip ? GEOIP.lookup(ip) : null;
-    if (l) il = l.country === "TR" ? (l.city || "Türkiye (il bilinmiyor)") : "Yurt dışı";
+    // bölge kodu plaka numarasıdır (TR-35 = İzmir); ilçe adı yerine il adı yazılır
+    if (l) il = l.country === "TR" ? (IL_ADI[+l.region] || l.city || "Türkiye (il bilinmiyor)") : "Yurt dışı";
   } catch (e) { logger.warn("sehir-hata", { err: String(e && e.message || e).slice(0, 120) }); }
   il = String(il).replace(/[.\/~*\[\]`]/g, "").slice(0, 40) || "Bilinmiyor";
   await db.doc(`istatistik/${g}`).set({ sehir: { [il]: FV.increment(1) } }, { merge: true }).catch(() => {});
