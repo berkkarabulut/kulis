@@ -5,7 +5,9 @@ on:
   push:
     paths: ["src/js/32-kayit.js", "src/js/41-misafir.js", "src/js/27-ayarlar.js", "src/kulis-db.js", "functions/index.js", "tests/site/kod-giris.mjs", ".github/workflows/kod-giris-test.yml"]
 permissions: { contents: read }
-concurrency: { group: kod-giris-${{ github.ref }}, cancel-in-progress: true }
+concurrency:
+  group: kod-giris-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   test:
     runs-on: ubuntu-latest
