@@ -60,7 +60,9 @@ const app = initializeApp(IS_TEST ? {
   appId: "1:631677972627:web:d65bd63a3b9f4c5c509d66"
 } : {
   apiKey: "AIzaSyDA7rTiYY8NZHbnXAoUt7u0LiWyXlPolDg",
-  authDomain: "kulis-1647d.firebaseapp.com",
+  // Google giriş penceresinde "kulistr.com" görünsün: giriş yardımcı dosyaları kulistr.com/__/auth altında duruyor
+  // (derle.yml koyuyor). Uygulamada (Capacitor) ve başka adreslerde Firebase'in kendi adresi kullanılır.
+  authDomain: location.hostname === "kulistr.com" ? "kulistr.com" : "kulis-1647d.firebaseapp.com",
   projectId: "kulis-1647d",
   storageBucket: "kulis-1647d.firebasestorage.app",
   messagingSenderId: "165708007413",
