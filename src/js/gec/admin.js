@@ -237,11 +237,16 @@ function huniHTML(all){
   const yeni=all.filter(u=>u.created>=bas.getTime());
   const itiraf=yeni.filter(u=>u.posts>0);
   const uygun=yeni.filter(u=>now-u.created>=24*36e5),dondu=uygun.filter(u=>u.seen-u.created>=20*36e5);
-  const adim=[["Üye olmadan siteye girdi",top("misafir"),"Misafir vitrini açıldı"],["Instagram/TikTok içinden açtı",top("webview"),"Uygulamanın kendi tarayıcısı: Google girişi çalışmaz"],["Tarayıcıya geç düğmesine bastı",top("tarayiciAc"),"Gerçek tarayıcıya geçmeye çalıştı"],["Tarayıcıda açıldı",top("tgGeldi"),"Geçiş başarılı: Chrome/Safari"],["Üyelik penceresini gördü",top("duvar"),"Bir yere dokundu ya da sona kaydırdı"],["Kayıt ekranını açtı",top("kayitAc"),"Google / e-posta düğmesine bastı"],
-    ["Üye oldu",yeni.length,"Bu dönemde açılan hesap"],["İtiraf yazdı",itiraf.length,"Yeni üyelerden (anonimler hariç)"]];
+  // 4. eleman: yüzdenin hesaplandığı üst adımın sırası (yan dallar kendi üstüne göre, ana akış bir öncekine göre)
+  const adim=[["Üye olmadan siteye girdi",top("misafir"),"Misafir vitrini açıldı"],
+    ["Instagram/TikTok içinden açtı",top("webview"),"Uygulamanın kendi tarayıcısı: Google girişi çalışmaz",0],["Tarayıcıya geç düğmesine bastı",top("tarayiciAc"),"Gerçek tarayıcıya geçmeye çalıştı",1],["Tarayıcıda açıldı",top("tgGeldi"),"Geçiş başarılı: Chrome/Safari",2],
+    ["Üyelik penceresini gördü",top("duvar"),"Bir yere dokundu ya da sona kaydırdı",0],["Kayıt ekranını açtı",top("kayitAc"),"Üyelik penceresinde bir düğmeye bastı",4],
+    ["Google'a bastı",top("gTik"),"Google ile devam et (9 Aralık 2026'dan itibaren sayılıyor)",5],["Google girişi tamamlandı",top("gOk"),"Google hesabını seçip geri döndü",6],["Google girişi hata verdi",top("gHata"),"Pencere engellendi ya da Google hata döndü",6],
+    ["E-postaya kod istedi",top("kodIste"),"E-posta ile kod gönder'e bastı (9 Aralık 2026'dan itibaren)",5],
+    ["Üye oldu",yeni.length,"Bu dönemde açılan hesap",5],["İtiraf yazdı",itiraf.length,"Yeni üyelerden (anonimler hariç)",10]];
   const enCok=Math.max(1,...adim.map(a=>a[1]));
   const yuz=(a,b)=>b?Math.round(a*100/b)+"%":"—";
-  const satir=adim.map((a,i)=>`<div class="hn-s"><div class="hn-t"><b>${a[0]}</b><small>${a[2]}</small></div><div class="hn-bar"><i style="width:${Math.max(2,a[1]*100/enCok)}%"></i></div><div class="hn-n"><b>${a[1]}</b>${i?`<small>${yuz(a[1],adim[i-1][1])} önceki adımdan</small>`:""}</div></div>`).join("");
+  const satir=adim.map((a,i)=>`<div class="hn-s"><div class="hn-t"><b>${a[0]}</b><small>${a[2]}</small></div><div class="hn-bar"><i style="width:${Math.max(2,a[1]*100/enCok)}%"></i></div><div class="hn-n"><b>${a[1]}</b>${i?`<small>${yuz(a[1],adim[a[3]!=null?a[3]:i-1][1])} ${a[3]!=null?"“"+esc(adim[a[3]][0])+"” içinden":"önceki adımdan"}</small>`:""}</div></div>`).join("");
   const gunler=[];for(let i=gun-1;i>=0;i--){const t=now-i*864e5,k=gunKey(t),x=(R.ist||[]).find(z=>z.gun===k)||{},d0=new Date(t);d0.setHours(0,0,0,0);
     const tk=a=>x[a+"_t"]!=null?x[a+"_t"]:(x[a]||0);gunler.push({k,m:tk("misafir"),d:tk("duvar"),ka:tk("kayitAc"),u:all.filter(u=>u.created>=d0.getTime()&&u.created<d0.getTime()+864e5).length})}
 const ilkA=[["Üye oldu",yeni.length,"Bu dönemde açılan hesap"],["İlk tepkisini verdi",top("ilkTepki"),"Bir itirafa tepki bıraktı"],["İlk itirafını yazdı",top("ilkItiraf"),"İlk adımlar listesinden"],["Keşfet'te ilk beğeni",top("ilkBegeni"),"Birini sağa kaydırdı"],["Üç adımı bitirdi",top("ilkBitti"),"Listenin tamamı"]];

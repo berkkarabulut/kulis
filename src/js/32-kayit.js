@@ -25,6 +25,7 @@ function kodHata(e,gonder){const c=String(e&&(e.message||e.code)||""),cd=String(
   return "Giriş olmadı. İnternetini kontrol edip tekrar dene."}
 async function kodIste(yeniden){
   const kim=String(ob.kim||"").trim();const b=$(yeniden?"#kodYeni":"#obN");if(b){b.disabled=true;b.dataset.gid=1}
+  try{if(typeof msfSay==="function")msfSay("kodIste")}catch(e){}
   try{const r=await KDB.kodGonder(kim);Object.assign(ob,{kodRef:r.ref,kodHedef:r.hedef,kodBitis:Date.now()+(r.sure||600)*1000,kodGon:Date.now(),kod:""});
     try{track("kod_istendi",{takma:!kim.includes("@")})}catch(e){}
     drawOnb();if(yeniden)toast("Yeni kod gönderildi. En son gelen kodu yaz.")}

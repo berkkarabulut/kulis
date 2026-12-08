@@ -286,18 +286,26 @@ function remoteInit(){
     const pv=e.target.closest("[data-prov]");
     if(pv&&pv.dataset.prov==="google"){e.stopImmediatePropagation();e.preventDefault();
       if(IN_WEBVIEW){tarayiciyaGec("google");return}
-      if(!window.KDB){toast("Bir saniye, bağlantı kuruluyor… Tekrar dokun.");return}
-      KDB.google().then(u=>remoteAfterAuth(u,"google")).catch(err=>{const c=err&&err.code;if(c==="auth/popup-closed-by-user"||c==="auth/cancelled-popup-request")return;
-        if(c==="auth/user-disabled"){showBanned(null);return}
-        if(c==="auth/popup-blocked"){toast("Giriş penceresi engellendi. Tarayıcıda açılır pencerelere izin verip tekrar dene.");return}
-        if(c==="auth/operation-not-supported-in-this-environment"||c==="auth/web-storage-unsupported"){showWebviewHelp();return}
-        toast("Google ile giriş olmadı: "+(c||err.message))});return}
+      try{if(typeof msfSay==="function")msfSay("gTik")}catch(x){}
+      // site daha yükleniyorsa kişiyi "tekrar dokun" diye bırakma: hazır olunca kendiliğinden devam et
+      if(!window.KDB){remoteLoading(true);addEventListener("kdb-ready",()=>{remoteLoading(false);googleGiris()},{once:true});return}
+      googleGiris();return}
     if(pv&&pv.dataset.prov==="apple"){e.stopImmediatePropagation();e.preventDefault();toast("Apple ile giriş yakında. Şimdilik Google ya da e-postayla devam et.");return}
 
   },true);
+  function googleGiris(){
+      KDB.google().then(u=>{try{if(typeof msfSay==="function")msfSay("gOk")}catch(x){}remoteAfterAuth(u,"google")}).catch(err=>{const c=err&&err.code;if(c==="auth/popup-closed-by-user"||c==="auth/cancelled-popup-request")return;
+        try{if(typeof msfSay==="function")msfSay("gHata")}catch(x){}
+        if(c==="auth/user-disabled"){showBanned(null);return}
+        if(c==="auth/popup-blocked"){toast("Giriş penceresi engellendi. Tarayıcıda açılır pencerelere izin verip tekrar dene.");return}
+        if(c==="auth/operation-not-supported-in-this-environment"||c==="auth/web-storage-unsupported"){showWebviewHelp();return}
+        toast("Google ile giriş olmadı: "+(c||err.message))});
+  }
   remoteLoading(true);
   // Hızlı açılış: bu cihazda hiç Kulis oturumu yoksa (yeni ziyaretçi) karşılama ekranını Firebase'i beklemeden göster
-  try{if(!/[?&](oobCode|apiKey)=/.test(location.search)&&indexedDB.databases)indexedDB.databases().then(l=>{
+  // Google'dan yönlendirmeyle dönen kişiye bir an bile misafir ekranı gösterme, giriş bitene kadar yükleniyor kalsın
+  let gDonus=false;try{const t=+sessionStorage.getItem("kulis_gr")||0;gDonus=Date.now()-t<15*6e4}catch(e){}
+  try{if(!gDonus&&!/[?&](oobCode|apiKey)=/.test(location.search)&&indexedDB.databases)indexedDB.databases().then(l=>{
     const lsOturum=Object.keys(localStorage).some(k=>k.startsWith("firebase:authUser"));
     if(!R.started&&!R.onbErken&&!lsOturum&&!l.some(d=>d.name==="firebaseLocalStorageDb")){R.onbErken=true;remoteLoading(false);misafirBasla()}}).catch(()=>{})}catch(e){}
   const go=async()=>{
@@ -330,9 +338,17 @@ function remoteInit(){
         if(tekrar&&mail&&!yanlis){try{await KDB.sendLink(mail);toast("Yeni giriş bağlantısı gönderildi. Mailine bak (Gereksiz klasörüne de).")}catch(x){toast("Gönderilemedi: "+(x.code||x.message))}}
         remoteLoading(true)}
     }
+    // Google yönlendirmesinden dönüş: sonucu bekle, hata olduysa söyle ve giriş ekranını yeniden aç
+    let gHata=null;
+    if(gDonus&&KDB.googleDonus){try{sessionStorage.removeItem("kulis_gr")}catch(e){}
+      const r=await KDB.googleDonus().catch(()=>null);
+      if(r&&r.hata&&r.hata!=="auth/redirect-cancelled-by-user"){gHata=r.hata;try{if(typeof msfSay==="function")msfSay("gHata")}catch(e){}}
+      else if(r&&r.user){try{if(typeof msfSay==="function")msfSay("gOk")}catch(e){}}}
     let first=true;
     KDB.onAuth(u=>{if(!first)return;first=false;
-      if(u)remoteAfterAuth(u);else{remoteLoading(false);if(!R.onbErken)misafirBasla();testLoginButton()}});
+      if(u)remoteAfterAuth(u);else{remoteLoading(false);if(!R.onbErken)misafirBasla();testLoginButton();
+        if(gDonus){setTimeout(()=>{if(state.me)return;if(typeof misafirKayit==="function"&&MSF.on){const d=$("#msfDuvar");d&&d.remove();startOnb()}else startOnb();
+          toast(gHata?"Google ile giriş olmadı ("+gHata+"). Tekrar dene ya da e-postayla devam et.":"Google girişi tamamlanmadı. Tekrar dene ya da e-postayla devam et.")},600)}}});
   };
   if(window.KDB)go();else addEventListener("kdb-ready",go,{once:true});
 }

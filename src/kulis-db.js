@@ -6,7 +6,8 @@ import {
   initializeAuth, indexedDBLocalPersistence, browserLocalPersistence, browserPopupRedirectResolver, onAuthStateChanged, signInAnonymously, GoogleAuthProvider, signInWithPopup,
   sendSignInLinkToEmail, isSignInWithEmailLink, signInWithEmailLink, signOut, linkWithPopup,
   deleteUser, reauthenticateWithPopup, connectAuthEmulator, signInWithCustomToken,
-  signInWithCredential, linkWithCredential, reauthenticateWithCredential
+  signInWithCredential, linkWithCredential, reauthenticateWithCredential,
+  signInWithRedirect, getRedirectResult
 } from "https://www.gstatic.com/firebasejs/12.8.0/firebase-auth.js";
 import {
   initializeFirestore, persistentLocalCache, persistentMultipleTabManager,
@@ -73,7 +74,11 @@ const app = initializeApp(IS_TEST ? {
 const EMU0 = location.hostname === "localhost";
 if (!IS_TEST && !EMU0) { try { initializeAppCheck(app, { provider: new ReCaptchaEnterpriseProvider("6LdbqzAuAAAAAL2UI2Z7pSpmg8n7wsr7Uj83LYHD"), isTokenAutoRefreshEnabled: true }); } catch (e) { console.warn("appcheck", e); } }
 // Google giriş penceresi altyapısı (~130 KB) açılışta değil, sadece "Google ile giriş"e basınca yüklensin
-const auth = initializeAuth(app, { persistence: [indexedDBLocalPersistence, browserLocalPersistence] });
+// popupRedirectResolver burada verilir ki Google penceresinin altyapısı sayfa açılırken hazırlansın.
+// Verilmezse ilk tıklamada önce arka planda yükleme yapılıyor, pencere geç açılıyor ve telefonda (özellikle iPhone Safari) engelleniyordu.
+const auth = initializeAuth(app, { persistence: [indexedDBLocalPersistence, browserLocalPersistence], popupRedirectResolver: browserPopupRedirectResolver });
+// Telefonda Google girişi yönlendirmeyle yapılır; dönüşte hata olduysa site gösterebilsin diye saklanır
+const redirectSonuc = getRedirectResult(auth).catch(e => ({ hata: e && e.code || String(e) }));
 auth.languageCode = "tr";
 let db;
 // Reklam engelleyici, antivirüs ya da kurumsal ağ normal bağlantıyı bozarsa site "uzun sorgu" moduna geçer (kulis_lp)
@@ -114,11 +119,16 @@ const KDB = {
       return (await signInWithCredential(auth, cred)).user;
     }
     const p = new GoogleAuthProvider(); p.setCustomParameters({ prompt: "select_account" });
+    // Telefon tarayıcısı: açılır pencere yerine aynı sekmede Google'a git, seçince geri dön (pencere engellenmez)
+    const yonlendir = () => { try { sessionStorage.setItem("kulis_gr", String(Date.now())); } catch (e) { } return signInWithRedirect(auth, p).then(() => new Promise(() => { })); };
+    if (/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)) return yonlendir();
     if (auth.currentUser && auth.currentUser.isAnonymous) {
       try { return (await linkWithPopup(auth.currentUser, p, browserPopupRedirectResolver)).user; } catch (e) { /* hesap zaten varsa normal giriş */ }
     }
-    return (await signInWithPopup(auth, p, browserPopupRedirectResolver)).user;
+    try { return (await signInWithPopup(auth, p, browserPopupRedirectResolver)).user; }
+    catch (e) { if (e && e.code === "auth/popup-blocked") return yonlendir(); throw e; }
   },
+  googleDonus() { return redirectSonuc; },
   async anon() { return (await signInAnonymously(auth)).user; },
   get email() { return (auth.currentUser && auth.currentUser.email) || ""; },
   async sendLink(email) {
