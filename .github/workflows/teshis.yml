@@ -27,3 +27,9 @@ jobs:
         run: |
           gcloud logging read 'resource.type="cloud_run_revision" AND (resource.labels.service_name="bildirimtelefona" OR resource.labels.service_name="duyurugonder" OR resource.labels.service_name="ekipmesaji" OR resource.labels.service_name="epostakodugonder" OR resource.labels.service_name="epostakodugir" OR resource.labels.service_name="girismaili") AND timestamp>="'$(date -u -d '-12 hours' +%Y-%m-%dT%H:%M:%SZ)'"' \
             --project kulis-1647d --limit 120 --format='value(timestamp,resource.labels.service_name,severity,jsonPayload.message,jsonPayload.tag,jsonPayload.sent,jsonPayload.failed,jsonPayload.kisi,jsonPayload.err,jsonPayload.uyari,textPayload)' | sed -E 's/[A-Za-z0-9]{28}/<uid>/g'
+      - name: Bugün saat saat misafir trafiği (sadece sayı)
+        continue-on-error: true
+        run: |
+          gcloud logging read 'resource.type="cloud_run_revision" AND (resource.labels.service_name="misafirakis" OR resource.labels.service_name="misafirolay") AND httpRequest.requestMethod="POST" AND timestamp>="'$(date -u -d '-20 hours' +%Y-%m-%dT%H:%M:%SZ)'"' \
+            --project kulis-1647d --limit 5000 --format='value(timestamp,resource.labels.service_name)' \
+            | awk '{ split($1,a,"T"); h=substr(a[2],1,2)+3; if(h>=24)h-=24; k=sprintf("%02d %s",h,$2); c[k]++ } END { for (k in c) print "saat(TR) " k ": " c[k] }' | sort
