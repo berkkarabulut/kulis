@@ -26,9 +26,8 @@ function mesajMenu(el){
   const c=state.chats[openIdx];if(!c)return;const id=el.dataset.mid,m=c.msgs.find(x=>x.id===id);if(!m)return;
   const benim=m.tp&&m.tp[REMOTE?R.uid:"me"];
   openSheet(`<div class="mm-e" role="group" aria-label="Tepki ver">${TEPKI_E.map(e=>`<button class="mm-eb${benim===e?" on":""}" data-tpe="${e}" aria-label="${e} tepkisi">${e}</button>`).join("")}</div>
-    <div class="menu"><button id="mmCv">${IC.reply||IC.dm}Cevapla</button>${m.t?`<button id="mmKp">${IC.copy||IC.share}Kopyala</button>`:""}${REMOTE&&silinebilir(m)?`<button id="mmSil" class="danger">${IC.trash||IC.close}Sil</button><button id="mmSec">${IC.chk||IC.spark}Birden fazla seç</button>`:""}${REMOTE&&c.id?`<button id="mmSs" class="danger">${IC.close}Sohbeti sil</button>`:""}<button id="mmX">${IC.close}Vazgeç</button></div>`);
+    <div class="menu"><button id="mmCv">${IC.reply||IC.dm}Cevapla</button>${m.t?`<button id="mmKp">${IC.copy||IC.share}Kopyala</button>`:""}${REMOTE&&silinebilir(m)?`<button id="mmSil" class="danger">${IC.trash||IC.close}Sil</button><button id="mmSec">${IC.chk||IC.spark}Birden fazla seç</button>`:""}<button id="mmX">${IC.close}Vazgeç</button></div>`);
   {const sb=$("#mmSil");if(sb)sb.onclick=()=>{closeSheet();mesajSilOnay([id])}}
-  {const ss=$("#mmSs");if(ss)ss.onclick=()=>{closeSheet();sohbetSilOnay([c.id])}}
   {const sc=$("#mmSec");if(sc)sc.onclick=()=>{closeSheet();SECMOD=true;SECIM.clear();SECIM.add(id);drawChat()}}
   $("#sheet").querySelectorAll("[data-tpe]").forEach(b=>b.onclick=()=>{
     const e=b.dataset.tpe,yeni=benim===e?null:e;closeSheet();track("mesaj_tepki");
