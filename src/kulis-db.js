@@ -11,7 +11,7 @@ import {
 } from "https://www.gstatic.com/firebasejs/12.8.0/firebase-auth.js";
 import {
   initializeFirestore, persistentLocalCache, persistentMultipleTabManager,
-  doc, getDoc, setDoc, addDoc, updateDoc, deleteDoc, collection, query, where, orderBy, limit,
+  doc, getDoc, setDoc, addDoc, updateDoc, deleteDoc, collection, query, where, orderBy, limit, limitToLast,
   onSnapshot, serverTimestamp, increment, writeBatch, getDocs, deleteField, connectFirestoreEmulator, documentId
 } from "https://www.gstatic.com/firebasejs/12.8.0/firebase-firestore.js";
 // Açılışta gerekmeyen Firebase parçaları (bildirim, sunucu fonksiyonları, dosya yükleme) ilk kullanıldıklarında indirilir
@@ -287,7 +287,7 @@ const KDB = {
   },
   listenComments(pid, cb) {
     stop("cm");
-    unsubs.cm = onSnapshot(query(collection(db, "posts", pid, "comments"), orderBy("ts", "asc"), limit(200)),
+    unsubs.cm = onSnapshot(query(collection(db, "posts", pid, "comments"), orderBy("ts", "asc"), limitToLast(200)),
       s => cb(s.docs.map(d => ({ id: d.id, ...d.data(), ts: ms(d.data().ts) }))), e => console.warn("cm", e));
   },
   stopComments() { stop("cm"); },
@@ -439,7 +439,7 @@ const KDB = {
   // ---------- Kulis Ekibi yazışması ----------
   listenEkipThread(cb) { stop("ekipT"); unsubs.ekipT = onSnapshot(doc(db, "ekip", KDB.uid), s => cb(s.exists() ? { ...s.data(), lastAt: s.data().lastAt ? ms(s.data().lastAt) : Date.now() } : null), e => cb(null)); },
   listenEkipThreads(cb) { stop("ekipL"); unsubs.ekipL = onSnapshot(query(collection(db, "ekip"), orderBy("lastAt", "desc"), limit(100)), s => cb(s.docs.map(d => ({ id: d.id, ...d.data(), lastAt: d.data().lastAt ? ms(d.data().lastAt) : Date.now() }))), e => cb([])); },
-  listenEkipMsgs(uid, cb) { stop("ekipM"); unsubs.ekipM = onSnapshot(query(collection(db, "ekip", uid, "m"), orderBy("ts", "asc"), limit(300)), s => cb(s.docs.map(d => ({ id: d.id, ...d.data(), ts: d.data().ts ? ms(d.data().ts) : Date.now() }))), e => cb([])); },
+  listenEkipMsgs(uid, cb) { stop("ekipM"); unsubs.ekipM = onSnapshot(query(collection(db, "ekip", uid, "m"), orderBy("ts", "asc"), limitToLast(300)), s => cb(s.docs.map(d => ({ id: d.id, ...d.data(), ts: d.data().ts ? ms(d.data().ts) : Date.now() }))), e => cb([])); },
   stopEkipMsgs() { stop("ekipM"); },
   // staff: yönetici/moderatör olarak yaz; değilse kullanıcı kendi yazışmasına cevap verir
   ekipSend(uid, t, role) {
@@ -508,7 +508,8 @@ const KDB = {
   },
   listenMsgs(cid, cb) {
     stop("msgs");
-    unsubs.msgs = onSnapshot(query(collection(db, "chats", cid, "messages"), orderBy("ts", "asc"), limit(500)),
+    // son 500 mesaj (eskiden ilk 500 alınıyordu: 500'ü geçen sohbette yeni mesajlar ekrana hiç gelmiyordu)
+    unsubs.msgs = onSnapshot(query(collection(db, "chats", cid, "messages"), orderBy("ts", "asc"), limitToLast(500)),
       s => cb(s.docs.map(d => ({ id: d.id, ...d.data(), ts: ms(d.data().ts) }))), e => console.warn("msgs", e));
   },
   stopMsgs() { stop("msgs"); },
