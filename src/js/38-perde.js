@@ -201,7 +201,9 @@ async function remoteFinishOnb(){
   try{await KDB.createProfile(pub,priv);track("kayit",{yontem:ob.provider});ilkBasla();remoteEnterApp(pub,priv);toast(`Hoş geldin ${n}`)}
   catch(e){remoteLoading(false);toast("Kayıt tamamlanamadı: "+(e.code||e.message))}
 }
-const IN_WEBVIEW=!IS_CAP&&/Instagram|FBAN|FBAV|FB_IAB|WhatsApp|TikTok|musical_ly|BytedanceWebview|Snapchat|Line\/|Twitter|; wv\)/i.test(navigator.userAgent);
+// iPhone'da bazı uygulama içi tarayıcılar kendini tanıtmaz: "Safari/" imzası olmayan WebKit (ana ekrana eklenmiş Kulis hariç) de uygulama içi sayılır
+const IN_WEBVIEW=!IS_CAP&&(/Instagram|FBAN|FBAV|FB_IAB|WhatsApp|TikTok|musical_ly|BytedanceWebview|Snapchat|Line\/|Twitter|; wv\)/i.test(navigator.userAgent)
+  ||(/(iPhone|iPad|iPod).*AppleWebKit/i.test(navigator.userAgent)&&!/Safari\//i.test(navigator.userAgent)&&navigator.standalone!==true));
 // Instagram/TikTok/WhatsApp içindeki tarayıcıdan gerçek tarayıcıya tek dokunuşla geçiş
 // Android: intent:// ile Chrome/varsayılan tarayıcı; iPhone: x-safari-https:// ile Safari. Olmazsa adım adım tarif.
 const IS_ANDROID=/Android/i.test(navigator.userAgent),IS_IPHONE=/iPhone|iPad|iPod/i.test(navigator.userAgent);
