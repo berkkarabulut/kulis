@@ -80,7 +80,7 @@ try {
         bilgi: /Profilim → Ayarlar → Başka cihazda giriş kodu/.test(document.querySelector("#onb").innerText) };
     });
     kaydet(`[${ad}] giriş ekranında E-posta, Google, Giriş kodum var + bilgi var, Apple yok`, k.eposta && k.google && k.kod && k.bilgi && !k.apple, JSON.stringify(k));
-    const genis = await page.evaluate(() => [...document.querySelectorAll("#onb *")].filter(e => e.getBoundingClientRect().right > innerWidth + 1 && e.offsetParent)
+    const genis = await page.evaluate(() => [...document.querySelectorAll("body *")].filter(e => e.getBoundingClientRect().right > innerWidth + 1 && e.offsetParent && !e.closest(".wq-row"))
       .slice(0, 4).map(e => `${e.tagName.toLowerCase()}.${String(e.className).slice(0, 30)}#${e.id} sağ=${Math.round(e.getBoundingClientRect().right)} gen=${Math.round(e.getBoundingClientRect().width)} "${(e.innerText || "").slice(0, 30)}"`).join(" ; "));
     kaydet(`[${ad}] giriş ekranında yatay taşma yok`, (await tasma(page)) <= 2, String(await tasma(page)) + " " + genis);
     await page.screenshot({ path: `${EKRAN}/1-giris-${ad}.png`, fullPage: true });
@@ -118,12 +118,15 @@ try {
     const au = await authKullanici("yeni.uye@test.kulis");
     kaydet("Firebase'de e-postası doğrulanmış hesap açıldı", !!au && au.emailVerified === true, JSON.stringify(au && { e: au.email, v: au.emailVerified }));
     await page.screenshot({ path: `${EKRAN}/4-bilgiler.png`, fullPage: true });
-    await page.fill("#ad", "Yeni"); await page.fill("#soyad", "Üye"); await page.click("#obN");
-    await page.fill("#nk", "yeniuye"); await page.click("#obN");
-    await page.click("#obN");
-    await page.click('[data-g="Erkek"]'); await page.click("#obN");
-    await page.click("#ck"); await page.click("#obN");
-    await page.click("#cfY");
+    const ad = async (ad, fn) => { try { await fn(); await page.waitForTimeout(300); } catch (e) {
+      const d = await page.evaluate(() => ({ adim: ob.step, prov: ob.provider, metin: $("#onb").innerText.slice(0, 200), dugme: $("#obN") && { dis: $("#obN").disabled, t: $("#obN").textContent }, ust: (() => { const b = $("#obN"); if (!b) return ""; const r = b.getBoundingClientRect(); const e = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2); return e ? e.tagName + "." + e.className + "#" + e.id : "yok" })() }));
+      throw new Error(`${ad} adımında takıldı: ${JSON.stringify(d)} ${String(e.message).slice(0, 200)}`) } };
+    await ad("bilgiler", async () => { await page.fill("#ad", "Yeni"); await page.fill("#soyad", "Üye"); await page.click("#obN"); });
+    await ad("takma ad", async () => { await page.fill("#nk", "yeniuye"); await page.click("#obN"); });
+    await ad("doğum tarihi", () => page.click("#obN"));
+    await ad("cinsiyet", async () => { await page.click('[data-g="Erkek"]'); await page.click("#obN"); });
+    await ad("kurallar", async () => { await page.click("#ck"); await page.click("#obN"); });
+    await ad("onay", () => page.click("#cfY"));
     kaydet("Yeni üye kaydı tamamlayıp içeri girdi", await icerde(page));
     kaydet("Yeni üye akışında sayfa hatası yok", !page._hata.length, page._hata.join(" | "));
     await page.evaluate(() => KDB.signOut());
