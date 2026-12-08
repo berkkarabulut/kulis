@@ -45,10 +45,12 @@ jobs:
           # Google girişinde "kulistr.com" görünsün diye Firebase'in giriş yardımcı dosyaları kendi alan adımızda da durur
           # (kulistr.com/__/auth/handler). İçerikleri Firebase'den alınır; alınamazsa eskiler kalır, derleme durmaz.
           T=$(mktemp -d); B="https://kulis-1647d.firebaseapp.com/__"; OK=1
-          for f in handler iframe; do curl -fsSL --max-time 30 "$B/auth/$f" -o "$T/$f.html" || OK=0; done
-          for f in handler.js experiments.js iframe.js; do curl -fsSL --max-time 30 "$B/auth/$f" -o "$T/$f" || OK=0; done
-          curl -fsSL --max-time 30 "$B/firebase/init.json" -o "$T/init.json" || OK=0
-          if [ "$OK" = 1 ]; then mkdir -p __/auth __/firebase; cp "$T"/handler.html "$T"/iframe.html "$T"/handler.js "$T"/experiments.js "$T"/iframe.js __/auth/; cp "$T/init.json" __/firebase/init.json; ls -la __/auth; grep -o '<script[^>]*src="[^"]*"' __/auth/handler.html __/auth/iframe.html || true; else echo "UYARI: giriş yardımcı dosyaları alınamadı"; fi
+          al() { c=$(curl -sL --max-time 30 -o "$2" -w "%{http_code}" "$1"); echo "$1 -> $c"; [ "$c" = 200 ]; }
+          for f in handler iframe; do al "$B/auth/$f" "$T/$f.html" || OK=0; done
+          for f in handler.js iframe.js; do al "$B/auth/$f" "$T/$f" || OK=0; done
+          al "$B/auth/experiments.js" "$T/experiments.js" || rm -f "$T/experiments.js"
+          al "$B/firebase/init.json" "$T/init.json" || OK=0
+          if [ "$OK" = 1 ]; then mkdir -p __/auth __/firebase; cp "$T"/handler.html "$T"/iframe.html "$T"/handler.js "$T"/iframe.js __/auth/; [ -f "$T/experiments.js" ] && cp "$T/experiments.js" __/auth/; cp "$T/init.json" __/firebase/init.json; ls -la __/auth; grep -o '<script[^>]*src="[^"]*"' __/auth/handler.html __/auth/iframe.html || true; else echo "UYARI: giriş yardımcı dosyaları alınamadı"; fi
           git config user.name "kulis-derleyici"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A "$D/assets" "$D/sw.js" "$D/index.html" kulis-db.js beta/kulis-db.js 2>/dev/null || true
           git add -A "$D"; git add -A __ 2>/dev/null || true
