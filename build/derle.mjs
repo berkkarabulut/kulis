@@ -81,12 +81,15 @@ jsO = jsO + "\n" + yukleyici;
 const VER = createHash("sha256").update(cssO + jsO + dbO + Object.values(gecO).join("") + rd(`${S}/index.html`) + rd(`${S}/sw.js`)).digest("hex").slice(0, 10);
 rmSync(OUT, { recursive: true, force: true }); mkdirSync(`${OUT}/assets`, { recursive: true });
 for (const [k, t] of Object.entries(gecO)) writeFileSync(`${OUT}/${gecAd[k]}`, t);
-const APP = `assets/app.${VER}.js`, DB = `./assets/kulis-db.${VER}.js`;
-writeFileSync(`${OUT}/${APP}`, jsO); writeFileSync(`${OUT}/assets/kulis-db.${VER}.js`, dbO);
+// her dosyanın adı kendi içeriğinden gelir: değişmeyen dosya güncellemeden sonra da aynı adla kalır, telefondaki kopyası kullanılır
+const ozet = t => createHash("sha256").update(t).digest("hex").slice(0, 10);
+const APP = `assets/app.${ozet(jsO)}.js`, DB = `./assets/kulis-db.${ozet(dbO)}.js`;
+writeFileSync(`${OUT}/${APP}`, jsO); writeFileSync(`${OUT}/${DB.slice(2)}`, dbO);
+const VARLIK = [APP, DB.slice(2), ...Object.values(gecAd)];
 const html = rd(`${S}/index.html`).split("{{CSS}}").join(cssO).split("{{APP_JS}}").join(APP).split("{{DB_JS}}").join(DB).split("{{VER}}").join(VER);
 if (/\{\{[A-Z_]+\}\}/.test(html)) { console.error("❌ Şablonda doldurulmamış yer tutucu kaldı"); process.exit(1); }
 writeFileSync(`${OUT}/index.html`, html);
-writeFileSync(`${OUT}/sw.js`, rd(`${S}/sw.js`).split("{{VER}}").join(VER));
+writeFileSync(`${OUT}/sw.js`, rd(`${S}/sw.js`).split("{{VER}}").join(VER).split("{{VARLIK}}").join(JSON.stringify(VARLIK)));
 const kb = s => (Buffer.byteLength(s) / 1024).toFixed(1) + " KB";
 console.log(`✅ Derlendi (${MIN ? "sıkıştırılmış" : "sıkıştırmasız"}) sürüm ${VER}\n   index.html ${kb(html)} | app.js ${kb(jsO)} (ham ${kb(js)}) | kulis-db ${kb(dbO)} | stil ${kb(cssO)} (ham ${kb(css)})`);
 console.log("   geç parçalar:", Object.entries(gecO).map(([k, t]) => `${k} ${kb(t)} (köprü: ${kopru[k].join(", ") || "yok"})`).join(" | "));

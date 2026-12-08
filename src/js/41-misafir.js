@@ -18,17 +18,26 @@ function misafirBasla(){
   if(IN_WEBVIEW)msfSay("webview");
   // Instagram'dan tarayıcıya geçip gelen kişi: sayaç + kaldığı yerden üyelik ekranı
   try{const q=new URLSearchParams(location.search);if(q.get("tg")==="1"&&!IN_WEBVIEW){msfSay("tgGeldi");q.delete("tg");history.replaceState(null,"",location.pathname+(q.toString()?"?"+q:""));MSF.tgAc=true}}catch(e){}
+  // Hız: daha önce gelmiş misafir son gördüğü vitrini beklemeden görür, taze liste arkadan gelince yenilenir
+  let onbellek=null;try{const o=JSON.parse(localStorage.getItem("kulis_vitrin")||"null");if(o&&Array.isArray(o.list)&&o.list.length&&Date.now()-o.at<864e5)onbellek=o.list}catch(e){}
+  if(onbellek){msfVitrinKur(onbellek);if(MSF.on)render()}
   fetch(MSF_URL,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({data:{cid:cihazId()}})})
     .then(r=>r.ok?r.json():Promise.reject(new Error("durum "+r.status)))
     .then(j=>{
       const list=(j&&j.result&&j.result.list)||[];
       if(!list.length)throw new Error("bos");
-      R.mapped=list.slice(0,5).map(p=>{
-        if(!p.anon)putUser(p.k,p.a||{});
-        return {id:p.id,feat:0,anon:!!p.anon,ag:p.a&&p.a.g||null,u:p.anon?"anon":p.k,uid:p.anon?"anon":p.k,cat:p.cat,q:null,t:p.t,ts:p.ts,ago:agoOf(p.ts),r:p.r||{bende:0,saril:0,yok:0},cm:[],cmCount:p.cm||0,today:false}});
-      MSF.hazir=true;if(MSF.on)render();
+      try{localStorage.setItem("kulis_vitrin",JSON.stringify({at:Date.now(),list:list.slice(0,5)}))}catch(e){}
+      const ayni=onbellek&&JSON.stringify(onbellek.slice(0,5))===JSON.stringify(list.slice(0,5));
+      if(ayni||!MSF.on)return;
+      msfVitrinKur(list);if(!$("#msfDuvar"))render();
     })
-    .catch(()=>{if(!MSF.on)return;misafirBitir();startOnb()});
+    .catch(()=>{if(!MSF.on||MSF.hazir)return;misafirBitir();startOnb()});
+}
+function msfVitrinKur(list){
+  R.mapped=list.slice(0,5).map(p=>{
+    if(!p.anon)putUser(p.k,p.a||{});
+    return {id:p.id,feat:0,anon:!!p.anon,ag:p.a&&p.a.g||null,u:p.anon?"anon":p.k,uid:p.anon?"anon":p.k,cat:p.cat,q:null,t:p.t,ts:p.ts,ago:agoOf(p.ts),r:p.r||{bende:0,saril:0,yok:0},cm:[],cmCount:p.cm||0,today:false}});
+  MSF.hazir=true;
 }
 function misafirBitir(){
   if(!MSF.on)return;MSF.on=false;

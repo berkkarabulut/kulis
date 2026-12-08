@@ -712,9 +712,17 @@ const sayTekil = async (alan, cid) => {
   const g = gunId();
   try { await db.doc(`istatistik/${g}/tekil/${alan}_${cid}`).create({ ts: Date.now() }); await db.doc(`istatistik/${g}`).set({ [alan + "_t"]: FV.increment(1) }, { merge: true }); } catch (e) { /* zaten sayılmış */ }
 };
-exports.misafirAkis = onCall({ enforceAppCheck: false, maxInstances: 5 }, async (req) => {
-  say("misafir"); await sayTekil("misafir", req.data && req.data.cid);
-  if (Date.now() - VITRIN.at < 5 * 60e3 && VITRIN.list.length) return { list: VITRIN.list };
+// Hız: sayaçlar ile liste aynı anda hazırlanır (sıra beklemez). Yeni açılan (soğuk) sunucu 150 itirafı baştan
+// taramak yerine son hazırlanan vitrini onbellek/vitrin belgesinden tek okumada alır.
+const VITRIN_SURE = 5 * 60e3;
+async function vitrinHazirla() {
+  if (Date.now() - VITRIN.at < VITRIN_SURE && VITRIN.list.length) return VITRIN.list;
+  const ref = db.doc("onbellek/vitrin");
+  const kayit = await ref.get().catch(() => null);
+  if (kayit && kayit.exists && Date.now() - (kayit.get("at") || 0) < VITRIN_SURE && Array.isArray(kayit.get("list")) && kayit.get("list").length) {
+    VITRIN = { at: kayit.get("at"), list: kayit.get("list") };
+    return VITRIN.list;
+  }
   const s = await db.collection("posts").orderBy("ts", "desc").limit(150).get();
   const sum = r => Object.values(r || {}).reduce((a, b) => a + (+b || 0), 0);
   const list = s.docs.map(d => ({ id: d.id, ...d.data() }))
@@ -731,6 +739,11 @@ exports.misafirAkis = onCall({ enforceAppCheck: false, maxInstances: 5 }, async 
       };
     });
   VITRIN = { at: Date.now(), list };
+  await ref.set({ at: VITRIN.at, list }).catch(() => {});
+  return list;
+}
+exports.misafirAkis = onCall({ enforceAppCheck: false, maxInstances: 5 }, async (req) => {
+  const [list] = await Promise.all([vitrinHazirla(), say("misafir"), sayTekil("misafir", req.data && req.data.cid)]);
   return { list };
 });
 
