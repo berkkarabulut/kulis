@@ -24,7 +24,7 @@
 .qc-tek .btn.sm{flex:none;min-height:44px}
 .qc-tek-see{background:none;border:0;padding:0;margin:0;font:inherit;font-size:12px;font-weight:600;color:inherit;text-decoration:underline;text-underline-offset:2px;cursor:pointer;min-height:24px}
 /* üst bar: telefonda Ayarlar dişlisi üstten kalktı (Profilim → Ayarlar'da duruyor), yer burca kaldı */
-@media (max-width:600px){#topAyar{display:none}}
+#topAyar{display:none}
 .burc-btn{color:var(--nar);border-color:rgba(var(--nar-rgb),.45);background:radial-gradient(circle at 50% 35%,rgba(var(--nar-rgb),.16),rgba(var(--nar-rgb),.04))}
 .burc-btn:hover{background:rgba(var(--nar-rgb),.18)}
 .burc-btn .burc-g{font-size:20px}
