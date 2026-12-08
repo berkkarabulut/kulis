@@ -827,6 +827,28 @@ const sayTekil = async (alan, cid) => {
   const g = gunId();
   try { await db.doc(`istatistik/${g}/tekil/${alan}_${cid}`).create({ ts: Date.now() }); await db.doc(`istatistik/${g}`).set({ [alan + "_t"]: FV.increment(1) }, { merge: true }); } catch (e) { /* zaten sayılmış */ }
 };
+// ---------------- Şehir sayacı ----------------
+// Her cihaz günde bir kez çağırır. IP adresinden yaklaşık il bulunur ve sadece il bazında toplam artırılır;
+// IP hiçbir yere yazılmaz (gizlilik metninde yazdığı gibi). IP-şehir veritabanı (geoip-lite) ilk çağrıda yüklenir.
+let GEOIP = null;
+exports.sehirSay = onCall({ enforceAppCheck: false, maxInstances: 3, memory: "512MiB" }, async (req) => {
+  const cid = req.data && req.data.cid;
+  if (typeof cid !== "string" || !/^[a-z0-9]{8,32}$/.test(cid)) return { ok: true };
+  const g = gunId();
+  try { await db.doc(`istatistik/${g}/tekil/sehir_${cid}`).create({ ts: Date.now() }); } catch (e) { return { ok: true }; }
+  let il = "Bilinmiyor";
+  try {
+    const h = req.rawRequest && req.rawRequest.headers || {};
+    const ip = String(h["x-forwarded-for"] || "").split(",")[0].trim() || (req.rawRequest && req.rawRequest.ip) || "";
+    if (!GEOIP) GEOIP = require("geoip-lite");
+    const l = ip ? GEOIP.lookup(ip) : null;
+    if (l) il = l.country === "TR" ? (l.city || "Türkiye (il bilinmiyor)") : "Yurt dışı";
+  } catch (e) { logger.warn("sehir-hata", { err: String(e && e.message || e).slice(0, 120) }); }
+  il = String(il).replace(/[.\/~*\[\]`]/g, "").slice(0, 40) || "Bilinmiyor";
+  await db.doc(`istatistik/${g}`).set({ sehir: { [il]: FV.increment(1) } }, { merge: true }).catch(() => {});
+  return { ok: true };
+});
+
 // Hız: sayaçlar ile liste aynı anda hazırlanır (sıra beklemez). Yeni açılan (soğuk) sunucu 150 itirafı baştan
 // taramak yerine son hazırlanan vitrini onbellek/vitrin belgesinden tek okumada alır.
 const VITRIN_SURE = 5 * 60e3;

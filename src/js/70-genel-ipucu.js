@@ -56,3 +56,19 @@ function gipGoster(){
   b.querySelector(".gip-git").onclick=()=>{track("ipucu_git",{k:ip.k});kapat();try{ip.git()}catch(e){}};
 }
 setInterval(()=>{try{gipGoster()}catch(e){}},5000);
+
+/* ============ ŞEHİR SAYACI (8 Aralık 2026) ============
+   Her cihaz günde bir kez sunucuya "buradayım" der; sunucu IP'den ili bulup sadece il toplamını artırır (IP saklanmaz).
+   Çerez gerektirmez, misafir ve üye herkes sayılır. Beta'da çalışmaz. */
+(function(){
+  try{
+    if(!REMOTE||/^\/beta/.test(location.pathname))return;
+    const gun=Math.floor((Date.now()+3*36e5)/864e5);
+    if(localStorage.getItem("kulis_sehir_gun")===String(gun))return;
+    setTimeout(()=>{try{
+      const cid=typeof cihazId==="function"?cihazId():"";if(!cid)return;
+      fetch("https://europe-west1-kulis-1647d.cloudfunctions.net/sehirSay",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({data:{cid}}),keepalive:true})
+        .then(r=>{if(r.ok)localStorage.setItem("kulis_sehir_gun",String(gun))}).catch(()=>{});
+    }catch(e){}},5000);
+  }catch(e){}
+})();
