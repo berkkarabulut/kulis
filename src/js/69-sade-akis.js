@@ -52,17 +52,9 @@ qCard=function(){
   return `<div class="qc qc-tek${ks?" qc-canli":""}"><div class="qc-tek-m"><small>${ks?`<span class="ks-nokta"></span>Kulis Saati · herkes burada`:"Günün sorusu"}${n?` · <button class="qc-see qc-tek-see" data-cat="soru">${n} cevabı gör</button>`:""}</small><b>${esc(q.t)}</b></div><button class="btn sm" id="qcGo">Cevapla</button></div>`;
 };
 
-// "Kulis'e hoş geldin" listesi: varsayılan tek satır (ilerleme halkası + sıradaki adım + Yap); dokununca liste açılır
-let ILK_ACIK=false;
-function ilkDaralt(){
-  const ik=$("#ilkKart");if(!ik||ik.querySelector(".ilk-dar"))return;
-  const adimlar=[...ik.querySelectorAll(".ilk-adim")],ok=adimlar.filter(b=>b.classList.contains("ok")).length,top=adimlar.length||3;
-  const sira=ik.querySelector(".ilk-adim.sira"),ad=sira?(sira.querySelector(".ilk-m b")||{}).textContent||"":"";
-  const row=document.createElement("div");row.className="ilk-dar";
-  row.innerHTML=`<button class="ilk-dar-ac" type="button" aria-expanded="${ILK_ACIK}" aria-controls="ilkKart"><span class="ilk-halka" style="--p:${Math.round(ok*100/top)}%" aria-hidden="true"><span>${ok}/${top}</span></span><span class="ilk-dar-m"><small>Kulis'e hoş geldin</small><b>${ad?"Sıradaki: "+esc(ad):"Neredeyse bitti"}</b></span></button>${sira?`<button class="btn sm ilk-dar-yap" type="button">Yap</button>`:""}<button class="ilk-x ilk-dar-x" type="button" aria-label="Listeyi kapat">${IC.close}</button>`;
-  ik.prepend(row);ik.classList.toggle("ilk-kapali",!ILK_ACIK);
-  row.querySelector(".ilk-dar-ac").onclick=()=>{ILK_ACIK=!ILK_ACIK;ik.classList.toggle("ilk-kapali",!ILK_ACIK);row.querySelector(".ilk-dar-ac").setAttribute("aria-expanded",ILK_ACIK);track(ILK_ACIK?"ilk_ac":"ilk_dar")};
-  const y=row.querySelector(".ilk-dar-yap");if(y&&sira)y.onclick=()=>sira.click();
-  row.querySelector(".ilk-dar-x").onclick=()=>{const x=$("#ilkKapat");if(x)x.click()};
-}
-{const vAkisIlkDar=vAkis;vAkis=function(){vAkisIlkDar();try{ilkDaralt()}catch(e){}}}
+// "Kulis'e hoş geldin" listesi akışta gösterilmez (Berk istemedi, 8 Aralık). İlk adım sayaçları yönetici hunisi için saymaya devam eder.
+ilkKart=function(){
+  if(!state.me||(typeof MSF!=="undefined"&&MSF.on))return;
+  try{ilkDurum()}catch(e){}
+  const k=$("#ilkKart");if(k)k.remove();
+};
