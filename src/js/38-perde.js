@@ -80,6 +80,7 @@ function remoteStartListeners(){
   KDB.listenLikesToMe(list=>{LIKED_ME.clear();list.forEach(l=>LIKED_ME.add(l.from));BEGENENLER=list.map(l=>({from:l.from,pid:l.pid||null,ts:l.ts&&l.ts.toMillis?l.ts.toMillis():(+l.ts||0)}));if(state.tab==="kesfet"&&sw.mode==="eslesme")vEsles()});
   KDB.listenChats(list=>{
     const me=R.uid,seen=LS("kulis_seen",{});const chats=[],reqs=[];
+    try{if(typeof mesajSesiKontrol==="function")mesajSesiKontrol(list,me,openIdx>=0&&state.chats[openIdx]?state.chats[openIdx].id:null)}catch(e){}
     list.sort((a,b)=>(b.lastAt||0)-(a.lastAt||0)).forEach(c=>{
       const other=c.members.find(x=>x!==me)||c.members[0];
       const o=R.chats[c.id]||(R.chats[c.id]={id:c.id,u:other,msgs:[]});

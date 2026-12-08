@@ -92,7 +92,8 @@
   "68-otomatik-yenile.js",
   "69-sade-akis.js",
   "70-genel-ipucu.js",
-  "71-profil-duzen.js"
+  "71-profil-duzen.js",
+  "72-mesaj-sesi.js"
  ],
  "gec": {
   "admin": [
