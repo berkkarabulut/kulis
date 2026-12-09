@@ -1,7 +1,7 @@
 // Kulis derleyici: src/ altındaki parçaları birleştirir, kontrol eder, sıkıştırır, dist/ klasörüne yazar.
 // Kullanım: node build/derle.mjs [--out dist] [--min]
 // --min: esbuild varsa kodu sıkıştırır (CI'da kurulu). Yoksa sıkıştırmadan derler.
-import { readFileSync, writeFileSync, mkdirSync, rmSync, existsSync } from "node:fs";
+import { readFileSync, writeFileSync, mkdirSync, rmSync, existsSync, readdirSync } from "node:fs";
 import { createHash } from "node:crypto";
 import vm from "node:vm";
 const arg = k => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : null; };
@@ -78,9 +78,15 @@ var __GEC=${JSON.stringify(gecAd)},__gecP={},__ilk={};
 function __yukle(k){return __gecP[k]||(__gecP[k]=new Promise(function(ok,no){var s=document.createElement("script");s.src=__GEC[k];s.async=true;s.onload=ok;s.onerror=function(){delete __gecP[k];no(new Error("parça yüklenemedi"))};document.head.appendChild(s)}))}
 ` + Object.entries(kopru).flatMap(([k, ns]) => ns.map(n => `function ${n}(){var a=arguments,t=this;return __yukle(${JSON.stringify(k)}).then(function(){if(window.${n}===__ilk.${n})throw new Error("${n} yüklenmedi");return window.${n}.apply(t,a)}).catch(function(e){console.error(e);try{toast("Bağlantı sorunu, tekrar dene.")}catch(x){}})}\n__ilk.${n}=${n};`)).join("\n");
 jsO = jsO + "\n" + yukleyici;
-const VER = createHash("sha256").update(cssO + jsO + dbO + Object.values(gecO).join("") + rd(`${S}/index.html`) + rd(`${S}/sw.js`)).digest("hex").slice(0, 10);
+// ses dosyaları (src/ses/*.mp3): adı içeriğinden gelir, assets/ altına kopyalanır; kod SES_DOSYA["mesaj"] gibi bulur
+const sesler = existsSync(`${S}/ses`) ? readdirSync(`${S}/ses`).filter(f => /\.mp3$/.test(f)).sort() : [];
+const sesBuf = Object.fromEntries(sesler.map(f => [f.replace(/\.mp3$/, ""), readFileSync(`${S}/ses/${f}`)]));
+const sesAd = Object.fromEntries(Object.entries(sesBuf).map(([k, b]) => [k, `assets/ses-${k}.${createHash("sha256").update(b).digest("hex").slice(0, 10)}.mp3`]));
+jsO = `var SES_DOSYA=${JSON.stringify(sesAd)};\n` + jsO;
+const VER = createHash("sha256").update(cssO + jsO + dbO + Object.values(gecO).join("") + rd(`${S}/index.html`) + rd(`${S}/sw.js`) + JSON.stringify(sesAd)).digest("hex").slice(0, 10);
 rmSync(OUT, { recursive: true, force: true }); mkdirSync(`${OUT}/assets`, { recursive: true });
 for (const [k, t] of Object.entries(gecO)) writeFileSync(`${OUT}/${gecAd[k]}`, t);
+for (const [k, b] of Object.entries(sesBuf)) writeFileSync(`${OUT}/${sesAd[k]}`, b);
 // her dosyanın adı kendi içeriğinden gelir: değişmeyen dosya güncellemeden sonra da aynı adla kalır, telefondaki kopyası kullanılır
 const ozet = t => createHash("sha256").update(t).digest("hex").slice(0, 10);
 const APP = `assets/app.${ozet(jsO)}.js`, DB = `./assets/kulis-db.${ozet(dbO)}.js`;

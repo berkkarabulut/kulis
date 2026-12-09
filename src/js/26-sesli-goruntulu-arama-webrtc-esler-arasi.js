@@ -54,13 +54,18 @@ async function flipCam(){
     const snd=k.pc.getSenders().find(x=>x.track&&x.track.kind==="video");if(snd)await snd.replaceTrack(nt);
     k.local.getVideoTracks().forEach(t=>{t.stop();k.local.removeTrack(t)});k.local.addTrack(nt);callDraw()}catch(e){toast("Kamera çevrilemedi")}
 }
-// zil sesi (dosya indirmeden, tarayıcının kendi ses motoruyla)
+// zil sesi: Kulis'in kendi zil dosyası, inene kadar tarayıcının ürettiği bip
 function ringStart(out){
   ringStop();try{const C=window.AudioContext||window.webkitAudioContext;const ctx=new C();CALL.ctx=ctx;
     const beep=()=>{const o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=out?425:660;g.gain.value=0;o.connect(g);g.connect(ctx.destination);const t=ctx.currentTime;
       g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(out?.08:.18,t+.05);g.gain.setValueAtTime(out?.08:.18,t+(out?1:.4));g.gain.linearRampToValueAtTime(0,t+(out?1.05:.45));
       if(!out){g.gain.linearRampToValueAtTime(.18,t+.6);g.gain.setValueAtTime(.18,t+.95);g.gain.linearRampToValueAtTime(0,t+1)}o.start(t);o.stop(t+1.1)};
-    beep();CALL.ringIv=setInterval(beep,out?4000:2500)}catch(e){}
+    // Kulis zil sesi (gelen: src/ses/gelen.mp3, giden: giden.mp3). Dosya gelene kadar eski bip çalar.
+    const ad=out?"giden":"gelen",aralik=out?4000:3200;let dosya=false;
+    const cal=()=>{if(CALL.ctx!==ctx)return;if(dosya){try{const s=ctx.createBufferSource(),g=ctx.createGain();s.buffer=dosya;g.gain.value=out?.7:1;s.connect(g);g.connect(ctx.destination);s.start()}catch(e){beep()}}else beep()};
+    cal();CALL.ringIv=setInterval(cal,out?4000:2500);
+    if(typeof sesBuffer==="function")sesBuffer(ctx,ad).then(b=>{if(CALL.ctx!==ctx)return;dosya=b;clearInterval(CALL.ringIv);CALL.ringIv=setInterval(cal,aralik)}).catch(()=>{});
+  }catch(e){}
   if(!out&&navigator.vibrate)try{navigator.vibrate([400,300,400,300,400])}catch(e){}
 }
 function ringStop(){clearInterval(CALL.ringIv);CALL.ringIv=null;if(CALL.ctx){CALL.ctx.close().catch(()=>{});CALL.ctx=null}if(navigator.vibrate)try{navigator.vibrate(0)}catch(e){}}
