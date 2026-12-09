@@ -16,10 +16,15 @@ function perdeState(uid){const p=perdeOf(uid);if(!p)return "yok";if(p.status==="
 function setReal(uid,d){R.real[uid]=d;const u=U[uid];if(u){u.realAv=d?d.av||null:null;u.realBn=d?d.banner||null:null}}
 function loadReal(uid,anim){KDB.perdeFoto(uid).then(d=>{setReal(uid,d);if(anim)playPerde(uid);else{render();if(openIdx>=0)drawChat()}}).catch(()=>{if(anim)playPerde(uid)})}
 function onPerde(list){
-  const seen=LS("kulis_perde_seen",[]),now={},first=!R.perdeReady;R.perdeReady=true;
+  // görülen perde açılışları: {perdeId: açılış zamanı}. Zaman birebir eşleşmez (kabul eden telefonda önce kendi saati,
+  // sonra sunucu saati gelir), o yüzden 10 dakikalık farka kadar "aynı açılış" sayılır: siteye tekrar girince animasyon oynamaz.
+  let seen=LS("kulis_perde_seen",{});if(!seen||Array.isArray(seen)){const es=Array.isArray(seen)?seen:[];seen={};es.forEach(k=>{const i=String(k).lastIndexOf(":");if(i>0)seen[k.slice(0,i)]=+k.slice(i+1)||0})}
+  const now={},first=!R.perdeReady;R.perdeReady=true;
   list.forEach(p=>{const o=p.members.find(x=>x!==R.uid);if(!o)return;now[o]=p;const prev=R.perde[o];
-    if(p.status==="acik"&&(!prev||prev.status!=="acik")){const key=p.id+":"+p.ts;const anim=!seen.includes(key)&&(!first||Date.now()-p.ts<36e5);
-      if(anim){seen.push(key);LSset("kulis_perde_seen",seen.slice(-200))}loadReal(o,anim)}
+    if(p.status==="acik"&&(!prev||prev.status!=="acik")){const gor=seen[p.id]!=null&&Math.abs(seen[p.id]-p.ts)<6e5;
+      const anim=!gor&&(!first||Date.now()-p.ts<36e5);
+      if(!gor){seen[p.id]=p.ts;const ks=Object.keys(seen);if(ks.length>200)ks.sort((a,b)=>seen[a]-seen[b]).slice(0,ks.length-200).forEach(k=>delete seen[k]);LSset("kulis_perde_seen",seen)}
+      loadReal(o,anim)}
     if(p.status==="istek"&&p.by!==R.uid&&!first&&(!prev||prev.status!==p.status))toast(`${(U[o]&&U[o].n)||"Biri"} seninle perdeyi açmak istiyor 🎭`)});
   Object.keys(R.perde).forEach(o=>{if(!now[o]&&R.perde[o].status==="acik"){setReal(o,null)}});
   R.perde=now;render();if(openIdx>=0)drawChat();
@@ -125,6 +130,8 @@ function remoteEnterApp(pub,priv){
   if(KDB.logAccess)KDB.logAccess("giris");
   try{const cq=new URLSearchParams(location.search).get("call");if(cq&&KDB.getCall){history.replaceState(null,"",location.pathname);KDB.getCall(cq).then(d=>{if(d&&d.status==="ring"&&d.to===R.uid)showIncoming(d)}).catch(()=>{})}}catch(e){}
   if(KDB.pushSupported)KDB.pushSupported().then(ok=>{R.pushOk=ok;if(ok&&LS("kulis_push_on",false))KDB.refreshPush();if(state.tab==="ben")render()});
+  // uygulamaya geri dönünce de (en fazla 20 dakikada bir) bildirim kaydını tazele: telefon kaydı düşürdüyse yenisi alınır
+  if(!R.pushTazeOk){R.pushTazeOk=true;let son=Date.now();document.addEventListener("visibilitychange",()=>{if(document.visibilityState!=="visible"||Date.now()-son<12e5)return;son=Date.now();if(R.pushOk&&LS("kulis_push_on",false)&&KDB.refreshPush)KDB.refreshPush()})}
   // son görülmesini gizleyen kişi "buradayım" sinyali göndermez; ayarlar yüklensin diye ilk sinyal birkaç saniye bekler
   const tch=()=>{if(KDB.touch&&R.settingsOk&&(R.settings||{}).songor!==false)KDB.touch()};setTimeout(tch,4000);if(!R.hb){R.hb=setInterval(()=>{if(!document.hidden)tch()},120e3);document.addEventListener("visibilitychange",()=>{if(!document.hidden)tch()})}
 }

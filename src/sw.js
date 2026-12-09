@@ -51,9 +51,19 @@ self.addEventListener("push", e => {
   try { p = e.data ? e.data.json() : {}; } catch (err) { p = { data: { body: e.data && e.data.text() } }; }
   const d = p.data || p.notification || {};
   e.waitUntil((async () => {
-    // site açık ve ekrandaysa bildirim gösterme (site kendi içinde gösteriyor)
+    // Site açık ve ekrandaysa site kendi içinde gösteriyor. Ama bildirimi HİÇ göstermemek olmaz: iPhone (ve Chrome)
+    // gösterilmeyen her bildirimi "sessiz" sayar, birkaç kez olunca o telefonun bildirim kaydını sessizce iptal eder
+    // ve kişiye bir daha hiçbir bildirim gitmez. O yüzden sessiz bir bildirim gösterilip hemen kapatılır.
     const wins = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
-    if (wins.some(w => w.visibilityState === "visible")) return;
+    if (wins.some(w => w.visibilityState === "visible")) {
+      const tag = "kulis-acik";
+      try {
+        await self.registration.showNotification(d.title || "Kulis", { body: d.body || "", icon: "icons/icon-192.png", badge: "icons/bildirim-rozet.png", tag, silent: true, renotify: false, data: { link: d.link || "./" } });
+        await new Promise(r => setTimeout(r, 120));
+        (await self.registration.getNotifications({ tag })).forEach(n => n.close());
+      } catch (err) {}
+      return;
+    }
     await self.registration.showNotification(d.title || "Kulis", {
       body: d.body || "", icon: "icons/icon-192.png", badge: "icons/bildirim-rozet.png",
       tag: d.tag || "kulis", renotify: true, data: { link: d.link || "./" },
