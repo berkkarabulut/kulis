@@ -63,7 +63,30 @@ function newPC(side){
   return pc;
 }
 async function getMedia(type){
-  return navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true},video:type==="video"?{facingMode:"user",width:{ideal:720},height:{ideal:1280}}:false});
+  try{return await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true},video:type==="video"?{facingMode:"user",width:{ideal:720},height:{ideal:1280}}:false})}
+  catch(e){
+    // izin reddi dışındaki hatalarda (kısıt, donanım) en basit ayarla bir kez daha dene
+    if(e&&(e.name==="NotAllowedError"||e.name==="SecurityError"))throw e;
+    return navigator.mediaDevices.getUserMedia({audio:true,video:type==="video"});
+  }
+}
+// Kamera/mikrofon açılamazsa: sebebe ve cihaza göre ne yapılacağını söyle, hatayı yönetici paneline kaydet
+function medyaHata(e,type){
+  const ad=(e&&e.name)||"Hata",vid=type==="video",ne=vid?"kamera ve mikrofon":"mikrofon";
+  try{reportError("arama "+type+": "+ad+" "+((e&&e.message)||"").slice(0,80),"arama")}catch(x){}
+  const ios=/iPhone|iPad|iPod/.test(navigator.userAgent),pwa=!!(navigator.standalone||matchMedia("(display-mode: standalone)").matches);
+  const app=(typeof IS_CAP!=="undefined"&&IS_CAP)||/src=cap/.test(location.search)||!!window.Capacitor||(typeof IN_APP!=="undefined"&&IN_APP);
+  let b,d;
+  if(typeof IN_WEBVIEW!=="undefined"&&IN_WEBVIEW){b=`${esc(WV_APP)} içinde arama çalışmıyor`;d=`${esc(WV_APP)}'ın kendi tarayıcısı ${ne} kullanımına izin vermiyor. Kulis'i ${ios?"Safari":"Chrome"}'da açıp oradan ara.`}
+  else if(ad==="NotAllowedError"||ad==="SecurityError"){b=`${vid?"Kamera ve mikrofon":"Mikrofon"} izni kapalı`;
+    d=app?`Telefonunun <b>Ayarlar → Uygulamalar → Kulis → İzinler</b> bölümünde <b>Mikrofon</b>${vid?" ve <b>Kamera</b>":""} için <b>İzin ver</b>'i seç, sonra Kulis'i kapatıp yeniden aç.`
+     :ios?`iPhone'unda <b>Ayarlar → Safari → ${vid?"Kamera ve Mikrofon":"Mikrofon"}</b> bölümünü <b>Sor</b> ya da <b>İzin Ver</b> yap. ${pwa?"Sonra ana ekrandaki Kulis'i tamamen kapatıp (yukarı kaydırarak) yeniden aç.":"Sonra sayfayı yenile."} Arama başlarken çıkan izin sorusuna <b>İzin Ver</b> de.`
+     :`Adres çubuğundaki <b>kilit simgesine</b> dokun → <b>İzinler</b> → ${vid?"<b>Kamera</b> ve ":""}<b>Mikrofon</b> → <b>İzin ver</b>. Sonra sayfayı yenile.`}
+  else if(ad==="NotReadableError"||ad==="AbortError"){b=`${vid?"Kamera ya da mikrofon":"Mikrofon"} meşgul`;d=`Başka bir uygulama (WhatsApp, Instagram araması, kamera vb.) ${ne} kullanıyor olabilir. Onu kapatıp tekrar dene.`}
+  else if(ad==="NotFoundError"||ad==="OverconstrainedError"){b=`${vid?"Kamera ya da mikrofon":"Mikrofon"} bulunamadı`;d=`Cihazında ${ne} bulunamadı.${vid?" Sesli aramayı deneyebilirsin.":""}`}
+  else{b="Arama başlatılamadı";d=`${vid?"Kamera ve mikrofon":"Mikrofon"} açılamadı. Kulis'i kapatıp yeniden açmayı dene.`}
+  openSheet(`<h2>${b}</h2><p class="muted" style="font-size:15px;line-height:1.5;margin:10px 0 14px">${d}</p>
+    <button class="btn wide" onclick="closeSheet()">Tamam</button><p class="hint" style="text-align:center;margin-top:10px">Hata kodu: ${esc(ad)}</p>`);
 }
 async function startCallRemote(kind,c){
   const type=kind==="video"?"video":"voice";
@@ -74,7 +97,7 @@ async function startCallRemote(kind,c){
   CALL.busy=true;
   const st=await KDB.getSettings(c.u);
   if(st[type==="video"?"callVideo":"callVoice"]===false){CALL.busy=false;toast(`${(U[c.u]||{}).n||"Bu kişi"} ${type==="video"?"görüntülü":"sesli"} aramaları kapatmış`);return}
-  try{CALL.local=await getMedia(type)}catch(e){CALL.busy=false;toast(type==="video"?"Kamera ve mikrofon izni gerekli":"Mikrofon izni gerekli");return}
+  try{CALL.local=await getMedia(type)}catch(e){CALL.busy=false;medyaHata(e,type);return}
   Object.assign(CALL,{peer:c.u,type,role:"out",phase:"ring",chat:c,mute:false,camOff:false,facing:"user"});
   callDraw();ringStart(true);
   try{
@@ -106,7 +129,7 @@ function showIncoming(d){
 }
 async function acceptCall(){
   const k=CALL;if(!k.id)return;ringStop();
-  try{k.local=await getMedia(k.type)}catch(e){toast(k.type==="video"?"Kamera ve mikrofon izni gerekli":"Mikrofon izni gerekli");KDB.callUpdate(k.id,{status:"decline"}).catch(()=>{});callCleanup();return}
+  try{k.local=await getMedia(k.type)}catch(e){medyaHata(e,k.type);KDB.callUpdate(k.id,{status:"decline"}).catch(()=>{});callCleanup();return}
   k.phase="connecting";callDraw();
   try{
     await turnBekle(k.peer);
