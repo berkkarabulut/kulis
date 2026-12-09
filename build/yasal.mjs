@@ -5,7 +5,7 @@
 import { readFileSync, writeFileSync } from "node:fs";
 
 const L = JSON.parse(readFileSync("build/yasal-metinler.json", "utf8"));
-const MAIL = "mberkarabulut@gmail.com";
+const MAIL = "kulistrinfo@gmail.com";
 const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#x27;");
 const NAV = [["kosullar.html", "Kullanım Koşulları"], ["gizlilik.html", "KVKK ve gizlilik"], ["kurallar.html", "Topluluk Kuralları"]];
 

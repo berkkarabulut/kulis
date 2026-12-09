@@ -2,9 +2,9 @@
 
 **Aramızda.** Takma adla itiraf paylaşılan, burç rozetli profillerle eşleşilip sohbet edilen uygulamanın prototipi.
 
-Sahibi: Mehmet Berk KARABULUT
+Sahibi: KulisTR
 
-Canlı: https://berkkarabulut.github.io/kulis/
+Canlı: https://kulistr.com/
 
 ## Neler var
 

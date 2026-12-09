@@ -148,7 +148,7 @@ function remoteLoading(on){
   if(!on&&el)el.remove();
 }
 function showBanned(b){remoteLoading(false);const g=document.createElement("div");g.className="cf-scrim";g.setAttribute("role","alertdialog");
-  g.innerHTML=`<div class="cf"><h2>Hesabın kapatıldı</h2><p class="muted" style="font-size:14px;margin:8px 0 14px">Hesabın Kulis Topluluk Kuralları'na aykırılık nedeniyle kapatıldı${b&&b.reason?` (${esc(b.reason)})`:""}. Bir hata olduğunu düşünüyorsan mberkarabulut@gmail.com adresine yazabilirsin.</p><button class="btn wide" id="banOk">Tamam</button></div>`;
+  g.innerHTML=`<div class="cf"><h2>Hesabın kapatıldı</h2><p class="muted" style="font-size:14px;margin:8px 0 14px">Hesabın Kulis Topluluk Kuralları'na aykırılık nedeniyle kapatıldı${b&&b.reason?` (${esc(b.reason)})`:""}. Bir hata olduğunu düşünüyorsan ${CONTACT_EMAIL} adresine yazabilirsin.</p><button class="btn wide" id="banOk">Tamam</button></div>`;
   document.body.appendChild(g);$("#banOk").onclick=()=>{g.remove();location.reload()}}
 // Benim tepkilerim sunucudan: tepki (Sarıl / Bende de / Yok artık) sunucuya kaydediliyordu ama hangisine benim bastığım
 // sadece bu cihazda tutuluyordu; tekrar girişte ya da başka cihazda düğme seçili görünmüyordu. Her itiraf için oturumda bir kez okunur.
