@@ -62,7 +62,14 @@ function newPC(side){
   k.local.getTracks().forEach(t=>pc.addTrack(t,k.local));
   return pc;
 }
+// iPhone: mesaj sesi ses oturumunu "ambient" yapıyor; bu modda iOS mikrofonu açmıyor (InvalidStateError).
+// Aramadan önce oturumu "kayıt + çalma" moduna al, mesaj sesi motorunu dondur; arama bitince geri bırak.
+async function sesOturumuArama(on){
+  try{if(navigator.audioSession)navigator.audioSession.type=on?"play-and-record":"ambient"}catch(e){}
+  try{if(typeof SES_CTX!=="undefined"&&SES_CTX){if(on&&SES_CTX.state==="running")await SES_CTX.suspend();else if(!on&&SES_CTX.state==="suspended")SES_CTX.resume().catch(()=>{})}}catch(e){}
+}
 async function getMedia(type){
+  if(CALL.ctx)ringStop();await sesOturumuArama(true);
   try{return await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true},video:type==="video"?{facingMode:"user",width:{ideal:720},height:{ideal:1280}}:false})}
   catch(e){
     // izin reddi dışındaki hatalarda (kısıt, donanım) en basit ayarla bir kez daha dene
@@ -141,7 +148,7 @@ async function acceptCall(){
   }catch(e){toast("Aramaya bağlanılamadı");callCleanup()}
 }
 function hangUp(){if(CALL.id)KDB.callUpdate(CALL.id,{status:"end"}).catch(()=>{});callCleanup()}
-function callCleanup(why){
+function callCleanup(why){sesOturumuArama(false);
   const k=CALL;if(!k.id&&!k.busy&&!k.pc)return;
   const wasLive=k.phase==="live",sec=k.sec||0,out=k.role==="out",type=k.type,chat=k.chat;
   ringStop();clearTimeout(k.ringT);clearTimeout(k.dcT);clearInterval(k.iv);
