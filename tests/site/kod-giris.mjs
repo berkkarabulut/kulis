@@ -40,6 +40,9 @@ const GUID = "googleUye00000000000000000001";
   if (!r.ok) throw new Error("hesap açılamadı: " + await r.text());
   await yaz("users/" + GUID, { n: "eskiuye", c: "#FF8A65", s: "yengec", g: "Kadın", age: "25-29", bio: "", createdAt: new Date(), lastSeen: new Date() });
   await yaz(`users/${GUID}/private/info`, { ad: "Eski", soyad: "Üye", email: "eskiuye@gmail.com", b: { d: 1, m: 7, y: 1998 }, provider: "google" });
+  // eski üye güncel yasal metinleri onaylamış sayılır (yoksa "Sözleşmelerimizi güncelledik" ekranı çıkar)
+  const YASAL = JSON.parse(fs.readFileSync(new URL("../../build/yasal-metinler.json", import.meta.url), "utf8")).surum;
+  await yaz(`users/${GUID}/private/onay_${YASAL}`, { surum: YASAL, ts: new Date(), yol: "kayit" });
   await yaz("nicks/eskiuye", { uid: GUID });
 }
 

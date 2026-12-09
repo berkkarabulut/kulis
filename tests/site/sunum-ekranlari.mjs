@@ -71,6 +71,8 @@ for (const [k, u] of Object.entries(K)) {
 const { uid: _u, ...benPub } = ben;
 await yaz("users/" + ben.uid, { ...benPub, createdAt: once(60 * 24 * 20), lastSeen: once(0) });
 await yaz(`users/${ben.uid}/private/info`, { ad: "Demo", soyad: "İzleyici", email: "izleyici@demo.kulis.test", b: { d: 3, m: 2, y: 1999 }, provider: "google" });
+{ const YASAL = JSON.parse(fs.readFileSync(new URL("../../build/yasal-metinler.json", import.meta.url), "utf8")).surum;
+  await yaz(`users/${ben.uid}/private/onay_${YASAL}`, { surum: YASAL, ts: new Date(), yol: "kayit" }); }
 await yaz(`users/${ben.uid}/private/premium`, { active: true, until: Date.now() + 30 * 864e5, tier: "tam", productId: "kulis_tam_aylik", state: "DEMO" });
 await yaz("nicks/" + ben.n, { uid: ben.uid });
 for (const p of ITIRAFLAR) {

@@ -17,11 +17,14 @@ const anahtar = uid => { const t = Math.floor(Date.now() / 1000);
 
 const A = { uid: "eslesKadin000000000000000001", n: "es_ayse", g: "Kadın" }, B = { uid: "eslesErkek000000000000000002", n: "es_mert", g: "Erkek" };
 const simdi = () => new Date();
+// test hesapları güncel yasal metinleri onaylamış sayılır (yoksa "Sözleşmelerimizi güncelledik" ekranı çıkar)
+const YASAL = JSON.parse((await import("node:fs")).readFileSync(new URL("../../build/yasal-metinler.json", import.meta.url), "utf8")).surum;
 for (const b of [A, B]) {
   const r = await fetch(`${AUTH}/identitytoolkit.googleapis.com/v1/projects/${P}/accounts`, { method: "POST", headers: OWNER, body: JSON.stringify({ localId: b.uid, email: b.n + "@bot.kulis.test", emailVerified: true }) });
   if (!r.ok) throw new Error("hesap: " + await r.text());
   await yaz("users/" + b.uid, { n: b.n, c: "#FF8A65", s: "yengec", g: b.g, age: "25-29", bio: "", createdAt: simdi(), lastSeen: simdi() });
   await yaz(`users/${b.uid}/private/info`, { ad: "Bot", soyad: b.n, email: b.n + "@bot.kulis.test", b: { d: 1, m: 7, y: 1998 }, provider: "google" });
+  await yaz(`users/${b.uid}/private/onay_${YASAL}`, { surum: YASAL, ts: simdi(), yol: "kayit" });
   await yaz("nicks/" + b.n, { uid: b.uid });
 }
 const PID1 = "eslesTestItiraf0001", PID2 = "eslesTestItiraf0002";
