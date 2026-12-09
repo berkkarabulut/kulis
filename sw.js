@@ -1,10 +1,10 @@
 // Kulis service worker: sayfa her zaman ağdan taze gelir, internet yoksa son kopya açılır.
 // Ayrıca telefona/tarayıcıya gelen anlık bildirimleri (Firebase Cloud Messaging) gösterir.
-const CACHE = "kulis-16ae3305e4";
+const CACHE = "kulis-694d0f1cba";
 // Hız: adı içeriğinden gelen dosyalar (assets/) ve yazı tipleri güncellemede silinmez, ayrı kutularda kalır.
 // Böylece bir güncellemede sadece gerçekten değişen dosya yeniden iner.
 const VARLIK_KUTU = "kulis-varlik", FONT_KUTU = "kulis-font";
-const VARLIK = ["assets/app.3dfdaf4b82.js","assets/kulis-db.4c2890c64c.js","assets/gec-admin.5d750b8f5f.js","assets/gec-yasal.1a6876e25c.js"];
+const VARLIK = ["assets/app.8e4d81ee4c.js","assets/kulis-db.4c2890c64c.js","assets/gec-admin.5d750b8f5f.js","assets/gec-yasal.1a6876e25c.js"];
 const KALICI = [VARLIK_KUTU, FONT_KUTU];
 const CORE = ["./", "./index.html", "./manifest.webmanifest", "./icons/icon-192.png", "./icons/icon-512.png", "./icons/apple-touch-icon.png"];
 self.addEventListener("install", e => {
@@ -51,9 +51,19 @@ self.addEventListener("push", e => {
   try { p = e.data ? e.data.json() : {}; } catch (err) { p = { data: { body: e.data && e.data.text() } }; }
   const d = p.data || p.notification || {};
   e.waitUntil((async () => {
-    // site açık ve ekrandaysa bildirim gösterme (site kendi içinde gösteriyor)
+    // Site açık ve ekrandaysa site kendi içinde gösteriyor. Ama bildirimi HİÇ göstermemek olmaz: iPhone (ve Chrome)
+    // gösterilmeyen her bildirimi "sessiz" sayar, birkaç kez olunca o telefonun bildirim kaydını sessizce iptal eder
+    // ve kişiye bir daha hiçbir bildirim gitmez. O yüzden sessiz bir bildirim gösterilip hemen kapatılır.
     const wins = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
-    if (wins.some(w => w.visibilityState === "visible")) return;
+    if (wins.some(w => w.visibilityState === "visible")) {
+      const tag = "kulis-acik";
+      try {
+        await self.registration.showNotification(d.title || "Kulis", { body: d.body || "", icon: "icons/icon-192.png", badge: "icons/bildirim-rozet.png", tag, silent: true, renotify: false, data: { link: d.link || "./" } });
+        await new Promise(r => setTimeout(r, 120));
+        (await self.registration.getNotifications({ tag })).forEach(n => n.close());
+      } catch (err) {}
+      return;
+    }
     await self.registration.showNotification(d.title || "Kulis", {
       body: d.body || "", icon: "icons/icon-192.png", badge: "icons/bildirim-rozet.png",
       tag: d.tag || "kulis", renotify: true, data: { link: d.link || "./" },
