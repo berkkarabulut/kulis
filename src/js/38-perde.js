@@ -121,7 +121,7 @@ function remoteEnterApp(pub,priv){
     ad:priv?priv.ad||"":"",soyad:priv?priv.soyad||"":"",email:priv?priv.email||"":"",b:priv?priv.b:undefined,provider:priv?priv.provider:(pub.guest?"guest":"")};
   R.syncedMe=JSON.stringify({n:state.me.n,c:state.me.c,bio:state.me.bio,photo:state.me.photo,banner:state.me.banner,g:state.me.g});
   $("#onb").hidden=true;$("#remLoad")&&$("#remLoad").remove();
-  remoteStartListeners();render();askGender();iosInstallNudge();loadTurn();loadMyReal();
+  remoteStartListeners();render();askGender();yasalOnayKontrol();iosInstallNudge();loadTurn();loadMyReal();
   if(KDB.logAccess)KDB.logAccess("giris");
   try{const cq=new URLSearchParams(location.search).get("call");if(cq&&KDB.getCall){history.replaceState(null,"",location.pathname);KDB.getCall(cq).then(d=>{if(d&&d.status==="ring"&&d.to===R.uid)showIncoming(d)}).catch(()=>{})}}catch(e){}
   if(KDB.pushSupported)KDB.pushSupported().then(ok=>{R.pushOk=ok;if(ok&&LS("kulis_push_on",false))KDB.refreshPush();if(state.tab==="ben")render()});
@@ -199,7 +199,7 @@ async function remoteFinishOnb(){
   try{const rf=localStorage.getItem("kulis_ref");if(rf&&rf!==KDB.uid)priv.ref=rf}catch(e){}
   try{const k=kaynakAl();if(k)priv.k=k}catch(e){}
   remoteLoading(true);
-  try{await KDB.createProfile(pub,priv);track("kayit",{yontem:ob.provider});ilkBasla();remoteEnterApp(pub,priv);toast(`Hoş geldin ${n}`)}
+  try{await KDB.createProfile(pub,priv,YASAL_SURUM);yasalOnayKaydet();track("kayit",{yontem:ob.provider});ilkBasla();remoteEnterApp(pub,priv);toast(`Hoş geldin ${n}`)}
   catch(e){remoteLoading(false);toast("Kayıt tamamlanamadı: "+(e.code||e.message))}
 }
 // iPhone'da bazı uygulama içi tarayıcılar kendini tanıtmaz: "Safari/" imzası olmayan WebKit (ana ekrana eklenmiş Kulis hariç) de uygulama içi sayılır

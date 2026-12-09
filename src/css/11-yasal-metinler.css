@@ -12,3 +12,10 @@
 #legal a,.hint a,.check a{color:var(--altin);text-decoration:underline;text-underline-offset:2px}
 .lg-links{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 16px;margin-top:22px;font-size:13px}
 .lg-links a{color:var(--soluk);text-decoration:underline;text-underline-offset:2px}
+.lg-ozet{background:var(--yuzey);border:1px solid var(--cizgi);border-radius:16px;padding:2px 16px 14px;margin-top:14px}
+.lg-ozet h2{margin-top:12px!important}
+.yo-cf{max-height:calc(100vh - 40px);overflow-y:auto}
+.yo-cf a{color:var(--altin);text-decoration:underline;text-underline-offset:2px}
+.yo-list{margin:0 0 4px 18px;padding:0;font-size:13.5px;line-height:1.5;color:var(--soluk)}
+.yo-list li{margin:3px 0}
+.yo-cf .check{margin-top:12px}

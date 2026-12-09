@@ -1,7 +1,7 @@
 // Kulis güvenlik kuralları testi: yükleme öncesi Firestore emülatöründe çalışır; bir senaryo bile tutmazsa yükleme durur.
 import { initializeTestEnvironment, assertSucceeds, assertFails } from "@firebase/rules-unit-testing";
 import { readFileSync } from "node:fs";
-import { doc, setDoc, getDoc, updateDoc, addDoc, collection, writeBatch, serverTimestamp, query, where, getDocs, increment } from "firebase/firestore";
+import { doc, setDoc, getDoc, updateDoc, deleteDoc, addDoc, collection, writeBatch, serverTimestamp, query, where, getDocs, increment } from "firebase/firestore";
 
 const env = await initializeTestEnvironment({ projectId: "demo-kulis", firestore: { rules: readFileSync("firebase/firestore.rules", "utf8") } });
 const ctx = uid => env.authenticatedContext(uid, { email_verified: true }).firestore();
@@ -424,6 +424,20 @@ await t("Başkasının Premium bankası okunamaz", () => getDoc(doc(Q, "premiumB
 await t("TURN bilgisi istemciden okunamaz", () => getDoc(doc(P, "config/turn")), false);
 await t("Diğer ayarlar okunabilir", () => getDoc(doc(P, "config/genel")), true);
 await t("Kişi kendine Premium günü yazamaz", () => setDoc(doc(P, "premiumBanka/upa"), { gun: 999 }), false);
+
+// ---- Yasal metin onayı ----
+const onay = (d, uid, sur, extra = {}) => setDoc(doc(d, "users", uid, "private", "onay_" + sur), { surum: sur, ts: serverTimestamp(), yol: "guncelleme", ...extra });
+await t("Kişi güncel metin onayını kaydeder", () => onay(A, "ua", "2026-12-09"), true);
+await t("Kişi kendi onayını okur", () => getDoc(doc(A, "users/ua/private/onay_2026-12-09")), true);
+await t("Onay sonradan değiştirilemez", () => updateDoc(doc(A, "users/ua/private/onay_2026-12-09"), { yol: "kayit" }), false);
+await t("Onay silinemez", () => deleteDoc(doc(A, "users/ua/private/onay_2026-12-09")), false);
+await t("Başkası adına onay yazılamaz", () => onay(B, "ua", "2026-12-10"), false);
+await t("Başkasının onayı okunamaz", () => getDoc(doc(B, "users/ua/private/onay_2026-12-09")), false);
+await t("Onay tarihi uydurulamaz", () => setDoc(doc(A, "users/ua/private/onay_2026-12-11"), { surum: "2026-12-11", ts: new Date(2020, 1, 1), yol: "kayit" }), false);
+await t("Onaya fazladan alan eklenemez", () => onay(A, "ua", "2026-12-12", { premium: true }), false);
+await t("Belge adı ile sürüm aynı olmalı", () => setDoc(doc(A, "users/ua/private/onay_2026-12-13"), { surum: "2026-12-14", ts: serverTimestamp(), yol: "kayit" }), false);
+await t("Onay adıyla başka gizli belge açılamaz", () => setDoc(doc(A, "users/ua/private/onay_premium"), { surum: "premium", ts: serverTimestamp(), yol: "kayit" }), false);
+await t("Kayıtta profil ve onay birlikte yazılır", () => { const b = writeBatch(B); b.set(doc(B, "users/ub/private/info"), { ad: "a" }); b.set(doc(B, "users/ub/private/onay_2026-12-09"), { surum: "2026-12-09", ts: serverTimestamp(), yol: "kayit" }); return b.commit(); }, true);
 
 await env.cleanup();
 console.log(fail ? `\n${fail} senaryo TUTMADI, yükleme durduruldu.` : "\nTüm senaryolar tamam.");

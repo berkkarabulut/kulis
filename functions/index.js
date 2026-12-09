@@ -1110,6 +1110,8 @@ exports.hesapDosyaTemizle = onDocumentDeleted("users/{uid}", async (event) => {
   for (const dir of ["m", "p", "r"]) {
     try { await bucket.deleteFiles({ prefix: `${dir}/${uid}/`, force: true }); } catch (e) { logger.warn("hesapDosyaTemizle", { uid, dir, err: String(e && e.message) }); }
   }
+  // yasal metin onay kayıtları hesapla birlikte silinir (gizlilik metninde yazdığı gibi)
+  try { const ds = await db.collection(`users/${uid}/private`).listDocuments(); await Promise.all(ds.filter(d => d.id.startsWith("onay_")).map(d => d.delete())); } catch (e) { logger.warn("hesapDosyaTemizle-onay", { uid, err: String(e && e.message) }); }
   logger.info("hesapDosyaTemizle", { uid });
 });
 

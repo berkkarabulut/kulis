@@ -172,10 +172,11 @@ const KDB = {
     return true;
   },
   async nickFree(n) { const s = await getDoc(doc(db, "nicks", n.toLocaleLowerCase("tr"))); return !s.exists() || s.data().uid === KDB.uid; },
-  async createProfile(pub, priv) {
+  async createProfile(pub, priv, surum) {
     const uid = KDB.uid, b = writeBatch(db);
     b.set(doc(db, "users", uid), { ...pub, createdAt: serverTimestamp(), lastSeen: serverTimestamp() });
     b.set(doc(db, "users", uid, "private", "info"), priv);
+    if (surum) b.set(doc(db, "users", uid, "private", "onay_" + surum), { surum, ts: serverTimestamp(), yol: "kayit" });
     b.set(doc(db, "nicks", pub.n.toLocaleLowerCase("tr")), { uid });
     await b.commit();
   },
@@ -188,6 +189,9 @@ const KDB = {
     }
     await b.commit();
   },
+  // Yasal metin onayı: bu sürüm onaylanmış mı / onayı kaydet (users/{uid}/private/onay_<sürüm>)
+  async onayVarMi(surum) { const r = await getDoc(doc(db, "users", KDB.uid, "private", "onay_" + surum)); return r.exists(); },
+  async onayVer(surum) { await setDoc(doc(db, "users", KDB.uid, "private", "onay_" + surum), { surum, ts: serverTimestamp(), yol: "guncelleme" }); },
   async getPrivate() { const s = await Promise.race([getDoc(doc(db, "users", KDB.uid, "private", "info")), new Promise((_, rej) => setTimeout(() => rej(Object.assign(new Error("zaman aşımı"), { code: "timeout" })), 8000))]); return s.exists() ? s.data() : null; },
   listenUsers(cb) {
     stop("users");
