@@ -9,7 +9,8 @@ function showConfess(opt={}){
   const lastTs=Math.max(0,...state.myPosts.map(p=>p.ts||0)),wait=POST_GAP_MS-(Date.now()-lastTs);
   if(REMOTE&&lastTs&&wait>0){toast(`15 dakikada bir itiraf atabilirsin. ${Math.ceil(wait/60000)} dakika sonra tekrar dene.`);return}
   if(!QM&&today>=limit){openSheet(`<h2>Bugünlük bu kadar</h2><p class="muted" style="margin:8px 0 16px">Yeni itiraf için yarını bekle ya da Premium ile hemen yaz.</p>${state.premium?"":`<button class="btn gold wide" id="gp">Premium ile hemen yaz</button>`}`);const g=$("#gp");if(g)g.onclick=()=>showPremium("itiraf");return}
-  let cat=QM?"soru":"kimse";// itiraf türü seçimi kaldırıldı; sunucu bir tür istediği için hepsi "kimse" olarak kaydedilirconst MIN=QM?3:15;
+  // itiraf türü seçimi kaldırıldı; sunucu bir tür istediği için hepsi "kimse" olarak kaydedilir
+  let cat=QM?"soru":"kimse";const MIN=QM?3:15;
   openSheet(`<h2>${QM?"Günün sorusu":"İtiraf et"}</h2>${QM?`<p style="font-family:var(--display);font-style:italic;font-size:19px;margin:8px 0 6px">“${esc(opt.q)}”</p>`:""}<p class="muted" style="font-size:14px;margin:6px 0 12px">Takma adınla görünür: ${esc(state.me.n)}, ${Z[state.me.s].n}. Gerçek adın hiçbir yerde görünmez.</p>
    <div class="box big"><textarea id="cfIn" maxlength="500" placeholder="${QM?"Cevabın…":"Kimseye söyleyemediğin şey…"}"></textarea></div>
    <div class="row" style="border:0;padding:6px 2px 0"><span class="hint" style="margin:0" id="cnt">0 / 500</span></div>
