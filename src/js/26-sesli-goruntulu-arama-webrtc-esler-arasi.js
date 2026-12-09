@@ -20,21 +20,34 @@ function callDraw(){
   const st=k.phase==="live"?fmt(k.sec||0):k.phase==="incoming"?(vid?"Seni görüntülü arıyor":"Seni sesli arıyor"):k.phase==="connecting"?"Bağlanıyor…":(vid?"Görüntülü aranıyor…":"Aranıyor…");
   const on=k.phase==="live"||k.phase==="connecting";
   el.style.background=vid&&on?"#0E0B12":`linear-gradient(180deg,#2A2233,#14101A)`;
-  el.innerHTML=`${vid?`${on?`<video id="cRemote" class="c-remote" autoplay playsinline></video>`:""}${k.local?`<video id="cLocal" class="c-local" autoplay playsinline muted></video>`:""}`:`<audio id="cRemoteA" autoplay></audio>`}
+  // video/ses öğeleri sadece gerçekten değişince kurulur; düğmelere basınca dokunulmaz (siyah ekran ve ses kesilmesi olmasın)
+  const imza=[vid,on,!!k.local].join();
+  let md=el.querySelector(".c-media");
+  if(!md||md.dataset.imza!==imza){
+    if(!md){md=document.createElement("div");md.className="c-media"}
+    md.dataset.imza=imza;
+    md.innerHTML=vid?`${on?`<video id="cRemote" class="c-remote" autoplay playsinline></video>`:""}${k.local?`<video id="cLocal" class="c-local" autoplay playsinline muted></video>`:""}`:`<audio id="cRemoteA" autoplay playsinline></audio>`;
+  }
+  let ui=el.querySelector(".c-ui");if(!ui){ui=document.createElement("div");ui.className="c-ui"}
+  if(md.parentNode!==el)el.prepend(md);if(ui.parentNode!==el)el.appendChild(ui);
+  ui.innerHTML=`
     <div class="c-top" style="position:relative;display:flex;flex-direction:column;align-items:center">${k.phase==="live"&&vid?"":av(k.peer,110)}<h2>${esc(u.n)}</h2><div class="st">${st}</div></div>
     <div style="position:relative">${k.phase==="incoming"?`<div class="cbtns"><button class="cb end" id="cDec" aria-label="Reddet">${IC.end}</button><button class="cb ok" id="cAcc" aria-label="Cevapla">${vid?IC.video:IC.phone}</button></div>`:
     `<div class="cbtns"><button class="cb" id="cMute" aria-pressed="${!!k.mute}" aria-label="Sessize al">${IC.mic}</button>${vid?`<button class="cb" id="cCam" aria-pressed="${!!k.camOff}" aria-label="Kamerayı kapat">${IC.video}</button><button class="cb" id="cFlip" aria-label="Kamerayı çevir">${IC.cam}</button>`:""}<button class="cb end" id="cEnd" aria-label="Aramayı bitir">${IC.end}</button></div>`}</div>`;
   el.classList.add("open");
-  const lv=$("#cLocal");if(lv&&k.local){lv.srcObject=k.local}
-  const rv=$("#cRemote")||$("#cRemoteA");if(rv&&k.remote){rv.srcObject=k.remote}
+  const lv=$("#cLocal");if(lv&&k.local&&lv.srcObject!==k.local){lv.srcObject=k.local;lv.play().catch(()=>{})}
+  const rv=$("#cRemote")||$("#cRemoteA");if(rv&&k.remote){if(rv.srcObject!==k.remote)rv.srcObject=k.remote;rv.muted=false;rv.volume=1;rv.play().catch(()=>{})}
   const q=id=>el.querySelector(id);
   if(q("#cAcc"))q("#cAcc").onclick=acceptCall;
   if(q("#cDec"))q("#cDec").onclick=()=>{KDB.callUpdate(k.id,{status:"decline"}).catch(()=>{});callCleanup()};
   if(q("#cEnd"))q("#cEnd").onclick=()=>hangUp();
-  if(q("#cMute"))q("#cMute").onclick=()=>{k.mute=!k.mute;k.local&&k.local.getAudioTracks().forEach(t=>t.enabled=!k.mute);callDraw()};
-  if(q("#cCam"))q("#cCam").onclick=()=>{k.camOff=!k.camOff;k.local&&k.local.getVideoTracks().forEach(t=>t.enabled=!k.camOff);callDraw()};
+  if(q("#cMute"))q("#cMute").onclick=e=>{k.mute=!k.mute;k.local&&k.local.getAudioTracks().forEach(t=>t.enabled=!k.mute);e.currentTarget.setAttribute("aria-pressed",!!k.mute);sesCal()};
+  if(q("#cCam"))q("#cCam").onclick=e=>{k.camOff=!k.camOff;k.local&&k.local.getVideoTracks().forEach(t=>t.enabled=!k.camOff);e.currentTarget.setAttribute("aria-pressed",!!k.camOff);sesCal()};
+  // iPhone sesi ancak bir dokunuşla çalmaya izin verebiliyor: arama ekranına her dokunuşta karşı tarafın sesini yeniden başlat
+  if(!el.dataset.dokun){el.dataset.dokun=1;el.addEventListener("pointerdown",sesCal,{passive:true})}
   if(q("#cFlip"))q("#cFlip").onclick=flipCam;
 }
+function sesCal(){const rv=$("#cRemote")||$("#cRemoteA");if(rv&&rv.srcObject){rv.muted=false;rv.play().catch(()=>{})}}
 async function flipCam(){
   const k=CALL;if(!k.pc||!k.local)return;k.facing=k.facing==="environment"?"user":"environment";
   try{const s=await navigator.mediaDevices.getUserMedia({video:{facingMode:k.facing}});const nt=s.getVideoTracks()[0];
@@ -53,7 +66,7 @@ function ringStart(out){
 function ringStop(){clearInterval(CALL.ringIv);CALL.ringIv=null;if(CALL.ctx){CALL.ctx.close().catch(()=>{});CALL.ctx=null}if(navigator.vibrate)try{navigator.vibrate(0)}catch(e){}}
 function newPC(side){
   const k=CALL,pc=new RTCPeerConnection(ICE);k.pc=pc;k.remote=new MediaStream();k.pend=[];
-  pc.ontrack=e=>{e.streams[0]?e.streams[0].getTracks().forEach(t=>{if(!k.remote.getTracks().includes(t))k.remote.addTrack(t)}):k.remote.addTrack(e.track);const rv=$("#cRemote")||$("#cRemoteA");if(rv&&rv.srcObject!==k.remote)rv.srcObject=k.remote};
+  pc.ontrack=e=>{setTimeout(sesCal,0);e.streams[0]?e.streams[0].getTracks().forEach(t=>{if(!k.remote.getTracks().includes(t))k.remote.addTrack(t)}):k.remote.addTrack(e.track);const rv=$("#cRemote")||$("#cRemoteA");if(rv&&rv.srcObject!==k.remote)rv.srcObject=k.remote};
   pc.onicecandidate=e=>{if(!e.candidate)return;const c=e.candidate.toJSON();if(k.id)KDB.addCand(k.id,side,c);else k.pend.push(c)};
   pc.onconnectionstatechange=()=>{const s=pc.connectionState;
     if(s==="connected"&&k.phase!=="live"){k.phase="live";k.sec=0;ringStop();clearTimeout(k.ringT);callDraw();k.iv=setInterval(()=>{k.sec++;const st=$("#callscr .st");if(st)st.textContent=fmt(k.sec)},1000)}
@@ -65,12 +78,12 @@ function newPC(side){
 // iPhone: mesaj sesi ses oturumunu "ambient" yapıyor; bu modda iOS mikrofonu açmıyor (InvalidStateError).
 // Aramadan önce oturumu "kayıt + çalma" moduna al, mesaj sesi motorunu dondur; arama bitince geri bırak.
 async function sesOturumuArama(on){
-  try{if(navigator.audioSession)navigator.audioSession.type=on?"play-and-record":"ambient"}catch(e){}
+  try{if(navigator.audioSession)navigator.audioSession.type=on?"auto":"ambient"}catch(e){}
   try{if(typeof SES_CTX!=="undefined"&&SES_CTX){if(on&&SES_CTX.state==="running")await SES_CTX.suspend();else if(!on&&SES_CTX.state==="suspended")SES_CTX.resume().catch(()=>{})}}catch(e){}
 }
 async function getMedia(type){
   if(CALL.ctx)ringStop();await sesOturumuArama(true);
-  try{return await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true},video:type==="video"?{facingMode:"user",width:{ideal:720},height:{ideal:1280}}:false})}
+  try{return await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true},video:type==="video"?{facingMode:"user"}:false})}
   catch(e){
     // izin reddi dışındaki hatalarda (kısıt, donanım) en basit ayarla bir kez daha dene
     if(e&&(e.name==="NotAllowedError"||e.name==="SecurityError"))throw e;
@@ -125,8 +138,9 @@ async function startCallRemote(kind,c){
   }catch(e){toast(e&&e.code==="permission-denied"?"Bu kişiyi şu an arayamazsın":"Arama başlatılamadı");callCleanup()}
 }
 function showIncoming(d){
-  if(CALL.id||CALL.busy)return;
-  if(Date.now()-(d.ts||Date.now())>RING_MS)return;
+  if(CALL.id===d.id)return;
+  if(CALL.id||CALL.busy){try{reportError("gelen arama düştü: meşgul ("+(CALL.phase||"busy")+")","arama")}catch(e){}return}
+  if(Date.now()-(d.ts||Date.now())>RING_MS+15000){try{reportError("gelen arama düştü: eski ("+Math.round((Date.now()-d.ts)/1000)+" sn)","arama")}catch(e){}return}
   if(state.hidden&&state.hidden.has("u:"+d.from))return;
   Object.assign(CALL,{id:d.id,peer:d.from,type:d.type,role:"in",phase:"incoming",offer:d.offer,mute:false,camOff:false,facing:"user"});
   if(!U[d.from]&&R.usersRaw){const x=R.usersRaw.find(z=>z.id===d.from);if(x)putUser(x.id,x)}
@@ -162,3 +176,6 @@ function callCleanup(why){sesOturumuArama(false);
   for(const x in k)delete k[x];CALL.id=null;
 }
 addEventListener("pagehide",()=>{if(CALL.id)KDB.callUpdate(CALL.id,{status:CALL.phase==="incoming"?"decline":"end"}).catch(()=>{})});
+
+// Uygulama/sekme öne gelince gelen arama dinleyicisini tazele (iPhone arka plandan dönünce bağlantı kopuk kalabiliyor)
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&REMOTE&&window.KDB&&KDB.uid&&KDB.listenIncoming&&!CALL.id)KDB.listenIncoming(list=>{const d=list.sort((a,b)=>b.ts-a.ts)[0];if(d)showIncoming(d)})});

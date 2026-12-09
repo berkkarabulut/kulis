@@ -230,7 +230,8 @@ button.pl{border:0;color:inherit;cursor:pointer;padding:0}
 .cb[aria-pressed="true"]{background:#fff;color:#14101A}
 .cb.end{background:#E5484D}
 .cb.ok{background:#2FBF71}
-.c-remote{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000}
+.c-remote{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000}
+.c-media{position:absolute;inset:0}.c-ui{position:relative;display:contents}
 .c-local{position:absolute;right:16px;top:calc(16px + env(safe-area-inset-top));width:104px;height:150px;object-fit:cover;border-radius:16px;border:1px solid rgba(255,255,255,.25);background:#2A2233;z-index:2;transform:scaleX(-1)}
 .callscr .c-top h2{text-shadow:0 1px 8px rgba(0,0,0,.5)}
 .ayar-h{font-family:var(--body);font-size:13px;font-weight:600;color:var(--soluk);margin:18px 0 6px;letter-spacing:.01em}
