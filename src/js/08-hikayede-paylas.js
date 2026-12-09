@@ -50,8 +50,9 @@ async function storyCanvas(p){
   x.textAlign="left";x.textBaseline="alphabetic";x.fillStyle="#EEF3FF";x.font=`800 36px ${SANS}`;
   x.fillText(mine?u.n:`Bir ${Z[u.s].n} itiraf etti`,cx+pad+96,hy-4);
   x.fillStyle="rgba(238,243,255,.6)";x.font=`600 28px ${SANS}`;x.fillText(mine?`${Z[u.s].n}`:"Takma adı gizli",cx+pad+96,hy+36);
-  const cat=CATN[p.cat]||"";x.font=`800 26px ${SANS}`;const tw=x.measureText(cat).width+40;rr(x,cx+cw-pad-tw,hy-26,tw,52,26);x.fillStyle="rgba(238,243,255,.08)";x.fill();
-  x.fillStyle="rgba(238,243,255,.8)";x.textAlign="center";x.fillText(cat,cx+cw-pad-tw/2,hy+9);
+  const cat=CATN[p.cat]&&p.cat!=="hepsi"?CATN[p.cat]:"";// sadece Günün sorusu etiketi çizilir
+  if(cat){x.font=`800 26px ${SANS}`;const tw=x.measureText(cat).width+40;rr(x,cx+cw-pad-tw,hy-26,tw,52,26);x.fillStyle="rgba(238,243,255,.08)";x.fill();
+  x.fillStyle="rgba(238,243,255,.8)";x.textAlign="center";x.fillText(cat,cx+cw-pad-tw/2,hy+9)}
   // itiraf
   x.textAlign="left";x.fillStyle="#EEF3FF";x.font=`400 ${fs}px ${SERIF}`;
   lines.forEach((l,i)=>x.fillText(l,cx+pad,cy+170+fs+i*lh));

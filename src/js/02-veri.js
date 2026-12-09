@@ -7,7 +7,8 @@ const EL=["Ateş","Toprak","Hava","Su"];
 function signOf(m,d){const c=[[1,20,"oglak","kova"],[2,19,"kova","balik"],[3,21,"balik","koc"],[4,20,"koc","boga"],[5,21,"boga","ikizler"],[6,21,"ikizler","yengec"],[7,23,"yengec","aslan"],[8,23,"aslan","basak"],[9,23,"basak","terazi"],[10,23,"terazi","akrep"],[11,22,"akrep","yay"],[12,22,"yay","oglak"]][m-1];return d<c[1]?c[2]:c[3]}
 const AYLAR=["Ocak","Şubat","Mart","Nisan","Mayıs","Haziran","Temmuz","Ağustos","Eylül","Ekim","Kasım","Aralık"];
 const COLORS=["#FF8A65","#7CC4FF","#2FBF97","#B39CFF","#FF7EA8","#F5B84B"];
-const CATS=[["hepsi","Hepsi"],["soru","Günün sorusu"],["ask","Aşk"],["is","İş"],["aile","Aile"],["arkadas","Arkadaşlık"],["kimse","Kimseye söylemedim"]];
+// itiraf türü yok: akışta sadece Hepsi ve Günün sorusu. Eski itirafların türü veride duruyor ama hiçbir yerde gösterilmez.
+const CATS=[["hepsi","Hepsi"],["soru","Günün sorusu"]];
 const CATN=Object.fromEntries(CATS);
 const REACTS=[["bende","Ben de","meToo"],["saril","Sarıl","hug"],["yok","Yok artık","wow"]];
 
