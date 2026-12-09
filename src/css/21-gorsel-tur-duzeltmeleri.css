@@ -1,0 +1,27 @@
+/* ===== Görsel tur düzeltmeleri (9 Aralık 2026) ===== */
+/* 1) Üst başlık: aşağı kayan yazı logonun üstüne binmesin (opak + buzlu zemin) */
+.top{background:color-mix(in srgb,var(--murekkep) 90%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);margin:0 -16px;padding-left:16px;padding-right:16px;box-shadow:0 1px 0 var(--cizgi)}
+/* 2) Kurucu görevleri: dar ekranda yazı sütuna sıkışmasın, düğme gerekirse alta insin */
+.gv-g{flex-wrap:wrap}
+.gv-g .gv-m{flex:1 1 0;min-width:150px}
+.gv-g>button,.gv-g>.btn,.gv-g>a{flex:0 0 auto;margin-left:auto}
+/* 3) Öne çıkan kart (açık tema): renk geçişi sadece çerçevede kalsın, içerik okunur zeminde */
+:root[data-theme="light"] .feat .it{background:var(--yuzey)}
+:root[data-theme="light"] .feat-tag{color:var(--nar)}
+/* 4) Alt menü opak, listeler menünün altında kalmasın */
+.nav-in{background:var(--yuzey)!important}
+.shell{padding-bottom:calc(130px + env(safe-area-inset-bottom))}
+/* 5) Pasif düğmeler okunur kalsın */
+.btn:disabled,.btn[disabled]{opacity:1;background:var(--yuzey2)!important;color:var(--soluk)!important;box-shadow:none!important;border-color:transparent}
+/* 6) Açık temada Premium yazıları okunur */
+:root[data-theme="light"] .prem-pill{color:#9A4A12;border-color:rgba(154,74,18,.35);background:rgba(154,74,18,.06)}
+/* 7) Profil düğmeleri parmak boyutunda */
+.pro-acts .btn{min-height:46px}
+/* 8) Açık temada profil sayıları koyu ve net */
+:root[data-theme="light"] .pro-wrap .stats b{color:var(--kagit)}
+/* 9) Küçük yazılar: alt menü etiketleri en az 11px */
+.nb,.nav-in .confess{font-size:11px}
+/* 10) Kategoriler kalktı: boş kategori hapı görünmesin */
+.it-cat:empty{display:none}
+/* 14) Yasal linkler parmakla basılabilir */
+.lg-links a{display:inline-block;padding:8px 2px;min-height:36px}
