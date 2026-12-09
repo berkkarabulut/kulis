@@ -110,20 +110,26 @@ function medyaHata(e,type){
 }
 async function startCallRemote(kind,c){
   const type=kind==="video"?"video":"voice";
+  // ekranda açık bir arama yoksa takılı kalmış eski durumu temizle ("zaten aramadasın" hatası)
+  if((CALL.id||CALL.busy)&&(!$("#callscr.open")||(CALL.t0&&Date.now()-CALL.t0>RING_MS+30000)))callCleanup();
   if(CALL.id||CALL.busy){toast("Zaten bir aramadasın");return}
   if(!hasFeat(type)){premiumGate(type==="video"?"Görüntülü arama":"Sesli arama",type==="video"?"Görüntülü arama Kulis Tam paketinde var.":"Sesli arama Sohbet + Ses ve Kulis Tam paketlerinde var.",()=>{});return}
   if(c.status!=="open"){toast("Önce isteğin kabul edilmeli");return}
   if(!window.RTCPeerConnection||!navigator.mediaDevices){toast("Bu tarayıcı aramayı desteklemiyor");return}
-  CALL.busy=true;
-  const st=await KDB.getSettings(c.u);
+  CALL.busy=true;CALL.t0=Date.now();const gen=CALL.gen=Math.random();
+  const iptal=()=>CALL.gen!==gen; // arama bu sırada kapatıldıysa (bitir'e basıldı) devam etme
+  const st=await KDB.getSettings(c.u);if(iptal())return;
   if(st[type==="video"?"callVideo":"callVoice"]===false){CALL.busy=false;toast(`${(U[c.u]||{}).n||"Bu kişi"} ${type==="video"?"görüntülü":"sesli"} aramaları kapatmış`);return}
   try{CALL.local=await getMedia(type)}catch(e){CALL.busy=false;medyaHata(e,type);return}
-  Object.assign(CALL,{peer:c.u,type,role:"out",phase:"ring",chat:c,mute:false,camOff:false,facing:"user"});
+  if(iptal()){CALL.local&&CALL.local.getTracks().forEach(t=>t.stop());return}
+  Object.assign(CALL,{gen,t0:CALL.t0,peer:c.u,type,role:"out",phase:"ring",chat:c,mute:false,camOff:false,facing:"user"});
   callDraw();ringStart(true);
   try{
-    await turnBekle(c.u);
+    await turnBekle(c.u);if(iptal())return;
     const pc=newPC("fc");const off=await pc.createOffer();await pc.setLocalDescription(off);
-    CALL.id=await KDB.callStart(c.u,type,{type:off.type,sdp:off.sdp});
+    const yeniId=await KDB.callStart(c.u,type,{type:off.type,sdp:off.sdp});
+    if(iptal()){KDB.callUpdate(yeniId,{status:"end"}).catch(()=>{});try{pc.close()}catch(e){}return}
+    CALL.id=yeniId;
     CALL.pend.forEach(x=>KDB.addCand(CALL.id,"fc",x));CALL.pend=[];
     KDB.logAccess("arama");
     KDB.listenCall(CALL.id,async d=>{
