@@ -66,9 +66,9 @@ function misafirDuvar(neden){
   g.innerHTML=`<div class="msf-kart"><button class="ib msf-x" aria-label="Kapat">${IC.close}</button>
     <div class="msf-tease" aria-hidden="true"><i></i><i></i><i></i><span>🔒 Diğer itiraflar üyelere açık</span></div>
     <h2 id="msfB">${baslik}</h2>
-    ${IN_WEBVIEW?`<p>${esc(WV_APP)} içinde Google girişi çalışmıyor. <b>${IS_IPHONE?"Safari":"Chrome"}'da aç</b>, Google ile <b>10 saniyede</b> üye ol. Herkes takma adla yazar, gerçek adın hiçbir yerde görünmez.</p>
-    <button class="btn wide" data-msf="google">${IS_IPHONE?"Safari":"Chrome"}'da aç, 10 saniyede üye ol</button>
-    <button class="btn line wide" data-msf="kayit">E-posta koduyla burada devam et</button><button class="dice msf-kod" data-msf="kod" style="margin:4px auto 0">Giriş kodum var</button>`:`<p>Google ile <b>10 saniyede</b> üye ol, hepsini oku, tepki ver, sana uyan kişilerle eşleş. Herkes takma adla yazar, gerçek adın hiçbir yerde görünmez.</p>
+    ${IN_WEBVIEW?`<p>Şifre yok: e-postana <b>6 haneli bir kod</b> gelir, yazarsın, içeridesin. Herkes takma adla yazar, gerçek adın hiçbir yerde görünmez.</p>
+    <button class="btn wide" data-msf="kayit">E-postayla 30 saniyede üye ol</button>
+    <button class="btn line wide" data-msf="google">${IS_IPHONE?"Safari":"Chrome"}'da aç, Google ile gir</button><button class="dice msf-kod" data-msf="kod" style="margin:4px auto 0">Giriş kodum var</button>`:`<p>Google ile <b>10 saniyede</b> üye ol, hepsini oku, tepki ver, sana uyan kişilerle eşleş. Herkes takma adla yazar, gerçek adın hiçbir yerde görünmez.</p>
     <button class="btn wide" data-msf="google">Google ile devam et</button>
     <button class="btn line wide" data-msf="kayit">E-posta ile devam et</button><button class="dice msf-kod" data-msf="kod" style="margin:4px auto 0">Giriş kodum var</button>`}
     <small>Adın ve e-postan gizli kalır, kimse görmez.</small></div>`;
@@ -85,13 +85,18 @@ if(REMOTE){
     if(MSF.on&&!MSF.hazir){view.innerHTML=`<div class="msf-yuk"><span></span><span></span><span></span></div>`;return}
     vA0();
     if(!MSF.on)return;
-    view.insertAdjacentHTML("afterbegin",`<div class="msf-ust"><b>Kulis'te bugün en çok konuşulanlar</b><span>Üye olmadan ilk 5 itirafı okuyabilirsin.</span></div>`);
-    if(IN_WEBVIEW)view.insertAdjacentHTML("afterbegin",`<div class="msf-tg"><span>📱 <b>${esc(WV_APP)} içindesin.</b> ${IS_IPHONE?"Safari":"Chrome"}'da açarsan Google ile 10 saniyede üye olursun.</span><button class="btn sm" data-tg>${IS_IPHONE?"Safari":"Chrome"}'da aç</button></div>`);
-    view.querySelectorAll("[data-tg]").forEach(b=>b.onclick=()=>tarayiciyaGec("serit"));
+    view.insertAdjacentHTML("afterbegin",`<section class="msf-hero" aria-labelledby="msfHeroB">
+      <h1 id="msfHeroB">Herkesin bir <em>kulisi</em> var.</h1>
+      <p>Kimseye anlatamadığını takma adınla yaz. Seni anlayan biri mutlaka çıkar.</p>
+      <button class="btn wide msf-hero-btn" data-msf-hero>Ücretsiz katıl</button>
+      <ul class="msf-guven"><li>Adın görünmez</li><li>Şifre yok</li><li>30 saniye</li></ul>
+    </section>
+    <div class="msf-ust"><b>Bugün en çok konuşulanlar</b><span>İlk 5 itiraf herkese açık. Kaydır, oku.</span></div>`);
+    view.querySelectorAll("[data-msf-hero]").forEach(b=>b.onclick=()=>{try{track("misafir_vitrin_katil",{wv:IN_WEBVIEW?WV_APP:""})}catch(e){}misafirKayit(false)});
     if(MSF.tgAc){MSF.tgAc=false;setTimeout(()=>{if(MSF.on&&!state.me)misafirKayit()},700)}
     view.insertAdjacentHTML("beforeend",`<div class="msf-son" id="msfSon"><div class="msf-hayal" aria-hidden="true"><i></i><i></i><i></i></div>
       <div class="msf-son-in"><b>Devamı üyelere açık</b><p>Bütün itirafları görmek, tepki vermek ve yorum yazmak için üye ol. 30 saniye sürer.</p>
-      ${IN_WEBVIEW?`<button class="btn wide" data-msf-ac="google">${IS_IPHONE?"Safari":"Chrome"}'da aç, 10 saniyede üye ol</button><button class="btn line wide" data-msf-ac="kayit">E-posta koduyla burada devam et</button><button class="dice msf-kod" data-msf-ac="kod" style="margin:4px auto 0">Giriş kodum var</button>`:`<button class="btn wide" data-msf-ac="google">Google ile devam et</button><button class="btn line wide" data-msf-ac="kayit">E-posta ile devam et</button><button class="dice msf-kod" data-msf-ac="kod" style="margin:4px auto 0">Giriş kodum var</button>`}</div></div>`);
+      ${IN_WEBVIEW?`<button class="btn wide" data-msf-ac="kayit">E-postayla 30 saniyede üye ol</button><button class="btn line wide" data-msf-ac="google">${IS_IPHONE?"Safari":"Chrome"}'da aç, Google ile gir</button><button class="dice msf-kod" data-msf-ac="kod" style="margin:4px auto 0">Giriş kodum var</button>`:`<button class="btn wide" data-msf-ac="google">Google ile devam et</button><button class="btn line wide" data-msf-ac="kayit">E-posta ile devam et</button><button class="dice msf-kod" data-msf-ac="kod" style="margin:4px auto 0">Giriş kodum var</button>`}</div></div>`);
     view.querySelectorAll("[data-msf-ac]").forEach(b=>b.onclick=()=>misafirKayit(b.dataset.msfAc==="google",false,b.dataset.msfAc==="kod"));
     // 5. itirafın sonuna kaydırarak gelince üyelik penceresi bir kez kendiliğinden açılır (sayfa açılır açılmaz değil)
     if(!MSF.kaydirma){MSF.kaydirma=()=>{if(!MSF.on||MSF.gozuktu||scrollY<80)return;const s=$("#msfSon");if(!s)return;
@@ -104,7 +109,7 @@ if(REMOTE){
   document.addEventListener("click",e=>{
     if(!MSF.on||!$("#onb").hidden)return;
     const t=e.target;
-    if(t.closest("#msfDuvar,#ckb,#msfSon,#toast,.toast,#tstBtn,#remLoad,.msf-tg,.wv-yardim"))return;
+    if(t.closest("#msfDuvar,.msf-hero,#ckb,#msfSon,#toast,.toast,#tstBtn,#remLoad,.msf-tg,.wv-yardim"))return;
     if($("#scrim")&&$("#scrim").classList.contains("open")&&t.closest("#scrim"))return; // açık yasal metin vb.
     const el=t.closest("button,a,input,textarea,select,label,[data-open],[data-u],[role=button]");
     if(!el)return;

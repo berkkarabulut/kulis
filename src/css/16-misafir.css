@@ -115,3 +115,22 @@ body.misafir .cats,body.misafir .feed-head,body.misafir .acts2 .ib.dm{display:no
 .msf-tg span{flex:1}
 .msf-tg .btn{flex:none;white-space:nowrap}
 .wv-adim{margin:0;padding-left:22px;display:grid;gap:8px;font-size:15px;line-height:1.45;text-align:left}
+
+/* Vitrin tanıtım kartı: reklamdan gelen misafirin ilk gördüğü yer (sahne ışığı + perde kenarı, animasyon yok) */
+.msf-hero{position:relative;overflow:hidden;margin:2px 0 18px;padding:20px 20px 16px;border-radius:26px;text-align:center;display:grid;justify-items:center;gap:10px;
+  border:1px solid rgba(var(--nar-rgb),.28);
+  background:
+    radial-gradient(120% 70% at 50% -10%,rgba(255,232,190,.16),transparent 60%),
+    linear-gradient(90deg,rgba(120,20,40,.38),transparent 14%,transparent 86%,rgba(120,20,40,.38)),
+    var(--yuzey)}
+.msf-hero h1{margin:2px 0 0;font-family:var(--display);font-style:italic;font-weight:500;font-size:29px;line-height:1.15;letter-spacing:-.01em}
+.msf-hero h1 em{color:var(--nar);font-style:italic}
+.msf-hero p{margin:0;max-width:30ch;font-size:15.5px;line-height:1.45;color:rgba(var(--kagit-rgb),.78)}
+.msf-hero-btn{height:52px;margin-top:4px;font-size:16px;box-shadow:0 8px 22px rgba(var(--nar-rgb),.30)}
+.msf-guven{list-style:none;margin:2px 0 0;padding:0;display:flex;flex-wrap:wrap;justify-content:center;gap:6px 14px;font-size:13px;color:rgba(var(--kagit-rgb),.62)}
+.msf-guven li{display:flex;align-items:center;gap:6px}
+.msf-guven li::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--nar);flex:none}
+:root[data-theme="light"] .msf-hero{background:radial-gradient(120% 70% at 50% -10%,rgba(var(--nar-rgb),.10),transparent 60%),var(--yuzey)}
+.msf-ust b{font-size:21px}
+/* üyelik penceresi açıkken çerez bandı düğmelerin üstüne binmesin; pencere kapanınca band geri gelir */
+body:has(#msfDuvar) #ckb{display:none}
