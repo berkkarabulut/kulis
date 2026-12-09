@@ -416,6 +416,8 @@ async function sohbetAc(d, from, to, extra = {}) {
 await t("Sohbet sayacı eksiden başlatılamaz (ücretsiz sınır hilesi)", () => sohbetAc(Sx, "upc", "upb", { n: -100000 }), false);
 await t("Sohbete bilinmeyen alan eklenemez", () => sohbetAc(Sx, "upc", "upb", { hack: 1 }), false);
 await t("Normal mesaj isteği açılır", () => sohbetAc(Sx, "upc", "upb"), true);
+// mesaj isteğinde bekleme yok: hemen ardından başka birine de istek gidebilir
+await t("Art arda başka birine istek gönderilebilir", () => sohbetAc(Sx, "upc", "upa"), true);
 await wait(1200);
 // istemcinin gerçek akışı: istek açıldıktan sonra ilk mesaj normal mesaj gibi gider (sayaç 1 olur)
 await t("İstekten sonra ilk mesaj gider", () => msgAs(Sx, "upc", "upb_upc", { t: "merhaba" }), true);

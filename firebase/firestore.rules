@@ -177,7 +177,7 @@ service cloud.firestore {
         allow read: if isMe(uid);
         allow create, update: if isMe(uid) && d == 'rl'
           && request.resource.data.keys().hasOnly(['postAt','cmAt','ntAt','chAt','msgAt','errAt','callAt'])
-          && tick('callAt', 10) && tick('postAt', 900) && tick('cmAt', 8) && tick('ntAt', 2) && tick('chAt', 20) && tick('msgAt', 1) && tick('errAt', 20);
+          && tick('callAt', 10) && tick('postAt', 900) && tick('cmAt', 8) && tick('ntAt', 2) && tick('chAt', 0) && tick('msgAt', 1) && tick('errAt', 20);
       }
       // Bildirim anahtarları (telefon/tarayıcı): sadece sahibi
       // Ayarlar: telefon bildirimi tercihleri, sessiz saatler, arama izinleri. Arama izinlerini arayan taraf da okuyabilmeli.
