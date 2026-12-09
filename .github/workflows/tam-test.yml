@@ -1,0 +1,65 @@
+name: Tam test (yayın kapısı)
+# Her yayından önce (beta ve canlı) çalışan test robotu. Biri bile kırmızıysa yayın durur.
+# Hepsi Firebase emülatörlerinde ya da sitenin derlenmiş kopyasında çalışır: canlı veriye dokunmaz, mail atmaz.
+#  1) Güvenlik kuralları   2) Misafir vitrini (4 ekran)   3) Kodla giriş/üyelik   4) İlk mesaj isteği → kabul → cevap
+#  5) Hazır sohbette yazışma (yazıyor, görüldü, çevrimiçi)   6) Eşleş 1 hafta kuralı
+on:
+  workflow_call: {}
+  workflow_dispatch: {}
+  push:
+    branches: [test-robotu]
+permissions: { contents: read }
+jobs:
+  robot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21 }
+      - name: Siteyi derle ve yerelde aç
+        run: |
+          npm i --no-save --no-audit --no-fund typescript@5.7.3
+          node build/derle.mjs --out dist
+          cp -r icons dist/ 2>/dev/null || true
+          (cd dist && python3 -m http.server 8765 >/dev/null 2>&1 &)
+      - name: Araçları kur
+        run: |
+          npm i -g firebase-tools@latest --no-audit --no-fund >/dev/null
+          npm install --prefix functions --no-audit --no-fund
+          npm install --prefix firebase/test --no-audit --no-fund --legacy-peer-deps
+          cd tests/site && npm i --no-save --no-audit --no-fund playwright@1.49.1 && npx playwright install --with-deps chromium
+      - name: 1) Güvenlik kuralları
+        if: success() || failure()
+        run: firebase emulators:exec --only firestore,database --project demo-kulis "node firebase/test/kurallar.test.mjs && node firebase/test/durum.test.mjs"
+      - name: 2) Misafir vitrini
+        if: success() || failure()
+        working-directory: tests/site
+        run: node misafir-vitrin.mjs
+        env: { EKRAN_DIR: /tmp/ekran/vitrin }
+      - name: 3) Kodla giriş ve üyelik
+        if: success() || failure()
+        run: |
+          cp tests/site/kod-giris.mjs tests/site/_kod.mjs
+          firebase emulators:exec --only auth,firestore,functions --project kulis-1647d "node tests/site/_kod.mjs"
+        env: { EKRAN_DIR: /tmp/ekran/kod }
+      - name: 4) İlk mesaj isteği (istek → kabul → cevap)
+        if: success() || failure()
+        run: firebase emulators:exec --only auth,firestore,database --project kulis-1647d "node tests/site/ilk-mesaj.mjs"
+        env: { EKRAN_DIR: /tmp/ekran/ilk-mesaj }
+      - name: 5) Sohbette yazışma
+        if: success() || failure()
+        run: |
+          cp tests/site/bot-yazisma.mjs tests/site/_bot.mjs
+          firebase emulators:exec --only auth,firestore,database --project kulis-1647d "node tests/site/_bot.mjs"
+        env: { VIDEO_DIR: /tmp/ekran/bot-video }
+      - name: 6) Eşleş 1 hafta
+        if: success() || failure()
+        run: |
+          cp tests/site/esles-hafta.mjs tests/site/_esles.mjs
+          firebase emulators:exec --only auth,firestore,database --project kulis-1647d "node tests/site/_esles.mjs"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: tam-test-ekranlari, path: /tmp/ekran, if-no-files-found: ignore }
