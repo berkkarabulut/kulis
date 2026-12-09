@@ -53,7 +53,8 @@ async function botAc(b) {
   await p.waitForFunction(() => window.KDB && window.__emuGiris, null, { timeout: 20000 });
   await p.evaluate(async t => { const c = await window.__emuGiris(t); await remoteAfterAuth(c.user, "google"); }, b.token);
   await p.waitForFunction(() => typeof state !== "undefined" && state.me && Array.isArray(state.chats), null, { timeout: 25000 });
-  await p.evaluate(() => { const c = document.querySelector("#ckb"); c && c.remove(); });
+  // gerçek kullanıcı gibi çerez bandını kapat (kapatılmazsa "İsteği gönder" düğmesinin üstüne biniyor)
+  await p.waitForSelector("#ckNo", { timeout: 5000 }).then(() => p.click("#ckNo")).catch(() => {});
   return { ctx, p };
 }
 const ekran = (p, ad) => p.screenshot({ path: `${EKRAN}/${ad}.png` }).catch(() => {});
