@@ -330,7 +330,7 @@ service cloud.firestore {
       function rAfter() { return existsAfter(reactPath()) ? getAfter(reactPath()).data.k : ''; }
       // bir tepki sayacı, ancak bu kullanıcının tepki belgesindeki değişiklik kadar oynayabilir
       function rOk(k) {
-        return request.resource.data.r[k] - resource.data.r[k] == (rAfter() == k ? 1 : 0) - (rBefore() == k ? 1 : 0);
+        return request.resource.data.r.get(k, 0) - resource.data.r.get(k, 0) == (rAfter() == k ? 1 : 0) - (rBefore() == k ? 1 : 0);
       }
       allow read: if signedIn();
       allow create: if signedIn()
@@ -348,8 +348,8 @@ service cloud.firestore {
       allow update: if isMod() && changed().hasOnly(['feat'])
         && (request.resource.data.feat == null || request.resource.data.feat is int);
       allow update: if signedIn() && changed().hasOnly(['r','cm'])
-        && (!('r' in changed()) || (request.resource.data.r.keys().hasOnly(['bende','saril','yok'])
-              && rOk('bende') && rOk('saril') && rOk('yok')))
+        && (!('r' in changed()) || (request.resource.data.r.keys().hasOnly(['bende','saril','yok','guldum','sevindim'])
+              && rOk('bende') && rOk('saril') && rOk('yok') && rOk('guldum') && rOk('sevindim')))
         && (!('cm' in changed())
               || (request.resource.data.cm == resource.data.cm + 1 && stamped('cmAt'))
               || (request.resource.data.cm == resource.data.cm - 1 && request.resource.data.cm >= 0));
@@ -359,7 +359,7 @@ service cloud.firestore {
 
       match /reactions/{uid} {
         allow read: if signedIn();
-        allow create, update: if isMe(uid) && request.resource.data.k in ['bende','saril','yok'];
+        allow create, update: if isMe(uid) && request.resource.data.k in ['bende','saril','yok','guldum','sevindim'];
         allow delete: if isMe(uid);
       }
       match /comments/{cid} {

@@ -10,7 +10,8 @@ const COLORS=["#FF8A65","#7CC4FF","#2FBF97","#B39CFF","#FF7EA8","#F5B84B"];
 // itiraf türü yok: akışta sadece Hepsi ve Günün sorusu. Eski itirafların türü veride duruyor ama hiçbir yerde gösterilmez.
 const CATS=[["hepsi","Hepsi"],["soru","Günün sorusu"]];
 const CATN=Object.fromEntries(CATS);
-const REACTS=[["bende","Ben de","meToo"],["saril","Sarıl","hug"],["yok","Yok artık","wow"]];
+const REACTS=[["bende","Ben de","🙋"],["saril","Sarıl","🤗"],["guldum","Güldüm","😂"],["sevindim","Sevindim","🥰"],["yok","Yok artık","😮"]];
+const REACT_BILDIRIM={bende:"itirafına “Ben de” dedi",saril:"itirafına sarıldı",yok:"itirafına “Yok artık” dedi",guldum:"itirafına güldü 😂",sevindim:"itirafına sevindi 🥰"};
 
 const U={ // örnek kullanıcılar
  gecekusu:{prem:1,banner:"preset:b1",photo:"preset:k1",n:"gecekuşu",s:"akrep",age:"25-29",g:"Kadın",c:"#C79AF2",bio:"Gece 3'ten sonra dürüst olurum.",since:"Eylül 2026",stat:[12,48,302]},

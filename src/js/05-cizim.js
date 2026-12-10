@@ -16,7 +16,7 @@ function postHTML(p,opts={}){
   return `<article class="it">
    <div class="it-top">${p.anon?`<span class="who anon-who"><span class="av anon-av" style="width:36px;height:36px">?</span><span><b>Anonim${p.u==="me"?" <em class=\"me-tag\">sen</em>":""}</b><small>${p.ago}</small></span></span>`:who(p.u,p.ago)}<span class="it-cat">${CATN[p.cat]||""}</span></div>
    ${p.q?`<p class="it-q">${esc(p.q)}</p>`:""}<blockquote class="${long?"long":""}" ${opts.full?"":`data-open="${p.id}"`}>${esc(p.t)}</blockquote>
-   <div class="it-foot"><div class="reacts">${REACTS.map(([k,l,ic])=>`<button class="r" data-react="${p.id}:${k}" aria-pressed="${my===k}" title="${l}" aria-label="${l}">${IC[ic]}<span class="n">${(p.r[k]||0)+(!REMOTE&&my===k?1:0)}</span></button>`).join("")}</div>
+   <div class="it-foot"><div class="reacts">${REACTS.map(([k,l,em])=>{const n=(p.r[k]||0)+(!REMOTE&&my===k?1:0);return `<button class="r r-${k}" data-react="${p.id}:${k}" aria-pressed="${my===k}" title="${l}" aria-label="${l}${n?", "+n:""}"><span class="em" aria-hidden="true">${em}</span>${n?`<span class="n">${n>=1e4?Math.round(n/1e3)+"B":n>=1e3?(n/1e3).toFixed(1).replace(".0","").replace(".",",")+"B":n}</span>`:""}</button>`}).join("")}</div>
    <div class="acts2">${opts.full?"":`<button class="ib" data-open="${p.id}" aria-label="Yorumlar">${IC.cm}${cmN(p)}</button>`}
    ${mine||p.anon?"":`<button class="ib dm" data-dm="${p.u}" data-from="${p.id}" aria-label="Özelden yaz">${IC.dm}</button>`}
    <button class="ib" data-share="${p.id}" aria-label="Hikâyede paylaş">${IC.share}</button>

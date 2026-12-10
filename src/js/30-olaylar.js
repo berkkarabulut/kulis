@@ -13,7 +13,7 @@ document.addEventListener("click",e=>{
   if(d.tab){closeChat();state.tab=d.tab;render();scrollTo(0,0)}
   else if(d.cat){state.cat=d.cat;vAkis()}
   else if(d.react){const[id,k]=d.react.split(":");const oldK=state.react[id]||null;state.react[id]=state.react[id]===k?null:k;
-    if(REMOTE){const nk=state.react[id]||null;KDB.react(id,nk,oldK).catch(e=>toast("Tepki kaydedilemedi: "+(e.code||e.message)));const pp=(R.mapped||[]).find(x=>x.id===id);if(nk&&!oldK&&pp&&pp.u!=="me"&&!pp.anon)KDB.notify(pp.uid,"react",{bende:"itirafına “Ben de” dedi",saril:"itirafına sarıldı",yok:"itirafına “Yok artık” dedi"}[nk],{post:id})}if(state.react[id])toast({bende:"“Ben de” dedin",saril:"Sarıldın",yok:"“Yok artık” dedin"}[k]);
+    if(REMOTE){const nk=state.react[id]||null;KDB.react(id,nk,oldK).catch(e=>toast("Tepki kaydedilemedi: "+(e.code||e.message)));const pp=(R.mapped||[]).find(x=>x.id===id);if(nk&&!oldK&&pp&&pp.u!=="me"&&!pp.anon)KDB.notify(pp.uid,"react",REACT_BILDIRIM[nk],{post:id})}if(state.react[id]&&typeof tepkiUcur==="function")tepkiUcur(t,k);
     if($("#scrim").classList.contains("open"))showPost(id);render()}
   else if(d.open){showPost(d.open)}
   else if(d.prof){showProfile(d.prof)}

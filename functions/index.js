@@ -370,6 +370,16 @@ exports.anonBegen = onCall({ enforceAppCheck: false, maxInstances: 5 }, async (r
   if (!ilk) return { ok: true };
   if (await db.doc(`users/${sahip}/blocks/${a.uid}`).get().then(x => x.exists).catch(() => false)) return { ok: true };
   await db.collection(`users/${sahip}/notifs`).add({ from: a.uid, type: "like", text: "anonim itirafını Keşfet'te beğendi 💫", go: { post: pid }, ts: FV.serverTimestamp(), read: false });
+  // itiraf sahibi bu kişiyi zaten beğenmişse: karşılıklı beğeni, eşleşme hemen açılır
+  const sahipBegendi = await db.doc(`likes/${sahip}_${a.uid}`).get().then(x => x.exists).catch(() => false);
+  if (sahipBegendi) {
+    const cid = sahip < a.uid ? sahip + "_" + a.uid : a.uid + "_" + sahip;
+    const c = db.doc(`chats/${cid}`);
+    if (!(await c.get()).exists) await c.set({ members: [sahip, a.uid].sort(), reqBy: a.uid, status: "open", match: true, from: null, last: null, lastBy: a.uid, lastAt: FV.serverTimestamp() });
+    await db.doc(`likes/${a.uid}_${sahip}`).set({ from: a.uid, to: sahip, pid: null, ts: FV.serverTimestamp() });
+    await db.collection(`users/${sahip}/notifs`).add({ from: a.uid, type: "match", text: "ile eşleştin", go: { chat: a.uid, kesfet: 1 }, ts: FV.serverTimestamp(), read: false });
+    return { ok: true, cid, uid: sahip };
+  }
   // "Seni beğenenler" listesinde görünsün diye: sadece itiraf sahibinin okuyabildiği yere yazılır
   await db.doc(`users/${sahip}/anonBegenen/${a.uid}`).set({ from: a.uid, pid, ts: FV.serverTimestamp() });
   return { ok: true };
@@ -923,7 +933,7 @@ async function vitrinHazirla() {
       const a = p.a || {};
       return {
         id: p.id, k: p.anon ? "anon" : "m" + (i + 1), anon: !!p.anon, t: p.t, cat: p.cat, cm: p.cm || 0,
-        r: { bende: (p.r && p.r.bende) || 0, saril: (p.r && p.r.saril) || 0, yok: (p.r && p.r.yok) || 0 },
+        r: { bende: (p.r && p.r.bende) || 0, saril: (p.r && p.r.saril) || 0, yok: (p.r && p.r.yok) || 0, guldum: (p.r && p.r.guldum) || 0, sevindim: (p.r && p.r.sevindim) || 0 },
         ts: (p.ts && p.ts.toMillis && p.ts.toMillis()) || Date.now(),
         a: p.anon ? { g: a.g || null } : { n: a.n || "", c: a.c || "#FF8A65", s: a.s || "koc", g: a.g || null, age: a.age || "", av: (a.av && String(a.av).startsWith("preset:")) ? a.av : null }
       };
