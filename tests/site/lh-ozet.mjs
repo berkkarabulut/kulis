@@ -13,6 +13,14 @@ for (const f of readdirSync(".").filter(x => x.startsWith("lh-") && x.endsWith("
   const opp = Object.values(a).filter(x => x.details && x.details.type === "opportunity" && x.details.overallSavingsMs > 100).sort((x, y) => y.details.overallSavingsMs - x.details.overallSavingsMs).slice(0, 6);
   if (opp.length) console.log("  FIRSATLAR:", opp.map(x => `${x.title} (~${Math.round(x.details.overallSavingsMs)} ms)`).join(" ; "));
 }
+// en büyük içerik (LCP) hangi öğe ve süresi neye gidiyor
+for (const f of readdirSync(".").filter(x => x.startsWith("lh-") && x.endsWith(".json"))) {
+  const a = JSON.parse(readFileSync(f, "utf8")).audits, el = a["largest-contentful-paint-element"];
+  const it = el && el.details && el.details.items || [];
+  const node = it.flatMap(x => x.items || [x]).find(x => x.node);
+  const faz = it.flatMap(x => x.items || []).filter(x => x.phase).map(x => `${x.phase}=${Math.round(x.timing)}ms`).join(" ");
+  if (node) console.log(`LCP ${f}: ${(node.node.snippet || "").slice(0, 160)} | ${faz}`);
+}
 // ayrıntı: düzeltme için gereken öğeler
 for (const f of readdirSync(".").filter(x => x === "lh-anasayfa-mobil.json")) {
   const a = JSON.parse(readFileSync(f, "utf8")).audits;
