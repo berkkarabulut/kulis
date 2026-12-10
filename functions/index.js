@@ -27,10 +27,14 @@ async function appCheckZorunlu() {
   return ACK.v;
 }
 function ackGun() { return new Date(Date.now() + 3 * 3600e3).toISOString().slice(0, 10); }
+// Misafir sayfasının düz fetch ile çağırdıkları (jeton gönderemez): sayılmaz, hiçbir zaman engellenmez
+const ACK_MUAF = new Set(["misafirAkis", "misafirOlay", "sehirSay"]);
 function onCallK(ad, opts, fn) {
+  if (ACK_MUAF.has(ad)) return onCall(opts, fn);
   return onCall(opts, async (req) => {
     const ok = !!req.app;
-    try { await db.doc(`istatistik/appcheck_${ackGun()}`).set(ok ? { ok: FV.increment(1) } : { eksik: FV.increment(1), eksikFn: { [ad]: FV.increment(1) } }, { merge: true }); } catch (e) {}
+    // sayaç cevabı bekletmez (hız); yazılamazsa önemli değil
+    db.doc(`istatistik/appcheck_${ackGun()}`).set(ok ? { ok: FV.increment(1) } : { eksik: FV.increment(1), eksikFn: { [ad]: FV.increment(1) } }, { merge: true }).catch(() => {});
     if (!ok) {
       logger.warn("appcheck-eksik", { fn: ad });
       if (await appCheckZorunlu()) throw new HttpsError("failed-precondition", "Uygulamayı güncelleyip tekrar dene");
