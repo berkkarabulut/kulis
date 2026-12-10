@@ -126,11 +126,11 @@ function undoSwipe(){
 function showMatch(c,geri){
   const u=U[c.u],p=uyum(state.me.s,u.s);document.querySelectorAll(".match-scrim").forEach(x=>x.remove());
   const g=document.createElement("div");g.className="cf-scrim match-scrim";g.setAttribute("role","dialog");g.setAttribute("aria-modal","true");g.setAttribute("aria-label","Eşleştiniz");
-  g.innerHTML=`<div class="match"><div class="m-avs"><span class="m-halka"></span><span class="m-a" style="--acc:${state.me.c}">${av("me",92,true)}</span><span class="m-h">${HEART}</span><span class="m-a" style="--acc:${u.c}">${av(c.u,92,true)}</span></div>
-    <h2>Eşleştiniz</h2>
-    <p class="muted">${geri?`${esc(u.n)} seni beğenmişti, sen de onu beğendin.`:`Sen ${esc(u.n)} adlı kişinin itirafını beğendin, o da seni beğenmişti.`} Burç uyumunuz %${p}.</p>
-    ${c.t?`<q>“${esc(c.t)}”</q>`:""}
-    <div style="display:grid;gap:8px;margin-top:18px"><button class="btn wide" id="mGo1">Mesaj yaz</button><button class="btn line wide" id="mGo2">Kaydırmaya devam et</button></div></div>`;
+  const kalp=HEART.replace('width="30" height="30"','');let kl="";for(let i=0;i<14;i++){const x=(i*37+11)%100,sz=14+(i*7)%22;kl+=`<i style="left:${x}%;width:${sz}px;height:${sz}px;--o:${(.18+(i%4)*.07).toFixed(2)};--r:${(i%2?1:-1)*(10+i*3)}deg;animation-duration:${6+(i%5)*1.3}s;animation-delay:${(i*.45).toFixed(2)}s">${kalp}</i>`}
+  g.innerHTML=`<div class="m-kalpler" aria-hidden="true">${kl}</div><div class="match"><div class="m-ust">KULİS</div><h2>Eşleştiniz!</h2><div class="m-avs"><span class="m-halka"></span><span class="m-a">${av("me",128,true)}</span><span class="m-h">${HEART}</span><span class="m-a">${av(c.u,128,true)}</span></div>
+    <p>${geri?`${esc(u.n)} seni beğenmişti, sen de onu beğendin.`:`Sen ${esc(u.n)} adlı kişinin itirafını beğendin, o da seni beğenmişti.`} Burç uyumunuz %${p}.</p>
+    ${c.t?`<q>“${esc(c.t.length>140?c.t.slice(0,140)+"…":c.t)}”</q>`:""}
+    <div class="m-btn"><button class="m-yaz" id="mGo1">Mesaj gönder</button><button class="m-devam" id="mGo2">Kaydırmaya devam et</button></div></div>`;
   document.body.appendChild(g);
   g.onclick=e=>{if(e.target===g)g.remove()};
   g.querySelector("#mGo2").onclick=()=>g.remove();

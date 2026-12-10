@@ -745,6 +745,7 @@ const KDB = {
     stop("likesIn");
     unsubs.likesIn = onSnapshot(query(collection(db, "likes"), where("to", "==", KDB.uid)), s => cb(s.docs.map(d => d.data())), e => console.warn("likesIn", e));
   },
+  anonBegenTara() { return callFn("anonBegenTara", {}).then(r => r.data); },
   listenAnonBegenen(cb) {
     stop("anonBeg");
     unsubs.anonBeg = onSnapshot(collection(db, "users", KDB.uid, "anonBegenen"), s => cb(s.docs.map(d => d.data())), e => { console.warn("anonBeg", e); cb([]); });

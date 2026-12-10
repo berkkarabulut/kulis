@@ -374,6 +374,38 @@ exports.anonBegen = onCall({ enforceAppCheck: false, maxInstances: 5 }, async (r
   await db.doc(`users/${sahip}/anonBegenen/${a.uid}`).set({ from: a.uid, pid, ts: FV.serverTimestamp() });
   return { ok: true };
 });
+// Eski anonim beğenileri "Seni beğenenler"e taşır; sahip o kişiyi zaten beğenmişse eşleşmeyi açar (uygulama açılışında, günde bir)
+exports.anonBegenTara = onCall({ enforceAppCheck: false, maxInstances: 3 }, async (req) => {
+  const a = req.auth;
+  if (!a || !a.token.email_verified) throw new HttpsError("unauthenticated", "giris");
+  const me = a.uid;
+  const sahipOl = await db.collection("anonOwners").where("uid", "==", me).limit(60).get();
+  const DID = admin.firestore.FieldPath.documentId();
+  let tasindi = 0, eslesti = 0;
+  for (const o of sahipOl.docs) {
+    const pid = o.id;
+    const bs = await db.collection("anonBegeni").where(DID, ">=", pid + "_").where(DID, "<", pid + "_\uf8ff").limit(100).get();
+    for (const b of bs.docs) {
+      const from = b.id.slice(pid.length + 1);
+      if (!/^[A-Za-z0-9]{10,40}$/.test(from) || from === me) continue;
+      const cid = me < from ? me + "_" + from : from + "_" + me;
+      const [ch, ab, ben, blk] = await Promise.all([db.doc(`chats/${cid}`).get(), db.doc(`users/${me}/anonBegenen/${from}`).get(), db.doc(`likes/${me}_${from}`).get(), db.doc(`users/${me}/blocks/${from}`).get()]);
+      if (ch.exists || blk.exists) continue;
+      if (ben.exists) {
+        // ikisi de birbirini beğenmiş: eşleşme
+        await db.doc(`chats/${cid}`).set({ members: [me, from].sort(), reqBy: me, status: "open", match: true, from: null, last: null, lastBy: me, lastAt: FV.serverTimestamp() });
+        await db.collection(`users/${from}/notifs`).add({ from: me, type: "match", text: "ile eşleştin", go: { chat: me, kesfet: 1 }, ts: FV.serverTimestamp(), read: false });
+        await db.collection(`users/${me}/notifs`).add({ from, type: "match", text: "ile eşleştin", go: { chat: from, kesfet: 1 }, ts: FV.serverTimestamp(), read: false });
+        if (ab.exists) await ab.ref.delete();
+        eslesti++;
+      } else if (!ab.exists) {
+        await ab.ref.set({ from, pid, ts: b.get("ts") || FV.serverTimestamp() });
+        tasindi++;
+      }
+    }
+  }
+  return { tasindi, eslesti };
+});
 // Anonim itirafını beğenen birini geri beğenme: beğeni gerçekten varsa eşleşme ve sohbet açılır
 exports.anonGeriBegen = onCall({ enforceAppCheck: false, maxInstances: 5 }, async (req) => {
   const a = req.auth;
