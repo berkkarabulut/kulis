@@ -112,10 +112,10 @@ function decide(c,like){
   if(sw.front===c.u)sw.front=null;
   let m=false;
   if(REMOTE&&c.anon){vEsles();if(like&&KDB.anonBegen)KDB.anonBegen(c.id).then(()=>toast("Beğenin bu anonim itirafın sahibine iletildi. O isterse sana yazabilir.")).catch(e=>toast("Beğeni iletilemedi: "+(e.code||e.message)));return}
-  if(REMOTE){vEsles();if(like)KDB.like(c.u,c.id).then(cid=>{if(cid){sw.matched.add(c.u);sw.hist[sw.hist.length-1].match=true;track("eslesme");KDB.notify(c.u,"match","ile eşleştin",{chat:R.uid,kesfet:1});showMatch(c)}else toast(`${U[c.u].n} itirafını beğendiğini görmeyecek, sadece o da seni beğenirse eşleşirsiniz`)}).catch(e=>toast("Beğeni kaydedilemedi: "+(e.code||e.message)));return}
+  if(REMOTE){vEsles();if(like)KDB.like(c.u,c.id).then(cid=>{if(cid){sw.matched.add(c.u);sw.hist[sw.hist.length-1].match=true;track("eslesme");KDB.notify(c.u,"match","ile eşleştin",{chat:R.uid,kesfet:1});showMatch(c)}}).catch(e=>toast("Beğeni kaydedilemedi: "+(e.code||e.message)));return}
   if(like&&LIKED_ME.has(c.u)&&!sw.matched.has(c.u)){sw.matched.add(c.u);sw.hist[sw.hist.length-1].match=true;m=true;track("eslesme");notify("match",c.u,"ile eşleştin",{chat:c.u,kesfet:1},Date.now(),true)}
   vEsles();
-  if(m)showMatch(c);else if(like)toast(`${U[c.u].n} itirafını beğendiğini görmeyecek, sadece o da seni beğenirse eşleşirsiniz`);
+  if(m)showMatch(c);
 }
 function undoSwipe(){
   if(REMOTE?!hasFeat("tam"):!state.premium){premiumGate("Son kartı geri al","Yanlışlıkla geçtiğin itirafı geri getirmek Premium ile açılır.",()=>vKesfet());return}
@@ -123,13 +123,13 @@ function undoSwipe(){
   if(h.match){toast("Eşleşme geri alınamaz");return}
   sw.hist.pop();sw.done.delete(h.id);if(sw.zaman)delete sw.zaman[h.id];if(REMOTE&&KDB.kaydirGeriAl){KDB.kaydirGeriAl(h.id);if(R.hafta)R.hafta.delete(h.id)}sw.used=Math.max(0,sw.used-1);sw.front=h.u;vEsles();
 }
-function showMatch(c){
-  const u=U[c.u],p=uyum(state.me.s,u.s);
+function showMatch(c,geri){
+  const u=U[c.u],p=uyum(state.me.s,u.s);document.querySelectorAll(".match-scrim").forEach(x=>x.remove());
   const g=document.createElement("div");g.className="cf-scrim match-scrim";g.setAttribute("role","dialog");g.setAttribute("aria-modal","true");g.setAttribute("aria-label","Eşleştiniz");
-  g.innerHTML=`<div class="match"><div class="m-avs"><span class="m-a" style="--acc:${state.me.c}">${av("me",92,true)}</span><span class="m-h">${HEART}</span><span class="m-a" style="--acc:${u.c}">${av(c.u,92,true)}</span></div>
+  g.innerHTML=`<div class="match"><div class="m-avs"><span class="m-halka"></span><span class="m-a" style="--acc:${state.me.c}">${av("me",92,true)}</span><span class="m-h">${HEART}</span><span class="m-a" style="--acc:${u.c}">${av(c.u,92,true)}</span></div>
     <h2>Eşleştiniz</h2>
-    <p class="muted">Sen ${esc(u.n)} adlı kişinin itirafını beğendin, o da seni beğenmişti. Burç uyumunuz %${p}.</p>
-    <q>“${esc(c.t)}”</q>
+    <p class="muted">${geri?`${esc(u.n)} seni beğenmişti, sen de onu beğendin.`:`Sen ${esc(u.n)} adlı kişinin itirafını beğendin, o da seni beğenmişti.`} Burç uyumunuz %${p}.</p>
+    ${c.t?`<q>“${esc(c.t)}”</q>`:""}
     <div style="display:grid;gap:8px;margin-top:18px"><button class="btn wide" id="mGo1">Mesaj yaz</button><button class="btn line wide" id="mGo2">Kaydırmaya devam et</button></div></div>`;
   document.body.appendChild(g);
   g.onclick=e=>{if(e.target===g)g.remove()};

@@ -45,9 +45,9 @@ async function showBegenenler(){
     $("#sheet").querySelectorAll("[data-bgp]").forEach(b=>b.onclick=()=>showProfile(b.dataset.bgp));
     $("#sheet").querySelectorAll("[data-bgy]").forEach(b=>b.onclick=async()=>{
       const k=b.dataset.bgy;b.disabled=true;b.textContent="…";track("begenen_geri");
-      if(!REMOTE){sw.matched.add(k);toast(`${U[k].n} ile eşleştin`);ciz();return}
+      if(!REMOTE){sw.matched.add(k);closeSheet();showMatch({u:k,t:null},true);return}
       try{const cid=await KDB.like(k,null);
-        if(cid){sw.matched.add(k);KDB.notify(k,"match","ile eşleştin",{chat:R.uid,kesfet:1});toast(`${U[k].n} ile eşleştin. Sohbet açıldı.`);ciz()}
+        if(cid){sw.matched.add(k);KDB.notify(k,"match","ile eşleştin",{chat:R.uid,kesfet:1});closeSheet();showMatch({u:k,t:null},true)}
         else{b.disabled=false;b.textContent="Geri beğen";toast("Olmadı, birazdan tekrar dene")}}
       catch(e){b.disabled=false;b.textContent="Geri beğen";toast("Gönderilemedi: "+(e.code||e.message))}});
   };
