@@ -503,3 +503,4 @@ button,a,input,textarea,select,label{touch-action:manipulation}
 @keyframes ipParla{0%,100%{box-shadow:0 0 0 0 rgba(233,199,122,.0)}50%{box-shadow:0 0 0 5px rgba(233,199,122,.35)}}
 [data-theme="light"] .ip-kart,[data-theme="light"] .ip-kart::before{border-color:rgba(176,132,40,.55)}
 @media (prefers-reduced-motion:reduce){.ip-kart{transition:none}.ip-parla{animation:none;box-shadow:0 0 0 3px rgba(233,199,122,.45)}}
+.ss-bar{z-index:48}body:has(#scrim.open) .ss-bar,body:has(.cf-scrim) .ss-bar{display:none}

@@ -401,6 +401,7 @@ exports.anonBegenTara = onCall({ enforceAppCheck: false, maxInstances: 3 }, asyn
       const cid = me < from ? me + "_" + from : from + "_" + me;
       const [ch, ab, ben, blk] = await Promise.all([db.doc(`chats/${cid}`).get(), db.doc(`users/${me}/anonBegenen/${from}`).get(), db.doc(`likes/${me}_${from}`).get(), db.doc(`users/${me}/blocks/${from}`).get()]);
       if (ch.exists || blk.exists) continue;
+      if (!(await db.doc(`users/${from}`).get()).exists) { await b.ref.delete().catch(() => {}); continue; } // beğenen hesabını silmiş
       if (ben.exists) {
         // ikisi de birbirini beğenmiş: eşleşme
         await db.doc(`chats/${cid}`).set({ members: [me, from].sort(), reqBy: me, status: "open", match: true, from: null, last: null, lastBy: me, lastAt: FV.serverTimestamp() });
@@ -425,6 +426,7 @@ exports.anonGeriBegen = onCall({ enforceAppCheck: false, maxInstances: 5 }, asyn
   if (await banli(me)) throw new HttpsError("permission-denied", "ban");
   const ab = await db.doc(`users/${me}/anonBegenen/${from}`).get();
   if (!ab.exists) throw new HttpsError("not-found", "yok");
+  if (!(await db.doc(`users/${from}`).get()).exists) { await ab.ref.delete(); throw new HttpsError("not-found", "silinmis"); }
   if (await db.doc(`users/${from}/blocks/${me}`).get().then(x => x.exists).catch(() => false)) throw new HttpsError("permission-denied", "engel");
   await db.doc(`likes/${me}_${from}`).set({ from: me, to: from, pid: null, ts: FV.serverTimestamp() });
   const cid = me < from ? me + "_" + from : from + "_" + me;

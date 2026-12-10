@@ -54,7 +54,7 @@ function vEsles(){
   const tg=swTarget();
   if(!tg){body.innerHTML=`<div class="deck"><div class="swc end"><div class="cf-ic">${IC.spark}</div><h2>Önce cinsiyetini seç</h2><p class="muted">Eşleş'te kadınlar erkeklerin, erkekler kadınların itiraflarını görür. Kayıtta cinsiyetini belirtmediğin için seçmen gerekiyor. Bu seçim profilinde de görünür ve sonradan değiştirilemez.</p><div class="choice" style="width:100%;max-width:300px;display:grid;grid-template-columns:1fr 1fr;gap:8px"><button class="btn line" data-sg="Kadın">Kadın</button><button class="btn line" data-sg="Erkek">Erkek</button></div></div></div>`;
     body.querySelectorAll("[data-sg]").forEach(b=>b.onclick=()=>{state.me.g=b.dataset.sg;save();toast("Cinsiyetin kaydedildi");vEsles()});return}
-  const likers=[...LIKED_ME].filter(k=>!sw.matched.has(k)&&U[k]&&U[k].g===tg);
+  const likers=[...LIKED_ME].filter(k=>!sw.matched.has(k)&&U[k]&&!U[k].silindi&&U[k].g===tg);
   const strip=likers.length?`<button class="likers" id="likers">${state.premium?likers.map(k=>`<span class="lk-av" data-lk="${k}">${av(k,34,true)}</span>`).join(""):`<span class="lk-stack">${likers.slice(0,4).map(k=>`<span class="lk-av blurred">${av(k,34,true)}</span>`).join("")}</span>`}
      <span class="lk-t"><b>${likers.length} kişi seni beğendi</b><small>${state.premium?"Birine dokun, itirafı öne gelsin":"Kim olduklarını görmek için Premium"}</small></span>${state.premium?"":IC.lock}</button>`:"";
   let deck;

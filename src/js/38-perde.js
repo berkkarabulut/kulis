@@ -97,6 +97,7 @@ function remoteStartListeners(){
       const other=c.members.find(x=>x!==me)||c.members[0];
       // sohbet ettiğin kişi henüz yüklenmemişse (akışta itirafı yok vb.) ekran çökmesin: geçici kayıt, sonra gerçeği yüklenir
       if(!U[other]){putUser(other,{});(R.sohbetEksik||(R.sohbetEksik=new Set())).add(other)}
+      if(U[other].silindi)return;// hesabı silinmiş kişiyle kalan sohbet listede görünmez
       const o=R.chats[c.id]||(R.chats[c.id]={id:c.id,u:other,msgs:[]});
       Object.assign(o,{u:other,from:c.from,status:c.status,match:!!c.match,reqBy:c.reqBy,lastBy:c.lastBy,lastAt:c.lastAt,last:c.last,srvN:c.n||0,ty:(c.ty||{})[other]||0,seenO:(c.seen||{})[other]||0});
       // sohbet açık değilse listede sunucudaki son mesaj görünsün (önceden açılıp kapanan sohbette eski mesaj kalıyordu)
@@ -111,7 +112,11 @@ function remoteStartListeners(){
     if(openId){openIdx=state.chats.findIndex(c=>c.id===openId);if(openIdx<0&&!SOHBET_SILIYORUM.has(openId)){$("#chat").classList.remove("open");toast("Bu sohbet silindi")}}
     render();sohbetDurum();
     if(R.sohbetEksik&&R.sohbetEksik.size){const ek=[...R.sohbetEksik];R.sohbetEksik.clear();
-      Promise.all(ek.map(u=>KDB.userPub(u).then(d=>{if(d)putUser(u,d)}).catch(()=>{}))).then(()=>{try{render()}catch(e){}})}
+      Promise.all(ek.map(u=>KDB.userPub(u).then(d=>{if(d)putUser(u,d);else if(d===null&&U[u])U[u].silindi=true}).catch(()=>{}))).then(()=>{try{
+        const acikId=openIdx>=0&&state.chats[openIdx]?state.chats[openIdx].id:null;
+        state.chats=state.chats.filter(c=>!(U[c.u]&&U[c.u].silindi));state.requests=state.requests.filter(r=>!(U[r.u]&&U[r.u].silindi));
+        if(acikId)openIdx=state.chats.findIndex(c=>c.id===acikId);
+        render()}catch(e){}})}
   });
   setPremiumFrom(null);KDB.listenPremium(setPremiumFrom);playRestore();
   if(KDB.listenModeration)KDB.listenModeration(d=>{R.mod=d;if($("#adm.open")&&ADM.tab==="kelime")openAdminRemote()});

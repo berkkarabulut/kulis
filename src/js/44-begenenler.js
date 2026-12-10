@@ -8,13 +8,13 @@ function begenenler(){
   const tg=swTarget();
   const src=REMOTE?BEGENENLER:[...LIKED_ME].map((k,i)=>({from:k,pid:null,ts:Date.now()-i*36e5}));
   const gor=new Set();
-  return src.filter(l=>{if(gor.has(l.from)||sw.matched.has(l.from))return false;gor.add(l.from);const u=U[l.from];return !u||!tg||u.g===tg})
+  return src.filter(l=>{if(gor.has(l.from)||sw.matched.has(l.from))return false;gor.add(l.from);const u=U[l.from];if(u&&u.silindi)return false;return !u||!tg||u.g===tg})
     .sort((a,b)=>(b.ts||0)-(a.ts||0));
 }
 async function begenenYukle(liste){
   if(!REMOTE)return;
   const eksik=liste.filter(l=>!U[l.from]).slice(0,30);
-  await Promise.all(eksik.map(async l=>{const d=await KDB.userPub(l.from);if(d)putUser(l.from,d)}));
+  await Promise.all(eksik.map(async l=>{const d=await KDB.userPub(l.from);if(d)putUser(l.from,d);else{putUser(l.from,{});U[l.from].silindi=true}}));
 }
 function begenenSatir(l){
   const u=U[l.from];if(!u)return "";
