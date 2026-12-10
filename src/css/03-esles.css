@@ -19,7 +19,9 @@
 .swz{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font-size:22px;color:#fff;flex:none}
 .swn{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.25}
 .swn b{font-size:16px;display:inline-flex;align-items:center;gap:4px}.swn small{color:var(--soluk);font-size:12.5px}
-.swq{flex:1;display:flex;align-items:center;font-family:var(--display);font-size:clamp(21px,5.6vw,25px);line-height:1.34;margin:16px 0;overflow:hidden}
+.swq{flex:1;min-height:0;display:flex;align-items:safe center;font-family:var(--display);font-size:clamp(21px,5.6vw,25px);line-height:1.34;margin:16px 0;overflow:hidden}
+.swq.uz{font-size:clamp(18px,4.7vw,21px);line-height:1.32}
+.swq.cuz{font-size:clamp(16px,4.2vw,18.5px);line-height:1.3;-webkit-mask-image:linear-gradient(180deg,#000 82%,transparent);mask-image:linear-gradient(180deg,#000 82%,transparent)}
 .swc-foot{display:flex;align-items:center;gap:12px;padding-top:14px;border-top:1px solid var(--cizgi)}
 .swc-foot .ring{width:50px;height:50px;flex:none}
 .swc-foot span{display:flex;flex-direction:column;line-height:1.3}.swc-foot b{font-size:14px}.swc-foot small{color:var(--soluk);font-size:12.5px}

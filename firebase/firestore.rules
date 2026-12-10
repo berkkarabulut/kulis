@@ -208,6 +208,10 @@ service cloud.firestore {
         allow read: if isMe(uid);
         allow delete: if isMe(uid);
       }
+      // anonim itirafını Keşfet'te beğenenler: sadece sunucu yazar, sadece sahibi okur (beğenen kişi itirafın sahibini göremez)
+      match /anonBegenen/{from} {
+        allow read, delete: if isMe(uid);
+      }
       // Kaydedilen itiraflar: sadece sahibi
       match /kayit/{pid} {
         allow read, delete: if isMe(uid);

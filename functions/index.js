@@ -370,7 +370,26 @@ exports.anonBegen = onCall({ enforceAppCheck: false, maxInstances: 5 }, async (r
   if (!ilk) return { ok: true };
   if (await db.doc(`users/${sahip}/blocks/${a.uid}`).get().then(x => x.exists).catch(() => false)) return { ok: true };
   await db.collection(`users/${sahip}/notifs`).add({ from: a.uid, type: "like", text: "anonim itirafını Keşfet'te beğendi 💫", go: { post: pid }, ts: FV.serverTimestamp(), read: false });
+  // "Seni beğenenler" listesinde görünsün diye: sadece itiraf sahibinin okuyabildiği yere yazılır
+  await db.doc(`users/${sahip}/anonBegenen/${a.uid}`).set({ from: a.uid, pid, ts: FV.serverTimestamp() });
   return { ok: true };
+});
+// Anonim itirafını beğenen birini geri beğenme: beğeni gerçekten varsa eşleşme ve sohbet açılır
+exports.anonGeriBegen = onCall({ enforceAppCheck: false, maxInstances: 5 }, async (req) => {
+  const a = req.auth;
+  if (!a || !a.token.email_verified) throw new HttpsError("unauthenticated", "giris");
+  const me = a.uid, from = String((req.data && req.data.from) || "");
+  if (!/^[A-Za-z0-9]{10,40}$/.test(from) || from === me) throw new HttpsError("invalid-argument", "kisi");
+  if (await banli(me)) throw new HttpsError("permission-denied", "ban");
+  const ab = await db.doc(`users/${me}/anonBegenen/${from}`).get();
+  if (!ab.exists) throw new HttpsError("not-found", "yok");
+  if (await db.doc(`users/${from}/blocks/${me}`).get().then(x => x.exists).catch(() => false)) throw new HttpsError("permission-denied", "engel");
+  await db.doc(`likes/${me}_${from}`).set({ from: me, to: from, pid: null, ts: FV.serverTimestamp() });
+  const cid = me < from ? me + "_" + from : from + "_" + me;
+  const c = db.doc(`chats/${cid}`);
+  if (!(await c.get()).exists) await c.set({ members: [me, from].sort(), reqBy: me, status: "open", match: true, from: null, last: null, lastBy: me, lastAt: FV.serverTimestamp() });
+  await ab.ref.delete();
+  return { cid };
 });
 // Yönetici paneli: kimin kaç anonim itirafı var (anonOwners istemciye kapalı; sadece sayı döner)
 exports.adminAnonSayilari = onCall({ enforceAppCheck: false, maxInstances: 3 }, async (req) => {

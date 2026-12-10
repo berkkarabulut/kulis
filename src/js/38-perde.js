@@ -82,7 +82,12 @@ function remoteStartListeners(){
   if(KDB.listenSettings)KDB.listenSettings(st=>{R.settings=st;R.settingsOk=true});
   KDB.listenNotifs(list=>{state.notifs=list.map(n=>({id:n.id,type:n.type,u:n.from,text:n.text,go:n.go,ts:n.ts,read:!!n.read}));render()});
   KDB.listenBlocks(ids=>{R.blocks=ids;ids.forEach(id=>{(R.mapped||[]).filter(p=>p.uid===id).forEach(p=>state.hidden.add("p:"+p.id));state.hidden.add("u:"+id)});rerender()});
-  KDB.listenLikesToMe(list=>{LIKED_ME.clear();list.forEach(l=>LIKED_ME.add(l.from));BEGENENLER=list.map(l=>({from:l.from,pid:l.pid||null,ts:l.ts&&l.ts.toMillis?l.ts.toMillis():(+l.ts||0)}));if(state.tab==="kesfet"&&sw.mode==="eslesme")vEsles()});
+  {let lkIn=[],lkAnon=[];const tsMs=x=>x&&x.toMillis?x.toMillis():(+x||0);
+   const birlestir=()=>{const hepsi=[...lkIn,...lkAnon];LIKED_ME.clear();hepsi.forEach(l=>LIKED_ME.add(l.from));BEGENENLER=hepsi.map(l=>({from:l.from,pid:l.pid||null,ts:tsMs(l.ts)}));
+     const eksik=hepsi.filter(l=>!U[l.from]);if(eksik.length&&typeof begenenYukle==="function")begenenYukle(eksik).then(()=>{if(state.tab==="kesfet"&&sw.mode==="eslesme")vEsles()});
+     if(state.tab==="kesfet"&&sw.mode==="eslesme")vEsles()};
+   KDB.listenLikesToMe(list=>{lkIn=list;birlestir()});
+   if(KDB.listenAnonBegenen)KDB.listenAnonBegenen(list=>{lkAnon=list;birlestir()});}
   KDB.listenChats(list=>{
     const me=R.uid,seen=LS("kulis_seen",{});const chats=[],reqs=[];
     try{if(typeof mesajSesiKontrol==="function")mesajSesiKontrol(list,me,openIdx>=0&&state.chats[openIdx]?state.chats[openIdx].id:null)}catch(e){}

@@ -726,6 +726,11 @@ const KDB = {
   async like(toUid, pid) {
     await setDoc(doc(db, "likes", KDB.uid + "_" + toUid), { from: KDB.uid, to: toUid, pid: pid || null, ts: serverTimestamp() });
     const back = await getDoc(doc(db, "likes", toUid + "_" + KDB.uid)).catch(() => null);
+    if (!back || !back.exists()) {
+      // anonim itirafımı beğenmiş biri mi? Öyleyse eşleşmeyi sunucu açar
+      const ab = await getDoc(doc(db, "users", KDB.uid, "anonBegenen", toUid)).catch(() => null);
+      if (ab && ab.exists()) { const r = await callFn("anonGeriBegen", { from: toUid }); return (r.data && r.data.cid) || null; }
+    }
     if (back && back.exists()) {
       const cid = chatId(KDB.uid, toUid), ref = doc(db, "chats", cid);
       const ex = await getDoc(ref).catch(() => null);
@@ -739,6 +744,10 @@ const KDB = {
   listenLikesToMe(cb) {
     stop("likesIn");
     unsubs.likesIn = onSnapshot(query(collection(db, "likes"), where("to", "==", KDB.uid)), s => cb(s.docs.map(d => d.data())), e => console.warn("likesIn", e));
+  },
+  listenAnonBegenen(cb) {
+    stop("anonBeg");
+    unsubs.anonBeg = onSnapshot(collection(db, "users", KDB.uid, "anonBegenen"), s => cb(s.docs.map(d => d.data())), e => { console.warn("anonBeg", e); cb([]); });
   },
   listenMyLikes(cb) {
     stop("likesOut");

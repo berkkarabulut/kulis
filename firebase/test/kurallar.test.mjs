@@ -19,6 +19,7 @@ await env.withSecurityRulesDisabled(async c => {
   await setDoc(doc(d, "accessLogs/x"), { uid: "ua", ip: "1.2.3.4" });
   await setDoc(doc(d, "config/admins"), { uids: ["uadmin"] });
   // ua: Kulis Tam (her şey açık); diğerleri ücretsiz
+  await setDoc(doc(d, "users/ua/anonBegenen/ub"), { from: "ub", pid: "p1", ts: 1 });
   await setDoc(doc(d, "users/ua/private/premium"), { active: true, until: Date.now() + 864e5 * 30, tier: "tam" });
 });
 
@@ -440,6 +441,13 @@ await t("Onaya fazladan alan eklenemez", () => onay(A, "ua", "2026-12-12", { pre
 await t("Belge adı ile sürüm aynı olmalı", () => setDoc(doc(A, "users/ua/private/onay_2026-12-13"), { surum: "2026-12-14", ts: serverTimestamp(), yol: "kayit" }), false);
 await t("Onay adıyla başka gizli belge açılamaz", () => setDoc(doc(A, "users/ua/private/onay_premium"), { surum: "premium", ts: serverTimestamp(), yol: "kayit" }), false);
 await t("Kayıtta profil ve onay birlikte yazılır", () => { const b = writeBatch(B); b.set(doc(B, "users/ub/private/info"), { ad: "a" }); b.set(doc(B, "users/ub/private/onay_2026-12-09"), { surum: "2026-12-09", ts: serverTimestamp(), yol: "kayit" }); return b.commit(); }, true);
+
+// ---- Anonim itirafı beğenenler (sadece sunucu yazar, sadece sahibi okur) ----
+await t("Sahibi anonim itirafını beğenenleri okur", () => getDocs(collection(A, "users/ua/anonBegenen")), true);
+await t("Beğenen kişi sahibin listesini okuyamaz (anonimlik)", () => getDoc(doc(B, "users/ua/anonBegenen/ub")), false);
+await t("Başkası listeyi okuyamaz", () => getDocs(collection(C, "users/ua/anonBegenen")), false);
+await t("İstemci kendi listesine beğeni yazamaz", () => setDoc(doc(A, "users/ua/anonBegenen/uc"), { from: "uc", pid: "p1", ts: 1 }), false);
+await t("İstemci başkasının listesine beğeni yazamaz", () => setDoc(doc(B, "users/ua/anonBegenen/ub"), { from: "ub", pid: "p2", ts: 1 }), false);
 
 await env.cleanup();
 console.log(fail ? `\n${fail} senaryo TUTMADI, yükleme durduruldu.` : "\nTüm senaryolar tamam.");

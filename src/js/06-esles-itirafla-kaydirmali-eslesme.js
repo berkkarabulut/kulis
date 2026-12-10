@@ -44,7 +44,7 @@ function swCard(c,back){
   return `<div class="swc${back?" under":""}" ${back?'aria-hidden="true"':`id="swTop" tabindex="0" aria-label="${c.anon?"Anonim":esc(u.n)} itiraf. Sağ ok: bana dokundu, sol ok: geç."`} style="--acc:${u.c}">
     <span class="stamp yes">Dokundu</span><span class="stamp no">Geç</span>
     <div class="swc-top"><span class="swz" style="background:${u.c}">${c.anon?"?":Z[u.s].g}</span><span class="swn"><b>${esc(u.n)}${c.anon?"":pb(c.u)}</b><small>${c.anon?"Yazarı gizli":Z[u.s].n+(u.g?", "+u.g:"")}</small></span>${CATN[c.cat]?`<span class="it-cat">${CATN[c.cat]}</span>`:""}</div>
-    <blockquote class="swq">${esc(c.t)}</blockquote>
+    <blockquote class="swq${c.t.length>330?" cuz":c.t.length>190?" uz":""}">${esc(c.t)}</blockquote>
     ${c.anon?`<div class="swc-foot"><span><b>Anonim itiraf</b><small>Beğenirsen yazarına iletilir; o isterse sana yazar</small></span></div>`:`<div class="swc-foot">${ringSVG(p)}<span><b>Burç uyumunuz</b><small>${Z[state.me.s].n} ve ${Z[u.s].n}</small></span></div>`}
   </div>`;
 }
@@ -54,7 +54,7 @@ function vEsles(){
   const tg=swTarget();
   if(!tg){body.innerHTML=`<div class="deck"><div class="swc end"><div class="cf-ic">${IC.spark}</div><h2>Önce cinsiyetini seç</h2><p class="muted">Eşleş'te kadınlar erkeklerin, erkekler kadınların itiraflarını görür. Kayıtta cinsiyetini belirtmediğin için seçmen gerekiyor. Bu seçim profilinde de görünür ve sonradan değiştirilemez.</p><div class="choice" style="width:100%;max-width:300px;display:grid;grid-template-columns:1fr 1fr;gap:8px"><button class="btn line" data-sg="Kadın">Kadın</button><button class="btn line" data-sg="Erkek">Erkek</button></div></div></div>`;
     body.querySelectorAll("[data-sg]").forEach(b=>b.onclick=()=>{state.me.g=b.dataset.sg;save();toast("Cinsiyetin kaydedildi");vEsles()});return}
-  const likers=[...LIKED_ME].filter(k=>!sw.matched.has(k)&&U[k].g===tg);
+  const likers=[...LIKED_ME].filter(k=>!sw.matched.has(k)&&U[k]&&U[k].g===tg);
   const strip=likers.length?`<button class="likers" id="likers">${state.premium?likers.map(k=>`<span class="lk-av" data-lk="${k}">${av(k,34,true)}</span>`).join(""):`<span class="lk-stack">${likers.slice(0,4).map(k=>`<span class="lk-av blurred">${av(k,34,true)}</span>`).join("")}</span>`}
      <span class="lk-t"><b>${likers.length} kişi seni beğendi</b><small>${state.premium?"Birine dokun, itirafı öne gelsin":"Kim olduklarını görmek için Premium"}</small></span>${state.premium?"":IC.lock}</button>`:"";
   let deck;
