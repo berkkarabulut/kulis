@@ -101,7 +101,9 @@
     "74-tepki-animasyon.js",
     "75-sohbet-ekleri.js",
     "76-profil-ilgi-yorum-cevap.js",
-    "77-kar.js"
+    "77-kar.js",
+    "78-perde-davet.js",
+    "79-baglanti-yok.js"
   ],
   "gec": {
     "admin": [

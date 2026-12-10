@@ -44,3 +44,26 @@
 @media (max-width:360px){.cm.cm-ic{margin-left:16px;padding-left:10px}.cm-daha{margin-left:28px}}
 /* kar (11 Aralık – 7 Ocak): içeriğin üstünde, alt menünün ve pencerelerin altında; dokunmayı engellemez */
 #karTuval{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:19;transition:opacity .4s}
+/* perde daveti: sohbet ısınınca bir kez, yavaşça aralanan küçük perde */
+.pd-davet{display:flex;align-items:center;gap:10px;margin:0 0 8px;padding:10px 10px 10px 12px;border-radius:14px;background:var(--yuzey);border:1px solid rgba(212,175,90,.45)}
+.pdd-sahne{position:relative;flex:0 0 46px;height:38px;border-radius:8px;overflow:hidden;background:radial-gradient(60% 70% at 50% 20%,rgba(255,236,214,.55),rgba(212,175,90,.12) 70%),#1a1424}
+.pdd-sahne::before{content:"";position:absolute;left:0;right:0;top:0;height:5px;background:#7a1f38;z-index:2}
+.pdd-sahne i{position:absolute;top:0;bottom:0;width:50%;background:repeating-linear-gradient(90deg,#4a0f1f 0,#8a2440 4px,#5a1426 8px);transition:transform 2.4s cubic-bezier(.45,.05,.25,1) .3s}
+.pdd-l{left:0;transform-origin:left}.pdd-r{right:0;transform-origin:right}
+.pd-davet.acik .pdd-l{transform:scaleX(.38)}.pd-davet.acik .pdd-r{transform:scaleX(.38)}
+.pdd-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.pdd-t b{font-size:13.5px;line-height:1.3}
+.pdd-t span{font-size:12px;line-height:1.3;color:var(--soluk)}
+.pdd-ac{flex:0 0 auto;white-space:nowrap}
+.pdd-x{flex:0 0 auto;width:28px;height:28px;display:grid;place-items:center;color:var(--soluk)}
+.pdd-x svg{width:16px;height:16px}
+@media (max-width:380px){.pdd-t span{display:none}.pdd-sahne{flex-basis:38px;height:32px}}
+@media (prefers-reduced-motion:reduce){.pdd-sahne i{transition:none}}
+/* bağlantı yok barı */
+.by-bar{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 8px);z-index:99;transform:translate(-50%,-160%);transition:transform .35s ease;
+  display:flex;align-items:center;gap:8px;max-width:calc(100% - 24px);padding:9px 14px;border-radius:999px;font-size:13px;line-height:1.3;
+  background:var(--sheet,#16212b);color:var(--murekkep,#EEF3FF);box-shadow:0 6px 24px rgba(0,0,0,.28),inset 0 0 0 1px var(--cizgi);pointer-events:none}
+.by-bar.goster{transform:translate(-50%,0)}
+.by-bar i{flex:0 0 8px;width:8px;height:8px;border-radius:50%;background:#E5484D}
+.by-bar.var i{background:#2FBF97}
+.by-bar span{min-width:0}

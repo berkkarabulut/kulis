@@ -52,6 +52,10 @@ await yorum("y3", C, "Cevabın cevabı.", 40, { id: "y2", n: B.n });
 await yorum("y4", C, "Köke ikinci cevap.", 35, { id: "y1", n: A.n });
 await yorum("y5", B, "Köke üçüncü cevap.", 30, { id: "y1", n: A.n });
 await yorum("y6", C, "Ayrı bir kök yorum.", 20);
+// perde daveti için ısınmış sohbet: Mert ile Can, 14 mesaj
+const CID3 = [B.uid, C.uid].sort().join("_");
+await yaz("chats/" + CID3, { members: [B.uid, C.uid].sort(), reqBy: C.uid, status: "open", match: false, from: null, last: "m13", lastBy: C.uid, lastAt: once(1), n: 14 });
+for (let i = 0; i < 14; i++) await yaz(`chats/${CID3}/messages/s${String(i).padStart(2, "0")}`, { uid: i % 2 ? B.uid : C.uid, t: "m" + i, ts: once(30 - i) });
 console.log("Hazırlık tamam");
 
 const browser = await chromium.launch();
@@ -245,6 +249,32 @@ for (const [cad, cihaz] of CIHAZLAR) {
   // Ayşe'nin ilgi alanları Mert'te, ortak "müzik"
   await p.evaluate(u => showProfile(u), A.uid);
   kaydet("Mert, Ayşe'nin ilgi alanlarını ve ortak 'Müzik'i görüyor", await bekle(p, () => [...document.querySelectorAll("#sheet .ilgi-c.ortak")].some(x => x.textContent === "Müzik"), 6000));
+  await p.evaluate(() => closeSheet());
+  // perde daveti: 12+ mesajlı sohbette bir kez çıkar, Ayşe ile (6 mesaj) çıkmaz
+  kaydet("Az mesajlı sohbette perde daveti çıkmıyor", await p.evaluate(() => !document.querySelector("#pdDavet")));
+  await p.evaluate(u => { closeChat(); const i = state.chats.findIndex(c => c.u === u); openChat(i) }, C.uid);
+  let pd = await bekle(p, () => !!document.querySelector("#pdDavet.acik"), 8000);
+  kaydet("Isınmış sohbette perde daveti çıkıyor", pd);
+  await foto(p, "pixel-12-perde-davet");
+  kaydet("Perde davetinde 'Perdeyi aç' düğmesi var ve taşma yok", !!(await p.$("#pddAc")) && (await tasma(p)) <= 2);
+  await p.click("#pddX");
+  await p.evaluate(u => { closeChat(); const i = state.chats.findIndex(c => c.u === u); openChat(i) }, C.uid);
+  await p.waitForTimeout(1500);
+  kaydet("Kapatılan perde daveti aynı sohbette tekrar çıkmıyor", await p.evaluate(() => !document.querySelector("#pdDavet")));
+  // bağlantı kopunca: bar çıkar, yazılan mesaj kaybolmaz, bağlantı gelince karşıya gider
+  await p.evaluate(u => { closeChat(); const i = state.chats.findIndex(c => c.u === u); openChat(i) }, A.uid);
+  await p.waitForSelector("#chat.open #mIn");
+  await p.context().setOffline(true); await p.evaluate(() => dispatchEvent(new Event("offline")));
+  kaydet("Bağlantı kopunca 'Bağlantı yok' barı çıkıyor", await bekle(p, () => !!document.querySelector("#byBar.yok.goster"), 5000));
+  await foto(p, "pixel-13-baglanti-yok");
+  await p.fill("#mIn", "çevrimdışı yazdım"); await p.click("#mGo");
+  kaydet("Çevrimdışı yazılan mesaj ekranda duruyor", await bekle(p, () => [...document.querySelectorAll("#msgs .m")].some(x => /çevrimdışı yazdım/.test(x.textContent)), 5000));
+  await p.context().setOffline(false); await p.evaluate(() => dispatchEvent(new Event("online")));
+  kaydet("Bağlantı gelince bar 'geri geldi' deyip kayboluyor", await bekle(p, () => !!document.querySelector("#byBar.var")) && await bekle(p, () => !document.querySelector("#byBar.goster"), 5000));
+  let gitti = false;
+  for (let i = 0; i < 30 && !gitti; i++) { const j = await (await fetch(`${FS}/v1/projects/${P}/databases/(default)/documents/chats/${CID}/messages?pageSize=100`, { headers: OWNER })).json();
+    gitti = (j.documents || []).some(d => d.fields.t && d.fields.t.stringValue === "çevrimdışı yazdım"); if (!gitti) await p.waitForTimeout(500); }
+  kaydet("Çevrimdışı yazılan mesaj bağlantı gelince veritabanına ulaştı", gitti);
   kaydet("Mert'in sayfasında hata yok", !p._hata.length, p._hata.join(" | "));
   await ctx.close();
 }
