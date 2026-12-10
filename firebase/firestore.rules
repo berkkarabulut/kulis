@@ -348,8 +348,8 @@ service cloud.firestore {
       allow update: if isMod() && changed().hasOnly(['feat'])
         && (request.resource.data.feat == null || request.resource.data.feat is int);
       allow update: if signedIn() && changed().hasOnly(['r','cm'])
-        && (!('r' in changed()) || (request.resource.data.r.keys().hasOnly(['bende','saril','yok','guldum','sevindim'])
-              && rOk('bende') && rOk('saril') && rOk('yok') && rOk('guldum') && rOk('sevindim')))
+        && (!('r' in changed()) || (request.resource.data.r.keys().hasOnly(['begen','bende','saril','yok','guldum','sevindim'])
+              && rOk('begen') && rOk('bende') && rOk('saril') && rOk('yok') && rOk('guldum') && rOk('sevindim')))
         && (!('cm' in changed())
               || (request.resource.data.cm == resource.data.cm + 1 && stamped('cmAt'))
               || (request.resource.data.cm == resource.data.cm - 1 && request.resource.data.cm >= 0));
@@ -359,7 +359,7 @@ service cloud.firestore {
 
       match /reactions/{uid} {
         allow read: if signedIn();
-        allow create, update: if isMe(uid) && request.resource.data.k in ['bende','saril','yok','guldum','sevindim'];
+        allow create, update: if isMe(uid) && request.resource.data.k in ['begen','bende','saril','yok','guldum','sevindim'];
         allow delete: if isMe(uid);
       }
       match /comments/{cid} {

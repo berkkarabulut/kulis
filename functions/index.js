@@ -935,7 +935,7 @@ async function vitrinHazirla() {
       const a = p.a || {};
       return {
         id: p.id, k: p.anon ? "anon" : "m" + (i + 1), anon: !!p.anon, t: p.t, cat: p.cat, cm: p.cm || 0,
-        r: { bende: (p.r && p.r.bende) || 0, saril: (p.r && p.r.saril) || 0, yok: (p.r && p.r.yok) || 0, guldum: (p.r && p.r.guldum) || 0, sevindim: (p.r && p.r.sevindim) || 0 },
+        r: { bende: (p.r && p.r.bende) || 0, saril: (p.r && p.r.saril) || 0, yok: (p.r && p.r.yok) || 0, guldum: (p.r && p.r.guldum) || 0, sevindim: (p.r && p.r.sevindim) || 0, begen: (p.r && p.r.begen) || 0 },
         ts: (p.ts && p.ts.toMillis && p.ts.toMillis()) || Date.now(),
         a: p.anon ? { g: a.g || null } : { n: a.n || "", c: a.c || "#FF8A65", s: a.s || "koc", g: a.g || null, age: a.age || "", av: (a.av && String(a.av).startsWith("preset:")) ? a.av : null }
       };

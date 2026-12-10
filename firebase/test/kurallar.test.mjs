@@ -458,6 +458,7 @@ await t("Tepki geri alınır", () => tepki(B, "ub", null, "sevindim"), true);
 await t("Sayaç 2 artırılamaz", () => tepki(C, "uc", "guldum", null, 2), false);
 await t("Bilinmeyen tepki türü reddedilir", () => tepki(C, "uc", "hack"), false);
 await t("Eski tepkiler hâlâ çalışır", () => tepki(C, "uc", "saril"), true);
+await t("'Beğen' (kalp) tepkisi verilir", () => tepki(D, "ud", "begen"), true);
 
 await env.cleanup();
 console.log(fail ? `\n${fail} senaryo TUTMADI, yükleme durduruldu.` : "\nTüm senaryolar tamam.");
