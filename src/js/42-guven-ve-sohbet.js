@@ -171,23 +171,6 @@ if(REMOTE){
   remoteEnterApp=function(a,b){const r=rea1(a,b);durumGonder();if(KDB.listenSaved)KDB.listenSaved(l=>{R.kayit=new Set(l.map(x=>x.id));if(state.tab==="ben"){const t=$("#kyTab");if(t)t.textContent=`Kaydettiklerim${R.kayit.size?" ("+R.kayit.size+")":""}`}});return r};
 }
 
-// ---- Yaş filtresi (Keşfet: Eşleş ve Uyumlu kişiler) ----
-const YAS_GRUP=[["hepsi","Hepsi"],["18-24","18-24"],["25-34","25-34"],["35+","35+"]];
-function yasOk(k){
-  const f=state.yasF||"hepsi";if(f==="hepsi")return true;
-  const u=U[k];if(!u||!u.age)return false;const n=parseInt(u.age,10);if(!n)return false;
-  return f==="18-24"?n<25:f==="25-34"?n>=25&&n<35:n>=35;
-}
-try{state.yasF=localStorage.getItem("kulis_yas")||"hepsi"}catch(e){state.yasF="hepsi"}
-{
-  const sp0=swipePool;swipePool=function(){return sp0().filter(c=>yasOk(c.u))};
-  const vk0=vKesfet;
-  vKesfet=function(){
-    vk0();
-    const body=$("#ksBody");if(!body||$("#yasF"))return;
-    const d=document.createElement("div");d.id="yasF";d.className="yas-f";d.setAttribute("role","group");d.setAttribute("aria-label","Yaş aralığı");
-    d.innerHTML=`<span>Yaş</span>${YAS_GRUP.map(([k,l])=>`<button class="c" data-yas="${k}" aria-pressed="${state.yasF===k}">${l}</button>`).join("")}`;
-    body.parentNode.insertBefore(d,body);
-    d.querySelectorAll("[data-yas]").forEach(b=>b.onclick=()=>{state.yasF=b.dataset.yas;try{localStorage.setItem("kulis_yas",state.yasF)}catch(e){}vKesfet()});
-  };
-}
+// (Keşfet'teki yaş filtresi 10 Aralık 2026'da kaldırıldı: herkes her yaşı görür)
+try{localStorage.removeItem("kulis_yas")}catch(e){}
+function yasOk(){return true}

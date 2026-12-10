@@ -41,8 +41,6 @@ body.misafir .cats,body.misafir .feed-head,body.misafir .acts2 .ib.dm{display:no
 /* ============ DOĞRULANMIŞ PROFİL ROZETİ ============ */
 .dg{display:inline-grid;place-items:center;width:16px;height:16px;margin-left:5px;border-radius:50%;background:#2F8FE0;color:#fff;font-size:10px;font-weight:800;line-height:1;vertical-align:1px;font-family:var(--body)}
 /* ============ YAŞ FİLTRESİ, SOHBET GÖSTERGELERİ ============ */
-.yas-f{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:-4px 0 14px}
-.yas-f>span{font-size:13px;opacity:.65;margin-right:2px}
 .sd-seen{align-self:flex-end;text-align:right;font-size:11.5px;opacity:.6;margin:-4px 4px 4px}
 .sd-uyari{display:flex;gap:8px;align-items:flex-start;margin:4px auto 10px;max-width:440px;padding:9px 12px;border-radius:14px;background:var(--yuzey);font-size:12.5px;line-height:1.4;opacity:.85}
 .sd-uyari svg{flex:none;width:15px;height:15px;margin-top:1px}
