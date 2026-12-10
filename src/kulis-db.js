@@ -213,6 +213,7 @@ const KDB = {
     await wipe(collection(db, "users", uid, "blocks"));
     await wipe(collection(db, "users", uid, "kayit"));
     await wipe(collection(db, "users", uid, "kaydir"));
+    await wipe(collection(db, "users", uid, "sohbetAyar"));
     await deleteDoc(doc(db, "users", uid, "settings", "main")).catch(() => {});
     await deleteDoc(doc(db, "users", uid, "gizli", "foto")).catch(() => {});
     await wipe(query(collection(db, "perde"), where("members", "array-contains", uid)));
@@ -614,6 +615,7 @@ const KDB = {
   // ---------- 5651 erişim kaydı (IP sunucuda tutulur) ----------
   logAccess(act) { if (IS_TEST || !auth.currentUser) return Promise.resolve(); return callFn("erisimKaydi", { act }).catch(() => {}); },
 
+  adminAppCheck(zorla) { return callFn("adminAppCheck", typeof zorla === "boolean" ? { zorla } : {}).then(r => r.data); },
   adminBildirimDurum() { return callFn("adminBildirimDurum", {}).then(r => r.data && r.data.durum); },
   gorevDurum(bildir) { if (IS_TEST || EMU0) return Promise.reject(new Error("test")); return callFn("gorevDurum", bildir ? { bildir } : {}).then(r => r.data); },
   // ---------- Açılış dönemi (config/genel.acilis): açıkken herkes Kulis Tam ----------
@@ -703,6 +705,16 @@ const KDB = {
   },
   // sohbet sil: iki taraftan da kalkar (mesajlar ve dosyaları sunucuda sohbetTemizle siler)
   async sohbetSil(cids) { for (let i = 0; i < cids.length; i += 400) { const b = writeBatch(db); cids.slice(i, i + 400).forEach(id => b.delete(doc(db, "chats", id))); await b.commit(); } },
+  // kendi yazı mesajını düzenle (15 dakika içinde); son mesajsa sohbet listesindeki önizleme de güncellenir
+  async mesajDuzenle(cid, mid, t, sonMu) {
+    const b = writeBatch(db);
+    b.update(doc(db, "chats", cid, "messages", mid), { t, ed: serverTimestamp() });
+    if (sonMu) b.update(doc(db, "chats", cid), { last: t.slice(0, 120) });
+    await b.commit();
+  },
+  // sohbet ayarları: sabitle (sb), arşivle (ar), sessize al (ss). Sadece kişinin kendisi görür.
+  listenSohbetAyar(cb) { stop("sAyar"); unsubs.sAyar = onSnapshot(collection(db, "users", KDB.uid, "sohbetAyar"), s => { const o = {}; s.docs.forEach(d => o[d.id] = d.data()); cb(o); }, e => console.warn("sAyar", e)); },
+  sohbetAyar(cid, v) { return setDoc(doc(db, "users", KDB.uid, "sohbetAyar", cid), { ...v, ts: serverTimestamp() }, { merge: true }); },
   mesajTepki(cid, mid, e) { return updateDoc(doc(db, "chats", cid, "messages", mid), { ["tp." + KDB.uid]: e || deleteField() }); },
   // ---------- Selfie doğrulama ----------
   async dogrulamaGonder(blob, poz) {

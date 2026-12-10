@@ -1200,6 +1200,8 @@ exports.hesapDosyaTemizle = onDocumentDeleted("users/{uid}", async (event) => {
   }
   // yasal metin onay kayıtları hesapla birlikte silinir (gizlilik metninde yazdığı gibi)
   try { const ds = await db.collection(`users/${uid}/private`).listDocuments(); await Promise.all(ds.filter(d => d.id.startsWith("onay_")).map(d => d.delete())); } catch (e) { logger.warn("hesapDosyaTemizle-onay", { uid, err: String(e && e.message) }); }
+  // sohbet ayarları (sabitle/arşiv/sessiz) da hesapla birlikte gider
+  try { const ds = await db.collection(`users/${uid}/sohbetAyar`).listDocuments(); await Promise.all(ds.map(d => d.delete())); } catch (e) { logger.warn("hesapDosyaTemizle-sohbetAyar", { uid, err: String(e && e.message) }); }
   logger.info("hesapDosyaTemizle", { uid });
 });
 

@@ -21,7 +21,8 @@
     "19-genel-ipucu.css",
     "20-profil-duzen.css",
     "21-gorsel-tur-duzeltmeleri.css",
-    "22-tepkiler.css"
+    "22-tepkiler.css",
+    "23-sohbet-ekleri.css"
   ],
   "js": [
     "01-giris.js",
@@ -97,7 +98,9 @@
     "71-profil-duzen.js",
     "72-mesaj-sesi.js",
     "73-yasal-onay.js",
-    "74-tepki-animasyon.js"
+    "74-tepki-animasyon.js",
+    "75-sohbet-ekleri.js",
+    "76-profil-ilgi-yorum-cevap.js"
   ],
   "gec": {
     "admin": [

@@ -298,6 +298,8 @@ function ayarHTML(){
   return `<h3 class="ayar-h" style="margin-top:0">Site</h3>
     ${sat("acAnahtar","Açılış dönemi: herkese ücretsiz Premium",R.acilis,"Açık: herkes her şeyi ücretsiz kullanıyor","Kapalı: ücretsiz sınırlar ve Premium satışı geçerli")}
     ${sat("hgAnahtar","Herkes herkesin itirafını görsün",R.herkesGorsun,"Açık: kadın ve erkek bütün üyeler akışta bütün itirafları görüyor (Eşleş yine karşı cins)","Kapalı: üyeler akışta sadece karşı cinsin itiraflarını görüyor")}
+    <h3 class="ayar-h">Bot koruması (App Check)</h3>
+    <div id="ackKutu"><p class="hint" style="margin:0">Yükleniyor…</p></div>
     <h3 class="ayar-h">Sadece senin görünümün</h3>
     ${sat("admHepsi","Akışta herkesin itiraflarını gör",hepsi,"Açık: kadın ve erkek, bütün itirafları görüyorsun","Kapalı: sıradan bir üye gibi sadece karşı cinsin itiraflarını görüyorsun")}
     <h3 class="ayar-h">E-posta (Brevo)</h3>
@@ -306,7 +308,21 @@ function ayarHTML(){
     <input id="mlGon" class="city-search" type="email" autocomplete="off" value="${esc((R.mailP&&R.mailP.gonderen)||"bildirim@kulistr.com")}" style="width:100%;padding:11px 12px;margin-top:8px" aria-label="Gönderen adresi">
     <div class="adm-iki"><button class="btn line" id="mlKaydet">Anahtarı kaydet</button><button class="btn line" id="mlDene">Bana deneme maili at</button></div>`;
 }
+// App Check: son 7 günde sunucu çağrılarının kaçında "gerçek Kulis" jetonu vardı; zorunluluk anahtarı
+function ackCiz(d){
+  const k=$("#ackKutu");if(!k)return;
+  if(!d){k.innerHTML=`<p class="hint" style="margin:0">Durum alınamadı.</p>`;return}
+  const top=d.gunler.reduce((a,g)=>({ok:a.ok+g.ok,eksik:a.eksik+g.eksik}),{ok:0,eksik:0}),hep=top.ok+top.eksik,yuz=hep?Math.round(top.ok*100/hep):0;
+  const fn={};d.gunler.forEach(g=>Object.entries(g.fn||{}).forEach(([a,n])=>fn[a]=(fn[a]||0)+n));
+  const enCok=Object.entries(fn).sort((a,b)=>b[1]-a[1]).slice(0,4).map(([a,n])=>`${esc(a)} ${n}`).join(", ");
+  k.innerHTML=`<div class="ac-adm"><span><b>Jetonsuz istekleri engelle</b><small>${d.zorla?"Açık: jetonu olmayan istekler reddediliyor":"Kapalı: kimse engellenmiyor, sadece sayılıyor"}</small></span><button class="btn ${d.zorla?"line":""} sm" id="ackAnahtar">${d.zorla?"Kapat":"Aç"}</button></div>
+    <p class="hint" style="margin:6px 0 0">Son 7 gün: ${hep} istek, <b>%${yuz}</b> doğrulanmış, ${top.eksik} jetonsuz.${enCok?` En çok jetonsuz gelen: ${enCok}.`:""} Jetonsuzlar %1'in altına inmeden açma.</p>`;
+  const b=$("#ackAnahtar");if(b)b.onclick=async()=>{const yeni=!d.zorla;
+    if(!confirm(yeni?`Jetonsuz istekler engellensin mi?\n\nSon 7 günde isteklerin %${100-yuz}'i jetonsuzdu. Bunlar artık reddedilir. Sorun çıkarsa buradan hemen kapatabilirsin.`:"Engelleme kapansın mı?\n\nJetonsuz istekler yine kabul edilir, sadece sayılır."))return;
+    b.disabled=true;try{ackCiz((await KDB.adminAppCheck(yeni)));toast(yeni?"Bot koruması açık":"Bot koruması kapalı")}catch(e){b.disabled=false;toast("Değiştirilemedi: "+(e.code||e.message))}};
+}
 function ayarBagla(){
+  {const k=$("#ackKutu");if(k&&!k.dataset.b){k.dataset.b=1;KDB.adminAppCheck().then(ackCiz).catch(()=>ackCiz(null))}}
   const h=$("#admHepsi");if(h&&!h.dataset.b){h.dataset.b=1;h.onclick=()=>{LSset("kulis_adm_hepsi",!LS("kulis_adm_hepsi",true));openAdminRemote();rerender();toast(LS("kulis_adm_hepsi",true)?"Artık bütün itirafları görüyorsun":"Sıradan üye görünümüne geçtin")}}
   const g=$("#hgAnahtar");if(g&&!g.dataset.b){g.dataset.b=1;g.onclick=async()=>{const yeni=!R.herkesGorsun;
     if(!confirm(yeni?"Herkes herkesin itirafını görsün mü?\n\nAkışta kadın ve erkek bütün üyeler bütün itirafları görür. Eşleş yine sadece karşı cinsle.":"Ayrım geri gelsin mi?\n\nÜyeler akışta yine sadece karşı cinsin itiraflarını görür."))return;

@@ -138,7 +138,7 @@ function remoteEnterApp(pub,priv){
   R.uid=KDB.uid;
   const isPre=v=>v&&String(v).startsWith("preset:");
   if((pub.av&&!isPre(pub.av))||(pub.banner&&!isPre(pub.banner))){const f={};if(pub.av&&!isPre(pub.av))f.av=null;if(pub.banner&&!isPre(pub.banner))f.banner=null;KDB.updateProfile(f).catch(()=>{});if(pub.av&&!isPre(pub.av))pub.av=null;if(pub.banner&&!isPre(pub.banner))pub.banner=null}
-  state.me={n:pub.n,c:pub.c,s:pub.s,g:pub.g,age:pub.age,bio:pub.bio||"",photo:pub.av||undefined,banner:pub.banner||undefined,
+  state.me={n:pub.n,c:pub.c,s:pub.s,g:pub.g,age:pub.age,bio:pub.bio||"",ilgi:Array.isArray(pub.ilgi)?pub.ilgi.slice(0,5):[],sarki:typeof pub.sarki==="string"?pub.sarki.slice(0,60):"",photo:pub.av||undefined,banner:pub.banner||undefined,
     ad:priv?priv.ad||"":"",soyad:priv?priv.soyad||"":"",email:priv?priv.email||"":"",b:priv?priv.b:undefined,provider:priv?priv.provider:(pub.guest?"guest":"")};
   R.syncedMe=JSON.stringify({n:state.me.n,c:state.me.c,bio:state.me.bio,photo:state.me.photo,banner:state.me.banner,g:state.me.g});
   $("#onb").hidden=true;$("#remLoad")&&$("#remLoad").remove();

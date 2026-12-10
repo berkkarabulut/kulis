@@ -1,0 +1,43 @@
+/* ============ SOHBET EKLERİ · PROFİL İLGİ · YORUM CEVAPLARI (Aralık 2026) ============ */
+/* mesaj düzenlendi */
+.m .m-ed{display:block;margin-top:2px;font-size:11px;opacity:.68;text-align:right;font-style:italic}
+.dz-bar{border-left-color:var(--altin)}
+/* sohbette arama */
+.ara-bar{display:flex;align-items:center;gap:6px;padding:8px 12px;border-bottom:1px solid var(--cizgi);flex:0 0 auto}
+.ara-bar input{flex:1;min-width:0;height:38px;padding:0 12px;border-radius:12px;border:1px solid var(--cizgi);background:var(--yuzey);color:inherit;font:inherit;font-size:16px}
+.ara-bar span{font-size:12.5px;color:var(--soluk);font-variant-numeric:tabular-nums;min-width:30px;text-align:center}
+.ara-bar button{width:36px;height:36px;display:grid;place-items:center;border-radius:10px;font-size:22px;line-height:1;color:inherit;flex:0 0 auto}
+.ara-bar button svg{width:18px;height:18px}
+.m.ara-es{outline:2px solid rgba(var(--altin-rgb),.45);outline-offset:1px}
+.m.ara-akt{outline:2px solid var(--altin);box-shadow:0 0 0 5px rgba(var(--altin-rgb),.18)}
+/* sesli mesaj hızı */
+.voice .v-hiz{flex:0 0 auto;min-width:38px;height:26px;padding:0 7px;border-radius:13px;font-size:12px;font-weight:600;font-variant-numeric:tabular-nums;background:rgba(127,127,127,.18);color:inherit}
+.voice{flex-wrap:nowrap}
+.voice .wave{min-width:0;overflow:hidden}
+/* sohbet listesi: sabit, sessiz, arşiv */
+.row .meta .sa-ic{display:inline-flex;vertical-align:middle;margin-right:4px;opacity:.7}
+.row .meta{white-space:nowrap}
+.sa-ars-av{width:46px;height:46px;flex:0 0 46px;border-radius:50%;display:grid;place-items:center;background:var(--yuzey);color:var(--soluk)}
+.sa-ars-av svg{width:20px;height:20px}
+.sa-ars .t b,.sa-geri .t b{font-weight:600}
+.sa-geri .t div{white-space:normal}
+#sheet .menu button svg{flex:0 0 auto}
+/* profil: ilgi alanları ve şarkı */
+.ilgi-blok{display:flex;flex-direction:column;align-items:center;gap:8px;margin:10px auto 0;max-width:420px}
+.ilgi-l{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
+.ilgi-c{display:inline-flex;align-items:center;min-height:30px;padding:4px 12px;border-radius:15px;font-size:13px;border:1px solid var(--cizgi);background:var(--yuzey);color:inherit}
+.ilgi-c.ortak{border-color:var(--nar);color:var(--nar);background:var(--nar-soft)}
+.ilgi-sec{justify-content:flex-start;margin-bottom:16px}
+.ilgi-sec .ilgi-c{min-height:38px;padding:6px 14px;font-size:14px;cursor:pointer}
+.ilgi-sec .ilgi-c[aria-pressed="true"]{background:var(--nar);border-color:var(--nar);color:var(--on-nar)}
+.sarki{display:inline-flex;align-items:center;gap:7px;max-width:100%;font-size:13.5px;color:var(--soluk)}
+.sarki span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-style:italic}
+.ilgi-ortak{font-size:12px;color:var(--nar)}
+.ilgi-ekle{display:inline-flex;align-items:center;gap:6px;margin:10px auto 0;padding:8px 14px;border-radius:16px;border:1px dashed var(--cizgi);font-size:13.5px;color:var(--soluk)}
+.ilgi-ekle svg{width:16px;height:16px}
+.ilgi-dz{margin:0 auto}
+.ilgi-lbl{display:flex;align-items:center;gap:7px;font-size:14px;font-weight:600;margin:0 0 8px}
+/* yorumlara iç içe cevap */
+.cm.cm-ic{margin-left:26px;padding-left:12px;border-top:none;border-left:2px solid var(--cizgi)}
+.cm-daha{display:block;margin:2px 0 8px 40px;padding:6px 0;font-size:13px;font-weight:600;color:var(--nar)}
+@media (max-width:360px){.cm.cm-ic{margin-left:16px;padding-left:10px}.cm-daha{margin-left:28px}}
