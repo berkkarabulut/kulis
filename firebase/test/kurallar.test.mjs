@@ -1,7 +1,7 @@
 // Kulis güvenlik kuralları testi: yükleme öncesi Firestore emülatöründe çalışır; bir senaryo bile tutmazsa yükleme durur.
 import { initializeTestEnvironment, assertSucceeds, assertFails } from "@firebase/rules-unit-testing";
 import { readFileSync } from "node:fs";
-import { doc, setDoc, getDoc, updateDoc, addDoc, collection, writeBatch, serverTimestamp, query, where, getDocs, increment } from "firebase/firestore";
+import { doc, setDoc, getDoc, updateDoc, addDoc, collection, writeBatch, serverTimestamp, query, where, getDocs, increment, Timestamp, deleteField } from "firebase/firestore";
 
 const env = await initializeTestEnvironment({ projectId: "demo-kulis", firestore: { rules: readFileSync("firebase/firestore.rules", "utf8") } });
 const ctx = uid => env.authenticatedContext(uid, { email_verified: true }).firestore();
@@ -459,6 +459,47 @@ await t("Sayaç 2 artırılamaz", () => tepki(C, "uc", "guldum", null, 2), false
 await t("Bilinmeyen tepki türü reddedilir", () => tepki(C, "uc", "hack"), false);
 await t("Eski tepkiler hâlâ çalışır", () => tepki(C, "uc", "saril"), true);
 await t("'Beğen' (kalp) tepkisi verilir", () => tepki(D, "ud", "begen"), true);
+
+// ---- Mesaj düzenleme (15 dakika, sadece kendi yazı mesajı) ----
+await env.withSecurityRulesDisabled(async c => {
+  const d = c.firestore(), simdi = Timestamp.now(), eski = Timestamp.fromMillis(Date.now() - 20 * 60e3);
+  await setDoc(doc(d, "chats/ua_ub/messages/me1"), { uid: "ua", t: "merhaba", ts: simdi });
+  await setDoc(doc(d, "chats/ua_ub/messages/me2"), { uid: "ua", t: "eski mesaj", ts: eski });
+  await setDoc(doc(d, "chats/ua_ub/messages/me3"), { uid: "ua", t: "", ts: simdi, img: "https://x/y.jpg" });
+  await setDoc(doc(d, "chats/ua_ub/messages/me4"), { uid: "ua", t: "", ts: simdi, sil: true });
+  await setDoc(doc(d, "chats/ua_ud/messages/me5"), { uid: "ua", t: "selam", ts: simdi });
+});
+const duz = (d, cid, mid, t, x = {}) => updateDoc(doc(d, "chats", cid, "messages", mid), { t, ed: serverTimestamp(), ...x });
+await t("Kendi mesajını düzenler", () => duz(A, "ua_ub", "me1", "merhaba nasılsın"), true);
+await t("Başkasının mesajı düzenlenemez", () => duz(B, "ua_ub", "me1", "hack"), false);
+await t("15 dakikayı geçen mesaj düzenlenemez", () => duz(A, "ua_ub", "me2", "yeni"), false);
+await t("Fotoğraflı mesaj düzenlenemez", () => duz(A, "ua_ub", "me3", "yazı"), false);
+await t("Silinmiş mesaj düzenlenemez", () => duz(A, "ua_ub", "me4", "geri"), false);
+await t("Düzenlemede boş metin reddedilir", () => duz(A, "ua_ub", "me1", ""), false);
+await t("Düzenlemede başka alan değişemez", () => duz(A, "ua_ub", "me1", "x", { uid: "ub" }), false);
+await t("Düzenleme zamanı uydurulamaz", () => updateDoc(doc(A, "chats/ua_ub/messages/me1"), { t: "y", ed: Timestamp.fromMillis(1) }), false);
+await t("Engelleyen kişiye giden mesaj düzenlenemez", () => duz(A, "ua_ud", "me5", "selam!"), false);
+await t("Tepki hâlâ çalışır", () => updateDoc(doc(B, "chats/ua_ub/messages/me1"), { "tp.ub": "❤️" }), true);
+await t("Silme hâlâ çalışır", () => updateDoc(doc(A, "chats/ua_ub/messages/me1"), { t: "", sil: true, tp: deleteField() }), true);
+
+// ---- Sohbet ayarları: sabitle / arşiv / sessiz ----
+const sa = (d, uid, cid, v) => setDoc(doc(d, "users", uid, "sohbetAyar", cid), { ...v, ts: serverTimestamp() }, { merge: true });
+await t("Sohbeti sabitler", () => sa(A, "ua", "ua_ub", { sb: true }), true);
+await t("Sohbeti arşivler ve sessize alır", () => sa(A, "ua", "ua_ub", { ar: true, ss: true }), true);
+await t("Kendi ayarını okur", () => getDoc(doc(A, "users/ua/sohbetAyar/ua_ub")), true);
+await t("Başkası ayarı okuyamaz", () => getDoc(doc(B, "users/ua/sohbetAyar/ua_ub")), false);
+await t("Başkası adına ayar yazılamaz", () => sa(B, "ua", "ua_ub", { sb: false }), false);
+await t("Ayarda bilinmeyen alan reddedilir", () => sa(A, "ua", "ua_ub", { hack: 1 }), false);
+await t("Ayarda yanlış tür reddedilir", () => sa(A, "ua", "ua_ub", { sb: "evet" }), false);
+
+// ---- Profil: ilgi alanları ve şarkı ----
+await t("İlgi alanları kaydedilir", () => updateDoc(doc(A, "users/ua"), { ilgi: ["muzik", "film", "kahve"] }), true);
+await t("5'ten fazla ilgi alanı reddedilir", () => updateDoc(doc(A, "users/ua"), { ilgi: ["a1", "b2", "c3", "d4", "e5", "f6"] }), false);
+await t("Geçersiz ilgi etiketi reddedilir", () => updateDoc(doc(A, "users/ua"), { ilgi: ["müzik <b>"] }), false);
+await t("Şarkı kaydedilir", () => updateDoc(doc(A, "users/ua"), { sarki: "Sezen Aksu - Gidiyorum" }), true);
+await t("Çok uzun şarkı reddedilir", () => updateDoc(doc(A, "users/ua"), { sarki: "x".repeat(61) }), false);
+await t("Başkasının ilgi alanı değiştirilemez", () => updateDoc(doc(B, "users/ua"), { ilgi: ["film"] }), false);
+await t("Profil düzenleme hâlâ çalışır", () => updateDoc(doc(A, "users/ua"), { bio: "merhaba" }), true);
 
 await env.cleanup();
 console.log(fail ? `\n${fail} senaryo TUTMADI, yükleme durduruldu.` : "\nTüm senaryolar tamam.");

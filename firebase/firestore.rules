@@ -114,7 +114,15 @@ service cloud.firestore {
         && request.resource.data.createdAt == request.time;
       // burç ve yaş aralığı sonradan değiştirilemez; cinsiyet sadece "Belirtmeyeyim"den bir kez seçilebilir
       allow update: if isMe(uid)
-        && changed().hasOnly(['n','c','bio','av','banner','lastSeen','g'])
+        && changed().hasOnly(['n','c','bio','av','banner','lastSeen','g','ilgi','sarki'])
+        // ilgi alanları: en fazla 5 kısa etiket; şarkı: "Sanatçı - Şarkı", en fazla 60 harf
+        && (!('ilgi' in changed()) || (request.resource.data.ilgi is list && request.resource.data.ilgi.size() <= 5
+              && (request.resource.data.ilgi.size() < 1 || request.resource.data.ilgi[0].matches('[a-z0-9]{2,16}'))
+              && (request.resource.data.ilgi.size() < 2 || request.resource.data.ilgi[1].matches('[a-z0-9]{2,16}'))
+              && (request.resource.data.ilgi.size() < 3 || request.resource.data.ilgi[2].matches('[a-z0-9]{2,16}'))
+              && (request.resource.data.ilgi.size() < 4 || request.resource.data.ilgi[3].matches('[a-z0-9]{2,16}'))
+              && (request.resource.data.ilgi.size() < 5 || request.resource.data.ilgi[4].matches('[a-z0-9]{2,16}'))))
+        && (!('sarki' in changed()) || (str(request.resource.data.sarki, 0, 60) && clean(request.resource.data.sarki)))
         && (!('g' in changed()) || (resource.data.g == 'Belirtmeyeyim' && request.resource.data.g in ['Kadın','Erkek']))
         && (!('n' in changed()) || (str(request.resource.data.n, 3, 20) && clean(request.resource.data.n)))
         && (!('c' in changed()) || hexC(request.resource.data.c))
@@ -211,6 +219,16 @@ service cloud.firestore {
       // anonim itirafını Keşfet'te beğenenler: sadece sunucu yazar, sadece sahibi okur (beğenen kişi itirafın sahibini göremez)
       match /anonBegenen/{from} {
         allow read, delete: if isMe(uid);
+      }
+      // Sohbet ayarları: sabitle (sb), arşivle (ar), sessize al (ss). Belge kimliği = sohbet. Sadece sahibi görür.
+      match /sohbetAyar/{cid} {
+        allow read, delete: if isMe(uid);
+        allow create, update: if isMe(uid) && cid.size() <= 80
+          && request.resource.data.keys().hasOnly(['sb','ar','ss','ts'])
+          && (!('sb' in request.resource.data) || request.resource.data.sb is bool)
+          && (!('ar' in request.resource.data) || request.resource.data.ar is bool)
+          && (!('ss' in request.resource.data) || request.resource.data.ss is bool)
+          && request.resource.data.ts == request.time;
       }
       // Kaydedilen itiraflar: sadece sahibi
       match /kayit/{pid} {
@@ -540,6 +558,16 @@ service cloud.firestore {
           && request.time < resource.data.ts + duration.value(10, 'm')
           && !('img' in request.resource.data) && !('aud' in request.resource.data) && !('g' in request.resource.data)
           && !('re' in request.resource.data) && !('tp' in request.resource.data) && !('dur' in request.resource.data);
+        // kişi kendi yazı mesajını 15 dakika içinde düzenler: sadece metin (t) ve düzenlenme zamanı (ed) değişir
+        allow update: if signedIn() && resource.data.uid == request.auth.uid
+          && request.auth.uid in get(/databases/$(database)/documents/chats/$(cid)).data.members
+          && !blockedBy(other(get(/databases/$(database)/documents/chats/$(cid)).data.members))
+          && resource.data.get('sil', false) != true && resource.data.get('mod', false) != true
+          && !('img' in resource.data) && !('aud' in resource.data) && !('g' in resource.data)
+          && changed().hasOnly(['t','ed'])
+          && str(request.resource.data.t, 1, 1000) && clean(request.resource.data.t)
+          && request.resource.data.ed == request.time
+          && request.time < resource.data.ts + duration.value(15, 'm');
         // emoji tepkisi: sohbetin üyesi, sadece kendi tepkisini (tp.<uid>) koyar ya da kaldırır
         allow update: if signedIn() && request.auth.uid in get(/databases/$(database)/documents/chats/$(cid)).data.members
           && changed().hasOnly(['tp'])

@@ -16,6 +16,29 @@ const db = admin.firestore();
 const FV = require("firebase-admin/firestore").FieldValue; // yeni firebase-admin sürümlerinde admin.firestore.FieldValue olmayabiliyor
 setGlobalOptions({ region: "europe-west1", maxInstances: 10 });
 
+// ---------------- App Check (bot ve spam koruması) ----------------
+// Her çağrıda "bu istek gerçekten Kulis'ten mi geliyor" jetonu (App Check) var mı bakılır ve günlük sayılır (istatistik/appcheck_<gün>).
+// config/appcheck.zorla true olana kadar KİMSE engellenmez: önce ölçülür. Yönetici panelinden açılıp kapatılır (adminAppCheck).
+let ACK = { v: false, t: 0 };
+async function appCheckZorunlu() {
+  if (Date.now() - ACK.t < 60e3) return ACK.v;
+  try { const d = await db.doc("config/appcheck").get(); ACK = { v: !!(d.exists && d.data().zorla === true), t: Date.now() }; }
+  catch (e) { ACK.t = Date.now(); }
+  return ACK.v;
+}
+function ackGun() { return new Date(Date.now() + 3 * 3600e3).toISOString().slice(0, 10); }
+function onCallK(ad, opts, fn) {
+  return onCall(opts, async (req) => {
+    const ok = !!req.app;
+    try { await db.doc(`istatistik/appcheck_${ackGun()}`).set(ok ? { ok: FV.increment(1) } : { eksik: FV.increment(1), eksikFn: { [ad]: FV.increment(1) } }, { merge: true }); } catch (e) {}
+    if (!ok) {
+      logger.warn("appcheck-eksik", { fn: ad });
+      if (await appCheckZorunlu()) throw new HttpsError("failed-precondition", "Uygulamayı güncelleyip tekrar dene");
+    }
+    return fn(req);
+  });
+}
+
 const SITE = "https://kulistr.com/";
 const TITLES = { kulissaati: "Kulis Saati 🔴", haftanin: "Haftanın itirafı 👑", soru: "Yeni anonim soru", super: "Süper beğeni", dogrula: "Profil doğrulama", seri: "Serin bozulmasın", cm: "Yeni yorum", react: "İtirafına tepki", req: "Mesaj isteği", dm: "Yeni mesaj", match: "Eşleştiniz", like: "Biri seni beğendi", call: "Cevapsız arama", perde: "Perde", rapor: "Şikâyetin sonuçlandı", kilometre: "İtirafın ilgi görüyor", duyuru: "Kulis", hatirla: "Kulis'te seni bekleyenler var" };
 // bazı bildirim türleri ayarlarda başka bir anahtarla açılıp kapanır
@@ -169,7 +192,7 @@ async function mailDogrudan(uid, metin, konu, havuz) {
 }
 // Giriş bağlantısı maili: Firebase'in kendi gönderdiği mail (firebaseapp.com) Hotmail/Outlook'a çoğu zaman düşmüyor.
 // Bağlantıyı Firebase üretir, maili Brevo kulistr.com adresinden gönderir. Kötüye kullanıma karşı adres başına saatte 4, IP başına saatte 10.
-exports.girisMaili = onCall({ enforceAppCheck: false, maxInstances: 5 }, async (req) => {
+exports.girisMaili = onCallK("girisMaili", { enforceAppCheck: false, maxInstances: 5 }, async (req) => {
   const email = String((req.data && req.data.email) || "").trim().toLowerCase();
   if (!/^[^\s@]{1,64}@[^\s@]{1,190}\.[^\s@]{2,}$/.test(email)) throw new HttpsError("invalid-argument", "eposta");
   const m = await mailAyari();
@@ -206,7 +229,7 @@ exports.girisMaili = onCall({ enforceAppCheck: false, maxInstances: 5 }, async (
 // ---------------- Giriş kodu: girişli cihazdan 6 haneli kod al, başka cihaza (iPhone ana ekran uygulaması gibi) yazıp gir ----------------
 // iPhone'da ana ekrandaki Kulis, Safari/Chrome'dan ayrı çalışıyor; Google ve mail girişi tarayıcıda tamamlanıp uygulamaya dönmüyor.
 // Kod 1 dakika geçerli, tek kullanımlık. Kod üretmek: kişi başı saatte 6. Kod denemek: IP başı saatte 15.
-exports.girisKoduAl = onCall({ enforceAppCheck: false, maxInstances: 3 }, async (req) => {
+exports.girisKoduAl = onCallK("girisKoduAl", { enforceAppCheck: false, maxInstances: 3 }, async (req) => {
   const a = req.auth;
   if (!a || !a.token.email_verified) throw new HttpsError("unauthenticated", "giris");
   if (await banli(a.uid)) throw new HttpsError("permission-denied", "ban");
@@ -220,7 +243,7 @@ exports.girisKoduAl = onCall({ enforceAppCheck: false, maxInstances: 3 }, async 
   }
   throw new HttpsError("unavailable", "tekrar");
 });
-exports.girisKoduKullan = onCall({ enforceAppCheck: false, maxInstances: 5 }, async (req) => {
+exports.girisKoduKullan = onCallK("girisKoduKullan", { enforceAppCheck: false, maxInstances: 5 }, async (req) => {
   const kod = String((req.data && req.data.kod) || "").replace(/\D/g, "");
   if (kod.length !== 6) throw new HttpsError("invalid-argument", "kod");
   const ip = String((req.rawRequest && (req.rawRequest.headers["x-forwarded-for"] || req.rawRequest.ip)) || "").split(",")[0].trim();
@@ -271,7 +294,7 @@ ${nick ? `<tr><td style="font-size:15px;line-height:1.5;color:#C9C3BA;padding-bo
 <tr><td style="font-size:12px;line-height:1.5;color:#8A8E9A;padding-top:22px">Bu maili Kulis'e giriş yapmak istendiği için aldın. Bu isteği sen yapmadıysan maili yok sayabilirsin, kod kullanılmazsa kendiliğinden geçersiz olur.</td></tr>
 </table></td></tr></table></body></html>`;
 }
-exports.epostaKoduGonder = onCall({ enforceAppCheck: false, maxInstances: 5 }, async (req) => {
+exports.epostaKoduGonder = onCallK("epostaKoduGonder", { enforceAppCheck: false, maxInstances: 5 }, async (req) => {
   const kim = String((req.data && req.data.kim) || "").trim();
   if (kim.length < 3 || kim.length > 254) throw new HttpsError("invalid-argument", "bos");
   const ip = ipOf(req);
@@ -320,7 +343,7 @@ exports.epostaKoduGonder = onCall({ enforceAppCheck: false, maxInstances: 5 }, a
   logger.info("kod-mail", { takmaAdla: maske, yeni: !var0 });
   return { ref, hedef: maske ? maskele(email) : email, sure: KOD_SURE / 1000 };
 });
-exports.epostaKoduGir = onCall({ enforceAppCheck: false, maxInstances: 5 }, async (req) => {
+exports.epostaKoduGir = onCallK("epostaKoduGir", { enforceAppCheck: false, maxInstances: 5 }, async (req) => {
   const ref = String((req.data && req.data.ref) || "").replace(/[^a-f0-9]/g, "").slice(0, 40);
   const kod = String((req.data && req.data.kod) || "").replace(/\D/g, "");
   if (ref.length !== 40 || kod.length !== 6) throw new HttpsError("invalid-argument", "kod");
@@ -354,7 +377,7 @@ exports.epostaKoduGir = onCall({ enforceAppCheck: false, maxInstances: 5 }, asyn
   return { token, yeni };
 });
 // Keşfet'te anonim itirafa sağa kaydırma: beğeni yazara bildirim olarak gider. Yazarın kimliği beğenene asla dönmez, eşleşme olmaz.
-exports.anonBegen = onCall({ enforceAppCheck: false, maxInstances: 5 }, async (req) => {
+exports.anonBegen = onCallK("anonBegen", { enforceAppCheck: false, maxInstances: 5 }, async (req) => {
   const a = req.auth;
   if (!a || !a.token.email_verified) throw new HttpsError("unauthenticated", "giris");
   const pid = String((req.data && req.data.pid) || "");
@@ -385,7 +408,7 @@ exports.anonBegen = onCall({ enforceAppCheck: false, maxInstances: 5 }, async (r
   return { ok: true };
 });
 // Eski anonim beğenileri "Seni beğenenler"e taşır; sahip o kişiyi zaten beğenmişse eşleşmeyi açar (uygulama açılışında, günde bir)
-exports.anonBegenTara = onCall({ enforceAppCheck: false, maxInstances: 3 }, async (req) => {
+exports.anonBegenTara = onCallK("anonBegenTara", { enforceAppCheck: false, maxInstances: 3 }, async (req) => {
   const a = req.auth;
   if (!a || !a.token.email_verified) throw new HttpsError("unauthenticated", "giris");
   const me = a.uid;
@@ -418,7 +441,7 @@ exports.anonBegenTara = onCall({ enforceAppCheck: false, maxInstances: 3 }, asyn
   return { tasindi, eslesti };
 });
 // Anonim itirafını beğenen birini geri beğenme: beğeni gerçekten varsa eşleşme ve sohbet açılır
-exports.anonGeriBegen = onCall({ enforceAppCheck: false, maxInstances: 5 }, async (req) => {
+exports.anonGeriBegen = onCallK("anonGeriBegen", { enforceAppCheck: false, maxInstances: 5 }, async (req) => {
   const a = req.auth;
   if (!a || !a.token.email_verified) throw new HttpsError("unauthenticated", "giris");
   const me = a.uid, from = String((req.data && req.data.from) || "");
@@ -436,7 +459,7 @@ exports.anonGeriBegen = onCall({ enforceAppCheck: false, maxInstances: 5 }, asyn
   return { cid };
 });
 // Yönetici paneli: kimin kaç anonim itirafı var (anonOwners istemciye kapalı; sadece sayı döner)
-exports.adminAnonSayilari = onCall({ enforceAppCheck: false, maxInstances: 3 }, async (req) => {
+exports.adminAnonSayilari = onCallK("adminAnonSayilari", { enforceAppCheck: false, maxInstances: 3 }, async (req) => {
   const me = req.auth && req.auth.uid;
   if (!me) throw new HttpsError("unauthenticated", "giris");
   if (!(await rolesOf(me)).admin) throw new HttpsError("permission-denied", "yetki");
@@ -451,7 +474,7 @@ exports.adminAnonSayilari = onCall({ enforceAppCheck: false, maxInstances: 3 }, 
   return say;
 });
 // Yönetici: kendi adresine deneme maili (koşullara bakmadan)
-exports.mailDeneme = onCall({ enforceAppCheck: false, maxInstances: 2 }, async (req) => {
+exports.mailDeneme = onCallK("mailDeneme", { enforceAppCheck: false, maxInstances: 2 }, async (req) => {
   const me = req.auth && req.auth.uid;
   if (!me) throw new HttpsError("unauthenticated", "giris");
   if (!(await rolesOf(me)).admin) throw new HttpsError("permission-denied", "yetki");
@@ -530,7 +553,7 @@ exports.mailOtomatik = onSchedule({ schedule: "30 20 * * *", timeZone: "Europe/I
   await otoCalistir("ks", m);
 });
 // Yönetici paneli: mail durumu, otomatik mail anahtarları ve "bana örnek gönder"
-exports.mailPanel = onCall({ enforceAppCheck: false, maxInstances: 3 }, async (req) => {
+exports.mailPanel = onCallK("mailPanel", { enforceAppCheck: false, maxInstances: 3 }, async (req) => {
   const me = req.auth && req.auth.uid;
   if (!me) throw new HttpsError("unauthenticated", "giris");
   if (!(await rolesOf(me)).admin) throw new HttpsError("permission-denied", "yetki");
@@ -617,6 +640,8 @@ exports.mesajBildirimi = onDocumentCreated("chats/{cid}/messages/{mid}", async (
     tx.set(nref, { from: m.uid, type: "dm", srv: true, n, text: n > 1 ? `${n} yeni mesaj · “${kes(icerik, 60)}”` : `sana yazdı: “${kes(icerik, 80)}”`, go: { chat: m.uid }, ts: FV.serverTimestamp(), read: false });
     return n;
   }).catch(e => { logger.warn("mesajBildirimi-not", String(e && e.message)); return 1; });
+  const sessiz = await db.doc(`users/${to}/sohbetAyar/${cid}`).get().then(x => x.exists && x.data().ss === true).catch(() => false);
+  if (sessiz) return;                          // bu sohbeti sessize almış
   const st = await settingsOf(to);
   await mailYedek(to, { type: "dm" }, st);
   if (st.n && st.n.dm === false) return;       // mesaj bildirimlerini kapatmış
@@ -644,7 +669,7 @@ exports.aramaBildirimi = onDocumentCreated("calls/{id}", async (event) => {
 // Giriş ve paylaşımlarda IP adresi + zaman sunucuda tutulur; kimse okuyamaz (kurallar kapalı), 2 yıl sonra silinir.
 const KAYIT_GUN = 730;
 const ACTS = ["giris", "itiraf", "yorum", "mesaj", "arama"];
-exports.erisimKaydi = onCall({ enforceAppCheck: false }, async (req) => {
+exports.erisimKaydi = onCallK("erisimKaydi", { enforceAppCheck: false }, async (req) => {
   const a = req.auth;
   if (!a) throw new HttpsError("unauthenticated", "giris");
   const act = ACTS.includes(req.data && req.data.act) ? req.data.act : "giris";
@@ -716,7 +741,7 @@ exports.verifyPurchase = onRequest({ cors: ["https://kulistr.com", "https://www.
 
 // ---------------- Anonim itiraf ----------------
 const CATS = ["ask", "aile", "arkadas", "is", "okul", "kimse"];
-exports.anonimItiraf = onCall({ enforceAppCheck: false }, async (req) => {
+exports.anonimItiraf = onCallK("anonimItiraf", { enforceAppCheck: false }, async (req) => {
   const a = req.auth;
   if (!a || !a.token.email_verified) throw new HttpsError("unauthenticated", "giris");
   const uid = a.uid;
@@ -761,7 +786,7 @@ exports.sikayetSonucu = onDocumentUpdated("reports/{rid}", async (event) => {
 });
 
 // Misafirin huni adımları: üyelik penceresini gördü (duvar), kayıt ekranını açtı (kayitAc). Sadece bu iki sayı artırılabilir.
-exports.misafirOlay = onCall({ enforceAppCheck: false, maxInstances: 5 }, async (req) => {
+exports.misafirOlay = onCallK("misafirOlay", { enforceAppCheck: false, maxInstances: 5 }, async (req) => {
   const o = req.data && req.data.olay;
   if (["duvar", "kayitAc", "ilkTepki", "ilkItiraf", "ilkBegeni", "ilkBitti", "webview", "tarayiciAc", "tgGeldi", "uyumSayfa", "uyumKatil", "cevapSayfa", "gTik", "gOk", "gHata", "kodIste"].includes(o)
     || (typeof o === "string" && o.startsWith("k_") && KAYNAK_RE.test(o.slice(2)))) await Promise.all([say(o), sayTekil(o, req.data.cid)]);
@@ -895,7 +920,7 @@ const sayTekil = async (alan, cid) => {
 // IP hiçbir yere yazılmaz (gizlilik metninde yazdığı gibi). IP-şehir veritabanı (geoip-lite) ilk çağrıda yüklenir.
 let GEOIP = null;
 const IL_ADI = [null, "Adana", "Adıyaman", "Afyonkarahisar", "Ağrı", "Amasya", "Ankara", "Antalya", "Artvin", "Aydın", "Balıkesir", "Bilecik", "Bingöl", "Bitlis", "Bolu", "Burdur", "Bursa", "Çanakkale", "Çankırı", "Çorum", "Denizli", "Diyarbakır", "Edirne", "Elazığ", "Erzincan", "Erzurum", "Eskişehir", "Gaziantep", "Giresun", "Gümüşhane", "Hakkari", "Hatay", "Isparta", "Mersin", "İstanbul", "İzmir", "Kars", "Kastamonu", "Kayseri", "Kırklareli", "Kırşehir", "Kocaeli", "Konya", "Kütahya", "Malatya", "Manisa", "Kahramanmaraş", "Mardin", "Muğla", "Muş", "Nevşehir", "Niğde", "Ordu", "Rize", "Sakarya", "Samsun", "Siirt", "Sinop", "Sivas", "Tekirdağ", "Tokat", "Trabzon", "Tunceli", "Şanlıurfa", "Uşak", "Van", "Yozgat", "Zonguldak", "Aksaray", "Bayburt", "Karaman", "Kırıkkale", "Batman", "Şırnak", "Bartın", "Ardahan", "Iğdır", "Yalova", "Karabük", "Kilis", "Osmaniye", "Düzce"];
-exports.sehirSay = onCall({ enforceAppCheck: false, maxInstances: 3, memory: "512MiB" }, async (req) => {
+exports.sehirSay = onCallK("sehirSay", { enforceAppCheck: false, maxInstances: 3, memory: "512MiB" }, async (req) => {
   const cid = req.data && req.data.cid;
   if (typeof cid !== "string" || !/^[a-z0-9]{8,32}$/.test(cid)) return { ok: true };
   const g = gunId();
@@ -944,7 +969,7 @@ async function vitrinHazirla() {
   await ref.set({ at: VITRIN.at, list }).catch(() => {});
   return list;
 }
-exports.misafirAkis = onCall({ enforceAppCheck: false, maxInstances: 5 }, async (req) => {
+exports.misafirAkis = onCallK("misafirAkis", { enforceAppCheck: false, maxInstances: 5 }, async (req) => {
   const [list] = await Promise.all([vitrinHazirla(), say("misafir"), sayTekil("misafir", req.data && req.data.cid)]);
   return { list };
 });
@@ -1046,7 +1071,7 @@ exports.premiumBankaUygula = onDocumentWritten("config/genel", async (event) => 
 // ---------------- Arama aktarma sunucusu (TURN) ----------------
 // TURN bilgisi herkese açık ayar belgesinden değil, buradan verilir: sadece doğrulanmış, banlı olmayan,
 // karşı tarafla açık sohbeti olan ve engellenmemiş kişiye, arama anında.
-exports.turnAl = onCall({ enforceAppCheck: false, maxInstances: 10 }, async (req) => {
+exports.turnAl = onCallK("turnAl", { enforceAppCheck: false, maxInstances: 10 }, async (req) => {
   const me = req.auth && req.auth.uid;
   if (!me || !(req.auth.token && req.auth.token.email_verified)) throw new HttpsError("unauthenticated", "giris");
   const peer = String((req.data && req.data.peer) || "");
@@ -1064,7 +1089,7 @@ exports.turnAl = onCall({ enforceAppCheck: false, maxInstances: 10 }, async (req
 // Perde arkasındaki gerçek fotoğraf ve kapağı sadece perdesi açık olan kişiye (ya da sahibine) verir.
 // Dosyalar herkese açık bağlantıyla değil, buradan veri olarak gönderilir; böylece bağlantı sızsa bile açılamaz.
 const BUCKET = "kulis-1647d.firebasestorage.app";
-exports.perdeFoto = onCall({ enforceAppCheck: false, memory: "256MiB" }, async (req) => {
+exports.perdeFoto = onCallK("perdeFoto", { enforceAppCheck: false, memory: "256MiB" }, async (req) => {
   const me = req.auth && req.auth.uid;
   if (!me || !(req.auth.token && req.auth.token.email_verified)) throw new HttpsError("unauthenticated", "giris");
   const other = String((req.data && req.data.uid) || "");
@@ -1099,7 +1124,7 @@ async function rolesOf(uid) {
   const owner = admins.includes(uid), staff = owner || mods.includes(uid);
   return { owner, admin: staff, mod: staff };  // moderatörler de tam yönetici; moderatör listesini sadece sahip değiştirir (kurallarda)
 }
-exports.banla = onCall({ enforceAppCheck: false }, async (req) => {
+exports.banla = onCallK("banla", { enforceAppCheck: false }, async (req) => {
   const me = req.auth && req.auth.uid;
   if (!me) throw new HttpsError("unauthenticated", "giris");
   if (!(await rolesOf(me)).mod) throw new HttpsError("permission-denied", "yetki");
@@ -1114,7 +1139,7 @@ exports.banla = onCall({ enforceAppCheck: false }, async (req) => {
   logger.info("banla", { uid, by: me, reason });
   return { ok: true };
 });
-exports.banKaldir = onCall({ enforceAppCheck: false }, async (req) => {
+exports.banKaldir = onCallK("banKaldir", { enforceAppCheck: false }, async (req) => {
   const me = req.auth && req.auth.uid;
   if (!me) throw new HttpsError("unauthenticated", "giris");
   if (!(await rolesOf(me)).admin) throw new HttpsError("permission-denied", "yetki");
@@ -1181,7 +1206,7 @@ exports.hesapDosyaTemizle = onDocumentDeleted("users/{uid}", async (event) => {
 // ---------------- Yöneticiden duyuru (toplu bildirim) ----------------
 // Sadece yönetici. "deneme": yalnızca gönderene; "herkes": bütün üyelere. Her kişiye bir bildirim kaydı yazılır,
 // telefona gönderimi bildirimTelefona yapar (kişinin "Kulis duyuruları" ayarına ve sessiz saatlerine uyar).
-exports.duyuruGonder = onCall({ enforceAppCheck: false, timeoutSeconds: 540 }, async (req) => {
+exports.duyuruGonder = onCallK("duyuruGonder", { enforceAppCheck: false, timeoutSeconds: 540 }, async (req) => {
   const me = req.auth && req.auth.uid;
   if (!me) throw new HttpsError("unauthenticated", "giris");
   if (!(await rolesOf(me)).admin) throw new HttpsError("permission-denied", "yetki");
@@ -1235,7 +1260,7 @@ exports.duyuruGonder = onCall({ enforceAppCheck: false, timeoutSeconds: 540 }, a
 // ---------------- Anonim soru linki ----------------
 // kulistr.com/?soru=takmaad: üye olmayan biri de o kişiye anonim soru sorabilir. Soran kişinin kimliği tutulmaz;
 // kötüye kullanıma karşı IP'nin tek yönlü özeti ile saatlik sınır uygulanır (IP'nin kendisi saklanmaz).
-exports.anonimSoru = onCall({ enforceAppCheck: false, maxInstances: 5 }, async (req) => {
+exports.anonimSoru = onCallK("anonimSoru", { enforceAppCheck: false, maxInstances: 5 }, async (req) => {
   const nick = String((req.data && req.data.n) || "").trim().slice(0, 20);
   const t = String((req.data && req.data.t) || "").trim().replace(/\s+/g, " ");
   if (t.length < 3 || t.length > 300) throw new HttpsError("invalid-argument", "uzunluk");
@@ -1299,7 +1324,7 @@ async function krediHarca(uid, alan, sonAlan) {
     return "kredi";
   });
 }
-exports.oneCikar = onCall({ enforceAppCheck: false }, async (req) => {
+exports.oneCikar = onCallK("oneCikar", { enforceAppCheck: false }, async (req) => {
   const me = req.auth && req.auth.uid;
   if (!me || !req.auth.token.email_verified) throw new HttpsError("unauthenticated", "giris");
   const pid = String((req.data && req.data.pid) || "");
@@ -1316,7 +1341,7 @@ exports.oneCikar = onCall({ enforceAppCheck: false }, async (req) => {
   await say("oneCikar_" + kaynak);
   return { feat, kaynak };
 });
-exports.superBegen = onCall({ enforceAppCheck: false }, async (req) => {
+exports.superBegen = onCallK("superBegen", { enforceAppCheck: false }, async (req) => {
   const me = req.auth && req.auth.uid;
   if (!me || !req.auth.token.email_verified) throw new HttpsError("unauthenticated", "giris");
   const to = String((req.data && req.data.to) || ""), pid = req.data && req.data.pid ? String(req.data.pid).slice(0, 40) : null;
@@ -1372,7 +1397,7 @@ exports.verifyProduct = onRequest({ cors: ["https://kulistr.com", "https://www.k
 // ---------------- Selfie ile profil doğrulama ----------------
 // Kullanıcı uygulama içinden o an çekilmiş bir selfie gönderir (v/{uid}/...). Selfie herkese açık olmaz;
 // moderatör, selfie ile kişinin perde arkasındaki fotoğrafını yan yana görüp onaylar ya da reddeder.
-exports.dogrulamaFoto = onCall({ enforceAppCheck: false, memory: "256MiB" }, async (req) => {
+exports.dogrulamaFoto = onCallK("dogrulamaFoto", { enforceAppCheck: false, memory: "256MiB" }, async (req) => {
   const me = req.auth && req.auth.uid;
   if (!me || !(await rolesOf(me)).mod) throw new HttpsError("permission-denied", "yetki");
   const uid = String((req.data && req.data.uid) || "");
@@ -1402,7 +1427,7 @@ exports.dogrulamaSonuc = onDocumentUpdated("dogrulama/{uid}", async (event) => {
 // Anahtar GitHub secret'ından (GIPHY_KEY) yüklemede functions/.env'e yazılır.
 // Beta anahtar saatte 100 istekle sınırlı: sonuçlar Firestore'da önbelleğe alınır (arama 6 saat, popüler 1 saat),
 // kişi başı saatte 60 arama. İstemciye yalnızca GIF kimlikleri gider, adres istemcide kurulur.
-exports.gifAra = onCall({ enforceAppCheck: false, maxInstances: 5 }, async (req) => {
+exports.gifAra = onCallK("gifAra", { enforceAppCheck: false, maxInstances: 5 }, async (req) => {
   if (!req.auth) throw new HttpsError("unauthenticated", "giris");
   const KEY = process.env.GIPHY_KEY;
   if (!KEY) throw new HttpsError("failed-precondition", "anahtar");
@@ -1444,7 +1469,7 @@ exports.gifAra = onCall({ enforceAppCheck: false, maxInstances: 5 }, async (req)
 // users/{uid}/private/gorev: { gunler: ["2026-11-27", …], anaEkran, paylas, tamam, tamamTs }
 const trGun = (ms) => new Date(ms + 3 * 36e5).toISOString().slice(0, 10);
 const GOREV_GUN = 15, GOREV_ITIRAF_SERI = 3, GOREV_ITIRAF_MIN = 20;
-exports.gorevDurum = onCall({ enforceAppCheck: false, maxInstances: 10 }, async (req) => {
+exports.gorevDurum = onCallK("gorevDurum", { enforceAppCheck: false, maxInstances: 10 }, async (req) => {
   const uid = req.auth && req.auth.uid;
   if (!uid) throw new HttpsError("unauthenticated", "giris");
   const bildir = req.data && req.data.bildir;
@@ -1498,7 +1523,7 @@ exports.gorevDurum = onCall({ enforceAppCheck: false, maxInstances: 10 }, async 
 
 // ---------------- Yönetici: kimin telefon bildirimi açık ----------------
 // Sadece yönetici. Her üye için: bildirim kaydı var mı, hangi cihaz türleri. Token'ların kendisi gönderilmez.
-exports.adminBildirimDurum = onCall({ enforceAppCheck: false, timeoutSeconds: 120 }, async (req) => {
+exports.adminBildirimDurum = onCallK("adminBildirimDurum", { enforceAppCheck: false, timeoutSeconds: 120 }, async (req) => {
   const me = req.auth && req.auth.uid;
   if (!me) throw new HttpsError("unauthenticated", "giris");
   if (!(await rolesOf(me)).admin) throw new HttpsError("permission-denied", "yetki");
@@ -1516,7 +1541,7 @@ exports.adminBildirimDurum = onCall({ enforceAppCheck: false, timeoutSeconds: 12
 // ======================= Büyüme ve tutundurma (Aralık 2026) =======================
 // İtiraf cevap linki sayfası: linke gelen (üye olmayan) kişiye itirafın metnini gösterir. Sadece adı görünen,
 // gizlenmemiş itiraflar; yazarın kimliği yerine sadece takma adı döner.
-exports.itirafOzet = onCall({ enforceAppCheck: false, maxInstances: 5 }, async (req) => {
+exports.itirafOzet = onCallK("itirafOzet", { enforceAppCheck: false, maxInstances: 5 }, async (req) => {
   const pid = String((req.data && req.data.pid) || "");
   if (!/^[A-Za-z0-9]{10,40}$/.test(pid)) throw new HttpsError("invalid-argument", "pid");
   const p = await db.doc(`posts/${pid}`).get();
@@ -1592,4 +1617,20 @@ exports.perdeHatirlat = onSchedule({ schedule: "0 20 * * *", timeZone: "Europe/I
     ]).catch(() => {});
     await db.doc(`perdeDurt/${d.id}`).set({ sohbet: true, ts: FV.serverTimestamp() }, { merge: true });
   }
+});
+
+
+// ---------------- Yönetici: App Check durumu ve zorunluluk anahtarı ----------------
+// { zorla: true/false } gelirse ayarı değiştirir. Her durumda son 7 günün sayılarını döner.
+exports.adminAppCheck = onCall({ enforceAppCheck: false, maxInstances: 2 }, async (req) => {
+  const me = req.auth && req.auth.uid;
+  if (!me) throw new HttpsError("unauthenticated", "giris");
+  if (!(await rolesOf(me)).admin) throw new HttpsError("permission-denied", "yetki");
+  const d = req.data || {};
+  if (typeof d.zorla === "boolean") { await db.doc("config/appcheck").set({ zorla: d.zorla, by: me, ts: FV.serverTimestamp() }, { merge: true }); ACK = { v: d.zorla, t: Date.now() }; }
+  const cfg = await db.doc("config/appcheck").get();
+  const gunler = [];
+  for (let i = 0; i < 7; i++) gunler.push(new Date(Date.now() + 3 * 3600e3 - i * 864e5).toISOString().slice(0, 10));
+  const snaps = await Promise.all(gunler.map(g => db.doc(`istatistik/appcheck_${g}`).get()));
+  return { zorla: !!(cfg.exists && cfg.data().zorla === true), gunler: snaps.map((x, i) => ({ g: gunler[i], ok: (x.exists && x.data().ok) || 0, eksik: (x.exists && x.data().eksik) || 0, fn: (x.exists && x.data().eksikFn) || {} })) };
 });
