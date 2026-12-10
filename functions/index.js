@@ -908,8 +908,8 @@ async function premiumGunEkle(uid, gun, neden) {
   return "hesap";
 }
 const bildirimBirak = (to, from, text) => db.collection(`users/${to}/notifs`).add({ from, type: "like", text, go: null, read: false, ts: FV.serverTimestamp() }).catch(() => {});
-// Reklam/tanıtım kaynak kodları: b1-b12 burç sayfaları, tt1-tt6 TikTok öne çıkarma, fb1-fb3 Facebook grupları, ig kendi Instagram'ımız
-const KAYNAK_RE = /^(b([1-9]|1[0-2])|tt[1-6]|fb[1-3]|ig)$/;
+// Reklam/tanıtım kaynak kodları: b1-b12 burç sayfaları, tt1-tt6 TikTok öne çıkarma, fb1-fb3 Facebook grupları, ig kendi Instagram'ımız, r1-r20 ücretli Instagram reklamları
+const KAYNAK_RE = /^(b([1-9]|1[0-2])|tt[1-6]|fb[1-3]|ig|r([1-9]|1[0-9]|20))$/;
 exports.davetOdulu = onDocumentCreated("users/{uid}/private/info", async (event) => {
   const d = event.data && event.data.data();
   const uid = event.params.uid;

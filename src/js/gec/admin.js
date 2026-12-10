@@ -268,7 +268,7 @@ const ilkA=[["Üye oldu",yeni.length,"Bu dönemde açılan hesap"],["İlk tepkis
 }
 
 // ---- Reklam kaynakları: ?k=kod linkiyle gelen tekil kişi ve o koddan açılan hesap ----
-const KAYNAK_AD=Object.fromEntries([...Array.from({length:12},(_,i)=>["b"+(i+1),"Burç sayfası "+(i+1)]),...Array.from({length:6},(_,i)=>["tt"+(i+1),"TikTok öne çıkarma "+(i+1)]),["fb1","Facebook grubu 1"],["fb2","Facebook grubu 2"],["fb3","Facebook grubu 3"],["ig","Kendi Instagram'ımız"]]);
+const KAYNAK_AD=Object.fromEntries([...Array.from({length:12},(_,i)=>["b"+(i+1),"Burç sayfası "+(i+1)]),...Array.from({length:6},(_,i)=>["tt"+(i+1),"TikTok öne çıkarma "+(i+1)]),["fb1","Facebook grubu 1"],["fb2","Facebook grubu 2"],["fb3","Facebook grubu 3"],["ig","Kendi Instagram'ımız"],["r1","Reklam · Eşleşme Bölüm 1"],["r2","Reklam · Eşleşme Bölüm 2"],["r3","Reklam · Eşleşme Bölüm 3"],["r4","Reklam · Eşleşme Bölüm 4"],...Array.from({length:16},(_,i)=>["r"+(i+5),"Reklam "+(i+5)])]);
 function kaynakHTML(ist){
   const top=k=>ist.reduce((a,x)=>a+(x[k+"_t"]!=null?x[k+"_t"]:(x[k]||0)),0);
   const l=Object.keys(KAYNAK_AD).map(k=>({k,g:top("k_"+k),u:ist.reduce((a,x)=>a+(x["uye_k_"+k]||0),0)})).filter(x=>x.g||x.u).sort((a,b)=>b.u-a.u||b.g-a.g);
