@@ -5,6 +5,7 @@
 /* sohbette arama */
 .ara-bar{display:flex;align-items:center;gap:6px;padding:8px 12px;border-bottom:1px solid var(--cizgi);flex:0 0 auto}
 .ara-bar input{flex:1;min-width:0;height:38px;padding:0 12px;border-radius:12px;border:1px solid var(--cizgi);background:var(--yuzey);color:inherit;font:inherit;font-size:16px}
+.ara-bar input::-webkit-search-cancel-button{display:none;-webkit-appearance:none}
 .ara-bar span{font-size:12.5px;color:var(--soluk);font-variant-numeric:tabular-nums;min-width:30px;text-align:center}
 .ara-bar button{width:36px;height:36px;display:grid;place-items:center;border-radius:10px;font-size:22px;line-height:1;color:inherit;flex:0 0 auto}
 .ara-bar button svg{width:18px;height:18px}
@@ -26,7 +27,7 @@
 .ilgi-blok{display:flex;flex-direction:column;align-items:center;gap:8px;margin:10px auto 0;max-width:420px}
 .ilgi-l{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
 .ilgi-c{display:inline-flex;align-items:center;min-height:30px;padding:4px 12px;border-radius:15px;font-size:13px;border:1px solid var(--cizgi);background:var(--yuzey);color:inherit}
-.ilgi-c.ortak{border-color:var(--nar);color:var(--nar);background:var(--nar-soft)}
+.ilgi-c.ortak{border-color:var(--nar);color:var(--on-nar);background:var(--nar);font-weight:600}
 .ilgi-sec{justify-content:flex-start;margin-bottom:16px}
 .ilgi-sec .ilgi-c{min-height:38px;padding:6px 14px;font-size:14px;cursor:pointer}
 .ilgi-sec .ilgi-c[aria-pressed="true"]{background:var(--nar);border-color:var(--nar);color:var(--on-nar)}
