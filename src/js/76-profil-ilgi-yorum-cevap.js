@@ -64,7 +64,11 @@ function ilgiDuzenle(){
 /* ---------- Yorumlara iç içe cevap ---------- */
 const YC_GOSTER=2;
 let YC_ACIK=new Set();
-{const shY=showPost;showPost=function(id){const r=shY.apply(this,arguments);try{yorumAgaci(id)}catch(e){}return r}}
+let YC_SON=null;
+{const shY=showPost;showPost=function(id){YC_SON=id;return shY.apply(this,arguments)}}
+// yorumlar canlı güncellenince ekran showPost'un iç sürümüyle yeniden çizilir (40-yonetici-paneli-sunucu.js); o yüzden yorum
+// ekranını her açılışta (openSheet) yakalayıp ağacı kuruyoruz
+{const osY=openSheet;openSheet=function(){const r=osY.apply(this,arguments);try{if($("#sheet #cmIn")){const id=(REMOTE&&R.cmPid)||YC_SON;if(id)yorumAgaci(id)}}catch(e){}return r}}
 function yorumAgaci(id){
   const p=allPosts().find(x=>x.id===id);if(!p||!Array.isArray(p.cm))return;
   const cms=p.cm.map((c,i)=>({c,i})).filter(({i})=>!state.hidden.has("c:"+p.id+":"+i));
