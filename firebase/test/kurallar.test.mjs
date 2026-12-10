@@ -19,6 +19,7 @@ await env.withSecurityRulesDisabled(async c => {
   await setDoc(doc(d, "accessLogs/x"), { uid: "ua", ip: "1.2.3.4" });
   await setDoc(doc(d, "config/admins"), { uids: ["uadmin"] });
   // ua: Kulis Tam (her şey açık); diğerleri ücretsiz
+  await setDoc(doc(d, "posts/pr1"), { uid: "ua", t: "eski itiraf metni burada", cat: "ask", r: { bende: 2, saril: 1, yok: 0 }, cm: 0, ts: 1 });
   await setDoc(doc(d, "users/ua/anonBegenen/ub"), { from: "ub", pid: "p1", ts: 1 });
   await setDoc(doc(d, "users/ua/private/premium"), { active: true, until: Date.now() + 864e5 * 30, tier: "tam" });
 });
@@ -448,6 +449,15 @@ await t("Beğenen kişi sahibin listesini okuyamaz (anonimlik)", () => getDoc(do
 await t("Başkası listeyi okuyamaz", () => getDocs(collection(C, "users/ua/anonBegenen")), false);
 await t("İstemci kendi listesine beğeni yazamaz", () => setDoc(doc(A, "users/ua/anonBegenen/uc"), { from: "uc", pid: "p1", ts: 1 }), false);
 await t("İstemci başkasının listesine beğeni yazamaz", () => setDoc(doc(B, "users/ua/anonBegenen/ub"), { from: "ub", pid: "p2", ts: 1 }), false);
+
+// ---- Tepkiler (yeni: Güldüm, Sevindim; eski itiraflarda bu alanlar yok) ----
+const tepki = (d, uid, yeni, eski, art = 1) => { const b = writeBatch(d), u = {}; if (eski) u["r." + eski] = increment(-1); if (yeni) u["r." + yeni] = increment(art); b.update(doc(d, "posts/pr1"), u); const rr = doc(d, "posts/pr1/reactions/" + uid); if (yeni) b.set(rr, { k: yeni, uid }); else b.delete(rr); return b.commit(); };
+await t("Eski itirafa 'Güldüm' tepkisi verilir", () => tepki(B, "ub", "guldum"), true);
+await t("'Güldüm'den 'Sevindim'e geçilir", () => tepki(B, "ub", "sevindim", "guldum"), true);
+await t("Tepki geri alınır", () => tepki(B, "ub", null, "sevindim"), true);
+await t("Sayaç 2 artırılamaz", () => tepki(C, "uc", "guldum", null, 2), false);
+await t("Bilinmeyen tepki türü reddedilir", () => tepki(C, "uc", "hack"), false);
+await t("Eski tepkiler hâlâ çalışır", () => tepki(C, "uc", "saril"), true);
 
 await env.cleanup();
 console.log(fail ? `\n${fail} senaryo TUTMADI, yükleme durduruldu.` : "\nTüm senaryolar tamam.");
