@@ -1,5 +1,5 @@
 name: Herkese açık itiraf sayfaları
-# Her gece kulistr.com/itiraf/ altını ve sitemap.xml'i baştan üretir (sadece 3+ tepkili, anonim olmayan,
+# Her gece kulistr.com/itiraf/ altını, her itirafın paylaşım görselini (kart.jpg) ve sitemap.xml'i baştan üretir (sadece 3+ tepkili, anonim olmayan,
 # yazarı kapatmamış itirafların metni; takma ad ve kişisel bilgi yok). Silinen/kapatılan itiraflar bu sırada kalkar.
 on:
   schedule: [{ cron: "23 0 * * *" }]   # Türkiye saatiyle 03:23
@@ -17,7 +17,9 @@ jobs:
         with:
           workload_identity_provider: projects/165708007413/locations/global/workloadIdentityPools/github/providers/github
           service_account: github-deploy@kulis-1647d.iam.gserviceaccount.com
-      - run: npm i --no-save --no-audit --no-fund firebase-admin@13
+      - run: npm i --no-save --no-audit --no-fund firebase-admin@13 playwright@1.49.1 @fontsource/newsreader@5 @fontsource/figtree@5
+      - name: Paylaşım görselleri için tarayıcı
+        run: npx playwright install --with-deps chromium
       - run: node build/itiraf-sayfalari.mjs
       - name: Yayınla
         run: |

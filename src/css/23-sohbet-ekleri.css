@@ -41,3 +41,5 @@
 .cm.cm-ic{margin-left:26px;padding-left:12px;border-top:none;border-left:2px solid var(--cizgi)}
 .cm-daha{display:block;margin:2px 0 8px 40px;padding:6px 0;font-size:13px;font-weight:600;color:var(--nar)}
 @media (max-width:360px){.cm.cm-ic{margin-left:16px;padding-left:10px}.cm-daha{margin-left:28px}}
+/* kar (11 Aralık – 7 Ocak): içeriğin üstünde, alt menünün ve pencerelerin altında; dokunmayı engellemez */
+#karTuval{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:19;transition:opacity .4s}

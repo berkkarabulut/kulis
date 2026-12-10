@@ -9,6 +9,8 @@ const SITE = "https://kulistr.com";
 const KOK = process.cwd();
 const ESIK = 3, EN_AZ_HARF = 40, EN_FAZLA = 1500;
 const KAT = { soru: "Günün sorusu", ask: "Aşk", is: "İş", aile: "Aile", arkadas: "Arkadaşlık", kimse: "Kimseye söylemedim" };
+const katAd = p => KAT[p.cat] || "İtiraf";
+const KART_EN_FAZLA = 300; // paylaşım görseli en çok ilgi gören bu kadar itiraf için üretilir (depo şişmesin)
 const AY = ["Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"];
 
 async function veriAl() {
@@ -35,7 +37,8 @@ async function veriAl() {
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const tr = s => s.toLocaleLowerCase("tr").replace(/ç/g, "c").replace(/ğ/g, "g").replace(/ı/g, "i").replace(/ö/g, "o").replace(/ş/g, "s").replace(/ü/g, "u").replace(/â/g, "a").replace(/î/g, "i").replace(/û/g, "u");
 const slug = p => { const k = tr(p.t).replace(/[^a-z0-9\s-]/g, " ").split(/\s+/).filter(Boolean).slice(0, 8).join("-").slice(0, 60).replace(/-+$/, ""); return (k || "itiraf") + "-" + p.id.slice(0, 6).toLowerCase(); };
-const top = p => ["bende", "saril", "yok"].reduce((a, k) => a + (+p.r[k] || 0), 0);
+const top = p => Object.values(p.r || {}).reduce((a, v) => a + (Number.isFinite(+v) && +v > 0 ? +v : 0), 0);
+const puan = p => top(p) + (+p.cm || 0);
 const baslik = p => { const t = p.t.replace(/\s+/g, " ").trim(); const c = t.split(/(?<=[.!?…])\s/)[0]; const b = c.length <= 75 ? c : t.slice(0, 72).replace(/\s\S*$/, "") + "…"; return b; };
 const ayYil = ms => { const d = new Date(ms + 3 * 36e5); return `${AY[d.getUTCMonth()]} ${d.getUTCFullYear()}`; };
 
@@ -54,10 +57,10 @@ h3{font-size:16px;margin:0 0 10px}.lis{list-style:none;padding:0;display:grid;ga
 .lis small{display:block;color:var(--s);font-size:12.5px;margin-top:3px}
 .alt{margin-top:34px;font-size:13px;color:var(--s);line-height:1.5}.alt a{color:var(--s)}`;
 
-function sayfa({ baslik: b, aciklama, yol, govde, jsonld }) {
+function sayfa({ baslik: b, aciklama, yol, govde, jsonld, kart }) {
   return `<!DOCTYPE html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${esc(b)} | Kulis</title><meta name="description" content="${esc(aciklama)}"><link rel="canonical" href="${SITE}${yol}">
-<meta property="og:type" content="article"><meta property="og:title" content="${esc(b)}"><meta property="og:description" content="${esc(aciklama)}"><meta property="og:url" content="${SITE}${yol}"><meta property="og:image" content="${SITE}/icons/icon-512.png"><meta property="og:locale" content="tr_TR">
+<meta property="og:type" content="article"><meta property="og:title" content="${esc(b)}"><meta property="og:description" content="${esc(aciklama)}"><meta property="og:url" content="${SITE}${yol}">${kart ? `<meta property="og:image" content="${SITE}${kart}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="${SITE}${kart}">` : `<meta property="og:image" content="${SITE}/icons/icon-512.png">`}<meta property="og:locale" content="tr_TR">
 <link rel="icon" href="/icons/icon-192.png">${jsonld ? `<script type="application/ld+json">${JSON.stringify(jsonld).replace(/</g, "\\u003c")}</script>` : ""}<style>${CSS}</style></head>
 <body><main class="k"><a class="ust" href="/?utm_source=itiraf&utm_medium=seo"><img src="/icons/icon-192.png" alt="" width="40" height="40"><span><b>Kulis.</b><br><span>İtiraf &amp; Sohbet</span></span></a>
 ${govde}
@@ -65,33 +68,38 @@ ${govde}
 }
 
 const liste = await veriAl();
-const yay = liste.filter(p => typeof p.t === "string" && p.t.trim().length >= EN_AZ_HARF && top(p) >= ESIK && KAT[p.cat])
-  .sort((a, b) => top(b) - top(a) || b.ts - a.ts).slice(0, EN_FAZLA)
+const yay = liste.filter(p => typeof p.t === "string" && p.t.trim().length >= EN_AZ_HARF && puan(p) >= ESIK)
+  .sort((a, b) => puan(b) - puan(a) || b.ts - a.ts).slice(0, EN_FAZLA)
   .map(p => ({ ...p, s: slug(p), b: baslik(p), n: top(p) }));
 
 const DIZ = path.join(KOK, "itiraf");
 fs.rmSync(DIZ, { recursive: true, force: true });
 fs.mkdirSync(DIZ, { recursive: true });
+if (!process.argv.includes("--kartsiz")) {
+  try { const { kartlariUret } = await import("./itiraf-kart.mjs"); const kl = yay.slice(0, KART_EN_FAZLA);
+    console.log("Paylaşım görseli:", await kartlariUret(kl, DIZ)); kl.forEach(p => p.kart = true); }
+  catch (e) { console.log("UYARI: paylaşım görselleri üretilemedi, genel görsel kullanılacak:", e.message); }
+}
 const CTA = `<section class="cta"><h2>Yorumları oku, sen de anlat</h2><p>Kulis'te insanlar takma adla itiraf ediyor, birbirine destek oluyor ve yeni insanlarla tanışıyor. Üyelik ücretsiz, 30 saniye sürer.</p><a class="btn" href="/?utm_source=itiraf&utm_medium=seo">Kulis'e katıl</a></section>`;
 for (const p of yay) {
-  const benzer = yay.filter(x => x.cat === p.cat && x.id !== p.id).slice(0, 6);
+  const benzer = yay.filter(x => katAd(x) === katAd(p) && x.id !== p.id).slice(0, 6);
   const yol = `/itiraf/${p.s}/`;
-  const govde = `<span class="etk">${esc(KAT[p.cat])} itirafı</span><h1>${esc(p.b)}</h1>
+  const govde = `<span class="etk">${p.cat && KAT[p.cat] ? esc(KAT[p.cat]) + " itirafı" : "İtiraf"}</span><h1>${esc(p.b)}</h1>
 <blockquote>${esc(p.t.trim())}</blockquote>
-<div class="bil"><span>${p.r.bende || 0} kişi “bende de oldu” dedi</span><span>${p.r.saril || 0} kişi sarıldı</span>${p.cm ? `<span>${p.cm} yorum</span>` : ""}<span>${ayYil(p.ts)}</span></div>
+<div class="bil"><span>${p.n} tepki</span>${p.cm ? `<span>${p.cm} yorum</span>` : ""}<span>${ayYil(p.ts)}</span></div>
 ${CTA}
 ${benzer.length ? `<h3>Benzer itiraflar</h3><ul class="lis">${benzer.map(x => `<li><a href="/itiraf/${x.s}/">${esc(x.b)}<small>${x.n} tepki</small></a></li>`).join("")}</ul>` : ""}
 <p style="margin-top:18px"><a href="/itiraf/">Tüm itiraflar</a></p>`;
-  const jsonld = { "@context": "https://schema.org", "@type": "Article", headline: p.b.slice(0, 110), articleBody: p.t.trim(), datePublished: new Date(p.ts).toISOString(), inLanguage: "tr", articleSection: KAT[p.cat],
+  const jsonld = { "@context": "https://schema.org", "@type": "Article", headline: p.b.slice(0, 110), articleBody: p.t.trim(), datePublished: new Date(p.ts).toISOString(), inLanguage: "tr", articleSection: katAd(p),
     publisher: { "@type": "Organization", name: "Kulis", url: SITE + "/", logo: { "@type": "ImageObject", url: SITE + "/icons/icon-512.png" } }, mainEntityOfPage: SITE + yol };
   fs.mkdirSync(path.join(DIZ, p.s), { recursive: true });
-  fs.writeFileSync(path.join(DIZ, p.s, "index.html"), sayfa({ baslik: p.b, aciklama: p.t.trim().replace(/\s+/g, " ").slice(0, 155), yol, govde, jsonld }));
+  fs.writeFileSync(path.join(DIZ, p.s, "index.html"), sayfa({ baslik: p.b, aciklama: p.t.trim().replace(/\s+/g, " ").slice(0, 155), yol, govde, jsonld, kart: p.kart ? yol + "kart.jpg" : null }));
 }
 // liste sayfası
-const gruplar = Object.keys(KAT).map(k => [k, yay.filter(p => p.cat === k)]).filter(([, l]) => l.length);
+const gruplar = [...new Set(yay.map(katAd))].map(k => [k, yay.filter(p => katAd(p) === k)]);
 fs.writeFileSync(path.join(DIZ, "index.html"), sayfa({
   baslik: "İtiraflar: aşk, aile, iş ve arkadaşlık üzerine gerçek hikâyeler", aciklama: "Kulis'te en çok ilgi gören, takma adla yazılmış itiraflar. Aşk, aile, iş ve arkadaşlık üzerine gerçek hikâyeleri oku.", yol: "/itiraf/",
-  govde: `<h1>En çok konuşulan itiraflar</h1>${yay.length ? gruplar.map(([k, l]) => `<h3 style="margin-top:22px">${esc(KAT[k])}</h3><ul class="lis">${l.map(x => `<li><a href="/itiraf/${x.s}/">${esc(x.b)}<small>${x.n} tepki</small></a></li>`).join("")}</ul>`).join("") : `<p>Henüz herkese açık itiraf yok.</p>`}<div style="margin-top:26px">${CTA}</div>`
+  govde: `<h1>En çok konuşulan itiraflar</h1>${yay.length ? gruplar.map(([k, l]) => `<h3 style="margin-top:22px">${esc(k)}</h3><ul class="lis">${l.map(x => `<li><a href="/itiraf/${x.s}/">${esc(x.b)}<small>${x.n} tepki</small></a></li>`).join("")}</ul>`).join("") : `<p>Henüz herkese açık itiraf yok.</p>`}<div style="margin-top:26px">${CTA}</div>`
 }));
 // site haritası
 const sabit = [["/", "daily", "1.0"], ["/itiraf/", "daily", "0.8"], ["/kurallar.html", "monthly"], ["/kosullar.html", "monthly"], ["/gizlilik.html", "monthly"], ["/cocuk-guvenligi.html", "monthly"], ["/hesap-silme.html", "monthly"]];

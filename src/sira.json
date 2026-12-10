@@ -100,7 +100,8 @@
     "73-yasal-onay.js",
     "74-tepki-animasyon.js",
     "75-sohbet-ekleri.js",
-    "76-profil-ilgi-yorum-cevap.js"
+    "76-profil-ilgi-yorum-cevap.js",
+    "77-kar.js"
   ],
   "gec": {
     "admin": [
