@@ -162,9 +162,8 @@ for (const cihaz of CIHAZLAR) {
       () => { const t = allPosts()[1].t.slice(0, 20); return document.querySelector("#kyIc").innerText.includes(t) || "listede yok" });
     await adim(page, cihaz, "Kaydı kaldırma", () => page.click("[data-kyx]"), () => !R.kayit.has(allPosts()[1].id) || "kaldırılmadı");
     await kapat(page);
-    await adim(page, cihaz, "Yaş filtresi (Uyumlu kişiler)", async () => { await page.evaluate(() => { state.tab = "kesfet"; sw.mode = "uyum"; render() }); await page.click('[data-yas="18-24"]') },
-      () => { const r = [...document.querySelectorAll("#ksBody [data-prof]")].map(b => parseInt(U[b.dataset.prof].age)); return (r.every(n => n < 25)) || "yaş dışı kişi var: " + r.join(",") });
-    await adim(page, cihaz, "Yaş filtresi sıfırlama", () => page.click('[data-yas="hepsi"]'), () => state.yasF === "hepsi" || "sıfırlanmadı");
+    await adim(page, cihaz, "Keşfet: yaş filtresi kaldırıldı (Uyumlu kişiler)", async () => { await page.evaluate(() => { state.tab = "kesfet"; sw.mode = "uyum"; render() }) },
+      () => !document.querySelector("#yasF,[data-yas]") || "yaş filtresi hâlâ görünüyor");
     await adim(page, cihaz, "Doğrulanmış profil rozeti görünüyor", async () => { await page.evaluate(() => { const k = allPosts().find(p => p.u !== "me" && !p.anon).u; U[k].dg = true; state.tab = "akis"; render() }) }, () => !!document.querySelector(".who .dg") || "rozet yok");
     await adim(page, cihaz, "Popüler: yeni itiraf ilk saatlerde öne çıkıyor", async () => {
       await page.evaluate(() => { const k = allPosts().find(p => p.u !== "me" && !p.anon).u;
