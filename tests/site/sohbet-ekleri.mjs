@@ -74,7 +74,9 @@ async function ac(b, cihaz) {
 const bekle = async (p, fn, ms = 8000, arg) => { try { await p.waitForFunction(fn, arg, { timeout: ms, polling: 120 }); return true } catch (e) { return false } };
 const tasma = p => p.evaluate(() => document.documentElement.scrollWidth - innerWidth);
 const sohbetAc = (p, uid) => p.evaluate(u => { closeSheet(); state.tab = "mesajlar"; render(); const i = state.chats.findIndex(c => c.u === u); openChat(i) }, uid);
-const foto = async (p, ad) => { await p.waitForTimeout(350); await p.screenshot({ path: `${EKRAN}/${ad}.png` }); };
+const foto = async (p, ad) => { await p.waitForTimeout(350); await p.screenshot({ path: `${EKRAN}/${ad}.png` });
+  // EKRAN_LOG=1: görüntüyü test günlüğüne de yaz (yapay zekâ kontrolü için; dosya indirilemeyen ortamlarda)
+  if (process.env.EKRAN_LOG) { const b = await p.screenshot({ type: "jpeg", quality: 55, scale: "css" }); console.log(`EKRAN ${ad} ${b.toString("base64")}`); } };
 const CIHAZLAR = [["iphone", devices["iPhone 13"]], ["dar360", { viewport: { width: 360, height: 740 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true }], ["bilgisayar", { viewport: { width: 1280, height: 800 } }]];
 
 // ---- Ayşe (her cihazda) ----

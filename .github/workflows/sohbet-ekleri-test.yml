@@ -34,7 +34,7 @@ jobs:
           sleep 1
           cp tests/site/sohbet-ekleri.mjs tests/site/_se.mjs
           npx -y firebase-tools@latest emulators:exec --only auth,firestore,database --project kulis-1647d "node tests/site/_se.mjs"
-        env: { EKRAN_DIR: /tmp/se-ekran }
+        env: { EKRAN_DIR: /tmp/se-ekran, EKRAN_LOG: "1" }
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: sohbet-ekleri-ekranlari, path: /tmp/se-ekran }
