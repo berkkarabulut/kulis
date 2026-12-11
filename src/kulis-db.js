@@ -403,6 +403,17 @@ const KDB = {
     rt().then(x => { if (!x || dur) return; off = x.m.onValue(x.m.ref(x.d, "durum/" + uid), s => cb(s.val()), () => cb(null)); }).catch(() => {});
     return () => { dur = true; off(); };
   },
+  // Şu an ekranda açık olan sohbet: sunucu bu sohbetten gelen mesaj için telefona/bilgisayara bildirim göndermesin diye.
+  // Cihaz (sekme) başına ayrı kayıt; bağlantı kopunca kendiliğinden silinir. Sadece sunucu okuyabilir.
+  async bakiyor(cid) {
+    try {
+      const x = await rt(); if (!x) return; const { m, d } = x;
+      if (!KDB._bkId) KDB._bkId = Math.random().toString(36).slice(2, 12);
+      const r = m.ref(d, "bakiyor/" + KDB.uid + "/" + KDB._bkId);
+      if (cid) { await m.onDisconnect(r).remove(); await m.set(r, { c: String(cid), ts: m.serverTimestamp() }); }
+      else { await m.onDisconnect(r).cancel().catch(() => {}); await m.remove(r); }
+    } catch (e) {}
+  },
   async typingRt(cid, on) {
     try {
       const x = await rt(); if (!x) return; const { m, d } = x, r = m.ref(d, "yaz/" + cid + "/" + KDB.uid);

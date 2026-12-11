@@ -110,7 +110,8 @@
     "80-alt-pencere-kaydir.js",
     "81-mesaj-saati.js",
     "82-mesaj-istekleri.js",
-    "83-klavye-sabit.js"
+    "83-klavye-sabit.js",
+    "84-bakilan-sohbet.js"
   ],
   "gec": {
     "admin": [
