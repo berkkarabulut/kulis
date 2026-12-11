@@ -27,7 +27,8 @@
     "25-mesaj-istekleri.css",
     "26-klavye.css",
     "27-yonetim.css",
-    "28-whatsapp.css"
+    "28-whatsapp.css",
+    "29-medya-onizleme.css"
   ],
   "js": [
     "01-giris.js",
@@ -115,7 +116,8 @@
     "83-klavye-sabit.js",
     "84-bakilan-sohbet.js",
     "85-sohbet-listesi.js",
-    "86-sohbet-ekrani.js"
+    "86-sohbet-ekrani.js",
+    "87-medya-onizleme.js"
   ],
   "gec": {
     "admin": [

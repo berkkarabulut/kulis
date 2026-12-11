@@ -221,7 +221,7 @@ await t("Moderatör bütün yazışmaları listeler", () => getDocs(collection(M
   await env.withSecurityRulesDisabled(async c => { const d = c.firestore();
     await setDoc(doc(d, "chats/ua_ub/messages/m9"), { uid: "ub", t: "bildirilen", ts: 9 });
     await setDoc(doc(d, "dogrulama/ub"), { path: "v/ub/a.jpg", poz: "el sallama", ts: 1, durum: "bekliyor" });
-    await setDoc(doc(d, "users/ub/private/info"), { ad: "Gizli", soyad: "Kisi" }, { merge: true }); });
+    await setDoc(doc(d, "users/umx/private/info"), { ad: "Gizli", soyad: "Kisi" }); });
   let rep2; await env.withSecurityRulesDisabled(async c => { rep2 = await addDoc(collection(c.firestore(), "reports"), { by: "ua", key: "k:ub", reason: "Diğer", status: "bekliyor", ts: 1 }); });
   await t("Moderatör şikâyetleri okur (moderatör rolü)", () => getDocs(collection(MDR, "reports")), true);
   await t("Moderatör şikâyeti sonuçlandırır (moderatör rolü)", () => updateDoc(doc(MDR, "reports", rep2.id), { status: "kaldirildi", doneBy: "umdr", doneAt: serverTimestamp() }), true);
@@ -231,7 +231,7 @@ await t("Moderatör bütün yazışmaları listeler", () => getDocs(collection(M
   await t("Moderatör kendini Yönetici gibi gösteremez", () => ekipYaz(MDR, "umdr", "uc", true, "Yönetici"), false);
   await t("Moderatör yönetici listesine dokunamaz", () => setDoc(doc(MDR, "config/mods"), { uids: ["umod", "umdr"], updatedAt: 1 }), false);
   await t("Moderatör kendi listesine kimseyi ekleyemez", () => setDoc(doc(MDR, "config/moderators"), { uids: ["umdr", "uc"], updatedAt: 1 }), false);
-  await t("Moderatör gizli bilgileri (ad-soyad) okuyamaz", () => getDoc(doc(MDR, "users/ub/private/info")), false);
+  await t("Moderatör gizli bilgileri (ad-soyad) okuyamaz", () => getDoc(doc(MDR, "users/umx/private/info")), false);
   await t("Moderatör doğrulama selfie başvurusunu göremez", () => getDoc(doc(MDR, "dogrulama/ub")), false);
   await t("Moderatör doğrulama rozeti veremez", () => updateDoc(doc(MDR, "users/ub"), { dg: true }), false);
   await t("Moderatör hesap silemez", () => deleteDoc(doc(MDR, "users/uc")), false);
