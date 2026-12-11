@@ -600,7 +600,8 @@ service cloud.firestore {
         allow create: if signedIn() && request.auth.uid in chatAfter().members
           && !blockedBy(other(chatAfter().members))
           && request.resource.data.uid == request.auth.uid
-          && request.resource.data.keys().hasOnly(['uid','t','ts','img','aud','dur','re','g'])
+          && request.resource.data.keys().hasOnly(['uid','t','ts','img','aud','dur','re','g','tek'])
+          && (!('tek' in request.resource.data) || (request.resource.data.tek == true && 'img' in request.resource.data && request.resource.data.t == ''))
           && (!('g' in request.resource.data) || (request.resource.data.g is string && request.resource.data.g.matches('^[A-Za-z0-9]{4,40}$')))
           && (!('re' in request.resource.data) || (request.resource.data.re is map && request.resource.data.re.keys().hasOnly(['id','t','u'])
                 && str(request.resource.data.re.id, 1, 40) && str(request.resource.data.re.t, 0, 120) && request.resource.data.re.u is string))
@@ -637,6 +638,13 @@ service cloud.firestore {
           && str(request.resource.data.t, 1, 1000) && clean(request.resource.data.t)
           && request.resource.data.ed == request.time
           && request.time < resource.data.ts + duration.value(15, 'm');
+        // tek görünümlük fotoğraf (WhatsApp gibi): alıcı bir kez açınca fotoğraf bağlantısı silinir, "açıldı" zamanı kalır.
+        // Dosyanın kendisini sunucu (tekGorunumTemizle) depodan siler. Gönderen kendi tek görünümlüğünü açamaz.
+        allow update: if signedIn() && resource.data.get('tek', false) == true && 'img' in resource.data
+          && resource.data.uid != request.auth.uid
+          && request.auth.uid in get(/databases/$(database)/documents/chats/$(cid)).data.members
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['img','acildi'])
+          && !('img' in request.resource.data) && request.resource.data.acildi == request.time;
         // emoji tepkisi: sohbetin üyesi, sadece kendi tepkisini (tp.<uid>) koyar ya da kaldırır
         allow update: if signedIn() && request.auth.uid in get(/databases/$(database)/documents/chats/$(cid)).data.members
           && changed().hasOnly(['tp'])

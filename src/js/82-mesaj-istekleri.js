@@ -44,7 +44,7 @@ function istekAc(r){
   ciz();
   if(REMOTE&&r.cid&&window.KDB&&KDB.listenMsgs){
     // sadece okur: KDB.seen çağrılmaz, yerel "görüldü" kaydı da tutulmaz → karşı taraf okunduğunu görmez
-    KDB.listenMsgs(r.cid,list=>{if(ISTEK_ACIK!==anahtar)return;const yeni=list.filter(m=>!m.mod&&!m.sil).map(m=>({me:m.uid===R.uid,t:m.t,ts:m.ts,kind:m.img?"img":m.aud?"voice":m.g?"gif":undefined,src:m.img||m.aud,g:m.g||null,dur:m.dur}));if(yeni.length){mesajlar=yeni;ciz()}});
+    KDB.listenMsgs(r.cid,list=>{if(ISTEK_ACIK!==anahtar)return;const yeni=list.filter(m=>!m.mod&&!m.sil).map(m=>({me:m.uid===R.uid,t:m.t,ts:m.ts,kind:m.tek?"tek":m.img?"img":m.aud?"voice":m.g?"gif":undefined,src:m.img||m.aud,g:m.g||null,dur:m.dur,acildi:m.tek&&!m.img?1:0}));if(yeni.length){mesajlar=yeni;ciz()}});
   }
 }
 function istekKarar(r,ok,red,kabul){
