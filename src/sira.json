@@ -29,7 +29,8 @@
     "27-yonetim.css",
     "28-whatsapp.css",
     "29-medya-onizleme.css",
-    "30-kulis-fm.css"
+    "30-kulis-fm.css",
+    "31-yilbasi.css"
   ],
   "js": [
     "01-giris.js",
@@ -120,7 +121,8 @@
     "86-sohbet-ekrani.js",
     "87-medya-onizleme.js",
     "88-begenen-gec.js",
-    "89-kulis-fm-yakinda.js"
+    "89-kulis-fm-yakinda.js",
+    "90-yilbasi.js"
   ],
   "gec": {
     "admin": [

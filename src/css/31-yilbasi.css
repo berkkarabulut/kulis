@@ -1,0 +1,18 @@
+/* ============ YILBAŞI TEMASI (11 Aralık – 7 Ocak) ============
+   html.yilbasi sınıfı 90-yilbasi.js tarafından tarih aralığında eklenir. Görseller icons/yilbasi/ (beta/icons/yilbasi/ kopyası). */
+/* YILBAŞI TEMASI v2: üstte kadife perde saçağı + ışık zinciri, altta karlı Ankara gecesi */
+html.yilbasi{background:#0B1220}
+html.yilbasi body{background:transparent}
+html.yilbasi body::before{content:"";position:fixed;inset:0;z-index:-2;pointer-events:none;
+  background:linear-gradient(180deg,#0B1220 0%,#0B1220 38%,rgba(11,18,32,.55) 62%,rgba(11,18,32,.15) 85%),url(icons/yilbasi/sahne.svg) center bottom/cover no-repeat,#0B1220}
+/* telefonda: üst barın hemen altında asılı ışık zinciri, içerik altından kayar; bilgisayarda: kadife saçak */
+html.yilbasi body::after{content:"";position:fixed;left:0;right:0;top:var(--yb-ust,64px);height:40px;z-index:45;pointer-events:none;background:url(icons/yilbasi/isik.svg) center top/auto 100% repeat-x;animation:ybIsik 3s ease-in-out infinite alternate}
+@keyframes ybIsik{from{opacity:.85}to{opacity:1}}
+@media (min-width:900px){html.yilbasi body::after{height:78px;z-index:-1;background-image:url(icons/yilbasi/sacak.svg);animation:none;filter:drop-shadow(0 6px 10px rgba(0,0,0,.35))}}
+@media (prefers-reduced-motion:reduce){html.yilbasi body::after{animation:none}}
+:root[data-theme="light"].yilbasi{background:#F1F7F5}
+:root[data-theme="light"].yilbasi body::before{background:linear-gradient(180deg,#F1F7F5 0%,#F1F7F5 38%,rgba(241,247,245,.5) 62%,rgba(241,247,245,.1) 85%),url(icons/yilbasi/sahne-acik.svg) center bottom/cover no-repeat,#F1F7F5}
+html.yilbasi .onb{background:url(icons/yilbasi/sacak.svg) center top/auto 78px repeat-x,linear-gradient(180deg,#0B1220 0%,#0B1220 50%,rgba(11,18,32,.82) 75%,rgba(11,18,32,.6)),url(icons/yilbasi/sahne.svg) center bottom/cover no-repeat,#0B1220}
+:root[data-theme="light"].yilbasi .onb{background:url(icons/yilbasi/sacak.svg) center top/auto 78px repeat-x,linear-gradient(180deg,#F1F7F5 0%,#F1F7F5 50%,rgba(241,247,245,.85) 75%,rgba(241,247,245,.65)),url(icons/yilbasi/sahne-acik.svg) center bottom/cover no-repeat,#F1F7F5}
+html.yilbasi .onb>*:first-child{padding-top:46px}
+@media (max-width:899px){html.yilbasi #view{padding-top:26px}}
