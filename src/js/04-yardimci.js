@@ -8,7 +8,17 @@ function closeSheet(){sheetGuard=null;$("#scrim").classList.remove("open")}
 function tryCloseSheet(){if(sheetGuard&&sheetGuard())return;closeSheet()}
 $("#scrim").addEventListener("click",e=>{if(e.target.id==="scrim")tryCloseSheet()});
 document.addEventListener("keydown",e=>{if(e.key!=="Escape")return;if(!$("#onb").hidden)return;if($("#chat").classList.contains("open"))closeChat();else tryCloseSheet()});
-function grow(t){if(!t.value){t.style.height="";return}t.style.height="auto";t.style.height=Math.min(t.scrollHeight,150)+"px"}
+// Yazı kutusunu içeriğe göre büyüt. Boyu görünmeyen bir kopyada ölçülür: eskiden kutu her tuşta önce "auto"ya küçülüp
+// yeniden büyüyordu, bu ara ölçüm sohbet listesinin kaydırmasını geri atıyor ve iPhone'da ekran titriyordu (12 Aralık 2026).
+let GROW_AYNA=null;
+function grow(t){if(!t.value){t.style.height="";return}
+  try{if(!GROW_AYNA){GROW_AYNA=document.createElement("textarea");GROW_AYNA.setAttribute("aria-hidden","true");GROW_AYNA.tabIndex=-1;GROW_AYNA.rows=1;
+      GROW_AYNA.style.cssText="position:fixed;left:-9999px;top:0;visibility:hidden;height:auto;min-height:0;max-height:none;overflow:hidden;pointer-events:none";document.body.appendChild(GROW_AYNA)}
+    const a=GROW_AYNA,cs=getComputedStyle(t);
+    ["fontFamily","fontSize","fontWeight","fontStyle","lineHeight","letterSpacing","wordSpacing","textTransform","paddingTop","paddingBottom","paddingLeft","paddingRight","borderTopWidth","borderBottomWidth","borderLeftWidth","borderRightWidth","borderStyle","boxSizing","whiteSpace","tabSize"].forEach(k=>a.style[k]=cs[k]);
+    a.style.width=t.offsetWidth+"px";a.value=t.value;
+    const h=Math.min(a.scrollHeight,150)+"px";if(t.style.height!==h)t.style.height=h}
+  catch(e){t.style.height="auto";t.style.height=Math.min(t.scrollHeight,150)+"px"}}
 function save(){try{localStorage.setItem("itiraf_me",JSON.stringify(state.me))}catch(e){}}
 const userOf=k=>k==="me"?state.me:U[k];
 function av(k,size=36,noZ){const u=userOf(k),ph=(k!=="me"&&u.realAv)||u.photo;return `<span class="av" style="width:${size}px;height:${size}px;background:${ph?"var(--yuzey2)":(/^#[0-9A-Fa-f]{6}$/.test(u.c||"")?u.c:"#7CC4FF")};font-size:${size*.42}px">${ph?`<img src="${esc(presetURI(ph))}" alt="">`:esc(u.n.charAt(0).toLocaleUpperCase("tr"))}${noZ?"":`<span class="z glyph">${Z[u.s].g}</span>`}</span>`}

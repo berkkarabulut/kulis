@@ -4,7 +4,7 @@
    Profilim'de ilerleme kartı, dokununca yeşil tiklerle ilerleyen görev ekranı. */
 R.gorev=null;
 const GOREV_LISTE=[
-  {k:"profil",t:"Profilini tamamla",d:"Profil görseli ve kapak seç, kendini anlatan kısa bir cümle yaz. Hazır görseller de olur, gerçek fotoğraf gerekmez.",b:"Profili düzenle"},
+  {k:"profil",t:"Profilini tamamla",d:"Profil görseli ve kapak seç, hakkında kısmına kısa bir cümle yaz. Hazır görseller de olur, kendi fotoğrafın da.",b:"Profili düzenle"},
   {k:"anaEkran",t:"Kulis'i ana ekranına ekle",d:"Ana ekrana ekle, sonra Kulis'i bir kez oradan aç. Uygulama gibi tam ekran açılır.",b:"Ana ekrana ekle"},
   {k:"bildirim",t:"Bildirimleri aç",d:"Biri sana yazınca ya da itirafına tepki gelince haberin olsun.",b:"Bildirimleri aç"},
   {k:"itiraf",t:"3 gün üst üste itiraf yaz",d:"Art arda üç gün, her gün en az bir itiraf. Anonim itiraflar da sayılır.",b:"İtiraf et"},
@@ -32,6 +32,7 @@ function gorevKartHTML(){
 }
 function gorevAlt(k,g){
   if(!g)return "";
+  if(k==="profil"&&Array.isArray(g.profilEksik)&&g.profilEksik.length){const ad={gorsel:"profil görseli",kapak:"kapak",cumle:"hakkında cümlesi"};return "Eksik: "+g.profilEksik.map(x=>ad[x]||x).join(", ")}
   if(k==="gun")return `${Math.min(g.gunSay||0,15)}/15 gün`;
   if(k==="itiraf")return `En uzun serin: ${Math.min(g.itirafSeri||0,3)}/3 gün`;
   return "";

@@ -196,6 +196,8 @@ const KDB = {
       b.delete(doc(db, "nicks", oldNick.toLocaleLowerCase("tr")));
     }
     await b.commit();
+    // kurucu görevi "Profilini tamamla" hemen yeniden sayılsın
+    try { if (typeof window.gorevGetir === "function") setTimeout(() => window.gorevGetir(false, true), 1200); } catch (e) {}
   },
   // Yasal metin onayı: bu sürüm onaylanmış mı / onayı kaydet (users/{uid}/private/onay_<sürüm>)
   async onayVarMi(surum) { const r = await getDoc(doc(db, "users", KDB.uid, "private", "onay_" + surum)); return r.exists(); },
@@ -509,7 +511,7 @@ const KDB = {
   perdeKapat(other) { return deleteDoc(doc(db, "perde", chatId(KDB.uid, other))); },
   async perdeFoto(uid) { const r = await callFn("perdeFoto", { uid }); return r.data || {}; },
   async getReal() { const s = await getDoc(doc(db, "users", KDB.uid, "gizli", "foto")); return s.exists() ? s.data() : null; },
-  saveReal(av, banner) { return setDoc(doc(db, "users", KDB.uid, "gizli", "foto"), { av: av || null, banner: banner || null, ts: serverTimestamp() }); },
+  saveReal(av, banner) { return setDoc(doc(db, "users", KDB.uid, "gizli", "foto"), { av: av || null, banner: banner || null, ts: serverTimestamp() }).then(r => { try { if (typeof window.gorevGetir === "function") setTimeout(() => window.gorevGetir(false, true), 1200); } catch (e) {} return r; }); },
   adminDelReal(uid) { return deleteDoc(doc(db, "users", uid, "gizli", "foto")); },
   // TURN bilgisi arama anında sunucudan (turnAl) gelir; sunucu fonksiyonu yoksa eski yoldan okunur
   async getTurn(peer) {

@@ -1636,12 +1636,13 @@ exports.gorevDurum = onCallK("gorevDurum", { enforceAppCheck: false, maxInstance
     return { ...d, ...yeni, gunler: yeni.gunler || gunler };
   });
   if ((g.gunler || []).length >= 2) await davetAktif(uid).catch(e => logger.warn("davetAktif", { uid, err: String(e && e.message) }));
-  const [u, push, posts, anon, davet] = await Promise.all([
+  const [u, push, posts, anon, davet, gizliFoto] = await Promise.all([
     db.doc(`users/${uid}`).get(),
     db.collection(`users/${uid}/push`).limit(1).get(),
     db.collection("posts").where("uid", "==", uid).limit(300).get(),
     db.collection(`users/${uid}/anon`).limit(100).get(),
-    db.doc(`users/${uid}/private/ref`).get()
+    db.doc(`users/${uid}/private/ref`).get(),
+    db.doc(`users/${uid}/gizli/foto`).get()
   ]);
   const ud = u.exists ? u.data() : {};
   // itiraf günleri: kendi adıyla ve anonim yazdıkları, en az 20 karakter
@@ -1658,8 +1659,14 @@ exports.gorevDurum = onCallK("gorevDurum", { enforceAppCheck: false, maxInstance
     seri = onceki !== null && t - onceki === 864e5 ? seri + 1 : 1; onceki = t; enUzun = Math.max(enUzun, seri);
   }
   const davetSay = davet.exists ? (davet.data().uids || []).length : 0;
+  // profil: hazır görsel ya da kendi (perde arkası) fotoğrafı, hazır ya da kendi kapağı, en az 5 harflik bir cümle
+  const gf = gizliFoto && gizliFoto.exists ? gizliFoto.data() : {};
+  const profilEksik = [];
+  if (!ud.av && !gf.av) profilEksik.push("gorsel");
+  if (!ud.banner && !gf.banner) profilEksik.push("kapak");
+  if (String(ud.bio || "").trim().length < 5) profilEksik.push("cumle");
   const gorevler = {
-    profil: !!(ud.av && ud.banner && String(ud.bio || "").trim().length >= 10),
+    profil: profilEksik.length === 0,
     anaEkran: !!g.anaEkran,
     bildirim: !push.empty,
     itiraf: enUzun >= GOREV_ITIRAF_SERI,
@@ -1668,7 +1675,7 @@ exports.gorevDurum = onCallK("gorevDurum", { enforceAppCheck: false, maxInstance
   };
   const tamam = Object.values(gorevler).every(Boolean);
   if (tamam && !g.tamam) await ref.set({ tamam: true, tamamTs: FV.serverTimestamp() }, { merge: true });
-  return { gorevler, gunSay: (g.gunler || []).length, itirafSeri: enUzun, tamam: tamam || !!g.tamam };
+  return { gorevler, profilEksik, gunSay: (g.gunler || []).length, itirafSeri: enUzun, tamam: tamam || !!g.tamam };
 });
 
 // ---------------- Yönetici: kimin telefon bildirimi açık ----------------
