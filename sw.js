@@ -1,10 +1,10 @@
 // Kulis service worker: sayfa her zaman ağdan taze gelir, internet yoksa son kopya açılır.
 // Ayrıca telefona/tarayıcıya gelen anlık bildirimleri (Firebase Cloud Messaging) gösterir.
-const CACHE = "kulis-1ea9c8d6d1";
+const CACHE = "kulis-5d62a2c908";
 // Hız: adı içeriğinden gelen dosyalar (assets/) ve yazı tipleri güncellemede silinmez, ayrı kutularda kalır.
 // Böylece bir güncellemede sadece gerçekten değişen dosya yeniden iner.
 const VARLIK_KUTU = "kulis-varlik", FONT_KUTU = "kulis-font";
-const VARLIK = ["assets/app.06b4446d8e.js","assets/kulis-db.6104d047dc.js","assets/gec-admin.ebd0c303e5.js","assets/gec-yasal.1a6876e25c.js"];
+const VARLIK = ["assets/app.967ef0e22b.js","assets/kulis-db.863682ef79.js","assets/gec-admin.37392b3e35.js","assets/gec-yasal.1a6876e25c.js"];
 const KALICI = [VARLIK_KUTU, FONT_KUTU];
 const CORE = ["./", "./index.html", "./manifest.webmanifest", "./icons/icon-192.png", "./icons/icon-512.png", "./icons/apple-touch-icon.png"];
 self.addEventListener("install", e => {
@@ -34,6 +34,7 @@ self.addEventListener("fetch", e => {
   const r = e.request;
   if (r.method !== "GET") return;
   if (/\/beta\//.test(r.url)) return; // test sürümüne karışma
+  if (r.headers.has("range") || /\.(mp4|webm|mov)$/i.test(r.url.split("?")[0])) return; // video: tarayıcı parça parça indirir, önbelleğe karışma
   const url = new URL(r.url);
   if (r.mode === "navigate") {
     e.respondWith(fetch(r).then(res => { const cp = res.clone(); caches.open(CACHE).then(c => c.put("./index.html", cp)); return res; })
