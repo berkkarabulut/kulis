@@ -67,3 +67,6 @@
 .by-bar i{flex:0 0 8px;width:8px;height:8px;border-radius:50%;background:#E5484D}
 .by-bar.var i{background:#2FBF97}
 .by-bar span{min-width:0}
+/* alttan açılan pencereler parmakla aşağı çekilip kapatılabilir (80-alt-pencere-kaydir.js) */
+.sheet,.msf-kart{overscroll-behavior:contain}
+.apk-surukle{user-select:none;-webkit-user-select:none;will-change:transform;animation:none!important}

@@ -103,7 +103,8 @@
     "76-profil-ilgi-yorum-cevap.js",
     "77-kar.js",
     "78-perde-davet.js",
-    "79-baglanti-yok.js"
+    "79-baglanti-yok.js",
+    "80-alt-pencere-kaydir.js"
   ],
   "gec": {
     "admin": [
