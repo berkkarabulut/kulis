@@ -25,7 +25,8 @@
     "23-sohbet-ekleri.css",
     "24-mesaj-saati.css",
     "25-mesaj-istekleri.css",
-    "26-klavye.css"
+    "26-klavye.css",
+    "27-yonetim.css"
   ],
   "js": [
     "01-giris.js",
