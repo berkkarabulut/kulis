@@ -231,6 +231,11 @@ service cloud.firestore {
         allow read: if isMe(uid);
         allow delete: if isMe(uid);
       }
+      // Kendi anonim yorumlarının listesi: sunucu yazar, sahibi okur
+      match /anonCm/{cid} {
+        allow read: if isMe(uid);
+        allow delete: if isMe(uid);
+      }
       // anonim itirafını Keşfet'te beğenenler: sadece sunucu yazar, sadece sahibi okur (beğenen kişi itirafın sahibini göremez)
       match /anonBegenen/{from} {
         allow read, delete: if isMe(uid);
@@ -412,7 +417,9 @@ service cloud.firestore {
           && (!('re' in request.resource.data) || (request.resource.data.re is map
                 && request.resource.data.re.keys().hasOnly(['id','n']) && str(request.resource.data.re.id, 1, 40) && str(request.resource.data.re.n, 1, 20)))
           && request.resource.data.ts == request.time && stamped('cmAt');
-        allow delete: if signedIn() && (resource.data.uid == request.auth.uid || isMod());
+        allow delete: if signedIn() && (resource.data.uid == request.auth.uid || isMod()
+          || (resource.data.get('anon', false) == true
+              && get(/databases/$(database)/documents/anonCmOwners/$(cid)).data.uid == request.auth.uid));
         // yorum beğen (up) / beğenme (down): sayaç, ancak bu kişinin oy belgesindeki değişiklik kadar oynar
         function oyPath() { return /databases/$(database)/documents/posts/$(pid)/comments/$(cid)/oy/$(request.auth.uid); }
         function oyOnce() { return exists(oyPath()) ? get(oyPath()).data.k : ''; }

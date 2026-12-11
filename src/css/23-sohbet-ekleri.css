@@ -70,3 +70,14 @@
 /* alttan açılan pencereler parmakla aşağı çekilip kapatılabilir (80-alt-pencere-kaydir.js) */
 .sheet,.msf-kart{overscroll-behavior:contain}
 .apk-surukle{user-select:none;-webkit-user-select:none;will-change:transform;animation:none!important}
+/* anonim yorum: seçici ve maske avatar */
+.cm-kim{display:flex;gap:6px;margin:10px 0 2px;background:var(--yuzey);border:1px solid var(--cizgi);border-radius:14px;padding:4px;width:max-content;max-width:100%}
+.cm-kim button{display:flex;align-items:center;gap:6px;padding:8px 12px;border-radius:10px;font-size:13.5px;font-weight:600;color:var(--soluk)}
+.cm-kim button[aria-pressed=true]{background:var(--yuzey2);color:var(--kagit)}
+.cm-kim svg{width:16px;height:16px}
+.cm-kim-not{font-size:12.5px;color:var(--soluk);margin:4px 2px 0}
+.anon-cm-av{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:#2a3350;color:#cdd6ee;flex:none}
+:root[data-theme="light"] .anon-cm-av{background:#dfe7f2;color:#43506a}
+.anon-cm-av svg{width:20px;height:20px}
+.who.anon-cm{display:flex;align-items:center;gap:10px;cursor:default}
+.who.anon-cm small{display:block}
