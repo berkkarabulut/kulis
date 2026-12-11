@@ -14,7 +14,7 @@
 .hk-ekle .hi{background:rgba(var(--nar-rgb),.12);color:var(--nar);border-color:transparent}.hk-ekle .hi svg{width:26px;height:26px}
 /* görüntüleyici */
 html.hk-acik{overflow:hidden}
-.hk-v{position:fixed;inset:0;z-index:120;background:#000;color:#fff;font-family:var(--body);touch-action:none;user-select:none;-webkit-user-select:none}
+.hk-v{transform-origin:50% 35%;position:fixed;inset:0;z-index:120;background:#000;color:#fff;font-family:var(--body);touch-action:none;user-select:none;-webkit-user-select:none}
 .hk-med{position:absolute;inset:0;display:grid;place-items:center}
 .hk-med video,.hk-med img{width:100%;height:100%;object-fit:contain;max-width:560px;margin:auto;display:block}
 .hk-ust{display:block!important;box-sizing:border-box;position:absolute;left:0;right:0;top:0;z-index:3;padding:calc(8px + env(safe-area-inset-top)) 10px 34px;background:linear-gradient(rgba(0,0,0,.6),transparent);max-width:560px;margin:0 auto}

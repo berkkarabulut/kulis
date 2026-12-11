@@ -65,13 +65,26 @@ function hkAc(gi,oi){
   $("#hkX").onclick=()=>hkKapat();
   $("#hkSes").onclick=e=>{e.stopPropagation();HKV.sessiz=!HKV.sessiz;if(HKV.video)HKV.video.muted=HKV.sessiz;hkSesIkon()};
   // dokun: sağ ileri, sol geri; basılı tut: dur; aşağı kaydır: kapat
-  let t0=0,y0=0,x0=0,uzun=false,bt=0;
-  const bas=e=>{t0=Date.now();y0=e.clientY;x0=e.clientX;uzun=false;bt=setTimeout(()=>{uzun=true;hkDur(true)},200)};
-  const birak=(e,yon)=>{clearTimeout(bt);const dy=e.clientY-y0;
-    if(dy>90&&Math.abs(e.clientX-x0)<80){hkKapat();return}
+  // aşağı kaydırınca hikâye parmağı takip eder (yumuşakça küçülür, arka plan açılır); yeterince inince aşağı kayarak kapanır, yoksa yerine oturur
+  let t0=0,y0=0,x0=0,uzun=false,bt=0,surukle=false,basili=false,sonDy=0;
+  const yerlestir=(dy,gecis)=>{const d=Math.max(0,dy),k=1-Math.min(d/window.innerHeight,1)*0.12;
+    el.style.transition=gecis?"transform .28s cubic-bezier(.2,.8,.2,1),border-radius .28s,background-color .28s":"none";
+    el.style.transform=d?`translateY(${d}px) scale(${k})`:"";el.style.borderRadius=d?Math.min(28,d/6)+"px":"";
+    el.style.backgroundColor=d?`rgba(0,0,0,${Math.max(0,1-d/(window.innerHeight*0.9))})`:""};
+  const bas=e=>{basili=true;surukle=false;sonDy=0;t0=Date.now();y0=e.clientY;x0=e.clientX;uzun=false;try{e.target.setPointerCapture(e.pointerId)}catch(_){}
+    bt=setTimeout(()=>{uzun=true;hkDur(true)},200)};
+  const oyna=e=>{if(!basili)return;const dy=e.clientY-y0,dx=e.clientX-x0;
+    if(!surukle&&dy>10&&dy>Math.abs(dx)){surukle=true;clearTimeout(bt);hkDur(true)}
+    if(surukle){sonDy=dy;yerlestir(dy,false)}};
+  const birak=(e,yon)=>{if(!basili)return;basili=false;clearTimeout(bt);
+    if(surukle){surukle=false;
+      if(sonDy>Math.min(140,window.innerHeight*0.18)){yerlestir(window.innerHeight,true);setTimeout(()=>hkKapat(),260)}
+      else{yerlestir(0,true);setTimeout(()=>{if(HKV)hkDur(false)},280)}
+      return}
     if(uzun){hkDur(false);return}
     if(Date.now()-t0<600)yon>0?hkIleri():hkGeri()};
-  [["hkSol",-1],["hkSag",1]].forEach(([id,yon])=>{const b=$("#"+id);b.onpointerdown=bas;b.onpointerup=e=>birak(e,yon);b.onpointercancel=()=>{clearTimeout(bt);if(uzun)hkDur(false)};b.onclick=e=>e.preventDefault()});
+  [["hkSol",-1],["hkSag",1]].forEach(([id,yon])=>{const b=$("#"+id);b.onpointerdown=bas;b.onpointermove=oyna;b.onpointerup=e=>birak(e,yon);
+    b.onpointercancel=()=>{basili=false;clearTimeout(bt);if(surukle){surukle=false;yerlestir(0,true)}if(uzun||HKV&&HKV.dur)setTimeout(()=>{if(HKV)hkDur(false)},280)};b.onclick=e=>e.preventDefault()});
   addEventListener("keydown",hkTus,true);
   hkGoster();
 }
