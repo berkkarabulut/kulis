@@ -480,7 +480,7 @@ try{const rf=new URLSearchParams(location.search).get("ref");rf&&/^[A-Za-z0-9]{1
     <p class="tek-not">Kapat\u0131nca bir daha a\xE7\u0131lamaz.</p>`,document.body.appendChild(g);const im=g.querySelector("img");let isaret=!1;const isle=()=>{isaret||(isaret=!0,m.acildi=1,REMOTE&&window.KDB&&KDB.tekAcildi&&KDB.tekAcildi(c.id,m.id).catch(er=>console.warn("tek",er)),track("tek_foto_ac"))};im.onload=()=>{im.hidden=!1;const y=g.querySelector(".tek-yuk");y&&y.remove(),isle()},im.onerror=()=>{const y=g.querySelector(".tek-yuk");y&&(y.textContent="Foto\u011Fraf a\xE7\u0131lamad\u0131.")},im.src=m.src,g.addEventListener("contextmenu",e=>e.preventDefault());const kapat=()=>{g.remove(),removeEventListener("keydown",esk,!0),isaret&&(m.src=null,typeof drawChat=="function"&&state.chats[openIdx]===c&&drawChat())},esk=e=>{e.key==="Escape"&&(e.stopPropagation(),kapat())};addEventListener("keydown",esk,!0),$("#tekX").onclick=kapat}
 
 
-var __GEC={"admin":"assets/gec-admin.37392b3e35.js","yasal":"assets/gec-yasal.1a6876e25c.js"},__gecP={},__ilk={};
+var __GEC={"admin":"assets/gec-admin.a2be8a8b1f.js","yasal":"assets/gec-yasal.1a6876e25c.js"},__gecP={},__ilk={};
 function __yukle(k){return __gecP[k]||(__gecP[k]=new Promise(function(ok,no){var s=document.createElement("script");s.src=__GEC[k];s.async=true;s.onload=ok;s.onerror=function(){delete __gecP[k];no(new Error("parça yüklenemedi"))};document.head.appendChild(s)}))}
 function openAdmin(){var a=arguments,t=this;return __yukle("admin").then(function(){if(window.openAdmin===__ilk.openAdmin)throw new Error("openAdmin yüklenmedi");return window.openAdmin.apply(t,a)}).catch(function(e){console.error(e);try{toast("Bağlantı sorunu, tekrar dene.")}catch(x){}})}
 __ilk.openAdmin=openAdmin;
