@@ -1,7 +1,7 @@
 /* ============ KAR (kış, sınırlı süre) ============
    Ekranın üstünde usul usul yağan kar. Sadece görsel: dokunmayı engellemez, hiçbir şeyi değiştirmez.
    Ne zaman: 11 Aralık – 7 Ocak. Sohbet açıkken, bir pencere (sheet) açıkken, aramadayken ve sekme arka plandayken durur.
-   "Hareketi azalt" açık olan cihazlarda hiç çalışmaz. Saniyede en fazla 30 kare, ekran genişliğine göre az sayıda tane. */
+   "Hareketi azalt" açık olan cihazlarda hiç çalışmaz. Saniyede en fazla 30 kare. Tane sayısı ekran ALANINA göre (bilgisayarda da telefondaki kadar sık), geniş ekranda taneler biraz daha iri. */
 const KAR_BAS=Date.UTC(2026,11,10,21),KAR_SON=Date.UTC(2027,0,7,21);// Türkiye saatiyle 11 Aralık 00:00 – 8 Ocak 00:00
 function karBaslat(){
   try{
@@ -11,10 +11,10 @@ function karBaslat(){
     if(document.getElementById("karTuval"))return;
     const tv=document.createElement("canvas");tv.id="karTuval";tv.setAttribute("aria-hidden","true");document.body.appendChild(tv);
     const cx=tv.getContext("2d");if(!cx){tv.remove();return}
-    let G=0,Y=0,O=1,taneler=[],son=0,iz=0;
+    let BUYUK=1,G=0,Y=0,O=1,taneler=[],son=0,iz=0;
     const boyut=()=>{O=Math.min(window.devicePixelRatio||1,2);G=innerWidth;Y=innerHeight;tv.width=Math.round(G*O);tv.height=Math.round(Y*O);cx.setTransform(O,0,0,O,0,0);
-      const n=Math.max(14,Math.min(44,Math.round(G/28)));while(taneler.length<n)taneler.push(yeni(true));taneler.length=n};
-    const yeni=ilk=>({x:Math.random()*G,y:ilk?Math.random()*Y:-6,r:1+Math.random()*2.2,h:.25+Math.random()*.55,s:Math.random()*Math.PI*2,a:.35+Math.random()*.45});
+      const n=Math.max(14,Math.min(110,Math.round(G*Y/24000)));BUYUK=G>=900?1.5:1;while(taneler.length<n)taneler.push(yeni(true));taneler.length=n};
+    const yeni=ilk=>({x:Math.random()*G,y:ilk?Math.random()*Y:-6,r:(1+Math.random()*2.2)*BUYUK,h:.25+Math.random()*.55,s:Math.random()*Math.PI*2,a:.35+Math.random()*.45});
     const durmali=()=>document.hidden||(document.getElementById("chat")||{}).classList?.contains("open")||(document.getElementById("scrim")||{}).classList?.contains("open")||(typeof CALL!=="undefined"&&CALL&&CALL.id);
     const ciz=t=>{
       iz=requestAnimationFrame(ciz);
