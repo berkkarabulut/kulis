@@ -548,6 +548,25 @@ await t("Şarkı kaydedilir", () => updateDoc(doc(A, "users/ua"), { sarki: "Seze
 await t("Çok uzun şarkı reddedilir", () => updateDoc(doc(A, "users/ua"), { sarki: "x".repeat(61) }), false);
 await t("Başkasının ilgi alanı değiştirilemez", () => updateDoc(doc(B, "users/ua"), { ilgi: ["film"] }), false);
 await t("Profil düzenleme hâlâ çalışır", () => updateDoc(doc(A, "users/ua"), { bio: "merhaba" }), true);
+// ---- Anonim yorum (11 Aralık 2026): sunucu yazar; sahibi silebilir, kimse kim olduğunu okuyamaz ----
+{
+  await env.withSecurityRulesDisabled(async c => { const d = c.firestore();
+    await setDoc(doc(d, "posts/pan"), { uid: "ub", t: "anonim yorum testi itirafı", cat: "ask", r: { bende: 0, saril: 0, yok: 0 }, cm: 2 });
+    await setDoc(doc(d, "posts/pan/comments/ac1"), { uid: "anon", anon: true, t: "anonim yorum", ts: new Date(), a: { n: "Anonim" } });
+    await setDoc(doc(d, "posts/pan/comments/ac2"), { uid: "anon", anon: true, t: "başkasının anonim yorumu", ts: new Date(), a: { n: "Anonim" } });
+    await setDoc(doc(d, "anonCmOwners/ac1"), { uid: "ua", pid: "pan" });
+    await setDoc(doc(d, "anonCmOwners/ac2"), { uid: "uc", pid: "pan" });
+    await setDoc(doc(d, "users/ua/anonCm/ac1"), { pid: "pan" }); });
+  await t("Anonim yorumun sahibi kimseye görünmez (anonCmOwners okunamaz)", () => getDoc(doc(B, "anonCmOwners/ac1")), false);
+  await t("Anonim yorum sahipliği yazılamaz", () => setDoc(doc(A, "anonCmOwners/ac9"), { uid: "ua", pid: "pan" }), false);
+  await t("İstemci kendisi anonim yorum yazamaz (uid anon)", () => setDoc(doc(A, "posts/pan/comments/ac9"), { uid: "anon", anon: true, t: "sahte", ts: serverTimestamp() }), false);
+  await t("Kişi kendi anonim yorum listesini okur", () => getDocs(collection(A, "users/ua/anonCm")), true);
+  await t("Başkasının anonim yorum listesi okunamaz", () => getDocs(collection(B, "users/ua/anonCm")), false);
+  await t("Başkasının anonim yorumu silinemez", () => deleteDoc(doc(A, "posts/pan/comments/ac2")), false);
+  await t("Kendi anonim yorumunu siler", () => deleteDoc(doc(A, "posts/pan/comments/ac1")), true);
+  await t("Moderatör anonim yorumu siler", () => deleteDoc(doc(MOD, "posts/pan/comments/ac2")), true);
+}
+
 // ---- Takma ad: 15 günde en fazla 2 değişiklik (11 Aralık 2026) ----
 {
   await env.withSecurityRulesDisabled(async c => { await setDoc(doc(c.firestore(), "users/unk"), { n: "ilkad", g: "Kadın", createdAt: 1 }); });

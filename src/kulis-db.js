@@ -313,6 +313,9 @@ const KDB = {
     stamp(b, "cmAt");
     await b.commit();
   },
+  // anonim yorum: sunucu yazar, kimliğin görünmez
+  async anonYorum(pid, t, re) { const r = await callFn("anonimYorum", { pid, t, re: re && re.id ? { id: String(re.id) } : null }); return r.data; },
+  listenMyAnonCm(cb) { stop("anonCm"); unsubs.anonCm = onSnapshot(collection(db, "users", KDB.uid, "anonCm"), s => cb(s.docs.map(d => d.id)), e => cb([])); },
   async deleteComment(pid, cid) {
     const b = writeBatch(db);
     b.delete(doc(db, "posts", pid, "comments", cid));

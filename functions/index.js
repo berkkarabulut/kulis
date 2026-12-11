@@ -792,6 +792,63 @@ exports.anonimItiraf = onCallK("anonimItiraf", { enforceAppCheck: false }, async
   return { id: postRef.id };
 });
 
+// ---------------- Anonim yorum (11 Aralık 2026) ----------------
+// Yorumu sunucu yazar: herkese "Anonim" görünür (uid: "anon"), gerçek yazan sadece anonCmOwners/{cid} içinde durur
+// (istemciye kapalı; şikâyet/ban için yönetici panelinden sunucu üzerinden bakılır). Kişi kendi anonim yorumlarını
+// users/{uid}/anonCm altından bilir ve silebilir. Bildirimler "kimden" bilgisi olmadan gider.
+exports.anonimYorum = onCallK("anonimYorum", { enforceAppCheck: false, maxInstances: 10 }, async (req) => {
+  const a = req.auth;
+  if (!a || !a.token.email_verified) throw new HttpsError("unauthenticated", "giris");
+  const uid = a.uid, d = req.data || {};
+  const pid = String(d.pid || ""), t = String(d.t || "").trim();
+  if (!/^[A-Za-z0-9]{10,40}$/.test(pid)) throw new HttpsError("invalid-argument", "itiraf");
+  if (t.length < 2 || t.length > 300) throw new HttpsError("invalid-argument", "uzunluk");
+  if ((await db.doc(`bans/${uid}`).get()).exists) throw new HttpsError("permission-denied", "ban");
+  const me = await db.doc(`users/${uid}`).get();
+  if (!me.exists) throw new HttpsError("failed-precondition", "profil");
+  const mod = await db.doc("config/moderation").get();
+  const re = mod.exists ? mod.data().re : "";
+  if (re && new RegExp(re, "s").test(t.toLocaleLowerCase("tr"))) throw new HttpsError("permission-denied", "kelime");
+  const postRef = db.doc(`posts/${pid}`), cmRef = postRef.collection("comments").doc(), rlRef = db.doc(`users/${uid}/meta/rl`);
+  let cevap = null;
+  if (d.re && d.re.id) {
+    const rid = String(d.re.id).slice(0, 40), rc = await postRef.collection("comments").doc(rid).get();
+    if (rc.exists) {
+      const rd = rc.data();
+      let sahip = rd.uid;
+      if (rd.anon) { const o = await db.doc(`anonCmOwners/${rid}`).get(); sahip = o.exists ? o.data().uid : null; }
+      cevap = { id: rid, n: rd.anon ? "Anonim" : String((rd.a && rd.a.n) || "kullanıcı").slice(0, 20), sahip };
+    }
+  }
+  let post = null;
+  await db.runTransaction(async tx => {
+    const [p, rl] = await Promise.all([tx.get(postRef), tx.get(rlRef)]);
+    if (!p.exists) throw new HttpsError("not-found", "itiraf");
+    post = p.data();
+    const last = rl.exists && rl.data().cmAt ? rl.data().cmAt.toMillis() : 0;
+    if (Date.now() - last < 5000) throw new HttpsError("resource-exhausted", "hiz");
+    const c = { uid: "anon", anon: true, t, ts: FV.serverTimestamp(), a: { n: "Anonim" } };
+    if (cevap) c.re = { id: cevap.id, n: cevap.n };
+    tx.set(cmRef, c);
+    tx.update(postRef, { cm: FV.increment(1) });
+    tx.set(rlRef, { cmAt: FV.serverTimestamp() }, { merge: true });
+    tx.set(db.doc(`anonCmOwners/${cmRef.id}`), { uid, pid, ts: FV.serverTimestamp() });
+    tx.set(db.doc(`users/${uid}/anonCm/${cmRef.id}`), { pid, ts: FV.serverTimestamp() });
+  });
+  // bildirimler: itirafın sahibine ve cevap verilen yorumun sahibine; kim yazdığı söylenmez
+  const kime = new Set();
+  let itirafSahibi = post.uid;
+  if (post.anon) { const o = await db.doc(`anonOwners/${pid}`).get().catch(() => null); itirafSahibi = o && o.exists ? o.data().uid : null; }
+  const yolla = async (to, text) => {
+    if (!to || to === "anon" || to === uid || kime.has(to)) return; kime.add(to);
+    if (await db.doc(`users/${to}/blocks/${uid}`).get().then(x => x.exists).catch(() => false)) return;
+    await db.collection(`users/${to}/notifs`).add({ from: null, type: "cm", text, go: { post: pid }, ts: FV.serverTimestamp(), read: false }).catch(() => {});
+  };
+  if (cevap && cevap.sahip) await yolla(cevap.sahip, `Anonim biri yorumuna cevap verdi: “${t.slice(0, 60)}”`);
+  await yolla(itirafSahibi, `Anonim biri ${post.anon ? "anonim " : ""}itirafına yorum yaptı: “${t.slice(0, 60)}”`);
+  return { id: cmRef.id };
+});
+
 // ---------------- Şikâyet sonucu ----------------
 // Yönetici/moderatör bir şikâyeti sonuçlandırınca şikâyet eden kişiye kısa bir bildirim gider (kimin ne yaptığı söylenmez).
 exports.sikayetSonucu = onDocumentUpdated("reports/{rid}", async (event) => {
@@ -833,7 +890,16 @@ exports.tepkiRekoru = onDocumentUpdated("posts/{pid}", async (event) => {
 // bu bildirimi sunucu bırakır; sahibin kim olduğu yorumu yazana hiçbir şekilde dönmez.
 exports.anonimYorumBildirimi = onDocumentCreated("posts/{pid}/comments/{cid}", async (event) => {
   const c = event.data && event.data.data();
-  if (!c || !c.uid) return;
+  if (!c || !c.uid || c.anon) return;                      // anonim yorumun bildirimini anonimYorum fonksiyonu gönderir
+  // anonim bir yoruma takma adla cevap gelince: anonim yorumun sahibine haber (sahibin kim olduğu cevap yazana dönmez)
+  if (c.re && c.re.id) {
+    const rc = await db.doc(`posts/${event.params.pid}/comments/${c.re.id}`).get().catch(() => null);
+    if (rc && rc.exists && rc.data().anon) {
+      const ao = await db.doc(`anonCmOwners/${c.re.id}`).get().catch(() => null), as = ao && ao.exists ? ao.data().uid : null;
+      if (as && as !== c.uid && !(await db.doc(`users/${as}/blocks/${c.uid}`).get().then(x => x.exists).catch(() => false)))
+        await db.collection(`users/${as}/notifs`).add({ from: c.uid, type: "cm", text: `anonim yorumuna cevap verdi: “${String(c.t || "").slice(0, 60)}”`, go: { post: event.params.pid }, ts: FV.serverTimestamp(), read: false });
+    }
+  }
   const p = await db.doc(`posts/${event.params.pid}`).get().catch(() => null);
   if (!p || !p.exists || !p.data().anon) return;
   const o = await db.doc(`anonOwners/${event.params.pid}`).get().catch(() => null);
