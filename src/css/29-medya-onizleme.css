@@ -36,3 +36,6 @@
 .sk-dalga i.on{background:var(--nar);opacity:1}
 .sk-sure{font-size:13px;font-variant-numeric:tabular-nums;min-width:36px;text-align:right;color:var(--soluk)}
 @media (max-width:360px){.sk-btn .btn{font-size:13px}.sk-btn .btn svg{display:none}}
+/* beğenenler listesi: Geç + Geri beğen */
+.bg-s .bg-kar{display:flex;gap:6px;flex:none}
+.bg-s .bg-kar .btn{padding:0 12px}

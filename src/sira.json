@@ -117,7 +117,8 @@
     "84-bakilan-sohbet.js",
     "85-sohbet-listesi.js",
     "86-sohbet-ekrani.js",
-    "87-medya-onizleme.js"
+    "87-medya-onizleme.js",
+    "88-begenen-gec.js"
   ],
   "gec": {
     "admin": [

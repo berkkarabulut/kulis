@@ -54,7 +54,7 @@ function vEsles(){
   const tg=swTarget();
   if(!tg){body.innerHTML=`<div class="deck"><div class="swc end"><div class="cf-ic">${IC.spark}</div><h2>Önce cinsiyetini seç</h2><p class="muted">Eşleş'te kadınlar erkeklerin, erkekler kadınların itiraflarını görür. Kayıtta cinsiyetini belirtmediğin için seçmen gerekiyor. Bu seçim profilinde de görünür ve sonradan değiştirilemez.</p><div class="choice" style="width:100%;max-width:300px;display:grid;grid-template-columns:1fr 1fr;gap:8px"><button class="btn line" data-sg="Kadın">Kadın</button><button class="btn line" data-sg="Erkek">Erkek</button></div></div></div>`;
     body.querySelectorAll("[data-sg]").forEach(b=>b.onclick=()=>{state.me.g=b.dataset.sg;save();toast("Cinsiyetin kaydedildi");vEsles()});return}
-  const likers=[...LIKED_ME].filter(k=>!sw.matched.has(k)&&U[k]&&!U[k].silindi&&U[k].g===tg);
+  const likers=[...LIKED_ME].filter(k=>!sw.matched.has(k)&&U[k]&&!U[k].silindi&&U[k].g===tg&&!(typeof begenGecildi==="function"&&begenGecildi(k)));
   const strip=likers.length?`<button class="likers" id="likers">${state.premium?likers.map(k=>`<span class="lk-av" data-lk="${k}">${av(k,34,true)}</span>`).join(""):`<span class="lk-stack">${likers.slice(0,4).map(k=>`<span class="lk-av blurred">${av(k,34,true)}</span>`).join("")}</span>`}
      <span class="lk-t"><b>${likers.length} kişi seni beğendi</b><small>${state.premium?"Birine dokun, itirafı öne gelsin":"Kim olduklarını görmek için Premium"}</small></span>${state.premium?"":IC.lock}</button>`:"";
   let deck;
@@ -73,7 +73,8 @@ function vEsles(){
     <p class="hint" style="text-align:center;max-width:340px;margin:12px auto 0">Sağa kaydır: bana dokundu. Sola kaydır: geç. Sen ${tg==="Erkek"?"erkeklerin":"kadınların"} itiraflarını görürsün. Birbirinizi beğenirseniz eşleşirsiniz, sohbet açılır.</p>
     ${state.myPosts.length?"":`<button class="pnote" id="swNudge" style="max-width:none;margin:14px 0 0">${IC.spark}<span>Kendi itirafını yazanlar daha çok eşleşiyor. İnsanlar seni yazdıklarınla tanır.</span></button>`}`;
   const L=$("#likers");if(L)L.onclick=e=>{const a=e.target.closest("[data-lk]");
-    if(a&&(REMOTE?hasFeat("tam"):state.premium)){sw.front=a.dataset.lk;vEsles();return}
+    // kişinin kaydırılacak kartı varsa öne getir; yoksa (geçilmiş / itirafı yok) beğenenler listesini aç: orada "Geri beğen" ya da "Geç"
+    if(a&&(REMOTE?hasFeat("tam"):state.premium)&&swipePool().some(c=>c.u===a.dataset.lk)){sw.front=a.dataset.lk;vEsles();return}
     showBegenenler()};
   const P=$("#swPrem");if(P)P.onclick=()=>showPremium("esles");
   const SI=$("#swInv");if(SI)SI.onclick=()=>showInvite();

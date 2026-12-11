@@ -8,7 +8,7 @@ function begenenler(){
   const tg=swTarget();
   const src=REMOTE?BEGENENLER:[...LIKED_ME].map((k,i)=>({from:k,pid:null,ts:Date.now()-i*36e5}));
   const gor=new Set();
-  return src.filter(l=>{if(gor.has(l.from)||sw.matched.has(l.from))return false;gor.add(l.from);const u=U[l.from];if(u&&u.silindi)return false;return !u||!tg||u.g===tg})
+  return src.filter(l=>{if(gor.has(l.from)||sw.matched.has(l.from)||(typeof begenGecildi==="function"&&begenGecildi(l.from)))return false;gor.add(l.from);const u=U[l.from];if(u&&u.silindi)return false;return !u||!tg||u.g===tg})
     .sort((a,b)=>(b.ts||0)-(a.ts||0));
 }
 async function begenenYukle(liste){
@@ -22,7 +22,7 @@ function begenenSatir(l){
   return `<li class="bg-s"><button class="bg-av" data-bgp="${l.from}" aria-label="${esc(u.n)} profiline bak">${av(l.from,52,true)}</button>
     <div class="bg-m"><b>${esc(u.n)}</b><small>${Z[u.s]?Z[u.s].n:""}${l.ts?", "+agoOf(l.ts):""}</small>
     ${p?`<q>${esc(p.t.slice(0,80))}${p.t.length>80?"…":""}</q>`:""}</div>
-    <button class="btn sm" data-bgy="${l.from}">Geri beğen</button></li>`;
+    <span class="bg-kar"><button class="btn sm line" data-bgg="${l.from}">Geç</button><button class="btn sm" data-bgy="${l.from}">Geri beğen</button></span></li>`;
 }
 async function showBegenenler(){
   const liste=begenenler();
