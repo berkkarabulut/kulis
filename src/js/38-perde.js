@@ -82,7 +82,7 @@ function remoteStartListeners(){
     if(!$("#scrim").classList.contains("open")||!R.cmPid)rerender();tepkilerimiYukle(list.map(p=>p.id))});
   if(KDB.listenIncoming)KDB.listenIncoming(list=>{const d=list.sort((a,b)=>b.ts-a.ts)[0];if(d)showIncoming(d)});
   if(KDB.listenSettings)KDB.listenSettings(st=>{R.settings=st;R.settingsOk=true});
-  KDB.listenNotifs(list=>{state.notifs=list.map(n=>({id:n.id,type:n.type,u:n.from,text:n.text,go:n.go,ts:n.ts,read:!!n.read,did:n.did}));render()});
+  KDB.listenNotifs(list=>{state.notifs=list.map(n=>({id:n.id,type:n.type,u:n.from,text:n.text,go:n.go,ts:n.ts,read:!!n.read,did:n.did,n:n.n||0}));render()});
   KDB.listenBlocks(ids=>{R.blocks=ids;ids.forEach(id=>{(R.mapped||[]).filter(p=>p.uid===id).forEach(p=>state.hidden.add("p:"+p.id));state.hidden.add("u:"+id)});rerender()});
   {let lkIn=[],lkAnon=[];const tsMs=x=>x&&x.toMillis?x.toMillis():(+x||0);
    const birlestir=()=>{const hepsi=[...lkIn,...lkAnon];LIKED_ME.clear();hepsi.forEach(l=>LIKED_ME.add(l.from));BEGENENLER=hepsi.map(l=>({from:l.from,pid:l.pid||null,ts:tsMs(l.ts)}));
@@ -99,7 +99,7 @@ function remoteStartListeners(){
       if(!U[other]){putUser(other,{});(R.sohbetEksik||(R.sohbetEksik=new Set())).add(other)}
       if(U[other].silindi)return;// hesabı silinmiş kişiyle kalan sohbet listede görünmez
       const o=R.chats[c.id]||(R.chats[c.id]={id:c.id,u:other,msgs:[]});
-      Object.assign(o,{u:other,from:c.from,status:c.status,match:!!c.match,reqBy:c.reqBy,lastBy:c.lastBy,lastAt:c.lastAt,last:c.last,srvN:c.n||0,ty:(c.ty||{})[other]||0,seenO:(c.seen||{})[other]||0});
+      Object.assign(o,{u:other,from:c.from,status:c.status,match:!!c.match,reqBy:c.reqBy,lastBy:c.lastBy,lastAt:c.lastAt,last:c.last,srvN:c.n||0,ty:(c.ty||{})[other]||0,seenO:(c.seen||{})[other]||0,seenMe:(c.seen||{})[me]||0,ltp:c.ltp?{...c.ltp,at:c.ltp.at&&c.ltp.at.toMillis?c.ltp.at.toMillis():Date.now()}:null});
       // sohbet açık değilse listede sunucudaki son mesaj görünsün (önceden açılıp kapanan sohbette eski mesaj kalıyordu)
       const acikId=openIdx>=0&&state.chats[openIdx]?state.chats[openIdx].id:null;
       if(c.last!=null&&(!o.msgs.length||(acikId!==c.id&&(c.lastAt||0)>((o.msgs[o.msgs.length-1]||{}).ts||0)&&o.msgs[o.msgs.length-1].t!==c.last)))o.msgs=[{me:c.lastBy===me,t:c.last,ts:c.lastAt}];

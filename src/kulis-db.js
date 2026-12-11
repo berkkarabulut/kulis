@@ -742,6 +742,12 @@ const KDB = {
   listenSohbetAyar(cb) { stop("sAyar"); unsubs.sAyar = onSnapshot(collection(db, "users", KDB.uid, "sohbetAyar"), s => { const o = {}; s.docs.forEach(d => o[d.id] = d.data()); cb(o); }, e => console.warn("sAyar", e)); },
   sohbetAyar(cid, v) { return setDoc(doc(db, "users", KDB.uid, "sohbetAyar", cid), { ...v, ts: serverTimestamp() }, { merge: true }); },
   mesajTepki(cid, mid, e) { return updateDoc(doc(db, "chats", cid, "messages", mid), { ["tp." + KDB.uid]: e || deleteField() }); },
+  // Sohbet listesinde "… mesajına 😂 tepki verdin" önizlemesi: sohbet belgesine son tepki yazılır (ltp). Kaldırılınca silinir.
+  // Tepkinin kendisinden ayrı yazılır: bu başarısız olsa bile tepki gitmiş olur.
+  tepkiOnizleme(cid, mid, e, t) {
+    const v = e ? { by: KDB.uid, e, mid: String(mid).slice(0, 40), t: String(t || "").slice(0, 80), at: serverTimestamp() } : deleteField();
+    return updateDoc(doc(db, "chats", cid), { ltp: v }).catch(() => {});
+  },
   // ---------- Selfie doğrulama ----------
   async dogrulamaGonder(blob, poz) {
     const { getStorage, ref: sRef, uploadBytes } = await fbSt(); const st = getStorage(app);

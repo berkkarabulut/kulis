@@ -507,6 +507,15 @@ service cloud.firestore {
         || (request.resource.data[k] is map
             && request.resource.data[k].diff(resource.data.get(k, {})).affectedKeys().hasOnly([request.auth.uid])
             && request.resource.data[k][request.auth.uid] is int); }
+      // son tepki önizlemesi (sohbet listesi için): herkes sadece kendi tepkisini yazar ya da kendi yazdığını siler
+      function ltpOk() { return !('ltp' in changed())
+        || (!('ltp' in request.resource.data) && resource.data.ltp.by == request.auth.uid)
+        || (request.resource.data.ltp is map
+            && request.resource.data.ltp.keys().hasOnly(['by','e','mid','t','at'])
+            && request.resource.data.ltp.by == request.auth.uid
+            && request.resource.data.ltp.e in ['❤️','😂','😮','😢','👍','🔥']
+            && str(request.resource.data.ltp.mid, 1, 40) && str(request.resource.data.ltp.t, 0, 80)
+            && request.resource.data.ltp.at == request.time); }
       allow read: if member();
       // açılırken sadece bilinen alanlar; mesaj sayacı (n) kullanıcı tarafından başlatılamaz (ücretsiz sınırı atlatma engeli)
       allow create: if signedIn()
@@ -526,8 +535,8 @@ service cloud.firestore {
                 && exists(/databases/$(database)/documents/likes/$(other(request.resource.data.members) + '_' + request.auth.uid))));
       // isteği sadece karşı taraf kabul edebilir
       allow update: if member()
-        && changed().hasOnly(['status','last','lastAt','lastBy','seen','ty','n'])
-        && ownMap('seen') && ownMap('ty')
+        && changed().hasOnly(['status','last','lastAt','lastBy','seen','ty','n','ltp'])
+        && ownMap('seen') && ownMap('ty') && ltpOk()
         && (!('n' in changed()) || request.resource.data.n == resource.data.get('n', 0) + 1)
         && (!('status' in changed()) || (request.resource.data.status == 'open' && resource.data.reqBy != request.auth.uid));
       allow delete: if member();

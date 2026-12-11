@@ -38,7 +38,7 @@ function sohbetYerlestir(c,html){
   const alta=SOHBET_ZORLA_ALTA||altta||benimYeni;SOHBET_ZORLA_ALTA=false;SOHBET_SON_ALTA=alta;
   return alta;
 }
-function imzaAl(el){const k=el.cloneNode(true);k.querySelectorAll("#gifB,#buzK,#cvBar").forEach(x=>x.remove());const t=k.querySelector("textarea");if(t)t.value="";return k.innerHTML.replace(/\s+/g," ")}
+function imzaAl(el){const k=el.cloneNode(true);k.querySelectorAll("#gifB,#buzK,#cvBar,#emoB,#emoPanel").forEach(x=>x.remove());const t=k.querySelector("textarea");if(t)t.value="";return k.innerHTML.replace(/\s+/g," ")}
 // Gönder düğmesine basınca liste en alta insin (gönderen hep kendi mesajını görür)
 document.addEventListener("click",e=>{if(e.target.closest&&e.target.closest("#mGo"))SOHBET_ZORLA_ALTA=true},true);
 // Gönder düğmesine dokununca yazı kutusu odağı kaybetmesin (klavye kapanmasın)

@@ -1,0 +1,50 @@
+/* ============ SOHBET LİSTESİ VE SOHBET EKRANI: WhatsApp benzeri ekler (85-sohbet-listesi.js, 86-sohbet-ekrani.js) ============ */
+:root{--tik-mavi:#4FA8FF;--tik-mavi-balon:#1253C9}
+[data-theme="light"]{--tik-mavi:#1E88E5;--tik-mavi-balon:#BFE9FF}
+/* tik */
+.tik{display:inline-flex;align-items:center;vertical-align:-1px;color:var(--soluk);margin-right:4px}
+.tik svg{display:block}
+.tik.okundu{color:var(--tik-mavi)}
+.m .m-st .tik,.m .m-ed .tik{margin:0 0 0 3px;color:inherit;vertical-align:-1px}
+.m.me .m-st .tik.okundu,.m.me .m-ed .tik.okundu{color:var(--tik-mavi-balon)}
+.m.me .m-st:has(.tik.okundu){opacity:.9}
+.sd-seen{display:none!important}
+/* liste satırı */
+.row .meta{display:flex;flex-direction:column;align-items:flex-end;gap:5px;align-self:stretch;justify-content:center;min-width:44px}
+.row .meta .sl-saat{font-size:12px;color:var(--soluk);font-variant-numeric:tabular-nums;line-height:1.2}
+.row .meta .sl-saat.yeni{color:var(--nar);font-weight:700}
+.row .meta .sl-alt{display:flex;align-items:center;gap:4px;min-height:20px}
+.row .meta .sl-alt .dot{margin:0}
+.row .meta .sl-alt .dot[hidden]{display:none}
+.row .meta .sl-alt .sa-ic{margin:0}
+.sl-say{min-width:20px;height:20px;padding:0 6px;border-radius:99px;background:var(--nar);color:var(--on-nar);font-size:11.5px;font-weight:800;display:inline-grid;place-items:center;font-variant-numeric:tabular-nums;line-height:1}
+.row.sl-okunmamis .t b{font-weight:800}
+.row.sl-okunmamis .t div{color:var(--kagit)}
+.row .t div .tik{margin-right:3px}
+.sl-yaz{color:var(--nar);font-weight:600}
+.sl-tas{color:var(--nar);font-weight:700}
+/* okunmamış ayracı */
+.oky-ayrac{align-self:stretch;text-align:center;margin:8px -14px 6px;padding:5px 0;background:rgba(var(--nar-rgb),.1);pointer-events:none}
+.oky-ayrac span{font-size:12.5px;font-weight:700;color:var(--kagit);background:var(--yuzey);padding:4px 12px;border-radius:99px;display:inline-block}
+/* aşağı in düğmesi: mesaj alanı ile yazı kutusu arasında, yükseklik kaplamaz */
+.asagi-kap{position:relative;height:0;flex:0 0 0;z-index:4}
+.asagi-in{position:absolute;right:14px;bottom:12px;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:var(--yuzey2);color:var(--kagit);border:1px solid var(--cizgi);box-shadow:0 6px 18px rgba(0,0,0,.35);animation:up .18s ease-out}
+.asagi-in[hidden]{display:none}
+.asagi-say{position:absolute;top:-7px;right:-4px;min-width:20px;height:20px;padding:0 5px;border-radius:99px;background:var(--nar);color:var(--on-nar);font-size:11px;font-weight:800;display:grid;place-items:center;line-height:1}
+.asagi-say[hidden]{display:none}
+/* alıntıya dokun → mesaj parlar */
+.m .m-re{cursor:pointer}
+.m.parla{animation:mParla 1.5s ease-out}
+@keyframes mParla{0%,35%{box-shadow:0 0 0 3px rgba(var(--nar-rgb),.75)}100%{box-shadow:0 0 0 3px rgba(var(--nar-rgb),0)}}
+@media (prefers-reduced-motion:reduce){.m.parla{animation:none;box-shadow:0 0 0 3px rgba(var(--nar-rgb),.6)}}
+/* bağlantı */
+.m a.m-link{color:inherit;text-decoration:underline;text-underline-offset:2px;word-break:break-all}
+.m.them a.m-link{color:var(--tik-mavi)}
+/* emoji paneli (bilgisayar) */
+.composer{position:relative}
+.emo-panel{position:absolute;left:12px;right:12px;bottom:calc(100% + 6px);max-height:260px;overflow:auto;background:var(--yuzey2);border:1px solid var(--cizgi);border-radius:16px;padding:8px 10px 10px;box-shadow:0 14px 36px rgba(0,0,0,.45);z-index:6;overscroll-behavior:contain}
+.emo-b{font-size:12px;font-weight:700;color:var(--soluk);margin:6px 2px 4px}
+.emo-l{display:grid;grid-template-columns:repeat(auto-fill,minmax(34px,1fr));gap:2px}
+.emo-l button{height:34px;border-radius:8px;font-size:21px;line-height:1;display:grid;place-items:center}
+.emo-l button:hover,.emo-l button:focus-visible{background:var(--cizgi)}
+#emoB[aria-expanded="true"]{color:var(--nar)}
