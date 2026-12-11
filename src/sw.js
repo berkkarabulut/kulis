@@ -34,6 +34,7 @@ self.addEventListener("fetch", e => {
   const r = e.request;
   if (r.method !== "GET") return;
   if (/\/beta\//.test(r.url)) return; // test sürümüne karışma
+  if (r.headers.has("range") || /\.(mp4|webm|mov)$/i.test(r.url.split("?")[0])) return; // video: tarayıcı parça parça indirir, önbelleğe karışma
   const url = new URL(r.url);
   if (r.mode === "navigate") {
     e.respondWith(fetch(r).then(res => { const cp = res.clone(); caches.open(CACHE).then(c => c.put("./index.html", cp)); return res; })

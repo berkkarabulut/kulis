@@ -524,6 +524,31 @@ const KDB = {
     await uploadBytes(r, blob, { contentType: blob.type, cacheControl: "public,max-age=31536000" });
     return await getDownloadURL(r);
   },
+  // ---------- Kulis Hikâyeleri (11 Aralık 2026) ----------
+  // hikayeler/{id}: yöneticinin attığı 24 saatlik hikâyeler. Dosya h/{uid}/... altında.
+  // hikayeGor/{hid}/k/{uid}: kim gördü (kişi kendi kaydını bir kez yazar, sadece yönetici okur).
+  listenHikayeler(cb) {
+    stop("hk");
+    unsubs.hk = onSnapshot(query(collection(db, "hikayeler"), where("bitis", ">", new Date()), orderBy("bitis", "asc"), limit(30)),
+      s => cb(s.docs.map(d => ({ id: d.id, ...d.data(), ts: ms(d.data().ts), bitis: ms(d.data().bitis) }))), e => { console.warn("hk", e); cb([]); });
+  },
+  async hikayeYukle(file, tur) {
+    const { getStorage, ref: sRef, uploadBytes, getDownloadURL } = await fbSt(); const st = getStorage(app);
+    const ext = tur === "video" ? ((file.type.split("/")[1] || "mp4").replace("quicktime", "mov")) : "jpg";
+    const r = sRef(st, `h/${KDB.uid}/${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}.${ext}`);
+    await uploadBytes(r, file, { contentType: file.type, cacheControl: "public,max-age=86400" });
+    return await getDownloadURL(r);
+  },
+  hikayeEkle(h) {
+    return addDoc(collection(db, "hikayeler"), { tur: h.tur, url: h.url, sure: Math.max(1, Math.min(60, Math.round(h.sure || 5))), metin: String(h.metin || "").slice(0, 120),
+      by: KDB.uid, ts: serverTimestamp(), bitis: new Date(Date.now() + 24 * 3600e3) });
+  },
+  hikayeSil(id) { return deleteDoc(doc(db, "hikayeler", id)); },
+  hikayeGordum(hid, n) { return setDoc(doc(db, "hikayeGor", hid, "k", KDB.uid), { ts: serverTimestamp(), n: String(n || "").slice(0, 20) }).catch(() => {}); },
+  async hikayeGorenler(hid) {
+    const s = await getDocs(query(collection(db, "hikayeGor", hid, "k"), orderBy("ts", "desc"), limit(1000)));
+    return s.docs.map(d => ({ uid: d.id, n: d.data().n || "", ts: ms(d.data().ts) }));
+  },
   // Perde arkası görsel: herkese açık bağlantı OLUŞTURULMAZ, sadece depodaki yol döner
   async uploadReal(blob) {
     const { getStorage, ref: sRef, uploadBytes, getDownloadURL } = await fbSt(); const st = getStorage(app);

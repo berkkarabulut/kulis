@@ -329,6 +329,31 @@ service cloud.firestore {
       allow update, delete: if false;
     }
 
+    // Kulis Hikâyeleri: yönetici atar (24 saat), giriş yapan herkes görür
+    match /hikayeler/{hid} {
+      allow read: if signedIn();
+      allow create: if isAdmin()
+        && request.resource.data.keys().hasOnly(['tur','url','sure','metin','by','ts','bitis'])
+        && request.resource.data.tur in ['video','foto']
+        && request.resource.data.url is string && request.resource.data.url.size() < 700
+        && request.resource.data.url.matches('https://firebasestorage[.]googleapis[.]com/v0/b/(kulis-1647d|kulis-test)[.]firebasestorage[.]app/o/h%2F' + request.auth.uid + '%2F.*')
+        && request.resource.data.sure is int && request.resource.data.sure >= 1 && request.resource.data.sure <= 60
+        && str(request.resource.data.metin, 0, 120)
+        && request.resource.data.by == request.auth.uid && request.resource.data.ts == request.time
+        && request.resource.data.bitis is timestamp && request.resource.data.bitis > request.time
+        && request.resource.data.bitis < request.time + duration.value(25, 'h');
+      allow update: if false;
+      allow delete: if isAdmin();
+    }
+    // Hikâyeyi kim gördü: kişi kendi kaydını bir kez yazar; listeyi sadece yönetici okur
+    match /hikayeGor/{hid}/k/{uid} {
+      allow read: if isAdmin();
+      allow create: if isMe(uid) && hid.matches('[A-Za-z0-9_-]{2,40}')
+        && request.resource.data.keys().hasOnly(['ts','n']) && request.resource.data.ts == request.time
+        && str(request.resource.data.n, 0, 20);
+      allow update, delete: if false;
+    }
+
     // Banlar: sadece sunucu fonksiyonu yazar. Kişi kendi ban kaydını görebilir (giriş yapamaz ama nedenini görür).
     match /bans/{uid} {
       allow read: if (request.auth != null && request.auth.uid == uid) || isMod();

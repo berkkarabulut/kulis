@@ -30,7 +30,8 @@
     "28-whatsapp.css",
     "29-medya-onizleme.css",
     "30-kulis-fm.css",
-    "31-yilbasi.css"
+    "31-yilbasi.css",
+    "32-hikayeler.css"
   ],
   "js": [
     "01-giris.js",
@@ -122,7 +123,8 @@
     "87-medya-onizleme.js",
     "88-begenen-gec.js",
     "89-kulis-fm-yakinda.js",
-    "90-yilbasi.js"
+    "90-yilbasi.js",
+    "91-hikayeler.js"
   ],
   "gec": {
     "admin": [

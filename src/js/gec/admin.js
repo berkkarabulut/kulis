@@ -161,6 +161,8 @@ function openAdminRemote(){
     <p class="hint" style="margin:8px 0 0">Paneli açmak için logoya 5 kez dokunurlar. Birini yönetici yaparsan moderatör listesinden kendiliğinden çıkar.</p>`;
   } else if(ADM.tab==="duyuru"){
     body=duyuruHTML();
+  } else if(ADM.tab==="hikaye"){
+    body=hikayeAdmHTML();
   } else if(ADM.tab==="silinen"){
     body=silinenHTML();
   } else if(ADM.tab==="dogru"){
@@ -379,7 +381,7 @@ const ADM_GRUP=[
   {k:"uyeler",n:"Üyeler",alt:[["uye","Liste"],["silinen","Silinenler"],["dogru","Doğrulama"],["mod","Yetkiler"]]},
   {k:"guvenlik",n:"Güvenlik",alt:[["sikayet","Şikâyetler"],["kelime","Yasaklı kelimeler"]]},
   {k:"destek",n:"Destek",alt:[["destek","Yazışmalar"]]},
-  {k:"iletisim",n:"İletişim",alt:[["duyuru","Gönder"],["oto","Otomatik"],["gecmis","Geçmiş"]]},
+  {k:"iletisim",n:"İletişim",alt:[["hikaye","Hikâyeler"],["duyuru","Gönder"],["oto","Otomatik"],["gecmis","Geçmiş"]]},
   {k:"istat",n:"İstatistik",alt:[["huni","Özet"],["ist_huni","Kayıt hunisi"],["ist_kay","Reklam kaynakları"],["ist_sehir","Şehirler"],["ist_ilk","İlk adımlar"],["ist_gun","Gün gün"]]},
   {k:"sistem",n:"Sistem",alt:[["durum","Durum"],["ayar","Site ayarları"],["eposta","E-posta"],["bot","Bot koruması"],["hata","Hatalar"]]}];
 const admSvg=d=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
@@ -626,4 +628,41 @@ function silinenHTML(){
       <small class="adm-st">${[x.g,burc(x.s),"üyelik: "+sure(x.gun),x.uye?"katıldı: "+fmtDate(x.uye):"",x.son?"son görülme: "+relTime(x.son):""].filter(Boolean).map(esc).join(" · ")}</small></div>`).join("")
       :`<p class="muted" style="font-size:14px;padding:18px 4px">Henüz silinen hesap yok. Bu liste bugünden itibaren dolmaya başlar; daha önce silinenler geri getirilemez.</p>`}
     <button class="dice" onclick="R.silinen=null;openAdminRemote()" style="margin:10px auto 0;display:flex">Yenile</button>`;
+}
+
+// ---- İletişim > Hikâyeler: Kulis Hikâyeleri buradan eklenir/silinir, kimlerin gördüğü buradan izlenir ----
+function hikayeAdmHTML(){
+  setTimeout(hikayeAdmBagla,0);
+  const simdi=Date.now(),say=R.hkSay||{};
+  const kalan=b=>{const m=Math.max(0,Math.round((b-simdi)/60000));return m>=60?Math.floor(m/60)+" sa "+(m%60)+" dk kaldı":m+" dk kaldı"};
+  const satir=(h,sabit)=>`<div class="hk-adm-s"><button class="hk-adm-k" data-hkac="${esc(h.id)}" aria-label="Hikâyeyi aç">${h.kapak?`<img src="${esc(h.kapak)}" alt="" loading="lazy">`:h.tur==="video"?`<video src="${esc(h.url)}#t=0.5" muted playsinline preload="metadata"></video>`:`<img src="${esc(h.url)}" alt="" loading="lazy">`}</button>
+    <span class="hk-adm-b"><b>${sabit?esc(h.ad):(h.tur==="video"?"Video":"Fotoğraf")+(h.metin?" · "+esc(h.metin):"")}</b><small>${sabit?"Kalıcı":kalan(h.bitis)}</small>
+    <button class="hk-adm-g" data-hkgor="${esc(h.id)}">👁 ${say[h.id]==null?"…":say[h.id]+" kişi gördü"}</button></span>
+    ${sabit?"":`<button class="btn line sm" data-hksil="${esc(h.id)}">Sil</button>`}</div>`;
+  const ADLAR={kulis_fm:"Kulis FM · Çok yakında",nasil_ana_ekran:"Ana ekrana ekle",nasil_bildirim:"Bildirimleri aç",nasil_profil:"Profili düzenle",nasil_eslesme:"Eşleşme nasıl olur"};
+  const aktif=(typeof HK_LISTE!=="undefined"?HK_LISTE:[]).filter(h=>h.bitis>simdi);
+  return `<p class="hint ym-ac">Buradan attığın foto/video Akış'ın en üstünde "Kulis" çemberinde 24 saat görünür, sonra kendiliğinden silinir. Video en fazla 60 saniye ve 40 MB. Kimin gördüğünü sadece yöneticiler görür.</p>
+    <button class="btn" id="hkAdmEkle" style="width:100%;margin:4px 0 16px">+ Yeni hikâye ekle</button>
+    <h3 class="hk-adm-h">Yayında (${aktif.length})</h3>
+    ${aktif.length?aktif.map(h=>satir(h,false)).join(""):`<p class="muted" style="font-size:14px;padding:6px 4px 14px">Şu an yayında hikâye yok.</p>`}
+    <h3 class="hk-adm-h">Kalıcı hikâyeler</h3>
+    ${HK_NASIL.map(h=>satir(Object.assign({ad:ADLAR[h.id]||h.id},h),true)).join("")}`;
+}
+function hikayeAdmBagla(){
+  const e=$("#hkAdmEkle");if(!e)return;e.onclick=hkSec;
+  const hepsi=[...(HK_LISTE||[]),...HK_NASIL];R.hkSay=R.hkSay||{};
+  hepsi.forEach(h=>{if(R.hkSay[h.id]!=null||R.hkSayY&&R.hkSayY[h.id])return;R.hkSayY=R.hkSayY||{};R.hkSayY[h.id]=1;
+    KDB.hikayeGorenler(h.id).then(l=>{R.hkSay[h.id]=l.length;(R.hkGor=R.hkGor||{})[h.id]=l;const b=document.querySelector(`[data-hkgor="${h.id}"]`);if(b)b.textContent="👁 "+l.length+" kişi gördü"}).catch(()=>{R.hkSay[h.id]=0})});
+  document.querySelectorAll("[data-hkac]").forEach(b=>b.onclick=()=>{const g=hkGruplar();const id=b.dataset.hkac;
+    g.forEach((gr,gi)=>gr.ogeler.forEach((o,oi)=>{if(o.id===id)hkAc(gi,oi)}))});
+  document.querySelectorAll("[data-hkgor]").forEach(b=>b.onclick=()=>hkAdmGorenler(b.dataset.hkgor));
+  document.querySelectorAll("[data-hksil]").forEach(b=>b.onclick=()=>{if(!confirm("Bu hikâye silinsin mi? Geri alınamaz."))return;b.disabled=true;
+    KDB.hikayeSil(b.dataset.hksil).then(()=>{HK_LISTE=HK_LISTE.filter(x=>x.id!==b.dataset.hksil);toast("Hikâye silindi");openAdminRemote()}).catch(er=>{b.disabled=false;toast("Silinemedi: "+(er.code||er.message))})});
+}
+function hkAdmGorenler(id){
+  const l=(R.hkGor||{})[id];if(!l){toast("Liste yükleniyor, birazdan tekrar dene");return}
+  const p=document.createElement("div");p.className="hk-v hk-adm-gv";p.id="hkAG";
+  p.innerHTML=`<div class="hk-g" style="max-height:80%"><div class="hk-g-tut"></div><div class="hk-g-bas"><b>Hikâyeyi görenler</b><small>${l.length} kişi</small><button class="hk-btn" id="hkAGX" aria-label="Kapat">${IC.close}</button></div>
+    <div class="hk-g-l">${l.length?l.map(x=>`<div class="hk-g-s">${U[x.uid]?av(x.uid,40):`<span class="hk-g-av">${esc((x.n||"?").slice(0,1).toUpperCase())}</span>`}<span><b>${esc((U[x.uid]&&U[x.uid].n)||x.n||"Üye")}</b><small>${zamanOnce(x.ts)} önce</small></span></div>`).join(""):`<p class="muted" style="padding:18px 4px">Henüz kimse görmedi.</p>`}</div></div>`;
+  document.body.appendChild(p);const kapat=()=>p.remove();$("#hkAGX").onclick=kapat;p.onclick=e=>{if(e.target===p)kapat()};
 }

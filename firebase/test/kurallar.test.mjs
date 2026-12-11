@@ -590,6 +590,32 @@ await t("Profil düzenleme hâlâ çalışır", () => updateDoc(doc(A, "users/ua
   await t("Gerçek akış: ad + nicks paketi geçer", () => { const b = writeBatch(NK2); b.update(doc(NK2, "users/unk2"), { n: "yeniad", nA: null, nB: serverTimestamp() }); b.set(doc(NK2, "nicks/yeniad"), { uid: "unk2" }); b.delete(doc(NK2, "nicks/eskiad")); return b.commit(); }, true);
 }
 
+// ---------- Kulis Hikâyeleri ----------
+{
+  const HU = "https://firebasestorage.googleapis.com/v0/b/kulis-1647d.firebasestorage.app/o/h%2F";
+  const hk = (uid, ek = {}) => Object.assign({ tur: "foto", url: HU + uid + "%2Fa.jpg?alt=media", sure: 5, metin: "", by: uid, ts: serverTimestamp(), bitis: Timestamp.fromMillis(Date.now() + 24 * 3600e3) }, ek);
+  const YON = ctx("umod"), UYE = ctx("ua"), MDR = ctx("umdr");
+  await t("Yönetici hikâye ekler", () => setDoc(doc(YON, "hikayeler/h1"), hk("umod")), true);
+  await t("Üye hikâye ekleyemez", () => setDoc(doc(UYE, "hikayeler/h2"), hk("ua")), false);
+  await t("Moderatör hikâye ekleyemez", () => setDoc(doc(MDR, "hikayeler/h3"), hk("umdr")), false);
+  await t("Yönetici başkasının klasöründeki dosyayla ekleyemez", () => setDoc(doc(YON, "hikayeler/h4"), hk("umod", { url: HU + "ua%2Fa.jpg" })), false);
+  await t("Hikâye 25 saatten uzun olamaz", () => setDoc(doc(YON, "hikayeler/h5"), hk("umod", { bitis: Timestamp.fromMillis(Date.now() + 48 * 3600e3) })), false);
+  await t("Fazla alan eklenemez", () => setDoc(doc(YON, "hikayeler/h6"), hk("umod", { x: 1 })), false);
+  await t("Üye hikâyeyi okur", () => getDoc(doc(UYE, "hikayeler/h1")), true);
+  await t("Giriş yapmamış okuyamaz", () => getDoc(doc(env.unauthenticatedContext().firestore(), "hikayeler/h1")), false);
+  await t("Üye hikâyeyi değiştiremez", () => updateDoc(doc(UYE, "hikayeler/h1"), { metin: "x" }), false);
+  await t("Yönetici de değiştiremez (sadece siler)", () => updateDoc(doc(YON, "hikayeler/h1"), { metin: "x" }), false);
+  await t("Üye hikâyeyi silemez", () => deleteDoc(doc(UYE, "hikayeler/h1")), false);
+  await t("Yönetici hikâyeyi siler", () => deleteDoc(doc(YON, "hikayeler/h1")), true);
+  await t("Üye kendi görüldü kaydını yazar", () => setDoc(doc(UYE, "hikayeGor/nasil_profil/k/ua"), { ts: serverTimestamp(), n: "aa" }), true);
+  await t("Görüldü kaydı ikinci kez yazılamaz", () => setDoc(doc(UYE, "hikayeGor/nasil_profil/k/ua"), { ts: serverTimestamp(), n: "aa" }), false);
+  await t("Başkası adına görüldü yazılamaz", () => setDoc(doc(UYE, "hikayeGor/nasil_profil/k/ub"), { ts: serverTimestamp(), n: "bb" }), false);
+  await t("Görüldü kaydına fazla alan eklenemez", () => setDoc(doc(MDR, "hikayeGor/nasil_bildirim/k/umdr"), { ts: serverTimestamp(), n: "x", gizli: 1 }), false);
+  await t("Üye görenler listesini okuyamaz", () => getDocs(collection(UYE, "hikayeGor/nasil_profil/k")), false);
+  await t("Moderatör görenler listesini okuyamaz", () => getDocs(collection(MDR, "hikayeGor/nasil_profil/k")), false);
+  await t("Yönetici görenler listesini okur", () => getDocs(collection(YON, "hikayeGor/nasil_profil/k")), true);
+}
+
 
 await env.cleanup();
 console.log(fail ? `\n${fail} senaryo TUTMADI, yükleme durduruldu.` : "\nTüm senaryolar tamam.");

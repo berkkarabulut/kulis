@@ -35,6 +35,16 @@ service firebase.storage {
       allow delete: if ok() && request.auth.uid == uid;
     }
 
+    // h/{uid}/... : Kulis Hikâyeleri (foto/video). Yükleyen kendi klasörüne yazar; hikâye belgesini sadece yönetici açabildiği için
+    // yönetici olmayanın yüklediği dosya hiçbir yerde görünmez. Giriş yapan okur.
+    match /h/{uid}/{file} {
+      allow read: if ok();
+      allow create: if ok() && request.auth.uid == uid
+        && request.resource.size < 40 * 1024 * 1024
+        && (request.resource.contentType.matches('image/(jpeg|png|webp)') || request.resource.contentType.matches('video/(mp4|quicktime|webm)'));
+      allow delete: if ok() && request.auth.uid == uid;
+    }
+
     // v/{uid}/... : doğrulama selfie'si. Sadece sahibi yükler; kimse doğrudan okuyamaz (moderatöre sunucu gösterir).
     match /v/{uid}/{file} {
       allow read: if false;

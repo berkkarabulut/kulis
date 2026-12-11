@@ -1306,6 +1306,13 @@ exports.hesapDosyaTemizle = onDocumentDeleted("users/{uid}", async (event) => {
   logger.info("hesapDosyaTemizle", { uid });
 });
 
+// Hikâye silinince (elle ya da süresi dolunca) dosyası ve görenler listesi de silinir
+exports.hikayeTemizle = onDocumentDeleted("hikayeler/{hid}", async (event) => {
+  const h = (event.data && event.data.data()) || {};
+  if (h.url) await delPath(pathOfUrl(h.url)).catch(() => {});
+  await db.recursiveDelete(db.collection(`hikayeGor/${event.params.hid}/k`)).catch(e => logger.warn("hikayeTemizle", String(e && e.message)));
+});
+
 // ---------------- Yöneticiden duyuru (toplu bildirim) ----------------
 // Sadece yönetici. "deneme": yalnızca gönderene; "herkes": bütün üyelere. Her kişiye bir bildirim kaydı yazılır,
 // telefona gönderimi bildirimTelefona yapar (kişinin "Kulis duyuruları" ayarına ve sessiz saatlerine uyar).
@@ -1726,6 +1733,8 @@ exports.kulisSaati = onSchedule({ schedule: "0 21 * * *", timeZone: "Europe/Ista
 // - 24 saattir cevaplanmamış perde isteği: karşı tarafa bir kez "perde sırası sende"
 // - 3 günden eski, en az 30 mesajlı ama perdesi hiç açılmamış sohbet: iki tarafa bir kez "perdeyi açmaya ne dersiniz?"
 exports.perdeHatirlat = onSchedule({ schedule: "0 20 * * *", timeZone: "Europe/Istanbul", region: "europe-west1", timeoutSeconds: 300 }, async () => {
+  // süresi dolan Kulis Hikâyeleri: belge silinir, dosya ve "görenler" kaydı hikayeTemizle ile gider
+  try { const eski = await db.collection("hikayeler").where("bitis", "<", new Date()).limit(100).get(); await Promise.all(eski.docs.map(d => d.ref.delete().catch(() => {}))); } catch (e) { logger.warn("hikaye-temizle", String(e && e.message)); }
   const gun = 864e5, simdi = Date.now();
   const ist = await db.collection("perde").where("status", "==", "istek").limit(500).get();
   for (const d of ist.docs) {
