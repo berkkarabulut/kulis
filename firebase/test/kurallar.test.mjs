@@ -562,6 +562,13 @@ await t("Profil düzenleme hâlâ çalışır", () => updateDoc(doc(A, "users/ua
   await t("Ad değişmeden profil düzenlenir", () => updateDoc(doc(NK, "users/unk"), { bio: "selam" }), true);
   await env.withSecurityRulesDisabled(async c => { await updateDoc(doc(c.firestore(), "users/unk"), { nA: Timestamp.fromMillis(Date.now() - 16 * 864e5) }); });
   await t("Eski değişiklik 15 günü geçince yeni hak açılır", () => adDegis("besinciad"), true);
+  // gerçek istemci akışı: kullanıcı belgesi + nicks (yeni ad oluştur, eskisini sil) tek pakette, canlıdaki gibi dolu belge
+  await env.withSecurityRulesDisabled(async c => { const d = c.firestore();
+    await setDoc(doc(d, "users/unk2"), { n: "eskiad", g: "Erkek", s: "balik", c: "#FF8A65", av: "preset:e1", banner: null, bio: "", age: null, guest: false, createdAt: Timestamp.now(), lastSeen: Timestamp.now() });
+    await setDoc(doc(d, "nicks/eskiad"), { uid: "unk2" });
+    await setDoc(doc(d, "config/moderation"), { re: "(^|[^a-zçğıöşü0-9])(küfür)", words: ["küfür"] }); });
+  const NK2 = ctx("unk2");
+  await t("Gerçek akış: ad + nicks paketi geçer", () => { const b = writeBatch(NK2); b.update(doc(NK2, "users/unk2"), { n: "yeniad", nA: null, nB: serverTimestamp() }); b.set(doc(NK2, "nicks/yeniad"), { uid: "unk2" }); b.delete(doc(NK2, "nicks/eskiad")); return b.commit(); }, true);
 }
 
 
