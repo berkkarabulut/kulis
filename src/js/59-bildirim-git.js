@@ -18,6 +18,7 @@ function sohbeteGit(k,n){
 function bildirimeGit(n){
   if(!n)return;
   if(!n.read){n.read=true;if(REMOTE&&window.KDB&&KDB.markNotifsRead)KDB.markNotifsRead([n.id]).catch(()=>{})}
+  if(n.type==="duyuru"&&n.did&&REMOTE&&window.KDB&&KDB.duyuruAcildi&&!n._say){n._say=1;KDB.duyuruAcildi(n.did,"bildirim")}// panelde "kaç kişi açtı" sayısı
   closeSheet();const g=n.go||{};
   if(g.chat){if(sohbeteGit(g.chat,n))return;if(n.type==="req"||n.type==="dm")return;}
   if(g.post){render();itirafiAc(g.post);return}
@@ -47,6 +48,9 @@ function bildirimLinki(link){
     if(deneme>=20){clearInterval(t);if(state.me)showNotifs()}
   },500);
 }
+// maildeki "Kulis'i aç" linki: ?d=<duyuru> ile gelen sayılır (panelde "maildeki linke basan")
+{const d=new URLSearchParams(location.search).get("d");
+  if(d&&/^[A-Za-z0-9]{10,40}$/.test(d)){let n=0;const t=setInterval(()=>{n++;if(window.KDB&&KDB.duyuruAcildi){clearInterval(t);KDB.duyuruAcildi(d,"mail",typeof cihazId==="function"?cihazId():null)}else if(n>40)clearInterval(t)},500)}}
 // soğuk açılış: kulistr.com/?nf=… ya da ?git=…
 {const q=new URLSearchParams(location.search);
   if(q.get("nf")||q.get("git")){const link=location.href;try{history.replaceState(null,"",location.pathname)}catch(e){}

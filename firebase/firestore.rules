@@ -84,7 +84,7 @@ service cloud.firestore {
     // Ayarlar: yönetici listesi sadece Firebase panelinden; yasaklı kelimeler yönetici panelinden
     match /config/{doc} {
       // TURN bilgisi (config/turn) istemciye kapalı: sadece turnAl sunucu fonksiyonu okur
-      allow read: if signedIn() && doc != 'turn' && doc != 'mail';
+      allow read: if (signedIn() && doc != 'turn' && doc != 'mail' && doc != 'hazirCevap') || (doc == 'hazirCevap' && isAdmin());
       allow write: if (doc == 'genel' && isAdmin()
           && request.resource.data.keys().hasOnly(['acilis','acilisBas','updatedAt','herkesGorsun'])
           && request.resource.data.acilis is bool
@@ -96,6 +96,8 @@ service cloud.firestore {
         || (doc == 'moderation' && isAdmin()
         && request.resource.data.keys().hasOnly(['re','words','updatedAt'])
         && request.resource.data.re is string && request.resource.data.re.size() < 20000)
+        || (doc == 'hazirCevap' && isAdmin() && request.resource.data.keys().hasOnly(['l','updatedAt'])
+            && request.resource.data.l is list && request.resource.data.l.size() <= 30)
         || (doc == 'mods' && isOwner() && request.resource.data.keys().hasOnly(['uids','updatedAt'])
             && request.resource.data.uids is list && request.resource.data.uids.size() <= 50);
     }
@@ -488,6 +490,11 @@ service cloud.firestore {
     match /istatistik/{gun} {
       allow read: if isAdmin();
       allow write: if false;
+      // tekil sayım kayıtları (cihazın rastgele kimliği + zaman, kişisel bilgi yok): panelde tam son 24 saat için
+      match /tekil/{x} {
+        allow read: if isAdmin();
+        allow write: if false;
+      }
     }
     match /chats/{cid} {
       function member() { return signedIn() && request.auth.uid in resource.data.members; }

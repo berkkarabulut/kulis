@@ -369,6 +369,21 @@ const KDB = {
   async mailDeneme() { return (await callFn("mailDeneme", {})).data; },
   async duyuruGecmis() { const s = await getDocs(query(collection(db, "duyurular"), orderBy("ts", "desc"), limit(20))); return s.docs.map(d => ({ id: d.id, ...d.data(), ts: ms(d.data().ts) })); },
   // yönetici: son N günün huni sayaçları (istatistik/YYYY-AA-GG)
+  // yönetici: tam son 24 saat. Tekil sayım kayıtları (bugün ve dün) zamanına göre süzülür; şehir kaydında il de var
+  async istatistik24() {
+    const gk = t => new Date(t + 3 * 36e5).toISOString().slice(0, 10), now = Date.now(), sinir = now - 864e5;
+    const say = {}, sehir = {};
+    for (const g of [...new Set([gk(now), gk(sinir)])]) {
+      const s = await getDocs(collection(db, "istatistik", g, "tekil"));
+      s.docs.forEach(d => { const x = d.data() || {}; if ((x.ts || 0) < sinir) return; const id = d.id, i = id.lastIndexOf("_"); if (i < 1) return; const alan = id.slice(0, i);
+        if (alan === "sehir") { if (x.il) sehir[x.il] = (sehir[x.il] || 0) + 1; return; } if (/^kw\d+$/.test(alan)) return; say[alan] = (say[alan] || 0) + 1; });
+    }
+    return { say, sehir, at: now };
+  },
+  duyuruAcildi(did, kanal, cid) { return callFn("duyuruAcildi", { did, kanal, cid }).catch(() => {}); },
+  kelimeYakala(i) { return callFn("kelimeYakala", { i }).catch(() => {}); },
+  async hazirCevap() { const s = await getDoc(doc(db, "config", "hazirCevap")); return s.exists() && Array.isArray(s.data().l) ? s.data().l : []; },
+  setHazirCevap(l) { return setDoc(doc(db, "config", "hazirCevap"), { l, updatedAt: serverTimestamp() }); },
   async istatistik(n = 60) { const s = await getDocs(collection(db, "istatistik")); return s.docs.map(d => ({ gun: d.id, ...d.data() })).sort((a, b) => b.gun.localeCompare(a.gun)).slice(0, n); }, // günde 1 belge: dizin gerektirmesin diye sıralama burada
   unblock(uid) { return deleteDoc(doc(db, "users", KDB.uid, "blocks", uid)); },
   async userPub(uid) { try { const s = await getDoc(doc(db, "users", uid)); return s.exists() ? { id: s.id, ...s.data() } : null; } catch (e) { return undefined; } },

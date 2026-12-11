@@ -127,9 +127,13 @@ function openAdminRemote(){
         :`<small class="adm-st">${st}</small>`}
         <div class="adm-acts" style="margin-top:6px">${tg&&!tgStaff?`<button class="dice" data-admdm="${tg}">Bildirilene yaz</button>`:""}${r.by&&r.by!==R.uid?`<button class="dice" data-admdm="${r.by}">Bildirene yaz</button>`:""}</div></div>`};
     const TUR={k:"Konuşma",p:"İtiraf",c:"Yorum",u:"Profil"},tf=ADM.skf||"hepsi",tur=r=>r.key.split(":")[0];
-    const hafta=reps.filter(r=>Date.now()-(r.ts||0)<7*864e5).length,goster=openReps.filter(r=>tf==="hepsi"||tur(r)===tf);
+    const tms=v=>!v?0:typeof v==="number"?v:v.toMillis?v.toMillis():v.seconds?v.seconds*1e3:0;
+    const cozulen=reps.filter(r=>r.status!=="bekliyor"&&tms(r.doneAt)),hafta=cozulen.filter(r=>Date.now()-tms(r.doneAt)<7*864e5).length;
+    const sure=cozulen.filter(r=>Date.now()-tms(r.doneAt)<30*864e5&&r.ts).map(r=>tms(r.doneAt)-r.ts).filter(x=>x>0);
+    const ort=sure.length?sure.reduce((a,x)=>a+x,0)/sure.length:0,ortY=!ort?"—":ort<36e5?Math.max(1,Math.round(ort/6e4))+" dk":ort<864e5?Math.round(ort/36e5)+" sa":Math.round(ort/864e5)+" gün";
+    const goster=openReps.filter(r=>tf==="hepsi"||tur(r)===tf);
     setTimeout(()=>document.querySelectorAll("[data-ymskf]").forEach(b=>b.onclick=()=>{ADM.skf=b.dataset.ymskf;openAdminRemote()}),0);
-    body=`<div class="ym-kpi ym-3"><div class="ym-k"><small>Bekleyen</small><b class="${openReps.length?"ym-krm":""}">${openReps.length}</b></div><div class="ym-k"><small>Bu hafta gelen</small><b>${hafta}</b></div><div class="ym-k"><small>Sonuçlanan</small><b>${reps.length-openReps.length}</b></div></div>
+    body=`<div class="ym-kpi ym-3"><div class="ym-k"><small>Bekleyen</small><b class="${openReps.length?"ym-krm":""}">${openReps.length}</b></div><div class="ym-k"><small>Bu hafta çözülen</small><b>${hafta}</b></div><div class="ym-k"><small>Ortalama cevap</small><b>${ortY}</b></div></div>
       ${openReps.length?`<div class="au-chips ym-chips">${[["hepsi","Hepsi",openReps.length],...Object.entries(TUR).map(([k,n])=>[k,n,openReps.filter(r=>tur(r)===k).length]).filter(x=>x[2])].map(([k,n,c])=>`<button class="c" data-ymskf="${k}" aria-pressed="${tf===k}">${n} <span>${c}</span></button>`).join("")}</div>`:""}
       ${goster.length?goster.map(repRow).join(""):`<p class="muted" style="font-size:14px;padding:18px 4px">Bekleyen şikâyet yok.</p>`}
       ${done.length?`<details class="adm-done"><summary>Sonuçlananlar (${done.length})</summary>${done.map(repRow).join("")}</details>`:""}`;
@@ -139,7 +143,8 @@ function openAdminRemote(){
     const av=id=>{const u=(R.usersRaw||[]).find(x=>x.id===id)||{};return `<span class="au-av" style="background:${esc(u.c||"#7CC4FF")}">${esc((admName(id)||"?").charAt(0).toLocaleUpperCase("tr"))}</span>`};
     body=`<p class="hint ym-ac">Kullanıcılar seni “Kulis Ekibi · ${R.admin?"Yönetici":"Moderatör"}” olarak görür, takma adını görmez. Yeni yazışmayı ${R.admin?"Üyeler listesinden ya da ":""}şikâyet kartlarından başlatabilirsin.</p>
       <div class="au-chips ym-chips"><button class="c" data-ymdsf="bek" aria-pressed="${df==="bek"}">Cevap bekleyen <span>${bek.length}</span></button><button class="c" data-ymdsf="hepsi" aria-pressed="${df==="hepsi"}">Hepsi <span>${l.length}</span></button></div>
-      ${gl.length?gl.map(x=>`<button class="ym-dm ek-row" data-ekt="${x.id}">${av(x.id)}<span class="ym-dt"><b>${esc(admName(x.id))}</b><small class="${x.staffUnread?"ym-yeni":""}">${x.lastStaff?"Ekip: ":""}${esc(x.last||"")}</small></span><span class="ym-dz">${relTime(x.lastAt)}${x.staffUnread?`<i class="ym-nok"></i>`:""}</span></button>`).join(""):`<p class="muted" style="font-size:14px;padding:18px 4px">${df==="bek"?"Cevap bekleyen yazışma yok.":"Henüz yazışma yok."}</p>`}`;
+      ${gl.length?gl.map(x=>`<button class="ym-dm ek-row" data-ekt="${x.id}">${av(x.id)}<span class="ym-dt"><b>${esc(admName(x.id))}</b><small class="${x.staffUnread?"ym-yeni":""}">${x.lastStaff?"Ekip: ":""}${esc(x.last||"")}</small></span><span class="ym-dz">${relTime(x.lastAt)}${x.staffUnread?`<i class="ym-nok"></i>`:""}</span></button>`).join(""):`<p class="muted" style="font-size:14px;padding:18px 4px">${df==="bek"?"Cevap bekleyen yazışma yok.":"Henüz yazışma yok."}</p>`}
+      <h3 class="ym-h">Hazır cevaplar</h3>${hazirYonetHTML()}`;
   } else if(ADM.tab==="mod"){
     const mods=R.mods||[];const nm=id=>{const u=(R.usersRaw||[]).find(x=>x.id===id);return u?u.n:id.slice(0,8)+"…"};
     body=`<p class="hint" style="margin:0 0 10px">Moderatörler panelde senin gördüğün her şeyi görür ve yapar: üyelerin gizli bilgileri, ban, hesap silme, bildirim ve mail gönderme, site ayarları. Sadece moderatör ekleyip çıkarmak sende kalır; kimse seni banlayamaz ya da silemez. Paneli açmak için logoya 5 kez dokunurlar.</p>
@@ -166,7 +171,12 @@ function openAdminRemote(){
     const banned=bannedList(),onServer=!!(R.mod&&Array.isArray(R.mod.words));
     body=`<p class="hint" style="margin:0 0 10px">Bu kelimeler itiraf, yorum, mesaj, takma ad ve profil yazısında engellenir. Kelimenin başı eşleşir. ${onServer?"Liste sunucuda: eklediğin kelime anında herkese uygulanır.":"Liste henüz sunucuda değil."}</p>
     ${onServer?"":`<button class="btn wide" id="modSeed" style="margin-bottom:12px">Listeyi sunucuya yükle ve herkese uygula</button>`}
-    <div class="adm-words">${banned.map((w,i)=>`<span>${esc(w)}<button data-adm="sil:${i}" aria-label="${esc(w)} kelimesini kaldır">${IC.close}</button></span>`).join("")}</div>
+    ${(()=>{if(!R.ist&&!R.istYuk){R.istYuk=true;KDB.istatistik(400).then(l=>{R.ist=(l||[]).filter(x=>/^\d{4}-\d\d-\d\d$/.test(x.gun));R.istYuk=false;if($("#adm.open")&&ADM.tab==="kelime")openAdminRemote()}).catch(()=>{R.istYuk=false;R.ist=[]})}
+      const sinir=istGunKey(Date.now()-6*864e5),kw={};(R.ist||[]).filter(x=>x.gun>=sinir).forEach(x=>{if(x.kelime&&typeof x.kelime==="object")Object.entries(x.kelime).forEach(([k,v])=>{kw[lowTR(k)]=(kw[lowTR(k)]||0)+(+v||0)})});
+      const say=w=>kw[lowTR(String(w).trim().replace(/[.\/~*\[\]`]/g,""))]||0,toplam=Object.values(kw).reduce((a,x)=>a+x,0);
+      const sira=banned.map((w,i)=>[w,i,say(w)]).sort((a,b)=>b[2]-a[2]);
+      return `<p class="ym-ara">Son 7 günde ${toplam} kez yakaladı${R.ist?"":" · yükleniyor…"}. Sayı, kelimenin yanında; en çok yakalayan başta. Kişi başı kelime başı günde bir kez sayılır.</p>
+    <div class="adm-words ym-kel">${sira.map(([w,i,n])=>`<span>${esc(w)}${n?`<em>${n}</em>`:""}<button data-adm="sil:${i}" aria-label="${esc(w)} kelimesini kaldır">${IC.close}</button></span>`).join("")}</div>`})()}
     <div class="adm-add"><input class="city-search" id="admW" placeholder="Kelime ekle" maxlength="40"><button class="btn" id="admWAdd">Ekle</button></div>
     <button class="dice" id="admReset" style="margin-top:8px">Varsayılan listeye dön</button>`;
   }
@@ -174,6 +184,7 @@ function openAdminRemote(){
     body=`<div class="adm-dm"><button class="dice" id="admDmBack" style="margin-bottom:10px">← Geri</button>
       <h3 style="margin:0 0 2px">${esc(admName(uid))}</h3><p class="hint" style="margin:0 0 10px">Kullanıcı seni "Kulis Ekibi · ${R.admin?"Yönetici":"Moderatör"}" olarak görür.</p>
       <div class="ek-box" id="admEkBox">${ekipMsgsHTML(ADM.dmMsgs||[],true,uid)}</div>
+      ${hazirCipHTML()}
       <div class="box ek-in"><textarea id="admEkIn" rows="2" maxlength="1000" placeholder="Kulis Ekibi olarak yaz" aria-label="Mesaj">${esc(ADM.dmDraft||"")}</textarea><button class="go" id="admEkGo">Gönder</button></div></div>`}
   const admY=el._admSekme===ADM.tab&&el.classList.contains("open")?el.scrollTop:0;el._admSekme=ADM.tab;// data-tab DEĞİL: o ad alt menü sekmeleri için ayrılmış
   el.innerHTML=`<div class="adm-in"><div class="adm-top"><h2 class="ym-bas">Yönetim<i>.</i></h2><div class="adm-tus"><button class="icon-btn" id="admYenile" aria-label="Yenile" title="Yenile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg></button><button class="icon-btn" id="admX" aria-label="Kapat">${IC.close}</button></div></div>
@@ -185,6 +196,7 @@ function openAdminRemote(){
   const openDm=uid=>{ADM.dm=uid;ADM.dmMsgs=[];ADM.dmDraft="";ADM.dmFocus=true;el.scrollTop=0;KDB.listenEkipMsgs(uid,l=>{if(ADM.dm!==uid)return;ADM.dmMsgs=l;const box=$("#admEkBox");if(box){box.innerHTML=ekipMsgsHTML(l,true,uid);box.scrollTop=box.scrollHeight}
     const th=(R.ekipList||[]).find(x=>x.id===uid);if(th&&th.staffUnread)KDB.ekipRead(uid,true)});openAdminRemote()};
   el.querySelectorAll("[data-admdm]").forEach(b=>b.onclick=()=>openDm(b.dataset.admdm));
+  hazirBagla();
   el.querySelectorAll("[data-ekt]").forEach(b=>b.onclick=()=>openDm(b.dataset.ekt));
   const dmB=$("#admDmBack");if(dmB)dmB.onclick=()=>{ADM.dm=null;KDB.stopEkipMsgs();openAdminRemote()};
   const eb=$("#admEkBox");if(eb)eb.scrollTop=eb.scrollHeight;
@@ -242,13 +254,15 @@ function openAdminRemote(){
 // ---- İstatistik: dönem seçimi (24 saat / 7 / 15 / 30 / 30+ gün) ve sekmeler (Özet, Kayıt hunisi, Reklam kaynakları, Şehirler, İlk adımlar, Gün gün) ----
 const IST_DONEM=[[1,"24 saat"],[7,"7 gün"],[15,"15 gün"],[30,"30 gün"],[0,"30+ gün"]];
 const istGunKey=t=>new Date(t+3*36e5).toISOString().slice(0,10);
-function istHesap(all,basT,bitT){
+function istHesap(all,basT,bitT,h24){
   const basK=istGunKey(basT),bitK=istGunKey(bitT-1);
   const ist=(R.ist||[]).filter(x=>x.gun>=basK&&x.gun<=bitK);
-  const top=k=>ist.reduce((a,x)=>a+(x[k+"_t"]!=null?x[k+"_t"]:(x[k]||0)),0);// tekil kişi varsa onu say
+  const gunluk=k=>ist.reduce((a,x)=>a+(x[k+"_t"]!=null?x[k+"_t"]:(x[k]||0)),0);// tekil kişi varsa onu say
+  const top=h24?k=>(h24.say[k]||0):gunluk;// son 24 saat: tekil kayıtların zamanından tam sayı
   const yeni=all.filter(u=>u.created>=basT&&u.created<bitT),itiraf=yeni.filter(u=>u.posts>0);
   const uygun=yeni.filter(u=>Date.now()-u.created>=24*36e5),dondu=uygun.filter(u=>u.seen-u.created>=20*36e5);
-  const sehir={};ist.forEach(x=>{if(x.sehir&&typeof x.sehir==="object")Object.entries(x.sehir).forEach(([k,v])=>{sehir[k]=(sehir[k]||0)+(+v||0)})});
+  let sehir={};ist.forEach(x=>{if(x.sehir&&typeof x.sehir==="object")Object.entries(x.sehir).forEach(([k,v])=>{sehir[k]=(sehir[k]||0)+(+v||0)})});
+  if(h24&&Object.keys(h24.sehir).length)sehir=Object.assign({},h24.sehir);
   const kay=Object.keys(KAYNAK_AD).map(k=>({k,g:top("k_"+k),u:ist.reduce((a,x)=>a+(x["uye_k_"+k]||0),0)})).filter(x=>x.g||x.u).sort((a,b)=>b.u-a.u||b.g-a.g);
   return {ist,top,yeni,itiraf,uygun,dondu,sehir,kay,misafir:top("misafir"),kayitAc:top("kayitAc"),reklam:kay.reduce((a,x)=>a+x.g,0)};
 }
@@ -259,13 +273,15 @@ function istHTML(all,errs){
   if(per===1){basT=now-864e5;oncT=now-2*864e5}
   else if(per>0){const b=new Date(now-(per-1)*864e5);b.setHours(0,0,0,0);basT=b.getTime();oncT=basT-per*864e5}
   else{const ilkG=(R.ist||[]).reduce((a,x)=>x.gun<a?x.gun:a,istGunKey(now)),ilkU=all.reduce((a,u)=>u.created&&u.created<a?u.created:a,now);basT=Math.min(new Date(ilkG+"T00:00:00+03:00").getTime(),ilkU)}
-  const H=istHesap(all,basT,now+1),O=oncT!=null?istHesap(all,oncT,basT):null;
+  if(per===1&&(!R.ist24||now-R.ist24.at>5*60e3)&&!R.ist24Y&&KDB.istatistik24){R.ist24Y=true;KDB.istatistik24().then(d=>{R.ist24=d;R.ist24Y=false;if($("#adm.open")&&ADM.per===1)openAdminRemote()}).catch(()=>{R.ist24Y=false;R.ist24={hata:1,at:now,say:{},sehir:{}}})}
+  const h24=per===1&&R.ist24&&!R.ist24.hata?R.ist24:null;
+  const H=istHesap(all,basT,now+1,h24),O=oncT!=null?istHesap(all,oncT,basT):null;
   const yuz=(a,b)=>b?Math.round(a*100/b)+"%":"—";
   const fmtG=t=>new Date(t).toLocaleDateString("tr-TR",{day:"numeric",month:"short"});
   const gunSay=Math.max(1,Math.round((now-basT)/864e5));
   const seg=`<div class="ym-per" role="radiogroup" aria-label="Dönem">${IST_DONEM.map(([g,l])=>`<button role="radio" aria-checked="${per===g}" data-ymper="${g}">${l}</button>`).join("")}</div>
     <p class="ym-ara">${per===1?"Son 24 saat":fmtG(basT)+" – bugün"}${O&&per!==1?` · önceki ${per} güne göre`:""}${R.ist?"":" · sayaçlar yükleniyor…"}</p>
-    ${per===1?`<p class="hint ym-not">Ziyaretçi sayaçları gün gün tutuluyor: 24 saat seçiminde dünün tamamı da sayılıyor. Üye ve itiraf sayıları tam son 24 saat.</p>`:""}`;
+    ${per===1&&!h24?`<p class="hint ym-not">${R.ist24&&R.ist24.hata?"Tam 24 saat sayımı okunamadı, gün gün sayaçlar gösteriliyor (dünün tamamı da sayılıyor).":"Tam son 24 saat sayılıyor…"}</p>`:""}`;
   setTimeout(()=>document.querySelectorAll("[data-ymper]").forEach(b=>b.onclick=()=>{ADM.per=+b.dataset.ymper;openAdminRemote()}),0);
   // önceki döneme göre değişim: sayaçlarda 24 saat ve 30+ günde karşılaştırma yok (gün gün tutuluyor)
   const fark=(a,b,puan,sayac)=>{if(b==null||(sayac&&per===1))return "";if(puan){const d=Math.round((a-b)*10)/10;return d?`<i class="${d>0?"ym-up":"ym-dn"}">${d>0?"▲":"▼"} ${Math.abs(d).toLocaleString("tr-TR")} puan</i>`:`<i class="ym-eq">değişmedi</i>`}
@@ -290,7 +306,7 @@ function istHTML(all,errs){
       ${kart("Tekil ziyaretçi <em>üye olmayan</em>",H.misafir,fark(H.misafir,O&&O.misafir,false,true))}
       ${kart("Kayıt ekranını açan",H.kayitAc,fark(H.kayitAc,O&&O.kayitAc,false,true))}
       ${kart("İtiraf yazan yeni üye",H.itiraf.length,fark(H.itiraf.length,O&&O.itiraf.length))}
-      ${kart("Ertesi gün dönen",H.uygun.length?Math.round(donO(H))+"%":"—",O&&O.uygun.length?fark(donO(H),donO(O),true):"")}
+      ${kart("Ertesi gün dönen",H.uygun.length?Math.round(donO(H))+"%":"—",O&&O.uygun.length&&H.uygun.length?fark(donO(H),donO(O),true):"")}
       ${kart("Reklamdan gelen",H.reklam,fark(H.reklam,O&&O.reklam,false,true))}
       ${kart("Hata kaydı",hd,hd?`<i class="ym-dn">kontrol et</i>`:`<i class="ym-up">temiz</i>`)}</div>
       <h3 class="ym-h">Gün gün</h3>${grafik()}
@@ -316,7 +332,7 @@ function istHTML(all,errs){
   } else if(t==="ist_sehir"){
     if(!sehirL.length)ic=`<p class="hint ym-not">Bu dönemde şehir verisi yok. Şehir sayacı 8 Aralık 2026 akşamından itibaren tutuluyor.</p>`;
     else{const onceS={};if(O)O.ist.forEach(x=>{if(x.sehir&&typeof x.sehir==="object")Object.entries(x.sehir).forEach(([k,v])=>{onceS[k]=(onceS[k]||0)+(+v||0)})});
-      const yeniS=O&&Object.keys(onceS).length?sehirL.filter(([k])=>!onceS[k]).length:null;
+      const yeniS=per!==1&&O&&Object.keys(onceS).length?sehirL.filter(([k])=>!onceS[k]).length:null;
       const ust=sehirL.slice(0,12),kalan=sehirL.slice(12),kalanT=kalan.reduce((a,x)=>a+x[1],0);
       ic=`<p class="ym-ara" style="margin-top:-4px">${sehirTop} ziyaret · ${sehirL.length} şehir</p><div class="ym-kpi">${kart("En çok gelen",esc(sehirL[0][0]),O&&per!==1?fark(sehirL[0][1],onceS[sehirL[0][0]]||0):"","ym-sehir")}${kart("Bu dönem yeni şehir",yeniS==null?"—":yeniS,`<i class="ym-eq">önceki dönemde hiç gelmeyen</i>`)}</div>
       <h3 class="ym-h">Şehir şehir</h3><div class="ym-kart">${sehirSat(ust,sehirL[0][1])}${kalan.length?`<div class="ym-sat ym-pas"><span class="ym-st"><b class="ym-soluk">Diğer ${kalan.length} şehir</b></span><span class="ym-sn"><b>${kalanT}</b><small>${Math.round(kalanT*100/sehirTop)}%</small></span></div>`:""}</div>
@@ -483,12 +499,13 @@ function duyuruBagla(){
 }
 
 // ---- İletişim > Geçmiş ----
+const DUY_SAYAC_BAS=Date.UTC(2026,11,11,18,0);// açılma sayacı bu andan sonraki duyurular için tutuluyor
 function gecmisHTML(){
   if(!R.duyG&&!R.duyY){R.duyY=true;KDB.duyuruGecmis().then(l=>{R.duyG=l;R.duyY=false;if($("#adm.open")&&ADM.tab==="gecmis")openAdminRemote()}).catch(()=>{R.duyG=[];R.duyY=false})}
   if(!R.duyG)return `<p class="hint">Yükleniyor…</p>`;
   const l=R.duyG,KN={bildirim:"Bildirim",mail:"Mail",ikisi:"Bildirim + mail"};
   return l.length?`<div class="ym-tl">`+l.map(d=>{const kanal=d.kanal||(d.mail?"ikisi":"bildirim");
-    return `<div class="adm-rep ym-tli ym-kn-${kanal}"><div class="adm-rh"><span class="adm-k">${KN[kanal]}</span><b>${d.hedef?esc(d.hedefN||"bir kişi"):"Herkes ("+d.kisi+")"}</b><small>${relTime(d.ts)}</small></div>${d.konu?`<p style="margin:4px 0 0;font-weight:700">${esc(d.konu)}</p>`:""}<p style="margin:4px 0 0;white-space:pre-line">${esc(d.metin)}</p>${d.hedef&&d.mail?`<small class="adm-st">${esc((MAIL_SONUC[d.mail]||d.mail).replace("Mail de gitti.","Mail gitti."))}</small>`:d.mailGitti!=null?`<small class="adm-st">${d.mailGitti} kişiye mail gitti</small>`:""}</div>`}).join("")+`</div>`
+    return `<div class="adm-rep ym-tli ym-kn-${kanal}"><div class="adm-rh"><span class="adm-k">${KN[kanal]}</span><b>${d.hedef?esc(d.hedefN||"bir kişi"):"Herkes ("+d.kisi+")"}</b><small>${relTime(d.ts)}</small></div>${d.konu?`<p style="margin:4px 0 0;font-weight:700">${esc(d.konu)}</p>`:""}<p style="margin:4px 0 0;white-space:pre-line">${esc(d.metin)}</p>${d.hedef&&d.mail?`<small class="adm-st">${esc((MAIL_SONUC[d.mail]||d.mail).replace("Mail de gitti.","Mail gitti."))}</small>`:d.mailGitti!=null?`<small class="adm-st">${d.mailGitti} kişiye mail gitti</small>`:""}${d.ts>=DUY_SAYAC_BAS?`<div class="ym-tsn">${kanal!=="mail"?`<span><b>${d.acildi_bildirim||0}</b> kişi bildirime dokundu</span>`:""}${kanal!=="bildirim"?`<span><b>${d.acildi_mail||0}</b> kişi maildeki linke bastı</span>`:""}</div>`:""}</div>`}).join("")+`</div>`
     :`<p class="muted" style="font-size:14px;padding:18px 4px">Henüz bir şey gönderilmedi.</p>`;
 }
 
@@ -558,4 +575,19 @@ async function dogrulamaKararVer(uid,onay,b){
   b.disabled=true;
   try{await KDB.dogrulamaKarar(uid,onay);R.dgBek=(R.dgBek||[]).filter(x=>x.uid!==uid);toast(onay?"Onaylandı, rozet verildi":"Reddedildi, kişiye bildirim gitti");openAdminRemote()}
   catch(e){b.disabled=false;toast("Olmadı: "+(e.code||e.message))}
+}
+
+// ---- Destek: hazır cevaplar (config/hazirCevap, sadece yöneticiler okur ve yazar) ----
+function hazirYukle(){if(R.hazir||R.hazirY||!KDB.hazirCevap)return;R.hazirY=true;KDB.hazirCevap().then(l=>{R.hazir=l;R.hazirY=false;if($("#adm.open")&&(ADM.tab==="destek"||ADM.dm))openAdminRemote()}).catch(()=>{R.hazirY=false;R.hazir=[]})}
+function hazirCipHTML(){hazirYukle();const l=R.hazir||[];if(!l.length)return "";
+  return `<div class="ym-hz-cip" aria-label="Hazır cevaplar">${l.map((x,i)=>`<button data-hzk="${i}" title="${esc(x.t)}">${esc(x.b)}</button>`).join("")}</div>`}
+function hazirYonetHTML(){hazirYukle();if(!R.hazir)return `<p class="hint">Yükleniyor…</p>`;const l=R.hazir;
+  return `<p class="hint ym-ac">Yazışma ekranında mesaj kutusunun üstünde çıkar, dokununca metin kutuya gelir. Göndermeden önce değiştirebilirsin.</p>
+    ${l.length?`<div class="ym-kart">${l.map((x,i)=>`<div class="ym-sat ym-pas"><span class="ym-st"><b>${esc(x.b)}</b><small>${esc(x.t)}</small></span><button class="dice" data-hzsil="${i}" aria-label="${esc(x.b)} cevabını sil">Sil</button></div>`).join("")}</div>`:`<p class="muted" style="font-size:14px;padding:6px 4px">Henüz hazır cevap yok.</p>`}
+    ${l.length<30?`<div class="ym-hz-ekle"><input class="city-search" id="hzB" maxlength="30" placeholder="Kısa ad (örnek: Rozet için selfie)"><textarea class="city-search" id="hzT" rows="3" maxlength="600" placeholder="Cevap metni"></textarea><button class="btn" id="hzEkle">Ekle</button></div>`:""}`}
+function hazirBagla(){
+  document.querySelectorAll("[data-hzk]").forEach(b=>b.onclick=()=>{const x=(R.hazir||[])[+b.dataset.hzk],i=$("#admEkIn");if(!x||!i)return;i.value=x.t;ADM.dmDraft=x.t;i.focus();i.setSelectionRange(i.value.length,i.value.length)});
+  const kaydet=l=>KDB.setHazirCevap(l).then(()=>{R.hazir=l;openAdminRemote()}).catch(e=>toast("Kaydedilemedi: "+(e.code||e.message)));
+  document.querySelectorAll("[data-hzsil]").forEach(b=>b.onclick=()=>{const l=(R.hazir||[]).slice(),x=l[+b.dataset.hzsil];if(!x||!confirm(`"${x.b}" hazır cevabı silinsin mi?`))return;l.splice(+b.dataset.hzsil,1);kaydet(l)});
+  const e=$("#hzEkle");if(e)e.onclick=()=>{const bb=$("#hzB").value.trim(),t=$("#hzT").value.trim();if(bb.length<2||t.length<3){toast("Kısa adı ve metni yaz");return}e.disabled=true;kaydet([...(R.hazir||[]),{b:bb.slice(0,30),t:t.slice(0,600)}])};
 }

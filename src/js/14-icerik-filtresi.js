@@ -26,7 +26,7 @@ const INST_RE=/(?:[A-ZÇĞİÖŞÜ][A-Za-zÇĞİÖŞÜçğıöşü]+\s+){1,4}(?:
 /* kind: "itiraf" | "yorum" | "mesaj". Uygunsa null, değilse kullanıcıya gösterilecek açıklama döner. */
 function modCheck(t,kind){
   const w=bannedHit(t);
-  if(w){track("filtre_kelime");return `“${esc(w)}” Kulis'te kullanılamıyor. Cinsel içerik ve hakaret içeren kelimeler engelleniyor.`}
+  if(w){track("filtre_kelime");if(REMOTE&&window.KDB&&KDB.kelimeYakala&&KDB.uid){const i=bannedList().indexOf(w);if(i>=0)KDB.kelimeYakala(i)}return `“${esc(w)}” Kulis'te kullanılamıyor. Cinsel içerik ve hakaret içeren kelimeler engelleniyor.`}
   if(kind==="mesaj")return null;
   if(/(^|\s)@[A-Za-z0-9_.]{3,}/.test(t)){track("filtre_kullaniciadi");return "Başka birinin kullanıcı adını yazamazsın. Kimseyi etiketleme, ifşa etme."}
   const n=nameHit(t);

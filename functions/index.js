@@ -118,7 +118,7 @@ function mailHTML(baslik, metin, kapat, alt, link) {
 }
 async function mailGonder(m, to, konu, metin, kapat, o) {
   o = o || {};
-  const link = SITE + "?src=mail" + (o.etiket ? "-" + o.etiket : "");
+  const link = SITE + "?src=mail" + (o.etiket ? "-" + o.etiket : "") + (o.ek || "");
   const r = await fetch("https://api.brevo.com/v3/smtp/email", {
     method: "POST",
     headers: { "api-key": m.key, "content-type": "application/json", accept: "application/json" },
@@ -180,7 +180,7 @@ async function mailYedek(uid, n, st) {
   } catch (e) { logger.warn("mail-hata", { hata: String(e.message || e).slice(0, 200) }); }
 }
 // Yönetici panelinden doğrudan mail: "telefonu yok / girmedi" şartı aranmaz; banlıya ve mailleri kapatana gitmez
-async function mailDogrudan(uid, metin, konu, havuz) {
+async function mailDogrudan(uid, metin, konu, havuz, did) {
   const m = await mailAyari();
   if (!m) return "ayarsiz";
   if (await banli(uid)) return "banli";
@@ -190,7 +190,7 @@ async function mailDogrudan(uid, metin, konu, havuz) {
   if (!au || !au.email || !au.emailVerified) return "eposta-yok";
   if (!(await mailKota(havuz || "islem"))) return "kota";
   await mailGonder(m, au.email, String(konu || MAIL_KONU.duyuru).slice(0, 80), String(metin).slice(0, 600), kapatLinki(m, uid),
-    { etiket: "duyuru", alt: "Bu maili Kulis ekibi gönderdi, çünkü Kulis üyesisin." });
+    { etiket: "duyuru", alt: "Bu maili Kulis ekibi gönderdi, çünkü Kulis üyesisin.", ek: did && /^[A-Za-z0-9]{10,40}$/.test(did) ? "&d=" + did : "" });
   logger.info("mail", { tur: "duyuru" });
   return "gitti";
 }
@@ -956,7 +956,8 @@ exports.sehirSay = onCallK("sehirSay", { enforceAppCheck: false, maxInstances: 3
     if (l) il = l.country === "TR" ? (IL_ADI[+l.region] || l.city || "Türkiye (il bilinmiyor)") : "Yurt dışı";
   } catch (e) { logger.warn("sehir-hata", { err: String(e && e.message || e).slice(0, 120) }); }
   il = String(il).replace(/[.\/~*\[\]`]/g, "").slice(0, 40) || "Bilinmiyor";
-  await db.doc(`istatistik/${g}`).set({ sehir: { [il]: FV.increment(1) } }, { merge: true }).catch(() => {});
+  await Promise.all([db.doc(`istatistik/${g}`).set({ sehir: { [il]: FV.increment(1) } }, { merge: true }).catch(() => {}),
+    db.doc(`istatistik/${g}/tekil/sehir_${cid}`).set({ il }, { merge: true }).catch(() => {})]);// son 24 saat şehir dağılımı için
   return { ok: true };
 });
 
@@ -1240,9 +1241,11 @@ exports.duyuruGonder = onCallK("duyuruGonder", { enforceAppCheck: false, timeout
   const metin = String(d.metin || "").trim().slice(0, bildirim ? 180 : 600);
   const konu = String(d.konu || "").trim().slice(0, 80) || MAIL_KONU.duyuru;
   if (metin.length < 3) throw new HttpsError("invalid-argument", "metin");
-  const kayit = { type: "duyuru", text: metin.slice(0, 180), go: null, ts: FV.serverTimestamp(), read: false };
-  const mailAt = async (uid, havuz) => { try { return await mailDogrudan(uid, metin, konu, havuz); } catch (e) { logger.warn("mail-hata", { hata: String(e.message || e).slice(0, 200) }); return "hata"; } };
+  const dRef = db.collection("duyurular").doc();// kimlik önceden: bildirim ve mail linki kaç kişinin açtığını bu kimlikle sayar
+  const kayit = { type: "duyuru", text: metin.slice(0, 180), go: null, ts: FV.serverTimestamp(), read: false, did: dRef.id };
+  const mailAt = async (uid, havuz) => { try { return await mailDogrudan(uid, metin, konu, havuz, dRef.id); } catch (e) { logger.warn("mail-hata", { hata: String(e.message || e).slice(0, 200) }); return "hata"; } };
   if (hedef === "deneme") {
+    delete kayit.did;
     if (bildirim) await db.collection(`users/${me}/notifs`).add(kayit);
     const mail = mailIste ? await mailAt(me) : null;
     return { gitti: 1, mail };
@@ -1255,7 +1258,7 @@ exports.duyuruGonder = onCallK("duyuruGonder", { enforceAppCheck: false, timeout
     if (bildirim) await db.collection(`users/${uid}/notifs`).add(kayit);
     const tel = !(await db.collection(`users/${uid}/push`).limit(1).get()).empty;
     const mail = mailIste ? await mailAt(uid) : null;
-    await db.collection("duyurular").add({ metin, kanal, ...(mailIste ? { konu, mail: mail || "yok" } : {}), by: me, kisi: 1, hedef: uid, hedefN: u.data().n || "", ts: FV.serverTimestamp() });
+    await dRef.set({ metin, kanal, ...(mailIste ? { konu, mail: mail || "yok" } : {}), by: me, kisi: 1, hedef: uid, hedefN: u.data().n || "", ts: FV.serverTimestamp() });
     logger.info("duyuru-kisi", { kanal, telefon: tel, mail });
     return { gitti: 1, telefon: bildirim && tel, mail };
   }
@@ -1273,12 +1276,43 @@ exports.duyuruGonder = onCallK("duyuruGonder", { enforceAppCheck: false, timeout
     }
   }
   if (n) await b.commit();
-  await db.collection("duyurular").add({ metin, kanal, ...(mailIste ? { konu, mailGitti } : {}), by: me, kisi: top, ts: FV.serverTimestamp() });
+  await dRef.set({ metin, kanal, ...(mailIste ? { konu, mailGitti } : {}), by: me, kisi: top, ts: FV.serverTimestamp() });
   logger.info("duyuru", { kanal, kisi: top, mailGitti });
   return { gitti: bildirim ? top : 0, mailGitti: mailIste ? mailGitti : null, mailDoldu: mailKota || mailGitti >= HERKES_MAIL_TAVAN };
 });
 
 
+
+// ---------------- Duyuru açılma sayacı ----------------
+// Duyuru bildirimine dokunan ya da maildeki "Kulis'i aç" linkine basan kişi sayılır. Kişi başı kanal başına bir kez.
+// Kimin açtığı panelde gösterilmez, sadece toplam sayı tutulur.
+exports.duyuruAcildi = onCallK("duyuruAcildi", { enforceAppCheck: false, maxInstances: 5 }, async (req) => {
+  const d = req.data || {}, did = String(d.did || ""), kanal = d.kanal === "mail" ? "mail" : "bildirim";
+  if (!/^[A-Za-z0-9]{10,40}$/.test(did)) return { ok: false };
+  const kim = (req.auth && req.auth.uid) || (typeof d.cid === "string" && /^[a-z0-9]{8,32}$/.test(d.cid) ? "c" + d.cid : null);
+  if (!kim) return { ok: false };
+  const ref = db.doc(`duyurular/${did}`);
+  if (!(await ref.get()).exists) return { ok: false };
+  try { await db.doc(`duyurular/${did}/acan/${kanal}_${kim}`).create({ ts: Date.now() }); } catch (e) { return { ok: true }; }
+  await ref.set({ ["acildi_" + kanal]: FV.increment(1) }, { merge: true });
+  return { ok: true };
+});
+
+// ---------------- Yasaklı kelime sayacı ----------------
+// Bir üyenin yazısı yasaklı bir kelimeye takılınca o kelimenin günlük sayısı bir artar (kişi başı kelime başı günde bir kez).
+// Yazının kendisi ve kimin yazdığı tutulmaz.
+exports.kelimeYakala = onCallK("kelimeYakala", { enforceAppCheck: false, maxInstances: 3 }, async (req) => {
+  const me = req.auth && req.auth.uid, i = req.data && req.data.i;
+  if (!me || !Number.isInteger(i) || i < 0 || i > 2000) return { ok: false };
+  const m = await db.doc("config/moderation").get();
+  const words = (m.exists && Array.isArray(m.data().words)) ? m.data().words : [];
+  const w = typeof words[i] === "string" ? words[i].trim().replace(/[.\/~*\[\]`]/g, "").slice(0, 60) : "";
+  if (!w) return { ok: false };
+  const g = gunId();
+  try { await db.doc(`istatistik/${g}/tekil/kw${i}_${me}`).create({ ts: Date.now() }); } catch (e) { return { ok: true }; }
+  await db.doc(`istatistik/${g}`).set({ kelime: { [w]: FV.increment(1) } }, { merge: true });
+  return { ok: true };
+});
 
 // ---------------- Anonim soru linki ----------------
 // kulistr.com/?soru=takmaad: üye olmayan biri de o kişiye anonim soru sorabilir. Soran kişinin kimliği tutulmaz;
