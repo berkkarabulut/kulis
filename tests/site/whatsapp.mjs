@@ -86,7 +86,8 @@ const satir = (p, uid) => p.evaluate(u => { const i = state.chats.findIndex(c =>
     kalin: r.classList.contains("sl-okunmamis"), tik: !!d.querySelector(".tik"), okundu: !!d.querySelector(".tik.okundu"), dot: !!r.querySelector(".dot:not([hidden])"),
     tasma: (() => { const rr = r.getBoundingClientRect(); return [...r.querySelectorAll("*")].some(x => { const b = x.getBoundingClientRect(); return b.width && b.right > rr.right + 1 }) })() } }, uid);
 const foto = async (p, ad) => { await p.waitForTimeout(350); await p.screenshot({ path: `${EKRAN}/${ad}.png` });
-  if (process.env.EKRAN_LOG) { const b = await p.screenshot({ type: "jpeg", quality: 55, scale: "css" }); console.log(`EKRAN ${ad} ${b.toString("base64")}`); } };
+  if (process.env.EKRAN_LOG) { const b = await p.screenshot({ type: "jpeg", quality: 50, scale: "css" }); EKRANLAR.push(`EKRAN ${ad} ${b.toString("base64")}`); } };
+const EKRANLAR = [];// görüntüler en sonda yazılır (günlük kesilirse sonuçlar kaybolmasın)
 const CIHAZLAR = [["iphone", devices["iPhone 13"], "koyu"], ["dar360", { viewport: { width: 360, height: 740 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true }, "acik"], ["bilgisayar", { viewport: { width: 1280, height: 800 } }, "koyu"], ["bilgisayar-acik", { viewport: { width: 1280, height: 800 } }, "acik"]];
 const saatDeseni = /^\d{2}:\d{2}$/;
 
@@ -94,6 +95,7 @@ const saatDeseni = /^\d{2}:\d{2}$/;
 for (const [cad, cihaz, tema] of CIHAZLAR) {
   await sohbetiKur();// her cihazda sohbet başa döner (okunmamış 3 mesaj)
   const { ctx, p } = await ac(A, cihaz, tema), on = `[${cad}] `, pc = cad.startsWith("bilgisayar");
+  try {
   await liste(p);
   await bekle(p, u => { const i = state.chats.findIndex(c => c.u === u); return i >= 0 && !!document.querySelector(`.row[data-chat="${i}"] .sl-say`) }, 10000, B.uid);
   let s = await satir(p, B.uid);
@@ -206,6 +208,7 @@ for (const [cad, cihaz, tema] of CIHAZLAR) {
   s = await satir(p, B.uid);
   kaydet(on + "Taslak: yazı silinince taslak da kalkıyor", !!s && !/Taslak/.test(s.on), s && s.on);
   kaydet(on + "Sayfada hata yok", !p._hata.length, p._hata.join(" | "));
+  } catch (e) { kaydet(on + "Senaryo yarıda kesildi", false, String(e.message || e).replace(/\s+/g, " ").slice(0, 500)); await foto(p, cad + "-HATA").catch(() => {}); }
   await ctx.close();
 }
 
@@ -214,6 +217,7 @@ await sohbetiKur();
 {
   const a = await ac(A, { viewport: { width: 1280, height: 800 } }, "koyu"), b = await ac(B, devices["iPhone 13"], "koyu");
   const pa = a.p, pb = b.p;
+  try {
   // tepki önizlemesi
   await sohbetAc(pa, B.uid); await pa.waitForSelector("#chat.open #mIn");
   await bekle(pa, () => !!document.querySelector('#msgs .m[data-mid="w29"]'), 10000);
@@ -274,10 +278,12 @@ await sohbetiKur();
   kaydet("Canlı: Mert yazmayı bırakınca 'yazıyor…' kalkıyor", ok, (await satir(pa, B.uid) || {}).on);
   kaydet("Canlı: Ayşe'nin sayfasında hata yok", !pa._hata.length, pa._hata.join(" | "));
   kaydet("Canlı: Mert'in sayfasında hata yok", !pb._hata.length, pb._hata.join(" | "));
+  } catch (e) { kaydet("Canlı senaryo yarıda kesildi", false, String(e.message || e).replace(/\s+/g, " ").slice(0, 500)); await foto(pa, "canli-HATA-ayse").catch(() => {}); await foto(pb, "canli-HATA-mert").catch(() => {}); }
   await a.ctx.close(); await b.ctx.close();
 }
 await browser.close();
 const kotu = sonuc.filter(x => !x.ok);
 console.log(`\n${sonuc.length - kotu.length}/${sonuc.length} kontrol geçti`);
 if (kotu.length) console.log("TUTMAYANLAR:\n" + kotu.map(x => "- " + x.ad).join("\n"));
+for (const e of EKRANLAR) console.log(e);
 process.exit(kotu.length ? 1 : 0);
