@@ -616,6 +616,21 @@ await t("Profil düzenleme hâlâ çalışır", () => updateDoc(doc(A, "users/ua
   await t("Yönetici görenler listesini okur", () => getDocs(collection(YON, "hikayeGor/nasil_profil/k")), true);
 }
 
+// ---------- Tek görünümlük fotoğraf ----------
+{
+  await env.withSecurityRulesDisabled(async c => { const d = c.firestore();
+    for (const id of ["tk1", "tk2"]) await setDoc(doc(d, "chats/ua_ub/messages/" + id), { uid: "ua", t: "", img: "https://x/y.jpg", tek: true, ts: Timestamp.now() });
+    await setDoc(doc(d, "chats/ua_ub/messages/nrm"), { uid: "ua", t: "", img: "https://x/z.jpg", ts: Timestamp.now() }); });
+  const GA = ctx("ua"), GB = ctx("ub"), GC = ctx("uc");
+  await t("Gönderen kendi tek görünümlüğünü 'açıldı' yapamaz", () => updateDoc(doc(GA, "chats/ua_ub/messages/tk1"), { img: deleteField(), acildi: serverTimestamp() }), false);
+  await t("Sohbet dışından biri açamaz", () => updateDoc(doc(GC, "chats/ua_ub/messages/tk1"), { img: deleteField(), acildi: serverTimestamp() }), false);
+  await t("Alıcı açarken başka alan değiştiremez", () => updateDoc(doc(GB, "chats/ua_ub/messages/tk1"), { img: deleteField(), acildi: serverTimestamp(), t: "x" }), false);
+  await t("Alıcı açarken fotoğrafı bırakamaz", () => updateDoc(doc(GB, "chats/ua_ub/messages/tk1"), { acildi: serverTimestamp() }), false);
+  await t("Alıcı tek görünümlük fotoğrafı açar (bağlantı silinir)", () => updateDoc(doc(GB, "chats/ua_ub/messages/tk1"), { img: deleteField(), acildi: serverTimestamp() }), true);
+  await t("Açılan tek görünümlük ikinci kez açılamaz", () => updateDoc(doc(GB, "chats/ua_ub/messages/tk1"), { acildi: serverTimestamp() }), false);
+  await t("Normal fotoğrafa bu yolla dokunulamaz", () => updateDoc(doc(GB, "chats/ua_ub/messages/nrm"), { img: deleteField(), acildi: serverTimestamp() }), false);
+}
+
 
 await env.cleanup();
 console.log(fail ? `\n${fail} senaryo TUTMADI, yükleme durduruldu.` : "\nTüm senaryolar tamam.");

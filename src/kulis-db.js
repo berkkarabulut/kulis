@@ -560,9 +560,10 @@ const KDB = {
   async sendMedia(cid, m) {
     const b = writeBatch(db), d = { uid: KDB.uid, t: m.t || "", ts: serverTimestamp() };
     if (m.img) d.img = m.img;
+    if (m.img && m.tek) { d.tek = true; d.t = ""; }
     if (m.aud) { d.aud = m.aud; d.dur = Math.max(1, Math.min(120, Math.round(m.dur || 1))); }
     b.set(doc(collection(db, "chats", cid, "messages")), d);
-    b.update(doc(db, "chats", cid), { last: m.img ? "📷 Fotoğraf" : "🎤 Sesli mesaj", lastBy: KDB.uid, lastAt: serverTimestamp(), n: increment(1) });
+    b.update(doc(db, "chats", cid), { last: m.img ? (m.tek ? "① Fotoğraf" : "📷 Fotoğraf") : "🎤 Sesli mesaj", lastBy: KDB.uid, lastAt: serverTimestamp(), n: increment(1) });
     stamp(b, "msgAt");
     await b.commit();
   },
@@ -581,6 +582,8 @@ const KDB = {
       s => cb(s.docs.map(d => ({ id: d.id, ...d.data(), ts: ms(d.data().ts) }))), e => console.warn("msgs", e));
   },
   stopMsgs() { stop("msgs"); },
+  // tek görünümlük fotoğraf açıldı: bağlantı silinir (dosyayı sunucu siler)
+  tekAcildi(cid, mid) { return updateDoc(doc(db, "chats", cid, "messages", mid), { img: deleteField(), acildi: serverTimestamp() }); },
 
   // ---------- Telefona bildirim ----------
   async pushSupported() { if (capPush()) return !IS_TEST; try { return !IS_TEST && "Notification" in window && "serviceWorker" in navigator && await (await fbMsg()).isSupported(); } catch (e) { return false; } },

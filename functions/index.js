@@ -1306,6 +1306,13 @@ exports.hesapDosyaTemizle = onDocumentDeleted("users/{uid}", async (event) => {
   logger.info("hesapDosyaTemizle", { uid });
 });
 
+// Tek görünümlük fotoğraf açılınca (img alanı kalkınca) dosyası depodan silinir; kimse tekrar açamaz
+exports.tekGorunumTemizle = onDocumentUpdated("chats/{cid}/messages/{mid}", async (event) => {
+  const b = event.data.before.data() || {}, a = event.data.after.data() || {};
+  if (!b.tek || !b.img || a.img) return;
+  await delPath(pathOfUrl(b.img)).catch(e => logger.warn("tekGorunum", String(e && e.message)));
+});
+
 // Hikâye silinince (elle ya da süresi dolunca) dosyası ve görenler listesi de silinir
 exports.hikayeTemizle = onDocumentDeleted("hikayeler/{hid}", async (event) => {
   const h = (event.data && event.data.data()) || {};

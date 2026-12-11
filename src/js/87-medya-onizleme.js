@@ -29,21 +29,25 @@ function fotoOnizle(c,f){
   const g=document.createElement("div");g.id="mdOn";g.className="md-on";g.setAttribute("role","dialog");g.setAttribute("aria-modal","true");g.setAttribute("aria-label","Fotoğraf önizleme");
   g.innerHTML=`<div class="md-ust"><button class="md-x" id="mdX" aria-label="Kapat">${IC.close}</button><span class="md-kime">${esc(u.n||"")}</span></div>
     <div class="md-gorsel"><img src="${src}" alt="Gönderilecek fotoğraf"></div>
-    <div class="md-alt"><p class="warn md-uyari" id="mdW" hidden></p><div class="md-satir"><textarea id="mdT" rows="1" maxlength="1000" placeholder="Açıklama ekle…" aria-label="Açıklama"></textarea>
+    <div class="md-alt"><p class="warn md-uyari" id="mdW" hidden></p><div class="md-satir"><button class="md-tek" id="mdTek" aria-pressed="false" aria-label="Tek görünümlük gönder" title="Tek görünümlük">${typeof TEK_IC!=="undefined"?TEK_IC:"1"}</button><textarea id="mdT" rows="1" maxlength="1000" placeholder="Açıklama ekle…" aria-label="Açıklama"></textarea>
       <button class="md-gonder" id="mdG" aria-label="Gönder">${IC.send||'<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M3 20.5V14l9-2-9-2V3.5L22 12z"/></svg>'}</button></div></div>`;
   document.body.appendChild(g);
   const kapat=()=>{g.remove();URL.revokeObjectURL(src);removeEventListener("keydown",esk,true)};
   const esk=e=>{if(e.key==="Escape"){e.stopPropagation();kapat()}};addEventListener("keydown",esk,true);
   $("#mdX").onclick=kapat;
+  let tek=false;const tb=$("#mdTek");
+  tb.onclick=()=>{tek=!tek;tb.classList.toggle("on",tek);tb.setAttribute("aria-pressed",tek?"true":"false");
+    const tt=$("#mdT");tt.disabled=tek;tt.placeholder=tek?"Açıklama eklenmez":"Açıklama ekle…";if(tek)tt.value="";
+    toast(tek?"Tek görünümlük: karşı taraf fotoğrafı sadece bir kez açabilir":"Tek görünümlük kapandı")};
   const t=$("#mdT");t.oninput=()=>{t.style.height="auto";t.style.height=Math.min(120,t.scrollHeight)+"px";$("#mdW").hidden=true};
   t.onkeydown=e=>{if(e.key==="Enter"&&!e.shiftKey&&!matchMedia("(pointer:coarse)").matches){e.preventDefault();$("#mdG").click()}};
   $("#mdG").onclick=async()=>{
-    const v=t.value.trim(),w=$("#mdW");
+    const v=tek?"":t.value.trim(),w=$("#mdW");
     if(v){const mc=modCheck(v,"mesaj");if(mc){w.textContent=mc.replace(/<[^>]+>/g,"");w.hidden=false;return}
       const bad=contactBlock(v);if(bad){w.textContent=`Açıklamada ${bad} paylaşılamaz.`;w.hidden=false;return}}
     g.remove();removeEventListener("keydown",esk,true);
-    const tmp={me:true,kind:"img",src,t:v,sending:true};c.msgs.push(tmp);drawChat();if(typeof sohbetEnAlta==="function")sohbetEnAlta();
-    try{const blob=await shrinkImg(f);const url=await KDB.upload("m",blob,"jpg");await KDB.sendMedia(c.id,v?{img:url,t:v}:{img:url});mediaSent(c);track("foto_gonder"+(v?"_aciklama":""))}
+    const tmp=tek?{me:true,kind:"tek",src:null,t:"",sending:true}:{me:true,kind:"img",src,t:v,sending:true};c.msgs.push(tmp);drawChat();if(typeof sohbetEnAlta==="function")sohbetEnAlta();
+    try{const blob=await shrinkImg(f);const url=await KDB.upload("m",blob,"jpg");await KDB.sendMedia(c.id,tek?{img:url,tek:true}:v?{img:url,t:v}:{img:url});mediaSent(c);track(tek?"foto_gonder_tek":"foto_gonder"+(v?"_aciklama":""))}
     catch(e){c.msgs=c.msgs.filter(x=>x!==tmp);drawChat();toast("Fotoğraf gönderilemedi: "+(e.code||e.message))}};
   setTimeout(()=>{if(!matchMedia("(pointer:coarse)").matches)t.focus()},50);
 }
