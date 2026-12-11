@@ -28,6 +28,15 @@ await t("Karşı taraf yazıyor bilgisini okur", () => get(ref(B, "yaz/ua_ub")),
 await t("Sohbet dışından okunamaz", () => get(ref(C, "yaz/ua_ub")), false);
 await t("Başkası adına yazıyor konamaz", () => set(ref(B, "yaz/ua_ub/ua"), serverTimestamp()), false);
 await t("Dahil olmadığı sohbete yazıyor konamaz", () => set(ref(C, "yaz/ua_ub/uc"), serverTimestamp()), false);
+// baktığı sohbet (sadece sunucu okur)
+await t("Baktığı sohbeti yazar", () => set(ref(A, "bakiyor/ua/oturum1"), { c: "ua_ub", ts: serverTimestamp() }), true);
+await t("Başkası adına baktığı sohbet yazılamaz", () => set(ref(B, "bakiyor/ua/oturum2"), { c: "ua_ub", ts: serverTimestamp() }), false);
+await t("Doğrulanmamış hesap baktığı sohbeti yazamaz", () => set(ref(X, "bakiyor/ux/o1"), { c: "x", ts: serverTimestamp() }), false);
+await t("Baktığı sohbet: fazladan alan reddedilir", () => set(ref(A, "bakiyor/ua/oturum1"), { c: "ua_ub", ts: serverTimestamp(), x: 1 }), false);
+await t("Baktığı sohbet: gelecek tarih reddedilir", () => set(ref(A, "bakiyor/ua/oturum1"), { c: "ua_ub", ts: Date.now() + 864e5 }), false);
+await t("Kimse başkasının baktığı sohbeti okuyamaz", () => get(ref(B, "bakiyor/ua")), false);
+await t("Kendi kaydını da okuyamaz (sadece sunucu)", () => get(ref(A, "bakiyor/ua")), false);
+await t("Sohbetten çıkınca kaydı siler", () => remove(ref(A, "bakiyor/ua/oturum1")), true);
 await t("Yazıyor işareti kaldırılır", () => remove(ref(A, "yaz/ua_ub/ua")), true);
 await t("Kök okunamaz", () => get(ref(A, "/")), false);
 

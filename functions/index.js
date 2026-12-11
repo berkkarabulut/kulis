@@ -623,6 +623,18 @@ exports.bildirimTelefona = onDocumentCreated("users/{uid}/notifs/{nid}", async (
 // Her mesajda: başlık gönderenin takma adı, metin mesajın kendisi (fotoğraf/ses/GIF için kısa etiket). Aynı sohbetten gelenler
 // telefonda tek bildirimde toplanır (aynı etiket, son mesajla güncellenir). Uygulama içi listede sohbet başına tek satır: "3 yeni mesaj".
 // Site açık ve görünürken telefona bildirim gösterilmez (sw.js). İstek aşamasındaki ilk mesaj için "req" bildirimi zaten gidiyor.
+// Alıcı şu an bu sohbetin içindeyse (sohbet ekranda açık) bildirim gitmez: sitenin yazdığı bakiyor/{uid}/{oturum} kaydına bakılır.
+// Kayıt dakikada bir tazelenir; 150 saniyeden eskisi sayılmaz. Okunamazsa eskisi gibi bildirim gider (bildirim kaçmasın).
+const RTDB_URL = "https://kulis-1647d-default-rtdb.europe-west1.firebasedatabase.app";
+async function sohbeteBakiyor(uid, cid) {
+  try {
+    const { getDatabaseWithUrl } = require("firebase-admin/database");
+    const v = (await getDatabaseWithUrl(RTDB_URL).ref("bakiyor/" + uid).get()).val();
+    if (!v) return false;
+    const simdi = Date.now();
+    return Object.values(v).some(x => x && x.c === cid && simdi - (Number(x.ts) || 0) < 150000);
+  } catch (e) { logger.warn("bakiyor", String(e && e.message)); return false; }
+}
 exports.mesajBildirimi = onDocumentCreated("chats/{cid}/messages/{mid}", async (event) => {
   const m = event.data && event.data.data();
   if (!m || !m.uid || m.mod || m.sil || m.kind === "call") return;
@@ -636,8 +648,13 @@ exports.mesajBildirimi = onDocumentCreated("chats/{cid}/messages/{mid}", async (
   const who = (f && f.exists && f.data().n) || "Biri";
   const kes = (s, k) => { const h = Array.from(String(s || "").replace(/\s+/g, " ").trim()); return h.slice(0, k).join("") + (h.length > k ? "…" : ""); };
   const icerik = m.t ? kes(m.t, 120) : m.img ? "📷 Fotoğraf" : m.aud ? "🎤 Sesli mesaj" : m.g ? "GIF" : "Yeni mesaj";
-  // uygulama içi: sohbet başına tek bildirim, okunmamış mesaj sayısıyla
   const nref = db.doc(`users/${to}/notifs/dm_${cid}`);
+  // alıcı sohbetin içinde, mesajı zaten görüyor: bildirim okundu yazılır, telefona/bilgisayara/maile hiçbir şey gitmez
+  if (await sohbeteBakiyor(to, cid)) {
+    await nref.set({ from: m.uid, type: "dm", srv: true, n: 1, text: `sana yazdı: “${kes(icerik, 80)}”`, go: { chat: m.uid }, ts: FV.serverTimestamp(), read: true }).catch(() => {});
+    return;
+  }
+  // uygulama içi: sohbet başına tek bildirim, okunmamış mesaj sayısıyla
   const sayi = await db.runTransaction(async tx => {
     const d = await tx.get(nref), eski = d.exists ? d.data() : null;
     const n = eski && eski.read === false ? (eski.n || 1) + 1 : 1;
