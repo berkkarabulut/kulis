@@ -161,6 +161,8 @@ function openAdminRemote(){
     <p class="hint" style="margin:8px 0 0">Paneli açmak için logoya 5 kez dokunurlar. Birini yönetici yaparsan moderatör listesinden kendiliğinden çıkar.</p>`;
   } else if(ADM.tab==="duyuru"){
     body=duyuruHTML();
+  } else if(ADM.tab==="gunluk"){
+    body=gunlukHTML();
   } else if(ADM.tab==="hikaye"){
     body=hikayeAdmHTML();
   } else if(ADM.tab==="silinen"){
@@ -383,7 +385,7 @@ const ADM_GRUP=[
   {k:"destek",n:"Destek",alt:[["destek","Yazışmalar"]]},
   {k:"iletisim",n:"İletişim",alt:[["hikaye","Hikâyeler"],["duyuru","Gönder"],["oto","Otomatik"],["gecmis","Geçmiş"]]},
   {k:"istat",n:"İstatistik",alt:[["huni","Özet"],["ist_huni","Kayıt hunisi"],["ist_kay","Reklam kaynakları"],["ist_sehir","Şehirler"],["ist_ilk","İlk adımlar"],["ist_gun","Gün gün"]]},
-  {k:"sistem",n:"Sistem",alt:[["durum","Durum"],["ayar","Site ayarları"],["eposta","E-posta"],["bot","Bot koruması"],["hata","Hatalar"]]}];
+  {k:"sistem",n:"Sistem",alt:[["durum","Durum"],["gunluk","Geliştirme günlüğü"],["ayar","Site ayarları"],["eposta","E-posta"],["bot","Bot koruması"],["hata","Hatalar"]]}];
 const admSvg=d=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 const ADM_IC={istat:admSvg('<path d="M4 20V10"/><path d="M10 20V4"/><path d="M16 20v-7"/><path d="M22 20H2"/>'),uyeler:admSvg('<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7"/><path d="M18 14a6 6 0 0 1 3.5 6"/>'),
   guvenlik:admSvg('<path d="M12 3l8 3v6c0 4.5-3.4 8.2-8 9-4.6-.8-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/>'),
@@ -665,4 +667,23 @@ function hkAdmGorenler(id){
   p.innerHTML=`<div class="hk-g" style="max-height:80%"><div class="hk-g-tut"></div><div class="hk-g-bas"><b>Hikâyeyi görenler</b><small>${l.length} kişi</small><button class="hk-btn" id="hkAGX" aria-label="Kapat">${IC.close}</button></div>
     <div class="hk-g-l">${l.length?l.map(x=>`<div class="hk-g-s">${U[x.uid]?av(x.uid,40):`<span class="hk-g-av">${esc((x.n||"?").slice(0,1).toUpperCase())}</span>`}<span><b>${esc((U[x.uid]&&U[x.uid].n)||x.n||"Üye")}</b><small>${zamanOnce(x.ts)} önce</small></span></div>`).join(""):`<p class="muted" style="padding:18px 4px">Henüz kimse görmedi.</p>`}</div></div>`;
   document.body.appendChild(p);const kapat=()=>p.remove();$("#hkAGX").onclick=kapat;p.onclick=e=>{if(e.target===p)kapat()};
+}
+
+// ---- Sistem > Geliştirme günlüğü: ilk günden bugüne gün gün ne istendi, ne yapıldı (veri/gelistirme.json) ----
+const GL_DURUM={ok:["✅","Yapıldı"],bekl:["⏳","Bekliyor"],vazgec:["✖️","Vazgeçildi"],yok:["❌","Yapılmadı"]};
+function gunlukHTML(){
+  if(!R.gunluk&&!R.gunlukYuk){R.gunlukYuk=true;fetch("veri/gelistirme.json?v="+Date.now(),{cache:"no-store"}).then(r=>r.json()).then(d=>{R.gunluk=d;R.gunlukYuk=false;if($("#adm.open")&&ADM.tab==="gunluk")openAdminRemote()}).catch(()=>{R.gunlukYuk=false;R.gunluk={gunler:[]};toast("Günlük okunamadı")})}
+  if(!R.gunluk)return `<p class="muted" style="font-size:14px;padding:18px 4px">Yükleniyor…</p>`;
+  setTimeout(()=>document.querySelectorAll("[data-glf]").forEach(b=>b.onclick=()=>{ADM.glf=b.dataset.glf;openAdminRemote()}),0);
+  const f=ADM.glf||"hepsi",gl=R.gunluk.gunler||[],hepsi=gl.flatMap(g=>g.m);
+  const say=k=>hepsi.filter(m=>m[2]===k).length;
+  const ay=["Ocak","Şubat","Mart","Nisan","Mayıs","Haziran","Temmuz","Ağustos","Eylül","Ekim","Kasım","Aralık"];
+  const tarih=g=>{const [y,a,d]=g.split("-").map(Number);return `${d} ${ay[a-1]} ${y}`};
+  const fb=(k,n,ad)=>`<button class="gl-f${f===k?" on":""}" data-glf="${k}">${ad} <b>${n}</b></button>`;
+  return `<p class="hint ym-ac">Kulis'in ilk mesajdan bugüne gün gün geliştirme kaydı: ne istendi, ne yapıldı. Kaynak: GitHub'daki canlıya alma geçmişi ve konuşmalar.</p>
+    <div class="gl-fs">${fb("hepsi",hepsi.length,"Hepsi")}${fb("ok",say("ok"),"✅ Yapıldı")}${fb("bekl",say("bekl"),"⏳ Bekliyor")}${fb("vazgec",say("vazgec"),"✖️ Vazgeçildi")}</div>
+    ${gl.map((g,i)=>{const ms=g.m.filter(m=>f==="hepsi"||m[2]===f);if(!ms.length)return "";
+      return `<section class="gl-gun"><h3><span>${i+1}. gün</span>${tarih(g.g)}<small>${esc(g.b||"")}</small></h3>
+      ${ms.map(m=>{const d=GL_DURUM[m[2]]||GL_DURUM.ok;return `<div class="gl-s gl-${m[2]}"><span class="gl-i" title="${d[1]}">${d[0]}</span><span class="gl-m"><b>${esc(m[0])}</b><small>${esc(m[1])}</small></span></div>`}).join("")}</section>`}).join("")}
+    <p class="hint" style="margin:14px 2px">Son güncelleme: ${esc(R.gunluk.guncel||"")}</p>`;
 }

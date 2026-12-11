@@ -24,3 +24,15 @@
 .adm-add{display:flex;gap:8px;margin-top:10px}.adm-add .city-search{margin:0;flex:1}.adm-add .btn{height:auto}
 .adm-demo{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:16px;background:var(--yuzey)}
 .adm-demo span{flex:1;display:flex;flex-direction:column;gap:2px}.adm-demo small{font-size:12.5px;color:var(--soluk);line-height:1.35}
+/* Sistem > Geliştirme günlüğü */
+.gl-fs{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 14px}
+.gl-f{padding:7px 12px;border-radius:999px;background:var(--yuzey);border:1px solid var(--cizgi);font-size:13px;color:var(--kagit)}
+.gl-f b{font-weight:700;margin-left:2px}.gl-f.on{background:var(--nar);border-color:var(--nar);color:#1a0d0a}
+.gl-gun{margin:0 0 18px}
+.gl-gun h3{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px;font:600 16px var(--body);margin:0 2px 8px}
+.gl-gun h3 span{font-size:12px;font-weight:700;color:var(--nar);letter-spacing:.04em;text-transform:uppercase}
+.gl-gun h3 small{flex-basis:100%;font-weight:400;font-size:13px;color:var(--soluk)}
+.gl-s{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:12px;background:var(--yuzey);margin-bottom:6px}
+.gl-i{flex:none;font-size:16px;line-height:1.3}
+.gl-m{min-width:0}.gl-m b{display:block;font-weight:600;font-size:14.5px;line-height:1.35}.gl-m small{display:block;color:var(--soluk);font-size:13px;line-height:1.4;margin-top:2px}
+.gl-vazgec .gl-m b{color:var(--soluk)}
