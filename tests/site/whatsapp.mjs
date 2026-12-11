@@ -256,12 +256,15 @@ await sohbetiKur();
   await foto(pa, "canli-3-mavi-tik");
 
   // aşağı in düğmesinde yeni mesaj sayısı
-  await pa.evaluate(() => { const b = document.querySelector("#msgs"); b.scrollTop = 0; b.dispatchEvent(new Event("scroll")) });
-  await pa.waitForTimeout(400);
+  // gerçek kullanıcı gibi fare tekerleğiyle yukarı kay
+  { const r = await pa.evaluate(() => { const b = document.querySelector("#msgs").getBoundingClientRect(); return { x: b.left + b.width / 2, y: b.top + b.height / 2 } });
+    await pa.mouse.move(r.x, r.y); for (let i = 0; i < 12; i++) { await pa.mouse.wheel(0, -400); await pa.waitForTimeout(60) } }
+  await pa.waitForTimeout(700);
+  console.log("teşhis: yukarıda mı", await pa.evaluate(() => { const b = document.querySelector("#msgs"); return { ust: b.scrollTop, kilit: b._kilit, prog: b._prog, dugme: !document.querySelector("#asagiIn").hidden } }));
   await pb.fill("#mIn", "yeni mesaj gelsin"); await pb.click("#mGo");
   ok = await bekle(pa, () => { const s = document.querySelector("#asagiIn .asagi-say"); return s && !s.hidden && s.textContent === "1" }, 10000);
   kaydet("Canlı: yukarıdayken gelen mesaj 'aşağı in' düğmesinde 1 olarak sayılıyor", ok, await pa.evaluate(() => { const s = document.querySelector("#asagiIn .asagi-say"); return s ? s.textContent + (s.hidden ? " (gizli)" : "") : "yok" }));
-  kaydet("Canlı: yukarıda okurken yeni mesaj gelince ekran aşağı zıplamadı", await pa.evaluate(() => document.querySelector("#msgs").scrollTop < 50));
+  kaydet("Canlı: yukarıda okurken yeni mesaj gelince ekran aşağı zıplamadı", await pa.evaluate(() => document.querySelector("#msgs").scrollTop < 50), JSON.stringify(await pa.evaluate(() => { const b = document.querySelector("#msgs"); return { ust: b.scrollTop, kilit: b._kilit } })));
   await foto(pa, "canli-4-yeni-mesaj-sayisi");
   await pa.click("#asagiIn");
   ok = await bekle(pa, () => { const b = document.querySelector("#msgs"); return b.scrollHeight - b.scrollTop - b.clientHeight < 30 && document.querySelector("#asagiIn").hidden }, 4000);
