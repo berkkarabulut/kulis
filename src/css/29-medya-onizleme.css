@@ -6,9 +6,9 @@
 .md-x{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:#fff;background:rgba(255,255,255,.08)}
 .md-x svg{width:22px;height:22px}
 .md-kime{font-weight:600;font-size:15px;opacity:.85;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.md-gorsel{flex:1;min-height:0;display:grid;place-items:center;padding:6px 8px}
-.md-gorsel img{max-width:100%;max-height:100%;object-fit:contain;border-radius:6px;user-select:none;-webkit-user-drag:none}
-.md-alt{padding:8px 10px 12px;background:linear-gradient(transparent,rgba(0,0,0,.6) 30%)}
+.md-gorsel{flex:1;min-height:0;position:relative;overflow:hidden}
+.md-gorsel img{position:absolute;inset:6px 8px;margin:auto;max-width:calc(100% - 16px);max-height:calc(100% - 12px);width:auto;height:auto;object-fit:contain;border-radius:6px;user-select:none;-webkit-user-drag:none}
+.md-alt{padding:8px 10px 12px;background:#000}
 .md-satir{display:flex;align-items:flex-end;gap:8px;max-width:720px;margin:0 auto}
 .md-satir textarea{flex:1;min-height:48px;max-height:120px;resize:none;border:0;border-radius:24px;padding:13px 16px;
   font:16px/1.4 var(--body);color:#fff;background:rgba(255,255,255,.12)}
