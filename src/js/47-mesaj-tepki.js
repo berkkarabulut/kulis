@@ -32,7 +32,10 @@ function mesajMenu(el){
   $("#sheet").querySelectorAll("[data-tpe]").forEach(b=>b.onclick=()=>{
     const e=b.dataset.tpe,yeni=benim===e?null:e;closeSheet();track("mesaj_tepki");
     m.tp=Object.assign({},m.tp||{});if(yeni)m.tp[REMOTE?R.uid:"me"]=yeni;else delete m.tp[REMOTE?R.uid:"me"];drawChat();
-    if(REMOTE&&c.id)KDB.mesajTepki(c.id,id,yeni).catch(er=>toast("Tepki gönderilemedi: "+(er.code||er.message)))});
+    // sohbet listesindeki "… mesajına 😂 tepki verdin" önizlemesi (85-sohbet-listesi.js gösterir)
+    const ben=REMOTE?R.uid:"me",ozet=m.t||(m.kind==="img"?"Fotoğraf":m.kind==="voice"?"Sesli mesaj":m.g?"GIF":"Mesaj"),ltpSil=c.ltp&&c.ltp.mid===id&&c.ltp.by===ben;
+    if(yeni)c.ltp={by:ben,e:yeni,mid:id,t:String(ozet).slice(0,80),at:Date.now()};else if(ltpSil)c.ltp=null;
+    if(REMOTE&&c.id)KDB.mesajTepki(c.id,id,yeni).then(()=>{if(KDB.tepkiOnizleme&&(yeni||ltpSil))KDB.tepkiOnizleme(c.id,id,yeni,ozet)}).catch(er=>toast("Tepki gönderilemedi: "+(er.code||er.message)))});
   $("#mmCv").onclick=()=>{closeSheet();cevapla(m)};
   const kp=$("#mmKp");if(kp)kp.onclick=async()=>{closeSheet();try{await navigator.clipboard.writeText(m.t);toast("Mesaj kopyalandı")}catch(e){toast("Kopyalanamadı")}};
   $("#mmX").onclick=closeSheet;

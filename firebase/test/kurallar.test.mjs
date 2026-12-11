@@ -1,7 +1,7 @@
 // Kulis güvenlik kuralları testi: yükleme öncesi Firestore emülatöründe çalışır; bir senaryo bile tutmazsa yükleme durur.
 import { initializeTestEnvironment, assertSucceeds, assertFails } from "@firebase/rules-unit-testing";
 import { readFileSync } from "node:fs";
-import { doc, setDoc, getDoc, updateDoc, addDoc, collection, writeBatch, serverTimestamp, query, where, getDocs, increment, Timestamp } from "firebase/firestore";
+import { doc, setDoc, getDoc, updateDoc, addDoc, collection, writeBatch, serverTimestamp, query, where, getDocs, increment, Timestamp, deleteField } from "firebase/firestore";
 
 const env = await initializeTestEnvironment({ projectId: "demo-kulis", firestore: { rules: readFileSync("firebase/firestore.rules", "utf8") } });
 const ctx = uid => env.authenticatedContext(uid, { email_verified: true }).firestore();
@@ -354,6 +354,17 @@ await t("Moderatör başvuruyu onaylar", () => updateDoc(doc(MOD, "dogrulama/uc"
 await t("Mesaja emoji tepkisi konur", () => updateDoc(doc(A, "chats/ua_ub/messages/mt"), { "tp.ua": "❤️" }), true);
 await t("Listede olmayan tepki reddedilir", () => updateDoc(doc(A, "chats/ua_ub/messages/mt"), { "tp.ua": "💩" }), false);
 await t("Başkası adına tepki konamaz", () => updateDoc(doc(A, "chats/ua_ub/messages/mt"), { "tp.ub": "😂" }), false);
+// sohbet listesi tepki önizlemesi (ltp)
+await t("Kendi tepki önizlemesini sohbete yazar", () => updateDoc(doc(A, "chats/ua_ub"), { ltp: { by: "ua", e: "❤️", mid: "mt", t: "tepki bekleyen", at: serverTimestamp() } }), true);
+await t("Başkası adına tepki önizlemesi yazılamaz", () => updateDoc(doc(B, "chats/ua_ub"), { ltp: { by: "ua", e: "❤️", mid: "mt", t: "x", at: serverTimestamp() } }), false);
+await t("Başkasının önizlemesi silinemez", () => updateDoc(doc(B, "chats/ua_ub"), { ltp: deleteField() }), false);
+await t("Önizlemede listede olmayan emoji reddedilir", () => updateDoc(doc(B, "chats/ua_ub"), { ltp: { by: "ub", e: "💩", mid: "mt", t: "x", at: serverTimestamp() } }), false);
+await t("Önizlemede fazladan alan reddedilir", () => updateDoc(doc(B, "chats/ua_ub"), { ltp: { by: "ub", e: "😂", mid: "mt", t: "x", at: serverTimestamp(), z: 1 } }), false);
+await t("Önizlemede uzun metin reddedilir", () => updateDoc(doc(B, "chats/ua_ub"), { ltp: { by: "ub", e: "😂", mid: "mt", t: "x".repeat(81), at: serverTimestamp() } }), false);
+await t("Önizlemede elle zaman reddedilir", () => updateDoc(doc(B, "chats/ua_ub"), { ltp: { by: "ub", e: "😂", mid: "mt", t: "x", at: Timestamp.fromMillis(Date.now() + 864e5) } }), false);
+await t("Karşı taraf kendi tepki önizlemesini yazar", () => updateDoc(doc(B, "chats/ua_ub"), { ltp: { by: "ub", e: "😂", mid: "mt", t: "x", at: serverTimestamp() } }), true);
+await t("Kendi önizlemesini siler", () => updateDoc(doc(B, "chats/ua_ub"), { ltp: deleteField() }), true);
+await t("Sohbet dışından önizleme yazılamaz", () => updateDoc(doc(C, "chats/ua_ub"), { ltp: { by: "uc", e: "😂", mid: "mt", t: "x", at: serverTimestamp() } }), false);
 await t("Tepkiyle birlikte metin değiştirilemez", () => updateDoc(doc(A, "chats/ua_ub/messages/mt"), { "tp.ua": "😂", t: "değişti" }), false);
 await t("Sohbet dışındaki kişi tepki koyamaz", () => updateDoc(doc(C, "chats/ua_ub/messages/mt"), { "tp.uc": "😂" }), false);
 // yorum beğen / beğenme: sayaç sadece kişinin kendi oyu kadar oynar
