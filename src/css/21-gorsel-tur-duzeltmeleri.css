@@ -1,6 +1,6 @@
 /* ===== Görsel tur düzeltmeleri (9 Aralık 2026) ===== */
 /* 1) Üst başlık: aşağı kayan yazı logonun üstüne binmesin (opak + buzlu zemin) */
-.top{background:color-mix(in srgb,var(--murekkep) 90%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);margin:0 -16px;padding-left:16px;padding-right:16px;box-shadow:0 1px 0 var(--cizgi)}
+.top{background:color-mix(in srgb,var(--murekkep) 90%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);margin:0 -14px;padding-left:14px;padding-right:14px;box-shadow:0 1px 0 var(--cizgi)}
 /* 2) Kurucu görevleri: dar ekranda yazı sütuna sıkışmasın, düğme gerekirse alta insin */
 .gv-g{flex-wrap:wrap}
 .gv-g .gv-m{flex:1 1 0;min-width:150px}
