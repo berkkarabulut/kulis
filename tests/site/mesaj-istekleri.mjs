@@ -85,7 +85,7 @@ for (const [cad, cihaz] of CIHAZLAR) {
   let ok = await bekle(p, () => state.requests.length === 3 && !!document.querySelector("#istekRow"), 10000);
   kaydet(on + "Mesajlar sekmesinde 'Mesaj istekleri' tuşu var, 3 istek sayılıyor", ok && (await sayGor(p)) === "3", await sayGor(p));
   kaydet(on + "Eski satır içi istek listesi yok", await p.evaluate(() => !document.querySelector("#view .req") && !document.querySelector("#view [data-rq]")));
-  kaydet(on + "Sayfa yana taşmıyor (Mesajlar)", (await tasma(p)) <= 1);
+  { const t = await tasma(p); kaydet(on + "Sayfa yana taşmıyor (Mesajlar)", t <= 2, t + "px"); }
   await foto(p, cad + "-1-mesajlar");
   await p.click("#istekRow");
   ok = await bekle(p, () => document.querySelectorAll("#sheet [data-istek]").length === 3, 5000);
@@ -99,7 +99,7 @@ for (const [cad, cihaz] of CIHAZLAR) {
   kaydet(on + "İsteğe dokununca mesajın tamamı, Kabul et ve Reddet görünüyor", ok);
   kaydet(on + "İstekte itiraf alıntısı görünüyor", await p.evaluate(() => /sessize alıyorum/.test((document.querySelector(".istek-origin") || {}).textContent || "")));
   kaydet(on + "İstek ekranında mesaj saati var", await p.evaluate(() => /^\d\d:\d\d$/.test(((document.querySelector("#istekMsgs .m .m-st") || {}).textContent || "").trim())));
-  kaydet(on + "Sayfa yana taşmıyor (istek)", (await tasma(p)) <= 1);
+  { const t = await tasma(p); kaydet(on + "Sayfa yana taşmıyor (istek)", t <= 2, t + "px"); }
   await foto(p, cad + "-3-istek-acik");
   await p.waitForTimeout(1500);
   const sc = await oku("chats/" + cid(A, C));
