@@ -110,14 +110,12 @@ for (const [cad, cihaz] of CIHAZLAR) {
   // geri dön
   await p.click("#istekGeri");
   kaydet(on + "Geri tuşu listeye dönüyor", await bekle(p, () => document.querySelectorAll("#sheet [data-istek]").length === 3, 4000));
-  // Reddet: ilk dokunuş sorar, ikincisi siler
+  // Reddet: tek dokunuşta siler
   await p.click(`#sheet [data-istek="${cid(A, C)}"]`); await p.waitForSelector("#istekRed");
-  await p.click("#istekRed");
-  kaydet(on + "Reddet ilk dokunuşta 'Emin misin?' diye soruyor, silmiyor", (await p.textContent("#istekRed")) === "Emin misin?" && !!(await oku("chats/" + cid(A, C))));
-  await foto(p, cad + "-4-reddet-sor");
+  await foto(p, cad + "-4-reddet-once");
   await p.click("#istekRed");
   let silindi = false; for (let i = 0; i < 30 && !silindi; i++) { silindi = !(await oku("chats/" + cid(A, C))); if (!silindi) await p.waitForTimeout(250); }
-  kaydet(on + "İkinci dokunuşta istek siliniyor (veritabanı)", silindi);
+  kaydet(on + "Reddet tek dokunuşta isteği siliyor (veritabanı)", silindi);
   ok = await bekle(p, () => state.requests.length === 2 && document.querySelectorAll("#sheet [data-istek]").length === 2, 8000);
   kaydet(on + "Reddettikten sonra liste 2 isteğe iniyor", ok);
   // Kabul et: Deniz
@@ -140,7 +138,7 @@ for (const [cad, cihaz] of CIHAZLAR) {
     // boş durum: kalan isteği de reddet
     await p.click("#istekRow"); await p.waitForSelector(`#sheet [data-istek="${cid(A, E)}"]`);
     await p.click(`#sheet [data-istek="${cid(A, E)}"]`); await p.waitForSelector("#istekRed");
-    await p.click("#istekRed"); await p.click("#istekRed");
+    await p.click("#istekRed");
     ok = await bekle(p, () => state.requests.length === 0 && !document.querySelector("#scrim.open"), 8000);
     kaydet(on + "Son istek reddedilince pencere kapanıyor", ok);
     kaydet(on + "İstek yokken tuş 'Bekleyen istek yok' diyor", await p.evaluate(() => /Bekleyen istek yok/.test(document.querySelector("#istekRow").textContent)));

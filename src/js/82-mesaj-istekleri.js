@@ -1,6 +1,6 @@
 /* ============ MESAJ İSTEKLERİ ============
    Mesajlar sekmesinin üstünde "Mesaj istekleri" tuşu. Dokununca istekler listelenir, birine dokununca mesajın tamamı açılır.
-   İsteği okumak karşı tarafa "görüldü" olarak GİTMEZ (seen alanına hiç yazılmaz). Altta Reddet / Kabul et.
+   İsteği okumak karşı tarafa "görüldü" olarak GİTMEZ (seen alanına hiç yazılmaz). Altta Reddet (tek dokunuş, istek ve mesajı silinir) / Kabul et.
    Kabul ve red mevcut KDB.acceptChat / KDB.declineChat ile yapılır: kurallar ve veritabanı aynı kalır. */
 let ISTEK_ACIK=null;// açık isteğin kimliği (cid ya da demo için kullanıcı)
 const ISTEK_IC='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 13.5V18a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4.5"/><path d="M4 13.5 6.6 6.3A2 2 0 0 1 8.5 5h7a2 2 0 0 1 1.9 1.3l2.6 7.2"/><path d="M4 13.5h4.2l1.3 2.2h5l1.3-2.2H20"/></svg>';
@@ -37,10 +37,8 @@ function istekAc(r){
       <div class="istek-btn"><button class="btn line" id="istekRed">Reddet</button><button class="btn" id="istekKabul">Kabul et</button></div>
       <button class="lnk istek-engel" data-block="${esc(r.u)}">Engelle ya da şikâyet et</button>`);
     $("#istekGeri").onclick=()=>showIstekler();
-    const red=$("#istekRed"),kabul=$("#istekKabul");let redSor=0;
-    red.onclick=()=>{
-      if(!redSor){redSor=setTimeout(()=>{redSor=0;if(red.isConnected)red.textContent="Reddet"},3000);red.textContent="Emin misin?";return}
-      clearTimeout(redSor);istekKarar(r,false,red,kabul)};
+    const red=$("#istekRed"),kabul=$("#istekKabul");
+    red.onclick=()=>istekKarar(r,false,red,kabul);// tek dokunuşta silinir (sunucu mesajları ve dosyaları da temizler)
     kabul.onclick=()=>istekKarar(r,true,red,kabul);
   };
   ciz();
