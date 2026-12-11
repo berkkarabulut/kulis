@@ -1141,10 +1141,11 @@ exports.perdeFoto = onCallK("perdeFoto", { enforceAppCheck: false, memory: "256M
 // Moderatör ve yöneticiler kural ihlali yapan kişiyi banlar: hesap kapatılır (giriş yapamaz),
 // açık oturumları sonlandırılır, bans/{uid} kaydı açılır (kurallar banlı hesabın her işlemini reddeder).
 async function rolesOf(uid) {
-  const [a, m] = await Promise.all([db.doc("config/admins").get(), db.doc("config/mods").get()]);
-  const admins = (a.exists && a.data().uids) || [], mods = (m.exists && m.data().uids) || [];
-  const owner = admins.includes(uid), staff = owner || mods.includes(uid);
-  return { owner, admin: staff, mod: staff };  // moderatörler de tam yönetici; moderatör listesini sadece sahip değiştirir (kurallarda)
+  const [a, m, md] = await Promise.all([db.doc("config/admins").get(), db.doc("config/mods").get(), db.doc("config/moderators").get()]);
+  const admins = (a.exists && a.data().uids) || [], mods = (m.exists && m.data().uids) || [], moderators = (md.exists && md.data().uids) || [];
+  const owner = admins.includes(uid), adm = owner || mods.includes(uid);
+  // yönetici (config/mods) sahiple aynı yetkide; moderatör (config/moderators) sadece moderasyon yapar
+  return { owner, admin: adm, mod: adm || moderators.includes(uid) };
 }
 exports.banla = onCallK("banla", { enforceAppCheck: false }, async (req) => {
   const me = req.auth && req.auth.uid;
@@ -1216,6 +1217,18 @@ exports.perdeDosyaTemizle = onDocumentWritten("users/{uid}/gizli/foto", async (e
 exports.hesapDosyaTemizle = onDocumentDeleted("users/{uid}", async (event) => {
   const uid = event.params.uid;
   if (!/^[A-Za-z0-9]{10,40}$/.test(uid)) return;
+  // Silinen hesaplar listesi (yönetici paneli): kimin, ne zaman, kaç gün üye kalıp gittiği. Gerçek ad/e-posta tutulmaz.
+  // Takma ad 30 gün sonra kayıttan silinir (anonimleşir); tarih/cinsiyet/burç sayımı istatistik için kalır.
+  try {
+    const u = (event.data && event.data.data()) || {}, ref = db.doc(`silinenler/${uid}`), on = await ref.get();
+    const tsMs = v => v && v.toMillis ? v.toMillis() : (typeof v === "number" ? v : 0);
+    const uye = tsMs(u.createdAt), son = tsMs(u.lastSeen);
+    await ref.set({ n: u.n || "", g: u.g || "", s: u.s || "", uye: uye || null, son: son || null,
+      gun: uye ? Math.max(0, Math.floor((Date.now() - uye) / 864e5)) : null,
+      kim: on.exists && on.get("by") ? "yonetici" : "kendisi", ts: FV.serverTimestamp() }, { merge: true });
+    const eski = await db.collection("silinenler").where("ts", "<", new Date(Date.now() - 30 * 864e5)).limit(100).get();
+    await Promise.all(eski.docs.filter(d => d.get("n")).map(d => d.ref.update({ n: "" }).catch(() => {})));
+  } catch (e) { logger.warn("silinenler", { uid, err: String(e && e.message) }); }
   const bucket = admin.storage().bucket(BUCKET);
   for (const dir of ["m", "p", "r"]) {
     try { await bucket.deleteFiles({ prefix: `${dir}/${uid}/`, force: true }); } catch (e) { logger.warn("hesapDosyaTemizle", { uid, dir, err: String(e && e.message) }); }
@@ -1456,7 +1469,7 @@ exports.verifyProduct = onRequest({ cors: ["https://kulistr.com", "https://www.k
 // moderatör, selfie ile kişinin perde arkasındaki fotoğrafını yan yana görüp onaylar ya da reddeder.
 exports.dogrulamaFoto = onCallK("dogrulamaFoto", { enforceAppCheck: false, memory: "256MiB" }, async (req) => {
   const me = req.auth && req.auth.uid;
-  if (!me || !(await rolesOf(me)).mod) throw new HttpsError("permission-denied", "yetki");
+  if (!me || !(await rolesOf(me)).admin) throw new HttpsError("permission-denied", "yetki");  // perde arkası fotoğraf: sadece yönetici
   const uid = String((req.data && req.data.uid) || "");
   if (!/^[A-Za-z0-9]{10,40}$/.test(uid)) throw new HttpsError("invalid-argument", "uid");
   const d = await db.doc(`dogrulama/${uid}`).get();

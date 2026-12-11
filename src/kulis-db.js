@@ -230,6 +230,7 @@ const KDB = {
   },
   // Yönetici: bir kullanıcının profilini ve itiraflarını sil
   async adminDeleteUser(uid, nick) {
+    await setDoc(doc(db, "silinenler", uid), { by: KDB.uid, ts: serverTimestamp() }).catch(() => {});  // "yönetici sildi" işareti
     const s = await getDocs(query(collection(db, "posts"), where("uid", "==", uid)));
     for (const d of s.docs) await deleteDoc(d.ref);
     await deleteDoc(doc(db, "users", uid, "private", "info")).catch(() => {});
@@ -348,7 +349,7 @@ const KDB = {
   async unban(uid) { const r = await callFn("banKaldir", { uid }); return r.data; },
   listenBans(cb) { stop("bans"); unsubs.bans = onSnapshot(collection(db, "bans"), s => cb(s.docs.map(d => ({ id: d.id, ...d.data() }))), e => cb([])); },
   async myBan() { try { const s = await Promise.race([getDoc(doc(db, "bans", KDB.uid)), new Promise((_, rej) => setTimeout(() => rej(new Error("zaman aşımı")), 6000))]); return s.exists() ? s.data() : null; } catch (e) { return null; } },
-  // sahip: config/admins. Yönetici: sahip + moderatörler (moderatör listesini sadece sahip değiştirir)
+  // sahip: config/admins. Yönetici: sahip + config/mods. Moderatör: config/moderators (isMod'da)
   async isOwner() { try { const s = await getDoc(doc(db, "config", "admins")); KDB.owners = s.exists() ? (s.data().uids || []) : []; return KDB.owners.includes(KDB.uid); } catch (e) { return false; } },
   async isAdmin() { if (await KDB.isOwner()) return true; try { const s = await getDoc(doc(db, "config", "mods")); return s.exists() && (s.data().uids || []).includes(KDB.uid); } catch (e) { return false; } },
   block(uid) { return setDoc(doc(db, "users", KDB.uid, "blocks", uid), { ts: serverTimestamp() }); },
@@ -590,9 +591,13 @@ const KDB = {
   },
 
   // ---------- Moderatörler ve öne çıkarma ----------
-  async isMod() { try { const s = await getDoc(doc(db, "config", "mods")); return s.exists() && (s.data().uids || []).includes(KDB.uid); } catch (e) { return false; } },
+  // yetkiler: config/mods = YÖNETİCİLER (sahiple aynı yetki), config/moderators = MODERATÖRLER (sadece moderasyon)
+  async isMod() { try { if (await KDB.isAdmin()) return true; const s = await getDoc(doc(db, "config", "moderators")); return s.exists() && (s.data().uids || []).includes(KDB.uid); } catch (e) { return false; } },
   listenMods(cb) { stop("mods"); unsubs.mods = onSnapshot(doc(db, "config", "mods"), s => cb(s.exists() ? (s.data().uids || []) : []), e => cb([])); },
   setMods(uids) { return setDoc(doc(db, "config", "mods"), { uids, updatedAt: serverTimestamp() }); },
+  async silinenler() { const s = await getDocs(query(collection(db, "silinenler"), orderBy("ts", "desc"), limit(300))); return s.docs.map(d => ({ id: d.id, ...d.data(), ts: ms(d.data().ts) })); },
+  listenModerators(cb) { stop("moderators"); unsubs.moderators = onSnapshot(doc(db, "config", "moderators"), s => cb(s.exists() ? (s.data().uids || []) : []), e => cb([])); },
+  setModerators(uids) { return setDoc(doc(db, "config", "moderators"), { uids, updatedAt: serverTimestamp() }); },
   setFeature(pid, until) { return updateDoc(doc(db, "posts", pid), { feat: until || null }); },
 
   // ---------- Yasaklı kelimeler (sunucu filtresi) ----------

@@ -10,7 +10,7 @@ service cloud.firestore {
     function signedIn() { return request.auth != null && request.auth.token.email_verified == true
       && !exists(/databases/$(database)/documents/bans/$(request.auth.uid)); }
     function isMe(uid) { return signedIn() && request.auth.uid == uid; }
-    // site sahibi: config/admins.uids (sadece Firebase panelinden değişir). Moderatör ekleyip çıkarmak sadece sahibe ait.
+    // site sahibi: config/admins.uids (sadece Firebase panelinden değişir).
     function isOwner() {
       return signedIn() && exists(/databases/$(database)/documents/config/admins)
         && request.auth.uid in get(/databases/$(database)/documents/config/admins).data.uids;
@@ -19,12 +19,18 @@ service cloud.firestore {
       return exists(/databases/$(database)/documents/config/admins)
         && uid in get(/databases/$(database)/documents/config/admins).data.uids;
     }
-    // yönetici: sahip + config/mods.uids listesindekiler (8 Aralık 2026'dan beri moderatörler tam yönetici yetkisinde)
+    // YETKİLER (11 Aralık 2026'dan beri iki ayrı rol):
+    // yönetici (admin): sahip + config/mods.uids listesindekiler. Sahiple birebir aynı yetki.
+    // moderatör: config/moderators.uids listesindekiler. Sadece moderasyon: şikâyet, içerik/mesaj kaldırma, ban, öne çıkarma, Kulis Ekibi yazışması.
+    //   Gizli bilgileri (gerçek ad, e-posta, perde arkası fotoğraf, doğrulama selfie'si), istatistikleri, ayarları, bildirim/mail göndermeyi, hesap silmeyi GÖREMEZ/YAPAMAZ.
     function isAdmin() {
       return isOwner() || (signedIn() && exists(/databases/$(database)/documents/config/mods)
         && request.auth.uid in get(/databases/$(database)/documents/config/mods).data.uids);
     }
-    function isMod() { return isAdmin(); }
+    function isMod() {
+      return isAdmin() || (signedIn() && exists(/databases/$(database)/documents/config/moderators)
+        && request.auth.uid in get(/databases/$(database)/documents/config/moderators).data.uids);
+    }
     function changed() { return request.resource.data.diff(resource.data).affectedKeys(); }
     // Premium: satın alma doğrulamasının yazdığı users/{uid}/private/premium belgesi (sunucu yazar, kullanıcı yazamaz).
     // Yönetici/moderatör ve Google Play inceleme hesabında her şey açık.
@@ -98,7 +104,8 @@ service cloud.firestore {
         && request.resource.data.re is string && request.resource.data.re.size() < 20000)
         || (doc == 'hazirCevap' && isAdmin() && request.resource.data.keys().hasOnly(['l','updatedAt'])
             && request.resource.data.l is list && request.resource.data.l.size() <= 30)
-        || (doc == 'mods' && isOwner() && request.resource.data.keys().hasOnly(['uids','updatedAt'])
+        // yönetici ve moderatör listelerini sahip ve yöneticiler değiştirir (sahip config/admins'te, oraya kimse dokunamaz)
+        || ((doc == 'mods' || doc == 'moderators') && isAdmin() && request.resource.data.keys().hasOnly(['uids','updatedAt'])
             && request.resource.data.uids is list && request.resource.data.uids.size() <= 50);
     }
 
@@ -131,8 +138,8 @@ service cloud.firestore {
         && (!('bio' in changed()) || (str(request.resource.data.bio, 0, 120) && clean(request.resource.data.bio)))
         && (!('av' in changed()) || img(request.resource.data.av))
         && (!('banner' in changed()) || img(request.resource.data.banner));
-      // doğrulanmış profil rozeti (dg): sadece moderatör/yönetici verir ya da kaldırır
-      allow update: if isMod() && changed().hasOnly(['dg']) && request.resource.data.dg is bool;
+      // doğrulanmış profil rozeti (dg): sadece yönetici verir ya da kaldırır (doğrulama perde arkası fotoğrafı gerektirir)
+      allow update: if isAdmin() && changed().hasOnly(['dg']) && request.resource.data.dg is bool;
       allow delete: if isMe(uid) || (isAdmin() && !ownerUid(uid));
 
       // Gizli bilgiler: gerçek ad, e-posta, doğum tarihi. Sahibi ve yönetici görür.
@@ -303,6 +310,14 @@ service cloud.firestore {
       }
     }
 
+    // Silinen hesaplar: sunucu yazar (hesap silinince). Yönetici okur; yönetici hesabı silerken önce "by" işaretini bırakır.
+    match /silinenler/{uid} {
+      allow read: if isAdmin();
+      allow create: if isAdmin() && request.resource.data.keys().hasOnly(['by','ts'])
+        && request.resource.data.by == request.auth.uid && request.resource.data.ts == request.time;
+      allow update, delete: if false;
+    }
+
     // Banlar: sadece sunucu fonksiyonu yazar. Kişi kendi ban kaydını görebilir (giriş yapamaz ama nedenini görür).
     match /bans/{uid} {
       allow read: if (request.auth != null && request.auth.uid == uid) || isMod();
@@ -336,10 +351,10 @@ service cloud.firestore {
           && request.resource.data.path is string && request.resource.data.path.matches('v/' + uid + '/[A-Za-z0-9._-]{1,60}')
           && str(request.resource.data.poz, 2, 40);
       }
-      allow read: if isMe(uid) || isMod();
+      allow read: if isMe(uid) || isAdmin();
       allow create: if isMe(uid) && basvuru();
       allow update: if (isMe(uid) && resource.data.durum != 'bekliyor' && basvuru())
-        || (isMod() && changed().hasOnly(['durum','by','sts']) && request.resource.data.durum in ['onay','ret']
+        || (isAdmin() && changed().hasOnly(['durum','by','sts']) && request.resource.data.durum in ['onay','ret']
             && request.resource.data.by == request.auth.uid && request.resource.data.sts == request.time);
       allow delete: if isMe(uid) || (isAdmin() && !ownerUid(uid));
     }

@@ -63,15 +63,15 @@ function admUsers(){
 function openAdminRemote(){
   try{const t=sessionStorage.getItem("kulis_adm_ac");if(t){sessionStorage.removeItem("kulis_adm_ac");ADM.tab=t;ADM.dm=null}}catch(e){}
   if(!R.admin&&!R.isMod){toast("Bu panel sadece yöneticiler için");return}
-  if(!R.admin&&!["sikayet","destek","dogru"].includes(ADM.tab))ADM.tab="sikayet";
+  if(!R.admin&&!["sikayet","destek"].includes(ADM.tab))ADM.tab="sikayet";
   let el=$("#adm");if(!el){el=document.createElement("div");el.id="adm";el.setAttribute("role","dialog");el.setAttribute("aria-label","Yönetici paneli");document.body.appendChild(el)}
   const now=Date.now(),today=dayStart(),all=admUsers();
   const online=all.filter(u=>now-u.seen<ONLINE_MS),activeToday=all.filter(u=>u.seen>=today),newToday=all.filter(u=>u.created>=today),newWeek=all.filter(u=>now-u.created<7*864e5);
   const reps=(R.reports||[]).map(r=>Object.assign({},r,{status:r.status||"bekliyor"})),openReps=reps.filter(r=>r.status==="bekliyor");
   const errs=R.errors||[];
-  const sayi={uye:all.length,sikayet:openReps.length,mod:(R.mods||[]).length||null,destek:(R.ekipList||[]).filter(x=>x.staffUnread).length||null,dogru:(R.dgBek||[]).length||null,hata:errs.length||null};
-  const modIzin=["sikayet","destek","dogru"];
-  const gruplar=ADM_GRUP.map(g=>Object.assign({},g,{alt:g.alt.filter(([k])=>(R.admin||modIzin.includes(k))&&(k!=="mod"||R.owner))})).filter(g=>g.alt.length);
+  const sayi={uye:all.length,sikayet:openReps.length,mod:((R.mods||[]).length+(R.moderators||[]).length)||null,destek:(R.ekipList||[]).filter(x=>x.staffUnread).length||null,dogru:(R.dgBek||[]).length||null,hata:errs.length||null};
+  const modIzin=["sikayet","destek"];// moderatör: sadece şikâyetler ve Kulis Ekibi yazışmaları
+  const gruplar=ADM_GRUP.map(g=>Object.assign({},g,{alt:g.alt.filter(([k])=>R.admin||modIzin.includes(k))})).filter(g=>g.alt.length);
   if(!gruplar.some(g=>g.alt.some(([k])=>k===ADM.tab)))ADM.tab=gruplar[0].alt[0][0];
   const aktifG=gruplar.find(g=>g.alt.some(([k])=>k===ADM.tab));ADM.son[aktifG.k]=ADM.tab;
   let body="";
@@ -96,7 +96,7 @@ function openAdminRemote(){
           <div><dt>Kullanıcı kimliği</dt><dd class="au-id">${u.uid}</dd></div></dl>
           ${u.me?"":`<p class="ym-kilit">${ADM.gzAc===u.uid?"🔓 Gizli bilgiler açık":"🔒 Gizli bilgiler bulanık"} · <button class="ym-lnk" data-ymgz="${u.uid}">${ADM.gzAc===u.uid?"Gizle":"Göster"}</button></p>`}
           ${u.me||(R.owners||[]).includes(u.uid)?(u.me?"":`<div class="ym-akt"><button data-admdm="${u.uid}">${admSvg('<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.6A8 8 0 1 1 21 12z"/>')}Mesaj</button><button data-audu="${u.uid}">${admSvg('<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>')}Bildirim</button></div>`):ADM.confirm===u.uid?`<div class="au-del"><p>Silmek için takma adı yaz: <b>${esc(u.n)}</b></p><div class="adm-add"><input class="city-search" id="auDelIn" autocomplete="off" maxlength="20"><button class="btn au-danger-fill" id="auDelGo" disabled>Kalıcı sil</button></div><button class="dice" id="auDelX" style="margin-top:8px">Vazgeç</button></div>`
-            :`<div class="ym-akt"><button data-admdm="${u.uid}">${admSvg('<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.6A8 8 0 1 1 21 12z"/>')}Mesaj</button><button data-audu="${u.uid}">${admSvg('<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>')}Bildirim</button><button data-audg="${u.uid}">${admSvg('<circle cx="12" cy="12" r="9"/><path d="M9 12l2 2 4-4"/>')}${((R.usersRaw||[]).find(x=>x.id===u.uid)||{}).dg?"Rozeti kaldır":"Rozet ver"}</button><button data-aureal="${u.uid}">${admSvg('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 15l5-5 4 4 3-3 6 6"/>')}Perde fotoğrafı sil</button>${R.bans&&R.bans.has(u.uid)?`<button data-auunban="${u.uid}">${admSvg('<path d="M20 6L9 17l-5-5"/>')}Banı kaldır</button>`:(R.mods||[]).includes(u.uid)?`<button disabled>${admSvg('<path d="M12 3l8 3v6c0 4.5-3.4 8.2-8 9-4.6-.8-8-4.5-8-9V6z"/>')}Moderatör</button>`:`<button class="ym-kr" data-auban="${u.uid}">${admSvg('<circle cx="12" cy="12" r="9"/><path d="M5.7 5.7l12.6 12.6"/>')}Banla</button>`}<button class="ym-kr" data-audel="${u.uid}">${admSvg('<path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M6 6l1 14h10l1-14"/>')}Hesabı sil</button></div>`}
+            :`<div class="ym-akt"><button data-admdm="${u.uid}">${admSvg('<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.6A8 8 0 1 1 21 12z"/>')}Mesaj</button><button data-audu="${u.uid}">${admSvg('<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>')}Bildirim</button><button data-audg="${u.uid}">${admSvg('<circle cx="12" cy="12" r="9"/><path d="M9 12l2 2 4-4"/>')}${((R.usersRaw||[]).find(x=>x.id===u.uid)||{}).dg?"Rozeti kaldır":"Rozet ver"}</button><button data-aureal="${u.uid}">${admSvg('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 15l5-5 4 4 3-3 6 6"/>')}Perde fotoğrafı sil</button>${R.bans&&R.bans.has(u.uid)?`<button data-auunban="${u.uid}">${admSvg('<path d="M20 6L9 17l-5-5"/>')}Banı kaldır</button>`:((R.mods||[]).includes(u.uid)||(R.moderators||[]).includes(u.uid))?`<button disabled>${admSvg('<path d="M12 3l8 3v6c0 4.5-3.4 8.2-8 9-4.6-.8-8-4.5-8-9V6z"/>')}${(R.mods||[]).includes(u.uid)?"Yönetici":"Moderatör"}</button>`:`<button class="ym-kr" data-auban="${u.uid}">${admSvg('<circle cx="12" cy="12" r="9"/><path d="M5.7 5.7l12.6 12.6"/>')}Banla</button>`}<button class="ym-kr" data-audel="${u.uid}">${admSvg('<path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M6 6l1 14h10l1-14"/>')}Hesabı sil</button></div>`}
         </div>`:""}</div>`};
     body=`<div class="adm-stats au-stats">
       <div><b>${all.length}</b><small>Toplam üye</small><i>son 200 kayıt</i></div>
@@ -115,7 +115,7 @@ function openAdminRemote(){
       let pv;const m=r.preview&&String(r.preview).match(/^([^:]*): ([^|]*) \| ([\s\S]*)$/);
       if(m)pv={kind:m[1],who:m[2],text:m[3]};else{pv=reportPreview(r.key);if(r.key.startsWith("k:"))pv.text="(önizleme yok)"}
       const t=r.key.split(":")[0],tg=r.target||((t==="u"||t==="k")?r.key.split(":")[1]:null);
-      const tgStaff=tg&&((R.mods||[]).includes(tg)||tg===R.uid),tgBanned=tg&&R.bans&&R.bans.has(tg);
+      const tgStaff=tg&&((R.mods||[]).includes(tg)||(R.moderators||[]).includes(tg)||(R.owners||[]).includes(tg)||tg===R.uid),tgBanned=tg&&R.bans&&R.bans.has(tg);
       const canRemove=t==="p"||t==="c"||(t==="k"&&r.cid&&r.mids&&r.mids.length);
       const st={kaldirildi:"Kaldırıldı",yoksayildi:"Yoksayıldı",banlandi:"Banlandı"}[r.status]||r.status;
       return `<div class="adm-rep ${r.status!=="bekliyor"?"done":""}"><div class="adm-rh"><span class="adm-k">${esc(pv.kind)}</span><b>${esc(pv.who)}</b>${tgBanned?`<span class="adm-ban">Banlı</span>`:""}<span class="adm-reason">${esc(r.reason)}</span><small>${relTime(r.ts)}</small></div>
@@ -146,12 +146,23 @@ function openAdminRemote(){
       ${gl.length?gl.map(x=>`<button class="ym-dm ek-row" data-ekt="${x.id}">${av(x.id)}<span class="ym-dt"><b>${esc(admName(x.id))}</b><small class="${x.staffUnread?"ym-yeni":""}">${x.lastStaff?"Ekip: ":""}${esc(x.last||"")}</small></span><span class="ym-dz">${relTime(x.lastAt)}${x.staffUnread?`<i class="ym-nok"></i>`:""}</span></button>`).join(""):`<p class="muted" style="font-size:14px;padding:18px 4px">${df==="bek"?"Cevap bekleyen yazışma yok.":"Henüz yazışma yok."}</p>`}
       <h3 class="ym-h">Hazır cevaplar</h3>${hazirYonetHTML()}`;
   } else if(ADM.tab==="mod"){
-    const mods=R.mods||[];const nm=id=>{const u=(R.usersRaw||[]).find(x=>x.id===id);return u?u.n:id.slice(0,8)+"…"};
-    body=`<p class="hint" style="margin:0 0 10px">Moderatörler panelde senin gördüğün her şeyi görür ve yapar: üyelerin gizli bilgileri, ban, hesap silme, bildirim ve mail gönderme, site ayarları. Sadece moderatör ekleyip çıkarmak sende kalır; kimse seni banlayamaz ya da silemez. Paneli açmak için logoya 5 kez dokunurlar.</p>
-    ${mods.length?mods.map(id=>`<div class="adm-rep" style="display:flex;align-items:center;gap:10px"><b style="flex:1">${esc(nm(id))}</b><button class="btn line" data-modx="${id}" style="height:36px;font-size:13.5px">Çıkar</button></div>`).join(""):`<p class="muted" style="font-size:14px;padding:8px 4px">Henüz moderatör yok.</p>`}
-    <div class="adm-add"><input class="city-search" id="modN" placeholder="Takma ad" maxlength="20" autocomplete="off"><button class="btn" id="modAdd">Moderatör yap</button></div>`;
+    const nm=id=>{const u=(R.usersRaw||[]).find(x=>x.id===id);return u?u.n:id.slice(0,8)+"…"};
+    const satir=(id,rol)=>`<div class="adm-rep" style="display:flex;align-items:center;gap:10px"><b style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis">${esc(nm(id))}</b>${id===R.uid?`<small class="muted">sen</small>`:`<button class="btn line" data-yetkix="${rol}:${id}" style="height:36px;font-size:13.5px">Çıkar</button>`}</div>`;
+    const yon=R.mods||[],mdr=(R.moderators||[]).filter(x=>!yon.includes(x));
+    body=`<h3 class="ym-h" style="margin-top:0">Yöneticiler</h3>
+    <p class="hint" style="margin:0 0 10px">Seninle birebir aynı yetkide: üyelerin gizli bilgileri, ban, hesap silme, bildirim ve mail gönderme, istatistikler, site ayarları, yönetici ve moderatör ekleyip çıkarma. Sadece site sahibini kimse banlayamaz ya da silemez.</p>
+    ${yon.length?yon.map(id=>satir(id,"y")).join(""):`<p class="muted" style="font-size:14px;padding:8px 4px">Henüz yönetici yok.</p>`}
+    <h3 class="ym-h">Moderatörler</h3>
+    <p class="hint" style="margin:0 0 10px">Yayındaki moderatör gibi: şikâyetlere bakar, itiraf, yorum ve bildirilen mesajları kaldırır, kural ihlali yapanı banlar, itirafı öne çıkarır, Kulis Ekibi yazışmalarına “Moderatör” olarak cevap verir. Gizli bilgileri (gerçek ad, e-posta, perde arkası fotoğraf), istatistikleri ve ayarları <b>göremez</b>; bildirim/mail gönderemez, hesap silemez.</p>
+    ${mdr.length?mdr.map(id=>satir(id,"m")).join(""):`<p class="muted" style="font-size:14px;padding:8px 4px">Henüz moderatör yok.</p>`}
+    <h3 class="ym-h">Yetki ver</h3>
+    <div class="adm-add"><input class="city-search" id="modN" placeholder="Takma ad" maxlength="20" autocomplete="off"></div>
+    <div class="adm-add" style="margin-top:8px"><button class="btn" id="modAdd" data-rol="m" style="flex:1">Moderatör yap</button><button class="btn line" id="yonAdd" data-rol="y" style="flex:1">Yönetici yap</button></div>
+    <p class="hint" style="margin:8px 0 0">Paneli açmak için logoya 5 kez dokunurlar. Birini yönetici yaparsan moderatör listesinden kendiliğinden çıkar.</p>`;
   } else if(ADM.tab==="duyuru"){
     body=duyuruHTML();
+  } else if(ADM.tab==="silinen"){
+    body=silinenHTML();
   } else if(ADM.tab==="dogru"){
     body=dogrulamaHTML();
   } else if(ADM.tab==="huni"||ADM.tab.startsWith("ist_")){
@@ -246,9 +257,16 @@ function openAdminRemote(){
     job.then(()=>KDB.setReport(id,st)).then(()=>{toast(msg);setTimeout(openAdminRemote,300)}).catch(e=>{b.disabled=false;toast("Olmadı: "+(e.message||e.code))})});
   const w=$("#admW");if(w){const add=()=>{const v=w.value.trim();if(!v)return;const l=[...bannedList()];if(!l.map(lowTR).includes(lowTR(v)))l.push(v);saveBanned(l).then(openAdminRemote)};$("#admWAdd").onclick=add;w.onkeydown=e=>{if(e.key==="Enter")add()};$("#admReset").onclick=()=>saveBanned([...DEFAULT_BANNED]).then(openAdminRemote)}
   const ms=$("#modSeed");if(ms)ms.onclick=()=>saveBanned([...new Set([...DEFAULT_BANNED,...(()=>{try{return JSON.parse(localStorage.getItem("arcana_banned")||"[]")}catch(e){return []}})()])]);
-  const ma=$("#modAdd");if(ma)ma.onclick=()=>{const n=lowTR($("#modN").value.trim());const u=(R.usersRaw||[]).find(x=>lowTR(x.n||"")===n);if(!u){toast("Bu takma adla kullanıcı yok");return}
-    const l=[...new Set([...(R.mods||[]),u.id])];KDB.setMods(l).then(()=>toast(`${u.n} artık moderatör`)).catch(e=>toast("Olmadı: "+(e.code||e.message)))};
-  el.querySelectorAll("[data-modx]").forEach(b=>b.onclick=()=>{const l=(R.mods||[]).filter(x=>x!==b.dataset.modx);KDB.setMods(l).then(()=>toast("Moderatörlükten çıkarıldı")).catch(e=>toast("Olmadı: "+(e.code||e.message)))});
+  const yetkiVer=rol=>{const n=lowTR(($("#modN")||{}).value?.trim()||"");if(!n)return;const u=(R.usersRaw||[]).find(x=>lowTR(x.n||"")===n);if(!u){toast("Bu takma adla kullanıcı yok");return}
+    if((R.owners||[]).includes(u.id)){toast("Site sahibinin yetkisi zaten tam");return}
+    const yon=(R.mods||[]).filter(x=>x!==u.id),mdr=(R.moderators||[]).filter(x=>x!==u.id);
+    if(rol==="y")yon.push(u.id);else mdr.push(u.id);
+    Promise.all([KDB.setMods(yon),KDB.setModerators(mdr)]).then(()=>toast(`${u.n} artık ${rol==="y"?"yönetici":"moderatör"}`)).catch(e=>toast("Olmadı: "+(e.code||e.message)))};
+  const ma=$("#modAdd");if(ma)ma.onclick=()=>yetkiVer("m");
+  const ya=$("#yonAdd");if(ya)ya.onclick=()=>yetkiVer("y");
+  el.querySelectorAll("[data-yetkix]").forEach(b=>b.onclick=()=>{const [rol,id]=b.dataset.yetkix.split(":");
+    const job=rol==="y"?KDB.setMods((R.mods||[]).filter(x=>x!==id)):KDB.setModerators((R.moderators||[]).filter(x=>x!==id));
+    b.disabled=true;job.then(()=>toast(rol==="y"?"Yöneticilikten çıkarıldı":"Moderatörlükten çıkarıldı")).catch(e=>{b.disabled=false;toast("Olmadı: "+(e.code||e.message))})});
   const ec=$("#errClr");if(ec)ec.onclick=async()=>{ec.disabled=true;for(const e of errs)await KDB.deleteError(e.id).catch(()=>{});toast("Hata kayıtları temizlendi")};
 }
 // ---- İstatistik: dönem seçimi (24 saat / 7 / 15 / 30 / 30+ gün) ve sekmeler (Özet, Kayıt hunisi, Reklam kaynakları, Şehirler, İlk adımlar, Gün gün) ----
@@ -358,7 +376,7 @@ function kaynakHTML(ist){
 
 // ---- Panel bölümleri: 5 ana grup, altında sekmeler. Moderatör sadece Şikâyetler, Destek ve Doğrulama'yı görür ----
 const ADM_GRUP=[
-  {k:"uyeler",n:"Üyeler",alt:[["uye","Liste"],["dogru","Doğrulama"],["mod","Moderatörler"]]},
+  {k:"uyeler",n:"Üyeler",alt:[["uye","Liste"],["silinen","Silinenler"],["dogru","Doğrulama"],["mod","Yetkiler"]]},
   {k:"guvenlik",n:"Güvenlik",alt:[["sikayet","Şikâyetler"],["kelime","Yasaklı kelimeler"]]},
   {k:"destek",n:"Destek",alt:[["destek","Yazışmalar"]]},
   {k:"iletisim",n:"İletişim",alt:[["duyuru","Gönder"],["oto","Otomatik"],["gecmis","Geçmiş"]]},
@@ -590,4 +608,22 @@ function hazirBagla(){
   const kaydet=l=>KDB.setHazirCevap(l).then(()=>{R.hazir=l;openAdminRemote()}).catch(e=>toast("Kaydedilemedi: "+(e.code||e.message)));
   document.querySelectorAll("[data-hzsil]").forEach(b=>b.onclick=()=>{const l=(R.hazir||[]).slice(),x=l[+b.dataset.hzsil];if(!x||!confirm(`"${x.b}" hazır cevabı silinsin mi?`))return;l.splice(+b.dataset.hzsil,1);kaydet(l)});
   const e=$("#hzEkle");if(e)e.onclick=()=>{const bb=$("#hzB").value.trim(),t=$("#hzT").value.trim();if(bb.length<2||t.length<3){toast("Kısa adı ve metni yaz");return}e.disabled=true;kaydet([...(R.hazir||[]),{b:bb.slice(0,30),t:t.slice(0,600)}])};
+}
+
+// ---- Silinen hesaplar: kim, ne zaman, kaç gün üye kalıp gitti (takma ad 30 gün sonra sunucuda anonimleşir) ----
+function silinenHTML(){
+  if(!R.silinen&&!R.silinenYuk){R.silinenYuk=true;KDB.silinenler().then(l=>{R.silinen=l||[];R.silinenYuk=false;if($("#adm.open")&&ADM.tab==="silinen")openAdminRemote()}).catch(e=>{R.silinenYuk=false;R.silinen=[];toast("Liste okunamadı: "+(e.code||e.message))})}
+  if(!R.silinen)return `<p class="muted" style="font-size:14px;padding:18px 4px">Yükleniyor…</p>`;
+  const l=R.silinen,gun=24*36e5,simdi=Date.now();
+  const say=n=>l.filter(x=>simdi-(x.ts||0)<n*gun).length;
+  const burc=k=>{const z=SIGNS.find(x=>x.k===k);return z?z.n:""};
+  const sure=g=>g==null?"bilinmiyor":g<1?"aynı gün":g+" gün";
+  const ozet=`<div class="au-chips ym-chips"><span class="c">Bugün <span>${l.filter(x=>(x.ts||0)>=dayStart()).length}</span></span><span class="c">7 gün <span>${say(7)}</span></span><span class="c">30 gün <span>${say(30)}</span></span><span class="c">Toplam <span>${l.length}</span></span></div>`;
+  const kisa=l.filter(x=>x.gun!=null).length?Math.round(l.filter(x=>x.gun!=null&&x.gun<1).length*100/l.filter(x=>x.gun!=null).length):0;
+  return `<p class="hint" style="margin:0 0 10px">Hesabını silen ya da yöneticinin sildiği üyeler. Gerçek ad ve e-posta tutulmaz; takma ad 30 gün sonra listeden kendiliğinden silinir.</p>${ozet}
+    ${l.length?`<p class="hint" style="margin:8px 0">Silenlerin %${kisa}'i aynı gün içinde gitmiş.</p>`:""}
+    ${l.length?l.map(x=>`<div class="adm-rep"><div class="adm-rh"><span class="adm-k">${x.kim==="yonetici"?"Yönetici sildi":"Kendisi sildi"}</span><b>${x.n?esc(x.n):"<i class=muted>anonim</i>"}</b><small>${relTime(x.ts)}</small></div>
+      <small class="adm-st">${[x.g,burc(x.s),"üyelik: "+sure(x.gun),x.uye?"katıldı: "+fmtDate(x.uye):"",x.son?"son görülme: "+relTime(x.son):""].filter(Boolean).map(esc).join(" · ")}</small></div>`).join("")
+      :`<p class="muted" style="font-size:14px;padding:18px 4px">Henüz silinen hesap yok. Bu liste bugünden itibaren dolmaya başlar; daha önce silinenler geri getirilemez.</p>`}
+    <button class="dice" onclick="R.silinen=null;openAdminRemote()" style="margin:10px auto 0;display:flex">Yenile</button>`;
 }

@@ -157,7 +157,8 @@ await t("Perde bildirimi bırakılabilir", () => {
 const { deleteField } = await import("firebase/firestore");
 await env.withSecurityRulesDisabled(async c => {
   const d = c.firestore();
-  await setDoc(doc(d, "config/mods"), { uids: ["umod"] });
+  await setDoc(doc(d, "config/mods"), { uids: ["umod"] });          // yönetici
+  await setDoc(doc(d, "config/moderators"), { uids: ["umdr"] });   // moderatör (11 Aralık 2026'dan beri ayrı rol)
   await setDoc(doc(d, "chats/ua_ub/messages/m1"), { uid: "ub", t: "kötü bir mesaj", ts: 1 });
   await setDoc(doc(d, "chats/ua_ub/messages/m2"), { uid: "ub", t: "", img: "https://x/y.jpg", ts: 2 });
   await setDoc(doc(d, "users/uban"), { n: "banli", g: "Erkek" });
@@ -199,10 +200,11 @@ const ekipYaz = (d, from, uid, staff, role, t = "Merhaba, şikâyetin hakkında 
 };
 await t("Kullanıcı ekip yazışmasını kendisi başlatamaz", () => ekipYaz(C, "uc", "uc", false), false);
 await t("Sıradan üye başkasına ekip olarak yazamaz", () => ekipYaz(C, "uc", "ub", true, "Moderatör"), false);
-// 8 Aralık 2026: moderatörler tam yönetici; ama moderatör listesi ve sahibin hesabı sadece sahipte
-await t("Moderatör artık yönetici olarak yazabilir", () => ekipYaz(MOD, "umod", "ub", true, "Yönetici"), true);
-await t("Moderatör, moderatör listesini değiştiremez", () => setDoc(doc(MOD, "config/mods"), { uids: ["umod", "uc"], updatedAt: 1 }), false);
-await t("Moderatör sahibin hesabını silemez", () => deleteDoc(doc(MOD, "users/uadmin")), false);
+// 11 Aralık 2026: config/mods = yönetici (sahiple aynı yetki), config/moderators = moderatör (sadece moderasyon)
+await t("Yönetici, Yönetici olarak yazabilir", () => ekipYaz(MOD, "umod", "ub", true, "Yönetici"), true);
+await t("Yönetici, moderatör listesini değiştirir", () => setDoc(doc(MOD, "config/moderators"), { uids: ["umdr"], updatedAt: 1 }), true);
+await t("Yönetici, yönetici listesini değiştirir", () => setDoc(doc(MOD, "config/mods"), { uids: ["umod"], updatedAt: 1 }), true);
+await t("Yönetici sahibin hesabını silemez", () => deleteDoc(doc(MOD, "users/uadmin")), false);
 await t("Moderatör kullanıcıya ekip mesajı atar", () => ekipYaz(MOD, "umod", "ub", true, "Moderatör"), true);
 await t("Yönetici kullanıcıya ekip mesajı atar", () => ekipYaz(ADM_, "uadmin", "uc", true, "Yönetici"), true);
 await t("Kullanıcı kendi ekip yazışmasını okur", () => getDocs(collection(B, "ekip/ub/m")), true);
@@ -213,6 +215,33 @@ await wait(1200);
 await t("Kullanıcı cevabını ekip mesajı gibi gösteremez", () => ekipYaz(B, "ub", "ub", true, "Moderatör"), false);
 await t("Ekip mesajı sonradan değiştirilemez", async () => { const l = await getDocs(collection(MOD, "ekip/ub/m")); return updateDoc(l.docs[0].ref, { t: "değişti" }); }, false);
 await t("Moderatör bütün yazışmaları listeler", () => getDocs(collection(MOD, "ekip")), true);
+// ---- Moderatör rolü (config/moderators): yayındaki moderatör gibi, gizli bilgi ve ayar yok ----
+{
+  const MDR = ctx("umdr");
+  await env.withSecurityRulesDisabled(async c => { const d = c.firestore();
+    await setDoc(doc(d, "chats/ua_ub/messages/m9"), { uid: "ub", t: "bildirilen", ts: 9 });
+    await setDoc(doc(d, "dogrulama/ub"), { path: "v/ub/a.jpg", poz: "el sallama", ts: 1, durum: "bekliyor" });
+    await setDoc(doc(d, "users/ub/private/info"), { ad: "Gizli", soyad: "Kisi" }, { merge: true }); });
+  let rep2; await env.withSecurityRulesDisabled(async c => { rep2 = await addDoc(collection(c.firestore(), "reports"), { by: "ua", key: "k:ub", reason: "Diğer", status: "bekliyor", ts: 1 }); });
+  await t("Moderatör şikâyetleri okur (moderatör rolü)", () => getDocs(collection(MDR, "reports")), true);
+  await t("Moderatör şikâyeti sonuçlandırır (moderatör rolü)", () => updateDoc(doc(MDR, "reports", rep2.id), { status: "kaldirildi", doneBy: "umdr", doneAt: serverTimestamp() }), true);
+  await t("Moderatör bildirilen mesajı siler (moderatör rolü)", () => updateDoc(doc(MDR, "chats/ua_ub/messages/m9"), modDel), true);
+  await t("Moderatör ban listesini görür (moderatör rolü)", () => getDocs(collection(MDR, "bans")), true);
+  await t("Moderatör ekibe Moderatör olarak yazar", () => ekipYaz(MDR, "umdr", "uc", true, "Moderatör"), true);
+  await t("Moderatör kendini Yönetici gibi gösteremez", () => ekipYaz(MDR, "umdr", "uc", true, "Yönetici"), false);
+  await t("Moderatör yönetici listesine dokunamaz", () => setDoc(doc(MDR, "config/mods"), { uids: ["umod", "umdr"], updatedAt: 1 }), false);
+  await t("Moderatör kendi listesine kimseyi ekleyemez", () => setDoc(doc(MDR, "config/moderators"), { uids: ["umdr", "uc"], updatedAt: 1 }), false);
+  await t("Moderatör gizli bilgileri (ad-soyad) okuyamaz", () => getDoc(doc(MDR, "users/ub/private/info")), false);
+  await t("Moderatör doğrulama selfie başvurusunu göremez", () => getDoc(doc(MDR, "dogrulama/ub")), false);
+  await t("Moderatör doğrulama rozeti veremez", () => updateDoc(doc(MDR, "users/ub"), { dg: true }), false);
+  await t("Moderatör hesap silemez", () => deleteDoc(doc(MDR, "users/uc")), false);
+  await t("Moderatör site ayarlarını değiştiremez", () => setDoc(doc(MDR, "config/genel"), { acilis: false, updatedAt: 1 }), false);
+  await t("Moderatör yasaklı kelime listesini değiştiremez", () => setDoc(doc(MDR, "config/moderation"), { re: "", words: [], updatedAt: 1 }), false);
+  await t("Moderatör hata kayıtlarını göremez", () => getDocs(collection(MDR, "errors")), false);
+  await t("Moderatör şikâyet silemez", () => deleteDoc(doc(MDR, "reports", rep2.id)), false);
+  await t("Sıradan üye moderatör listesine kendini ekleyemez", () => setDoc(doc(C, "config/moderators"), { uids: ["uc"], updatedAt: 1 }), false);
+}
+
 await t("Sıradan üye yazışma listesini göremez", () => getDocs(collection(A, "ekip")), false);
 await t("Kullanıcı okundu işaretler", () => updateDoc(doc(B, "ekip/ub"), { userUnread: false }), true);
 
