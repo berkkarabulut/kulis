@@ -126,3 +126,23 @@ async function sesGonder(c,blob,type,dur,url){
   catch(e){c.msgs=c.msgs.filter(x=>x!==tmp);drawChat();toast("Sesli mesaj gönderilemedi: "+(e.code||e.message))}
   finally{if(url)setTimeout(()=>URL.revokeObjectURL(url),5000)}
 }
+
+/* ---------- 3) Klavyeden yüz ifadesi → emoji (bilgisayarda WhatsApp gibi) ----------
+   ":D" ":)" ":(" ";)" gibi yazılınca, arkasından boşluk gelince ya da gönderirken emojiye döner.
+   Sadece kelime başında/boşluktan sonra çalışır: bağlantılar (http://) ve saat (10:30) bozulmaz. */
+const EMO_HARITA=[[":'(","😢"],[":-D","😄"],[":D","😄"],["xD","😆"],["XD","😆"],[":-)","🙂"],[":)","🙂"],[":-(","🙁"],[":(","🙁"],[";-)","😉"],[";)","😉"],
+  [":P","😛"],[":p","😛"],[":O","😮"],[":o","😮"],[":*","😘"],["<3","❤️"],[":|","😐"],["^^","😊"],["B)","😎"]];
+const EMO_RE=new RegExp("(^|\\s)("+EMO_HARITA.map(([k])=>k.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")).join("|")+")(?=\\s|$)","g");
+function emojiyeCevir(v,sonuTamam){
+  // sonuTamam=false iken metnin en sonundaki ifade (henüz yazılıyor olabilir: ":D" → ":DD") çevrilmez
+  return v.replace(EMO_RE,(m,on,k,i)=>{if(!sonuTamam&&i+m.length===v.length)return m;const e=EMO_HARITA.find(x=>x[0]===k);return on+(e?e[1]:k)})}
+function emojiKutusu(t,sonuTamam){
+  if(!t||typeof t.value!=="string")return;const v=t.value,y=emojiyeCevir(v,sonuTamam);if(y===v)return;
+  const imlecSondan=v.length-(t.selectionEnd??v.length);t.value=y;
+  try{const p=Math.max(0,y.length-imlecSondan);t.setSelectionRange(p,p)}catch(e){}
+  t.dispatchEvent(new Event("input",{bubbles:true}))}
+const emoKutu=el=>el&&(el.id==="mIn"||el.id==="mdT");
+addEventListener("input",e=>{if(emoKutu(e.target)&&e.inputType&&/insert/.test(e.inputType))emojiKutusu(e.target,false)},true);
+addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey&&emoKutu(e.target))emojiKutusu(e.target,true)},true);
+addEventListener("pointerdown",e=>{const b=e.target.closest&&e.target.closest("#mGo,#mdG");if(b)emojiKutusu($(b.id==="mGo"?"#mIn":"#mdT"),true)},true);
+addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("#mGo,#mdG");if(b)emojiKutusu($(b.id==="mGo"?"#mIn":"#mdT"),true)},true);
