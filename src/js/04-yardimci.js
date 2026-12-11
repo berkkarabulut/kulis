@@ -8,7 +8,7 @@ function closeSheet(){sheetGuard=null;$("#scrim").classList.remove("open")}
 function tryCloseSheet(){if(sheetGuard&&sheetGuard())return;closeSheet()}
 $("#scrim").addEventListener("click",e=>{if(e.target.id==="scrim")tryCloseSheet()});
 document.addEventListener("keydown",e=>{if(e.key!=="Escape")return;if(!$("#onb").hidden)return;if($("#chat").classList.contains("open"))closeChat();else tryCloseSheet()});
-function grow(t){t.style.height="auto";t.style.height=Math.min(t.scrollHeight,150)+"px"}
+function grow(t){if(!t.value){t.style.height="";return}t.style.height="auto";t.style.height=Math.min(t.scrollHeight,150)+"px"}
 function save(){try{localStorage.setItem("itiraf_me",JSON.stringify(state.me))}catch(e){}}
 const userOf=k=>k==="me"?state.me:U[k];
 function av(k,size=36,noZ){const u=userOf(k),ph=(k!=="me"&&u.realAv)||u.photo;return `<span class="av" style="width:${size}px;height:${size}px;background:${ph?"var(--yuzey2)":(/^#[0-9A-Fa-f]{6}$/.test(u.c||"")?u.c:"#7CC4FF")};font-size:${size*.42}px">${ph?`<img src="${esc(presetURI(ph))}" alt="">`:esc(u.n.charAt(0).toLocaleUpperCase("tr"))}${noZ?"":`<span class="z glyph">${Z[u.s].g}</span>`}</span>`}

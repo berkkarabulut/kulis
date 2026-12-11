@@ -1,0 +1,8 @@
+/* ============ KLAVYE AÇIKKEN SOHBET ============
+   Klavye açıkken alttaki ev çubuğu boşluğu (safe-area) yazı kutusundan kalkar, başlık ve yazı kutusu incelir:
+   aynı ekrana birkaç mesaj daha sığar. Klavye kapanınca her şey eski haline döner. */
+html.klavye-acik .chat .composer{padding-top:6px;padding-bottom:6px}
+html.klavye-acik .chat .chat-h{padding-top:6px;padding-bottom:6px}
+/* Sohbet arka plan süsü klavye açılıp kapanınca büyüyüp küçülmesin, yerinde dursun
+   (eskiden "cover" olduğu için mesaj alanı kısalınca resim yeniden ölçekleniyor, notlar zıplıyordu) */
+#chat.dz-var .msgs{background-size:max(100%,69vh) auto;background-size:max(100%,69lvh) auto;background-position:center top}

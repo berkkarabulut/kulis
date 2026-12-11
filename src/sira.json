@@ -24,7 +24,8 @@
     "22-tepkiler.css",
     "23-sohbet-ekleri.css",
     "24-mesaj-saati.css",
-    "25-mesaj-istekleri.css"
+    "25-mesaj-istekleri.css",
+    "26-klavye.css"
   ],
   "js": [
     "01-giris.js",
@@ -108,7 +109,8 @@
     "79-baglanti-yok.js",
     "80-alt-pencere-kaydir.js",
     "81-mesaj-saati.js",
-    "82-mesaj-istekleri.js"
+    "82-mesaj-istekleri.js",
+    "83-klavye-sabit.js"
   ],
   "gec": {
     "admin": [
