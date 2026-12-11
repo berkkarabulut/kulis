@@ -1,0 +1,10 @@
+/* Mesaj saati ve gün ayracı */
+.m .m-st{float:right;margin:7px -3px -4px 10px;font-size:11px;line-height:1;opacity:.62;font-variant-numeric:tabular-nums;white-space:nowrap;pointer-events:none;user-select:none;-webkit-user-select:none}
+.m.me .m-st{opacity:.7}
+.m .voice+.m-st{float:none;display:block;text-align:right;margin:4px 0 -2px}
+.m.media{position:relative}
+.m.media .m-st.ust{position:absolute;right:10px;bottom:10px;margin:0;float:none;padding:3px 7px;border-radius:99px;background:rgba(0,0,0,.5);color:#fff;opacity:1}
+.m .m-ed{font-variant-numeric:tabular-nums}
+.callmsg .m-st{margin-left:-3px;opacity:.85;font-variant-numeric:tabular-nums}
+.gun-ayrac{align-self:center;margin:8px 0 4px;pointer-events:none}
+.gun-ayrac span{display:inline-block;font-size:12px;font-weight:600;color:var(--soluk);background:var(--yuzey);padding:4px 11px;border-radius:99px;letter-spacing:.2px}
