@@ -23,7 +23,8 @@
     "21-gorsel-tur-duzeltmeleri.css",
     "22-tepkiler.css",
     "23-sohbet-ekleri.css",
-    "24-mesaj-saati.css"
+    "24-mesaj-saati.css",
+    "25-mesaj-istekleri.css"
   ],
   "js": [
     "01-giris.js",
@@ -106,7 +107,8 @@
     "78-perde-davet.js",
     "79-baglanti-yok.js",
     "80-alt-pencere-kaydir.js",
-    "81-mesaj-saati.js"
+    "81-mesaj-saati.js",
+    "82-mesaj-istekleri.js"
   ],
   "gec": {
     "admin": [

@@ -1,0 +1,38 @@
+/* Mesaj istekleri: Mesajlar sekmesindeki tuş ve istek ekranı */
+.istek-row{margin:4px 0 2px;padding:12px 10px;border:1px solid var(--cizgi);border-radius:18px;background:var(--yuzey)}
+.istek-row.var{border-color:rgba(var(--nar-rgb),.45)}
+.istek-row .t div{color:var(--soluk);font-size:13.5px}
+.istek-row.var .t div{color:var(--kagit)}
+.istek-ic{flex:none;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:var(--yuzey2);color:var(--soluk)}
+.istek-ic svg{width:22px;height:22px}
+.istek-row.var .istek-ic{background:none}
+.istek-avs{display:flex;align-items:center}
+.istek-avs .av{border:2px solid var(--yuzey);box-sizing:content-box}
+.istek-avs .av+.av{margin-left:-14px}
+.istek-row .meta,.istek-li .meta{display:flex;align-items:center;gap:8px;flex:none}
+.istek-say{min-width:22px;height:22px;padding:0 7px;border-radius:99px;background:var(--nar);color:var(--on-nar);font-size:12px;font-weight:800;display:inline-grid;place-items:center;font-variant-numeric:tabular-nums}
+.istek-ok{display:inline-flex;color:var(--soluk);transform:rotate(-90deg)}
+.istek-ok svg{width:18px;height:18px}
+.istek-bilgi{font-size:13.5px;margin:6px 0 10px;line-height:1.45}
+.istek-li .t div{color:var(--soluk);font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.istek-li .t b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.istek-burc{font-weight:500;font-size:12.5px}
+.istek-li .meta{flex-direction:column;align-items:flex-end;gap:6px}
+.istek-li .meta small{font-size:12px;font-variant-numeric:tabular-nums}
+.istek-bos{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;padding:26px 10px 18px}
+.istek-bos svg{width:34px;height:34px;color:var(--soluk);margin-bottom:4px}
+.istek-bos span{font-size:13.5px}
+.istek-ust{margin:-2px 0 6px}
+.istek-geri{display:inline-flex;align-items:center;gap:4px;min-height:44px;padding:0 6px 0 0;color:var(--soluk);font-size:14.5px;font-weight:600}
+.istek-geri svg{width:20px;height:20px}
+.istek-kim{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:8px 4px 12px;border-bottom:1px solid var(--cizgi)}
+.istek-kim .t{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.istek-kim .t b{font-size:17px}
+.istek-kim .t small{font-size:13px}
+.istek-origin{margin:12px auto 4px;display:block}
+.istek-msgs{flex:none;overflow:visible;padding:8px 2px 4px;max-height:none}
+.istek-not{font-size:13px;line-height:1.45;text-align:center;margin:12px 6px 12px}
+.istek-btn{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.istek-btn .btn{width:100%;min-height:48px}
+.istek-engel{display:block;margin:14px auto 2px;font-size:13.5px;color:var(--soluk);min-height:40px}
+.istek-row.var .istek-ic{width:auto;min-width:46px;border-radius:0}

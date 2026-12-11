@@ -23,7 +23,7 @@ function bildirimeGit(n){
   if(g.post){render();itirafiAc(g.post);return}
   if(g.soru||n.type==="soru"){state.tab="ben";render();if(typeof showSorular==="function")showSorular();return}
   if(n.type==="like"&&typeof showBegenenler==="function"){state.tab="ben";render();showBegenenler();return}
-  if(n.type==="req"){if(openIdx>=0)closeChat();state.tab="mesajlar";render();scrollTo(0,0);return}
+  if(n.type==="req"){if(openIdx>=0)closeChat();state.tab="mesajlar";render();scrollTo(0,0);if(typeof showIstekler==="function")showIstekler(n.u);return}
   if(g.confess){render();showConfess();return}
   if(g.tab){if(openIdx>=0)closeChat();state.tab=g.tab;if(g.tab==="kesfet"||g.kesfet)sw.mode="eslesme";render();scrollTo(0,0);return}
   if(g.kesfet){sw.mode="eslesme";state.tab="kesfet";render();return}

@@ -105,7 +105,7 @@ function remoteStartListeners(){
       if(c.last!=null&&(!o.msgs.length||(acikId!==c.id&&(c.lastAt||0)>((o.msgs[o.msgs.length-1]||{}).ts||0)&&o.msgs[o.msgs.length-1].t!==c.last)))o.msgs=[{me:c.lastBy===me,t:c.last,ts:c.lastAt}];
       o.unread=c.lastBy&&c.lastBy!==me&&(c.lastAt||0)>(seen[c.id]||0);
       if(c.match)sw.matched.add(other);
-      if(c.status==="wait"&&c.reqBy!==me)reqs.push({u:other,first:c.last||"",from:c.from,cid:c.id});else chats.push(o);
+      if(c.status==="wait"&&c.reqBy!==me)reqs.push({u:other,first:c.last||"",from:c.from,cid:c.id,ts:c.lastAt||0});else chats.push(o);
     });
     const openId=openIdx>=0&&state.chats[openIdx]?state.chats[openIdx].id:null;
     state.chats=chats;state.requests=reqs;
