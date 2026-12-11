@@ -102,9 +102,9 @@ kaydet("Mesaj Mert'e ulaştı", s >= 0, s >= 0 ? `${Date.now() - g0} ms` : "gelm
 s = await bekleKosul(b.p, () => !document.querySelector("#sdTy"), 4000);
 kaydet("Mesaj gidince \"yazıyor…\" hemen kalkıyor", s >= 0, s >= 0 ? `${Date.now() - g0} ms` : "kalmaya devam etti");
 
-// 5) görüldü
-s = await bekleKosul(a.p, () => !!document.querySelector("#sdSeen"), 8000);
-kaydet("Ayşe'nin ekranında \"Görüldü\" çıkıyor", s >= 0, s >= 0 ? `${s} ms` : "çıkmadı");
+// 5) görüldü: WhatsApp gibi mavi çift tik (Aralık 2026'dan beri "Görüldü" yazısı yok)
+s = await bekleKosul(a.p, () => { const m = [...document.querySelectorAll("#msgs .m.me")].reverse().find(e => /bugün çok yoruldum/.test(e.textContent)); return !!(m && m.querySelector(".tik.okundu")) }, 8000);
+kaydet("Ayşe'nin mesajında mavi ✓✓ (görüldü) çıkıyor", s >= 0, s >= 0 ? `${s} ms` : "çıkmadı");
 
 // 6) Mert cevap yazıyor
 await b.p.click("#mIn");
