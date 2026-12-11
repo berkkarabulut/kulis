@@ -16,7 +16,7 @@ function sohbetDurum(){
   // anlık kanal (yazmayı bırakınca hemen silinir) + eski sürümlerin sohbet kaydına yazdığı işaret
   const yaz=c.status==="open"&&((c.tyRt&&Date.now()-c.tyRt<30e3)||(c.ty&&Date.now()-c.ty<YAZIYOR_MS));
   let ty=$("#sdTy");
-  if(yaz&&!ty){ty=document.createElement("div");ty.id="sdTy";ty.className="typing";ty.setAttribute("aria-label",(U[c.u]?U[c.u].n:"Karşı taraf")+" yazıyor");ty.innerHTML="<i></i><i></i><i></i>";box.appendChild(ty);box.scrollTop=box.scrollHeight}
+  if(yaz&&!ty){ty=document.createElement("div");ty.id="sdTy";ty.className="typing";ty.setAttribute("aria-label",(U[c.u]?U[c.u].n:"Karşı taraf")+" yazıyor");ty.innerHTML="<i></i><i></i><i></i>";const dibe=box.scrollHeight-box.scrollTop-box.clientHeight<150;box.appendChild(ty);if(dibe)box.scrollTop=box.scrollHeight}// yukarıda eski mesaj okuyan aşağı çekilmesin
   else if(!yaz&&ty)ty.remove();
   // görüldü: son mesaj benimse ve karşı taraf ondan sonra sohbete baktıysa
   const old=$("#sdSeen");if(old)old.remove();
