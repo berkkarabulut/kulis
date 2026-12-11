@@ -28,7 +28,8 @@
     "26-klavye.css",
     "27-yonetim.css",
     "28-whatsapp.css",
-    "29-medya-onizleme.css"
+    "29-medya-onizleme.css",
+    "30-kulis-fm.css"
   ],
   "js": [
     "01-giris.js",
@@ -118,7 +119,8 @@
     "85-sohbet-listesi.js",
     "86-sohbet-ekrani.js",
     "87-medya-onizleme.js",
-    "88-begenen-gec.js"
+    "88-begenen-gec.js",
+    "89-kulis-fm-yakinda.js"
   ],
   "gec": {
     "admin": [

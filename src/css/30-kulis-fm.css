@@ -1,0 +1,20 @@
+/* ============ KULİS FM · YAKINDA ============ */
+.fm-serit{display:flex;align-items:center;gap:12px;margin:10px 0;padding:12px 10px 12px 14px;border-radius:18px;cursor:pointer;
+  background:linear-gradient(110deg,rgba(var(--nar-rgb),.18),rgba(var(--altin-rgb),.08));border:1px solid rgba(var(--nar-rgb),.32)}
+.fm-ik{width:42px;height:42px;flex:none;border-radius:50%;display:grid;place-items:center;background:var(--nar);color:var(--on-nar)}
+.fm-ik svg{width:22px;height:22px}
+.fm-m{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.25}
+.fm-m b{font-family:var(--display);font-style:italic;font-weight:500;font-size:19px}
+.fm-m small{font-size:12.5px;color:var(--soluk);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fm-rozet{align-self:flex-start;font-size:10.5px;font-weight:700;letter-spacing:.12em;color:var(--nar);margin-bottom:2px}
+.fm-x{width:34px;height:34px;flex:none;border-radius:50%;display:grid;place-items:center;color:var(--soluk)}
+.fm-x svg{width:16px;height:16px}
+.fm-p{display:flex;flex-direction:column;align-items:center;text-align:center;padding:6px 2px 4px}
+.fm-p-ik{width:68px;height:68px;border-radius:50%;display:grid;place-items:center;background:var(--nar);color:var(--on-nar);box-shadow:0 0 0 10px rgba(var(--nar-rgb),.14);margin:6px 0 14px}
+.fm-p-ik svg{width:34px;height:34px}
+.fm-p .fm-rozet{align-self:center}
+.fm-p h2{font-family:var(--display);font-style:italic;font-size:34px;margin:2px 0 6px}
+.fm-p-alt{color:var(--soluk);font-size:15px;line-height:1.5;max-width:340px}
+.fm-l{list-style:none;padding:0;margin:16px 0 18px;width:100%;display:grid;gap:8px;text-align:left}
+.fm-l li{background:var(--yuzey);border:1px solid var(--cizgi);border-radius:14px;padding:11px 14px;display:flex;flex-direction:column}
+.fm-l b{font-size:14.5px}.fm-l span{font-size:13px;color:var(--soluk)}
