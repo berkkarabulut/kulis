@@ -24,7 +24,8 @@ if(REMOTE){
   const ve0=vEsles;vEsles=function(){if(KDB.uid&&R.haftaUid!==KDB.uid){R.haftaUid=KDB.uid;R.hafta=new Set();
       KDB.kaydirdiklarim().then(s=>{if(R.haftaUid!==KDB.uid)return;R.hafta=s;if(document.querySelector("#deck")&&!sw.busy&&!document.querySelector(".swc.drag"))vEsles()}).catch(e=>console.warn("kaydirdiklarim",e&&e.code))}
     return ve0.apply(this,arguments)};
-  swipePool=function(){const tg=swTarget();return (R.mapped||[]).filter(p=>p.u!=="me"&&!sw.done.has(p.id)&&!(R.hafta&&R.hafta.has(p.id))&&!state.hidden.has("p:"+p.id)&&(p.anon?p.ag===tg:(U[p.uid]&&U[p.uid].g===tg&&!state.hidden.has("u:"+p.uid)))).map(p=>p.anon?{id:p.id,u:"anon",anon:true,cat:p.cat,t:p.t}:{id:p.id,u:p.uid,cat:p.cat,t:p.t})};
+  swipePool=function(){const tg=swTarget();const tanidik=new Set([...sw.matched,...(state.chats||[]).map(c=>c.u)]);// eşleştiğin ya da zaten sohbetin olan kişinin kartı bir daha çıkmaz
+  return (R.mapped||[]).filter(p=>p.u!=="me"&&(p.anon||!tanidik.has(p.uid))&&!sw.done.has(p.id)&&!(R.hafta&&R.hafta.has(p.id))&&!state.hidden.has("p:"+p.id)&&(p.anon?p.ag===tg:(U[p.uid]&&U[p.uid].g===tg&&!state.hidden.has("u:"+p.uid)))).map(p=>p.anon?{id:p.id,u:"anon",anon:true,cat:p.cat,t:p.t}:{id:p.id,u:p.uid,cat:p.cat,t:p.t})};
   // yorumlar canlı
   const showPost0=showPost;
   showPost=function(id){
