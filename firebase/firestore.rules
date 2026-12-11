@@ -123,7 +123,13 @@ service cloud.firestore {
         && request.resource.data.createdAt == request.time;
       // burç ve yaş aralığı sonradan değiştirilemez; cinsiyet sadece "Belirtmeyeyim"den bir kez seçilebilir
       allow update: if isMe(uid)
-        && changed().hasOnly(['n','c','bio','av','banner','lastSeen','g','ilgi','sarki'])
+        && changed().hasOnly(['n','c','bio','av','banner','lastSeen','g','ilgi','sarki','nA','nB'])
+        // takma ad 15 günde en fazla 2 kez değişir: nB = son değişiklik, nA = ondan önceki. Üçüncü değişiklik için nA 15 günden eski olmalı.
+        && (('n' in changed())
+              ? (request.resource.data.nB == request.time
+                 && request.resource.data.get('nA', null) == resource.data.get('nB', null)
+                 && (resource.data.get('nA', null) == null || resource.data.nA < request.time - duration.value(15, 'd')))
+              : (!('nA' in changed()) && !('nB' in changed())))
         // ilgi alanları: en fazla 5 kısa etiket; şarkı: "Sanatçı - Şarkı", en fazla 60 harf
         && (!('ilgi' in changed()) || (request.resource.data.ilgi is list && request.resource.data.ilgi.size() <= 5
               && (request.resource.data.ilgi.size() < 1 || request.resource.data.ilgi[0].matches('[a-z0-9]{2,16}'))

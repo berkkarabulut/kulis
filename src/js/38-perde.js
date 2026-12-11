@@ -163,7 +163,10 @@ function remoteSyncMe(){
   if(pre(cur.photo)!==pre(old.photo))f.av=pre(cur.photo);if(pre(cur.banner)!==pre(old.banner))f.banner=pre(cur.banner);
   if(cur.g!==old.g&&old.g==="Belirtmeyeyim")f.g=cur.g;
   R.syncedMe=JSON.stringify(cur);
-  if(Object.keys(f).length)KDB.updateProfile(f,old.n).catch(e=>toast("Profil kaydedilemedi: "+(e.code||e.message)));
+  if(Object.keys(f).length)KDB.updateProfile(f,old.n).catch(e=>{
+    // takma ad sınırı (15 günde 2) ya da alınmış ad: adı eski haline döndür
+    if(f.n&&e&&e.code==="permission-denied"){state.me.n=old.n;const sm=JSON.parse(R.syncedMe);sm.n=old.n;R.syncedMe=JSON.stringify(sm);render();toast("Takma ad değiştirilemedi: ya alınmış ya da 15 günde 2 değişiklik hakkını doldurdun.");return}
+    toast("Profil kaydedilemedi: "+(e.code||e.message))});
 }
 function remoteLoading(on){
   let el=$("#remLoad");

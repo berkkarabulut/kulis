@@ -548,6 +548,22 @@ await t("Şarkı kaydedilir", () => updateDoc(doc(A, "users/ua"), { sarki: "Seze
 await t("Çok uzun şarkı reddedilir", () => updateDoc(doc(A, "users/ua"), { sarki: "x".repeat(61) }), false);
 await t("Başkasının ilgi alanı değiştirilemez", () => updateDoc(doc(B, "users/ua"), { ilgi: ["film"] }), false);
 await t("Profil düzenleme hâlâ çalışır", () => updateDoc(doc(A, "users/ua"), { bio: "merhaba" }), true);
+// ---- Takma ad: 15 günde en fazla 2 değişiklik (11 Aralık 2026) ----
+{
+  await env.withSecurityRulesDisabled(async c => { await setDoc(doc(c.firestore(), "users/unk"), { n: "ilkad", g: "Kadın", createdAt: 1 }); });
+  const NK = ctx("unk");
+  const adDegis = async (n, sahteA) => { const d = (await getDoc(doc(NK, "users/unk"))).data(); return updateDoc(doc(NK, "users/unk"), { n, nA: sahteA !== undefined ? sahteA : (d.nB || null), nB: serverTimestamp() }); };
+  await t("Takma ad sayaçsız değiştirilemez", () => updateDoc(doc(NK, "users/unk"), { n: "sayacsiz" }), false);
+  await t("Takma ad 1. değişiklik", () => adDegis("ikinciad"), true);
+  await t("Sayaç geriye çekilemez (nA uydurma)", () => adDegis("hileli", null), false);
+  await t("Takma ad 2. değişiklik", () => adDegis("ucuncuad"), true);
+  await t("15 gün dolmadan 3. değişiklik reddedilir", () => adDegis("dorduncuad"), false);
+  await t("Takma ad değişmeden sayaç elle oynanamaz", () => updateDoc(doc(NK, "users/unk"), { nA: null, nB: null }), false);
+  await t("Ad değişmeden profil düzenlenir", () => updateDoc(doc(NK, "users/unk"), { bio: "selam" }), true);
+  await env.withSecurityRulesDisabled(async c => { await updateDoc(doc(c.firestore(), "users/unk"), { nA: Timestamp.fromMillis(Date.now() - 16 * 864e5) }); });
+  await t("Eski değişiklik 15 günü geçince yeni hak açılır", () => adDegis("besinciad"), true);
+}
+
 
 await env.cleanup();
 console.log(fail ? `\n${fail} senaryo TUTMADI, yükleme durduruldu.` : "\nTüm senaryolar tamam.");

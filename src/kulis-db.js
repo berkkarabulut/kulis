@@ -180,8 +180,16 @@ const KDB = {
     b.set(doc(db, "nicks", pub.n.toLocaleLowerCase("tr")), { uid });
     await b.commit();
   },
+  // takma ad değiştirme hakkı: 15 günde en fazla 2. {kalan, acilis(ms): bir sonraki hakkın açılacağı zaman}
+  async nickHak() {
+    const s = await getDoc(doc(db, "users", KDB.uid)), d = s.exists() ? s.data() : {};
+    const a = d.nA && d.nA.toMillis ? d.nA.toMillis() : 0, bb = d.nB && d.nB.toMillis ? d.nB.toMillis() : 0, P = 15 * 864e5, now = Date.now();
+    const sayi = [a, bb].filter(x => x && now - x < P).length;
+    return { kalan: 2 - sayi, acilis: sayi >= 2 ? a + P : (sayi === 1 ? (a && now - a < P ? a : bb) + P : 0), nB: d.nB || null };
+  },
   async updateProfile(fields, oldNick) {
     const uid = KDB.uid, b = writeBatch(db);
+    if (fields.n && oldNick && fields.n !== oldNick) { const s = await getDoc(doc(db, "users", uid)); fields = { ...fields, nA: (s.exists() && s.data().nB) || null, nB: serverTimestamp() }; }
     b.update(doc(db, "users", uid), fields);
     if (fields.n && oldNick && fields.n.toLocaleLowerCase("tr") !== oldNick.toLocaleLowerCase("tr")) {
       b.set(doc(db, "nicks", fields.n.toLocaleLowerCase("tr")), { uid });
