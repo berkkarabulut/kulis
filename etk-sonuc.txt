@@ -1,6 +1,25 @@
+[36m[1mi  functions:[22m[39m Beginning execution of "europe-west1-etkSohbet"
+[36m[1mi  functions:[22m[39m Finished "europe-west1-etkSohbet" in 242.417788ms
+[36m[1mi  functions:[22m[39m Beginning execution of "europe-west1-etkSohbet"
+[36m[1mi  functions:[22m[39m Finished "europe-west1-etkSohbet" in 10.294012ms
+[36m[1mi  functions:[22m[39m Beginning execution of "europe-west1-etkPerde"
+[36m[1mi  functions:[22m[39m Finished "europe-west1-etkPerde" in 212.6563ms
+[36m[1mi  functions:[22m[39m Beginning execution of "europe-west1-etkPerde"
+[36m[1mi  functions:[22m[39m Finished "europe-west1-etkPerde" in 9.0858ms
+[36m[1mi  functions:[22m[39m Beginning execution of "europe-west1-aramaBildirimi"
 ✅ Sayım başlamadan canlı sayaç yazmıyor — {}
+[36m[1mi  functions:[22m[39m Finished "europe-west1-aramaBildirimi" in 246.466884ms
+[36m[1mi  functions:[22m[39m Beginning execution of "europe-west1-aramaBildirimi"
+[36m[1mi  functions:[22m[39m Finished "europe-west1-aramaBildirimi" in 10.846328ms
+[36m[1mi  functions:[22m[39m Beginning execution of "europe-west1-aramaBildirimi"
+[36m[1mi  functions:[22m[39m Finished "europe-west1-aramaBildirimi" in 8.966609ms
+[36m[1mi  functions:[22m[39m Beginning execution of "europe-west1-mesajBildirimi"
+[36m[1mi  functions:[22m[39m Beginning execution of "europe-west1-etkGecmis"
+[36m[1mi  functions:[22m[39m Finished "europe-west1-etkGecmis" in 231.472662ms
 ✅ Normal üye geçmiş sayımını çalıştıramıyor — {"error":{"message":"yetki","status":"PERMISSION_DENIED"}}
-✅ Yönetici geçmiş sayımını çalıştırdı — {"result":{"basla":1797063467313,"gun":3,"okunan":{"sohbet":2,"perde":2,"arama":3,"mesaj":4}}}
+[36m[1mi  functions:[22m[39m Beginning execution of "europe-west1-etkGecmis"
+[36m[1mi  functions:[22m[39m Finished "europe-west1-etkGecmis" in 156.140906ms
+✅ Yönetici geçmiş sayımını çalıştırdı — {"result":{"basla":1797063615894,"gun":3,"okunan":{"sohbet":2,"perde":2,"arama":3,"mesaj":4}}}
 ✅ Dün: 3 mesaj (arama kaydı, moderatör ve sohbet dışı hariç) — {"g_mesaj":3,"g_ses":1,"g_vid":1,"g_istek":0,"g_mk":2,"g_esles":0,"g_sesOk":1,"g_perdeIstek":2,"g_vidOk":0,"g_perde":1}
 ✅ Dün: 2 mesajlaşan kişi
 ✅ Dün: 1 sesli başlatılan + 1 bağlanan
@@ -8,6 +27,8 @@
 ✅ Dün: 2 perde isteği, 1 açılan perde
 ✅ 3 gün önce: 1 mesaj, 1 görüntülü bağlanan — {"g_mesaj":1,"g_ses":0,"g_vid":1,"g_istek":0,"g_mk":1,"g_esles":0,"g_sesOk":0,"g_perdeIstek":0,"g_vidOk":1,"g_perde":0}
 ✅ Bugün: 1 eşleşme, 1 mesaj isteği (sohbetin açıldığı an) — {"g_mesaj":0,"g_ses":0,"g_vid":0,"g_istek":1,"g_mk":0,"g_esles":1,"g_sesOk":0,"g_perdeIstek":0,"g_vidOk":0,"g_perde":0}
+[36m[1mi  functions:[22m[39m Beginning execution of "europe-west1-etkGecmis"
+[36m[1mi  functions:[22m[39m Finished "europe-west1-etkGecmis" in 58.328845ms
 ✅ İkinci çağrı aynı sonucu yazıyor (çift sayım yok)
 ❌ Canlı: 1 eşleşme — {"g_mesaj":0,"g_ses":0,"g_vid":0,"g_istek":1,"g_mk":0,"g_esles":1,"g_sesOk":0,"g_perdeIstek":0,"g_vidOk":0,"g_perde":0}
 ❌ Canlı: 3 mesaj, 2 mesajlaşan kişi
@@ -16,4 +37,20 @@
 ✅ Geçmiş alanlar canlı sayımla bozulmadı
 ❌ Tekil kayıtta hesap kimliği yok (özet)
 SORUN: 5
+[36m[1mi  functions:[22m[39m Beginning execution of "europe-west1-mesajBildirimi"
+[36m[1mi  functions:[22m[39m Beginning execution of "europe-west1-mesajBildirimi"
+[36m[1mi  functions:[22m[39m Beginning execution of "europe-west1-mesajBildirimi"
+[36m[1mi  functions:[22m[39m Finished "europe-west1-mesajBildirimi" in 8.337599ms
+[36m[1mi  functions:[22m[39m Beginning execution of "europe-west1-mesajBildirimi"
+[36m[1mi  functions:[22m[39m Finished "europe-west1-mesajBildirimi" in 2.478163ms
+[36m[1mi  functions:[22m[39m Beginning execution of "europe-west1-mesajBildirimi"
+[36m[1mi [22m[39m Request to function failed: Error: socket hang up
+[36m[1mi  functions:[22m[39m Finished "europe-west1-mesajBildirimi" in 216.287141ms
+[36m[1mi  functions:[22m[39m Beginning execution of "europe-west1-etkSohbet"
+[36m[1mi  functions:[22m[39m Finished "europe-west1-etkSohbet" in 26.320156ms
+[36m[1mi  functions:[22m[39m Beginning execution of "europe-west1-mesajBildirimi"
+[36m[1mi [22m[39m Request to function failed: Error: socket hang up
+[36m[1mi [22m[39m Request to function failed: Error: socket hang up
+[36m[1mi [22m[39m Request to function failed: Error: socket hang up
+[1m[31mError:[39m[22m Script "[1mnode tests/sunucu/etkilesim-sayac.cjs[22m" exited with code 1
 durum: failure
