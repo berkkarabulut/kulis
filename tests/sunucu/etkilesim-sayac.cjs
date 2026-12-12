@@ -62,8 +62,9 @@ const gun=t=>new Date(t+3*36e5).toISOString().slice(0,10);
   await db.doc("calls/y1").update({status:"accept",answer:{type:"answer",sdp:"y"}});
   await db.doc("calls/y1").update({status:"end"});
   await db.doc("calls/y2").update({status:"miss"});
-  await bekle(12000);
-  const Y=await oku(now);
+  // emülatörde tetikleyiciler sırayla ve yavaş çalışır (bildirim fonksiyonları dışarı bağlanamayıp bekler): sonuç gelene kadar en çok 3 dakika bekle
+  let Y={};for(let i=0;i<90;i++){await bekle(2000);Y=await oku(now);if(Y.e_mesaj>=3&&Y.e_mk>=2&&Y.e_perde>=1&&Y.e_vidOk>=1&&Y.e_ses>=1&&Y.e_esles>=1&&Y.e_perdeIstek>=1)break}
+  await bekle(4000);Y=await oku(now);
   kontrol("Canlı: 1 eşleşme",Y.e_esles===1,JSON.stringify(Y));
   kontrol("Canlı: 3 mesaj, 2 mesajlaşan kişi",Y.e_mesaj===3&&Y.e_mk===2);
   kontrol("Canlı: 1 perde isteği, 1 açılan perde",Y.e_perdeIstek===1&&Y.e_perde===1);
