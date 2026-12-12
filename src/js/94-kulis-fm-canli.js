@@ -17,7 +17,7 @@ function fmSes(){
   if(FM.ses)return FM.ses;
   const a=new Audio();a.preload="none";a.setAttribute("playsinline","");
   let v=+LS("kulis_fm_ses",0.8);if(!(v>=0&&v<=1))v=0.8;a.volume=v;
-  a.addEventListener("playing",()=>{FM.caliyor=true;FM.yukleniyor=false;fmCiz()});
+  a.addEventListener("playing",()=>{FM.caliyor=true;FM.yukleniyor=false;fmCiz();fmKayit(true)});
   a.addEventListener("waiting",()=>{if(FM.caliyor){FM.yukleniyor=true;fmCiz()}});
   a.addEventListener("pause",()=>{if(FM.caliyor){FM.caliyor=false;FM.yukleniyor=false;fmCiz()}});
   a.addEventListener("error",()=>{if(!a.getAttribute("src"))return;const vardi=FM.caliyor||FM.yukleniyor;fmKes();if(vardi)toast("Kulis FM'e şu an ulaşılamadı, birazdan yeniden dene")});
@@ -32,7 +32,10 @@ function fmCal(){
     navigator.mediaSession.setActionHandler("play",fmCal);navigator.mediaSession.setActionHandler("pause",fmDurdur);navigator.mediaSession.setActionHandler("stop",fmDurdur)}}catch(e){}
   track("fm_dinle",{k:R.fm});
 }
-function fmKes(){const a=FM.ses;FM.caliyor=false;FM.yukleniyor=false;if(a){try{a.pause()}catch(e){}a.removeAttribute("src");try{a.load()}catch(e){}}
+// dinleyici sayısı için: dinlerken kayıt (yönetici panelinde "şu an X kişi dinliyor")
+let FM_KAYITLI=false;
+function fmKayit(on){if(on===FM_KAYITLI)return;FM_KAYITLI=on;try{if(REMOTE&&window.KDB&&KDB.fmDinliyor)KDB.fmDinliyor(on)}catch(e){}}
+function fmKes(){fmKayit(false);const a=FM.ses;FM.caliyor=false;FM.yukleniyor=false;if(a){try{a.pause()}catch(e){}a.removeAttribute("src");try{a.load()}catch(e){}}
   try{if("mediaSession" in navigator)navigator.mediaSession.playbackState="none"}catch(e){}fmCiz()}
 function fmDurdur(){fmKes()}
 function fmDegistir(){if(FM.caliyor||FM.yukleniyor)fmDurdur();else fmCal()}
@@ -59,8 +62,10 @@ function fmCanliPencere(){
     <p class="fm-p-alt">${esc(k.alt)}. Dinlerken Kulis'te gezebilirsin, başka uygulamaya geçsen de çalmaya devam eder.</p>
     <button class="btn wide fm-buyuk" id="fmBuyuk">${fmIkon()}<span>${fmEtiket()}</span></button>
     ${fmSesAyarlanir()?`<label class="fm-ses"><span aria-hidden="true">${IC_FM_SES0}</span><input type="range" id="fmSesCubuk" min="0" max="100" step="1" value="${Math.round(v*100)}" aria-label="Ses düzeyi"><span aria-hidden="true">${IC_FM_SES1}</span></label>`:`<p class="hint fm-ios">Sesi telefonunun yan tuşlarıyla açıp kısabilirsin.</p>`}
+    ${(typeof R!=="undefined"&&R.admin)?`<p class="fm-dinleyen" id="fmDinleyen" title="Sadece yöneticiler görür"><i></i><span>Dinleyenler sayılıyor…</span></p>`:""}
     <p class="fm-kaynak">Yayın: <a href="${k.site}" target="_blank" rel="noopener">${esc(k.ad)}</a></p></div>`);
   const b=$("#fmBuyuk");if(b)b.onclick=fmDegistir;
+  if(R.admin)fmDinleyenGuncelle();
   const s=$("#fmSesCubuk");if(s){const ayarla=()=>{const x=Math.max(0,Math.min(1,s.value/100));fmSes().volume=x;LSset("kulis_fm_ses",x);s.style.setProperty("--dolu",(x*100)+"%")};s.oninput=ayarla;s.style.setProperty("--dolu",(v*100)+"%")}
 }
 const IC_FM_SES0='<svg viewBox="0 0 24 24" width="20" height="20"><path d="M4 9.5v5h3.6l4.4 3.7V5.8L7.6 9.5z" fill="currentColor"/></svg>';
@@ -89,4 +94,18 @@ function fmAyarGeldi(fm){
   if(typeof fmSeritEkle==="function")fmSeritEkle();
   if($("#fmCp")&&$("#scrim").classList.contains("open")){if(fm)fmCanliPencere();else closeSheet()}// sadece pencere şu an açıksa
   fmCiz();
+}
+
+// ---------- yönetici: şu an kaç kişi dinliyor (pencere ya da panel açıkken 15 sn'de bir yenilenir) ----------
+let FM_DY_T=0;
+function fmDinleyenYaz(d){
+  const m=d?`Şu an <b>${d.kisi}</b> kişi dinliyor${d.cihaz>d.kisi?` <small>(${d.cihaz} cihaz)</small>`:""}`:"Dinleyen sayısı alınamadı";
+  document.querySelectorAll("#fmDinleyen span,#fmAdmDinleyen span").forEach(e=>e.innerHTML=m);
+}
+function fmDinleyenGuncelle(){
+  clearTimeout(FM_DY_T);
+  if(!$("#fmDinleyen")&&!document.querySelector("#fmAdmDinleyen"))return;// panel sekmesi sonradan yüklenen parçada
+  if(!(REMOTE&&window.KDB&&KDB.adminFmDinleyen)){fmDinleyenYaz(null);return}
+  KDB.adminFmDinleyen().then(fmDinleyenYaz).catch(()=>fmDinleyenYaz(null))
+    .finally(()=>{FM_DY_T=setTimeout(()=>{const acik=$("#scrim").classList.contains("open")&&$("#fmDinleyen");if(acik||$("#adm.open #fmAdmDinleyen"))fmDinleyenGuncelle()},15000)});
 }

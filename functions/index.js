@@ -463,6 +463,18 @@ exports.anonGeriBegen = onCallK("anonGeriBegen", { enforceAppCheck: false, maxIn
   return { cid };
 });
 // Yönetici paneli: kimin kaç anonim itirafı var (anonOwners istemciye kapalı; sadece sayı döner)
+// Kulis FM: şu an kaç kişi dinliyor (sadece yöneticiler). Üyeler fmDinle/{uid}/{cihaz} kaydını dinlerken tutar, bağlantı kopunca silinir.
+// 6 saatten eski kayıtlar (kapanmayı kaçırmış cihaz) sayılmaz. Kimin dinlediği değil, sadece sayı döner.
+exports.adminFmDinleyen = onCallK("adminFmDinleyen", { enforceAppCheck: false, maxInstances: 2 }, async (req) => {
+  const me = req.auth && req.auth.uid;
+  if (!me) throw new HttpsError("unauthenticated", "giris");
+  if (!(await rolesOf(me)).admin) throw new HttpsError("permission-denied", "yetki");
+  const { getDatabaseWithUrl } = require("firebase-admin/database");
+  const v = (await getDatabaseWithUrl(RTDB_URL).ref("fmDinle").get()).val() || {};
+  const sinir = Date.now() - 6 * 36e5; let kisi = 0, cihaz = 0;
+  Object.values(v).forEach(o => { const n = Object.values(o || {}).filter(ts => typeof ts === "number" && ts > sinir).length; if (n) { kisi++; cihaz += n; } });
+  return { kisi, cihaz, ts: Date.now() };
+});
 exports.adminAnonSayilari = onCallK("adminAnonSayilari", { enforceAppCheck: false, maxInstances: 3 }, async (req) => {
   const me = req.auth && req.auth.uid;
   if (!me) throw new HttpsError("unauthenticated", "giris");
