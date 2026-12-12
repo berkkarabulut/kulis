@@ -304,6 +304,8 @@ await t("Yönetici açılışı kapatır", () => setDoc(doc(YON, "config/genel")
 await t("Yönetici (sahip değil) açılış anahtarını değiştiremez", () => setDoc(doc(ctx("umod"), "config/genel"), { acilis: true, updatedAt: Date.now() }, { merge: true }), false);
 await t("Yönetici (sahip değil) herkes-görsün ayarını değiştiremez", () => setDoc(doc(ctx("umod"), "config/genel"), { herkesGorsun: true, updatedAt: Date.now() }, { merge: true }), false);
 await t("Yönetici (sahip değil) Kulis FM yayınını değiştirir", () => setDoc(doc(ctx("umod"), "config/genel"), { fm: "kendi", updatedAt: Date.now() }, { merge: true }), true);
+await t("Yönetici Kulis FM'de 4. kanalı (Karlı Yılbaşı videosu) açar", () => setDoc(doc(ctx("umod"), "config/genel"), { fm: "kar", updatedAt: Date.now() }, { merge: true }), true);
+await t("Listede olmayan FM kanalı yazılamaz", () => setDoc(doc(ctx("umod"), "config/genel"), { fm: "uydurma", updatedAt: Date.now() }, { merge: true }), false);
 await t("Yönetici FM'le birlikte açılışı gizlice değiştiremez", () => setDoc(doc(ctx("umod"), "config/genel"), { fm: "", acilis: true, updatedAt: Date.now() }, { merge: true }), false);
 await t("Sahip FM'i kapatır", () => setDoc(doc(YON, "config/genel"), { fm: "", updatedAt: Date.now() }, { merge: true }), true);
 await wait(1200);

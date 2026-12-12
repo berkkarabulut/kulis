@@ -491,7 +491,7 @@ exports.fmSohbetYaz = onCallK("fmSohbetYaz", { enforceAppCheck: false, maxInstan
   const rdb = fmRt();
   const [g, u, sus, mod] = await Promise.all([db.doc("config/genel").get(), db.doc(`users/${uid}`).get(), rdb.ref(`fmSustur/${uid}`).get(), db.doc("config/moderation").get()]);
   const fm = g.exists ? g.data().fm : "";
-  if (!["cfm", "tcs", "kendi"].includes(fm)) throw new HttpsError("failed-precondition", "kapali");
+  if (!["cfm", "tcs", "kendi", "kar"].includes(fm)) throw new HttpsError("failed-precondition", "kapali");
   if (!u.exists) throw new HttpsError("failed-precondition", "profil");
   const sv = sus.val();
   if (sv === true || (typeof sv === "number" && sv > Date.now())) throw new HttpsError("permission-denied", "susturuldu");

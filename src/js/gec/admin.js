@@ -969,6 +969,7 @@ function fmAdmHTML(){
       ${sec("kendi","Kulis FM Canlı (benim yayınım)","Bilgisayardaki mikrofon yayını: önce BUTT'ta yayını başlat")}
       ${sec("cfm","Christmas FM Classics","Eski usul Noel klasikleri, crooner'lar")}
       ${sec("tcs","The Christmas Station","Reklamsız Noel şarkıları, eski ve yeni karışık")}
+      ${sec("kar","Karlı Yılbaşı (YouTube videosu)","11 saatlik kar ve yılbaşı ambiyansı; görüntüsüyle çalar")}
       <button class="fm-adm-s kapat${!ak?" on":""}" data-fmsec="" aria-pressed="${!ak}"><span class="fm-adm-n"><b>Kapat</b><small>"Çok yakında" bandına geri dön</small></span><span class="fm-adm-d">${!ak?"Şu an böyle":"Kapat"}</span></button>
     </div>
     <p class="hint" style="margin-top:12px">Kendin dinlemek için Keşfet'teki banda dokun. Noel yayınları dışarıdaki radyolardan, "benim yayınım" senin bilgisayarından geliyor. Yayın kapalıysa ya da bilgisayar kapanırsa üyeye "şu an ulaşılamadı" yazar, site bozulmaz.</p>`;

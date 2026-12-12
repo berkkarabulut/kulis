@@ -138,3 +138,14 @@ body:has(#fmSerit) .fm-chip,body.fm-akis-gorunur .fm-chip{display:none}
 /* Android: geri tuşunda çıkış sorusu */
 .cikis-sor{text-align:center;padding:6px 2px 4px}.cikis-sor h2{font-size:19px;margin:4px 0 16px;padding:0 34px;line-height:1.3}
 .cikis-dug{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+/* 4. kanal: YouTube videosu (13 Aralık 2026). Pencerede büyük, kapanınca köşede küçük; hiç gizlenmez */
+.fm-yt-yer{position:relative;width:100%;aspect-ratio:16/9;margin:40px 0 12px;border-radius:16px;overflow:hidden;background:#0b0912 center/cover no-repeat;box-shadow:0 8px 24px rgba(0,0,0,.35)}
+.fm-yt-bekle{position:absolute;inset:0;display:grid;place-items:center;background:rgba(0,0,0,.35);color:#fff}.fm-yt-bekle svg{width:34px;height:34px}
+.fm-yt{position:fixed;display:none;z-index:22;right:12px;bottom:calc(146px + env(safe-area-inset-bottom));width:min(42vw,176px);aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#000;box-shadow:0 10px 28px rgba(0,0,0,.5);border:1px solid rgba(255,255,255,.14)}
+.fm-yt.gor{display:block}
+.fm-yt-ic,.fm-yt-ic iframe,#fmYtP{position:absolute;inset:0;width:100%!important;height:100%!important;border:0}
+.fm-yt-ac{position:absolute;inset:0;background:transparent;border:0;cursor:pointer}
+.fm-yt-x{position:absolute;top:4px;right:4px;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;border:0;background:rgba(0,0,0,.65);color:#fff;cursor:pointer;z-index:2}.fm-yt-x svg{width:13px;height:13px}
+.fm-yt.pen{z-index:51;right:auto;bottom:auto;aspect-ratio:auto;border-radius:16px;border:0;box-shadow:none}
+.fm-yt.pen .fm-yt-ac,.fm-yt.pen .fm-yt-x{display:none}
+@media (min-width:900px){.fm-yt{bottom:calc(150px + env(safe-area-inset-bottom));right:max(14px,calc(50vw - 440px))}}
