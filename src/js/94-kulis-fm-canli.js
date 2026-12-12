@@ -73,6 +73,7 @@ const IC_FM_SES0='<svg viewBox="0 0 24 24" width="20" height="20"><path d="M4 9.
 const IC_FM_SES1='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9.5v5h3.6l4.4 3.7V5.8L7.6 9.5z" fill="currentColor" stroke="none"/><path d="M15.5 9a4.5 4.5 0 0 1 0 6M18.3 6.4a8.2 8.2 0 0 1 0 11.2"/></svg>';
 // --- her yeri güncelle: bant, pencere, alt menü üstündeki küçük düğme ---
 function fmCiz(){try{
+  fmAkisHap();
   const bo=$("#fmBandOyn");if(bo){bo.innerHTML=fmIkon();bo.setAttribute("aria-label",fmEtiket())}
   const bs=$("#fmSerit");if(bs)bs.classList.toggle("calar",FM.caliyor);
   const b=$("#fmBuyuk");if(b)b.innerHTML=fmIkon()+"<span>"+fmEtiket()+"</span>";
@@ -110,3 +111,21 @@ function fmDinleyenGuncelle(){
   KDB.adminFmDinleyen().then(fmDinleyenYaz).catch(()=>fmDinleyenYaz(null))
     .finally(()=>{FM_DY_T=setTimeout(()=>{const acik=$("#scrim").classList.contains("open")&&$("#fmDinleyen");if(acik||$("#adm.open #fmAdmDinleyen"))fmDinleyenGuncelle()},15000)});
 }
+
+// ---------- Akış: "Popüler / Yeni / Haftanın" satırının sağında küçük Kulis FM hapı (yayın açıkken) ----------
+function fmAkisHap(){try{
+  const h=document.querySelector("#view .feed-head");let b=$("#fmAkis");
+  if(!h||!fmKanal()){if(b)b.remove();if(document.body.classList.contains("fm-akis-gorunur"))document.body.classList.remove("fm-akis-gorunur");return}
+  if(!b||b.parentNode!==h){if(b)b.remove();b=document.createElement("button");b.id="fmAkis";b.className="fm-akis";
+    b.onclick=e=>{e.stopPropagation();try{track("fm_akis_tik")}catch(er){}fmDegistir()};h.appendChild(b)}
+  const cal=FM.caliyor||FM.yukleniyor;b.classList.toggle("calar",cal);
+  b.setAttribute("aria-label",cal?"Kulis FM çalıyor. Durdurmak için dokun":"Kulis FM canlı. Dinlemek için dokun");
+  requestAnimationFrame(fmAkisGorunur);
+  b.innerHTML=`<i class="fm-akis-n" aria-hidden="true"></i><span class="fm-akis-y">Kulis FM</span>${FM.caliyor?FM_CUBUK(3):""}<span class="fm-akis-i">${fmIkon()}</span>`;
+}catch(e){}}
+{const vAkisFm=vAkis;vAkis=function(){vAkisFm();fmAkisHap();fmAkisGorunur()}}
+// hap ekrandayken alttaki yüzen küçük düğme gizlensin (aynı şey iki kere görünmesin)
+function fmAkisGorunur(){const b=$("#fmAkis");let g=false;if(b){const r=b.getBoundingClientRect();g=r.bottom>60&&r.top<innerHeight-120}if(document.body.classList.contains("fm-akis-gorunur")!==g)document.body.classList.toggle("fm-akis-gorunur",g)}
+{const r0=render;render=function(){r0.apply(this,arguments);try{fmAkisGorunur()}catch(e){}}}
+{let bekle=0;addEventListener("scroll",()=>{if(bekle)return;bekle=requestAnimationFrame(()=>{bekle=0;fmAkisGorunur()})},{passive:true,capture:true})}
+setTimeout(fmAkisHap,0);

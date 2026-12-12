@@ -59,7 +59,7 @@ body.fm-caliyor .fm-canli .fm-plak,body.fm-caliyor .fm-cp .fm-plak,body.fm-caliy
 .fm-chip-dur{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--nar);color:var(--on-nar);font-style:normal}
 .fm-chip-dur svg{width:16px;height:16px}
 body:has(.gip.acik) .fm-chip{bottom:calc(166px + env(safe-area-inset-bottom))}
-body:has(#fmSerit) .fm-chip{display:none}
+body:has(#fmSerit) .fm-chip,body.fm-akis-gorunur .fm-chip{display:none}
 /* yönetici paneli */
 .fm-adm-durum{display:flex;align-items:center;gap:8px;padding:11px 14px;border-radius:14px;background:var(--yuzey);border:1px solid var(--cizgi);font-size:14px;margin:4px 0 12px}
 .fm-adm-durum i{width:9px;height:9px;border-radius:50%;background:var(--soluk)}.fm-adm-durum.acik i{background:#FF6B6B;box-shadow:0 0 0 4px rgba(255,107,107,.2)}
@@ -85,3 +85,15 @@ body:has(#fmSerit) .fm-chip{display:none}
 .fm-dinleyen i{width:8px;height:8px;border-radius:50%;background:#FF6B6B;box-shadow:0 0 0 3px rgba(255,107,107,.2)}
 .fm-dinleyen small{color:var(--soluk)}
 .fm-adm-dy{justify-content:flex-start;margin:0 0 12px;padding:11px 14px;border-radius:14px;background:var(--yuzey);border:1px solid var(--cizgi)}
+
+/* Akış: sıralama satırındaki Kulis FM hapı */
+.feed-head .fm-akis{display:inline-flex;align-items:center;gap:6px;height:38px;padding:0 10px 0 11px;border-radius:12px;flex-shrink:0;white-space:nowrap;
+  background:rgba(var(--nar-rgb),.12);border:1px solid rgba(var(--nar-rgb),.38);color:var(--kagit);font-size:13px;font-weight:700;cursor:pointer}
+.feed-head .fm-akis:active{transform:scale(.97)}
+.feed-head .fm-akis.calar{background:rgba(var(--nar-rgb),.2)}
+.fm-akis-n{width:7px;height:7px;border-radius:50%;background:var(--nar);box-shadow:0 0 0 3px rgba(var(--nar-rgb),.22);animation:fmNabiz 2.4s ease-in-out infinite;flex-shrink:0}
+.fm-akis .fm-eq{height:12px}
+.fm-akis-i{display:inline-flex;width:22px;height:22px;border-radius:50%;align-items:center;justify-content:center;background:var(--nar);color:var(--on-nar)}
+.fm-akis-i svg{width:12px;height:12px}
+@media (max-width:374px){.fm-akis-y{display:none}.feed-head .fm-akis{padding:0 8px}}
+@media (prefers-reduced-motion:reduce){.fm-akis-n{animation:none}}
