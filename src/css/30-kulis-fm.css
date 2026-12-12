@@ -80,3 +80,8 @@ body:has(#fmSerit) .fm-chip{display:none}
   .fm-band.fm-canli .fm-b-m b{font-size:16px;margin:0}
   .fm-band.fm-canli .fm-b-oyn{width:34px;height:34px}.fm-band.fm-canli .fm-b-oyn svg{width:16px;height:16px}
 }
+/* yönetici: şu an kaç kişi dinliyor */
+.fm-dinleyen{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:14px;font-size:14px;color:var(--kagit)}
+.fm-dinleyen i{width:8px;height:8px;border-radius:50%;background:#FF6B6B;box-shadow:0 0 0 3px rgba(255,107,107,.2)}
+.fm-dinleyen small{color:var(--soluk)}
+.fm-adm-dy{justify-content:flex-start;margin:0 0 12px;padding:11px 14px;border-radius:14px;background:var(--yuzey);border:1px solid var(--cizgi)}

@@ -43,6 +43,14 @@
           }
         }
       }
+    },
+    "fmDinle": {
+      "$uid": {
+        "$oturum": {
+          ".write": "auth != null && auth.token.email_verified == true && auth.uid === $uid",
+          ".validate": "newData.isNumber() && newData.val() <= now + 5000 && $oturum.length <= 20"
+        }
+      }
     }
   }
 }

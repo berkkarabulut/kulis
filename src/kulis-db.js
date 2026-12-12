@@ -444,6 +444,17 @@ const KDB = {
       else { await m.onDisconnect(r).cancel().catch(() => {}); await m.remove(r); }
     } catch (e) {}
   },
+  // Kulis FM: şu an dinliyorum kaydı (cihaz başına). Sadece sunucu okur; yöneticiye kaç kişi dinlediğini adminFmDinleyen söyler.
+  async fmDinliyor(on) {
+    try {
+      const x = await rt(); if (!x) return; const { m, d } = x;
+      if (!KDB._fmId) KDB._fmId = Math.random().toString(36).slice(2, 12);
+      const r = m.ref(d, "fmDinle/" + KDB.uid + "/" + KDB._fmId);
+      if (on) { await m.onDisconnect(r).remove(); await m.set(r, m.serverTimestamp()); }
+      else { await m.onDisconnect(r).cancel().catch(() => {}); await m.remove(r); }
+    } catch (e) {}
+  },
+  adminFmDinleyen() { return callFn("adminFmDinleyen", {}).then(r => r.data || { kisi: 0 }); },
   async typingRt(cid, on) {
     try {
       const x = await rt(); if (!x) return; const { m, d } = x, r = m.ref(d, "yaz/" + cid + "/" + KDB.uid);

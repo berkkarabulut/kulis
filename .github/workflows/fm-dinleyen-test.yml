@@ -1,0 +1,23 @@
+name: Kulis FM dinleyici sayacı testi (emülatörde)
+# Dinleme kaydı kurallarını ve yöneticinin gördüğü sayıyı Firebase emülatörlerinde dener. Canlı veriye dokunmaz.
+on:
+  workflow_dispatch: {}
+  push:
+    paths: ["functions/index.js", "firebase/database.rules.json", "tests/sunucu/fm-dinleyen.cjs", ".github/workflows/fm-dinleyen-test.yml"]
+permissions: { contents: read }
+concurrency:
+  group: fm-dinleyen-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21 }
+      - run: npm install --prefix functions --no-audit --no-fund
+      - name: Senaryolar
+        run: npx -y firebase-tools@latest emulators:exec --only auth,firestore,database,functions --project kulis-1647d "node tests/sunucu/fm-dinleyen.cjs"

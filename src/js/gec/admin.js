@@ -935,6 +935,7 @@ function fmAdmHTML(){
   const ak=R.fm||"",sec=(id,ad,alt)=>`<button class="fm-adm-s${ak===id?" on":""}" data-fmsec="${id}" aria-pressed="${ak===id}"><span class="fm-adm-n"><b>${ad}</b><small>${alt}</small></span><span class="fm-adm-d">${ak===id?"Yayında":"Bunu çal"}</span></button>`;
   return `<p class="hint ym-ac">Bir yayın seçince Keşfet'teki "Çok yakında" bandı herkeste anında canlı Kulis FM'e döner. Üyeler Oynat'a basıp dinler, ses ayarlar. "Kapat"a basınca eski "Çok yakında" bandı geri gelir, dinleyenlerin sesi kesilir.</p>
     <div class="fm-adm-durum ${ak?"acik":""}"><i></i>${ak?"Şu an yayında: <b>"+esc((FM_KANAL[ak]||{}).ad||ak)+"</b>":"Kulis FM kapalı: üyeler \"Çok yakında\" bandını görüyor"}</div>
+    <p class="fm-dinleyen fm-adm-dy" id="fmAdmDinleyen"><i></i><span>Dinleyenler sayılıyor…</span></p>
     <div class="fm-adm-l">
       ${sec("cfm","Christmas FM Classics","Eski usul Noel klasikleri, crooner'lar")}
       ${sec("tcs","The Christmas Station","Reklamsız Noel şarkıları, eski ve yeni karışık")}
@@ -942,7 +943,7 @@ function fmAdmHTML(){
     </div>
     <p class="hint" style="margin-top:12px">Kendin dinlemek için Keşfet'teki banda dokun. Yayınlar dışarıdaki radyolardan geliyor, onlar kapanırsa üyeye "şu an ulaşılamadı" yazar, site bozulmaz.</p>`;
 }
-function fmAdmBagla(){document.querySelectorAll("[data-fmsec]").forEach(b=>{if(b.dataset.b)return;b.dataset.b=1;b.onclick=async()=>{
+function fmAdmBagla(){if(typeof fmDinleyenGuncelle==="function")fmDinleyenGuncelle();document.querySelectorAll("[data-fmsec]").forEach(b=>{if(b.dataset.b)return;b.dataset.b=1;b.onclick=async()=>{
   const yeni=b.dataset.fmsec;if(yeni===(R.fm||""))return;
   const ad=yeni?(FM_KANAL[yeni]||{}).ad:"";
   if(!confirm(yeni?`Kulis FM'de "${ad}" çalsın mı?\n\nKeşfet'teki bant herkeste anında canlı oynatıcıya döner.`:"Kulis FM kapansın mı?\n\nDinleyenlerin sesi kesilir, Keşfet'te yine \"Çok yakında\" bandı görünür."))return;
