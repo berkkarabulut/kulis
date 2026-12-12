@@ -63,7 +63,7 @@ function hkAc(gi,oi){
   document.body.appendChild(el);document.documentElement.classList.add("hk-acik");
   HKV={g,gi,oi,tm:0,bas:0,dur:false,kalan:0,video:null,sessiz:false};
   $("#hkX").onclick=()=>hkKapat();
-  $("#hkSes").onclick=e=>{e.stopPropagation();HKV.sessiz=!HKV.sessiz;if(HKV.video)HKV.video.muted=HKV.sessiz;hkSesIkon()};
+  $("#hkSes").onclick=e=>{e.stopPropagation();if(!HKV)return;HKV.sessiz=!HKV.sessiz;if(HKV.video)HKV.video.muted=HKV.sessiz;hkSesIkon()};
   // dokun: sağ ileri, sol geri; basılı tut: dur; aşağı kaydır: kapat
   // aşağı kaydırınca hikâye parmağı takip eder (yumuşakça küçülür, arka plan açılır); yeterince inince aşağı kayarak kapanır, yoksa yerine oturur
   let t0=0,y0=0,x0=0,uzun=false,bt=0,surukle=false,basili=false,sonDy=0;
@@ -97,7 +97,7 @@ function hkKapat(sessizce){
   if(!sessizce&&state.tab==="akis")hkSiraEkle();
 }
 function hkOge(){return HKV&&HKV.g[HKV.gi]&&HKV.g[HKV.gi].ogeler[HKV.oi]}
-function hkSesIkon(){const b=$("#hkSes");if(b)b.innerHTML=HKV.sessiz?HK_IC.sessiz:HK_IC.ses}
+function hkSesIkon(){const b=$("#hkSes");if(b&&HKV)b.innerHTML=HKV.sessiz?HK_IC.sessiz:HK_IC.ses}
 function zamanOnce(ts){if(!ts)return "";const m=Math.floor((Date.now()-ts)/60000);return m<1?"şimdi":m<60?m+" dk":Math.floor(m/60)+" sa"}
 function hkGoster(){
   const gr=HKV.g[HKV.gi],o=hkOge();if(!o){hkKapat();return}
@@ -112,8 +112,9 @@ function hkGoster(){
     const v=document.createElement("video");v.src=o.url;v.playsInline=true;v.setAttribute("playsinline","");v.preload="auto";v.muted=HKV.sessiz;if(o.kapak)v.poster=o.kapak;
     m.appendChild(v);HKV.video=v;hkSesIkon();
     v.onended=()=>hkIleri();
-    v.onerror=()=>{toast("Video açılamadı");setTimeout(hkIleri,800)};
-    const oynat=()=>v.play().catch(()=>{// tarayıcı sesli otomatik oynatmayı engellediyse sessiz dene
+    v.onerror=()=>{if(!HKV||HKV.video!==v)return;toast("Video açılamadı");setTimeout(hkIleri,800)};
+    // play() sözü geç düşebilir: hikâye o arada kapandıysa (HKV=null) ya da sıradakine geçildiyse dokunma
+    const oynat=()=>v.play().catch(()=>{if(!HKV||HKV.video!==v)return;// tarayıcı sesli otomatik oynatmayı engellediyse sessiz dene
       if(!v.muted){v.muted=true;HKV.sessiz=true;hkSesIkon();v.play().catch(()=>{})}});
     oynat();
     HKV.tm=setInterval(()=>{if(!HKV||!HKV.video)return;const d=v.duration||o.sure||10;const p=Math.min(100,(v.currentTime/d)*100);const b=$("#hkBar i:nth-child("+(HKV.oi+1)+") b");if(b)b.style.width=p+"%"},100);
