@@ -458,7 +458,7 @@ const KDB = {
   // Kulis FM canlı sohbet: son 50 mesajı canlı dinle (cb(liste)); yazma/silme/susturma sunucudan
   fmSohbetDinle(cb) {
     let off = null, dur = false;
-    rt().then(x => { if (!x || dur) return; const { m, d } = x;
+    rt().then(x => { if (dur) return; if (!x) { cb(null); return; } const { m, d } = x;
       off = m.onValue(m.query(m.ref(d, "fmSohbet"), m.orderByKey(), m.limitToLast(50)), s => { const l = []; s.forEach(c => { const v = c.val() || {}; l.push({ id: c.key, u: v.u, n: v.n, c: v.c, t: v.t, ts: v.ts }); }); cb(l); }, () => cb(null));
     }).catch(() => cb(null));
     return () => { dur = true; if (off) off(); };

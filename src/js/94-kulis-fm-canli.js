@@ -137,7 +137,9 @@ setTimeout(fmAkisHap,0);
 // 5 sn dolmadan ya da yasaklı kelimeyle yazılamaz. Son 50 mesaj görünür. Yöneticiler mesaj siler, kişiyi susturur, sohbeti temizler.
 const FMS={off:null,liste:[],asagida:true,bekle:false,demo:null};
 const fmsYonetici=()=>typeof R!=="undefined"&&(R.admin===true||R.isMod===true);
-const fmsBenim=()=>(REMOTE&&typeof KDB!=="undefined"&&KDB.uid)?KDB.uid:"ben";
+// beta (kulis-test) ve yerel demo: sunucu yok, sohbet bu cihazda örnek verilerle çalışır
+const fmsGercek=()=>REMOTE&&typeof KDB!=="undefined"&&!KDB.isTest&&!!KDB.fmSohbetDinle;
+const fmsBenim=()=>(fmsGercek()&&KDB.uid)?KDB.uid:"ben";
 function fmSohbetHTML(){
   const uye=!!state.me&&!(typeof MSF!=="undefined"&&MSF.on);
   return `<section class="fm-sohbet" aria-label="Kulis FM canlı sohbet">
@@ -151,12 +153,12 @@ function fmSohbetBagla(){
   fmSohbetKapat();const l=$("#fmsListe");if(!l)return;FMS.asagida=true;
   l.onscroll=()=>{FMS.asagida=l.scrollHeight-l.scrollTop-l.clientHeight<40};
   const gel=liste=>{if(!$("#fmsListe")){fmSohbetKapat();return}FMS.liste=liste;fmSohbetCiz()};
-  if(REMOTE&&typeof KDB!=="undefined"&&KDB.fmSohbetDinle)FMS.off=KDB.fmSohbetDinle(gel);
+  if(fmsGercek())FMS.off=KDB.fmSohbetDinle(gel);
   else{if(!FMS.demo)FMS.demo=[{id:"d1",u:"x1",n:"gecekusu",c:"#8EC5FF",t:"Bu şarkı ne güzelmiş ya 🎶",ts:Date.now()-120e3},{id:"d2",u:"x2",n:"yildizli",c:"#F7B9AA",t:"Herkese iyi akşamlar",ts:Date.now()-60e3}];
     FMS.off=(()=>{const iv=setInterval(()=>gel(FMS.demo.slice(-50)),400);gel(FMS.demo.slice(-50));return()=>clearInterval(iv)})()}
   const f=$("#fmsForm");if(f)f.onsubmit=e=>{e.preventDefault();fmSohbetGonder()};
   const tz=$("#fmsTemizle");if(tz)tz.onclick=async()=>{if(!confirm("Sohbetteki bütün mesajlar silinsin mi?"))return;
-    try{if(REMOTE)await KDB.fmSohbetSil({hepsi:true});else FMS.demo=[];toast("Sohbet temizlendi")}catch(er){toast("Temizlenemedi")}};
+    try{if(fmsGercek())await KDB.fmSohbetSil({hepsi:true});else FMS.demo=[];toast("Sohbet temizlendi")}catch(er){toast("Temizlenemedi")}};
 }
 function fmsSaat(ts){try{const d=new Date(ts);return String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0")}catch(e){return ""}}
 function fmSohbetCiz(){
@@ -174,13 +176,13 @@ async function fmSohbetGonder(){
   if(t.length>200){toast("Mesaj en fazla 200 harf olabilir");return}
   FMS.bekle=true;const btn=document.querySelector(".fm-s-gon");if(btn)btn.disabled=true;
   try{
-    if(REMOTE&&typeof KDB!=="undefined"&&KDB.fmSohbetYaz)await KDB.fmSohbetYaz(t);
+    if(fmsGercek())await KDB.fmSohbetYaz(t);
     else{const son=FMS.demo.filter(m=>m.u==="ben").pop();if(son&&Date.now()-son.ts<5000){const er=new Error("hiz");er.details="hiz";throw er}
       FMS.demo.push({id:"d"+Date.now(),u:"ben",n:(state.me&&state.me.n)||"ben",c:(state.me&&state.me.c)||"",t,ts:Date.now()})}
     g.value="";FMS.asagida=true;try{track("fm_sohbet_yaz")}catch(e){}
   }catch(e){const k=String((e&&(e.details||e.message))||"");
     toast(/hiz|resource-exhausted/.test(k)?"Biraz yavaş: 5 saniyede bir mesaj":/kapali/.test(k)?"Yayın kapalıyken sohbet de kapalı":/sustur/.test(k)?"Sohbette bir süre yazamazsın":/kelime/.test(k)?"Bu mesajda izin verilmeyen bir kelime var":/ban/.test(k)?"Hesabın kısıtlı":"Gönderilemedi, tekrar dene")}
-  finally{FMS.bekle=false;if(btn)setTimeout(()=>{btn.disabled=false},REMOTE?0:0)}
+  finally{FMS.bekle=false;if(btn)btn.disabled=false}
 }
 function fmsYonet(m){if(!m)return;
   const satir=document.querySelector(`.fm-s-m[data-id="${CSS.escape(m.id)}"]`);if(!satir)return;
@@ -191,7 +193,7 @@ function fmsYonet(m){if(!m)return;
     if(i==="kalici"&&!confirm(`${m.n} sohbette kalıcı susturulsun ve bütün mesajları silinsin mi?`))return;
     FMS.menu=null;
     try{
-      if(!REMOTE){FMS.demo=FMS.demo.filter(x=>i==="kalici"?x.u!==m.u:i==="sil"?x.id!==m.id:true);toast("Tamam");return}
+      if(!fmsGercek()){FMS.demo=FMS.demo.filter(x=>i==="kalici"?x.u!==m.u:i==="sil"?x.id!==m.id:true);toast("Tamam");return}
       if(i==="sil"){await KDB.fmSohbetSil({id:m.id});toast("Mesaj silindi")}
       else if(i==="kalici"){await KDB.fmSustur(m.u,525600);await KDB.fmSohbetSil({uid:m.u});toast(`${m.n} susturuldu, mesajları silindi`)}
       else{await KDB.fmSustur(m.u,+i);toast(`${m.n} ${i==="10"?"10 dakika":"24 saat"} yazamaz`)}
