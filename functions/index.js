@@ -1745,6 +1745,15 @@ exports.gorevDurum = onCallK("gorevDurum", { enforceAppCheck: false, maxInstance
     return { ...d, ...yeni, gunler: yeni.gunler || gunler };
   });
   if ((g.gunler || []).length >= 2) await davetAktif(uid).catch(e => logger.warn("davetAktif", { uid, err: String(e && e.message) }));
+  const sonuc = await gorevHesapla(uid, g);
+  if (sonuc.tamam && !g.tamam) await ref.set({ tamam: true, tamamTs: FV.serverTimestamp() }, { merge: true });
+  return sonuc;
+});
+
+// Bir üyenin görev durumunu hesaplar (yazmaz). g: users/{uid}/private/gorev verisi.
+// Hem üyenin kendi gorevDurum çağrısı hem yöneticinin Kurucu görevleri tablosu bunu kullanır.
+async function gorevHesapla(uid, g) {
+  g = g || {};
   const [u, push, posts, anon, davet, gizliFoto] = await Promise.all([
     db.doc(`users/${uid}`).get(),
     db.collection(`users/${uid}/push`).limit(1).get(),
@@ -1783,8 +1792,31 @@ exports.gorevDurum = onCallK("gorevDurum", { enforceAppCheck: false, maxInstance
     paylas: !!g.paylas || davetSay > 0
   };
   const tamam = Object.values(gorevler).every(Boolean);
-  if (tamam && !g.tamam) await ref.set({ tamam: true, tamamTs: FV.serverTimestamp() }, { merge: true });
   return { gorevler, profilEksik, gunSay: (g.gunler || []).length, itirafSeri: enUzun, tamam: tamam || !!g.tamam };
+}
+
+// ---------------- Yönetici: Kurucu görevleri tablosu ----------------
+// Sadece yönetici. Her üyenin 6 görevden kaçını bitirdiği, hangilerinin eksik olduğu ve Premium'u hak edip etmediği.
+// Sadece okur; üyenin kaydına bir şey yazmaz (gün sayımı üye siteyi açınca yapılır).
+exports.adminGorevDurum = onCallK("adminGorevDurum", { enforceAppCheck: false, timeoutSeconds: 180, memory: "512MiB", maxInstances: 2 }, async (req) => {
+  const me = req.auth && req.auth.uid;
+  if (!me) throw new HttpsError("unauthenticated", "giris");
+  if (!(await rolesOf(me)).admin) throw new HttpsError("permission-denied", "yetki");
+  const us = await db.collection("users").select("n").get();
+  const liste = [];
+  const docs = us.docs;
+  for (let i = 0; i < docs.length; i += 15) {
+    await Promise.all(docs.slice(i, i + 15).map(async u => {
+      try {
+        const gs = await db.doc(`users/${u.id}/private/gorev`).get(), g = gs.exists ? gs.data() : {};
+        const r = await gorevHesapla(u.id, g);
+        const gl = Array.isArray(g.gunler) ? g.gunler : [];
+        liste.push({ uid: u.id, n: u.data().n || "", gorevler: r.gorevler, profilEksik: r.profilEksik, gunSay: r.gunSay, itirafSeri: r.itirafSeri,
+          tamam: r.tamam, tamamTs: g.tamamTs && g.tamamTs.toMillis ? g.tamamTs.toMillis() : null, sonGun: gl.length ? gl[gl.length - 1] : null });
+      } catch (e) { logger.warn("adminGorevDurum", { uid: u.id, err: String(e && e.message) }); }
+    }));
+  }
+  return { liste, ts: Date.now() };
 });
 
 // ---------------- Yönetici: kimin telefon bildirimi açık ----------------

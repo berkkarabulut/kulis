@@ -1,0 +1,39 @@
+name: Kurucu görevleri testi (emülatörde)
+# Yönetici paneli > Üyeler > Kurucu görevleri: sunucu fonksiyonu (adminGorevDurum, gorevDurum) ve ekran, 3 boyutta.
+# Firebase emülatörlerinde; canlı veriye dokunmaz.
+on:
+  workflow_dispatch: {}
+  push:
+    branches-ignore: [main]
+    paths: ["functions/**", "src/js/gec/admin.js", "src/js/57-kurucu-gorev.js", "tests/sunucu/kurucu-gorev.cjs", "tests/site/kurucu-gorev-admin.mjs", ".github/workflows/kurucu-gorev-test.yml"]
+permissions: { contents: read }
+concurrency:
+  group: kurucu-gorev-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21 }
+      - name: Siteyi derle
+        run: |
+          npm i --no-save --no-audit --no-fund typescript@5.7.3
+          node build/derle.mjs --out dist
+      - name: Araçları kur
+        run: |
+          npm install --prefix functions --no-audit --no-fund
+          cd tests/site && npm i --no-save --no-audit --no-fund playwright@1.49.1 && npx playwright install --with-deps chromium
+      - name: Sunucu + ekran senaryoları
+        run: |
+          (cd dist && python3 -m http.server 8765 >/dev/null 2>&1 &)
+          sleep 1
+          npx -y firebase-tools@latest emulators:exec --only auth,firestore,functions --project kulis-1647d "node tests/sunucu/kurucu-gorev.cjs && node tests/site/kurucu-gorev-admin.mjs"
+        env: { EKRAN_DIR: /tmp/gv-ekran, EKRAN_LOG: "1" }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: kurucu-gorev-ekranlari, path: /tmp/gv-ekran }

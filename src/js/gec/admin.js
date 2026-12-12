@@ -171,6 +171,8 @@ function openAdminRemote(){
     body=gunlukHTML();
   } else if(ADM.tab==="hikaye"){
     body=hikayeAdmHTML();
+  } else if(ADM.tab==="gorev"){
+    body=gorevAdmHTML();
   } else if(ADM.tab==="silinen"){
     body=silinenHTML();
   } else if(ADM.tab==="dogru"){
@@ -419,7 +421,7 @@ function kaynakHTML(ist){
 // ---- Panel bölümleri: 5 ana grup, altında sekmeler. Moderatör sadece Şikâyetler, Destek ve Doğrulama'yı görür ----
 const ADM_GRUP=[
   {k:"dash",n:"Dashboard",alt:[["harcama","Harcamalar"],["servis","Servisler ve süreler"],["gunluk","Geliştirme günlüğü"],["istek","Geliştirme istekleri"]]},
-  {k:"uyeler",n:"Üyeler",alt:[["uye","Liste"],["silinen","Silinenler"],["dogru","Doğrulama"],["mod","Yetkiler"]]},
+  {k:"uyeler",n:"Üyeler",alt:[["uye","Liste"],["gorev","Kurucu görevleri"],["silinen","Silinenler"],["dogru","Doğrulama"],["mod","Yetkiler"]]},
   {k:"guvenlik",n:"Güvenlik",alt:[["sikayet","Şikâyetler"],["kelime","Yasaklı kelimeler"]]},
   {k:"destek",n:"Destek",alt:[["destek","Yazışmalar"]]},
   {k:"iletisim",n:"İletişim",alt:[["hikaye","Hikâyeler"],["duyuru","Gönder"],["oto","Otomatik"],["gecmis","Geçmiş"]]},
@@ -651,6 +653,49 @@ function hazirBagla(){
   const kaydet=l=>KDB.setHazirCevap(l).then(()=>{R.hazir=l;openAdminRemote()}).catch(e=>toast("Kaydedilemedi: "+(e.code||e.message)));
   document.querySelectorAll("[data-hzsil]").forEach(b=>b.onclick=()=>{const l=(R.hazir||[]).slice(),x=l[+b.dataset.hzsil];if(!x||!confirm(`"${x.b}" hazır cevabı silinsin mi?`))return;l.splice(+b.dataset.hzsil,1);kaydet(l)});
   const e=$("#hzEkle");if(e)e.onclick=()=>{const bb=$("#hzB").value.trim(),t=$("#hzT").value.trim();if(bb.length<2||t.length<3){toast("Kısa adı ve metni yaz");return}e.disabled=true;kaydet([...(R.hazir||[]),{b:bb.slice(0,30),t:t.slice(0,600)}])};
+}
+
+// ---- Üyeler > Kurucu görevleri: kim 6 görevi bitirip 1 ay Premium'u hak etti, kim yaklaştı, kimde ne eksik ----
+const GV_ADM=[["profil","Profil"],["anaEkran","Ana ekran"],["bildirim","Bildirim"],["itiraf","3 gün itiraf"],["gun","15 gün giriş"],["paylas","Paylaşım"]];
+function gorevAdmHTML(){
+  if(!R.gvAdm&&!R.gvAdmY&&KDB.adminGorevDurum){R.gvAdmY=true;KDB.adminGorevDurum().then(d=>{R.gvAdm=d||{liste:[]};R.gvAdmY=false;if($("#adm.open")&&ADM.tab==="gorev")openAdminRemote()}).catch(e=>{R.gvAdmY=false;R.gvAdm={liste:[],hata:1};toast("Liste okunamadı: "+(e.code||e.message))})}
+  if(!R.gvAdm)return `<p class="muted" style="font-size:14px;padding:18px 4px">Yükleniyor… Herkesin görevleri tek tek sayılıyor, biraz sürebilir.</p>`;
+  setTimeout(gorevAdmBagla,0);
+  const ekipMi=id=>(R.mods||[]).includes(id)||(R.moderators||[]).includes(id)||(R.owners||[]).includes(id);
+  const banMi=id=>!!(R.bans&&R.bans.has(id));
+  const say=x=>GV_ADM.filter(([k])=>x.gorevler&&x.gorevler[k]).length;
+  const l=(R.gvAdm.liste||[]).map(x=>Object.assign({},x,{say:say(x),ekip:ekipMi(x.uid),ban:banMi(x.uid)}));
+  const hak=l.filter(x=>x.tamam),yakin=l.filter(x=>!x.tamam&&x.say>=4),f=ADM.gvf||"hak";
+  let g=f==="hak"?hak:f==="yakin"?yakin:l;
+  const q=lowTR((ADM.gvq||"").trim());if(q)g=g.filter(x=>lowTR(x.n||"").includes(q));
+  g=[...g].sort((a,b)=>(b.tamam-a.tamam)||(a.tamam?(a.tamamTs||0)-(b.tamamTs||0):0)||(b.say-a.say)||(b.gunSay-a.gunSay)||String(a.n).localeCompare(String(b.n),"tr"));
+  const tarih=ts=>ts?new Date(ts).toLocaleDateString("tr-TR",{day:"numeric",month:"short"}):"";
+  const eksikNot=x=>{const n=[];const gv=x.gorevler||{};
+    if(!gv.profil&&x.profilEksik&&x.profilEksik.length)n.push("profilde eksik: "+x.profilEksik.map(k=>({gorsel:"görsel",kapak:"kapak",cumle:"cümle"})[k]||k).join(", "));
+    if(!gv.gun)n.push(`giriş ${Math.min(x.gunSay||0,15)}/15 gün`);
+    if(!gv.itiraf)n.push(`itiraf serisi ${Math.min(x.itirafSeri||0,3)}/3`);
+    return n.join(" · ")};
+  const satir=x=>`<div class="gva-s${x.tamam?" ok":""}">
+    <div class="gva-ust"><b>${esc(x.n||"?")}${x.ekip?` <em class="gva-e">ekip</em>`:""}${x.ban?` <span class="adm-ban">Banlı</span>`:""}</b>
+      <span class="gva-n${x.tamam?" ok":""}">${x.tamam?"Hak etti"+(x.tamamTs?" · "+tarih(x.tamamTs):""):x.say+"/6"}</span></div>
+    <div class="gva-cub" aria-hidden="true"><i style="width:${Math.round(x.say*100/6)}%"></i></div>
+    <div class="gva-g">${GV_ADM.map(([k,ad])=>{const ok=!!(x.gorevler&&x.gorevler[k]);return `<span class="${ok?"ok":""}">${ok?"✓ ":""}${ad}<span class="sr-only">${ok?" tamam":" eksik"}</span></span>`}).join("")}</div>
+    ${!x.tamam&&eksikNot(x)?`<small class="gva-not">${esc(eksikNot(x))}</small>`:""}
+    ${x.sonGun?`<small class="gva-not">Son giriş günü: ${tarih(Date.parse(x.sonGun+"T12:00:00Z"))}</small>`:""}</div>`;
+  return `<p class="hint ym-ac">Altı görevi bitiren üye, Premium satışı başlayınca 1 ay Premium alacak. Liste sunucudan canlı sayılır. "Ekip" yazanlar yönetici/moderatördür, banlılar Premium almamalı.</p>
+    <div class="ym-kpi ym-3"><div class="ym-k"><small>Premium hak etti</small><b style="color:#22B07D">${hak.length}</b></div><div class="ym-k"><small>Yaklaşan (4–5/6)</small><b>${yakin.length}</b></div><div class="ym-k"><small>Toplam üye</small><b>${l.length}</b></div></div>
+    <input class="city-search" id="gvaQ" placeholder="Takma adla ara" value="${esc(ADM.gvq||"")}" autocomplete="off" style="margin:10px 0 8px">
+    <div class="au-chips ym-chips">${[["hak","Hak edenler",hak.length],["yakin","Yaklaşanlar",yakin.length],["hepsi","Hepsi",l.length]].map(([k,n,c])=>`<button class="c" data-gvaf="${k}" aria-pressed="${f===k}">${n} <span>${c}</span></button>`).join("")}</div>
+    ${g.length?g.map(satir).join(""):`<p class="muted" style="font-size:14px;padding:18px 4px">${f==="hak"?"Henüz 6 görevin hepsini bitiren yok.":f==="yakin"?"4 ya da 5 görevi biten üye yok.":"Bu aramada üye yok."}</p>`}
+    <div class="adm-iki" style="margin-top:12px">${hak.length?`<button class="btn line" id="gvaKop">Hak edenlerin adlarını kopyala</button>`:""}<button class="btn line" id="gvaYen">Yenile</button></div>
+    ${R.gvAdm.ts?`<p class="hint" style="margin:8px 2px 0">Son sayım: ${new Date(R.gvAdm.ts).toLocaleTimeString("tr-TR",{hour:"2-digit",minute:"2-digit"})}</p>`:""}`;
+}
+function gorevAdmBagla(){
+  document.querySelectorAll("[data-gvaf]").forEach(b=>b.onclick=()=>{ADM.gvf=b.dataset.gvaf;openAdminRemote()});
+  const q=$("#gvaQ");if(q)q.oninput=()=>{ADM.gvq=q.value;const p=q.selectionStart;openAdminRemote();const q2=$("#gvaQ");if(q2){q2.focus();try{q2.setSelectionRange(p,p)}catch(e){}}};
+  const y=$("#gvaYen");if(y)y.onclick=()=>{R.gvAdm=null;openAdminRemote()};
+  const k=$("#gvaKop");if(k)k.onclick=()=>{const ad=(R.gvAdm.liste||[]).filter(x=>x.tamam).map(x=>x.n).join("\n");
+    (navigator.clipboard?navigator.clipboard.writeText(ad):Promise.reject()).then(()=>toast("Adlar kopyalandı")).catch(()=>toast("Kopyalanamadı"))};
 }
 
 // ---- Silinen hesaplar: kim, ne zaman, kaç gün üye kalıp gitti (takma ad 30 gün sonra sunucuda anonimleşir) ----

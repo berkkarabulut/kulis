@@ -130,3 +130,17 @@ button.ym-sat:active{opacity:.7}
 .hn-tab.ym-etk th{font-size:11.5px}
 .hn-tab.ym-etk td small{display:block;font-size:11px}
 @media(max-width:370px){.hn-tab.ym-etk th,.hn-tab.ym-etk td{padding:7px 2px}.hn-tab.ym-etk{font-size:12px}}
+/* Üyeler > Kurucu görevleri */
+.gva-s{border:1px solid var(--cizgi);border-radius:14px;padding:12px 14px;margin-bottom:8px;background:var(--kart,transparent)}
+.gva-s.ok{border-color:rgba(34,176,125,.55)}
+.gva-ust{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.gva-ust b{font-size:15px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gva-e{font-style:normal;font-size:11px;font-weight:600;padding:1px 6px;border-radius:6px;background:rgba(128,128,128,.16);margin-left:4px}
+.gva-n{flex:none;font-size:13px;font-weight:700;color:var(--soluk)}
+.gva-n.ok{color:#22B07D}
+.gva-cub{height:5px;border-radius:3px;background:var(--cizgi);margin:8px 0;overflow:hidden}
+.gva-cub i{display:block;height:100%;background:#22B07D;border-radius:3px}
+.gva-g{display:flex;flex-wrap:wrap;gap:5px}
+.gva-g>span{font-size:12px;padding:3px 8px;border-radius:999px;border:1px solid var(--cizgi);color:var(--soluk)}
+.gva-g>span.ok{color:#22B07D;border-color:rgba(34,176,125,.45);background:rgba(34,176,125,.08)}
+.gva-not{display:block;margin-top:6px;font-size:12px;color:var(--soluk)}

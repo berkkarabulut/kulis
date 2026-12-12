@@ -713,6 +713,7 @@ const KDB = {
 
   adminAppCheck(zorla) { return callFn("adminAppCheck", typeof zorla === "boolean" ? { zorla } : {}).then(r => r.data); },
   adminBildirimDurum() { return callFn("adminBildirimDurum", {}).then(r => r.data && r.data.durum); },
+  adminGorevDurum() { return callFn("adminGorevDurum", {}).then(r => r.data || { liste: [] }); },
   gorevDurum(bildir) { if (IS_TEST || EMU0) return Promise.reject(new Error("test")); return callFn("gorevDurum", bildir ? { bildir } : {}).then(r => r.data); },
   // ---------- Açılış dönemi (config/genel.acilis): açıkken herkes Kulis Tam ----------
   listenGenel(cb) {
