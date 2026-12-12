@@ -8,7 +8,7 @@
    Görülme: kişi bir hikâyeyi ilk açtığında hikayeGor/{id}/k/{uid} kaydı bir kez yazılır (sadece yönetici okur).
    Görülenler bu cihazda da tutulur (kulis_hk_gor): halka mercandan griye döner. */
 const HK_NASIL=[
-  {id:"kulis_fm",tur:"video",url:"icons/hikaye/kulis_fm.mp4",kapak:"icons/hikaye/kulis_fm.jpg",metin:"",ad:"Kulis FM"},
+  {id:"kulis_fm_noel",tur:"video",url:"icons/hikaye/kulis_fm_noel.mp4",kapak:"icons/hikaye/kulis_fm_noel.jpg",metin:"",ad:"Kulis FM"},// 12 Aralık: Noel gecesi canlı yayın hikâyesi (yeni kimlik: herkese yeniden "yeni" görünür)
   {id:"nasil_ana_ekran",tur:"video",url:"icons/hikaye/ana_ekran.mp4",kapak:"icons/hikaye/ana_ekran.jpg",metin:"",ad:"Ana ekran"},
   {id:"nasil_bildirim",tur:"video",url:"icons/hikaye/bildirim.mp4",kapak:"icons/hikaye/bildirim.jpg",metin:"",ad:"Bildirim"},
   {id:"nasil_profil",tur:"video",url:"icons/hikaye/profil.mp4",kapak:"icons/hikaye/profil.jpg",metin:"",ad:"Profil"},

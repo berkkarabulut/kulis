@@ -728,7 +728,7 @@ function hikayeAdmHTML(){
     <span class="hk-adm-b"><b>${sabit?esc(h.ad):(h.tur==="video"?"Video":"Fotoğraf")+(h.metin?" · "+esc(h.metin):"")}</b><small>${sabit?"Kalıcı":kalan(h.bitis)}</small>
     <button class="hk-adm-g" data-hkgor="${esc(h.id)}">👁 ${say[h.id]==null?"…":say[h.id]+" kişi gördü"}</button></span>
     ${sabit?"":`<button class="btn line sm" data-hksil="${esc(h.id)}">Sil</button>`}</div>`;
-  const ADLAR={kulis_fm:"Kulis FM · Çok yakında",nasil_ana_ekran:"Ana ekrana ekle",nasil_bildirim:"Bildirimleri aç",nasil_profil:"Profili düzenle",nasil_eslesme:"Eşleşme nasıl olur"};
+  const ADLAR={kulis_fm:"Kulis FM · Çok yakında (eski)",kulis_fm_noel:"Kulis FM · Noel gecesi canlı",nasil_ana_ekran:"Ana ekrana ekle",nasil_bildirim:"Bildirimleri aç",nasil_profil:"Profili düzenle",nasil_eslesme:"Eşleşme nasıl olur"};
   const aktif=(typeof HK_LISTE!=="undefined"?HK_LISTE:[]).filter(h=>h.bitis>simdi);
   return `<p class="hint ym-ac">Buradan attığın foto/video Akış'ın en üstünde "Kulis" çemberinde 24 saat görünür, sonra kendiliğinden silinir. Video en fazla 60 saniye ve 40 MB. Kimin gördüğünü sadece yöneticiler görür.</p>
     <button class="btn" id="hkAdmEkle" style="width:100%;margin:4px 0 16px">+ Yeni hikâye ekle</button>
