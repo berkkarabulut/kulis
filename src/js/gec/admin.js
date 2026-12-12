@@ -846,21 +846,5 @@ function harcamaForm(h){
   setTimeout(()=>{const k=$("#hrKalem");if(k&&!h.id)k.focus()},50);
 }
 
-// Bugüne kadar bilinen harcamalar (12 Aralık 2026, konuşmalardan derlendi). Liste tamamen boşsa bir kez yazılır;
-// sabit kimlikli olduğu için iki yönetici aynı anda açsa da çift kayıt olmaz. Tahmini olanlar etikete sahip, kesini panelden düzeltilir.
-function harcamaTohum(){
-  if(R.hrTohum||!window.KDB||!KDB.harcamaKaydet)return;R.hrTohum=true;
-  try{if(localStorage.getItem("kulis_hr_tohum"))return}catch(e){}
-  const L=[
-    ["t01","2026-11-22","Alan adları: kulistr.com, kulistr.org, kulistr.online","alanadi",1021,20,"USD","Hostinger, toplam 20 $. TL karşılığı o günkü kura göre tahmini",true],
-    ["t02","2026-11-23","Google Play geliştirici hesabı","magaza",1276,25,"USD","Tek sefer, süresi yok. TL karşılığı kura göre tahmini",true],
-    ["t03","2026-12-03","Testers Community Starter kredisi","test",499,null,null,"Play kapalı testi için test kullanıcıları",false],
-    ["t04","2026-12-04","Instagram reklamı: Kulis Radyosu","reklam",206,null,null,"Hedef site ziyareti · 172 kişi siteye geldi",false],
-    ["t05","2026-12-07","Instagram reklamı: Eşleşme Bölüm 1","reklam",216,null,null,"Hedef profil ziyareti · 6.581 izlenme",false],
-    ["t06","2026-12-08","Instagram reklamı: Eşleşme Bölüm 2","reklam",978,null,null,"815 ₺ + %20 KDV · 425 kişi siteye geldi",true],
-    ["t07","2026-12-09","Instagram reklamı: Herkesin bir vitrini var (1 dk reel)","reklam",1500,null,null,"2 günlük, 1.500 ₺ bütçe · sadece kadınlar",true],
-    ["t08","2026-12-10","Instagram reklamları: Eşleşme Bölüm 1, 2, 3 (3 ayrı reklam)","reklam",1202.4,null,null,"3 × 334 ₺ + %20 KDV, 1 gün",true],
-    ["t09","2026-12-11","Instagram reklamları: 4 Eşleşme videosu","reklam",1430.4,null,null,"4 × 149 ₺/gün × 2 gün + %20 KDV · kadın ve erkek",true]];
-  Promise.all(L.map(([id,tarih,kalem,kat,tl,orj,dvz,not,tahmini])=>KDB.harcamaKaydet(id,{tarih,kalem,kat,tl,orj,dvz:dvz||"TRY",not,tahmini})))
-    .then(()=>{try{localStorage.setItem("kulis_hr_tohum","1")}catch(e){}}).catch(e=>{R.hrTohum=false;console.warn("hr tohum",e)});
-}
+// İlk harcama listesi veritabanına yazıldı (12 Aralık 2026); tutarlar artık sadece yöneticilerin gördüğü veritabanında.
+function harcamaTohum(){}
