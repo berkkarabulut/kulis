@@ -18,7 +18,7 @@
 .fm-eq i{width:3px;height:100%;border-radius:2px;background:var(--nar);transform-origin:bottom;animation:fmEq 1.1s ease-in-out infinite alternate}
 @keyframes fmEq{0%{transform:scaleY(.25)}100%{transform:scaleY(1)}}
 /* band varken kaydırma kartı biraz kısalır: düğmeler alt menünün altına kaçmasın */
-.fm-var .deck{height:370px}
+.fm-var .deck{height:370px} /* ilk çizim için; 93-esles-boy.js ekrana göre ayarlar */
 /* tanıtım penceresi */
 .fm-p{display:flex;flex-direction:column;align-items:center;text-align:center;padding:4px 2px 2px}
 .fm-p-sahne{position:relative;width:100%;height:150px;display:grid;place-items:center;margin:2px 0 10px;border-radius:20px;overflow:hidden;

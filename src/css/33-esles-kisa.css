@@ -1,0 +1,31 @@
+/* ============ EŞLEŞ: KISA EKRANLAR (12 Aralık 2026) ============
+   En sonda yüklenir ki FM bandı ve kart kurallarını ezsin. Kart boyunu 93-esles-boy.js ayarlar. */
+/* kısa ekranlar (küçük Android, iPhone SE): üstteki şeritler ve kart sıkışır, düğmeler alt menünün üstünde kalsın (12 Aralık 2026) */
+@media (max-height:820px) and (max-width:899px){
+  .ks-head{margin-bottom:6px}
+  .fm-band{padding:6px 10px 6px 7px;gap:10px;margin-bottom:8px;border-radius:14px}
+  .fm-plak{width:36px;height:36px}
+  .fm-b-m b{font-size:17px}
+  .fm-b-merak{display:none}
+  .likers{padding:7px 12px;gap:10px;margin-bottom:8px}
+  .likers .lk-t small{display:none}
+  .likers .av{width:30px!important;height:30px!important}
+  .swc{padding:16px 18px 12px;border-radius:24px}
+  .swz{width:38px;height:38px;font-size:18px}
+  .swq{margin:10px 0}
+  .swq,.swq.uz{font-size:clamp(17px,4.8vw,20px)}
+  .swq.cuz{font-size:clamp(15px,4vw,17px)}
+  .swc-foot{padding-top:10px}.swc-foot .ring{width:40px;height:40px}
+  .sw-acts{margin-top:10px;gap:14px}
+  .swb{width:56px;height:56px}.swb.sm{width:42px;height:42px}
+}
+/* çok kısa ekranlar: Kulis FM bandı Eşleş'te gizlenir (hikâyesi Akış'ta duruyor), kart daha da kısalır */
+@media (max-height:700px) and (max-width:899px){
+  .fm-band{display:none}
+  .ks-head .h2s{margin:2px 0}
+}
+@media (max-height:600px) and (max-width:899px){
+  .likers{padding:5px 10px}.likers .lk-t b{font-size:13px}
+  .sw-acts{margin-top:8px}.swb{width:50px;height:50px}.swb.sm{width:38px;height:38px}
+  .swc-foot{display:none}
+}
