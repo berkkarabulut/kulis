@@ -137,3 +137,13 @@
 .sv-t{font-style:normal;font-size:10.5px;font-weight:700;color:#E9A23B;background:rgba(233,162,59,.16);padding:1px 6px;border-radius:999px}
 .sv-not{font-size:12.5px;color:var(--soluk);margin-top:8px;padding-top:8px;border-top:1px solid var(--cizgi)}
 @media (max-width:520px){.sv-dl{grid-template-columns:1fr 1fr}.sv-dl div:first-child{grid-column:1/-1}}
+/* Harcamalar süzgeçleri */
+.hr-suz{display:flex;flex-direction:column;gap:8px;padding:12px;border-radius:14px;background:var(--yuzey);border:1px solid var(--cizgi);margin-bottom:10px}
+.hr-sr{display:grid;grid-template-columns:58px 1fr;align-items:start;gap:8px}
+.hr-sb{font-size:11.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--soluk);padding-top:8px}
+.hr-cs{display:flex;flex-wrap:wrap;gap:6px}
+.hr-c{height:32px;padding:0 12px;border-radius:999px;border:1px solid var(--cizgi);background:transparent;color:var(--kagit);font-size:13px;white-space:nowrap}
+.hr-c b{font-weight:700;color:var(--soluk);margin-left:2px}.hr-c.on{background:var(--nar);border-color:var(--nar);color:var(--on-nar,#1a0d0a)}.hr-c.on b{color:inherit}
+.hr-arac b{color:var(--kagit)}
+.hr-arac{flex-wrap:wrap}.hr-arac .btn{white-space:nowrap;margin-left:auto}
+.hr-m b{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}

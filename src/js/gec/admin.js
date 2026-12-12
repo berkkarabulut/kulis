@@ -163,6 +163,8 @@ function openAdminRemote(){
     body=duyuruHTML();
   } else if(ADM.tab==="harcama"){
     body=harcamaHTML();
+  } else if(ADM.tab==="servis"){
+    body=servisHTML();
   } else if(ADM.tab==="istek"){
     body=istekHTML();
   } else if(ADM.tab==="gunluk"){
@@ -384,14 +386,15 @@ function kaynakHTML(ist){
 
 // ---- Panel bölümleri: 5 ana grup, altında sekmeler. Moderatör sadece Şikâyetler, Destek ve Doğrulama'yı görür ----
 const ADM_GRUP=[
+  {k:"dash",n:"Dashboard",alt:[["harcama","Harcamalar"],["servis","Servisler ve süreler"],["gunluk","Geliştirme günlüğü"],["istek","Geliştirme istekleri"]]},
   {k:"uyeler",n:"Üyeler",alt:[["uye","Liste"],["silinen","Silinenler"],["dogru","Doğrulama"],["mod","Yetkiler"]]},
   {k:"guvenlik",n:"Güvenlik",alt:[["sikayet","Şikâyetler"],["kelime","Yasaklı kelimeler"]]},
   {k:"destek",n:"Destek",alt:[["destek","Yazışmalar"]]},
   {k:"iletisim",n:"İletişim",alt:[["hikaye","Hikâyeler"],["duyuru","Gönder"],["oto","Otomatik"],["gecmis","Geçmiş"]]},
   {k:"istat",n:"İstatistik",alt:[["huni","Özet"],["ist_huni","Kayıt hunisi"],["ist_kay","Reklam kaynakları"],["ist_sehir","Şehirler"],["ist_ilk","İlk adımlar"],["ist_gun","Gün gün"]]},
-  {k:"sistem",n:"Sistem",alt:[["durum","Durum"],["gunluk","Geliştirme günlüğü"],["harcama","Harcamalar"],["istek","Geliştirme istekleri"],["ayar","Site ayarları"],["eposta","E-posta"],["bot","Bot koruması"],["hata","Hatalar"]]}];
+  {k:"sistem",n:"Sistem",alt:[["durum","Durum"],["ayar","Site ayarları"],["eposta","E-posta"],["bot","Bot koruması"],["hata","Hatalar"]]}];
 const admSvg=d=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
-const ADM_IC={istat:admSvg('<path d="M4 20V10"/><path d="M10 20V4"/><path d="M16 20v-7"/><path d="M22 20H2"/>'),uyeler:admSvg('<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7"/><path d="M18 14a6 6 0 0 1 3.5 6"/>'),
+const ADM_IC={dash:admSvg('<rect x="3" y="3" width="7.5" height="9" rx="1.8"/><rect x="13.5" y="3" width="7.5" height="5" rx="1.8"/><rect x="13.5" y="11" width="7.5" height="10" rx="1.8"/><rect x="3" y="15" width="7.5" height="6" rx="1.8"/>'),istat:admSvg('<path d="M4 20V10"/><path d="M10 20V4"/><path d="M16 20v-7"/><path d="M22 20H2"/>'),uyeler:admSvg('<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7"/><path d="M18 14a6 6 0 0 1 3.5 6"/>'),
   guvenlik:admSvg('<path d="M12 3l8 3v6c0 4.5-3.4 8.2-8 9-4.6-.8-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/>'),
   destek:admSvg('<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.6A8 8 0 1 1 21 12z"/>'),
   iletisim:admSvg('<rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3.5 6.5L12 13l8.5-6.5"/>'),
@@ -754,7 +757,7 @@ const trTL=n=>Number(n||0).toLocaleString("tr-TR",{minimumFractionDigits:n%1?2:0
 // Servisler ve süreler: veri/servisler.json (ne zaman bitiyor / yenileniyor). Harcamalar ekranında ikinci sekme.
 const SV_DURUM={ucretsiz:["Ücretsiz","ok"],ucretli:["Ücretli","mavi"],deneme:["Deneme süresi","bekl"],surec:["Süreç","bekl"],planli:["Planlanan","gri"]};
 function servisHTML(){
-  if(!R.servis&&!R.servisYuk){R.servisYuk=true;fetch("veri/servisler.json?v="+Date.now(),{cache:"no-store"}).then(r=>r.json()).then(d=>{R.servis=d;R.servisYuk=false;if($("#adm.open")&&ADM.tab==="harcama")openAdminRemote()}).catch(()=>{R.servisYuk=false;R.servis={servisler:[]}})}
+  if(!R.servis&&!R.servisYuk){R.servisYuk=true;fetch("veri/servisler.json?v="+Date.now(),{cache:"no-store"}).then(r=>r.json()).then(d=>{R.servis=d;R.servisYuk=false;if($("#adm.open")&&ADM.tab==="servis")openAdminRemote()}).catch(()=>{R.servisYuk=false;R.servis={servisler:[]}})}
   if(!R.servis)return `<p class="muted" style="padding:18px 4px;font-size:14px">Yükleniyor…</p>`;
   const ay=["Ocak","Şubat","Mart","Nisan","Mayıs","Haziran","Temmuz","Ağustos","Eylül","Ekim","Kasım","Aralık"];
   const tr=t=>{const [y,a,d]=t.split("-").map(Number);return `${d} ${ay[a-1]} ${y}`};
@@ -771,25 +774,28 @@ function servisHTML(){
     <p class="gl-son">Son güncelleme: ${esc(R.servis.guncel||"")} · Yeni servis eklenince ya da süre değişince bu liste güncellenir.</p>`;
 }
 function harcamaHTML(){
-  const sek=ADM.hrSek||"harcama";
-  setTimeout(()=>document.querySelectorAll("[data-hrsek]").forEach(b=>b.onclick=()=>{ADM.hrSek=b.dataset.hrsek;openAdminRemote()}),0);
-  const ust=`<div class="hr-sek" role="tablist"><button role="tab" aria-selected="${sek==="harcama"}" class="${sek==="harcama"?"on":""}" data-hrsek="harcama">Harcamalar</button><button role="tab" aria-selected="${sek==="servis"}" class="${sek==="servis"?"on":""}" data-hrsek="servis">Servisler ve süreler</button></div>`;
-  return ust+(sek==="servis"?servisHTML():harcamaListeHTML());
-}
-function harcamaListeHTML(){
   if(!R.hrDin&&window.KDB&&KDB.listenHarcamalar){R.hrDin=true;KDB.listenHarcamalar(l=>{R.harcamalar=l;if($("#adm.open")&&ADM.tab==="harcama"&&!$("#hrForm"))openAdminRemote()})}
   setTimeout(harcamaBagla,0);
   const l=R.harcamalar;
   const ay=["Ocak","Şubat","Mart","Nisan","Mayıs","Haziran","Temmuz","Ağustos","Eylül","Ekim","Kasım","Aralık"];
   const tr=t=>{const [y,a,d]=t.split("-").map(Number);return `${d} ${ay[a-1]} ${y}`};
   const gun=Math.max(1,Math.floor((Date.now()-new Date(HR_BAS+"T00:00:00+03:00").getTime())/864e5)+1);
+  if(Array.isArray(l)&&!l.length)harcamaTohum();
   if(l===undefined)return `<p class="muted" style="padding:18px 4px;font-size:14px">Yükleniyor…</p>`;
   if(l===null)return `<p class="muted" style="padding:18px 4px;font-size:14px">Harcamalar okunamadı.</p>`;
   const top=l.reduce((a,x)=>a+(x.tl||0),0),simdi=new Date(),buAy=simdi.getFullYear()+"-"+String(simdi.getMonth()+1).padStart(2,"0");
   const ayTop=l.filter(x=>x.tarih.startsWith(buAy)).reduce((a,x)=>a+(x.tl||0),0),tah=l.filter(x=>x.tahmini).length;
   const katT={};l.forEach(x=>katT[x.kat]=(katT[x.kat]||0)+(x.tl||0));
   const katS=Object.entries(katT).sort((a,b)=>b[1]-a[1]);
-  const f=ADM.hrKat||"hepsi",liste=l.filter(x=>f==="hepsi"||x.kat===f);
+  const f=ADM.hrKat||"hepsi",dn=ADM.hrDon||"tum",kz=ADM.hrKes||"hepsi";
+  const ayBas=a=>{const d=new Date(simdi.getFullYear(),simdi.getMonth()+a,1);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")};
+  const yedi=new Date(Date.now()-6*864e5+3*3600e3).toISOString().slice(0,10);
+  const donemde=x=>dn==="tum"||(dn==="buay"&&x.tarih.startsWith(buAy))||(dn==="gecenay"&&x.tarih.startsWith(ayBas(-1)))||(dn==="7gun"&&x.tarih>=yedi);
+  const kesinde=x=>kz==="hepsi"||(kz==="kesin"&&!x.tahmini)||(kz==="tahmini"&&x.tahmini);
+  const liste=l.filter(x=>(f==="hepsi"||x.kat===f)&&donemde(x)&&kesinde(x));
+  const listeTop=liste.reduce((a,x)=>a+(x.tl||0),0);
+  const cip=(grup,k,ad,n)=>`<button class="hr-c${(grup==="kat"?f:grup==="don"?dn:kz)===k?" on":""}" data-hrc="${grup}:${k}">${ad}${n!=null?` <b>${n}</b>`:""}</button>`;
+  const katSay=k=>l.filter(x=>x.kat===k&&donemde(x)&&kesinde(x)).length;
   return `<div class="hr-ust">
       <div class="hr-k hr-bas"><span>Başlangıç</span><b>${tr(HR_BAS)}</b><small>${gun}. gün</small></div>
       <div class="hr-k hr-top"><span>Toplam harcama</span><b>${trTL(top)}</b><small>${l.length} kalem${tah?` · ${tah} tahmini`:""}</small></div>
@@ -797,15 +803,21 @@ function harcamaListeHTML(){
       <div class="hr-k"><span>Günlük ortalama</span><b>${trTL(Math.round(top/gun))}</b><small>${gun} günde</small></div></div>
     ${katS.length?`<div class="hr-dag"><div class="hr-bar">${katS.map(([k,v])=>`<i style="width:${top?v/top*100:0}%;background:${(HR_KAT[k]||HR_KAT.diger)[1]}" title="${(HR_KAT[k]||HR_KAT.diger)[0]}"></i>`).join("")}</div>
       <div class="hr-lej">${katS.map(([k,v])=>`<button class="hr-lk${f===k?" on":""}" data-hrk="${k}"><i style="background:${(HR_KAT[k]||HR_KAT.diger)[1]}"></i>${(HR_KAT[k]||HR_KAT.diger)[0]}<b>${trTL(v)}</b><small>%${top?Math.round(v/top*100):0}</small></button>`).join("")}</div></div>`:""}
-    <div class="hr-arac"><span>${f==="hepsi"?"Tüm harcamalar":(HR_KAT[f]||HR_KAT.diger)[0]}${f!=="hepsi"?` · <button class="hr-tem" data-hrk="hepsi">hepsini göster</button>`:""}</span><button class="btn sm" id="hrYeni">+ Harcama ekle</button></div>
+    <div class="hr-suz">
+      <div class="hr-sr"><span class="hr-sb">Tür</span><div class="hr-cs">${cip("kat","hepsi","Hepsi")}${Object.keys(HR_KAT).filter(k=>l.some(x=>x.kat===k)).map(k=>cip("kat",k,HR_KAT[k][0],katSay(k))).join("")}</div></div>
+      <div class="hr-sr"><span class="hr-sb">Dönem</span><div class="hr-cs">${cip("don","tum","Tüm zamanlar")}${cip("don","buay","Bu ay")}${cip("don","gecenay","Geçen ay")}${cip("don","7gun","Son 7 gün")}</div></div>
+      <div class="hr-sr"><span class="hr-sb">Tutar</span><div class="hr-cs">${cip("kes","hepsi","Hepsi")}${cip("kes","kesin","Kesin")}${cip("kes","tahmini","Tahmini")}</div></div></div>
+    <div class="hr-arac"><span><b>${liste.length} kalem · ${trTL(listeTop)}</b>${(f!=="hepsi"||dn!=="tum"||kz!=="hepsi")?` · <button class="hr-tem" id="hrTemiz">süzgeçleri temizle</button>`:""}</span><button class="btn sm" id="hrYeni">+ Harcama ekle</button></div>
     ${liste.length?`<div class="hr-l">${liste.map(x=>{const k=HR_KAT[x.kat]||HR_KAT.diger;return `<button class="hr-s" data-hre="${esc(x.id)}">
       <i class="hr-n" style="background:${k[1]}"></i><span class="hr-m"><b>${esc(x.kalem)}</b><small>${tr(x.tarih)} · ${k[0]}${x.not?` · ${esc(x.not)}`:""}</small></span>
       <span class="hr-t"><b>${trTL(x.tl)}</b>${x.dvz&&x.dvz!=="TRY"?`<small>${x.orj} ${x.dvz==="USD"?"$":"€"}</small>`:""}${x.tahmini?`<em>tahmini</em>`:""}</span></button>`}).join("")}</div>`:
-      `<div class="hr-bos"><b>Henüz harcama yok</b><p>"+ Harcama ekle" ile ilk kalemi gir: Google Play hesabı, alan adları, reklam yüklemeleri…</p></div>`}
+      (l.length?`<div class="hr-bos"><b>Bu süzgeçlere uyan harcama yok</b><p>Süzgeçleri temizleyip tekrar bak.</p></div>`:`<div class="hr-bos"><b>Henüz harcama yok</b><p>"+ Harcama ekle" ile ilk kalemi gir.</p></div>`)}
     <p class="gl-son">Sadece yöneticiler görür. Tutarlar TL; dövizle ödenenlerde ödeme günündeki TL karşılığını yaz.</p>`;
 }
 function harcamaBagla(){
   document.querySelectorAll("[data-hrk]").forEach(b=>b.onclick=()=>{ADM.hrKat=ADM.hrKat===b.dataset.hrk?"hepsi":b.dataset.hrk;openAdminRemote()});
+  document.querySelectorAll("[data-hrc]").forEach(b=>b.onclick=()=>{const [g,k]=b.dataset.hrc.split(":");if(g==="kat")ADM.hrKat=k;else if(g==="don")ADM.hrDon=k;else ADM.hrKes=k;openAdminRemote()});
+  const tz=$("#hrTemiz");if(tz)tz.onclick=()=>{ADM.hrKat="hepsi";ADM.hrDon="tum";ADM.hrKes="hepsi";openAdminRemote()};
   const y=$("#hrYeni");if(y)y.onclick=()=>harcamaForm(null);
   document.querySelectorAll("[data-hre]").forEach(b=>b.onclick=()=>harcamaForm((R.harcamalar||[]).find(x=>x.id===b.dataset.hre)));
 }
@@ -832,4 +844,23 @@ function harcamaForm(h){
     const b=$("#hrKay");b.disabled=true;try{await KDB.harcamaKaydet(h.id||null,d);toast("Kaydedildi ✓");kapat()}catch(er){b.disabled=false;w.textContent="Kaydedilemedi: "+(er.code||er.message);w.hidden=false}};
   const s=$("#hrSil");if(s)s.onclick=async()=>{if(!confirm("Bu harcama silinsin mi?"))return;try{await KDB.harcamaSil(h.id);toast("Silindi");kapat()}catch(er){toast("Silinemedi: "+(er.code||er.message))}};
   setTimeout(()=>{const k=$("#hrKalem");if(k&&!h.id)k.focus()},50);
+}
+
+// Bugüne kadar bilinen harcamalar (12 Aralık 2026, konuşmalardan derlendi). Liste tamamen boşsa bir kez yazılır;
+// sabit kimlikli olduğu için iki yönetici aynı anda açsa da çift kayıt olmaz. Tahmini olanlar etikete sahip, kesini panelden düzeltilir.
+function harcamaTohum(){
+  if(R.hrTohum||!window.KDB||!KDB.harcamaKaydet)return;R.hrTohum=true;
+  try{if(localStorage.getItem("kulis_hr_tohum"))return}catch(e){}
+  const L=[
+    ["t01","2026-11-22","Alan adları: kulistr.com, kulistr.org, kulistr.online","alanadi",1021,20,"USD","Hostinger, toplam 20 $. TL karşılığı o günkü kura göre tahmini",true],
+    ["t02","2026-11-23","Google Play geliştirici hesabı","magaza",1276,25,"USD","Tek sefer, süresi yok. TL karşılığı kura göre tahmini",true],
+    ["t03","2026-12-03","Testers Community Starter kredisi","test",499,null,null,"Play kapalı testi için test kullanıcıları",false],
+    ["t04","2026-12-04","Instagram reklamı: Kulis Radyosu","reklam",206,null,null,"Hedef site ziyareti · 172 kişi siteye geldi",false],
+    ["t05","2026-12-07","Instagram reklamı: Eşleşme Bölüm 1","reklam",216,null,null,"Hedef profil ziyareti · 6.581 izlenme",false],
+    ["t06","2026-12-08","Instagram reklamı: Eşleşme Bölüm 2","reklam",978,null,null,"815 ₺ + %20 KDV · 425 kişi siteye geldi",true],
+    ["t07","2026-12-09","Instagram reklamı: Herkesin bir vitrini var (1 dk reel)","reklam",1500,null,null,"2 günlük, 1.500 ₺ bütçe · sadece kadınlar",true],
+    ["t08","2026-12-10","Instagram reklamları: Eşleşme Bölüm 1, 2, 3 (3 ayrı reklam)","reklam",1202.4,null,null,"3 × 334 ₺ + %20 KDV, 1 gün",true],
+    ["t09","2026-12-11","Instagram reklamları: 4 Eşleşme videosu","reklam",1430.4,null,null,"4 × 149 ₺/gün × 2 gün + %20 KDV · kadın ve erkek",true]];
+  Promise.all(L.map(([id,tarih,kalem,kat,tl,orj,dvz,not,tahmini])=>KDB.harcamaKaydet(id,{tarih,kalem,kat,tl,orj,dvz:dvz||"TRY",not,tahmini})))
+    .then(()=>{try{localStorage.setItem("kulis_hr_tohum","1")}catch(e){}}).catch(e=>{R.hrTohum=false;console.warn("hr tohum",e)});
 }
