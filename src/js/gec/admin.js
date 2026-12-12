@@ -63,15 +63,19 @@ function admUsers(){
 function openAdminRemote(){
   try{const t=sessionStorage.getItem("kulis_adm_ac");if(t){sessionStorage.removeItem("kulis_adm_ac");ADM.tab=t;ADM.dm=null}}catch(e){}
   if(!R.admin&&!R.isMod){toast("Bu panel sadece yöneticiler için");return}
-  if(!R.admin&&!["sikayet","destek"].includes(ADM.tab))ADM.tab="sikayet";
+  ADM.tab=ADM_ESKI[ADM.tab]||ADM.tab;
+  if(!R.admin&&!["ana","gelen","sikayet","destek"].includes(ADM.tab))ADM.tab="ana";
   let el=$("#adm");if(!el){el=document.createElement("div");el.id="adm";el.setAttribute("role","dialog");el.setAttribute("aria-label","Yönetici paneli");document.body.appendChild(el)}
   const now=Date.now(),today=dayStart(),all=admUsers();
   const online=all.filter(u=>now-u.seen<ONLINE_MS),activeToday=all.filter(u=>u.seen>=today),newToday=all.filter(u=>u.created>=today),newWeek=all.filter(u=>now-u.created<7*864e5);
   const reps=(R.reports||[]).map(r=>Object.assign({},r,{status:r.status||"bekliyor"})),openReps=reps.filter(r=>r.status==="bekliyor");
   const errs=R.errors||[];
   const sayi={uye:all.length,sikayet:openReps.length,mod:((R.mods||[]).length+(R.moderators||[]).length)||null,destek:(R.ekipList||[]).filter(x=>x.staffUnread).length||null,dogru:(R.dgBek||[]).length||null,hata:errs.length||null};
-  const modIzin=["sikayet","destek"];// moderatör: sadece şikâyetler ve Kulis Ekibi yazışmaları
-  const gruplar=ADM_GRUP.map(g=>Object.assign({},g,{alt:g.alt.filter(([k])=>R.admin||modIzin.includes(k))})).filter(g=>g.alt.length);
+  const rozetIst=(R.ekipList||[]).filter(x=>x.staffUnread&&/rozet/i.test(x.last||""));
+  sayi.gelen=(openReps.length+(sayi.destek||0)+(R.admin?(sayi.dogru||0):0))||null;
+  const modIzin=["ana","gelen","sikayet","destek"];// moderatör: Ana sayfa + Gelenler (şikâyet, Kulis Ekibi yazışmaları)
+  const sahip=R.owner===true;// harcama, ayarlar, yetkiler gibi bölümler sadece site sahibinde
+  const gruplar=ADM_GRUP.map(g=>Object.assign({},g,{alt:g.alt.filter(([k])=>(R.admin||modIzin.includes(k))&&(sahip||!ADM_SAHIP.has(k)))})).filter(g=>g.alt.length);
   if(!gruplar.some(g=>g.alt.some(([k])=>k===ADM.tab)))ADM.tab=gruplar[0].alt[0][0];
   const aktifG=gruplar.find(g=>g.alt.some(([k])=>k===ADM.tab));ADM.son[aktifG.k]=ADM.tab;
   let body="";
@@ -93,17 +97,14 @@ function openAdminRemote(){
           ${pv===undefined?`<div><dt>Gizli bilgiler</dt><dd class="muted">Yükleniyor…</dd></div>`:pv===null?`<div><dt>Gizli bilgiler</dt><dd class="muted">Görülemedi</dd></div>`:
           `<div><dt>Ad soyad</dt><dd>${esc((pv.ad||"")+" "+(pv.soyad||""))||"—"}</dd></div><div><dt>E-posta</dt><dd>${esc(pv.email||"—")}</dd></div><div><dt>Doğum tarihi</dt><dd>${pv.b?`${pv.b.d} ${AYLAR[pv.b.m-1]} ${pv.b.y}`:"—"}</dd></div><div><dt>Giriş</dt><dd>${{google:"Google",email:"E-posta bağlantısı",apple:"Apple"}[pv.provider]||esc(pv.provider||"—")}</dd></div>`}
           <div><dt>Telefon bildirimi</dt><dd>${!R.bdDurum?"Yükleniyor…":bd[u.uid]&&bd[u.uid].acik?"Açık ("+esc(bd[u.uid].cihaz.join(", "))+")":"Kapalı"}</dd></div>
+          <div><dt>Hakkındaki şikâyet</dt><dd>${(()=>{const l=(R.reports||[]).filter(r=>(r.target||"")===u.uid);const b=l.filter(r=>(r.status||"bekliyor")==="bekliyor").length;return l.length?`${l.length}${b?` (${b} bekliyor)`:""}`:"Yok"})()}</dd></div>
           <div><dt>Kullanıcı kimliği</dt><dd class="au-id">${u.uid}</dd></div></dl>
           ${u.me?"":`<p class="ym-kilit">${ADM.gzAc===u.uid?"🔓 Gizli bilgiler açık":"🔒 Gizli bilgiler bulanık"} · <button class="ym-lnk" data-ymgz="${u.uid}">${ADM.gzAc===u.uid?"Gizle":"Göster"}</button></p>`}
           ${u.me||(R.owners||[]).includes(u.uid)?(u.me?"":`<div class="ym-akt"><button data-admdm="${u.uid}">${admSvg('<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.6A8 8 0 1 1 21 12z"/>')}Mesaj</button><button data-audu="${u.uid}">${admSvg('<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>')}Bildirim</button></div>`):ADM.confirm===u.uid?`<div class="au-del"><p>Silmek için takma adı yaz: <b>${esc(u.n)}</b></p><div class="adm-add"><input class="city-search" id="auDelIn" autocomplete="off" maxlength="20"><button class="btn au-danger-fill" id="auDelGo" disabled>Kalıcı sil</button></div><button class="dice" id="auDelX" style="margin-top:8px">Vazgeç</button></div>`
-            :`<div class="ym-akt"><button data-admdm="${u.uid}">${admSvg('<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.6A8 8 0 1 1 21 12z"/>')}Mesaj</button><button data-audu="${u.uid}">${admSvg('<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>')}Bildirim</button><button data-audg="${u.uid}">${admSvg('<circle cx="12" cy="12" r="9"/><path d="M9 12l2 2 4-4"/>')}${((R.usersRaw||[]).find(x=>x.id===u.uid)||{}).dg?"Rozeti kaldır":"Rozet ver"}</button><button data-aureal="${u.uid}">${admSvg('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 15l5-5 4 4 3-3 6 6"/>')}Perde fotoğrafı sil</button>${R.bans&&R.bans.has(u.uid)?`<button data-auunban="${u.uid}">${admSvg('<path d="M20 6L9 17l-5-5"/>')}Banı kaldır</button>`:((R.mods||[]).includes(u.uid)||(R.moderators||[]).includes(u.uid))?`<button disabled>${admSvg('<path d="M12 3l8 3v6c0 4.5-3.4 8.2-8 9-4.6-.8-8-4.5-8-9V6z"/>')}${(R.mods||[]).includes(u.uid)?"Yönetici":"Moderatör"}</button>`:`<button class="ym-kr" data-auban="${u.uid}">${admSvg('<circle cx="12" cy="12" r="9"/><path d="M5.7 5.7l12.6 12.6"/>')}Banla</button>`}<button class="ym-kr" data-audel="${u.uid}">${admSvg('<path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M6 6l1 14h10l1-14"/>')}Hesabı sil</button></div>`}
+            :`<div class="ym-akt"><button data-admdm="${u.uid}">${admSvg('<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.6A8 8 0 1 1 21 12z"/>')}Mesaj</button><button data-audu="${u.uid}">${admSvg('<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>')}Bildirim</button><button data-audg="${u.uid}">${admSvg('<circle cx="12" cy="12" r="9"/><path d="M9 12l2 2 4-4"/>')}${((R.usersRaw||[]).find(x=>x.id===u.uid)||{}).dg?"Rozeti kaldır":"Rozet ver"}</button><button data-aususfm="${u.uid}">${admSvg('<path d="M11 5L6 9H2v6h4l5 4z"/><path d="M22 9l-6 6"/><path d="M16 9l6 6"/>')}FM sohbette sustur</button><button data-aureal="${u.uid}">${admSvg('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 15l5-5 4 4 3-3 6 6"/>')}Perde fotoğrafı sil</button>${R.bans&&R.bans.has(u.uid)?`<button data-auunban="${u.uid}">${admSvg('<path d="M20 6L9 17l-5-5"/>')}Banı kaldır</button>`:""}</div>
+            ${((R.mods||[]).includes(u.uid)||(R.moderators||[]).includes(u.uid))?`<p class="hint" style="margin:10px 2px 0">${(R.mods||[]).includes(u.uid)?"Yönetici":"Moderatör"}: ekip üyesi banlanamaz.</p>`:`<div class="ym-tehlike"><b>Tehlikeli bölge</b><div>${R.bans&&R.bans.has(u.uid)?"":`<button data-auban="${u.uid}">${admSvg('<circle cx="12" cy="12" r="9"/><path d="M5.7 5.7l12.6 12.6"/>')}Banla</button>`}${R.owner===true?`<button data-audel="${u.uid}">${admSvg('<path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M6 6l1 14h10l1-14"/>')}Hesabı sil</button>`:""}</div></div>`}`}
         </div>`:""}</div>`};
-    body=`<div class="adm-stats au-stats">
-      <div><b>${all.length}</b><small>Toplam üye</small><i>son 200 kayıt</i></div>
-      <div><b class="g">${online.length}</b><small>Şu an sitede</small><i>son 5 dakika</i></div>
-      <div><b>${activeToday.length}</b><small>Bugün giren</small><i>gece yarısından beri</i></div>
-      <div><b>${newToday.length}</b><small>Bugün kayıt</small><i>bu hafta ${newWeek.length}</i></div>
-      <div><b class="g">${R.bdDurum?bdAcik.length:"…"}</b><small>Bildirimi açık</small><i>${R.bdDurum?`kapalı ${bdKapali.length}`:"yükleniyor"}</i></div></div>
+    body=`<p class="ym-ara" style="margin:0 2px 10px">${online.length} kişi şu an sitede · bugün ${newToday.length} yeni üye</p>
       <input class="city-search" id="auQ" placeholder="Takma adla ara" value="${esc(ADM.q)}" autocomplete="off" style="margin:14px 0 8px">
       <div class="au-chips">${[["hepsi","Hepsi",all.length],["online","Şu an sitede",online.length],["bugun","Bugün giren",activeToday.length],["yeni","Son 7 gün kayıt",newWeek.length],["prem","Premium",all.filter(u=>u.prem).length],["bdacik","🔔 Bildirim açık",R.bdDurum?bdAcik.length:"…"],["bdkapali","🔕 Bildirim kapalı",R.bdDurum?bdKapali.length:"…"],["dg","✓ Doğrulanmış",all.filter(u=>u.dg).length],["dgist","Rozet isteyen",all.filter(u=>(R.ekipList||[]).some(x=>x.id===u.uid&&/rozet/i.test(x.last||""))).length]].map(([k,n,c])=>`<button class="c" data-auf="${k}" aria-pressed="${ADM.f===k}">${n} <span>${c}</span></button>`).join("")}</div>
       <div class="au-list">${list.length?list.map(row).join(""):`<p class="muted" style="font-size:14px;padding:18px 4px">Bu filtrede kullanıcı yok.</p>`}</div>`;
@@ -159,6 +160,12 @@ function openAdminRemote(){
     <div class="adm-add"><input class="city-search" id="modN" placeholder="Takma ad" maxlength="20" autocomplete="off"></div>
     <div class="adm-add" style="margin-top:8px"><button class="btn" id="modAdd" data-rol="m" style="flex:1">Moderatör yap</button><button class="btn line" id="yonAdd" data-rol="y" style="flex:1">Yönetici yap</button></div>
     <p class="hint" style="margin:8px 0 0">Paneli açmak için logoya 5 kez dokunurlar. Birini yönetici yaparsan moderatör listesinden kendiliğinden çıkar.</p>`;
+  } else if(ADM.tab==="ana"){
+    body=anaHTML({all,online,activeToday,newToday,openReps,errs,rozetIst});
+  } else if(ADM.tab==="gelen"){
+    body=gelenHTML({openReps,rozetIst});
+  } else if(ADM.tab==="daha"){
+    body=dahaHTML(sahip);
   } else if(ADM.tab==="duyuru"){
     body=duyuruHTML();
   } else if(ADM.tab==="harcama"){
@@ -179,7 +186,7 @@ function openAdminRemote(){
     body=silinenHTML();
   } else if(ADM.tab==="dogru"){
     body=dogrulamaHTML();
-  } else if(ADM.tab==="huni"||ADM.tab.startsWith("ist_")){
+  } else if(ADM.tab.startsWith("rk_")||ADM.tab.startsWith("ist_")){
     body=istHTML(all,errs);
   } else if(ADM.tab==="hata"){
     body=errs.length?`<div style="display:flex;justify-content:flex-end;margin-bottom:8px"><button class="dice" id="errClr">Hepsini temizle</button></div>${errs.map(e=>{const u=(R.usersRaw||[]).find(x=>x.id===e.uid);return `<div class="adm-rep"><div class="adm-rh"><span class="adm-k">${esc(e.where||"site")}</span><b>${esc(u?u.n:"?")}</b><small>${relTime(e.ts)}</small></div><p style="font-family:inherit;font-size:13.5px;overflow-wrap:anywhere">${esc(e.msg)}</p><small class="adm-st" style="overflow-wrap:anywhere">${esc(e.ua||"")}</small></div>`}).join("")}`
@@ -213,8 +220,8 @@ function openAdminRemote(){
       <div class="box ek-in"><textarea id="admEkIn" rows="2" maxlength="1000" placeholder="Kulis Ekibi olarak yaz" aria-label="Mesaj">${esc(ADM.dmDraft||"")}</textarea><button class="go" id="admEkGo">Gönder</button></div></div>`}
   const admY=el._admSekme===ADM.tab&&el.classList.contains("open")?el.scrollTop:0;el._admSekme=ADM.tab;// data-tab DEĞİL: o ad alt menü sekmeleri için ayrılmış
   el.innerHTML=`<div class="adm-in"><div class="adm-top"><h2 class="ym-bas">Yönetim<i>.</i></h2><div class="adm-tus"><button class="icon-btn" id="admYenile" aria-label="Yenile" title="Yenile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg></button><button class="icon-btn" id="admX" aria-label="Kapat">${IC.close}</button></div></div>
-    <nav class="adm-grp" role="tablist" aria-label="Panel bölümleri">${gruplar.map(g=>{const c=g.alt.reduce((t,[k])=>t+(k==="uye"||k==="mod"?0:(sayi[k]||0)),0);return `<button role="tab" data-admg="${g.k}" aria-selected="${g===aktifG}">${ADM_IC[g.k]||""}<b>${g.n}</b>${c?`<span>${c}</span>`:""}</button>`}).join("")}</nav>
-    ${aktifG.alt.length>1?`<div class="adm-tabs" role="tablist" aria-label="${aktifG.n}">${aktifG.alt.map(([k,n])=>`<button role="tab" data-admt="${k}" aria-selected="${ADM.tab===k}">${n}${sayi[k]?` <span>${sayi[k]}</span>`:""}</button>`).join("")}</div>`:`<div class="adm-alt-bos"></div>`}${body}</div>`;
+    ${admUstHTML(aktifG,sayi,sahip)}${body}
+    <nav class="adm-alt" aria-label="Panel bölümleri">${gruplar.map(g=>{const c=g.k==="gelen"?(sayi.gelen||0):0;return `<button data-admg="${g.k}" aria-current="${g===aktifG?"page":"false"}">${ADM_IC[g.k]||""}<b>${g.n}</b>${c?`<span>${c>99?"99+":c}</span>`:""}</button>`}).join("")}</nav></div>`;
   el.classList.add("open");document.body.style.overflow="hidden";if(admY)el.scrollTop=admY;
   $("#admX").onclick=closeAdmin;
   {const y=$("#admYenile");if(y)y.onclick=()=>{y.classList.add("donuyor");try{sessionStorage.setItem("kulis_adm_ac",ADM.tab||"uye")}catch(e){}location.reload()}}
@@ -229,7 +236,8 @@ function openAdminRemote(){
     ei.onkeydown=e=>{if(e.key==="Enter"&&!e.shiftKey&&!e.isComposing){e.preventDefault();eg.click()}};
     if(ADM.dmFocus){ADM.dmFocus=false;ei.focus()}
     eg.onclick=()=>{const v=ei.value.trim();if(!v)return;eg.disabled=true;KDB.ekipSend(ADM.dm,v,R.admin?"Yönetici":"Moderatör").then(()=>{ADM.dmDraft="";const x=$("#admEkIn");if(x){x.value="";x.focus()}const y=$("#admEkGo");if(y)y.disabled=false}).catch(e=>{eg.disabled=false;toast("Gönderilemedi: "+(e.code||e.message))})}}
-  el.querySelectorAll("[data-admg]").forEach(b=>b.onclick=()=>{if(ADM.dm){ADM.dm=null;KDB.stopEkipMsgs()}const g=gruplar.find(x=>x.k===b.dataset.admg);const son=ADM.son[g.k];ADM.tab=g.alt.some(([k])=>k===son)?son:g.alt[0][0];ADM.open=null;ADM.confirm=null;openAdminRemote();el.scrollTop=0});
+  el.querySelectorAll("[data-admgit]").forEach(b=>b.onclick=()=>{if(ADM.dm){ADM.dm=null;KDB.stopEkipMsgs()}const t=b.dataset.admgit;if(t.startsWith("dm:")){openDm(t.slice(3));return}ADM.tab=t;ADM.open=null;ADM.confirm=null;openAdminRemote();el.scrollTop=0});
+  el.querySelectorAll("[data-admg]").forEach(b=>b.onclick=()=>{if(ADM.dm){ADM.dm=null;KDB.stopEkipMsgs()}const g=gruplar.find(x=>x.k===b.dataset.admg);const son=ADM.son[g.k];ADM.tab=g.k==="daha"||g.k==="ana"||g.k==="gelen"?g.alt[0][0]:g.alt.some(([k])=>k===son)?son:g.alt[0][0];ADM.open=null;ADM.confirm=null;openAdminRemote();el.scrollTop=0});
   el.querySelectorAll("[data-admt]").forEach(b=>b.onclick=()=>{if(ADM.dm){ADM.dm=null;KDB.stopEkipMsgs()}ADM.tab=b.dataset.admt;ADM.open=null;ADM.confirm=null;openAdminRemote();el.scrollTop=0});
   const q=$("#auQ");if(q)q.oninput=()=>{ADM.q=q.value;const p=q.selectionStart;openAdminRemote();const n=$("#auQ");n.focus();n.setSelectionRange(p,p)};
   el.querySelectorAll("[data-auf]").forEach(b=>b.onclick=()=>{ADM.f=b.dataset.auf;openAdminRemote()});
@@ -238,12 +246,13 @@ function openAdminRemote(){
     if(ADM.open&&!(id in ADM.priv))KDB.adminPrivate(id).then(p=>{ADM.priv[id]=p;if(ADM.open===id)openAdminRemote()}).catch(()=>{ADM.priv[id]=null;if(ADM.open===id)openAdminRemote()});
     openAdminRemote()});
   el.querySelectorAll("[data-ymgz]").forEach(b=>b.onclick=e=>{e.stopPropagation();ADM.gzAc=ADM.gzAc===b.dataset.ymgz?null:b.dataset.ymgz;openAdminRemote()});
-  el.querySelectorAll("[data-auban]").forEach(b=>b.onclick=()=>{const id=b.dataset.auban,u=(R.usersRaw||[]).find(x=>x.id===id);
-    if(b.dataset.sure!=="1"){b.dataset.sure="1";b.textContent="Emin misin? Tekrar bas";return}
-    b.disabled=true;b.textContent="Banlanıyor…";KDB.ban(id,"Yönetici kararı").then(()=>toast(`${u?u.n:"Kişi"} banlandı`)).catch(e=>{b.disabled=false;b.textContent="Banla";toast("Olmadı: "+(e.message||e.code))})});
+  el.querySelectorAll("[data-auban]").forEach(b=>b.onclick=()=>admBanPencere(b.dataset.auban));
+  el.querySelectorAll("[data-aususfm]").forEach(b=>b.onclick=async()=>{const id=b.dataset.aususfm,u=(R.usersRaw||[]).find(x=>x.id===id);
+    const dk=await admSec(`${u?u.n:"Bu kişi"} Kulis FM sohbetinde susturulsun mu?`,"Süre dolunca kendiliğinden açılır.",[["10","10 dakika"],["1440","24 saat"],["525600","Kalıcı"],["0","Susturmayı kaldır"]],"Uygula");
+    if(dk==null)return;b.disabled=true;try{await KDB.fmSustur(id,+dk);toast(+dk?`${u?u.n:"Kişi"} sohbette susturuldu`:"Susturma kaldırıldı")}catch(e){toast("Olmadı: "+(e.details||e.code||e.message))}b.disabled=false});
   el.querySelectorAll("[data-audg]").forEach(b=>b.onclick=()=>{const id=b.dataset.audg,x=(R.usersRaw||[]).find(z=>z.id===id),on=!(x&&x.dg);b.disabled=true;
     KDB.setVerified(id,on).then(()=>{if(x)x.dg=on;if(U[id])U[id].dg=on;toast(on?"Doğrulanmış rozeti verildi":"Rozet kaldırıldı");openAdminRemote()}).catch(e=>{b.disabled=false;toast("Olmadı: "+(e.code||e.message))})});
-  el.querySelectorAll("[data-auunban]").forEach(b=>b.onclick=()=>{b.disabled=true;KDB.unban(b.dataset.auunban).then(()=>toast("Ban kaldırıldı")).catch(e=>{b.disabled=false;toast("Olmadı: "+(e.message||e.code))})});
+  el.querySelectorAll("[data-auunban]").forEach(b=>b.onclick=async()=>{const u=(R.usersRaw||[]).find(x=>x.id===b.dataset.auunban);if(!(await admOnay(`${u?u.n:"Bu kişinin"} banı kaldırılsın mı?`,"Hesabı yeniden açılır, giriş yapabilir.","Banı kaldır")))return;b.disabled=true;KDB.unban(b.dataset.auunban).then(()=>toast("Ban kaldırıldı")).catch(e=>{b.disabled=false;toast("Olmadı: "+(e.message||e.code))})});
   el.querySelectorAll("[data-aureal]").forEach(b=>b.onclick=()=>{b.disabled=true;KDB.adminDelReal(b.dataset.aureal).then(()=>toast("Perde fotoğrafı silindi")).catch(e=>{b.disabled=false;toast("Silinemedi: "+(e.code||e.message))})});
   el.querySelectorAll("[data-audel]").forEach(b=>b.onclick=()=>{ADM.confirm=b.dataset.audel;openAdminRemote();setTimeout(()=>{const i=$("#auDelIn");i&&i.focus()},30)});
   const dx=$("#auDelX");if(dx)dx.onclick=()=>{ADM.confirm=null;openAdminRemote()};
@@ -299,7 +308,7 @@ function istHesap(all,basT,bitT,h24){
   return {ist,top,yeni,itiraf,uygun,dondu,sehir,kay,misafir:top("misafir"),kayitAc:top("kayitAc"),reklam:kay.reduce((a,x)=>a+x.g,0)};
 }
 function istHTML(all,errs){
-  if(!R.ist&&!R.istYuk){R.istYuk=true;KDB.istatistik(400).then(l=>{R.etkDurum=(l||[]).find(x=>x.gun==="etk_durum")||null;R.ist=(l||[]).filter(x=>/^\d{4}-\d\d-\d\d$/.test(x.gun));R.istYuk=false;if($("#adm.open")&&(ADM.tab==="huni"||ADM.tab.startsWith("ist_")))openAdminRemote()}).catch(e=>{R.istYuk=false;R.ist=[];toast("İstatistik okunamadı: "+(e.code||e.message))})}
+  if(!R.ist&&!R.istYuk){R.istYuk=true;KDB.istatistik(400).then(l=>{R.etkDurum=(l||[]).find(x=>x.gun==="etk_durum")||null;R.ist=(l||[]).filter(x=>/^\d{4}-\d\d-\d\d$/.test(x.gun));R.istYuk=false;if($("#adm.open")&&(ADM.tab.startsWith("rk_")||ADM.tab.startsWith("ist_")))openAdminRemote()}).catch(e=>{R.istYuk=false;R.ist=[];toast("İstatistik okunamadı: "+(e.code||e.message))})}
   const per=ADM.per==null?7:ADM.per,now=Date.now();
   let basT,oncT=null;
   if(per===1){basT=now-864e5;oncT=now-2*864e5}
@@ -330,21 +339,16 @@ function istHTML(all,errs){
     return `<div class="ym-kart ym-graf"><div class="ym-bars">${gunler.map(g=>`<div title="${fmtG(g.t)}: ${g.m} ziyaretçi, ${g.u} üye"><i style="height:${Math.max(2,g.m*100/enM)}%"></i><i class="u" style="height:${Math.max(g.u?6:0,g.u*38/enU)}%"></i></div>`).join("")}</div>
       <div class="ym-bl">${gunler.map((g,i)=>`<span>${i===gunler.length-1?"Bugün":(gunler.length-1-i)%ad?"":new Date(g.t).toLocaleDateString("tr-TR",{day:"numeric"})}</span>`).join("")}</div>
       <div class="ym-leg"><span><i></i>Ziyaretçi</span><span><i class="u"></i>Yeni üye</span></div></div>`};
-  let ic="";const t=ADM.tab;
+  const bolum=t=>{let ic="";
   if(t==="huni"){
-    const hd=errs.filter(e=>(e.ts||0)>=basT).length;
     ic=`<div class="ym-kpi">
       <div class="ym-k ym-ana"><span><small>Yeni üye</small><b>${H.yeni.length}</b>${fark(H.yeni.length,O&&O.yeni.length)}${O?`<em>önceki dönem ${O.yeni.length}</em>`:""}</span><span class="ym-sag"><small>Ziyaretçiden üyeye</small><b>${H.misafir?(oran(H)).toLocaleString("tr-TR",{maximumFractionDigits:1})+"%":"—"}</b>${O&&per!==1?fark(oran(H),oran(O),true):""}</span></div>
       ${kart("Tekil ziyaretçi <em>üye olmayan</em>",H.misafir,fark(H.misafir,O&&O.misafir,false,true))}
       ${kart("Kayıt ekranını açan",H.kayitAc,fark(H.kayitAc,O&&O.kayitAc,false,true))}
       ${kart("İtiraf yazan yeni üye",H.itiraf.length,fark(H.itiraf.length,O&&O.itiraf.length))}
       ${kart("Ertesi gün dönen",H.uygun.length?Math.round(donO(H))+"%":"—",O&&O.uygun.length&&H.uygun.length?fark(donO(H),donO(O),true):"")}
-      ${kart("Reklamdan gelen",H.reklam,fark(H.reklam,O&&O.reklam,false,true))}
-      ${kart("Hata kaydı",hd,hd?`<i class="ym-dn">kontrol et</i>`:`<i class="ym-up">temiz</i>`)}</div>
-      <h3 class="ym-h">Gün gün</h3>${grafik()}
-      <h3 class="ym-h">En çok gelen 5 şehir</h3>${sehirL.length?`<div class="ym-kart">${sehirSat(sehirL.slice(0,5),sehirL[0][1])}</div>`:`<p class="hint ym-not">Bu dönemde şehir verisi yok.</p>`}
-      <h3 class="ym-h">En çok getiren reklam</h3>${H.kay.length?`<div class="ym-kart">${kaySat(H.kay.slice(0,3))}</div>`:`<p class="hint ym-not">Bu dönemde kaynak linkiyle gelen olmadı.</p>`}
-      <p class="hint ym-not">Ayrıntılar kendi sekmelerinde, hepsi üstteki dönem seçimine göre. Üye sayıları son 200 üyeden hesaplanır.</p>`;
+      ${kart("Reklamdan gelen",H.reklam,fark(H.reklam,O&&O.reklam,false,true))}</div>
+      <h3 class="ym-h">Gün gün</h3>${grafik()}`;
   } else if(t==="ist_etk"){
     // Etkileşim: canlı sayaç (e_) + bir kerelik geçmiş sayımı (g_). Geçmiş hiç sayılmadıysa ilk açılışta sunucuya saydırılır.
     const ED=R.etkDurum;
@@ -406,9 +410,23 @@ function istHTML(all,errs){
     const ilkEn=Math.max(1,...ilkA.map(a=>a[1]));
     ic=`<div class="hn">${ilkA.map((a,i)=>`<div class="hn-s"><div class="hn-t"><b>${a[0]}</b><small>${a[2]}</small></div><div class="hn-bar"><i style="width:${Math.max(2,a[1]*100/ilkEn)}%"></i></div><div class="hn-n"><b>${a[1]}</b>${i?`<small>${yuz(a[1],ilkA[0][1])} üyelerin</small>`:""}</div></div>`).join("")}</div><p class="hint ym-not">İlk adım sayaçları 25 Kasım 2026'dan sonra üye olanlar için tutuluyor.</p>`;
   } else {
-    ic=`${grafik()}<table class="hn-tab"><thead><tr><th>Gün</th><th>Misafir</th><th>Pencere</th><th>Kayıt ekranı</th><th>Üye</th></tr></thead><tbody>${gunler.slice().reverse().map(g=>`<tr><td>${new Date(g.k+"T12:00:00").toLocaleDateString("tr-TR",{day:"numeric",month:"short"})}</td><td>${g.m}</td><td>${g.d}</td><td>${g.ka}</td><td>${g.u}</td></tr>`).join("")}</tbody></table>`;
+    ic=`${t==="ist_gun_tablo"?"":grafik()}<table class="hn-tab"><thead><tr><th>Gün</th><th>Misafir</th><th>Pencere</th><th>Kayıt ekranı</th><th>Üye</th></tr></thead><tbody>${gunler.slice().reverse().map(g=>`<tr><td>${new Date(g.k+"T12:00:00").toLocaleDateString("tr-TR",{day:"numeric",month:"short"})}</td><td>${g.m}</td><td>${g.d}</td><td>${g.ka}</td><td>${g.u}</td></tr>`).join("")}</tbody></table>`;
   }
+  return ic};
+  const T=ADM.tab,h=b=>`<h3 class="ym-h">${b}</h3>`;
+  const ic=T==="rk_buyume"?bolum("huni")+h("İlk adımlar")+bolum("ist_ilk")+h("Gün gün tablo")+bolum("ist_gun_tablo")
+    :T==="rk_reklam"?(R.owner===true?rkMaliyetHTML(H,basT):"")+h("Nereden geldiler")+bolum("ist_kay")+h("Kayıt yolu")+bolum("ist_huni")+h("Şehirler")+bolum("ist_sehir")
+    :bolum(T);
   return seg+ic;
+}
+// Reklam ve kayıt: bir üye bize kaça geldi (sadece sahip). Dönemdeki reklam harcaması ÷ kaynak linkleriyle gelen üye.
+function rkMaliyetHTML(H,basT){
+  if(!R.hrDin&&window.KDB&&KDB.listenHarcamalar){R.hrDin=true;KDB.listenHarcamalar(l=>{R.harcamalar=l;if($("#adm.open")&&ADM.tab==="rk_reklam")openAdminRemote()})}
+  const l=Array.isArray(R.harcamalar)?R.harcamalar:null,bas=istGunKey(basT);
+  const tl=l?l.filter(x=>/reklam|instagram|meta|tiktok|facebook/i.test((x.kat||"")+" "+(x.ad||x.kalem||""))&&String(x.tarih||"")>=bas).reduce((a,x)=>a+(+x.tl||0),0):0;
+  const uye=H.kay.reduce((a,x)=>a+x.u,0);
+  const deger=!l?"…":!tl?"—":!uye?"—":(tl/uye).toLocaleString("tr-TR",{maximumFractionDigits:2})+" TL";
+  return `<div class="ym-maliyet"><small>Bir üye bize kaça geldi <em>sadece sen görürsün</em></small><b>${deger}</b><span>${l?`Bu dönem reklama ${tl.toLocaleString("tr-TR")} TL · reklamdan ${uye} üye`:"Harcamalar yükleniyor…"}</span></div>`;
 }
 
 // ---- Reklam kaynakları: ?k=kod linkiyle gelen tekil kişi ve o koddan açılan hesap ----
@@ -421,16 +439,25 @@ function kaynakHTML(ist){
 }
 
 // ---- Panel bölümleri: 5 ana grup, altında sekmeler. Moderatör sadece Şikâyetler, Destek ve Doğrulama'yı görür ----
+// Menü (12 Aralık 2026, ekip önerisi): altta 5 düğme. Az bakılanlar "Daha fazla"da; harcama, ayar, yetki sadece site sahibinde.
 const ADM_GRUP=[
-  {k:"dash",n:"Dashboard",alt:[["harcama","Harcamalar"],["servis","Servisler ve süreler"],["gunluk","Geliştirme günlüğü"],["istek","Geliştirme istekleri"]]},
-  {k:"uyeler",n:"Üyeler",alt:[["uye","Liste"],["gorev","Kurucu görevleri"],["silinen","Silinenler"],["dogru","Doğrulama"],["mod","Yetkiler"]]},
-  {k:"guvenlik",n:"Güvenlik",alt:[["sikayet","Şikâyetler"],["kelime","Yasaklı kelimeler"]]},
-  {k:"destek",n:"Destek",alt:[["destek","Yazışmalar"]]},
-  {k:"iletisim",n:"İletişim",alt:[["fm","Kulis FM"],["hikaye","Hikâyeler"],["duyuru","Gönder"],["oto","Otomatik"],["gecmis","Geçmiş"]]},
-  {k:"istat",n:"İstatistik",alt:[["huni","Özet"],["ist_etk","Etkileşim"],["ist_huni","Kayıt hunisi"],["ist_kay","Reklam kaynakları"],["ist_sehir","Şehirler"],["ist_ilk","İlk adımlar"],["ist_gun","Gün gün"]]},
-  {k:"sistem",n:"Sistem",alt:[["durum","Durum"],["ayar","Site ayarları"],["eposta","E-posta"],["bot","Bot koruması"],["hata","Hatalar"]]}];
+  {k:"ana",n:"Ana sayfa",alt:[["ana","Ana sayfa"]]},
+  {k:"gelen",n:"Gelenler",alt:[["gelen","Hepsi"],["sikayet","Şikâyet"],["destek","Mesaj"],["dogru","Rozet"]]},
+  {k:"uyeler",n:"Üyeler",alt:[["uye","Üye listesi"],["kelime","Yasaklı kelimeler"],["gorev","Kurucu görevleri"],["mod","Ekip ve yetkiler"],["silinen","Silinenler"]]},
+  {k:"duyuru",n:"Duyuru",alt:[["duyuru","Gönder"],["oto","Otomatik"],["gecmis","Gönderilenler"],["fm","Kulis FM"],["hikaye","Hikâyeler"]]},
+  {k:"daha",n:"Daha fazla",alt:[["daha","Daha fazla"],["rk_buyume","Büyüme"],["rk_reklam","Reklam ve kayıt"],["ist_etk","Etkileşim"],["harcama","Harcamalar"],["servis","Abonelikler"],["gunluk","Yapılanlar"],["istek","İstekler"],["durum","Site durumu"],["hata","Hatalar"],["ayar","Site ayarları"],["eposta","E-posta"],["bot","Bot koruması"]]}];
+const ADM_SAHIP=new Set(["harcama","servis","gunluk","istek","durum","hata","ayar","eposta","bot","mod","silinen"]);
+const ADM_DAHA=[["Rakamlar",[["rk_buyume","Büyüme","yeni üye · ertesi gün dönen · ilk adımlar"],["rk_reklam","Reklam ve kayıt","nereden geldiler · kayıt yolu · şehirler"],["ist_etk","Etkileşim","eşleşme · mesaj · perde · arama"]]],
+  ["Şirket · sadece sen",[["harcama","Harcamalar","+ bir üye kaça geldi"],["servis","Abonelikler","servislerin bitiş tarihleri"],["gunluk","Yapılanlar","geliştirme günlüğü"],["istek","İstekler","geliştirme istekleri"]]],
+  ["Ayarlar · sadece sen",[["durum","Site durumu","servisler, kotalar"],["hata","Hatalar",""],["ayar","Site ayarları",""],["eposta","E-posta",""],["bot","Bot koruması",""]]]];
+const ADM_ESKI={huni:"rk_buyume",ist_gun:"rk_buyume",ist_ilk:"rk_buyume",ist_huni:"rk_reklam",ist_kay:"rk_reklam",ist_sehir:"rk_reklam"};
 const admSvg=d=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
-const ADM_IC={dash:admSvg('<rect x="3" y="3" width="7.5" height="9" rx="1.8"/><rect x="13.5" y="3" width="7.5" height="5" rx="1.8"/><rect x="13.5" y="11" width="7.5" height="10" rx="1.8"/><rect x="3" y="15" width="7.5" height="6" rx="1.8"/>'),istat:admSvg('<path d="M4 20V10"/><path d="M10 20V4"/><path d="M16 20v-7"/><path d="M22 20H2"/>'),uyeler:admSvg('<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7"/><path d="M18 14a6 6 0 0 1 3.5 6"/>'),
+const ADM_IC={
+  ana:admSvg('<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/>'),
+  gelen:admSvg('<path d="M3 13l3-8h12l3 8"/><path d="M3 13v6h18v-6h-5l-1.5 2.5h-5L8 13z"/>'),
+  duyuru:admSvg('<path d="M3 10v4h3l6 4V6L6 10z"/><path d="M16 9a4 4 0 0 1 0 6"/><path d="M19 6.5a7.5 7.5 0 0 1 0 11"/>'),
+  daha:admSvg('<path d="M4 7h16"/><path d="M4 12h16"/><path d="M4 17h16"/>'),
+  dash:admSvg('<rect x="3" y="3" width="7.5" height="9" rx="1.8"/><rect x="13.5" y="3" width="7.5" height="5" rx="1.8"/><rect x="13.5" y="11" width="7.5" height="10" rx="1.8"/><rect x="3" y="15" width="7.5" height="6" rx="1.8"/>'),istat:admSvg('<path d="M4 20V10"/><path d="M10 20V4"/><path d="M16 20v-7"/><path d="M22 20H2"/>'),uyeler:admSvg('<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7"/><path d="M18 14a6 6 0 0 1 3.5 6"/>'),
   guvenlik:admSvg('<path d="M12 3l8 3v6c0 4.5-3.4 8.2-8 9-4.6-.8-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/>'),
   destek:admSvg('<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.6A8 8 0 1 1 21 12z"/>'),
   iletisim:admSvg('<rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3.5 6.5L12 13l8.5-6.5"/>'),
@@ -509,10 +536,11 @@ function ayarBagla(){
 const MAIL_SONUC={gitti:"Mail de gitti.",kapali:"Mail gitmedi: bu kişi e-posta bildirimlerini kapatmış.","eposta-yok":"Mail gitmedi: doğrulanmış e-postası yok.",ayarsiz:"Mail gitmedi: Brevo anahtarı kayıtlı değil (Sistem → E-posta).",banli:"Mail gitmedi: kişi banlı.",kota:"Mail gitmedi: bugünkü mail sınırı doldu.",hata:"Mail gönderilemedi, sonra tekrar dene."};
 function duyuruHTML(){
   setTimeout(duyuruBagla,0);
-  const kime=ADM.kime||"deneme",kanal=ADM.kanal||"bildirim",mailVar=kanal!=="bildirim",bildVar=kanal!=="mail",max=bildVar?180:600;
+  if(ADM.kime==="herkes"&&R.owner!==true)ADM.kime="kisi";
+  const kime=ADM.kime||"kisi",kanal=ADM.kanal||"bildirim",mailVar=kanal!=="bildirim",bildVar=kanal!=="mail",max=bildVar?180:600;
   const seg=(ad,sec,l)=>`<div class="seg3 duy-seg" role="radiogroup" aria-label="${ad}">${l.map(([k,n])=>`<button role="radio" data-${ad==="Kime"?"kime":"kanal"}="${k}" aria-checked="${sec===k}" class="${sec===k?"on":""}">${n}</button>`).join("")}</div>`;
   return `<div class="duy-form">
-    <label class="duy-l">Kime</label>${seg("Kime",kime,[["deneme","Kendime dene"],["kisi","Bir kişiye"],["herkes","Herkese"]])}
+    <label class="duy-l">Kime</label>${seg("Kime",kime,[["deneme","Kendime dene"],["kisi","Bir kişiye"],...(R.owner===true?[["herkes","Herkese 🔒"]]:[])])}
     <div id="duyKisiAlan" ${kime==="kisi"?"":"hidden"}><div id="duySecili"></div>
       <input id="duyAra" class="city-search" type="search" placeholder="Takma adla ara" autocomplete="off" style="width:100%;padding:11px 12px;margin-top:8px">
       <div id="duyListe" class="duy-liste"></div></div>
@@ -536,7 +564,7 @@ function duyuruBagla(){
   const t=$("#duyMetin");if(!t||t.dataset.bagli)return;t.dataset.bagli=1;
   if(!R.mailP&&!R.mailPY&&R.admin){R.mailPY=true;KDB.mailPanel().then(d=>{R.mailP=d;R.mailPY=false;duyuruOniz()}).catch(()=>{R.mailPY=false})}
   const sayac=()=>{$("#duySay").textContent=t.value.length+"/"+t.maxLength};
-  const kime=ADM.kime||"deneme",kanal=ADM.kanal||"bildirim";
+  const kime=ADM.kime||"kisi",kanal=ADM.kanal||"bildirim";
   const dugme=()=>{const b=$("#duyGo");if(!b)return;const s=admUsers().find(u=>u.uid===ADM.duyUid);
     const n=admUsers().length;b.textContent=kime==="deneme"?"Bana gönder":kime==="kisi"?(s?`${s.n} kişisine gönder`:"Önce kişiyi seç"):`Herkese gönder (${n} üye)`;b.disabled=kime==="kisi"&&!s};
   t.oninput=()=>{ADM.duyMetin=t.value;sayac();duyuruOniz()};sayac();duyuruOniz();
@@ -549,7 +577,8 @@ function duyuruBagla(){
     const kisi=kime==="kisi"?admUsers().find(u=>u.uid===ADM.duyUid):null;
     if(kime==="kisi"&&!kisi){toast("Önce kişiyi seç");return}
     const nasil={bildirim:"bildirim olarak",mail:"mail olarak",ikisi:"hem bildirim hem mail olarak"}[kanal];
-    if(kime==="herkes"&&!confirm(`Bu metin bütün üyelere ${nasil} gidecek:\n\n"${m}"\n\nGönderilsin mi?`))return;
+    if(kime==="herkes"){if(R.owner!==true){toast("Herkese duyuruyu sadece site sahibi gönderebilir");return}
+      const n=admUsers().length;if(!(await admYazOnay(`${n} kişiye gidecek`,`Bu metin bütün üyelere ${nasil} gidecek, geri alınamaz:\n\n“${m}”\n\nEmin olmak için aşağıya GÖNDER yaz.`,"GÖNDER",`${n} kişiye gönder`)))return}
     if(kime==="kisi"&&!confirm(`Bu metin sadece ${kisi.n} adlı üyeye ${nasil} gidecek:\n\n"${m}"\n\nGönderilsin mi?`))return;
     btn.disabled=true;btn.textContent="Gönderiliyor…";
     try{const r=await KDB.duyuru(m,kime,kisi&&kisi.uid,kanal,konu);const mt=r&&r.mail?" "+(MAIL_SONUC[r.mail]||""):"";
@@ -951,3 +980,86 @@ function fmAdmBagla(){if(typeof fmDinleyenGuncelle==="function")fmDinleyenGuncel
   document.querySelectorAll("[data-fmsec]").forEach(x=>x.disabled=true);
   try{await KDB.setFm(yeni);fmAyarGeldi(yeni);toast(yeni?`Kulis FM yayında: ${ad}`:"Kulis FM kapandı");openAdminRemote()}
   catch(e){toast("Değiştirilemedi: "+(e.code||e.message));document.querySelectorAll("[data-fmsec]").forEach(x=>x.disabled=false)}}})}
+
+// ============ Yönetim paneli: yeni düzen (12 Aralık 2026) ============
+
+// sekmenin üstü: bölüm içi çipler; "Daha fazla" alt sayfalarında geri düğmesi + kardeş sayfalar
+function admUstHTML(g,sayi,sahip){
+  const cip=(l)=>`<div class="adm-tabs" role="tablist">${l.map(([k,n])=>`<button role="tab" data-admt="${k}" aria-selected="${ADM.tab===k}">${n}${sayi[k]?` <span>${sayi[k]}</span>`:""}</button>`).join("")}</div>`;
+  if(g.k==="daha"){if(ADM.tab==="daha")return "";
+    const b=ADM_DAHA.find(([,l])=>l.some(([k])=>k===ADM.tab))||ADM_DAHA[0];
+    const l=b[1].filter(([k])=>sahip||!ADM_SAHIP.has(k));
+    return `<button class="adm-geri" data-admgit="daha">${IC.back||"‹"} Daha fazla</button>${l.length>1?cip(l.map(([k,n])=>[k,n])):""}`}
+  return g.alt.length>1?cip(g.alt):`<div class="adm-alt-bos"></div>`;
+}
+const admFark=(a,b)=>{if(b==null)return "";if(!b)return a?`<i class="ym-up">▲ yeni</i>`:`<i class="ym-eq">dün de 0</i>`;const d=Math.round((a-b)*100/b);return d?`<i class="${d>0?"ym-up":"ym-dn"}">${d>0?"▲":"▼"} %${Math.abs(d)} dünden</i>`:`<i class="ym-eq">dünle aynı</i>`};
+function anaHTML(c){
+  const istY=()=>{if(!R.ist&&!R.istYuk&&R.admin&&window.KDB&&KDB.istatistik){R.istYuk=true;KDB.istatistik(400).then(l=>{R.etkDurum=(l||[]).find(x=>x.gun==="etk_durum")||null;R.ist=(l||[]).filter(x=>/^\d{4}-\d\d-\d\d$/.test(x.gun));R.istYuk=false;if($("#adm.open")&&ADM.tab==="ana")openAdminRemote()}).catch(()=>{R.istYuk=false;R.ist=[]})}};istY();
+  if(R.admin&&!R.dgBek&&!R.dgYuk&&window.KDB&&KDB.dogrulamaBekleyen){R.dgYuk=true;KDB.dogrulamaBekleyen().then(l=>{R.dgBek=l;R.dgYuk=false;if($("#adm.open")&&ADM.tab==="ana")openAdminRemote()}).catch(()=>{R.dgYuk=false;R.dgBek=[]})}
+  const now=Date.now(),bugunK=istGunKey(now),dunK=istGunKey(now-864e5),bg=(R.ist||[]).find(x=>x.gun===bugunK)||{},dn=(R.ist||[]).find(x=>x.gun===dunK)||{};
+  const v=(x,a)=>(+x["e_"+a]||0)+(+x["g_"+a]||0),uyeK=x=>Object.keys(x).filter(k=>k.startsWith("uye_k_")).reduce((a,k)=>a+(+x[k]||0),0);
+  const d0=dayStart(),dunU=c.all.filter(u=>u.created>=d0-864e5&&u.created<d0).length;
+  const sik=c.openReps.length,msj=(R.ekipList||[]).filter(x=>x.staffUnread&&!/rozet/i.test(x.last||"")).length,roz=R.admin?((R.dgBek||[]).length+c.rozetIst.length):0;
+  const bek=[[sik,"şikâyet","sikayet"],[msj,"mesaj","destek"],[roz,"rozet",(R.dgBek||[]).length?"dogru":"destek"]].filter(x=>x[0]);
+  const kart=(ad,deger,f)=>`<div class="ym-k"><small>${ad}</small><b>${deger}</b>${f||""}</div>`;
+  const gun7=[];for(let i=6;i>=0;i--){const b=d0-i*864e5;gun7.push({t:b,u:c.all.filter(u=>u.created>=b&&u.created<b+864e5).length})}
+  const en=Math.max(1,...gun7.map(g=>g.u));
+  const hataBugun=R.owner===true?c.errs.filter(e=>(e.ts||0)>=d0).length:0;
+  const fm=typeof R.fm==="string"&&R.fm&&typeof FM_KANAL!=="undefined"&&FM_KANAL[R.fm];
+  if(fm)setTimeout(()=>{if(typeof fmDinleyenGuncelle==="function")fmDinleyenGuncelle()},0);
+  return `<p class="ym-ara" style="margin:-2px 2px 12px">${new Date().toLocaleDateString("tr-TR",{weekday:"long",day:"numeric",month:"long"})}</p>
+    <div class="ym-bek ${bek.length?"":"temiz"}"><b>${bek.length?"Seni bekleyenler":"Her şey yolunda ✓"}</b>${bek.length?`<div>${bek.map(([n,ad,t])=>`<button data-admgit="${t}">${n} ${ad}</button>`).join("")}</div>`:`<small>Bekleyen şikâyet ya da mesaj yok.</small>`}</div>
+    ${hataBugun?`<button class="ym-uyari" data-admgit="hata">⚠ Bugün ${hataBugun} yeni hata kaydı var</button>`:""}
+    ${R.admin?`<div class="ym-kpi ym-ana6">
+      ${kart("Yeni üye",c.newToday.length,admFark(c.newToday.length,dunU))}
+      ${kart("Şu an sitede",c.online.length,"")}
+      ${kart("Bugün giren",c.activeToday.length,"")}
+      ${kart("Reklamdan üye",R.ist?uyeK(bg):"…",R.ist?admFark(uyeK(bg),uyeK(dn)):"")}
+      ${kart("Eşleşme",R.ist?v(bg,"esles"):"…",R.ist?admFark(v(bg,"esles"),v(dn,"esles")):"")}
+      ${kart("Mesajlaşan",R.ist?v(bg,"mk"):"…",R.ist?admFark(v(bg,"mk"),v(dn,"mk")):"")}</div>
+    <h3 class="ym-h">Son 7 gün · yeni üye</h3>
+    <div class="ym-kart ym-graf"><div class="ym-bars">${gun7.map(g=>`<div title="${g.u} yeni üye"><i class="u" style="height:${Math.max(g.u?6:2,g.u*100/en)}%"></i></div>`).join("")}</div>
+      <div class="ym-bl">${gun7.map((g,i)=>`<span>${i===6?"Bugün":new Date(g.t).toLocaleDateString("tr-TR",{weekday:"short"})}</span>`).join("")}</div></div>
+    <button class="ym-fm ${fm?"acik":""}" data-admgit="fm"><i></i><span>${fm?`<b>Kulis FM yayında</b> · ${esc(fm.ad)}`:"<b>Kulis FM kapalı</b>"}</span>${fm?`<p class="fm-dinleyen fm-adm-dy" id="fmAdmDinleyen"><i></i><span>…</span></p>`:""}</button>
+    <button class="adm-geri ym-detay" data-admgit="rk_buyume">Bütün rakamlar ›</button>`:""}`;
+}
+function gelenHTML(c){
+  if(R.admin&&!R.dgBek&&!R.dgYuk&&window.KDB&&KDB.dogrulamaBekleyen){R.dgYuk=true;KDB.dogrulamaBekleyen().then(l=>{R.dgBek=l;R.dgYuk=false;if($("#adm.open")&&ADM.tab==="gelen")openAdminRemote()}).catch(()=>{R.dgYuk=false;R.dgBek=[]})}
+  const acil=r=>/taciz|tehdit|çocuk|cocuk|reşit|resit|şiddet|siddet|intihar|cinsel/i.test(r.reason||"");
+  const isler=[];
+  c.openReps.forEach(r=>{const m=r.preview&&String(r.preview).match(/^([^:]*): ([^|]*) \| ([\s\S]*)$/);
+    isler.push({o:acil(r)?0:1,ts:r.ts||0,tur:acil(r)?"ACİL":"ŞİKÂYET",cls:acil(r)?"kir":"tur",b:esc((m?m[1]+" · ":"")+(r.reason||"Şikâyet")),s:`${m?esc(m[2])+" · ":""}${relTime(r.ts)}`,git:"sikayet"})});
+  (R.ekipList||[]).filter(x=>x.staffUnread).forEach(x=>{const roz=/rozet/i.test(x.last||"");if(roz&&!R.admin)return;
+    isler.push({o:roz?3:2,ts:tms0(x.lastAt)||0,tur:roz?"ROZET":"MESAJ",cls:roz?"yes":"mav",b:esc(admName(x.id)),s:`“${esc(String(x.last||"").slice(0,60))}”`,git:"dm:"+x.id})});
+  if(R.admin)(R.dgBek||[]).forEach(d=>isler.push({o:3,ts:tms0(d.ts||d.at)||0,tur:"ROZET",cls:"yes",b:esc(admName(d.uid||d.id)),s:"Doğrulama fotoğrafı yükledi",git:"dogru"}));
+  isler.sort((a,b)=>a.o-b.o||(a.o<2?a.ts-b.ts:b.ts-a.ts));// şikâyette en eski üstte, mesajda en yeni
+  return `<p class="hint ym-ac">Bekleyen her şey burada, en acil olan en üstte. Dokununca ilgili yere gider.</p>
+    ${isler.length?isler.map(x=>`<button class="ym-is" data-admgit="${x.git}"><span class="ym-et ${x.cls}">${x.tur}</span><span class="ym-it"><b>${x.b}</b><small>${x.s}</small></span><span class="ym-ok">›</span></button>`).join("")
+      :`<div class="ym-bek temiz"><b>Her şey yolunda ✓</b><small>Bekleyen şikâyet, mesaj ya da rozet isteği yok.</small></div>`}`;
+}
+const tms0=v=>!v?0:typeof v==="number"?v:v.toMillis?v.toMillis():v.seconds?v.seconds*1e3:0;
+function dahaHTML(sahip){
+  return ADM_DAHA.map(([baslik,l])=>{const g=l.filter(([k])=>sahip||!ADM_SAHIP.has(k));if(!g.length)return "";
+    return `<h3 class="ym-h">${baslik}</h3><div class="ym-liste">${g.map(([k,n,a])=>`<button data-admgit="${k}"><b>${n}</b>${a?`<small>${a}</small>`:""}<span class="ym-ok">›</span></button>`).join("")}</div>`}).join("");
+}
+
+// ---- Panel içi onay pencereleri (telefonda yanlışlıkla iki dokunuşla tehlikeli işlem olmasın) ----
+function admPencere(html){return new Promise(res=>{const adm=$("#adm");if(!adm){res(null);return}
+  const o=document.createElement("div");o.className="ym-ort";o.innerHTML=`<div class="ym-pen" role="dialog" aria-modal="true">${html}</div>`;adm.appendChild(o);
+  const kapa=v=>{o.remove();document.removeEventListener("keydown",esc_);res(v)};const esc_=e=>{if(e.key==="Escape"){e.stopPropagation();kapa(null)}};document.addEventListener("keydown",esc_);
+  o.onclick=e=>{if(e.target===o)kapa(null)};o._kapa=kapa;setTimeout(()=>{const f=o.querySelector("input,button.ym-p-ana");f&&f.focus()},30);
+  o.querySelectorAll("[data-ympv]").forEach(b=>b.onclick=()=>kapa(null));o._res=kapa;o.dataset.acik=1;res.o=o;admPencere.son=o})}
+function admOnay(baslik,metin,onay,tehlike){const p=admPencere(`<h3>${esc(baslik)}</h3><p>${esc(metin)}</p><button class="btn wide ym-p-ana ${tehlike===false?"":"tehlike"}" data-ympok>${esc(onay)}</button><button class="ym-p-vaz" data-ympv>Vazgeç</button>`);
+  const o=admPencere.son;o.querySelector("[data-ympok]").onclick=()=>o._kapa(true);return p.then(v=>v===true)}
+function admSec(baslik,metin,secenekler,onay){const p=admPencere(`<h3>${esc(baslik)}</h3><p>${esc(metin)}</p><div class="ym-p-sec" role="radiogroup">${secenekler.map(([k,n],i)=>`<button role="radio" data-ympsec="${esc(k)}" aria-checked="false">${esc(n)}</button>`).join("")}</div><button class="btn wide ym-p-ana tehlike" data-ympok disabled>${esc(onay)}</button><button class="ym-p-vaz" data-ympv>Vazgeç</button>`);
+  const o=admPencere.son,ok=o.querySelector("[data-ympok]");let sec=null;
+  o.querySelectorAll("[data-ympsec]").forEach(b=>b.onclick=()=>{sec=b.dataset.ympsec;o.querySelectorAll("[data-ympsec]").forEach(x=>x.setAttribute("aria-checked",x===b));ok.disabled=false});
+  ok.onclick=()=>o._kapa(sec);return p}
+function admYazOnay(baslik,metin,kelime,onay){const p=admPencere(`<h3>${esc(baslik)}</h3><p style="white-space:pre-line">${esc(metin)}</p><input class="city-search ym-p-in" autocomplete="off" autocapitalize="characters" placeholder="${esc(kelime)}" aria-label="Onay için ${esc(kelime)} yaz"><button class="btn wide ym-p-ana" data-ympok disabled>${esc(onay)}</button><button class="ym-p-vaz" data-ympv>Vazgeç</button>`);
+  const o=admPencere.son,i=o.querySelector("input"),ok=o.querySelector("[data-ympok]");
+  i.oninput=()=>{ok.disabled=i.value.trim().toLocaleUpperCase("tr")!==kelime};i.onkeydown=e=>{if(e.key==="Enter"&&!ok.disabled)ok.click()};ok.onclick=()=>o._kapa(true);return p.then(v=>v===true)}
+const BAN_SEBEP=[["Taciz / tehdit","Taciz / tehdit"],["Spam / reklam","Spam / reklam"],["Uygunsuz / müstehcen içerik","Uygunsuz içerik"],["Sahte hesap","Sahte hesap"],["Reşit olmayan kullanıcı","Reşit olmayan kullanıcı"],["Diğer kural ihlali","Diğer kural ihlali"]];
+async function admBanPencere(id){const u=(R.usersRaw||[]).find(x=>x.id===id),ad=u?u.n:"Bu kişi";
+  const sebep=await admSec(`${ad} banlansın mı?`,"Giriş yapamaz, açık oturumları kapanır. Kim, ne zaman, neden banladı kayda geçer.",BAN_SEBEP,"Banla");
+  if(!sebep)return;
+  try{await KDB.ban(id,sebep);if(R.bans&&R.bans.add)R.bans.add(id);toast(`${ad} banlandı`);openAdminRemote()}catch(e){toast("Olmadı: "+(e.message||e.code))}}
