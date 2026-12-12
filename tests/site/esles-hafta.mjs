@@ -28,6 +28,8 @@ for (const b of [A, B]) {
   await yaz("nicks/" + b.n, { uid: b.uid });
 }
 const PID1 = "eslesTestItiraf0001", PID2 = "eslesTestItiraf0002";
+// kaydıran üyenin daha önce yazdığı bir itiraf var (itiraf kapısı: itirafı olmayan Eşleş'te kaydıramaz)
+await yaz(`users/${B.uid}/meta/rl`, { postAt: new Date(Date.now() - 864e5) });
 await yaz("posts/" + PID1, { uid: A.uid, t: "Birinci deneme itirafı: her sabah aynı otobüse onun için biniyorum.", cat: "ask", r: { bende: 0, saril: 0, yok: 0 }, cm: 0, ts: new Date(Date.now() - 60e3) });
 await yaz("posts/" + PID2, { uid: A.uid, t: "İkinci deneme itirafı: gitar çalabildiğimi söylüyorum ama tek şarkı biliyorum.", cat: "kimse", r: { bende: 0, saril: 0, yok: 0 }, cm: 0, ts: new Date(Date.now() - 120e3) });
 
