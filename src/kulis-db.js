@@ -267,6 +267,16 @@ const KDB = {
   },
   // son itiraf zamanı (anonim dahil, sunucu da buraya yazar): hata mesajının doğru olması için
   async sonItirafMs() { try { const s = await getDoc(rlRef()); const v = s.exists() && s.data().postAt; return v && v.toMillis ? v.toMillis() : 0; } catch (e) { return 0; } },
+  // en az bir itirafı var mı (normal ya da anonim, silinmiş olsa da yazmış sayılır): itiraf kapısı için
+  async itirafVarMi() {
+    if (!KDB.uid) return null;
+    if (await KDB.sonItirafMs()) return true;
+    const [a, b] = await Promise.all([
+      getDocs(query(collection(db, "posts"), where("uid", "==", KDB.uid), limit(1))),
+      getDocs(query(collection(db, "users", KDB.uid, "anon"), limit(1)))
+    ]);
+    return !a.empty || !b.empty;
+  },
   async addPost(p, author) {
     const b = writeBatch(db), ref = doc(collection(db, "posts"));
     b.set(ref, {

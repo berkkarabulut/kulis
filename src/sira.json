@@ -32,7 +32,8 @@
     "30-kulis-fm.css",
     "31-yilbasi.css",
     "32-hikayeler.css",
-    "33-esles-kisa.css"
+    "33-esles-kisa.css",
+    "34-itiraf-kapisi.css"
   ],
   "js": [
     "01-giris.js",
@@ -129,7 +130,8 @@
     "92-tek-gorunum.js",
     "93-esles-boy.js",
     "94-kulis-fm-canli.js",
-    "95-puanla.js"
+    "95-puanla.js",
+    "96-itiraf-kapisi.js"
   ],
   "gec": {
     "admin": [
