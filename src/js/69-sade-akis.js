@@ -16,6 +16,9 @@ haftaninKart=function(){
   return `<div class="hk-ince" data-hk="${esc(h.pid)}" role="button" tabindex="0" aria-label="Haftanın itirafını aç"><span class="hk-tac" aria-hidden="true">👑</span><span class="hk-m"><small>Haftanın ${esc(h.unvan||"İtiraf Yıldızı")} · ${h.anon?"Anonim":esc(h.n||"")}</small><b>“${esc(h.t)}”</b></span><span class="hk-ok" aria-hidden="true">${IC.chev}</span></div>`;
 };
 
+// 12 Aralık 2026: Berk'in isteğiyle "Haftanın İtiraf Kralı/Kraliçesi" satırı ana sayfadan kaldırıldı.
+haftaninKart=function(){return ""};
+
 // ana ekrana ekle: ilk 20 saat gösterme
 {const ibSade=instBanner;instBanner=function(){
   try{let f=+localStorage.getItem("kulis_ilk_gorus")||0;if(!f){f=Date.now();localStorage.setItem("kulis_ilk_gorus",String(f))}if(Date.now()-f<20*36e5)return ""}catch(e){}
