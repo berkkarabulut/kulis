@@ -751,7 +751,32 @@ const HR_BAS="2026-11-22";// Kulis'in ilk günü (ilk mesaj)
 // Mağaza / hesap (Google Play, Apple), Alan adı, Test hizmeti, Diğer
 const HR_KAT={reklam:["Reklam","#FF8A65"],pazarlama:["Pazarlama","#F06BA8"],yazilim:["Yazılım / altyapı","#B48CFF"],magaza:["Mağaza / hesap","#7C9CFF"],alanadi:["Alan adı","#3FB97F"],test:["Test hizmeti","#E9A23B"],diger:["Diğer","#94A3C0"]};
 const trTL=n=>Number(n||0).toLocaleString("tr-TR",{minimumFractionDigits:n%1?2:0,maximumFractionDigits:2})+" ₺";
+// Servisler ve süreler: veri/servisler.json (ne zaman bitiyor / yenileniyor). Harcamalar ekranında ikinci sekme.
+const SV_DURUM={ucretsiz:["Ücretsiz","ok"],ucretli:["Ücretli","mavi"],deneme:["Deneme süresi","bekl"],surec:["Süreç","bekl"],planli:["Planlanan","gri"]};
+function servisHTML(){
+  if(!R.servis&&!R.servisYuk){R.servisYuk=true;fetch("veri/servisler.json?v="+Date.now(),{cache:"no-store"}).then(r=>r.json()).then(d=>{R.servis=d;R.servisYuk=false;if($("#adm.open")&&ADM.tab==="harcama")openAdminRemote()}).catch(()=>{R.servisYuk=false;R.servis={servisler:[]}})}
+  if(!R.servis)return `<p class="muted" style="padding:18px 4px;font-size:14px">Yükleniyor…</p>`;
+  const ay=["Ocak","Şubat","Mart","Nisan","Mayıs","Haziran","Temmuz","Ağustos","Eylül","Ekim","Kasım","Aralık"];
+  const tr=t=>{const [y,a,d]=t.split("-").map(Number);return `${d} ${ay[a-1]} ${y}`};
+  const kalan=t=>Math.ceil((new Date(t+"T00:00:00+03:00").getTime()-Date.now())/864e5);
+  const l=[...(R.servis.servisler||[])].sort((a,b)=>(a.bitis?kalan(a.bitis):1e9)-(b.bitis?kalan(b.bitis):1e9));
+  const yakin=l.filter(x=>x.bitis&&kalan(x.bitis)<=90);
+  return `${yakin.length?`<div class="sv-yakin">${yakin.map(x=>{const k=kalan(x.bitis);return `<div class="sv-y${k<=30?" acil":""}"><b>${k<0?"Bitti":k===0?"Bugün":k+" gün"}</b><span>${esc(x.ad)}</span><small>${tr(x.bitis)}</small></div>`}).join("")}</div>`:""}
+    <div class="sv-l">${l.map(x=>{const d=SV_DURUM[x.durum]||SV_DURUM.ucretli,k=x.bitis?kalan(x.bitis):null;
+      return `<div class="sv-s"><div class="sv-b"><b>${esc(x.ad)}</b><span class="sv-d sv-${d[1]}">${d[0]}</span></div>
+        <p class="sv-ne">${esc(x.ne)}</p>
+        <dl class="sv-dl"><div><dt>Bitiş tarihi</dt><dd>${x.bitis?`${tr(x.bitis)} <em class="${k<=30?"acil":k<=90?"yakin":""}">${k<0?"bitti":k+" gün kaldı"}</em>`:"Süresi yok"}${x.tahmini?` <i class="sv-t">tahmini</i>`:""}</dd></div>
+          <div><dt>Yenileme</dt><dd>${esc(x.yenileme||"—")}</dd></div><div><dt>Ücret</dt><dd>${esc(x.ucret||"—")}</dd></div></dl>
+        ${x.not?`<p class="sv-not">${esc(x.not)}</p>`:""}</div>`}).join("")}</div>
+    <p class="gl-son">Son güncelleme: ${esc(R.servis.guncel||"")} · Yeni servis eklenince ya da süre değişince bu liste güncellenir.</p>`;
+}
 function harcamaHTML(){
+  const sek=ADM.hrSek||"harcama";
+  setTimeout(()=>document.querySelectorAll("[data-hrsek]").forEach(b=>b.onclick=()=>{ADM.hrSek=b.dataset.hrsek;openAdminRemote()}),0);
+  const ust=`<div class="hr-sek" role="tablist"><button role="tab" aria-selected="${sek==="harcama"}" class="${sek==="harcama"?"on":""}" data-hrsek="harcama">Harcamalar</button><button role="tab" aria-selected="${sek==="servis"}" class="${sek==="servis"?"on":""}" data-hrsek="servis">Servisler ve süreler</button></div>`;
+  return ust+(sek==="servis"?servisHTML():harcamaListeHTML());
+}
+function harcamaListeHTML(){
   if(!R.hrDin&&window.KDB&&KDB.listenHarcamalar){R.hrDin=true;KDB.listenHarcamalar(l=>{R.harcamalar=l;if($("#adm.open")&&ADM.tab==="harcama"&&!$("#hrForm"))openAdminRemote()})}
   setTimeout(harcamaBagla,0);
   const l=R.harcamalar;

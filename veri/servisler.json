@@ -1,0 +1,13 @@
+{"guncel":"2026-12-12","servisler":[
+{"ad":"Google Cloud / Firebase","ne":"Sunucu: üyelik, veritabanı, dosyalar, bildirimler, sunucu kodları","durum":"deneme","bitis":"2027-02-21","yenileme":"Kullandıkça öde (Blaze)","ucret":"Deneme bitince kullanım kadar ödenir; şu anki kullanımla ücretsiz kotada","not":"Ücretsiz deneme 21 Şubat 2027'de bitiyor. Bütçe alarmı kurulu. Şubat'ta kontrol edilecek."},
+{"ad":"Alan adları (Hostinger)","ne":"kulistr.com, kulistr.org, kulistr.online","durum":"ucretli","bitis":"2027-11-22","yenileme":"Yıllık","ucret":"Yenileme ücreti Hostinger'da","not":"1 yıllık alındığı varsayıldı; kesin tarihi Hostinger panelinden kontrol et.","tahmini":true},
+{"ad":"Google Play geliştirici hesabı","ne":"Android uygulamasını mağazada yayınlamak","durum":"ucretli","bitis":null,"yenileme":"Yok (tek sefer)","ucret":"25 $ bir kez ödendi","not":"Süresi bitmiyor."},
+{"ad":"Google Play kapalı test","ne":"12 test kullanıcısı × 14 gün şartı","durum":"surec","bitis":"2026-12-18","yenileme":"—","ucret":"—","not":"Bu tarihten sonra 'Üretime başvur' açılır.","tahmini":true},
+{"ad":"Testers Community","ne":"Kapalı test için test kullanıcıları","durum":"ucretli","bitis":null,"yenileme":"Yok (tek sefer)","ucret":"499 ₺ (Starter)","not":"Kredi bir kez alındı."},
+{"ad":"Instagram reklamları","ne":"Reels öne çıkarma","durum":"ucretli","bitis":null,"yenileme":"Bakiye yükledikçe","ucret":"Ön ödemeli bakiye, fiyatlara %20 KDV ekleniyor","not":"Otomatik yükleme kapalı; bakiye bitince reklam durur."},
+{"ad":"GitHub (site ve kod)","ne":"Kodun durduğu yer, site yayını, otomatik testler","durum":"ucretsiz","bitis":null,"yenileme":"Ücretsiz","ucret":"0 ₺","not":"Otomatik testlerin aylık dakika kotası var; şu an içinde."},
+{"ad":"Brevo","ne":"Otomatik e-postalar (Kulis Saati, bildirim mailleri)","durum":"ucretsiz","bitis":null,"yenileme":"Günlük kota (300 mail/gün)","ucret":"0 ₺","not":"Kota dolarsa o gün mail gitmez."},
+{"ad":"ExpressTURN","ne":"Sesli/görüntülü arama bağlantı sunucusu","durum":"ucretsiz","bitis":null,"yenileme":"Aylık kota (1 TB/ay)","ucret":"0 ₺","not":"Kota aşılırsa ücretli pakete geçmek gerekir."},
+{"ad":"ElevenLabs","ne":"Kuuulis jingle'ı ve seslendirme","durum":"ucretli","bitis":null,"yenileme":"Aylık","ucret":"Starter abonelik (YouTube kanalıyla ortak)","not":"Yenileme günü ElevenLabs hesabında."},
+{"ad":"Apple geliştirici hesabı","ne":"iPhone uygulaması (App Store)","durum":"planli","bitis":null,"yenileme":"Yıllık","ucret":"99 $/yıl","not":"Play yayına çıktıktan ~1 ay sonra açılacak."}
+]}
