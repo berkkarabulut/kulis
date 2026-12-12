@@ -86,17 +86,29 @@ body:has(#fmSerit) .fm-chip,body.fm-akis-gorunur .fm-chip{display:none}
 .fm-dinleyen small{color:var(--soluk)}
 .fm-adm-dy{justify-content:flex-start;margin:0 0 12px;padding:11px 14px;border-radius:14px;background:var(--yuzey);border:1px solid var(--cizgi)}
 
-/* Akış: sıralama satırındaki Kulis FM hapı */
-.feed-head .fm-akis{display:inline-flex;align-items:center;gap:6px;height:38px;padding:0 10px 0 11px;border-radius:12px;flex-shrink:0;white-space:nowrap;
-  background:rgba(var(--nar-rgb),.12);border:1px solid rgba(var(--nar-rgb),.38);color:var(--kagit);font-size:13px;font-weight:700;cursor:pointer}
-.feed-head .fm-akis:active{transform:scale(.97)}
-.feed-head .fm-akis.calar{background:rgba(var(--nar-rgb),.2)}
-.fm-akis-n{width:7px;height:7px;border-radius:50%;background:var(--nar);box-shadow:0 0 0 3px rgba(var(--nar-rgb),.22);animation:fmNabiz 2.4s ease-in-out infinite;flex-shrink:0}
-.fm-akis .fm-eq{height:12px}
-.fm-akis-i{display:inline-flex;width:22px;height:22px;border-radius:50%;align-items:center;justify-content:center;background:var(--nar);color:var(--on-nar)}
-.fm-akis-i svg{width:12px;height:12px}
-@media (max-width:374px){.fm-akis-y{display:none}.feed-head .fm-akis{padding:0 8px}}
-@media (prefers-reduced-motion:reduce){.fm-akis-n{animation:none}}
+/* Akış: sıralama satırındaki Kulis FM "Canlı dinle" düğmesi (yayın açıkken; dikkat çeksin diye usulca yanıp söner) */
+.feed-head .fm-akis{display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 14px 0 5px;border-radius:22px;flex-shrink:0;white-space:nowrap;cursor:pointer;
+  background:linear-gradient(135deg,var(--nar-hi,#FF9877),var(--nar));color:var(--on-nar);border:0;
+  box-shadow:0 6px 18px -6px rgba(var(--nar-rgb),.75);animation:fmAkisNabiz 1.6s ease-in-out infinite}
+.feed-head .fm-akis:active{transform:scale(.96)}
+.fm-akis-i{display:inline-flex;width:34px;height:34px;border-radius:50%;align-items:center;justify-content:center;flex-shrink:0;background:var(--on-nar);color:var(--nar)}
+.fm-akis-i svg{width:15px;height:15px}
+.fm-akis-m{display:flex;flex-direction:column;align-items:flex-start;line-height:1.05;text-align:left}
+.fm-akis-roz{display:inline-flex;align-items:center;gap:4px;font-size:9.5px;font-weight:800;letter-spacing:.12em;opacity:.9}
+.fm-akis-roz i{width:6px;height:6px;border-radius:50%;background:#E5322D;box-shadow:0 0 0 2px rgba(255,255,255,.6);animation:fmAkisNokta 1s ease-in-out infinite alternate}
+.fm-akis-y{display:inline-flex;align-items:center;gap:5px;font-size:15px;font-weight:800;letter-spacing:-.01em;margin-top:2px}
+.fm-akis-y .uzun{display:none}
+.fm-akis .fm-eq{height:11px}.fm-akis .fm-eq i{background:currentColor}
+.feed-head .fm-akis.calar{animation:none;box-shadow:0 4px 12px -6px rgba(var(--nar-rgb),.6)}
+.feed-head .fm-akis.calar .fm-akis-roz i{animation:none}
+@keyframes fmAkisNabiz{0%,100%{box-shadow:0 6px 18px -6px rgba(var(--nar-rgb),.75),0 0 0 0 rgba(var(--nar-rgb),.6);filter:brightness(1)}
+  50%{box-shadow:0 6px 22px -4px rgba(var(--nar-rgb),.95),0 0 0 8px rgba(var(--nar-rgb),0);filter:brightness(1.13)}}
+@keyframes fmAkisNokta{from{opacity:1}to{opacity:.15}}
+@media (min-width:400px){.fm-akis-y .uzun{display:inline}.fm-akis-y .kisa{display:none}}
+/* dar telefonlarda sıralama düğmeleri biraz sıkışır ki "Canlı dinle" sığsın (sadece yayın açıkken) */
+@media (max-width:379px){.feed-head:has(.fm-akis){gap:8px}.feed-head:has(.fm-akis) .seg2 button{padding:0 9px}.feed-head .fm-akis{padding:0 11px 0 5px;gap:6px}.fm-akis-i{width:32px;height:32px}}
+@media (max-width:339px){.feed-head:has(.fm-akis) .seg2 button{padding:0 7px;font-size:12.5px}.feed-head .fm-akis{padding:0 9px 0 4px;gap:5px}.fm-akis-y{font-size:13px}.fm-akis-i{width:30px;height:30px}.fm-akis-roz{font-size:9px;letter-spacing:.08em}}
+@media (prefers-reduced-motion:reduce){.feed-head .fm-akis,.fm-akis-roz i{animation:none}}
 
 /* Kulis FM canlı sohbet (pencerenin içinde) */
 .fm-sohbet{width:100%;margin-top:18px;text-align:left;background:var(--yuzey);border:1px solid var(--cizgi);border-radius:18px;padding:12px 12px 10px}

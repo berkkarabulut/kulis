@@ -119,11 +119,11 @@ function fmAkisHap(){try{
   const h=document.querySelector("#view .feed-head");let b=$("#fmAkis");
   if(!h||!fmKanal()){if(b)b.remove();if(document.body.classList.contains("fm-akis-gorunur"))document.body.classList.remove("fm-akis-gorunur");return}
   if(!b||b.parentNode!==h){if(b)b.remove();b=document.createElement("button");b.id="fmAkis";b.className="fm-akis";
-    b.onclick=e=>{e.stopPropagation();if(e.target.closest(".fm-akis-i")){try{track("fm_akis_oynat")}catch(er){}fmDegistir();return}try{track("fm_akis_tik")}catch(er){}fmCanliPencere()};h.appendChild(b)}
+    b.onclick=e=>{e.stopPropagation();if(e.target.closest(".fm-akis-i")){try{track("fm_akis_oynat")}catch(er){}fmDegistir();return}try{track("fm_akis_tik")}catch(er){}if(!(FM.caliyor||FM.yukleniyor))fmCal();fmCanliPencere()};h.appendChild(b)}
   const cal=FM.caliyor||FM.yukleniyor;b.classList.toggle("calar",cal);
-  b.setAttribute("aria-label",cal?"Kulis FM çalıyor. Durdurmak için dokun":"Kulis FM canlı. Dinlemek için dokun");
+  b.setAttribute("aria-label",cal?"Kulis FM çalıyor. Pencereyi ve sohbeti açmak için dokun":"Kulis FM canlı yayın. Dinlemek için dokun");
   requestAnimationFrame(fmAkisGorunur);
-  b.innerHTML=`<i class="fm-akis-n" aria-hidden="true"></i><span class="fm-akis-y">Kulis FM</span>${FM.caliyor?FM_CUBUK(3):""}<span class="fm-akis-i">${fmIkon()}</span>`;
+  b.innerHTML=`<span class="fm-akis-i" role="button" aria-label="${cal?"Durdur":"Oynat"}">${fmIkon()}</span><span class="fm-akis-m"><span class="fm-akis-roz"><i aria-hidden="true"></i>KULİS FM</span><span class="fm-akis-y">${FM.caliyor?`Çalıyor ${FM_CUBUK(3)}`:`<span class="kisa">Dinle</span><span class="uzun">Canlı dinle</span>`}</span></span>`;
 }catch(e){}}
 {const vAkisFm=vAkis;vAkis=function(){vAkisFm();fmAkisHap();fmAkisGorunur()}}
 // hap ekrandayken alttaki yüzen küçük düğme gizlensin (aynı şey iki kere görünmesin)
