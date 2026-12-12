@@ -161,6 +161,8 @@ function openAdminRemote(){
     <p class="hint" style="margin:8px 0 0">Paneli açmak için logoya 5 kez dokunurlar. Birini yönetici yaparsan moderatör listesinden kendiliğinden çıkar.</p>`;
   } else if(ADM.tab==="duyuru"){
     body=duyuruHTML();
+  } else if(ADM.tab==="istek"){
+    body=istekHTML();
   } else if(ADM.tab==="gunluk"){
     body=gunlukHTML();
   } else if(ADM.tab==="hikaye"){
@@ -385,7 +387,7 @@ const ADM_GRUP=[
   {k:"destek",n:"Destek",alt:[["destek","Yazışmalar"]]},
   {k:"iletisim",n:"İletişim",alt:[["hikaye","Hikâyeler"],["duyuru","Gönder"],["oto","Otomatik"],["gecmis","Geçmiş"]]},
   {k:"istat",n:"İstatistik",alt:[["huni","Özet"],["ist_huni","Kayıt hunisi"],["ist_kay","Reklam kaynakları"],["ist_sehir","Şehirler"],["ist_ilk","İlk adımlar"],["ist_gun","Gün gün"]]},
-  {k:"sistem",n:"Sistem",alt:[["durum","Durum"],["gunluk","Geliştirme günlüğü"],["ayar","Site ayarları"],["eposta","E-posta"],["bot","Bot koruması"],["hata","Hatalar"]]}];
+  {k:"sistem",n:"Sistem",alt:[["durum","Durum"],["gunluk","Geliştirme günlüğü"],["istek","Geliştirme istekleri"],["ayar","Site ayarları"],["eposta","E-posta"],["bot","Bot koruması"],["hata","Hatalar"]]}];
 const admSvg=d=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 const ADM_IC={istat:admSvg('<path d="M4 20V10"/><path d="M10 20V4"/><path d="M16 20v-7"/><path d="M22 20H2"/>'),uyeler:admSvg('<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7"/><path d="M18 14a6 6 0 0 1 3.5 6"/>'),
   guvenlik:admSvg('<path d="M12 3l8 3v6c0 4.5-3.4 8.2-8 9-4.6-.8-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/>'),
@@ -707,4 +709,36 @@ function gunlukBagla(){
   const s=$("#glSira");if(s)s.onclick=()=>{ADM.glYeni=!ADM.glYeni;yen()};
   const h=$("#glHep");if(h)h.onclick=()=>{const gl=R.gunluk.gunler||[];ADM.glAcik=ADM.glAcik.size>=gl.length?new Set():new Set(gl.map(g=>g.g));yen()};
   const a=$("#glAra");if(a){let t=0;a.oninput=()=>{clearTimeout(t);t=setTimeout(()=>{ADM.glAra=a.value;yen();const b=$("#glAra");if(b){b.focus();b.setSelectionRange(b.value.length,b.value.length)}},250)}}
+}
+
+// ---- Sistem > Geliştirme istekleri: yöneticiler "şu yapılsın" diye yazar, durumunu birlikte takip eder ----
+const IS_D={yeni:["Yeni","yeni"],yapilacak:["Yapılacak","bekl"],yapildi:["Yapıldı","ok"],olmaz:["Olmaz","vazgec"]};
+function istekHTML(){
+  if(!R.istekDin&&window.KDB&&KDB.listenIstekler){R.istekDin=true;KDB.listenIstekler(l=>{R.istekler=l||[];if(l===null)R.istekHata=true;if($("#adm.open")&&ADM.tab==="istek"&&!(document.activeElement&&document.activeElement.id==="isT"))openAdminRemote()})}
+  setTimeout(istekBagla,0);
+  const l=R.istekler,f=ADM.isf||"acik";
+  const tarih=ts=>ts?new Date(ts).toLocaleString("tr-TR",{day:"numeric",month:"long",hour:"2-digit",minute:"2-digit"}):"az önce";
+  const ad=uid=>(U[uid]&&U[uid].n)||null;
+  const sayi=k=>(l||[]).filter(x=>k==="acik"?(x.d==="yeni"||x.d==="yapilacak"):x.d===k).length;
+  const sek=(k,ad2)=>`<button class="gl-f2${f===k?" on":""}" data-isf="${k}">${ad2} <b>${l?sayi(k):"…"}</b></button>`;
+  const liste=(l||[]).filter(x=>f==="acik"?(x.d==="yeni"||x.d==="yapilacak"):x.d===f);
+  return `<div class="is-yaz"><textarea id="isT" rows="3" maxlength="1000" placeholder="Ne yapılsın? Örn. Profilde müzik ekleme olsun, Mesajlarda arama çalışmıyor…">${esc(ADM.isTaslak||"")}</textarea>
+      <div class="is-yaz-alt"><small>Sadece yöneticiler görür.</small><button class="btn sm" id="isG">İstek gönder</button></div></div>
+    <div class="is-sek">${sek("acik","Açık")}${sek("yapildi","Yapıldı")}${sek("olmaz","Olmaz")}</div>
+    ${l===undefined?`<p class="muted" style="padding:16px 4px;font-size:14px">Yükleniyor…</p>`:R.istekHata&&!l.length?`<p class="muted" style="padding:16px 4px;font-size:14px">İstekler okunamadı.</p>`:
+      liste.length?liste.map(x=>{const d=IS_D[x.d]||IS_D.yeni,kim=ad(x.by)||x.n||"Yönetici",degistiren=x.dBy&&x.d!=="yeni"?(ad(x.dBy)||"bir yönetici"):null;
+        return `<div class="is-k is-${d[1]}"><div class="is-ust"><b>${esc(kim)}</b><small>${tarih(x.ts)}</small><span class="is-d">${d[0]}</span></div>
+        <p class="is-t">${esc(x.t)}</p>
+        ${degistiren?`<small class="is-not">${esc(degistiren)} "${d[0]}" yaptı · ${tarih(x.dTs)}</small>`:""}
+        <div class="is-ac">${Object.entries(IS_D).filter(([k])=>k!==x.d&&k!=="yeni").map(([k,v])=>`<button class="is-b" data-isd="${k}" data-isid="${esc(x.id)}">${v[0]}</button>`).join("")}${x.by===KDB.uid?`<button class="is-b is-sil" data-issil="${esc(x.id)}">Sil</button>`:""}</div></div>`}).join(""):
+      `<p class="muted" style="padding:16px 4px;font-size:14px">${f==="acik"?"Açık istek yok. İlk isteği sen yaz.":"Burada istek yok."}</p>`}`;
+}
+function istekBagla(){
+  const t=$("#isT"),g=$("#isG");if(!t||!g)return;
+  t.oninput=()=>{ADM.isTaslak=t.value};
+  g.onclick=async()=>{const v=t.value.trim();if(v.length<3){toast("Biraz daha yaz");return}g.disabled=true;
+    try{await KDB.istekEkle(v,state.me&&state.me.n);ADM.isTaslak="";t.value="";ADM.isf="acik";toast("İstek eklendi ✓");openAdminRemote()}catch(e){toast("Gönderilemedi: "+(e.code||e.message));g.disabled=false}};
+  document.querySelectorAll("[data-isf]").forEach(b=>b.onclick=()=>{ADM.isf=b.dataset.isf;openAdminRemote()});
+  document.querySelectorAll("[data-isd]").forEach(b=>b.onclick=()=>{b.disabled=true;KDB.istekDurum(b.dataset.isid,b.dataset.isd).catch(e=>{b.disabled=false;toast("Olmadı: "+(e.code||e.message))})});
+  document.querySelectorAll("[data-issil]").forEach(b=>b.onclick=()=>{if(!confirm("İstek silinsin mi?"))return;KDB.istekSil(b.dataset.issil).catch(e=>toast("Silinemedi: "+(e.code||e.message)))});
 }

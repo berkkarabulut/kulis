@@ -631,6 +631,25 @@ await t("Profil düzenleme hâlâ çalışır", () => updateDoc(doc(A, "users/ua
   await t("Normal fotoğrafa bu yolla dokunulamaz", () => updateDoc(doc(GB, "chats/ua_ub/messages/nrm"), { img: deleteField(), acildi: serverTimestamp() }), false);
 }
 
+// ---------- Geliştirme istekleri ----------
+{
+  const IY = ctx("umod"), IU = ctx("ua"), IM = ctx("umdr");
+  const ist = (uid, ek = {}) => Object.assign({ t: "Profilde müzik olsun", by: uid, n: "x", ts: serverTimestamp(), d: "yeni" }, ek);
+  await t("Yönetici geliştirme isteği yazar", () => setDoc(doc(IY, "gelistirmeIstek/i1"), ist("umod")), true);
+  await t("Üye geliştirme isteği yazamaz", () => setDoc(doc(IU, "gelistirmeIstek/i2"), ist("ua")), false);
+  await t("Moderatör geliştirme isteği yazamaz", () => setDoc(doc(IM, "gelistirmeIstek/i3"), ist("umdr")), false);
+  await t("Başkası adına istek yazılamaz", () => setDoc(doc(IY, "gelistirmeIstek/i4"), ist("ua")), false);
+  await t("İstek 'yapıldı' olarak açılamaz", () => setDoc(doc(IY, "gelistirmeIstek/i5"), ist("umod", { d: "yapildi" })), false);
+  await t("Üye istekleri okuyamaz", () => getDocs(collection(IU, "gelistirmeIstek")), false);
+  await t("Moderatör istekleri okuyamaz", () => getDocs(collection(IM, "gelistirmeIstek")), false);
+  await t("Yönetici istekleri okur", () => getDocs(collection(IY, "gelistirmeIstek")), true);
+  await t("Yönetici durumu değiştirir", () => updateDoc(doc(IY, "gelistirmeIstek/i1"), { d: "yapilacak", dBy: "umod", dTs: serverTimestamp() }), true);
+  await t("Durum dışında alan değiştirilemez", () => updateDoc(doc(IY, "gelistirmeIstek/i1"), { t: "başka", d: "yapildi", dBy: "umod", dTs: serverTimestamp() }), false);
+  await t("Geçersiz durum yazılamaz", () => updateDoc(doc(IY, "gelistirmeIstek/i1"), { d: "bilmem", dBy: "umod", dTs: serverTimestamp() }), false);
+  await t("Üye durumu değiştiremez", () => updateDoc(doc(IU, "gelistirmeIstek/i1"), { d: "olmaz", dBy: "ua", dTs: serverTimestamp() }), false);
+  await t("Yönetici kendi isteğini siler", () => deleteDoc(doc(IY, "gelistirmeIstek/i1")), true);
+}
+
 
 await env.cleanup();
 console.log(fail ? `\n${fail} senaryo TUTMADI, yükleme durduruldu.` : "\nTüm senaryolar tamam.");

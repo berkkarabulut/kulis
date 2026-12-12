@@ -321,6 +321,21 @@ service cloud.firestore {
       }
     }
 
+    // Geliştirme istekleri: yöneticiler "şu yapılsın" diye yazar, durumunu yöneticiler değiştirir. Sadece yöneticiler görür.
+    match /gelistirmeIstek/{id} {
+      allow read: if isAdmin();
+      allow create: if isAdmin()
+        && request.resource.data.keys().hasOnly(['t','by','n','ts','d'])
+        && str(request.resource.data.t, 3, 1000) && request.resource.data.by == request.auth.uid
+        && str(request.resource.data.n, 0, 30) && request.resource.data.ts == request.time
+        && request.resource.data.d == 'yeni';
+      allow update: if isAdmin()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['d','dBy','dTs'])
+        && request.resource.data.d in ['yeni','yapilacak','yapildi','olmaz']
+        && request.resource.data.dBy == request.auth.uid && request.resource.data.dTs == request.time;
+      allow delete: if isAdmin() && resource.data.by == request.auth.uid;
+    }
+
     // Silinen hesaplar: sunucu yazar (hesap silinince). Yönetici okur; yönetici hesabı silerken önce "by" işaretini bırakır.
     match /silinenler/{uid} {
       allow read: if isAdmin();

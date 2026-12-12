@@ -636,6 +636,16 @@ const KDB = {
   async isMod() { try { if (await KDB.isAdmin()) return true; const s = await getDoc(doc(db, "config", "moderators")); return s.exists() && (s.data().uids || []).includes(KDB.uid); } catch (e) { return false; } },
   listenMods(cb) { stop("mods"); unsubs.mods = onSnapshot(doc(db, "config", "mods"), s => cb(s.exists() ? (s.data().uids || []) : []), e => cb([])); },
   setMods(uids) { return setDoc(doc(db, "config", "mods"), { uids, updatedAt: serverTimestamp() }); },
+  // Geliştirme istekleri (yönetici paneli > Sistem)
+  listenIstekler(cb) {
+    stop("gIstek");
+    unsubs.gIstek = onSnapshot(query(collection(db, "gelistirmeIstek"), orderBy("ts", "desc"), limit(300)),
+      s => cb(s.docs.map(d => ({ id: d.id, ...d.data(), ts: ms(d.data().ts), dTs: ms(d.data().dTs) }))), e => { console.warn("gIstek", e); cb(null); });
+  },
+  stopIstekler() { stop("gIstek"); },
+  istekEkle(t, n) { return addDoc(collection(db, "gelistirmeIstek"), { t: String(t).slice(0, 1000), by: KDB.uid, n: String(n || "").slice(0, 30), ts: serverTimestamp(), d: "yeni" }); },
+  istekDurum(id, d) { return updateDoc(doc(db, "gelistirmeIstek", id), { d, dBy: KDB.uid, dTs: serverTimestamp() }); },
+  istekSil(id) { return deleteDoc(doc(db, "gelistirmeIstek", id)); },
   async silinenler() { const s = await getDocs(query(collection(db, "silinenler"), orderBy("ts", "desc"), limit(300))); return s.docs.map(d => ({ id: d.id, ...d.data(), ts: ms(d.data().ts) })); },
   listenModerators(cb) { stop("moderators"); unsubs.moderators = onSnapshot(doc(db, "config", "moderators"), s => cb(s.exists() ? (s.data().uids || []) : []), e => cb([])); },
   setModerators(uids) { return setDoc(doc(db, "config", "moderators"), { uids, updatedAt: serverTimestamp() }); },
