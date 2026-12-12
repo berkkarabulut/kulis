@@ -670,20 +670,41 @@ function hkAdmGorenler(id){
 }
 
 // ---- Sistem > Geliştirme günlüğü: ilk günden bugüne gün gün ne istendi, ne yapıldı (veri/gelistirme.json) ----
-const GL_DURUM={ok:["✅","Yapıldı"],bekl:["⏳","Bekliyor"],vazgec:["✖️","Vazgeçildi"],yok:["❌","Yapılmadı"]};
+// Üstte özet kutuları (aynı zamanda süzgeç), arama, sıralama; günler açılır-kapanır, başlıkta o günün sayıları.
+const GL_DURUM={ok:["✓","Yapıldı"],bekl:["…","Bekliyor"],vazgec:["✕","Vazgeçildi"],yok:["✕","Yapılmadı"]};
 function gunlukHTML(){
   if(!R.gunluk&&!R.gunlukYuk){R.gunlukYuk=true;fetch("veri/gelistirme.json?v="+Date.now(),{cache:"no-store"}).then(r=>r.json()).then(d=>{R.gunluk=d;R.gunlukYuk=false;if($("#adm.open")&&ADM.tab==="gunluk")openAdminRemote()}).catch(()=>{R.gunlukYuk=false;R.gunluk={gunler:[]};toast("Günlük okunamadı")})}
   if(!R.gunluk)return `<p class="muted" style="font-size:14px;padding:18px 4px">Yükleniyor…</p>`;
-  setTimeout(()=>document.querySelectorAll("[data-glf]").forEach(b=>b.onclick=()=>{ADM.glf=b.dataset.glf;openAdminRemote()}),0);
-  const f=ADM.glf||"hepsi",gl=R.gunluk.gunler||[],hepsi=gl.flatMap(g=>g.m);
-  const say=k=>hepsi.filter(m=>m[2]===k).length;
-  const ay=["Ocak","Şubat","Mart","Nisan","Mayıs","Haziran","Temmuz","Ağustos","Eylül","Ekim","Kasım","Aralık"];
-  const tarih=g=>{const [y,a,d]=g.split("-").map(Number);return `${d} ${ay[a-1]} ${y}`};
-  const fb=(k,n,ad)=>`<button class="gl-f${f===k?" on":""}" data-glf="${k}">${ad} <b>${n}</b></button>`;
-  return `<p class="hint ym-ac">Kulis'in ilk mesajdan bugüne gün gün geliştirme kaydı: ne istendi, ne yapıldı. Kaynak: GitHub'daki canlıya alma geçmişi ve konuşmalar.</p>
-    <div class="gl-fs">${fb("hepsi",hepsi.length,"Hepsi")}${fb("ok",say("ok"),"✅ Yapıldı")}${fb("bekl",say("bekl"),"⏳ Bekliyor")}${fb("vazgec",say("vazgec"),"✖️ Vazgeçildi")}</div>
-    ${gl.map((g,i)=>{const ms=g.m.filter(m=>f==="hepsi"||m[2]===f);if(!ms.length)return "";
-      return `<section class="gl-gun"><h3><span>${i+1}. gün</span>${tarih(g.g)}<small>${esc(g.b||"")}</small></h3>
-      ${ms.map(m=>{const d=GL_DURUM[m[2]]||GL_DURUM.ok;return `<div class="gl-s gl-${m[2]}"><span class="gl-i" title="${d[1]}">${d[0]}</span><span class="gl-m"><b>${esc(m[0])}</b><small>${esc(m[1])}</small></span></div>`}).join("")}</section>`}).join("")}
-    <p class="hint" style="margin:14px 2px">Son güncelleme: ${esc(R.gunluk.guncel||"")}</p>`;
+  setTimeout(gunlukBagla,0);
+  const f=ADM.glf||"hepsi",ara=(ADM.glAra||"").toLocaleLowerCase("tr"),yeni=!!ADM.glYeni,gl=(R.gunluk.gunler||[]).map((g,i)=>({...g,no:i+1}));
+  const hepsi=gl.flatMap(g=>g.m),say=k=>hepsi.filter(m=>m[2]===k).length;
+  const ay=["Ocak","Şubat","Mart","Nisan","Mayıs","Haziran","Temmuz","Ağustos","Eylül","Ekim","Kasım","Aralık"],gn=["Pazar","Pazartesi","Salı","Çarşamba","Perşembe","Cuma","Cumartesi"];
+  const tarih=g=>{const [y,a,d]=g.split("-").map(Number);return {k:`${d} ${ay[a-1]}`,u:gn[new Date(y,a-1,d).getDay()]}};
+  const kutu=(k,n,ad)=>`<button class="gl-k gl-k-${k}${f===k?" on":""}" data-glf="${k}" aria-pressed="${f===k}"><b>${n}</b><span>${ad}</span></button>`;
+  const uyan=m=>(f==="hepsi"||m[2]===f||(f==="vazgec"&&m[2]==="yok"))&&(!ara||(m[0]+" "+m[1]).toLocaleLowerCase("tr").includes(ara));
+  const acik=ADM.glAcik||(ADM.glAcik=new Set([gl.length?gl[gl.length-1].g:""]));
+  const liste=(yeni?[...gl].reverse():gl).map(g=>{const ms=g.m.filter(uyan);if(!ms.length)return "";
+    const t=tarih(g.g),o=g.m.filter(m=>m[2]==="ok").length,b=g.m.filter(m=>m[2]==="bekl").length;
+    const ac=ara||f!=="hepsi"||acik.has(g.g);
+    return `<section class="gl-gun${ac?" acik":""}"><button class="gl-gb" data-glg="${g.g}" aria-expanded="${ac}">
+      <span class="gl-no">${g.no}. gün</span><span class="gl-tr"><b>${t.k}</b><small>${t.u}</small></span>
+      <span class="gl-bs">${esc(g.b||"")}</span>
+      <span class="gl-sy"><i class="ok">${o}</i>${b?`<i class="bekl">${b}</i>`:""}</span><span class="gl-ac" aria-hidden="true"></span></button>
+      <div class="gl-tb"><div class="gl-th"><span>İstek</span><span>Yapılan</span><span>Durum</span></div>
+      ${ms.map(m=>{const d=GL_DURUM[m[2]]||GL_DURUM.ok,c=m[2]==="yok"?"vazgec":m[2];return `<div class="gl-r gl-${c}"><span class="gl-is">${esc(m[0])}</span><span class="gl-yp">${esc(m[1])}</span><span class="gl-d"><i>${d[0]}</i>${d[1]}</span></div>`}).join("")}</div></section>`}).join("");
+  return `<div class="gl-ozet">${kutu("hepsi",hepsi.length,"Toplam iş")}${kutu("ok",say("ok"),"Yapıldı")}${kutu("bekl",say("bekl"),"Bekliyor")}${kutu("vazgec",say("vazgec")+say("yok"),"Vazgeçildi")}</div>
+    <div class="gl-arac"><input id="glAra" type="search" placeholder="İşlerde ara…" value="${esc(ADM.glAra||"")}" aria-label="İşlerde ara">
+      <button class="gl-sira" id="glSira">${yeni?"Yeniden eskiye":"Eskiden yeniye"}</button></div>
+    <div class="gl-ust"><span>${gl.length} gün · ${f==="hepsi"?"tüm işler":({ok:"yapılanlar",bekl:"bekleyenler",vazgec:"vazgeçilenler"})[f]}</span>
+      <button class="gl-hep" id="glHep">${acik.size>=gl.length?"Hepsini kapat":"Hepsini aç"}</button></div>
+    ${liste||`<p class="muted" style="padding:18px 4px;font-size:14px">Eşleşen iş yok.</p>`}
+    <p class="gl-son">Son güncelleme: ${esc(R.gunluk.guncel||"")} · Kaynak: canlıya alma geçmişi ve konuşmalar</p>`;
+}
+function gunlukBagla(){
+  const yen=()=>{const y=$("#adm .adm-b")||$("#adm");const sc=y?y.scrollTop:0;openAdminRemote();requestAnimationFrame(()=>{const y2=$("#adm .adm-b")||$("#adm");if(y2)y2.scrollTop=sc})};
+  document.querySelectorAll("[data-glf]").forEach(b=>b.onclick=()=>{ADM.glf=ADM.glf===b.dataset.glf?"hepsi":b.dataset.glf;yen()});
+  document.querySelectorAll("[data-glg]").forEach(b=>b.onclick=()=>{const g=b.dataset.glg,s=b.parentElement;const a=!s.classList.contains("acik");s.classList.toggle("acik",a);b.setAttribute("aria-expanded",a);a?ADM.glAcik.add(g):ADM.glAcik.delete(g)});
+  const s=$("#glSira");if(s)s.onclick=()=>{ADM.glYeni=!ADM.glYeni;yen()};
+  const h=$("#glHep");if(h)h.onclick=()=>{const gl=R.gunluk.gunler||[];ADM.glAcik=ADM.glAcik.size>=gl.length?new Set():new Set(gl.map(g=>g.g));yen()};
+  const a=$("#glAra");if(a){let t=0;a.oninput=()=>{clearTimeout(t);t=setTimeout(()=>{ADM.glAra=a.value;yen();const b=$("#glAra");if(b){b.focus();b.setSelectionRange(b.value.length,b.value.length)}},250)}}
 }
