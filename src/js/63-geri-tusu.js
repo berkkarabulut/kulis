@@ -33,4 +33,13 @@
     geriIsle();bekciKoy();
   });
   sonSekme=state.tab;sonra();
+  // Android uygulaması (Capacitor): donanım geri tuşu. Önce açık olan kapanır / bir önceki sekmeye dönülür;
+  // Akış ana ekranında hiçbir şey açık değilken "Kulis'ten çıkmak istiyor musun?" diye sorulur (12 Aralık 2026).
+  try{const C=window.Capacitor,A=C&&C.isNativePlatform&&C.isNativePlatform()&&C.Plugins&&C.Plugins.App;
+    if(A&&A.addListener)A.addListener("backButton",()=>{
+      if(!kokte()){geriIsle();bekciKoy();return}
+      track("cikis_sor");
+      openSheet(`<div class="cikis-sor"><h2>Kulis'ten çıkmak istiyor musun?</h2><div class="cikis-dug"><button class="btn line" id="cikKal">Kal</button><button class="btn" id="cikCik">Çık</button></div></div>`);
+      $("#cikKal").onclick=closeSheet;$("#cikCik").onclick=()=>{track("cikis_evet");closeSheet();try{A.exitApp()}catch(e){}};
+    })}catch(e){}
 }
