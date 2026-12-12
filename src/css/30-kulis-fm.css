@@ -97,3 +97,28 @@ body:has(#fmSerit) .fm-chip,body.fm-akis-gorunur .fm-chip{display:none}
 .fm-akis-i svg{width:12px;height:12px}
 @media (max-width:374px){.fm-akis-y{display:none}.feed-head .fm-akis{padding:0 8px}}
 @media (prefers-reduced-motion:reduce){.fm-akis-n{animation:none}}
+
+/* Kulis FM canlı sohbet (pencerenin içinde) */
+.fm-sohbet{width:100%;margin-top:18px;text-align:left;background:var(--yuzey);border:1px solid var(--cizgi);border-radius:18px;padding:12px 12px 10px}
+.fm-s-bas{display:flex;align-items:baseline;gap:8px;margin:0 2px 8px}
+.fm-s-bas b{font-size:15px}
+.fm-s-bas small{font-size:12px;color:var(--soluk);flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fm-s-temizle{font-size:12px;font-weight:700;color:var(--soluk);padding:4px 8px;border-radius:8px;border:1px solid var(--cizgi);flex-shrink:0}
+.fm-s-liste{height:min(34vh,300px);min-height:150px;overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:6px;padding:2px 2px 4px;-webkit-overflow-scrolling:touch}
+.fm-s-bos{margin:auto;color:var(--soluk);font-size:13.5px;text-align:center}
+.fm-s-m{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;gap:8px;font-size:14px;line-height:1.4;padding:6px 9px;border-radius:12px;position:relative}
+.fm-s-ic{margin:0;min-width:0;word-break:break-word;overflow-wrap:anywhere}
+.fm-s-meta{display:flex;align-items:center;gap:2px;white-space:nowrap;padding-top:1px}
+.fm-s-m.ben{background:rgba(var(--nar-rgb),.1)}
+.fm-s-n{font-weight:700;color:var(--nar-hi,#FF9877);font-size:13px;margin-right:4px}
+.fm-s-t{color:var(--kagit)}
+.fm-s-s{font-size:11px;color:var(--soluk)}
+.fm-s-yon{width:28px;height:22px;margin:-2px -4px -2px 0;border-radius:8px;color:var(--soluk);font-size:16px;line-height:1}
+.fm-s-menu{display:flex;flex-wrap:wrap;gap:6px;padding:2px 6px 8px}
+.fm-s-menu button{font-size:12.5px;font-weight:700;padding:7px 10px;border-radius:10px;background:var(--yuzey2,rgba(255,255,255,.06));border:1px solid var(--cizgi);color:var(--kagit)}
+.fm-s-menu button.tehlike{color:#ff6b6b;border-color:rgba(255,107,107,.4)}
+.fm-s-yaz{display:flex;gap:8px;margin-top:8px}
+.fm-s-yaz input{flex:1;min-width:0;height:44px;border-radius:14px;padding:0 14px;font-size:16px;background:var(--murekkep);border:1px solid var(--cizgi);color:var(--kagit)}
+.fm-s-gon{width:44px;height:44px;border-radius:14px;flex-shrink:0;display:grid;place-items:center;background:var(--nar);color:var(--on-nar)}
+.fm-s-gon svg{width:20px;height:20px}.fm-s-gon:disabled{opacity:.5}
+.fm-s-giris{margin:8px 2px 0;text-align:center}

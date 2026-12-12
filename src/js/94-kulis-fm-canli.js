@@ -58,14 +58,16 @@ function fmCanliPencere(){
   const v=FM.ses?FM.ses.volume:(+LS("kulis_fm_ses",0.8));
   openSheet(`<div class="fm-p fm-cp" id="fmCp">
     <div class="fm-p-sahne">${FM_PLAK("fmpp")}${FM_CUBUK(9)}</div>
-    <span class="fm-rozet fm-canli-roz"><i></i>CANLI · 7/24</span>
+    <span class="fm-rozet fm-canli-roz"><i></i>${R.fm==="kendi"?"CANLI":"CANLI · 7/24"}</span>
     <h2>Kulis FM</h2>
     <p class="fm-p-alt">${esc(k.alt)}. Dinlerken Kulis'te gezebilirsin, başka uygulamaya geçsen de çalmaya devam eder.</p>
     <button class="btn wide fm-buyuk" id="fmBuyuk">${fmIkon()}<span>${fmEtiket()}</span></button>
     ${fmSesAyarlanir()?`<label class="fm-ses"><span aria-hidden="true">${IC_FM_SES0}</span><input type="range" id="fmSesCubuk" min="0" max="100" step="1" value="${Math.round(v*100)}" aria-label="Ses düzeyi"><span aria-hidden="true">${IC_FM_SES1}</span></label>`:`<p class="hint fm-ios">Sesi telefonunun yan tuşlarıyla açıp kısabilirsin.</p>`}
     ${(typeof R!=="undefined"&&R.admin)?`<p class="fm-dinleyen" id="fmDinleyen" title="Sadece yöneticiler görür"><i></i><span>Dinleyenler sayılıyor…</span></p>`:""}
+    ${fmSohbetHTML()}
     <p class="fm-kaynak">Yayın: <a href="${k.site}" target="_blank" rel="noopener">${esc(k.ad)}</a></p></div>`);
   const b=$("#fmBuyuk");if(b)b.onclick=fmDegistir;
+  fmSohbetBagla();
   if(R.admin)fmDinleyenGuncelle();
   const s=$("#fmSesCubuk");if(s){const ayarla=()=>{const x=Math.max(0,Math.min(1,s.value/100));fmSes().volume=x;LSset("kulis_fm_ses",x);s.style.setProperty("--dolu",(x*100)+"%")};s.oninput=ayarla;s.style.setProperty("--dolu",(v*100)+"%")}
 }
@@ -117,7 +119,7 @@ function fmAkisHap(){try{
   const h=document.querySelector("#view .feed-head");let b=$("#fmAkis");
   if(!h||!fmKanal()){if(b)b.remove();if(document.body.classList.contains("fm-akis-gorunur"))document.body.classList.remove("fm-akis-gorunur");return}
   if(!b||b.parentNode!==h){if(b)b.remove();b=document.createElement("button");b.id="fmAkis";b.className="fm-akis";
-    b.onclick=e=>{e.stopPropagation();try{track("fm_akis_tik")}catch(er){}fmDegistir()};h.appendChild(b)}
+    b.onclick=e=>{e.stopPropagation();if(e.target.closest(".fm-akis-i")){try{track("fm_akis_oynat")}catch(er){}fmDegistir();return}try{track("fm_akis_tik")}catch(er){}fmCanliPencere()};h.appendChild(b)}
   const cal=FM.caliyor||FM.yukleniyor;b.classList.toggle("calar",cal);
   b.setAttribute("aria-label",cal?"Kulis FM çalıyor. Durdurmak için dokun":"Kulis FM canlı. Dinlemek için dokun");
   requestAnimationFrame(fmAkisGorunur);
@@ -129,3 +131,72 @@ function fmAkisGorunur(){const b=$("#fmAkis");let g=false;if(b){const r=b.getBou
 {const r0=render;render=function(){r0.apply(this,arguments);try{fmAkisGorunur()}catch(e){}}}
 {let bekle=0;addEventListener("scroll",()=>{if(bekle)return;bekle=requestAnimationFrame(()=>{bekle=0;fmAkisGorunur()})},{passive:true,capture:true})}
 setTimeout(fmAkisHap,0);
+
+// ---------- Kulis FM canlı sohbet (pencerenin içinde) ----------
+// Herkes yazabilir; sadece takma ad görünür. Mesajlar sunucudan geçer (fmSohbetYaz): yayın kapalıyken, susturulmuşken,
+// 5 sn dolmadan ya da yasaklı kelimeyle yazılamaz. Son 50 mesaj görünür. Yöneticiler mesaj siler, kişiyi susturur, sohbeti temizler.
+const FMS={off:null,liste:[],asagida:true,bekle:false,demo:null};
+const fmsYonetici=()=>typeof R!=="undefined"&&(R.admin===true||R.isMod===true);
+const fmsBenim=()=>(REMOTE&&typeof KDB!=="undefined"&&KDB.uid)?KDB.uid:"ben";
+function fmSohbetHTML(){
+  const uye=!!state.me&&!(typeof MSF!=="undefined"&&MSF.on);
+  return `<section class="fm-sohbet" aria-label="Kulis FM canlı sohbet">
+    <div class="fm-s-bas"><b>Canlı sohbet</b><small>Sadece takma ad görünür</small>${fmsYonetici()?`<button type="button" class="fm-s-temizle" id="fmsTemizle">Temizle</button>`:""}</div>
+    <div class="fm-s-liste" id="fmsListe" role="log" aria-live="polite"><p class="fm-s-bos">Sohbet yükleniyor…</p></div>
+    ${uye?`<form class="fm-s-yaz" id="fmsForm" autocomplete="off"><input id="fmsGir" type="text" maxlength="200" enterkeyhint="send" placeholder="Yayına bir şey yaz…" aria-label="Sohbete mesaj yaz"><button type="submit" class="fm-s-gon" aria-label="Gönder"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12l15-7-5 15-3-6z" fill="currentColor"/></svg></button></form>`
+      :`<p class="hint fm-s-giris">Sohbete yazmak için giriş yap.</p>`}
+  </section>`}
+function fmSohbetKapat(){if(FMS.off){try{FMS.off()}catch(e){}FMS.off=null}}
+function fmSohbetBagla(){
+  fmSohbetKapat();const l=$("#fmsListe");if(!l)return;FMS.asagida=true;
+  l.onscroll=()=>{FMS.asagida=l.scrollHeight-l.scrollTop-l.clientHeight<40};
+  const gel=liste=>{if(!$("#fmsListe")){fmSohbetKapat();return}FMS.liste=liste;fmSohbetCiz()};
+  if(REMOTE&&typeof KDB!=="undefined"&&KDB.fmSohbetDinle)FMS.off=KDB.fmSohbetDinle(gel);
+  else{if(!FMS.demo)FMS.demo=[{id:"d1",u:"x1",n:"gecekusu",c:"#8EC5FF",t:"Bu şarkı ne güzelmiş ya 🎶",ts:Date.now()-120e3},{id:"d2",u:"x2",n:"yildizli",c:"#F7B9AA",t:"Herkese iyi akşamlar",ts:Date.now()-60e3}];
+    FMS.off=(()=>{const iv=setInterval(()=>gel(FMS.demo.slice(-50)),400);gel(FMS.demo.slice(-50));return()=>clearInterval(iv)})()}
+  const f=$("#fmsForm");if(f)f.onsubmit=e=>{e.preventDefault();fmSohbetGonder()};
+  const tz=$("#fmsTemizle");if(tz)tz.onclick=async()=>{if(!confirm("Sohbetteki bütün mesajlar silinsin mi?"))return;
+    try{if(REMOTE)await KDB.fmSohbetSil({hepsi:true});else FMS.demo=[];toast("Sohbet temizlendi")}catch(er){toast("Temizlenemedi")}};
+}
+function fmsSaat(ts){try{const d=new Date(ts);return String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0")}catch(e){return ""}}
+function fmSohbetCiz(){
+  const l=$("#fmsListe");if(!l)return;const L=FMS.liste;
+  if(L===null){l.innerHTML=`<p class="fm-s-bos">Sohbet şu an yüklenemedi.</p>`;return}
+  if(!L.length){l.innerHTML=`<p class="fm-s-bos">Henüz kimse yazmadı. İlk sen yaz 👋</p>`;return}
+  if(FMS.menu&&document.querySelector(".fm-s-menu"))return;// yönetici menüsü açıkken listeyi yeniden çizme
+  const ben=fmsBenim(),yon=fmsYonetici();
+  l.innerHTML=L.map(m=>`<div class="fm-s-m${m.u===ben?" ben":""}" data-id="${esc(m.id)}"><p class="fm-s-ic"><span class="fm-s-n"${m.c&&/^#[0-9a-fA-F]{6}$/.test(m.c)?` style="color:${m.c}"`:""}>${esc(m.n||"Üye")}</span> <span class="fm-s-t">${esc(m.t||"")}</span></p><span class="fm-s-meta"><time class="fm-s-s">${fmsSaat(m.ts)}</time>${yon&&m.u!==ben?`<button type="button" class="fm-s-yon" data-fmsy="${esc(m.id)}" aria-label="Mesajı yönet">⋯</button>`:""}</span></div>`).join("");
+  if(FMS.asagida)l.scrollTop=l.scrollHeight;
+  l.querySelectorAll("[data-fmsy]").forEach(b=>b.onclick=()=>fmsYonet(L.find(x=>x.id===b.dataset.fmsy)));
+}
+async function fmSohbetGonder(){
+  const g=$("#fmsGir");if(!g||FMS.bekle)return;const t=g.value.replace(/\s+/g," ").trim();if(!t)return;
+  if(t.length>200){toast("Mesaj en fazla 200 harf olabilir");return}
+  FMS.bekle=true;const btn=document.querySelector(".fm-s-gon");if(btn)btn.disabled=true;
+  try{
+    if(REMOTE&&typeof KDB!=="undefined"&&KDB.fmSohbetYaz)await KDB.fmSohbetYaz(t);
+    else{const son=FMS.demo.filter(m=>m.u==="ben").pop();if(son&&Date.now()-son.ts<5000){const er=new Error("hiz");er.details="hiz";throw er}
+      FMS.demo.push({id:"d"+Date.now(),u:"ben",n:(state.me&&state.me.n)||"ben",c:(state.me&&state.me.c)||"",t,ts:Date.now()})}
+    g.value="";FMS.asagida=true;try{track("fm_sohbet_yaz")}catch(e){}
+  }catch(e){const k=String((e&&(e.details||e.message))||"");
+    toast(/hiz|resource-exhausted/.test(k)?"Biraz yavaş: 5 saniyede bir mesaj":/kapali/.test(k)?"Yayın kapalıyken sohbet de kapalı":/sustur/.test(k)?"Sohbette bir süre yazamazsın":/kelime/.test(k)?"Bu mesajda izin verilmeyen bir kelime var":/ban/.test(k)?"Hesabın kısıtlı":"Gönderilemedi, tekrar dene")}
+  finally{FMS.bekle=false;if(btn)setTimeout(()=>{btn.disabled=false},REMOTE?0:0)}
+}
+function fmsYonet(m){if(!m)return;
+  const satir=document.querySelector(`.fm-s-m[data-id="${CSS.escape(m.id)}"]`);if(!satir)return;
+  const acik=document.querySelector(".fm-s-menu");if(acik){const ayni=acik.dataset.id===m.id;acik.remove();FMS.menu=null;if(ayni)return}
+  FMS.menu=m.id;
+  satir.insertAdjacentHTML("afterend",`<div class="fm-s-menu" data-id="${esc(m.id)}"><button type="button" data-fmsi="sil">Mesajı sil</button><button type="button" data-fmsi="10">10 dk sustur</button><button type="button" data-fmsi="1440">24 saat sustur</button><button type="button" data-fmsi="kalici" class="tehlike">Kalıcı sustur + mesajlarını sil</button></div>`);
+  document.querySelectorAll(".fm-s-menu [data-fmsi]").forEach(b=>b.onclick=async()=>{const i=b.dataset.fmsi;
+    if(i==="kalici"&&!confirm(`${m.n} sohbette kalıcı susturulsun ve bütün mesajları silinsin mi?`))return;
+    FMS.menu=null;
+    try{
+      if(!REMOTE){FMS.demo=FMS.demo.filter(x=>i==="kalici"?x.u!==m.u:i==="sil"?x.id!==m.id:true);toast("Tamam");return}
+      if(i==="sil"){await KDB.fmSohbetSil({id:m.id});toast("Mesaj silindi")}
+      else if(i==="kalici"){await KDB.fmSustur(m.u,525600);await KDB.fmSohbetSil({uid:m.u});toast(`${m.n} susturuldu, mesajları silindi`)}
+      else{await KDB.fmSustur(m.u,+i);toast(`${m.n} ${i==="10"?"10 dakika":"24 saat"} yazamaz`)}
+    }catch(e){toast("Yapılamadı: "+((e&&(e.details||e.code||e.message))||""))}
+    const mm=document.querySelector(".fm-s-menu");if(mm)mm.remove();});
+}
+// pencere kapanınca dinlemeyi bırak
+{const kapat0=closeSheet;closeSheet=function(){kapat0.apply(this,arguments);if(!$("#fmCp")||!$("#scrim").classList.contains("open"))fmSohbetKapat()}}
