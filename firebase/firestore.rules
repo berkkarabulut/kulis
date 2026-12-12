@@ -91,13 +91,15 @@ service cloud.firestore {
     match /config/{doc} {
       // TURN bilgisi (config/turn) istemciye kapalı: sadece turnAl sunucu fonksiyonu okur
       allow read: if (signedIn() && doc != 'turn' && doc != 'mail' && doc != 'hazirCevap') || (doc == 'hazirCevap' && isAdmin());
-      allow write: if (doc == 'genel' && isAdmin()
+      // 12 Aralık 2026: site ayarları (açılış, herkes görsün) sadece sahip; yöneticiler sadece Kulis FM yayınını değiştirir
+      allow write: if (doc == 'genel' && (isOwner() || (isAdmin() && resource != null
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['fm','updatedAt'])))
           && request.resource.data.keys().hasOnly(['acilis','acilisBas','updatedAt','herkesGorsun','fm'])
           && request.resource.data.acilis is bool
           && (!('herkesGorsun' in request.resource.data) || request.resource.data.herkesGorsun is bool)
           // Kulis FM yayını: "" kapalı, sadece bilinen yayınlar
           && (!('fm' in request.resource.data) || request.resource.data.fm in ['', 'cfm', 'tcs', 'kendi']))
-        || (doc == 'mail' && isAdmin()
+        || (doc == 'mail' && isOwner()
           && request.resource.data.keys().hasOnly(['key','gonderen','gizli','oto','updatedAt'])
           && request.resource.data.key is string && request.resource.data.key.size() < 200
           && request.resource.data.gonderen is string && request.resource.data.gonderen.matches('^[^@ ]+@kulistr[.]com$'))
@@ -106,8 +108,8 @@ service cloud.firestore {
         && request.resource.data.re is string && request.resource.data.re.size() < 20000)
         || (doc == 'hazirCevap' && isAdmin() && request.resource.data.keys().hasOnly(['l','updatedAt'])
             && request.resource.data.l is list && request.resource.data.l.size() <= 30)
-        // yönetici ve moderatör listelerini sahip ve yöneticiler değiştirir (sahip config/admins'te, oraya kimse dokunamaz)
-        || ((doc == 'mods' || doc == 'moderators') && isAdmin() && request.resource.data.keys().hasOnly(['uids','updatedAt'])
+        // yönetici ve moderatör listelerini sadece sahip değiştirir (sahip config/admins'te, oraya kimse dokunamaz)
+        || ((doc == 'mods' || doc == 'moderators') && isOwner() && request.resource.data.keys().hasOnly(['uids','updatedAt'])
             && request.resource.data.uids is list && request.resource.data.uids.size() <= 50);
     }
 
@@ -148,7 +150,7 @@ service cloud.firestore {
         && (!('banner' in changed()) || img(request.resource.data.banner));
       // doğrulanmış profil rozeti (dg): sadece yönetici verir ya da kaldırır (doğrulama perde arkası fotoğrafı gerektirir)
       allow update: if isAdmin() && changed().hasOnly(['dg']) && request.resource.data.dg is bool;
-      allow delete: if isMe(uid) || (isAdmin() && !ownerUid(uid));
+      allow delete: if isMe(uid) || (isOwner() && !ownerUid(uid));
 
       // Gizli bilgiler: gerçek ad, e-posta, doğum tarihi. Sahibi ve yönetici görür.
       // premium belgesini sadece ödeme doğrulama fonksiyonu yazar
@@ -162,7 +164,7 @@ service cloud.firestore {
           && request.resource.data.ts == request.time
           && request.resource.data.yol in ['kayit','guncelleme'];
         allow update: if false;
-        allow delete: if (isMe(uid) && doc == 'info') || (isAdmin() && !ownerUid(uid));
+        allow delete: if (isMe(uid) && doc == 'info') || (isOwner() && !ownerUid(uid));
       }
       // Perde arkası: gerçek fotoğraf ve kapağın depodaki yolu. Sadece sahibi görür; perdesi açık olanlara sunucu verir.
       match /gizli/{d} {
@@ -223,7 +225,7 @@ service cloud.firestore {
           && (!('n' in request.resource.data) || request.resource.data.n is map)
           && (!('qFrom' in request.resource.data) || (request.resource.data.qFrom is int && request.resource.data.qFrom >= 0 && request.resource.data.qFrom < 24))
           && (!('qTo' in request.resource.data) || (request.resource.data.qTo is int && request.resource.data.qTo >= 0 && request.resource.data.qTo < 24));
-        allow delete: if isMe(uid) || (isAdmin() && !ownerUid(uid));
+        allow delete: if isMe(uid) || (isOwner() && !ownerUid(uid));
       }
       match /push/{token} {
         allow read, write: if isMe(uid);
@@ -336,9 +338,9 @@ service cloud.firestore {
           && (!('not' in d) || str(d.not, 0, 300))
           && d.tahmini is bool && d.by == request.auth.uid && d.ts == request.time;
       }
-      allow read: if isAdmin();
-      allow create, update: if isAdmin() && harcamaGecerli();
-      allow delete: if isAdmin();
+      allow read: if isOwner();
+      allow create, update: if isOwner() && harcamaGecerli();
+      allow delete: if isOwner();
     }
 
     // Geliştirme istekleri: yöneticiler "şu yapılsın" diye yazar, durumunu yöneticiler değiştirir. Sadece yöneticiler görür.
@@ -358,8 +360,8 @@ service cloud.firestore {
 
     // Silinen hesaplar: sunucu yazar (hesap silinince). Yönetici okur; yönetici hesabı silerken önce "by" işaretini bırakır.
     match /silinenler/{uid} {
-      allow read: if isAdmin();
-      allow create: if isAdmin() && request.resource.data.keys().hasOnly(['by','ts'])
+      allow read: if isOwner();
+      allow create: if isOwner() && request.resource.data.keys().hasOnly(['by','ts'])
         && request.resource.data.by == request.auth.uid && request.resource.data.ts == request.time;
       allow update, delete: if false;
     }
@@ -514,7 +516,7 @@ service cloud.firestore {
       allow create: if signedIn() && request.resource.data.uid == request.auth.uid
         && request.resource.data.keys().hasOnly(['uid','msg','where','ua','v','ts'])
         && str(request.resource.data.msg, 1, 600) && request.resource.data.ts == request.time && stamped('errAt');
-      allow read, delete: if isAdmin();
+      allow read, delete: if isOwner();
     }
 
     // Eşleş beğenileri: belge adı "beğenen_beğenilen"

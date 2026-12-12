@@ -562,7 +562,7 @@ exports.adminAnonSayilari = onCallK("adminAnonSayilari", { enforceAppCheck: fals
 exports.mailDeneme = onCallK("mailDeneme", { enforceAppCheck: false, maxInstances: 2 }, async (req) => {
   const me = req.auth && req.auth.uid;
   if (!me) throw new HttpsError("unauthenticated", "giris");
-  if (!(await rolesOf(me)).admin) throw new HttpsError("permission-denied", "yetki");
+  if (!(await rolesOf(me)).owner) throw new HttpsError("permission-denied", "yetki");
   const m = await mailAyari();
   if (!m) throw new HttpsError("failed-precondition", "ayarsiz");
   const au = await admin.auth().getUser(me);
@@ -1518,6 +1518,7 @@ exports.duyuruGonder = onCallK("duyuruGonder", { enforceAppCheck: false, timeout
   if (!me) throw new HttpsError("unauthenticated", "giris");
   if (!(await rolesOf(me)).admin) throw new HttpsError("permission-denied", "yetki");
   const d = req.data || {}, hedef = d.hedef;
+  if (hedef === "herkes" && !(await rolesOf(me)).owner) throw new HttpsError("permission-denied", "sahip");  // herkese duyuruyu sadece site sahibi gönderir
   // kanal: "bildirim" (uygulama içi + telefon), "mail", "ikisi". Eski istemci: mail:true -> ikisi
   const kanal = ["bildirim", "mail", "ikisi"].includes(d.kanal) ? d.kanal : (d.mail === true ? "ikisi" : "bildirim");
   const bildirim = kanal !== "mail", mailIste = kanal !== "bildirim";
@@ -2008,6 +2009,7 @@ exports.adminAppCheck = onCall({ enforceAppCheck: false, maxInstances: 2 }, asyn
   if (!me) throw new HttpsError("unauthenticated", "giris");
   if (!(await rolesOf(me)).admin) throw new HttpsError("permission-denied", "yetki");
   const d = req.data || {};
+  if (typeof d.zorla === "boolean" && !(await rolesOf(me)).owner) throw new HttpsError("permission-denied", "sahip");  // bot korumasını sadece sahip açıp kapatır
   if (typeof d.zorla === "boolean") { await db.doc("config/appcheck").set({ zorla: d.zorla, by: me, ts: FV.serverTimestamp() }, { merge: true }); ACK = { v: d.zorla, t: Date.now() }; }
   const cfg = await db.doc("config/appcheck").get();
   const gunler = [];

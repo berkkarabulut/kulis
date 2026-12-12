@@ -126,7 +126,7 @@ function remoteStartListeners(){
   const onEkL=l=>{R.ekipList=l;if($("#adm.open")&&ADM.tab==="destek"&&!ADM.dm)openAdminRemote()};
   const onBans=l=>{R.bans=new Set((l||[]).map(x=>x.id));R.banList=l||[];if($("#adm.open"))openAdminRemote()};
   if(KDB.isMod)KDB.isMod().then(m=>{R.isMod=m;setPremiumFrom(R.lastPrem);if(m&&!R.admin){KDB.listenReports(onReps);if(KDB.listenBans)KDB.listenBans(onBans);if(KDB.listenEkipThreads)KDB.listenEkipThreads(onEkL)}});
-  KDB.isAdmin().then(a=>{R.admin=a;R.owners=KDB.owners||[];R.owner=R.owners.includes(KDB.uid);setPremiumFrom(R.lastPrem);if(a&&KDB.listenMods)KDB.listenMods(l=>{R.mods=l;if($("#adm.open")&&ADM.tab==="mod")openAdminRemote()});if(a&&KDB.listenModerators)KDB.listenModerators(l=>{R.moderators=l;if($("#adm.open")&&ADM.tab==="mod")openAdminRemote()});if(a){KDB.listenReports(onReps);if(KDB.listenBans)KDB.listenBans(onBans);if(KDB.listenEkipThreads)KDB.listenEkipThreads(onEkL);if(KDB.listenErrors)KDB.listenErrors(l=>{R.errors=l;if($("#adm.open")&&ADM.tab==="hata")openAdminRemote()})}});
+  KDB.isAdmin().then(a=>{R.admin=a;R.owners=KDB.owners||[];R.owner=R.owners.includes(KDB.uid);setPremiumFrom(R.lastPrem);if(a&&KDB.listenMods)KDB.listenMods(l=>{R.mods=l;if($("#adm.open")&&ADM.tab==="mod")openAdminRemote()});if(a&&KDB.listenModerators)KDB.listenModerators(l=>{R.moderators=l;if($("#adm.open")&&ADM.tab==="mod")openAdminRemote()});if(a){KDB.listenReports(onReps);if(KDB.listenBans)KDB.listenBans(onBans);if(KDB.listenEkipThreads)KDB.listenEkipThreads(onEkL);if(R.owner&&KDB.listenErrors)KDB.listenErrors(l=>{R.errors=l;if($("#adm.open")&&ADM.tab==="hata")openAdminRemote()})}});
 }
 function askGender(){
   if(!state.me||state.me.g==="Kadın"||state.me.g==="Erkek"||$("#gAsk"))return;

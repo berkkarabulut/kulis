@@ -202,9 +202,23 @@ await t("Kullanıcı ekip yazışmasını kendisi başlatamaz", () => ekipYaz(C,
 await t("Sıradan üye başkasına ekip olarak yazamaz", () => ekipYaz(C, "uc", "ub", true, "Moderatör"), false);
 // 11 Aralık 2026: config/mods = yönetici (sahiple aynı yetki), config/moderators = moderatör (sadece moderasyon)
 await t("Yönetici, Yönetici olarak yazabilir", () => ekipYaz(MOD, "umod", "ub", true, "Yönetici"), true);
-await t("Yönetici, moderatör listesini değiştirir", () => setDoc(doc(MOD, "config/moderators"), { uids: ["umdr"], updatedAt: 1 }), true);
-await t("Yönetici, yönetici listesini değiştirir", () => setDoc(doc(MOD, "config/mods"), { uids: ["umod"], updatedAt: 1 }), true);
+// 12 Aralık 2026: yetki verme, hesap silme, site ayarları, harcamalar, hatalar sadece sahipte
+await t("Yönetici moderatör listesini değiştiremez (sadece sahip)", () => setDoc(doc(MOD, "config/moderators"), { uids: ["umdr", "uc"], updatedAt: 1 }), false);
+await t("Yönetici yönetici listesini değiştiremez (sadece sahip)", () => setDoc(doc(MOD, "config/mods"), { uids: ["umod", "uc"], updatedAt: 1 }), false);
+await t("Sahip moderatör listesini değiştirir", () => setDoc(doc(ADM_, "config/moderators"), { uids: ["umdr"], updatedAt: 1 }), true);
+await t("Sahip yönetici listesini değiştirir", () => setDoc(doc(ADM_, "config/mods"), { uids: ["umod"], updatedAt: 1 }), true);
 await t("Yönetici sahibin hesabını silemez", () => deleteDoc(doc(MOD, "users/uadmin")), false);
+await env.withSecurityRulesDisabled(async c => { await setDoc(doc(c.firestore(), "users/usil"), { n: "silinecek", g: "Erkek" }); await setDoc(doc(c.firestore(), "users/usil/private/info"), { ad: "x" }); });
+await t("Yönetici üye hesabını silemez (sadece sahip)", () => deleteDoc(doc(MOD, "users/usil")), false);
+await t("Yönetici üyenin gizli bilgisini silemez", () => deleteDoc(doc(MOD, "users/usil/private/info")), false);
+await t("Yönetici silinenler kaydı açamaz", () => setDoc(doc(MOD, "silinenler/usil"), { by: "umod", ts: serverTimestamp() }), false);
+await t("Sahip silinenler kaydı açar", () => setDoc(doc(ADM_, "silinenler/usil"), { by: "uadmin", ts: serverTimestamp() }), true);
+await t("Sahip üyenin gizli bilgisini siler", () => deleteDoc(doc(ADM_, "users/usil/private/info")), true);
+await t("Sahip üye hesabını siler", () => deleteDoc(doc(ADM_, "users/usil")), true);
+await t("Yönetici silinenleri göremez", () => getDocs(collection(MOD, "silinenler")), false);
+await t("Yönetici hata kayıtlarını göremez", () => getDocs(collection(MOD, "errors")), false);
+await t("Sahip hata kayıtlarını görür", () => getDocs(collection(ADM_, "errors")), true);
+await t("Yönetici mail ayarını değiştiremez", () => setDoc(doc(MOD, "config/mail"), { key: "x", gonderen: "a@kulistr.com", updatedAt: 1 }), false);
 await t("Moderatör kullanıcıya ekip mesajı atar", () => ekipYaz(MOD, "umod", "ub", true, "Moderatör"), true);
 await t("Yönetici kullanıcıya ekip mesajı atar", () => ekipYaz(ADM_, "uadmin", "uc", true, "Yönetici"), true);
 await t("Kullanıcı kendi ekip yazışmasını okur", () => getDocs(collection(B, "ekip/ub/m")), true);
@@ -287,6 +301,11 @@ await t("Açılışta ücretsiz üye 31. mesajı gönderir", () => msgAs(M, "um"
 await t("Açılışta ücretsiz üye görüntülü arama başlatır", () => callAs(M, "um", "un", "video"), true);
 await t("Açılışta da kendine premium yazılamaz", () => setDoc(doc(M, "users/um/private/premium"), { active: true, until: Date.now() + 864e5, tier: "tam" }), false);
 await t("Yönetici açılışı kapatır", () => setDoc(doc(YON, "config/genel"), { acilis: false, updatedAt: Date.now() }), true);
+await t("Yönetici (sahip değil) açılış anahtarını değiştiremez", () => setDoc(doc(ctx("umod"), "config/genel"), { acilis: true, updatedAt: Date.now() }, { merge: true }), false);
+await t("Yönetici (sahip değil) herkes-görsün ayarını değiştiremez", () => setDoc(doc(ctx("umod"), "config/genel"), { herkesGorsun: true, updatedAt: Date.now() }, { merge: true }), false);
+await t("Yönetici (sahip değil) Kulis FM yayınını değiştirir", () => setDoc(doc(ctx("umod"), "config/genel"), { fm: "kendi", updatedAt: Date.now() }, { merge: true }), true);
+await t("Yönetici FM'le birlikte açılışı gizlice değiştiremez", () => setDoc(doc(ctx("umod"), "config/genel"), { fm: "", acilis: true, updatedAt: Date.now() }, { merge: true }), false);
+await t("Sahip FM'i kapatır", () => setDoc(doc(YON, "config/genel"), { fm: "", updatedAt: Date.now() }, { merge: true }), true);
 await wait(1200);
 await t("Açılış kapanınca sınır geri gelir", () => msgAs(M, "um", "um_un", { t: "tekrar kapalı" }), false);
 
@@ -652,19 +671,21 @@ await t("Profil düzenleme hâlâ çalışır", () => updateDoc(doc(A, "users/ua
 
 // ---------- Harcamalar ----------
 {
-  const HY = ctx("umod"), HU = ctx("ua"), HM = ctx("umdr");
+  const HY = ctx("uadmin"), HU = ctx("ua"), HM = ctx("umdr"), HYON = ctx("umod");
   const hr = (uid, ek = {}) => Object.assign({ tarih: "2026-11-23", kalem: "Google Play hesabı", kat: "magaza", tl: 1062.5, dvz: "USD", orj: 25, tahmini: false, by: uid, ts: serverTimestamp() }, ek);
-  await t("Yönetici harcama ekler", () => setDoc(doc(HY, "harcamalar/h1"), hr("umod")), true);
+  await t("Sahip harcama ekler", () => setDoc(doc(HY, "harcamalar/h1"), hr("uadmin")), true);
   await t("Üye harcama ekleyemez", () => setDoc(doc(HU, "harcamalar/h2"), hr("ua")), false);
   await t("Moderatör harcama ekleyemez", () => setDoc(doc(HM, "harcamalar/h3"), hr("umdr")), false);
   await t("Üye harcamaları göremez", () => getDocs(collection(HU, "harcamalar")), false);
   await t("Moderatör harcamaları göremez", () => getDocs(collection(HM, "harcamalar")), false);
-  await t("Yönetici harcamaları görür", () => getDocs(collection(HY, "harcamalar")), true);
-  await t("Eksi tutar yazılamaz", () => setDoc(doc(HY, "harcamalar/h4"), hr("umod", { tl: -5 })), false);
-  await t("Bilinmeyen tür yazılamaz", () => setDoc(doc(HY, "harcamalar/h5"), hr("umod", { kat: "bilmem" })), false);
-  await t("Yanlış tarih yazılamaz", () => setDoc(doc(HY, "harcamalar/h6"), hr("umod", { tarih: "23.11.2026" })), false);
-  await t("Yönetici harcamayı düzeltir", () => setDoc(doc(HY, "harcamalar/h1"), hr("umod", { tl: 1100, tahmini: true, kat: "pazarlama" })), true);
-  await t("Yönetici harcamayı siler", () => deleteDoc(doc(HY, "harcamalar/h1")), true);
+  await t("Yönetici (sahip değil) harcama ekleyemez", () => setDoc(doc(HYON, "harcamalar/h7"), hr("umod")), false);
+  await t("Yönetici (sahip değil) harcamaları göremez", () => getDocs(collection(HYON, "harcamalar")), false);
+  await t("Sahip harcamaları görür", () => getDocs(collection(HY, "harcamalar")), true);
+  await t("Eksi tutar yazılamaz", () => setDoc(doc(HY, "harcamalar/h4"), hr("uadmin", { tl: -5 })), false);
+  await t("Bilinmeyen tür yazılamaz", () => setDoc(doc(HY, "harcamalar/h5"), hr("uadmin", { kat: "bilmem" })), false);
+  await t("Yanlış tarih yazılamaz", () => setDoc(doc(HY, "harcamalar/h6"), hr("uadmin", { tarih: "23.11.2026" })), false);
+  await t("Sahip harcamayı düzeltir", () => setDoc(doc(HY, "harcamalar/h1"), hr("uadmin", { tl: 1100, tahmini: true, kat: "pazarlama" })), true);
+  await t("Sahip harcamayı siler", () => deleteDoc(doc(HY, "harcamalar/h1")), true);
 }
 
 
