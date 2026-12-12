@@ -240,11 +240,12 @@ G\xF6nderilsin mi?`))){btn.disabled=!0,btn.textContent="G\xF6nderiliyor\u2026";t
     <div class="fm-adm-durum ${ak?"acik":""}"><i></i>${ak?"\u015Eu an yay\u0131nda: <b>"+esc((FM_KANAL[ak]||{}).ad||ak)+"</b>":'Kulis FM kapal\u0131: \xFCyeler "\xC7ok yak\u0131nda" band\u0131n\u0131 g\xF6r\xFCyor'}</div>
     <p class="fm-dinleyen fm-adm-dy" id="fmAdmDinleyen"><i></i><span>Dinleyenler say\u0131l\u0131yor\u2026</span></p>
     <div class="fm-adm-l">
+      ${sec("kendi","Kulis FM Canl\u0131 (benim yay\u0131n\u0131m)","Bilgisayardaki mikrofon yay\u0131n\u0131: \xF6nce BUTT'ta yay\u0131n\u0131 ba\u015Flat")}
       ${sec("cfm","Christmas FM Classics","Eski usul Noel klasikleri, crooner'lar")}
       ${sec("tcs","The Christmas Station","Reklams\u0131z Noel \u015Fark\u0131lar\u0131, eski ve yeni kar\u0131\u015F\u0131k")}
       <button class="fm-adm-s kapat${ak?"":" on"}" data-fmsec="" aria-pressed="${!ak}"><span class="fm-adm-n"><b>Kapat</b><small>"\xC7ok yak\u0131nda" band\u0131na geri d\xF6n</small></span><span class="fm-adm-d">${ak?"Kapat":"\u015Eu an b\xF6yle"}</span></button>
     </div>
-    <p class="hint" style="margin-top:12px">Kendin dinlemek i\xE7in Ke\u015Ffet'teki banda dokun. Yay\u0131nlar d\u0131\u015Far\u0131daki radyolardan geliyor, onlar kapan\u0131rsa \xFCyeye "\u015Fu an ula\u015F\u0131lamad\u0131" yazar, site bozulmaz.</p>`}function fmAdmBagla(){typeof fmDinleyenGuncelle=="function"&&fmDinleyenGuncelle(),document.querySelectorAll("[data-fmsec]").forEach(b=>{b.dataset.b||(b.dataset.b=1,b.onclick=async()=>{const yeni=b.dataset.fmsec;if(yeni===(R.fm||""))return;const ad=yeni?(FM_KANAL[yeni]||{}).ad:"";if(confirm(yeni?`Kulis FM'de "${ad}" \xE7als\u0131n m\u0131?
+    <p class="hint" style="margin-top:12px">Kendin dinlemek i\xE7in Ke\u015Ffet'teki banda dokun. Noel yay\u0131nlar\u0131 d\u0131\u015Far\u0131daki radyolardan, "benim yay\u0131n\u0131m" senin bilgisayar\u0131ndan geliyor. Yay\u0131n kapal\u0131ysa ya da bilgisayar kapan\u0131rsa \xFCyeye "\u015Fu an ula\u015F\u0131lamad\u0131" yazar, site bozulmaz.</p>`}function fmAdmBagla(){typeof fmDinleyenGuncelle=="function"&&fmDinleyenGuncelle(),document.querySelectorAll("[data-fmsec]").forEach(b=>{b.dataset.b||(b.dataset.b=1,b.onclick=async()=>{const yeni=b.dataset.fmsec;if(yeni===(R.fm||""))return;const ad=yeni?(FM_KANAL[yeni]||{}).ad:"";if(confirm(yeni?`Kulis FM'de "${ad}" \xE7als\u0131n m\u0131?
 
 Ke\u015Ffet'teki bant herkeste an\u0131nda canl\u0131 oynat\u0131c\u0131ya d\xF6ner.`:`Kulis FM kapans\u0131n m\u0131?
 
