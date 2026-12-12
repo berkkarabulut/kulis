@@ -678,12 +678,13 @@ function gorevAdmHTML(){
   const satir=x=>`<div class="gva-s${x.tamam?" ok":""}">
     <div class="gva-ust"><b>${esc(x.n||"?")}${x.ekip?` <em class="gva-e">ekip</em>`:""}${x.ban?` <span class="adm-ban">Banlı</span>`:""}</b>
       <span class="gva-n${x.tamam?" ok":""}">${x.tamam?"Hak etti"+(x.tamamTs?" · "+tarih(x.tamamTs):""):x.say+"/6"}</span></div>
-    <div class="gva-cub" aria-hidden="true"><i style="width:${Math.round(x.say*100/6)}%"></i></div>
+    <div class="gva-cub" aria-hidden="true"><i style="width:${x.tamam?100:Math.round(x.say*100/6)}%"></i></div>
     <div class="gva-g">${GV_ADM.map(([k,ad])=>{const ok=!!(x.gorevler&&x.gorevler[k]);return `<span class="${ok?"ok":""}">${ok?"✓ ":""}${ad}<span class="sr-only">${ok?" tamam":" eksik"}</span></span>`}).join("")}</div>
     ${!x.tamam&&eksikNot(x)?`<small class="gva-not">${esc(eksikNot(x))}</small>`:""}
+    ${x.tamam&&x.say<6?`<small class="gva-not gva-uyari">Görevleri bitirmişti ama şu an eksik: ${esc(GV_ADM.filter(([k])=>!(x.gorevler&&x.gorevler[k])).map(([,ad])=>ad).join(", "))}${x.gorevler&&!x.gorevler.bildirim?" (bildirimi kapatmış olabilir)":""}</small>`:""}
     ${x.sonGun?`<small class="gva-not">Son giriş günü: ${tarih(Date.parse(x.sonGun+"T12:00:00Z"))}</small>`:""}</div>`;
-  return `<p class="hint ym-ac">Altı görevi bitiren üye, Premium satışı başlayınca 1 ay Premium alacak. Liste sunucudan canlı sayılır. "Ekip" yazanlar yönetici/moderatördür, banlılar Premium almamalı.</p>
-    <div class="ym-kpi ym-3"><div class="ym-k"><small>Premium hak etti</small><b style="color:#22B07D">${hak.length}</b></div><div class="ym-k"><small>Yaklaşan (4–5/6)</small><b>${yakin.length}</b></div><div class="ym-k"><small>Toplam üye</small><b>${l.length}</b></div></div>
+  return `<p class="hint ym-ac">Altı görevi bitiren üye, Premium satışı başlayınca 1 ay Premium alacak. Yaklaşan: 4 ya da 5 görevi bitmiş. "Ekip" yazanlar yönetici/moderatördür, banlılar Premium almamalı.</p>
+    <div class="ym-kpi ym-3"><div class="ym-k"><small>Hak etti</small><b style="color:#22B07D">${hak.length}</b></div><div class="ym-k"><small>Yaklaşan</small><b>${yakin.length}</b></div><div class="ym-k"><small>Toplam</small><b>${l.length}</b></div></div>
     <input class="city-search" id="gvaQ" placeholder="Takma adla ara" value="${esc(ADM.gvq||"")}" autocomplete="off" style="margin:10px 0 8px">
     <div class="au-chips ym-chips">${[["hak","Hak edenler",hak.length],["yakin","Yaklaşanlar",yakin.length],["hepsi","Hepsi",l.length]].map(([k,n,c])=>`<button class="c" data-gvaf="${k}" aria-pressed="${f===k}">${n} <span>${c}</span></button>`).join("")}</div>
     ${g.length?g.map(satir).join(""):`<p class="muted" style="font-size:14px;padding:18px 4px">${f==="hak"?"Henüz 6 görevin hepsini bitiren yok.":f==="yakin"?"4 ya da 5 görevi biten üye yok.":"Bu aramada üye yok."}</p>`}

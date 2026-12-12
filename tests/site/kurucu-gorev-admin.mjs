@@ -81,6 +81,9 @@ for (const [cad, cihaz] of CIHAZLAR) {
   let a = await adlar(p);
   kaydet(on + "Hak edenler: tamamci, ekipten_biri, banli_uye", a.length === 3 && ["tamamci", "ekipten_biri", "banli_uye"].every(x => a.includes(x)), a.join(","));
   kaydet(on + "Ekip etiketi ve Banlı etiketi görünüyor", await p.evaluate(() => [...document.querySelectorAll("#adm .gva-s")].some(s => /ekipten_biri/.test(s.textContent) && s.querySelector(".gva-e")) && [...document.querySelectorAll("#adm .gva-s")].some(s => /banli_uye/.test(s.textContent) && s.querySelector(".adm-ban"))));
+  kaydet(on + "Sonradan eksilen görev uyarısı (ekipten_biri: bildirim kapalı)", await p.evaluate(() => [...document.querySelectorAll("#adm .gva-s")].some(s => /ekipten_biri/.test(s.textContent) && /şu an eksik: Bildirim/.test(s.textContent))));
+  kaydet(on + "Tam görev yapan tamamci'de uyarı yok", await p.evaluate(() => [...document.querySelectorAll("#adm .gva-s")].some(s => /tamamci/.test(s.textContent) && !s.querySelector(".gva-uyari"))));
+  kaydet(on + "Özet kutuları tek satır", await p.evaluate(() => [...document.querySelectorAll("#adm .ym-k small")].every(x => x.getBoundingClientRect().height < 22)));
   kaydet(on + "Hak edenlerde 'Hak etti' ve tarih yazıyor", await p.evaluate(() => [...document.querySelectorAll("#adm .gva-n.ok")].length === 3 && [...document.querySelectorAll("#adm .gva-n.ok")].every(x => /Hak etti · \d/.test(x.textContent))));
   { const t = await tasma(p); kaydet(on + "Yana taşma yok (hak edenler)", t <= 2, t + "px"); }
   await foto(p, cad + "-1-hak-edenler");

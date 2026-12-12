@@ -144,3 +144,4 @@ button.ym-sat:active{opacity:.7}
 .gva-g>span{font-size:12px;padding:3px 8px;border-radius:999px;border:1px solid var(--cizgi);color:var(--soluk)}
 .gva-g>span.ok{color:#22B07D;border-color:rgba(34,176,125,.45);background:rgba(34,176,125,.08)}
 .gva-not{display:block;margin-top:6px;font-size:12px;color:var(--soluk)}
+.gva-not.gva-uyari{color:#C98A1B}
