@@ -28,6 +28,8 @@ const EKIP = { uid: "ekipUid0000000000000000001", n: "ekipten_biri", g: "Kadın"
 const UZUN = { uid: "uzunUid0000000000000000001", n: "cokuzuntakmaadlikisi", g: "Kadın" };
 for (const b of [ADM, TAM, EKIP, BAN, UZUN]) {
   await fetch(`${AUTH}/identitytoolkit.googleapis.com/v1/projects/${P}/accounts`, { method: "POST", headers: OWNER, body: JSON.stringify({ localId: b.uid, email: b.n + "@bot.kulis.test", emailVerified: true, displayName: b.n }) });
+  // sunucu testinin açtığı hesaplar (yönetici, tamamci) zaten var: e-postası doğrulanmış olsun
+  await fetch(`${AUTH}/identitytoolkit.googleapis.com/v1/projects/${P}/accounts:update`, { method: "POST", headers: OWNER, body: JSON.stringify({ localId: b.uid, emailVerified: true, displayName: b.n }) });
   const tam = b === EKIP || b === BAN;
   await yaz("users/" + b.uid, { n: b.n, c: "#7CC4FF", s: "koc", g: b.g, age: "25-29", createdAt: simdi(), lastSeen: simdi(), ...(b === TAM || tam || b === UZUN ? { av: "a1", banner: "b1", bio: "Ben bir test botuyum." } : {}) });
   await yaz(`users/${b.uid}/private/info`, { ad: "Bot", soyad: b.n, email: b.n + "@bot.kulis.test", b: { d: 1, m: 7, y: 1998 }, provider: "google" });

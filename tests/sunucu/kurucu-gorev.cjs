@@ -7,7 +7,7 @@ const sorun=[];const kontrol=(ad,ok,not="")=>{console.log((ok?"✅ ":"❌ ")+ad+
 const trGun=ms=>new Date(ms+3*36e5).toISOString().slice(0,10);
 const FN="http://127.0.0.1:5001/kulis-1647d/europe-west1/";
 async function token(uid){
-  await admin.auth().createUser({uid,email:uid.slice(0,10).toLowerCase()+"@x.com"}).catch(()=>{});
+  await admin.auth().createUser({uid,email:uid.slice(0,10).toLowerCase()+"@x.com",emailVerified:true}).catch(()=>{});
   const ct=await admin.auth().createCustomToken(uid);
   const r=await fetch("http://127.0.0.1:9099/identitytoolkit.googleapis.com/v1/accounts:signInWithCustomToken?key=x",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({token:ct,returnSecureToken:true})});
   return (await r.json()).idToken}

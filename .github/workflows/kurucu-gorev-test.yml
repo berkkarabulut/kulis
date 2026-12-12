@@ -32,7 +32,7 @@ jobs:
         run: |
           (cd dist && python3 -m http.server 8765 >/dev/null 2>&1 &)
           sleep 1
-          npx -y firebase-tools@latest emulators:exec --only auth,firestore,functions --project kulis-1647d "node tests/sunucu/kurucu-gorev.cjs && node tests/site/kurucu-gorev-admin.mjs"
+          npx -y firebase-tools@latest emulators:exec --only auth,firestore,database,functions --project kulis-1647d "node tests/sunucu/kurucu-gorev.cjs && node tests/site/kurucu-gorev-admin.mjs"
         env: { EKRAN_DIR: /tmp/gv-ekran, EKRAN_LOG: "1" }
       - uses: actions/upload-artifact@v4
         if: always()
