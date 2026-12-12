@@ -725,6 +725,7 @@ const KDB = {
     stop("surum");
     unsubs.surum = onSnapshot(doc(db, "config", "surum"), s => cb(s.exists() ? s.data() : null), () => {});
   },
+  async setFm(fm) { await setDoc(doc(db, "config", "genel"), { fm: fm || "", updatedAt: Date.now() }, { merge: true }); }, // Kulis FM: "" kapalı, "cfm" / "tcs" yayın
   async setHerkesGorsun(acik) { await setDoc(doc(db, "config", "genel"), { herkesGorsun: !!acik, updatedAt: Date.now() }, { merge: true }); },
   async setAcilis(acik) { await setDoc(doc(db, "config", "genel"), { acilis: !!acik, updatedAt: Date.now(), ...(acik ? { acilisBas: Date.now() } : {}) }, { merge: true }); },
   // ---------- Premium (Google Play) ----------

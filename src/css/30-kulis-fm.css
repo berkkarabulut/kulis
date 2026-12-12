@@ -33,3 +33,50 @@
 .fm-l b{display:block;font-size:14.5px}.fm-l small{display:block;font-size:13px;color:var(--soluk);margin-top:1px}
 @media (prefers-reduced-motion:reduce){.fm-plak,.fm-eq i,.fm-rozet i{animation:none}}
 .fm-b-ok svg{transform:rotate(-90deg)}
+/* ===== Kulis FM canlı (94-kulis-fm-canli.js) ===== */
+.fm-canli-roz{color:#FF6B6B}.fm-canli-roz i{box-shadow:0 0 0 3px rgba(255,107,107,.22)}
+/* canlıyken plak ve çubuklar sadece çalarken oynar */
+.fm-canli .fm-plak,.fm-cp .fm-plak{animation-play-state:paused}
+.fm-canli .fm-eq i,.fm-cp .fm-eq i{animation-play-state:paused;transform:scaleY(.3)}
+body.fm-caliyor .fm-canli .fm-plak,body.fm-caliyor .fm-cp .fm-plak,body.fm-caliyor .fm-canli .fm-eq i,body.fm-caliyor .fm-cp .fm-eq i{animation-play-state:running}
+.fm-b-oyn{flex:none;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:var(--nar);color:var(--on-nar);box-shadow:0 6px 18px rgba(var(--nar-rgb),.35);position:relative;z-index:1}
+.fm-b-oyn svg,.fm-buyuk svg,.fm-chip-dur svg{width:20px;height:20px}
+.fm-don{animation:fmDon .9s linear infinite}
+.fm-cp h2{margin:8px 0 6px}
+.fm-buyuk{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:18px;font-size:17px;min-height:54px;background:var(--nar);color:var(--on-nar);border-color:transparent}
+.fm-ses{display:flex;align-items:center;gap:12px;width:100%;margin:22px 0 4px;color:var(--soluk)}
+.fm-ses input{flex:1;-webkit-appearance:none;appearance:none;height:6px;border-radius:6px;outline-offset:6px;cursor:pointer;
+  background:linear-gradient(90deg,var(--nar) var(--dolu,80%),var(--yuzey2) var(--dolu,80%))}
+.fm-ses input::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.35);border:0}
+.fm-ses input::-moz-range-thumb{width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.35);border:0}
+.fm-ios{margin-top:16px}
+.fm-kaynak{margin-top:16px;font-size:12.5px;color:var(--soluk)}.fm-kaynak a{color:inherit;text-decoration:underline;text-underline-offset:2px}
+/* Keşfet dışındayken çalıyorsa: alt menünün üstünde küçük düğme */
+.fm-chip{position:fixed;right:14px;bottom:calc(92px + env(safe-area-inset-bottom));z-index:21;display:flex;align-items:center;gap:8px;
+  padding:6px 6px 6px 14px;border-radius:99px;background:linear-gradient(110deg,#1a1430,#121a33);color:#EEF3FF;border:1px solid rgba(var(--nar-rgb),.4);
+  box-shadow:0 8px 22px rgba(0,0,0,.35);font-family:var(--display);font-style:italic;font-size:16px;font-weight:500}
+.fm-chip .fm-eq{height:12px}
+.fm-chip-dur{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--nar);color:var(--on-nar);font-style:normal}
+.fm-chip-dur svg{width:16px;height:16px}
+body:has(.gip.acik) .fm-chip{bottom:calc(166px + env(safe-area-inset-bottom))}
+body:has(#fmSerit) .fm-chip{display:none}
+/* yönetici paneli */
+.fm-adm-durum{display:flex;align-items:center;gap:8px;padding:11px 14px;border-radius:14px;background:var(--yuzey);border:1px solid var(--cizgi);font-size:14px;margin:4px 0 12px}
+.fm-adm-durum i{width:9px;height:9px;border-radius:50%;background:var(--soluk)}.fm-adm-durum.acik i{background:#FF6B6B;box-shadow:0 0 0 4px rgba(255,107,107,.2)}
+.fm-adm-l{display:grid;gap:8px}
+.fm-adm-s{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:13px 14px;border-radius:16px;background:var(--yuzey);border:1px solid var(--cizgi)}
+.fm-adm-s.on{border-color:rgba(var(--nar-rgb),.6);background:color-mix(in srgb,var(--nar) 10%,var(--yuzey))}
+.fm-adm-n{flex:1;min-width:0}.fm-adm-n b{display:block;font-size:15px}.fm-adm-n small{display:block;font-size:12.5px;color:var(--soluk);margin-top:2px}
+.fm-adm-d{flex:none;font-size:13px;font-weight:700;padding:7px 12px;border-radius:99px;background:var(--nar);color:var(--on-nar)}
+.fm-adm-s.on .fm-adm-d{background:transparent;color:var(--nar);border:1px solid rgba(var(--nar-rgb),.5)}
+.fm-adm-s.kapat:not(.on) .fm-adm-d{background:transparent;color:var(--kagit);border:1px solid var(--cizgi)}
+.fm-adm-s:disabled{opacity:.6}
+@media (max-height:820px) and (max-width:899px){.fm-b-oyn{width:40px;height:40px}}
+/* çok kısa ekranlarda "Çok yakında" bandı gizli; canlı yayın açıkken bant ince haliyle kalır ki dinlenebilsin */
+@media (max-height:700px) and (max-width:899px){
+  .fm-band.fm-canli{display:flex;padding:4px 6px 4px 12px;margin-bottom:6px}
+  .fm-band.fm-canli .fm-plak{display:none}
+  .fm-band.fm-canli .fm-b-m{flex-direction:row;align-items:center;gap:10px}
+  .fm-band.fm-canli .fm-b-m b{font-size:16px;margin:0}
+  .fm-band.fm-canli .fm-b-oyn{width:34px;height:34px}.fm-band.fm-canli .fm-b-oyn svg{width:16px;height:16px}
+}

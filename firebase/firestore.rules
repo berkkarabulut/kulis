@@ -92,9 +92,11 @@ service cloud.firestore {
       // TURN bilgisi (config/turn) istemciye kapalı: sadece turnAl sunucu fonksiyonu okur
       allow read: if (signedIn() && doc != 'turn' && doc != 'mail' && doc != 'hazirCevap') || (doc == 'hazirCevap' && isAdmin());
       allow write: if (doc == 'genel' && isAdmin()
-          && request.resource.data.keys().hasOnly(['acilis','acilisBas','updatedAt','herkesGorsun'])
+          && request.resource.data.keys().hasOnly(['acilis','acilisBas','updatedAt','herkesGorsun','fm'])
           && request.resource.data.acilis is bool
-          && (!('herkesGorsun' in request.resource.data) || request.resource.data.herkesGorsun is bool))
+          && (!('herkesGorsun' in request.resource.data) || request.resource.data.herkesGorsun is bool)
+          // Kulis FM yayını: "" kapalı, sadece bilinen yayınlar
+          && (!('fm' in request.resource.data) || request.resource.data.fm in ['', 'cfm', 'tcs']))
         || (doc == 'mail' && isAdmin()
           && request.resource.data.keys().hasOnly(['key','gonderen','gizli','oto','updatedAt'])
           && request.resource.data.key is string && request.resource.data.key.size() < 200

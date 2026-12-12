@@ -19,7 +19,7 @@ function acilisPenceresi(){
 {const r0=render;render=function(){r0.apply(this,arguments);if(R.acilis){const p=$("#premPill");if(p){p.innerHTML=`${IC.spark}<span>Ücretsiz</span>`;p.classList.add("ac-pill");p.setAttribute("aria-label","Açılış dönemi: ücretsiz")}}else{const p=$("#premPill");if(p)p.classList.remove("ac-pill")}}}
 {const pill=$("#premPill");if(pill){const eski=pill.onclick;pill.onclick=e=>{if(R.acilis){acilisPenceresi();return}eski&&eski.call(pill,e)}}}
 function acilisDinle(){
-  KDB.listenGenel(d=>{const h=!!(d&&d.herkesGorsun===true);if(h!==R.herkesGorsun){R.herkesGorsun=h;if(typeof rerender==="function")rerender();else render()}
+  KDB.listenGenel(d=>{if(typeof fmAyarGeldi==="function")fmAyarGeldi(d&&d.fm);const h=!!(d&&d.herkesGorsun===true);if(h!==R.herkesGorsun){R.herkesGorsun=h;if(typeof rerender==="function")rerender();else render()}
     const a=!!(d&&d.acilis===true);if(a===R.acilis)return;R.acilis=a;document.body.classList.toggle("acilis",a);
     if(typeof setPremiumFrom==="function")setPremiumFrom(R.lastPrem||null);render();if(openIdx>=0)drawChat()});
 }

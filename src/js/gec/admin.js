@@ -169,6 +169,8 @@ function openAdminRemote(){
     body=istekHTML();
   } else if(ADM.tab==="gunluk"){
     body=gunlukHTML();
+  } else if(ADM.tab==="fm"){
+    body=fmAdmHTML();
   } else if(ADM.tab==="hikaye"){
     body=hikayeAdmHTML();
   } else if(ADM.tab==="gorev"){
@@ -424,7 +426,7 @@ const ADM_GRUP=[
   {k:"uyeler",n:"Üyeler",alt:[["uye","Liste"],["gorev","Kurucu görevleri"],["silinen","Silinenler"],["dogru","Doğrulama"],["mod","Yetkiler"]]},
   {k:"guvenlik",n:"Güvenlik",alt:[["sikayet","Şikâyetler"],["kelime","Yasaklı kelimeler"]]},
   {k:"destek",n:"Destek",alt:[["destek","Yazışmalar"]]},
-  {k:"iletisim",n:"İletişim",alt:[["hikaye","Hikâyeler"],["duyuru","Gönder"],["oto","Otomatik"],["gecmis","Geçmiş"]]},
+  {k:"iletisim",n:"İletişim",alt:[["fm","Kulis FM"],["hikaye","Hikâyeler"],["duyuru","Gönder"],["oto","Otomatik"],["gecmis","Geçmiş"]]},
   {k:"istat",n:"İstatistik",alt:[["huni","Özet"],["ist_etk","Etkileşim"],["ist_huni","Kayıt hunisi"],["ist_kay","Reklam kaynakları"],["ist_sehir","Şehirler"],["ist_ilk","İlk adımlar"],["ist_gun","Gün gün"]]},
   {k:"sistem",n:"Sistem",alt:[["durum","Durum"],["ayar","Site ayarları"],["eposta","E-posta"],["bot","Bot koruması"],["hata","Hatalar"]]}];
 const admSvg=d=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
@@ -926,3 +928,24 @@ function harcamaForm(h){
 
 // İlk harcama listesi veritabanına yazıldı (12 Aralık 2026); tutarlar artık sadece yöneticilerin gördüğü veritabanında.
 function harcamaTohum(){}
+
+// ---------- Kulis FM: yayını aç / değiştir / kapat (config/genel.fm) ----------
+function fmAdmHTML(){
+  setTimeout(fmAdmBagla,0);
+  const ak=R.fm||"",sec=(id,ad,alt)=>`<button class="fm-adm-s${ak===id?" on":""}" data-fmsec="${id}" aria-pressed="${ak===id}"><span class="fm-adm-n"><b>${ad}</b><small>${alt}</small></span><span class="fm-adm-d">${ak===id?"Yayında":"Bunu çal"}</span></button>`;
+  return `<p class="hint ym-ac">Bir yayın seçince Keşfet'teki "Çok yakında" bandı herkeste anında canlı Kulis FM'e döner. Üyeler Oynat'a basıp dinler, ses ayarlar. "Kapat"a basınca eski "Çok yakında" bandı geri gelir, dinleyenlerin sesi kesilir.</p>
+    <div class="fm-adm-durum ${ak?"acik":""}"><i></i>${ak?"Şu an yayında: <b>"+esc((FM_KANAL[ak]||{}).ad||ak)+"</b>":"Kulis FM kapalı: üyeler \"Çok yakında\" bandını görüyor"}</div>
+    <div class="fm-adm-l">
+      ${sec("cfm","Christmas FM Classics","Eski usul Noel klasikleri, crooner'lar")}
+      ${sec("tcs","The Christmas Station","Reklamsız Noel şarkıları, eski ve yeni karışık")}
+      <button class="fm-adm-s kapat${!ak?" on":""}" data-fmsec="" aria-pressed="${!ak}"><span class="fm-adm-n"><b>Kapat</b><small>"Çok yakında" bandına geri dön</small></span><span class="fm-adm-d">${!ak?"Şu an böyle":"Kapat"}</span></button>
+    </div>
+    <p class="hint" style="margin-top:12px">Kendin dinlemek için Keşfet'teki banda dokun. Yayınlar dışarıdaki radyolardan geliyor, onlar kapanırsa üyeye "şu an ulaşılamadı" yazar, site bozulmaz.</p>`;
+}
+function fmAdmBagla(){document.querySelectorAll("[data-fmsec]").forEach(b=>{if(b.dataset.b)return;b.dataset.b=1;b.onclick=async()=>{
+  const yeni=b.dataset.fmsec;if(yeni===(R.fm||""))return;
+  const ad=yeni?(FM_KANAL[yeni]||{}).ad:"";
+  if(!confirm(yeni?`Kulis FM'de "${ad}" çalsın mı?\n\nKeşfet'teki bant herkeste anında canlı oynatıcıya döner.`:"Kulis FM kapansın mı?\n\nDinleyenlerin sesi kesilir, Keşfet'te yine \"Çok yakında\" bandı görünür."))return;
+  document.querySelectorAll("[data-fmsec]").forEach(x=>x.disabled=true);
+  try{await KDB.setFm(yeni);fmAyarGeldi(yeni);toast(yeni?`Kulis FM yayında: ${ad}`:"Kulis FM kapandı");openAdminRemote()}
+  catch(e){toast("Değiştirilemedi: "+(e.code||e.message));document.querySelectorAll("[data-fmsec]").forEach(x=>x.disabled=false)}}})}
