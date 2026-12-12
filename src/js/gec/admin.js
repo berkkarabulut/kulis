@@ -937,11 +937,12 @@ function fmAdmHTML(){
     <div class="fm-adm-durum ${ak?"acik":""}"><i></i>${ak?"Şu an yayında: <b>"+esc((FM_KANAL[ak]||{}).ad||ak)+"</b>":"Kulis FM kapalı: üyeler \"Çok yakında\" bandını görüyor"}</div>
     <p class="fm-dinleyen fm-adm-dy" id="fmAdmDinleyen"><i></i><span>Dinleyenler sayılıyor…</span></p>
     <div class="fm-adm-l">
+      ${sec("kendi","Kulis FM Canlı (benim yayınım)","Bilgisayardaki mikrofon yayını: önce BUTT'ta yayını başlat")}
       ${sec("cfm","Christmas FM Classics","Eski usul Noel klasikleri, crooner'lar")}
       ${sec("tcs","The Christmas Station","Reklamsız Noel şarkıları, eski ve yeni karışık")}
       <button class="fm-adm-s kapat${!ak?" on":""}" data-fmsec="" aria-pressed="${!ak}"><span class="fm-adm-n"><b>Kapat</b><small>"Çok yakında" bandına geri dön</small></span><span class="fm-adm-d">${!ak?"Şu an böyle":"Kapat"}</span></button>
     </div>
-    <p class="hint" style="margin-top:12px">Kendin dinlemek için Keşfet'teki banda dokun. Yayınlar dışarıdaki radyolardan geliyor, onlar kapanırsa üyeye "şu an ulaşılamadı" yazar, site bozulmaz.</p>`;
+    <p class="hint" style="margin-top:12px">Kendin dinlemek için Keşfet'teki banda dokun. Noel yayınları dışarıdaki radyolardan, "benim yayınım" senin bilgisayarından geliyor. Yayın kapalıysa ya da bilgisayar kapanırsa üyeye "şu an ulaşılamadı" yazar, site bozulmaz.</p>`;
 }
 function fmAdmBagla(){if(typeof fmDinleyenGuncelle==="function")fmDinleyenGuncelle();document.querySelectorAll("[data-fmsec]").forEach(b=>{if(b.dataset.b)return;b.dataset.b=1;b.onclick=async()=>{
   const yeni=b.dataset.fmsec;if(yeni===(R.fm||""))return;

@@ -96,7 +96,7 @@ service cloud.firestore {
           && request.resource.data.acilis is bool
           && (!('herkesGorsun' in request.resource.data) || request.resource.data.herkesGorsun is bool)
           // Kulis FM yayını: "" kapalı, sadece bilinen yayınlar
-          && (!('fm' in request.resource.data) || request.resource.data.fm in ['', 'cfm', 'tcs']))
+          && (!('fm' in request.resource.data) || request.resource.data.fm in ['', 'cfm', 'tcs', 'kendi']))
         || (doc == 'mail' && isAdmin()
           && request.resource.data.keys().hasOnly(['key','gonderen','gizli','oto','updatedAt'])
           && request.resource.data.key is string && request.resource.data.key.size() < 200

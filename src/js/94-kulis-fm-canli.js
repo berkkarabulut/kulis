@@ -7,7 +7,8 @@
    yayının o anına bağlanır. Keşfet dışındayken çalıyorsa alt menünün üstünde küçük bir "Kulis FM" düğmesi durur. */
 const FM_KANAL={
   cfm:{ad:"Christmas FM Classics",alt:"Eski usul Noel klasikleri",url:"https://christmasfm.cdnstream1.com/2550_128.mp3",site:"https://christmasfm.com"},
-  tcs:{ad:"The Christmas Station",alt:"Reklamsız Noel şarkıları",url:"https://stream.thechristmasstation.org/main/64.aac",site:"https://thechristmasstation.org"}
+  tcs:{ad:"The Christmas Station",alt:"Reklamsız Noel şarkıları",url:"https://stream.thechristmasstation.org/main/64.aac",site:"https://thechristmasstation.org"},
+  kendi:{ad:"Kulis FM Canlı",alt:"Kulis'in kendi canlı yayını",url:"https://radyo.kulistr.online/kulis",site:"https://kulistr.com"}
 };
 R.fm="";
 const FM={ses:null,caliyor:false,yukleniyor:false};
