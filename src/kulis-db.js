@@ -455,6 +455,17 @@ const KDB = {
     } catch (e) {}
   },
   adminFmDinleyen() { return callFn("adminFmDinleyen", {}).then(r => r.data || { kisi: 0 }); },
+  // Kulis FM canlı sohbet: son 50 mesajı canlı dinle (cb(liste)); yazma/silme/susturma sunucudan
+  fmSohbetDinle(cb) {
+    let off = null, dur = false;
+    rt().then(x => { if (!x || dur) return; const { m, d } = x;
+      off = m.onValue(m.query(m.ref(d, "fmSohbet"), m.orderByKey(), m.limitToLast(50)), s => { const l = []; s.forEach(c => { const v = c.val() || {}; l.push({ id: c.key, u: v.u, n: v.n, c: v.c, t: v.t, ts: v.ts }); }); cb(l); }, () => cb(null));
+    }).catch(() => cb(null));
+    return () => { dur = true; if (off) off(); };
+  },
+  fmSohbetYaz(t) { return callFn("fmSohbetYaz", { t }).then(r => r.data); },
+  fmSohbetSil(o) { return callFn("fmSohbetSil", o || {}).then(r => r.data); },
+  fmSustur(uid, dk) { return callFn("fmSustur", { uid, dk }).then(r => r.data); },
   async typingRt(cid, on) {
     try {
       const x = await rt(); if (!x) return; const { m, d } = x, r = m.ref(d, "yaz/" + cid + "/" + KDB.uid);

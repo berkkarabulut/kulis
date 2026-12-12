@@ -475,6 +475,75 @@ exports.adminFmDinleyen = onCallK("adminFmDinleyen", { enforceAppCheck: false, m
   Object.values(v).forEach(o => { const n = Object.values(o || {}).filter(ts => typeof ts === "number" && ts > sinir).length; if (n) { kisi++; cihaz += n; } });
   return { kisi, cihaz, ts: Date.now() };
 });
+// ---------------- Kulis FM canlı sohbet (12 Aralık 2026) ----------------
+// Mesajlar RTDB fmSohbet/{id} = { u, n, c, t, ts }. Doğrulanmış üyeler sadece OKUR; yazmak, silmek ve susturmak bu fonksiyonlarla:
+// takma ad profilden gelir (kimse başkası adına yazamaz), yayın kapalıyken yazılamaz, 5 sn'de bir mesaj, yasaklı kelime listesi,
+// susturulan (fmSustur/{uid} = bitiş zamanı) ve banlı yazamaz. En fazla FM_SOHBET_MAX mesaj tutulur, eskiler silinir.
+const FM_SOHBET_MAX = 100;
+const fmRt = () => require("firebase-admin/database").getDatabaseWithUrl(RTDB_URL);
+exports.fmSohbetYaz = onCallK("fmSohbetYaz", { enforceAppCheck: false, maxInstances: 10 }, async (req) => {
+  const a = req.auth;
+  if (!a || !a.token.email_verified) throw new HttpsError("unauthenticated", "giris");
+  const uid = a.uid;
+  const t = String((req.data && req.data.t) || "").replace(/[\u0000-\u001f\u007f]/g, " ").replace(/\s+/g, " ").trim();
+  if (t.length < 1 || t.length > 200) throw new HttpsError("invalid-argument", "uzunluk");
+  if (await banli(uid)) throw new HttpsError("permission-denied", "ban");
+  const rdb = fmRt();
+  const [g, u, sus, mod] = await Promise.all([db.doc("config/genel").get(), db.doc(`users/${uid}`).get(), rdb.ref(`fmSustur/${uid}`).get(), db.doc("config/moderation").get()]);
+  const fm = g.exists ? g.data().fm : "";
+  if (!["cfm", "tcs", "kendi"].includes(fm)) throw new HttpsError("failed-precondition", "kapali");
+  if (!u.exists) throw new HttpsError("failed-precondition", "profil");
+  const sv = sus.val();
+  if (sv === true || (typeof sv === "number" && sv > Date.now())) throw new HttpsError("permission-denied", "susturuldu");
+  const re = mod.exists ? mod.data().re : "";
+  if (re && new RegExp(re, "s").test(t.toLocaleLowerCase("tr"))) throw new HttpsError("permission-denied", "kelime");
+  // hız sınırı: kişi başı 5 saniyede bir (sunucu saatiyle, işlem içinde)
+  const simdi = Date.now();
+  const tx = await rdb.ref(`fmSohbetSon/${uid}`).transaction(cur => (typeof cur === "number" && simdi - cur < 5000) ? undefined : simdi);
+  if (!tx.committed) throw new HttpsError("resource-exhausted", "hiz");
+  const ud = u.data(), n = String(ud.n || "Üye").slice(0, 20), c = /^#[0-9a-fA-F]{6}$/.test(ud.c || "") ? ud.c : "";
+  const ref = rdb.ref("fmSohbet").push();
+  await ref.set({ u: uid, n, c, t, ts: simdi });
+  // eskileri sil (çok az veri: en fazla ~100 küçük kayıt)
+  try {
+    const hepsi = await rdb.ref("fmSohbet").orderByKey().get(), anahtar = [];
+    hepsi.forEach(x => { anahtar.push(x.key); });
+    if (anahtar.length > FM_SOHBET_MAX) { const sil = {}; anahtar.slice(0, anahtar.length - FM_SOHBET_MAX).forEach(k => { sil[k] = null; }); await rdb.ref("fmSohbet").update(sil); }
+  } catch (e) { logger.warn("fmSohbet budama", { err: String(e && e.message) }); }
+  return { id: ref.key };
+});
+// Moderatör / yönetici: tek mesajı sil, bir kişinin bütün mesajlarını sil ya da sohbeti tamamen temizle
+exports.fmSohbetSil = onCallK("fmSohbetSil", { enforceAppCheck: false, maxInstances: 3 }, async (req) => {
+  const me = req.auth && req.auth.uid;
+  if (!me) throw new HttpsError("unauthenticated", "giris");
+  if (!(await rolesOf(me)).mod) throw new HttpsError("permission-denied", "yetki");
+  const d = req.data || {}, rdb = fmRt();
+  if (d.hepsi === true) { await rdb.ref("fmSohbet").remove(); logger.info("fmSohbet temizlendi", { by: me }); return { ok: true }; }
+  if (d.uid) {
+    const uid = String(d.uid); if (!/^[A-Za-z0-9]{10,40}$/.test(uid)) throw new HttpsError("invalid-argument", "uid");
+    const s = await rdb.ref("fmSohbet").orderByChild("u").equalTo(uid).get(), sil = {};
+    s.forEach(x => { sil[x.key] = null; });
+    if (Object.keys(sil).length) await rdb.ref("fmSohbet").update(sil);
+    return { ok: true, n: Object.keys(sil).length };
+  }
+  const id = String(d.id || ""); if (!/^[-_A-Za-z0-9]{10,40}$/.test(id)) throw new HttpsError("invalid-argument", "id");
+  await rdb.ref(`fmSohbet/${id}`).remove();
+  return { ok: true };
+});
+// Moderatör / yönetici: bir kişiyi sohbetten sustur (dk dakika; 0 = susturmayı kaldır). Yönetici susturulamaz.
+exports.fmSustur = onCallK("fmSustur", { enforceAppCheck: false, maxInstances: 3 }, async (req) => {
+  const me = req.auth && req.auth.uid;
+  if (!me) throw new HttpsError("unauthenticated", "giris");
+  if (!(await rolesOf(me)).mod) throw new HttpsError("permission-denied", "yetki");
+  const d = req.data || {}, uid = String(d.uid || ""), dk = Number(d.dk);
+  if (!/^[A-Za-z0-9]{10,40}$/.test(uid) || uid === me) throw new HttpsError("invalid-argument", "uid");
+  if (!Number.isFinite(dk) || dk < 0 || dk > 525600) throw new HttpsError("invalid-argument", "sure");
+  if ((await rolesOf(uid)).mod) throw new HttpsError("failed-precondition", "yonetici");
+  const r = fmRt().ref(`fmSustur/${uid}`);
+  if (dk === 0) await r.remove(); else await r.set(Date.now() + dk * 60e3);
+  logger.info("fmSustur", { uid, dk, by: me });
+  return { ok: true };
+});
 exports.adminAnonSayilari = onCallK("adminAnonSayilari", { enforceAppCheck: false, maxInstances: 3 }, async (req) => {
   const me = req.auth && req.auth.uid;
   if (!me) throw new HttpsError("unauthenticated", "giris");

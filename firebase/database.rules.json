@@ -51,6 +51,12 @@
           ".validate": "newData.isNumber() && newData.val() <= now + 5000 && $oturum.length <= 20"
         }
       }
+    },
+    "fmSohbet": {
+      ".read": "auth != null && auth.token.email_verified == true",
+      ".indexOn": [
+        "u"
+      ]
     }
   }
 }
