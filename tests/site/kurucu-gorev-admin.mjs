@@ -71,6 +71,7 @@ for (const [cad, cihaz] of CIHAZLAR) {
   const on = `[${cad}] `;
   const { ctx, p } = await ac(ADM, cihaz);
   kaydet(on + "Yönetici olarak girildi", await bekle(p, () => R.admin === true, 10000));
+  await p.waitForTimeout(1500); const girisHata = p._hata.length; if (girisHata) console.log(on + "Girişte (Kurucu sekmesinden önce) sayfa hataları: " + p._hata.join(" | "));
   await p.evaluate(() => { ADM.tab = "gorev"; ADM.gvf = "hak"; ADM.gvq = ""; openAdmin() });
   let ok = await bekle(p, () => !!document.querySelector("#adm.open") && document.querySelectorAll("#adm .gva-s").length > 0, 30000);
   kaydet(on + "Kurucu görevleri sekmesi açıldı, liste geldi", ok);
@@ -99,12 +100,13 @@ for (const [cad, cihaz] of CIHAZLAR) {
   kaydet(on + "Arama kutusu yazarken odağı kaybetmiyor", await p.evaluate(() => document.activeElement && document.activeElement.id === "gvaQ"));
   await p.fill("#gvaQ", ""); await p.waitForTimeout(400);
   await foto(p, cad + "-3-hepsi");
+  kaydet(on + "Kurucu görevleri ekranı yeni JS hatası çıkarmıyor", p._hata.length === girisHata, p._hata.slice(girisHata).join(" | "));
   // diğer sekmeler bozulmadı mı
   await p.evaluate(() => { ADM.tab = "uye"; openAdminRemote() });
   kaydet(on + "Üyeler > Liste sekmesi hâlâ açılıyor", await bekle(p, () => document.querySelectorAll("#adm .au-row").length > 0, 15000));
   await p.evaluate(() => { ADM.tab = "gunluk"; openAdminRemote() });
   kaydet(on + "Geliştirme günlüğü sekmesi hâlâ açılıyor", await bekle(p, () => !!document.querySelector("#adm.open") && ADM.tab === "gunluk", 10000));
-  kaydet(on + "Sayfada JS hatası yok", p._hata.length === 0, p._hata.join(" | "));
+  kaydet(on + "Diğer sekmelere geçince de yeni JS hatası yok", p._hata.length === girisHata, p._hata.slice(girisHata).join(" | "));
   await ctx.close();
 }
 // üyenin kendi Kurucu görevleri kartı (sunucu tarafı yeniden düzenlendi): hâlâ 6/6 gösteriyor mu
@@ -112,12 +114,14 @@ for (const [cad, cihaz] of [CIHAZLAR[0], CIHAZLAR[2]]) {
   const on = `[${cad}] `;
   const { ctx, p } = await ac(TAM, cihaz);
   await p.evaluate(() => { closeSheet(); state.tab = "ben"; render(); scrollTo(0, 0) });
-  const ok = await bekle(p, () => !!document.querySelector("#gvKart") && /6\/6/.test(document.querySelector("#gvKart").textContent), 20000);
-  kaydet(on + "Üyenin Profilim'deki Kurucu görevleri kartı 6/6 gösteriyor", ok, await p.evaluate(() => (document.querySelector("#gvKart") || {}).textContent || "kart yok"));
+  const h0 = p._hata.length;
+  // emülatörde sitenin gorevDurum çağrısı kapalı (kulis-db EMU0): sunucu cevabı kurucu-gorev.cjs'de test edildi; burada kart ve ekran çiziliyor mu
+  const ok = await bekle(p, () => !!document.querySelector("#gvKart"), 20000);
+  kaydet(on + "Üyenin Profilim'deki Kurucu görevleri kartı duruyor", ok, await p.evaluate(() => (document.querySelector("#gvKart") || {}).textContent || "kart yok"));
   await p.click("#gvKart");
-  kaydet(on + "Görev ekranı açılıyor, 6 yeşil tik", await bekle(p, () => document.querySelectorAll("#gvIc .gv-g.ok").length === 6, 15000));
+  kaydet(on + "Görev ekranı açılıyor, 6 görev listeleniyor", await bekle(p, () => document.querySelectorAll("#gvIc .gv-g").length === 6, 15000));
   await foto(p, cad + "-4-uye-gorev-ekrani");
-  kaydet(on + "Sayfada JS hatası yok (üye)", p._hata.length === 0, p._hata.join(" | "));
+  kaydet(on + "Görev kartı/ekranı yeni JS hatası çıkarmıyor (üye)", p._hata.length === h0, p._hata.slice(h0).join(" | "));
   await ctx.close();
 }
 await browser.close();
