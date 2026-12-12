@@ -650,6 +650,23 @@ await t("Profil düzenleme hâlâ çalışır", () => updateDoc(doc(A, "users/ua
   await t("Yönetici kendi isteğini siler", () => deleteDoc(doc(IY, "gelistirmeIstek/i1")), true);
 }
 
+// ---------- Harcamalar ----------
+{
+  const HY = ctx("umod"), HU = ctx("ua"), HM = ctx("umdr");
+  const hr = (uid, ek = {}) => Object.assign({ tarih: "2026-11-23", kalem: "Google Play hesabı", kat: "magaza", tl: 1062.5, dvz: "USD", orj: 25, tahmini: false, by: uid, ts: serverTimestamp() }, ek);
+  await t("Yönetici harcama ekler", () => setDoc(doc(HY, "harcamalar/h1"), hr("umod")), true);
+  await t("Üye harcama ekleyemez", () => setDoc(doc(HU, "harcamalar/h2"), hr("ua")), false);
+  await t("Moderatör harcama ekleyemez", () => setDoc(doc(HM, "harcamalar/h3"), hr("umdr")), false);
+  await t("Üye harcamaları göremez", () => getDocs(collection(HU, "harcamalar")), false);
+  await t("Moderatör harcamaları göremez", () => getDocs(collection(HM, "harcamalar")), false);
+  await t("Yönetici harcamaları görür", () => getDocs(collection(HY, "harcamalar")), true);
+  await t("Eksi tutar yazılamaz", () => setDoc(doc(HY, "harcamalar/h4"), hr("umod", { tl: -5 })), false);
+  await t("Bilinmeyen tür yazılamaz", () => setDoc(doc(HY, "harcamalar/h5"), hr("umod", { kat: "bilmem" })), false);
+  await t("Yanlış tarih yazılamaz", () => setDoc(doc(HY, "harcamalar/h6"), hr("umod", { tarih: "23.11.2026" })), false);
+  await t("Yönetici harcamayı düzeltir", () => setDoc(doc(HY, "harcamalar/h1"), hr("umod", { tl: 1100, tahmini: true })), true);
+  await t("Yönetici harcamayı siler", () => deleteDoc(doc(HY, "harcamalar/h1")), true);
+}
+
 
 await env.cleanup();
 console.log(fail ? `\n${fail} senaryo TUTMADI, yükleme durduruldu.` : "\nTüm senaryolar tamam.");

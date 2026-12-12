@@ -636,6 +636,19 @@ const KDB = {
   async isMod() { try { if (await KDB.isAdmin()) return true; const s = await getDoc(doc(db, "config", "moderators")); return s.exists() && (s.data().uids || []).includes(KDB.uid); } catch (e) { return false; } },
   listenMods(cb) { stop("mods"); unsubs.mods = onSnapshot(doc(db, "config", "mods"), s => cb(s.exists() ? (s.data().uids || []) : []), e => cb([])); },
   setMods(uids) { return setDoc(doc(db, "config", "mods"), { uids, updatedAt: serverTimestamp() }); },
+  // Harcamalar (yönetici paneli > Sistem > Harcamalar)
+  listenHarcamalar(cb) {
+    stop("harcama");
+    unsubs.harcama = onSnapshot(query(collection(db, "harcamalar"), orderBy("tarih", "desc"), limit(500)),
+      s => cb(s.docs.map(d => ({ id: d.id, ...d.data(), ts: ms(d.data().ts) }))), e => { console.warn("harcama", e); cb(null); });
+  },
+  harcamaKaydet(id, h) {
+    const d = { tarih: h.tarih, kalem: String(h.kalem).slice(0, 120), kat: h.kat, tl: Math.round(Number(h.tl) * 100) / 100, tahmini: !!h.tahmini, by: KDB.uid, ts: serverTimestamp() };
+    if (h.dvz && h.dvz !== "TRY") { d.dvz = h.dvz; d.orj = Math.round(Number(h.orj || 0) * 100) / 100; }
+    if (h.not) d.not = String(h.not).slice(0, 300);
+    return id ? setDoc(doc(db, "harcamalar", id), d) : addDoc(collection(db, "harcamalar"), d);
+  },
+  harcamaSil(id) { return deleteDoc(doc(db, "harcamalar", id)); },
   // Geliştirme istekleri (yönetici paneli > Sistem)
   listenIstekler(cb) {
     stop("gIstek");
