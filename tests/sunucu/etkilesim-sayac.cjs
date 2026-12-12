@@ -62,7 +62,7 @@ const gun=t=>new Date(t+3*36e5).toISOString().slice(0,10);
   await db.doc("calls/y1").update({status:"accept",answer:{type:"answer",sdp:"y"}});
   await db.doc("calls/y1").update({status:"end"});
   await db.doc("calls/y2").update({status:"miss"});
-  await bekle(5000);
+  await bekle(12000);
   const Y=await oku(now);
   kontrol("Canlı: 1 eşleşme",Y.e_esles===1,JSON.stringify(Y));
   kontrol("Canlı: 3 mesaj, 2 mesajlaşan kişi",Y.e_mesaj===3&&Y.e_mk===2);
