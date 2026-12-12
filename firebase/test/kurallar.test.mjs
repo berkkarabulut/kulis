@@ -663,7 +663,7 @@ await t("Profil düzenleme hâlâ çalışır", () => updateDoc(doc(A, "users/ua
   await t("Eksi tutar yazılamaz", () => setDoc(doc(HY, "harcamalar/h4"), hr("umod", { tl: -5 })), false);
   await t("Bilinmeyen tür yazılamaz", () => setDoc(doc(HY, "harcamalar/h5"), hr("umod", { kat: "bilmem" })), false);
   await t("Yanlış tarih yazılamaz", () => setDoc(doc(HY, "harcamalar/h6"), hr("umod", { tarih: "23.11.2026" })), false);
-  await t("Yönetici harcamayı düzeltir", () => setDoc(doc(HY, "harcamalar/h1"), hr("umod", { tl: 1100, tahmini: true })), true);
+  await t("Yönetici harcamayı düzeltir", () => setDoc(doc(HY, "harcamalar/h1"), hr("umod", { tl: 1100, tahmini: true, kat: "pazarlama" })), true);
   await t("Yönetici harcamayı siler", () => deleteDoc(doc(HY, "harcamalar/h1")), true);
 }
 

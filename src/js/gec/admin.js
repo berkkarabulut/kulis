@@ -747,7 +747,9 @@ function istekBagla(){
 
 // ---- Sistem > Harcamalar: projenin başından bugüne her kuruş. Yöneticiler ekler, düzeltir, siler. ----
 const HR_BAS="2026-11-22";// Kulis'in ilk günü (ilk mesaj)
-const HR_KAT={reklam:["Reklam","#FF8A65"],magaza:["Mağaza / hesap","#7C9CFF"],alanadi:["Alan adı","#3FB97F"],test:["Test hizmeti","#E9A23B"],altyapi:["Sunucu / altyapı","#B48CFF"],arac:["Araç / abonelik","#4FC3D9"],diger:["Diğer","#94A3C0"]};
+// Türler: Reklam (Instagram vb. öne çıkarma), Pazarlama (video, müzik, tasarım, ses araçları), Yazılım / altyapı (sunucu, e-posta, yazılım abonelikleri),
+// Mağaza / hesap (Google Play, Apple), Alan adı, Test hizmeti, Diğer
+const HR_KAT={reklam:["Reklam","#FF8A65"],pazarlama:["Pazarlama","#F06BA8"],yazilim:["Yazılım / altyapı","#B48CFF"],magaza:["Mağaza / hesap","#7C9CFF"],alanadi:["Alan adı","#3FB97F"],test:["Test hizmeti","#E9A23B"],diger:["Diğer","#94A3C0"]};
 const trTL=n=>Number(n||0).toLocaleString("tr-TR",{minimumFractionDigits:n%1?2:0,maximumFractionDigits:2})+" ₺";
 function harcamaHTML(){
   if(!R.hrDin&&window.KDB&&KDB.listenHarcamalar){R.hrDin=true;KDB.listenHarcamalar(l=>{R.harcamalar=l;if($("#adm.open")&&ADM.tab==="harcama"&&!$("#hrForm"))openAdminRemote()})}
