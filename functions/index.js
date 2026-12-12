@@ -1064,7 +1064,7 @@ exports.etkGecmis = onCallK("etkGecmis", { enforceAppCheck: false, maxInstances:
     const d = await tx.get(dRef);
     if (d.exists && d.data().basla) return d.data().basla.toMillis();
     const simdi = Date.now();
-    tx.set(dRef, { basla: admin.firestore.Timestamp.fromMillis(simdi), durum: "sayiliyor" }, { merge: true });
+    tx.set(dRef, { basla: require("firebase-admin/firestore").Timestamp.fromMillis(simdi), durum: "sayiliyor" }, { merge: true });
     return simdi;
   });
   ETK_BAS = b;

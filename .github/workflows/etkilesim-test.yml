@@ -26,7 +26,7 @@ jobs:
       - name: Sonucu test dalına yaz (sadece test dalında)
         if: always() && github.ref != 'refs/heads/main'
         run: |
-          grep -E '✅|❌|SORUN|TEMİZ|Error|etkSay|etkGecmis' /tmp/etk.log > etk-sonuc.txt || true
+          grep -E '✅|❌|SORUN|TEMİZ|Unhandled|etkSay' /tmp/etk.log | cut -c1-400 > etk-sonuc.txt || true
           echo "durum: ${{ job.status }}" >> etk-sonuc.txt
           git config user.name kulis-test; git config user.email test@users.noreply.github.com
           git add etk-sonuc.txt; git commit -m "etk test sonucu" && git push
