@@ -192,7 +192,7 @@ function openAdminRemote(){
     const banned=bannedList(),onServer=!!(R.mod&&Array.isArray(R.mod.words));
     body=`<p class="hint" style="margin:0 0 10px">Bu kelimeler itiraf, yorum, mesaj, takma ad ve profil yazısında engellenir. Kelimenin başı eşleşir. ${onServer?"Liste sunucuda: eklediğin kelime anında herkese uygulanır.":"Liste henüz sunucuda değil."}</p>
     ${onServer?"":`<button class="btn wide" id="modSeed" style="margin-bottom:12px">Listeyi sunucuya yükle ve herkese uygula</button>`}
-    ${(()=>{if(!R.ist&&!R.istYuk){R.istYuk=true;KDB.istatistik(400).then(l=>{R.ist=(l||[]).filter(x=>/^\d{4}-\d\d-\d\d$/.test(x.gun));R.istYuk=false;if($("#adm.open")&&ADM.tab==="kelime")openAdminRemote()}).catch(()=>{R.istYuk=false;R.ist=[]})}
+    ${(()=>{if(!R.ist&&!R.istYuk){R.istYuk=true;KDB.istatistik(400).then(l=>{R.etkDurum=(l||[]).find(x=>x.gun==="etk_durum")||null;R.ist=(l||[]).filter(x=>/^\d{4}-\d\d-\d\d$/.test(x.gun));R.istYuk=false;if($("#adm.open")&&ADM.tab==="kelime")openAdminRemote()}).catch(()=>{R.istYuk=false;R.ist=[]})}
       const sinir=istGunKey(Date.now()-6*864e5),kw={};(R.ist||[]).filter(x=>x.gun>=sinir).forEach(x=>{if(x.kelime&&typeof x.kelime==="object")Object.entries(x.kelime).forEach(([k,v])=>{kw[lowTR(k)]=(kw[lowTR(k)]||0)+(+v||0)})});
       const say=w=>kw[lowTR(String(w).trim().replace(/[.\/~*\[\]`]/g,""))]||0,toplam=Object.values(kw).reduce((a,x)=>a+x,0);
       const sira=banned.map((w,i)=>[w,i,say(w)]).sort((a,b)=>b[2]-a[2]);
@@ -295,7 +295,7 @@ function istHesap(all,basT,bitT,h24){
   return {ist,top,yeni,itiraf,uygun,dondu,sehir,kay,misafir:top("misafir"),kayitAc:top("kayitAc"),reklam:kay.reduce((a,x)=>a+x.g,0)};
 }
 function istHTML(all,errs){
-  if(!R.ist&&!R.istYuk){R.istYuk=true;KDB.istatistik(400).then(l=>{R.ist=(l||[]).filter(x=>/^\d{4}-\d\d-\d\d$/.test(x.gun));R.istYuk=false;if($("#adm.open")&&(ADM.tab==="huni"||ADM.tab.startsWith("ist_")))openAdminRemote()}).catch(e=>{R.istYuk=false;R.ist=[];toast("İstatistik okunamadı: "+(e.code||e.message))})}
+  if(!R.ist&&!R.istYuk){R.istYuk=true;KDB.istatistik(400).then(l=>{R.etkDurum=(l||[]).find(x=>x.gun==="etk_durum")||null;R.ist=(l||[]).filter(x=>/^\d{4}-\d\d-\d\d$/.test(x.gun));R.istYuk=false;if($("#adm.open")&&(ADM.tab==="huni"||ADM.tab.startsWith("ist_")))openAdminRemote()}).catch(e=>{R.istYuk=false;R.ist=[];toast("İstatistik okunamadı: "+(e.code||e.message))})}
   const per=ADM.per==null?7:ADM.per,now=Date.now();
   let basT,oncT=null;
   if(per===1){basT=now-864e5;oncT=now-2*864e5}
@@ -341,6 +341,38 @@ function istHTML(all,errs){
       <h3 class="ym-h">En çok gelen 5 şehir</h3>${sehirL.length?`<div class="ym-kart">${sehirSat(sehirL.slice(0,5),sehirL[0][1])}</div>`:`<p class="hint ym-not">Bu dönemde şehir verisi yok.</p>`}
       <h3 class="ym-h">En çok getiren reklam</h3>${H.kay.length?`<div class="ym-kart">${kaySat(H.kay.slice(0,3))}</div>`:`<p class="hint ym-not">Bu dönemde kaynak linkiyle gelen olmadı.</p>`}
       <p class="hint ym-not">Ayrıntılar kendi sekmelerinde, hepsi üstteki dönem seçimine göre. Üye sayıları son 200 üyeden hesaplanır.</p>`;
+  } else if(t==="ist_etk"){
+    // Etkileşim: canlı sayaç (e_) + bir kerelik geçmiş sayımı (g_). Geçmiş hiç sayılmadıysa ilk açılışta sunucuya saydırılır.
+    const ED=R.etkDurum;
+    if(R.ist&&(!ED||ED.durum!=="tamam")&&!R.etkCagri&&KDB.etkGecmis){R.etkCagri=1;KDB.etkGecmis().then(()=>{R.etkCagri=2}).catch(()=>{R.etkCagri=3}).finally(()=>{setTimeout(()=>{R.ist=null;if($("#adm.open")&&ADM.tab==="ist_etk")openAdminRemote()},1500)})}
+    const bugunK=istGunKey(now),gl=per===1?(R.ist||[]).filter(x=>x.gun===bugunK):H.ist,glO=O?(per===1?(R.ist||[]).filter(x=>x.gun===istGunKey(now-864e5)):O.ist):null;
+    const v=(x,a)=>(+x["e_"+a]||0)+(+x["g_"+a]||0),T=(l,a)=>(l||[]).reduce((s,x)=>s+v(x,a),0);
+    const S=l=>({es:T(l,"esles"),is:T(l,"istek"),pi:T(l,"perdeIstek"),pe:T(l,"perde"),ss:T(l,"ses"),so:T(l,"sesOk"),vs:T(l,"vid"),vo:T(l,"vidOk"),ms:T(l,"mesaj"),mk:T(l,"mk"),g:(l||[]).length});
+    const A=S(gl),B=glO?S(glO):null,f2=(a,b)=>per===1?"":fark(a,b);
+    const mkGun=(gl||[]).filter(x=>v(x,"mk")>0).length,ortK=x=>mkGun?Math.round(x.mk/mkGun):0;// ortalama: mesaj olan günlere bölünür
+    const sayi=n=>n.toLocaleString("tr-TR");
+    const bekl=!ED||ED.durum!=="tamam";
+    const baslaT=ED&&ED.basla&&ED.basla.toMillis?ED.basla.toMillis():0;
+    // gün gün
+    const gg=[];{const n=per===1?1:Math.min(gunSay,120);for(let i=n-1;i>=0;i--){const t2=now-i*864e5,k=istGunKey(t2),x=(R.ist||[]).find(z=>z.gun===k)||{};gg.push({k,t:t2,es:v(x,"esles"),pe:v(x,"perde"),ss:v(x,"ses"),so:v(x,"sesOk"),vs:v(x,"vid"),vo:v(x,"vidOk"),ms:v(x,"mesaj"),mk:v(x,"mk")})}}
+    const enM=Math.max(1,...gg.map(g=>g.ms)),enE=Math.max(1,...gg.map(g=>g.es)),adm=gg.length>10?Math.ceil(gg.length/7):1;
+    const graf=gg.length>1?`<div class="ym-kart ym-graf"><div class="ym-bars">${gg.map(g=>`<div title="${fmtG(g.t)}: ${g.ms} mesaj, ${g.es} eşleşme"><i style="height:${Math.max(2,g.ms*100/enM)}%"></i><i class="u" style="height:${Math.max(g.es?6:0,g.es*38/enE)}%"></i></div>`).join("")}</div>
+      <div class="ym-bl">${gg.map((g,i)=>`<span>${i===gg.length-1?"Bugün":(gg.length-1-i)%adm?"":new Date(g.t).toLocaleDateString("tr-TR",{day:"numeric"})}</span>`).join("")}</div>
+      <div class="ym-leg"><span><i></i>Mesaj</span><span><i class="u"></i>Eşleşme</span></div></div>`:"";
+    const ar=(o,s2)=>`${sayi(o)}<span class="ym-soluk" style="font-size:.55em;font-weight:500"> / ${sayi(s2)}</span>`;
+    ic=`${bekl?`<p class="hint ym-not">${R.etkCagri===3?"Geçmiş sayımı tamamlanamadı, birazdan bu sekmeyi yeniden aç.":"Geçmiş günler bir kereliğine sayılıyor, biraz sürebilir…"}</p>`:""}
+      <p class="ym-ara" style="margin-top:-4px">${per===1?"Bugün 00:00'dan beri · ":""}Eşleşen kişi ${sayi(A.es*2)}</p>
+      <div class="ym-kpi">
+      <div class="ym-k ym-ana"><span><small>Mesaj</small><b>${sayi(A.ms)}</b>${f2(A.ms,B&&B.ms)}${B&&per!==1?`<em>önceki dönem ${sayi(B.ms)}</em>`:""}</span><span class="ym-sag"><small>Mesajlaşan kişi${per===1?"":" <em>günlük ort.</em>"}</small><b>${sayi(per===1?A.mk:ortK(A))}</b></span></div>
+      ${kart("Eşleşme",sayi(A.es),f2(A.es,B&&B.es))}
+      ${kart("Mesaj isteği",sayi(A.is),f2(A.is,B&&B.is))}
+      ${kart("Perde açıldı <em>istek "+sayi(A.pi)+"</em>",sayi(A.pe),f2(A.pe,B&&B.pe))}
+      ${kart("Sesli arama <em>bağlanan / başlatılan</em>",ar(A.so,A.ss),f2(A.so,B&&B.so))}
+      ${kart("Görüntülü arama <em>bağlanan / başlatılan</em>",ar(A.vo,A.vs),f2(A.vo,B&&B.vo))}
+      ${kart("Kişi başı mesaj <em>mesajlaşan başına</em>",A.mk?(A.ms/A.mk).toLocaleString("tr-TR",{maximumFractionDigits:1}):"—")}</div>
+      ${graf?`<h3 class="ym-h">Gün gün</h3>${graf}`:""}
+      <table class="hn-tab ym-etk"><thead><tr><th>Gün</th><th>Eşleşme</th><th>Perde</th><th>Sesli</th><th>Görünt.</th><th>Mesaj</th></tr></thead><tbody>${gg.slice().reverse().map(g=>`<tr><td>${new Date(g.k+"T12:00:00").toLocaleDateString("tr-TR",{day:"numeric",month:"short"})}</td><td>${g.es}</td><td>${g.pe}</td><td>${g.so}/${g.ss}</td><td>${g.vo}/${g.vs}</td><td>${sayi(g.ms)}<small class="muted">${g.mk} kişi</small></td></tr>`).join("")}</tbody></table>
+      <p class="hint ym-not">Sesli/görüntülü: açılıp konuşulan / başlatılan arama. Eşleşme: karşılıklı beğeniyle açılan sohbet (bir eşleşme = iki kişi). Mesajlaşan kişi o gün en az bir mesaj yazan üye; arama kayıtları ve ekip mesajları sayılmaz.${baslaT?` Geçmiş ${new Date(baslaT).toLocaleDateString("tr-TR",{day:"numeric",month:"long"})} öncesi kayıtlardan sayıldı: kapatılan perdeler ve reddedilip silinen istekler o günlerde eksik görünebilir.`:""}</p>`;
   } else if(t==="ist_huni"){
     const top=H.top;
     const adim=[["Üye olmadan siteye girdi",top("misafir"),"Misafir vitrini açıldı"],
@@ -391,7 +423,7 @@ const ADM_GRUP=[
   {k:"guvenlik",n:"Güvenlik",alt:[["sikayet","Şikâyetler"],["kelime","Yasaklı kelimeler"]]},
   {k:"destek",n:"Destek",alt:[["destek","Yazışmalar"]]},
   {k:"iletisim",n:"İletişim",alt:[["hikaye","Hikâyeler"],["duyuru","Gönder"],["oto","Otomatik"],["gecmis","Geçmiş"]]},
-  {k:"istat",n:"İstatistik",alt:[["huni","Özet"],["ist_huni","Kayıt hunisi"],["ist_kay","Reklam kaynakları"],["ist_sehir","Şehirler"],["ist_ilk","İlk adımlar"],["ist_gun","Gün gün"]]},
+  {k:"istat",n:"İstatistik",alt:[["huni","Özet"],["ist_etk","Etkileşim"],["ist_huni","Kayıt hunisi"],["ist_kay","Reklam kaynakları"],["ist_sehir","Şehirler"],["ist_ilk","İlk adımlar"],["ist_gun","Gün gün"]]},
   {k:"sistem",n:"Sistem",alt:[["durum","Durum"],["ayar","Site ayarları"],["eposta","E-posta"],["bot","Bot koruması"],["hata","Hatalar"]]}];
 const admSvg=d=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 const ADM_IC={dash:admSvg('<rect x="3" y="3" width="7.5" height="9" rx="1.8"/><rect x="13.5" y="3" width="7.5" height="5" rx="1.8"/><rect x="13.5" y="11" width="7.5" height="10" rx="1.8"/><rect x="3" y="15" width="7.5" height="6" rx="1.8"/>'),istat:admSvg('<path d="M4 20V10"/><path d="M10 20V4"/><path d="M16 20v-7"/><path d="M22 20H2"/>'),uyeler:admSvg('<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7"/><path d="M18 14a6 6 0 0 1 3.5 6"/>'),
@@ -683,14 +715,14 @@ function gunlukHTML(){
   if(!R.gunluk&&!R.gunlukYuk){R.gunlukYuk=true;fetch("veri/gelistirme.json?v="+Date.now(),{cache:"no-store"}).then(r=>r.json()).then(d=>{R.gunluk=d;R.gunlukYuk=false;if($("#adm.open")&&ADM.tab==="gunluk")openAdminRemote()}).catch(()=>{R.gunlukYuk=false;R.gunluk={gunler:[]};toast("Günlük okunamadı")})}
   if(!R.gunluk)return `<p class="muted" style="font-size:14px;padding:18px 4px">Yükleniyor…</p>`;
   setTimeout(gunlukBagla,0);
-  const f=ADM.glf||"hepsi",ara=(ADM.glAra||"").toLocaleLowerCase("tr"),yeni=!!ADM.glYeni,gl=(R.gunluk.gunler||[]).map((g,i)=>({...g,no:i+1}));
+  const f=ADM.glf||"hepsi",ara=(ADM.glAra||"").toLocaleLowerCase("tr"),yeni=ADM.glYeni!==false,gl=(R.gunluk.gunler||[]).map((g,i)=>({...g,no:i+1}));
   const hepsi=gl.flatMap(g=>g.m),say=k=>hepsi.filter(m=>m[2]===k).length;
   const ay=["Ocak","Şubat","Mart","Nisan","Mayıs","Haziran","Temmuz","Ağustos","Eylül","Ekim","Kasım","Aralık"],gn=["Pazar","Pazartesi","Salı","Çarşamba","Perşembe","Cuma","Cumartesi"];
   const tarih=g=>{const [y,a,d]=g.split("-").map(Number);return {k:`${d} ${ay[a-1]}`,u:gn[new Date(y,a-1,d).getDay()]}};
   const kutu=(k,n,ad)=>`<button class="gl-k gl-k-${k}${f===k?" on":""}" data-glf="${k}" aria-pressed="${f===k}"><b>${n}</b><span>${ad}</span></button>`;
   const uyan=m=>(f==="hepsi"||m[2]===f||(f==="vazgec"&&m[2]==="yok"))&&(!ara||(m[0]+" "+m[1]).toLocaleLowerCase("tr").includes(ara));
   const acik=ADM.glAcik||(ADM.glAcik=new Set([gl.length?gl[gl.length-1].g:""]));
-  const liste=(yeni?[...gl].reverse():gl).map(g=>{const ms=g.m.filter(uyan);if(!ms.length)return "";
+  const liste=(yeni?[...gl].reverse():gl).map(g=>{const ms=g.m.filter(uyan);if(!ms.length)return "";if(yeni)ms.reverse();
     const t=tarih(g.g),o=g.m.filter(m=>m[2]==="ok").length,b=g.m.filter(m=>m[2]==="bekl").length;
     const ac=ara||f!=="hepsi"||acik.has(g.g);
     return `<section class="gl-gun${ac?" acik":""}"><button class="gl-gb" data-glg="${g.g}" aria-expanded="${ac}">
@@ -711,7 +743,7 @@ function gunlukBagla(){
   const yen=()=>{const y=$("#adm .adm-b")||$("#adm");const sc=y?y.scrollTop:0;openAdminRemote();requestAnimationFrame(()=>{const y2=$("#adm .adm-b")||$("#adm");if(y2)y2.scrollTop=sc})};
   document.querySelectorAll("[data-glf]").forEach(b=>b.onclick=()=>{ADM.glf=ADM.glf===b.dataset.glf?"hepsi":b.dataset.glf;yen()});
   document.querySelectorAll("[data-glg]").forEach(b=>b.onclick=()=>{const g=b.dataset.glg,s=b.parentElement;const a=!s.classList.contains("acik");s.classList.toggle("acik",a);b.setAttribute("aria-expanded",a);a?ADM.glAcik.add(g):ADM.glAcik.delete(g)});
-  const s=$("#glSira");if(s)s.onclick=()=>{ADM.glYeni=!ADM.glYeni;yen()};
+  const s=$("#glSira");if(s)s.onclick=()=>{ADM.glYeni=ADM.glYeni===false;yen()};
   const h=$("#glHep");if(h)h.onclick=()=>{const gl=R.gunluk.gunler||[];ADM.glAcik=ADM.glAcik.size>=gl.length?new Set():new Set(gl.map(g=>g.g));yen()};
   const a=$("#glAra");if(a){let t=0;a.oninput=()=>{clearTimeout(t);t=setTimeout(()=>{ADM.glAra=a.value;yen();const b=$("#glAra");if(b){b.focus();b.setSelectionRange(b.value.length,b.value.length)}},250)}}
 }

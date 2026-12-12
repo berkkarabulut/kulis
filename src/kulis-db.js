@@ -26,7 +26,7 @@ let rtInst = null;
 const rt = async () => { if (KDB.isTest || !KDB.uid) return null; const m = await fbRt(); if (!rtInst) { rtInst = m.getDatabase(app, RTDB_URL); if (EMU) m.connectDatabaseEmulator(rtInst, "127.0.0.1", 9000); } return { m, d: rtInst }; };
 let fnsInst = null;
 // sunucu fonksiyonunu çağır (europe-west1)
-const callFn = async (name, data) => { const m = await fbFns(); if (!fnsInst) { fnsInst = m.getFunctions(app, "europe-west1"); if (EMU) m.connectFunctionsEmulator(fnsInst, "127.0.0.1", 5001); } return m.httpsCallable(fnsInst, name)(data); };
+const callFn = async (name, data, opts) => { const m = await fbFns(); if (!fnsInst) { fnsInst = m.getFunctions(app, "europe-west1"); if (EMU) m.connectFunctionsEmulator(fnsInst, "127.0.0.1", 5001); } return m.httpsCallable(fnsInst, name, opts)(data); };
 
 // Capacitor uygulaması: native Google girişi eklentisi (@capacitor-firebase/authentication, skipNativeAuth)
 const capGoogle = () => { try { return !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform() && window.Capacitor.Plugins && window.Capacitor.Plugins.FirebaseAuthentication); } catch (e) { return false; } };
@@ -376,6 +376,7 @@ const KDB = {
   async kodGonder(kim) { return (await callFn("epostaKoduGonder", { kim })).data; },
   async kodIleGir(ref, kod) { const r = await callFn("epostaKoduGir", { ref, kod }); const u = (await signInWithCustomToken(auth, r.data.token)).user; try { await u.reload(); } catch (e) {} return { user: auth.currentUser || u, yeni: !!r.data.yeni }; },
   async girisKoduIleGir(kod) { const r = await callFn("girisKoduKullan", { kod }); return (await signInWithCustomToken(auth, r.data.token)).user; },
+  async etkGecmis() { return (await callFn("etkGecmis", {}, { timeout: 540000 })).data; }, // yönetici: etkileşim sayaçlarının bir kerelik geçmiş sayımı
   async adminAnonSayilari() { return (await callFn("adminAnonSayilari", {})).data || {}; },
   async mailPanel(d) { return (await callFn("mailPanel", d || {})).data; },
   // yönetici: Brevo anahtarını kaydet (config/mail istemciye okumaya kapalı), kendine deneme maili at

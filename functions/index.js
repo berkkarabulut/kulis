@@ -637,6 +637,7 @@ async function sohbeteBakiyor(uid, cid) {
 }
 exports.mesajBildirimi = onDocumentCreated("chats/{cid}/messages/{mid}", async (event) => {
   const m = event.data && event.data.data();
+  if (sayilanMesaj(m)) await etkSay(["mesaj"], zamanMs(m.ts) || olayMs(event), m.uid);
   if (!m || !m.uid || m.mod || m.sil || m.kind === "call") return;
   const cid = event.params.cid;
   const c = await db.doc(`chats/${cid}`).get().catch(() => null);
@@ -674,6 +675,7 @@ exports.mesajBildirimi = onDocumentCreated("chats/{cid}/messages/{mid}", async (
 // ---------------- Gelen arama bildirimi ----------------
 exports.aramaBildirimi = onDocumentCreated("calls/{id}", async (event) => {
   const c = event.data && event.data.data();
+  if (c) await etkSay([c.type === "video" ? "vid" : "ses"], zamanMs(c.ts) || olayMs(event));
   if (!c || c.status !== "ring") return;
   const st = await settingsOf(c.to);
   if (st.n && st.n.call === false) return;
@@ -1002,6 +1004,113 @@ const sayTekil = async (alan, cid) => {
   const g = gunId();
   try { await db.doc(`istatistik/${g}/tekil/${alan}_${cid}`).create({ ts: Date.now() }); await db.doc(`istatistik/${g}`).set({ [alan + "_t"]: FV.increment(1) }, { merge: true }); } catch (e) { /* zaten sayılmış */ }
 };
+// ---------------- Etkileşim sayaçları (yönetici paneli > İstatistik > Etkileşim) ----------------
+// Günlük sayı: eşleşme, mesaj isteği, perde isteği/açılan perde, sesli/görüntülü arama (başlatılan/bağlanan), mesaj ve mesajlaşan kişi.
+// Canlı sayaç "e_<ad>" alanına, bir kerelik geçmiş sayımı "g_<ad>" alanına yazılır; panel ikisini toplar.
+// Çift sayım olmasın: geçmiş sayımı istatistik/etk_durum.basla anını koyar; canlı sayaç sadece bu andan sonrasını sayar.
+// Kişisel bilgi yok: mesajlaşan kişi, hesap kimliğinin özetiyle (geri çevrilemez) günde bir kez sayılır.
+const gunOf = t => new Date(t + 3 * 36e5).toISOString().slice(0, 10); // Türkiye günü
+let ETK_BAS = 0;
+async function etkBasla() {
+  if (ETK_BAS) return ETK_BAS;
+  const d = await db.doc("istatistik/etk_durum").get().catch(() => null);
+  const b = d && d.exists && d.data().basla ? d.data().basla.toMillis() : 0;
+  if (b) ETK_BAS = b; // sadece bulununca önbelleğe alınır; geçmiş sayımı bitene kadar her seferinde bakılır
+  return b;
+}
+const zamanMs = x => (x && typeof x.toMillis === "function") ? x.toMillis() : (typeof x === "number" ? x : 0);
+async function etkSay(alanlar, t, tekilUid) {
+  try {
+    const b = await etkBasla();
+    if (!b || !t || t < b) return; // geçmiş sayımına girdi (ya da henüz başlamadı)
+    const g = gunOf(t), inc = {};
+    alanlar.forEach(a => { inc["e_" + a] = FV.increment(1); });
+    await db.doc(`istatistik/${g}`).set(inc, { merge: true });
+    if (tekilUid) {
+      try {
+        await db.doc(`istatistik/${g}/tekil/mk_${ozet("mk:" + tekilUid).slice(0, 24)}`).create({ ts: t });
+        await db.doc(`istatistik/${g}`).set({ e_mk: FV.increment(1) }, { merge: true });
+      } catch (e) { /* bugün zaten sayıldı */ }
+    }
+  } catch (e) { logger.warn("etkSay", String(e && e.message)); }
+}
+const olayMs = ev => { const t = Date.parse(ev && ev.time); return isNaN(t) ? Date.now() : t; };
+const sayilanMesaj = m => !!(m && m.uid && !m.mod && m.kind !== "call");
+exports.etkSohbet = onDocumentCreated("chats/{cid}", async (event) => {
+  const c = event.data && event.data.data();
+  if (!c) return;
+  await etkSay([c.match === true ? "esles" : "istek"], olayMs(event));
+});
+exports.etkPerde = onDocumentWritten("perde/{id}", async (event) => {
+  const once = event.data.before.exists ? event.data.before.data() : null, sonra = event.data.after.exists ? event.data.after.data() : null;
+  if (!sonra) return;
+  const al = [];
+  if (!once) al.push("perdeIstek");
+  if (sonra.status === "acik" && (!once || once.status !== "acik")) al.push("perde");
+  if (al.length) await etkSay(al, olayMs(event));
+});
+exports.etkArama = onDocumentUpdated("calls/{id}", async (event) => {
+  const once = event.data.before.data() || {}, sonra = event.data.after.data() || {};
+  if (sonra.status !== "accept" || once.status === "accept") return;
+  await etkSay([sonra.type === "video" ? "vidOk" : "sesOk"], zamanMs(sonra.ts) || olayMs(event)); // aramanın başladığı güne yazılır
+});
+// Bir kerelik geçmiş sayımı. Yönetici paneli Etkileşim sekmesi ilk açılışta çağırır; tekrar çağrılırsa aynı sonucu yeniden yazar (çift saymaz).
+exports.etkGecmis = onCallK("etkGecmis", { enforceAppCheck: false, maxInstances: 1, timeoutSeconds: 540, memory: "1GiB" }, async (req) => {
+  const me = req.auth && req.auth.uid;
+  if (!me) throw new HttpsError("unauthenticated", "giris");
+  if (!(await rolesOf(me)).admin) throw new HttpsError("permission-denied", "yetki");
+  const dRef = db.doc("istatistik/etk_durum");
+  const b = await db.runTransaction(async tx => {
+    const d = await tx.get(dRef);
+    if (d.exists && d.data().basla) return d.data().basla.toMillis();
+    const simdi = Date.now();
+    tx.set(dRef, { basla: require("firebase-admin/firestore").Timestamp.fromMillis(simdi), durum: "sayiliyor" }, { merge: true });
+    return simdi;
+  });
+  ETK_BAS = b;
+  const gun = {}, kisi = {};
+  const ekle = (t, a) => { if (!t || t >= b) return; const g = gunOf(t); (gun[g] || (gun[g] = {}))[a] = (gun[g][a] || 0) + 1; };
+  const sayac = { sohbet: 0, perde: 0, arama: 0, mesaj: 0 };
+  // eşleşme ve mesaj istekleri: sohbetin açıldığı an (belgenin oluşturulma zamanı)
+  const sohbetler = await db.collection("chats").select("match").get();
+  sohbetler.docs.forEach(d => { sayac.sohbet++; ekle(d.createTime.toMillis(), d.get("match") === true ? "esles" : "istek"); });
+  // perde: kapatılan perdeler silindiği için geçmişte sadece hâlâ duranlar sayılabilir
+  const perdeler = await db.collection("perde").select("status", "ts").get();
+  perdeler.docs.forEach(d => { sayac.perde++; const t = zamanMs(d.get("ts")) || d.createTime.toMillis(); ekle(t, "perdeIstek"); if (d.get("status") === "acik") ekle(t, "perde"); });
+  // aramalar: cevaplanan aramada "answer" alanı vardır
+  const aramalar = await db.collection("calls").select("type", "ts", "status", "answer.type").get();
+  aramalar.docs.forEach(d => { sayac.arama++; const t = zamanMs(d.get("ts")) || d.createTime.toMillis(), v = d.get("type") === "video";
+    ekle(t, v ? "vid" : "ses"); if (d.get("answer.type") || d.get("status") === "accept") ekle(t, v ? "vidOk" : "sesOk"); });
+  // mesajlar: sadece kişilerin yazdıkları (sistem, moderatör ve arama kayıtları hariç)
+  await new Promise((ok, hata) => {
+    db.collectionGroup("messages").select("uid", "ts", "mod", "kind").stream()
+      .on("data", d => {
+        if (!d.ref.parent.parent || d.ref.parent.parent.parent.id !== "chats") return;
+        const m = { uid: d.get("uid"), mod: d.get("mod"), kind: d.get("kind") };
+        if (!sayilanMesaj(m)) return;
+        sayac.mesaj++;
+        const t = zamanMs(d.get("ts")) || d.createTime.toMillis();
+        if (t >= b) return;
+        ekle(t, "mesaj");
+        const g = gunOf(t);
+        (kisi[g] || (kisi[g] = new Set())).add(m.uid);
+      })
+      .on("end", ok).on("error", hata);
+  });
+  Object.entries(kisi).forEach(([g, s]) => { (gun[g] || (gun[g] = {})).mk = s.size; });
+  const ADLAR = ["esles", "istek", "perdeIstek", "perde", "ses", "sesOk", "vid", "vidOk", "mesaj", "mk"];
+  let batch = db.batch(), n = 0;
+  for (const [g, x] of Object.entries(gun)) {
+    const veri = {};
+    ADLAR.forEach(a => { veri["g_" + a] = x[a] || 0; });
+    batch.set(db.doc(`istatistik/${g}`), veri, { merge: true });
+    if (++n % 400 === 0) { await batch.commit(); batch = db.batch(); }
+  }
+  await batch.commit();
+  await dRef.set({ durum: "tamam", bitti: FV.serverTimestamp(), gunSay: Object.keys(gun).length, okunan: sayac }, { merge: true });
+  logger.info("etkGecmis", { basla: b, gun: Object.keys(gun).length, ...sayac });
+  return { basla: b, gun: Object.keys(gun).length, okunan: sayac };
+});
 // ---------------- Şehir sayacı ----------------
 // Her cihaz günde bir kez çağırır. IP adresinden yaklaşık il bulunur ve sadece il bazında toplam artırılır;
 // IP hiçbir yere yazılmaz (gizlilik metninde yazdığı gibi). IP-şehir veritabanı (geoip-lite) ilk çağrıda yüklenir.
