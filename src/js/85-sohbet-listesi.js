@@ -95,7 +95,7 @@ function listeSus(){
       // sağ taraf: saat + okunmamış sayısı
       const mt=r.querySelector(".meta");if(!mt)return;
       const ts=Math.max(c.lastAt||0,(last&&last.ts)||0,c.ltp&&c.ltp.e?(c.ltp.at||0):0);
-      const say=okunmamisSayi(c),okunmamis=say>0||!!c.unread;
+      const say=okunmamisSayi(c),okunmamis=say>0||sohbetOkunmamis(c);
       let sa=mt.querySelector(".sl-saat");
       const yazi=listeSaati(ts);
       if(yazi){if(!sa){sa=document.createElement("span");sa.className="sl-saat";mt.prepend(sa)}sa.textContent=yazi;sa.classList.toggle("yeni",okunmamis)}else if(sa)sa.remove();

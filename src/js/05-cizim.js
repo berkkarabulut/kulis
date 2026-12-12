@@ -2,7 +2,7 @@
 function render(){
   document.querySelectorAll(".nb").forEach(b=>b.dataset.tab===state.tab?b.setAttribute("aria-current","page"):b.removeAttribute("aria-current"));
   $("#premPill").innerHTML=state.premium?"Premium":`${IC.lock} Premium`;
-  const unread=state.chats.filter(c=>c.unread).length+state.requests.length+(REMOTE&&R.ekip&&R.ekip.userUnread?1:0);
+  const unread=state.chats.filter(c=>typeof sohbetOkunmamis==="function"?sohbetOkunmamis(c):c.unread).length+state.requests.length+(REMOTE&&R.ekip&&R.ekip.userUnread?1:0);
   $("#pip").hidden=!unread;$("#pip").textContent=unread;
   const nu=state.notifs.filter(n=>!n.read).length;$("#bellPip").hidden=!nu;$("#bellPip").textContent=nu>9?"9+":nu;$("#topBell").setAttribute("aria-label",nu?`Bildirimler, ${nu} yeni`:"Bildirimler");
   {const V={akis:vAkis,kesfet:vKesfet,mesajlar:vMesajlar,ben:vBen};if(typeof V[state.tab]!=="function")state.tab="akis";V[state.tab]()}// eski sürümden kalma ya da bozuk sekme adı siteyi çökertmesin
@@ -51,7 +51,7 @@ function vMesajlar(){
    <h3 style="font-size:20px;margin:16px 0 4px">Sohbetler</h3>
    ${REMOTE&&R.ekip?`<button class="row ekip-row" id="ekipRow"><span class="av ekip-av" style="width:46px;height:46px">🛡️</span><span class="t"><b>Kulis Ekibi</b><div>${R.ekip.lastStaff?"":"Sen: "}${esc(R.ekip.last||"")}</div></span><span class="meta">${R.ekip.userUnread?'<span class="dot"></span>':""}</span></button>`:""}
    ${state.chats.length?state.chats.map((c,i)=>{const last=c.msgs[c.msgs.length-1];const locked=last&&!last.me&&isLockedIdx(c,c.msgs.length-1);
-     return `<button class="row" data-chat="${i}">${av(c.u,46)}<span class="t"><b>${esc(U[c.u].n)}${pb(c.u)}${c.match?'<span class="mtag">Eşleşme</span>':""}</b><div class="${locked?"blur":""}">${last?(last.me?"Sen: ":"")+(last.mod?"Mesaj moderatör tarafından silindi":last.kind==="tek"?"Tek görünümlük fotoğraf":last.kind==="img"?"Fotoğraf":last.kind==="vid"?"Video":last.kind==="voice"?"Ses kaydı":last.kind==="call"?(last.type==="video"?"Görüntülü arama":"Sesli arama"):esc(last.t)):"Sohbet başladı. İlk mesajı yaz."}</div></span><span class="meta">${c.unread?'<span class="dot"></span>':""}</span></button>`}).join(""):bosHTML(IC.dm,"Henüz sohbetin yok","Akışta seni etkileyen bir itirafın altındaki “Özelden yaz”a dokun. Karşı taraf kabul edince sohbet burada açılır.",'<button class="btn bos-b" id="bosAkis">Akışa göz at</button>')}`;
+     return `<button class="row" data-chat="${i}">${av(c.u,46)}<span class="t"><b>${esc(U[c.u].n)}${pb(c.u)}${c.match?'<span class="mtag">Eşleşme</span>':""}</b><div class="${locked?"blur":""}">${last?(last.me?"Sen: ":"")+(last.mod?"Mesaj moderatör tarafından silindi":last.kind==="tek"?"Tek görünümlük fotoğraf":last.kind==="img"?"Fotoğraf":last.kind==="vid"?"Video":last.kind==="voice"?"Ses kaydı":last.kind==="call"?(last.type==="video"?"Görüntülü arama":"Sesli arama"):esc(last.t)):"Sohbet başladı. İlk mesajı yaz."}</div></span><span class="meta">${(typeof sohbetOkunmamis==="function"?sohbetOkunmamis(c):c.unread)?'<span class="dot"></span>':""}</span></button>`}).join(""):bosHTML(IC.dm,"Henüz sohbetin yok","Akışta seni etkileyen bir itirafın altındaki “Özelden yaz”a dokun. Karşı taraf kabul edince sohbet burada açılır.",'<button class="btn bos-b" id="bosAkis">Akışa göz at</button>')}`;
   const er=$("#ekipRow");if(er)er.onclick=openEkip;
   const ba=$("#bosAkis");if(ba)ba.onclick=()=>{state.tab="akis";render();window.scrollTo(0,0)};
 }

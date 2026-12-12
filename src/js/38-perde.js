@@ -104,7 +104,8 @@ function remoteStartListeners(){
       // sohbet açık değilse listede sunucudaki son mesaj görünsün (önceden açılıp kapanan sohbette eski mesaj kalıyordu)
       const acikId=openIdx>=0&&state.chats[openIdx]?state.chats[openIdx].id:null;
       if(c.last!=null&&(!o.msgs.length||(acikId!==c.id&&(c.lastAt||0)>((o.msgs[o.msgs.length-1]||{}).ts||0)&&o.msgs[o.msgs.length-1].t!==c.last)))o.msgs=[{me:c.lastBy===me,t:c.last,ts:c.lastAt}];
-      o.unread=c.lastBy&&c.lastBy!==me&&(c.lastAt||0)>(seen[c.id]||0);
+      // okundu: bu cihazdaki kayıt ya da sunucudaki "gördüm" zamanı (başka cihazda okunduysa da sayılır)
+      o.unread=!!(c.lastBy&&c.lastBy!==me&&(c.lastAt||0)>Math.max(seen[c.id]||0,o.seenMe||0));
       if(c.match)sw.matched.add(other);
       if(c.status==="wait"&&c.reqBy!==me)reqs.push({u:other,first:c.last||"",from:c.from,cid:c.id,ts:c.lastAt||0});else chats.push(o);
     });
@@ -381,4 +382,16 @@ function remoteInit(){
           toast(gHata?"Google ile giriş olmadı ("+gHata+"). Tekrar dene ya da e-postayla devam et.":"Google girişi tamamlanmadı. Tekrar dene ya da e-postayla devam et.")},600)}}});
   };
   if(window.KDB)go();else addEventListener("kdb-ready",go,{once:true});
+}
+
+/* Sohbet okunmamış mı? (12 Aralık 2026) Eskiden sadece bu cihazdaki kayda bakılıyordu: telefonda okunan sohbet iPad'de
+   okunmadı görünüyordu. Artık sunucudaki "gördüm" zamanına ve o sohbetin mesaj bildiriminin okundu olmasına da bakılıyor;
+   ikisi de bütün cihazlarda ortak. */
+function sohbetOkunmamis(c){
+  if(!c||!c.unread)return false;
+  const son=c.lastAt||0;
+  if((c.seenMe||0)>=son-5000)return false;
+  const n=(state.notifs||[]).find(x=>x.id==="dm_"+c.id);
+  if(n&&n.read&&(n.ts||0)>=son-60000)return false;
+  return true;
 }

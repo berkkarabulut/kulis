@@ -156,7 +156,7 @@ function sohbetListeDuzen(){
   }else{
     normal.filter(x=>x.a.sb).concat(normal.filter(x=>!x.a.sb)).forEach(x=>ekle(x.r));
     if(arsiv.length){
-      const ok=arsiv.some(x=>x.c.unread);
+      const ok=arsiv.some(x=>sohbetOkunmamis(x.c));
       const b=document.createElement("button");b.className="row sa-ars";b.id="saArs";
       b.innerHTML=`<span class="sa-ars-av">${SA_IC.ars}</span><span class="t"><b>Arşivlenmiş</b><div>${arsiv.length} sohbet</div></span><span class="meta">${ok?'<span class="dot"></span>':""}</span>`;
       b.onclick=()=>{ARSIV_AC=true;render();window.scrollTo(0,0)};
