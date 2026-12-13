@@ -248,3 +248,7 @@ button.ym-sat:active{opacity:.7}
 .ac-sec input{flex:none;width:22px;height:22px;margin-top:6px;accent-color:#E5322D}
 .ac-m.ac-secili .ac-b{outline:2px solid #E5322D;outline-offset:1px}
 .adm-secbilgi{font-size:13px;color:var(--soluk);margin:2px 0 8px;line-height:1.4}
+/* 13 Aralık 2026: iPhone'da Topluluk sekmesinin üst çipleri boş görünüyor, kaydırınca üstte boş bir alan liste üstünde kalıyordu.
+   Safari yatay kayan satırları panelin kendi kaydırmasıyla karıştırıyordu: satırlara kendi katmanını veriyoruz. */
+#adm{-webkit-overflow-scrolling:touch}
+#adm .adm-tabs,#adm .au-chips{-webkit-transform:translateZ(0);transform:translateZ(0)}
