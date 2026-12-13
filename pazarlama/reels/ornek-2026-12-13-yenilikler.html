@@ -1,0 +1,63 @@
+<!doctype html><html lang="tr"><head><meta charset="utf-8"><style>
+@font-face{font-family:"CT";src:url("file:///usr/share/fonts/truetype/google-fonts/ofl/crimsontext/CrimsonText-Italic.ttf")}
+@font-face{font-family:"CTB";src:url("file:///usr/share/fonts/truetype/google-fonts/ofl/crimsontext/CrimsonText-SemiBoldItalic.ttf")}
+html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:#0B0814}
+#s{position:relative;width:1080px;height:1920px;overflow:hidden;font-family:"DM Sans",sans-serif;color:#F1E9FF;
+ background:radial-gradient(900px 700px at 50% -5%,rgba(255,138,101,.20),transparent 70%),radial-gradient(900px 900px at 50% 115%,rgba(201,162,39,.16),transparent 70%),linear-gradient(180deg,#120C20,#0B0814 55%,#0E0A18)}
+canvas#kar{position:absolute;inset:0}
+.k{position:absolute;left:0;right:0;text-align:center;will-change:transform,opacity}
+.bas{font-family:"CTB",serif;font-style:italic;font-size:118px;line-height:1.02;letter-spacing:-1px}
+.alt{font-size:40px;color:#CDBFE3;line-height:1.35}
+.no{font-size:30px;font-weight:700;letter-spacing:6px;color:#FF8A65}
+.ftit{font-family:"CTB",serif;font-size:76px;line-height:1.05}
+.fal{font-size:34px;color:#CDBFE3;margin-top:10px;line-height:1.3;padding:0 140px}
+.tel{position:absolute;left:330px;top:588px;width:420px;height:909px;border-radius:64px;background:#05040A;box-shadow:0 0 0 3px #2B2340,0 40px 90px rgba(0,0,0,.6),0 0 120px rgba(255,138,101,.12);overflow:hidden;will-change:transform,opacity}
+.tel img{position:absolute;left:13px;top:13px;width:394px;height:883px;border-radius:52px;object-fit:cover;object-position:top}
+.hap{display:inline-block;padding:16px 34px;border-radius:99px;border:2px solid rgba(255,138,101,.7);color:#FFB49C;font-size:38px;font-weight:700;letter-spacing:1px}
+#logo{width:190px;height:190px;border-radius:46px;overflow:hidden;margin:0 auto;box-shadow:0 0 0 1px rgba(244,238,230,.1),0 18px 40px rgba(0,0,0,.5)}
+#logo img{width:100%;height:100%;display:block}
+</style></head><body><div id="s"><canvas id="kar" width="1080" height="1920"></canvas>
+<div class="k" id="i1" style="top:560px"><div class="alt">Bu hafta</div><div class="bas" style="margin-top:14px">Kulis'e<br>4 yeni şey<br>geldi</div></div>
+<div class="k" id="i2" style="top:1180px"><div class="alt">30 saniyede hepsini göstereyim</div></div>
+
+<div class="k" id="f1t" style="top:350px"><div class="no">01 · YEPYENİ</div><div class="ftit">Kulis Astroloğu</div><div class="fal">Derdini anlat, doğum haritana göre sana özel yorum gelsin</div></div>
+<div class="tel" id="f1a"><img src="s_burc.jpg"></div><div class="tel" id="f1b"><img src="s_astro_cevap.jpg"></div>
+
+<div class="k" id="f2t" style="top:350px"><div class="no">02 · CANLI</div><div class="ftit">Kulis FM</div><div class="fal">Müzik çalsın, dinleyenlerle canlı sohbet et</div></div>
+<div class="tel" id="f2a"><img src="s_akis_fm.jpg"></div><div class="tel" id="f2b"><img src="s_fm.jpg"></div>
+
+<div class="k" id="f3t" style="top:350px"><div class="no">03 · YENİ</div><div class="ftit">Burç haritan</div><div class="fal">Doğum saatini ekle, yükselen ve Ay burcun çıksın</div></div>
+<div class="tel" id="f3a"><img src="s_dogum.jpg"></div>
+
+<div class="k" id="f4t" style="top:350px"><div class="no">04 · DEĞİŞTİ</div><div class="ftit">Günün sorusu 21:00'de</div><div class="fal">Her akşam Kulis Saati'nde yeni soru</div></div>
+<div class="tel" id="f4a"><img src="s_soru.jpg"></div>
+
+<div class="k" id="o1" style="top:470px"><div id="logo"><img src="logo.svg"></div></div>
+<div class="k" id="o2" style="top:730px"><div class="bas" style="font-size:96px">Hepsi şimdilik<br>ücretsiz</div></div>
+<div class="k" id="o3" style="top:1010px"><div class="alt">Henüz üye değilsen 10 saniyede katıl</div></div>
+<div class="k" id="o4" style="top:1150px"><div class="bas" style="font-size:84px;color:#FFD9C9">Herkesin bir kulisi var.</div></div>
+<div class="k" id="o5" style="top:1330px"><span class="hap">kulistr.com</span></div>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const cl=(x,a,b)=>Math.max(a,Math.min(b,x));
+const ease=x=>{x=cl(x,0,1);return x<.5?2*x*x:1-Math.pow(-2*x+2,2)/2};
+// görünürlük: a..b arası, giriş/çıkış süresi d; yukarı kayma
+function g(el,t,a,b,d=.6,dy=40){const i=ease((t-a)/d),o=1-ease((t-(b-d))/d),v=Math.min(i,o);el.style.opacity=v;el.style.transform=`translateY(${(1-i)*dy-(1-o)*dy*.5}px)`;}
+function tel(el,t,a,b,z0=1,z1=1.04,d=.7){const i=ease((t-a)/d),o=1-ease((t-(b-d))/d),v=Math.min(i,o);const p=cl((t-a)/(b-a),0,1);el.style.opacity=v;el.style.transform=`translateY(${(1-i)*80}px) scale(${z0+(z1-z0)*p})`;}
+// kar: deterministik
+const cv=$("kar"),cx=cv.getContext("2d");const F=[];let r=7;const rnd=()=>{r=(r*16807)%2147483647;return r/2147483647};
+for(let i=0;i<110;i++)F.push({x:rnd()*1080,y:rnd()*1920,s:1.5+rnd()*3.5,v:30+rnd()*55,w:rnd()*6.28,o:.25+rnd()*.5});
+function kar(t){cx.clearRect(0,0,1080,1920);for(const f of F){const y=(f.y+t*f.v)%1960-20,x=f.x+Math.sin(t*.6+f.w)*18;cx.globalAlpha=f.o;cx.beginPath();cx.arc(x,y,f.s,0,6.283);cx.fillStyle="#fff";cx.fill()}cx.globalAlpha=1}
+window.frame=function(t){
+  kar(t);
+  g($("i1"),t,0.2,3.6,.7,50);g($("i2"),t,1.0,3.6,.6,20);
+  g($("f1t"),t,3.4,9.6);tel($("f1a"),t,3.5,6.9);tel($("f1b"),t,6.4,9.6,1,1.03);
+  g($("f2t"),t,9.4,15.2);tel($("f2a"),t,9.5,12.6);tel($("f2b"),t,12.1,15.2,1,1.03);
+  g($("f3t"),t,15.0,20.4);tel($("f3a"),t,15.1,20.4,1,1.05);
+  g($("f4t"),t,20.2,25.0);tel($("f4a"),t,20.3,25.0,1,1.05);
+  g($("o1"),t,24.8,40,.8,30);g($("o2"),t,25.4,40,.8,30);g($("o3"),t,26.4,40,.8,20);
+  g($("o4"),t,32.05,40,.9,20);g($("o5"),t,27.4,40,.8,20);
+};
+frame(0);
+</script></body></html>
