@@ -78,7 +78,7 @@ function showBurcSayfa(sign,donem){
   const sek=[["gun","Bugün"],["hafta","Bu hafta"],["ay","Bu ay"],["yil","2027"]];
   let govde="";
   const meter=(a,n)=>`<div class="bs-met"><small>${a}</small>${bsNoktalar(n)}</div>`;
-  if(donem==="gun"){const r=daily(sign),ay=bsAyEvresi(),h=hsh(dayKey()+sign+"saat"),saat=String(18+h%6).padStart(2,"0")+":"+String((h>>3)%6*10).padStart(2,"0");
+  if(donem==="gun"){const r=daily(sign),ay=bsAyEvresi(),h=hsh(dayKey()+sign+"saat"),saat=String(18+h%6).padStart(2,"0")+":"+String((h>>>3)%6*10).padStart(2,"0");
     const renk=BS_RENK.find(x=>x[0]===r.renk)||BS_RENK[hsh(dayKey()+sign+"rk")%BS_RENK.length];
     const iyi=SIGNS.filter(x=>x.k!==sign).map(x=>({k:x.k,p:uyum(sign,x.k)})).sort((a,b)=>b.p-a.p).slice(0,3);
     const kel=[0,1,2].map(n=>BS_KELIME[hsh(haftaKey()+sign+"kl"+n)%BS_KELIME.length]).filter((x,i,a)=>a.indexOf(x)===i);
