@@ -1,7 +1,17 @@
 /* ============ KAYIT ============ */
 const ADJ=["gece","sessiz","mavi","yorgun","kırmızı","eski","yarım","uykusuz","gizli","son"],NOUN=["kuşu","limon","plak","kaptan","mektup","vapur","fener","defter","sokak","bilet"];
 const rndNick=()=>ADJ[Math.floor(Math.random()*ADJ.length)]+NOUN[Math.floor(Math.random()*NOUN.length)];
-const ob={step:0,provider:null,email:"",ad:"",soyad:"",tel:"",kod:"",codeSent:false,n:"",c:COLORS[0],d:12,m:3,y:1997,g:null,ok:false,inst:true};
+const ob={step:0,provider:null,email:"",ad:"",soyad:"",tel:"",kod:"",codeSent:false,n:"",c:COLORS[0],d:12,m:3,y:1997,g:null,ok:false,inst:true,saat:"",saatYok:false,il:""};
+// Doğum ili listesi (13 Aralık 2026): yükselen burç için il merkezinin konumu sunucuda tutulur. Yurt dışı seçilirse yükselen hesaplanmaz.
+const DOGUM_IL=["Adana","Adıyaman","Afyonkarahisar","Ağrı","Aksaray","Amasya","Ankara","Antalya","Ardahan","Artvin","Aydın","Balıkesir","Bartın","Batman","Bayburt","Bilecik","Bingöl","Bitlis","Bolu","Burdur","Bursa","Çanakkale","Çankırı","Çorum","Denizli","Diyarbakır","Düzce","Edirne","Elazığ","Erzincan","Erzurum","Eskişehir","Gaziantep","Giresun","Gümüşhane","Hakkari","Hatay","Iğdır","Isparta","İstanbul","İzmir","Kahramanmaraş","Karabük","Karaman","Kars","Kastamonu","Kayseri","Kırıkkale","Kırklareli","Kırşehir","Kilis","Kocaeli","Konya","Kütahya","Malatya","Manisa","Mardin","Mersin","Muğla","Muş","Nevşehir","Niğde","Ordu","Osmaniye","Rize","Sakarya","Samsun","Siirt","Sinop","Sivas","Şanlıurfa","Şırnak","Tekirdağ","Tokat","Trabzon","Tunceli","Uşak","Van","Yalova","Yozgat","Zonguldak","KKTC","Yurt dışı"];
+const DOGUM_NOT="Doğum saatin ve ilin; yükselen burcunu ve Ay burcunu bulmak, burç haritanı çıkarmak ve Kulis Astroloğu'nun sana özel yorumlarını hazırlamak için kullanılır. Profilinde görünmez, kimseyle paylaşılmaz.";
+const dogumSaatGecerli=v=>/^([01]\d|2[0-3]):[0-5]\d$/.test(v||"");
+const dogumTamam=()=>!!ob.il&&(ob.saatYok||dogumSaatGecerli(ob.saat));
+function dogumAlanHTML(){return `<div class="dg-blok">
+    <div class="dg-iki"><div><label class="lbl" for="dgSaat">Doğum saatin</label><input id="dgSaat" class="dg-in" type="time" value="${esc(ob.saatYok?"":ob.saat)}" ${ob.saatYok?"disabled":""}></div>
+    <div><label class="lbl" for="dgIl">Doğduğun il</label><select id="dgIl" class="dg-in"><option value="">Seç</option>${DOGUM_IL.map(x=>`<option${x===ob.il?" selected":""}>${x}</option>`).join("")}</select></div></div>
+    <button class="check dg-yok" id="dgYok" role="checkbox" aria-checked="${ob.saatYok}"><span class="bx">${ob.saatYok?'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3"><path d="M5 12.5l4.2 4.2L19 7"/></svg>':""}</span><span style="font-size:14.5px">Doğum saatimi bilmiyorum</span></button>
+    <p class="hint dg-not">${DOGUM_NOT}</p></div>`}
 const STEPS=5;
 const GOOGLE_SVG=`<svg width="20" height="20" viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>`;
 /* E-posta kodu ile giriş/üyelik: e-posta ya da takma ad → maile 6 haneli kod (10 dk) → kodu yaz, gir */
@@ -125,7 +135,8 @@ function drawOnb(){
     <div class="wheels" style="grid-template-columns:1fr 2fr 1.3fr">${wheel("gun",range(1,days),ob.d)}${wheel("ay",range(1,12,i=>AYLAR[i-1]),ob.m)}${wheel("yil",range(1950,new Date().getFullYear()-18),ob.y)}</div>
     <div class="wlab" style="grid-template-columns:1fr 2fr 1.3fr"><span>Gün</span><span>Ay</span><span>Yıl</span></div>
     <div class="sign-big" id="sb"><div class="g glyph">${sign.g}</div><div><b style="font-size:17px">${sign.n}</b><div class="muted" style="font-size:13px">${EL[sign.e]} grubu</div></div></div>
-    <p class="warn" id="ageWarn" ${ageOf(ob.y,ob.m,ob.d)>=18?"hidden":""} style="margin-top:12px">Kulis'i kullanmak için 18 yaşını doldurmuş olman gerekiyor.</p>`;ok=ageOf(ob.y,ob.m,ob.d)>=18;}
+    <p class="warn" id="ageWarn" ${ageOf(ob.y,ob.m,ob.d)>=18?"hidden":""} style="margin-top:12px">Kulis'i kullanmak için 18 yaşını doldurmuş olman gerekiyor.</p>
+    ${ob.editing?"":dogumAlanHTML()}`;ok=ageOf(ob.y,ob.m,ob.d)>=18&&(ob.editing||dogumTamam());}
   if(s===3){body=`<h1>Biraz daha</h1><p class="lead">Profilinde görünür, sohbet önerilerinde kullanılır.</p>
     <label class="lbl">Cinsiyet</label><div class="choice">${["Kadın","Erkek"].map(g=>`<button data-g="${g}" aria-pressed="${ob.g===g}">${g}</button>`).join("")}</div>`;ok=!!ob.g;}
   if(s===4){body=`<h1>Burada kurallar kısa</h1>
@@ -161,7 +172,12 @@ function drawOnb(){
       if(!ob.ad)setTimeout(()=>{const a=$("#ad");a&&a.focus()},120)}}
   if(s===1){const n=$("#nk");n.oninput=()=>{ob.n=n.value.replace(/\s/g,"").toLocaleLowerCase("tr");if(n.value!==ob.n)n.value=ob.n;$("#obN").disabled=ob.n.length<3};
     document.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>{ob.c=b.dataset.c;drawOnb()});if(!ob.n)setTimeout(()=>n.focus(),120)}
-  if(s===2){const upd=()=>{if(!$("#sb"))return;const ad=ageOf(ob.y,ob.m,ob.d)>=18;const w=$("#ageWarn");if(w)w.hidden=ad;const nb=$("#obN");if(nb)nb.disabled=!ad;const sign=Z[signOf(ob.m,ob.d)];$("#sb").innerHTML=`<div class="g glyph">${sign.g}</div><div><b style="font-size:17px">${sign.n}</b><div class="muted" style="font-size:13px">${EL[sign.e]} grubu</div></div>`};
+  if(s===2){const ds=$("#dgSaat"),di=$("#dgIl"),dy=$("#dgYok");
+    const dgUpd=()=>{const nb=$("#obN");if(nb)nb.disabled=!(ageOf(ob.y,ob.m,ob.d)>=18&&(ob.editing||dogumTamam()))};
+    if(ds){ds.oninput=ds.onchange=()=>{ob.saat=ds.value;dgUpd()}}
+    if(di)di.onchange=()=>{ob.il=di.value;dgUpd()};
+    if(dy)dy.onclick=()=>{ob.saatYok=!ob.saatYok;if(ob.saatYok)ob.saat="";drawOnb()};
+    const upd=()=>{if(!$("#sb"))return;const ad=ageOf(ob.y,ob.m,ob.d)>=18;const w=$("#ageWarn");if(w)w.hidden=ad;const nb=$("#obN");if(nb)nb.disabled=!(ad&&(ob.editing||dogumTamam()));const sign=Z[signOf(ob.m,ob.d)];$("#sb").innerHTML=`<div class="g glyph">${sign.g}</div><div><b style="font-size:17px">${sign.n}</b><div class="muted" style="font-size:13px">${EL[sign.e]} grubu</div></div>`};
     bindWheel("gun",v=>{ob.d=v;upd()});bindWheel("ay",v=>{ob.m=v;fixDays();upd()});bindWheel("yil",v=>{ob.y=v;fixDays();upd()})}
   if(s===3)document.querySelectorAll("[data-g]").forEach(b=>b.onclick=()=>{ob.g=b.dataset.g;drawOnb()});
   if(s===4){$("#ck").onclick=()=>{ob.ok=!ob.ok;drawOnb()};const ci=$("#ckI");if(ci)ci.onclick=()=>{ob.inst=!ob.inst;drawOnb()}}
@@ -205,13 +221,14 @@ function obNext(){
   if(ob.step<STEPS-1){ob.step++;drawOnb();$("#onb").scrollTop=0;return}
   const bio=state.me?state.me.bio:"";
   if(ageOf(ob.y,ob.m,ob.d)<18){ob.step=2;drawOnb();toast("18 yaşından küçükler kayıt olamaz");return}
+  if(!ob.editing&&!dogumTamam()){ob.step=2;drawOnb();toast("Doğum ilini seç, saatini bilmiyorsan kutuyu işaretle");return}
   if(!ob.editing&&ob.inst&&!isStandalone()){
     if(instEvt){const ev=instEvt;instEvt=null;try{ev.prompt();ev.userChoice.then(r=>{if(r&&r.outcome==="accepted")toast("Kulis ana ekranına ekleniyor")}).catch(()=>{})}catch(e){}}
     else if(isIOS()){try{sessionStorage.setItem("kulis_ios_now","1")}catch(e){}}
   }
   if(REMOTE&&!ob.editing){remoteFinishOnb();return}
   if(!ob.editing)track("kayit",{yontem:ob.provider});
-  state.me={n:ob.n,c:ob.c,s:signOf(ob.m,ob.d),g:ob.g,age:ageBand(ageOf(ob.y,ob.m,ob.d)),bio,b:{d:ob.d,m:ob.m,y:ob.y},ad:ob.ad.trim(),soyad:ob.soyad.trim(),email:ob.email.trim(),provider:ob.provider,photo:state.me?state.me.photo:undefined,banner:state.me?state.me.banner:undefined};
+  state.me={n:ob.n,c:ob.c,s:signOf(ob.m,ob.d),g:ob.g,age:ageBand(ageOf(ob.y,ob.m,ob.d)),bio,b:{d:ob.d,m:ob.m,y:ob.y},dogum:ob.editing&&state.me?state.me.dogum:{saat:ob.saatYok?null:ob.saat,il:ob.il},ad:ob.ad.trim(),soyad:ob.soyad.trim(),email:ob.email.trim(),provider:ob.provider,photo:state.me?state.me.photo:undefined,banner:state.me?state.me.banner:undefined};
   save();$("#onb").hidden=true;render();toast(ob.editing?"Bilgilerin kaydedildi":`Hoş geldin ${ob.n}`);ob.editing=false;seedDemo();
 }
 let seeded=false;

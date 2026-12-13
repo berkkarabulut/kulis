@@ -1,7 +1,18 @@
 /* Kulis Astroloğu (13 Aralık 2026): burç sayfasında giriş kartı, soru ekranı, cevap kartları */
-.as-giris{display:flex;align-items:center;gap:12px;width:100%;margin:0 0 14px;padding:13px 14px;border-radius:18px;text-align:left;color:var(--kagit);cursor:pointer;
-  background:linear-gradient(135deg,rgba(var(--altin-rgb),.18),rgba(var(--nar-rgb),.12));border:1px solid rgba(var(--altin-rgb),.4)}
-.as-giris-i{flex:none;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:rgba(var(--altin-rgb),.18);color:var(--altin)}
+/* parlak giriş kartı: altın kenar, yumuşak ışıma, üstünden geçen ışık şeridi, sol üstte YENİ etiketi */
+.as-giris{position:relative;isolation:isolate;display:flex;align-items:center;gap:12px;width:100%;margin:12px 0 16px;padding:15px 14px;border-radius:18px;text-align:left;color:var(--kagit);cursor:pointer;overflow:visible;
+  background:radial-gradient(120% 140% at 0% 0%,rgba(var(--altin-rgb),.32),transparent 55%),radial-gradient(120% 140% at 100% 100%,rgba(var(--nar-rgb),.26),transparent 60%),var(--yuzey);
+  border:1px solid rgba(var(--altin-rgb),.7);box-shadow:0 0 0 1px rgba(var(--altin-rgb),.12),0 8px 26px rgba(var(--altin-rgb),.22),inset 0 1px 0 rgba(255,255,255,.08);animation:asIsima 3.2s ease-in-out infinite}
+.as-giris::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:-1;overflow:hidden;
+  background:linear-gradient(105deg,transparent 30%,rgba(255,255,255,.16) 45%,rgba(255,255,255,.04) 55%,transparent 70%) no-repeat;background-size:250% 100%;animation:asParilti 3.6s ease-in-out infinite}
+@keyframes asParilti{0%{background-position:130% 0}60%,100%{background-position:-60% 0}}
+@keyframes asIsima{0%,100%{box-shadow:0 0 0 1px rgba(var(--altin-rgb),.12),0 8px 22px rgba(var(--altin-rgb),.18),inset 0 1px 0 rgba(255,255,255,.08)}50%{box-shadow:0 0 0 1px rgba(var(--altin-rgb),.3),0 10px 34px rgba(var(--altin-rgb),.38),inset 0 1px 0 rgba(255,255,255,.08)}}
+.as-giris:active{transform:scale(.99)}
+.as-giris-rozet{position:absolute;top:-10px;left:14px;z-index:2;padding:3px 9px;border-radius:99px;font-size:11px;font-weight:800;letter-spacing:.08em;line-height:1.3;color:#fff;
+  background:linear-gradient(135deg,#FF8A65,#FF5E7E);box-shadow:0 4px 12px rgba(255,94,126,.45)}
+.as-giris-i{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:var(--altin);
+  background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.22),rgba(var(--altin-rgb),.22) 60%);box-shadow:0 0 18px rgba(var(--altin-rgb),.45)}
+@media (prefers-reduced-motion:reduce){.as-giris,.as-giris::after{animation:none}}
 .as-giris-m{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
 .as-giris-m b{font-size:15.5px;line-height:1.25}
 .as-giris-m small{font-size:13px;color:var(--soluk);line-height:1.35}
@@ -55,17 +66,113 @@ body.as-yeni #auBurc::after{content:"";position:absolute;top:4px;right:4px;width
 .as-silsor span{flex:1 1 100%;font-size:13.5px}
 .as-silsor .btn{flex:1;min-height:40px}
 .as-eglence{text-align:center;margin-top:14px}
-/* yönetim paneli: Astrolog sekmesi */
-#adm .ym-as{display:block;padding:14px}
-#adm .ym-as-u{display:flex;align-items:center;flex-wrap:wrap;gap:6px 8px;margin-bottom:4px}
-#adm .ym-as-u b{font-size:15px;min-width:0;overflow-wrap:anywhere}
-#adm .ym-as-k{font-size:12px;font-weight:700;padding:2px 8px;border-radius:99px;background:rgba(var(--nar-rgb),.15);color:var(--nar)}
-#adm .ym-as-u small{margin-left:auto;color:var(--soluk);font-size:12.5px}
-#adm .ym-as-bilgi{font-size:13px;color:var(--soluk);margin-bottom:10px;line-height:1.4}
-#adm .ym-as-b{margin:0 0 10px;padding:10px 12px;border-radius:12px;background:var(--yuzey2,rgba(255,255,255,.04))}
-#adm .ym-as-b small{display:block;font-size:12px;font-weight:600;color:var(--soluk);margin-bottom:3px}
-#adm .ym-as-b p{margin:0;font:inherit;font-size:14.5px;line-height:1.55;overflow-wrap:anywhere}
-#adm .ym-as-in{display:block;width:100%;box-sizing:border-box;min-height:120px;resize:vertical;padding:11px 12px;border-radius:12px;border:1px solid var(--cizgi);background:var(--yuzey2,rgba(0,0,0,.15));color:var(--kagit);font:inherit;font-size:15px;line-height:1.5}
-#adm .ym-as-alt{display:flex;align-items:center;flex-wrap:wrap;gap:8px 10px;margin-top:10px}
-#adm .ym-as-alt small{flex:1 1 160px;color:var(--soluk);font-size:12.5px}
-#adm .ym-as-alt .btn{min-height:42px;padding:0 16px}
+/* yönetim paneli: Astrolog (13 Aralık 2026) — kuyruk, harita, yapay zekâ metni, gönder ve sıradaki */
+#adm .as-kpi{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}
+#adm .as-kpi>div{padding:11px 12px;border-radius:14px;background:var(--yuzey);border:1px solid var(--cizgi)}
+#adm .as-kpi small{display:block;font-size:12px;color:var(--soluk)}
+#adm .as-kpi b{display:block;font-size:22px;margin-top:2px}
+#adm .as-kpi .as-kpi-k{border-color:rgba(230,80,100,.5);background:rgba(230,80,100,.1)}#adm .as-kpi .as-kpi-k b{color:#E8506A}
+#adm .as-kpi .as-kpi-y b{color:#2FAE7A}
+@media (min-width:700px){#adm .as-kpi{grid-template-columns:repeat(4,minmax(0,1fr))}}
+#adm .as-basla{min-height:52px;font-size:16px;margin-bottom:12px}#adm .as-basla small{font-weight:500;font-size:13px;opacity:.85;margin-left:6px}
+#adm .as-ara{display:flex;align-items:center;gap:8px;height:44px;padding:0 12px;border-radius:12px;background:var(--yuzey);border:1px solid var(--cizgi);color:var(--soluk)}
+#adm .as-ara input{flex:1;min-width:0;border:0;background:transparent;color:var(--kagit);font:inherit;font-size:15px;outline:none}
+#adm .as-cipler{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+#adm .as-cipler .c{min-height:34px;padding:0 11px;border-radius:99px;border:1px solid var(--cizgi);background:transparent;color:var(--kagit);font:inherit;font-size:13px;cursor:pointer}
+#adm .as-cipler .c span{opacity:.7;margin-left:2px}
+#adm .as-cipler .c[aria-pressed="true"]{border-color:var(--nar);color:var(--nar);font-weight:700}
+#adm .as-cipler .as-c-gec{color:#E8506A}
+#adm .as-sira{display:flex;justify-content:space-between;margin:12px 2px 6px;font-size:13px;color:var(--soluk)}
+#adm .as-sat{display:flex;gap:11px;width:100%;padding:12px 6px;border:0;border-bottom:1px solid var(--cizgi);background:transparent;color:var(--kagit);text-align:left;font:inherit;cursor:pointer;border-radius:10px}
+#adm .as-sat.sec{background:rgba(var(--nar-rgb),.1)}
+#adm .as-sat-av{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-weight:700;color:#14101c}
+#adm .as-sat-av.b{width:46px;height:46px;font-size:17px}
+#adm .as-sat-m{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+#adm .as-sat-u{display:flex;align-items:center;gap:6px;min-width:0}
+#adm .as-sat-u b{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+#adm .as-sat-u span{font-size:13px;color:var(--soluk);white-space:nowrap}
+#adm .as-sat-u i,#adm .as-kisi-u i{margin-left:auto;font-style:normal;font-size:13px;font-weight:700;color:var(--soluk);white-space:nowrap}
+#adm .as-gec{color:#E8506A!important}#adm .as-orta{color:#C9952B!important}
+#adm .as-sat-t{font-size:14px;color:var(--soluk);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#adm .as-sat-r{display:flex;gap:6px;flex-wrap:wrap}
+#adm .as-sat-r em{font-style:normal;font-size:11.5px;font-weight:700;padding:2px 8px;border-radius:99px;background:rgba(var(--nar-rgb),.14);color:var(--nar)}
+#adm .as-sat-r .as-r-ek{background:rgba(91,141,239,.16);color:#5B8DEF}
+#adm .as-sat-r .as-r-kl{background:var(--yuzey2,rgba(128,128,128,.15));color:var(--soluk)}
+#adm .as-sat-r .as-r-ts{background:rgba(var(--altin-rgb),.16);color:var(--altin)}
+#adm .as-bos{font-size:14px;padding:18px 4px}
+#adm .as-dahafazla{margin-top:12px;min-height:46px}
+#adm .as-iki{display:flex;gap:16px;align-items:flex-start}
+#adm .as-sol{flex:0 0 400px;min-width:0;max-height:calc(100vh - 140px);overflow:auto;padding-right:4px}
+#adm .as-sag{flex:1;min-width:0}
+#adm .as-sec-yok{padding:40px 20px;text-align:center;border:1px dashed var(--cizgi);border-radius:18px}
+#adm .as-det{display:flex;flex-direction:column;gap:12px}
+#adm .as-ust-bar{display:flex;align-items:center;gap:8px}
+#adm .as-ust-bar>span{flex:1;text-align:center;font-size:14px;color:var(--soluk)}
+#adm .as-geri,#adm .as-atla{min-height:44px;padding:0 13px;border-radius:12px;border:1px solid var(--cizgi);background:var(--yuzey);color:var(--kagit);font:inherit;font-size:14px;font-weight:600;display:flex;align-items:center;gap:4px;cursor:pointer}
+#adm .as-geri svg{width:16px;height:16px}
+#adm .as-kilit,#adm .as-uyari{display:flex;align-items:center;gap:8px;padding:9px 12px;border-radius:12px;background:var(--yuzey);font-size:13px;color:var(--soluk)}
+#adm .as-kilit svg{width:16px;height:16px;flex:none;color:var(--altin)}
+#adm .as-uyari{background:rgba(230,80,100,.12);color:#E8506A}
+#adm .as-k{padding:14px;border-radius:18px;background:var(--yuzey);border:1px solid var(--cizgi)}
+#adm .as-k h3{margin:0;font-size:16px}
+#adm .as-k-b{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:10px}
+#adm .as-k-b small{font-size:12px;color:var(--soluk)}
+#adm .as-kisi-u{display:flex;align-items:center;gap:11px}
+#adm .as-kisi-u>div{flex:1;min-width:0}#adm .as-kisi-u b{font-size:17px}#adm .as-kisi-u small{display:block;font-size:13px;color:var(--soluk);margin-top:2px}
+#adm .as-dg-cip{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+#adm .as-dg-cip span{font-size:13px;padding:5px 10px;border-radius:99px;background:var(--yuzey2,rgba(128,128,128,.12))}
+#adm .as-hk3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#adm .as-hk{padding:10px 6px;border-radius:12px;text-align:center;background:rgba(var(--nar-rgb),.1)}
+#adm .as-hk.a{background:rgba(91,141,239,.12)}#adm .as-hk.y{background:rgba(var(--altin-rgb),.14)}#adm .as-hk.as-hk-bos{opacity:.6}
+#adm .as-hk small{display:block;font-size:11.5px;color:var(--soluk)}
+#adm .as-hk b{display:block;font-size:22px;line-height:1.3}
+#adm .as-hk span{font-size:13px;font-weight:600}
+#adm .as-gez{margin-top:10px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px;font-size:13.5px}
+#adm .as-gez div{display:flex;justify-content:space-between;gap:6px;padding:7px 0;border-bottom:1px solid var(--cizgi)}
+#adm .as-gez span{color:var(--soluk)}#adm .as-gez b{font-weight:600;white-space:nowrap}
+#adm .as-el-b{margin-top:12px;font-size:12.5px;color:var(--soluk)}
+#adm .as-el{margin-top:6px;display:flex;height:10px;border-radius:99px;overflow:hidden;background:var(--yuzey2,rgba(128,128,128,.12))}
+#adm .as-el-ates{background:#FF7A59}#adm .as-el-toprak{background:#B98B5E}#adm .as-el-hava{background:#9FD8C4}#adm .as-el-su{background:#5B8DEF}
+#adm .as-el-y{margin-top:6px;display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12.5px}
+#adm .as-ek4{margin-top:12px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#adm .as-ek4>div{padding:9px 10px;border-radius:10px;background:var(--yuzey2,rgba(128,128,128,.1))}
+#adm .as-ek4 small{display:block;font-size:11.5px;color:var(--soluk)}#adm .as-ek4 b{font-size:13.5px}
+#adm .as-konu-c{font-size:12px;font-weight:700;padding:3px 9px;border-radius:99px;background:rgba(var(--nar-rgb),.15);color:var(--nar)}
+#adm .as-soru-t{margin:0;font-size:15.5px;line-height:1.6;overflow-wrap:anywhere}
+#adm .as-blk{margin-top:10px;padding:10px 12px;border-radius:12px;background:var(--yuzey2,rgba(128,128,128,.1))}
+#adm .as-blk.cv{background:rgba(var(--altin-rgb),.1)}#adm .as-blk.ek{background:rgba(91,141,239,.1)}
+#adm .as-blk small{display:block;font-size:12px;font-weight:600;color:var(--soluk);margin-bottom:3px}
+#adm .as-blk p{margin:0;font-size:14.5px;line-height:1.55;overflow-wrap:anywhere}
+#adm .as-once{margin-top:12px;font-size:13.5px}#adm .as-once summary{cursor:pointer;min-height:32px;display:flex;align-items:center}
+#adm .as-once p{margin:6px 0 0;color:var(--soluk);font-size:13px}
+#adm .as-ai{background:rgba(91,141,239,.08);border-color:rgba(91,141,239,.4)}
+#adm .as-ai-a{margin:0 0 10px;font-size:13px;color:var(--soluk);line-height:1.45}
+#adm .as-ai-t{margin:0;max-height:180px;overflow:auto;padding:11px 12px;border-radius:12px;background:rgba(0,0,0,.25);font-family:ui-monospace,Menlo,monospace;font-size:12px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--kagit)}
+:root[data-theme="light"] #adm .as-ai-t{background:rgba(0,0,0,.05)}
+#adm .as-ai-b{margin-top:10px;width:100%;min-height:46px;background:#5B8DEF;color:#081226;font-weight:700;border:0}
+#adm .as-cvp-l{display:block;font-size:16px;font-weight:700;margin-bottom:8px}
+#adm #asCvp{display:block;width:100%;box-sizing:border-box;min-height:180px;resize:vertical;padding:12px;border-radius:12px;border:1px solid var(--cizgi);background:var(--yuzey2,rgba(0,0,0,.15));color:var(--kagit);font:inherit;font-size:15px;line-height:1.55}
+#adm .as-cvp-a{display:flex;justify-content:space-between;gap:10px;margin-top:6px;font-size:12.5px;color:var(--soluk)}
+#adm .as-gon{margin-top:12px;min-height:52px;font-size:16px}
+#adm .as-cvp-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:8px}
+#adm .as-cvp-2 .btn{min-height:44px}
+/* kayıt: doğum saati ve ili (13 Aralık 2026) */
+.dg-blok{margin-top:6px}
+.dg-iki{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.dg-iki .lbl{margin-top:18px}
+.dg-in{display:block;width:100%;box-sizing:border-box;height:48px;margin-top:8px;padding:0 12px;border-radius:14px;border:1px solid var(--cizgi);background-color:var(--yuzey);color:var(--kagit);font:inherit;font-size:16px;-webkit-appearance:none;appearance:none}
+select.dg-in{background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(135deg,currentColor 50%,transparent 50%);background-position:calc(100% - 18px) 21px,calc(100% - 13px) 21px;background-size:5px 5px,5px 5px;background-repeat:no-repeat;padding-right:30px}
+.dg-in:disabled{opacity:.45}
+.dg-yok{margin-top:12px;align-items:center}
+.dg-not{margin:12px 2px 0;font-size:13px;line-height:1.5}
+/* astrolog ekranı: mevcut üyeye doğum saati ve ili sorusu */
+.as-dg{margin:0 0 14px;padding:14px;border-radius:18px;background:var(--yuzey);border:1px solid rgba(var(--altin-rgb),.45)}
+.as-dg h3{margin:0;font-size:15.5px}
+.as-dg p{margin:6px 0 0;font-size:13.5px;line-height:1.5;color:var(--soluk)}
+.as-dg .dg-iki .lbl{margin-top:12px}
+.as-dg-alt{display:flex;align-items:center;gap:10px;margin-top:12px;flex-wrap:wrap}
+.as-dg-alt .btn{min-height:44px;padding:0 16px}
+.as-dg-alt .lnk{background:none;border:0;color:var(--soluk);font:inherit;font-size:13.5px;text-decoration:underline;cursor:pointer;min-height:44px}
+.as-dg-ok{margin:0 0 14px;padding:10px 12px;border-radius:14px;background:var(--yuzey);border:1px solid var(--cizgi);font-size:13.5px;color:var(--soluk);display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.as-dg-ok b{color:var(--kagit)}
+.as-dg-ok button{margin-left:auto;background:none;border:0;color:var(--soluk);text-decoration:underline;font:inherit;font-size:13px;min-height:36px;cursor:pointer}

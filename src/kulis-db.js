@@ -175,7 +175,9 @@ const KDB = {
   async createProfile(pub, priv, surum) {
     const uid = KDB.uid, b = writeBatch(db);
     b.set(doc(db, "users", uid), { ...pub, createdAt: serverTimestamp(), lastSeen: serverTimestamp() });
-    b.set(doc(db, "users", uid, "private", "info"), priv);
+    const { dogum, ...privAsil } = priv || {};
+    b.set(doc(db, "users", uid, "private", "info"), privAsil);
+    if (dogum && dogum.il) b.set(doc(db, "users", uid, "private", "dogum"), { saat: dogum.saat || null, il: dogum.il, yak: !!dogum.yak, bilmiyor: !dogum.saat, ts: serverTimestamp() });
     if (surum) b.set(doc(db, "users", uid, "private", "onay_" + surum), { surum, ts: serverTimestamp(), yol: "kayit" });
     b.set(doc(db, "nicks", pub.n.toLocaleLowerCase("tr")), { uid });
     await b.commit();
@@ -853,13 +855,18 @@ const KDB = {
   // sohbet sil: iki taraftan da kalkar (mesajlar ve dosyaları sunucuda sohbetTemizle siler)
   // eşleşme sohbetlerini sil: eşleşme biter, 30 gün yeniden eşleşme/istek yok (sunucu yapar)
   // Kulis Astroloğu: soru/ek soru/cevap sunucudan; liste canlı dinlenir (sadece kendi soruların; yönetim ekibi hepsini)
+  // doğum saati ve ili (kayıtta ya da sonradan Astrolog ekranında)
+  async dogumOku() { const d = await getDoc(doc(db, "users", KDB.uid, "private", "dogum")).catch(() => null); return d && d.exists() ? d.data() : null; },
+  async dogumKaydet(x) { await setDoc(doc(db, "users", KDB.uid, "private", "dogum"), { saat: x.saat || null, il: String(x.il || ""), yak: !!x.yak, bilmiyor: !x.saat, ts: serverTimestamp() }); },
+  astroBak(id, n) { return updateDoc(doc(db, "astro", id), { bakan: { uid: KDB.uid, n: String(n || "Ekip").slice(0, 20), ts: serverTimestamp() } }).catch(() => {}); },
+  astroBirak(id) { return updateDoc(doc(db, "astro", id), { bakan: deleteField() }).catch(() => {}); },
   async astroSor(konu, metin) { return (await callFn("astroSor", { konu, metin })).data; },
   async astroEk(id, metin) { return (await callFn("astroEk", { id, metin })).data; },
   async astroCevap(id, metin) { return (await callFn("astroCevap", { id, metin })).data; },
   astroOkudum(id) { return updateDoc(doc(db, "astro", id), { okundu: true }).catch(() => {}); },
   astroSil(id) { return deleteDoc(doc(db, "astro", id)); },
   astroDinle(cb) { stop("astro"); const ms = v => (v && v.toMillis ? v.toMillis() : 0); unsubs.astro = onSnapshot(query(collection(db, "astro"), where("uid", "==", KDB.uid), limit(40)), s => cb(s.docs.map(d => { const x = d.data(); return { ...x, id: d.id, ts: ms(x.ts), son: ms(x.son), cevap: x.cevap ? { ...x.cevap, ts: ms(x.cevap.ts) } : null, ek: x.ek ? { ...x.ek, ts: ms(x.ek.ts) } : null, ekCevap: x.ekCevap ? { ...x.ekCevap, ts: ms(x.ekCevap.ts) } : null }; }).sort((a, b) => (b.son || b.ts || Date.now()) - (a.son || a.ts || Date.now()))), e => console.warn("astro", e)); },
-  astroAdminDinle(cb) { stop("astroAdm"); const ms = v => (v && v.toMillis ? v.toMillis() : 0); unsubs.astroAdm = onSnapshot(query(collection(db, "astro"), orderBy("son", "desc"), limit(150)), s => cb(s.docs.map(d => { const x = d.data(); return { ...x, id: d.id, ts: ms(x.ts), son: ms(x.son), cevap: x.cevap ? { ...x.cevap, ts: ms(x.cevap.ts) } : null, ek: x.ek ? { ...x.ek, ts: ms(x.ek.ts) } : null, ekCevap: x.ekCevap ? { ...x.ekCevap, ts: ms(x.ekCevap.ts) } : null }; })), e => console.warn("astroAdm", e)); },
+  astroAdminDinle(cb) { stop("astroAdm"); const ms = v => (v && v.toMillis ? v.toMillis() : 0); unsubs.astroAdm = onSnapshot(query(collection(db, "astro"), orderBy("son", "desc"), limit(600)), s => cb(s.docs.map(d => { const x = d.data(); return { ...x, id: d.id, ts: ms(x.ts), son: ms(x.son), bakan: x.bakan ? { ...x.bakan, ts: ms(x.bakan.ts) || Date.now() } : null, cevap: x.cevap ? { ...x.cevap, ts: ms(x.cevap.ts) } : null, ek: x.ek ? { ...x.ek, ts: ms(x.ek.ts) } : null, ekCevap: x.ekCevap ? { ...x.ekCevap, ts: ms(x.ekCevap.ts) } : null }; })), e => console.warn("astroAdm", e)); },
   async eslesmeBitir(cids) { if (!cids.length) return; await callFn("eslesmeBitir", { cids }); },
   // biten eşleşmelerin bekleme kayıtları: { karşı uid: bitiş ms }
   listenEslesBitis(cb) { stop("esBitis"); unsubs.esBitis = onSnapshot(query(collection(db, "eslesBitis"), where("members", "array-contains", KDB.uid)), s => { const o = {}; s.docs.forEach(d => { const x = d.data(), u = (x.members || []).find(m => m !== KDB.uid), t = x.until && x.until.toMillis ? x.until.toMillis() : 0; if (u && t > Date.now()) o[u] = t; }); cb(o); }, e => console.warn("esBitis", e)); },

@@ -1088,32 +1088,136 @@ async function admBanPencere(id){const u=(R.usersRaw||[]).find(x=>x.id===id),ad=
   if(!sebep)return;
   try{await KDB.ban(id,sebep);if(R.bans&&R.bans.add)R.bans.add(id);toast(`${ad} banlandı`);openAdminRemote()}catch(e){toast("Olmadı: "+(e.message||e.code))}}
 
-// ---- Kulis Astroloğu (13 Aralık 2026): üyelerin soruları, cevabı buradan yazılır (yönetici ve moderatör) ----
-function astroAdmBasla(){if(R.astroAdmD||!window.KDB||!KDB.astroAdminDinle||!(R.admin||R.isMod)||KDB.isTest)return;R.astroAdmD=true;KDB.astroAdminDinle(l=>{R.astroAdm=l;const ac=$("#adm.open");if(ac&&(ADM.tab==="astro"||ADM.tab==="ana"||ADM.tab==="gelen")&&!(document.activeElement&&document.activeElement.matches&&document.activeElement.matches("[data-astxt]")))openAdminRemote()})}
+// ---- Kulis Astroloğu (13 Aralık 2026): soru kuyruğu, doğum haritası, yapay zekâya hazır metin, gönder ve sıradakine geç ----
+// Yüzlerce soru için: en uzun bekleyen önce, filtre ve arama, "şu an bakıyor" kilidi (10 dk), taslaklar bu cihazda saklanır.
+const AS_KONU_ADM={ask:"Aşk",is:"İş ve para",aile:"Aile",genel:"Genel",tarot:"Tarot"};
+const AS_EL_AD={ates:"Ateş",toprak:"Toprak",hava:"Hava",su:"Su"};
+const AS_KILIT_MS=10*60e3;
+function astroAdmBasla(){if(R.astroAdmD||!window.KDB||!KDB.astroAdminDinle||!(R.admin||R.isMod)||KDB.isTest)return;R.astroAdmD=true;KDB.astroAdminDinle(l=>{R.astroAdm=l;const ac=$("#adm.open");if(ac&&(ADM.tab==="astro"||ADM.tab==="ana"||ADM.tab==="gelen")&&!(document.activeElement&&document.activeElement.matches&&document.activeElement.matches("[data-astxt],#asAra")))openAdminRemote()})}
 function astroBekleyen(){return (R.astroAdm||[]).filter(x=>x.durum==="bekl")}
+const asBekleme=x=>Date.now()-(x.son||x.ts||Date.now());
+const asSureYaz=ms=>{const m=Math.floor(ms/6e4);return m<60?Math.max(1,m)+" dk":m<1440?Math.floor(m/60)+" sa":Math.floor(m/1440)+" gün"};
+const asSureRenk=ms=>ms>=864e5?"as-gec":ms>=12*36e5?"as-orta":"";
+const asBurc=k=>k&&typeof Z!=="undefined"&&Z[k]?`${Z[k].g} ${Z[k].n}`:"";
+const asKilitli=x=>x.bakan&&x.bakan.uid!==R.uid&&(Date.now()-(x.bakan.ts||0))<AS_KILIT_MS;
+function asTaslak(id,v){try{if(v===undefined)return localStorage.getItem("kulis_astro_cvp_"+id)||"";if(v)localStorage.setItem("kulis_astro_cvp_"+id,v.slice(0,3000));else localStorage.removeItem("kulis_astro_cvp_"+id)}catch(e){return ""}}
+function asSiradaki(haric){const atla=ADM.asAtla||(ADM.asAtla=new Set());return astroBekleyen().filter(x=>x.id!==haric&&!atla.has(x.id)&&!asKilitli(x)).sort((a,b)=>asBekleme(b)-asBekleme(a))[0]||null}
+function asAc(id){const eski=ADM.asId;if(eski&&eski!==id&&KDB.astroBirak)KDB.astroBirak(eski);ADM.asId=id;if(id){const x=(R.astroAdm||[]).find(y=>y.id===id);if(x&&x.durum==="bekl"&&!asKilitli(x)&&KDB.astroBak)KDB.astroBak(id,state.me&&state.me.n)}openAdminRemote();const d=document.querySelector("#adm .as-det");if(d&&innerWidth<1000)d.scrollIntoView({block:"start"})}
+function asPrompt(x){
+  const h=x.harita||{},B=k=>k&&typeof Z!=="undefined"&&Z[k]?Z[k].n:"bilinmiyor";
+  const once=(R.astroAdm||[]).filter(y=>y.uid===x.uid&&y.id!==x.id&&y.cevap).slice(0,2);
+  const st=[`Sen sıcak, samimi konuşan, deneyimli bir astrologsun. Kulis adlı bir uygulamada "Kulis Astroloğu" imzasıyla cevap yazıyorsun.`,
+    ``,`KİŞİ: ${x.g||"Cinsiyet bilinmiyor"}${x.yas!=null?`, ${x.yas} yaş`:""}. Takma adı: ${x.n||"Üye"}.`,
+    `DOĞUM: ${x.dogum||"tarih bilinmiyor"}${x.saat?`, saat ${x.saat}`:", saat bilinmiyor"}${x.il?`, ${x.il}`:""}.`];
+  if(x.harita){
+    st.push(`HARİTA: Güneş ${B(h.gunes)}, Ay ${B(h.ay)}${h.ay2?` ya da ${B(h.ay2)} (doğum saati bilinmediği için kesin değil)`:""}, Yükselen ${h.yukselen?B(h.yukselen):"bilinmiyor (doğum saati ya da yeri yok)"}.`);
+    st.push(`Merkür ${B(h.merkur)}, Venüs ${B(h.venus)}, Mars ${B(h.mars)}, Jüpiter ${B(h.jupiter)}, Satürn ${B(h.saturn)}, Uranüs ${B(h.uranus)}, Neptün ${B(h.neptun)}, Plüton ${B(h.pluton)}.`);
+    if(h.element)st.push(`Element dağılımı: Ateş ${h.element.ates}, Toprak ${h.element.toprak}, Hava ${h.element.hava}, Su ${h.element.su}. Yaşam yolu sayısı ${h.yasamYolu}. Çin burcu ${h.cin}.`);
+    st.push(`SORDUĞU GÜN GÖKYÜZÜ: Güneş ${B(h.bugunGunes)}, Ay ${B(h.bugunAy)} burcunda.`);
+  } else st.push(`Güneş burcu: ${B(x.s)}.`);
+  st.push(``,`KONU: ${AS_KONU_ADM[x.konu]||"Genel"}${x.konu==="tarot"?" (tarot açılımı isteniyor; kartları sen seç, adlarını yaz ve yorumla)":""}.`,`SORUSU: "${x.metin}"`);
+  if(x.cevap)st.push(``,`DAHA ÖNCE BU SORUYA YAZDIĞIMIZ CEVAP: "${x.cevap.t}"`);
+  if(x.ek)st.push(`ŞİMDİ SORDUĞU EK SORU: "${x.ek.t}" (sadece buna cevap ver)`);
+  if(once.length)st.push(``,`ÖNCEKİ SORULARI: ${once.map(y=>`"${y.metin.slice(0,120)}"`).join(" ; ")}`);
+  st.push(``,`YAZIM KURALLARI: Türkçe yaz, "sen" diye hitap et, sıcak ve günlük bir dil kullan. 120-180 kelime. Haritasındaki 2-3 belirgin noktaya dayan. Kesin hüküm verme ("kesin ayrıl", "kesin olacak" deme), umut ver ama gerçekçi ol. Sağlık, hukuk ve para konularında kesin tavsiye verme. Başlık, madde işareti ya da emoji kullanma. "Merhaba ${x.n||""}," diye başla.`);
+  return st.join("\n");
+}
+async function asKopyala(t){try{await navigator.clipboard.writeText(t);return true}catch(e){try{const a=document.createElement("textarea");a.value=t;a.style.position="fixed";a.style.opacity="0";document.body.appendChild(a);a.select();const ok=document.execCommand("copy");a.remove();return ok}catch(er){return false}}}
+function asKpiHTML(bek){
+  const d0=dayStart(),gec=bek.filter(x=>asBekleme(x)>=864e5).length,ort=bek.length?bek.reduce((a,x)=>a+asBekleme(x),0)/bek.length:0;
+  const bugun=(R.astroAdm||[]).reduce((a,x)=>a+((x.cevap&&x.cevap.ts>=d0)?1:0)+((x.ekCevap&&x.ekCevap.ts>=d0)?1:0),0);
+  return `<div class="as-kpi"><div><small>Cevap bekleyen</small><b>${bek.length}</b></div><div class="${gec?"as-kpi-k":""}"><small>24 saati geçen</small><b>${gec}</b></div><div><small>Ortalama bekleme</small><b>${bek.length?asSureYaz(ort):"–"}</b></div><div class="as-kpi-y"><small>Bugün cevaplanan</small><b>${bugun}</b></div></div>`;
+}
+function asSatir(x,secili){
+  const ms=asBekleme(x),k=asKilitli(x);
+  return `<button type="button" class="as-sat${secili?" sec":""}" data-asac="${x.id}"><span class="as-sat-av" style="background:${esc(((R.usersRaw||[]).find(u=>u.id===x.uid)||{}).c||"#C9A7FF")}">${esc((x.n||"?").charAt(0).toLocaleUpperCase("tr"))}</span>
+    <span class="as-sat-m"><span class="as-sat-u"><b>${esc(x.n||"Üye")}</b><span>${asBurc(x.s)}</span>${x.durum==="bekl"?`<i class="${asSureRenk(ms)}">${asSureYaz(ms)}</i>`:`<i>${x.durum==="kapali"?"kapandı":"cevaplandı"}</i>`}</span>
+    <span class="as-sat-t">${esc((x.ek&&x.durum==="bekl"?x.ek.t:x.metin)||"").slice(0,140)}</span>
+    <span class="as-sat-r"><em>${AS_KONU_ADM[x.konu]||"Genel"}</em>${x.ek&&x.durum==="bekl"?`<em class="as-r-ek">Ek soru</em>`:""}${k?`<em class="as-r-kl">${esc(x.bakan.n||"Ekip")} bakıyor</em>`:""}${asTaslak(x.id)?`<em class="as-r-ts">Taslak var</em>`:""}</span></span></button>`;
+}
+function asListeHTML(){
+  const l=R.astroAdm||[],bek=astroBekleyen(),f=ADM.asf||"hepsi",ara=(ADM.asAra||"").trim().toLocaleLowerCase("tr");
+  let gl=f==="cevap"?l.filter(x=>x.durum!=="bekl"):bek;
+  if(f==="gec")gl=gl.filter(x=>asBekleme(x)>=864e5);else if(f==="ek")gl=gl.filter(x=>x.ek);else if(AS_KONU_ADM[f])gl=gl.filter(x=>x.konu===f);
+  if(ara)gl=gl.filter(x=>((x.n||"")+" "+(x.metin||"")+" "+((x.ek&&x.ek.t)||"")).toLocaleLowerCase("tr").includes(ara));
+  gl=f==="cevap"?gl.sort((a,b)=>(b.son||0)-(a.son||0)):gl.sort((a,b)=>asBekleme(b)-asBekleme(a));
+  const say=ADM.asSay||50,goster=gl.slice(0,say);
+  const n=k=>k==="gec"?bek.filter(x=>asBekleme(x)>=864e5).length:k==="ek"?bek.filter(x=>x.ek).length:k==="cevap"?l.filter(x=>x.durum!=="bekl").length:k==="hepsi"?bek.length:bek.filter(x=>x.konu===k).length;
+  const cip=[["hepsi","Hepsi"],["gec","24 saati geçti"],["ek","Ek soru"],...Object.entries(AS_KONU_ADM),["cevap","Cevaplananlar"]];
+  return `<div class="as-arac"><div class="as-ara"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><label for="asAra" class="sr-only">Ara</label><input id="asAra" placeholder="Takma ad ya da kelime ara" value="${esc(ADM.asAra||"")}"></div>
+    <div class="as-cipler">${cip.map(([k,a])=>`<button type="button" class="c${k==="gec"?" as-c-gec":""}" data-asf="${k}" aria-pressed="${f===k}">${a} <span>${n(k)}</span></button>`).join("")}</div>
+    <div class="as-sira"><span>${f==="cevap"?"En son cevaplanan önce":"En uzun bekleyen önce"}</span><span>${gl.length} soru</span></div></div>
+    <div class="as-liste">${R.astroAdm==null?`<p class="muted as-bos">Yükleniyor…</p>`:goster.length?goster.map(x=>asSatir(x,x.id===ADM.asId)).join(""):`<p class="muted as-bos">${f==="cevap"?"Henüz cevaplanan soru yok.":ara?"Aramana uyan soru yok.":"Cevap bekleyen soru yok."}</p>`}
+    ${gl.length>say?`<button type="button" class="btn line wide as-dahafazla" id="asDaha">${Math.min(50,gl.length-say)} soru daha göster</button>`:""}</div>`;
+}
+function asHaritaHTML(x){
+  const h=x.harita;
+  if(!h)return `<section class="as-k as-har"><h3>Doğum haritası</h3><p class="muted" style="font-size:13.5px">Bu soru harita hesabı eklenmeden önce soruldu. Güneş burcu: <b>${asBurc(x.s)||"bilinmiyor"}</b>.</p></section>`;
+  const kut=(ad,k,ek,cls)=>`<div class="as-hk ${cls}"><small>${ad}</small><b>${k&&Z[k]?Z[k].g:"?"}</b><span>${k&&Z[k]?Z[k].n:"bilinmiyor"}${ek||""}</span></div>`;
+  const top=h.element?Object.values(h.element).reduce((a,b)=>a+b,0)||1:1;
+  return `<section class="as-k as-har"><div class="as-k-b"><h3>Doğum haritası</h3><small>${h.saatVar?"":"doğum saati bilinmiyor · "}otomatik hesaplandı</small></div>
+    <div class="as-hk3">${kut("Güneş",h.gunes,"","g")}${kut("Ay",h.ay,h.ay2?` / ${Z[h.ay2]?Z[h.ay2].n:""}`:"","a")}${h.yukselen?kut("Yükselen",h.yukselen,"","y"):`<div class="as-hk y as-hk-bos"><small>Yükselen</small><b>?</b><span>${h.saatVar?"doğum yeri yok":"saat yok"}</span></div>`}</div>
+    <div class="as-gez">${[["Merkür","merkur"],["Venüs","venus"],["Mars","mars"],["Jüpiter","jupiter"],["Satürn","saturn"],["Uranüs","uranus"],["Neptün","neptun"],["Plüton","pluton"]].map(([a,k])=>`<div><span>${a}</span><b>${asBurc(h[k])}</b></div>`).join("")}</div>
+    ${h.element?`<div class="as-el-b">Element dağılımı</div><div class="as-el">${Object.entries(h.element).filter(([,v])=>v).map(([k,v])=>`<span class="as-el-${k}" style="width:${v/top*100}%"></span>`).join("")}</div><div class="as-el-y">${Object.entries(h.element).map(([k,v])=>`<span>${AS_EL_AD[k]} ${v}</span>`).join("")}</div>`:""}
+    <div class="as-ek4"><div><small>Yaşam yolu sayısı</small><b>${h.yasamYolu||"–"}</b></div><div><small>Çin burcu</small><b>${esc(h.cin||"–")}</b></div><div><small>Sorduğu gün Ay</small><b>${asBurc(h.bugunAy)}</b></div><div><small>Sorduğu gün Güneş</small><b>${asBurc(h.bugunGunes)}</b></div></div></section>`;
+}
+function asDetayHTML(x){
+  const u=(R.usersRaw||[]).find(y=>y.id===x.uid)||{},gun=u.createdAt?Math.max(0,Math.floor((Date.now()-u.createdAt)/864e5)):null;
+  const itiraf=(R.posts||[]).filter(p=>p.uid===x.uid).length+((R.anonSay||{})[x.uid]||0);
+  const once=(R.astroAdm||[]).filter(y=>y.uid===x.uid&&y.id!==x.id);
+  const ms=asBekleme(x),kl=asKilitli(x),bekl=x.durum==="bekl";
+  const bl=(t,ust,cls)=>`<div class="as-blk ${cls||""}"><small>${ust}</small><p>${esc(t||"").replace(/\n/g,"<br>")}</p></div>`;
+  return `<div class="as-det">
+    <div class="as-ust-bar"><button type="button" class="as-geri" data-asgeri>${IC.back||"‹"} Liste</button><span>${bekl?`<b>${astroBekleyen().filter(y=>!asKilitli(y)||y.id===x.id).sort((a,b)=>asBekleme(b)-asBekleme(a)).findIndex(y=>y.id===x.id)+1||"–"}</b> / ${astroBekleyen().length} bekleyen`:"Cevaplanmış soru"}</span>${bekl?`<button type="button" class="as-atla" data-asatla="${x.id}">Atla</button>`:"<span></span>"}</div>
+    ${kl?`<div class="as-uyari">${esc(x.bakan.n||"Ekipten biri")} şu an bu soruya bakıyor (${asSureYaz(Date.now()-x.bakan.ts)} önce açtı). İki kişi aynı soruyu cevaplamasın diye başka soruya geçebilirsin.</div>`:bekl?`<div class="as-kilit">${IC.lock||""}Bu soruya şu an sen bakıyorsun. Ekipten açan biri “${esc(state.me&&state.me.n||"sen")} bakıyor” görür.</div>`:""}
+    <section class="as-k as-kisi"><div class="as-kisi-u"><span class="as-sat-av b" style="background:${esc(u.c||"#C9A7FF")}">${esc((x.n||"?").charAt(0).toLocaleUpperCase("tr"))}</span><div><b>${esc(x.n||"Üye")}</b><small>${[x.g,x.yas!=null?x.yas+" yaş":"",gun!=null?`Kulis'te ${gun} gün`:"",itiraf?itiraf+" itiraf":""].filter(Boolean).join(" · ")}</small></div>${bekl?`<i class="${asSureRenk(ms)}">${asSureYaz(ms)}</i>`:""}</div>
+      <div class="as-dg-cip"><span>${esc(x.dogum||"Doğum tarihi yok")}</span><span>${x.saat?"Saat "+esc(x.saat):"Saat bilinmiyor"}</span><span>${esc(x.il||"Doğum yeri yok")}</span></div></section>
+    ${asHaritaHTML(x)}
+    <section class="as-k"><div class="as-k-b"><span class="as-konu-c">${AS_KONU_ADM[x.konu]||"Genel"}</span><small>${asSureYaz(Date.now()-(x.ts||Date.now()))} önce sordu</small></div>
+      <p class="as-soru-t">${esc(x.metin||"").replace(/\n/g,"<br>")}</p>
+      ${x.cevap?bl(x.cevap.t,"Cevabımız","cv"):""}${x.ek?bl(x.ek.t,"Ek sorusu","ek"):""}${x.ekCevap?bl(x.ekCevap.t,"Ek cevabımız","cv"):""}
+      ${once.length?`<details class="as-once"><summary>Daha önce sorduğu ${once.length} soru</summary>${once.slice(0,5).map(y=>`<p>${asSureYaz(Date.now()-(y.ts||0))} önce · ${AS_KONU_ADM[y.konu]||"Genel"}: “${esc((y.metin||"").slice(0,90))}” · ${y.durum==="bekl"?"bekliyor":"cevaplandı"}</p>`).join("")}</details>`:""}</section>
+    <section class="as-k as-ai"><div class="as-k-b"><h3>Yapay zekâ için hazır metin</h3></div>
+      <p class="as-ai-a">Haritası, sorusu ve Kulis'in yazım kuralları içinde. Kopyala, ChatGPT, Claude ya da Gemini'ye yapıştır, gelen yorumu aşağıya yapıştır.</p>
+      <pre class="as-ai-t">${esc(asPrompt(x))}</pre>
+      <button type="button" class="btn as-ai-b" data-askop="${x.id}">Metni kopyala</button></section>
+    ${bekl?`<section class="as-k as-cvp"><label for="asCvp" class="as-cvp-l">${x.cevap?"Ek soruya cevabın":"Cevabın"}</label>
+      <textarea id="asCvp" data-astxt="${x.id}" rows="9" maxlength="3000" placeholder="Yapay zekâdan gelen yorumu buraya yapıştır ya da kendin yaz">${esc(asTaslak(x.id))}</textarea>
+      <div class="as-cvp-a"><span>Kullanıcı “Kulis Astroloğu” imzasıyla görür · Ctrl+Enter: gönder ve sıradaki</span><span id="asSay">${asTaslak(x.id).length} / 3000</span></div>
+      <button type="button" class="btn gold wide as-gon" data-asgo="${x.id}" data-sonraki="1" disabled>Gönder ve sıradakine geç</button>
+      <div class="as-cvp-2"><button type="button" class="btn line" data-asgo="${x.id}" disabled>Sadece gönder</button><button type="button" class="btn line" data-asts="${x.id}">Taslak kaydet</button></div></section>`
+      :`<div class="as-cvp-2"><button type="button" class="btn line" data-asadmsil="${x.id}">Soruyu sil</button></div>`}
+  </div>`;
+}
 function astroAdmHTML(){
-  const l=R.astroAdm||[],bek=astroBekleyen().slice().sort((a,b)=>(a.son||a.ts)-(b.son||b.ts)),diger=l.filter(x=>x.durum!=="bekl");
-  const f=ADM.asf||(bek.length||!diger.length?"bek":"hepsi"),gl=f==="bek"?bek:diger;
-  const konu=k=>({ask:"Aşk",is:"İş ve para",aile:"Aile",genel:"Genel",tarot:"Tarot"})[k]||"Genel";
-  const zm=ts=>{if(!ts)return "";const m=Math.floor((Date.now()-ts)/6e4);return m<60?m+" dk":m<1440?Math.floor(m/60)+" sa":Math.floor(m/1440)+" gün"};
-  const bl=(t,ust)=>`<div class="ym-as-b"><small>${ust}</small><p>${esc(t||"").replace(/\n/g,"<br>")}</p></div>`;
-  const kart=x=>{const z=typeof Z!=="undefined"&&Z[x.s];return `<div class="adm-rep ym-as" data-asid="${x.id}">
-    <div class="ym-as-u"><b>${esc(x.n||"Üye")}</b><span class="ym-as-k">${konu(x.konu)}</span><small>${zm(x.son||x.ts)} önce</small></div>
-    <div class="ym-as-bilgi">${z?`${z.g} ${esc(z.n)}`:""}${x.g?` · ${esc(x.g)}`:""}${x.yas!=null?` · ${x.yas} yaş`:""}${x.dogum?` · doğum ${esc(x.dogum)}`:""}</div>
-    ${bl(x.metin,"Sorusu")}
-    ${x.cevap?bl(x.cevap.t,"Cevabımız"):""}${x.ek?bl(x.ek.t,"Ek sorusu"):""}${x.ekCevap?bl(x.ekCevap.t,"Ek cevabımız"):""}
-    ${x.durum==="bekl"?`<textarea class="ym-as-in" data-astxt="${x.id}" rows="5" maxlength="3000" placeholder="${x.cevap?"Ek soruya cevabını yaz":"Cevabını yaz; kullanıcı “Kulis Astroloğu” imzasıyla görür"}"></textarea>
-      <div class="ym-as-alt"><small>Gönderince kullanıcıya bildirim gider.</small><button class="btn gold" data-asgo="${x.id}" disabled>Cevabı gönder</button></div>`
-      :`<div class="ym-as-alt"><small>${x.durum==="kapali"?"Konu kapandı":"Cevaplandı · ek soru hakkı var"}${x.okundu===false?" · henüz okumadı":""}</small><button class="btn line" data-asadmsil="${x.id}">Sil</button></div>`}
-  </div>`};
-  setTimeout(()=>{
-    document.querySelectorAll("[data-ymasf]").forEach(b=>b.onclick=()=>{ADM.asf=b.dataset.ymasf;openAdminRemote()});
-    document.querySelectorAll("[data-astxt]").forEach(t=>{const g=document.querySelector(`[data-asgo="${t.dataset.astxt}"]`);t.oninput=()=>{if(g)g.disabled=t.value.trim().length<5}});
-    document.querySelectorAll("[data-asgo]").forEach(b=>b.onclick=()=>{const id=b.dataset.asgo,t=document.querySelector(`[data-astxt="${id}"]`);if(!t)return;const v=t.value.trim();if(v.length<5)return;
-      b.disabled=true;b.textContent="Gönderiliyor…";KDB.astroCevap(id,v).then(()=>{toast("Cevap gönderildi, kullanıcıya bildirim gitti");t.blur();openAdminRemote()}).catch(e=>{b.disabled=false;b.textContent="Cevabı gönder";toast(/cevaplanmis/.test(String(e&&e.message))?"Bu soruyu başka biri cevapladı":"Gönderilemedi: "+((e&&e.code)||"hata"))})});
-    document.querySelectorAll("[data-asadmsil]").forEach(b=>b.onclick=async()=>{if(!(await admOnay("Bu soru silinsin mi?","Soru ve cevap kullanıcıdan da silinir, geri alınamaz.","Sil")))return;KDB.astroSil(b.dataset.asadmsil).then(()=>toast("Silindi")).catch(()=>toast("Silinemedi"))});
-  },0);
-  return `<p class="hint ym-ac">Üyeler burç sayfasındaki “Kulis Astroloğu'na sor”dan yazar. Cevabın “Kulis Astroloğu” imzasıyla, sadece soran kişiye görünür. Her soruda bir ek soru hakkı var. Söz verdiğimiz süre: genelde 24 saat.</p>
-    <div class="au-chips ym-chips"><button class="c" data-ymasf="bek" aria-pressed="${f==="bek"}">Cevap bekleyen <span>${bek.length}</span></button><button class="c" data-ymasf="hepsi" aria-pressed="${f==="hepsi"}">Cevaplanan <span>${diger.length}</span></button></div>
-    ${R.astroAdm==null?`<p class="muted" style="font-size:14px;padding:18px 4px">Yükleniyor…</p>`:gl.length?gl.map(kart).join(""):`<p class="muted" style="font-size:14px;padding:18px 4px">${f==="bek"?"Cevap bekleyen soru yok.":"Henüz cevaplanan soru yok."}</p>`}`;
+  const bek=astroBekleyen(),masa=innerWidth>=1000;
+  let x=ADM.asId?(R.astroAdm||[]).find(y=>y.id===ADM.asId):null;
+  if(ADM.asId&&!x&&R.astroAdm){ADM.asId=null}
+  setTimeout(astroAdmBagla,0);
+  const ust=`<div class="as-bas"><p class="hint ym-ac">Üyeler burç sayfasındaki “Kulis Astroloğu'na sor”dan yazar. Cevabın sadece soran kişiye görünür; her soruda bir ek soru hakkı var. Söz verdiğimiz süre: genelde 24 saat.</p>${asKpiHTML(bek)}
+    <button type="button" class="btn gold wide as-basla" id="asBasla" ${asSiradaki(ADM.asId)?"":"disabled"}>Sıradakine başla <small>en uzun bekleyen</small></button></div>`;
+  if(masa)return `${ust}<div class="as-iki"><div class="as-sol">${asListeHTML()}</div><div class="as-sag">${x?asDetayHTML(x):`<div class="as-sec-yok"><b>Soldan bir soru seç</b><p class="muted">ya da “Sıradakine başla”ya bas, en uzun bekleyen soru açılsın.</p></div>`}</div></div>`;
+  return x?asDetayHTML(x):`${ust}${asListeHTML()}`;
+}
+function astroAdmBagla(){
+  const el=$("#adm");if(!el)return;
+  el.querySelectorAll("[data-asac]").forEach(b=>b.onclick=()=>asAc(b.dataset.asac));
+  el.querySelectorAll("[data-asf]").forEach(b=>b.onclick=()=>{ADM.asf=b.dataset.asf;ADM.asSay=50;openAdminRemote()});
+  const ara=$("#asAra");if(ara){ara.oninput=()=>{ADM.asAra=ara.value;clearTimeout(ADM.asAraT);ADM.asAraT=setTimeout(()=>{openAdminRemote();const a=$("#asAra");if(a){a.focus();a.setSelectionRange(a.value.length,a.value.length)}},300)}}
+  const dh=$("#asDaha");if(dh)dh.onclick=()=>{ADM.asSay=(ADM.asSay||50)+50;openAdminRemote()};
+  const bs=$("#asBasla");if(bs)bs.onclick=()=>{const n=asSiradaki(ADM.asId);if(n)asAc(n.id);else toast("Sırada bekleyen soru yok")};
+  el.querySelectorAll("[data-asgeri]").forEach(b=>b.onclick=()=>asAc(null));
+  el.querySelectorAll("[data-asatla]").forEach(b=>b.onclick=()=>{(ADM.asAtla||(ADM.asAtla=new Set())).add(b.dataset.asatla);const n=asSiradaki(b.dataset.asatla);if(n)asAc(n.id);else{asAc(null);toast("Sırada başka soru yok")}});
+  el.querySelectorAll("[data-askop]").forEach(b=>b.onclick=async()=>{const x=(R.astroAdm||[]).find(y=>y.id===b.dataset.askop);if(!x)return;const ok=await asKopyala(asPrompt(x));toast(ok?"Metin kopyalandı, yapay zekâya yapıştırabilirsin":"Kopyalanamadı, metni seçip elle kopyala");if(ok){b.textContent="Kopyalandı ✓";setTimeout(()=>{b.textContent="Metni kopyala"},2500)}});
+  const t=$("#asCvp");
+  const durum=()=>{const v=t?t.value.trim():"";el.querySelectorAll("[data-asgo]").forEach(g=>g.disabled=v.length<5);const sy=$("#asSay");if(sy&&t)sy.textContent=`${t.value.length} / 3000`};
+  if(t){t.oninput=()=>{asTaslak(t.dataset.astxt,t.value);durum()};t.onkeydown=e=>{if((e.ctrlKey||e.metaKey)&&e.key==="Enter"){e.preventDefault();const g=el.querySelector('[data-asgo][data-sonraki]');if(g&&!g.disabled)g.click()}};durum()}
+  el.querySelectorAll("[data-asts]").forEach(b=>b.onclick=()=>{if(t)asTaslak(b.dataset.asts,t.value);toast("Taslak bu cihazda kaydedildi")});
+  el.querySelectorAll("[data-asgo]").forEach(b=>b.onclick=()=>{const id=b.dataset.asgo;if(!t)return;const v=t.value.trim();if(v.length<5)return;const sonraki=!!b.dataset.sonraki;
+    el.querySelectorAll("[data-asgo]").forEach(g=>g.disabled=true);b.textContent="Gönderiliyor…";
+    KDB.astroCevap(id,v).then(()=>{asTaslak(id,"");toast("Cevap gönderildi, kullanıcıya bildirim gitti");t.blur();
+      const x=(R.astroAdm||[]).find(y=>y.id===id);if(x)x.durum=x.cevap?"kapali":"cevap";
+      if(sonraki){const n=asSiradaki(id);if(n)asAc(n.id);else{asAc(null);toast("Tebrikler, sırada bekleyen soru kalmadı")}}else openAdminRemote()})
+    .catch(e=>{durum();b.textContent=sonraki?"Gönder ve sıradakine geç":"Sadece gönder";toast(/cevaplanmis/.test(String(e&&e.message))?"Bu soruyu başka biri cevapladı":"Gönderilemedi: "+((e&&e.code)||"hata"))})});
+  el.querySelectorAll("[data-asadmsil]").forEach(b=>b.onclick=async()=>{if(!(await admOnay("Bu soru silinsin mi?","Soru ve cevap kullanıcıdan da silinir, geri alınamaz.","Sil")))return;KDB.astroSil(b.dataset.asadmsil).then(()=>{toast("Silindi");asAc(null)}).catch(()=>toast("Silinemedi"))});
 }

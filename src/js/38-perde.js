@@ -225,7 +225,7 @@ async function remoteFinishOnb(){
   const n=ob.n.trim();
   try{if(!(await KDB.nickFree(n))){toast("Bu takma ad alınmış, başka bir tane seç");ob.step=1;drawOnb();return}}catch(e){}
   const pub={n,c:ob.c,s:signOf(ob.m,ob.d),g:ob.g,age:ageBand(ageOf(ob.y,ob.m,ob.d)),bio:"",av:null,banner:null,guest:ob.provider==="guest"};
-  const priv={ad:ob.ad.trim(),soyad:ob.soyad.trim(),email:ob.email.trim(),b:{d:ob.d,m:ob.m,y:ob.y},provider:ob.provider};
+  const priv={ad:ob.ad.trim(),soyad:ob.soyad.trim(),email:ob.email.trim(),b:{d:ob.d,m:ob.m,y:ob.y},provider:ob.provider,dogum:{saat:ob.saatYok?null:ob.saat,il:ob.il}};
   try{const rf=localStorage.getItem("kulis_ref");if(rf&&rf!==KDB.uid)priv.ref=rf}catch(e){}
   try{const k=kaynakAl();if(k)priv.k=k}catch(e){}
   remoteLoading(true);
