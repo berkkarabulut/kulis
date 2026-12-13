@@ -230,3 +230,21 @@ button.ym-sat:active{opacity:.7}
 .au-list .au-row{padding:11px 12px}
 .au-list .au-av{border-radius:14px}
 @media (max-width:359px){.ym-hiz b{font-size:11px}.ym-uye4 .ym-k b{font-size:17px}}
+/* Ban penceresi (13 Aralık): süre + zorunlu açıklama */
+.ym-ban-k{display:block;font-size:13px;font-weight:700;color:var(--kagit);margin:4px 0 8px}.ym-ban-k small{font-weight:500;color:var(--soluk)}
+.ym-ban-sure{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-bottom:14px}
+.ym-ban-sure button{height:42px;border-radius:12px;border:1px solid var(--cizgi);background:var(--yuzey);color:var(--kagit);font-size:13.5px;font-weight:600;padding:0 4px}
+.ym-ban-sure button[aria-checked=true]{border-color:#FF6B6B;background:rgba(229,50,45,.14);color:#FF8A85;font-weight:800}
+.ym-ban-hazir{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+.ym-ban-hazir button{padding:7px 11px;border-radius:999px;border:1px solid var(--cizgi);background:var(--yuzey);color:var(--soluk);font-size:12.5px}
+.ym-ban-hazir button[aria-pressed=true]{border-color:#FF6B6B;color:#FF8A85;font-weight:700}
+.ym-ban-t{width:100%;min-height:84px;padding:11px 12px;border-radius:13px;border:1px solid var(--cizgi);background:var(--yuzey);color:var(--kagit);font:inherit;font-size:15px;line-height:1.4;resize:vertical}
+.ym-ban-t:focus{outline:2px solid rgba(229,50,45,.5);outline-offset:0}
+.ym-ban-say{font-size:12px;color:var(--soluk);text-align:right;margin:4px 2px 12px;font-variant-numeric:tabular-nums}.ym-ban-say.eksik{color:#FF8A85}
+@media (max-width:360px){.ym-ban-sure{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* Şikâyette mesajları tek tek seçerek silme */
+.ac-sec{display:flex;align-items:flex-start;gap:8px;cursor:pointer}
+.ac-m.ac-sag .ac-sec{flex-direction:row-reverse}
+.ac-sec input{flex:none;width:22px;height:22px;margin-top:6px;accent-color:#E5322D}
+.ac-m.ac-secili .ac-b{outline:2px solid #E5322D;outline-offset:1px}
+.adm-secbilgi{font-size:13px;color:var(--soluk);margin:2px 0 8px;line-height:1.4}

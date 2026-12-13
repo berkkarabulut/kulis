@@ -148,7 +148,9 @@ async function mailKota(havuz) {
     return true;
   });
 }
-const banli = uid => db.doc(`bans/${uid}`).get().then(x => x.exists).catch(() => true);
+// süreli ban (until) dolduysa ban yok sayılır; until yoksa süresiz
+const banAktif = d => { if (!d || !d.exists) return false; const u = d.data().until; return !u || (u.toMillis ? u.toMillis() : +u) > Date.now(); };
+const banli = uid => db.doc(`bans/${uid}`).get().then(banAktif).catch(() => true);
 const kapatLinki = (m, uid, k) => `${KAPAT_URL}?u=${encodeURIComponent(uid)}&t=${kapatImza(m.gizli, uid)}${k ? "&k=" + k : ""}`;
 async function mailYedek(uid, n, st) {
   try {
@@ -928,7 +930,7 @@ exports.anonimYorum = onCallK("anonimYorum", { enforceAppCheck: false, maxInstan
   const pid = String(d.pid || ""), t = String(d.t || "").trim();
   if (!/^[A-Za-z0-9]{10,40}$/.test(pid)) throw new HttpsError("invalid-argument", "itiraf");
   if (t.length < 2 || t.length > 300) throw new HttpsError("invalid-argument", "uzunluk");
-  if ((await db.doc(`bans/${uid}`).get()).exists) throw new HttpsError("permission-denied", "ban");
+  if (banAktif(await db.doc(`bans/${uid}`).get())) throw new HttpsError("permission-denied", "ban");
   const me = await db.doc(`users/${uid}`).get();
   if (!me.exists) throw new HttpsError("failed-precondition", "profil");
   const mod = await db.doc("config/moderation").get();
@@ -1403,7 +1405,7 @@ exports.turnAl = onCallK("turnAl", { enforceAppCheck: false, maxInstances: 10 },
   const cid = me < peer ? `${me}_${peer}` : `${peer}_${me}`;
   const [c, b1, b2, ban, t] = await Promise.all([db.doc(`chats/${cid}`).get(), db.doc(`users/${peer}/blocks/${me}`).get(),
     db.doc(`users/${me}/blocks/${peer}`).get(), db.doc(`bans/${me}`).get(), db.doc("config/turn").get()]);
-  if (ban.exists || !c.exists || c.data().status !== "open" || b1.exists || b2.exists) throw new HttpsError("permission-denied", "sohbet");
+  if (banAktif(ban) || !c.exists || c.data().status !== "open" || b1.exists || b2.exists) throw new HttpsError("permission-denied", "sohbet");
   const d = t.exists ? t.data() : {};
   if (!Array.isArray(d.urls) || !d.u || !d.p) return {};
   return { urls: d.urls, u: d.u, p: d.p };
@@ -1449,21 +1451,40 @@ async function rolesOf(uid) {
   // yönetici (config/mods) sahiple aynı yetkide; moderatör (config/moderators) sadece moderasyon yapar
   return { owner, admin: adm, mod: adm || moderators.includes(uid) };
 }
+// Süreler: 1 saat, 12 saat, 1 gün, 3 gün, 1 hafta, 1 ay, 1 yıl, sınırsız. Sebep açıklaması zorunlu (en az 10 karakter).
+// Süreli banda hesap kapatılmaz: oturumlar sonlandırılır, kurallar süre bitene kadar her işlemi reddeder, kişi girişte bitiş tarihini görür.
+// Sınırsız banda hesap kapatılır (giriş yapamaz). Süresi dolan kayıtlar mektupAc zamanlayıcısında temizlenir (ek zamanlayıcı yok).
+const BAN_SURE = { "1s": 36e5, "12s": 12 * 36e5, "1g": 864e5, "3g": 3 * 864e5, "1h": 7 * 864e5, "1a": 30 * 864e5, "1y": 365 * 864e5, "sinirsiz": null };
+const BAN_ACIKLAMA_MIN = 10;
 exports.banla = onCallK("banla", { enforceAppCheck: false }, async (req) => {
   const me = req.auth && req.auth.uid;
   if (!me) throw new HttpsError("unauthenticated", "giris");
   if (!(await rolesOf(me)).mod) throw new HttpsError("permission-denied", "yetki");
-  const uid = String((req.data && req.data.uid) || ""), reason = String((req.data && req.data.reason) || "Kurallara aykırılık").slice(0, 80);
+  const d = req.data || {}, uid = String(d.uid || ""), reason = String(d.reason || "Kural ihlali").slice(0, 80);
+  const aciklama = String(d.aciklama || "").replace(/\s+/g, " ").trim().slice(0, 300), sure = String(d.sure || "");
   if (!/^[A-Za-z0-9]{10,40}$/.test(uid) || uid === me) throw new HttpsError("invalid-argument", "uid");
+  if (!Object.prototype.hasOwnProperty.call(BAN_SURE, sure)) throw new HttpsError("invalid-argument", "sure");
+  if (aciklama.length < BAN_ACIKLAMA_MIN) throw new HttpsError("invalid-argument", "aciklama");
   if ((await rolesOf(uid)).mod) throw new HttpsError("failed-precondition", "yonetici banlanamaz");
-  const u = await db.doc(`users/${uid}`).get();
-  await db.doc(`bans/${uid}`).set({ by: me, reason, n: u.exists ? (u.data().n || "") : "", ts: FV.serverTimestamp() });
-  try { await admin.auth().updateUser(uid, { disabled: true }); await admin.auth().revokeRefreshTokens(uid); } catch (e) { logger.warn("banla auth", { uid, err: String(e && e.message) }); }
+  const u = await db.doc(`users/${uid}`).get(), ms = BAN_SURE[sure];
+  await db.doc(`bans/${uid}`).set({ by: me, reason, aciklama, sure, until: ms ? FTS.fromMillis(Date.now() + ms) : null, n: u.exists ? (u.data().n || "") : "", ts: FV.serverTimestamp() });
+  try { await admin.auth().updateUser(uid, { disabled: !ms }); await admin.auth().revokeRefreshTokens(uid); } catch (e) { logger.warn("banla auth", { uid, err: String(e && e.message) }); }
   const toks = await db.collection(`users/${uid}/push`).get();
-  await Promise.all(toks.docs.map(d => d.ref.delete().catch(() => {})));
-  logger.info("banla", { uid, by: me, reason });
-  return { ok: true };
+  await Promise.all(toks.docs.map(x => x.ref.delete().catch(() => {})));
+  logger.info("banla", { uid, by: me, reason, sure });
+  return { ok: true, until: ms ? Date.now() + ms : null };
 });
+// süresi dolan banlar: kayıt silinir, hesap açık kalır (mektupAc her 30 dakikada çağırır)
+async function banSuresiBitenler() {
+  try {
+    const q = await db.collection("bans").where("until", "<=", FTS.now()).limit(200).get();
+    for (const d of q.docs) {
+      await d.ref.delete().catch(() => {});
+      try { await admin.auth().updateUser(d.id, { disabled: false }); } catch (e) { /* hesap silinmiş olabilir */ }
+    }
+    if (q.size) logger.info("banSuresiBitti", { n: q.size });
+  } catch (e) { logger.warn("banSuresiBitenler", String(e && e.message)); }
+}
 exports.banKaldir = onCallK("banKaldir", { enforceAppCheck: false }, async (req) => {
   const me = req.auth && req.auth.uid;
   if (!me) throw new HttpsError("unauthenticated", "giris");
@@ -1633,6 +1654,7 @@ exports.alkisVer = onCallK("alkisVer", { enforceAppCheck: false, maxInstances: 5
 // ---------------- Geleceğe mektup: açılış bildirimi (13 Aralık 2026) ----------------
 // mektupSaati/{uid_mid}: açılış zamanı gelen mektuplar için sahibine bildirim gider, takvim kaydı silinir.
 exports.mektupAc = onSchedule({ schedule: "every 30 minutes", timeZone: "Europe/Istanbul", region: "europe-west1", timeoutSeconds: 120 }, async () => {
+  await banSuresiBitenler(); // süreli banların süresi dolanlar (ayrı zamanlayıcı açmamak için burada)
   const s = await db.collection("mektupSaati").where("ac", "<=", admin.firestore.Timestamp.now()).limit(300).get();
   for (const d of s.docs) {
     const { uid } = d.data() || {};
@@ -1824,7 +1846,7 @@ exports.anonimSoru = onCallK("anonimSoru", { enforceAppCheck: false, maxInstance
   const nk = await db.doc(`nicks/${nick}`).get();
   if (!nk.exists || !nk.data().uid) throw new HttpsError("not-found", "kisi");
   const uid = nk.data().uid;
-  if (await db.doc(`bans/${uid}`).get().then(x => x.exists)) throw new HttpsError("not-found", "kisi");
+  if (await db.doc(`bans/${uid}`).get().then(banAktif)) throw new HttpsError("not-found", "kisi");
   // itiraf cevap linkinden geldiyse (i = itiraf kimliği) soru, o itirafa cevap olarak işaretlenir
   let onEk = "";
   const iid = String((req.data && req.data.i) || "");
@@ -2142,7 +2164,7 @@ exports.itirafOzet = onCallK("itirafOzet", { enforceAppCheck: false, maxInstance
   const p = await db.doc(`posts/${pid}`).get();
   if (!p.exists || p.data().anon || p.data().gizli) throw new HttpsError("not-found", "yok");
   const d = p.data(), u = await db.doc(`users/${d.uid}`).get();
-  if (!u.exists || await db.doc(`bans/${d.uid}`).get().then(x => x.exists)) throw new HttpsError("not-found", "yok");
+  if (!u.exists || await db.doc(`bans/${d.uid}`).get().then(banAktif)) throw new HttpsError("not-found", "yok");
   await say("cevapSayfa");
   return { t: String(d.t || "").slice(0, 500), cat: d.cat || "", n: u.data().n || "", s: u.data().s || "" };
 });
@@ -2174,7 +2196,7 @@ exports.kulisSaati = onSchedule({ schedule: "0 21 * * *", timeZone: "Europe/Ista
   const metin = KS_METIN[new Date().getUTCDate() % KS_METIN.length];
   for (let i = 0; i < uids.length; i += 50) {
     await Promise.all(uids.slice(i, i + 50).map(async uid => {
-      if (await db.doc(`bans/${uid}`).get().then(x => x.exists).catch(() => true)) return;
+      if (await db.doc(`bans/${uid}`).get().then(banAktif).catch(() => true)) return;
       await db.collection(`users/${uid}/notifs`).add({ type: "kulissaati", text: metin, go: null, ts: FV.serverTimestamp(), read: false }).catch(() => {});
     }));
   }

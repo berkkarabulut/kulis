@@ -163,6 +163,10 @@ await env.withSecurityRulesDisabled(async c => {
   await setDoc(doc(d, "chats/ua_ub/messages/m2"), { uid: "ub", t: "", img: "https://x/y.jpg", ts: 2 });
   await setDoc(doc(d, "users/uban"), { n: "banli", g: "Erkek" });
   await setDoc(doc(d, "bans/uban"), { by: "umod", reason: "taciz", ts: 1 });
+  // süreli banlar: biri hâlâ sürüyor, birinin süresi dolmuş, biri sınırsız (until: null)
+  await setDoc(doc(d, "bans/usure"), { by: "umod", reason: "spam", sure: "1g", until: Timestamp.fromMillis(Date.now() + 864e5), ts: 1 });
+  await setDoc(doc(d, "bans/ueski"), { by: "umod", reason: "spam", sure: "1s", until: Timestamp.fromMillis(Date.now() - 60e3), ts: 1 });
+  await setDoc(doc(d, "bans/usnr"), { by: "umod", reason: "spam", sure: "sinirsiz", until: null, ts: 1 });
 });
 const MOD = ctx("umod"), BAN = ctx("uban");
 const modDel = { t: "", mod: true, img: deleteField(), aud: deleteField(), dur: deleteField() };
@@ -187,6 +191,12 @@ await t("Banlı kişi profilleri okuyamaz", () => getDoc(doc(BAN, "users/ua")), 
 await t("Banlı kişi ayar bile yazamaz", () => setDoc(doc(BAN, "users/uban/settings/main"), { quiet: true }, { merge: true }), false);
 await t("Banlı kişi şikâyet gönderemez", () => addDoc(collection(BAN, "reports"), { by: "uban", key: "u:ua", reason: "Diğer", status: "bekliyor", ts: serverTimestamp() }), false);
 await t("Moderatör ban listesini görür", () => getDocs(collection(MOD, "bans")), true);
+await t("Süreli ban sürerken hiçbir şey okunamaz", () => getDoc(doc(ctx("usure"), "users/ua")), false);
+await t("Süreli ban sürerken ayar yazılamaz", () => setDoc(doc(ctx("usure"), "users/usure/settings/main"), { quiet: true }, { merge: true }), false);
+await t("Süresi dolan banlı kişi yeniden okuyabilir", () => getDoc(doc(ctx("ueski"), "users/ua")), true);
+await t("Süresi dolan banlı kişi yeniden yazabilir", () => setDoc(doc(ctx("ueski"), "users/ueski/settings/main"), { quiet: true }, { merge: true }), true);
+await t("Sınırsız ban (until: null) kalkmaz", () => getDoc(doc(ctx("usnr"), "users/ua")), false);
+await t("Süreli banlı kişi kendi ban kaydını (bitiş tarihini) görür", () => getDoc(doc(ctx("usure"), "bans/usure")), true);
 await t("Sıradan üye ban listesini göremez", () => getDocs(collection(A, "bans")), false);
 
 // ---- Kulis Ekibi yazışması ----

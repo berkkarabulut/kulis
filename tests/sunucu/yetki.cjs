@@ -20,8 +20,19 @@ const P="kulis-1647d"; const sorun=[]; const k=(ad,ok,not="")=>{console.log((ok?
   r=await fn("adminAppCheck",YON,{zorla:true}); k("Yönetici bot korumasını değiştirebilir",!red(r),JSON.stringify(r));
   r=await fn("adminAppCheck",YON,{}); k("Yönetici bot koruması durumunu okuyabilir",!red(r),JSON.stringify(r));
   r=await fn("adminAppCheck",SAHIP,{zorla:false}); k("Sahip bot korumasını değiştirebilir",!red(r),JSON.stringify(r));
-  r=await fn("banla",MOD,{uid:A,reason:"Spam / reklam"}); k("Moderatör sebepli ban atabilir",r.result&&r.result.ok,JSON.stringify(r));
-  const b=await db.doc(`bans/${A}`).get(); k("Ban sebebi ve banlayan kayda geçti",b.exists&&b.data().reason==="Spam / reklam"&&b.data().by===MOD,JSON.stringify(b.data()));
-  r=await fn("banla",YON,{uid:MOD,reason:"x"}); k("Ekip üyesi banlanamaz",!!(r.error),JSON.stringify(r));
+  r=await fn("banla",MOD,{uid:A,reason:"Spam / reklam",sure:"1g"}); k("Açıklamasız ban reddedilir",!!r.error&&/aciklama/.test(r.error.message),JSON.stringify(r));
+  r=await fn("banla",MOD,{uid:A,reason:"Spam / reklam",aciklama:"kısa",sure:"1g"}); k("10 karakterden kısa açıklama reddedilir",!!r.error,JSON.stringify(r));
+  r=await fn("banla",MOD,{uid:A,reason:"Spam / reklam",aciklama:"Sürekli reklam linki atıyor"}); k("Süresiz (seçilmemiş) ban reddedilir",!!r.error&&/sure/.test(r.error.message),JSON.stringify(r));
+  r=await fn("banla",MOD,{uid:A,reason:"Spam / reklam",aciklama:"Sürekli reklam linki atıyor",sure:"2g"}); k("Listede olmayan süre reddedilir",!!r.error,JSON.stringify(r));
+  r=await fn("banla",MOD,{uid:A,reason:"Spam / reklam",aciklama:"Sürekli reklam linki atıyor",sure:"3g"}); k("Moderatör sebepli 3 günlük ban atabilir",r.result&&r.result.ok,JSON.stringify(r));
+  let b=await db.doc(`bans/${A}`).get(); const ub=b.data().until&&b.data().until.toMillis();
+  k("Ban sebebi, açıklama, banlayan ve 3 gün sonrası kayda geçti",b.exists&&b.data().reason==="Spam / reklam"&&b.data().aciklama==="Sürekli reklam linki atıyor"&&b.data().by===MOD&&Math.abs(ub-(Date.now()+3*864e5))<120e3,JSON.stringify(b.data()));
+  k("Süreli banda hesap kapatılmaz (süre bitince girebilsin)",(await admin.auth().getUser(A)).disabled===false);
+  r=await fn("banla",YON,{uid:A,reason:"Taciz / tehdit",aciklama:"Tehdit mesajları, kalıcı",sure:"sinirsiz"}); k("Sınırsız ban atılır",r.result&&r.result.ok&&r.result.until===null,JSON.stringify(r));
+  b=await db.doc(`bans/${A}`).get(); k("Sınırsız banda bitiş yok ve hesap kapatılır",b.data().until===null&&(await admin.auth().getUser(A)).disabled===true,JSON.stringify(b.data()));
+  for(const s of ["1s","12s","1g","1h","1a","1y"]){r=await fn("banla",YON,{uid:A,reason:"Diğer",aciklama:"Süre denemesi için açıklama",sure:s});if(!(r.result&&r.result.ok))k("Süre "+s+" kabul edilir",false,JSON.stringify(r))}
+  k("Bütün süreler kabul edildi ve son ban 1 yıl",Math.abs((await db.doc(`bans/${A}`).get()).data().until.toMillis()-(Date.now()+365*864e5))<120e3);
+  r=await fn("banKaldir",YON,{uid:A}); k("Ban kaldırılır",r.result&&r.result.ok&&!(await db.doc(`bans/${A}`).get()).exists&&(await admin.auth().getUser(A)).disabled===false,JSON.stringify(r));
+  r=await fn("banla",YON,{uid:MOD,reason:"x",aciklama:"Ekip üyesi deneme açıklaması",sure:"1g"}); k("Ekip üyesi banlanamaz",!!(r.error),JSON.stringify(r));
   console.log(sorun.length?"SORUN: "+sorun.length:"HEPSİ TEMİZ"); process.exit(sorun.length?1:0);
 })().catch(e=>{console.error(e);process.exit(2)});
