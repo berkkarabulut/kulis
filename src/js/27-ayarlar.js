@@ -10,7 +10,8 @@ function showSettings(){
   const dm=S.dm||"herkes",nb=(R.blocks||[]).length;
   const hrs=sel=>Array.from({length:24},(_,h)=>`<option value="${h}" ${h===sel?"selected":""}>${String(h).padStart(2,"0")}:00</option>`).join("");
   const grup=(id,ic,baslik,ozet,ic2,acik)=>`<details class="ayar-grup" data-grup="${id}" ${acik?"open":""}><summary><span class="ag-ic">${ic}</span><span class="ag-t"><b>${baslik}</b><small>${ozet}</small></span><span class="chev">${IC.chev}</span></summary><div class="ag-ic2">${ic2}</div></details>`;
-  const acikGrup=R.ayarGrup||"gizlilik";
+  // açılır gruplar her açılışta kapalı gelir (bütün ekran görünsün); başka bir yerden belirli grup istenirse R.ayarAc bir kereliğine açar
+  const acikGrup=R.ayarAc||null;R.ayarAc=null;
   openSheet(`<div class="sheet-head"><h2>Ayarlar</h2></div>
     ${grup("gizlilik",IC.lock,"Gizlilik ve mesajlar",`${{herkes:"Herkes yazabilir",eslesme:"Sadece eşleştiklerin yazabilir",kimse:"Kimse yeni sohbet açamaz"}[dm]}, son görülme ${S.songor===false?"gizli":"açık"}`,`
       <div class="ak"><div class="ak-h">${AK_IC.mesaj}Mesajlar</div>
@@ -49,7 +50,7 @@ function showSettings(){
     <button class="btn wide" style="margin-top:18px" onclick="closeSheet()">Tamam</button>`);
   {const gk=$("#girisKoduAl");if(gk)gk.onclick=girisKoduGoster}
   // aynı anda tek grup açık kalsın, hangisinin açık olduğu hatırlansın
-  $("#sheet").querySelectorAll(".ayar-grup").forEach(d=>d.addEventListener("toggle",()=>{if(!d.open)return;R.ayarGrup=d.dataset.grup;$("#sheet").querySelectorAll(".ayar-grup").forEach(x=>{if(x!==d)x.open=false})}));
+  $("#sheet").querySelectorAll(".ayar-grup").forEach(d=>d.addEventListener("toggle",()=>{if(!d.open)return;$("#sheet").querySelectorAll(".ayar-grup").forEach(x=>{if(x!==d)x.open=false})}));
   const save=d=>{R.settings=Object.assign({},R.settings||{},d);KDB.saveSettings(d).catch(e=>toast("Kaydedilemedi: "+(e.code||e.message)));if("songor" in d&&typeof durumGonder==="function")durumGonder()};
   $("#sheet").querySelectorAll("[data-set]").forEach(b=>b.onclick=()=>{const on=b.getAttribute("aria-checked")!=="true";b.setAttribute("aria-checked",on);const k=b.dataset.set;
     if(k.startsWith("n.")){const nn=Object.assign({},(R.settings||{}).n||{});nn[k.slice(2)]=on;save({n:nn})}
