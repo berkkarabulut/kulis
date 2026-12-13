@@ -1518,6 +1518,47 @@ exports.hesapAc = onCallK("hesapAc", { enforceAppCheck: false, maxInstances: 3, 
   return { ok: true, n };
 });
 
+// ---------------- Sahne yolculuğu: alkış ve basamak (13 Aralık 2026) ----------------
+// Alkışı sunucu hesaplar, kimse kendi basamağını yazamaz. Günlük sınırlar var ki kimse mesaj yağdırarak öne geçmesin:
+// uğradığın her gün +10 (günde bir), itiraf +15 (günde en fazla 2), gerçek sohbet +20 (ikiniz de yazmışsınız, en az 6 mesaj),
+// itiraflarına gelen tepki +1 (bir itiraf için en fazla 30). Basamak hiç düşmez. Başkaları sadece basamağın adını görür.
+const SAHNE_BASAMAK = [0, 100, 300, 600, 1000, 1600, 2500];
+exports.sahneDurum = onCallK("sahneDurum", { enforceAppCheck: false, maxInstances: 10 }, async (req) => {
+  const uid = req.auth && req.auth.uid;
+  if (!uid) throw new HttpsError("unauthenticated", "giris");
+  const ref = db.doc(`users/${uid}/private/sahne`), bugun = trGun(Date.now());
+  const sd = await db.runTransaction(async tx => {
+    const s = await tx.get(ref), d = s.exists ? s.data() : {};
+    if (d.sonGun === bugun) return d;
+    const yeni = { gunSay: (d.gunSay || 0) + 1, sonGun: bugun, enYuksek: d.enYuksek || 0 };
+    tx.set(ref, yeni, { merge: true });
+    return { ...d, ...yeni };
+  });
+  const [posts, anon, chats] = await Promise.all([
+    db.collection("posts").where("uid", "==", uid).limit(500).get(),
+    db.collection(`users/${uid}/anon`).limit(300).get(),
+    db.collection("chats").where("members", "array-contains", uid).limit(500).get()
+  ]);
+  const hepsi = posts.docs.map(d => d.data());
+  if (!anon.empty) { const aps = await db.getAll(...anon.docs.map(a => db.doc(`posts/${a.id}`))); aps.forEach(p => { if (p.exists) hepsi.push(p.data()); }); }
+  const gunItiraf = {};let itiraf = 0, tepki = 0;
+  hepsi.forEach(v => {
+    const g = v.ts && v.ts.toMillis ? trGun(v.ts.toMillis()) : "x";
+    gunItiraf[g] = (gunItiraf[g] || 0) + 1;
+    const r = v.r || {}; tepki += Math.min(30, Object.values(r).reduce((a, b) => a + (typeof b === "number" && b > 0 ? b : 0), 0));
+  });
+  Object.values(gunItiraf).forEach(n => { itiraf += Math.min(2, n); });
+  let sohbet = 0;
+  chats.docs.forEach(d => { const c = d.data(); if (c.status === "open" && (c.n || 0) >= 6) sohbet++; });
+  const alkis = (sd.gunSay || 1) * 10 + itiraf * 15 + sohbet * 20 + tepki;
+  let b = 0; SAHNE_BASAMAK.forEach((t, i) => { if (alkis >= t) b = i; });
+  b = Math.max(b, sd.enYuksek || 0);// basamak düşmez
+  if (b !== (sd.enYuksek || 0)) await ref.set({ enYuksek: b }, { merge: true });
+  const u = await db.doc(`users/${uid}`).get();
+  if (u.exists && (u.data().sahne == null || u.data().sahne !== b)) await db.doc(`users/${uid}`).set({ sahne: b }, { merge: true });
+  return { alkis, b, sonraki: SAHNE_BASAMAK[b + 1] || null, parca: { gun: sd.gunSay || 1, itiraf, sohbet, tepki } };
+});
+
 // ---------------- Kulis Ekibi mesajı ----------------
 // Ekipten (yönetici/moderatör) kullanıcıya mesaj gelince telefonuna bildirim gönder
 exports.ekipMesaji = onDocumentCreated("ekip/{uid}/m/{mid}", async (event) => {

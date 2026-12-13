@@ -37,7 +37,8 @@
     "35-askiya-al.css",
     "36-akis-ust.css",
     "37-ipucu-baloncuk.css",
-    "38-niyet-yas.css"
+    "38-niyet-yas.css",
+    "39-sahne.css"
   ],
   "js": [
     "01-giris.js",
@@ -140,7 +141,8 @@
     "98-askiya-al.js",
     "99-akis-ust.js",
     "a1-ipucu-baloncuk.js",
-    "a2-niyet-yas.js"
+    "a2-niyet-yas.js",
+    "a3-sahne.js"
   ],
   "gec": {
     "admin": [
