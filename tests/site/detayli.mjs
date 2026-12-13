@@ -175,7 +175,7 @@ for (const cihaz of CIHAZLAR) {
     // Ayarlar sunucu modunda çalışır; burada sunucu bağlantısı taklit edilerek ekran denenir
     await adim(page, cihaz, "Ayarlar: kimler bana yazabilir", async () => {
       await page.evaluate(() => { window.__kayit = []; window.KDB = { saveSettings: d => { window.__kayit.push(d); return Promise.resolve() }, userPub: async () => null, unblock: () => Promise.resolve() };
-        R.settings = {}; R.blocks = [allPosts().find(p => p.u !== "me" && !p.anon).u]; showSettings() });
+        R.settings = {}; R.blocks = [allPosts().find(p => p.u !== "me" && !p.anon).u]; showSettings(); const g = document.querySelector('.ayar-grup[data-grup="gizlilik"]'); if (g) g.open = true });
       await page.click('[data-dm-set="eslesme"]');
     }, () => (window.__kayit.some(d => d.dm === "eslesme") && document.querySelector('[data-dm-set="eslesme"]').getAttribute("aria-checked") === "true" && /Eşleş/.test(document.querySelector("#dmAc").textContent)) || "ayar kaydedilmedi");
     await adim(page, cihaz, "Ayarlar: yazıyor ve okundu düğmeleri", async () => { await page.click('[data-set="yaziyor"]'); await page.click('[data-set="okundu"]') },
