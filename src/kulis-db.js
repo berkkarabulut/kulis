@@ -376,6 +376,10 @@ const KDB = {
   async isOwner() { try { const s = await getDoc(doc(db, "config", "admins")); KDB.owners = s.exists() ? (s.data().uids || []) : []; return KDB.owners.includes(KDB.uid); } catch (e) { return false; } },
   async isAdmin() { if (await KDB.isOwner()) return true; try { const s = await getDoc(doc(db, "config", "mods")); return s.exists() && (s.data().uids || []).includes(KDB.uid); } catch (e) { return false; } },
   block(uid) { return setDoc(doc(db, "users", KDB.uid, "blocks", uid), { ts: serverTimestamp() }); },
+  // hesabımı askıya al / aç (sunucu yapar) ve askıdakiler listesi
+  async hesapAskiya() { return (await callFn("hesapAskiya", {})).data; },
+  async hesapAc() { return (await callFn("hesapAc", {})).data; },
+  listenAskida(cb) { stop("askida"); unsubs.askida = onSnapshot(collection(db, "askida"), s => cb(s.docs.map(d => d.id)), e => cb([])); },
   listenBlocks(cb) { stop("blocks"); unsubs.blocks = onSnapshot(collection(db, "users", KDB.uid, "blocks"), s => cb(s.docs.map(d => d.id)), e => console.warn("blocks", e)); },
   // yönetici: toplu bildirim (duyuru) gönder, geçmişini oku
   async duyuru(metin, hedef, uid, kanal, konu) { return (await callFn("duyuruGonder", { metin, hedef, uid, kanal: kanal || "bildirim", konu: konu || "" })).data; },

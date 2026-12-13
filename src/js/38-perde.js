@@ -79,7 +79,7 @@ function remoteStartListeners(){
   if(KDB.listenMyAnon)KDB.listenMyAnon(ids=>{R.myAnon=new Set(ids);
     // anonim itirafı olan: eski beğenileri günde bir kez sunucuya taratır (beğenenler listesine düşer, karşılıklıysa eşleşir)
     try{const g="kulis_abt_"+KDB.uid,bugun=new Date().toDateString();if(ids.length&&KDB.anonBegenTara&&localStorage.getItem(g)!==bugun){localStorage.setItem(g,bugun);KDB.anonBegenTara().then(r=>{if(r&&r.eslesti)toast(r.eslesti>1?`${r.eslesti} yeni eşleşmen var 💞`:"Yeni bir eşleşmen var 💞")}).catch(e=>{try{localStorage.removeItem(g)}catch(x){}console.warn("anonBegenTara",e&&e.code)})}}catch(e){}if(R.posts&&R.posts.length){R.mapped=R.posts.map(mapPost);state.myPosts=R.mapped.filter(p=>p.u==="me");rerender()}});
-  KDB.listenPosts(list=>{R.posts=list;const mapped=list.map(mapPost);state.myPosts=mapped.filter(p=>p.u==="me");R.mapped=mapped;refreshStats();
+  KDB.listenPosts(list=>{R.postsHam=list;list=list.filter(p=>!askidaMi(p));R.posts=list;const mapped=list.map(mapPost);state.myPosts=mapped.filter(p=>p.u==="me");R.mapped=mapped;refreshStats();
     if(!$("#scrim").classList.contains("open")||!R.cmPid)rerender();tepkilerimiYukle(list.map(p=>p.id))});
   if(KDB.listenIncoming)KDB.listenIncoming(list=>{const d=list.sort((a,b)=>b.ts-a.ts)[0];if(d)showIncoming(d)});
   if(KDB.listenSettings)KDB.listenSettings(st=>{R.settings=st;R.settingsOk=true});
@@ -208,6 +208,7 @@ async function remoteAfterAuth(user,provider){
     remoteLoading(false);const g=document.createElement("div");g.className="cf-scrim";
     g.innerHTML=`<div class="cf"><h2>Bağlanamadık</h2><p class="muted" style="font-size:14px;margin:6px 0 14px">${exists===true?"Hesabın duruyor ama tarayıcın Kulis'in sunucuyla konuşmasını engelliyor. Reklam ya da takip engelleyicinde kulistr.com'a izin verip tekrar dene.":"Hesabına ulaşırken bir sorun oldu. İnternetini kontrol edip tekrar dene."}</p><p class="hint" style="margin:0 0 12px">Hata: ${esc(String(lastErr&&(lastErr.code||lastErr.message)||"bilinmiyor"))}</p><button class="btn wide" id="rtY">Tekrar dene</button></div>`;
     document.body.appendChild(g);g.querySelector("#rtY").onclick=()=>location.reload();return}
+  if(pub&&pub.askida){remoteLoading(false);askiAcEkrani();return}
   if(pub){const priv=await KDB.getPrivate().catch(()=>null);remoteEnterApp(pub,priv);return}
   remoteLoading(false);
   const pend=LS("kulis_ob",null);

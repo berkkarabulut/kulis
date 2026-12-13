@@ -72,7 +72,7 @@ function vBen(){
    ${mine.length?mine.map(p=>`<div class="mini"><q data-open="${p.id}" style="cursor:pointer">“${esc(p.t)}”</q><div class="on">${p.cat==="soru"?"Günün sorusu, ":""}${p.cm.length} yorum, ${reactTotal(p)} tepki${isBoosted(p)?", öne çıkarıldı":""}<button class="mini-sh" data-share="${p.id}">${IC.share}Hikâyede paylaş</button></div></div>`).join(""):bosHTML(IC.edit,"","Henüz itirafın yok. İlk itirafını yazınca burada durur, kimlerin tepki verdiğini de buradan görürsün.",'<button class="btn bos-b" id="bosItiraf">İlk itirafını yaz</button>')}
    ${isStandalone()?"":`<button class="btn line wide" id="instPro" style="margin-top:22px">${PHONE_DL}Ana ekrana ekle</button>`}
    <div class="lg-links"><a href="kurallar.html" data-legal="kurallar">Topluluk kuralları</a><a href="kosullar.html" data-legal="kosullar">Kullanım koşulları</a><a href="gizlilik.html" data-legal="kvkk">KVKK ve gizlilik</a>${GA_ID?'<a href="#" id="ckPref">Çerez tercihleri</a>':""}</div>
-   <button class="btn line wide" id="outBtn" style="margin-top:22px;color:var(--nar);border-color:rgba(var(--nar-rgb),.35)">${LOGOUT}Çıkış yap</button>${REMOTE?`${pushState()==="acik"?`<button class="dice" data-push="off" style="margin:14px auto 0;display:flex">Telefon bildirimlerini kapat</button>`:""}<button class="dice" id="delAcc" style="margin:14px auto 0;display:flex">Hesabımı sil</button>`:""}</div>`;
+   <button class="btn line wide" id="outBtn" style="margin-top:22px;color:var(--nar);border-color:rgba(var(--nar-rgb),.35)">${LOGOUT}Çıkış yap</button>${REMOTE?`${pushState()==="acik"?`<button class="dice" data-push="off" style="margin:14px auto 0;display:flex">Telefon bildirimlerini kapat</button>`:""}<button class="dice" id="askiBtn" style="margin:14px auto 0;display:flex">Hesabımı askıya al</button><button class="dice" id="delAcc" style="margin:14px auto 0;display:flex">Hesabımı sil</button>`:""}</div>`;
   const pcd=$("#perdeCard");if(pcd)pcd.onclick=()=>showEditProfile("perde");
   const pn=$("#pNote");if(pn)pn.onclick=()=>premiumGate("Fotoğrafın görünsün","Yüklediğin fotoğraf ve kapak Premium üyelerde herkese görünür.",()=>vBen());
   $("#camBtn").onclick=()=>showEditProfile("photo");$("#covBtn").onclick=()=>showEditProfile("banner");
@@ -80,6 +80,7 @@ function vBen(){
   $("#outTop").onclick=$("#outBtn").onclick=confirmLogout;
   const sb=$("#setBtn");if(sb)sb.onclick=showSettings;
   if($("#delAcc"))$("#delAcc").onclick=confirmDeleteAccount;
+  if($("#askiBtn"))$("#askiBtn").onclick=()=>askiyaAlOnay();
   const ip=$("#instPro");if(ip)ip.onclick=installApp;
   const ck=$("#ckPref");if(ck)ck.onclick=e=>{e.preventDefault();showConsent(true)};
   const gp=$("#goPrem");if(gp)gp.onclick=()=>showPremium("profil");

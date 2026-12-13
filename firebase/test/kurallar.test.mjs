@@ -691,6 +691,25 @@ await t("Profil düzenleme hâlâ çalışır", () => updateDoc(doc(A, "users/ua
 }
 
 
+// ---- Hesabımı askıya al ----
+{
+  const AA = ctx("uaa"), AS = ctx("uas");
+  await env.withSecurityRulesDisabled(async c => {
+    const d = c.firestore();
+    await setDoc(doc(d, "users/uaa"), { n: "testaa", g: "Erkek" });
+    await setDoc(doc(d, "users/uas"), { n: "testas", g: "Kadın", askida: true });
+    await setDoc(doc(d, "askida/uas"), { ts: 1 });
+    await setDoc(doc(d, "chats/uaa_uas"), { members: ["uaa", "uas"], status: "open", reqBy: "uaa" });
+  });
+  await t("Askıdaki listesi giriş yapmış herkese açık", () => getDoc(doc(AA, "askida/uas")), true);
+  await t("Kimse askıdaki listesine kendi yazamaz", () => setDoc(doc(AA, "askida/uaa"), { ts: 1 }), false);
+  await t("Kimse kendini askıdan kendi çıkaramaz (askida/ silinemez)", () => deleteDoc(doc(AS, "askida/uas")), false);
+  await t("Profilde askida alanı istemciden yazılamaz", () => updateDoc(doc(AA, "users/uaa"), { askida: true }), false);
+  await t("Askıdaki kişiye mesaj atılamaz", () => addDoc(collection(AA, "chats/uaa_uas/messages"), { uid: "uaa", t: "selam", ts: serverTimestamp() }), false);
+  await t("Askıdaki kişiye mesaj isteği açılamaz", () => setDoc(doc(C, "chats/uas_uc"), { members: ["uas", "uc"], reqBy: "uc", status: "wait", from: "x", last: "selam", lastBy: "uc", lastAt: 1 }), false);
+}
+
+
 await env.cleanup();
 console.log(fail ? `\n${fail} senaryo TUTMADI, yükleme durduruldu.` : "\nTüm senaryolar tamam.");
 process.exit(fail ? 1 : 0);

@@ -1429,6 +1429,53 @@ exports.banKaldir = onCallK("banKaldir", { enforceAppCheck: false }, async (req)
   return { ok: true };
 });
 
+// ---------------- Hesabımı askıya al (13 Aralık 2026) ----------------
+// Kişi hesabını silmeden geçici olarak kapatır: profili, itirafları (anonimler dahil) ve yorumları başkalarına görünmez,
+// Keşfet ve Eşleş'te çıkmaz, kimse ona yeni mesaj atamaz. Hiçbir şey silinmez. Tekrar giriş yapıp "Hesabımı aç" deyince her şey geri gelir.
+// İşaretler: users/{uid}.askida (profil), askida/{uid} (herkesin dinlediği küçük liste), posts/{pid}.askida ve anonim yorumlarda comments/{cid}.askida.
+async function askiIsaretle(uid, deger) {
+  const isaret = deger ? true : FV.delete();
+  const refs = [];
+  // adıyla yazdıkları (uid görünür) istemcide askida/ listesinden süzülür; anonimler sadece bu işaretle gizlenebilir
+  const [ps, an, acm] = await Promise.all([
+    db.collection("posts").where("uid", "==", uid).get(),
+    db.collection(`users/${uid}/anon`).get(),
+    db.collection(`users/${uid}/anonCm`).get().catch(() => ({ docs: [] }))
+  ]);
+  ps.docs.forEach(d => refs.push(d.ref));
+  an.docs.forEach(d => refs.push(db.doc(`posts/${d.id}`)));
+  acm.docs.forEach(d => { const x = d.data() || {}; if (x.pid) refs.push(db.doc(`posts/${x.pid}/comments/${d.id}`)); });
+  for (let i = 0; i < refs.length; i += 400) {
+    const b = db.batch();
+    refs.slice(i, i + 400).forEach(r => b.set(r, { askida: isaret }, { merge: true }));
+    await b.commit().catch(async () => { for (const r of refs.slice(i, i + 400)) await r.set({ askida: isaret }, { merge: true }).catch(() => {}); });
+  }
+  return refs.length;
+}
+exports.hesapAskiya = onCallK("hesapAskiya", { enforceAppCheck: false, maxInstances: 3, timeoutSeconds: 120 }, async (req) => {
+  const me = req.auth && req.auth.uid;
+  if (!me) throw new HttpsError("unauthenticated", "giris");
+  const u = await db.doc(`users/${me}`).get();
+  if (!u.exists) throw new HttpsError("failed-precondition", "profil");
+  await db.doc(`users/${me}`).set({ askida: true, askidaTs: FV.serverTimestamp() }, { merge: true });
+  await db.doc(`askida/${me}`).set({ ts: FV.serverTimestamp() });
+  const n = await askiIsaretle(me, true);
+  // telefon bildirimleri askıdayken gitmesin
+  const toks = await db.collection(`users/${me}/push`).get();
+  await Promise.all(toks.docs.map(d => d.ref.delete().catch(() => {})));
+  logger.info("hesapAskiya", { uid: me, n });
+  return { ok: true, n };
+});
+exports.hesapAc = onCallK("hesapAc", { enforceAppCheck: false, maxInstances: 3, timeoutSeconds: 120 }, async (req) => {
+  const me = req.auth && req.auth.uid;
+  if (!me) throw new HttpsError("unauthenticated", "giris");
+  await db.doc(`users/${me}`).set({ askida: FV.delete(), askidaTs: FV.delete() }, { merge: true });
+  await db.doc(`askida/${me}`).delete();
+  const n = await askiIsaretle(me, false);
+  logger.info("hesapAc", { uid: me, n });
+  return { ok: true, n };
+});
+
 // ---------------- Kulis Ekibi mesajı ----------------
 // Ekipten (yönetici/moderatör) kullanıcıya mesaj gelince telefonuna bildirim gönder
 exports.ekipMesaji = onDocumentCreated("ekip/{uid}/m/{mid}", async (event) => {
