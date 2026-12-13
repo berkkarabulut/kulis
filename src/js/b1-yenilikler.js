@@ -66,8 +66,10 @@ function showYenilikler(zorla){
 // yeni kayıt olan bu sürümün tanıtımını görmesin
 if(typeof ilkBasla==="function"){const ib=ilkBasla;ilkBasla=function(){ynkIsaretle();return ib.apply(this,arguments)}}
 // açılışta: üye girişi tamamlandıktan, ekran oturduktan sonra; başka bir pencere ya da kayıt ekranı açıksa bekle
+// otomatik test tarayıcılarında (navigator.webdriver) kendiliğinden açılmaz, yoksa testlerin tıklamalarını örter
+const ynkOtoTest=()=>{try{return !!navigator.webdriver&&localStorage.getItem("kulis_ynk_test")!=="1"}catch(e){return false}};
 {let deneme=0;const t=setInterval(()=>{deneme++;
-  if(ynkGordu()||deneme>60){clearInterval(t);return}
+  if(ynkGordu()||ynkOtoTest()||deneme>60){clearInterval(t);return}
   const uye=state.me&&!(typeof MSF!=="undefined"&&MSF.on)&&(!REMOTE||(typeof KDB!=="undefined"&&KDB&&KDB.uid));
   const mesgul=!$("#onb")||!$("#onb").hidden||$("#scrim").classList.contains("open")||$("#adm.open")||$("#chat.open")||document.querySelector(".cf-scrim");
   if(uye&&!mesgul&&deneme>=2){clearInterval(t);showYenilikler()}
