@@ -119,9 +119,9 @@ for (const [cad, cihaz] of [CIHAZLAR[0], CIHAZLAR[2]]) {
   await p.evaluate(() => { closeSheet(); state.tab = "ben"; render(); scrollTo(0, 0) });
   const h0 = p._hata.length;
   // emülatörde sitenin gorevDurum çağrısı kapalı (kulis-db EMU0): sunucu cevabı kurucu-gorev.cjs'de test edildi; burada kart ve ekran çiziliyor mu
-  const ok = await bekle(p, () => !!document.querySelector("#gvKart"), 20000);
-  kaydet(on + "Üyenin Profilim'deki Kurucu görevleri kartı duruyor", ok, await p.evaluate(() => (document.querySelector("#gvKart") || {}).textContent || "kart yok"));
-  await p.click("#gvKart");
+  const ok = await bekle(p, () => !!document.querySelector("#pfGv,#gvKart"), 20000);
+  kaydet(on + "Üyenin Profilim'deki Kurucu görevleri kartı duruyor", ok, await p.evaluate(() => (document.querySelector("#pfGv,#gvKart") || {}).textContent || "kart yok"));
+  await p.click(await p.$("#pfGv") ? "#pfGv" : "#gvKart");
   kaydet(on + "Görev ekranı açılıyor, 6 görev listeleniyor", await bekle(p, () => document.querySelectorAll("#gvIc .gv-g").length === 6, 15000));
   await foto(p, cad + "-4-uye-gorev-ekrani");
   kaydet(on + "Görev kartı/ekranı yeni JS hatası çıkarmıyor (üye)", p._hata.length === h0, p._hata.slice(h0).join(" | "));

@@ -41,10 +41,10 @@ function pfDuzen(){
     ${!isStandalone()?`<button type="button" class="pf-anaekran" id="pfAna"><span>${pfIc("tel",22)}</span><span><b>Kulis'i ana ekranına ekle</b><small>Uygulama gibi tek dokunuşla açılır, bildirimler daha iyi çalışır</small></span>${pfIc("sag",16)}</button>`:""}
     <div class="pf-baslik"><h3>Sahnen</h3><small>Sadece sen görürsün</small></div>
     <div class="pf-izgara">
-      <div class="pf-sahne">${typeof sahneKartHTML==="function"?sahneKartHTML():""}</div>
+      ${REMOTE&&typeof sahneKartHTML==="function"?`<div class="pf-sahne">${sahneKartHTML()}</div>`:""}
       ${kutu("pfBeg","kalp","Seni beğenenler",beg?`${beg} kişi itirafını beğendi`:"Henüz yok, itiraf yazdıkça gelir",beg||"","nar")}
       ${REMOTE?kutu("pfMk","zarf","Geleceğe mektup",mkYeni?`${mkYeni} mektubun açıldı`:mkKap?`${mkKap} mühürlü mektup`:"Gelecekteki sana bir mektup bırak",mkYeni?"Yeni":""):""}
-      ${REMOTE?kutu("pfGv","gorev","Kurucu görevleri",gvN==null?"Görevlerine bak":gvN>=6?"Hepsi tamam, Premium hakkın hazır":`${gvN}/6 tamam`,gvN!=null&&gvN<6?`${gvN}/6`:"","yesil"):""}
+      ${REMOTE&&R.acilis?kutu("pfGv","gorev","Kurucu görevleri",gvN==null?"Görevlerine bak":gvN>=6?"Hepsi tamam, Premium hakkın hazır":`${gvN}/6 tamam`,gvN!=null&&gvN<6?`${gvN}/6`:"","yesil"):""}
       ${REMOTE?kutu("pfSoru","soru","Anonim sorular",soruN?`${soruN} cevapsız soru`:"Linkini paylaş, sorsunlar",soruN||""):""}
     </div>
     <div class="pf-baslik"><h3>İtiraflarım</h3><span class="pf-sec"><button type="button" aria-pressed="true" id="pfBenim">Benim ${mine.length}</button><button type="button" aria-pressed="false" id="pfKay">Kaydettiklerim</button></span></div>
@@ -70,6 +70,7 @@ function pfDuzen(){
   const hp=q("#pfHepsi");if(hp)hp.onclick=pfHepsi;
   const il=q("#pfIlk");if(il)il.onclick=()=>showConfess();
   q("#pfKay").onclick=()=>showSaved();
+  if(REMOTE&&R.acilis&&!R.gorev&&typeof gorevGetir==="function"&&!PF.gvIstendi){PF.gvIstendi=1;gorevGetir()}
   if(REMOTE&&typeof mkYukle==="function"&&R.mektup===null)mkYukle().then(()=>{if(state.tab==="ben")render()});
 }
 function pfHepsi(){
