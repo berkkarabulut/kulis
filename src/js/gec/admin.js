@@ -1011,13 +1011,17 @@ function admUstHTML(g,sayi,sahip){
     return `<button class="adm-geri" data-admgit="daha">${IC.back||"‹"} Daha fazla</button>${l.length>1?cip(l.map(([k,n])=>[k,n])):""}`}
   return g.alt.length>1?cip(g.alt):`<div class="adm-alt-bos"></div>`;
 }
-const admFark=(a,b)=>{if(b==null)return "";if(!b)return a?`<i class="ym-up">▲ yeni</i>`:`<i class="ym-eq">dün de 0</i>`;const d=Math.round((a-b)*100/b);return d?`<i class="${d>0?"ym-up":"ym-dn"}">${d>0?"▲":"▼"} %${Math.abs(d)} dünden</i>`:`<i class="ym-eq">dünle aynı</i>`};
+const admFark=(a,b)=>{if(b==null)return "";if(!b)return a?`<i class="ym-up">▲ yeni</i>`:`<i class="ym-eq">dün bu saatte 0</i>`;const d=Math.round((a-b)*100/b);return d?`<i class="${d>0?"ym-up":"ym-dn"}">${d>0?"▲":"▼"} %${Math.abs(d)} dün bu saatten</i>`:`<i class="ym-eq">dün bu saatle aynı</i>`};
 function anaHTML(c){
   const istY=()=>{if(!R.ist&&!R.istYuk&&R.admin&&window.KDB&&KDB.istatistik){R.istYuk=true;KDB.istatistik(400).then(l=>{R.etkDurum=(l||[]).find(x=>x.gun==="etk_durum")||null;R.ist=(l||[]).filter(x=>/^\d{4}-\d\d-\d\d$/.test(x.gun));R.istYuk=false;if($("#adm.open")&&ADM.tab==="ana")openAdminRemote()}).catch(()=>{R.istYuk=false;R.ist=[]})}};istY();
   if(R.admin&&!R.dgBek&&!R.dgYuk&&window.KDB&&KDB.dogrulamaBekleyen){R.dgYuk=true;KDB.dogrulamaBekleyen().then(l=>{R.dgBek=l;R.dgYuk=false;if($("#adm.open")&&ADM.tab==="ana")openAdminRemote()}).catch(()=>{R.dgYuk=false;R.dgBek=[]})}
   const now=Date.now(),bugunK=istGunKey(now),dunK=istGunKey(now-864e5),bg=(R.ist||[]).find(x=>x.gun===bugunK)||{},dn=(R.ist||[]).find(x=>x.gun===dunK)||{};
   const v=(x,a)=>(+x["e_"+a]||0)+(+x["g_"+a]||0),uyeK=x=>Object.keys(x).filter(k=>k.startsWith("uye_k_")).reduce((a,k)=>a+(+x[k]||0),0);
-  const d0=dayStart(),dunU=c.all.filter(u=>u.created>=d0-864e5&&u.created<d0).length;
+  const d0=dayStart(),dunU=c.all.filter(u=>u.created>=d0-864e5&&u.created<now-864e5).length;
+  // dün bu saate kadar: saatlik döküm (sa) varsa geçmiş saatler tam, içinde bulunulan saat dakikaya göre oranlanır; döküm yoksa kıyas gösterilmez
+  const trS=new Date(now+3*36e5),sS=trS.getUTCHours(),dkO=trS.getUTCMinutes()/60;
+  const dunSaat=(alanlar)=>{const sa=dn.sa;if(!sa)return null;let t=0;alanlar.forEach(a=>{const m=sa[a]||{};for(let h=0;h<sS;h++)t+=+m[String(h).padStart(2,"0")]||0;t+=(+m[String(sS).padStart(2,"0")]||0)*dkO});return Math.round(t)};
+  const uyeAlan=x=>Object.keys(x||{}).filter(k=>k.startsWith("uye_k_"));
   const sik=c.openReps.length,msj=(R.ekipList||[]).filter(x=>x.staffUnread&&!/rozet/i.test(x.last||"")).length,roz=R.admin?((R.dgBek||[]).length+c.rozetIst.length):0;
   const bek=[[sik,"şikâyet","sikayet"],[msj,"mesaj","destek"],[astroBekleyen().length,"astrolog sorusu","astro"],[roz,"rozet",(R.dgBek||[]).length?"dogru":"destek"]].filter(x=>x[0]);
   const kart=(ad,deger,f)=>`<div class="ym-k"><small>${ad}</small><b>${deger}</b>${f||""}</div>`;
@@ -1037,9 +1041,9 @@ function anaHTML(c){
       ${kart("Yeni üye",c.newToday.length,admFark(c.newToday.length,dunU))}
       ${kart("Şu an sitede",c.online.length,"")}
       ${kart("Bugün giren",c.activeToday.length,"")}
-      ${kart("Reklamdan üye",R.ist?uyeK(bg):"…",R.ist?admFark(uyeK(bg),uyeK(dn)):"")}
-      ${kart("Eşleşme",R.ist?v(bg,"esles"):"…",R.ist?admFark(v(bg,"esles"),v(dn,"esles")):"")}
-      ${kart("Mesajlaşan",R.ist?v(bg,"mk"):"…",R.ist?admFark(v(bg,"mk"),v(dn,"mk")):"")}</div>
+      ${kart("Reklamdan üye",R.ist?uyeK(bg):"…",R.ist?admFark(uyeK(bg),dunSaat(uyeAlan(dn.sa))):"")}
+      ${kart("Eşleşme",R.ist?v(bg,"esles"):"…",R.ist?admFark(v(bg,"esles"),dunSaat(["esles"])):"")}
+      ${kart("Mesajlaşan",R.ist?v(bg,"mk"):"…",R.ist?admFark(v(bg,"mk"),dunSaat(["mk"])):"")}</div>
     <h3 class="ym-h">Son 7 gün · yeni üye</h3>
     <div class="ym-kart ym-graf"><div class="ym-bars">${gun7.map(g=>`<div title="${g.u} yeni üye"><i class="u" style="height:${Math.max(g.u?6:2,g.u*100/en)}%"></i></div>`).join("")}</div>
       <div class="ym-bl">${gun7.map((g,i)=>`<span>${i===6?"Bugün":new Date(g.t).toLocaleDateString("tr-TR",{weekday:"short"})}</span>`).join("")}</div></div>

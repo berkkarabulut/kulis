@@ -1120,7 +1120,10 @@ exports.senYokken = onSchedule({ schedule: "40 19 * * *", timeZone: "Europe/Ista
 let VITRIN = { at: 0, list: [] };
 // günlük sayaç (kişisel bilgi yok, sadece sayı): istatistik/YYYY-AA-GG
 const gunId = () => new Date(Date.now() + 3 * 36e5).toISOString().slice(0, 10); // Türkiye günü
-const say = (alan) => db.doc(`istatistik/${gunId()}`).set({ [alan]: FV.increment(1) }, { merge: true }).catch(() => {});
+// saatlik dökümü de tutulur (sa.<alan>.<SS>): panel "dün bu saate göre" kıyas yapsın
+const saatOf = t => new Date(t + 3 * 36e5).toISOString().slice(11, 13); // Türkiye saati "00"-"23"
+const saatInc = (alanlar, t) => { const o = {}; alanlar.forEach(a => { o[a] = { [saatOf(t)]: FV.increment(1) }; }); return o; };
+const say = (alan) => db.doc(`istatistik/${gunId()}`).set({ [alan]: FV.increment(1), sa: saatInc([alan], Date.now()) }, { merge: true }).catch(() => {});
 // tekil kişi: cihazın rastgele kimliği (kişisel bilgi değil) o gün o adımda ilk kez görülüyorsa "<alan>_t" bir artar
 const sayTekil = async (alan, cid) => {
   if (typeof cid !== "string" || !/^[a-z0-9]{8,32}$/.test(cid)) return;
@@ -1148,11 +1151,12 @@ async function etkSay(alanlar, t, tekilUid) {
     if (!b || !t || t < b) return; // geçmiş sayımına girdi (ya da henüz başlamadı)
     const g = gunOf(t), inc = {};
     alanlar.forEach(a => { inc["e_" + a] = FV.increment(1); });
+    inc.sa = saatInc(alanlar, t);
     await db.doc(`istatistik/${g}`).set(inc, { merge: true });
     if (tekilUid) {
       try {
         await db.doc(`istatistik/${g}/tekil/mk_${ozet("mk:" + tekilUid).slice(0, 24)}`).create({ ts: t });
-        await db.doc(`istatistik/${g}`).set({ e_mk: FV.increment(1) }, { merge: true });
+        await db.doc(`istatistik/${g}`).set({ e_mk: FV.increment(1), sa: saatInc(["mk"], t) }, { merge: true });
       } catch (e) { /* bugün zaten sayıldı */ }
     }
   } catch (e) { logger.warn("etkSay", String(e && e.message)); }
