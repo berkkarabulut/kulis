@@ -14,7 +14,7 @@ function ziyaretBirak(k){
 const ziyaretSon7=()=>ZIYARET.filter(z=>Date.now()-z.ts<7*864e5);
 async function showZiyaretciler(){
   if(REMOTE&&!izAcik()){
-    openSheet(`<div class="sheet-head"><h2>Profiline bakanlar</h2></div><p class="muted">Profillere iz bırakmayı kapattığın için kimin baktığını göremezsin. Açmak için Ayarlar, Gizlilik ve mesajlar bölümüne bak.</p><button class="btn line wide" id="zAy" style="margin-top:14px">Ayarlara git</button>`);
+    openSheet(`<div class="sheet-head"><h2>Profiline bakanlar</h2></div><p class="muted">Profillere iz bırakmayı kapattığın için kimin baktığını göremezsin. Açmak için Ayarlar > Gizlilik ve mesajlar'a bak.</p><button class="btn line wide" id="zAy" style="margin-top:14px">Ayarlara git</button>`);
     $("#zAy").onclick=()=>{closeSheet();showSettings()};return}
   const son=ziyaretSon7(),n=son.length;
   if(!state.premium){

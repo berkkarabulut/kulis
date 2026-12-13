@@ -8,7 +8,7 @@ const ILK_GUN=14;
 const ILK_ADIM=[
   ["tepki","Bir itirafa tepki ver","Aşağıdaki itiraflardan birine “Ben de” de ya da sarıl.","ilkTepki"],
   ["itiraf","İlk itirafını yaz","Takma adınla ya da tamamen anonim. Aklına bir şey gelmezse günün sorusunu cevapla.","ilkItiraf"],
-  ["esles","Keşfet'te birini beğen","İtirafı sana dokunanı sağa kaydır. Karşılıklı beğenirseniz sohbet açılır.","ilkBegeni"]];
+  ["esles","Keşfet'te birini beğen","Sana dokunan itirafı sağa kaydır. Karşılıklı beğenirseniz sohbet açılır.","ilkBegeni"]];
 const ilkAnahtar=()=>"kulis_ilk_"+(REMOTE?(R.uid||window.KDB&&window.KDB.uid||""):"demo");
 function ilkOku(){try{return JSON.parse(localStorage.getItem(ilkAnahtar())||"null")}catch(e){return null}}
 function ilkYaz(v){try{localStorage.setItem(ilkAnahtar(),JSON.stringify(v))}catch(e){}}

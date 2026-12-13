@@ -119,7 +119,7 @@ if(REMOTE){
       if(dm==="herkes")return sd0(k,fromId);
       openSheet(`<h2>${n} şu an mesaj almıyor</h2><p class="muted" style="margin:8px 0 16px">${dm==="kimse"
         ?`${n}, ayarlarından yeni mesajları kapatmış. Açık sohbetler dışında kimse ona yazamıyor.`
-        :`${n} sadece Eşleş'te karşılıklı beğendiği kişilerden mesaj alıyor. Keşfet'te onu beğen; o da seni beğenirse sohbetiniz kendiliğinden açılır.`}</p>
+        :`${n} sadece Eşleş'te karşılıklı beğendiği kişilerden mesaj alıyor. Keşfet'te onu beğen, o da seni beğenirse sohbetiniz kendiliğinden açılır.`}</p>
         ${dm==="eslesme"?`<button class="btn wide" id="dmEs">Keşfet'e git</button>`:""}<button class="btn line wide" style="margin-top:8px" onclick="closeSheet()">Tamam</button>`);
       const b=$("#dmEs");if(b)b.onclick=()=>{closeSheet();closeChat();state.tab="kesfet";sw.mode="eslesme";render();scrollTo(0,0)};
     });

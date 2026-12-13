@@ -97,7 +97,7 @@ function cevapLinki(p){return `https://kulistr.com/?soru=${encodeURIComponent(st
   const p=allPosts().find(x=>x.id===id);if(!REMOTE||!p||p.u!=="me"||p.anon||!state.me||String(p.id).startsWith("tmp"))return;
   const kutu=$("#sheet .sh-prev");if(!kutu||$("#cvLink"))return;
   const w=document.createElement("div");w.className="cv-link";w.id="cvLink";
-  w.innerHTML=`<b>🔗 Anonim cevap linki</b><small>Hikâyene bağlantı çıkartmasıyla ekle; gelenler bu itirafına anonim cevap yazar, sana "Anonim sorular"a düşer.</small><button class="btn line sm" id="cvKp">Linki kopyala</button>`;
+  w.innerHTML=`<b>🔗 Anonim cevap linki</b><small>Hikâyene bağlantı çıkartmasıyla ekle. Gelenler bu itirafına anonim cevap yazar, cevaplar "Anonim sorular"a düşer.</small><button class="btn line sm" id="cvKp">Linki kopyala</button>`;
   const alt=$("#sheet .sh-prev ~ div")||kutu;alt.after(w);
   $("#cvKp").onclick=async()=>{track("cevap_link_kopya");const l=cevapLinki(p);try{await navigator.clipboard.writeText(l);toast("Cevap linkin kopyalandı")}catch(e){toast(l)}}}}
 

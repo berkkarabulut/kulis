@@ -11,7 +11,7 @@ function buzOneriler(c){
   }
   return [z?`Bir ${z} ile ilk kez konuşuyorum, söylenenler doğru mu? 😄`:"Selam! Bugün nasıl geçiyor?",
     "Bugün Kulis'te okuduğun en ilginç itiraf neydi?",
-    "Hiç itiraf etmediğin bir şey olsa, ilk ne aklına gelir?"];
+    "Kimseye itiraf etmediğin bir şey var mı? Aklına ilk ne geliyor?"];
 }
 function buzKirici(){
   const c=state.chats[openIdx];if(!c||c.status!=="open")return;

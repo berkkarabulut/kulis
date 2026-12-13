@@ -30,16 +30,16 @@ const BS_EV=["kendinle, imajınla ve yeni başlangıçlarınla","para, kazanç v
 const BS_YIL={
   koc:["Satürn yıl boyunca senin burcunda. 2027 bir sınav yılı ama sonunda daha sağlam bir sen var.","Acele etme, ama durma da."],
   boga:["Gökyüzü 2027'de senden yavaşlamanı değil, köklenmeni istiyor.","Bırakmadığın şey seni de tutar."],
-  ikizler:["Uranüs burcunda; hayatının bir köşesi beklenmedik biçimde yenileniyor.","Fikrini değiştirmek zayıflık değil."],
+  ikizler:["Uranüs burcunda. Hayatının bir köşesi beklenmedik biçimde yenileniyor.","Fikrini değiştirmek zayıflık değil."],
   yengec:["2027 sana güvenli limanını yeniden kurmayı öğretiyor.","Her kapıyı açık tutmak zorunda değilsin."],
-  aslan:["Yılın ilk yarısı sahne hâlâ senin; Jüpiter burcundan çıkmadan ışığını iyi kullan.","Alkış güzel, ama kendi sesin daha güzel."],
-  basak:["Temmuz sonunda Jüpiter burcuna geliyor; 12 yılda bir gelen büyüme dönemin başlıyor.","Mükemmel olmasın, başlasın."],
-  terazi:["Satürn ilişkiler alanında; 2027 kimin gerçekten yanında olduğunu netleştiriyor.","Hayır demek de bir denge."],
-  akrep:["Yılın ilk yarısı kariyer, ikinci yarısı arkadaşlar; sahnen genişliyor.","Herkese değil, doğru kişiye açıl."],
+  aslan:["Yılın ilk yarısında sahne hâlâ senin. Jüpiter burcundan çıkmadan ışığını iyi kullan.","Alkış güzel, ama kendi sesin daha güzel."],
+  basak:["Temmuz sonunda Jüpiter burcuna geliyor. 12 yılda bir gelen büyüme dönemin başlıyor.","Mükemmel olmasın, başlasın."],
+  terazi:["Satürn ilişkiler alanında. 2027 kimin gerçekten yanında olduğunu netleştiriyor.","Hayır demek de bir denge."],
+  akrep:["Yılın ilk yarısı kariyer, ikinci yarısı arkadaşlar. Sahnen genişliyor.","Herkese değil, doğru kişiye açıl."],
   yay:["Yıl seni uzaklara, yeni öğrenmelere ve yeni bir bakış açısına çağırıyor.","Yolda olmak da bir varış."],
-  oglak:["Satürn ev ve aile alanında; 2027 temeli yeniden atma yılı.","Yük taşımak zorunda olduğunu sandığın şeyleri bir kere tart."],
-  kova:["Jüpiter yılın yarısında ilişkiler alanında; yeni bir ortaklık kapıda olabilir.","Yakın olmak, kendinden vazgeçmek değil."],
-  balik:["Neptün ve Satürn para alanında; 2027 hayallerini somut bir bütçeye bağlıyor.","Rüyanın da bir planı olur."]};
+  oglak:["Satürn ev ve aile alanında. 2027 temeli yeniden atma yılı.","Yük taşımak zorunda olduğunu sandığın şeyleri bir kere tart."],
+  kova:["Jüpiter yılın yarısında ilişkiler alanında. Yeni bir ortaklık kapıda olabilir.","Yakın olmak, kendinden vazgeçmek değil."],
+  balik:["Neptün ve Satürn para alanında. 2027 hayallerini somut bir bütçeye bağlıyor.","Rüyanın da bir planı olur."]};
 const bsEv=(gezegenIdx,i)=>((gezegenIdx-i+12)%12);// 0 tabanlı ev numarası (bütün burç evleri)
 function bsYilHTML(sign){
   const z=Z[sign],i=z.i,[giris,cumle]=BS_YIL[sign];

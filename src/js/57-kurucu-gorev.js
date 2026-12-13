@@ -4,7 +4,7 @@
    Profilim'de ilerleme kartı, dokununca yeşil tiklerle ilerleyen görev ekranı. */
 R.gorev=null;
 const GOREV_LISTE=[
-  {k:"profil",t:"Profilini tamamla",d:"Profil görseli ve kapak seç, hakkında kısmına kısa bir cümle yaz. Hazır görseller de olur, kendi fotoğrafın da.",b:"Profili düzenle"},
+  {k:"profil",t:"Profilini tamamla",d:"Profil görseli ve kapak seç, hakkında kısmına kısa bir cümle yaz. Hazır görsel de seçebilirsin, kendi fotoğrafını da.",b:"Profili düzenle"},
   {k:"anaEkran",t:"Kulis'i ana ekranına ekle",d:"Ana ekrana ekle, sonra Kulis'i bir kez oradan aç. Uygulama gibi tam ekran açılır.",b:"Ana ekrana ekle"},
   {k:"bildirim",t:"Bildirimleri aç",d:"Biri sana yazınca ya da itirafına tepki gelince haberin olsun.",b:"Bildirimleri aç"},
   {k:"itiraf",t:"3 gün üst üste itiraf yaz",d:"Art arda üç gün, her gün en az bir itiraf. Anonim itiraflar da sayılır.",b:"İtiraf et"},

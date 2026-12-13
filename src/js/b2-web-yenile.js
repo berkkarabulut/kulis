@@ -5,7 +5,7 @@
 const WY_IC='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg>';
 function wyYenile(zorla){
   try{if(!zorla&&typeof oyMesgul==="function"&&oyMesgul()){
-    openSheet(`<h2>Sayfa yenilensin mi?</h2><p class="muted" style="margin:8px 0 16px">Yazmakta olduğun bir şey var. Yenilersen yazdığın silinir.</p><div style="display:grid;gap:8px"><button class="btn wide" id="wyY">Yine de yenile</button><button class="btn line wide" id="wyN">Vazgeç</button></div>`);
+    openSheet(`<h2>Sayfa yenilensin mi?</h2><p class="muted" style="margin:8px 0 16px">Yazdığın bir şey var. Yenilersen yazdığın silinir.</p><div style="display:grid;gap:8px"><button class="btn wide" id="wyY">Yine de yenile</button><button class="btn line wide" id="wyN">Vazgeç</button></div>`);
     $("#wyN").onclick=closeSheet;$("#wyY").onclick=()=>{closeSheet();wyYenile(true)};return}}catch(e){}
   const b=$("#topYenile");if(b){b.classList.add("donuyor");b.disabled=true}
   try{track("web_yenile")}catch(e){}

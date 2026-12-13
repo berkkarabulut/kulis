@@ -21,7 +21,7 @@ async function urunAl(sku,btn){
     let ok=false;try{const r=await KDB.verifyProduct(sku,token);ok=true;KREDI=Object.assign({},KREDI,r.kredi||{})}catch(e){}
     await resp.complete(ok?"success":"fail");
     if(ok){track("urun",{sku});closeSheet();toast("Paket hesabına eklendi")}
-    else toast("Ödeme alındı ama doğrulanamadı. Biraz sonra uygulamayı yeniden aç; düzelmezse bize yaz.");
+    else toast("Ödeme alındı ama doğrulanamadı. Biraz sonra uygulamayı yeniden aç, düzelmezse bize yaz.");
   }catch(e){if(e&&e.name!=="AbortError")toast("Ödeme tamamlanamadı")}
   finally{if(btn)btn.disabled=false}
 }
@@ -52,7 +52,7 @@ async function oneCikarAkisi(p){
 async function superBegenAkisi(){
   const c=swipePool()[0];if(!c||!REMOTE)return;
   if(!(premiumHakVar("sonSuper")||krediSay("superBegeni")>0)){track("super_magaza");
-    krediMagaza("superBegeni","Süper beğeni",state.premium?"Bugünkü ücretsiz süper beğenini kullandın.":"Normal beğeniyi karşı taraf sadece Premium ile görür. Süper beğeniyi herkes, özel bir bildirimle hemen görür.");return}
+    krediMagaza("superBegeni","Süper beğeni",state.premium?"Bugünkü ücretsiz süper beğenini kullandın.":"Normal beğenini karşı taraf ancak Premium'la görebilir. Süper beğeni ise ona hemen özel bir bildirimle gider.");return}
   const u=U[c.u];decide(c,true);
   try{const r=await KDB.superBegen(c.u,c.id);track("super_begen");toast(r.cid?`${u?u.n:""} ile eşleştin!`:`${u?u.n:"O"} süper beğenini görecek ⭐`)}
   catch(e){const k=String(e&&e.code||"").replace("functions/","");if(k==="failed-precondition")krediMagaza("superBegeni","Süper beğeni","Süper beğeni hakkın kalmadı.");else toast("Süper beğeni gönderilemedi")}

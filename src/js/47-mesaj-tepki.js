@@ -7,7 +7,7 @@ let CEVAP=null;// {id,t,u}
 const SECIM=new Set();let SECMOD=false;// toplu silme: seçili kendi mesajların
 const SIL_SURE=10*60e3;// mesaj gönderildikten sonra en fazla 10 dakika içinde silinebilir (kural da aynı)
 const silinebilir=m=>m&&m.me&&!m.sil&&!m.mod&&m.id&&(!m.ts||Date.now()-m.ts<SIL_SURE-15e3);
-const SIL_SURE_YAZI="Mesajlar sadece gönderildikten sonraki 10 dakika içinde silinebilir";
+const SIL_SURE_YAZI="Mesajı ancak gönderdikten sonraki 10 dakika içinde silebilirsin";
 const SOHBET_SILIYORUM=new Set();
 function cevapAl(){const r=CEVAP;CEVAP=null;const b=$("#cvBar");if(b)b.remove();return r}
 function cevapAd(uid){const c=state.chats[openIdx];if(!REMOTE)return uid==="me"?"Sen":(c&&U[c.u]?U[c.u].n:"");return uid===R.uid?"Sen":(c&&U[c.u]?U[c.u].n:"")}

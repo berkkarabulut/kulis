@@ -12,8 +12,8 @@ const TAROT=[
  ["Âşıklar","VI","Bir seçim var ve kalbinle aklın aynı yere bakmalı.","Bağ güçleniyor, açık ol.","Değerlerine uyan teklifi seç.","Gerçekten neyi seçmek istiyorsun?"],
  ["Savaş Arabası","VII","Odaklanırsan hiçbir şey seni durduramaz.","İlk adımı atan sen ol.","Hedefe kilitlen, dağılma.","Seni geride tutan tek şey ne?"],
  ["Güç","VIII","Gerçek güç yumuşak olandır.","Sabırla sevmek bugün kazandırır.","Sakin kal, üstünlük sende.","Hangi öfkeni şefkate çevirebilirsin?"],
- ["Ermiş","IX","Biraz geri çekilmek seni kaybettirmez, buldurur.","Yalnız kalmak istemen normal.","Derin düşün, sonra karar ver.","Kalabalıkta neyi duyamıyorsun?"],
- ["Kader Çarkı","X","Çark dönüyor, sıra sana geliyor.","Tesadüf gibi görünen bir karşılaşma olabilir.","Değişime direnme, binin.","Hangi döngüyü kırmanın zamanı geldi?"],
+ ["Ermiş","IX","Biraz geri çekilmekle bir şey kaybetmezsin, aksine kendini bulursun.","Yalnız kalmak istemen normal.","Derin düşün, sonra karar ver.","Kalabalıkta neyi duyamıyorsun?"],
+ ["Kader Çarkı","X","Çark dönüyor, sıra sana geliyor.","Tesadüf gibi görünen bir karşılaşma olabilir.","Değişime direnme, akışına bırak.","Hangi döngüyü kırmanın zamanı geldi?"],
  ["Adalet","XI","Ne ekersen onu biçersin, bugün dürüst ol.","Dengeli bir ilişki eşit emek ister.","Sözleşmeleri, sözleri dikkatle oku.","Kime karşı tam dürüst değilsin?"],
  ["Asılan Adam","XII","Bakış açını değiştir, her şey değişsin.","Beklemek bazen en güzel cevaptır.","Durmak geri gitmek değil.","Neye ters taraftan bakmayı denemedin?"],
  ["Ölüm","XIII","Bir kapı kapanıyor ki yenisi açılsın.","Bitmesi gereken bir şeyi uzatma.","Eskiyi bırak, yer aç.","Neyi bırakmaktan korkuyorsun?"],
@@ -35,14 +35,14 @@ const OKUL=[["Burç nedir?","Doğduğun anda Güneş'in gökyüzünde önünden 
  ["Element ve tempo","12 burç dört elemente ayrılır: Ateş (coşku), Toprak (sağlamlık), Hava (fikir) ve Su (duygu). Ayrıca üç tempo vardır: Öncü burçlar başlatır, Sabit burçlar sürdürür, Değişken burçlar uyum sağlar."],
  ["Yükselen burç","Doğduğun anda doğu ufkunda yükselen burçtur. Doğum saati gerektirir. İnsanların sende ilk gördüğü tavrı, dışarıya taktığın maskeyi anlatır."],
  ["Ay burcu","Doğduğunda Ay'ın bulunduğu burç. Duygularını, neyle rahatladığını, sevildiğini nasıl hissettiğini gösterir. Ay hızlı hareket ettiği için yaklaşık iki buçuk günde bir burç değiştirir."],
- ["Evler","Doğum haritası 12 eve bölünür; her ev hayatın bir alanıdır: 1. ev sen, 2. ev para, 7. ev ilişkiler, 10. ev kariyer gibi. Bir gezegen hangi evden geçiyorsa o alan hareketlenir."],
- ["Gezegenler","Güneş kimliğin, Ay duyguların, Merkür zihnin, Venüs sevgin, Mars enerjin, Jüpiter şansın, Satürn sınavların. Uranüs, Neptün ve Plüton yavaş gezegenlerdir; bütün bir kuşağı etkilerler."],
+ ["Evler","Doğum haritası 12 eve bölünür. Her ev hayatın bir alanıdır: 1. ev sen, 2. ev para, 7. ev ilişkiler, 10. ev kariyer gibi. Bir gezegen hangi evden geçiyorsa o alan hareketlenir."],
+ ["Gezegenler","Güneş kimliğin, Ay duyguların, Merkür zihnin, Venüs sevgin, Mars enerjin, Jüpiter şansın, Satürn sınavların. Uranüs, Neptün ve Plüton yavaş gezegenlerdir, bütün bir kuşağı etkilerler."],
  ["Retro ne demek?","Bir gezegen Dünya'dan bakınca geri gidiyormuş gibi göründüğünde retro olur. Gerçekte geri gitmez, ama astrolojide o gezegenin konularının yeniden gözden geçirildiği bir dönem sayılır. En bilineni Merkür retrosudur."],
  ["Tutulmalar","Güneş, Ay ve Dünya aynı hizaya gelince tutulma olur. Yılda birkaç kez yaşanır ve astrolojide hızlanan değişimlerin, ani kapanış ve açılışların işareti sayılır."],
  ["Ay evreleri","Yeni ay başlangıç, ilk dördün harekete geçiş, dolunay doruk ve farkındalık, son dördün bırakma zamanı olarak görülür. Ay döngüsü yaklaşık 29,5 gün sürer."],
  ["Uyum nasıl hesaplanır?","Kulis'teki uyum, iki burcun elementine, temposuna ve gökyüzünde aralarındaki açıya bakar. Aynı element ya da birbirini tamamlayan elementler yüksek çıkar. Gerçek uyum için iki kişinin bütün haritasına bakmak gerekir."],
  ["Gezegen saatleri","Eski bir gelenekte günün her saati bir gezegene ayrılır. Gün doğumundan batımına kadar olan süre 12'ye bölünür, gece de öyle. Her saatin gezegeni o saatte hangi işin daha kolay olacağını anlatır."],
- ["Numeroloji","Doğum tarihindeki rakamlar toplanıp tek haneye indirilir; çıkan sayıya yaşam yolu sayısı denir. 11, 22 ve 33 indirgenmez, usta sayı kabul edilir."]];
+ ["Numeroloji","Doğum tarihindeki rakamlar toplanıp tek haneye indirilir. Çıkan sayıya yaşam yolu sayısı denir. 11, 22 ve 33 indirgenmez, usta sayı kabul edilir."]];
 const gkGun=()=>Math.floor((Date.now()+3*36e5)/864e5);
 function gkKart(n){const k=(R.uid||"misafir")+":"+gkGun()+":"+n;return TAROT[hsh(k)%TAROT.length]}
 function gkSeri(){let s=LS("kulis_gk_seri",{g:0,n:0});const g=gkGun();if(s.g===g)return s.n;s={g,n:s.g===g-1?s.n+1:1};LSset("kulis_gk_seri",s);return s.n}

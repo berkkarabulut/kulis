@@ -14,7 +14,7 @@ function ynkSayfalar(){
   const l=[
     {k:"astro",u:"Yepyeni",b:"Kulis Astroloğu",t:"Derdini anlat, astroloğumuz burcuna ve doğum haritana bakıp sana özel yorum yazsın. Sorunu da cevabı da sadece sen görürsün.",d:"Astroloğa sor",git:()=>{if(typeof showAstro==="function")showAstro()}},
     {k:"fm",u:"Canlı",b:"Kulis FM ve canlı sohbet",t:"Akış'ın üstündeki KULİS FM'e dokun, müzik çalsın. Dinlerken Kulis'te gezebilir, dinleyenlerle canlı sohbet edebilirsin.",d:"Kulis FM'i aç",git:()=>{if(typeof fmCal==="function"&&!FM.caliyor)fmCal();if(typeof fmCanliPencere==="function")fmCanliPencere()},kosul:()=>typeof R!=="undefined"&&!!R.fm},
-    {k:"harita",u:"Yeni",b:"Burç haritan",t:"Doğum saatini ve ilini ekle; yükselen burcun ve Ay burcun çıksın, astrolog yorumların daha net olsun. Profilinde görünmez.",d:"Haritamı tamamla",git:()=>{if(typeof showAstro==="function")showAstro()}},
+    {k:"harita",u:"Yeni",b:"Burç haritan",t:"Doğum saatini ve ilini ekle, yükselen burcun ve Ay burcun çıksın. Astroloğun yorumları da daha net olur. Profilinde görünmez.",d:"Haritamı tamamla",git:()=>{if(typeof showAstro==="function")showAstro()}},
     {k:"soru",u:"Değişti",b:"Günün sorusu 21:00'de",t:"Günün sorusu artık gece yarısı değil, her akşam Kulis Saati başlarken yenileniyor. Akşam gel, ilk cevaplayan sen ol.",d:"Bugünün sorusunu gör",git:()=>{state.tab="akis";render();scrollTo(0,0);try{const q=todayQ();showConfess({q:q.t})}catch(e){}}}
   ];
   return l.filter(x=>!x.kosul||x.kosul()).slice(0,4);

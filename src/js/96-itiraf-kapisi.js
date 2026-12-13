@@ -58,7 +58,7 @@ document.addEventListener("keydown",e=>{if(state.tab!=="kesfet"||(e.key!=="Arrow
 // Keşfet kartının üstüne kilit notu
 {const v0=vEsles;vEsles=function(){const r=v0.apply(this,arguments);try{
   const d=$("#deck");if(d&&$("#swTop")&&itirafKapisiKapali()){d.classList.add("itk-kilit");
-    d.insertAdjacentHTML("beforeend",`<button class="itk-ort" type="button" aria-label="Kaydırmak için önce bir itiraf yaz">${IC.lock}<b>Kaydırmak için önce bir itiraf yaz</b><small>Kartları görebilirsin; beğenmek ve eşleşmek için önce sen yaz</small></button>`);
+    d.insertAdjacentHTML("beforeend",`<button class="itk-ort" type="button" aria-label="Kaydırmak için önce bir itiraf yaz">${IC.lock}<b>Kaydırmak için önce bir itiraf yaz</b><small>Kartları görebilirsin ama beğenmek ve eşleşmek için önce sen bir itiraf yaz</small></button>`);
     const nd=$("#swNudge");if(nd)nd.remove();}
 }catch(x){}return r}}
 // itiraf paylaşılınca kapı hemen açılır

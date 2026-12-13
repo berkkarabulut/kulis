@@ -34,7 +34,7 @@ function showConfess(opt={}){
         await new Promise(r=>setTimeout(r,1500));
         gonder().then(basari).catch(e2=>{g.disabled=false;
           try{reportError(`itiraf reddedildi: ${e2&&e2.code} uzunluk=${v.length} kat=${cat} son=${son?Math.round((Date.now()-son)/60e3)+"dk":"yok"} yazar=${JSON.stringify(authorSnap())}`,"itiraf")}catch(x){}
-          toast("İtirafın gönderilemedi. İçinde engellenen bir ifade olabilir; birkaç kelimesini değiştirip tekrar dene.")})});return}
+          toast("İtirafın gönderilemedi. İçinde engellenen bir kelime olabilir, birkaçını değiştirip tekrar dene.")})});return}
     const p={id:"m"+Date.now(),u:"me",cat,t:v,ago:"Şimdi",r:{bende:0,saril:0,yok:0},cm:[],today:true,day:dayKey(),ts:Date.now()};
     state.myPosts.unshift(p);closeSheet();
     state.tab="akis";state.cat="hepsi";state.sort="yeni";render();scrollTo(0,0);toast("İtirafın akışta paylaşıldı");track("itiraf_yazildi",{kategori:cat});

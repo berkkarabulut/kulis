@@ -36,7 +36,7 @@ function soruSayfasi(){
       $("#soruBir").onclick=()=>{el.remove();soruSayfasi()};
     }catch(e){
       const k=e&&(e.code||"").replace("functions/","");
-      w.textContent=k==="not-found"?"Bu takma adla bir üye bulunamadı.":k==="failed-precondition"?"Bu kişi anonim soruları kapatmış.":k==="resource-exhausted"?"Çok sık soru gönderdin, biraz sonra tekrar dene.":k==="permission-denied"?"Bu soruda izin verilmeyen bir kelime var.":k==="invalid-argument"?"Soruda bağlantı olamaz, en az 3 harf olmalı.":"Gönderilemedi, bağlantını kontrol edip tekrar dene.";
+      w.textContent=k==="not-found"?"Bu takma adla bir üye bulunamadı.":k==="failed-precondition"?"Bu kişi anonim soruları kapatmış.":k==="resource-exhausted"?"Çok sık soru gönderdin, biraz sonra tekrar dene.":k==="permission-denied"?"Bu soruda izin verilmeyen bir kelime var.":k==="invalid-argument"?"Soruda link olamaz, soru en az 3 harf olmalı.":"Gönderilemedi, bağlantını kontrol edip tekrar dene.";
       w.hidden=false;go.disabled=false;go.textContent="Anonim gönder"}
   };
   setTimeout(()=>t.focus(),300);

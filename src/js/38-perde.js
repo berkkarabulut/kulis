@@ -170,7 +170,7 @@ function remoteSyncMe(){
   R.syncedMe=JSON.stringify(cur);
   if(Object.keys(f).length)KDB.updateProfile(f,old.n).catch(e=>{
     // takma ad sınırı (15 günde 2) ya da alınmış ad: adı eski haline döndür
-    if(f.n&&e&&e.code==="permission-denied"){state.me.n=old.n;const sm=JSON.parse(R.syncedMe);sm.n=old.n;R.syncedMe=JSON.stringify(sm);render();toast("Takma ad değiştirilemedi: ya alınmış ya da 15 günde 2 değişiklik hakkını doldurdun.");return}
+    if(f.n&&e&&e.code==="permission-denied"){state.me.n=old.n;const sm=JSON.parse(R.syncedMe);sm.n=old.n;R.syncedMe=JSON.stringify(sm);render();toast("Takma ad değiştirilemedi. Ya bu ad alınmış ya da 15 günde 2 değişiklik hakkını doldurdun.");return}
     toast("Profil kaydedilemedi: "+(e.code||e.message))});
 }
 function remoteLoading(on){
@@ -252,7 +252,7 @@ function tarayiciyaGec(neden){
   setTimeout(()=>{if(document.visibilityState==="visible"&&!document.querySelector(".wv-yardim"))showWebviewHelp()},1600);
 }
 function showWebviewHelp(){
-  const menu=IS_IPHONE?"sağ üstteki <b>•••</b> düğmesine":"sağ üstteki <b>⋮</b> düğmesine";
+  const menu=IS_IPHONE?"sağ üstteki <b>•••</b> simgesine":"sağ üstteki <b>⋮</b> simgesine";
   const secim=IS_IPHONE?(WV_APP==="Instagram"?"<b>Harici tarayıcıda aç</b>":"<b>Tarayıcıda aç</b> ya da <b>Safari'de aç</b>"):"<b>Tarayıcıda aç</b> ya da <b>Chrome'da aç</b>";
   const g=document.createElement("div");g.className="cf-scrim wv-yardim";g.setAttribute("role","dialog");g.setAttribute("aria-modal","true");
   g.innerHTML=`<div class="cf"><h2>Tarayıcıda devam et</h2><p class="muted" style="font-size:14px;margin:6px 0 12px">Kulis şu an ${esc(WV_APP)}'ın kendi penceresinde açık. Google bu pencerelerde girişe izin vermiyor. En kolayı: <b>e-postana gelen kodla burada hemen gir.</b></p>
@@ -303,10 +303,10 @@ async function turnPushOff(){await KDB.disablePush().catch(()=>{});LSset("kulis_
 document.addEventListener("click",e=>{const b=e.target.closest("[data-push]");if(!b)return;const a=b.dataset.push;
   if(a==="on")turnPushOn(b);else if(a==="off")turnPushOff();else if(a==="x"){LSset("kulis_push_x",Date.now()+7*864e5);b.closest(".push-card").remove()}});
 async function showInviteRemote(){
-  const url="https://kulistr.com/?ref="+KDB.uid+"&utm_source=davet",text="Kulis'te takma adla itiraf ediliyor, burç uyumuna göre eşleşiliyor. Bu linkle gelirsen 1 hafta Premium hediye: "+url;
+  const url="https://kulistr.com/?ref="+KDB.uid+"&utm_source=davet",text="Kulis'te takma adla itiraf edip burcuna uyan insanlarla eşleşiyorsun. Bu linkle gelirsen 1 hafta Premium hediye: "+url;
   track("davet");
   const draw=c=>{const n=c.count||0,ak=c.aktif||0,kh=c.kazanilanHafta||0,bh=Math.round((c.bankaGun||0)/7);openSheet(`<h2>Arkadaşını davet et</h2>
-    <p class="muted" style="font-size:14px;margin:6px 0 14px">Senin linkinle katılan arkadaşın <b>hemen 1 hafta Premium</b> kazanır. Arkadaşın Kulis'e <b>2 farklı gün</b> girince sen de <b>1 hafta Premium</b> kazanırsın (ayda en fazla 4 ödül).${R.acilis?" Açılış döneminde her şey zaten açık; kazanılan haftalar birikir, Premium satışı başlayınca hesaba eklenir.":""}</p>
+    <p class="muted" style="font-size:14px;margin:6px 0 14px">Senin linkinle katılan arkadaşın <b>hemen 1 hafta Premium</b> kazanır. Arkadaşın Kulis'e <b>2 farklı gün</b> girince sen de <b>1 hafta Premium</b> kazanırsın (ayda en fazla 4 ödül).${R.acilis?" Açılış döneminde her şey zaten ücretsiz. Kazandığın haftalar birikir, Premium satışı başlayınca hesabına eklenir.":""}</p>
     <div class="adm-stats" style="grid-template-columns:1fr 1fr 1fr;margin-bottom:14px"><div><b>${n}</b><small>Seninle katılan</small></div><div><b>${ak}</b><small>Aktif olan</small></div><div><b>${kh}</b><small>Kazandığın hafta</small></div></div>
     ${bh?`<p class="hint" style="margin:-6px 0 12px">Biriken: <b>${bh} hafta</b> Premium, satış başlayınca hesabında.</p>`:""}
     <div class="box" style="padding:10px 12px;font-size:13.5px;overflow-wrap:anywhere">${esc(url)}</div>
@@ -369,7 +369,7 @@ function remoteInit(){
       catch(e){try{history.replaceState(null,"",location.pathname)}catch(x){}remoteLoading(false);
         const c=e&&e.code||"",yanlis=c==="auth/invalid-email";
         const tekrar=await kutu(yanlis?"E-posta uyuşmadı":"Bu bağlantı artık çalışmıyor",
-          yanlis?"Yazdığın adres, bağlantının gönderildiği adresle aynı değil. Yeni bir bağlantı isteyip tekrar dene.":`Giriş bağlantıları tek kullanımlık ve kısa süreli. Hotmail/Outlook bazen bağlantıyı güvenlik taraması için önceden açtığından, sen basınca kullanılmış görünebilir. ${mail?`<b>${esc(mail)}</b> adresine yenisini gönderelim, en son gelen maile bas.`:"Yeni bir bağlantı iste."}`,
+          yanlis?"Yazdığın adres, bağlantının gönderildiği adresle aynı değil. Yeni bir bağlantı isteyip tekrar dene.":`Giriş bağlantıları tek kullanımlık ve kısa süreli. Hotmail/Outlook bağlantıyı güvenlik için bazen önceden açıyor, bu yüzden sen basınca kullanılmış görünebilir. ${mail?`<b>${esc(mail)}</b> adresine yenisini gönderelim, en son gelen maile bas.`:"Yeni bir bağlantı iste."}`,
           mail&&!yanlis?"Yeni bağlantı gönder":"Girişe dön",false,mail&&!yanlis?"Vazgeç":null);
         if(tekrar&&mail&&!yanlis){try{await KDB.sendLink(mail);toast("Yeni giriş bağlantısı gönderildi. Mailine bak (Gereksiz klasörüne de).")}catch(x){toast("Gönderilemedi: "+(x.code||x.message))}}
         remoteLoading(true)}

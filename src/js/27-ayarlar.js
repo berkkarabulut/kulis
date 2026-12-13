@@ -21,8 +21,8 @@ function showSettings(){
       ${swHTML("yaziyor",S.yaziyor!==false,"Yazarken karşı taraf görsün","Kapatırsan \"yazıyor…\" göstergesi karşıya gitmez")}
       ${swHTML("okundu",S.okundu!==false,"Okundu bilgisi gönder","Kapatırsan mesajını okuduğunu karşı taraf göremez")}</div>
       <div class="ak"><div class="ak-h">${AK_IC.goz}Görünürlük</div>
-      ${swHTML("songor",S.songor!==false,"Son görülmemi göster","Kapatırsan kimse ne zaman çevrimiçi olduğunu göremez; sen de başkalarınınkini göremezsin")}
-      ${swHTML("iz",S.iz!==false,"Profillere iz bırak","Kapatırsan baktığın profillere iz bırakmazsın; sen de kimin baktığını göremezsin")}</div>
+      ${swHTML("songor",S.songor!==false,"Son görülmemi göster","Kapatırsan kimse ne zaman çevrimiçi olduğunu göremez, sen de başkalarınınkini göremezsin")}
+      ${swHTML("iz",S.iz!==false,"Profillere iz bırak","Kapatırsan baktığın profillere iz bırakmazsın, sen de kimin baktığını göremezsin")}</div>
       <div class="ak"><div class="ak-h">${AK_IC.soru}Anonim soru</div>
       ${swHTML("soru",S.soru!==false,"Anonim soru linkim açık","Kapatırsan linkinden sana soru gönderilemez")}</div>
       <div class="ak"><div class="ak-h">${AK_IC.kalkan}Güvenlik</div>
@@ -38,14 +38,14 @@ function showSettings(){
       ${swHTML("onizlemeGizle",S.onizlemeGizle===true,"Bildirimde mesaj içeriğini gizle","Açarsan telefon bildiriminde mesajın kendisi değil sadece “sana mesaj gönderdi” yazar. Kilit ekranında başkası görmesin istiyorsan aç.")}
       <h3 class="ayar-h">E-posta</h3>
       ${swHTML("mail",S.mail!==false,"E-posta bildirimleri","Yeni mesaj, eşleşme, beğeni ya da yorum gelince mailine kısaca haber veririz. O an Kulis'teysen göndermeyiz. Mailde kimin yazdığı ve ne yazdığı yer almaz.")}
-      ${swHTML("mailHaber",S.mailHaber!==false,"Kulis Saati daveti","O gün henüz girmediysen akşam 20:30'da, 21:00'deki Kulis Saati'ni hatırlatan kısa bir mail.")}
+      ${swHTML("mailHaber",S.mailHaber!==false,"Kulis Saati daveti","O gün Kulis'e girmediysen akşam 20:30'da, 21:00'deki Kulis Saati'ni hatırlatan kısa bir mail gelir.")}
       <h3 class="ayar-h">Sessiz saatler</h3>
       ${swHTML("quiet",!!S.quiet,"Sessiz saatleri aç","Bu saatlerde telefonuna bildirim gelmez, uygulama içinde yine görünür")}
       <div class="set-q" ${S.quiet?"":"hidden"}><label>Başlangıç<select id="qF">${hrs(qf)}</select></label><label>Bitiş<select id="qT">${hrs(qt)}</select></label></div>`,acikGrup==="bildirim")}
     ${grup("premium",AY_IC.tac,"Premium",state.premUntil?`${new Date(state.premUntil).toLocaleDateString("tr-TR")} tarihine kadar açık`:R.acilis?"Açılış dönemi, ücretsiz":"Abonelik ve iptal",`
-      ${R.acilis&&!state.premUntil?`<div class="set-row"><span><b>Açılış dönemi: her şey ücretsiz</b><small>Mesaj, arama ve eşleşmede sınır yok. Android ve iPhone uygulamaları çıkınca Premium başlayacak; açılışta katılanlara Kurucu üye rozeti, kurucu görevlerini bitirene 1 ay Premium hediye.</small></span></div>`:""}
+      ${R.acilis&&!state.premUntil?`<div class="set-row"><span><b>Açılış dönemi: her şey ücretsiz</b><small>Mesaj, arama ve eşleşmede sınır yok. Android ve iPhone uygulamaları çıkınca Premium başlayacak. Açılışta katılanlara Kurucu üye rozeti, kurucu görevlerini bitirenlere de 1 ay Premium hediye.</small></span></div>`:""}
       ${!R.acilis&&!state.premUntil&&!IN_APP?(IS_CAP?`<div class="set-row"><span><b>Premium çok yakında</b><small>Açılış döneminde her şey ücretsiz. Premium paketleri yakında burada açılacak.</small></span></div>`:`<div class="set-row"><span><b>Premium uygulamalarla geliyor</b><small>Android ve iPhone uygulamaları çok yakında mağazalarda. Premium'u oradan alabileceksin.</small></span></div>`):""}
-      ${state.premUntil||(IN_APP&&!R.acilis)?`<a class="set-row" href="${ABONE_URL}" target="_blank" rel="noopener"><span><b>Aboneliğimi yönet / iptal et</b><small>Google Play'den, istediğin zaman. İptal edersen dönem sonuna kadar premium kalır.</small></span></a>`:""}`,acikGrup==="premium")}
+      ${state.premUntil||(IN_APP&&!R.acilis)?`<a class="set-row" href="${ABONE_URL}" target="_blank" rel="noopener"><span><b>Aboneliğimi yönet / iptal et</b><small>Google Play'den istediğin zaman iptal edebilirsin. İptal edersen Premium dönem sonuna kadar sürer.</small></span></a>`:""}`,acikGrup==="premium")}
     ${REMOTE?`<button class="set-row" id="girisKoduAl" style="margin-top:14px"><span><b>Başka cihazda giriş kodu</b><small>iPhone'da ana ekrandaki Kulis'e ya da başka bir telefona 6 haneli kodla gir. Google ve mail gerekmez.</small></span></button>`:""}
     <button class="btn wide" style="margin-top:18px" onclick="closeSheet()">Tamam</button>`);
   {const gk=$("#girisKoduAl");if(gk)gk.onclick=girisKoduGoster}

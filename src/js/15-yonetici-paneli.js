@@ -20,7 +20,7 @@ function reportPreview(key){
 
 function showInvite(){
   if(REMOTE&&window.KDB&&KDB.uid)return showInviteRemote();
-  const url="https://kulistr.com/",text="Kulis'te takma adla itiraf ediliyor, burç uyumuna göre eşleşiliyor. Gel bak: "+url;
+  const url="https://kulistr.com/",text="Kulis'te takma adla itiraf edip burcuna uyan insanlarla eşleşiyorsun. Gel bak: "+url;
   track("davet");
   if(navigator.share){navigator.share({title:"Kulis",text,url}).catch(()=>{});return}
   try{navigator.clipboard.writeText(text).then(()=>toast("Davet linki kopyalandı"),()=>toast(url))}catch(e){toast(url)}

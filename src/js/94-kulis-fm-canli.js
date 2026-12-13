@@ -181,7 +181,7 @@ async function fmSohbetGonder(){
       FMS.demo.push({id:"d"+Date.now(),u:"ben",n:(state.me&&state.me.n)||"ben",c:(state.me&&state.me.c)||"",t,ts:Date.now()})}
     g.value="";FMS.asagida=true;try{track("fm_sohbet_yaz")}catch(e){}
   }catch(e){const k=String((e&&(e.details||e.message))||"");
-    toast(/hiz|resource-exhausted/.test(k)?"Biraz yavaş: 5 saniyede bir mesaj":/kapali/.test(k)?"Yayın kapalıyken sohbet de kapalı":/sustur/.test(k)?"Sohbette bir süre yazamazsın":/kelime/.test(k)?"Bu mesajda izin verilmeyen bir kelime var":/ban/.test(k)?"Hesabın kısıtlı":"Gönderilemedi, tekrar dene")}
+    toast(/hiz|resource-exhausted/.test(k)?"Biraz yavaş, 5 saniyede bir mesaj atabilirsin":/kapali/.test(k)?"Yayın kapalıyken sohbet de kapalı":/sustur/.test(k)?"Sohbette bir süre yazamazsın":/kelime/.test(k)?"Bu mesajda izin verilmeyen bir kelime var":/ban/.test(k)?"Hesabın kısıtlı":"Gönderilemedi, tekrar dene")}
   finally{FMS.bekle=false;if(btn)btn.disabled=false}
 }
 function fmsYonet(m){if(!m)return;

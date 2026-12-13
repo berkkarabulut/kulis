@@ -4,7 +4,7 @@
    sonra günaşırı perde, arada diğerleri (sesli arama, mesaja tepki, GIF). O sohbette tuşu olmayan ipucu atlanır.
    Baloncuk kapatılınca, tuşa basılınca ya da 12 saniye sonra kaybolur. Yazı yazarken çıkmaz. */
 const IPUCU_LISTE={
-  perde:{t:"🎭 Perdeyi aç ne demek?",d:"Burada herkes hazır avatar görür, gerçek fotoğrafın perde arkasında saklı. Bu tuşa dokun; o da kabul ederse ikiniz de birbirinizin gerçek fotoğrafını görürsünüz.",
+  perde:{t:"🎭 Perdeyi aç ne demek?",d:"Burada herkes hazır avatar görür, gerçek fotoğrafın perde arkasında saklı. Bu tuşa dokun, o da kabul ederse ikiniz de birbirinizin gerçek fotoğrafını görürsünüz.",
     tus:c=>c.msgs.length>=4&&REMOTE&&perdeState(c.u)==="yok"?$("#pdB"):null},
   sesli:{t:"📞 Yazmaktan yoruldun mu?",d:"Buradan sesli ara, numaranı paylaşmadan konuşun.",
     tus:c=>c.msgs.length>=4?$('#chatIn .chat-h [data-media="call"]'):null},

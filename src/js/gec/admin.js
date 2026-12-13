@@ -10,7 +10,7 @@ function openAdmin(){
     <p>${esc(pv.text).slice(0,220)}</p>${r.status==="bekliyor"?`<div class="adm-acts"><button class="btn" data-adm="kaldir:${r.id}" style="background:var(--nar)">İçeriği kaldır</button><button class="btn line" data-adm="yoksay:${r.id}">Yoksay</button></div>`:`<small class="adm-st">${r.status==="kaldirildi"?"Kaldırıldı":"Yoksayıldı"}</small>`}</div>`};
   el.innerHTML=`<div class="adm-in">
     <div class="adm-top"><h2>Yönetici paneli</h2><button class="icon-btn" id="admX" aria-label="Kapat">${IC.close}</button></div>
-    <p class="hint" style="margin:-4px 0 16px">${REMOTE?"Şikâyetler tüm kullanıcılardan canlı geliyor. Aşağıdaki sayılar sadece bu cihazdaki hareketler; sitenin genel istatistikleri Google Analytics'te.":"Şu an sadece bu cihazdaki verileri görüyorsun."}</p>
+    <p class="hint" style="margin:-4px 0 16px">${REMOTE?"Şikâyetler tüm kullanıcılardan canlı geliyor. Aşağıdaki sayılar sadece bu cihazdaki hareketler. Sitenin genel istatistikleri Google Analytics'te.":"Şu an sadece bu cihazdaki verileri görüyorsun."}</p>
     <h3 class="adm-h">Bugün</h3>
     <div class="adm-stats">${STAT_NAMES.map(([k,n])=>`<div><b>${today[k]||0}</b><small>${n}</small><i>toplam ${tot[k]||0}</i></div>`).join("")}</div>
     <h3 class="adm-h">Şikâyetler <span>${open.length} bekliyor</span></h3>
@@ -399,8 +399,8 @@ function istHTML(all,errs){
   } else if(t==="ist_huni"){
     const top=H.top;
     const adim=[["Üye olmadan siteye girdi",top("misafir"),"Misafir vitrini açıldı"],
-      ["Instagram/TikTok içinden açtı",top("webview"),"Uygulamanın kendi tarayıcısı: Google girişi çalışmaz",0],["Tarayıcıya geç düğmesine bastı",top("tarayiciAc"),"Gerçek tarayıcıya geçmeye çalıştı",1],["Tarayıcıda açıldı",top("tgGeldi"),"Geçiş başarılı: Chrome/Safari",2],
-      ["Üyelik penceresini gördü",top("duvar"),"Bir yere dokundu ya da sona kaydırdı",0],["Kayıt ekranını açtı",top("kayitAc"),"Üyelik penceresinde bir düğmeye bastı",4],
+      ["Instagram/TikTok içinden açtı",top("webview"),"Uygulamanın kendi tarayıcısı: Google girişi çalışmaz",0],["“Tarayıcıya geç”e bastı",top("tarayiciAc"),"Gerçek tarayıcıya geçmeye çalıştı",1],["Tarayıcıda açıldı",top("tgGeldi"),"Geçiş başarılı: Chrome/Safari",2],
+      ["Üyelik penceresini gördü",top("duvar"),"Bir yere dokundu ya da sona kaydırdı",0],["Kayıt ekranını açtı",top("kayitAc"),"Üyelik penceresinde bir şeye bastı",4],
       ["Google'a bastı",top("gTik"),"Google ile devam et",5],["Google girişi tamamlandı",top("gOk"),"Google hesabını seçip geri döndü",6],["Google girişi hata verdi",top("gHata"),"Pencere engellendi ya da Google hata döndü",6],
       ["E-postaya kod istedi",top("kodIste"),"E-posta ile kod gönder'e bastı",5],
       ["Üye oldu",H.yeni.length,"Bu dönemde açılan hesap",5],["İtiraf yazdı",H.itiraf.length,"Yeni üyelerden (anonimler hariç)",10]];
@@ -771,7 +771,7 @@ function silinenHTML(){
     ${l.length?`<p class="hint" style="margin:8px 0">Silenlerin %${kisa}'i aynı gün içinde gitmiş.</p>`:""}
     ${l.length?l.map(x=>`<div class="adm-rep"><div class="adm-rh"><span class="adm-k">${x.kim==="yonetici"?"Yönetici sildi":"Kendisi sildi"}</span><b>${x.n?esc(x.n):"<i class=muted>anonim</i>"}</b><small>${relTime(x.ts)}</small></div>
       <small class="adm-st">${[x.g,burc(x.s),"üyelik: "+sure(x.gun),x.uye?"katıldı: "+fmtDate(x.uye):"",x.son?"son görülme: "+relTime(x.son):""].filter(Boolean).map(esc).join(" · ")}</small></div>`).join("")
-      :`<p class="muted" style="font-size:14px;padding:18px 4px">Henüz silinen hesap yok. Bu liste bugünden itibaren dolmaya başlar; daha önce silinenler geri getirilemez.</p>`}
+      :`<p class="muted" style="font-size:14px;padding:18px 4px">Henüz silinen hesap yok. Bu liste bugünden itibaren dolmaya başlar, daha önce silinenler geri getirilemez.</p>`}
     <button class="dice" onclick="R.silinen=null;openAdminRemote()" style="margin:10px auto 0;display:flex">Yenile</button>`;
 }
 
@@ -996,7 +996,7 @@ function fmAdmHTML(){
       ${sec("kendi","Kulis FM Canlı (benim yayınım)","Bilgisayardaki mikrofon yayını: önce BUTT'ta yayını başlat")}
       ${sec("cfm","Christmas FM Classics","Eski usul Noel klasikleri, crooner'lar")}
       ${sec("tcs","The Christmas Station","Reklamsız Noel şarkıları, eski ve yeni karışık")}
-      ${sec("kar","Karlı Yılbaşı (YouTube videosu)","11 saatlik kar ve yılbaşı ambiyansı; görüntüsüyle çalar")}
+      ${sec("kar","Karlı Yılbaşı (YouTube videosu)","11 saatlik kar ve yılbaşı ambiyansı, görüntüsüyle çalar")}
       <button class="fm-adm-s kapat${!ak?" on":""}" data-fmsec="" aria-pressed="${!ak}"><span class="fm-adm-n"><b>Kapat</b><small>"Çok yakında" bandına geri dön</small></span><span class="fm-adm-d">${!ak?"Şu an böyle":"Kapat"}</span></button>
     </div>
     <p class="hint" style="margin-top:12px">Kendin dinlemek için Keşfet'teki banda dokun. Noel yayınları dışarıdaki radyolardan, "benim yayınım" senin bilgisayarından geliyor. Yayın kapalıysa ya da bilgisayar kapanırsa üyeye "şu an ulaşılamadı" yazar, site bozulmaz.</p>`;

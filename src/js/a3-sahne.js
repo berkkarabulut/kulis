@@ -6,7 +6,7 @@
 const SAHNE_AD=["Seyirci","Figüran","Oyuncu","Başrol","Yıldız","Usta","Efsane"];
 const SAHNE_ESIK=[0,100,500,1100,2000,3300,5000];
 const SAHNE_KAYNAK=[["gun","Kulis'e uğradığın her gün","Günde bir kez","+5"],["itiraf","İtiraf paylaşmak","Günde en fazla 2 itiraf sayılır","+10"],
-  ["sohbet","Yeni biriyle gerçek sohbet","İkiniz de yazınca, en az 6 mesajlık sohbet","+10"],["tepki","İtiraflarına gelen tepkiler","Her 2 tepki 1, bir itiraftan en fazla 10","+½"],
+  ["sohbet","Yeni biriyle gerçek sohbet","İkiniz de yazınca, en az 6 mesajlık sohbet","+10"],["tepki","İtiraflarına gelen tepkiler","Her 2 tepki 1 puan, bir itiraftan en fazla 10 puan","+½"],
   ["rol","Açtığın her rol","Aşağıdaki rollerden","+25"],["hediye","Eşleştiklerinin verdiği alkış","Haftada en fazla 50","👏"]];
 // [kimlik, ad, simge, sayaç, eşik, şart metni]
 const SAHNE_ROL=[
@@ -52,7 +52,7 @@ function sahneDetay(secili){
     <h3 class="sh-bas">Rollerin <span class="muted">${acik}/${SAHNE_ROL.length}</span></h3>
     <p class="muted sh-ac">Her rol ayrı bir işle açılır ve +25 alkış getirir. Açtığın birini profiline takabilirsin. Kilitliye dokun, ne kaldığını gör.</p>
     <div class="sh-roller">${kutu}</div>${secili?sahneRolDetay(d,secili):""}
-    <div class="sh-kese"><span>👏</span><div><b>Alkış keseni: ${d.kese?d.kese.kalan:30}/30</b><small>Her hafta Pazartesi dolar. Eşleştiğin birinin sohbetinde 👏 düğmesiyle verirsin, istersen gizli. Senin alkışından düşmez.</small></div></div>
+    <div class="sh-kese"><span>👏</span><div><b>Alkış keseni: ${d.kese?d.kese.kalan:30}/30</b><small>Her hafta Pazartesi dolar. Eşleştiğin birinin sohbetinde 👏'ye dokunup verirsin, istersen adın görünmez. Senin alkışından düşmez.</small></div></div>
     <h3 class="sh-bas">Alkış nasıl toplanır</h3>
     <p class="muted" style="font-size:13px;margin:0 0 6px">Günlük sınırlar var, kimse mesaj yağdırarak öne geçemez. Basamağın hiç düşmez.</p>
     <ul class="sh-liste">${SAHNE_KAYNAK.map(([k,a,b,p])=>`<li><span>${a}<small>${b}</small></span><b>${p}</b><em>${parca[k]||0}</em></li>`).join("")}</ul>

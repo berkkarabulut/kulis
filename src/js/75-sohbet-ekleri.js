@@ -51,7 +51,7 @@ function duzenleBagla(){
     if(!c||c.id!==DUZ.cid||!m){duzenleBitir();return}
     const v=t.value.trim();if(!v)return;
     if(v===m.t){duzenleBitir();return}
-    if(!duzenlenebilir(m)){toast("Mesajlar sadece gönderildikten sonraki 15 dakika içinde düzenlenebilir");duzenleBitir();return}
+    if(!duzenlenebilir(m)){toast("Mesajı ancak gönderdikten sonraki 15 dakika içinde düzenleyebilirsin");duzenleBitir();return}
     const mc=modCheck(v,"mesaj");if(mc){$("#mWarn").innerHTML=`<p class="warn">${mc}</p>`;return}
     const bad=contactBlock(v);if(bad){$("#mWarn").innerHTML=`<p class="warn">Bu mesaj kaydedilmedi: ${bad} paylaşılamaz. Sohbetler sitede kalır, böylece iki taraf da güvende olur.</p>`;return}
     const eski=m.t,sonMu=c.msgs[c.msgs.length-1]===m;

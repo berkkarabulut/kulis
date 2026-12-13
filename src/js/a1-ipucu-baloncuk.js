@@ -30,7 +30,7 @@ const IPB=[
     h:()=>state.tab==="akis"&&!Object.values(state.react||{}).some(Boolean)?document.querySelector('#view article.it [data-react$=":bende"]'):null},
   {k:"soru",t:"Günün sorusu",d:"Herkese aynı soru gelir, cevabın akışta görünür.",
     h:()=>{if(state.tab!=="akis")return null;try{const q=todayQ().t;if((state.myPosts||[]).some(p=>p.cat==="soru"&&p.q===q))return null}catch(e){return null}return $("#qcGo")}},
-  {k:"istek",t:"Mesaj istekleri",d:"Tanımadığın kişilerin mesajları burada bekler. Açman görüldü sayılmaz.",h:()=>state.tab==="mesajlar"?$("#istekRow"):null},
+  {k:"istek",t:"Mesaj istekleri",d:"Tanımadığın kişilerin mesajları burada bekler. Açsan bile karşı taraf gördüğünü bilmez.",h:()=>state.tab==="mesajlar"?$("#istekRow"):null},
   {k:"avatar",t:"Avatarını seç",d:"Herkes bunu görür. Gerçek fotoğrafın perde arkasında kalır.",h:()=>state.tab==="ben"?($("#pfDuzenle")||$("#editPro")):null},
   {k:"perdekart",t:"Perde arkası",d:"Gerçek fotoğrafını buraya koy. Sadece perdeyi birlikte açtığın kişiler görür.",h:()=>state.tab==="ben"?($("#pfPerde")||$("#perdeCard")):null},
   {k:"kapak",t:"Kapağını değiştir",d:"Profilinin üst kısmı senin sahnen.",h:()=>state.tab==="ben"?$("#covBtn"):null},

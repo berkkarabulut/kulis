@@ -29,7 +29,7 @@ function showSeri(){
   const n=seriSimdi(),en=SERI&&SERI.en||0,bugun=SERI&&SERI.gun===trGun();
   openSheet(`<div class="sheet-head"><h2>Günlük seri</h2></div>
     <div class="seri-b${n?"":" sifir"}"><i class="seri-alev" aria-hidden="true">${PK_IC.seri}</i><div><b>${n}<small> gün</small></b><span>${n?`${n} gündür her gün buradasın.`:"Henüz bir serin yok. Bugün başla."}</span></div></div>
-    <p class="muted" style="margin:10px 0">${bugun?"Bugünü tamamladın. Yarın bir itirafa tepki bırakman ya da bir mesaj yazman seriyi sürdürür.":"Bugün bir itirafa tepki bırak, yorum yap ya da bir mesaj yaz: serin büyüsün."}</p>
+    <p class="muted" style="margin:10px 0">${bugun?"Bugünü tamamladın. Yarın bir itirafa tepki bırakırsan ya da bir mesaj yazarsan serin devam eder.":"Serin büyüsün diye bugün bir itirafa tepki bırak, yorum yap ya da bir mesaj yaz."}</p>
     ${(()=>{const sonraki=SERI_ROZET.find(r=>r>n),onceki=[...SERI_ROZET].reverse().find(r=>r<=n)||0;
       const yuzde=sonraki?Math.max(4,Math.round(n/sonraki*100)):100;
       return `${sonraki?`<div class="seri-hedef"><div><b>Sıradaki rozet: ${sonraki} gün</b><span>${sonraki-n} gün kaldı</span></div><div class="seri-bar" role="progressbar" aria-valuenow="${n}" aria-valuemax="${sonraki}"><i style="width:${yuzde}%"></i></div></div>`:`<div class="seri-hedef"><b>Bütün rozetleri topladın</b></div>`}
