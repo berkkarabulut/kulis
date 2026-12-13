@@ -1,10 +1,10 @@
 // Kulis service worker: sayfa her zaman ağdan taze gelir, internet yoksa son kopya açılır.
 // Ayrıca telefona/tarayıcıya gelen anlık bildirimleri (Firebase Cloud Messaging) gösterir.
-const CACHE = "kulis-462a4d3885";
+const CACHE = "kulis-0868940808";
 // Hız: adı içeriğinden gelen dosyalar (assets/) ve yazı tipleri güncellemede silinmez, ayrı kutularda kalır.
 // Böylece bir güncellemede sadece gerçekten değişen dosya yeniden iner.
 const VARLIK_KUTU = "kulis-varlik", FONT_KUTU = "kulis-font";
-const VARLIK = ["assets/app.0626aab94f.js","assets/kulis-db.00cb6ff12d.js","assets/gec-admin.2cfb5cb61a.js","assets/gec-yasal.1a6876e25c.js"];
+const VARLIK = ["assets/app.0626aab94f.js","assets/kulis-db.d354afcf90.js","assets/gec-admin.2cfb5cb61a.js","assets/gec-yasal.1a6876e25c.js"];
 const KALICI = [VARLIK_KUTU, FONT_KUTU];
 const CORE = ["./", "./index.html", "./manifest.webmanifest", "./icons/icon-192.png", "./icons/icon-512.png", "./icons/apple-touch-icon.png"];
 self.addEventListener("install", e => {
