@@ -1,0 +1,104 @@
+/* ============ PROFİLİM YENİ DÜZEN (13 Aralık 2026) ============
+   Beğenilen taslağa göre: üstte kapak, avatar, ad, etiketler (burç, cinsiyet, sahne basamağı, niyet), cümle, ilgi/şarkı,
+   Perde arkası satırı, Düzenle + Profilini paylaş, 4 sayı. Sonra (ana ekrana eklenmemişse) uzun "Ana ekrana ekle" düğmesi,
+   "Sahnen" kutuları (sahne yolculuğu, seni beğenenler, geleceğe mektup, kurucu görevleri, anonim sorular),
+   yana kayan itiraflar ve "Bütün itiraflarım" sayfası. Hesap, yasal linkler, çıkış, askıya al ve sil Ayarlar'a taşındı.
+   Önceki katmanların (sahne kartı, niyet, mektup, kurucu görevleri) işlevleri aynen kullanılır, sadece yerleşim yeni. */
+const PF_IC={kalem:'<path d="M4 20h4L19 9l-4-4L4 16z"/>',paylas:'<path d="M12 15V3M7 8l5-5 5 5"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/>',
+  kalp:'<path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/>',zarf:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3.5 6.5L12 13l8.5-6.5"/>',
+  gorev:'<circle cx="12" cy="12" r="9"/><path d="M8.5 12l2.5 2.5 4.5-5"/>',soru:'<circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.7M12 17h.01"/>',
+  sag:'<path d="M9 6l6 6-6 6"/>',arti:'<path d="M12 5v14M5 12h14"/>',tel:'<rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/>'};
+const pfIc=(k,w=18)=>`<svg viewBox="0 0 24 24" width="${w}" height="${w}" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${PF_IC[k]}</svg>`;
+const PF={itFiltre:"hepsi",kay:false};
+function pfSayilar(){const mine=state.myPosts||[];let seri=0,ziy=0;try{seri=seriSimdi()}catch(e){}try{ziy=ziyaretSon7().length}catch(e){}
+  return [[mine.length,"itiraf"],[mine.reduce((a,p)=>a+reactTotal(p),0),"tepki"],[seri,"günlük seri"],[ziy,"profil bakışı",REMOTE?"ziyaret":""]]}
+function pfItKart(p){const anon=!!(R.myAnon&&R.myAnon.has(p.id))||p.anon;const tur=p.cat==="soru"?"Günün sorusu":anon?"Anonim":"Adınla";
+  return `<div class="pf-it"><small class="${tur==="Adınla"?"":"mavi"}">${tur}</small><button type="button" class="pf-it-m" data-open="${p.id}">“${esc(p.t.length>140?p.t.slice(0,138)+"…":p.t)}”</button>
+    <span class="pf-it-a"><span>${reactTotal(p)} tepki · ${p.ago||""}</span><button type="button" data-share="${p.id}">Paylaş</button></span></div>`}
+function pfDuzen(){
+  const w=$("#view .pro-wrap");if(!w||!state.me||w.dataset.pf)return;w.dataset.pf="1";w.classList.add("pf");
+  const me=state.me,z=Z[me.s]||{g:"",n:""},mine=state.myPosts||[];
+  const sahne=R.sahne&&typeof SAHNE_AD!=="undefined"?SAHNE_AD[R.sahne.b]:null;
+  const niy=typeof niyetTemiz==="function"?niyetTemiz(me.niyet):[];
+  const cov=w.querySelector(".cover");
+  ["#shKart","#mkSatir","#perdeCard"].forEach(i=>{const e=w.querySelector(i);if(e)e.remove()});
+  const ilgi=typeof ilgiBlok==="function"?ilgiBlok(me,true):"";
+  const perdeVar=!!(me.real&&me.real.av);
+  const gv=R.gorev,gvN=gv&&typeof gorevSay==="function"?gorevSay(gv):null;
+  const beg=typeof begenenler==="function"?begenenler().length:0;
+  const mk=(R.mektup||[]),mkKap=mk.filter(m=>m.ac>Date.now()).length,mkYeni=mk.filter(m=>m.ac<=Date.now()&&!m.okundu).length;
+  const soruN=typeof SORULAR!=="undefined"?SORULAR.filter(s=>!s.cevap).length:0;
+  const kutu=(id,ic,b,s,rozet,renk)=>`<button type="button" class="pf-kutu" id="${id}"><span class="pf-k-ic ${renk||""}">${pfIc(ic,20)}</span><b>${b}</b><small>${s}</small>${rozet?`<i>${rozet}</i>`:""}</button>`;
+  const yeni=document.createElement("div");yeni.className="pf-icerik";
+  yeni.innerHTML=`<div class="pf-bas"><div class="pf-av">${av("me",92,true)}<button class="cam" id="pfCam" aria-label="Profil görselini değiştir">${IC.camera}</button></div>
+      <div class="pf-ad"><h2>${esc(me.n)}${pb("me")}</h2><small>${R.acilis?"Kurucu üye":"Kulis üyesi"}</small></div></div>
+    <div class="pf-etiket">${z.n?`<span>${z.g} ${z.n}</span>`:""}<span>${esc(me.g||"")}</span>${sahne?`<button type="button" class="nar" id="pfSahneEt">${sahne}</button>`:""}${niy.map(k=>`<button type="button" class="mavi" data-pfniyet>${esc(NIYET_AD[k][3])}</button>`).join("")}${niy.length?"":(REMOTE&&typeof niyetDuzenle==="function"?`<button type="button" class="kesik" data-pfniyet>Niyetini seç</button>`:"")}</div>
+    <p class="pf-bio">${me.bio?esc(me.bio):'<span class="muted">Profiline kendini anlatan tek bir cümle ekle.</span>'}</p>
+    <div class="pf-ilgi">${ilgi}</div>
+    ${REMOTE?`<button type="button" class="pf-perde" id="pfPerde"><span class="pf-p-ic">${PERDE_IC}</span><span><b>Perde arkası</b><small>${perdeVar?"Gerçek fotoğrafını sadece perdeyi birlikte açtığın kişiler görür":"Gerçek fotoğrafını ekle, sadece perdeyi açtıkların görsün"}</small></span>${perdeVar?`<img src="${me.real.av}" alt="">`:`<em>Ekle</em>`}</button>`:""}
+    <div class="pf-dugme"><button type="button" class="btn line" id="pfDuzenle">${pfIc("kalem",16)}Düzenle</button><button type="button" class="btn" id="pfPaylas">${pfIc("paylas",16)}Profilini paylaş</button></div>
+    <div class="pf-sayi">${pfSayilar().map(([v,t,k])=>`<button type="button" ${k?`data-pk="${k}"`:""}><b>${v}</b><span>${t}</span></button>`).join("")}</div>
+    ${!isStandalone()?`<button type="button" class="pf-anaekran" id="pfAna"><span>${pfIc("tel",22)}</span><span><b>Kulis'i ana ekranına ekle</b><small>Uygulama gibi tek dokunuşla açılır, bildirimler daha iyi çalışır</small></span>${pfIc("sag",16)}</button>`:""}
+    <div class="pf-baslik"><h3>Sahnen</h3><small>Sadece sen görürsün</small></div>
+    <div class="pf-izgara">
+      <div class="pf-sahne">${typeof sahneKartHTML==="function"?sahneKartHTML():""}</div>
+      ${kutu("pfBeg","kalp","Seni beğenenler",beg?`${beg} kişi itirafını beğendi`:"Henüz yok, itiraf yazdıkça gelir",beg||"","nar")}
+      ${REMOTE?kutu("pfMk","zarf","Geleceğe mektup",mkYeni?`${mkYeni} mektubun açıldı`:mkKap?`${mkKap} mühürlü mektup`:"Gelecekteki sana bir mektup bırak",mkYeni?"Yeni":""):""}
+      ${REMOTE?kutu("pfGv","gorev","Kurucu görevleri",gvN==null?"Görevlerine bak":gvN>=6?"Hepsi tamam, Premium hakkın hazır":`${gvN}/6 tamam`,gvN!=null&&gvN<6?`${gvN}/6`:"","yesil"):""}
+      ${REMOTE?kutu("pfSoru","soru","Anonim sorular",soruN?`${soruN} cevapsız soru`:"Linkini paylaş, sorsunlar",soruN||""):""}
+    </div>
+    <div class="pf-baslik"><h3>İtiraflarım</h3><span class="pf-sec"><button type="button" aria-pressed="true" id="pfBenim">Benim ${mine.length}</button><button type="button" aria-pressed="false" id="pfKay">Kaydettiklerim</button></span></div>
+    ${mine.length?`<div class="pf-kaydir">${mine.slice(0,8).map(pfItKart).join("")}</div><button type="button" class="btn line wide pf-hepsi" id="pfHepsi">Bütün itiraflarım (${mine.length})</button>`
+      :bosHTML(IC.edit,"","Henüz itirafın yok. İlk itirafını yazınca burada durur.",'<button class="btn bos-b" id="pfIlk">İlk itirafını yaz</button>')}`;
+  // eski içerik: kapak kalır, gerisi gizlenir (işlevleri Ayarlar'da)
+  [...w.children].forEach(c=>{if(c!==cov)c.classList.add("pf-eski")});
+  w.appendChild(yeni);
+  const q=s=>yeni.querySelector(s);
+  q("#pfCam").onclick=()=>showEditProfile("photo");
+  q("#pfDuzenle").onclick=()=>showEditProfile();
+  q("#pfPaylas").onclick=()=>{if(typeof uyumPaylas==="function")uyumPaylas();else if(typeof profilPaylas==="function")profilPaylas()};
+  const pp=q("#pfPerde");if(pp)pp.onclick=()=>showEditProfile("perde");
+  yeni.querySelectorAll("[data-pfniyet]").forEach(b=>b.onclick=()=>niyetDuzenle());
+  const se=q("#pfSahneEt");if(se)se.onclick=()=>{if(typeof sahneDetay==="function")sahneDetay()};
+  const sk=yeni.querySelector("#shKart");if(sk)sk.onclick=()=>{if(!R.sahne){R.sahneHata=false;sahneYukle(true);return}sahneDetay()};
+  const id=$("#ilgiDz");if(id&&typeof ilgiDuzenle==="function")id.onclick=ilgiDuzenle;
+  const pa=q("#pfAna");if(pa)pa.onclick=()=>installApp();
+  const bg=q("#pfBeg");if(bg)bg.onclick=()=>showBegenenler();
+  const mkB=q("#pfMk");if(mkB)mkB.onclick=()=>showMektup();
+  const gvB=q("#pfGv");if(gvB)gvB.onclick=()=>showGorevler();
+  const so=q("#pfSoru");if(so)so.onclick=()=>showSorular();
+  const hp=q("#pfHepsi");if(hp)hp.onclick=pfHepsi;
+  const il=q("#pfIlk");if(il)il.onclick=()=>showConfess();
+  q("#pfKay").onclick=()=>showSaved();
+  if(REMOTE&&typeof mkYukle==="function"&&R.mektup===null)mkYukle().then(()=>{if(state.tab==="ben")render()});
+}
+function pfHepsi(){
+  const mine=state.myPosts||[];const tur=p=>p.cat==="soru"?"soru":((R.myAnon&&R.myAnon.has(p.id))||p.anon)?"anonim":"adiyla";
+  const say={hepsi:mine.length,adiyla:mine.filter(p=>tur(p)==="adiyla").length,anonim:mine.filter(p=>tur(p)==="anonim").length,soru:mine.filter(p=>tur(p)==="soru").length};
+  const f=PF.itFiltre,l=f==="hepsi"?mine:mine.filter(p=>tur(p)===f);
+  openSheet(`<div class="sheet-head"><h2>İtiraflarım</h2></div><p class="muted" style="font-size:13px;margin:-6px 0 12px">${mine.length} itiraf · toplam ${mine.reduce((a,p)=>a+reactTotal(p),0)} tepki</p>
+    <div class="pf-filtre">${[["hepsi","Hepsi"],["adiyla","Adınla"],["anonim","Anonim"],["soru","Günün sorusu"]].map(([k,a])=>`<button type="button" data-pff="${k}" aria-pressed="${f===k}">${a} ${say[k]}</button>`).join("")}</div>
+    <ul class="pf-liste">${l.map(p=>`<li><div class="pf-l-ust"><span class="${tur(p)==="adiyla"?"":"mavi"}">${{adiyla:"Adınla",anonim:"Anonim",soru:"Günün sorusu"}[tur(p)]}</span><span>${p.ago||""}</span></div>
+      <button type="button" class="pf-l-m" data-pfo="${p.id}">“${esc(p.t)}”</button><div class="pf-l-alt"><span>${reactTotal(p)} tepki</span><span>${p.cm.length||p.cmCount||0} yorum</span><button type="button" data-share="${p.id}">Hikâyede paylaş</button></div></li>`).join("")||`<li class="muted">Bu süzgeçte itiraf yok.</li>`}</ul>`);
+  $("#sheet").querySelectorAll("[data-pff]").forEach(b=>b.onclick=()=>{PF.itFiltre=b.dataset.pff;pfHepsi()});
+  $("#sheet").querySelectorAll("[data-pfo]").forEach(b=>b.onclick=()=>{closeSheet();setTimeout(()=>showPost(b.dataset.pfo),220)});
+}
+{const vBenPf=vBen;vBen=function(){const r=vBenPf.apply(this,arguments);try{pfDuzen()}catch(e){console.warn("profilim",e);$("#view .pro-wrap")&&$("#view .pro-wrap").querySelectorAll(".pf-eski").forEach(x=>x.classList.remove("pf-eski"))}return r}}
+// Ayarlar'a Hesap grubu: gizli bilgiler, ana ekrana ekle, yasal linkler, çıkış, askıya al, sil
+function pfHesapKur(){
+  const sh=$("#sheet");if(!sh||!sh.querySelector(".ayar-grup")||sh.querySelector('[data-grup="hesap"]'))return;
+  const me=state.me||{};const son=[...sh.querySelectorAll(".ayar-grup")].pop();
+  const d=document.createElement("details");d.className="ayar-grup";d.dataset.grup="hesap";
+  d.innerHTML=`<summary><span class="ag-ic">${pfIc("tel",20).replace(PF_IC.tel,'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>')}</span><span class="ag-t"><b>Hesap</b><small>Gizli bilgilerin, ana ekrana ekle, çıkış</small></span><span class="chev">${IC.chev}</span></summary>
+    <div class="ag-ic2">${me.ad?`<div class="set-row"><span><b>Gizli bilgilerin</b><small>${esc(me.ad)} ${esc(me.soyad||"")} · ${esc(me.email||"")}<br>Bunları sadece sen görürsün.</small></span></div>`:""}
+      ${!isStandalone()?`<button class="set-row" id="hsAna" type="button"><span><b>Ana ekrana ekle</b><small>Uygulama gibi tek dokunuşla açılır</small></span></button>`:""}
+      <div class="pf-yasal"><a href="kurallar.html" data-legal="kurallar">Topluluk kuralları</a><a href="kosullar.html" data-legal="kosullar">Kullanım koşulları</a><a href="gizlilik.html" data-legal="kvkk">KVKK ve gizlilik</a>${GA_ID?'<a href="#" id="hsCk">Çerez tercihleri</a>':""}</div>
+      <button class="btn line wide pf-cikis" id="hsCik" type="button">${LOGOUT}Çıkış yap</button>
+      ${REMOTE?`<div class="pf-tehlike"><button class="dice" id="hsAski" type="button">Hesabımı askıya al</button><button class="dice" id="hsSil" type="button">Hesabımı sil</button></div>`:""}</div>`;
+  son.after(d);
+  d.addEventListener("toggle",()=>{if(!d.open)return;sh.querySelectorAll(".ayar-grup").forEach(x=>{if(x!==d)x.open=false})});
+  const b=(i,f)=>{const e=d.querySelector(i);if(e)e.onclick=f};
+  b("#hsAna",()=>installApp());b("#hsCik",()=>{closeSheet();confirmLogout()});b("#hsAski",()=>{closeSheet();askiyaAlOnay()});b("#hsSil",()=>{closeSheet();confirmDeleteAccount()});
+  b("#hsCk",e=>{e.preventDefault();showConsent(true)});
+}
+{const ssPf=showSettings;showSettings=function(){const r=ssPf.apply(this,arguments);try{pfHesapKur()}catch(e){}return r}}

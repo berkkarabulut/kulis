@@ -41,7 +41,9 @@
     "39-sahne.css",
     "40-burc-sayfa.css",
     "41-gokyuzu.css",
-    "42-mektup.css"
+    "42-mektup.css",
+    "43-profilim.css",
+    "44-fm-sayi.css"
   ],
   "js": [
     "01-giris.js",
@@ -148,7 +150,9 @@
     "a3-sahne.js",
     "a4-burc-sayfa.js",
     "a5-gokyuzu.js",
-    "a6-mektup.js"
+    "a6-mektup.js",
+    "a7-profilim.js",
+    "a8-fm-sayi.js"
   ],
   "gec": {
     "admin": [
