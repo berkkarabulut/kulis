@@ -55,13 +55,16 @@ const ustKart = p => p.evaluate(() => { const c = swipePool()[0]; return c ? c.i
 // 1) Telefon: iki kart da görünür, birini sağa birini sola kaydır
 const t1 = await cihaz(devices["iPhone 13"]);
 kaydet("Telefonda iki deneme itirafı Eşleş'te görünüyor", JSON.stringify((await kartlar(t1.p)).sort()) === JSON.stringify([PID1, PID2]), JSON.stringify(await kartlar(t1.p)));
-for (const yon of ["#swYes", "#swNo"]) {
+// aynı kişinin iki itirafını da sağa kaydır: ikinci beğenide "Beğeni kaydedilemedi: permission-denied" çıkıyordu (13 Aralık 2026)
+await t1.p.evaluate(() => { window.__toastlar = []; const t0 = toast; toast = function (m) { window.__toastlar.push(String(m)); return t0.apply(this, arguments); }; });
+for (const yon of ["#swYes", "#swYes"]) {
   await t1.p.evaluate(ids => { while (swipePool()[0] && !ids.includes(swipePool()[0].id)) { const c = swipePool()[0]; sw.done.add(c.id) } vEsles(); }, [PID1, PID2]);
   try { await t1.p.waitForSelector(yon, { timeout: 8000 }); } catch (e) { console.log("TEŞHİS", JSON.stringify(await t1.p.evaluate(() => ({ tab: state.tab, ks: ($("#ksBody") || {}).innerText, view: document.querySelector("#view") && document.querySelector("#view").innerText.slice(0, 300), havuz: swipePool().length, used: sw.used, me: state.me && state.me.g })))); throw e; }
   await t1.p.evaluate(() => { try { if (document.querySelector("#scrim.open")) closeSheet(); } catch (e) {} }); await t1.p.waitForTimeout(400);
   await t1.p.click(yon); await t1.p.waitForTimeout(1500);
 }
 kaydet("Kaydırınca ikisi de telefonda kayboldu", (await kartlar(t1.p)).length === 0, JSON.stringify(await kartlar(t1.p)));
+kaydet("Aynı kişinin ikinci itirafını beğenince hata çıkmıyor", !(await t1.p.evaluate(() => (window.__toastlar || []).some(m => /kaydedilemedi|permission/i.test(m)))), JSON.stringify(await t1.p.evaluate(() => window.__toastlar)));
 const k1 = await oku(`users/${B.uid}/kaydir/${PID1}`), k2 = await oku(`users/${B.uid}/kaydir/${PID2}`);
 kaydet("Sağa ve sola kaydırma hesaba kaydedildi (sunucu)", !!k1 && !!k2 && !!k1.ts && !!k2.ts);
 kaydet("Telefonda sayfa hatası yok", !t1.p._hata.length, t1.p._hata.join(" | "));

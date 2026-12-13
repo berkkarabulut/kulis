@@ -882,7 +882,9 @@ const KDB = {
   // ---------- Eşleş ----------
   async like(toUid, pid) {
     if (await KDB.eslesBekliyor(toUid)) return null; // yakın zamanda biten eşleşme: beğeni yazılmaz, eşleşme açılmaz
-    await setDoc(doc(db, "likes", KDB.uid + "_" + toUid), { from: KDB.uid, to: toUid, pid: pid || null, ts: serverTimestamp() });
+    // bu kişiyi daha önce (başka bir itirafından) beğendiysen kayıt zaten var: yeniden yazmak kuralda "değiştirme" sayılıp reddediliyordu
+    const benim = await getDoc(doc(db, "likes", KDB.uid + "_" + toUid)).catch(() => null);
+    if (!benim || !benim.exists()) await setDoc(doc(db, "likes", KDB.uid + "_" + toUid), { from: KDB.uid, to: toUid, pid: pid || null, ts: serverTimestamp() });
     const back = await getDoc(doc(db, "likes", toUid + "_" + KDB.uid)).catch(() => null);
     if (!back || !back.exists()) {
       // anonim itirafımı beğenmiş biri mi? Öyleyse eşleşmeyi sunucu açar
