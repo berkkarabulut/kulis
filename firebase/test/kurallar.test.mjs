@@ -589,6 +589,30 @@ await t("Profil düzenleme hâlâ çalışır", () => updateDoc(doc(A, "users/ua
   await t("Moderatör anonim yorumu siler", () => deleteDoc(doc(MOD, "posts/pan/comments/ac2")), true);
 }
 
+// ---- Yorum silme: itirafın sahibi kendi itirafındaki yorumları ve alt yorumları (cevapları) silebilir (13 Aralık 2026) ----
+{
+  await env.withSecurityRulesDisabled(async c => { const d = c.firestore();
+    await setDoc(doc(d, "posts/psil"), { uid: "ua", t: "yorum silme testi itirafı", cat: "ask", r: { bende: 0, saril: 0, yok: 0 }, cm: 4 });
+    await setDoc(doc(d, "posts/psil/comments/s1"), { uid: "ub", t: "B'nin yorumu", ts: new Date() });
+    await setDoc(doc(d, "posts/psil/comments/s2"), { uid: "uc", t: "C'nin cevabı", ts: new Date(), re: { id: "s1", n: "ub" } });
+    await setDoc(doc(d, "posts/psil/comments/s3"), { uid: "uc", t: "C'nin ikinci yorumu", ts: new Date() });
+    await setDoc(doc(d, "posts/psil/comments/s4"), { uid: "anon", anon: true, t: "anonim yorum", ts: new Date(), a: { n: "Anonim" } });
+    await setDoc(doc(d, "anonCmOwners/s4"), { uid: "ud", pid: "psil" });
+    // anonim itiraf: uid "anon", gerçek sahibi anonOwners'ta
+    await setDoc(doc(d, "posts/pasil"), { uid: "anon", anon: true, t: "anonim itiraf yorum silme", cat: "ask", r: { bende: 0, saril: 0, yok: 0 }, cm: 1 });
+    await setDoc(doc(d, "posts/pasil/comments/as1"), { uid: "ub", t: "anonim itirafa yorum", ts: new Date() });
+    await setDoc(doc(d, "anonOwners/pasil"), { uid: "ua" }); });
+  await t("Başka bir üye (itiraf sahibi değil) başkasının yorumunu silemez", () => deleteDoc(doc(D, "posts/psil/comments/s1")), false);
+  await t("Yorumu yazan da başkasının cevabını silemez", () => deleteDoc(doc(B, "posts/psil/comments/s2")), false);
+  await t("İtirafın sahibi başkasının yorumunu siler", () => deleteDoc(doc(A, "posts/psil/comments/s1")), true);
+  await t("İtirafın sahibi başkasının cevabını (alt yorum) siler", () => deleteDoc(doc(A, "posts/psil/comments/s2")), true);
+  await t("İtirafın sahibi anonim yorumu siler", () => deleteDoc(doc(A, "posts/psil/comments/s4")), true);
+  await t("Yorumu yazan kendi yorumunu hâlâ siler", () => deleteDoc(doc(C, "posts/psil/comments/s3")), true);
+  await t("Anonim itirafın yorumunu başkası silemez", () => deleteDoc(doc(C, "posts/pasil/comments/as1")), false);
+  await t("Anonim itirafın gerçek sahibi yorumu siler", () => deleteDoc(doc(A, "posts/pasil/comments/as1")), true);
+  await t("Silinen yorum sayısı 1 azaltılabilir", () => updateDoc(doc(A, "posts/psil"), { cm: 3 }), true);
+}
+
 // ---- Takma ad: 15 günde en fazla 2 değişiklik (11 Aralık 2026) ----
 {
   await env.withSecurityRulesDisabled(async c => { await setDoc(doc(c.firestore(), "users/unk"), { n: "ilkad", g: "Kadın", createdAt: 1 }); });

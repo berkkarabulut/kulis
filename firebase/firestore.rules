@@ -542,9 +542,17 @@ service cloud.firestore {
           && (!('re' in request.resource.data) || (request.resource.data.re is map
                 && request.resource.data.re.keys().hasOnly(['id','n']) && str(request.resource.data.re.id, 1, 40) && str(request.resource.data.re.n, 1, 20)))
           && request.resource.data.ts == request.time && stamped('cmAt');
+        // silebilir: yorumu yazan, moderatör/yönetici, anonim yorumun gerçek sahibi ve itirafın sahibi (anonim itirafta anonOwners'taki kişi)
+        function postSahibi() {
+          let p = get(/databases/$(database)/documents/posts/$(pid)).data;
+          return p.uid == request.auth.uid
+            || (p.get('anon', false) == true
+                && get(/databases/$(database)/documents/anonOwners/$(pid)).data.uid == request.auth.uid);
+        }
         allow delete: if signedIn() && (resource.data.uid == request.auth.uid || isMod()
           || (resource.data.get('anon', false) == true
-              && get(/databases/$(database)/documents/anonCmOwners/$(cid)).data.uid == request.auth.uid));
+              && get(/databases/$(database)/documents/anonCmOwners/$(cid)).data.uid == request.auth.uid)
+          || postSahibi());
         // yorum beğen (up) / beğenme (down): sayaç, ancak bu kişinin oy belgesindeki değişiklik kadar oynar
         function oyPath() { return /databases/$(database)/documents/posts/$(pid)/comments/$(cid)/oy/$(request.auth.uid); }
         function oyOnce() { return exists(oyPath()) ? get(oyPath()).data.k : ''; }
