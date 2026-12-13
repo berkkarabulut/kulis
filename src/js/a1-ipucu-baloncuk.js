@@ -70,7 +70,7 @@ function ipbGoster(ip,tus){
   el.innerHTML=`<b>${esc(ip.t)}</b><p>${esc(ip.d)}</p><i class="ipb-cizgi" aria-hidden="true"><i></i></i>`;
   document.body.appendChild(el);tus.classList.add("ipb-parla");
   IPB_ACIK={k:ip.k,el,tus,t:setTimeout(ipbKapat,IPB_SURE)};
-  ipbYerlestir();requestAnimationFrame(()=>el.classList.add("acik"));
+  ipbYerlestir();setTimeout(()=>{el.classList.add("acik");ipbYerlestir()},30);
   el.onclick=e=>{e.stopPropagation();ipbKapat()};
   tus.addEventListener("pointerdown",()=>ipbKullandi(ip.k),{once:true});
 }
