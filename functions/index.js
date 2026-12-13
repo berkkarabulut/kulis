@@ -380,6 +380,44 @@ exports.epostaKoduGir = onCallK("epostaKoduGir", { enforceAppCheck: false, maxIn
   logger.info("kod-giris", { yeni });
   return { token, yeni };
 });
+// Silinen eşleşme (13 Aralık 2026): eşleşmeden gelen sohbet silinince iki kişi 30 gün boyunca yeniden eşleşemez,
+// birbirine istek atamaz. Kayıt eslesBitis/{cid} (until: bitiş zamanı). Süre dolunca kendiliğinden geçer.
+const ESLES_BEKLE_GUN = 30;
+async function eslesBekliyor(x, y) {
+  const cid = x < y ? x + "_" + y : y + "_" + x;
+  const d = await db.doc(`eslesBitis/${cid}`).get().catch(() => null);
+  const u = d && d.exists ? d.get("until") : null;
+  return !!(u && u.toMillis && u.toMillis() > Date.now());
+}
+// Sohbet silme (eşleşme sohbetleri): bekleme kaydı + aradaki bütün beğeniler (anonim dahil) silinir, sonra sohbet belgesi silinir.
+// Mesajlar eskisi gibi yerinde kalır (sohbet geçmişi Firebase'den silinmez). Karşı tarafa bildirim gitmez.
+exports.eslesmeBitir = onCallK("eslesmeBitir", { enforceAppCheck: false, maxInstances: 5 }, async (req) => {
+  const a = req.auth;
+  if (!a || !a.token.email_verified) throw new HttpsError("unauthenticated", "giris");
+  const cids = Array.isArray(req.data && req.data.cids) ? req.data.cids.slice(0, 50).map(String) : [];
+  let n = 0;
+  for (const cid of cids) {
+    if (!/^[A-Za-z0-9]{10,40}_[A-Za-z0-9]{10,40}$/.test(cid)) continue;
+    const ref = db.doc(`chats/${cid}`);
+    const c = await ref.get();
+    if (!c.exists) continue;
+    const m = c.get("members") || [];
+    if (m.length !== 2 || !m.includes(a.uid)) continue;
+    const o = m[0] === a.uid ? m[1] : m[0];
+    if (c.get("match") === true) {
+      await db.doc(`eslesBitis/${cid}`).set({ members: [...m].sort(), by: a.uid, ts: FV.serverTimestamp(), until: admin.firestore.Timestamp.fromMillis(Date.now() + ESLES_BEKLE_GUN * 864e5) });
+      const sil = [db.doc(`likes/${a.uid}_${o}`), db.doc(`likes/${o}_${a.uid}`), db.doc(`users/${a.uid}/anonBegenen/${o}`), db.doc(`users/${o}/anonBegenen/${a.uid}`)];
+      for (const [x, y] of [[a.uid, o], [o, a.uid]]) {
+        const ow = await db.collection("anonOwners").where("uid", "==", x).limit(300).get();
+        ow.docs.forEach(d => sil.push(db.doc(`anonBegeni/${d.id}_${y}`)));
+      }
+      for (let i = 0; i < sil.length; i += 450) { const b = db.batch(); sil.slice(i, i + 450).forEach(r => b.delete(r)); await b.commit(); }
+    }
+    await ref.delete();
+    n++;
+  }
+  return { n };
+});
 // Keşfet'te anonim itirafa sağa kaydırma: beğeni yazara bildirim olarak gider. Yazarın kimliği beğenene asla dönmez, eşleşme olmaz.
 exports.anonBegen = onCallK("anonBegen", { enforceAppCheck: false, maxInstances: 5 }, async (req) => {
   const a = req.auth;
@@ -392,6 +430,7 @@ exports.anonBegen = onCallK("anonBegen", { enforceAppCheck: false, maxInstances:
   const o = await db.doc(`anonOwners/${pid}`).get();
   const sahip = o.exists ? o.data().uid : null;
   if (!sahip || sahip === a.uid) return { ok: true };
+  if (await eslesBekliyor(sahip, a.uid)) return { ok: true }; // yakın zamanda biten eşleşme: beğeni kaydedilmez
   const ref = db.doc(`anonBegeni/${pid}_${a.uid}`);
   const ilk = await db.runTransaction(async tx => { const d = await tx.get(ref); if (d.exists) return false; tx.set(ref, { ts: FV.serverTimestamp() }); return true; });
   if (!ilk) return { ok: true };
@@ -428,6 +467,7 @@ exports.anonBegenTara = onCallK("anonBegenTara", { enforceAppCheck: false, maxIn
       const cid = me < from ? me + "_" + from : from + "_" + me;
       const [ch, ab, ben, blk] = await Promise.all([db.doc(`chats/${cid}`).get(), db.doc(`users/${me}/anonBegenen/${from}`).get(), db.doc(`likes/${me}_${from}`).get(), db.doc(`users/${me}/blocks/${from}`).get()]);
       if (ch.exists || blk.exists) continue;
+      if (await eslesBekliyor(me, from)) continue; // yakın zamanda biten eşleşme
       if (!(await db.doc(`users/${from}`).get()).exists) { await b.ref.delete().catch(() => {}); continue; } // beğenen hesabını silmiş
       if (ben.exists) {
         // ikisi de birbirini beğenmiş: eşleşme
@@ -455,6 +495,7 @@ exports.anonGeriBegen = onCallK("anonGeriBegen", { enforceAppCheck: false, maxIn
   if (!ab.exists) throw new HttpsError("not-found", "yok");
   if (!(await db.doc(`users/${from}`).get()).exists) { await ab.ref.delete(); throw new HttpsError("not-found", "silinmis"); }
   if (await db.doc(`users/${from}/blocks/${me}`).get().then(x => x.exists).catch(() => false)) throw new HttpsError("permission-denied", "engel");
+  if (await eslesBekliyor(me, from)) { await ab.ref.delete(); return { cid: null }; } // yakın zamanda biten eşleşme
   await db.doc(`likes/${me}_${from}`).set({ from: me, to: from, pid: null, ts: FV.serverTimestamp() });
   const cid = me < from ? me + "_" + from : from + "_" + me;
   const c = db.doc(`chats/${cid}`);

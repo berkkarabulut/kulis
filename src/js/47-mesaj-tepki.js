@@ -107,13 +107,17 @@ const SSEC=new Set();let SSECMOD=false;
 function sohbetSilOnay(cids){
   cids=cids.filter(Boolean);if(!cids.length||!REMOTE)return;
   const adlar=cids.map(id=>{const c=state.chats.find(x=>x.id===id);return c&&U[c.u]?U[c.u].n:null}).filter(Boolean);
+  // eşleşmeden gelen sohbetler silinince eşleşme biter: 30 gün yeniden eşleşme ve mesaj isteği yok (karşı tarafa bildirilmez)
+  const eslesmeMi=id=>{const c=state.chats.find(x=>x.id===id);return !!(c&&c.match)};
+  const esIds=cids.filter(eslesmeMi),digerIds=cids.filter(id=>!eslesmeMi(id));
   openSheet(`<h2 style="font-size:22px">${cids.length>1?cids.length+" sohbet":"Sohbet"} silinsin mi?</h2>
     <p class="muted" style="font-size:14px;margin:6px 0 16px">${cids.length===1&&adlar[0]?`<b>${esc(adlar[0])}</b> ile olan sohbet`:"Seçtiğin sohbetler"} <b>karşı taraftan da silinecek</b>. Bütün mesajlar, fotoğraflar ve sesler gider. Geri alınamaz. Emin misin?</p>
+    ${esIds.length?`<p class="muted" style="font-size:14px;margin:-8px 0 16px">${esIds.length===cids.length?(cids.length>1?"Bunlar eşleşmeden gelen sohbetler":"Bu bir eşleşme"):"Aralarında eşleşmeler var"}: silince eşleşme de biter. <b>30 gün boyunca</b> birbirinizi Eşleş'te görmezsiniz, yeniden eşleşemez ve birbirinize mesaj isteği atamazsınız. Karşı tarafa bildirim gitmez.</p>`:""}
     <div style="display:grid;gap:8px"><button class="btn wide" id="ssEvet" style="background:var(--nar);color:var(--on-nar)">Evet, iki taraftan da sil</button><button class="btn line wide" id="ssHayir">Vazgeç</button></div>`);
   $("#ssHayir").onclick=closeSheet;
   $("#ssEvet").onclick=()=>{const b=$("#ssEvet");b.disabled=true;cids.forEach(id=>SOHBET_SILIYORUM.add(id));
     const acik=openIdx>=0&&state.chats[openIdx]&&cids.includes(state.chats[openIdx].id);
-    KDB.sohbetSil(cids).then(()=>{closeSheet();SSECMOD=false;SSEC.clear();if(acik)closeChat();else render();track("sohbet_sil",{n:cids.length});toast(cids.length>1?`${cids.length} sohbet silindi`:"Sohbet silindi")})
+    Promise.all([digerIds.length?KDB.sohbetSil(digerIds):null,esIds.length&&KDB.eslesmeBitir?KDB.eslesmeBitir(esIds):(esIds.length?KDB.sohbetSil(esIds):null)]).then(()=>{closeSheet();SSECMOD=false;SSEC.clear();if(acik)closeChat();else render();track("sohbet_sil",{n:cids.length});toast(cids.length>1?`${cids.length} sohbet silindi`:"Sohbet silindi")})
     .catch(e=>{b.disabled=false;cids.forEach(id=>SOHBET_SILIYORUM.delete(id));toast("Silinemedi: "+(e.code||e.message))})};
 }
 function sohbetSecCubuk(){

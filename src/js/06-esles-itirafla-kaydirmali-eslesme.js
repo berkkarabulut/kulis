@@ -21,7 +21,7 @@ function swipePool(){
   if(!DEMO)return [];
   const all=[];const a=POSTS.map(p=>({id:p.id,u:p.u,cat:p.cat,t:p.t})),b=SWIPE_EXTRA.map((p,i)=>({id:"s"+i,...p}));
   for(let i=0;i<Math.max(a.length,b.length);i++){if(a[i])all.push(a[i]);if(b[i])all.push(b[i])}
-  const tg=swTarget();let l=all.filter(c=>!sw.done.has(c.id)&&U[c.u].g===tg);
+  const tg=swTarget();let l=all.filter(c=>!sw.done.has(c.id)&&U[c.u].g===tg&&!eslesBekle(c.uid||c.u));
   if(sw.front){const i=l.findIndex(c=>c.u===sw.front);if(i>0)l.unshift(l.splice(i,1)[0]);else if(i<0)sw.front=null}
   return l;
 }

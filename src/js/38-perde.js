@@ -90,6 +90,7 @@ function remoteStartListeners(){
      const eksik=hepsi.filter(l=>!U[l.from]);if(eksik.length&&typeof begenenYukle==="function")begenenYukle(eksik).then(()=>{if(state.tab==="kesfet"&&sw.mode==="eslesme")vEsles()});
      if(state.tab==="kesfet"&&sw.mode==="eslesme")vEsles()};
    KDB.listenLikesToMe(list=>{lkIn=list;birlestir()});
+   if(KDB.listenEslesBitis)KDB.listenEslesBitis(o=>{R.esBitis=o;if(state.tab==="kesfet"&&sw.mode==="eslesme")vEsles()});
    if(KDB.listenAnonBegenen)KDB.listenAnonBegenen(list=>{lkAnon=list;birlestir()});}
   KDB.listenChats(list=>{
     const me=R.uid,seen=LS("kulis_seen",{});const chats=[],reqs=[];

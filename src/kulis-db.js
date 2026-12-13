@@ -838,6 +838,11 @@ const KDB = {
     }
   },
   // sohbet sil: iki taraftan da kalkar (mesajlar ve dosyaları sunucuda sohbetTemizle siler)
+  // eşleşme sohbetlerini sil: eşleşme biter, 30 gün yeniden eşleşme/istek yok (sunucu yapar)
+  async eslesmeBitir(cids) { if (!cids.length) return; await callFn("eslesmeBitir", { cids }); },
+  // biten eşleşmelerin bekleme kayıtları: { karşı uid: bitiş ms }
+  listenEslesBitis(cb) { stop("esBitis"); unsubs.esBitis = onSnapshot(query(collection(db, "eslesBitis"), where("members", "array-contains", KDB.uid)), s => { const o = {}; s.docs.forEach(d => { const x = d.data(), u = (x.members || []).find(m => m !== KDB.uid), t = x.until && x.until.toMillis ? x.until.toMillis() : 0; if (u && t > Date.now()) o[u] = t; }); cb(o); }, e => console.warn("esBitis", e)); },
+  async eslesBekliyor(toUid) { const d = await getDoc(doc(db, "eslesBitis", chatId(KDB.uid, toUid))).catch(() => null); const u = d && d.exists() ? d.data().until : null; return !!(u && u.toMillis && u.toMillis() > Date.now()); },
   async sohbetSil(cids) { for (let i = 0; i < cids.length; i += 400) { const b = writeBatch(db); cids.slice(i, i + 400).forEach(id => b.delete(doc(db, "chats", id))); await b.commit(); } },
   // kendi yazı mesajını düzenle (15 dakika içinde); son mesajsa sohbet listesindeki önizleme de güncellenir
   async mesajDuzenle(cid, mid, t, sonMu) {
@@ -876,6 +881,7 @@ const KDB = {
 
   // ---------- Eşleş ----------
   async like(toUid, pid) {
+    if (await KDB.eslesBekliyor(toUid)) return null; // yakın zamanda biten eşleşme: beğeni yazılmaz, eşleşme açılmaz
     await setDoc(doc(db, "likes", KDB.uid + "_" + toUid), { from: KDB.uid, to: toUid, pid: pid || null, ts: serverTimestamp() });
     const back = await getDoc(doc(db, "likes", toUid + "_" + KDB.uid)).catch(() => null);
     if (!back || !back.exists()) {

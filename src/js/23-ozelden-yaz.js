@@ -1,4 +1,6 @@
 /* ============ ÖZELDEN YAZ ============ */
+// silinen eşleşmenin 30 günlük beklemesi sürüyor mu (R.esBitis: { uid: bitiş ms }, sunucudan gelir)
+function eslesBekle(k){try{const t=R.esBitis&&R.esBitis[k];return !!(t&&t>Date.now())}catch(e){return false}}
 function startDM(k,fromId){
   const ex=state.chats.findIndex(c=>c.u===k); if(ex>=0){closeSheet();openChat(ex);return}
   if(!state.premium&&state.chats.length>=FREE_CHATS){showPremium("sohbet");return}
@@ -12,7 +14,8 @@ function startDM(k,fromId){
   const t=$("#dmIn"),g=$("#dmGo");let kapali=null;
   // karşı tarafın "Kimler bana yazabilir?" ayarı: sadece eşleşme / kimse ise baştan söyle, boşuna yazdırma
   const dmKapali=st=>st&&st.dm==="eslesme"?`${esc(U[k].n)} sadece eşleştiği kişilerden mesaj alıyor. Keşfet'te birbirinizi beğenirseniz sohbet kendiliğinden açılır.`:st&&st.dm==="kimse"?`${esc(U[k].n)} şu an yeni mesaj almıyor.`:null;
-  if(REMOTE&&KDB.getSettings)KDB.getSettings(k).then(st=>{kapali=dmKapali(st);if(kapali&&$("#dmWarn")){$("#dmWarn").innerHTML=`<p class="warn">${kapali}</p>`;g.disabled=true}});
+  if(eslesBekle(k)){kapali=`Şu an ${esc(U[k].n)} ile yeni sohbet başlatamazsın.`;$("#dmWarn").innerHTML=`<p class="warn">${kapali}</p>`}
+  if(REMOTE&&KDB.getSettings&&!kapali)KDB.getSettings(k).then(st=>{kapali=dmKapali(st);if(kapali&&$("#dmWarn")){$("#dmWarn").innerHTML=`<p class="warn">${kapali}</p>`;g.disabled=true}});
   t.oninput=()=>{grow(t);g.disabled=!!kapali||t.value.trim().length<3;if(!kapali)$("#dmWarn").innerHTML=""};
   g.onclick=()=>{const v=t.value.trim(),bad=contactBlock(v),mc=modCheck(v,"mesaj");if(mc){$("#dmWarn").innerHTML=`<p class="warn">${mc}</p>`;return}if(bad){$("#dmWarn").innerHTML=`<p class="warn">Mesajında ${bad} var gibi görünüyor. Güvenliğin için iletişim bilgisi paylaşılamaz.</p>`;return}
     if(REMOTE){g.disabled=true;KDB.startChat(k,p?p.t:null,v).then(()=>{closeSheet();askPushOnce("mesaj");KDB.logAccess&&KDB.logAccess("mesaj");toast(`İstek gönderildi. ${U[k].n} kabul edince sohbet açılır.`);KDB.notify(k,"req",mesajOnizleme(v).replace("sana yazdı","sana mesaj isteği gönderdi"),{tab:"mesajlar"})}).catch(e=>{g.disabled=false;const yaz=m=>{const w=$("#dmWarn");if(w)w.innerHTML=`<p class="warn">${m}</p>`;else toast(m)};

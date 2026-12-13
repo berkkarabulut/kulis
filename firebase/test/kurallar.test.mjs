@@ -710,6 +710,34 @@ await t("Profil düzenleme hâlâ çalışır", () => updateDoc(doc(A, "users/ua
 }
 
 
+// Silinen eşleşme: 30 gün yeniden eşleşme ve mesaj isteği yok (13 Aralık 2026)
+{
+  const EA = ctx("uesa"), EB = ctx("uesb"), EC = ctx("uesc");
+  const esMatch = (d, from, to) => { const cid = [from, to].sort().join("_"); return setDoc(doc(d, "chats", cid), { members: [from, to].sort(), reqBy: from, status: "open", match: true, from: null, last: null, lastBy: from, lastAt: serverTimestamp() }); };
+  await env.withSecurityRulesDisabled(async c => {
+    const d = c.firestore();
+    await setDoc(doc(d, "eslesBitis/uesa_uesb"), { members: ["uesa", "uesb"], by: "uesa", ts: 1, until: Timestamp.fromMillis(Date.now() + 30 * 864e5) });
+    await setDoc(doc(d, "eslesBitis/uesa_uesc"), { members: ["uesa", "uesc"], by: "uesa", ts: 1, until: Timestamp.fromMillis(Date.now() - 864e5) });
+    await setDoc(doc(d, "likes/uesb_uesa"), { from: "uesb", to: "uesa", pid: null, ts: 1 });
+    await setDoc(doc(d, "likes/uesc_uesa"), { from: "uesc", to: "uesa", pid: null, ts: 1 });
+  });
+  await t("Biten eşleşme kaydını iki taraf da okuyabilir", () => getDoc(doc(EB, "eslesBitis/uesa_uesb")), true);
+  await t("Biten eşleşme kaydını başkası okuyamaz", () => getDoc(doc(EC, "eslesBitis/uesa_uesb")), false);
+  await t("Biten eşleşme kaydı istemciden yazılamaz", () => setDoc(doc(EA, "eslesBitis/uesa_uesb"), { members: ["uesa", "uesb"], until: Timestamp.fromMillis(0) }), false);
+  await t("Biten eşleşme kaydı istemciden silinemez", () => deleteDoc(doc(EB, "eslesBitis/uesa_uesb")), false);
+  await t("Kendine bekleme kaydı uyduramaz", () => setDoc(doc(EC, "eslesBitis/uesa_uesc"), { members: ["uesa", "uesc"], until: Timestamp.fromMillis(Date.now() + 864e5) }), false);
+  await t("30 gün dolmadan eski eşleşmesini yeniden beğenemez", () => setDoc(doc(EA, "likes/uesa_uesb"), { from: "uesa", to: "uesb", pid: null, ts: serverTimestamp() }), false);
+  await env.withSecurityRulesDisabled(c => setDoc(doc(c.firestore(), "likes/uesa_uesb"), { from: "uesa", to: "uesb", pid: null, ts: 1 }));
+  await t("30 gün dolmadan iki taraf beğenmiş olsa bile eşleşme açılamaz", () => esMatch(EA, "uesa", "uesb"), false);
+  await t("30 gün dolmadan karşı taraf da eşleşme açamaz", () => esMatch(EB, "uesb", "uesa"), false);
+  await t("30 gün dolmadan mesaj isteği atılamaz", () => sohbetAc(EB, "uesb", "uesa"), false);
+  await t("30 gün dolmadan öbür taraf da mesaj isteği atamaz", () => sohbetAc(EA, "uesa", "uesb"), false);
+  await t("30 gün dolunca yeniden beğenebilir", () => setDoc(doc(EA, "likes/uesa_uesc"), { from: "uesa", to: "uesc", pid: null, ts: serverTimestamp() }), true);
+  await t("30 gün dolunca karşılıklı beğeniyle yeniden eşleşir", () => esMatch(EA, "uesa", "uesc"), true);
+  await t("Bekleme kaydı olmayan biriyle normal mesaj isteği açılır", () => sohbetAc(EC, "uesc", "uesb"), true);
+}
+
+
 await env.cleanup();
 console.log(fail ? `\n${fail} senaryo TUTMADI, yükleme durduruldu.` : "\nTüm senaryolar tamam.");
 process.exit(fail ? 1 : 0);
