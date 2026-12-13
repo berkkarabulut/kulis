@@ -9,11 +9,11 @@ R.sahne=LS("kulis_sahne",null);
 let SAHNE_SON=0;
 function sahneYukle(zorla){
   if(!REMOTE||!KDB.sahneDurum||!R.uid)return;if(!zorla&&Date.now()-SAHNE_SON<10*6e4)return;SAHNE_SON=Date.now();
-  KDB.sahneDurum().then(d=>{if(!d)return;R.sahne=d;LSset("kulis_sahne",d);if(state.tab==="ben")render()}).catch(()=>{SAHNE_SON=0});
+  KDB.sahneDurum().then(d=>{if(!d)return;R.sahne=d;LSset("kulis_sahne",d);if(state.tab==="ben")render()}).catch(()=>{SAHNE_SON=0;R.sahneHata=true;if(state.tab==="ben")render()});
 }
 function sahneAmpuller(b){return SAHNE_AD.map((_,i)=>`<span class="sh-amp${i<=b?" yan":""}"></span>`).join("")}
 function sahneKartHTML(){
-  const d=R.sahne;if(!d)return `<button class="sh-kart sh-bos" id="shKart" type="button"><span class="sh-k-ust">Sahne yolculuğun</span><b>Hesaplanıyor…</b></button>`;
+  const d=R.sahne;if(!d)return `<button class="sh-kart sh-bos" id="shKart" type="button"><span class="sh-k-ust">Sahne yolculuğun</span><b>${R.sahneHata?"Şu an hesaplanamadı, tekrar denemek için dokun":"Hesaplanıyor…"}</b></button>`;
   const kalan=d.sonraki?d.sonraki-d.alkis:0;
   return `<button class="sh-kart" id="shKart" type="button" aria-label="Sahne yolculuğun: ${SAHNE_AD[d.b]}, ${d.alkis} alkış. Ayrıntılar">
     <span class="sh-k-ust">Sahne yolculuğun · ${d.b+1}. basamak</span>
@@ -34,7 +34,7 @@ function sahneDetay(){
 {const vbS=vBen;vBen=function(){const r=vbS.apply(this,arguments);try{
   if(!REMOTE||!state.me||view.querySelector("#shKart"))return r;sahneYukle();
   const yer=view.querySelector(".pro-btns")||view.querySelector(".pro2 .badges");if(!yer)return r;
-  yer.insertAdjacentHTML("afterend",sahneKartHTML());const k=$("#shKart");if(k)k.onclick=()=>{if(!R.sahne){sahneYukle(true);return}try{track("sahne_ac")}catch(e){}sahneDetay()};
+  yer.insertAdjacentHTML("afterend",sahneKartHTML());const k=$("#shKart");if(k)k.onclick=()=>{if(!R.sahne){R.sahneHata=false;sahneYukle(true);render();return}try{track("sahne_ac")}catch(e){}sahneDetay()};
 }catch(e){}return r}}
 {const spS=showProfile;showProfile=function(k){const r=spS.apply(this,arguments);try{
   if(!REMOTE||!k||k==="me"||!U[k]||typeof U[k].sahne!=="number")return r;const bd=$("#sheet .badges");if(!bd||bd.querySelector(".sh-rozet"))return r;
