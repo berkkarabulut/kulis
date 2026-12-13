@@ -64,3 +64,5 @@
 .pf-cikis{color:var(--nar)!important;border-color:rgba(var(--nar-rgb),.35)!important;display:flex;align-items:center;justify-content:center;gap:8px}
 .pf-tehlike{display:flex;justify-content:center;gap:12px;margin-top:10px}
 @media (min-width:720px){.pf-it{width:240px}}
+.pf-dugme .btn{white-space:nowrap}
+@media (max-width:359px){.pf-dugme .btn{font-size:13px;padding:0 8px;gap:6px}.pf-dugme .btn svg{width:14px;height:14px}.pf-sayi span{font-size:10.5px}}
