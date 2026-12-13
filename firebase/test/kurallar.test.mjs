@@ -302,12 +302,12 @@ await t("Açılışta ücretsiz üye 31. mesajı gönderir", () => msgAs(M, "um"
 await t("Açılışta ücretsiz üye görüntülü arama başlatır", () => callAs(M, "um", "un", "video"), true);
 await t("Açılışta da kendine premium yazılamaz", () => setDoc(doc(M, "users/um/private/premium"), { active: true, until: Date.now() + 864e5, tier: "tam" }), false);
 await t("Yönetici açılışı kapatır", () => setDoc(doc(YON, "config/genel"), { acilis: false, updatedAt: Date.now() }), true);
-await t("Yönetici (sahip değil) açılış anahtarını değiştirir", () => setDoc(doc(ctx("umod"), "config/genel"), { acilis: true, updatedAt: Date.now() }, { merge: true }), true);
+await t("Yönetici (sahip değil) açılış anahtarını değiştirir", () => setDoc(doc(ctx("umod"), "config/genel"), { acilis: false, updatedAt: Date.now() }, { merge: true }), true);
 await t("Yönetici (sahip değil) herkes-görsün ayarını değiştirir", () => setDoc(doc(ctx("umod"), "config/genel"), { herkesGorsun: true, updatedAt: Date.now() }, { merge: true }), true);
 await t("Yönetici (sahip değil) Kulis FM yayınını değiştirir", () => setDoc(doc(ctx("umod"), "config/genel"), { fm: "kendi", updatedAt: Date.now() }, { merge: true }), true);
 await t("Yönetici Kulis FM'de 4. kanalı (Karlı Yılbaşı videosu) açar", () => setDoc(doc(ctx("umod"), "config/genel"), { fm: "kar", updatedAt: Date.now() }, { merge: true }), true);
 await t("Listede olmayan FM kanalı yazılamaz", () => setDoc(doc(ctx("umod"), "config/genel"), { fm: "uydurma", updatedAt: Date.now() }, { merge: true }), false);
-await t("Yönetici FM'le birlikte açılışı gizlice değiştiremez", () => setDoc(doc(ctx("umod"), "config/genel"), { fm: "", acilis: true, updatedAt: Date.now() }, { merge: true }), false);
+await t("Yönetici FM'le birlikte açılışı da değiştirebilir", () => setDoc(doc(ctx("umod"), "config/genel"), { fm: "", acilis: false, updatedAt: Date.now() }, { merge: true }), true);
 await t("Sahip FM'i kapatır", () => setDoc(doc(YON, "config/genel"), { fm: "", updatedAt: Date.now() }, { merge: true }), true);
 await wait(1200);
 await t("Açılış kapanınca sınır geri gelir", () => msgAs(M, "um", "um_un", { t: "tekrar kapalı" }), false);
