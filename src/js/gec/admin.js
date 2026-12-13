@@ -1048,6 +1048,7 @@ function anaHTML(c){
     ${R.admin?`<div class="ym-hiz">${hiz.map(([t,n,ic])=>`<button data-admgit="${t}">${admSvg(ic)}<b>${n}</b></button>`).join("")}</div>`:""}
     <div class="ym-bek ${bek.length?"":"temiz"}"><b>${bek.length?"Seni bekleyenler":"Her şey yolunda ✓"}</b>${bek.length?`<div>${bek.map(([n,ad,t])=>`<button data-admgit="${t}">${n} ${ad}</button>`).join("")}</div>`:`<small>Bekleyen şikâyet ya da mesaj yok.</small>`}</div>
     ${hataBugun?`<button class="ym-uyari" data-admgit="hata">⚠ Bugün ${hataBugun} yeni hata kaydı var</button>`:""}
+    ${R.uid==="yKz7mewPvJYXTVJqbdIlcrvaqTT2"&&admUsers().length>=1000?`<div class="ym-bek ym-nox"><b>🎉 1000 üye olduk</b><small>nox, 1000 üye olunca sana şahsi bir itirafta bulunacağını söylemişti. Sözünü hatırlat. Hatırlamadıysan: ithafed</small></div>`:""}
     ${R.admin?`<div class="ym-kpi ym-ana6">
       ${kart("Yeni üye",c.newToday.length,admFark(c.newToday.length,dunU))}
       ${kart("Şu an sitede",c.online.length,"")}
