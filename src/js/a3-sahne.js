@@ -1,43 +1,97 @@
-/* ============ SAHNE YOLCULUĞU (13 Aralık 2026) ============
+/* ============ SAHNE YOLCULUĞU (13 Aralık 2026, v2: roller + hediye alkış) ============
    Kalıcı basamak: Seyirci → Figüran → Oyuncu → Başrol → Yıldız → Usta → Efsane. Puanın adı alkış.
-   Alkışı sunucu (sahneDurum) hesaplar; günlük sınırlar var, basamak düşmez. Başkaları sadece basamağın adını görür. */
+   Alkışı ve rolleri sunucu (sahneDurum) hesaplar; günlük sınırlar var, basamak düşmez.
+   Roller ayrı işlerle açılır; biri profile takılır. Hediye alkış: haftalık 30'luk keseden, sadece eşleşilen (açık sohbet) kişiye.
+   Başkaları sadece basamağın adını ve taktığın rolü görür. */
 const SAHNE_AD=["Seyirci","Figüran","Oyuncu","Başrol","Yıldız","Usta","Efsane"];
-const SAHNE_KAYNAK=[["gun","Kulis'e uğradığın her gün","Günde bir kez","+10"],["itiraf","İtiraf paylaşmak","Günde en fazla 2 itiraf sayılır","+15"],
-  ["sohbet","Yeni biriyle gerçek sohbet","İkiniz de yazınca, en az 6 mesajlık sohbet","+20"],["tepki","İtiraflarına gelen tepkiler","Her tepki 1, bir itiraf için en fazla 30","+1"]];
+const SAHNE_ESIK=[0,100,500,1100,2000,3300,5000];
+const SAHNE_KAYNAK=[["gun","Kulis'e uğradığın her gün","Günde bir kez","+5"],["itiraf","İtiraf paylaşmak","Günde en fazla 2 itiraf sayılır","+10"],
+  ["sohbet","Yeni biriyle gerçek sohbet","İkiniz de yazınca, en az 6 mesajlık sohbet","+10"],["tepki","İtiraflarına gelen tepkiler","Her 2 tepki 1, bir itiraftan en fazla 10","+½"],
+  ["rol","Açtığın her rol","Aşağıdaki rollerden","+25"],["hediye","Eşleştiklerinin verdiği alkış","Haftada en fazla 50","👏"]];
+// [kimlik, ad, simge, sayaç, eşik, şart metni]
+const SAHNE_ROL=[
+  ["mudavim","Müdavim","🎟️","gun",7,"7 farklı gün Kulis'e uğra"],["demirbas","Kulis'in Demirbaşı","🪑","gun",30,"30 farklı gün Kulis'e uğra"],["perdearkasi","Perde Arkası Sakini","🎭","gun",100,"100 farklı gün Kulis'e uğra"],
+  ["ilkreplik","İlk Replik","✍️","itiraf",1,"İlk itirafını paylaş"],["anlatici","Hikâye Anlatıcı","📖","itiraf",10,"10 itiraf paylaş"],["yazar","Kulis Yazarı","🖋️","itiraf",50,"50 itiraf paylaş"],
+  ["buzkiran","Buz Kıran","🧊","sohbet",1,"İlk gerçek sohbetini yap (ikiniz de yazın, en az 6 mesaj)"],["sohbetustasi","Sohbet Ustası","💬","sohbet",10,"10 farklı kişiyle gerçek sohbet"],["herkesindostu","Herkesin Dostu","🤝","sohbet",30,"30 farklı kişiyle gerçek sohbet"],
+  ["alkisalan","Alkış Alan","👏","tepki",50,"İtiraflarına toplam 50 tepki gelsin"],["sahneninyildizi","Sahnenin Yıldızı","🌟","tepki",300,"İtiraflarına toplam 300 tepki gelsin"],["ayaktaalkis","Ayakta Alkış","🏆","tepki",1000,"İtiraflarına toplam 1000 tepki gelsin"]];
+const SAHNE_BIRIM={gun:"gün",itiraf:"itiraf",sohbet:"sohbet",tepki:"tepki"};
+const sahneRol=id=>SAHNE_ROL.find(r=>r[0]===id)||null;
 R.sahne=LS("kulis_sahne",null);
-{const puS=putUser;putUser=function(uid,d){const r=puS.apply(this,arguments);try{if(uid&&U[uid]&&d&&typeof d==="object"&&typeof d.sahne==="number")U[uid].sahne=Math.max(0,Math.min(6,d.sahne|0))}catch(e){}return r}}
+{const puS=putUser;putUser=function(uid,d){const r=puS.apply(this,arguments);try{if(uid&&U[uid]&&d&&typeof d==="object"){if(typeof d.sahne==="number")U[uid].sahne=Math.max(0,Math.min(6,d.sahne|0));U[uid].rol=typeof d.rol==="string"&&sahneRol(d.rol)?d.rol:null}}catch(e){}return r}}
 let SAHNE_SON=0;
-function sahneYukle(zorla){
+function sahneYukle(zorla,sonra){
   if(!REMOTE||!KDB.sahneDurum||!R.uid)return;if(!zorla&&Date.now()-SAHNE_SON<10*6e4)return;SAHNE_SON=Date.now();
-  KDB.sahneDurum().then(d=>{if(!d)return;R.sahne=d;LSset("kulis_sahne",d);if(state.tab==="ben")render()}).catch(()=>{const ilk=!R.sahneHata;SAHNE_SON=Date.now()-9*6e4;R.sahneHata=true;if(ilk&&state.tab==="ben")render()});
+  KDB.sahneDurum().then(d=>{if(!d)return;R.sahne=d;R.sahneHata=false;LSset("kulis_sahne",d);if(state.tab==="ben"&&!$("#sheet.open .sh-buyuk"))render();if(sonra)sonra();else if($("#sheet.open .sh-buyuk"))sahneDetay(R.shSecili)}).catch(()=>{const ilk=!R.sahneHata;SAHNE_SON=Date.now()-9*6e4;R.sahneHata=true;if(ilk&&state.tab==="ben")render()});
 }
 function sahneAmpuller(b){return SAHNE_AD.map((_,i)=>`<span class="sh-amp${i<=b?" yan":""}"></span>`).join("")}
+const sahneAcik=(d,id)=>!!(d&&d.roller&&d.roller.includes(id));
 function sahneKartHTML(){
   const d=R.sahne;if(!d)return `<button class="sh-kart sh-bos" id="shKart" type="button"><span class="sh-k-ust">Sahne yolculuğun</span><b>${R.sahneHata?"Şu an hesaplanamadı, tekrar denemek için dokun":"Hesaplanıyor…"}</b></button>`;
-  const kalan=d.sonraki?d.sonraki-d.alkis:0;
-  return `<button class="sh-kart" id="shKart" type="button" aria-label="Sahne yolculuğun: ${SAHNE_AD[d.b]}, ${d.alkis} alkış. Ayrıntılar">
+  const kalan=d.sonraki?d.sonraki-d.alkis:0,rol=d.rol&&sahneRol(d.rol),acik=(d.roller||[]).length;
+  return `<button class="sh-kart" id="shKart" type="button" aria-label="Sahne yolculuğun: ${SAHNE_AD[d.b]}${rol?", rolün "+rol[1]:""}, ${d.alkis} alkış. Ayrıntılar">
     <span class="sh-k-ust">Sahne yolculuğun · ${d.b+1}. basamak</span>
-    <span class="sh-k-orta"><b>${SAHNE_AD[d.b]}</b><small>${d.alkis} alkış${d.sonraki?` · ${SAHNE_AD[d.b+1]}'e ${kalan} kaldı`:" · en üst basamak"}</small></span>
-    <span class="sh-amps" aria-hidden="true">${sahneAmpuller(d.b)}</span></button>`;
+    <span class="sh-k-orta"><b>${SAHNE_AD[d.b]}</b>${rol?`<span class="sh-rolcip">${rol[2]} ${esc(rol[1])}</span>`:""}<small>${d.alkis} alkış${d.sonraki?` · ${SAHNE_AD[d.b+1]}'e ${kalan} kaldı`:" · en üst basamak"}</small></span>
+    <span class="sh-amps" aria-hidden="true">${sahneAmpuller(d.b)}</span>
+    <span class="sh-k-alt">Roller ${acik}/${SAHNE_ROL.length} · Alkış keseni ${d.kese?d.kese.kalan:30}/30</span></button>`;
 }
-function sahneDetay(){
-  const d=R.sahne;if(!d)return;
+function sahneRolDetay(d,id){
+  const r=sahneRol(id);if(!r)return "";const n=(d.sayac&&d.sayac[r[3]])||0,ac=sahneAcik(d,id),takili=d.rol===id,y=Math.min(100,Math.round(n*100/r[4]));
+  return `<div class="sh-rd${ac?" acik":""}" id="shRd"><span class="sh-rd-ic" aria-hidden="true">${r[2]}</span><div class="sh-rd-m"><b>${esc(r[1])}</b><p>${esc(r[5])}</p>
+    ${ac?`<small class="sh-rd-ok">Açıldı ✓</small>`:`<div class="sh-bar" role="progressbar" aria-valuemin="0" aria-valuemax="${r[4]}" aria-valuenow="${Math.min(n,r[4])}"><i style="width:${y}%"></i></div><small>Sende ${Math.min(n,r[4])}/${r[4]} ${SAHNE_BIRIM[r[3]]} · ${r[4]-n} ${SAHNE_BIRIM[r[3]]} daha</small>`}</div>
+    ${ac?`<button class="btn ${takili?"line":""} sh-tak" id="shTak" data-rol="${takili?"":id}">${takili?"Profilimden çıkar":"Profilime tak"}</button>`:""}</div>`;
+}
+function sahneDetay(secili){
+  const d=R.sahne;if(!d)return;R.shSecili=secili||null;
+  const rol=d.rol&&sahneRol(d.rol),acik=(d.roller||[]).length,parca=d.parca||{};
+  const kutu=SAHNE_ROL.map(r=>{const ac=sahneAcik(d,r[0]),n=(d.sayac&&d.sayac[r[3]])||0,y=Math.min(100,Math.round(n*100/r[4]));
+    return `<button class="sh-rol${ac?" acik":""}${d.rol===r[0]?" takili":""}${secili===r[0]?" secili":""}" data-shrol="${r[0]}" aria-label="${esc(r[1])}: ${ac?"açık":"kilitli, "+Math.min(n,r[4])+"/"+r[4]}"><span class="sh-rol-ic" aria-hidden="true">${ac?r[2]:"🔒"}</span><b>${esc(r[1])}</b><small>${d.rol===r[0]?"Profilinde":ac?"Açık":Math.min(n,r[4])+"/"+r[4]}</small>${ac?"":`<i class="sh-mini"><i style="width:${y}%"></i></i>`}</button>`}).join("");
   openSheet(`<div class="sheet-head"><h2>Sahne yolculuğun</h2><button class="x" id="shX" aria-label="Kapat">${IC.close}</button></div>
-    <div class="sh-buyuk"><small>${d.b+1}. basamak</small><b>${SAHNE_AD[d.b]}</b><p>${d.alkis} alkış${d.sonraki?` · ${SAHNE_AD[d.b+1]}'e ${d.sonraki-d.alkis} alkış kaldı`:" · en üst basamaktasın"}</p>
+    <div class="sh-buyuk"><small>${d.b+1}. basamak</small><b>${SAHNE_AD[d.b]}</b>${rol?`<span class="sh-rolcip buyuk">${rol[2]} ${esc(rol[1])}</span>`:""}<p>${d.alkis} alkış${d.sonraki?` · ${SAHNE_AD[d.b+1]}'e ${d.sonraki-d.alkis} alkış kaldı`:" · en üst basamaktasın"}</p>
       <div class="sh-amps buyuk" aria-label="7 basamaktan ${d.b+1}'i">${sahneAmpuller(d.b)}</div><div class="sh-uclar"><span>Seyirci</span><span>Efsane</span></div></div>
+    <div class="sh-merdiven">${SAHNE_AD.map((a,i)=>`<span class="${i<=d.b?"gecti":""}${i===d.b?" simdi":""}"><b>${a}</b><small>${SAHNE_ESIK[i].toLocaleString("tr-TR")}</small></span>`).join("")}</div>
+    <h3 class="sh-bas">Rollerin <span class="muted">${acik}/${SAHNE_ROL.length}</span></h3>
+    <p class="muted sh-ac">Her rol ayrı bir işle açılır ve +25 alkış getirir. Açtığın birini profiline takabilirsin. Kilitliye dokun, ne kaldığını gör.</p>
+    <div class="sh-roller">${kutu}</div>${secili?sahneRolDetay(d,secili):""}
+    <div class="sh-kese"><span>👏</span><div><b>Alkış keseni: ${d.kese?d.kese.kalan:30}/30</b><small>Her hafta Pazartesi dolar. Eşleştiğin birinin sohbetinde 👏 düğmesiyle verirsin, istersen gizli. Senin alkışından düşmez.</small></div></div>
     <h3 class="sh-bas">Alkış nasıl toplanır</h3>
     <p class="muted" style="font-size:13px;margin:0 0 6px">Günlük sınırlar var, kimse mesaj yağdırarak öne geçemez. Basamağın hiç düşmez.</p>
-    <ul class="sh-liste">${SAHNE_KAYNAK.map(([k,a,b,p])=>`<li><span>${a}<small>${b}</small></span><b>${p}</b><em>${(d.parca&&d.parca[k])||0}</em></li>`).join("")}</ul>
-    <p class="hint" style="text-align:center;margin-top:12px">Başkaları profilinde sadece basamağının adını görür. Alkış sayın ve ayrıntılar yalnızca sende.</p>`);
+    <ul class="sh-liste">${SAHNE_KAYNAK.map(([k,a,b,p])=>`<li><span>${a}<small>${b}</small></span><b>${p}</b><em>${parca[k]||0}</em></li>`).join("")}</ul>
+    <p class="hint" style="text-align:center;margin-top:12px">Başkaları profilinde sadece basamağını ve taktığın rolü görür. Alkış sayın ve ayrıntılar yalnızca sende.</p>`);
   $("#shX").onclick=closeSheet;
+  document.querySelectorAll("[data-shrol]").forEach(b=>b.onclick=()=>{const id=b.dataset.shrol;sahneDetay(R.shSecili===id?null:id);const rd=$("#shRd");if(rd)rd.scrollIntoView({block:"nearest",behavior:"smooth"})});
+  const tk=$("#shTak");if(tk)tk.onclick=()=>{const rol=tk.dataset.rol||null;tk.disabled=true;
+    (KDB.sahneRolTak?KDB.sahneRolTak(rol):Promise.reject(new Error("yok"))).then(()=>{R.sahne.rol=rol;LSset("kulis_sahne",R.sahne);if(U[R.uid])U[R.uid].rol=rol;toast(rol?"Rolün profiline takıldı":"Rol profilinden çıkarıldı");sahneDetay(R.shSecili);try{track("sahne_rol")}catch(e){}})
+    .catch(e=>{tk.disabled=false;toast(/kilitli/.test(String(e&&e.message))?"Bu rol henüz açılmamış":"Kaydedilemedi, tekrar dene")})};
 }
+// ---- Hediye alkış (sohbet ekranında 👏) ----
+function alkisPenceresi(c){
+  const u=U[c.u]||{},kalan=R.sahne&&R.sahne.kese?R.sahne.kese.kalan:30;
+  openSheet(`<div class="sheet-head"><h2>${esc(u.n||"Bu kişi")} alkışla 👏</h2><button class="x" id="alX" aria-label="Kapat">${IC.close}</button></div>
+    <p class="muted sh-ac">Kesende bu hafta <b>${kalan}</b> alkış var. Verdiğin alkış senin alkışından düşmez, ona eklenir. Bir kişiye haftada en fazla 10.</p>
+    <div class="sh-alm" role="radiogroup" aria-label="Kaç alkış">${[5,10].map((m,i)=>`<button role="radio" aria-checked="${i===0}" data-alm="${m}" ${m>kalan?"disabled":""}><b>${m}</b><small>alkış</small></button>`).join("")}</div>
+    <label class="sh-gizli"><input type="checkbox" id="alGiz"> <span>Adım görünmesin<small>Bildirimde "Biri sana alkış verdi" yazar</small></span></label>
+    <button class="btn wide" id="alGo" ${kalan<5?"disabled":""}>${kalan<5?"Bu haftaki kesen bitti":"Alkışla"}</button>`);
+  let m=5;$("#alX").onclick=closeSheet;
+  document.querySelectorAll("[data-alm]").forEach(b=>b.onclick=()=>{m=+b.dataset.alm;document.querySelectorAll("[data-alm]").forEach(x=>x.setAttribute("aria-checked",x===b))});
+  $("#alGo").onclick=()=>{const g=$("#alGo");g.disabled=true;
+    KDB.alkisVer(c.u,m,$("#alGiz").checked).then(r=>{if(R.sahne){R.sahne.kese={kalan:r&&typeof r.kalan==="number"?r.kalan:Math.max(0,kalan-m),toplam:30};LSset("kulis_sahne",R.sahne)}closeSheet();toast(`${esc(u.n||"")} ${m} alkış aldı 👏`);try{track("alkis_ver")}catch(e){}})
+    .catch(e=>{g.disabled=false;const s=String(e&&e.message||"");toast(/kese/.test(s)?"Bu haftaki kesen bitti, Pazartesi dolacak":/kisi/.test(s)?"Bu kişiye bu hafta en fazla 10 alkış verebilirsin":/dolu/.test(s)?"Bu kişi bu hafta yeterince alkış aldı":/eslesme/.test(s)?"Sadece eşleştiğin kişilere alkış verebilirsin":"Alkış gönderilemedi, tekrar dene")})};
+}
+{const dcS=drawChat;drawChat=function(){const r=dcS.apply(this,arguments);try{
+  const c=state.chats[openIdx];if(!REMOTE||!c||c.status!=="open"||!KDB.alkisVer)return r;const box=$("#chatIn .composer .box");if(!box||box.querySelector("#shAlk"))return r;
+  const t=box.querySelector("#mIn");if(!t)return r;t.insertAdjacentHTML("beforebegin",`<button class="tb sh-alkb" id="shAlk" aria-label="Alkışla" title="Alkışla">👏</button>`);
+  $("#shAlk").onclick=()=>{sahneYukle();alkisPenceresi(c)};
+}catch(e){}return r}}
 {const vbS=vBen;vBen=function(){const r=vbS.apply(this,arguments);try{
   if(!REMOTE||!state.me||view.querySelector("#shKart"))return r;sahneYukle();
   const yer=view.querySelector(".pro-btns")||view.querySelector(".pro2 .badges");if(!yer)return r;
-  yer.insertAdjacentHTML("afterend",sahneKartHTML());const k=$("#shKart");if(k)k.onclick=()=>{if(!R.sahne){R.sahneHata=false;sahneYukle(true);render();return}try{track("sahne_ac")}catch(e){}sahneDetay()};
+  yer.insertAdjacentHTML("afterend",sahneKartHTML());const k=$("#shKart");if(k)k.onclick=()=>{if(!R.sahne){R.sahneHata=false;sahneYukle(true);render();return}try{track("sahne_ac")}catch(e){}sahneDetay();sahneYukle(true)};
 }catch(e){}return r}}
 {const spS=showProfile;showProfile=function(k){const r=spS.apply(this,arguments);try{
   if(!REMOTE||!k||k==="me"||!U[k]||typeof U[k].sahne!=="number")return r;const bd=$("#sheet .badges");if(!bd||bd.querySelector(".sh-rozet"))return r;
-  bd.insertAdjacentHTML("beforeend",`<span class="bd sh-rozet">${SAHNE_AD[U[k].sahne]}</span>`);
+  const rol=U[k].rol&&sahneRol(U[k].rol);
+  bd.insertAdjacentHTML("beforeend",`<span class="bd sh-rozet">${SAHNE_AD[U[k].sahne]}</span>${rol?`<span class="bd sh-rozet rol">${rol[2]} ${esc(rol[1])}</span>`:""}`);
 }catch(e){}return r}}
+try{NIC.alkis="spark"}catch(e){}
+{const bgS=bildirimeGit;bildirimeGit=function(n){if(n&&n.go&&n.go.sahne){try{if(!n.read){n.read=true;if(REMOTE&&KDB.markNotifsRead)KDB.markNotifsRead([n.id]).catch(()=>{})}closeSheet();state.tab="ben";render();setTimeout(()=>{if(R.sahne)sahneDetay();sahneYukle(true)},260)}catch(e){}return}return bgS.apply(this,arguments)}}
 setTimeout(()=>{try{sahneYukle()}catch(e){}},8000);

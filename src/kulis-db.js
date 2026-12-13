@@ -380,6 +380,8 @@ const KDB = {
   block(uid) { return setDoc(doc(db, "users", KDB.uid, "blocks", uid), { ts: serverTimestamp() }); },
   // hesabımı askıya al / aç (sunucu yapar) ve askıdakiler listesi
   sahneDurum() { if (IS_TEST || EMU0) return Promise.reject(new Error("test")); return callFn("sahneDurum", {}).then(r => r.data); },
+  sahneRolTak(rol) { return callFn("sahneRolTak", { rol: rol || null }).then(r => r.data); },
+  alkisVer(to, m, gizli) { return callFn("alkisVer", { to, m, gizli: !!gizli }).then(r => r.data); },
   // geleceğe mektup
   async mektupYaz(t, sarki, acMs, renk, simge, sor) {
     const id = doc(collection(db, "users", KDB.uid, "mektup")).id, b = writeBatch(db), ac = Timestamp.fromMillis(acMs);

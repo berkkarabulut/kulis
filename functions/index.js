@@ -45,9 +45,9 @@ function onCallK(ad, opts, fn) {
 }
 
 const SITE = "https://kulistr.com/";
-const TITLES = { astro: "Kulis Astroloğu 🔮", mektup: "Geçmişten bir mektup 💌", kulissaati: "Kulis Saati 🔴", haftanin: "Haftanın itirafı 👑", soru: "Yeni anonim soru", super: "Süper beğeni", dogrula: "Profil doğrulama", seri: "Serin bozulmasın", cm: "Yeni yorum", react: "İtirafına tepki", req: "Mesaj isteği", dm: "Yeni mesaj", match: "Eşleştiniz", like: "Biri seni beğendi", call: "Cevapsız arama", perde: "Perde", rapor: "Şikâyetin sonuçlandı", kilometre: "İtirafın ilgi görüyor", duyuru: "Kulis", hatirla: "Kulis'te seni bekleyenler var" };
+const TITLES = { alkis: "Alkış 👏", astro: "Kulis Astroloğu 🔮", mektup: "Geçmişten bir mektup 💌", kulissaati: "Kulis Saati 🔴", haftanin: "Haftanın itirafı 👑", soru: "Yeni anonim soru", super: "Süper beğeni", dogrula: "Profil doğrulama", seri: "Serin bozulmasın", cm: "Yeni yorum", react: "İtirafına tepki", req: "Mesaj isteği", dm: "Yeni mesaj", match: "Eşleştiniz", like: "Biri seni beğendi", call: "Cevapsız arama", perde: "Perde", rapor: "Şikâyetin sonuçlandı", kilometre: "İtirafın ilgi görüyor", duyuru: "Kulis", hatirla: "Kulis'te seni bekleyenler var" };
 // bazı bildirim türleri ayarlarda başka bir anahtarla açılıp kapanır
-const TUR_AYAR = { mektup: "hatirla", kilometre: "react", super: "like", seri: "hatirla", kulissaati: "hatirla", haftanin: "react" };
+const TUR_AYAR = { alkis: "like", mektup: "hatirla", kilometre: "react", super: "like", seri: "hatirla", kulissaati: "hatirla", haftanin: "react" };
 
 // ---------------- Kullanıcı ayarları ----------------
 // users/{uid}/settings/main: n (bildirim türü -> açık/kapalı), quiet + qFrom/qTo (Türkiye saatiyle sessiz saatler)
@@ -1522,11 +1522,21 @@ exports.hesapAc = onCallK("hesapAc", { enforceAppCheck: false, maxInstances: 3, 
   return { ok: true, n };
 });
 
-// ---------------- Sahne yolculuğu: alkış ve basamak (13 Aralık 2026) ----------------
-// Alkışı sunucu hesaplar, kimse kendi basamağını yazamaz. Günlük sınırlar var ki kimse mesaj yağdırarak öne geçmesin:
-// uğradığın her gün +10 (günde bir), itiraf +15 (günde en fazla 2), gerçek sohbet +20 (ikiniz de yazmışsınız, en az 6 mesaj),
-// itiraflarına gelen tepki +1 (bir itiraf için en fazla 30). Basamak hiç düşmez. Başkaları sadece basamağın adını görür.
-const SAHNE_BASAMAK = [0, 100, 300, 600, 1000, 1600, 2500];
+// ---------------- Sahne yolculuğu: alkış, basamak, roller, hediye alkış (13 Aralık 2026, v2) ----------------
+// Alkışı sunucu hesaplar, kimse kendi basamağını ya da rolünü yazamaz. Günlük sınırlar var ki kimse mesaj yağdırarak öne geçmesin:
+// uğradığın her gün +5 (günde bir), itiraf +10 (günde en fazla 2), gerçek sohbet +10 (açık sohbet, en az 6 mesaj),
+// itirafına gelen her 2 tepki +1 (bir itiraftan en fazla 10), açılan her rol +25, eşleştiklerinin verdiği hediye alkış.
+// Basamak hiç düşmez. Başkaları sadece basamağın adını ve taktığın rolü görür.
+// Hediye alkış: herkesin haftalık 30 alkışlık kesesi var (Pazartesi dolar), sadece açık sohbeti olduğu (eşleştiği) kişiye verir;
+// bir kişiye haftada en fazla 10, bir kişi haftada en fazla 50 hediye alır. Veren isterse adını gizler. Verenin kendi alkışı düşmez.
+const SAHNE_BASAMAK = [0, 100, 500, 1100, 2000, 3300, 5000];
+const SAHNE_ROLLER = [
+  ["mudavim", "gun", 7], ["demirbas", "gun", 30], ["perdearkasi", "gun", 100],
+  ["ilkreplik", "itiraf", 1], ["anlatici", "itiraf", 10], ["yazar", "itiraf", 50],
+  ["buzkiran", "sohbet", 1], ["sohbetustasi", "sohbet", 10], ["herkesindostu", "sohbet", 30],
+  ["alkisalan", "tepki", 50], ["sahneninyildizi", "tepki", 300], ["ayaktaalkis", "tepki", 1000]];
+const SAHNE_KESE = 30, SAHNE_KISI_SINIR = 10, SAHNE_ALMA_SINIR = 50;
+const sahneHafta = (ms) => { const d = new Date(ms + 3 * 36e5); d.setUTCDate(d.getUTCDate() - ((d.getUTCDay() + 6) % 7)); return d.toISOString().slice(0, 10); }; // Türkiye saatiyle haftanın Pazartesi'si
 exports.sahneDurum = onCallK("sahneDurum", { enforceAppCheck: false, maxInstances: 10 }, async (req) => {
   const uid = req.auth && req.auth.uid;
   if (!uid) throw new HttpsError("unauthenticated", "giris");
@@ -1538,29 +1548,82 @@ exports.sahneDurum = onCallK("sahneDurum", { enforceAppCheck: false, maxInstance
     tx.set(ref, yeni, { merge: true });
     return { ...d, ...yeni };
   });
-  const [posts, anon, chats] = await Promise.all([
+  const [posts, anon, chats, u] = await Promise.all([
     db.collection("posts").where("uid", "==", uid).limit(500).get(),
     db.collection(`users/${uid}/anon`).limit(300).get(),
-    db.collection("chats").where("members", "array-contains", uid).limit(500).get()
+    db.collection("chats").where("members", "array-contains", uid).limit(500).get(),
+    db.doc(`users/${uid}`).get()
   ]);
   const hepsi = posts.docs.map(d => d.data());
   if (!anon.empty) { const aps = await db.getAll(...anon.docs.map(a => db.doc(`posts/${a.id}`))); aps.forEach(p => { if (p.exists) hepsi.push(p.data()); }); }
-  const gunItiraf = {};let itiraf = 0, tepki = 0;
+  const gunItiraf = {}; let itiraf = 0, tepkiHam = 0, tepkiAlkis = 0;
   hepsi.forEach(v => {
     const g = v.ts && v.ts.toMillis ? trGun(v.ts.toMillis()) : "x";
     gunItiraf[g] = (gunItiraf[g] || 0) + 1;
-    const r = v.r || {}; tepki += Math.min(30, Object.values(r).reduce((a, b) => a + (typeof b === "number" && b > 0 ? b : 0), 0));
+    const r = v.r || {}, n = Object.values(r).reduce((a, b) => a + (typeof b === "number" && b > 0 ? b : 0), 0);
+    tepkiHam += n; tepkiAlkis += Math.min(10, Math.floor(n / 2));
   });
   Object.values(gunItiraf).forEach(n => { itiraf += Math.min(2, n); });
   let sohbet = 0;
   chats.docs.forEach(d => { const c = d.data(); if (c.status === "open" && (c.n || 0) >= 6) sohbet++; });
-  const alkis = (sd.gunSay || 1) * 10 + itiraf * 15 + sohbet * 20 + tepki;
+  const gun = sd.gunSay || 1, sayac = { gun, itiraf: hepsi.length, sohbet, tepki: tepkiHam };
+  const roller = SAHNE_ROLLER.filter(([, k, e]) => sayac[k] >= e).map(([id]) => id);
+  const hediye = Math.max(0, sd.hediye || 0);
+  const alkis = gun * 5 + itiraf * 10 + sohbet * 10 + tepkiAlkis + roller.length * 25 + hediye;
   let b = 0; SAHNE_BASAMAK.forEach((t, i) => { if (alkis >= t) b = i; });
   b = Math.max(b, sd.enYuksek || 0);// basamak düşmez
-  if (b !== (sd.enYuksek || 0)) await ref.set({ enYuksek: b }, { merge: true });
-  const u = await db.doc(`users/${uid}`).get();
-  if (u.exists && (u.data().sahne == null || u.data().sahne !== b)) await db.doc(`users/${uid}`).set({ sahne: b }, { merge: true });
-  return { alkis, b, sonraki: SAHNE_BASAMAK[b + 1] || null, parca: { gun: sd.gunSay || 1, itiraf, sohbet, tepki } };
+  const yaz = {};
+  if (b !== (sd.enYuksek || 0)) yaz.enYuksek = b;
+  if ((sd.roller || []).join() !== roller.join()) yaz.roller = roller;
+  if (Object.keys(yaz).length) await ref.set(yaz, { merge: true });
+  const ud = u.exists ? u.data() : {}, uyaz = {};
+  if (u.exists && ud.sahne !== b) uyaz.sahne = b;
+  if (u.exists && ud.rol && !roller.includes(ud.rol)) uyaz.rol = FV.delete(); // artık açık olmayan rol takılı kalmaz
+  if (Object.keys(uyaz).length) await db.doc(`users/${uid}`).set(uyaz, { merge: true });
+  const hafta = sahneHafta(Date.now()), kese = sd.kese && sd.kese.hafta === hafta ? sd.kese : { n: 0 };
+  return { alkis, b, sonraki: SAHNE_BASAMAK[b + 1] || null, parca: { gun, itiraf, sohbet, tepki: tepkiAlkis, rol: roller.length * 25, hediye },
+    sayac, roller, rol: uyaz.rol ? null : (ud.rol || null), kese: { kalan: Math.max(0, SAHNE_KESE - (kese.n || 0)), toplam: SAHNE_KESE } };
+});
+// Açtığı rollerden birini profiline takar (rol: null ise çıkarır). Sadece sahneDurum'un açık saydığı roller takılabilir.
+exports.sahneRolTak = onCallK("sahneRolTak", { enforceAppCheck: false, maxInstances: 5 }, async (req) => {
+  const uid = req.auth && req.auth.uid;
+  if (!uid) throw new HttpsError("unauthenticated", "giris");
+  const rol = req.data && req.data.rol;
+  if (rol === null || rol === undefined || rol === "") { await db.doc(`users/${uid}`).set({ rol: FV.delete() }, { merge: true }); return { ok: true, rol: null }; }
+  if (typeof rol !== "string" || !SAHNE_ROLLER.some(([id]) => id === rol)) throw new HttpsError("invalid-argument", "rol");
+  const s = await db.doc(`users/${uid}/private/sahne`).get();
+  if (!s.exists || !(s.data().roller || []).includes(rol)) throw new HttpsError("failed-precondition", "kilitli");
+  await db.doc(`users/${uid}`).set({ rol }, { merge: true });
+  return { ok: true, rol };
+});
+// Hediye alkış: sadece eşleşmiş (açık sohbeti olan) kişiye. Kendi alkışından düşmez, haftalık keseden gider.
+exports.alkisVer = onCallK("alkisVer", { enforceAppCheck: false, maxInstances: 5 }, async (req) => {
+  const uid = req.auth && req.auth.uid;
+  if (!uid) throw new HttpsError("unauthenticated", "giris");
+  const to = req.data && req.data.to, m = req.data && req.data.m, gizli = !!(req.data && req.data.gizli);
+  if (typeof to !== "string" || !/^[A-Za-z0-9]{10,40}$/.test(to)) throw new HttpsError("invalid-argument", "kisi");
+  if (to === uid) throw new HttpsError("invalid-argument", "kendine");
+  if (m !== 5 && m !== 10) throw new HttpsError("invalid-argument", "miktar");
+  const cid = uid < to ? uid + "_" + to : to + "_" + uid;
+  const c = await db.doc(`chats/${cid}`).get();
+  if (!c.exists || c.data().status !== "open" || !(c.data().members || []).includes(to) || !(c.data().members || []).includes(uid)) throw new HttpsError("failed-precondition", "eslesme");
+  const hafta = sahneHafta(Date.now()), vRef = db.doc(`users/${uid}/private/sahne`), aRef = db.doc(`users/${to}/private/sahne`);
+  const kalan = await db.runTransaction(async tx => {
+    const [vs, as] = await Promise.all([tx.get(vRef), tx.get(aRef)]);
+    const v = vs.exists ? vs.data() : {}, a = as.exists ? as.data() : {};
+    const kese = v.kese && v.kese.hafta === hafta ? v.kese : { hafta, n: 0, kisi: {} };
+    const alinan = a.alinan && a.alinan.hafta === hafta ? a.alinan : { hafta, n: 0 };
+    if ((kese.n || 0) + m > SAHNE_KESE) throw new HttpsError("resource-exhausted", "kese");
+    if (((kese.kisi || {})[to] || 0) + m > SAHNE_KISI_SINIR) throw new HttpsError("resource-exhausted", "kisi");
+    if ((alinan.n || 0) + m > SAHNE_ALMA_SINIR) throw new HttpsError("resource-exhausted", "dolu");
+    tx.set(vRef, { kese: { hafta, n: (kese.n || 0) + m, kisi: { ...(kese.kisi || {}), [to]: ((kese.kisi || {})[to] || 0) + m } } }, { merge: true });
+    tx.set(aRef, { alinan: { hafta, n: (alinan.n || 0) + m }, hediye: FV.increment(m) }, { merge: true });
+    return SAHNE_KESE - (kese.n || 0) - m;
+  });
+  await db.collection(`users/${to}/notifs`).add(gizli
+    ? { from: null, type: "alkis", text: `Biri sana ${m} alkış verdi 👏`, go: { sahne: 1 }, ts: FV.serverTimestamp(), read: false }
+    : { from: uid, type: "alkis", text: `sana ${m} alkış verdi 👏`, go: { chat: uid }, ts: FV.serverTimestamp(), read: false }).catch(() => {});
+  return { ok: true, kalan };
 });
 
 // ---------------- Geleceğe mektup: açılış bildirimi (13 Aralık 2026) ----------------
