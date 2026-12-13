@@ -132,7 +132,7 @@ service cloud.firestore {
         && request.resource.data.createdAt == request.time;
       // burç ve yaş aralığı sonradan değiştirilemez; cinsiyet sadece "Belirtmeyeyim"den bir kez seçilebilir
       allow update: if isMe(uid)
-        && changed().hasOnly(['n','c','bio','av','banner','lastSeen','g','ilgi','sarki','nA','nB'])
+        && changed().hasOnly(['n','c','bio','av','banner','lastSeen','g','ilgi','sarki','nA','nB','niyet'])
         // takma ad 15 günde en fazla 2 kez değişir: nB = son değişiklik, nA = ondan önceki. Üçüncü değişiklik için nA 15 günden eski olmalı.
         && (('n' in changed())
               ? (request.resource.data.nB == request.time
@@ -146,6 +146,10 @@ service cloud.firestore {
               && (request.resource.data.ilgi.size() < 3 || request.resource.data.ilgi[2].matches('[a-z0-9]{2,16}'))
               && (request.resource.data.ilgi.size() < 4 || request.resource.data.ilgi[3].matches('[a-z0-9]{2,16}'))
               && (request.resource.data.ilgi.size() < 5 || request.resource.data.ilgi[4].matches('[a-z0-9]{2,16}'))))
+        // niyetim: en fazla 2, bilinen değerlerden
+        && (!('niyet' in changed()) || (request.resource.data.niyet is list && request.resource.data.niyet.size() <= 2
+              && (request.resource.data.niyet.size() < 1 || request.resource.data.niyet[0] in ['sirdas','gonul','muhabbet','pusula','kulak'])
+              && (request.resource.data.niyet.size() < 2 || request.resource.data.niyet[1] in ['sirdas','gonul','muhabbet','pusula','kulak'])))
         && (!('sarki' in changed()) || (str(request.resource.data.sarki, 0, 60) && clean(request.resource.data.sarki)))
         && (!('g' in changed()) || (resource.data.g == 'Belirtmeyeyim' && request.resource.data.g in ['Kadın','Erkek']))
         && (!('n' in changed()) || (str(request.resource.data.n, 3, 20) && clean(request.resource.data.n)))
@@ -216,7 +220,10 @@ service cloud.firestore {
       match /settings/{d} {
         allow read: if signedIn();
         allow create, update: if isMe(uid) && d == 'main'
-          && request.resource.data.keys().hasOnly(['n','quiet','qFrom','qTo','callVoice','callVideo','dm','okundu','yaziyor','songor','seo','iz','soru','mail','mailHaber','onizlemeGizle','updatedAt'])
+          && request.resource.data.keys().hasOnly(['n','quiet','qFrom','qTo','callVoice','callVideo','dm','okundu','yaziyor','songor','seo','iz','soru','mail','mailHaber','onizlemeGizle','updatedAt','yasMin','yasMax'])
+          && (!('yasMin' in request.resource.data) || (request.resource.data.yasMin is int && request.resource.data.yasMin >= 18 && request.resource.data.yasMin <= 60))
+          && (!('yasMax' in request.resource.data) || (request.resource.data.yasMax is int && request.resource.data.yasMax >= 18 && request.resource.data.yasMax <= 60))
+          && (request.resource.data.get('yasMin', 18) <= request.resource.data.get('yasMax', 60))
           && (!('mail' in request.resource.data) || request.resource.data.mail is bool)
           && (!('mailHaber' in request.resource.data) || request.resource.data.mailHaber is bool)
           && (!('onizlemeGizle' in request.resource.data) || request.resource.data.onizlemeGizle is bool)
@@ -609,6 +616,22 @@ service cloud.firestore {
       // karşı tarafın "kimler bana yazabilir" ayarı: herkes (varsayılan) / eslesme / kimse
       function dmMode(u) { return exists(/databases/$(database)/documents/users/$(u)/settings/main)
         ? get(/databases/$(database)/documents/users/$(u)/settings/main).data.get('dm', 'herkes') : 'herkes'; }
+      // karşı tarafın yaş aralığı (sadece mesaj isteği için): aralık açıksa herkes; değilse isteği atanın doğum tarihine bakılır
+      function yasAra(u) { return exists(/databases/$(database)/documents/users/$(u)/settings/main)
+        ? get(/databases/$(database)/documents/users/$(u)/settings/main).data : {}; }
+      function yasim() {
+        let b = get(/databases/$(database)/documents/users/$(request.auth.uid)/private/info).data.b;
+        let y = request.time.year() - int(b.y);
+        return (request.time.month() < int(b.m) || (request.time.month() == int(b.m) && request.time.day() < int(b.d))) ? y - 1 : y;
+      }
+      function yasUygun(u) {
+        let s = yasAra(u);
+        let mn = s.get('yasMin', 18);
+        let mx = s.get('yasMax', 60);
+        return (mn <= 18 && mx >= 60)
+          || (exists(/databases/$(database)/documents/users/$(request.auth.uid)/private/info)
+              && yasim() >= mn && (mx >= 60 || yasim() <= mx));
+      }
       // yazıyor / görüldü: herkes sadece kendi alanını değiştirebilir, değer sayı (ms)
       function ownMap(k) { return !(k in changed())
         || (request.resource.data[k] is map
@@ -636,7 +659,7 @@ service cloud.firestore {
         && !blockedBy(other(request.resource.data.members))
         && !askida(other(request.resource.data.members))
         && eslesSerbest(cid)
-        && ((request.resource.data.status == 'wait' && stamped('chAt') && dmMode(other(request.resource.data.members)) == 'herkes')
+        && ((request.resource.data.status == 'wait' && stamped('chAt') && dmMode(other(request.resource.data.members)) == 'herkes' && yasUygun(other(request.resource.data.members)))
             // eşleşme: iki taraf da birbirini beğendiyse sohbet direkt açık başlar
             || (request.resource.data.status == 'open' && request.resource.data.match == true
                 && dmMode(other(request.resource.data.members)) != 'kimse'

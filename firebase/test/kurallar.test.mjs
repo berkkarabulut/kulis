@@ -738,6 +738,31 @@ await t("Profil düzenleme hâlâ çalışır", () => updateDoc(doc(A, "users/ua
 }
 
 
+// ---- Niyetim ve yaş aralığı ----
+{
+  const YA = ctx("uya"), YB = ctx("uyb"), YC = ctx("uyc");
+  const yil = new Date().getFullYear();
+  await env.withSecurityRulesDisabled(async c => {
+    const d = c.firestore();
+    await setDoc(doc(d, "users/uya"), { n: "testya", g: "Kadın" });
+    await setDoc(doc(d, "users/uyb"), { n: "testyb", g: "Erkek" });
+    await setDoc(doc(d, "users/uyc"), { n: "testyc", g: "Erkek" });
+    await setDoc(doc(d, "users/uya/settings/main"), { yasMin: 24, yasMax: 45 });
+    await setDoc(doc(d, "users/uyb/private/info"), { ad: "a", b: { d: 1, m: 1, y: yil - 30 } });
+    await setDoc(doc(d, "users/uyc/private/info"), { ad: "a", b: { d: 1, m: 1, y: yil - 20 } });
+  });
+  await t("Niyet: iki geçerli değer yazılır", () => updateDoc(doc(YB, "users/uyb"), { niyet: ["sirdas", "muhabbet"] }), true);
+  await t("Niyet: üç değer reddedilir", () => updateDoc(doc(YB, "users/uyb"), { niyet: ["sirdas", "muhabbet", "kulak"] }), false);
+  await t("Niyet: bilinmeyen değer reddedilir", () => updateDoc(doc(YB, "users/uyb"), { niyet: ["sevgili"] }), false);
+  await t("Yaş aralığı kaydedilir", () => setDoc(doc(YB, "users/uyb/settings/main"), { yasMin: 20, yasMax: 60 }), true);
+  await t("Yaş aralığı 18 altı reddedilir", () => setDoc(doc(YB, "users/uyb/settings/main"), { yasMin: 16 }), false);
+  await t("Ters yaş aralığı reddedilir", () => setDoc(doc(YB, "users/uyb/settings/main"), { yasMin: 40, yasMax: 30 }), false);
+  const istek = (d, from) => setDoc(doc(d, "chats/" + (from < "uya" ? from + "_uya" : "uya_" + from)), { members: [from, "uya"], reqBy: from, status: "wait", from: "x", last: "selam", lastBy: from, lastAt: 1 });
+  await t("Aralık içindeki (30) kişi mesaj isteği atabilir", () => { const b = writeBatch(YB); b.set(doc(YB, "chats/uya_uyb"), { members: ["uyb", "uya"], reqBy: "uyb", status: "wait", from: "x", last: "selam", lastBy: "uyb", lastAt: 1 }); b.set(doc(YB, "users/uyb/meta/rl"), { chAt: serverTimestamp() }, { merge: true }); return b.commit(); }, true);
+  await t("Aralık dışındaki (20) kişi mesaj isteği atamaz", () => { const b = writeBatch(YC); b.set(doc(YC, "chats/uya_uyc"), { members: ["uyc", "uya"], reqBy: "uyc", status: "wait", from: "x", last: "selam", lastBy: "uyc", lastAt: 1 }); b.set(doc(YC, "users/uyc/meta/rl"), { chAt: serverTimestamp() }, { merge: true }); return b.commit(); }, false);
+}
+
+
 await env.cleanup();
 console.log(fail ? `\n${fail} senaryo TUTMADI, yükleme durduruldu.` : "\nTüm senaryolar tamam.");
 process.exit(fail ? 1 : 0);

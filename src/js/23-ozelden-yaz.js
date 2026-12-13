@@ -13,7 +13,7 @@ function startDM(k,fromId){
    <p class="hint" style="text-align:center">Numara, Instagram ve benzeri iletişim bilgileri otomatik engellenir.</p>`);
   const t=$("#dmIn"),g=$("#dmGo");let kapali=null;
   // karşı tarafın "Kimler bana yazabilir?" ayarı: sadece eşleşme / kimse ise baştan söyle, boşuna yazdırma
-  const dmKapali=st=>st&&st.dm==="eslesme"?`${esc(U[k].n)} sadece eşleştiği kişilerden mesaj alıyor. Keşfet'te birbirinizi beğenirseniz sohbet kendiliğinden açılır.`:st&&st.dm==="kimse"?`${esc(U[k].n)} şu an yeni mesaj almıyor.`:null;
+  const dmKapali=st=>st&&st.dm==="eslesme"?`${esc(U[k].n)} sadece eşleştiği kişilerden mesaj alıyor. Keşfet'te birbirinizi beğenirseniz sohbet kendiliğinden açılır.`:st&&st.dm==="kimse"?`${esc(U[k].n)} şu an yeni mesaj almıyor.`:(typeof yasDisi==="function"&&yasDisi(st))?`${esc(U[k].n)} şu an senin yaş grubundan mesaj isteği almıyor. Keşfet'te birbirinizi beğenirseniz yine eşleşebilirsiniz.`:null;
   if(eslesBekle(k)){kapali=`Şu an ${esc(U[k].n)} ile yeni sohbet başlatamazsın.`;$("#dmWarn").innerHTML=`<p class="warn">${kapali}</p>`}
   if(REMOTE&&KDB.getSettings&&!kapali)KDB.getSettings(k).then(st=>{kapali=dmKapali(st);if(kapali&&$("#dmWarn")){$("#dmWarn").innerHTML=`<p class="warn">${kapali}</p>`;g.disabled=true}});
   t.oninput=()=>{grow(t);g.disabled=!!kapali||t.value.trim().length<3;if(!kapali)$("#dmWarn").innerHTML=""};
