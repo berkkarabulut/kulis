@@ -9,7 +9,7 @@ R.sahne=LS("kulis_sahne",null);
 let SAHNE_SON=0;
 function sahneYukle(zorla){
   if(!REMOTE||!KDB.sahneDurum||!R.uid)return;if(!zorla&&Date.now()-SAHNE_SON<10*6e4)return;SAHNE_SON=Date.now();
-  KDB.sahneDurum().then(d=>{if(!d)return;R.sahne=d;LSset("kulis_sahne",d);if(state.tab==="ben")render()}).catch(()=>{SAHNE_SON=0;R.sahneHata=true;if(state.tab==="ben")render()});
+  KDB.sahneDurum().then(d=>{if(!d)return;R.sahne=d;LSset("kulis_sahne",d);if(state.tab==="ben")render()}).catch(()=>{const ilk=!R.sahneHata;SAHNE_SON=Date.now()-9*6e4;R.sahneHata=true;if(ilk&&state.tab==="ben")render()});
 }
 function sahneAmpuller(b){return SAHNE_AD.map((_,i)=>`<span class="sh-amp${i<=b?" yan":""}"></span>`).join("")}
 function sahneKartHTML(){

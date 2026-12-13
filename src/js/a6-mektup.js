@@ -9,7 +9,7 @@ const MK_ZARF=r=>{const c=(MK_RENK.find(x=>x[0]===r)||MK_RENK[0]);return `<svg v
 R.mektup=null;
 function mkTarih(ms){const d=new Date(ms);return `${d.getDate()} ${AYLAR[d.getMonth()]} ${d.getFullYear()}`}
 function mkKalan(ms){const g=Math.ceil((ms-Date.now())/864e5);return g<=0?"bugün açılıyor":g===1?"yarın açılır":`${g} gün sonra açılır`}
-function mkYukle(){if(!REMOTE||!KDB.mektuplar)return Promise.resolve([]);return KDB.mektuplar().then(l=>{R.mektup=l.sort((a,b)=>a.ac-b.ac);return R.mektup}).catch(()=>R.mektup||[])}
+function mkYukle(){if(!REMOTE||!KDB.mektuplar)return Promise.resolve([]);return KDB.mektuplar().then(l=>{R.mektup=l.sort((a,b)=>a.ac-b.ac);return R.mektup}).catch(()=>{if(R.mektup===null)R.mektup=[];return R.mektup})}
 // İtiraf et penceresinin üstüne seçim
 function mkSecimHTML(m){return `<div class="mk-mod" role="tablist" aria-label="Kime yazıyorsun"><button role="tab" type="button" data-mkm="herkes" aria-selected="${m==="herkes"}">Herkese</button><button role="tab" type="button" data-mkm="ben" aria-selected="${m==="ben"}">Gelecekteki bana</button></div>`}
 {const scM=showConfess;showConfess=function(opt){const r=scM.apply(this,arguments);try{
