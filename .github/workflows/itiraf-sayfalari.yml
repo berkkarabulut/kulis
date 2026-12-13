@@ -1,5 +1,5 @@
 name: Herkese açık itiraf sayfaları
-# Her gece kulistr.com/itiraf/ altını, her itirafın paylaşım görselini (kart.jpg) ve sitemap.xml'i baştan üretir (sadece 3+ tepkili, anonim olmayan,
+# Her gece kulistr.com/itiraf/ altını, her itirafın paylaşım görselini (kart.jpg) ve sitemap.xml'i baştan üretir (40+ harflik tüm itiraflar, anonimler dahil;
 # yazarı kapatmamış itirafların metni; takma ad ve kişisel bilgi yok). Silinen/kapatılan itiraflar bu sırada kalkar.
 on:
   schedule: [{ cron: "23 0 * * *" }]   # Türkiye saatiyle 03:23

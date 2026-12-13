@@ -1,5 +1,5 @@
 // Herkese açık itiraf sayfaları: her gün GitHub Actions'ta çalışır, kulistr.com/itiraf/ altını baştan üretir.
-// Yayınlanan: en az 3 tepki almış, anonim OLMAYAN, yazarı "Google'da çıkabilsin" ayarını kapatmamış, banlı olmayan itirafların
+// Yayınlanan (13 Aralık 2026, Berk: "ne varsa Google'a açalım"): en az 40 harflik, adıyla ya da ANONİM yazılmış, yazarı "Google'da çıkabilsin" ayarını kapatmamış, banlı olmayan tüm itirafların
 // yalnızca metni, kategorisi, tepki sayıları ve ayı. (Ayarlarda kapatma seçeneği yok; eski "seo:false" kaydı varsa yine uyulur.) Takma ad, burç, fotoğraf, yorum, hesap kimliği ASLA yazılmaz.
 // Kullanım: node build/itiraf-sayfalari.mjs [--deneme veri.json]   (çıktı: itiraf/ klasörü ve sitemap.xml)
 import fs from "node:fs";
@@ -7,7 +7,7 @@ import path from "node:path";
 
 const SITE = "https://kulistr.com";
 const KOK = process.cwd();
-const ESIK = 3, EN_AZ_HARF = 40, EN_FAZLA = 1500;
+const ESIK = 0, EN_AZ_HARF = 40, EN_FAZLA = 3000;
 const KAT = { soru: "Günün sorusu", ask: "Aşk", is: "İş", aile: "Aile", arkadas: "Arkadaşlık", kimse: "Kimseye söylemedim" };
 const katAd = p => KAT[p.cat] || "İtiraf";
 const KART_EN_FAZLA = 300; // paylaşım görseli en çok ilgi gören bu kadar itiraf için üretilir (depo şişmesin)
@@ -21,8 +21,16 @@ async function veriAl() {
   const db = admin.firestore();
   const ps = await db.collection("posts").orderBy("ts", "desc").limit(3000).get();
   const bans = new Set((await db.collection("bans").get()).docs.map(d => d.id));
-  const adaylar = ps.docs.map(d => ({ id: d.id, ...d.data() })).filter(p => !p.anon && p.uid && p.uid !== "anon");
-  const uids = [...new Set(adaylar.map(p => p.uid))];
+  const hepsi = ps.docs.map(d => ({ id: d.id, ...d.data() }));
+  // anonim itirafın gerçek yazarı anonOwners'ta: ban ve "Google'da çıkmasın" kontrolü onun üzerinden yapılır (yazar sayfada hiç görünmez)
+  const anonlar = hepsi.filter(p => p.anon || p.uid === "anon");
+  for (let k = 0; k < anonlar.length; k += 100) {
+    const parca = anonlar.slice(k, k + 100);
+    const ow = await db.getAll(...parca.map(p => db.doc(`anonOwners/${p.id}`)));
+    ow.forEach((o, j) => { parca[j].sahip = o.exists ? o.data().uid : null; });
+  }
+  const adaylar = hepsi.map(p => ({ ...p, sahip: (p.anon || p.uid === "anon") ? p.sahip : p.uid })).filter(p => p.sahip && p.sahip !== "anon");
+  const uids = [...new Set(adaylar.map(p => p.sahip))];
   const kapali = new Set(), var_ = new Set();
   for (let k = 0; k < uids.length; k += 100) {
     const parca = uids.slice(k, k + 100);
@@ -30,7 +38,7 @@ async function veriAl() {
     st.forEach((s, j) => { if (s.exists && s.data().seo === false) kapali.add(parca[j]) });
     us.forEach((s, j) => { if (s.exists) var_.add(parca[j]) });
   }
-  return adaylar.filter(p => var_.has(p.uid) && !kapali.has(p.uid) && !bans.has(p.uid))
+  return adaylar.filter(p => var_.has(p.sahip) && !kapali.has(p.sahip) && !bans.has(p.sahip))
     .map(p => ({ id: p.id, t: p.t, cat: p.cat, r: p.r || {}, cm: p.cm || 0, ts: p.ts && p.ts.toMillis ? p.ts.toMillis() : Date.now() }));
 }
 
@@ -59,7 +67,7 @@ h3{font-size:16px;margin:0 0 10px}.lis{list-style:none;padding:0;display:grid;ga
 
 function sayfa({ baslik: b, aciklama, yol, govde, jsonld, kart }) {
   return `<!DOCTYPE html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>${esc(b)} | Kulis</title><meta name="description" content="${esc(aciklama)}"><link rel="canonical" href="${SITE}${yol}">
+<title>${esc(b)} | Kulis İtiraf</title><meta name="description" content="${esc(aciklama)}"><link rel="canonical" href="${SITE}${yol}">
 <meta property="og:type" content="article"><meta property="og:title" content="${esc(b)}"><meta property="og:description" content="${esc(aciklama)}"><meta property="og:url" content="${SITE}${yol}">${kart ? `<meta property="og:image" content="${SITE}${kart}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="${SITE}${kart}">` : `<meta property="og:image" content="${SITE}/icons/icon-512.png">`}<meta property="og:locale" content="tr_TR">
 <link rel="icon" href="/icons/icon-192.png">${jsonld ? `<script type="application/ld+json">${JSON.stringify(jsonld).replace(/</g, "\\u003c")}</script>` : ""}<style>${CSS}</style></head>
 <body><main class="k"><a class="ust" href="/?utm_source=itiraf&utm_medium=seo"><img src="/icons/icon-192.png" alt="" width="40" height="40"><span><b>Kulis.</b><br><span>İtiraf &amp; Sohbet</span></span></a>
@@ -98,8 +106,8 @@ ${benzer.length ? `<h3>Benzer itiraflar</h3><ul class="lis">${benzer.map(x => `<
 // liste sayfası
 const gruplar = [...new Set(yay.map(katAd))].map(k => [k, yay.filter(p => katAd(p) === k)]);
 fs.writeFileSync(path.join(DIZ, "index.html"), sayfa({
-  baslik: "İtiraflar: aşk, aile, iş ve arkadaşlık üzerine gerçek hikâyeler", aciklama: "Kulis'te en çok ilgi gören, takma adla yazılmış itiraflar. Aşk, aile, iş ve arkadaşlık üzerine gerçek hikâyeleri oku.", yol: "/itiraf/",
-  govde: `<h1>En çok konuşulan itiraflar</h1>${yay.length ? gruplar.map(([k, l]) => `<h3 style="margin-top:22px">${esc(k)}</h3><ul class="lis">${l.map(x => `<li><a href="/itiraf/${x.s}/">${esc(x.b)}<small>${x.n} tepki</small></a></li>`).join("")}</ul>`).join("") : `<p>Henüz herkese açık itiraf yok.</p>`}<div style="margin-top:26px">${CTA}</div>`
+  baslik: "Kulis itirafları: aşk, aile, iş ve arkadaşlık üzerine gerçek hikâyeler", aciklama: "Kulis'te takma adla ya da anonim yazılmış itiraflar. Aşk, aile, iş ve arkadaşlık üzerine gerçek hikâyeleri oku.", yol: "/itiraf/",
+  govde: `<h1>Kulis itirafları</h1><p style="color:var(--s);margin:-6px 0 18px">Kulis'te takma adla ya da anonim yazılmış itiraflar. Okumak için üye olmana gerek yok.</p>${yay.length ? gruplar.map(([k, l]) => `<h3 style="margin-top:22px">${esc(k)}</h3><ul class="lis">${l.map(x => `<li><a href="/itiraf/${x.s}/">${esc(x.b)}<small>${x.n} tepki</small></a></li>`).join("")}</ul>`).join("") : `<p>Henüz herkese açık itiraf yok.</p>`}<div style="margin-top:26px">${CTA}</div>`
 }));
 // site haritası
 const sabit = [["/", "daily", "1.0"], ["/itiraf/", "daily", "0.8"], ["/kurallar.html", "monthly"], ["/kosullar.html", "monthly"], ["/gizlilik.html", "monthly"], ["/cocuk-guvenligi.html", "monthly"], ["/hesap-silme.html", "monthly"]];
