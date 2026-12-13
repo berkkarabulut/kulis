@@ -45,9 +45,9 @@ function onCallK(ad, opts, fn) {
 }
 
 const SITE = "https://kulistr.com/";
-const TITLES = { kulissaati: "Kulis Saati 🔴", haftanin: "Haftanın itirafı 👑", soru: "Yeni anonim soru", super: "Süper beğeni", dogrula: "Profil doğrulama", seri: "Serin bozulmasın", cm: "Yeni yorum", react: "İtirafına tepki", req: "Mesaj isteği", dm: "Yeni mesaj", match: "Eşleştiniz", like: "Biri seni beğendi", call: "Cevapsız arama", perde: "Perde", rapor: "Şikâyetin sonuçlandı", kilometre: "İtirafın ilgi görüyor", duyuru: "Kulis", hatirla: "Kulis'te seni bekleyenler var" };
+const TITLES = { mektup: "Geçmişten bir mektup 💌", kulissaati: "Kulis Saati 🔴", haftanin: "Haftanın itirafı 👑", soru: "Yeni anonim soru", super: "Süper beğeni", dogrula: "Profil doğrulama", seri: "Serin bozulmasın", cm: "Yeni yorum", react: "İtirafına tepki", req: "Mesaj isteği", dm: "Yeni mesaj", match: "Eşleştiniz", like: "Biri seni beğendi", call: "Cevapsız arama", perde: "Perde", rapor: "Şikâyetin sonuçlandı", kilometre: "İtirafın ilgi görüyor", duyuru: "Kulis", hatirla: "Kulis'te seni bekleyenler var" };
 // bazı bildirim türleri ayarlarda başka bir anahtarla açılıp kapanır
-const TUR_AYAR = { kilometre: "react", super: "like", seri: "hatirla", kulissaati: "hatirla", haftanin: "react" };
+const TUR_AYAR = { mektup: "hatirla", kilometre: "react", super: "like", seri: "hatirla", kulissaati: "hatirla", haftanin: "react" };
 
 // ---------------- Kullanıcı ayarları ----------------
 // users/{uid}/settings/main: n (bildirim türü -> açık/kapalı), quiet + qFrom/qTo (Türkiye saatiyle sessiz saatler)
@@ -1557,6 +1557,20 @@ exports.sahneDurum = onCallK("sahneDurum", { enforceAppCheck: false, maxInstance
   const u = await db.doc(`users/${uid}`).get();
   if (u.exists && (u.data().sahne == null || u.data().sahne !== b)) await db.doc(`users/${uid}`).set({ sahne: b }, { merge: true });
   return { alkis, b, sonraki: SAHNE_BASAMAK[b + 1] || null, parca: { gun: sd.gunSay || 1, itiraf, sohbet, tepki } };
+});
+
+// ---------------- Geleceğe mektup: açılış bildirimi (13 Aralık 2026) ----------------
+// mektupSaati/{uid_mid}: açılış zamanı gelen mektuplar için sahibine bildirim gider, takvim kaydı silinir.
+exports.mektupAc = onSchedule({ schedule: "every 30 minutes", timeZone: "Europe/Istanbul", region: "europe-west1", timeoutSeconds: 120 }, async () => {
+  const s = await db.collection("mektupSaati").where("ac", "<=", admin.firestore.Timestamp.now()).limit(300).get();
+  for (const d of s.docs) {
+    const { uid } = d.data() || {};
+    try {
+      if (uid) await db.collection(`users/${uid}/notifs`).add({ type: "mektup", text: "Geçmişteki sen sana bir mektup bırakmıştı. Mühür açıldı.", go: { mektup: d.id.split("_")[1] || 1 }, ts: FV.serverTimestamp(), read: false });
+    } catch (e) { logger.warn("mektupAc", { id: d.id, err: String(e && e.message) }); }
+    await d.ref.delete().catch(() => {});
+  }
+  if (s.size) logger.info("mektupAc", { n: s.size });
 });
 
 // ---------------- Kulis Ekibi mesajı ----------------

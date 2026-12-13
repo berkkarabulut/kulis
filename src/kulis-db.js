@@ -12,7 +12,7 @@ import {
 import {
   initializeFirestore, persistentLocalCache, persistentMultipleTabManager,
   doc, getDoc, setDoc, addDoc, updateDoc, deleteDoc, collection, query, where, orderBy, limit, limitToLast,
-  onSnapshot, serverTimestamp, increment, writeBatch, getDocs, deleteField, connectFirestoreEmulator, documentId
+  onSnapshot, serverTimestamp, increment, writeBatch, getDocs, deleteField, connectFirestoreEmulator, documentId, Timestamp
 } from "https://www.gstatic.com/firebasejs/12.8.0/firebase-firestore.js";
 // Açılışta gerekmeyen Firebase parçaları (bildirim, sunucu fonksiyonları, dosya yükleme) ilk kullanıldıklarında indirilir
 const gecYukle = u => { let p; return () => p || (p = import(u)); };
@@ -378,6 +378,18 @@ const KDB = {
   block(uid) { return setDoc(doc(db, "users", KDB.uid, "blocks", uid), { ts: serverTimestamp() }); },
   // hesabımı askıya al / aç (sunucu yapar) ve askıdakiler listesi
   sahneDurum() { if (IS_TEST || EMU0) return Promise.reject(new Error("test")); return callFn("sahneDurum", {}).then(r => r.data); },
+  // geleceğe mektup
+  async mektupYaz(t, sarki, acMs, renk, simge, sor) {
+    const id = doc(collection(db, "users", KDB.uid, "mektup")).id, b = writeBatch(db), ac = Timestamp.fromMillis(acMs);
+    b.set(doc(db, "users", KDB.uid, "mektupIc", id), sarki ? { t, sarki } : { t });
+    b.set(doc(db, "users", KDB.uid, "mektup", id), { ac, ts: serverTimestamp(), renk, simge, sor: !!sor });
+    b.set(doc(db, "mektupSaati", KDB.uid + "_" + id), { uid: KDB.uid, ac });
+    await b.commit(); return id;
+  },
+  async mektuplar() { const s = await getDocs(collection(db, "users", KDB.uid, "mektup")); return s.docs.map(d => ({ id: d.id, ...d.data(), ac: ms(d.data().ac) })); },
+  async mektupIc(id) { const s = await getDoc(doc(db, "users", KDB.uid, "mektupIc", id)); return s.exists() ? s.data() : null; },
+  mektupIsaret(id, f) { return updateDoc(doc(db, "users", KDB.uid, "mektup", id), f); },
+  async mektupSil(id) { const b = writeBatch(db); b.delete(doc(db, "users", KDB.uid, "mektup", id)); b.delete(doc(db, "users", KDB.uid, "mektupIc", id)); await b.commit().catch(() => {}); await deleteDoc(doc(db, "mektupSaati", KDB.uid + "_" + id)).catch(() => {}); },
   async hesapAskiya() { return (await callFn("hesapAskiya", {})).data; },
   async hesapAc() { return (await callFn("hesapAc", {})).data; },
   listenAskida(cb) { stop("askida"); unsubs.askida = onSnapshot(collection(db, "askida"), s => cb(s.docs.map(d => d.id)), e => cb([])); },

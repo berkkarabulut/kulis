@@ -40,7 +40,8 @@
     "38-niyet-yas.css",
     "39-sahne.css",
     "40-burc-sayfa.css",
-    "41-gokyuzu.css"
+    "41-gokyuzu.css",
+    "42-mektup.css"
   ],
   "js": [
     "01-giris.js",
@@ -146,7 +147,8 @@
     "a2-niyet-yas.js",
     "a3-sahne.js",
     "a4-burc-sayfa.js",
-    "a5-gokyuzu.js"
+    "a5-gokyuzu.js",
+    "a6-mektup.js"
   ],
   "gec": {
     "admin": [

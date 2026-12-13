@@ -763,6 +763,34 @@ await t("Profil düzenleme hâlâ çalışır", () => updateDoc(doc(A, "users/ua
 }
 
 
+// ---- Geleceğe mektup ----
+{
+  const MK = ctx("umk"), MX = ctx("umx");
+  await env.withSecurityRulesDisabled(async c => {
+    const d = c.firestore();
+    await setDoc(doc(d, "users/umk"), { n: "testmk", g: "Erkek" });
+    await setDoc(doc(d, "users/umk/mektup/eskiMektup0001"), { ac: Timestamp.fromMillis(Date.now() - 864e5), ts: 1, renk: "nar", simge: "K", sor: true });
+    await setDoc(doc(d, "users/umk/mektupIc/eskiMektup0001"), { t: "geçmişten selam" });
+    await setDoc(doc(d, "users/umk/mektup/yeniMektup0001"), { ac: Timestamp.fromMillis(Date.now() + 30 * 864e5), ts: 1, renk: "nar", simge: "K", sor: false });
+    await setDoc(doc(d, "users/umk/mektupIc/yeniMektup0001"), { t: "henüz açılmamalı" });
+  });
+  const yaz = (db, ac, ekstra = {}) => { const b = writeBatch(db), id = "mektupTest" + Math.random().toString(36).slice(2, 10);
+    b.set(doc(db, "users/umk/mektup/" + id), { ac: Timestamp.fromMillis(ac), ts: serverTimestamp(), renk: "nar", simge: "K", sor: true, ...ekstra });
+    b.set(doc(db, "users/umk/mektupIc/" + id), { t: "bir yıl sonra okuyacağım mektup" });
+    b.set(doc(db, "mektupSaati/umk_" + id), { uid: "umk", ac: Timestamp.fromMillis(ac) }); return b.commit(); };
+  await t("Mektup: 3 ay sonrasına mühürlenir", () => yaz(MK, Date.now() + 90 * 864e5), true);
+  await t("Mektup: geçmiş tarihe mühürlenemez", () => yaz(MK, Date.now() - 864e5), false);
+  await t("Mektup: bilinmeyen mühür rengi reddedilir", () => yaz(MK, Date.now() + 90 * 864e5, { renk: "pembe" }), false);
+  await t("Mektup: başkası adına yazılamaz", () => yaz(MX, Date.now() + 90 * 864e5), false);
+  await t("Mektup: açılmamış mektubun metni okunamaz", () => getDoc(doc(MK, "users/umk/mektupIc/yeniMektup0001")), false);
+  await t("Mektup: açılış zamanı gelenin metni okunur", () => getDoc(doc(MK, "users/umk/mektupIc/eskiMektup0001")), true);
+  await t("Mektup: mühür bilgileri (geri sayım) okunur", () => getDocs(collection(MK, "users/umk/mektup")), true);
+  await t("Mektup: başkası mühürleri göremez", () => getDocs(collection(MX, "users/umk/mektup")), false);
+  await t("Mektup: açılan mektuba cevap yazılır", () => updateDoc(doc(MK, "users/umk/mektup/eskiMektup0001"), { cevap: "evet", okundu: true }), true);
+  await t("Mektup: açılmamış mektubun tarihi değiştirilemez", () => updateDoc(doc(MK, "users/umk/mektup/yeniMektup0001"), { ac: Timestamp.fromMillis(Date.now()) }), false);
+}
+
+
 await env.cleanup();
 console.log(fail ? `\n${fail} senaryo TUTMADI, yükleme durduruldu.` : "\nTüm senaryolar tamam.");
 process.exit(fail ? 1 : 0);
