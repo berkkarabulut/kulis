@@ -44,9 +44,26 @@ const P="kulis-1647d"; const sorun=[]; const k=(ad,ok,not="")=>{console.log((ok?
   nl=(await db.collection(`users/${A}/notifs`).where("type","==","alkis").get()).docs.map(x=>x.data());
   k("Gizli bildirimde kimden yok",nl.some(n=>n.from===null&&/Biri sana 5/.test(n.text)),JSON.stringify(nl));
   r=await fn("alkisVer",A,{to:A,m:5}); k("Kendine veremez",!!r.error);
-  r=await fn("alkisVer",A,{to:"x".repeat(12),m:5}); k("Eşleşmediği (sohbeti olmayan) kişiye veremez",r.error&&/eslesme/.test(r.error.message),JSON.stringify(r));
-  await db.doc(`chats/${A}_yyyyyyyyyyyy`).set({members:[A,"yyyyyyyyyyyy"],status:"wait",n:9});
-  r=await fn("alkisVer",A,{to:"yyyyyyyyyyyy",m:5}); k("İstek aşamasındaki sohbete veremez",r.error&&/eslesme/.test(r.error.message),JSON.stringify(r));
+  r=await fn("alkisVer",A,{to:"x".repeat(12),m:5}); k("Olmayan kişiye veremez",r.error&&/kisi/.test(r.error.message),JSON.stringify(r));
+  k("Alkış alanın profil sayısı da arttı (users.alkis)",(await db.doc(`users/${A}`).get()).data().alkis>=10,JSON.stringify((await db.doc(`users/${A}`).get()).data()));
+  // profilden alkış: sohbet şartı yok
+  const Y="sahneUid00000000000000000yy",Z1="sahneUid00000000000000000zz",AS="sahneUid00000000000000000as",BN="sahneUid00000000000000000bn";
+  for(const u of [Y,Z1,AS,BN]){await admin.auth().createUser({uid:u}).catch(()=>{});await db.doc(`users/${u}`).set({n:u.slice(-2),g:"Kadın"})}
+  await db.doc(`users/${AS}`).set({askida:true},{merge:true});
+  await db.doc(`bans/${BN}`).set({by:"test"});
+  r=await fn("alkisVer",A,{to:Y,m:5}); k("Sohbeti olmayan birine profilinden alkış verilir",r.result&&r.result.kalan===25,JSON.stringify(r));
+  nl=(await db.collection(`users/${Y}/notifs`).where("type","==","alkis").get()).docs.map(x=>x.data());
+  k("Sohbet yoksa bildirim sahne ekranına gider",nl.length===1&&nl[0].go&&nl[0].go.sahne===1&&nl[0].from===A,JSON.stringify(nl));
+  k("Profil alkış sayısı yazıldı (5)",(await db.doc(`users/${Y}`).get()).data().alkis===5);
+  await db.doc(`users/${Z1}/blocks/${A}`).set({ts:1});
+  r=await fn("alkisVer",A,{to:Z1,m:5}); k("Seni engelleyene veremez",r.error&&/engel/.test(r.error.message),JSON.stringify(r));
+  await db.doc(`users/${A}/blocks/${Y}`).set({ts:1});
+  r=await fn("alkisVer",A,{to:Y,m:5}); k("Engellediğine veremez",r.error&&/engel/.test(r.error.message),JSON.stringify(r));
+  await db.doc(`users/${A}/blocks/${Y}`).delete();
+  r=await fn("alkisVer",A,{to:AS,m:5}); k("Askıdaki hesaba veremez",r.error&&/kisi/.test(r.error.message),JSON.stringify(r));
+  r=await fn("alkisVer",A,{to:BN,m:5}); k("Banlı hesaba veremez",r.error&&/kisi/.test(r.error.message),JSON.stringify(r));
+  r=await fn("alkisVer",BN,{to:A,m:5}); k("Banlı kişi alkış veremez",!!r.error,JSON.stringify(r));
+  const kz=(await db.doc(`users/${A}/private/sahne`).get()).data().kese; k("Reddedilen denemeler keseden düşmedi (25)",kz.n===5,JSON.stringify(kz));
   r=await fn("alkisVer",B,{to:A,m:7}); k("Sadece 5 ya da 10",!!r.error);
   r=await fn("alkisVer",null,{to:A,m:5}); k("Giriş yapmadan veremez",!!r.error);
   const C=["sahneUid00000000000000000c1","sahneUid00000000000000000c2","sahneUid00000000000000000c3"];
@@ -64,6 +81,16 @@ const P="kulis-1647d"; const sorun=[]; const k=(ad,ok,not="")=>{console.log((ok?
   await db.doc(`users/${A}/private/sahne`).set({gunSay:0,sonGun:"1999-01-01"},{merge:true});
   const r4=await fn("sahneDurum",A); k("Basamak düşmez",r4.result&&r4.result.b===2,JSON.stringify(r4));
   k("Artık açık olmayan rol profilden düşer (Buz Kıran hâlâ açık, kalır)",(await db.doc(`users/${A}`).get()).data().rol==="buzkiran");
+  // alkış sıralaması
+  k("Alkış hesaplanınca profile yazıldı (703)",(await db.doc(`users/${A}`).get()).data().alkis===703);
+  await db.doc(`users/${AS}`).set({alkis:9999},{merge:true});await db.doc(`users/${BN}`).set({alkis:8888},{merge:true});
+  r=await fn("alkisSirasi",null); k("Giriş yapmadan sıralama yok",!!r.error);
+  r=await fn("alkisSirasi",Y); const L=r.result&&r.result.liste||[];
+  k("Sıralamada en üstte A (703)",L[0]&&L[0].u===A&&L[0].alkis===703&&L[0].b===2&&L[0].rol==="buzkiran",JSON.stringify(r).slice(0,400));
+  k("Askıdaki ve banlı hesap sıralamada yok",!L.some(x=>x.u===AS||x.u===BN),JSON.stringify(L.map(x=>x.u)));
+  k("Sıralama büyükten küçüğe",L.every((x,i)=>!i||L[i-1].alkis>=x.alkis));
+  k("Kendi sırası geliyor",r.result.ben&&r.result.ben.alkis===5&&r.result.ben.sira===L.findIndex(x=>x.u===Y)+1,JSON.stringify(r.result.ben));
+  k("Listede e-posta ya da gizli bilgi yok",L.every(x=>Object.keys(x).every(t=>["u","n","c","s","g","av","alkis","b","rol"].includes(t))));
   // geçmiş giriş günleri: kurucu görevlerinin kaydından alınır, bir kez
   const E="sahneUid00000000000000000ee";await admin.auth().createUser({uid:E}).catch(()=>{});await db.doc(`users/${E}`).set({n:"eee",g:"Kadın"});
   const gecmis=[];for(let i=1;i<=12;i++)gecmis.push(new Date(Date.now()+3*36e5-i*864e5).toISOString().slice(0,10));

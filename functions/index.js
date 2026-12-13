@@ -1631,6 +1631,7 @@ exports.sahneDurum = onCallK("sahneDurum", { enforceAppCheck: false, maxInstance
   if (Object.keys(yaz).length) await ref.set(yaz, { merge: true });
   const ud = u.exists ? u.data() : {}, uyaz = {};
   if (u.exists && ud.sahne !== b) uyaz.sahne = b;
+  if (u.exists && ud.alkis !== alkis) uyaz.alkis = alkis; // herkese açık alkış sıralaması bu alandan okunur
   if (u.exists && ud.rol && !roller.includes(ud.rol)) uyaz.rol = FV.delete(); // artık açık olmayan rol takılı kalmaz
   if (Object.keys(uyaz).length) await db.doc(`users/${uid}`).set(uyaz, { merge: true });
   const hafta = sahneHafta(Date.now()), kese = sd.kese && sd.kese.hafta === hafta ? sd.kese : { n: 0 };
@@ -1649,7 +1650,7 @@ exports.sahneRolTak = onCallK("sahneRolTak", { enforceAppCheck: false, maxInstan
   await db.doc(`users/${uid}`).set({ rol }, { merge: true });
   return { ok: true, rol };
 });
-// Hediye alkış: sadece eşleşmiş (açık sohbeti olan) kişiye. Kendi alkışından düşmez, haftalık keseden gider.
+// Hediye alkış: profilinden herkese verilebilir (engel varsa verilemez). Kendi alkışından düşmez, haftalık keseden gider.
 exports.alkisVer = onCallK("alkisVer", { enforceAppCheck: false, maxInstances: 5 }, async (req) => {
   const uid = req.auth && req.auth.uid;
   if (!uid) throw new HttpsError("unauthenticated", "giris");
@@ -1658,8 +1659,13 @@ exports.alkisVer = onCallK("alkisVer", { enforceAppCheck: false, maxInstances: 5
   if (to === uid) throw new HttpsError("invalid-argument", "kendine");
   if (m !== 5 && m !== 10) throw new HttpsError("invalid-argument", "miktar");
   const cid = uid < to ? uid + "_" + to : to + "_" + uid;
-  const c = await db.doc(`chats/${cid}`).get();
-  if (!c.exists || c.data().status !== "open" || !(c.data().members || []).includes(to) || !(c.data().members || []).includes(uid)) throw new HttpsError("failed-precondition", "eslesme");
+  const [c, tu, e1, e2] = await Promise.all([db.doc(`chats/${cid}`).get(), db.doc(`users/${to}`).get(),
+    db.doc(`users/${to}/blocks/${uid}`).get(), db.doc(`users/${uid}/blocks/${to}`).get()]);
+  if (!tu.exists || tu.data().askida || tu.data().guest) throw new HttpsError("not-found", "kisi");
+  if (e1.exists || e2.exists) throw new HttpsError("permission-denied", "engel");
+  if (await banli(uid)) throw new HttpsError("permission-denied", "ban");
+  if (await banli(to)) throw new HttpsError("not-found", "kisi");
+  const sohbetVar = c.exists && c.data().status === "open";
   const hafta = sahneHafta(Date.now()), vRef = db.doc(`users/${uid}/private/sahne`), aRef = db.doc(`users/${to}/private/sahne`);
   const kalan = await db.runTransaction(async tx => {
     const [vs, as] = await Promise.all([tx.get(vRef), tx.get(aRef)]);
@@ -1671,12 +1677,33 @@ exports.alkisVer = onCallK("alkisVer", { enforceAppCheck: false, maxInstances: 5
     if ((alinan.n || 0) + m > SAHNE_ALMA_SINIR) throw new HttpsError("resource-exhausted", "dolu");
     tx.set(vRef, { kese: { hafta, n: (kese.n || 0) + m, kisi: { ...(kese.kisi || {}), [to]: ((kese.kisi || {})[to] || 0) + m } } }, { merge: true });
     tx.set(aRef, { alinan: { hafta, n: (alinan.n || 0) + m }, hediye: FV.increment(m) }, { merge: true });
+    tx.set(db.doc(`users/${to}`), { alkis: FV.increment(m) }, { merge: true });
     return SAHNE_KESE - (kese.n || 0) - m;
   });
   await db.collection(`users/${to}/notifs`).add(gizli
     ? { from: null, type: "alkis", text: `Biri sana ${m} alkış verdi 👏`, go: { sahne: 1 }, ts: FV.serverTimestamp(), read: false }
-    : { from: uid, type: "alkis", text: `sana ${m} alkış verdi 👏`, go: { chat: uid }, ts: FV.serverTimestamp(), read: false }).catch(() => {});
+    : { from: uid, type: "alkis", text: `sana ${m} alkış verdi 👏`, go: sohbetVar ? { chat: uid } : { sahne: 1 }, ts: FV.serverTimestamp(), read: false }).catch(() => {});
+  ALKIS_SIRA.ts = 0;
   return { ok: true, kalan };
+});
+// Alkış sıralaması: herkes görür. En çok alkışı olan 50 kişi + çağıranın kendi sırası.
+// Askıya alınmış, misafir ve banlı hesaplar listede çıkmaz. Liste 3 dakika önbellekte tutulur (okuma maliyeti).
+const ALKIS_SIRA = { ts: 0, liste: [] };
+exports.alkisSirasi = onCallK("alkisSirasi", { enforceAppCheck: false, maxInstances: 5 }, async (req) => {
+  const uid = req.auth && req.auth.uid;
+  if (!uid) throw new HttpsError("unauthenticated", "giris");
+  if (Date.now() - ALKIS_SIRA.ts > 3 * 6e4) {
+    const s = await db.collection("users").orderBy("alkis", "desc").limit(80).get();
+    const aday = s.docs.filter(d => { const v = d.data(); return !v.askida && !v.guest && typeof v.alkis === "number" && v.alkis > 0; });
+    const bans = aday.length ? await db.getAll(...aday.map(d => db.doc(`bans/${d.id}`))) : [];
+    ALKIS_SIRA.liste = aday.filter((d, i) => !banAktif(bans[i])).slice(0, 50).map(d => { const v = d.data();
+      return { u: d.id, n: v.n || "", c: v.c || null, s: v.s || null, g: v.g || null, av: v.av || null, alkis: v.alkis, b: typeof v.sahne === "number" ? v.sahne : 0, rol: v.rol || null }; });
+    ALKIS_SIRA.ts = Date.now();
+  }
+  const ben = await db.doc(`users/${uid}`).get(), benA = ben.exists && typeof ben.data().alkis === "number" ? ben.data().alkis : 0;
+  let sira = ALKIS_SIRA.liste.findIndex(x => x.u === uid) + 1;
+  if (!sira && benA > 0) sira = (await db.collection("users").where("alkis", ">", benA).count().get()).data().count + 1;
+  return { liste: ALKIS_SIRA.liste, ben: { sira: sira || null, alkis: benA } };
 });
 
 // ---------------- Geleceğe mektup: açılış bildirimi (13 Aralık 2026) ----------------
