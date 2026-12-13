@@ -327,3 +327,6 @@ html,body{overscroll-behavior-y:contain}
 .city-search:focus{border-color:var(--nar)}
 span.city-search{display:grid}
 .pip[hidden],[hidden].pip{display:none}
+
+/* arama ekranı açıkken çıkan izin penceresi aramanın üstünde görünsün */
+body:has(.callscr.open) #scrim.open{z-index:60}
