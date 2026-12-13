@@ -52,7 +52,8 @@ function closeAdmin(){if(typeof ADM!=="undefined")ADM.gzAc=null;const el=$("#adm
 function convHTML(r,nameOf){const bn=nameOf(r.by),kn=nameOf(r.target);const del=new Set();
   return `<div class="adm-conv">${r.msgs.map(m=>{const me=m.w==="b";const who=me?bn+" (bildiren)":kn+" (bildirilen)";
     const body=m.mod?`<i>Moderatör tarafından silinmiş</i>`:m.img?`<a href="${esc(m.img)}" target="_blank" rel="noopener"><img src="${esc(m.img)}" alt="Gönderilen fotoğraf"></a>${m.t?`<div>${esc(m.t)}</div>`:""}`:m.aud?`<audio controls preload="none" src="${esc(m.aud)}"></audio>`:esc(m.t);
-    return `<div class="ac-m ${me?"ac-sag":"ac-sol"}"><small>${esc(who)}${m.ts?" · "+new Date(m.ts).toLocaleString("tr-TR",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}):""}</small><div class="ac-b">${body}</div></div>`}).join("")}</div>`}
+    const sec=ADM.msecMod===r.id&&m.id&&!m.mod,isa=sec&&ADM.msecSet&&ADM.msecSet.has(m.id);
+    return `<div class="ac-m ${me?"ac-sag":"ac-sol"}${sec?" ac-secilir":""}${isa?" ac-secili":""}"><small>${esc(who)}${m.ts?" · "+new Date(m.ts).toLocaleString("tr-TR",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}):""}</small>${sec?`<label class="ac-sec"><input type="checkbox" data-msec="${esc(m.id)}" ${isa?"checked":""} aria-label="Bu mesajı silmek için seç"><div class="ac-b">${body}</div></label>`:`<div class="ac-b">${body}</div>`}</div>`}).join("")}</div>`}
 const ONLINE_MS=5*60e3;
 const dayStart=()=>{const d=new Date();d.setHours(0,0,0,0);return d.getTime()};
 function relTime(ts){if(!ts)return "bilinmiyor";const m=Math.floor((Date.now()-ts)/60000);if(m<1)return "az önce";if(m<60)return m+" dk önce";const h=Math.floor(m/60);if(h<24)return h+" sa önce";const d=Math.floor(h/24);return d===1?"dün":d<30?d+" gün önce":new Date(ts).toLocaleDateString("tr-TR",{day:"numeric",month:"short",year:"numeric"})}
@@ -93,7 +94,7 @@ function openAdminRemote(){
     const row=u=>{const on=now-u.seen<ONLINE_MS,z=Z[u.s]||{g:"",n:""},op=ADM.open===u.uid,pv=ADM.priv[u.uid];
       return `<div class="au ${op?"op":""}"><button class="au-row" data-au="${u.uid}" aria-expanded="${op}">
         <span class="au-av" style="background:${esc(u.c||"#7CC4FF")}">${esc((u.n||"?").charAt(0).toLocaleUpperCase("tr"))}<i class="${on?"on":""}"></i></span>
-        <span class="au-main"><b>${esc(u.n||"?")}${u.me?" <em>sen</em>":""}${u.prem?` <em class="pr">Premium</em>`:""}${u.dg?` <span class="dg" title="Doğrulanmış">✓</span>`:""}${R.bans&&R.bans.has(u.uid)?`<span class="adm-ban">Banlı</span>`:""}${R.bdDurum?(bd[u.uid]&&bd[u.uid].acik?` <span class="au-bd on" title="Bildirim açık: ${esc(bd[u.uid].cihaz.join(", "))}">🔔</span>`:` <span class="au-bd" title="Bildirim kapalı">🔕</span>`):""}</b><small>${z.g} ${z.n} · ${esc(u.g||"—")} · ${esc(u.age||"—")}</small></span>
+        <span class="au-main"><b>${esc(u.n||"?")}${u.me?" <em>sen</em>":""}${u.prem?` <em class="pr">Premium</em>`:""}${u.dg?` <span class="dg" title="Doğrulanmış">✓</span>`:""}${R.bans&&R.bans.has(u.uid)?`<span class="adm-ban">Banlı${banKalan(u.uid)?" · "+banKalan(u.uid):""}</span>`:""}${R.bdDurum?(bd[u.uid]&&bd[u.uid].acik?` <span class="au-bd on" title="Bildirim açık: ${esc(bd[u.uid].cihaz.join(", "))}">🔔</span>`:` <span class="au-bd" title="Bildirim kapalı">🔕</span>`):""}</b><small>${z.g} ${z.n} · ${esc(u.g||"—")} · ${esc(u.age||"—")}</small></span>
         <span class="au-side"><span class="${on?"au-on":""}">${on?"Şu an sitede":relTime(u.seen)}</span><small>${u.posts} itiraf${u.anon?` <span title="Anonim itiraf sayısı">(${u.anon} anonim)</span>`:""}</small></span></button>
         ${op?`<div class="au-det">
           <dl class="${ADM.gzAc===u.uid||u.me?"":"ym-gizli"}"><div><dt>Kayıt</dt><dd>${fmtDate(u.created)}</dd></div><div><dt>Son görülme</dt><dd>${on?"Şu an sitede":fmtDate(u.seen)}</dd></div>
@@ -120,14 +121,15 @@ function openAdminRemote(){
       if(m)pv={kind:m[1],who:m[2],text:m[3]};else{pv=reportPreview(r.key);if(r.key.startsWith("k:"))pv.text="(önizleme yok)"}
       const t=r.key.split(":")[0],tg=r.target||((t==="u"||t==="k")?r.key.split(":")[1]:null);
       const tgStaff=tg&&((R.mods||[]).includes(tg)||(R.moderators||[]).includes(tg)||(R.owners||[]).includes(tg)||tg===R.uid),tgBanned=tg&&R.bans&&R.bans.has(tg);
-      const canRemove=t==="p"||t==="c"||(t==="k"&&r.cid&&r.mids&&r.mids.length);
+      const silinir=t==="k"&&r.cid&&(r.msgs||[]).some(m=>m.id&&!m.mod),canRemove=t==="p"||t==="c"||silinir,secMod=ADM.msecMod===r.id;
       const st={kaldirildi:"Kaldırıldı",yoksayildi:"Yoksayıldı",banlandi:"Banlandı"}[r.status]||r.status;
       return `<div class="adm-rep ${r.status!=="bekliyor"?"done":""}"><div class="adm-rh"><span class="adm-k">${esc(pv.kind)}</span><b>${esc(pv.who)}</b>${tgBanned?`<span class="adm-ban">Banlı</span>`:""}<span class="adm-reason">${esc(r.reason)}</span><small>${relTime(r.ts)}</small></div>
       <div class="adm-by">Bildiren: ${esc(nameOf(r.by))}${t==="k"&&r.mids?` · ${r.mids.length} mesaj`:""}</div>
       <p class="ym-alinti">${esc(pv.text).slice(0,400)}</p>
-      ${t==="k"&&r.msgs&&r.msgs.length?`<button class="dice" data-adm="konus:${r.id}" style="margin:2px 0 10px">${ADM.conv===r.id?"Konuşmayı gizle":`Konuşmayı gör (${r.msgs.length} mesaj)`}</button>${ADM.conv===r.id?convHTML(r,nameOf):""}`:t==="k"?`<p class="adm-by">Bu şikâyet eski sürümden geldi, konuşma kaydı yok.</p>`:""}
+      ${t==="k"&&r.msgs&&r.msgs.length?(secMod?`<p class="adm-secbilgi">Silinecek mesajlara dokunarak seç. Sadece seçtiklerin silinir, kişiler "Moderatör tarafından silindi" görür.</p>${convHTML(r,nameOf)}`:`<button class="dice" data-adm="konus:${r.id}" style="margin:2px 0 10px">${ADM.conv===r.id?"Konuşmayı gizle":`Konuşmayı gör (${r.msgs.length} mesaj)`}</button>${ADM.conv===r.id?convHTML(r,nameOf):""}`):t==="k"?`<p class="adm-by">Bu şikâyet eski sürümden geldi, konuşma kaydı yok.</p>`:""}
       ${r.status==="bekliyor"?(ADM.ban===r.id?`<div class="adm-cf"><b>${esc(pv.who)}</b> banlansın mı? Hesabı kapanır, giriş yapamaz ve hiçbir şey yazamaz.<div class="adm-acts" style="margin-top:8px"><button class="btn" data-adm="banok:${r.id}" style="background:var(--nar);color:var(--on-nar)">Evet, banla</button><button class="btn line" data-adm="banno:${r.id}">Vazgeç</button></div></div>`
-        :`<div class="adm-acts">${canRemove?`<button class="btn" data-adm="kaldir:${r.id}" style="background:var(--nar);color:var(--on-nar)">${t==="k"?"Mesajları kaldır":"İçeriği kaldır"}</button>`:""}${t==="u"&&R.admin&&/foto/i.test(r.reason)?`<button class="btn" data-adm="foto:${r.id}" style="background:var(--nar);color:var(--on-nar)">Perde fotoğrafını sil</button>`:""}${tg&&!tgStaff&&!tgBanned?`<button class="btn line" data-adm="ban:${r.id}" style="color:var(--nar);border-color:rgba(var(--nar-rgb),.45)">Kişiyi banla</button>`:""}<button class="btn line" data-adm="yoksay:${r.id}">Yoksay</button></div>`)
+        :secMod?`<div class="adm-acts"><button class="btn" data-adm="msil:${r.id}" id="msilGo" style="background:var(--nar);color:var(--on-nar)" ${(ADM.msecSet&&ADM.msecSet.size)?"":"disabled"}>${(ADM.msecSet&&ADM.msecSet.size)?`Seçilen ${ADM.msecSet.size} mesajı sil`:"Mesaj seç"}</button><button class="btn line" data-adm="msecvaz:${r.id}">Vazgeç</button></div>`
+        :`<div class="adm-acts">${canRemove?`<button class="btn" data-adm="${t==="k"?"msec":"kaldir"}:${r.id}" style="background:var(--nar);color:var(--on-nar)">${t==="k"?"Silinecek mesajları seç":"İçeriği kaldır"}</button>`:""}${t==="u"&&R.admin&&/foto/i.test(r.reason)?`<button class="btn" data-adm="foto:${r.id}" style="background:var(--nar);color:var(--on-nar)">Perde fotoğrafını sil</button>`:""}${tg&&!tgStaff&&!tgBanned?`<button class="btn line" data-adm="ban:${r.id}" style="color:var(--nar);border-color:rgba(var(--nar-rgb),.45)">Kişiyi banla</button>`:""}<button class="btn line" data-adm="yoksay:${r.id}">Yoksay</button></div>`)
         :`<small class="adm-st">${st}</small>`}
         <div class="adm-acts" style="margin-top:6px">${tg&&!tgStaff?`<button class="dice" data-admdm="${tg}">Bildirilene yaz</button>`:""}${r.by&&r.by!==R.uid?`<button class="dice" data-admdm="${r.by}">Bildirene yaz</button>`:""}</div></div>`};
     const TUR={k:"Konuşma",p:"İtiraf",c:"Yorum",u:"Profil"},tf=ADM.skf||"hepsi",tur=r=>r.key.split(":")[0];
@@ -266,11 +268,18 @@ function openAdminRemote(){
   if(di){const u=all.find(x=>x.uid===ADM.confirm);di.oninput=()=>{dg.disabled=lowTR(di.value.trim())!==lowTR(u.n||"")};
     dg.onclick=async()=>{dg.disabled=true;dg.textContent="Siliniyor…";try{await KDB.adminDeleteUser(u.uid,u.n);R.usersRaw=(R.usersRaw||[]).filter(x=>x.id!==u.uid);delete U[u.uid];ADM.open=null;ADM.confirm=null;toast(`${u.n} silindi`);openAdminRemote()}
       catch(e){dg.disabled=false;dg.textContent="Kalıcı sil";toast("Silinemedi: "+(e.code||e.message))}}}
+  el.querySelectorAll("[data-msec]").forEach(c=>c.onchange=()=>{if(!ADM.msecSet)ADM.msecSet=new Set();c.checked?ADM.msecSet.add(c.dataset.msec):ADM.msecSet.delete(c.dataset.msec);
+    const m=c.closest(".ac-m");if(m)m.classList.toggle("ac-secili",c.checked);const g=$("#msilGo");if(g){const n=ADM.msecSet.size;g.disabled=!n;g.textContent=n?`Seçilen ${n} mesajı sil`:"Mesaj seç"}});
   el.querySelectorAll("[data-adm]").forEach(b=>b.onclick=()=>{const[a,id]=b.dataset.adm.split(":");
     if(a==="sil"){const l=[...bannedList()];l.splice(+id,1);saveBanned(l).then(openAdminRemote);return}
     const r=reps.find(x=>x.id===id);if(!r)return;
-    if(a==="ban"){ADM.ban=id;openAdminRemote();return}
+    if(a==="ban"){const[t0,p0]=r.key.split(":"),tgB=r.target||((t0==="u"||t0==="k")?p0:null);if(!tgB)return;b.disabled=true;admBanPencere(tgB,r.reason).then(ok=>{b.disabled=false;if(ok)KDB.setReport(id,"banlandi").then(()=>setTimeout(openAdminRemote,300)).catch(()=>{})});return}
     if(a==="konus"){ADM.conv=ADM.conv===id?null:id;openAdminRemote();return}
+    if(a==="msec"){ADM.msecMod=id;ADM.msecSet=new Set();ADM.conv=id;openAdminRemote();return}
+    if(a==="msecvaz"){ADM.msecMod=null;ADM.msecSet=null;openAdminRemote();return}
+    if(a==="msil"){const ids=[...(ADM.msecSet||[])];if(!ids.length||!r.cid)return;b.disabled=true;b.textContent="Siliniyor…";
+      KDB.modDeleteMsgs(r.cid,ids).then(()=>{(r.msgs||[]).forEach(m=>{if(ids.includes(m.id))m.mod=true});ADM.msecMod=null;ADM.msecSet=null;return KDB.setReport(id,"kaldirildi")})
+        .then(()=>{toast(`${ids.length} mesaj silindi`);setTimeout(openAdminRemote,300)}).catch(e=>{b.disabled=false;b.textContent=`Seçilen ${ids.length} mesajı sil`;toast("Olmadı: "+(e.message||e.code))});return}
     if(a==="banno"){ADM.ban=null;openAdminRemote();return}
     const[t,pid,ci]=r.key.split(":"),tg=r.target||((t==="u"||t==="k")?pid:null);
     let job,st,msg;
@@ -1087,10 +1096,29 @@ function admYazOnay(baslik,metin,kelime,onay){const p=admPencere(`<h3>${esc(basl
   const o=admPencere.son,i=o.querySelector("input"),ok=o.querySelector("[data-ympok]");
   i.oninput=()=>{ok.disabled=i.value.trim().toLocaleUpperCase("tr")!==kelime};i.onkeydown=e=>{if(e.key==="Enter"&&!ok.disabled)ok.click()};ok.onclick=()=>o._kapa(true);return p.then(v=>v===true)}
 const BAN_SEBEP=[["Taciz / tehdit","Taciz / tehdit"],["Spam / reklam","Spam / reklam"],["Uygunsuz / müstehcen içerik","Uygunsuz içerik"],["Sahte hesap","Sahte hesap"],["Reşit olmayan kullanıcı","Reşit olmayan kullanıcı"],["Diğer kural ihlali","Diğer kural ihlali"]];
-async function admBanPencere(id){const u=(R.usersRaw||[]).find(x=>x.id===id),ad=u?u.n:"Bu kişi";
-  const sebep=await admSec(`${ad} banlansın mı?`,"Giriş yapamaz, açık oturumları kapanır. Kim, ne zaman, neden banladı kayda geçer.",BAN_SEBEP,"Banla");
-  if(!sebep)return;
-  try{await KDB.ban(id,sebep);if(R.bans&&R.bans.add)R.bans.add(id);toast(`${ad} banlandı`);openAdminRemote()}catch(e){toast("Olmadı: "+(e.message||e.code))}}
+const BAN_SURE=[["1s","1 saat"],["12s","12 saat"],["1g","1 gün"],["3g","3 gün"],["1h","1 hafta"],["1a","1 ay"],["1y","1 yıl"],["sinirsiz","Sınırsız"]];
+const BAN_ACIKLAMA_MIN=10;
+function banKalan(id){const b=(R.banList||[]).find(x=>x.id===id);if(!b)return "";const u=b.until&&b.until.toMillis?b.until.toMillis():null;if(!u)return "sınırsız";const d=u-Date.now();if(d<=0)return "";
+  return d<36e5?Math.max(1,Math.round(d/6e4))+" dk kaldı":d<864e5?Math.round(d/36e5)+" sa kaldı":Math.round(d/864e5)+" gün kaldı"}
+// Ban penceresi: süre ve sebep açıklaması zorunlu (en az 10 karakter); hazır sebepler isteğe bağlı. Banlanırsa true döner.
+async function admBanPencere(id,hazir){const u=(R.usersRaw||[]).find(x=>x.id===id),ad=u?u.n:(U[id]&&U[id].n)||"Bu kişi";
+  const p=admPencere(`<h3>${esc(ad)} banlansın mı?</h3><p>Ban süresince giriş yapsa da hiçbir şey okuyamaz, yazamaz; açık oturumları kapanır. Kim, ne zaman, neden ve ne kadar süreyle banladı kayda geçer.</p>
+    <div class="ym-ban-k">Süre</div><div class="ym-ban-sure" role="radiogroup" aria-label="Ban süresi">${BAN_SURE.map(([k,n])=>`<button type="button" role="radio" aria-checked="false" data-bsure="${k}">${n}</button>`).join("")}</div>
+    <div class="ym-ban-k">Sebep</div><div class="ym-ban-hazir">${BAN_SEBEP.map(([k,n])=>`<button type="button" data-bseb="${esc(k)}" aria-pressed="${hazir===k}">${esc(n)}</button>`).join("")}</div>
+    <label class="ym-ban-k" for="ymBanT">Açıklama <small>(zorunlu, en az ${BAN_ACIKLAMA_MIN} karakter · banlanan kişi de görür)</small></label>
+    <textarea id="ymBanT" class="ym-ban-t" maxlength="300" rows="3" placeholder="Ne yaptı? Örn: Birden fazla kişiye hakaret ve tehdit mesajı attı"></textarea>
+    <div class="ym-ban-say" id="ymBanSay">0/${BAN_ACIKLAMA_MIN}</div>
+    <button class="btn wide ym-p-ana tehlike" data-ympok disabled>Süre seç</button><button class="ym-p-vaz" data-ympv>Vazgeç</button>`);
+  const o=admPencere.son,ok=o.querySelector("[data-ympok]"),t=o.querySelector("#ymBanT"),say=o.querySelector("#ymBanSay");let sure=null,seb=hazir&&BAN_SEBEP.some(x=>x[0]===hazir)?hazir:null;
+  const guncel=()=>{const n=t.value.replace(/\s+/g," ").trim().length;say.textContent=n>=BAN_ACIKLAMA_MIN?`${t.value.length}/300`:`${n}/${BAN_ACIKLAMA_MIN}`;say.classList.toggle("eksik",n<BAN_ACIKLAMA_MIN);
+    ok.disabled=!sure||n<BAN_ACIKLAMA_MIN;ok.textContent=!sure?"Süre seç":n<BAN_ACIKLAMA_MIN?"Açıklama yaz":`${BAN_SURE.find(x=>x[0]===sure)[1]} banla`};
+  o.querySelectorAll("[data-bsure]").forEach(b=>b.onclick=()=>{sure=b.dataset.bsure;o.querySelectorAll("[data-bsure]").forEach(x=>x.setAttribute("aria-checked",x===b));guncel()});
+  o.querySelectorAll("[data-bseb]").forEach(b=>b.onclick=()=>{seb=seb===b.dataset.bseb?null:b.dataset.bseb;o.querySelectorAll("[data-bseb]").forEach(x=>x.setAttribute("aria-pressed",x.dataset.bseb===seb))});
+  t.oninput=guncel;setTimeout(()=>t.focus(),60);guncel();
+  ok.onclick=async()=>{ok.disabled=true;ok.textContent="Banlanıyor…";
+    try{await KDB.ban(id,seb||"Kural ihlali",t.value.replace(/\s+/g," ").trim(),sure);if(R.bans&&R.bans.add)R.bans.add(id);toast(`${ad} banlandı (${BAN_SURE.find(x=>x[0]===sure)[1]})`);o._kapa(true)}
+    catch(e){toast("Olmadı: "+(e.message||e.code));guncel()}};
+  const v=await p;if(v===true)openAdminRemote();return v===true}
 
 // ---- Kulis Astroloğu (13 Aralık 2026): soru kuyruğu, doğum haritası, yapay zekâya hazır metin, gönder ve sıradakine geç ----
 // Yüzlerce soru için: en uzun bekleyen önce, filtre ve arama, "şu an bakıyor" kilidi (10 dk), taslaklar bu cihazda saklanır.

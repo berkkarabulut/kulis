@@ -7,8 +7,12 @@ service cloud.firestore {
 
     // giriş yapmış VE e-postası doğrulanmış (Google ya da e-posta bağlantısı); misafir hesaplar hiçbir şey yapamaz
     // banlanan hesap (bans/{uid}) hiçbir şey okuyamaz ve yazamaz
-    function signedIn() { return request.auth != null && request.auth.token.email_verified == true
-      && !exists(/databases/$(database)/documents/bans/$(request.auth.uid)); }
+    // süreli banda (until) süre dolunca kendiliğinden açılır; until yoksa süresiz
+    function signedIn() { return request.auth != null && request.auth.token.email_verified == true && !banAktif(); }
+    function banAktif() {
+      let b = /databases/$(database)/documents/bans/$(request.auth.uid);
+      return exists(b) && (get(b).data.get('until', null) == null || get(b).data.until > request.time);
+    }
     function isMe(uid) { return signedIn() && request.auth.uid == uid; }
     // site sahibi: config/admins.uids (sadece Firebase panelinden değişir).
     function isOwner() {

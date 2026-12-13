@@ -370,10 +370,10 @@ const KDB = {
     mids.forEach(id => b.update(doc(db, "chats", cid, "messages", id), { t: "", mod: true, img: deleteField(), aud: deleteField(), dur: deleteField() }));
     await b.commit();
   },
-  async ban(uid, reason) { const r = await callFn("banla", { uid, reason }); return r.data; },
+  async ban(uid, reason, aciklama, sure) { const r = await callFn("banla", { uid, reason, aciklama, sure }); return r.data; },
   async unban(uid) { const r = await callFn("banKaldir", { uid }); return r.data; },
   listenBans(cb) { stop("bans"); unsubs.bans = onSnapshot(collection(db, "bans"), s => cb(s.docs.map(d => ({ id: d.id, ...d.data() }))), e => cb([])); },
-  async myBan() { try { const s = await Promise.race([getDoc(doc(db, "bans", KDB.uid)), new Promise((_, rej) => setTimeout(() => rej(new Error("zaman aşımı")), 6000))]); return s.exists() ? s.data() : null; } catch (e) { return null; } },
+  async myBan() { try { const s = await Promise.race([getDoc(doc(db, "bans", KDB.uid)), new Promise((_, rej) => setTimeout(() => rej(new Error("zaman aşımı")), 6000))]); if (!s.exists()) return null; const d = s.data(), u = d.until && d.until.toMillis ? d.until.toMillis() : null; if (u && u <= Date.now()) return null; return { ...d, untilMs: u }; } catch (e) { return null; } },
   // sahip: config/admins. Yönetici: sahip + config/mods. Moderatör: config/moderators (isMod'da)
   async isOwner() { try { const s = await getDoc(doc(db, "config", "admins")); KDB.owners = s.exists() ? (s.data().uids || []) : []; return KDB.owners.includes(KDB.uid); } catch (e) { return false; } },
   async isAdmin() { if (await KDB.isOwner()) return true; try { const s = await getDoc(doc(db, "config", "mods")); return s.exists() && (s.data().uids || []).includes(KDB.uid); } catch (e) { return false; } },
@@ -828,7 +828,7 @@ const KDB = {
   soruCevaplandi(id, pid) { return updateDoc(doc(db, "users", KDB.uid, "sorular", id), { cevap: true, pid }); },
   soruSil(id) { return deleteDoc(doc(db, "users", KDB.uid, "sorular", id)); },
   // ---------- Günlük seri ----------
-  async seriOku() { try { const s = await getDoc(doc(db, "seriler", KDB.uid)); return s.exists() ? s.data() : null; } catch (e) { return null; } },
+  async seriOku() { try { const s = await getDoc(doc(db, "seriler", KDB.uid)); if (!s.exists()) return null; const d = s.data(), u = d.until && d.until.toMillis ? d.until.toMillis() : null; if (u && u <= Date.now()) return null; return { ...d, untilMs: u }; } catch (e) { return null; } },
   seriYaz(d) { return setDoc(doc(db, "seriler", KDB.uid), { gun: d.gun, n: d.n, en: d.en, ts: serverTimestamp() }); },
   // ---------- Krediler (öne çıkarma, süper beğeni) ----------
   listenKredi(cb) {
@@ -898,7 +898,7 @@ const KDB = {
     await uploadBytes(sRef(st, path), blob, { contentType: "image/jpeg" });
     await setDoc(doc(db, "dogrulama", KDB.uid), { path, poz, ts: serverTimestamp(), durum: "bekliyor" });
   },
-  async dogrulamaDurum() { try { const s = await getDoc(doc(db, "dogrulama", KDB.uid)); return s.exists() ? s.data() : null; } catch (e) { return null; } },
+  async dogrulamaDurum() { try { const s = await getDoc(doc(db, "dogrulama", KDB.uid)); if (!s.exists()) return null; const d = s.data(), u = d.until && d.until.toMillis ? d.until.toMillis() : null; if (u && u <= Date.now()) return null; return { ...d, untilMs: u }; } catch (e) { return null; } },
   async dogrulamaBekleyen() {
     const s = await getDocs(query(collection(db, "dogrulama"), where("durum", "==", "bekliyor"), limit(50)));
     return s.docs.map(d => ({ uid: d.id, ...d.data(), ts: d.data().ts && d.data().ts.toMillis ? d.data().ts.toMillis() : 0 }));
