@@ -250,17 +250,14 @@ for (const [cad, cihaz] of CIHAZLAR) {
   await p.evaluate(u => showProfile(u), A.uid);
   kaydet("Mert, Ayşe'nin ilgi alanlarını ve ortak 'Müzik'i görüyor", await bekle(p, () => [...document.querySelectorAll("#sheet .ilgi-c.ortak")].some(x => x.textContent === "Müzik"), 6000));
   await p.evaluate(() => closeSheet());
-  // perde daveti: 12+ mesajlı sohbette bir kez çıkar, Ayşe ile (6 mesaj) çıkmaz
-  kaydet("Az mesajlı sohbette perde daveti çıkmıyor", await p.evaluate(() => !document.querySelector("#pdDavet")));
-  await p.evaluate(u => { closeChat(); const i = state.chats.findIndex(c => c.u === u); openChat(i) }, C.uid);
-  let pd = await bekle(p, () => !!document.querySelector("#pdDavet.acik"), 8000);
-  kaydet("Isınmış sohbette perde daveti çıkıyor", pd);
-  await foto(p, "pixel-12-perde-davet");
-  kaydet("Perde davetinde 'Perdeyi aç' düğmesi var ve taşma yok", !!(await p.$("#pddAc")) && (await tasma(p)) <= 2);
-  await p.click("#pddX");
+  // perde: alttaki davet kartı kalktı (13 Aralık), yerine "Perdeyi aç" düğmesinin yanında kendi kendine kaybolan baloncuk
   await p.evaluate(u => { closeChat(); const i = state.chats.findIndex(c => c.u === u); openChat(i) }, C.uid);
   await p.waitForTimeout(1500);
-  kaydet("Kapatılan perde daveti aynı sohbette tekrar çıkmıyor", await p.evaluate(() => !document.querySelector("#pdDavet")));
+  kaydet("Isınmış sohbette alttan perde daveti kartı çıkmıyor", await p.evaluate(() => !document.querySelector("#pdDavet")));
+  kaydet("Perde ipucu baloncuğu 'Perdeyi aç' düğmesinin yanında çıkıyor", await p.evaluate(() => { const t = document.querySelector("#pdB"); if (!t || typeof ipbGoster !== "function") return false; ipbKapat(); ipbGoster(IPB.find(x => x.k === "perde"), t); return !!document.querySelector(".ipb"); }));
+  await foto(p, "pixel-12-perde-ipucu");
+  kaydet("Perde baloncuğu taşmıyor", (await tasma(p)) <= 2);
+  kaydet("Baloncuk kendi kendine kayboluyor", await bekle(p, () => !document.querySelector(".ipb"), 9000));
   // bağlantı kopunca: bar çıkar, yazılan mesaj kaybolmaz, bağlantı gelince karşıya gider
   await p.evaluate(u => { closeChat(); const i = state.chats.findIndex(c => c.u === u); openChat(i) }, A.uid);
   await p.waitForSelector("#chat.open #mIn");
