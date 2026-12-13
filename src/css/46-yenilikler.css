@@ -1,0 +1,29 @@
+/* Kulis'te neler yeni (13 Aralık 2026): açılışta bir kere çıkan kaydırmalı tanıtım */
+.ynk{position:fixed;inset:0;z-index:80;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(6,4,12,.62);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);opacity:0;transition:opacity .25s ease}
+.ynk.acik{opacity:1}
+.ynk-kutu{position:relative;width:100%;max-width:400px;max-height:calc(100dvh - 32px);display:flex;flex-direction:column;border-radius:26px;overflow:hidden;color:var(--kagit);
+  background:radial-gradient(120% 70% at 50% 0%,rgba(var(--altin-rgb),.22),transparent 60%),radial-gradient(90% 60% at 100% 100%,rgba(var(--nar-rgb),.18),transparent 60%),var(--sheet,#14101c);
+  border:1px solid rgba(var(--altin-rgb),.35);box-shadow:0 24px 70px rgba(0,0,0,.55);transform:translateY(18px) scale(.97);transition:transform .3s cubic-bezier(.2,.9,.3,1.2)}
+.ynk.acik .ynk-kutu{transform:none}
+.ynk-ust{display:flex;align-items:center;justify-content:space-between;padding:14px 12px 0 20px}
+.ynk-bas{font-size:12.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--altin)}
+.ynk-x{width:44px;height:44px;border-radius:50%;border:0;background:transparent;color:var(--soluk);display:grid;place-items:center;cursor:pointer}
+.ynk-x svg{width:18px;height:18px}
+.ynk-pencere{overflow:hidden;flex:1;min-height:0}
+.ynk-serit{display:flex;transition:transform .38s cubic-bezier(.3,.8,.3,1)}
+.ynk-say{flex:0 0 100%;box-sizing:border-box;padding:6px 24px 8px;display:flex;flex-direction:column;align-items:center;text-align:center;overflow-y:auto}
+.ynk-gorsel{width:150px;height:150px;margin:6px 0 10px;display:grid;place-items:center;border-radius:50%;background:radial-gradient(circle,rgba(var(--altin-rgb),.18),transparent 68%);animation:ynkSuzul 4s ease-in-out infinite}
+.ynk-gorsel svg{width:116px;height:116px;filter:drop-shadow(0 6px 18px rgba(0,0,0,.35))}
+@keyframes ynkSuzul{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+.ynk-etiket{display:inline-block;padding:4px 11px;border-radius:99px;font-size:11.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#fff;background:linear-gradient(135deg,#FF8A65,#FF5E7E);box-shadow:0 4px 12px rgba(255,94,126,.35)}
+.ynk-say h2{margin:12px 0 8px;font-family:var(--display);font-style:italic;font-size:28px;line-height:1.15}
+.ynk-say p{margin:0;font-size:15.5px;line-height:1.55;color:var(--soluk);max-width:330px}
+.ynk-dene{margin-top:20px;min-height:50px;padding:0 26px;font-size:16px;font-weight:700}
+.ynk-alt{display:flex;align-items:center;gap:8px;padding:14px 14px 18px}
+.ynk-geri,.ynk-ileri{min-height:44px;min-width:86px;padding:0 12px;border-radius:12px;border:0;background:transparent;color:var(--soluk);font:inherit;font-size:15px;font-weight:600;cursor:pointer}
+.ynk-ileri{color:var(--kagit)}
+.ynk-nokta{flex:1;display:flex;justify-content:center;gap:7px}
+.ynk-nokta i{width:8px;height:8px;border-radius:99px;background:var(--cizgi);transition:width .25s,background .25s}
+.ynk-nokta i.on{width:22px;background:var(--altin)}
+@media (max-height:620px){.ynk-gorsel{width:110px;height:110px;margin:0 0 6px}.ynk-gorsel svg{width:86px;height:86px}.ynk-say h2{font-size:24px;margin:8px 0 6px}.ynk-say p{font-size:14.5px}.ynk-dene{margin-top:14px}}
+@media (prefers-reduced-motion:reduce){.ynk,.ynk-kutu,.ynk-serit{transition:none}.ynk-gorsel{animation:none}}
