@@ -1730,6 +1730,85 @@ exports.ekipMesaji = onDocumentCreated("ekip/{uid}/m/{mid}", async (event) => {
   await sendPush(uid, { title: "Kulis Ekibi", body: String(m.t || "").slice(0, 160), link: SITE + "?ekip=1", tag: "ekip" });
 });
 
+// ---------------- Admin bildirimi (13 Aralık 2026) ----------------
+// Yöneticiyi ilgilendiren olaylar (şikâyet, astroloğa soru, Kulis Ekibi'ne mesaj, satın alma, ban) site sahibinin telefonuna
+// "Admin" başlıklı ayrı bildirim olarak gider. Sahip, panelde (Sistem > Admin bildirimleri) hangi türlerin geleceğini ve
+// kendisi dışında ekipten kimlere gideceğini seçer: config/adminBildirim { kapali: {tur:true}, uids: [ekipten uid] }.
+// Ekipten çıkarılan kişiye bildirim gitmez (her gönderimde ekip listesiyle süzülür). Aynı türden üst üste gelenler telefonda
+// tek bildirimde toplanır (aynı etiket), metinde bekleyen sayısı yazar.
+const ADMIN_TUR = { sikayet: "Şikâyet", astro: "Astroloğa soru", ekip: "Ekibe mesaj", satin: "Satın alma", ban: "Ban" };
+const ADMIN_SEKME = { sikayet: "sikayet", astro: "astro", ekip: "destek", satin: "ana", ban: "uye" };
+async function ekipListesi() {
+  const [a, m, md] = await Promise.all([db.doc("config/admins").get(), db.doc("config/mods").get(), db.doc("config/moderators").get()]);
+  const l = x => (x.exists && Array.isArray(x.data().uids) ? x.data().uids : []).filter(u => typeof u === "string");
+  return { sahip: l(a), yonetici: l(m), moderator: l(md) };
+}
+async function adminBildir(tur, metin, haric) {
+  try {
+    const [e, ab] = await Promise.all([ekipListesi(), db.doc("config/adminBildirim").get()]);
+    const ayar = ab.exists ? ab.data() : {};
+    if (ayar.kapali && ayar.kapali[tur] === true) return 0;
+    const ekip = new Set([...e.sahip, ...e.yonetici, ...e.moderator]);
+    const alici = new Set([...e.sahip, ...(Array.isArray(ayar.uids) ? ayar.uids : []).filter(u => ekip.has(u))]);
+    if (haric) alici.delete(haric); // kendi yaptığı işin bildirimi kendine gelmesin
+    if (process.env.FUNCTIONS_EMULATOR === "true") await db.collection("_testAdminBildir").add({ tur, metin, alici: [...alici].sort() }); // sadece emülatör testinde
+    const link = SITE + "?yonetim=" + ADMIN_SEKME[tur];
+    await Promise.all([...alici].map(u => sendPush(u, { title: "🛡️ Admin · " + ADMIN_TUR[tur], body: String(metin || "").slice(0, 180), link, tag: "adm_" + tur }).catch(err => logger.warn("adminBildir", { u, err: String(err && err.message) }))));
+    return alici.size;
+  } catch (err) { logger.warn("adminBildir", { tur, err: String(err && err.message) }); return 0; }
+}
+const bekleyen = (q) => q.count().get().then(x => x.data().count).catch(() => null);
+exports.adminSikayet = onDocumentCreated("reports/{rid}", async (event) => {
+  const r = event.data && event.data.data(); if (!r) return;
+  const n = await bekleyen(db.collection("reports").where("status", "==", "bekliyor"));
+  await adminBildir("sikayet", `Yeni şikâyet: ${String(r.reason || "Sebep yok").slice(0, 60)}${n ? `. Bekleyen şikâyet: ${n}` : ""}`);
+});
+exports.adminAstro = onDocumentWritten("astro/{id}", async (event) => {
+  const b = event.data.before && event.data.before.exists ? event.data.before.data() : null, a = event.data.after && event.data.after.exists ? event.data.after.data() : null;
+  if (!a) return;
+  const yeni = !b, ek = b && a.ek && (!b.ek || String(b.ek.t) !== String(a.ek.t));
+  if (!yeni && !ek) return;
+  const n = await bekleyen(db.collection("astro").where("durum", "==", "bekl"));
+  const konu = a.konu ? String(a.konu).slice(0, 40) : "";
+  await adminBildir("astro", `${yeni ? "Astroloğa yeni soru geldi" : "Bir soruya ek mesaj yazıldı"}${konu ? ` (${konu})` : ""}${n ? `. Cevap bekleyen: ${n}` : ""}`);
+});
+exports.adminEkipMesaji = onDocumentCreated("ekip/{uid}/m/{mid}", async (event) => {
+  const m = event.data && event.data.data(); if (!m || m.staff) return;
+  const u = await db.doc(`users/${event.params.uid}`).get().catch(() => null), ad = u && u.exists && u.data().n ? u.data().n : "Bir üye";
+  await adminBildir("ekip", `${ad}: ${String(m.t || "fotoğraf").slice(0, 120)}`);
+});
+exports.adminSatinAlma = onDocumentCreated("purchases/{id}", async (event) => {
+  const p = event.data && event.data.data(); if (!p) return;
+  await adminBildir("satin", `Yeni satın alma: ${String(p.productId || "ürün")}`);
+});
+exports.adminBan = onDocumentCreated("bans/{uid}", async (event) => {
+  const d = event.data && event.data.data(); if (!d) return;
+  const [u, by] = await Promise.all([db.doc(`users/${event.params.uid}`).get().catch(() => null), d.by ? db.doc(`users/${d.by}`).get().catch(() => null) : null]);
+  const ad = u && u.exists && u.data().n ? u.data().n : "Bir üye", kim = by && by.exists && by.data().n ? by.data().n : "Ekip";
+  await adminBildir("ban", `${kim}, ${ad} adlı üyeyi banladı${d.reason ? ` (${String(d.reason).slice(0, 50)})` : ""}`, d.by || null);
+});
+// Panel: ayarları oku / kaydet. Okumayı bütün ekip yapabilir, değiştirmeyi sadece site sahibi.
+exports.adminBildirimAyar = onCallK("adminBildirimAyar", { enforceAppCheck: false, maxInstances: 3 }, async (req) => {
+  const me = req.auth && req.auth.uid;
+  if (!me) throw new HttpsError("unauthenticated", "giris");
+  const e = await ekipListesi(), sahip = e.sahip.includes(me);
+  if (!sahip && !e.yonetici.includes(me) && !e.moderator.includes(me)) throw new HttpsError("permission-denied", "yetki");
+  const ref = db.doc("config/adminBildirim"), d = req.data || {};
+  if (d.kaydet) {
+    if (!sahip) throw new HttpsError("permission-denied", "sahip");
+    const ekip = new Set([...e.yonetici, ...e.moderator, ...e.sahip]);
+    const uids = (Array.isArray(d.uids) ? d.uids : []).filter(u => typeof u === "string" && ekip.has(u) && !e.sahip.includes(u)).slice(0, 20);
+    const kapali = {}; Object.keys(ADMIN_TUR).forEach(t => { if (d.kapali && d.kapali[t] === true) kapali[t] = true; });
+    await ref.set({ uids, kapali, by: me, ts: FV.serverTimestamp() });
+  }
+  if (d.dene) { if (!sahip) throw new HttpsError("permission-denied", "sahip"); await sendPush(me, { title: "🛡️ Admin · Deneme", body: "Admin bildirimleri telefonuna böyle gelecek.", link: SITE + "?yonetim=ana", tag: "adm_dene" }); }
+  const ab = await ref.get(), ayar = ab.exists ? ab.data() : {};
+  const kisiler = [...new Set([...e.sahip, ...e.yonetici, ...e.moderator])];
+  const docs = kisiler.length ? await db.getAll(...kisiler.map(u => db.doc(`users/${u}`))) : [];
+  const ekipL = docs.map((x, i) => ({ uid: kisiler[i], n: x.exists ? (x.data().n || "") : "", rol: e.sahip.includes(kisiler[i]) ? "sahip" : e.yonetici.includes(kisiler[i]) ? "yonetici" : "moderator" }));
+  return { sahip, turler: ADMIN_TUR, kapali: ayar.kapali || {}, uids: (ayar.uids || []).filter(u => kisiler.includes(u)), ekip: ekipL };
+});
+
 // ---------------- Dosya temizliği ----------------
 // Silinen ya da kaldırılan içeriğin dosyaları depoda kalmasın (KVKK: "silinir" dediğimiz şey gerçekten silinsin)
 const pathOfUrl = (u) => {
