@@ -11,7 +11,7 @@ function showPost(id){
   const cms=p.cm.map((c,i)=>({c,i})).filter(({i})=>!state.hidden.has("c:"+p.id+":"+i));
   openSheet(`<div class="sheet-head"><h2>Yorumlar <span class="muted" style="font-family:var(--body);font-size:15px">${cms.length}</span></h2><button class="x" id="ex" aria-label="Kapat">${IC.close}</button></div>
    ${postHTML(p,{full:true}).replace('<article class="it">','<article class="it" style="margin-bottom:6px">')}
-   <div>${cms.length?cms.map(({c,i})=>`<div class="cm${c.re?" cm-re":""}${c.anon?" cm-anon":""}"><div class="who" style="width:100%">${c.anon?anonKim(c):who(c.u,c.ago)}${c.u==="me"||c.benim?"":`<button class="ib" style="margin-left:auto" data-report="c:${p.id}:${i}" aria-label="Yorumu şikâyet et">${IC.flag}</button>`}</div>${c.re?`<small class="cm-to">↳ ${esc(c.re.n)} kişisine cevap</small>`:""}<p>${esc(c.t)}</p><div class="cm-alt">${REMOTE&&c.id?yorumOyHTML(p.id,c,i):""}${c.u==="me"||c.benim||(c.u==="anon"&&!c.anon)?"":`<button class="cm-yan" data-yan="${i}">Yanıtla</button>`}</div></div>`).join(""):`<p class="empty">İlk yorumu sen yaz. Yorumun takma adınla ve burcunla görünür.</p>`}</div>
+   <div>${cms.length?cms.map(({c,i})=>`<div class="cm${c.re?" cm-re":""}${c.anon?" cm-anon":""}"><div class="who" style="width:100%">${c.anon?anonKim(c):who(c.u,c.ago)}<span class="cm-ack">${c.u==="me"||c.benim?"":`<button class="ib" data-report="c:${p.id}:${i}" aria-label="Yorumu şikâyet et" title="Şikâyet et">${IC.flag}</button>`}${cmSilebilir(p,c)?`<button class="ib cm-sil" data-cmsil="${i}" aria-label="Yorumu sil" title="Sil">${CM_SIL_IC}</button>`:""}</span></div>${c.re?`<small class="cm-to">↳ ${esc(c.re.n)} kişisine cevap</small>`:""}<p>${esc(c.t)}</p><div class="cm-alt">${REMOTE&&c.id?yorumOyHTML(p.id,c,i):""}${c.u==="me"||c.benim||(c.u==="anon"&&!c.anon)?"":`<button class="cm-yan" data-yan="${i}">Yanıtla</button>`}</div></div>`).join(""):`<p class="empty">İlk yorumu sen yaz. Yorumun takma adınla ve burcunla görünür.</p>`}</div>
    <div id="cmReBox"></div>
    ${REMOTE?cmKimHTML():""}<div class="composer2"><span id="cmAv">${CM_ANON&&REMOTE?ANON_AV:av("me",36)}</span><div class="box"><textarea id="cmIn" rows="1" maxlength="300" placeholder="${CM_ANON&&REMOTE?"Anonim yorum yaz":"Yorum yaz"}"></textarea><button class="go" id="cmGo" disabled>Gönder</button></div></div>
    <div id="cmWarn"></div>`);
@@ -23,6 +23,7 @@ function showPost(id){
   const reCiz=()=>{$("#cmReBox").innerHTML=re?`<div class="cm-rechip"><span>↳ <b>${esc(re.n)}</b> kişisine cevap yazıyorsun</span><button class="ib" id="cmReX" aria-label="Cevabı iptal et">${IC.close}</button></div>`:"";const x=$("#cmReX");if(x)x.onclick=()=>{re=null;reCiz()}};
   $("#sheet").querySelectorAll("[data-yan]").forEach(b=>b.onclick=()=>{const c=p.cm[+b.dataset.yan];if(!c)return;re={id:String(c.id||b.dataset.yan),n:c.anon?"Anonim":(U[c.u]&&U[c.u].n||"kullanıcı").slice(0,20),uid:c.anon?null:(c.uid||c.u)};reCiz();t.focus()});
   yorumOyBagla(p);
+  $("#sheet").querySelectorAll("[data-cmsil]").forEach(b=>b.onclick=()=>yorumSilSor(p,+b.dataset.cmsil));
   t.oninput=()=>{grow(t);g.disabled=t.value.trim().length<2};
   g.onclick=()=>{const v=t.value.trim();const mc=modCheck(v,"yorum");if(mc){$("#cmWarn").innerHTML=`<p class="warn">${mc}</p>`;return}const bad=contactBlock(v);if(bad){$("#cmWarn").innerHTML=`<p class="warn">Yorumlarda ${bad} paylaşılamaz. Tanışmak istersen “Özelden yaz”ı kullan.</p>`;return}
     if(!state.premium&&p.u!=="me"&&!state.replied.has(p.u)&&state.replied.size>=3){premiumGate("Bugün daha fazla kişiye cevap yazamazsın","Ücretsiz planda günde sınırlı sayıda kişinin itirafına cevap yazabilirsin. Herkese sınırsız cevap yazmak için Premium'a geç.",()=>g.click());return}
@@ -30,6 +31,22 @@ function showPost(id){
     if(REMOTE&&CM_ANON){g.disabled=true;const r0=re;KDB.anonYorum(p.id,v,r0).then(()=>{track("yorum_anonim");state.myComments.push({on:p.t,t:v});t.value="";toast("Yorumun anonim olarak gönderildi");showPost(id)}).catch(e=>{g.disabled=false;const k=e&&e.code?String(e.code).replace("functions/",""):"";toast(k==="resource-exhausted"?"Biraz yavaş, birkaç saniye sonra tekrar dene":k==="permission-denied"?"Bu yorumda izin verilmeyen bir kelime var":"Yorum gönderilemedi, tekrar dene")});return}
     if(REMOTE){g.disabled=true;const r0=re;KDB.addComment(p.id,v,authorSnap(),r0).then(()=>{track("yorum");if(r0&&r0.uid&&r0.uid!==R.uid&&r0.uid!==p.uid)setTimeout(()=>KDB.notify(r0.uid,"cm",`yorumuna cevap verdi: “${v.slice(0,60)}”`,{post:p.id}),2600);KDB.logAccess&&KDB.logAccess("yorum");state.myComments.push({on:p.t,t:v});t.value="";toast("Yorumun gönderildi");if(p.uid&&p.u!=="me"&&!p.anon)KDB.notify(p.uid,"cm",`itirafına yorum yaptı: “${v.slice(0,60)}”`,{post:p.id});showPost(id)}).catch(e=>{g.disabled=false;toast(writeErr(e,"yorum"))});return}
     p.cm.push({u:"me",t:v,ago:"Şimdi",ts:Date.now(),re:re?{id:re.id,n:re.n}:null});track("yorum");state.myComments.push({on:p.t,t:v});toast("Yorumun gönderildi");showPost(id);render()};
+}
+/* Yorum silme (13 Aralık 2026): yorumu ve alt yorumu (cevabı) yazan kişi, itirafın sahibi ve moderatör/yönetici silebilir.
+   Silinen yorumun altındaki cevaplar yerinde kalır. Kural tarafı: firestore.rules > posts/comments delete. */
+const CM_SIL_IC='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 12.5h9l1-12.5M10 11v5M14 11v5"/></svg>';
+function cmSilebilir(p,c){if(!c)return false;if(REMOTE&&!c.id)return false;
+  return c.u==="me"||!!c.benim||p.u==="me"||(REMOTE&&!!(R.admin||R.isMod))}
+function yorumSilSor(p,i){const c=p.cm[i];if(!cmSilebilir(p,c))return;
+  const kendi=c.u==="me"||c.benim,cevapVar=!!c.id&&p.cm.some(x=>x.re&&String(x.re.id)===String(c.id)),tur=c.re?"cevap":"yorum";
+  const kim=kendi?"":(p.u==="me"?" İtirafın sahibi olarak başkasının "+tur+"unu siliyorsun.":" Yönetici olarak başkasının "+tur+"unu siliyorsun.");
+  openSheet(`<h2>${c.re?"Cevap":"Yorum"} silinsin mi?</h2><p class="muted" style="margin:8px 0 16px">Bu ${tur} herkesten kalıcı olarak silinir, geri alınamaz.${kim}${cevapVar?" Altına yazılan cevaplar yerinde kalır.":""}</p><div style="display:grid;gap:8px"><button class="btn wide" id="cmSilY" style="background:var(--nar)">Sil</button><button class="btn line wide" id="cmSilN">Vazgeç</button></div>`);
+  $("#cmSilN").onclick=()=>showPost(p.id);
+  $("#cmSilY").onclick=()=>{const y=$("#cmSilY");y.disabled=true;y.textContent="Siliniyor…";
+    const bitti=()=>{track("yorum_sil",{k:kendi?"kendi":p.u==="me"?"sahip":"mod"});toast(c.re?"Cevap silindi":"Yorum silindi");showPost(p.id)};
+    if(!REMOTE){p.cm.splice(i,1);bitti();render();return}
+    KDB.deleteComment(p.id,c.id).then(()=>{const l=R.cm[p.id];if(l){const k=l.findIndex(x=>x.id===c.id);if(k>-1)l.splice(k,1)}bitti()})
+      .catch(e=>{y.disabled=false;y.textContent="Sil";toast("Silinemedi: "+(e.code==="permission-denied"?"bu yorumu silme yetkin yok":(e.code||e.message)))})};
 }
 function showMore(id){
   const p=allPosts().find(x=>x.id===id); if(!p)return; const mine=p.u==="me";state.lastMore=id;

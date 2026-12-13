@@ -504,3 +504,12 @@ button,a,input,textarea,select,label{touch-action:manipulation}
 [data-theme="light"] .ip-kart,[data-theme="light"] .ip-kart::before{border-color:rgba(176,132,40,.55)}
 @media (prefers-reduced-motion:reduce){.ip-kart{transition:none}.ip-parla{animation:none;box-shadow:0 0 0 3px rgba(233,199,122,.45)}}
 .ss-bar{z-index:48}body:has(#scrim.open) .ss-bar,body:has(.cf-scrim) .ss-bar{display:none}
+/* yorum satırı: şikâyet + sil düğmeleri sağda (13 Aralık 2026) */
+.cm .who .cm-ack{margin-left:auto;display:inline-flex;align-items:center;gap:2px;flex-shrink:0}
+.cm .cm-sil{color:var(--muted,#9a8f88)}
+.cm .cm-sil:hover,.cm .cm-sil:focus-visible{color:var(--nar)}
+/* web yenile düğmesi (sadece tarayıcıda) */
+.web-yenile.donuyor svg{animation:wyDon .8s linear infinite}
+@keyframes wyDon{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.web-yenile.donuyor svg{animation:none;opacity:.5}}
+@media (max-width:359px){.top-r{gap:3px}.top-r .icon-btn{width:31px;height:31px}.top-r .icon-btn svg{width:17px;height:17px}.top-r .prem-pill{padding:0 7px;font-size:11px;gap:4px}.top-r .prem-pill svg{width:13px;height:13px}}

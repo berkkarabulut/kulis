@@ -32,7 +32,7 @@ function openAdmin(){
   el.querySelectorAll("[data-adm]").forEach(b=>b.onclick=()=>{const [a,id]=b.dataset.adm.split(":");
     if(a==="sil"){const l=[...bannedList()];l.splice(+id,1);LSset("arcana_banned",l);openAdmin();return}
     if(REMOTE){const r=reps.find(x=>x.id===id);if(!r)return;const st=a==="kaldir"?"kaldirildi":"yoksayildi";const jobs=[KDB.setReport(id,st)];
-      if(a==="kaldir"){const[t,pid,ci]=r.key.split(":");if(t==="p")jobs.push(KDB.deletePost(pid).catch(()=>{}));else if(t==="c"){const c=(R.cm[pid]||[])[+ci];if(c)jobs.push(KDB.deleteComment(pid,c.id))}}
+      if(a==="kaldir"){const[t,pid,ci]=r.key.split(":");if(t==="p")jobs.push(KDB.deletePost(pid).catch(()=>{}));else if(t==="c"){const c=r.cid?{id:r.cid}:(R.cm[pid]||[])[+ci];if(c&&c.id)jobs.push(KDB.deleteComment(pid,c.id))}}
       Promise.all(jobs).then(()=>{toast(a==="kaldir"?"İçerik kaldırıldı":"Şikâyet yoksayıldı");setTimeout(openAdmin,500)}).catch(e=>toast("Olmadı: "+(e.code||e.message)));return}
     const l=LS("arcana_reports",[]),r=l.find(x=>x.id===id);if(!r)return;
     r.status=a==="kaldir"?"kaldirildi":"yoksayildi";LSset("arcana_reports",l);
@@ -276,7 +276,7 @@ function openAdminRemote(){
     let job,st,msg;
     if(a==="kaldir"){st="kaldirildi";msg=t==="k"?"Mesajlar kaldırıldı":"İçerik kaldırıldı";
       if(t==="p")job=KDB.deletePost(pid);
-      else if(t==="c"){const c=(R.cm[pid]||[])[+ci];job=c?KDB.deleteComment(pid,c.id):Promise.reject(new Error("yorum bulunamadı, itirafı açıp tekrar dene"))}
+      else if(t==="c"){const c=r.cid?{id:r.cid}:(R.cm[pid]||[])[+ci];job=c&&c.id?KDB.deleteComment(pid,c.id):Promise.reject(new Error("yorum bulunamadı, itirafı açıp tekrar dene"))}
       else if(t==="k")job=KDB.modDeleteMsgs(r.cid,r.mids);
       else job=Promise.reject(new Error("bu şikâyette kaldırılacak içerik yok"))}
     else if(a==="foto"){st="kaldirildi";msg="Perde fotoğrafı silindi";job=KDB.adminDelReal(tg)}

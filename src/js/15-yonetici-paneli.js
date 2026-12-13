@@ -7,7 +7,7 @@ function logReport(key,reason,extra){if(REMOTE){let pv=null;try{const o=reportPr
   if(t==="k"){const c=state.chats.find(x=>x.u===id);if(c){extra.cid=c.id;extra.mids=c.msgs.filter(m=>!m.me&&m.id&&!m.mod).slice(-20).map(m=>m.id);
     extra.msgs=c.msgs.filter(m=>m.id||m.t).slice(-30).map(m=>{const o={w:m.me?"b":"k",t:String(m.t||"").slice(0,500),ts:m.ts||0};if(m.id)o.id=m.id;if(m.kind==="img"&&m.src)o.img=m.src;if(m.kind==="voice"&&m.src){o.aud=m.src;o.dur=m.dur||0}if(m.mod)o.mod=true;return o})}}
   if(t==="p"&&!extra.target){const rp=(R.posts||[]).find(x=>x.id===id);if(rp&&rp.uid&&!rp.anon)extra.target=rp.uid}
-  if(t==="c"&&!extra.target){const cc=(R.cm[id]||[])[+key.split(":")[2]];if(cc&&cc.uid)extra.target=cc.uid}
+  if(t==="c"){const cc=(R.cm[id]||[])[+key.split(":")[2]];if(cc&&cc.uid&&!extra.target)extra.target=cc.uid;if(cc&&cc.id&&!extra.cid)extra.cid=String(cc.id).slice(0,60)}
   return KDB.report(key,reason,pv,extra).then(()=>track("sikayet")).catch(e=>{toast("Şikâyet gönderilemedi: "+(e.code||e.message));throw e})}const l=LS("arcana_reports",[]);l.unshift({id:"r"+Date.now(),key,reason,ts:Date.now(),status:"bekliyor"});LSset("arcana_reports",l.slice(0,200));track("sikayet")}
 function reportPreview(key){
   const [t,id]=key.split(":");
