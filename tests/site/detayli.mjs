@@ -158,7 +158,7 @@ for (const cihaz of CIHAZLAR) {
     }, () => { const p = allPosts().find(x => x.id === window.__cp); const c = p.cm[p.cm.length - 1]; return (c.re && c.re.n && !!document.querySelector(".cm-re .cm-to")) || "cevap bağlantısı yok" });
     await kapat(page);
     await adim(page, cihaz, "İtiraf kaydetme (… menüsü)", async () => { await page.evaluate(() => showMore(allPosts()[1].id)); await page.click("#mKy") }, () => R.kayit.has(allPosts()[1].id) || "kaydedilmedi");
-    await adim(page, cihaz, "Profilim > Kaydettiklerim listesi", async () => { await page.evaluate(() => { state.tab = "ben"; render() }); await page.click("#kyTab"); await page.waitForTimeout(300) },
+    await adim(page, cihaz, "Profilim > Kaydettiklerim listesi", async () => { await page.evaluate(() => { state.tab = "ben"; render() }); await page.click(await page.$("#pfKay") ? "#pfKay" : "#kyTab"); await page.waitForTimeout(300) },
       () => { const t = allPosts()[1].t.slice(0, 20); return document.querySelector("#kyIc").innerText.includes(t) || "listede yok" });
     await adim(page, cihaz, "Kaydı kaldırma", () => page.click("[data-kyx]"), () => !R.kayit.has(allPosts()[1].id) || "kaldırılmadı");
     await kapat(page);

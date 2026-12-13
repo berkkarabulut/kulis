@@ -207,3 +207,26 @@ button.ym-sat:active{opacity:.7}
 .ym-pen .btn.tehlike{background:#E5322D;color:#fff}.ym-pen .btn:disabled{opacity:.45}
 .ym-p-vaz{display:block;width:100%;text-align:center;padding:12px;margin-top:4px;color:var(--soluk);font-size:14.5px;font-weight:600}
 @keyframes ymOrt{from{opacity:0}to{opacity:1}}
+/* 13 Aralık 2026: yeni panel düzeni */
+.ym-hiz{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:0 0 12px}
+.ym-hiz button{display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 4px;border-radius:16px;background:var(--yuzey);border:1px solid var(--cizgi);color:var(--kagit);min-height:72px}
+.ym-hiz svg{width:22px;height:22px;color:var(--nar)}
+.ym-hiz b{font-size:12px;font-weight:700;text-align:center;line-height:1.2}
+.ym-gl{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:13px 15px;border-radius:18px;background:var(--yuzey);border:1px solid var(--cizgi);color:var(--kagit)}
+.ym-gl-s{display:flex;flex-direction:column;align-items:center;min-width:52px;flex:none}
+.ym-gl-s b{font-size:22px;line-height:1}.ym-gl-s small{font-size:11px;color:var(--soluk);margin-top:3px;white-space:nowrap}
+.ym-gl-s:first-child b{color:#5BD6A0}
+.ym-gl-t{flex:1;min-width:0;font-size:13px;font-weight:600;overflow:hidden}
+.ym-gl-t small{display:block;font-weight:400;color:var(--soluk);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.adm-tus .icon-btn.ym-akt{background:rgba(var(--nar-rgb),.16);color:var(--nar)}
+.ym-uye4{grid-template-columns:repeat(4,minmax(0,1fr))!important;margin-bottom:10px}
+.ym-uye4 .ym-k{padding:10px 8px;text-align:center}.ym-uye4 .ym-k b{font-size:20px}.ym-uye4 .ym-k small{font-size:11px}
+.ym-uye4 .ym-yes{color:#5BD6A0}
+.ym-uara{display:flex;gap:8px;margin:4px 0 8px}
+.ym-uara input{flex:1;min-width:0;margin:0!important}
+.ym-uara select{flex:none;max-width:42%;height:44px;padding:0 10px;border-radius:14px;border:1px solid var(--cizgi);background:var(--yuzey);color:var(--kagit);font:inherit;font-size:13px}
+.au-list .au{border-radius:16px;border:1px solid var(--cizgi);background:var(--yuzey);margin-bottom:8px;overflow:hidden}
+.au-list .au.op{border-color:rgba(var(--nar-rgb),.4)}
+.au-list .au-row{padding:11px 12px}
+.au-list .au-av{border-radius:14px}
+@media (max-width:359px){.ym-hiz b{font-size:11px}.ym-uye4 .ym-k b{font-size:17px}}
