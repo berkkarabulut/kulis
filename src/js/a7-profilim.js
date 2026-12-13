@@ -103,3 +103,9 @@ function pfHesapKur(){
   b("#hsCk",e=>{e.preventDefault();showConsent(true)});
 }
 {const ssPf=showSettings;showSettings=function(){const r=ssPf.apply(this,arguments);try{pfHesapKur()}catch(e){}return r}}
+// Ana ekrana ekle: tarayıcı kendi penceresini açamıyorsa (iPhone, Instagram içi vb.) adımların altında "Videolu anlat" düğmesi Ana ekran hikâyesini açar
+{const iaPf=installApp;installApp=async function(){const varmi=typeof instEvt!=="undefined"&&!!instEvt;const r=await iaPf.apply(this,arguments);
+  try{if(varmi||typeof hkGruplar!=="function")return r;const gi=hkGruplar().findIndex(g=>g.id==="nasil_ana_ekran");const sh=$("#sheet");if(gi<0||!sh||sh.querySelector("#instVid"))return r;
+    const t=sh.querySelector(".btn.wide");if(!t)return r;
+    t.insertAdjacentHTML("beforebegin",`<button type="button" class="btn line wide" id="instVid" style="margin-top:14px">▶ Videolu anlatımı izle</button>`);
+    $("#instVid").onclick=()=>{closeSheet();setTimeout(()=>{try{track("inst_video")}catch(e){}hkAc(gi,0)},220)}}catch(e){}return r}}

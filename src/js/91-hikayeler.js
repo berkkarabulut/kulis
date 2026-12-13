@@ -10,8 +10,9 @@
 const HK_NASIL=[
   {id:"kulis_fm_noel",tur:"video",url:"icons/hikaye/kulis_fm_noel.mp4",kapak:"icons/hikaye/kulis_fm_noel.jpg",metin:"",ad:"Kulis FM"},// 12 Aralık: Noel gecesi canlı yayın hikâyesi (yeni kimlik: herkese yeniden "yeni" görünür)
   {id:"nasil_ana_ekran",tur:"video",url:"icons/hikaye/ana_ekran.mp4",kapak:"icons/hikaye/ana_ekran.jpg",metin:"",ad:"Ana ekran"},
-  {id:"nasil_bildirim",tur:"video",url:"icons/hikaye/bildirim.mp4",kapak:"icons/hikaye/bildirim.jpg",metin:"",ad:"Bildirim"},
-  {id:"nasil_profil",tur:"video",url:"icons/hikaye/profil.mp4",kapak:"icons/hikaye/profil.jpg",metin:"",ad:"Profil"},
+  {id:"nasil_bildirim2",tur:"video",url:"icons/hikaye/bildirim2.mp4",kapak:"icons/hikaye/bildirim.jpg",metin:"",ad:"Bildirim"},
+  {id:"nasil_profil2",tur:"video",url:"icons/hikaye/profil2.mp4",kapak:"icons/hikaye/profil.jpg",metin:"",ad:"Profil"},
+  // 13 Aralık 2026: Profil ve Bildirim videoları yeni Profilim düzenine ve sağ üstteki ayarlar düğmesine göre yenilendi (yeni kimlik: herkese yeniden "yeni" görünür)
   {id:"nasil_eslesme",tur:"video",url:"icons/hikaye/eslesme.mp4",kapak:"icons/hikaye/eslesme.jpg",metin:"",ad:"Eşleşme"}];
 let HK_LISTE=[];// Kulis grubunun canlı hikâyeleri
 const HK_IC={
