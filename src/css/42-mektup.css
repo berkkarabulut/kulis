@@ -37,3 +37,10 @@
 .mk-yeni{font-style:normal;font-size:11.5px;font-weight:800;padding:3px 8px;border-radius:999px;background:var(--nar);color:var(--on-nar)}
 @media (prefers-reduced-motion:reduce){.mk-muhur-kirik svg{animation:none}}
 .visually-hidden{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+/* iPhone düzeltmesi (13 Aralık): gizli tarih kutusu görünüp sayfayı yana kaydırıyordu; X sekmeye biniyordu */
+.city-search[hidden]{display:none!important}
+#mkTarih{max-width:100%;min-width:0;-webkit-appearance:none;appearance:none;text-align:left}
+#mkTarih::-webkit-date-and-time-value{text-align:left}
+.mk-mod{margin-right:42px}
+#sheet{overflow-x:clip}
+@media (max-width:340px){.mk-mod button{font-size:12.5px;padding:0 4px}}

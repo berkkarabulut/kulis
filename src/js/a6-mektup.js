@@ -14,7 +14,7 @@ function mkYukle(){if(!REMOTE||!KDB.mektuplar)return Promise.resolve([]);return 
 function mkSecimHTML(m){return `<div class="mk-mod" role="tablist" aria-label="Kime yazıyorsun"><button role="tab" type="button" data-mkm="herkes" aria-selected="${m==="herkes"}">Herkese</button><button role="tab" type="button" data-mkm="ben" aria-selected="${m==="ben"}">Gelecekteki bana</button></div>`}
 {const scM=showConfess;showConfess=function(opt){const r=scM.apply(this,arguments);try{
   if(!REMOTE||(opt&&opt.q))return r;const sh=$("#sheet");if(!sh||!$("#scrim").classList.contains("open")||sh.querySelector(".mk-mod")||!sh.querySelector("textarea"))return r;
-  sh.insertAdjacentHTML("afterbegin",mkSecimHTML("herkes"));sh.querySelector('[data-mkm="ben"]').onclick=()=>showMektup();
+  {const gr=sh.querySelector(".grab");if(gr)gr.insertAdjacentHTML("afterend",mkSecimHTML("herkes"));else sh.insertAdjacentHTML("afterbegin",mkSecimHTML("herkes"))}sh.querySelector('[data-mkm="ben"]').onclick=()=>showMektup();
 }catch(e){}return r}}
 function showMektup(cevap){
   if(!REMOTE)return;let renk="nar",gun=365,ozel=null,sor=true;
