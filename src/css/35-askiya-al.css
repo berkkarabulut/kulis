@@ -1,6 +1,6 @@
 /* Hesabımı askıya al */
 .aski-liste{margin:0 0 14px;padding:0;list-style:none;display:grid;gap:8px;font-size:14px;line-height:1.45}
-.aski-liste li{position:relative;padding-left:18px;color:var(--murekkep)}
+.aski-liste li{position:relative;padding-left:18px;color:var(--kagit)}
 .aski-liste li::before{content:"";position:absolute;left:4px;top:.6em;width:6px;height:6px;border-radius:50%;background:var(--nar)}
 .aski-rozet{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;margin:0 auto 10px;color:var(--nar);background:rgba(var(--nar-rgb),.12)}
 .aski-rozet svg{width:24px;height:24px}
