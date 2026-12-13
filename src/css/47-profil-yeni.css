@@ -1,0 +1,29 @@
+/* Başkasının profili: yeni düzen (b4-profil-yeni.js) */
+.pro-wrap.kprof{padding-bottom:8px}
+.kp-kapak{height:112px!important;margin-top:0}
+.kp-ic{padding:0 2px}
+.pro-wrap.kprof .pf-av{border-color:var(--murekkep)}
+.pro-wrap.kprof .pf-ad small{display:flex;align-items:center;gap:6px}
+.kp-on{width:8px;height:8px;border-radius:50%;background:#3FD08A;box-shadow:0 0 0 3px rgba(63,208,138,.18);flex:none}
+.pro-wrap.kprof .pf-etiket button{cursor:pointer}
+.kp-dugme{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:8px;margin-top:14px}
+.kp-dugme.tek{grid-template-columns:1fr}
+.kp-dugme .btn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:46px;font-size:14.5px;margin:0;width:100%}
+.kp-alk span{font-size:17px;line-height:1}
+.kp-uyum{display:flex;align-items:center;gap:14px;margin-top:12px;padding:13px 14px;border-radius:16px;background:var(--yuzey);border:1px solid var(--cizgi)}
+.kp-uyum .ring{width:54px;height:54px}
+.kp-uyum b{font-size:14.5px}
+.kp-uyum p{font-size:13px;color:var(--soluk);line-height:1.45;margin:3px 0 0}
+.kp-liste{display:flex;flex-direction:column;gap:8px}
+.kp-it,.kp-cm{display:block;width:100%;text-align:left;padding:13px 14px;border-radius:16px;border:1px solid var(--cizgi);background:var(--yuzey);color:var(--kagit)}
+.kp-it q{display:block;quotes:none;font-family:var(--display);font-size:15.5px;line-height:1.45;word-break:break-word}
+.kp-it-a{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:8px;font-size:12px;color:var(--soluk)}
+.kp-cm small{display:block;font-size:12px;color:var(--soluk);line-height:1.35;margin-bottom:5px}
+.kp-cm span{display:block;font-size:14.5px;line-height:1.45;word-break:break-word}
+.kp-bos{margin:4px 0;padding:22px 14px;text-align:center;font-size:13.5px;color:var(--soluk);border:1px dashed var(--cizgi);border-radius:16px}
+.kp-alt{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 14px;margin-top:18px}
+.kp-alt .dice{font-size:12.5px;min-height:40px}
+@media (max-width:359px){.pro-wrap.kprof .pf-ad h2{font-size:25px}.kp-dugme{grid-template-columns:1fr 1fr;gap:6px}.kp-dugme .btn{font-size:13.5px;gap:6px;padding:0 8px;white-space:nowrap}.kp-dugme .btn svg{display:none}.pro-wrap.kprof .pf-sayi b{font-size:16px}}
+.pro-wrap.kprof .pf-bas{margin-top:-40px}
+.pro-wrap.kprof .pf-ilgi .ilgi-blok{align-items:flex-start;margin:10px 0 0;max-width:none}
+.pro-wrap.kprof .pf-ilgi .ilgi-l{justify-content:flex-start}

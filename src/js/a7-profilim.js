@@ -84,7 +84,7 @@ function pfHepsi(){
   $("#sheet").querySelectorAll("[data-pff]").forEach(b=>b.onclick=()=>{PF.itFiltre=b.dataset.pff;pfHepsi()});
   $("#sheet").querySelectorAll("[data-pfo]").forEach(b=>b.onclick=()=>{closeSheet();setTimeout(()=>showPost(b.dataset.pfo),220)});
 }
-{const vBenPf=vBen;vBen=function(){const r=vBenPf.apply(this,arguments);try{pfDuzen()}catch(e){console.warn("profilim",e);$("#view .pro-wrap")&&$("#view .pro-wrap").querySelectorAll(".pf-eski").forEach(x=>x.classList.remove("pf-eski"))}return r}}
+{const vBenPf=vBen;vBen=function(){const r=vBenPf.apply(this,arguments);try{pfDuzen()}catch(e){console.warn("profilim",e);const w=$("#view .pro-wrap");if(w&&!w.querySelector(".pf-icerik"))w.querySelectorAll(".pf-eski").forEach(x=>x.classList.remove("pf-eski"))}/* yeni düzen eklendiyse sonradan çıkan hata iki profili alt alta göstermesin */return r}}
 // Ayarlar'a Hesap grubu: gizli bilgiler, ana ekrana ekle, yasal linkler, çıkış, askıya al, sil
 function pfHesapKur(){
   const sh=$("#sheet");if(!sh||!sh.querySelector(".ayar-grup")||sh.querySelector('[data-grup="hesap"]'))return;

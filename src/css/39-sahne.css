@@ -69,3 +69,19 @@
 .sh-gizli small{display:block;font-size:12px;color:var(--soluk);margin-top:2px}
 .sh-rozet.rol{color:var(--altin)!important}
 @media (max-width:340px){.sh-roller{gap:6px}.sh-rol b{font-size:11px}.sh-merdiven b{font-size:8.5px;letter-spacing:-.02em}.sh-merdiven small{font-size:8.5px}.sh-merdiven{gap:2px}.sh-merdiven span{padding:6px 1px}}
+/* Alkış sıralaması */
+.sh-sira-ac{display:flex;align-items:center;gap:12px;width:100%;margin:12px 0 4px;padding:11px 13px;border-radius:16px;text-align:left;color:var(--kagit);background:var(--yuzey);border:1px solid rgba(var(--altin-rgb),.3)}
+.sh-sira-ac>span:first-child{font-size:22px;line-height:1;flex:none}
+.sh-sira-ac>span:nth-child(2){flex:1;min-width:0}.sh-sira-ac b{display:block;font-size:14px}.sh-sira-ac small{display:block;font-size:12px;color:var(--soluk);margin-top:2px;line-height:1.35}
+.sh-sira-ac svg{width:16px;height:16px;flex:none;transform:rotate(-90deg);color:var(--soluk)}
+.sh-sira{list-style:none;margin:0;padding:0}
+.sh-sira li+li{border-top:1px solid var(--cizgi)}
+.sh-sira button{display:flex;align-items:center;gap:10px;width:100%;padding:9px 2px;text-align:left;color:var(--kagit);min-height:56px}
+.sh-sira li.benim button{background:rgba(var(--nar-rgb),.08);border-radius:12px;padding:9px 8px;cursor:default}
+.sr-no{width:26px;flex:none;text-align:center;font-weight:800;font-size:14px;color:var(--soluk);font-variant-numeric:tabular-nums}
+.sr-no.s1{color:#E8B931}.sr-no.s2{color:#B8C2CC}.sr-no.s3{color:#D08A4E}
+.sr-av{width:38px;height:38px;border-radius:12px;flex:none;display:grid;place-items:center;overflow:hidden;font-weight:700;font-size:16px;color:#14101A}
+.sr-av img{width:100%;height:100%;object-fit:cover}
+.sr-ad{flex:1;min-width:0}.sr-ad b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sr-ad small{display:block;font-size:12px;color:var(--soluk);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sr-alk{flex:none;text-align:right;font-weight:800;font-size:15px;font-variant-numeric:tabular-nums}.sr-alk small{display:block;font-weight:500;font-size:11px;color:var(--soluk)}
+.sh-sira-ben{position:sticky;bottom:0;margin-top:10px;padding:12px 14px;border-radius:14px;background:var(--yuzey);border:1px solid var(--cizgi);font-size:13.5px;text-align:center}
