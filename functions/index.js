@@ -45,7 +45,7 @@ function onCallK(ad, opts, fn) {
 }
 
 const SITE = "https://kulistr.com/";
-const TITLES = { mektup: "Geçmişten bir mektup 💌", kulissaati: "Kulis Saati 🔴", haftanin: "Haftanın itirafı 👑", soru: "Yeni anonim soru", super: "Süper beğeni", dogrula: "Profil doğrulama", seri: "Serin bozulmasın", cm: "Yeni yorum", react: "İtirafına tepki", req: "Mesaj isteği", dm: "Yeni mesaj", match: "Eşleştiniz", like: "Biri seni beğendi", call: "Cevapsız arama", perde: "Perde", rapor: "Şikâyetin sonuçlandı", kilometre: "İtirafın ilgi görüyor", duyuru: "Kulis", hatirla: "Kulis'te seni bekleyenler var" };
+const TITLES = { astro: "Kulis Astroloğu 🔮", mektup: "Geçmişten bir mektup 💌", kulissaati: "Kulis Saati 🔴", haftanin: "Haftanın itirafı 👑", soru: "Yeni anonim soru", super: "Süper beğeni", dogrula: "Profil doğrulama", seri: "Serin bozulmasın", cm: "Yeni yorum", react: "İtirafına tepki", req: "Mesaj isteği", dm: "Yeni mesaj", match: "Eşleştiniz", like: "Biri seni beğendi", call: "Cevapsız arama", perde: "Perde", rapor: "Şikâyetin sonuçlandı", kilometre: "İtirafın ilgi görüyor", duyuru: "Kulis", hatirla: "Kulis'te seni bekleyenler var" };
 // bazı bildirim türleri ayarlarda başka bir anahtarla açılıp kapanır
 const TUR_AYAR = { mektup: "hatirla", kilometre: "react", super: "like", seri: "hatirla", kulissaati: "hatirla", haftanin: "react" };
 
@@ -2160,4 +2160,87 @@ exports.adminAppCheck = onCall({ enforceAppCheck: false, maxInstances: 2 }, asyn
   for (let i = 0; i < 7; i++) gunler.push(new Date(Date.now() + 3 * 3600e3 - i * 864e5).toISOString().slice(0, 10));
   const snaps = await Promise.all(gunler.map(g => db.doc(`istatistik/appcheck_${g}`).get()));
   return { zorla: !!(cfg.exists && cfg.data().zorla === true), gunler: snaps.map((x, i) => ({ g: gunler[i], ok: (x.exists && x.data().ok) || 0, eksik: (x.exists && x.data().eksik) || 0, fn: (x.exists && x.data().eksikFn) || {} })) };
+});
+
+// ============ KULİS ASTROLOĞU (13 Aralık 2026) ============
+// Üye derdini anlatır (konu: aşk, iş, aile, genel, tarot); cevabı yönetim ekibi panelden yazar.
+// Soru ve cevap astro/{id} belgesinde durur; sadece soran ve yönetim ekibi okur (kural). Akış'a düşmez.
+// Akış: bekl (cevap bekliyor) → cevap (yanıtlandı, bir ek soru hakkı var) → bekl (ek soru) → kapali.
+// Sınır: aynı anda en fazla 2 cevap bekleyen soru, 24 saatte en fazla 3 yeni soru. Şimdilik herkese açık (sonra Premium).
+const ASTRO_KONU = ["ask", "is", "aile", "genel", "tarot"];
+const astroMetin = (v, en, boy) => {
+  const t = String(v || "").replace(/[\u0000-\u0009\u000b-\u001f\u007f]/g, " ").replace(/[ \t]+/g, " ").replace(/\n{3,}/g, "\n\n").trim();
+  if (t.length < en || t.length > boy) throw new HttpsError("invalid-argument", "uzunluk");
+  return t;
+};
+async function astroKelime(t) {
+  const mod = await db.doc("config/moderation").get().catch(() => null);
+  const re = mod && mod.exists ? mod.data().re : "";
+  if (re && new RegExp(re, "s").test(t.toLocaleLowerCase("tr"))) throw new HttpsError("permission-denied", "kelime");
+}
+exports.astroSor = onCallK("astroSor", { enforceAppCheck: false, maxInstances: 5 }, async (req) => {
+  const a = req.auth;
+  if (!a || !a.token.email_verified) throw new HttpsError("unauthenticated", "giris");
+  if (await banli(a.uid)) throw new HttpsError("permission-denied", "ban");
+  const konu = String((req.data && req.data.konu) || "");
+  if (!ASTRO_KONU.includes(konu)) throw new HttpsError("invalid-argument", "konu");
+  const metin = astroMetin(req.data && req.data.metin, 15, 1500);
+  await astroKelime(metin);
+  const [u, p, eski] = await Promise.all([db.doc(`users/${a.uid}`).get(), db.doc(`users/${a.uid}/private/info`).get(), db.collection("astro").where("uid", "==", a.uid).limit(60).get()]);
+  if (!u.exists) throw new HttpsError("failed-precondition", "profil");
+  const simdi = Date.now();
+  const l = eski.docs.map(d => d.data());
+  if (l.filter(x => x.durum === "bekl").length >= 2) throw new HttpsError("resource-exhausted", "acik");
+  if (l.filter(x => x.ts && x.ts.toMillis && simdi - x.ts.toMillis() < 864e5).length >= 3) throw new HttpsError("resource-exhausted", "gunluk");
+  const ud = u.data(), b = (p.exists && p.data().b) || null;
+  let dogum = "", yas = null;
+  if (b && b.d && b.m && b.y) {
+    dogum = `${b.d}.${b.m}.${b.y}`;
+    const n = new Date(), dt = new Date(+b.y, +b.m - 1, +b.d);
+    yas = n.getFullYear() - dt.getFullYear() - ((n.getMonth() < dt.getMonth() || (n.getMonth() === dt.getMonth() && n.getDate() < dt.getDate())) ? 1 : 0);
+  }
+  const ref = await db.collection("astro").add({
+    uid: a.uid, n: String(ud.n || "Üye").slice(0, 20), s: String(ud.s || ""), g: String(ud.g || ""), dogum, yas,
+    konu, metin, ts: FV.serverTimestamp(), durum: "bekl", okundu: true, son: FV.serverTimestamp()
+  });
+  logger.info("astroSor", { uid: a.uid, id: ref.id, konu });
+  return { id: ref.id };
+});
+exports.astroEk = onCallK("astroEk", { enforceAppCheck: false, maxInstances: 5 }, async (req) => {
+  const a = req.auth;
+  if (!a || !a.token.email_verified) throw new HttpsError("unauthenticated", "giris");
+  if (await banli(a.uid)) throw new HttpsError("permission-denied", "ban");
+  const id = String((req.data && req.data.id) || "");
+  if (!/^[A-Za-z0-9]{10,40}$/.test(id)) throw new HttpsError("invalid-argument", "id");
+  const metin = astroMetin(req.data && req.data.metin, 5, 600);
+  await astroKelime(metin);
+  const ref = db.doc(`astro/${id}`);
+  await db.runTransaction(async tx => {
+    const d = await tx.get(ref);
+    if (!d.exists || d.get("uid") !== a.uid) throw new HttpsError("not-found", "yok");
+    if (d.get("durum") !== "cevap" || d.get("ek")) throw new HttpsError("failed-precondition", "ek");
+    tx.update(ref, { ek: { t: metin, ts: FV.serverTimestamp() }, durum: "bekl", okundu: true, son: FV.serverTimestamp() });
+  });
+  return { ok: true };
+});
+exports.astroCevap = onCallK("astroCevap", { enforceAppCheck: false, maxInstances: 5 }, async (req) => {
+  const me = req.auth && req.auth.uid;
+  if (!me) throw new HttpsError("unauthenticated", "giris");
+  if (!(await rolesOf(me)).mod) throw new HttpsError("permission-denied", "yetki");
+  const id = String((req.data && req.data.id) || "");
+  if (!/^[A-Za-z0-9]{10,40}$/.test(id)) throw new HttpsError("invalid-argument", "id");
+  const metin = astroMetin(req.data && req.data.metin, 5, 3000);
+  const ref = db.doc(`astro/${id}`);
+  const sonuc = await db.runTransaction(async tx => {
+    const d = await tx.get(ref);
+    if (!d.exists) throw new HttpsError("not-found", "yok");
+    if (d.get("durum") !== "bekl") throw new HttpsError("failed-precondition", "cevaplanmis");
+    const ilk = !d.get("cevap");
+    const alan = ilk ? "cevap" : "ekCevap";
+    tx.update(ref, { [alan]: { t: metin, ts: FV.serverTimestamp(), by: me }, durum: ilk ? "cevap" : "kapali", okundu: false, son: FV.serverTimestamp() });
+    return { uid: d.get("uid"), ilk };
+  });
+  await db.collection(`users/${sonuc.uid}/notifs`).add({ from: null, type: "astro", text: sonuc.ilk ? "Kulis Astroloğu soruna cevap yazdı 🔮" : "Kulis Astroloğu ek sorunu da yanıtladı 🔮", go: { astro: id }, ts: FV.serverTimestamp(), read: false }).catch(() => {});
+  logger.info("astroCevap", { id, by: me, ilk: sonuc.ilk });
+  return { ok: true };
 });

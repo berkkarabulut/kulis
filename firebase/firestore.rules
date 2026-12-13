@@ -574,6 +574,16 @@ service cloud.firestore {
     }
 
     // Eşleş beğenileri: belge adı "beğenen_beğenilen"
+    // Kulis Astroloğu (13 Aralık 2026): soru ve cevabı sadece soran ve yönetim ekibi okur.
+    // Soru, ek soru ve cevap sunucudan yazılır; üye sadece "okudum" işaretler ya da kendi sorusunu siler.
+    match /astro/{id} {
+      allow read: if signedIn() && (resource.data.uid == request.auth.uid || isMod());
+      allow create: if false;
+      allow update: if signedIn() && resource.data.uid == request.auth.uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['okundu'])
+        && request.resource.data.okundu == true;
+      allow delete: if signedIn() && (resource.data.uid == request.auth.uid || isMod());
+    }
     // silinen eşleşme beklemesi: sadece iki taraf okur, sadece sunucu yazar
     match /eslesBitis/{cid} {
       allow read: if signedIn() && request.auth.uid in resource.data.members;

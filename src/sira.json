@@ -43,7 +43,8 @@
     "41-gokyuzu.css",
     "42-mektup.css",
     "43-profilim.css",
-    "44-fm-sayi.css"
+    "44-fm-sayi.css",
+    "45-astrolog.css"
   ],
   "js": [
     "01-giris.js",
@@ -152,7 +153,8 @@
     "a5-gokyuzu.js",
     "a6-mektup.js",
     "a7-profilim.js",
-    "a8-fm-sayi.js"
+    "a8-fm-sayi.js",
+    "a9-astrolog.js"
   ],
   "gec": {
     "admin": [

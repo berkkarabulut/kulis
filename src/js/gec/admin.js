@@ -65,7 +65,8 @@ function openAdminRemote(){
   try{const t=sessionStorage.getItem("kulis_adm_ac");if(t){sessionStorage.removeItem("kulis_adm_ac");ADM.tab=t;ADM.dm=null}}catch(e){}
   if(!R.admin&&!R.isMod){toast("Bu panel sadece yöneticiler için");return}
   ADM.tab=ADM_ESKI[ADM.tab]||ADM.tab;
-  if(!R.admin&&!["ana","gelen","sikayet","destek"].includes(ADM.tab))ADM.tab="ana";
+  if(!R.admin&&!["ana","gelen","sikayet","destek","astro"].includes(ADM.tab))ADM.tab="ana";
+  astroAdmBasla();
   let el=$("#adm");if(!el){el=document.createElement("div");el.id="adm";el.setAttribute("role","dialog");el.setAttribute("aria-label","Yönetici paneli");document.body.appendChild(el)}
   const now=Date.now(),today=dayStart(),all=admUsers();
   const online=all.filter(u=>now-u.seen<ONLINE_MS),activeToday=all.filter(u=>u.seen>=today),newToday=all.filter(u=>u.created>=today),newWeek=all.filter(u=>now-u.created<7*864e5);
@@ -73,8 +74,9 @@ function openAdminRemote(){
   const errs=R.errors||[];
   const sayi={uye:all.length,sikayet:openReps.length,mod:((R.mods||[]).length+(R.moderators||[]).length)||null,destek:(R.ekipList||[]).filter(x=>x.staffUnread).length||null,dogru:(R.dgBek||[]).length||null,hata:errs.length||null};
   const rozetIst=(R.ekipList||[]).filter(x=>x.staffUnread&&/rozet/i.test(x.last||""));
-  sayi.gelen=(openReps.length+(sayi.destek||0)+(R.admin?(sayi.dogru||0):0))||null;
-  const modIzin=["ana","gelen","sikayet","destek"];// moderatör: Ana sayfa + Gelenler (şikâyet, Kulis Ekibi yazışmaları)
+  sayi.astro=astroBekleyen().length||null;
+  sayi.gelen=(openReps.length+(sayi.destek||0)+(sayi.astro||0)+(R.admin?(sayi.dogru||0):0))||null;
+  const modIzin=["ana","gelen","sikayet","destek","astro"];// moderatör: Ana sayfa + Gelenler (şikâyet, Kulis Ekibi yazışmaları)
   const sahip=R.owner===true;// harcama, ayarlar, yetkiler gibi bölümler sadece site sahibinde
   const gruplar=ADM_GRUP.map(g=>Object.assign({},g,{alt:g.alt.filter(([k])=>(R.admin||modIzin.includes(k))&&(sahip||!ADM_SAHIP.has(k)))})).filter(g=>g.alt.length);
   if(!gruplar.some(g=>g.alt.some(([k])=>k===ADM.tab)))ADM.tab=gruplar[0].alt[0][0];
@@ -185,6 +187,8 @@ function openAdminRemote(){
     body=gorevAdmHTML();
   } else if(ADM.tab==="silinen"){
     body=silinenHTML();
+  } else if(ADM.tab==="astro"){
+    body=astroAdmHTML();
   } else if(ADM.tab==="dogru"){
     body=dogrulamaHTML();
   } else if(ADM.tab.startsWith("rk_")||ADM.tab.startsWith("ist_")){
@@ -452,7 +456,7 @@ function kaynakHTML(ist){
 const ADM_GRUP=[
   {k:"ana",n:"Bugün",alt:[["ana","Bugün"]]},
   {k:"uyeler",n:"Topluluk",alt:[["uye","Üyeler"],["mod","Ekip"],["gorev","Kurucu görevleri"],["kelime","Kelimeler"],["silinen","Silinenler"]]},
-  {k:"gelen",n:"Gelen",alt:[["gelen","Hepsi"],["sikayet","Şikâyet"],["destek","Mesaj"],["dogru","Rozet"]]},
+  {k:"gelen",n:"Gelen",alt:[["gelen","Hepsi"],["sikayet","Şikâyet"],["destek","Mesaj"],["astro","Astrolog"],["dogru","Rozet"]]},
   {k:"duyuru",n:"Yayın",alt:[["duyuru","Duyuru"],["hikaye","Hikâyeler"],["fm","Kulis FM"],["oto","Otomatik"],["gecmis","Gönderilenler"]]},
   {k:"rakam",n:"Rakamlar",alt:[["rk_buyume","Büyüme"],["ist_etk","Etkileşim"],["rk_reklam","Reklam"],["harcama","Harcamalar"],["servis","Abonelikler"]]},
   {k:"sistem",n:"Sistem",alt:[["durum","Durum"],["ayar","Ayarlar"],["bot","Güvenlik"],["eposta","E-posta"],["hata","Hatalar"],["gunluk","Geliştirme"],["istek","İstekler"]]}];
@@ -464,6 +468,7 @@ const ADM_DAHA=[["Rakamlar",[["rk_buyume","Büyüme","yeni üye · ertesi gün d
 const ADM_ESKI={daha:"durum",huni:"rk_buyume",ist_gun:"rk_buyume",ist_ilk:"rk_buyume",ist_huni:"rk_reklam",ist_kay:"rk_reklam",ist_sehir:"rk_reklam"};
 const admSvg=d=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 const ADM_IC={
+  astro:admSvg('<circle cx="12" cy="10.5" r="6.5"/><path d="M7 19.5h10M8.5 17l-.8 2.5M15.5 17l.8 2.5"/>'),
   ana:admSvg('<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/>'),
   gelen:admSvg('<path d="M3 13l3-8h12l3 8"/><path d="M3 13v6h18v-6h-5l-1.5 2.5h-5L8 13z"/>'),
   duyuru:admSvg('<path d="M3 10v4h3l6 4V6L6 10z"/><path d="M16 9a4 4 0 0 1 0 6"/><path d="M19 6.5a7.5 7.5 0 0 1 0 11"/>'),
@@ -1014,7 +1019,7 @@ function anaHTML(c){
   const v=(x,a)=>(+x["e_"+a]||0)+(+x["g_"+a]||0),uyeK=x=>Object.keys(x).filter(k=>k.startsWith("uye_k_")).reduce((a,k)=>a+(+x[k]||0),0);
   const d0=dayStart(),dunU=c.all.filter(u=>u.created>=d0-864e5&&u.created<d0).length;
   const sik=c.openReps.length,msj=(R.ekipList||[]).filter(x=>x.staffUnread&&!/rozet/i.test(x.last||"")).length,roz=R.admin?((R.dgBek||[]).length+c.rozetIst.length):0;
-  const bek=[[sik,"şikâyet","sikayet"],[msj,"mesaj","destek"],[roz,"rozet",(R.dgBek||[]).length?"dogru":"destek"]].filter(x=>x[0]);
+  const bek=[[sik,"şikâyet","sikayet"],[msj,"mesaj","destek"],[astroBekleyen().length,"astrolog sorusu","astro"],[roz,"rozet",(R.dgBek||[]).length?"dogru":"destek"]].filter(x=>x[0]);
   const kart=(ad,deger,f)=>`<div class="ym-k"><small>${ad}</small><b>${deger}</b>${f||""}</div>`;
   const gun7=[];for(let i=6;i>=0;i--){const b=d0-i*864e5;gun7.push({t:b,u:c.all.filter(u=>u.created>=b&&u.created<b+864e5).length})}
   const en=Math.max(1,...gun7.map(g=>g.u));
@@ -1082,3 +1087,33 @@ async function admBanPencere(id){const u=(R.usersRaw||[]).find(x=>x.id===id),ad=
   const sebep=await admSec(`${ad} banlansın mı?`,"Giriş yapamaz, açık oturumları kapanır. Kim, ne zaman, neden banladı kayda geçer.",BAN_SEBEP,"Banla");
   if(!sebep)return;
   try{await KDB.ban(id,sebep);if(R.bans&&R.bans.add)R.bans.add(id);toast(`${ad} banlandı`);openAdminRemote()}catch(e){toast("Olmadı: "+(e.message||e.code))}}
+
+// ---- Kulis Astroloğu (13 Aralık 2026): üyelerin soruları, cevabı buradan yazılır (yönetici ve moderatör) ----
+function astroAdmBasla(){if(R.astroAdmD||!window.KDB||!KDB.astroAdminDinle||!(R.admin||R.isMod)||KDB.isTest)return;R.astroAdmD=true;KDB.astroAdminDinle(l=>{R.astroAdm=l;const ac=$("#adm.open");if(ac&&(ADM.tab==="astro"||ADM.tab==="ana"||ADM.tab==="gelen")&&!(document.activeElement&&document.activeElement.matches&&document.activeElement.matches("[data-astxt]")))openAdminRemote()})}
+function astroBekleyen(){return (R.astroAdm||[]).filter(x=>x.durum==="bekl")}
+function astroAdmHTML(){
+  const l=R.astroAdm||[],bek=astroBekleyen().slice().sort((a,b)=>(a.son||a.ts)-(b.son||b.ts)),diger=l.filter(x=>x.durum!=="bekl");
+  const f=ADM.asf||(bek.length||!diger.length?"bek":"hepsi"),gl=f==="bek"?bek:diger;
+  const konu=k=>({ask:"Aşk",is:"İş ve para",aile:"Aile",genel:"Genel",tarot:"Tarot"})[k]||"Genel";
+  const zm=ts=>{if(!ts)return "";const m=Math.floor((Date.now()-ts)/6e4);return m<60?m+" dk":m<1440?Math.floor(m/60)+" sa":Math.floor(m/1440)+" gün"};
+  const bl=(t,ust)=>`<div class="ym-as-b"><small>${ust}</small><p>${esc(t||"").replace(/\n/g,"<br>")}</p></div>`;
+  const kart=x=>{const z=typeof Z!=="undefined"&&Z[x.s];return `<div class="adm-rep ym-as" data-asid="${x.id}">
+    <div class="ym-as-u"><b>${esc(x.n||"Üye")}</b><span class="ym-as-k">${konu(x.konu)}</span><small>${zm(x.son||x.ts)} önce</small></div>
+    <div class="ym-as-bilgi">${z?`${z.g} ${esc(z.n)}`:""}${x.g?` · ${esc(x.g)}`:""}${x.yas!=null?` · ${x.yas} yaş`:""}${x.dogum?` · doğum ${esc(x.dogum)}`:""}</div>
+    ${bl(x.metin,"Sorusu")}
+    ${x.cevap?bl(x.cevap.t,"Cevabımız"):""}${x.ek?bl(x.ek.t,"Ek sorusu"):""}${x.ekCevap?bl(x.ekCevap.t,"Ek cevabımız"):""}
+    ${x.durum==="bekl"?`<textarea class="ym-as-in" data-astxt="${x.id}" rows="5" maxlength="3000" placeholder="${x.cevap?"Ek soruya cevabını yaz":"Cevabını yaz; kullanıcı “Kulis Astroloğu” imzasıyla görür"}"></textarea>
+      <div class="ym-as-alt"><small>Gönderince kullanıcıya bildirim gider.</small><button class="btn gold" data-asgo="${x.id}" disabled>Cevabı gönder</button></div>`
+      :`<div class="ym-as-alt"><small>${x.durum==="kapali"?"Konu kapandı":"Cevaplandı · ek soru hakkı var"}${x.okundu===false?" · henüz okumadı":""}</small><button class="btn line" data-asadmsil="${x.id}">Sil</button></div>`}
+  </div>`};
+  setTimeout(()=>{
+    document.querySelectorAll("[data-ymasf]").forEach(b=>b.onclick=()=>{ADM.asf=b.dataset.ymasf;openAdminRemote()});
+    document.querySelectorAll("[data-astxt]").forEach(t=>{const g=document.querySelector(`[data-asgo="${t.dataset.astxt}"]`);t.oninput=()=>{if(g)g.disabled=t.value.trim().length<5}});
+    document.querySelectorAll("[data-asgo]").forEach(b=>b.onclick=()=>{const id=b.dataset.asgo,t=document.querySelector(`[data-astxt="${id}"]`);if(!t)return;const v=t.value.trim();if(v.length<5)return;
+      b.disabled=true;b.textContent="Gönderiliyor…";KDB.astroCevap(id,v).then(()=>{toast("Cevap gönderildi, kullanıcıya bildirim gitti");t.blur();openAdminRemote()}).catch(e=>{b.disabled=false;b.textContent="Cevabı gönder";toast(/cevaplanmis/.test(String(e&&e.message))?"Bu soruyu başka biri cevapladı":"Gönderilemedi: "+((e&&e.code)||"hata"))})});
+    document.querySelectorAll("[data-asadmsil]").forEach(b=>b.onclick=async()=>{if(!(await admOnay("Bu soru silinsin mi?","Soru ve cevap kullanıcıdan da silinir, geri alınamaz.","Sil")))return;KDB.astroSil(b.dataset.asadmsil).then(()=>toast("Silindi")).catch(()=>toast("Silinemedi"))});
+  },0);
+  return `<p class="hint ym-ac">Üyeler burç sayfasındaki “Kulis Astroloğu'na sor”dan yazar. Cevabın “Kulis Astroloğu” imzasıyla, sadece soran kişiye görünür. Her soruda bir ek soru hakkı var. Söz verdiğimiz süre: genelde 24 saat.</p>
+    <div class="au-chips ym-chips"><button class="c" data-ymasf="bek" aria-pressed="${f==="bek"}">Cevap bekleyen <span>${bek.length}</span></button><button class="c" data-ymasf="hepsi" aria-pressed="${f==="hepsi"}">Cevaplanan <span>${diger.length}</span></button></div>
+    ${R.astroAdm==null?`<p class="muted" style="font-size:14px;padding:18px 4px">Yükleniyor…</p>`:gl.length?gl.map(kart).join(""):`<p class="muted" style="font-size:14px;padding:18px 4px">${f==="bek"?"Cevap bekleyen soru yok.":"Henüz cevaplanan soru yok."}</p>`}`;
+}
