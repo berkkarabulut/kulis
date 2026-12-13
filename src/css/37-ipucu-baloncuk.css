@@ -1,0 +1,14 @@
+/* İpucu baloncuğu: düğmenin hemen altında (ya da üstünde), oklu, kendi kendine kaybolur */
+.ipb{position:fixed;z-index:75;box-sizing:border-box;padding:11px 14px 10px;border-radius:14px;background:var(--kagit);color:var(--murekkep);
+  box-shadow:0 14px 32px rgba(0,0,0,.42);opacity:0;transform:translateY(-4px);transition:opacity .2s,transform .2s;cursor:pointer}
+.ipb.ust{transform:translateY(4px)}
+.ipb.acik{opacity:1;transform:none}
+.ipb::before{content:"";position:absolute;left:calc(var(--ok,50%) - 6px);top:-6px;width:12px;height:12px;background:inherit;transform:rotate(45deg);border-radius:2px}
+.ipb.ust::before{top:auto;bottom:-6px}
+.ipb b{display:block;font-size:13.5px;font-weight:800}
+.ipb p{margin:3px 0 9px;font-size:13px;line-height:1.4;opacity:.78}
+.ipb-cizgi{display:block;height:3px;border-radius:3px;background:rgba(var(--zemin-rgb),.14);overflow:hidden}
+.ipb-cizgi i{display:block;height:100%;width:100%;background:var(--nar);transform-origin:left;animation:ipbSure var(--sure,5.5s) linear forwards}
+@keyframes ipbSure{from{transform:scaleX(1)}to{transform:scaleX(0)}}
+.ipb-parla{box-shadow:0 0 0 4px rgba(var(--nar-rgb),.28)!important;transition:box-shadow .3s}
+@media (prefers-reduced-motion:reduce){.ipb{transition:none}.ipb-cizgi i{animation:none}}
