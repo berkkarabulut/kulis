@@ -5,7 +5,7 @@
    Radyodan farkı: telefonda ekran kilitlenince ya da başka uygulamaya geçince YouTube sesi durdurur.
    Oynatıcı, kanal açıkken sayfa yüklendikten birkaç saniye sonra hazırlanır ki Oynat'a basınca hemen başlasın;
    tarayıcı izin vermezse videonun üstündeki oynat tuşuna bir kez dokunmak yeter. */
-FM_KANAL.kar={ad:"Karlı Yılbaşı",alt:"Kar yağıyor, şömine çıtırdıyor, yılbaşı havası",yt:"7-2aKGTpiw0",site:"https://www.youtube.com/watch?v=7-2aKGTpiw0",kaynak:"Oasis8k (YouTube)"};
+FM_KANAL.kar={ad:"Karlı Yılbaşı",alt:"Kar yağıyor, şömine çıtırdıyor, yılbaşı havası",yt:"Gy2qoHLsReM",canli:true,site:"https://www.youtube.com/watch?v=Gy2qoHLsReM",kaynak:"Oasis8k (YouTube)"};
 const FMY={p:null,hazir:false,yukle:null,kutu:null,raf:0,zaman:0,isinma:0};
 const fmYtMi=()=>{const k=fmKanal();return !!(k&&k.yt)};
 function fmYtApi(){
@@ -34,7 +34,7 @@ function fmYtHazirla(){
     fmYtKutu();
     return new Promise(res=>{
       FMY.p=new YT.Player("fmYtP",{videoId:k.yt,width:"100%",height:"100%",
-        playerVars:{playsinline:1,rel:0,modestbranding:1,controls:1,loop:1,playlist:k.yt,iv_load_policy:3},
+        playerVars:Object.assign({playsinline:1,rel:0,modestbranding:1,controls:1,iv_load_policy:3},k.canli?{}:{loop:1,playlist:k.yt}),
         events:{
           onReady:()=>{FMY.hazir=true;try{FMY.p.setVolume(Math.round(fmYtSes()*100))}catch(e){}fmYtYerlestir();res(FMY.p)},
           onStateChange:fmYtDurum,
