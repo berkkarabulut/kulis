@@ -2,7 +2,7 @@
    Eski alttan çıkan "Biliyor muydun?" kartı ve sohbetteki perde kartı kalktı. Artık her ipucu kendi düğmesinin
    hemen yanında küçük bir baloncuk olarak çıkar:
    - düğme ekranda görünüyorsa çıkar, aynı anda tek baloncuk,
-   - 5,5 saniyede kendi gider (alttaki çizgi kalan süreyi gösterir), dokununca hemen gider,
+   - 5,5 saniyede kendi gider (alttaki çizgi kalan süreyi gösterir); altındaki şeye dokunmayı engellemez,
    - her ipucu en fazla 2 kez, aynı gün aynısı tekrar çıkmaz, günde en fazla 3 baloncuk, aralarında en az 90 saniye,
    - kişi o düğmeyi bir kez kullandıysa o ipucu bir daha hiç çıkmaz,
    - yazı yazılırken, pencere açıkken, kayıt ekranında ve misafirlere çıkmaz. */
