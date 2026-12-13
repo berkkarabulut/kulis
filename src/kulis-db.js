@@ -924,6 +924,8 @@ const KDB = {
     if (back && back.exists()) {
       const cid = chatId(KDB.uid, toUid), ref = doc(db, "chats", cid);
       const ex = await getDoc(ref).catch(() => null);
+      // ikimizin beğenisi de zaten vardı ama sohbet yok: bu eşleşmenin sohbeti silinmiş, yeniden açılmaz (sunucu da kapatır)
+      if ((!ex || !ex.exists()) && benim && benim.exists()) { callFn("bitenEslesmeler", {}).catch(() => {}); return null; }
       if (!ex || !ex.exists()) {
         await setDoc(ref, { members: [KDB.uid, toUid].sort(), reqBy: KDB.uid, status: "open", match: true, from: null, last: null, lastBy: KDB.uid, lastAt: serverTimestamp() });
       }
@@ -935,6 +937,7 @@ const KDB = {
     stop("likesIn");
     unsubs.likesIn = onSnapshot(query(collection(db, "likes"), where("to", "==", KDB.uid)), s => cb(s.docs.map(d => d.data())), e => console.warn("likesIn", e));
   },
+  bitenEslesmeler() { return callFn("bitenEslesmeler", {}).then(r => r.data); },
   anonBegenTara() { return callFn("anonBegenTara", {}).then(r => r.data); },
   listenAnonBegenen(cb) {
     stop("anonBeg");

@@ -50,5 +50,36 @@ const var_=async yol=>(await db.doc(yol).get()).exists;
 
   // eşleşme olmayan sohbet: eskisi gibi sadece silinir, bekleme yok
   r=await fn("eslesmeBitir",C,{cids:[CD]}); k("Normal sohbet silinir, bekleme kaydı açılmaz",!(await var_(`chats/${CD}`))&&!(await var_(`eslesBitis/${CD}`)),JSON.stringify(r));
+  // ---- 13 Aralık 2026 öncesi silinen eşleşmeler (bekleme kaydı yok, beğeniler duruyor): geri açılmamalı ----
+  const E="esEsraUid00000000000000000e", F="esFeritUid0000000000000000f", G="esGulUid000000000000000000g", H="esHakanUid0000000000000000h", I="esIpekUid00000000000000000i", J="esJaleUid00000000000000000j", K="esKeremUid0000000000000000k";
+  for(const u of [E,F,G,H,I,J,K]) await admin.auth().createUser({uid:u,email:u.slice(0,10).toLowerCase()+"@ornek.com",emailVerified:true}).catch(()=>{});
+  for(const [u,n,g] of [[E,"esra","Kadın"],[F,"ferit","Erkek"],[G,"gul","Kadın"],[H,"hakan","Erkek"],[I,"ipek","Kadın"],[J,"jale","Kadın"],[K,"kerem","Erkek"]]) await db.doc(`users/${u}`).set({n,c:"#8EC5FF",g});
+  // 1) günlük tarama: E, F'nin anonim itirafını beğenmiş; ikisi eskiden eşleşmiş (karşılıklı beğeni), sohbeti silinmiş
+  const EF=cid(E,F), PF="esAnonItiraf00000000002";
+  await db.doc(`posts/${PF}`).set({anon:true,t:"F'nin anonim itirafı",cat:"kimse",ts:TS}); await db.doc(`anonOwners/${PF}`).set({uid:F});
+  await db.doc(`likes/${E}_${F}`).set({from:E,to:F,pid:null,ts:TS}); await db.doc(`likes/${F}_${E}`).set({from:F,to:E,pid:null,ts:TS});
+  await db.doc(`anonBegeni/${PF}_${E}`).set({ts:TS});
+  r=await fn("anonBegenTara",F,{}); k("Eski silinmiş eşleşmeyi günlük tarama geri açmıyor",!(await var_(`chats/${EF}`))&&r.result&&r.result.eslesti===0,JSON.stringify(r));
+  k("Eski silinmiş eşleşme 30 gün beklemeye alındı ve beğeniler silindi",await var_(`eslesBitis/${EF}`)&&!(await var_(`likes/${E}_${F}`))&&!(await var_(`likes/${F}_${E}`))&&!(await var_(`anonBegeni/${PF}_${E}`)));
+  k("Eski eşleşme için kimseye bildirim gitmedi",(await db.collection(`users/${E}/notifs`).get()).empty&&(await db.collection(`users/${F}/notifs`).get()).empty);
+  // 2) açılışta günde bir: G ile H eski eşleşme (sohbet yok) -> kapanır; G ile K sohbeti duran eşleşme -> dokunulmaz; G->J tek yönlü beğeni -> dokunulmaz
+  const GH=cid(G,H), GK=cid(G,K), GJ=cid(G,J);
+  await db.doc(`likes/${G}_${H}`).set({from:G,to:H,pid:null,ts:TS}); await db.doc(`likes/${H}_${G}`).set({from:H,to:G,pid:null,ts:TS});
+  await db.doc(`likes/${G}_${K}`).set({from:G,to:K,pid:null,ts:TS}); await db.doc(`likes/${K}_${G}`).set({from:K,to:G,pid:null,ts:TS});
+  await db.doc(`chats/${GK}`).set({members:[G,K].sort(),reqBy:G,status:"open",match:true,from:null,last:null,lastBy:G,lastAt:TS});
+  await db.doc(`likes/${G}_${J}`).set({from:G,to:J,pid:null,ts:TS});
+  r=await fn("bitenEslesmeler",G,{}); k("Açılış taraması eski silinmiş eşleşmeyi kapattı",r.result&&r.result.kapandi===1&&await var_(`eslesBitis/${GH}`)&&!(await var_(`likes/${H}_${G}`)),JSON.stringify(r));
+  k("Sohbeti duran eşleşmeye dokunulmadı",await var_(`chats/${GK}`)&&await var_(`likes/${K}_${G}`)&&!(await var_(`eslesBitis/${GK}`)));
+  k("Tek yönlü beğeniye dokunulmadı",await var_(`likes/${G}_${J}`)&&!(await var_(`eslesBitis/${GJ}`)));
+  r=await fn("bitenEslesmeler",null,{}); k("Giriş yapmamış açılış taramasını çalıştıramaz",!!(r&&r.error));
+  // 3) anonim beğeni: I, J'nin anonim itirafını beğeniyor; ikisi eskiden eşleşmiş, sohbet silinmiş -> eşleşme açılmaz
+  const IJ=cid(I,J), PJ="esAnonItiraf00000000003";
+  await db.doc(`posts/${PJ}`).set({anon:true,t:"J'nin anonim itirafı",cat:"kimse",ts:TS}); await db.doc(`anonOwners/${PJ}`).set({uid:J});
+  await db.doc(`likes/${I}_${J}`).set({from:I,to:J,pid:null,ts:TS}); await db.doc(`likes/${J}_${I}`).set({from:J,to:I,pid:null,ts:TS});
+  r=await fn("anonBegen",I,{pid:PJ}); k("Eski eşleşmede anonim beğeni eşleşmeyi geri açmıyor",!(await var_(`chats/${IJ}`))&&await var_(`eslesBitis/${IJ}`),JSON.stringify(r));
+  // 4) yeni, normal eşleşme hâlâ çalışıyor: K, J'nin anonim itirafını beğeniyor, J de K'yı beğenmişti (K'nın J'ye eski beğenisi yok)
+  await db.doc(`likes/${J}_${K}`).set({from:J,to:K,pid:null,ts:TS});
+  r=await fn("anonBegen",K,{pid:PJ}); k("Yeni karşılıklı beğeni hâlâ eşleşme açıyor",r.result&&r.result.cid===cid(J,K)&&await var_(`chats/${cid(J,K)}`),JSON.stringify(r));
+
   console.log(sorun.length?"SORUN: "+sorun.length:"HEPSİ TEMİZ"); process.exit(sorun.length?1:0);
 })().catch(e=>{console.error(e);process.exit(2)});

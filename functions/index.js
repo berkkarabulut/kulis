@@ -392,6 +392,39 @@ async function eslesBekliyor(x, y) {
   const u = d && d.exists ? d.get("until") : null;
   return !!(u && u.toMillis && u.toMillis() > Date.now());
 }
+// Biten eşleşmeyi kapatır: 30 günlük bekleme kaydı + aradaki bütün beğeniler (anonim dahil) silinir. Sohbet belgesine dokunmaz.
+async function eslesmeyiKapat(x, y, by) {
+  const cid = x < y ? x + "_" + y : y + "_" + x;
+  await db.doc(`eslesBitis/${cid}`).set({ members: [x, y].sort(), by, ts: FV.serverTimestamp(), until: FTS.fromMillis(Date.now() + ESLES_BEKLE_GUN * 864e5) });
+  const sil = [db.doc(`likes/${x}_${y}`), db.doc(`likes/${y}_${x}`), db.doc(`users/${x}/anonBegenen/${y}`), db.doc(`users/${y}/anonBegenen/${x}`)];
+  for (const [p, q] of [[x, y], [y, x]]) {
+    const ow = await db.collection("anonOwners").where("uid", "==", p).limit(300).get();
+    ow.docs.forEach(d => sil.push(db.doc(`anonBegeni/${d.id}_${q}`)));
+  }
+  for (let i = 0; i < sil.length; i += 450) { const b = db.batch(); sil.slice(i, i + 450).forEach(r => b.delete(r)); await b.commit(); }
+}
+// İki kişi birbirini zaten beğenmiş (karşılıklı beğeni = daha önce eşleşmişler) ama aralarında sohbet yoksa, o eşleşmenin sohbeti silinmiş demektir:
+// yeniden açılmaz. (13 Aralık 2026 öncesi silinen eşleşmelerde bekleme kaydı yoktu; günlük tarama bu yüzden onları geri açıyordu.)
+async function bitmisEslesmeMi(x, y) {
+  const cid = x < y ? x + "_" + y : y + "_" + x;
+  const [l1, l2, ch] = await Promise.all([db.doc(`likes/${x}_${y}`).get(), db.doc(`likes/${y}_${x}`).get(), db.doc(`chats/${cid}`).get()]);
+  return l1.exists && l2.exists && !ch.exists;
+}
+// Kişinin eski, silinmiş eşleşmelerini kapatır (uygulama açılışında günde bir): karşılıklı beğeni var, sohbet yok -> bekleme + beğeniler silinir
+exports.bitenEslesmeler = onCallK("bitenEslesmeler", { enforceAppCheck: false, maxInstances: 3 }, async (req) => {
+  const a = req.auth;
+  if (!a || !a.token.email_verified) throw new HttpsError("unauthenticated", "giris");
+  const me = a.uid;
+  const ls = await db.collection("likes").where("from", "==", me).limit(300).get();
+  let kapandi = 0;
+  for (const l of ls.docs) {
+    const o = l.get("to");
+    if (typeof o !== "string" || !/^[A-Za-z0-9]{10,40}$/.test(o) || o === me) continue;
+    if (await eslesBekliyor(me, o)) continue;
+    if (await bitmisEslesmeMi(me, o)) { await eslesmeyiKapat(me, o, me); kapandi++; }
+  }
+  return { kapandi };
+});
 // Sohbet silme (eşleşme sohbetleri): bekleme kaydı + aradaki bütün beğeniler (anonim dahil) silinir, sonra sohbet belgesi silinir.
 // Mesajlar eskisi gibi yerinde kalır (sohbet geçmişi Firebase'den silinmez). Karşı tarafa bildirim gitmez.
 exports.eslesmeBitir = onCallK("eslesmeBitir", { enforceAppCheck: false, maxInstances: 5 }, async (req) => {
@@ -407,15 +440,7 @@ exports.eslesmeBitir = onCallK("eslesmeBitir", { enforceAppCheck: false, maxInst
     const m = c.get("members") || [];
     if (m.length !== 2 || !m.includes(a.uid)) continue;
     const o = m[0] === a.uid ? m[1] : m[0];
-    if (c.get("match") === true) {
-      await db.doc(`eslesBitis/${cid}`).set({ members: [...m].sort(), by: a.uid, ts: FV.serverTimestamp(), until: FTS.fromMillis(Date.now() + ESLES_BEKLE_GUN * 864e5) });
-      const sil = [db.doc(`likes/${a.uid}_${o}`), db.doc(`likes/${o}_${a.uid}`), db.doc(`users/${a.uid}/anonBegenen/${o}`), db.doc(`users/${o}/anonBegenen/${a.uid}`)];
-      for (const [x, y] of [[a.uid, o], [o, a.uid]]) {
-        const ow = await db.collection("anonOwners").where("uid", "==", x).limit(300).get();
-        ow.docs.forEach(d => sil.push(db.doc(`anonBegeni/${d.id}_${y}`)));
-      }
-      for (let i = 0; i < sil.length; i += 450) { const b = db.batch(); sil.slice(i, i + 450).forEach(r => b.delete(r)); await b.commit(); }
-    }
+    if (c.get("match") === true) await eslesmeyiKapat(a.uid, o, a.uid);
     await ref.delete();
     n++;
   }
@@ -441,6 +466,7 @@ exports.anonBegen = onCallK("anonBegen", { enforceAppCheck: false, maxInstances:
   await db.collection(`users/${sahip}/notifs`).add({ from: a.uid, type: "like", text: "anonim itirafını Keşfet'te beğendi 💫", go: { post: pid }, ts: FV.serverTimestamp(), read: false });
   // itiraf sahibi bu kişiyi zaten beğenmişse: karşılıklı beğeni, eşleşme hemen açılır
   const sahipBegendi = await db.doc(`likes/${sahip}_${a.uid}`).get().then(x => x.exists).catch(() => false);
+  if (sahipBegendi && await bitmisEslesmeMi(sahip, a.uid)) { await eslesmeyiKapat(sahip, a.uid, a.uid); return { ok: true }; } // silinmiş eski eşleşme
   if (sahipBegendi) {
     const cid = sahip < a.uid ? sahip + "_" + a.uid : a.uid + "_" + sahip;
     const c = db.doc(`chats/${cid}`);
@@ -472,6 +498,7 @@ exports.anonBegenTara = onCallK("anonBegenTara", { enforceAppCheck: false, maxIn
       if (ch.exists || blk.exists) continue;
       if (await eslesBekliyor(me, from)) continue; // yakın zamanda biten eşleşme
       if (!(await db.doc(`users/${from}`).get()).exists) { await b.ref.delete().catch(() => {}); continue; } // beğenen hesabını silmiş
+      if (ben.exists && await bitmisEslesmeMi(me, from)) { await eslesmeyiKapat(me, from, me); continue; } // silinmiş eski eşleşme: geri açılmaz
       if (ben.exists) {
         // ikisi de birbirini beğenmiş: eşleşme
         await db.doc(`chats/${cid}`).set({ members: [me, from].sort(), reqBy: me, status: "open", match: true, from: null, last: null, lastBy: me, lastAt: FV.serverTimestamp() });
@@ -499,6 +526,7 @@ exports.anonGeriBegen = onCallK("anonGeriBegen", { enforceAppCheck: false, maxIn
   if (!(await db.doc(`users/${from}`).get()).exists) { await ab.ref.delete(); throw new HttpsError("not-found", "silinmis"); }
   if (await db.doc(`users/${from}/blocks/${me}`).get().then(x => x.exists).catch(() => false)) throw new HttpsError("permission-denied", "engel");
   if (await eslesBekliyor(me, from)) { await ab.ref.delete(); return { cid: null }; } // yakın zamanda biten eşleşme
+  if (await bitmisEslesmeMi(me, from)) { await eslesmeyiKapat(me, from, me); return { cid: null }; } // silinmiş eski eşleşme
   await db.doc(`likes/${me}_${from}`).set({ from: me, to: from, pid: null, ts: FV.serverTimestamp() });
   const cid = me < from ? me + "_" + from : from + "_" + me;
   const c = db.doc(`chats/${cid}`);
