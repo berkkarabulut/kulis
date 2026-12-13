@@ -1769,7 +1769,7 @@ exports.adminAstro = onDocumentWritten("astro/{id}", async (event) => {
   const yeni = !b, ek = b && a.ek && (!b.ek || String(b.ek.t) !== String(a.ek.t));
   if (!yeni && !ek) return;
   const n = await bekleyen(db.collection("astro").where("durum", "==", "bekl"));
-  const konu = a.konu ? String(a.konu).slice(0, 40) : "";
+  const konu = { ask: "aşk", is: "iş", aile: "aile", genel: "genel", tarot: "tarot" }[a.konu] || "";
   await adminBildir("astro", `${yeni ? "Astroloğa yeni soru geldi" : "Bir soruya ek mesaj yazıldı"}${konu ? ` (${konu})` : ""}${n ? `. Cevap bekleyen: ${n}` : ""}`);
 });
 exports.adminEkipMesaji = onDocumentCreated("ekip/{uid}/m/{mid}", async (event) => {

@@ -160,7 +160,8 @@
     "b1-yenilikler.js",
     "b2-web-yenile.js",
     "b3-zaman-tazele.js",
-    "b4-profil-yeni.js"
+    "b4-profil-yeni.js",
+    "b5-admin-bildirim.js"
   ],
   "gec": {
     "admin": [

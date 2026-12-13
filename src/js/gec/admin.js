@@ -204,6 +204,8 @@ function openAdminRemote(){
     body=gecmisHTML();
   } else if(ADM.tab==="ayar"||ADM.tab==="eposta"||ADM.tab==="bot"){
     body=ayarHTML(ADM.tab);
+  } else if(ADM.tab==="abildirim"){
+    body=abHTML();
   } else if(ADM.tab==="durum"){
     body=durumHTML(errs);
   } else {
@@ -468,12 +470,12 @@ const ADM_GRUP=[
   {k:"gelen",n:"Gelen",alt:[["gelen","Hepsi"],["sikayet","Şikâyet"],["destek","Mesaj"],["astro","Astrolog"],["dogru","Rozet"]]},
   {k:"duyuru",n:"Yayın",alt:[["duyuru","Duyuru"],["hikaye","Hikâyeler"],["fm","Kulis FM"],["oto","Otomatik"],["gecmis","Gönderilenler"]]},
   {k:"rakam",n:"Rakamlar",alt:[["rk_buyume","Büyüme"],["ist_etk","Etkileşim"],["rk_reklam","Reklam"],["harcama","Harcamalar"],["servis","Abonelikler"]]},
-  {k:"sistem",n:"Sistem",alt:[["durum","Durum"],["ayar","Ayarlar"],["bot","Güvenlik"],["eposta","E-posta"],["hata","Hatalar"],["gunluk","Geliştirme"],["istek","İstekler"]]}];
+  {k:"sistem",n:"Sistem",alt:[["durum","Durum"],["ayar","Ayarlar"],["abildirim","Bildirimler"],["bot","Güvenlik"],["eposta","E-posta"],["hata","Hatalar"],["gunluk","Geliştirme"],["istek","İstekler"]]}];
 // 13 Aralık 2026: panelin her yeri bütün yöneticilere açık (sahibe özel bölüm kalmadı). Sistem alt menüde değil, üstteki dişliden açılır.
 const ADM_SAHIP=new Set();
 const ADM_DAHA=[["Rakamlar",[["rk_buyume","Büyüme","yeni üye · ertesi gün dönen · ilk adımlar"],["rk_reklam","Reklam ve kayıt","nereden geldiler · kayıt yolu · şehirler"],["ist_etk","Etkileşim","eşleşme · mesaj · perde · arama"]]],
   ["Şirket · sadece sen",[["harcama","Harcamalar","+ bir üye kaça geldi"],["servis","Abonelikler","servislerin bitiş tarihleri"],["gunluk","Yapılanlar","geliştirme günlüğü"],["istek","İstekler","geliştirme istekleri"]]],
-  ["Ayarlar · sadece sen",[["durum","Site durumu","servisler, kotalar"],["hata","Hatalar",""],["ayar","Site ayarları",""],["eposta","E-posta",""],["bot","Bot koruması",""]]]];
+  ["Ayarlar · sadece sen",[["durum","Site durumu","servisler, kotalar"],["hata","Hatalar",""],["ayar","Site ayarları",""],["abildirim","Admin bildirimleri","telefonuna ne gelsin, kime gitsin"],["eposta","E-posta",""],["bot","Bot koruması",""]]]];
 const ADM_ESKI={daha:"durum",huni:"rk_buyume",ist_gun:"rk_buyume",ist_ilk:"rk_buyume",ist_huni:"rk_reklam",ist_kay:"rk_reklam",ist_sehir:"rk_reklam"};
 const admSvg=d=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 const ADM_IC={
@@ -1252,4 +1254,31 @@ function astroAdmBagla(){
       if(sonraki){const n=asSiradaki(id);if(n)asAc(n.id);else{asAc(null);toast("Tebrikler, sırada bekleyen soru kalmadı")}}else openAdminRemote()})
     .catch(e=>{durum();b.textContent=sonraki?"Gönder ve sıradakine geç":"Sadece gönder";toast(/cevaplanmis/.test(String(e&&e.message))?"Bu soruyu başka biri cevapladı":"Gönderilemedi: "+((e&&e.code)||"hata"))})});
   el.querySelectorAll("[data-asadmsil]").forEach(b=>b.onclick=async()=>{if(!(await admOnay("Bu soru silinsin mi?","Soru ve cevap kullanıcıdan da silinir, geri alınamaz.","Sil")))return;KDB.astroSil(b.dataset.asadmsil).then(()=>{toast("Silindi");asAc(null)}).catch(()=>toast("Silinemedi"))});
+}
+
+// ---- Sistem > Admin bildirimleri: hangi olaylar telefona gelsin, senin dışında ekipten kime gitsin ----
+const AB={d:null,y:false,hata:false};
+function abHTML(){
+  if(!AB.d&&!AB.y){AB.y=true;AB.hata=false;KDB.adminBildirimAyar({}).then(d=>{AB.d=d;AB.y=false;if($("#adm.open")&&ADM.tab==="abildirim")openAdminRemote()}).catch(()=>{AB.y=false;AB.hata=true;if($("#adm.open")&&ADM.tab==="abildirim")openAdminRemote()})}
+  setTimeout(abBagla,0);
+  if(AB.hata)return `<p class="hint">Ayarlar yüklenemedi. <button class="dice" id="abTekrar">Tekrar dene</button></p>`;
+  const d=AB.d;if(!d)return `<p class="hint">Yükleniyor…</p>`;
+  const kilit=d.sahip?"":"disabled";
+  const ROL={sahip:"Site sahibi",yonetici:"Yönetici",moderator:"Moderatör"};
+  const digerleri=d.ekip.filter(x=>x.rol!=="sahip");
+  return `<p class="hint ym-ac">Şikâyet, astroloğa soru gibi senin ilgilenmen gereken şeyler telefonuna "🛡️ Admin" başlığıyla ayrı bildirim olarak gelir. Bildirime dokununca panelin ilgili bölümü açılır.${d.sahip?"":" Bu ayarları sadece site sahibi değiştirebilir."}</p>
+    <h3 class="ayar-h" style="margin-top:0">Hangi durumlarda bildirim gelsin</h3>
+    ${Object.entries(d.turler).map(([k,ad])=>`<label class="ac-adm ab-sat"><span><b>${esc(ad)}</b><small>${{sikayet:"Biri bir itirafı, yorumu, mesajı ya da profili şikâyet edince",astro:"Astroloğa yeni soru gelince ya da soruya ek mesaj yazılınca",ekip:"Bir üye Kulis Ekibi'ne mesaj yazınca",satin:"Uygulamadan abonelik ya da ürün satın alınınca",ban:"Ekipten biri bir üyeyi banlayınca"}[k]||""}</small></span><input type="checkbox" class="ab-tur" data-tur="${k}" ${d.kapali[k]?"":"checked"} ${kilit}></label>`).join("")}
+    <h3 class="ayar-h">Senin dışında kime gitsin</h3>
+    ${digerleri.length?digerleri.map(x=>`<label class="ac-adm ab-sat"><span><b>${esc(x.n||"İsimsiz")}</b><small>${ROL[x.rol]}</small></span><input type="checkbox" class="ab-kisi" data-uid="${x.uid}" ${d.uids.includes(x.uid)?"checked":""} ${kilit}></label>`).join(""):`<p class="hint">Ekipte senden başka kimse yok. Topluluk > Ekip bölümünden moderatör ya da yönetici eklersen burada seçebilirsin.</p>`}
+    ${d.sahip?`<div class="adm-iki"><button class="btn" id="abKaydet">Kaydet</button><button class="btn line" id="abDene">Bana deneme bildirimi at</button></div>`:""}
+    <p class="hint" style="margin-top:10px">Bildirimler senin telefonuna her zaman gelir. Burada seçtiklerine de aynı bildirim gider. Ekipten çıkardığın birine artık gitmez.</p>`;
+}
+function abBagla(){
+  const t=$("#abTekrar");if(t&&!t.dataset.b){t.dataset.b=1;t.onclick=()=>{AB.hata=false;openAdminRemote()}}
+  const k=$("#abKaydet");if(k&&!k.dataset.b){k.dataset.b=1;k.onclick=async()=>{k.disabled=true;
+    const kapali={};document.querySelectorAll("#adm .ab-tur").forEach(c=>{if(!c.checked)kapali[c.dataset.tur]=true});
+    const uids=[...document.querySelectorAll("#adm .ab-kisi")].filter(c=>c.checked).map(c=>c.dataset.uid);
+    try{AB.d=await KDB.adminBildirimAyar({kaydet:1,kapali,uids});toast("Admin bildirim ayarları kaydedildi");openAdminRemote()}catch(e){k.disabled=false;toast("Kaydedilemedi: "+(e.code||e.message))}}}
+  const dn=$("#abDene");if(dn&&!dn.dataset.b){dn.dataset.b=1;dn.onclick=async()=>{dn.disabled=true;try{await KDB.adminBildirimAyar({dene:1});toast("Deneme bildirimi gönderildi, telefonuna bak")}catch(e){toast("Gönderilemedi: "+(e.code||e.message))}dn.disabled=false}}
 }
