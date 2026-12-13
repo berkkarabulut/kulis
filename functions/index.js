@@ -1541,10 +1541,14 @@ exports.sahneDurum = onCallK("sahneDurum", { enforceAppCheck: false, maxInstance
   const uid = req.auth && req.auth.uid;
   if (!uid) throw new HttpsError("unauthenticated", "giris");
   const ref = db.doc(`users/${uid}/private/sahne`), bugun = trGun(Date.now());
+  // ilk hesaplamada geçmiş de sayılır: kurucu görevlerinin tuttuğu giriş günleri (private/gorev.gunler, 27 Kasım'dan beri)
+  const gRef = db.doc(`users/${uid}/private/gorev`);
   const sd = await db.runTransaction(async tx => {
-    const s = await tx.get(ref), d = s.exists ? s.data() : {};
-    if (d.sonGun === bugun) return d;
-    const yeni = { gunSay: (d.gunSay || 0) + 1, sonGun: bugun, enYuksek: d.enYuksek || 0 };
+    const [s, gs] = await Promise.all([tx.get(ref), tx.get(gRef)]), d = s.exists ? s.data() : {};
+    if (d.sonGun === bugun && d.gecmis) return d;
+    let gunSay = (d.gunSay || 0) + (d.sonGun === bugun ? 0 : 1);
+    if (!d.gecmis) { const gl = gs.exists && Array.isArray(gs.data().gunler) ? gs.data().gunler : []; gunSay = Math.max(gunSay, new Set([...gl.filter(x => typeof x === "string"), bugun]).size); }
+    const yeni = { gunSay, sonGun: bugun, enYuksek: d.enYuksek || 0, gecmis: true };
     tx.set(ref, yeni, { merge: true });
     return { ...d, ...yeni };
   });

@@ -64,5 +64,15 @@ const P="kulis-1647d"; const sorun=[]; const k=(ad,ok,not="")=>{console.log((ok?
   await db.doc(`users/${A}/private/sahne`).set({gunSay:0,sonGun:"1999-01-01"},{merge:true});
   const r4=await fn("sahneDurum",A); k("Basamak düşmez",r4.result&&r4.result.b===2,JSON.stringify(r4));
   k("Artık açık olmayan rol profilden düşer (Buz Kıran hâlâ açık, kalır)",(await db.doc(`users/${A}`).get()).data().rol==="buzkiran");
+  // geçmiş giriş günleri: kurucu görevlerinin kaydından alınır, bir kez
+  const E="sahneUid00000000000000000ee";await admin.auth().createUser({uid:E}).catch(()=>{});await db.doc(`users/${E}`).set({n:"eee",g:"Kadın"});
+  const gecmis=[];for(let i=1;i<=12;i++)gecmis.push(new Date(Date.now()+3*36e5-i*864e5).toISOString().slice(0,10));
+  await db.doc(`users/${E}/private/gorev`).set({gunler:[...gecmis,gecmis[0]]});
+  let e1=await fn("sahneDurum",E); k("Geçmiş 12 gün + bugün = 13 gün, Müdavim açık",e1.result&&e1.result.parca.gun===13&&e1.result.roller.includes("mudavim"),JSON.stringify(e1));
+  e1=await fn("sahneDurum",E); k("Aynı gün tekrar çağırınca geçmiş ikinci kez eklenmez",e1.result&&e1.result.parca.gun===13,JSON.stringify(e1));
+  const F="sahneUid00000000000000000ff";await admin.auth().createUser({uid:F}).catch(()=>{});await db.doc(`users/${F}`).set({n:"fff",g:"Erkek"});
+  await db.doc(`users/${F}/private/sahne`).set({gunSay:1,sonGun:new Date(Date.now()+3*36e5).toISOString().slice(0,10),enYuksek:0});
+  await db.doc(`users/${F}/private/gorev`).set({gunler:gecmis.slice(0,5)});
+  e1=await fn("sahneDurum",F); k("Bugün zaten sayılmış eski kayıt da geçmişi alır (5 + bugün = 6)",e1.result&&e1.result.parca.gun===6,JSON.stringify(e1));
   console.log(sorun.length?"SORUN: "+sorun.length:"HEPSİ TEMİZ"); process.exit(sorun.length?1:0);
 })().catch(e=>{console.error(e);process.exit(2)});
