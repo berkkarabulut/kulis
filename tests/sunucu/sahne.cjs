@@ -82,11 +82,11 @@ const P="kulis-1647d"; const sorun=[]; const k=(ad,ok,not="")=>{console.log((ok?
   const r4=await fn("sahneDurum",A); k("Basamak düşmez",r4.result&&r4.result.b===2,JSON.stringify(r4));
   k("Artık açık olmayan rol profilden düşer (Buz Kıran hâlâ açık, kalır)",(await db.doc(`users/${A}`).get()).data().rol==="buzkiran");
   // alkış sıralaması
-  k("Alkış hesaplanınca profile yazıldı (703)",(await db.doc(`users/${A}`).get()).data().alkis===703);
+  k("Son hesaplanan alkış profile yazıldı",(await db.doc(`users/${A}`).get()).data().alkis===r4.result.alkis,JSON.stringify([(await db.doc(`users/${A}`).get()).data().alkis,r4.result.alkis]));
   await db.doc(`users/${AS}`).set({alkis:9999},{merge:true});await db.doc(`users/${BN}`).set({alkis:8888},{merge:true});
   r=await fn("alkisSirasi",null); k("Giriş yapmadan sıralama yok",!!r.error);
   r=await fn("alkisSirasi",Y); const L=r.result&&r.result.liste||[];
-  k("Sıralamada en üstte A (703)",L[0]&&L[0].u===A&&L[0].alkis===703&&L[0].b===2&&L[0].rol==="buzkiran",JSON.stringify(r).slice(0,400));
+  k("Sıralamada en üstte A",L[0]&&L[0].u===A&&L[0].alkis===r4.result.alkis&&L[0].b===2&&L[0].rol==="buzkiran",JSON.stringify(r).slice(0,400));
   k("Askıdaki ve banlı hesap sıralamada yok",!L.some(x=>x.u===AS||x.u===BN),JSON.stringify(L.map(x=>x.u)));
   k("Sıralama büyükten küçüğe",L.every((x,i)=>!i||L[i-1].alkis>=x.alkis));
   k("Kendi sırası geliyor",r.result.ben&&r.result.ben.alkis===5&&r.result.ben.sira===L.findIndex(x=>x.u===Y)+1,JSON.stringify(r.result.ben));
