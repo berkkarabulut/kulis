@@ -18,7 +18,7 @@ const SAHNE_ROL=[
 const SAHNE_BIRIM={gun:"gün",itiraf:"itiraf",sohbet:"sohbet",tepki:"tepki"};
 const sahneRol=id=>SAHNE_ROL.find(r=>r[0]===id)||null;
 R.sahne=LS("kulis_sahne",null);
-{const puS=putUser;putUser=function(uid,d){const r=puS.apply(this,arguments);try{if(uid&&U[uid]&&d&&typeof d==="object"){if(typeof d.sahne==="number")U[uid].sahne=Math.max(0,Math.min(6,d.sahne|0));U[uid].rol=typeof d.rol==="string"&&sahneRol(d.rol)?d.rol:null}}catch(e){}return r}}
+{const puS=putUser;putUser=function(uid,d){const r=puS.apply(this,arguments);try{if(uid&&U[uid]&&d&&typeof d==="object"){if(typeof d.sahne==="number")U[uid].sahne=Math.max(0,Math.min(6,d.sahne|0));if(typeof d.alkis==="number")U[uid].alkis=Math.max(0,d.alkis|0);U[uid].rol=typeof d.rol==="string"&&sahneRol(d.rol)?d.rol:null}}catch(e){}return r}}
 let SAHNE_SON=0;
 function sahneYukle(zorla,sonra){
   if(!REMOTE||!KDB.sahneDurum||!R.uid)return;if(!zorla&&Date.now()-SAHNE_SON<10*6e4)return;SAHNE_SON=Date.now();
@@ -49,6 +49,7 @@ function sahneDetay(secili){
   openSheet(`<div class="sheet-head"><h2>Sahne yolculuğun</h2><button class="x" id="shX" aria-label="Kapat">${IC.close}</button></div>
     <div class="sh-buyuk"><small>${d.b+1}. basamak</small><b>${SAHNE_AD[d.b]}</b>${rol?`<span class="sh-rolcip buyuk">${rol[2]} ${esc(rol[1])}</span>`:""}<p>${d.alkis} alkış${d.sonraki?` · ${SAHNE_YON[d.b+1]} ${d.sonraki-d.alkis} alkış kaldı`:" · en üst basamaktasın"}</p>
       <div class="sh-amps buyuk" aria-label="7 basamaktan ${d.b+1}'i">${sahneAmpuller(d.b)}</div><div class="sh-uclar"><span>Seyirci</span><span>Efsane</span></div></div>
+    <button type="button" class="sh-sira-ac" id="shSiraAc"><span aria-hidden="true">🏆</span><span><b>Alkış sıralaması</b><small>En çok alkış toplayanları gör, kaçıncı olduğunu öğren</small></span>${IC.chev||"›"}</button>
     <div class="sh-merdiven">${SAHNE_AD.map((a,i)=>`<span class="${i<=d.b?"gecti":""}${i===d.b?" simdi":""}"><b>${a}</b><small>${SAHNE_ESIK[i].toLocaleString("tr-TR")}</small></span>`).join("")}</div>
     <h3 class="sh-bas">Rollerin <span class="muted">${acik}/${SAHNE_ROL.length}</span></h3>
     <p class="muted sh-ac">Her rolü bir görevi tamamlayarak açarsın, açtığın her rol 25 alkış kazandırır. İstediğin rolü profiline takabilirsin. Kilitli bir role dokunursan ne kadar kaldığını görürsün.</p>
@@ -57,14 +58,15 @@ function sahneDetay(secili){
     <h3 class="sh-bas">Nasıl alkış toplarsın?</h3>
     <p class="muted" style="font-size:13px;margin:0 0 6px">Her şeyin günlük bir sınırı var, mesaj yağdırarak kimse öne geçemez. Bir basamağa çıktığında bir daha düşmezsin.</p>
     <ul class="sh-liste">${SAHNE_KAYNAK.map(([k,a,b,p])=>`<li><span>${a}<small>${b}</small></span><b>${p}</b><em>${parca[k]||0}</em></li>`).join("")}</ul>
-    <p class="hint" style="text-align:center;margin-top:12px">Profiline bakanlar sadece basamağını ve taktığın rolü görür. Kaç alkışın olduğunu ve ayrıntıları bir tek sen görürsün.</p>`);
+    <p class="hint" style="text-align:center;margin-top:12px">Profiline bakanlar basamağını, taktığın rolü ve toplam alkışını görür. Alkışlarını nereden topladığını bir tek sen görürsün.</p>`);
   $("#shX").onclick=closeSheet;
+  {const sa=$("#shSiraAc");if(sa)sa.onclick=()=>alkisSiralama(()=>sahneDetay(R.shSecili))}
   document.querySelectorAll("[data-shrol]").forEach(b=>b.onclick=()=>{const id=b.dataset.shrol;sahneDetay(R.shSecili===id?null:id);const rd=$("#shRd");if(rd)rd.scrollIntoView({block:"nearest",behavior:"smooth"})});
   const tk=$("#shTak");if(tk)tk.onclick=()=>{const rol=tk.dataset.rol||null;tk.disabled=true;
     (KDB.sahneRolTak?KDB.sahneRolTak(rol):Promise.reject(new Error("yok"))).then(()=>{R.sahne.rol=rol;LSset("kulis_sahne",R.sahne);if(U[R.uid])U[R.uid].rol=rol;toast(rol?"Rolün profiline takıldı":"Rol profilinden çıkarıldı");sahneDetay(R.shSecili);try{track("sahne_rol")}catch(e){}})
     .catch(e=>{tk.disabled=false;toast(/kilitli/.test(String(e&&e.message))?"Bu rol henüz açılmamış":"Kaydedilemedi, tekrar dene")})};
 }
-// ---- Hediye alkış (sohbet ekranında 👏) ----
+// ---- Hediye alkış (profil ekranındaki 👏 Alkışla) ----
 function alkisPenceresi(c){
   const u=U[c.u]||{},kalan=R.sahne&&R.sahne.kese?R.sahne.kese.kalan:30;
   openSheet(`<div class="sheet-head"><h2>${esc(u.n||"Bu kişi")} için alkış 👏</h2><button class="x" id="alX" aria-label="Kapat">${IC.close}</button></div>
@@ -75,24 +77,42 @@ function alkisPenceresi(c){
   let m=5;$("#alX").onclick=closeSheet;
   document.querySelectorAll("[data-alm]").forEach(b=>b.onclick=()=>{m=+b.dataset.alm;document.querySelectorAll("[data-alm]").forEach(x=>x.setAttribute("aria-checked",x===b))});
   $("#alGo").onclick=()=>{const g=$("#alGo");g.disabled=true;
-    KDB.alkisVer(c.u,m,$("#alGiz").checked).then(r=>{if(R.sahne){R.sahne.kese={kalan:r&&typeof r.kalan==="number"?r.kalan:Math.max(0,kalan-m),toplam:30};LSset("kulis_sahne",R.sahne)}closeSheet();toast(`${m} alkış gönderdin 👏`);try{track("alkis_ver")}catch(e){}})
-    .catch(e=>{g.disabled=false;const s=String(e&&e.message||"");toast(/kese/.test(s)?"Bu haftalık kesen boşaldı, pazartesi yeniden dolar":/kisi/.test(s)?"Bu kişiye bu hafta en fazla 10 alkış verebilirsin":/dolu/.test(s)?"Bu kişi bu hafta yeterince alkış aldı":/eslesme/.test(s)?"Sadece eşleştiğin kişilere alkış verebilirsin":"Alkış gönderilemedi, tekrar dene")})};
+    KDB.alkisVer(c.u,m,$("#alGiz").checked).then(r=>{if(R.sahne){R.sahne.kese={kalan:r&&typeof r.kalan==="number"?r.kalan:Math.max(0,kalan-m),toplam:30};LSset("kulis_sahne",R.sahne)}if(U[c.u]&&typeof U[c.u].alkis==="number")U[c.u].alkis+=m;closeSheet();toast(`${m} alkış gönderdin 👏`);if(c.geri)setTimeout(c.geri,240);try{track("alkis_ver")}catch(e){}})
+    .catch(e=>{g.disabled=false;const s=String(e&&e.message||"");toast(/kese/.test(s)?"Bu haftalık kesen boşaldı, pazartesi yeniden dolar":/kisi/.test(s)?"Bu kişiye bu hafta en fazla 10 alkış verebilirsin":/dolu/.test(s)?"Bu kişi bu hafta yeterince alkış aldı":/engel/.test(s)?"Bu kişiye alkış gönderemezsin":/yok/.test(s)?"Bu hesap şu an alkış alamıyor":/ban/.test(s)?"Hesabın kısıtlı olduğu için alkış gönderemezsin":"Alkış gönderilemedi, tekrar dene")})};
 }
-{const dcS=drawChat;drawChat=function(){const r=dcS.apply(this,arguments);try{
-  const c=state.chats[openIdx];if(!REMOTE||!c||c.status!=="open"||!KDB.alkisVer)return r;const box=$("#chatIn .composer .box");if(!box||box.querySelector("#shAlk"))return r;
-  const t=box.querySelector("#mIn");if(!t)return r;t.insertAdjacentHTML("beforebegin",`<button class="tb sh-alkb" id="shAlk" aria-label="Alkışla" title="Alkışla">👏</button>`);
-  $("#shAlk").onclick=()=>{sahneYukle();alkisPenceresi(c)};
-}catch(e){}return r}}
 {const vbS=vBen;vBen=function(){const r=vbS.apply(this,arguments);try{
   if(!REMOTE||!state.me||view.querySelector("#shKart"))return r;sahneYukle();
   const yer=view.querySelector(".pro-btns")||view.querySelector(".pro2 .badges");if(!yer)return r;
   yer.insertAdjacentHTML("afterend",sahneKartHTML());const k=$("#shKart");if(k)k.onclick=()=>{if(!R.sahne){R.sahneHata=false;sahneYukle(true);render();return}try{track("sahne_ac")}catch(e){}sahneDetay();sahneYukle(true)};
 }catch(e){}return r}}
-{const spS=showProfile;showProfile=function(k){const r=spS.apply(this,arguments);try{
-  if(!REMOTE||!k||k==="me"||!U[k]||typeof U[k].sahne!=="number")return r;const bd=$("#sheet .badges");if(!bd||bd.querySelector(".sh-rozet"))return r;
-  const rol=U[k].rol&&sahneRol(U[k].rol);
-  bd.insertAdjacentHTML("beforeend",`<span class="bd sh-rozet">${SAHNE_AD[U[k].sahne]}</span>${rol?`<span class="bd sh-rozet rol">${rol[2]} ${esc(rol[1])}</span>`:""}`);
-}catch(e){}return r}}
 try{NIC.alkis="spark"}catch(e){}
 {const bgS=bildirimeGit;bildirimeGit=function(n){if(n&&n.go&&n.go.sahne){try{if(!n.read){n.read=true;if(REMOTE&&KDB.markNotifsRead)KDB.markNotifsRead([n.id]).catch(()=>{})}closeSheet();state.tab="ben";render();setTimeout(()=>{if(R.sahne)sahneDetay();sahneYukle(true)},260)}catch(e){}return}return bgS.apply(this,arguments)}}
 setTimeout(()=>{try{sahneYukle()}catch(e){}},8000);
+
+// ---- Alkış sıralaması (herkes görür) ----
+let SIRA_ON=null;
+const siraAcik=()=>!!$("#sheet #srX")&&$("#scrim").classList.contains("open");
+function alkisSiralama(geri){
+  if(!REMOTE||!KDB.alkisSirasi){toast("Sıralamayı görmek için giriş yapmalısın");return}
+  const ciz=(v,hata)=>{
+    const l=v&&v.liste||[],ben=v&&v.ben||{};
+    const satir=(x,i)=>{const rol=x.rol&&sahneRol(x.rol),benim=x.u===R.uid;
+      return `<li class="${benim?"benim":""}"><button type="button" ${benim?"":`data-sirau="${x.u}"`}><span class="sr-no${i<3?" s"+(i+1):""}">${i+1}</span>${sahneSiraAv(x)}<span class="sr-ad"><b>${esc(x.n||"kullanıcı")}${benim?" (sen)":""}</b><small>${SAHNE_AD[x.b]||SAHNE_AD[0]}${rol?" · "+rol[2]+" "+esc(rol[1]):""}</small></span><span class="sr-alk">${(x.alkis||0).toLocaleString("tr-TR")}<small>alkış</small></span></button></li>`};
+    openSheet(`<div class="sheet-head"><h2>Alkış sıralaması</h2><button class="x" id="srX" aria-label="Kapat">${IC.close}</button></div>
+      <p class="muted sh-ac">En çok alkış toplayan 50 kişi. Liste birkaç dakikada bir yenilenir.</p>
+      ${hata?`<p class="empty">Sıralama şu an yüklenemedi. <button class="dice" id="srTekrar" type="button">Tekrar dene</button></p>`:!v?`<p class="empty">Yükleniyor…</p>`:l.length?`<ol class="sh-sira">${l.map(satir).join("")}</ol>`:`<p class="empty">Henüz sıralamada kimse yok.</p>`}
+      ${v&&!hata?`<div class="sh-sira-ben">${ben.sira?`Sen <b>${ben.sira.toLocaleString("tr-TR")}.</b> sıradasın · ${(ben.alkis||0).toLocaleString("tr-TR")} alkış`:"Alkış topladıkça sen de bu listeye girersin."}</div>`:""}
+      ${geri?`<button class="btn line wide" id="srGeri" type="button" style="margin-top:12px">Geri dön</button>`:""}`);
+    $("#srX").onclick=closeSheet;const g=$("#srGeri");if(g)g.onclick=geri;const t=$("#srTekrar");if(t)t.onclick=()=>alkisSiralama(geri);
+    document.querySelectorAll("#sheet [data-sirau]").forEach(b=>b.onclick=()=>{const x=l.find(y=>y.u===b.dataset.sirau);if(!x)return;
+      if(!U[x.u])putUser(x.u,{n:x.n,c:x.c,s:x.s,g:x.g,av:x.av,sahne:x.b,rol:x.rol,alkis:x.alkis});else{U[x.u].alkis=x.alkis;U[x.u].sahne=x.b;U[x.u].rol=x.rol||null}
+      showProfile(x.u)});
+  };
+  if(SIRA_ON&&Date.now()-SIRA_ON.ts<60e3){ciz(SIRA_ON.v);return}
+  ciz(null);try{track("alkis_sira")}catch(e){}
+  KDB.alkisSirasi().then(v=>{SIRA_ON={ts:Date.now(),v};if(siraAcik())ciz(v)}).catch(()=>{if(siraAcik())ciz(null,true)});
+}
+function sahneSiraAv(x){
+  const harf=esc((x.n||"?").charAt(0).toLocaleUpperCase("tr"));
+  return x.av?`<span class="sr-av"><img src="${esc(presetURI(x.av))}" alt="" loading="lazy"></span>`:`<span class="sr-av" style="background:${/^#[0-9a-fA-F]{6}$/.test(x.c||"")?x.c:"#7CC4FF"}">${harf}</span>`;
+}

@@ -44,7 +44,7 @@ const P="kulis-1647d"; const sorun=[]; const k=(ad,ok,not="")=>{console.log((ok?
   nl=(await db.collection(`users/${A}/notifs`).where("type","==","alkis").get()).docs.map(x=>x.data());
   k("Gizli bildirimde kimden yok",nl.some(n=>n.from===null&&/Biri sana 5/.test(n.text)),JSON.stringify(nl));
   r=await fn("alkisVer",A,{to:A,m:5}); k("Kendine veremez",!!r.error);
-  r=await fn("alkisVer",A,{to:"x".repeat(12),m:5}); k("Olmayan kişiye veremez",r.error&&/kisi/.test(r.error.message),JSON.stringify(r));
+  r=await fn("alkisVer",A,{to:"x".repeat(12),m:5}); k("Olmayan kişiye veremez",r.error&&/yok/.test(r.error.message),JSON.stringify(r));
   k("Alkış alanın profil sayısı da arttı (users.alkis)",(await db.doc(`users/${A}`).get()).data().alkis>=10,JSON.stringify((await db.doc(`users/${A}`).get()).data()));
   // profilden alkış: sohbet şartı yok
   const Y="sahneUid00000000000000000yy",Z1="sahneUid00000000000000000zz",AS="sahneUid00000000000000000as",BN="sahneUid00000000000000000bn";
@@ -60,8 +60,8 @@ const P="kulis-1647d"; const sorun=[]; const k=(ad,ok,not="")=>{console.log((ok?
   await db.doc(`users/${A}/blocks/${Y}`).set({ts:1});
   r=await fn("alkisVer",A,{to:Y,m:5}); k("Engellediğine veremez",r.error&&/engel/.test(r.error.message),JSON.stringify(r));
   await db.doc(`users/${A}/blocks/${Y}`).delete();
-  r=await fn("alkisVer",A,{to:AS,m:5}); k("Askıdaki hesaba veremez",r.error&&/kisi/.test(r.error.message),JSON.stringify(r));
-  r=await fn("alkisVer",A,{to:BN,m:5}); k("Banlı hesaba veremez",r.error&&/kisi/.test(r.error.message),JSON.stringify(r));
+  r=await fn("alkisVer",A,{to:AS,m:5}); k("Askıdaki hesaba veremez",r.error&&/yok/.test(r.error.message),JSON.stringify(r));
+  r=await fn("alkisVer",A,{to:BN,m:5}); k("Banlı hesaba veremez",r.error&&/yok/.test(r.error.message),JSON.stringify(r));
   r=await fn("alkisVer",BN,{to:A,m:5}); k("Banlı kişi alkış veremez",!!r.error,JSON.stringify(r));
   const kz=(await db.doc(`users/${A}/private/sahne`).get()).data().kese; k("Reddedilen denemeler keseden düşmedi (25)",kz.n===5,JSON.stringify(kz));
   r=await fn("alkisVer",B,{to:A,m:7}); k("Sadece 5 ya da 10",!!r.error);

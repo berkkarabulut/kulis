@@ -1655,16 +1655,16 @@ exports.alkisVer = onCallK("alkisVer", { enforceAppCheck: false, maxInstances: 5
   const uid = req.auth && req.auth.uid;
   if (!uid) throw new HttpsError("unauthenticated", "giris");
   const to = req.data && req.data.to, m = req.data && req.data.m, gizli = !!(req.data && req.data.gizli);
-  if (typeof to !== "string" || !/^[A-Za-z0-9]{10,40}$/.test(to)) throw new HttpsError("invalid-argument", "kisi");
+  if (typeof to !== "string" || !/^[A-Za-z0-9]{10,40}$/.test(to)) throw new HttpsError("invalid-argument", "yok");
   if (to === uid) throw new HttpsError("invalid-argument", "kendine");
   if (m !== 5 && m !== 10) throw new HttpsError("invalid-argument", "miktar");
   const cid = uid < to ? uid + "_" + to : to + "_" + uid;
   const [c, tu, e1, e2] = await Promise.all([db.doc(`chats/${cid}`).get(), db.doc(`users/${to}`).get(),
     db.doc(`users/${to}/blocks/${uid}`).get(), db.doc(`users/${uid}/blocks/${to}`).get()]);
-  if (!tu.exists || tu.data().askida || tu.data().guest) throw new HttpsError("not-found", "kisi");
+  if (!tu.exists || tu.data().askida || tu.data().guest) throw new HttpsError("not-found", "yok");
   if (e1.exists || e2.exists) throw new HttpsError("permission-denied", "engel");
   if (await banli(uid)) throw new HttpsError("permission-denied", "ban");
-  if (await banli(to)) throw new HttpsError("not-found", "kisi");
+  if (await banli(to)) throw new HttpsError("not-found", "yok");
   const sohbetVar = c.exists && c.data().status === "open";
   const hafta = sahneHafta(Date.now()), vRef = db.doc(`users/${uid}/private/sahne`), aRef = db.doc(`users/${to}/private/sahne`);
   const kalan = await db.runTransaction(async tx => {
