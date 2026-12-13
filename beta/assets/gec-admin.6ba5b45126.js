@@ -252,6 +252,7 @@ Dinleyenlerin sesi kesilir, Ke\u015Ffet'te yine "\xC7ok yak\u0131nda" band\u0131
     ${R.admin?`<div class="ym-hiz">${hiz.map(([t2,n,ic])=>`<button data-admgit="${t2}">${admSvg(ic)}<b>${n}</b></button>`).join("")}</div>`:""}
     <div class="ym-bek ${bek.length?"":"temiz"}"><b>${bek.length?"Seni bekleyenler":"Her \u015Fey yolunda \u2713"}</b>${bek.length?`<div>${bek.map(([n,ad,t2])=>`<button data-admgit="${t2}">${n} ${ad}</button>`).join("")}</div>`:"<small>Bekleyen \u015Fik\xE2yet ya da mesaj yok.</small>"}</div>
     ${hataBugun?`<button class="ym-uyari" data-admgit="hata">\u26A0 Bug\xFCn ${hataBugun} yeni hata kayd\u0131 var</button>`:""}
+    ${R.uid==="yKz7mewPvJYXTVJqbdIlcrvaqTT2"&&admUsers().length>=1e3?'<div class="ym-bek ym-nox"><b>\u{1F389} 1000 \xFCye olduk</b><small>nox, 1000 \xFCye olunca sana \u015Fahsi bir itirafta bulunaca\u011F\u0131n\u0131 s\xF6ylemi\u015Fti. S\xF6z\xFCn\xFC hat\u0131rlat. Hat\u0131rlamad\u0131ysan: ithafed</small></div>':""}
     ${R.admin?`<div class="ym-kpi ym-ana6">
       ${kart("Yeni \xFCye",c.newToday.length,admFark(c.newToday.length,dunU))}
       ${kart("\u015Eu an sitede",c.online.length,"")}
