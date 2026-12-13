@@ -107,15 +107,13 @@ function showBurcSayfa(sign,donem){
       <div class="bs-uclu iki"><div class="bs-kart"><small>Öne çıkan günler</small><b>${r.gunler[0]} ve ${r.gunler[1]} ${AYLAR[d.getMonth()]}</b></div><div class="bs-kart"><small>Yenilenir</small><b>Her ayın 1'i</b></div></div>`}
   else govde=bsYilHTML(sign);
   openSheet(`<div class="bs-ust"><div class="bs-hero"><span class="bs-glyph" aria-hidden="true">${z.g}</span><div><h2>${z.n}</h2><small>${BS_TARIH[sign]}${benim?" · senin burcun":""}</small>
-      <div class="bs-rozet"><span>${EL[z.e]}</span><span>${BS_NIT[z.i%3]}</span><span>Yöneticisi ${BS_YON[sign]}</span></div></div></div>
-      <button class="x" id="bsX" aria-label="Kapat">${IC.close}</button></div>
+      <div class="bs-rozet"><span>${EL[z.e]}</span><span>${BS_NIT[z.i%3]}</span><span>Yöneticisi ${BS_YON[sign]}</span></div></div></div></div>
     <div class="bs-burclar" role="group" aria-label="Burç seç">${SIGNS.map(x=>`<button type="button" data-bss="${x.k}" aria-pressed="${x.k===sign}" aria-label="${x.n}" title="${x.n}">${x.g}</button>`).join("")}</div>
     <div class="bs-sekme" role="tablist">${sek.map(([k,l])=>`<button role="tab" data-bsd="${k}" aria-selected="${k===donem}">${l}</button>`).join("")}</div>
     <div class="bs-govde">${govde}</div>
     ${REMOTE&&benim?`<button class="btn wide bs-cta" id="bsCta">Keşfet'te seninle uyumlu itiraflar</button>`:""}
     <p class="hint" style="margin-top:14px;text-align:center">Günlük yorum her gün, haftalık her Pazartesi, aylık her ayın 1'inde yenilenir. Ay evresi hesaplanır. Yorumlar eğlence amaçlıdır.</p>`);
   const sh=$("#sheet");sh.classList.add("bs-sayfa");
-  $("#bsX").onclick=closeSheet;
   sh.querySelectorAll("[data-bss]").forEach(b=>b.onclick=()=>{BS.uyum=null;showBurcSayfa(b.dataset.bss,donem)});
   sh.querySelectorAll("[data-bsd]").forEach(b=>b.onclick=()=>{try{track("burc_sekme",{d:b.dataset.bsd})}catch(e){}showBurcSayfa(sign,b.dataset.bsd)});
   sh.querySelectorAll("[data-bsu]").forEach(b=>b.onclick=()=>{BS.uyum=b.dataset.bsu;const y=sh.scrollTop;showBurcSayfa(sign,"gun");$("#sheet").scrollTop=y});
