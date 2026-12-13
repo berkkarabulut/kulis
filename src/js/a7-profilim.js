@@ -52,6 +52,7 @@ function pfDuzen(){
       :bosHTML(IC.edit,"","Henüz itirafın yok. İlk itirafını yazınca burada durur.",'<button class="btn bos-b" id="pfIlk">İlk itirafını yaz</button>')}`;
   // eski içerik: kapak kalır, gerisi gizlenir (işlevleri Ayarlar'da)
   [...w.children].forEach(c=>{if(c!==cov)c.classList.add("pf-eski")});
+  w.querySelectorAll(".pf-eski [id]").forEach(e=>{if(e.id==="ilgiDz"||e.id==="niyetDz")e.removeAttribute("id")});// gizli eski kopyalar yeni butonların yerine geçmesin
   w.appendChild(yeni);
   const q=s=>yeni.querySelector(s);
   q("#pfCam").onclick=()=>showEditProfile("photo");
@@ -61,7 +62,7 @@ function pfDuzen(){
   yeni.querySelectorAll("[data-pfniyet]").forEach(b=>b.onclick=()=>niyetDuzenle());
   const se=q("#pfSahneEt");if(se)se.onclick=()=>{if(typeof sahneDetay==="function")sahneDetay()};
   const sk=yeni.querySelector("#shKart");if(sk)sk.onclick=()=>{if(!R.sahne){R.sahneHata=false;sahneYukle(true);return}sahneDetay()};
-  const id=$("#ilgiDz");if(id&&typeof ilgiDuzenle==="function")id.onclick=ilgiDuzenle;
+  yeni.querySelectorAll("#ilgiDz").forEach(b=>{if(typeof ilgiDuzenle==="function")b.onclick=ilgiDuzenle});
   const pa=q("#pfAna");if(pa)pa.onclick=()=>installApp();
   const bg=q("#pfBeg");if(bg)bg.onclick=()=>showBegenenler();
   const mkB=q("#pfMk");if(mkB)mkB.onclick=()=>showMektup();
