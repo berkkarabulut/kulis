@@ -10,7 +10,7 @@ const P="kulis-1647d"; const sorun=[]; const k=(ad,ok,not="")=>{console.log((ok?
   await db.doc(`users/${A}`).set({n:"ali",c:"#8EC5FF",s:"akrep",g:"Erkek"}); await db.doc(`users/${A}/private/info`).set({ad:"Ali",soyad:"Yılmaz",email:"x@y.com",b:{d:3,m:11,y:1999}});
   await db.doc(`users/${B}`).set({n:"ayse",c:"#F7B9AA",s:"koc",g:"Kadın"}); await db.doc(`users/${M}`).set({n:"moderator",s:"yay",g:"Kadın"});
   await db.doc(`users/${Y}`).set({n:"yasakli",s:"koc",g:"Erkek"}); await db.doc(`bans/${Y}`).set({by:M,reason:"x"});
-  await db.doc("config/moderators").set({uids:[M]}); await db.doc("config/moderation").set({re:"\\bküfürlü\\b"});
+  await db.doc("config/moderators").set({uids:[M]}); await db.doc("config/moderation").set({re:"küfürlü"});
   const tok=async uid=>{const r=await fetch(`http://127.0.0.1:9099/identitytoolkit.googleapis.com/v1/accounts:signInWithCustomToken?key=x`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({token:await admin.auth().createCustomToken(uid),returnSecureToken:true})});return (await r.json()).idToken};
   const fn=async(ad,uid,data)=>{const h={"Content-Type":"application/json"};if(uid)h.Authorization="Bearer "+await tok(uid);const r=await fetch(`http://127.0.0.1:5001/${P}/europe-west1/${ad}`,{method:"POST",headers:h,body:JSON.stringify({data})});return r.json()};
   // Firestore REST ile kullanıcı gözünden okuma/yazma (kurallar devrede)
