@@ -2168,6 +2168,63 @@ exports.adminAppCheck = onCall({ enforceAppCheck: false, maxInstances: 2 }, asyn
 // Akış: bekl (cevap bekliyor) → cevap (yanıtlandı, bir ek soru hakkı var) → bekl (ek soru) → kapali.
 // Sınır: aynı anda en fazla 2 cevap bekleyen soru, 24 saatte en fazla 3 yeni soru. Şimdilik herkese açık (sonra Premium).
 const ASTRO_KONU = ["ask", "is", "aile", "genel", "tarot"];
+// Doğum haritası (13 Aralık 2026): soru sorulduğu an doğum tarihinden (varsa saat ve ilden) hesaplanıp soruya yazılır.
+// Gezegen konumları astronomy-engine (ücretsiz, açık kaynak) ile; yükselen için saat ve doğum yeri gerekir.
+// Türkiye'deki eski yaz saati uygulamaları Europe/Istanbul saat dilimi kayıtlarından alınır. Saat bilinmiyorsa öğlen 12:00 alınır.
+const ASTRO_IL = {"Adana":[37.00,35.32],"Adıyaman":[37.76,38.28],"Afyonkarahisar":[38.76,30.54],"Ağrı":[39.72,43.05],"Aksaray":[38.37,34.03],"Amasya":[40.65,35.83],"Ankara":[39.93,32.86],"Antalya":[36.89,30.71],"Ardahan":[41.11,42.70],"Artvin":[41.18,41.82],"Aydın":[37.85,27.85],"Balıkesir":[39.65,27.88],"Bartın":[41.63,32.34],"Batman":[37.88,41.13],"Bayburt":[40.26,40.23],"Bilecik":[40.14,29.98],"Bingöl":[38.88,40.50],"Bitlis":[38.40,42.11],"Bolu":[40.74,31.61],"Burdur":[37.72,30.29],"Bursa":[40.19,29.06],"Çanakkale":[40.15,26.41],"Çankırı":[40.60,33.62],"Çorum":[40.55,34.95],"Denizli":[37.78,29.09],"Diyarbakır":[37.91,40.24],"Düzce":[40.84,31.16],"Edirne":[41.68,26.56],"Elazığ":[38.67,39.22],"Erzincan":[39.75,39.49],"Erzurum":[39.90,41.27],"Eskişehir":[39.78,30.52],"Gaziantep":[37.07,37.38],"Giresun":[40.91,38.39],"Gümüşhane":[40.46,39.48],"Hakkari":[37.58,43.74],"Hatay":[36.20,36.16],"Iğdır":[39.92,44.05],"Isparta":[37.76,30.55],"İstanbul":[41.01,28.98],"İzmir":[38.42,27.14],"Kahramanmaraş":[37.58,36.94],"Karabük":[41.20,32.63],"Karaman":[37.18,33.22],"Kars":[40.60,43.10],"Kastamonu":[41.38,33.78],"Kayseri":[38.73,35.48],"Kırıkkale":[39.85,33.51],"Kırklareli":[41.73,27.22],"Kırşehir":[39.15,34.16],"Kilis":[36.72,37.12],"Kocaeli":[40.77,29.92],"Konya":[37.87,32.48],"Kütahya":[39.42,29.98],"Malatya":[38.35,38.31],"Manisa":[38.61,27.43],"Mardin":[37.31,40.74],"Mersin":[36.81,34.64],"Muğla":[37.22,28.36],"Muş":[38.74,41.49],"Nevşehir":[38.62,34.71],"Niğde":[37.97,34.68],"Ordu":[40.98,37.88],"Osmaniye":[37.07,36.25],"Rize":[41.02,40.52],"Sakarya":[40.78,30.40],"Samsun":[41.29,36.33],"Siirt":[37.93,41.94],"Sinop":[42.03,35.15],"Sivas":[39.75,37.02],"Şanlıurfa":[37.16,38.79],"Şırnak":[37.52,42.46],"Tekirdağ":[40.98,27.51],"Tokat":[40.31,36.55],"Trabzon":[41.00,39.72],"Tunceli":[39.11,39.55],"Uşak":[38.68,29.41],"Van":[38.49,43.38],"Yalova":[40.65,29.27],"Yozgat":[39.82,34.81],"Zonguldak":[41.45,31.79],"KKTC":[35.19,33.36]};
+const ASTRO_BURC = ["koc", "boga", "ikizler", "yengec", "aslan", "basak", "terazi", "akrep", "yay", "oglak", "kova", "balik"];
+const ASTRO_EL = ["ates", "toprak", "hava", "su"]; // Koç ateş, Boğa toprak, İkizler hava, Yengeç su, ...
+const astroBurcu = elon => ASTRO_BURC[Math.floor((((elon % 360) + 360) % 360) / 30)];
+// Türkiye yerel saatini (o tarihteki yaz saatiyle) UTC'ye çevir
+function astroUtc(y, m, d, sa, dk) {
+  let t = Date.UTC(y, m - 1, d, sa, dk);
+  const fmt = new Intl.DateTimeFormat("en-US", { timeZone: "Europe/Istanbul", hourCycle: "h23", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit" });
+  for (let i = 0; i < 3; i++) {
+    const p = Object.fromEntries(fmt.formatToParts(new Date(t)).map(x => [x.type, x.value]));
+    const yerel = Date.UTC(+p.year, +p.month - 1, +p.day, +p.hour % 24, +p.minute);
+    t -= yerel - Date.UTC(y, m - 1, d, sa, dk);
+  }
+  return new Date(t);
+}
+function astroHarita(b, dg) {
+  try {
+    if (!b || !b.d || !b.m || !b.y) return null;
+    const A = require("astronomy-engine");
+    const saatVar = !!(dg && typeof dg.saat === "string" && /^([01]\d|2[0-3]):[0-5]\d$/.test(dg.saat));
+    const [sa, dk] = saatVar ? dg.saat.split(":").map(Number) : [12, 0];
+    const t = astroUtc(+b.y, +b.m, +b.d, sa, dk);
+    const gl = (body, an) => body === "Sun" ? A.SunPosition(an).elon : body === "Moon" ? A.EclipticGeoMoon(an).lon : A.Ecliptic(A.GeoVector(body, an, true)).elon;
+    const h = { saatVar, il: (dg && dg.il) || "", yaklasik: !!(dg && dg.yak) };
+    const govde = { gunes: "Sun", merkur: "Mercury", venus: "Venus", mars: "Mars", jupiter: "Jupiter", saturn: "Saturn", uranus: "Uranus", neptun: "Neptune", pluton: "Pluto" };
+    for (const [k, body] of Object.entries(govde)) h[k] = astroBurcu(gl(body, t));
+    // Ay: saat bilinmiyorsa günün başında ve sonunda bak, burç değiştiyse ikisini de yaz
+    if (saatVar) h.ay = astroBurcu(gl("Moon", t));
+    else { const a1 = astroBurcu(gl("Moon", astroUtc(+b.y, +b.m, +b.d, 0, 0))), a2 = astroBurcu(gl("Moon", astroUtc(+b.y, +b.m, +b.d, 23, 59))); h.ay = a1; if (a2 !== a1) h.ay2 = a2; }
+    // Yükselen: yerel yıldız zamanı + enlem (doğum saati ve ili gerekli)
+    const yer = dg && ASTRO_IL[dg.il];
+    if (saatVar && yer) {
+      const eps = 23.4393 * Math.PI / 180, lst = ((A.SiderealTime(t) + yer[1] / 15) % 24) * 15 * Math.PI / 180, fi = yer[0] * Math.PI / 180;
+      const asc = Math.atan2(Math.cos(lst), -(Math.sin(lst) * Math.cos(eps) + Math.tan(fi) * Math.sin(eps))) * 180 / Math.PI;
+      h.yukselen = astroBurcu(asc);
+    }
+    const el = { ates: 0, toprak: 0, hava: 0, su: 0 };
+    ["gunes", "ay", "yukselen", "merkur", "venus", "mars", "jupiter", "saturn"].forEach(k => { if (h[k]) el[ASTRO_EL[ASTRO_BURC.indexOf(h[k]) % 4]]++; });
+    h.element = el;
+    // yaşam yolu sayısı (11, 22, 33 usta sayılar korunur)
+    let n = String(b.d) + String(b.m) + String(b.y);
+    let s2 = [...n].reduce((a, c) => a + +c, 0);
+    while (s2 > 9 && ![11, 22, 33].includes(s2)) s2 = [...String(s2)].reduce((a, c) => a + +c, 0);
+    h.yasamYolu = s2;
+    // Çin burcu (Çin yeni yılı Ocak sonu-Şubat ortası; 4 Şubat'tan önce doğanlar bir önceki yıl sayılır, yaklaşık)
+    const cy = (+b.m < 2 || (+b.m === 2 && +b.d < 4)) ? +b.y - 1 : +b.y;
+    h.cin = ["Fare", "Öküz", "Kaplan", "Tavşan", "Ejderha", "Yılan", "At", "Keçi", "Maymun", "Horoz", "Köpek", "Domuz"][(((cy - 1900) % 12) + 12) % 12];
+    // soru sorulduğu günün gökyüzü
+    const simdi = new Date();
+    h.bugunAy = astroBurcu(gl("Moon", simdi));
+    h.bugunGunes = astroBurcu(gl("Sun", simdi));
+    return h;
+  } catch (e) { logger.warn("astroHarita", { err: String(e && e.message) }); return null; }
+}
 const astroMetin = (v, en, boy) => {
   const t = String(v || "").replace(/[\u0000-\u0009\u000b-\u001f\u007f]/g, " ").replace(/[ \t]+/g, " ").replace(/\n{3,}/g, "\n\n").trim();
   if (t.length < en || t.length > boy) throw new HttpsError("invalid-argument", "uzunluk");
@@ -2186,13 +2243,13 @@ exports.astroSor = onCallK("astroSor", { enforceAppCheck: false, maxInstances: 5
   if (!ASTRO_KONU.includes(konu)) throw new HttpsError("invalid-argument", "konu");
   const metin = astroMetin(req.data && req.data.metin, 15, 1500);
   await astroKelime(metin);
-  const [u, p, eski] = await Promise.all([db.doc(`users/${a.uid}`).get(), db.doc(`users/${a.uid}/private/info`).get(), db.collection("astro").where("uid", "==", a.uid).limit(60).get()]);
+  const [u, p, dgD, eski] = await Promise.all([db.doc(`users/${a.uid}`).get(), db.doc(`users/${a.uid}/private/info`).get(), db.doc(`users/${a.uid}/private/dogum`).get(), db.collection("astro").where("uid", "==", a.uid).limit(60).get()]);
   if (!u.exists) throw new HttpsError("failed-precondition", "profil");
   const simdi = Date.now();
   const l = eski.docs.map(d => d.data());
   if (l.filter(x => x.durum === "bekl").length >= 2) throw new HttpsError("resource-exhausted", "acik");
   if (l.filter(x => x.ts && x.ts.toMillis && simdi - x.ts.toMillis() < 864e5).length >= 3) throw new HttpsError("resource-exhausted", "gunluk");
-  const ud = u.data(), b = (p.exists && p.data().b) || null;
+  const ud = u.data(), b = (p.exists && p.data().b) || null, dg = dgD.exists ? dgD.data() : null;
   let dogum = "", yas = null;
   if (b && b.d && b.m && b.y) {
     dogum = `${b.d}.${b.m}.${b.y}`;
@@ -2201,7 +2258,8 @@ exports.astroSor = onCallK("astroSor", { enforceAppCheck: false, maxInstances: 5
   }
   const ref = await db.collection("astro").add({
     uid: a.uid, n: String(ud.n || "Üye").slice(0, 20), s: String(ud.s || ""), g: String(ud.g || ""), dogum, yas,
-    konu, metin, ts: FV.serverTimestamp(), durum: "bekl", okundu: true, son: FV.serverTimestamp()
+    konu, metin, ts: FV.serverTimestamp(), durum: "bekl", okundu: true, son: FV.serverTimestamp(),
+    saat: dg && dg.saat ? dg.saat : null, il: dg && dg.il ? dg.il : "", harita: astroHarita(b, dg)
   });
   logger.info("astroSor", { uid: a.uid, id: ref.id, konu });
   return { id: ref.id };
@@ -2237,7 +2295,7 @@ exports.astroCevap = onCallK("astroCevap", { enforceAppCheck: false, maxInstance
     if (d.get("durum") !== "bekl") throw new HttpsError("failed-precondition", "cevaplanmis");
     const ilk = !d.get("cevap");
     const alan = ilk ? "cevap" : "ekCevap";
-    tx.update(ref, { [alan]: { t: metin, ts: FV.serverTimestamp(), by: me }, durum: ilk ? "cevap" : "kapali", okundu: false, son: FV.serverTimestamp() });
+    tx.update(ref, { [alan]: { t: metin, ts: FV.serverTimestamp(), by: me }, durum: ilk ? "cevap" : "kapali", okundu: false, son: FV.serverTimestamp(), bakan: FV.delete() });
     return { uid: d.get("uid"), ilk };
   });
   await db.collection(`users/${sonuc.uid}/notifs`).add({ from: null, type: "astro", text: sonuc.ilk ? "Kulis Astroloğu soruna cevap yazdı 🔮" : "Kulis Astroloğu ek sorunu da yanıtladı 🔮", go: { astro: id }, ts: FV.serverTimestamp(), read: false }).catch(() => {});

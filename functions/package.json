@@ -6,9 +6,10 @@
     "node": "22"
   },
   "dependencies": {
+    "@googleapis/androidpublisher": "*",
+    "astronomy-engine": "^2.1.19",
     "firebase-admin": "^13.0.0",
     "firebase-functions": "^6.3.0",
-    "@googleapis/androidpublisher": "*",
     "geoip-lite": "^1.4.10"
   }
 }

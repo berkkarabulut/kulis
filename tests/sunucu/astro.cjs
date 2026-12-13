@@ -20,6 +20,19 @@ const P="kulis-1647d"; const sorun=[]; const k=(ad,ok,not="")=>{console.log((ok?
   const sil=async(uid,yol)=>{const r=await fetch(`${FS}/${yol}`,{method:"DELETE",headers:{Authorization:"Bearer "+await tok(uid)}});return r.status};
   const sorgu=async(uid,alan,deger)=>{const r=await fetch(`${FS}:runQuery`,{method:"POST",headers:{Authorization:"Bearer "+await tok(uid),"Content-Type":"application/json"},body:JSON.stringify({structuredQuery:{from:[{collectionId:"astro"}],where:alan?{fieldFilter:{field:{fieldPath:alan},op:"EQUAL",value:{stringValue:deger}}}:undefined,limit:50}})});return r.status};
 
+  // ---- doğum saati ve ili (users/{uid}/private/dogum) kuralları: commit ile sunucu saati damgası ----
+  const commit=async(uid,yol,alanlar,zamanAlan,maske)=>{const f={};for(const [k2,v] of Object.entries(alanlar))f[k2]=v===null?{nullValue:null}:typeof v==="boolean"?{booleanValue:v}:typeof v==="object"?{mapValue:{fields:Object.fromEntries(Object.entries(v).map(([a2,b2])=>[a2,{stringValue:String(b2)}]))}}:{stringValue:String(v)};
+    const w={update:{name:`projects/${P}/databases/(default)/documents/${yol}`,fields:f}};if(maske)w.updateMask={fieldPaths:maske};if(zamanAlan)w.updateTransforms=[{fieldPath:zamanAlan,setToServerValue:"REQUEST_TIME"}];
+    const r2=await fetch(`${FS}:commit`,{method:"POST",headers:{Authorization:"Bearer "+await tok(uid),"Content-Type":"application/json"},body:JSON.stringify({writes:[w]})});return r2.status};
+  k("Üye kendi doğum saatini ve ilini kaydedebilir",await commit(A,`users/${A}/private/dogum`,{saat:"14:20",il:"İzmir",yak:false,bilmiyor:false},"ts")===200);
+  k("Saatini bilmeyen saat boş kaydedebilir",await commit(N,`users/${N}/private/dogum`,{saat:null,il:"Ankara",bilmiyor:true},"ts")===200);
+  k("Bozuk saat kaydedilemez",await commit(A,`users/${A}/private/dogum`,{saat:"25:99",il:"İzmir"},"ts")===403);
+  k("İl boş olamaz",await commit(A,`users/${A}/private/dogum`,{saat:"14:20",il:""},"ts")===403);
+  k("Fazladan alan yazılamaz",await commit(A,`users/${A}/private/dogum`,{saat:"14:20",il:"İzmir",gizli:"x"},"ts")===403);
+  k("Zaman damgası sunucu saati olmalı",await commit(A,`users/${A}/private/dogum`,{saat:"14:20",il:"İzmir"},null)===403);
+  k("Başkasının doğum bilgisine yazılamaz",await commit(B,`users/${A}/private/dogum`,{saat:"01:00",il:"Van"},"ts")===403);
+  k("Başkasının doğum bilgisi okunamaz",await oku(B,`users/${A}/private/dogum`)===403);
+  k("Üye kendi doğum bilgisini değiştirebilir",await commit(A,`users/${A}/private/dogum`,{saat:"14:20",il:"İzmir",yak:false,bilmiyor:false},"ts")===200);
   let r=await fn("astroSor",null,{konu:"ask",metin:"giriş yapmadan soru soruyorum burada"}); k("Giriş yapmamış soru soramaz",!!r.error);
   r=await fn("astroSor",Y,{konu:"ask",metin:"banlı biri olarak soru soruyorum burada"}); k("Banlı soru soramaz",!!r.error&&/ban/.test(JSON.stringify(r)));
   r=await fn("astroSor",A,{konu:"uydurma",metin:"yanlış konuyla bir soru soruyorum"}); k("Listede olmayan konu reddedilir",!!r.error);
@@ -31,6 +44,10 @@ const P="kulis-1647d"; const sorun=[]; const k=(ad,ok,not="")=>{console.log((ok?
   const id1=r.result&&r.result.id; k("Soru gönderildi",!!id1,JSON.stringify(r));
   const d1=(await db.doc(`astro/${id1}`).get()).data()||{};
   k("Soruda takma ad, burç, cinsiyet, doğum ve yaş var; gerçek ad yok",d1.uid===A&&d1.n==="ali"&&d1.s==="akrep"&&d1.g==="Erkek"&&d1.dogum==="3.11.1999"&&typeof d1.yas==="number"&&d1.yas>=26&&!JSON.stringify(d1).includes("Yılmaz")&&d1.durum==="bekl"&&d1.konu==="ask"&&d1.metin.includes("\n"),JSON.stringify(d1));
+  const hr=d1.harita||{};
+  k("Doğum haritası hesaplandı: Güneş Akrep, Mars Oğlak, Jüpiter Koç, Satürn Boğa",hr.gunes==="akrep"&&hr.mars==="oglak"&&hr.jupiter==="koc"&&hr.saturn==="boga",JSON.stringify(hr));
+  k("Saat ve il olduğu için yükselen hesaplandı, saat ve il soruya yazıldı",!!hr.yukselen&&hr.saatVar===true&&d1.saat==="14:20"&&d1.il==="İzmir",JSON.stringify({y:hr.yukselen,s:d1.saat,il:d1.il}));
+  k("Element dağılımı, yaşam yolu, Çin burcu ve o günkü gökyüzü var",hr.element&&typeof hr.yasamYolu==="number"&&hr.cin==="Tavşan"&&!!hr.bugunAy&&!!hr.bugunGunes,JSON.stringify(hr));
   k("Soran kendi sorusunu okuyabilir",await oku(A,`astro/${id1}`)===200);
   k("Başka üye okuyamaz",await oku(B,`astro/${id1}`)===403);
   k("Moderatör okuyabilir",await oku(M,`astro/${id1}`)===200);
@@ -41,12 +58,18 @@ const P="kulis-1647d"; const sorun=[]; const k=(ad,ok,not="")=>{console.log((ok?
   k("Üye cevabı kendisi yazamaz",await yamala(A,`astro/${id1}`,{durum:"cevap"})===403);
   k("Üye sorusunun metnini değiştiremez",await yamala(A,`astro/${id1}`,{metin:"değişti"})===403);
   k("Başkası 'okudum' diyemez",await yamala(B,`astro/${id1}`,{okundu:true})===403);
+  // "şu an bakıyor" kilidi
+  k("Moderatör soruya 'bakıyorum' kilidi koyabilir",await commit(M,`astro/${id1}`,{bakan:{uid:M,n:"moderator"}},"bakan.ts",["bakan"])===200);
+  k("Başkası adına kilit konamaz",await commit(M,`astro/${id1}`,{bakan:{uid:B,n:"sahte"}},"bakan.ts",["bakan"])===403);
+  k("Üye kilit koyamaz",await commit(A,`astro/${id1}`,{bakan:{uid:A,n:"ali"}},"bakan.ts",["bakan"])===403);
+  k("Kilitle birlikte başka alan değiştirilemez",await commit(M,`astro/${id1}`,{bakan:{uid:M,n:"m"},durum:"kapali"},"bakan.ts",["bakan","durum"])===403);
   r=await fn("astroEk",A,{id:id1,metin:"cevap gelmeden ek soru"}); k("Cevap gelmeden ek soru sorulamaz",!!r.error);
   r=await fn("astroCevap",A,{id:id1,metin:"kendi soruma kendim cevap"}); k("Üye cevap yazamaz",!!r.error&&/yetki/.test(JSON.stringify(r)));
   r=await fn("astroCevap",B,{id:id1,metin:"başkasının sorusuna cevap"}); k("Başka üye cevap yazamaz",!!r.error);
   r=await fn("astroCevap",M,{id:id1,metin:"Akrep burcu olarak bu hafta acele etme."}); k("Moderatör cevap yazdı",r.result&&r.result.ok,JSON.stringify(r));
   let d=(await db.doc(`astro/${id1}`).get()).data();
   k("Cevap kaydedildi, durum 'cevaplandı', okunmadı",d.durum==="cevap"&&d.cevap&&d.cevap.t.includes("Akrep")&&d.cevap.by===M&&d.okundu===false);
+  k("Cevap yazılınca kilit kalktı",!d.bakan);
   let nf=(await db.collection(`users/${A}/notifs`).where("type","==","astro").get()).docs.map(x=>x.data());
   k("Sorana bildirim gitti, ilgili soruya götürüyor",nf.length===1&&nf[0].go&&nf[0].go.astro===id1&&nf[0].from===null&&/Astroloğu/.test(nf[0].text),JSON.stringify(nf));
   r=await fn("astroCevap",M,{id:id1,metin:"ikinci kez cevap"}); k("Cevaplanmış soruya tekrar cevap yazılamaz",!!r.error&&/cevaplanmis/.test(JSON.stringify(r)));
@@ -60,6 +83,10 @@ const P="kulis-1647d"; const sorun=[]; const k=(ad,ok,not="")=>{console.log((ok?
   k("Ek cevap yazıldı, konu kapandı",r.result&&r.result.ok&&d.durum==="kapali"&&d.ekCevap&&d.ekCevap.t.includes("Ay sonuna"));
   nf=(await db.collection(`users/${A}/notifs`).where("type","==","astro").get()).docs; k("Ek cevapta da bildirim gitti",nf.length===2);
   r=await fn("astroEk",A,{id:id1,metin:"kapanan konuya ek soru"}); k("Kapanan konuya ek soru sorulamaz",!!r.error);
+  // doğum saati bilinmeyen (N profili yok; B'de doğum bilgisi yok) → yükselen yok
+  r=await fn("astroSor",B,{konu:"genel",metin:"Doğum saatim kayıtlı değil, yine de sorayım"});
+  const dB=(await db.doc(`astro/${r.result&&r.result.id}`).get()).data()||{};
+  k("Doğum tarihi yoksa harita boş kalır, soru yine gider",!!(r.result&&r.result.id)&&dB.harita===null,JSON.stringify(dB.harita));
   // sınırlar
   const r2=await fn("astroSor",A,{konu:"is",metin:"İş yerinde terfi alacak mıyım acaba?"}), r3=await fn("astroSor",A,{konu:"genel",metin:"Bu yıl taşınmalı mıyım, ne dersiniz?"});
   k("İkinci ve üçüncü soru gönderildi",!!(r2.result&&r3.result));

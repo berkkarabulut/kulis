@@ -100,6 +100,39 @@ function asSilSor(id){
   };
 }
 function asSayac(){const t=$("#asIn"),s=$("#asSay"),b=$("#asGo");if(!t)return;const n=t.value.length;if(s)s.textContent=`${n}/1500`;if(b)b.disabled=t.value.trim().length<15;try{localStorage.setItem("kulis_astro_taslak",t.value.slice(0,1500))}catch(e){}}
+// ---- doğum saati ve ili: kayıtta alınmamış eski üyelere burada bir kere sorulur ----
+AS.dg=undefined;AS.dgDuzenle=false;AS.dgForm={saat:"",yok:false,il:""};
+function asDgYukle(){
+  if(!asGercek()){AS.dg=(state.me&&state.me.dogum&&state.me.dogum.il)?state.me.dogum:null;return Promise.resolve(AS.dg)}
+  if(AS.dg!==undefined)return Promise.resolve(AS.dg);
+  return KDB.dogumOku().then(d=>{AS.dg=d&&d.il?d:null;return AS.dg}).catch(()=>{AS.dg=null;return null});
+}
+function asDgHTML(){
+  if(AS.dg===undefined)return "";
+  const f=AS.dgForm;
+  if(AS.dg&&!AS.dgDuzenle)return `<div class="as-dg-ok">Doğum bilgin: <b>${AS.dg.saat?esc(AS.dg.saat):"saat bilinmiyor"} · ${esc(AS.dg.il)}</b><button type="button" id="asDgDeg">Değiştir</button></div>`;
+  return `<section class="as-dg"><h3>Haritan daha net çıksın mı?</h3><p>${DOGUM_NOT}</p>
+    <div class="dg-iki"><div><label class="lbl" for="asDgSaat">Doğum saatin</label><input id="asDgSaat" class="dg-in" type="time" value="${esc(f.yok?"":f.saat)}" ${f.yok?"disabled":""}></div>
+    <div><label class="lbl" for="asDgIl">Doğduğun il</label><select id="asDgIl" class="dg-in"><option value="">Seç</option>${DOGUM_IL.map(x=>`<option${x===f.il?" selected":""}>${x}</option>`).join("")}</select></div></div>
+    <button class="check dg-yok" id="asDgYok" role="checkbox" aria-checked="${f.yok}"><span class="bx">${f.yok?'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3"><path d="M5 12.5l4.2 4.2L19 7"/></svg>':""}</span><span style="font-size:14.5px">Doğum saatimi bilmiyorum</span></button>
+    <div class="as-dg-alt"><button class="btn gold" id="asDgKaydet" ${f.il&&(f.yok||dogumSaatGecerli(f.saat))?"":"disabled"}>Kaydet</button>${AS.dgDuzenle?`<button type="button" class="lnk" id="asDgVaz">Vazgeç</button>`:""}</div></section>`;
+}
+function asDgCiz(){
+  const y=$("#asDg");if(!y||!asAcik())return;y.innerHTML=asDgHTML();
+  const ok=()=>{const b=$("#asDgKaydet");if(b){const f=AS.dgForm;b.disabled=!(f.il&&(f.yok||dogumSaatGecerli(f.saat)))}};
+  const sa=$("#asDgSaat"),il=$("#asDgIl"),yk=$("#asDgYok");
+  if(sa)sa.oninput=sa.onchange=()=>{AS.dgForm.saat=sa.value;ok()};
+  if(il)il.onchange=()=>{AS.dgForm.il=il.value;ok()};
+  if(yk)yk.onclick=()=>{AS.dgForm.yok=!AS.dgForm.yok;if(AS.dgForm.yok)AS.dgForm.saat="";asDgCiz()};
+  const dg=$("#asDgDeg");if(dg)dg.onclick=()=>{AS.dgForm={saat:AS.dg.saat||"",yok:!AS.dg.saat,il:AS.dg.il};AS.dgDuzenle=true;asDgCiz()};
+  const vz=$("#asDgVaz");if(vz)vz.onclick=()=>{AS.dgDuzenle=false;asDgCiz()};
+  const kd=$("#asDgKaydet");if(kd)kd.onclick=()=>{
+    const f=AS.dgForm,x={saat:f.yok?null:f.saat,il:f.il};kd.disabled=true;
+    const bitti=()=>{AS.dg=x;AS.dgDuzenle=false;asDgCiz();toast("Doğum bilgin kaydedildi, haritan buna göre çıkacak");try{track("dogum_kaydet",{y:"astro"})}catch(e){}};
+    if(asGercek())KDB.dogumKaydet(x).then(bitti).catch(()=>{kd.disabled=false;toast("Kaydedilemedi, tekrar dene")});
+    else{state.me.dogum=x;save();bitti()}
+  };
+}
 function showAstro(odak){
   if(!state.me){toast("Astroloğa sormak için önce üye ol");return}
   if(typeof MSF!=="undefined"&&MSF.on){toast("Astroloğa sormak için önce üye ol");return}
@@ -108,6 +141,7 @@ function showAstro(odak){
   const z=Z[state.me.s];
   openSheet(`<div id="asSayfa" class="as-sayfa">
     <div class="as-ust"><span class="as-ikon">${AS_IC}</span><div><h2>Kulis Astroloğu</h2><small>Derdini anlat, yıldızlara birlikte bakalım</small></div></div>
+    <div id="asDg"></div>
     <div class="as-form">
       <p class="as-et" id="asKonuEt">Ne hakkında?</p>
       <div class="as-konular" role="group" aria-labelledby="asKonuEt">${AS_KONU.map(([k,a])=>`<button type="button" data-askonu="${k}" aria-pressed="${k===AS.konu}">${a}</button>`).join("")}</div>
@@ -124,14 +158,16 @@ function showAstro(odak){
   sh.querySelectorAll("[data-askonu]").forEach(b=>b.onclick=()=>{AS.konu=b.dataset.askonu;sh.querySelectorAll("[data-askonu]").forEach(x=>x.setAttribute("aria-pressed",x===b))});
   const t=$("#asIn");t.oninput=asSayac;$("#asGo").onclick=asGonder;asSayac();
   asCiz();
+  asDgYukle().then(asDgCiz);
   try{track("astro_ac")}catch(e){}
   if(odak)setTimeout(()=>{const k=$("#as_"+odak);if(k)k.scrollIntoView({block:"start",behavior:"smooth"})},120);
 }
 // burç sayfasına giriş kartı
 if(typeof showBurcSayfa==="function"){const bsA=showBurcSayfa;showBurcSayfa=function(){const r=bsA.apply(this,arguments);try{
   const ust=$("#sheet .bs-ust");if(ust&&!$("#asGiris")&&state.me){const n=asYeni();
-    ust.insertAdjacentHTML("afterend",`<button type="button" class="as-giris" id="asGiris"><span class="as-giris-i">${AS_IC}</span><span class="as-giris-m"><b>Kulis Astroloğu'na sor</b><small>${n?"Cevabın geldi, okumak için dokun":"Derdini anlat, sana özel yorum gelsin"}</small></span><i class="as-giris-y"${n?"":" hidden"}>Yeni</i><span class="as-giris-ok" aria-hidden="true">›</span></button>`);
-    $("#asGiris").onclick=()=>{try{track("astro_giris")}catch(e){}showAstro()};asBasla();}
+    let ilk=true;try{ilk=!localStorage.getItem("kulis_astro_gordu")}catch(e){}
+    ust.insertAdjacentHTML("afterend",`<button type="button" class="as-giris" id="asGiris">${ilk?`<span class="as-giris-rozet">YENİ</span>`:""}<span class="as-giris-i">${AS_IC}</span><span class="as-giris-m"><b>Kulis Astroloğu'na sor</b><small>${n?"Cevabın geldi, okumak için dokun":"Derdini anlat, sana özel yorum gelsin"}</small></span><i class="as-giris-y"${n?"":" hidden"}>Cevap geldi</i><span class="as-giris-ok" aria-hidden="true">›</span></button>`);
+    $("#asGiris").onclick=()=>{try{track("astro_giris");localStorage.setItem("kulis_astro_gordu","1")}catch(e){}showAstro()};asBasla();}
 }catch(e){}return r}}
 // bildirime dokununca ilgili soruya git
 {const bgA=bildirimeGit;bildirimeGit=function(n){if(n&&n.type==="astro"){try{if(!n.read){n.read=true;if(REMOTE&&KDB.markNotifsRead)KDB.markNotifsRead([n.id]).catch(()=>{})}closeSheet();setTimeout(()=>showAstro(n.go&&n.go.astro),260)}catch(e){}return}return bgA.apply(this,arguments)}}
