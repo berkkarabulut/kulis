@@ -13,6 +13,7 @@ const admin = require("firebase-admin");
 
 admin.initializeApp();
 const db = admin.firestore();
+const { Timestamp: FTS, FieldPath: FFP } = require("firebase-admin/firestore"); // emülatörde admin.firestore.Timestamp/FieldPath olmayabiliyor
 const FV = require("firebase-admin/firestore").FieldValue; // yeni firebase-admin sürümlerinde admin.firestore.FieldValue olmayabiliyor
 setGlobalOptions({ region: "europe-west1", maxInstances: 10 });
 
@@ -405,7 +406,7 @@ exports.eslesmeBitir = onCallK("eslesmeBitir", { enforceAppCheck: false, maxInst
     if (m.length !== 2 || !m.includes(a.uid)) continue;
     const o = m[0] === a.uid ? m[1] : m[0];
     if (c.get("match") === true) {
-      await db.doc(`eslesBitis/${cid}`).set({ members: [...m].sort(), by: a.uid, ts: FV.serverTimestamp(), until: admin.firestore.Timestamp.fromMillis(Date.now() + ESLES_BEKLE_GUN * 864e5) });
+      await db.doc(`eslesBitis/${cid}`).set({ members: [...m].sort(), by: a.uid, ts: FV.serverTimestamp(), until: FTS.fromMillis(Date.now() + ESLES_BEKLE_GUN * 864e5) });
       const sil = [db.doc(`likes/${a.uid}_${o}`), db.doc(`likes/${o}_${a.uid}`), db.doc(`users/${a.uid}/anonBegenen/${o}`), db.doc(`users/${o}/anonBegenen/${a.uid}`)];
       for (const [x, y] of [[a.uid, o], [o, a.uid]]) {
         const ow = await db.collection("anonOwners").where("uid", "==", x).limit(300).get();
@@ -456,7 +457,7 @@ exports.anonBegenTara = onCallK("anonBegenTara", { enforceAppCheck: false, maxIn
   if (!a || !a.token.email_verified) throw new HttpsError("unauthenticated", "giris");
   const me = a.uid;
   const sahipOl = await db.collection("anonOwners").where("uid", "==", me).limit(60).get();
-  const DID = admin.firestore.FieldPath.documentId();
+  const DID = FFP.documentId();
   let tasindi = 0, eslesti = 0;
   for (const o of sahipOl.docs) {
     const pid = o.id;
