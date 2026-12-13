@@ -36,7 +36,8 @@
     "34-itiraf-kapisi.css",
     "35-askiya-al.css",
     "36-akis-ust.css",
-    "37-ipucu-baloncuk.css"
+    "37-ipucu-baloncuk.css",
+    "39-sahne.css"
   ],
   "js": [
     "01-giris.js",
@@ -138,7 +139,8 @@
     "97-fm-youtube.js",
     "98-askiya-al.js",
     "99-akis-ust.js",
-    "a1-ipucu-baloncuk.js"
+    "a1-ipucu-baloncuk.js",
+    "a3-sahne.js"
   ],
   "gec": {
     "admin": [

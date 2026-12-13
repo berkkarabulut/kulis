@@ -377,6 +377,7 @@ const KDB = {
   async isAdmin() { if (await KDB.isOwner()) return true; try { const s = await getDoc(doc(db, "config", "mods")); return s.exists() && (s.data().uids || []).includes(KDB.uid); } catch (e) { return false; } },
   block(uid) { return setDoc(doc(db, "users", KDB.uid, "blocks", uid), { ts: serverTimestamp() }); },
   // hesabımı askıya al / aç (sunucu yapar) ve askıdakiler listesi
+  sahneDurum() { if (IS_TEST || EMU0) return Promise.reject(new Error("test")); return callFn("sahneDurum", {}).then(r => r.data); },
   async hesapAskiya() { return (await callFn("hesapAskiya", {})).data; },
   async hesapAc() { return (await callFn("hesapAc", {})).data; },
   listenAskida(cb) { stop("askida"); unsubs.askida = onSnapshot(collection(db, "askida"), s => cb(s.docs.map(d => d.id)), e => cb([])); },
