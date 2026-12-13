@@ -1,0 +1,27 @@
+/* Akış üstü: seçmeli sıralama + burç düğmesi; üst barda Ayarlar */
+#topAyar{display:grid}
+#topBurc{display:none!important}
+.feed-head.au-head{justify-content:flex-start;gap:8px}
+.feed-head.au-head .fm-akis{margin-left:auto}
+.feed-head.au-head .fm-akis-y .uzun{display:none}.feed-head.au-head .fm-akis-y .kisa{display:inline}
+.au-sira{display:inline-flex;align-items:center;gap:6px;height:44px;padding:0 12px;border-radius:14px;flex:none;
+  background:var(--yuzey);border:1px solid var(--cizgi);color:var(--kagit);font-weight:700;font-size:14px;cursor:pointer}
+.au-sira[aria-expanded="true"]{border-color:var(--nar)}
+.au-sira svg{color:var(--soluk);transition:transform .2s}
+.au-sira[aria-expanded="true"] svg{transform:rotate(180deg)}
+.au-burc{display:flex;align-items:center;gap:8px;height:44px;min-width:0;flex:1 1 auto;padding:0 10px;border-radius:14px;cursor:pointer;text-align:left;
+  background:rgba(var(--altin-rgb),.08);border:1px solid rgba(var(--altin-rgb),.32);color:var(--kagit)}
+.au-burc-g{font-size:20px;line-height:1;color:var(--altin);flex:none}
+.au-burc-m{display:flex;flex-direction:column;min-width:0;line-height:1.15}
+.au-burc-m b{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.au-burc-m small{font-size:11px;color:var(--soluk);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.au-menu{position:absolute;z-index:70;width:236px;padding:6px;border-radius:16px;background:var(--yuzey2);border:1px solid var(--cizgi);box-shadow:0 18px 40px rgba(0,0,0,.45);animation:auAc .16s ease-out}
+.au-menu button{width:100%;display:flex;align-items:center;gap:10px;padding:11px 12px;border-radius:11px;text-align:left;color:var(--kagit);min-height:48px}
+.au-menu button span{flex:1;display:flex;flex-direction:column}
+.au-menu button b{font-size:14px}.au-menu button small{font-size:12px;color:var(--soluk);margin-top:1px}
+.au-menu button[aria-checked="true"]{background:rgba(var(--nar-rgb),.12)}
+.au-menu button svg{color:var(--nar)}
+.au-menu button:hover{background:rgba(var(--kagit-rgb),.06)}
+@keyframes auAc{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.au-menu{animation:none}}
+@media (max-width:359px){.au-burc-m small{display:none}.au-sira{padding:0 9px}.feed-head.au-head{gap:6px}}

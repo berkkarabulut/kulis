@@ -9,8 +9,8 @@ const gipGun=()=>Math.floor((Date.now()+3*36e5)/864e5);
 const gipGordu=()=>LS("kulis_gip_gordu",[]);
 function gipParla(el){if(!el)return;el.classList.remove("ip-parla");void el.offsetWidth;el.classList.add("ip-parla");setTimeout(()=>el.classList.remove("ip-parla"),2600)}
 const GIP=[
-  {k:"burc",t:"♈ Burcun her gün yeni",d:"Üstteki burç düğmesinde günlük, haftalık ve aylık yorumun var.",
-    uygun:()=>!!(state.me&&Z[state.me.s]&&$("#topBurc")&&!$("#topBurc").hidden),git:()=>{gipParla($("#topBurc"));setTimeout(()=>showDaily(),500)}},
+  {k:"burc",t:"♈ Burcun her gün yeni",d:"Akıştaki burç düğmesinde günlük, haftalık ve aylık yorumun var.",
+    uygun:()=>!!(state.me&&Z[state.me.s]&&$("#auBurc")),git:()=>{state.tab="akis";render();gipParla($("#auBurc"));setTimeout(()=>showDaily(),500)}},
   {k:"esles",t:"💘 Keşfet'te kaydır, eşleş",d:"İtirafı sana dokunanı sağa kaydır. O da seni beğenirse sohbet kendiliğinden açılır.",
     uygun:()=>typeof sw==="undefined"||!sw.hist.length,git:()=>{state.tab="kesfet";render();scrollTo(0,0)}},
   {k:"soru",t:"❓ Günün sorusunu cevapladın mı?",d:"Her gün herkese aynı soru gelir. Cevabın akışta görünür, insanlar altına yazar.",
