@@ -96,9 +96,19 @@ async function getMedia(type){
   }
 }
 // Kamera/mikrofon açılamazsa: sebebe ve cihaza göre ne yapılacağını söyle, hatayı yönetici paneline kaydet
-function medyaHata(e,type){
+// izinKapandi: tarayıcının izin sorusu cevaplanmadan kapatıldıysa (Chrome: "Permission dismissed") — engel değil, tekrar sorulabilir
+const izinKapandi=e=>!!e&&e.name==="NotAllowedError"&&/dismiss/i.test(e.message||"");
+function medyaHata(e,type,tekrar){
   const ad=(e&&e.name)||"Hata",vid=type==="video",ne=vid?"kamera ve mikrofon":"mikrofon";
-  try{reportError("arama "+type+": "+ad+" "+((e&&e.message)||"").slice(0,80),"arama")}catch(x){}
+  // izin reddi ya da izin sorusunu kapatmak kullanıcının seçimi, hata kaydına yazılmaz (13 Aralık 2026)
+  if(ad!=="NotAllowedError")try{reportError("arama "+type+": "+ad+" "+((e&&e.message)||"").slice(0,80),"arama")}catch(x){}
+  if(izinKapandi(e)){
+    openSheet(`<h2>İzin sorusu kapandı</h2><p class="muted" style="font-size:15px;line-height:1.5;margin:10px 0 14px">${vid?"Görüntülü":"Sesli"} arama için ${ne} izni lazım. ${tekrar?"<b>Tekrar dene</b>'ye bas, ekranda çıkan soruda <b>İzin ver</b>'e dokun.":"Tekrar aradığında çıkan soruda <b>İzin ver</b>'e dokun."}</p>
+      ${tekrar?`<button class="btn wide" id="mhTekrar">Tekrar dene</button><button class="btn line wide" style="margin-top:8px" id="mhVaz">Vazgeç</button>`:`<button class="btn wide" onclick="closeSheet()">Tamam</button>`}`);
+    const t=$("#mhTekrar");if(t)t.onclick=()=>{closeSheet();setTimeout(tekrar,250)};
+    const v=$("#mhVaz");if(v)v.onclick=()=>{closeSheet();if(tekrar.vazgec)tekrar.vazgec()};
+    return;
+  }
   const ios=/iPhone|iPad|iPod/.test(navigator.userAgent),pwa=!!(navigator.standalone||matchMedia("(display-mode: standalone)").matches);
   const app=(typeof IS_CAP!=="undefined"&&IS_CAP)||/src=cap/.test(location.search)||!!window.Capacitor||(typeof IN_APP!=="undefined"&&IN_APP);
   let b,d;
@@ -125,7 +135,7 @@ async function startCallRemote(kind,c){
   const iptal=()=>CALL.gen!==gen; // arama bu sırada kapatıldıysa (bitir'e basıldı) devam etme
   const st=await KDB.getSettings(c.u);if(iptal())return;
   if(st[type==="video"?"callVideo":"callVoice"]===false){CALL.busy=false;toast(`${(U[c.u]||{}).n||"Bu kişi"} ${type==="video"?"görüntülü":"sesli"} aramaları kapatmış`);return}
-  try{CALL.local=await getMedia(type)}catch(e){CALL.busy=false;medyaHata(e,type);return}
+  try{CALL.local=await getMedia(type)}catch(e){CALL.busy=false;medyaHata(e,type,()=>startCallRemote(kind,c));return}
   if(iptal()){CALL.local&&CALL.local.getTracks().forEach(t=>t.stop());return}
   Object.assign(CALL,{gen,t0:CALL.t0,peer:c.u,type,role:"out",phase:"ring",chat:c,mute:false,camOff:false,facing:"user"});
   callDraw();ringStart(true);
@@ -161,7 +171,11 @@ function showIncoming(d){
 }
 async function acceptCall(){
   const k=CALL;if(!k.id)return;ringStop();
-  try{k.local=await getMedia(k.type)}catch(e){medyaHata(e,k.type);KDB.callUpdate(k.id,{status:"decline"}).catch(()=>{});callCleanup();return}
+  try{k.local=await getMedia(k.type)}catch(e){
+    const red=()=>{KDB.callUpdate(k.id,{status:"decline"}).catch(()=>{});callCleanup()};
+    // izin sorusu kapatıldıysa aramayı hemen reddetme: çalmaya devam ederken "Tekrar dene" ile yeniden sorulur
+    if(izinKapandi(e)&&k.id&&k.phase==="incoming"){const id=k.id,tk=()=>{if(CALL.id===id&&CALL.phase==="incoming")acceptCall();else toast("Arama sona erdi")};tk.vazgec=()=>{if(CALL.id===id&&CALL.phase==="incoming")red()};medyaHata(e,k.type,tk);return}
+    medyaHata(e,k.type);red();return}
   k.phase="connecting";callDraw();
   try{
     await turnBekle(k.peer);
