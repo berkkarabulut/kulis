@@ -583,11 +583,25 @@ exports.adminFmDinleyen = onCallK("adminFmDinleyen", { enforceAppCheck: false, m
   if (!me) throw new HttpsError("unauthenticated", "giris");
   if (!(await rolesOf(me)).admin) throw new HttpsError("permission-denied", "yetki");
   const { getDatabaseWithUrl } = require("firebase-admin/database");
-  const v = (await getDatabaseWithUrl(RTDB_URL).ref("fmDinle").get()).val() || {};
+  const rdb = getDatabaseWithUrl(RTDB_URL);
+  // yöneticinin istemciden fmDinle'yi canlı okuyabilmesi için okuma izni (kendini onarır; asıl liste fmYetkiYenile'de)
+  await rdb.ref("fmYetki/" + me).set(true).catch(() => {});
+  const v = (await rdb.ref("fmDinle").get()).val() || {};
   const sinir = Date.now() - 6 * 36e5; let kisi = 0, cihaz = 0;
   Object.values(v).forEach(o => { const n = Object.values(o || {}).filter(ts => typeof ts === "number" && ts > sinir).length; if (n) { kisi++; cihaz += n; } });
   return { kisi, cihaz, ts: Date.now() };
 });
+// Kulis FM: kimin dinlediğini sadece yöneticiler canlı görür (14 Aralık 2026).
+// RTDB kuralları Firestore'daki rolleri okuyamadığı için yönetici listesi fmYetki/{uid}=true olarak RTDB'ye kopyalanır.
+// Sahip (config/admins) ve yöneticiler (config/mods) girer; moderatörler girmez. Rol listesi değişince baştan yazılır.
+async function fmYetkiYenile() {
+  const [a, m] = await Promise.all([db.doc("config/admins").get(), db.doc("config/mods").get()]);
+  const uids = [...new Set([...((a.exists && a.data().uids) || []), ...((m.exists && m.data().uids) || [])])].filter(u => typeof u === "string" && u && !/[.#$\[\]\/]/.test(u));
+  const harita = {}; uids.forEach(u => { harita[u] = true; });
+  await require("firebase-admin/database").getDatabaseWithUrl(RTDB_URL).ref("fmYetki").set(Object.keys(harita).length ? harita : null);
+}
+exports.fmYetkiSahip = onDocumentWritten("config/admins", async () => { await fmYetkiYenile(); });
+exports.fmYetkiYonetici = onDocumentWritten("config/mods", async () => { await fmYetkiYenile(); });
 // ---------------- Kulis FM canlı sohbet (12 Aralık 2026) ----------------
 // Mesajlar RTDB fmSohbet/{id} = { u, n, c, t, ts }. Doğrulanmış üyeler sadece OKUR; yazmak, silmek ve susturmak bu fonksiyonlarla:
 // takma ad profilden gelir (kimse başkası adına yazamaz), yayın kapalıyken yazılamaz, 5 sn'de bir mesaj, yasaklı kelime listesi,

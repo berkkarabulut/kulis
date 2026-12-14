@@ -23,7 +23,6 @@ const NS="kulis-1647d-default-rtdb";
   k("Gelecek zaman yazılamıyor",await rt(C,`fmDinle/${C}/a`,"PUT",Date.now()+3600e3)!==200);
   k("Uzun cihaz kimliği reddediliyor",await rt(C,`fmDinle/${C}/${"x".repeat(30)}`,"PUT",simdi)!==200);
   k("Üye listeyi okuyamıyor",await rt(A,`fmDinle`,"GET")!==200);
-  k("Yönetici de istemciden okuyamıyor (sayıyı sunucu verir)",await rt(ADM,`fmDinle`,"GET")!==200);
   // eski (6 saati geçmiş) kayıt sayılmaz
   await admin.database().ref(`fmDinle/${C}/eski`).set(Date.now()-7*36e5);
   const cagir=async uid=>{const r=await fetch(`http://127.0.0.1:5001/${P}/europe-west1/adminFmDinleyen`,{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+await tok(uid)},body:JSON.stringify({data:{}})});return r.json()};
@@ -33,6 +32,23 @@ const NS="kulis-1647d-default-rtdb";
   k("Üye durunca kaydını silebiliyor",await rt(A,`fmDinle/${A}/cihaz1`,"DELETE")===200);
   await rt(A,`fmDinle/${A}/cihaz2`,"DELETE");
   const r2=await cagir(ADM); k("Durunca sayı düşüyor: 1 kişi",r2.result&&r2.result.kisi===1,JSON.stringify(r2));
+  // --- kim dinliyor (14 Aralık 2026): yönetici fmDinle'yi canlı okuyabilir, üye ve moderatör okuyamaz ---
+  const bekleDurum=async(uid,ist,ms=15000)=>{const son=Date.now()+ms;let d;while(Date.now()<son){d=await rt(uid,`fmDinle`,"GET");if(ist(d))return d;await new Promise(r=>setTimeout(r,500))}return d};
+  k("Yönetici (sayıyı bir kez sorduktan sonra) dinleyen listesini okuyabiliyor",(await bekleDurum(ADM,d=>d===200))===200);
+  k("Üye hâlâ dinleyen listesini okuyamıyor",await rt(B,`fmDinle`,"GET")!==200);
+  k("Üye yetki listesini okuyamıyor",await rt(A,`fmYetki`,"GET")!==200);
+  k("Üye kendine yetki yazamıyor",await rt(A,`fmYetki/${A}`,"PUT",true)!==200);
+  const MODR="modUid000000000000000000000m", YON="yonUid000000000000000000000y";
+  for(const u of [MODR,YON]) await admin.auth().createUser({uid:u,email:u.slice(0,6)+"@ornek.com",emailVerified:true}).catch(()=>{});
+  await db.doc("config/moderators").set({uids:[MODR]});
+  await db.doc("config/mods").set({uids:[YON]});
+  k("Yönetici (config/mods) rol yazılınca listeyi okuyabiliyor",(await bekleDurum(YON,d=>d===200))===200);
+  k("Moderatör listeyi okuyamıyor",await rt(MODR,`fmDinle`,"GET")!==200);
+  const liste=await (async()=>{const t=await tok(ADM);return (await fetch(`http://127.0.0.1:9000/fmDinle.json?ns=${NS}&auth=${t}`)).json()})();
+  k("Okunan listede kimin dinlediği var (uid)",liste&&typeof liste==="object"&&!!liste[B],JSON.stringify(liste));
+  await db.doc("config/mods").set({uids:[]});
+  k("Yöneticilikten çıkarılınca listeyi okuyamıyor",(await bekleDurum(YON,d=>d!==200))!==200);
+  k("Sahip yöneticilikten çıkan biri yüzünden yetkisini kaybetmiyor",await rt(ADM,`fmDinle`,"GET")===200);
   // eski ayarlar bozulmadı: config/genel'e fm yazma kuralı
   console.log(sorun.length?"SORUN: "+sorun.length:"HEPSİ TEMİZ"); process.exit(sorun.length?1:0);
 })().catch(e=>{console.error(e);process.exit(2)});

@@ -1,0 +1,10 @@
+/* Kulis FM: şu an kim dinliyor (sadece yöneticiler, canlı liste) */
+.fm-kim{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:8px 0 0;max-height:168px;overflow-y:auto;overscroll-behavior:contain;padding:2px}
+.fm-adm-dy+.fm-kim{justify-content:flex-start;margin:-4px 0 12px}
+.fm-kim-k{display:inline-flex;align-items:center;gap:6px;max-width:100%;min-height:32px;padding:3px 10px 3px 3px;border-radius:999px;background:var(--yuzey);border:1px solid var(--cizgi);color:var(--kagit);font:inherit;font-size:13px;line-height:1.2;cursor:pointer;text-align:left}
+.fm-kim-k:hover,.fm-kim-k:focus-visible{border-color:var(--nar)}
+.fm-kim-av{flex-shrink:0;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:12px;font-weight:700}
+.fm-kim-k b{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:140px}
+.fm-kim-k b em{font-style:normal;font-weight:400;color:var(--soluk)}
+.fm-kim-k small{color:var(--soluk);white-space:nowrap;font-variant-numeric:tabular-nums}
+.fm-kim-bos{color:var(--soluk);font-size:13px;padding:4px 0}

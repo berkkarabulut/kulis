@@ -487,6 +487,14 @@ const KDB = {
     } catch (e) {}
   },
   adminFmDinleyen() { return callFn("adminFmDinleyen", {}).then(r => r.data || { kisi: 0 }); },
+  // Yönetici: fmDinle'yi canlı dinle (kim dinliyor). cb({uid:{cihaz:ts}}) ya da izin yoksa cb(null). Döndürdüğü fonksiyon dinlemeyi bırakır.
+  adminFmKimDinle(cb) {
+    let off = null, dur = false;
+    rt().then(x => { if (dur) return; if (!x) { cb(null); return; } const { m, d } = x;
+      off = m.onValue(m.ref(d, "fmDinle"), s => cb(s.val() || {}), () => cb(null));
+    }).catch(() => cb(null));
+    return () => { dur = true; if (off) { try { off(); } catch (e) {} off = null; } };
+  },
   // Kulis FM canlı sohbet: son 50 mesajı canlı dinle (cb(liste)); yazma/silme/susturma sunucudan
   fmSohbetDinle(cb) {
     let off = null, dur = false;
