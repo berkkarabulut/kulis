@@ -595,6 +595,8 @@ exports.adminFmDinleyen = onCallK("adminFmDinleyen", { enforceAppCheck: false, m
 // RTDB kuralları Firestore'daki rolleri okuyamadığı için yönetici listesi fmYetki/{uid}=true olarak RTDB'ye kopyalanır.
 // Sahip (config/admins) ve yöneticiler (config/mods) girer; moderatörler girmez. Rol listesi değişince baştan yazılır.
 async function fmYetkiYenile() {
+  // veritabanı emülatörü olmayan testlerde canlı veritabanına gitmeye çalışmasın
+  if (process.env.FUNCTIONS_EMULATOR === "true" && !process.env.FIREBASE_DATABASE_EMULATOR_HOST) return;
   const [a, m] = await Promise.all([db.doc("config/admins").get(), db.doc("config/mods").get()]);
   const uids = [...new Set([...((a.exists && a.data().uids) || []), ...((m.exists && m.data().uids) || [])])].filter(u => typeof u === "string" && u && !/[.#$\[\]\/]/.test(u));
   const harita = {}; uids.forEach(u => { harita[u] = true; });
