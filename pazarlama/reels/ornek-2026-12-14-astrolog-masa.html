@@ -1,0 +1,106 @@
+<!doctype html><html lang="tr"><head><meta charset="utf-8"><style>
+@font-face{font-family:"CTB";src:url("file:///usr/share/fonts/truetype/google-fonts/ofl/crimsontext/CrimsonText-SemiBoldItalic.ttf")}
+@font-face{font-family:"DMS";src:url("file:///usr/share/fonts/truetype/google-fonts/ofl/dmsans/DMSans[opsz,wght].ttf")}
+@font-face{font-family:"ZOD";src:url("file:///usr/share/fonts/truetype/dejavu/DejaVuSans.ttf")}
+html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:#0B0814}
+#s{position:relative;width:1080px;height:1920px;overflow:hidden;font-family:"DMS",sans-serif;color:#F1E9FF;
+ background:radial-gradient(900px 900px at 50% 58%,rgba(255,138,101,.16),transparent 70%),radial-gradient(1000px 800px at 50% 0%,rgba(124,90,190,.22),transparent 70%),linear-gradient(180deg,#130A1F,#0B0814 55%,#090612)}
+canvas{position:absolute;inset:0}
+.k{position:absolute;left:110px;right:110px;text-align:center;opacity:0;will-change:transform,opacity}
+.ust{font-size:42px;font-weight:600;letter-spacing:.06em;color:#FFB49C}
+.bas{font-family:"CTB",serif;font-size:128px;line-height:1.0}
+.alt{font-size:40px;color:#E6D9F5;line-height:1.35}
+.saat{font-family:"DMS";font-weight:700;font-size:200px;letter-spacing:.02em;color:#FFF4EE;font-variant-numeric:tabular-nums;position:relative;height:220px}
+.saat span{position:absolute;left:0;right:0;top:0}
+.not{font-size:28px;color:#B9A8D2}
+#btn{position:absolute;left:540px;top:1000px;transform:translate(-50%,-50%);opacity:0;padding:46px 84px;border-radius:999px;font-size:64px;font-weight:700;color:#1B0F0A;white-space:nowrap;
+ background:linear-gradient(135deg,#FFB49C,#FF8A65);box-shadow:0 0 0 3px rgba(255,255,255,.25) inset,0 30px 80px rgba(255,138,101,.45);display:flex;align-items:center;gap:22px}
+#btn i{font-style:normal;font-family:"ZOD";font-size:60px}
+.q{position:absolute;left:0;top:0;width:400px;box-sizing:border-box;padding:22px 26px;border-radius:28px;background:rgba(28,18,44,.94);border:1.5px solid rgba(241,233,255,.18);box-shadow:0 18px 40px rgba(0,0,0,.45);opacity:0;will-change:transform,opacity}
+.q small{display:flex;align-items:center;gap:10px;font-size:24px;font-weight:700;color:#FF9B7B;margin-bottom:8px}
+.q small i{font-style:normal;font-family:"ZOD";font-size:28px;color:#E9DDFF;font-weight:400}
+.q b{display:block;font-size:31px;line-height:1.3;font-weight:500;color:#F6F0FF}
+#odak{position:absolute;left:180px;right:220px;top:560px;opacity:0;padding:34px 38px;border-radius:36px;background:rgba(28,18,44,.97);border:2px solid rgba(255,138,101,.5);box-shadow:0 30px 70px rgba(0,0,0,.55)}
+#odak small{display:block;font-size:30px;font-weight:700;color:#FF9B7B}
+#odak b{display:block;font-family:"CTB";font-size:64px;line-height:1.1;margin-top:10px}
+#cvp{position:absolute;left:180px;right:220px;top:900px;opacity:0;padding:32px 38px;border-radius:36px;background:rgba(232,194,122,.12);border:2px solid rgba(232,194,122,.45)}
+#cvp small{display:block;font-size:30px;font-weight:700;color:#F3D9A8}
+#cvp p{margin:12px 0 0;font-size:36px;line-height:1.42;color:#FFF7EC;min-height:200px}
+.ornek{position:absolute;left:0;right:0;top:1460px;text-align:center;font-size:26px;color:#A898C2;opacity:0}
+.hap{display:inline-block;padding:18px 40px;border-radius:99px;border:2px solid rgba(255,138,101,.8);color:#FFB49C;font-size:44px;font-weight:700;background:rgba(255,138,101,.08)}
+.cip{display:inline-block;margin:6px;padding:12px 24px;border-radius:99px;background:rgba(255,255,255,.07);border:1.5px solid rgba(241,233,255,.25);font-size:32px;color:#EDE3FA}
+#logo{width:170px;height:170px;border-radius:42px;overflow:hidden;margin:0 auto;box-shadow:0 0 0 1px rgba(244,238,230,.1),0 18px 40px rgba(0,0,0,.5)}#logo img{width:100%;height:100%;display:block}
+#perde{position:absolute;left:0;right:0;top:0;height:1920px;background:linear-gradient(180deg,rgba(11,8,20,.0),rgba(11,8,20,0));pointer-events:none}
+</style></head><body><span style="font-family:ZOD;position:absolute;opacity:0">♈︎</span><div id="s"><canvas id="c" width="1080" height="1920"></canvas>
+<div id="kartlar"></div>
+<!-- 1 saat -->
+<div class="k" id="a0" style="top:380px"><div class="ust">HER SABAH</div></div>
+<div class="k" id="a1" style="top:470px"><div class="saat"><span id="s1">09:59</span><span id="s2">10:00</span></div></div>
+<div class="k" id="a2" style="top:760px"><div class="bas">Astrolog<br>masası açıldı.</div></div>
+<!-- 2-3 yağmur -->
+<div id="btn"><i>☾</i>Astroloğa sor</div>
+<div class="k" id="b1" style="top:360px"><div class="bas" style="font-size:112px">Sorular<br>yağıyor</div></div>
+<div class="k" id="b2" style="top:360px"><div style="display:inline-block;padding:30px 44px;border-radius:40px;background:rgba(11,8,20,.93)"><div class="bas" style="font-size:100px">Herkesin aklında<br>bir soru var</div><div class="alt" style="margin-top:14px">Aşk, iş, tarot, 2027…</div></div></div>
+<div class="ornek" id="o1">Örnek sorular</div>
+<!-- 4 odak -->
+<div id="odak"><small>Aşk · Yay</small><b>Ona yazsam mı,<br>yazmasam mı?</b></div>
+<div id="cvp"><small>☾ Kulis Astroloğu</small><p id="cvpT"></p></div>
+<!-- 5 -->
+<div class="k" id="d1" style="top:560px"><div class="bas" style="font-size:140px">Sence<br>tutacak mı?</div></div>
+<div class="k" id="d2" style="top:900px"><div class="bas" style="font-size:120px;color:#FFB49C">Sor, gör.</div></div>
+<!-- kapanış -->
+<div class="k" id="g1" style="top:380px"><div id="logo"><img src="logo.svg"></div></div>
+<div class="k" id="g2" style="top:600px"><div class="bas" style="font-size:104px">Kulis Astroloğu'na<br>sor</div></div>
+<div class="k" id="g3" style="top:850px"><span class="cip">Üyelere ücretsiz</span><span class="cip">Her gün 1 soru</span><span class="cip">Cevabı sadece sen görürsün</span></div>
+<div class="k" id="g4" style="top:1060px"><span class="hap">kulistr.com/astrolog</span></div>
+<div class="k" id="g5" style="top:1190px"><div class="bas" style="font-size:84px;color:#FFD9C9">Herkesin bir<br>kulisi var.</div></div>
+<div class="k" id="g6" style="top:1440px"><div class="not">Yorumlar eğlence amaçlıdır.</div></div>
+</div>
+<script>
+const $=id=>document.getElementById(id),cl=(x,a,b)=>Math.max(a,Math.min(b,x));
+const ease=x=>{x=cl(x,0,1);return x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2};
+const eo=x=>{x=cl(x,0,1);return 1-Math.pow(1-x,3)};
+function g(el,t,a,b,d=.55,dy=36){if(t<a-.01||t>b+.01){el.style.opacity=0;return}const i=ease((t-a)/d),o=1-ease((t-(b-d))/d),v=Math.min(i,o);el.style.opacity=v;el.style.transform=`translateY(${(1-i)*dy}px)`}
+let r=5;const rnd=()=>{r=(r*16807)%2147483647;return r/2147483647};
+const GL={koc:"♈",boga:"♉",ikizler:"♊",yengec:"♋",aslan:"♌",basak:"♍",terazi:"♎",akrep:"♏",yay:"♐",oglak:"♑",kova:"♒",balik:"♓"};
+const BZ=Object.keys(GL),BA={koc:"Koç",boga:"Boğa",ikizler:"İkizler",yengec:"Yengeç",aslan:"Aslan",basak:"Başak",terazi:"Terazi",akrep:"Akrep",yay:"Yay",oglak:"Oğlak",kova:"Kova",balik:"Balık"};
+const Q=[["Aşk","Eski sevgilim geri döner mi?"],["İş ve para","Bu ay zam alır mıyım?"],["Tarot","Kartlarım bu hafta ne diyor?"],["Genel","Taşınmak için doğru zaman mı?"],["Aşk","Yeni biriyle tanıştım, devam etmeli miyim?"],["İş ve para","İşimi değiştirsem mi?"],["Genel","2027 bana ne getirecek?"],["Aşk","Neden hep aynı insanlara çekiliyorum?"],["Tarot","Kalbimdeki soruya evet mi, hayır mı?"],["Genel","İçimdeki bu huzursuzluk ne?"],["İş ve para","Sınavım iyi geçecek mi?"],["Aşk","Bana hâlâ yazıyor, ne istiyor?"],["Genel","Bu hafta şansım açık mı?"],["Aşk","İlk adımı ben mi atmalıyım?"],["İş ve para","Kendi işimi kurmalı mıyım?"],["Tarot","Önümdeki ay nasıl geçecek?"]];
+const kc=$("kartlar"),K=[];
+for(let i=0;i<30;i++){const q=Q[i%Q.length],z=BZ[(i*5)%12];const d=document.createElement("div");d.className="q";d.innerHTML=`<small>${q[0]} <i>${GL[z]}︎</i> ${BA[z]}</small><b>${q[1]}</b>`;kc.appendChild(d);
+  K.push({el:d,a:6.15+i*.19,ang:i*2.39996+rnd()*.4,dist:300+rnd()*140,rot:(rnd()-.5)*14,col:i%3,ofs:rnd()})}
+// yıldızlar ve dokunuş halkaları
+const cv=$("c"),cx=cv.getContext("2d");const ST=[];for(let i=0;i<160;i++)ST.push({x:rnd()*1080,y:rnd()*1920,s:.6+rnd()*2.2,w:rnd()*6.28,h:.6+rnd()*1.6});
+const DK=[];for(let i=0;i<24;i++)DK.push({t:5.4+i*.27,x:(rnd()-.5)*340,y:(rnd()-.5)*90});
+function arka(t){cx.clearRect(0,0,1080,1920);for(const f of ST){cx.globalAlpha=.25+.55*(.5+.5*Math.sin(t*f.h+f.w));cx.fillStyle="#fff";cx.beginPath();cx.arc(f.x,f.y,f.s,0,6.283);cx.fill()}cx.globalAlpha=1;
+  const sp=cx.createRadialGradient(540,-200,40,540,700,1100);sp.addColorStop(0,"rgba(255,220,200,.10)");sp.addColorStop(1,"rgba(0,0,0,0)");cx.fillStyle=sp;cx.beginPath();cx.moveTo(380,-50);cx.lineTo(700,-50);cx.lineTo(1000,1600);cx.lineTo(80,1600);cx.closePath();cx.fill();
+  for(const s of [-1,1]){const x0=s<0?0:1080;const gr=cx.createLinearGradient(x0,0,x0-s*120,0);gr.addColorStop(0,"rgba(120,22,40,.85)");gr.addColorStop(1,"rgba(120,22,40,0)");cx.fillStyle=gr;cx.fillRect(s<0?0:960,0,120,1920)}
+  // dokunuş halkaları (butona basılıyor)
+  if(t>5.2&&t<12.4)for(const d of DK){const p=(t-d.t)/1.1;if(p<0||p>1)continue;cx.strokeStyle=`rgba(255,200,180,${.55*(1-p)})`;cx.lineWidth=3;cx.beginPath();cx.arc(540+d.x,1000+d.y,30+170*eo(p),0,6.283);cx.stroke()}
+}
+const CVP="Yay burcusun, yükselenin İkizler. İçinden geçeni uzun uzun düşünme; kısa ve sıcak bir mesaj yeter. Cuma akşamı Ay senin burcunda, cesaretin yerinde.";
+window.frame=function(t){arka(t);
+  // 1 saat
+  g($("a0"),t,.2,6.0,.6,20);g($("a1"),t,.3,6.0,.7,30);
+  const f=ease((t-2.6)/.7);$("s1").style.opacity=1-f;$("s1").style.transform=`translateY(${-60*f}px)`;$("s2").style.opacity=f;$("s2").style.transform=`translateY(${60*(1-f)}px)`;$("s2").style.color=`rgb(255,${244-80*f},${238-120*f})`;
+  g($("a2"),t,3.2,6.0,.8,40);
+  // buton: 5.3'te gelir, vuruşta hafif nefes alır, 12'de kalkar
+  {const i=ease((t-5.3)/.7),o=1-ease((t-11.6)/.6),v=t<5.3||t>12.3?0:Math.min(i,o);const ph=((t-6)%.5)/.5,nef=t>=6?.035*Math.exp(-ph*5):0;
+   $("btn").style.opacity=v;$("btn").style.transform=`translate(-50%,-50%) scale(${(.94+.06*i)*(1+nef)})`;$("btn").style.boxShadow=`0 0 0 3px rgba(255,255,255,.25) inset,0 30px ${80+60*nef*20}px rgba(255,138,101,${.45+.4*Math.min(1,nef*20)})`}
+  g($("b1"),t,6.0,12.0,.6,30);g($("b2"),t,12.3,18.0,.6,30);
+  $("o1").style.opacity=(t>6.3&&t<17.8)?Math.min(ease((t-6.3)/.6),1-ease((t-17.2)/.6))*.9:0;
+  // kartlar: 6-12 butondan dışarı taşıyor; 12-18 ekranı dolduran üç sütun akış; 18'de dağılır
+  for(let i=0;i<K.length;i++){const k=K[i],el=k.el;let x,y,o=0,s=1,rr=k.rot;
+    if(t>=k.a&&t<12.2){const p=eo((t-k.a)/1.4);x=540+Math.cos(k.ang)*k.dist*p-200;y=1000+Math.sin(k.ang)*k.dist*p*.75-60;o=Math.min(1,(t-k.a)/.35);s=.55+.45*p;
+      // geç gelenler hafifçe alta kayar, üst üste binme azalır
+    } else if(t>=12.2&&t<18.4){const col=k.col,sp=[46,60,52][col],x0=[70,340,610][col];const base=(i/3|0)*300+k.ofs*80;y=1920-((base+(t-12.2)*sp*3.2+col*120)%2300)+100;x=x0;o=Math.min(1,ease((t-12.2)/.6))*(1-ease((t-17.8)/.6))*.8;rr=0;s=1}
+    if(o<=0||x===undefined){el.style.opacity=0;continue}
+    el.style.opacity=o;el.style.transform=`translate(${x}px,${y}px) rotate(${rr}deg) scale(${s})`}
+  // 4 odak + cevap yazılıyor
+  {const i=ease((t-18.2)/.7),o=1-ease((t-23.0)/.5),v=t<18.2||t>23.5?0:Math.min(i,o);$("odak").style.opacity=v;$("odak").style.transform=`translateY(${(1-i)*40}px)`;
+   const j=ease((t-19.2)/.6),vc=t<19.2||t>23.5?0:Math.min(j,o);$("cvp").style.opacity=vc;$("cvp").style.transform=`translateY(${(1-j)*30}px)`;
+   const n=Math.floor(cl((t-19.6)/2.6,0,1)*CVP.length);$("cvpT").textContent=CVP.slice(0,n)+(n<CVP.length&&t>19.6?"▍":"")}
+  g($("d1"),t,23.6,28.0,.6,30);g($("d2"),t,25.2,28.0,.7,30);
+  g($("g1"),t,28.0,60,.8,30);g($("g2"),t,28.4,60,.8,30);g($("g3"),t,29.6,60,.8,20);g($("g4"),t,30.8,60,.8,20);g($("g6"),t,31.8,60,.8,10);g($("g5"),t,36.2,60,.9,20);
+};
+frame(0);
+</script></body></html>
