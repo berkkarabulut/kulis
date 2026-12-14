@@ -6,7 +6,7 @@ admin.initializeApp({projectId:"kulis-1647d"}); const db=admin.firestore();
 const P="kulis-1647d"; const sorun=[]; const k=(ad,ok,not="")=>{console.log((ok?"✅ ":"❌ ")+ad+(not&&!ok?" — "+not:""));if(!ok)sorun.push(ad)};
 const ozet=s=>crypto.createHash("sha256").update(String(s)).digest("hex");
 const fn=async(ad,data)=>{const r=await fetch(`http://127.0.0.1:5001/${P}/europe-west1/${ad}`,{method:"POST",headers:{"Content-Type":"application/json","X-Forwarded-For":"10.0.0."+Math.floor(Math.random()*250)},body:JSON.stringify({data:data||{}})});return r.json()};
-const tokenUid=async t=>{const r=await fetch(`http://127.0.0.1:9099/identitytoolkit.googleapis.com/v1/accounts:signInWithCustomToken?key=x`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({token:t,returnSecureToken:true})});const j=await r.json();return j.localId||null};
+const tokenUid=async t=>{const r=await fetch(`http://127.0.0.1:9099/identitytoolkit.googleapis.com/v1/accounts:signInWithCustomToken?key=x`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({token:t,returnSecureToken:true})});const j=await r.json();if(!j.idToken)return null;return JSON.parse(Buffer.from(j.idToken.split(".")[1],"base64url").toString()).user_id||null};
 const g=async p=>(await db.doc(p).get());
 const hata=r=>r&&r.error?String(r.error.message||r.error.status):"";
 (async()=>{
@@ -14,7 +14,7 @@ const hata=r=>r&&r.error?String(r.error.message||r.error.status):"";
   const NORMAL="normal@ornek.com", N="normalUid0000000000000000000";
   await admin.auth().createUser({uid:U,email:EM,emailVerified:true});
   await admin.auth().createUser({uid:N,email:NORMAL,emailVerified:true});
-  await db.doc(`users/${U}`).set({n:"inceleme",g:"Erkek"}); await db.doc(`users/${N}`).set({n:"normaluye",g:"Kadın"});
+  await db.doc(`users/${U}`).set({n:"inceleme",g:"Erkek"}); await db.doc("nicks/inceleme").set({uid:U}); await db.doc(`users/${N}`).set({n:"normaluye",g:"Kadın"});
   const ayar=x=>db.doc("incelemeGiris/ayar").set({acik:true,email:EM,h:ozet(TUZ+":"+KOD),tuz:TUZ,bitis:Date.now()+864e5,yanlis:0,...(x||{})});
   const sonKodSil=()=>db.doc("_test/sonKod").delete();
 
