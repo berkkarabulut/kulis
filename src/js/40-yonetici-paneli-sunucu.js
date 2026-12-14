@@ -21,11 +21,17 @@ if(REMOTE){
   // Eşleş havuzu: karşı cinsin gerçek itirafları
   // anonim itiraflar da gelir (yazarın cinsiyeti karşı cinsse); beğeni yazara anonim kalarak iletilir, eşleşme olmaz
   // kaydırılanlar hesaba bağlı tutulur: başka cihazda kaydırılan itiraf da 1 hafta gelmez
-  const ve0=vEsles;vEsles=function(){if(KDB.uid&&R.haftaUid!==KDB.uid){R.haftaUid=KDB.uid;R.hafta=new Set();
+  // eşleştiğin/sohbetin olan kişilerin anonim itirafları: sunucudan numaraları alınır, Eşleş'te çıkmaz (eşleşince yenilenir)
+  R.anonTanUid=null;R.anonTanTaze=0;
+  const anonTanYenile=()=>{if(!KDB.uid||!KDB.anonTanidik)return;const u=KDB.uid;R.anonTanUid=u;R.anonTanTaze=Date.now();
+    KDB.anonTanidik().then(s=>{if(KDB.uid!==u)return;R.anonTan=s;if(document.querySelector("#deck")&&!sw.busy&&!document.querySelector(".swc.drag"))vEsles()}).catch(e=>{R.anonTanUid=null;console.warn("anonTanidik",e&&e.code)})};
+  window.anonTanYenile=anonTanYenile;
+  const ve0=vEsles;vEsles=function(){if(KDB.uid&&(R.anonTanUid!==KDB.uid||Date.now()-R.anonTanTaze>10*60e3))anonTanYenile();
+    if(KDB.uid&&R.haftaUid!==KDB.uid){R.haftaUid=KDB.uid;R.hafta=new Set();
       KDB.kaydirdiklarim().then(s=>{if(R.haftaUid!==KDB.uid)return;R.hafta=s;if(document.querySelector("#deck")&&!sw.busy&&!document.querySelector(".swc.drag"))vEsles()}).catch(e=>console.warn("kaydirdiklarim",e&&e.code))}
     return ve0.apply(this,arguments)};
   swipePool=function(){const tg=swTarget();const tanidik=new Set([...sw.matched,...(state.chats||[]).map(c=>c.u)]);// eşleştiğin ya da zaten sohbetin olan kişinin kartı bir daha çıkmaz
-  return (R.mapped||[]).filter(p=>p.u!=="me"&&(p.anon||!tanidik.has(p.uid)&&!eslesBekle(p.uid))&&!sw.done.has(p.id)&&!(R.hafta&&R.hafta.has(p.id))&&!state.hidden.has("p:"+p.id)&&(p.anon?p.ag===tg:(U[p.uid]&&U[p.uid].g===tg&&!state.hidden.has("u:"+p.uid)))).map(p=>p.anon?{id:p.id,u:"anon",anon:true,cat:p.cat,t:p.t}:{id:p.id,u:p.uid,cat:p.cat,t:p.t})};
+  return (R.mapped||[]).filter(p=>p.u!=="me"&&(p.anon?!(R.anonTan&&R.anonTan.has(p.id)):!tanidik.has(p.uid)&&!eslesBekle(p.uid))&&!sw.done.has(p.id)&&!(R.hafta&&R.hafta.has(p.id))&&!state.hidden.has("p:"+p.id)&&(p.anon?p.ag===tg:(U[p.uid]&&U[p.uid].g===tg&&!state.hidden.has("u:"+p.uid)))).map(p=>p.anon?{id:p.id,u:"anon",anon:true,cat:p.cat,t:p.t}:{id:p.id,u:p.uid,cat:p.cat,t:p.t})};
   // yorumlar canlı
   const showPost0=showPost;
   showPost=function(id){

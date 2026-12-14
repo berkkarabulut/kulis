@@ -938,9 +938,8 @@ const KDB = {
       const ex = await getDoc(ref).catch(() => null);
       // ikimizin beğenisi de zaten vardı ama sohbet yok: bu eşleşmenin sohbeti silinmiş, yeniden açılmaz (sunucu da kapatır)
       if ((!ex || !ex.exists()) && benim && benim.exists()) { callFn("bitenEslesmeler", {}).catch(() => {}); return null; }
-      if (!ex || !ex.exists()) {
-        await setDoc(ref, { members: [KDB.uid, toUid].sort(), reqBy: KDB.uid, status: "open", match: true, from: null, last: null, lastBy: KDB.uid, lastAt: serverTimestamp() });
-      }
+      if (ex && ex.exists()) return null; // zaten eşleşmiş/sohbetiniz var: ikinci "eşleştiniz" olmaz
+      await setDoc(ref, { members: [KDB.uid, toUid].sort(), reqBy: KDB.uid, status: "open", match: true, from: null, last: null, lastBy: KDB.uid, lastAt: serverTimestamp() });
       return cid;
     }
     return null;
@@ -950,6 +949,7 @@ const KDB = {
     unsubs.likesIn = onSnapshot(query(collection(db, "likes"), where("to", "==", KDB.uid)), s => cb(s.docs.map(d => d.data())), e => console.warn("likesIn", e));
   },
   bitenEslesmeler() { return callFn("bitenEslesmeler", {}).then(r => r.data); },
+  anonTanidik() { return callFn("anonTanidik", {}).then(r => new Set((r.data && r.data.pids) || [])); },
   anonBegenTara() { return callFn("anonBegenTara", {}).then(r => r.data); },
   listenAnonBegenen(cb) {
     stop("anonBeg");

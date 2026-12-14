@@ -47,7 +47,7 @@ async function showBegenenler(){
       const k=b.dataset.bgy;b.disabled=true;b.textContent="…";track("begenen_geri");
       if(!REMOTE){sw.matched.add(k);closeSheet();showMatch({u:k,t:null},true);return}
       try{const cid=await KDB.like(k,null);
-        if(cid){sw.matched.add(k);KDB.notify(k,"match","ile eşleştin",{chat:R.uid,kesfet:1});closeSheet();showMatch({u:k,t:null},true)}
+        if(cid){if(typeof anonTanYenile==="function")anonTanYenile();sw.matched.add(k);KDB.notify(k,"match","ile eşleştin",{chat:R.uid,kesfet:1});closeSheet();showMatch({u:k,t:null},true)}
         else{b.disabled=false;b.textContent="Geri beğen";toast("Olmadı, birazdan tekrar dene")}}
       catch(e){b.disabled=false;b.textContent="Geri beğen";toast("Gönderilemedi: "+(e.code||e.message))}});
   };

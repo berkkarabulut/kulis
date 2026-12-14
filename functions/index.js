@@ -500,6 +500,9 @@ exports.anonBegen = onCallK("anonBegen", { enforceAppCheck: false, maxInstances:
   const sahip = o.exists ? o.data().uid : null;
   if (!sahip || sahip === a.uid) return { ok: true };
   if (await eslesBekliyor(sahip, a.uid)) return { ok: true }; // yakın zamanda biten eşleşme: beğeni kaydedilmez
+  // zaten eşleşmiş ya da sohbeti olan ikili: başka itirafını beğenmesi yeni bildirim/eşleşme doğurmaz
+  const cid0 = sahip < a.uid ? sahip + "_" + a.uid : a.uid + "_" + sahip;
+  if ((await db.doc(`chats/${cid0}`).get()).exists) return { ok: true, tanidik: true };
   const ref = db.doc(`anonBegeni/${pid}_${a.uid}`);
   const ilk = await db.runTransaction(async tx => { const d = await tx.get(ref); if (d.exists) return false; tx.set(ref, { ts: FV.serverTimestamp() }); return true; });
   if (!ilk) return { ok: true };
@@ -519,6 +522,19 @@ exports.anonBegen = onCallK("anonBegen", { enforceAppCheck: false, maxInstances:
   // "Seni beğenenler" listesinde görünsün diye: sadece itiraf sahibinin okuyabildiği yere yazılır
   await db.doc(`users/${sahip}/anonBegenen/${a.uid}`).set({ from: a.uid, pid, ts: FV.serverTimestamp() });
   return { ok: true };
+});
+// Eşleştiğin ya da sohbetin olan kişilerin anonim itiraflarının numaraları: Eşleş'te bu kartlar hiç çıkmaz (yazarın kim olduğu dönmez, sadece itiraf numarası)
+exports.anonTanidik = onCallK("anonTanidik", { enforceAppCheck: false, maxInstances: 5 }, async (req) => {
+  const a = req.auth;
+  if (!a || !a.token.email_verified) throw new HttpsError("unauthenticated", "giris");
+  const ch = await db.collection("chats").where("members", "array-contains", a.uid).limit(300).get();
+  const es = [...new Set(ch.docs.map(d => (d.get("members") || []).find(x => x !== a.uid)).filter(Boolean))];
+  const pids = [];
+  for (let i = 0; i < es.length; i += 30) {
+    const q = await db.collection("anonOwners").where("uid", "in", es.slice(i, i + 30)).limit(500).get();
+    q.docs.forEach(d => pids.push(d.id));
+  }
+  return { pids };
 });
 // Eski anonim beğenileri "Seni beğenenler"e taşır; sahip o kişiyi zaten beğenmişse eşleşmeyi açar (uygulama açılışında, günde bir)
 exports.anonBegenTara = onCallK("anonBegenTara", { enforceAppCheck: false, maxInstances: 3 }, async (req) => {
@@ -849,12 +865,29 @@ exports.mailPanel = onCallK("mailPanel", { enforceAppCheck: false, maxInstances:
   };
 });
 
+// Aynı kişiden aynı türde bildirim kısa süre içinde ikinci kez gelirse (ör. eşleşmiş kişi başka itirafını beğenince) yenisi silinir, telefona gitmez.
+// Aynı anda iki kayıt düşerse önce yazılan kalır.
+const TEKRAR_SURE = { match: 30 * 864e5, like: 6 * 3600e3, super: 6 * 3600e3 };
+async function tekrarBildirim(uid, nid, n, ct) {
+  const sure = TEKRAR_SURE[n.type];
+  if (!sure || !n.from) return false;
+  const benimMs = ct ? ct.toMillis() : Date.now();
+  const q = await db.collection(`users/${uid}/notifs`).where("from", "==", n.from).limit(100).get().catch(() => null);
+  if (!q) return false;
+  return q.docs.some(d => {
+    if (d.id === nid || d.get("type") !== n.type) return false;
+    const ms = d.createTime.toMillis();
+    if (benimMs - ms > sure) return false;
+    return ms < benimMs || (ms === benimMs && d.id < nid);
+  });
+}
 // ---------------- Telefona bildirim ----------------
 exports.bildirimTelefona = onDocumentCreated("users/{uid}/notifs/{nid}", async (event) => {
   const n = event.data && event.data.data();
   if (!n) return;
   if (n.srv) return;                           // mesaj bildirimlerini mesajBildirimi kendisi gönderiyor
   const uid = event.params.uid;
+  if (await tekrarBildirim(uid, event.params.nid, n, event.data.createTime)) { await event.data.ref.delete().catch(() => {}); return; }
   const st = await settingsOf(uid);
   if (st.n && st.n[TUR_AYAR[n.type] || n.type] === false) return; // bu türü kapatmış
   await mailYedek(uid, n, st);                 // telefonu olmayana / uzun süredir girmeyene kısa mail (sessiz saatten bağımsız: mail sessiz gelir)
