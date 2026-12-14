@@ -1,0 +1,106 @@
+<!doctype html><html lang="tr"><head><meta charset="utf-8"><style>
+@font-face{font-family:"CTB";src:url("file:///usr/share/fonts/truetype/google-fonts/ofl/crimsontext/CrimsonText-SemiBoldItalic.ttf")}
+@font-face{font-family:"DMS";src:url("file:///usr/share/fonts/truetype/google-fonts/ofl/dmsans/DMSans[opsz,wght].ttf")}
+@font-face{font-family:"ZOD";src:url("file:///usr/share/fonts/truetype/dejavu/DejaVuSans.ttf")}
+html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:#0B0814}
+#s{position:relative;width:1080px;height:1920px;overflow:hidden;font-family:"DMS",sans-serif;color:#F1E9FF;
+ background:radial-gradient(900px 900px at 50% 62%,rgba(124,90,190,.22),transparent 70%),radial-gradient(1100px 700px at 50% -10%,rgba(255,138,101,.18),transparent 70%),linear-gradient(180deg,#120A1E,#0B0814 55%,#090612)}
+canvas{position:absolute;inset:0}
+.k{position:absolute;left:110px;right:110px;text-align:center;opacity:0;will-change:transform,opacity}
+.ust{font-size:44px;font-weight:600;letter-spacing:.06em;color:#FFB49C}
+.bas{font-family:"CTB",serif;font-size:132px;line-height:1.0}
+.alt{font-size:40px;color:#E6D9F5;line-height:1.35}
+.ip{display:inline-block;padding:10px 26px;border-radius:99px;border:2px solid rgba(255,138,101,.6);color:#FFB49C;font-size:34px;font-weight:700;letter-spacing:.04em}
+.ipu{font-family:"CTB",serif;font-size:78px;line-height:1.08;margin-top:22px}
+.sor{font-size:36px;color:#CBB9E3;margin-top:22px}
+.cap{font-family:"CTB",serif;font-size:104px;line-height:1.02}
+.capa{font-size:38px;color:#D9CBEA;margin-top:14px;line-height:1.3}
+.lens{position:absolute;left:220px;width:640px;border-radius:44px;overflow:hidden;background:#05040A;box-shadow:0 0 0 3px rgba(255,138,101,.35),0 40px 90px rgba(0,0,0,.6);opacity:0;will-change:transform,opacity}
+.lens img{position:absolute;left:0;top:0;transform-origin:0 0}
+.hap{display:inline-block;padding:18px 40px;border-radius:99px;border:2px solid rgba(255,138,101,.8);color:#FFB49C;font-size:44px;font-weight:700;background:rgba(255,138,101,.08)}
+.cip{display:inline-block;margin:0 8px;padding:12px 24px;border-radius:99px;background:rgba(255,255,255,.07);border:1.5px solid rgba(241,233,255,.25);font-size:32px;color:#EDE3FA}
+#logo{width:170px;height:170px;border-radius:42px;overflow:hidden;margin:0 auto;box-shadow:0 0 0 1px rgba(244,238,230,.1),0 18px 40px rgba(0,0,0,.5)}#logo img{width:100%;height:100%;display:block}
+</style></head><body><span style="font-family:ZOD;position:absolute;opacity:0">♈︎</span><span style="font-family:CTB;position:absolute;opacity:0">?</span><div id="s"><canvas id="c" width="1080" height="1920"></canvas>
+<!-- 1 kanca -->
+<div class="k" id="a1" style="top:350px"><div class="ust">BİL BAKALIM</div></div>
+<div class="k" id="a2" style="top:430px"><div class="bas">Hangi burç<br>bu?</div></div>
+<div class="k" id="a3" style="top:735px"><div class="alt">Üç ipucu, üç burç. Bildiğini yorumlara yaz.</div></div>
+<!-- turlar -->
+<div class="k" id="t1" style="top:350px"><span class="ip">1. İPUCU</span><div class="ipu">Mesajını görür.<br>Üç saat sonra<br>“şimdi gördüm” yazar.</div></div>
+<div class="k" id="t2" style="top:350px"><span class="ip">2. İPUCU</span><div class="ipu">Tatil planı yapar.<br>Sonra o planın<br>yedek planını yapar.</div></div>
+<div class="k" id="t3" style="top:350px"><span class="ip">3. İPUCU</span><div class="ipu">Kırıldığını<br>hiç söylemez.<br>Ama asla unutmaz.</div></div>
+<!-- CTA -->
+<div class="k" id="c1" style="top:350px"><div class="cap">Peki senin<br>burcun ne diyor?</div><div class="capa">Kulis Astroloğu'na sor, sana özel yorumlasın</div></div>
+<div class="lens" id="c2" style="top:760px;height:740px"><img src="s_astro_soru.jpg"></div>
+<div class="lens" id="c3" style="top:760px;height:740px"><img src="s_astro_cevap.jpg"></div>
+<!-- kapanış -->
+<div class="k" id="g1" style="top:400px"><div id="logo"><img src="logo.svg"></div></div>
+<div class="k" id="g2" style="top:625px"><div class="bas" style="font-size:104px">Kulis Astroloğu'na<br>sor</div></div>
+<div class="k" id="g3" style="top:870px"><div class="alt">Burcuna ve doğum haritana bakıp<br>sana özel yorum yazıyoruz</div></div>
+<div class="k" id="g4" style="top:1015px"><span class="cip">Üyelere ücretsiz</span><span class="cip">Cevabı sadece sen görürsün</span></div>
+<div class="k" id="g5" style="top:1125px"><span class="hap">kulistr.com/astrolog</span></div>
+<div class="k" id="g6" style="top:1290px"><div class="bas" style="font-size:80px;color:#FFD9C9">Herkesin bir kulisi var.</div></div>
+</div>
+<script>
+const $=id=>document.getElementById(id),cl=(x,a,b)=>Math.max(a,Math.min(b,x));
+const ease=x=>{x=cl(x,0,1);return x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2};
+function g(el,t,a,b,d=.55,dy=36){if(t<a-.01||t>b+.01){el.style.opacity=0;return}const i=ease((t-a)/d),o=1-ease((t-(b-d))/d),v=Math.min(i,o);el.style.opacity=v;el.style.transform=`translateY(${(1-i)*dy}px)`}
+const IMGW=390;
+function lens(el,t,a,b,r0,r1,d=.6){if(t<a-.01||t>b+.01){el.style.opacity=0;return}const i=ease((t-a)/d),o=1-ease((t-(b-d))/d);el.style.opacity=Math.min(i,o);el.style.transform=`translateY(${(1-i)*60}px) scale(${.96+.04*i})`;
+  const p=ease(cl((t-a)/(b-a),0,1)),x=r0[0]+(r1[0]-r0[0])*p,y=r0[1]+(r1[1]-r0[1])*p,w=r0[2]+(r1[2]-r0[2])*p,sc=640/w;
+  const im=el.querySelector('img');im.style.width=IMGW+'px';im.style.transform=`scale(${sc}) translate(${-x}px,${-y}px)`}
+// ---------- arka plan ve burç çarkı (deterministik) ----------
+const cv=$("c"),cx=cv.getContext("2d");let r=7;const rnd=()=>{r=(r*16807)%2147483647;return r/2147483647};
+const ST=[];for(let i=0;i<170;i++)ST.push({x:rnd()*1080,y:rnd()*1920,s:.6+rnd()*2.2,w:rnd()*6.28,h:.6+rnd()*1.6});
+const GL=["♈","♉","♊","♋","♌","♍","♎","♏","♐","♑","♒","♓"].map(x=>x+"︎");
+const AD=["Koç","Boğa","İkizler","Yengeç","Aslan","Başak","Terazi","Akrep","Yay","Oğlak","Kova","Balık"];
+const KON=[];for(let i=0;i<14;i++){const a=rnd()*6.28,d=40+rnd()*140;KON.push([Math.cos(a)*d,Math.sin(a)*d])}
+// çark dönüşü: anahtar kareler (saniye, derece). Burç i tepedeyken açı ≡ -30i
+const KF=[[0,0],[6.0,25],[9.0,420],[13.4,428],[15.0,570],[19.4,578],[21.0,870],[30,890]];
+function rot(t){for(let i=1;i<KF.length;i++){const[a,x]=KF[i-1],[b,y]=KF[i];if(t<=b){const p=(t-a)/(b-a);const e=(y-x>60)?ease(p):p;return x+(y-x)*e}}return KF[KF.length-1][1]}
+// tur bilgisi: [başlangıç, açılış anı, bitiş, burç]
+const TUR=[[6,9.0,12,10],[12,15.0,18,5],[18,21.0,24,7]];
+const CX=540,CY=1175,R1=292,R0=206;
+function perde(){for(const s of [-1,1]){const x0=s<0?0:1080;const gr=cx.createLinearGradient(x0,0,x0-s*120,0);gr.addColorStop(0,"rgba(120,22,40,.85)");gr.addColorStop(1,"rgba(120,22,40,0)");cx.fillStyle=gr;cx.fillRect(s<0?0:960,0,120,1920);
+  cx.strokeStyle="rgba(0,0,0,.25)";cx.lineWidth=3;for(let k=0;k<4;k++){const xx=s<0?14+k*22:1066-k*22;cx.beginPath();cx.moveTo(xx,0);cx.lineTo(xx,1920);cx.stroke()}}}
+function cark(t,alfa,yOff){
+  if(alfa<=0)return;cx.save();cx.globalAlpha=alfa;cx.translate(CX,CY+yOff);
+  const R=rot(t)*Math.PI/180;
+  // dış hale
+  const hl=cx.createRadialGradient(0,0,R0*.6,0,0,R1+70);hl.addColorStop(0,"rgba(255,138,101,0)");hl.addColorStop(.8,"rgba(160,120,230,.10)");hl.addColorStop(1,"rgba(0,0,0,0)");cx.fillStyle=hl;cx.beginPath();cx.arc(0,0,R1+70,0,6.283);cx.fill();
+  // halka
+  cx.fillStyle="rgba(28,18,44,.88)";cx.beginPath();cx.arc(0,0,R1,0,6.283);cx.arc(0,0,R0,0,6.283,true);cx.fill();
+  // aktif tur vurgusu
+  let vurgu=0,tur=null;for(const T of TUR){if(t>=T[1]-.1&&t<T[2]-.2){tur=T;vurgu=ease((t-T[1]+.1)/.6)*(1-ease((t-(T[2]-.8))/.6))}}
+  if(tur&&vurgu>0){cx.save();cx.rotate(-Math.PI/2-Math.PI/12);cx.fillStyle=`rgba(255,138,101,${.32*vurgu})`;cx.beginPath();cx.arc(0,0,R1,0,Math.PI/6);cx.arc(0,0,R0,Math.PI/6,0,true);cx.fill();cx.restore()}
+  cx.strokeStyle="rgba(232,214,255,.35)";cx.lineWidth=2;cx.beginPath();cx.arc(0,0,R1,0,6.283);cx.stroke();cx.beginPath();cx.arc(0,0,R0,0,6.283);cx.stroke();
+  for(let i=0;i<12;i++){const a=R+i*Math.PI/6-Math.PI/2-Math.PI/12;cx.beginPath();cx.moveTo(Math.cos(a)*R0,Math.sin(a)*R0);cx.lineTo(Math.cos(a)*R1,Math.sin(a)*R1);cx.stroke()}
+  cx.font="58px ZOD";cx.textAlign="center";cx.textBaseline="middle";
+  for(let i=0;i<12;i++){const a=R+i*Math.PI/6-Math.PI/2,rr=(R0+R1)/2;const ust=tur&&tur[3]===i?vurgu:0;cx.fillStyle=ust>0?`rgba(${241+14*ust},${233-80*ust},${255-140*ust},1)`:"rgba(241,233,255,.82)";cx.fillText(GL[i],Math.cos(a)*rr,Math.sin(a)*rr)}
+  // iç: yavaş dönen takımyıldız
+  cx.save();cx.rotate(-t*.12);cx.strokeStyle="rgba(200,180,255,.22)";cx.lineWidth=1.5;cx.beginPath();KON.forEach((p,i)=>{i?cx.lineTo(p[0],p[1]):cx.moveTo(p[0],p[1])});cx.stroke();
+  KON.forEach((p,i)=>{cx.fillStyle=`rgba(255,255,255,${.4+.4*Math.sin(t*2+i)})`;cx.beginPath();cx.arc(p[0],p[1],3,0,6.283);cx.fill()});cx.restore();
+  // merkez: soru işareti ya da cevap
+  cx.fillStyle="rgba(14,9,26,.86)";cx.beginPath();cx.arc(0,0,150,0,6.283);cx.fill();cx.strokeStyle="rgba(255,138,101,.45)";cx.lineWidth=2;cx.stroke();
+  const soru=1-vurgu;
+  if(soru>0){cx.globalAlpha=alfa*soru*(.75+.25*Math.sin(t*3));cx.fillStyle="#F1E9FF";cx.font="italic 600 150px CTB";cx.fillText("?",0,8)}
+  if(tur&&vurgu>0){cx.globalAlpha=alfa*vurgu;cx.fillStyle="#FFB49C";cx.font="96px ZOD";cx.fillText(GL[tur[3]],0,-34);cx.fillStyle="#FFF4EE";cx.font="italic 600 72px CTB";cx.fillText(AD[tur[3]],0,62)}
+  cx.restore();
+  // tepe işaretçisi
+  cx.save();cx.globalAlpha=alfa;cx.fillStyle="#FF8A65";cx.beginPath();cx.moveTo(CX-20,CY+yOff-R1-34);cx.lineTo(CX+20,CY+yOff-R1-34);cx.lineTo(CX,CY+yOff-R1-6);cx.closePath();cx.fill();cx.restore();
+}
+function arka(t){cx.clearRect(0,0,1080,1920);
+  for(const f of ST){cx.globalAlpha=.25+.55*(.5+.5*Math.sin(t*f.h+f.w));cx.fillStyle="#fff";cx.beginPath();cx.arc(f.x,f.y,f.s,0,6.283);cx.fill()}cx.globalAlpha=1;
+  // sahne ışığı
+  const sp=cx.createRadialGradient(540,-200,40,540,700,1100);sp.addColorStop(0,"rgba(255,220,200,.10)");sp.addColorStop(1,"rgba(0,0,0,0)");cx.fillStyle=sp;cx.beginPath();cx.moveTo(380,-50);cx.lineTo(700,-50);cx.lineTo(1000,1600);cx.lineTo(80,1600);cx.closePath();cx.fill();
+  perde();
+  const gir=ease(t/1.0),cik=ease((t-24)/0.8);cark(t,gir*(1-cik),40*(1-gir)+120*cik);
+}
+window.frame=function(t){arka(t);
+  g($("a1"),t,0.1,6.0,.6,24);g($("a2"),t,0.5,6.0,.8,40);g($("a3"),t,2.0,6.0,.7,20);
+  g($("t1"),t,6.0,12.0,.6,30);g($("t2"),t,12.0,18.0,.6,30);g($("t3"),t,18.0,24.0,.6,30);
+  g($("c1"),t,24.0,30.0,.7,30);lens($("c2"),t,24.4,27.4,[0,100,390],[0,250,390]);lens($("c3"),t,27.1,30.0,[0,300,390],[0,330,390]);
+  g($("g1"),t,30.0,60,.8,30);g($("g2"),t,30.4,60,.8,30);g($("g3"),t,31.4,60,.8,20);g($("g4"),t,32.4,60,.8,20);g($("g5"),t,33.6,60,.8,20);g($("g6"),t,38.2,60,.9,20);
+};
+frame(0);
+</script></body></html>
