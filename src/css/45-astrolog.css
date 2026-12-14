@@ -176,3 +176,6 @@ select.dg-in{background-image:linear-gradient(45deg,transparent 50%,currentColor
 .as-dg-ok{margin:0 0 14px;padding:10px 12px;border-radius:14px;background:var(--yuzey);border:1px solid var(--cizgi);font-size:13.5px;color:var(--soluk);display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .as-dg-ok b{color:var(--kagit)}
 .as-dg-ok button{margin-left:auto;background:none;border:0;color:var(--soluk);text-decoration:underline;font:inherit;font-size:13px;min-height:36px;cursor:pointer}
+
+#adm .as-erken{align-items:flex-start;line-height:1.45}
+#adm .as-erken svg{margin-top:2px}

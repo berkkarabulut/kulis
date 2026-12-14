@@ -2508,6 +2508,7 @@ exports.astroEk = onCallK("astroEk", { enforceAppCheck: false, maxInstances: 5 }
   });
   return { ok: true };
 });
+const ASTRO_BEKLE_MS = 60 * 60e3;
 exports.astroCevap = onCallK("astroCevap", { enforceAppCheck: false, maxInstances: 5 }, async (req) => {
   const me = req.auth && req.auth.uid;
   if (!me) throw new HttpsError("unauthenticated", "giris");
@@ -2520,6 +2521,9 @@ exports.astroCevap = onCallK("astroCevap", { enforceAppCheck: false, maxInstance
     const d = await tx.get(ref);
     if (!d.exists) throw new HttpsError("not-found", "yok");
     if (d.get("durum") !== "bekl") throw new HttpsError("failed-precondition", "cevaplanmis");
+    // (14 Aralık 2026) gelen soru ya da ek soru ilk 1 saat cevaplanamaz; "son" soru/ek sorunun geldiği an
+    const son = d.get("son"), sonMs = son && son.toMillis ? son.toMillis() : 0;
+    if (Date.now() - sonMs < ASTRO_BEKLE_MS) throw new HttpsError("failed-precondition", "bekleme");
     const ilk = !d.get("cevap");
     const alan = ilk ? "cevap" : "ekCevap";
     tx.update(ref, { [alan]: { t: metin, ts: FV.serverTimestamp(), by: me }, durum: ilk ? "cevap" : "kapali", okundu: false, son: FV.serverTimestamp(), bakan: FV.delete() });
