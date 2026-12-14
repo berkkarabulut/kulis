@@ -2339,7 +2339,7 @@ exports.kulisSaati = onSchedule({ schedule: "0 21 * * *", timeZone: "Europe/Ista
 
 // Astrolog masası (her sabah 10:00): bildirimi açık üyelere "masa açıldı" bildirimi. Ayarlardan "Hatırlatmalar" ile kapanır.
 // Cevap bekleyen sorusu olana ya da bugünkü soru hakkını kullanmış olana gitmez. config/genel.astroMasa === false ise hiç gitmez.
-const AM_METIN = ["Astrolog masası açıldı ☕ Aklını kurcalayan ne varsa yaz, burcuna ve haritana bakıp sana özel yorumlayalım.", "Günaydın 🌙 Astrolog masası açık. Aşk, iş, aile… Derdini anlat, cevabı sadece sen gör.", "Yıldızlar bugün sana ne diyor? Kulis Astroloğu'na sor, sana özel yorum gelsin.", "Astrolog masası 10:00'da açıldı 🔮 Tarot da bakıyoruz, sorunu yaz.", "Kimseye soramadığın bir şey mi var? Astrolog masası açık, burcuna ve haritana bakalım."];
+const AM_METIN = ["Astrolog masası açıldı ☕ Aklını kurcalayan ne varsa yaz, burcuna ve haritana bakıp sana özel yorumlayalım.", "Günaydın 🌙 Astrolog masası açık. Aşk, iş, aile… Derdini anlat, cevabı sadece sen gör.", "Yıldızlar bugün sana ne diyor? Kulis Astroloğu'na sor, sana özel yorum gelsin.", "Astrolog masası 10:00'da açıldı 🔮 Aşk mı, iş mi, aile mi? Sorunu yaz, haritana bakalım.", "Kimseye soramadığın bir şey mi var? Astrolog masası açık, burcuna ve haritana bakalım."];
 exports.astroMasa = onSchedule({ schedule: "0 10 * * *", timeZone: "Europe/Istanbul", region: "europe-west1", timeoutSeconds: 300 }, async () => {
   if ((await db.doc("config/genel").get().catch(() => null))?.data()?.astroMasa === false) return;
   const [t, bek, yakin] = await Promise.all([
@@ -2411,12 +2411,12 @@ exports.adminAppCheck = onCall({ enforceAppCheck: false, maxInstances: 2 }, asyn
 });
 
 // ============ KULİS ASTROLOĞU (13 Aralık 2026) ============
-// Üye derdini anlatır (konu: aşk, iş, aile, genel, tarot); cevabı yönetim ekibi panelden yazar.
+// Üye derdini anlatır (konu: aşk, iş, aile, genel); cevabı yönetim ekibi panelden yazar.
 // Soru ve cevap astro/{id} belgesinde durur; sadece soran ve yönetim ekibi okur (kural). Akış'a düşmez.
 // Akış: bekl (cevap bekliyor) → cevap (yanıtlandı, bir ek soru hakkı var) → bekl (ek soru) → kapali.
 // Sınır: aynı anda en fazla 2 cevap bekleyen soru; günde 1 yeni soru (Türkiye günü, astroGun/{uid}; soru silinse de hak geri gelmez).
 // Ek soru her soruda 1 kez ve günlük hakka sayılmaz. Şimdilik herkese açık (sonra Premium).
-const ASTRO_KONU = ["ask", "is", "aile", "genel", "tarot"];
+const ASTRO_KONU = ["ask", "is", "aile", "genel"]; // 14 Aralık 2026: tarot kaldırıldı; eski uygulamadan "tarot" gelirse "genel" sayılır
 // Doğum haritası (13 Aralık 2026): soru sorulduğu an doğum tarihinden (varsa saat ve ilden) hesaplanıp soruya yazılır.
 // Gezegen konumları astronomy-engine (ücretsiz, açık kaynak) ile; yükselen için saat ve doğum yeri gerekir.
 // Türkiye'deki eski yaz saati uygulamaları Europe/Istanbul saat dilimi kayıtlarından alınır. Saat bilinmiyorsa öğlen 12:00 alınır.
@@ -2488,7 +2488,8 @@ exports.astroSor = onCallK("astroSor", { enforceAppCheck: false, maxInstances: 5
   const a = req.auth;
   if (!a || !a.token.email_verified) throw new HttpsError("unauthenticated", "giris");
   if (await banli(a.uid)) throw new HttpsError("permission-denied", "ban");
-  const konu = String((req.data && req.data.konu) || "");
+  let konu = String((req.data && req.data.konu) || "");
+  if (konu === "tarot") konu = "genel";
   if (!ASTRO_KONU.includes(konu)) throw new HttpsError("invalid-argument", "konu");
   const metin = astroMetin(req.data && req.data.metin, 15, 1500);
   await astroKelime(metin);

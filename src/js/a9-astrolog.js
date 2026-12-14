@@ -1,10 +1,10 @@
 /* ============ KULİS ASTROLOĞU (13 Aralık 2026) ============
-   Akış'taki burç düğmesi → burç sayfası → "Kulis Astroloğu'na sor". Üye konusunu seçer (aşk, iş, aile, genel, tarot),
+   Akış'taki burç düğmesi → burç sayfası → "Kulis Astroloğu'na sor". Üye konusunu seçer (aşk, iş, aile, genel; tarot 14 Aralık 2026'da kaldırıldı),
    derdini anlatır; cevabı yönetim ekibi panelden yazar, bildirim gelir. Soru ve cevap sadece soranla ekipte, Akış'a düşmez.
    Her soruda bir ek soru hakkı var, ek soru da cevaplanınca konu kapanır. Şimdilik herkese ücretsiz (sonra Premium).
    Sınır (sunucu): aynı anda en fazla 2 cevap bekleyen soru, günde 1 yeni soru (ek soru buna sayılmaz).
    Beta ve yerel denemede sunucu olmadığı için sorular sadece bu cihazda tutulur (deneme modu). */
-const AS_KONU=[["ask","Aşk"],["is","İş ve para"],["aile","Aile"],["genel","Genel"],["tarot","Tarot"]];
+const AS_KONU=[["ask","Aşk"],["is","İş ve para"],["aile","Aile"],["genel","Genel"]];// 14 Aralık 2026: tarot kaldırıldı
 const AS_KONU_AD=k=>(AS_KONU.find(x=>x[0]===k)||["","Genel"])[1];
 const AS_IC='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="10.5" r="6.5"/><path d="M8.6 9.2a3.6 3.6 0 0 1 3-2.6"/><path d="M7 19.5h10M8.5 17l-.8 2.5M15.5 17l.8 2.5"/><path d="M17.8 3.5l.5 1.2 1.2.5-1.2.5-.5 1.2-.5-1.2-1.2-.5 1.2-.5z"/></svg>';
 const AS={konu:"ask",ekAcik:null,demo:[],dinle:false};

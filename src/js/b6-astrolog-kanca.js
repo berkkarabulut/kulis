@@ -35,7 +35,7 @@ function akKartHTML(){
   return `<section class="as-akis" aria-label="Kulis Astroloğu">
     <div class="as-akis-ust"><span class="as-akis-i">${AS_IC}</span><span class="as-akis-m"><small>Kulis Astroloğu${m?` · <em>Üyelere ücretsiz</em>`:` · <em>Ücretsiz</em>`}</small><b>Derdini anlat, yıldızlara birlikte bakalım</b></span>
       ${m?"":`<button type="button" class="as-akis-x" data-akkapat aria-label="Bu kartı kapat">${IC.close}</button>`}</div>
-    <p class="as-akis-p">Aşk, iş, aile ya da tarot… Burcuna ve doğum haritana bakıp sadece sana özel bir yorum yazıyoruz. Soru da cevap da sende kalır, kimse görmez.</p>
+    <p class="as-akis-p">Aşk, iş, aile ya da aklını kurcalayan başka bir şey… Burcuna ve doğum haritana bakıp sadece sana özel bir yorum yazıyoruz. Soru da cevap da sende kalır, kimse görmez.</p>
     <button type="button" class="as-akis-yaz" data-akac="yaz"><span>Aklındakini yaz…</span><i>Astroloğa sor</i></button>
     <p class="as-akis-alt"><span class="as-saat" aria-hidden="true"></span>Astrolog masası her sabah 10:00'da açılır</p>
   </section>`;

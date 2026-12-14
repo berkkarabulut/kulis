@@ -90,8 +90,9 @@ const P="kulis-1647d"; const sorun=[]; const k=(ad,ok,not="")=>{console.log((ok?
   nf=(await db.collection(`users/${A}/notifs`).where("type","==","astro").get()).docs; k("Ek cevapta da bildirim gitti",nf.length===2);
   r=await fn("astroEk",A,{id:id1,metin:"kapanan konuya ek soru"}); k("Kapanan konuya ek soru sorulamaz",!!r.error);
   // doğum saati bilinmeyen (N profili yok; B'de doğum bilgisi yok) → yükselen yok
-  r=await fn("astroSor",B,{konu:"genel",metin:"Doğum saatim kayıtlı değil, yine de sorayım"});
+  r=await fn("astroSor",B,{konu:"tarot",metin:"Doğum saatim kayıtlı değil, yine de sorayım"});
   const dB=(await db.doc(`astro/${r.result&&r.result.id}`).get()).data()||{};
+  k("Eski uygulamadan gelen tarot konusu genel olarak kaydedilir",dB.konu==="genel",JSON.stringify(dB.konu));
   k("Doğum tarihi yoksa harita boş kalır, soru yine gider",!!(r.result&&r.result.id)&&dB.harita===null,JSON.stringify(dB.harita));
   // sınırlar
   r=await fn("astroSor",A,{konu:"aile",metin:"Aynı gün ikinci soruyu soruyorum burada"}); k("Günde 1 soru: aynı gün ikinci soru sorulamaz",!!r.error&&/gunluk/.test(JSON.stringify(r)),JSON.stringify(r));
