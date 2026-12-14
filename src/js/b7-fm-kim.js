@@ -1,8 +1,8 @@
 /* ============ KULİS FM: ŞU AN KİM DİNLİYOR (14 Aralık 2026) ============
-   Yöneticiler Kulis FM penceresinde ve panelin Kulis FM bölümünde, dinleyen sayısının altında takma ad listesini görür.
+   Giriş yapmış herkes Kulis FM penceresinde dinleyen sayısını ve altında takma ad listesini görür (yöneticiler panelde de).
    Liste canlıdır: biri dinlemeye başlayınca ya da durdurunca kendiliğinden değişir, yenilemeye gerek yok.
-   Veri: RTDB fmDinle/{uid}/{cihaz}=zaman. Okuma izni sadece fmYetki/{uid}=true olanlarda (sunucu sahip+yöneticileri yazar).
-   Dinleme sadece liste ekrandayken ve sekme görünürken açık kalır; ekran kapanınca bırakılır. Üyeler hiçbir şey görmez. */
+   Veri: RTDB fmDinle/{uid}/{cihaz}=zaman. E-postası doğrulanmış her üye okuyabilir.
+   Dinleme sadece liste ekrandayken ve sekme görünürken açık kalır; ekran kapanınca bırakılır. */
 const FMK={off:null,veri:null,ad:{},iste:{},bekle:0,html:new WeakMap()};
 function fmKimHedefler(){return [...document.querySelectorAll("#fmDinleyen,#fmAdmDinleyen")].filter(e=>!e.closest("button"))}
 function fmKimSure(ms){const dk=Math.floor(ms/6e4);if(dk<1)return"az önce";if(dk<60)return dk+" dk";const sa=Math.floor(dk/60),k=dk%60;return sa+" sa"+(k?" "+k+" dk":"")}
@@ -30,7 +30,7 @@ function fmKimCiz(){try{
     :`<span class="fm-kim-bos">Şu an kimse dinlemiyor</span>`;
   hedef.forEach(t=>{
     let k=t.nextElementSibling;
-    if(!k||!k.classList.contains("fm-kim")){k=document.createElement("div");k.className="fm-kim";k.setAttribute("aria-label","Şu an dinleyenler (sadece yöneticiler görür)");t.after(k);
+    if(!k||!k.classList.contains("fm-kim")){k=document.createElement("div");k.className="fm-kim";k.setAttribute("aria-label","Şu an dinleyenler");t.after(k);
       k.addEventListener("click",e=>{const b=e.target.closest("[data-fmku]");if(!b)return;const u=b.dataset.fmku;
         if(U&&U[u]&&typeof showProfile==="function")showProfile(u);else toast("Bu üyenin profili henüz yüklenmedi")})}
     if(FMK.html.get(k)!==h){k.innerHTML=h;FMK.html.set(k,h)}
@@ -38,12 +38,12 @@ function fmKimCiz(){try{
 }catch(e){}}
 function fmKimBirak(){if(FMK.off){try{FMK.off()}catch(e){}FMK.off=null}FMK.veri=null}
 function fmKimKontrol(){try{
-  const ac=typeof R!=="undefined"&&R.admin&&REMOTE&&window.KDB&&KDB.adminFmKimDinle&&!document.hidden&&fmKimHedefler().length>0;
+  const ac=typeof R!=="undefined"&&R.uid&&REMOTE&&window.KDB&&KDB.adminFmKimDinle&&!document.hidden&&fmKimHedefler().length>0;
   if(!ac){if(FMK.off)fmKimBirak();return}
   if(!FMK.off&&Date.now()>FMK.bekle){
     FMK.off=KDB.adminFmKimDinle(v=>{
       // izin henüz yoksa (fmYetki sunucu çağrısıyla yazılır) bırak, 8 sn sonra yeniden dene
-      if(v==null){fmKimBirak();FMK.bekle=Date.now()+8000;return}
+      if(v==null){fmKimBirak();FMK.bekle=Date.now()+8000;if(!R.admin)fmKimHedefler().forEach(t=>{const sp=t.querySelector("span");if(sp&&/sayılıyor/.test(sp.textContent))t.hidden=true});return}
       FMK.veri=v;fmKimCiz()});
   }
   fmKimCiz();// pencere yeniden açıldıysa listeyi hemen bas, süreler de tazelenir

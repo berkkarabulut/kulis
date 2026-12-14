@@ -9,7 +9,9 @@ const OY={hedef:null,t:null,uyardi:false};
 const yayinYeri=()=>/\/beta(\/|$)/.test(location.pathname)?"beta":"canli";
 // yenilemeden sonra adresteki sürüm kodunu temizle
 try{const u=new URL(location.href);if(u.searchParams.has("_v")){u.searchParams.delete("_v");history.replaceState(history.state,"",u.pathname+u.search+u.hash)}}catch(e){}
+function oyRadyo(){try{return typeof FM!=="undefined"&&FM&&(FM.caliyor||FM.yukleniyor)}catch(e){return false}}
 function oyMesgul(){
+  if(oyRadyo())return true;// Kulis FM çalarken yenilenmesin, radyo kesilmesin: kapatınca yenilenir
   try{if(typeof CALL!=="undefined"&&CALL&&CALL.id)return true}catch(e){}
   const dolu=e=>!!(e&&typeof e.value==="string"&&e.value.trim());
   const a=document.activeElement;
@@ -27,7 +29,7 @@ async function oyDene(){
   const v=OY.hedef,cur=pageVer();if(!v||!cur||v===cur||/\{\{/.test(cur))return;
   try{if(sessionStorage.getItem("kulis_oy")===v)return}catch(e){}
   if(oyMesgul()){
-    if(!OY.uyardi){OY.uyardi=true;try{toast("Kulis güncellendi, yazını bitirince yenilenecek")}catch(e){}}
+    if(!OY.uyardi){OY.uyardi=true;try{toast(oyRadyo()?"Kulis güncellendi, radyoyu kapatınca yenilenecek":"Kulis güncellendi, yazını bitirince yenilenecek")}catch(e){}}
     OY.t=setTimeout(oyDene,3000);return;
   }
   // sunucudaki sayfa gerçekten yeni sürüm mü (yayın sistemi önce bunu bekler ama emin olalım)

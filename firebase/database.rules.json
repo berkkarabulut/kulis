@@ -45,7 +45,7 @@
       }
     },
     "fmDinle": {
-      ".read": "auth != null && auth.token.email_verified == true && root.child('fmYetki').child(auth.uid).val() === true",
+      ".read": "auth != null && auth.token.email_verified == true",
       "$uid": {
         "$oturum": {
           ".write": "auth != null && auth.token.email_verified == true && auth.uid === $uid",

@@ -63,7 +63,7 @@ function fmCanliPencere(){
     <p class="fm-p-alt">${esc(k.alt)}. Dinlerken Kulis'te gezebilirsin, başka uygulamaya geçsen de çalmaya devam eder.</p>
     <button class="btn wide fm-buyuk" id="fmBuyuk">${fmIkon()}<span>${fmEtiket()}</span></button>
     ${fmSesAyarlanir()?`<label class="fm-ses"><span aria-hidden="true">${IC_FM_SES0}</span><input type="range" id="fmSesCubuk" min="0" max="100" step="1" value="${Math.round(v*100)}" aria-label="Ses düzeyi"><span aria-hidden="true">${IC_FM_SES1}</span></label>`:`<p class="hint fm-ios">Sesi telefonunun yan tuşlarıyla açıp kısabilirsin.</p>`}
-    ${(typeof R!=="undefined"&&R.admin)?`<p class="fm-dinleyen" id="fmDinleyen" title="Sadece yöneticiler görür"><i></i><span>Dinleyenler sayılıyor…</span></p>`:""}
+    ${(typeof R!=="undefined"&&(R.admin||(REMOTE&&R.uid)))?`<p class="fm-dinleyen" id="fmDinleyen"><i></i><span>Dinleyenler sayılıyor…</span></p>`:""}
     ${fmSohbetHTML()}
     <p class="fm-kaynak">Yayın: <a href="${k.site}" target="_blank" rel="noopener">${esc(k.ad)}</a></p></div>`);
   const b=$("#fmBuyuk");if(b)b.onclick=fmDegistir;

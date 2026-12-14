@@ -11,6 +11,9 @@ on:
       hedef:
         description: "beta ya da canli"
         default: "beta"
+      sinyal:
+        description: "Açık uygulamalara yenileme sinyali gönderilsin mi (evet/hayir)"
+        default: "evet"
 
 permissions:
   contents: write
@@ -71,7 +74,7 @@ jobs:
           workload_identity_provider: projects/165708007413/locations/global/workloadIdentityPools/github/providers/github
           service_account: github-deploy@kulis-1647d.iam.gserviceaccount.com
       - name: Herkese yenileme sinyali gönder
-        if: steps.gcp.outcome == 'success'
+        if: steps.gcp.outcome == 'success' && github.event.inputs.sinyal != 'hayir'
         continue-on-error: true
         env:
           HEDEF: ${{ steps.yay.outputs.hedef }}
