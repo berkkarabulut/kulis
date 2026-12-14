@@ -17,6 +17,7 @@ const P="kulis-1647d"; const sorun=[]; const k=(ad,ok,not="")=>{console.log((ok?
   const FS=`http://127.0.0.1:8080/v1/projects/${P}/databases/(default)/documents`;
   const oku=async(uid,yol)=>{const r=await fetch(`${FS}/${yol}`,{headers:{Authorization:"Bearer "+await tok(uid)}});return r.status};
   const yamala=async(uid,yol,alanlar)=>{const f={};for(const [k2,v] of Object.entries(alanlar))f[k2]=typeof v==="boolean"?{booleanValue:v}:{stringValue:String(v)};const q=Object.keys(alanlar).map(x=>"updateMask.fieldPaths="+x).join("&");const r=await fetch(`${FS}/${yol}?${q}`,{method:"PATCH",headers:{Authorization:"Bearer "+await tok(uid),"Content-Type":"application/json"},body:JSON.stringify({fields:f})});return r.status};
+  const geriAl=async id=>db.doc(`astro/${id}`).update({son:admin.firestore.Timestamp.fromMillis(Date.now()-61*60e3)}); // 1 saati doldur
   const sil=async(uid,yol)=>{const r=await fetch(`${FS}/${yol}`,{method:"DELETE",headers:{Authorization:"Bearer "+await tok(uid)}});return r.status};
   const sorgu=async(uid,alan,deger)=>{const r=await fetch(`${FS}:runQuery`,{method:"POST",headers:{Authorization:"Bearer "+await tok(uid),"Content-Type":"application/json"},body:JSON.stringify({structuredQuery:{from:[{collectionId:"astro"}],where:alan?{fieldFilter:{field:{fieldPath:alan},op:"EQUAL",value:{stringValue:deger}}}:undefined,limit:50}})});return r.status};
 
@@ -66,6 +67,9 @@ const P="kulis-1647d"; const sorun=[]; const k=(ad,ok,not="")=>{console.log((ok?
   r=await fn("astroEk",A,{id:id1,metin:"cevap gelmeden ek soru"}); k("Cevap gelmeden ek soru sorulamaz",!!r.error);
   r=await fn("astroCevap",A,{id:id1,metin:"kendi soruma kendim cevap"}); k("Üye cevap yazamaz",!!r.error&&/yetki/.test(JSON.stringify(r)));
   r=await fn("astroCevap",B,{id:id1,metin:"başkasının sorusuna cevap"}); k("Başka üye cevap yazamaz",!!r.error);
+  r=await fn("astroCevap",M,{id:id1,metin:"Daha bir saat dolmadı ama cevaplıyorum."}); k("Gelen soru ilk 1 saat cevaplanamaz",!!r.error&&/bekleme/.test(JSON.stringify(r)),JSON.stringify(r));
+  k("Erken cevap denemesi soruyu değiştirmedi",(await db.doc(`astro/${id1}`).get()).get("durum")==="bekl");
+  await geriAl(id1);
   r=await fn("astroCevap",M,{id:id1,metin:"Akrep burcu olarak bu hafta acele etme."}); k("Moderatör cevap yazdı",r.result&&r.result.ok,JSON.stringify(r));
   let d=(await db.doc(`astro/${id1}`).get()).data();
   k("Cevap kaydedildi, durum 'cevaplandı', okunmadı",d.durum==="cevap"&&d.cevap&&d.cevap.t.includes("Akrep")&&d.cevap.by===M&&d.okundu===false);
@@ -79,6 +83,8 @@ const P="kulis-1647d"; const sorun=[]; const k=(ad,ok,not="")=>{console.log((ok?
   r=await fn("astroEk",A,{id:id1,metin:"Peki ne zaman?"}); k("Ek soru gönderildi",r.result&&r.result.ok,JSON.stringify(r));
   d=(await db.doc(`astro/${id1}`).get()).data(); k("Ek soru kaydedildi, tekrar cevap bekliyor",d.durum==="bekl"&&d.ek&&d.ek.t==="Peki ne zaman?");
   r=await fn("astroEk",A,{id:id1,metin:"ikinci ek soru"}); k("İkinci ek soru sorulamaz",!!r.error);
+  r=await fn("astroCevap",M,{id:id1,metin:"Ek soruya hemen cevap veriyorum."}); k("Ek soru da ilk 1 saat cevaplanamaz",!!r.error&&/bekleme/.test(JSON.stringify(r)),JSON.stringify(r));
+  await geriAl(id1);
   r=await fn("astroCevap",M,{id:id1,metin:"Ay sonuna doğru netleşir."}); d=(await db.doc(`astro/${id1}`).get()).data();
   k("Ek cevap yazıldı, konu kapandı",r.result&&r.result.ok&&d.durum==="kapali"&&d.ekCevap&&d.ekCevap.t.includes("Ay sonuna"));
   nf=(await db.collection(`users/${A}/notifs`).where("type","==","astro").get()).docs; k("Ek cevapta da bildirim gitti",nf.length===2);
@@ -91,7 +97,7 @@ const P="kulis-1647d"; const sorun=[]; const k=(ad,ok,not="")=>{console.log((ok?
   const r2=await fn("astroSor",A,{konu:"is",metin:"İş yerinde terfi alacak mıyım acaba?"}), r3=await fn("astroSor",A,{konu:"genel",metin:"Bu yıl taşınmalı mıyım, ne dersiniz?"});
   k("İkinci ve üçüncü soru gönderildi",!!(r2.result&&r3.result));
   r=await fn("astroSor",A,{konu:"aile",metin:"Cevap bekleyen iki sorum varken bir tane daha"}); k("Cevap bekleyen 2 soru varken yenisi sorulamaz",!!r.error&&/acik/.test(JSON.stringify(r)));
-  await fn("astroCevap",M,{id:r2.result.id,metin:"Terfi kapıda görünüyor."});
+  await geriAl(r2.result.id); await fn("astroCevap",M,{id:r2.result.id,metin:"Terfi kapıda görünüyor."});
   r=await fn("astroSor",A,{konu:"aile",metin:"24 saatte dördüncü soruyu soruyorum"}); k("24 saatte 3'ten fazla soru sorulamaz",!!r.error&&/gunluk/.test(JSON.stringify(r)),JSON.stringify(r));
   // silme
   k("Başkası soruyu silemez",await sil(B,`astro/${id1}`)===403);
