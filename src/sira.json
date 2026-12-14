@@ -48,7 +48,8 @@
     "46-yenilikler.css",
     "47-profil-yeni.css",
     "48-astrolog-kanca.css",
-    "49-fm-kim.css"
+    "49-fm-kim.css",
+    "50-fm-canli-yayin.css"
   ],
   "js": [
     "01-giris.js",
@@ -165,7 +166,8 @@
     "b4-profil-yeni.js",
     "b5-admin-bildirim.js",
     "b6-astrolog-kanca.js",
-    "b7-fm-kim.js"
+    "b7-fm-kim.js",
+    "b8-fm-canli-yayin.js"
   ],
   "gec": {
     "admin": [

@@ -1,4 +1,4 @@
-// Kulis FM dinleyici sayacı (emülatörde): RTDB kuralları + adminFmDinleyen.
+// Kulis FM dinleyici sayacı (emülatörde): RTDB kuralları + adminFmDinleyen + canlı yayın bildirimi (fmYayin).
 // Kullanım (CI): firebase emulators:exec --only auth,firestore,database,functions --project kulis-1647d "node tests/sunucu/fm-dinleyen.cjs"
 process.env.FIRESTORE_EMULATOR_HOST="127.0.0.1:8080"; process.env.FIREBASE_AUTH_EMULATOR_HOST="127.0.0.1:9099"; process.env.FIREBASE_DATABASE_EMULATOR_HOST="127.0.0.1:9000";
 const path=require("path"), admin=require(path.join(__dirname,"../../functions/node_modules/firebase-admin"));
@@ -49,6 +49,40 @@ const NS="kulis-1647d-default-rtdb";
   k("Okunan listede kimin dinlediği var (uid)",liste&&typeof liste==="object"&&!!liste[B],JSON.stringify(liste));
   await db.doc("config/mods").set({uids:[]});
   k("Sahip yöneticilikten çıkan biri yüzünden yetkisini kaybetmiyor",await rt(ADM,`fmDinle`,"GET")===200);
+  // --- canlı yayın konusu + bildirimi (fmYayin, 15 Aralık 2026) ---
+  const fy=async(uid,data)=>{const r=await fetch(`http://127.0.0.1:5001/${P}/europe-west1/fmYayin`,{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+await tok(uid)},body:JSON.stringify({data})});return r.json()};
+  for(const u of [A,B,C]) await db.doc(`users/${u}`).set({n:"uye"+u.slice(0,3)},{merge:true});
+  await db.doc(`users/${C}/settings/main`).set({n:{fm:false}});
+  await db.doc(`bans/${C}`).delete().catch(()=>{});
+  await db.doc("config/genel").set({acilis:false,fm:"kendi"});
+  const bildSay=async uid=>(await db.collection(`users/${uid}/notifs`).where("type","==","fm").get()).size;
+  const u1=await fy(A,{konu:"Deneme konu",bildir:true});
+  k("Üye canlı yayın bildirimi atamıyor",!!(u1.error&&u1.error.status==="PERMISSION_DENIED"),JSON.stringify(u1));
+  const kisa=await fy(ADM,{konu:"a",bildir:true});
+  k("Konusuz (2 harf altı) bildirim reddediliyor",!!(kisa.error&&kisa.error.status==="INVALID_ARGUMENT"),JSON.stringify(kisa));
+  const sessiz=await fy(ADM,{konu:"Sadece konu",bildir:false});
+  const g1=(await db.doc("config/genel").get()).data();
+  k("Bildirimsiz açınca konu kaydediliyor, bildirim gitmiyor",g1.fmKonu==="Sadece konu"&&typeof g1.fmBas==="number"&&sessiz.result&&sessiz.result.gitti===0&&(await bildSay(A))===0,JSON.stringify(sessiz));
+  const b1=await fy(ADM,{konu:"  Eski sevgiliye   yazılmayan mesajlar 💔 ",bildir:true});
+  k("Bildirimli açınca herkese bildirim kaydı yazılıyor",b1.result&&b1.result.gitti>=3&&(await bildSay(A))===1&&(await bildSay(B))===1,JSON.stringify(b1));
+  const nf=(await db.collection(`users/${A}/notifs`).where("type","==","fm").get()).docs[0].data();
+  k("Bildirim metni temizlenmiş konu, radyoya götürüyor",nf.text==="Eski sevgiliye yazılmayan mesajlar 💔"&&nf.go&&nf.go.fm===1&&nf.read===false,JSON.stringify(nf));
+  const b2=await fy(ADM,{konu:"Hemen ikinci bildirim",bildir:true});
+  k("30 dakika dolmadan ikinci bildirim gitmiyor",b2.result&&b2.result.gitti===0&&b2.result.atlandi==="ara"&&b2.result.kalanDk>0&&(await bildSay(A))===1,JSON.stringify(b2));
+  k("Atlanan bildirimde de konu güncelleniyor",(await db.doc("config/genel").get()).data().fmKonu==="Hemen ikinci bildirim");
+  const gun=new Date(Date.now()+3*36e5).toISOString().slice(0,10);
+  await db.doc("config/fmBildirim").set({gun,sayi:1,son:Date.now()-31*60e3});
+  const b3=await fy(ADM,{konu:"İkinci yayın",bildir:true});
+  k("30 dakika geçince günün ikinci bildirimi gidiyor",b3.result&&b3.result.gitti>=3&&(await bildSay(A))===2,JSON.stringify(b3));
+  await db.doc("config/fmBildirim").set({gun,sayi:2,son:Date.now()-60*60e3});
+  const b4=await fy(ADM,{konu:"Üçüncü yayın",bildir:true});
+  k("Günde 2 bildirimden fazlası gitmiyor",b4.result&&b4.result.gitti===0&&b4.result.atlandi==="gunluk"&&(await bildSay(A))===2,JSON.stringify(b4));
+  await db.doc("config/fmBildirim").set({gun:"2000-01-01",sayi:2,son:0});
+  await db.doc(`bans/${B}`).set({by:ADM});
+  const b5=await fy(ADM,{konu:"Yeni gün yayını",bildir:true});
+  k("Yeni günde hak yenileniyor, banlıya bildirim gitmiyor",b5.result&&b5.result.gitti>=2&&(await bildSay(A))===3&&(await bildSay(B))===2,JSON.stringify(b5));
+  await db.doc(`bans/${B}`).delete();
+  // istemci config/genel'deki konuyu değiştiremiyor ama fm'i değiştirmeye devam edebiliyor (kurallar emülatörü burada yok: firestore kural testinde)
   // eski ayarlar bozulmadı: config/genel'e fm yazma kuralı
   console.log(sorun.length?"SORUN: "+sorun.length:"HEPSİ TEMİZ"); process.exit(sorun.length?1:0);
 })().catch(e=>{console.error(e);process.exit(2)});

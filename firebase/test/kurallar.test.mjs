@@ -319,6 +319,14 @@ await t("Yönetici Kulis FM'de 4. kanalı (Karlı Yılbaşı videosu) açar", ()
 await t("Listede olmayan FM kanalı yazılamaz", () => setDoc(doc(ctx("umod"), "config/genel"), { fm: "uydurma", updatedAt: Date.now() }, { merge: true }), false);
 await t("Yönetici FM'le birlikte açılışı da değiştirebilir", () => setDoc(doc(ctx("umod"), "config/genel"), { fm: "", acilis: false, updatedAt: Date.now() }, { merge: true }), true);
 await t("Sahip FM'i kapatır", () => setDoc(doc(YON, "config/genel"), { fm: "", updatedAt: Date.now() }, { merge: true }), true);
+// 15 Aralık 2026: canlı yayın konusu (fmKonu/fmBas) sunucunun; istemci FM'i değiştirmeye devam eder ama konuyu yazamaz
+await env.withSecurityRulesDisabled(c => setDoc(doc(c.firestore(), "config/genel"), { fmKonu: "Sunucunun konusu", fmBas: 1765000000000 }, { merge: true }));
+await t("Konu varken yönetici FM kanalını değiştirebilir", () => setDoc(doc(ctx("umod"), "config/genel"), { fm: "kendi", updatedAt: Date.now() }, { merge: true }), true);
+await t("Konu varken açılış ayarı değişebilir", () => setDoc(doc(YON, "config/genel"), { acilis: false, updatedAt: Date.now() }, { merge: true }), true);
+await t("Yönetici konuyu istemciden yazamaz", () => setDoc(doc(ctx("umod"), "config/genel"), { fmKonu: "uydurma", updatedAt: Date.now() }, { merge: true }), false);
+await t("Yönetici yayın başlangıç anını istemciden yazamaz", () => setDoc(doc(ctx("umod"), "config/genel"), { fmBas: 1, updatedAt: Date.now() }, { merge: true }), false);
+await t("Üye konuyu okuyabilir (radyo penceresinde görünür)", () => getDoc(doc(ctx("ua"), "config/genel")), true);
+await t("Bildirim sayacı (config/fmBildirim) istemciden yazılamaz", () => setDoc(doc(YON, "config/fmBildirim"), { gun: "2000-01-01", sayi: 0, son: 0 }), false);
 await wait(1200);
 await t("Açılış kapanınca sınır geri gelir", () => msgAs(M, "um", "um_un", { t: "tekrar kapalı" }), false);
 

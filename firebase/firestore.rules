@@ -102,7 +102,10 @@ service cloud.firestore {
       allow read: if (signedIn() && doc != 'turn' && doc != 'mail' && doc != 'hazirCevap') || (doc == 'hazirCevap' && isAdmin());
       // 13 Aralık 2026: panelin her yeri bütün yöneticilere açık (site ayarları, mail, ekip listeleri dahil)
       allow write: if (doc == 'genel' && isAdmin()
-          && request.resource.data.keys().hasOnly(['acilis','acilisBas','updatedAt','herkesGorsun','fm'])
+          && request.resource.data.keys().hasOnly(['acilis','acilisBas','updatedAt','herkesGorsun','fm','fmKonu','fmBas'])
+          // fmKonu/fmBas'ı fmYayin sunucu fonksiyonu yazar; istemci değiştiremez
+          && (!('fmKonu' in request.resource.data) || ('fmKonu' in resource.data && request.resource.data.fmKonu == resource.data.fmKonu))
+          && (!('fmBas' in request.resource.data) || ('fmBas' in resource.data && request.resource.data.fmBas == resource.data.fmBas))
           && request.resource.data.acilis is bool
           && (!('herkesGorsun' in request.resource.data) || request.resource.data.herkesGorsun is bool)
           // Kulis FM yayını: "" kapalı, sadece bilinen yayınlar

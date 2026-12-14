@@ -1,0 +1,18 @@
+/* Kulis FM canlı yayın: konu, panel konu penceresi, akıştaki "canlı yayın var" baloncuğu (15 Aralık 2026) */
+.fm-p-konu{margin:0 auto 10px;max-width:340px;padding:8px 14px;border-radius:14px;background:var(--yuzey);border:1px solid var(--cizgi);color:var(--kagit);font-size:15px;font-weight:600;line-height:1.4;overflow-wrap:anywhere}
+.fm-ipb{cursor:pointer;pointer-events:auto}
+.fm-ipb b{display:flex;align-items:center;gap:7px}
+.fm-ipb-n{width:8px;height:8px;border-radius:50%;background:#E5484D;flex-shrink:0;animation:fmIpbNabiz 1.4s ease-in-out infinite}
+.fm-ipb p{overflow-wrap:anywhere}
+.fm-ipb u{text-decoration:none;font-weight:700;white-space:nowrap}
+@keyframes fmIpbNabiz{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.35;transform:scale(.8)}}
+@media (prefers-reduced-motion:reduce){.fm-ipb-n{animation:none}}
+.ym-p-etk{display:block;font-size:13px;font-weight:700;margin:4px 0 6px;color:var(--kagit)}
+.ym-p-konu{width:100%;box-sizing:border-box;padding:11px 12px;margin:0;resize:none;font:inherit;font-size:15px;line-height:1.4;letter-spacing:normal;font-weight:500}
+.ym-p-say{display:block;text-align:right;color:var(--soluk);font-size:12px;margin:3px 2px 10px;font-variant-numeric:tabular-nums}
+.ym-p-onizle{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;margin:0 0 10px;border-radius:14px;background:var(--yuzey2);border:1px solid var(--cizgi);text-align:left}
+.ym-p-oi{flex-shrink:0;width:30px;height:30px;border-radius:8px;background:#FF8A65;color:#fff;display:grid;place-items:center;font-weight:800;font-size:15px}
+.ym-p-om{display:flex;flex-direction:column;gap:2px;min-width:0;font-size:13.5px;line-height:1.35;color:var(--kagit)}
+.ym-p-om span{color:var(--soluk);overflow-wrap:anywhere}
+.ym-p-not{font-size:12.5px;margin:0 0 12px}
+.ym-p-sessiz{font-weight:700}

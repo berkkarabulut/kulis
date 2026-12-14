@@ -1004,12 +1004,39 @@ function fmAdmHTML(){
     <p class="hint" style="margin-top:12px">Kendin dinlemek için Keşfet'teki banda dokun. Noel yayınları dışarıdaki radyolardan, "benim yayınım" senin bilgisayarından geliyor. Yayın kapalıysa ya da bilgisayar kapanırsa üyeye "şu an ulaşılamadı" yazar, site bozulmaz.</p>`;
 }
 function fmAdmBagla(){if(typeof fmDinleyenGuncelle==="function")fmDinleyenGuncelle();document.querySelectorAll("[data-fmsec]").forEach(b=>{if(b.dataset.b)return;b.dataset.b=1;b.onclick=async()=>{
-  const yeni=b.dataset.fmsec;if(yeni===(R.fm||""))return;
+  const yeni=b.dataset.fmsec;if(yeni===(R.fm||"")&&yeni!=="kendi")return;// canlı yayındayken tekrar basınca konu değiştirilir / bildirim atılır
   const ad=yeni?(FM_KANAL[yeni]||{}).ad:"";
+  if(yeni==="kendi"&&KDB.fmYayin){const sec=await fmAdmKonuPencere();if(!sec)return;
+    document.querySelectorAll("[data-fmsec]").forEach(x=>x.disabled=true);
+    try{if(R.fm!=="kendi"){await KDB.setFm("kendi");fmAyarGeldi("kendi")}}catch(e){toast("Açılamadı: "+(e.code||e.message));document.querySelectorAll("[data-fmsec]").forEach(x=>x.disabled=false);return}
+    try{const r=await KDB.fmYayin(sec.konu,sec.bildir);
+      toast(!sec.bildir?"Kulis FM canlı yayında (bildirim gönderilmedi)":r.gitti?`Yayın açıldı, bildirim ${r.gitti} kişiye gönderildi`:r.atlandi==="gunluk"?"Yayın açıldı. Bugünkü 2 bildirim hakkın doldu, bildirim gitmedi":r.atlandi==="ara"?`Yayın açıldı. Son bildirimin üzerinden 30 dk geçmedi, bildirim gitmedi (${r.kalanDk} dk sonra gönderebilirsin)`:"Yayın açıldı")}
+    catch(e){toast("Yayın açıldı ama konu/bildirim gönderilemedi: "+(e.code||e.message))}
+    openAdminRemote();return}
   if(!confirm(yeni?`Kulis FM'de "${ad}" çalsın mı?\n\nKeşfet'teki bant herkeste anında canlı oynatıcıya döner.`:"Kulis FM kapansın mı?\n\nDinleyenlerin sesi kesilir, Keşfet'te yine \"Çok yakında\" bandı görünür."))return;
   document.querySelectorAll("[data-fmsec]").forEach(x=>x.disabled=true);
   try{await KDB.setFm(yeni);fmAyarGeldi(yeni);toast(yeni?`Kulis FM yayında: ${ad}`:"Kulis FM kapandı");openAdminRemote()}
   catch(e){toast("Değiştirilemedi: "+(e.code||e.message));document.querySelectorAll("[data-fmsec]").forEach(x=>x.disabled=false)}}})}
+
+// Canlı yayını açarken: konu yaz, bildirimle ya da bildirimsiz aç. Dönüş {konu,bildir} ya da vazgeçince null.
+function fmAdmKonuPencere(){
+  const eski=(R.fmKonu||"").slice(0,80);
+  const p=admPencere(`<h3>Canlı yayını aç</h3><p>Önce BUTT'ta yayını başlat. Bu geceki konuyu yaz, istersen herkese bildirim gitsin.</p>
+    <label class="ym-p-etk" for="fmKonuIn">Bu geceki konu ne?</label>
+    <textarea id="fmKonuIn" class="city-search ym-p-konu" maxlength="80" rows="2" placeholder="Ör. Eski sevgiliye yazılmayan mesajlar 💔">${esc(eski)}</textarea>
+    <small class="ym-p-say" id="fmKonuSay">${eski.length}/80</small>
+    <div class="ym-p-onizle" aria-hidden="true"><span class="ym-p-oi">K</span><span class="ym-p-om"><b>🔴 Kulis FM canlı</b><span id="fmKonuOn">${esc(eski)||"Konu burada görünecek"}</span></span></div>
+    <p class="hint ym-p-not">Günde en fazla 2 bildirim gider, iki bildirim arası en az 30 dakika olmalı. Bildirimi kapatanlara ve sessiz saatindekilere gitmez.</p>
+    <button class="btn wide ym-p-ana" data-ympok ${eski.trim().length>=3?"":"disabled"}>Yayını aç ve herkese bildir</button>
+    <button class="ym-p-vaz ym-p-sessiz" data-ympsessiz>Bildirimsiz aç</button>
+    <button class="ym-p-vaz" data-ympv>Vazgeç</button>`);
+  const o=admPencere.son,t=o.querySelector("#fmKonuIn"),ok=o.querySelector("[data-ympok]");
+  const guncelle=()=>{const v=t.value.replace(/\s+/g," ").trim();o.querySelector("#fmKonuSay").textContent=t.value.length+"/80";o.querySelector("#fmKonuOn").textContent=v||"Konu burada görünecek";ok.disabled=v.length<3};
+  t.oninput=guncelle;setTimeout(()=>{try{t.focus();t.setSelectionRange(t.value.length,t.value.length)}catch(e){}},60);
+  ok.onclick=()=>o._kapa({konu:t.value.replace(/\s+/g," ").trim(),bildir:true});
+  o.querySelector("[data-ympsessiz]").onclick=()=>o._kapa({konu:t.value.replace(/\s+/g," ").trim(),bildir:false});
+  return p;
+}
 
 // ============ Yönetim paneli: yeni düzen (12 Aralık 2026) ============
 

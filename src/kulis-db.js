@@ -486,6 +486,8 @@ const KDB = {
       else { await m.onDisconnect(r).cancel().catch(() => {}); await m.remove(r); }
     } catch (e) {}
   },
+  // Yönetici: canlı yayın konusu (+ istenirse herkese bildirim). Dönüş: {konu, gitti, atlandi?, kalanDk?}
+  fmYayin(konu, bildir) { return callFn("fmYayin", { konu: String(konu || ""), bildir: !!bildir }).then(r => r.data || {}); },
   adminFmDinleyen() { return callFn("adminFmDinleyen", {}).then(r => r.data || { kisi: 0 }); },
   // Yönetici: fmDinle'yi canlı dinle (kim dinliyor). cb({uid:{cihaz:ts}}) ya da izin yoksa cb(null). Döndürdüğü fonksiyon dinlemeyi bırakır.
   adminFmKimDinle(cb) {

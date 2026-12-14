@@ -45,7 +45,7 @@ function onCallK(ad, opts, fn) {
 }
 
 const SITE = "https://kulistr.com/";
-const TITLES = { alkis: "Alkış 👏", astro: "Kulis Astroloğu 🔮", astromasa: "Kulis Astroloğu 🔮", mektup: "Geçmişten bir mektup 💌", kulissaati: "Kulis Saati 🔴", haftanin: "Haftanın itirafı 👑", soru: "Yeni anonim soru", super: "Süper beğeni", dogrula: "Profil doğrulama", seri: "Serin bozulmasın", cm: "Yeni yorum", react: "İtirafına tepki", req: "Mesaj isteği", dm: "Yeni mesaj", match: "Eşleştiniz", like: "Biri seni beğendi", call: "Cevapsız arama", perde: "Perde", rapor: "Şikâyetin sonuçlandı", kilometre: "İtirafın ilgi görüyor", duyuru: "Kulis", hatirla: "Kulis'te seni bekleyenler var" };
+const TITLES = { alkis: "Alkış 👏", astro: "Kulis Astroloğu 🔮", astromasa: "Kulis Astroloğu 🔮", mektup: "Geçmişten bir mektup 💌", kulissaati: "Kulis Saati 🔴", haftanin: "Haftanın itirafı 👑", soru: "Yeni anonim soru", super: "Süper beğeni", dogrula: "Profil doğrulama", seri: "Serin bozulmasın", cm: "Yeni yorum", react: "İtirafına tepki", req: "Mesaj isteği", dm: "Yeni mesaj", match: "Eşleştiniz", like: "Biri seni beğendi", call: "Cevapsız arama", perde: "Perde", rapor: "Şikâyetin sonuçlandı", kilometre: "İtirafın ilgi görüyor", duyuru: "Kulis", fm: "🔴 Kulis FM canlı", hatirla: "Kulis'te seni bekleyenler var" };
 // bazı bildirim türleri ayarlarda başka bir anahtarla açılıp kapanır
 const TUR_AYAR = { astromasa: "hatirla", alkis: "like", mektup: "hatirla", kilometre: "react", super: "like", seri: "hatirla", kulissaati: "hatirla", haftanin: "react" };
 
@@ -606,6 +606,49 @@ async function fmYetkiYenile() {
 }
 exports.fmYetkiSahip = onDocumentWritten({ document: "config/admins", timeoutSeconds: 20 }, async () => { await fmYetkiYenile(); });
 exports.fmYetkiYonetici = onDocumentWritten({ document: "config/mods", timeoutSeconds: 20 }, async () => { await fmYetkiYenile(); });
+
+// ---------------- Kulis FM canlı yayın: konu + herkese bildirim (15 Aralık 2026) ----------------
+// Yönetici "benim yayınım"ı açarken konuyu yazar. Konu config/genel.fmKonu'ya, yayının açıldığı an fmBas'a yazılır
+// (radyo penceresinde konu görünür; akıştaki "canlı yayın var" ipucu her yeni yayında bir kez çıkar).
+// bildir:true ise bütün üyelere "fm" bildirimi kaydı yazılır; telefona gönderimi bildirimTelefona yapar:
+// kişinin "Kulis FM canlı yayınları" ayarına ve sessiz saatlerine uyar, 3 saatte ulaşmazsa düşer, mail gitmez.
+// Spam olmasın: Türkiye gününe göre günde en fazla 2 bildirim, iki bildirim arası en az 30 dakika.
+const FM_BILDIRIM_GUNLUK = 2, FM_BILDIRIM_ARA = 30 * 60e3;
+exports.fmYayin = onCallK("fmYayin", { enforceAppCheck: false, timeoutSeconds: 540 }, async (req) => {
+  const me = req.auth && req.auth.uid;
+  if (!me) throw new HttpsError("unauthenticated", "giris");
+  if (!(await rolesOf(me)).admin) throw new HttpsError("permission-denied", "yetki");
+  const d = req.data || {};
+  const konu = String(d.konu || "").replace(/\s+/g, " ").trim().slice(0, 80);
+  const bildir = d.bildir === true;
+  if (bildir && konu.length < 3) throw new HttpsError("invalid-argument", "konu");
+  const simdi = Date.now();
+  await db.doc("config/genel").set({ fmKonu: konu, fmBas: simdi, updatedAt: simdi }, { merge: true });
+  if (!bildir) return { konu, gitti: 0 };
+  const gun = new Date(simdi + 3 * 36e5).toISOString().slice(0, 10);
+  const kRef = db.doc("config/fmBildirim");
+  const engel = await db.runTransaction(async t => {
+    const s = await t.get(kRef), v = s.exists ? s.data() : {};
+    const sayi = v.gun === gun ? (Number(v.sayi) || 0) : 0;
+    if (sayi >= FM_BILDIRIM_GUNLUK) return { atlandi: "gunluk" };
+    const gecen = simdi - (Number(v.son) || 0);
+    if (gecen < FM_BILDIRIM_ARA) return { atlandi: "ara", kalanDk: Math.ceil((FM_BILDIRIM_ARA - gecen) / 6e4) };
+    t.set(kRef, { gun, sayi: sayi + 1, son: simdi, konu, by: me });
+    return null;
+  });
+  if (engel) { logger.info("fm-bildirim-atlandi", engel); return { konu, gitti: 0, ...engel }; }
+  const kayit = { type: "fm", text: konu, go: { fm: 1 }, ts: FV.serverTimestamp(), read: false };
+  const us = await db.collection("users").select().get();
+  let b = db.batch(), n = 0, top = 0;
+  for (const u of us.docs) {
+    if (await banli(u.id)) continue;
+    b.set(db.collection(`users/${u.id}/notifs`).doc(), kayit); n++; top++;
+    if (n >= 400) { await b.commit(); b = db.batch(); n = 0; }
+  }
+  if (n) await b.commit();
+  logger.info("fm-bildirim", { kisi: top });
+  return { konu, gitti: top };
+});
 // ---------------- Kulis FM canlı sohbet (12 Aralık 2026) ----------------
 // Mesajlar RTDB fmSohbet/{id} = { u, n, c, t, ts }. Doğrulanmış üyeler sadece OKUR; yazmak, silmek ve susturmak bu fonksiyonlarla:
 // takma ad profilden gelir (kimse başkası adına yazamaz), yayın kapalıyken yazılamaz, 5 sn'de bir mesaj, yasaklı kelime listesi,
@@ -819,7 +862,7 @@ exports.bildirimTelefona = onDocumentCreated("users/{uid}/notifs/{nid}", async (
   // sistem bildirimleri (kimden geldiği olmayan): metin olduğu gibi gider
   // dokununca bu bildirimin gösterdiği yere gitsin: site ?nf=<bildirim> ile açılır, bildirimin "go" bilgisine göre yönlenir
   const link = SITE + "?nf=" + encodeURIComponent(event.params.nid);
-  if (!n.from) { await sendPush(uid, { title: TITLES[n.type] || "Kulis", body: String(n.text || "").slice(0, 180), link, tag: n.type || "kulis" }); return; }
+  if (!n.from) { await sendPush(uid, { title: TITLES[n.type] || "Kulis", body: String(n.text || "").slice(0, 180), link, tag: n.type || "kulis" }, n.type === "fm" ? 3 * 3600 : undefined); return; }
   let who = "Biri";
   if (n.from) {
     const f = await db.doc(`users/${n.from}`).get().catch(() => null);
