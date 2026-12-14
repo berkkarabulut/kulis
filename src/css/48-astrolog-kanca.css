@@ -48,7 +48,7 @@ body.as-tanit:not(.as-yeni) #auBurc::after{content:"";position:absolute;top:4px;
 .as-ornek-s small{display:block;margin-bottom:4px;font-size:12px;font-weight:700;color:var(--nar)}
 .as-ornek-not{margin:10px 0 0;font-size:12.5px;line-height:1.45;color:var(--soluk)}
 /* burç yorumu altındaki köprü */
-.as-kopru{display:flex;align-items:center;gap:10px;width:100%;margin:12px 0 4px;padding:12px 14px;border-radius:16px;cursor:pointer;text-align:left;font:inherit;font-size:14px;line-height:1.4;color:var(--soluk);
+.as-kopru{display:flex;align-items:center;gap:10px;width:100%;margin:20px 0 4px;padding:12px 14px;border-radius:16px;cursor:pointer;text-align:left;font:inherit;font-size:14px;line-height:1.4;color:var(--soluk);
   border:1px solid rgba(var(--altin-rgb),.4);background:rgba(var(--altin-rgb),.07)}
 .as-kopru>svg{flex:none;width:22px;height:22px;color:var(--altin)}
 .as-kopru span:not(.as-giris-ok){flex:1}

@@ -118,9 +118,10 @@ function akKarsilama(){try{const w=$("#onb .wel-steps");if(w&&!$("#onb .wel-astr
   o.insertAdjacentHTML("afterbegin",`<div class="onb-as" role="status">${AS_IC}<span>Sorun hazır. Üyeliğin bitince astroloğa gidecek.</span></div>`);
 }catch(e){}return r}}
 
-// ---- Burç yorumunun altına "sana özel" köprüsü ----
+// ---- Burç sayfasının en altına "sana özel" köprüsü ----
 {const bsAk=showBurcSayfa;showBurcSayfa=function(sign){const r=bsAk.apply(this,arguments);try{
-  const a=$("#sheet .bs-alinti");if(!a||$("#akKopru"))return r;
+  // üstte "Kulis Astroloğu'na sor" kartı var; köprü yorumların bittiği yere, sayfanın en altına gelir
+  const a=$("#sheet .bs-govde");if(!a||$("#akKopru"))return r;
   const z=Z[BS.sign]||Z[sign];
   a.insertAdjacentHTML("afterend",`<button type="button" class="as-kopru" id="akKopru">${AS_IC}<span>Bu yorum bütün ${esc(z?z.n:"")} burçları için. <b>Sana özel olanı astroloğa sor</b></span><span class="as-giris-ok" aria-hidden="true">›</span></button>`);
   $("#akKopru").onclick=()=>{try{track("astro_kopru")}catch(e){}closeSheet();setTimeout(()=>showAstro(),260)};
