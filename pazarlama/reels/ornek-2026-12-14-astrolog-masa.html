@@ -40,7 +40,7 @@ canvas{position:absolute;inset:0}
 <!-- 2-3 yağmur -->
 <div id="btn"><i>☾</i>Astroloğa sor</div>
 <div class="k" id="b1" style="top:360px"><div class="bas" style="font-size:112px">Sorular<br>yağıyor</div></div>
-<div class="k" id="b2" style="top:360px"><div style="display:inline-block;padding:30px 44px;border-radius:40px;background:rgba(11,8,20,.93)"><div class="bas" style="font-size:100px">Herkesin aklında<br>bir soru var</div><div class="alt" style="margin-top:14px">Aşk, iş, tarot, 2027…</div></div></div>
+<div class="k" id="b2" style="top:360px"><div style="display:inline-block;padding:30px 44px;border-radius:40px;background:rgba(11,8,20,.93)"><div class="bas" style="font-size:100px">Herkesin aklında<br>bir soru var</div><div class="alt" style="margin-top:14px">Aşk, iş, para, 2027…</div></div></div>
 <div class="ornek" id="o1">Örnek sorular</div>
 <!-- 4 odak -->
 <div id="odak"><small>Aşk · Yay</small><b>Ona yazsam mı,<br>yazmasam mı?</b></div>
@@ -64,7 +64,7 @@ function g(el,t,a,b,d=.55,dy=36){if(t<a-.01||t>b+.01){el.style.opacity=0;return}
 let r=5;const rnd=()=>{r=(r*16807)%2147483647;return r/2147483647};
 const GL={koc:"♈",boga:"♉",ikizler:"♊",yengec:"♋",aslan:"♌",basak:"♍",terazi:"♎",akrep:"♏",yay:"♐",oglak:"♑",kova:"♒",balik:"♓"};
 const BZ=Object.keys(GL),BA={koc:"Koç",boga:"Boğa",ikizler:"İkizler",yengec:"Yengeç",aslan:"Aslan",basak:"Başak",terazi:"Terazi",akrep:"Akrep",yay:"Yay",oglak:"Oğlak",kova:"Kova",balik:"Balık"};
-const Q=[["Aşk","Eski sevgilim geri döner mi?"],["İş ve para","Bu ay zam alır mıyım?"],["Tarot","Kartlarım bu hafta ne diyor?"],["Genel","Taşınmak için doğru zaman mı?"],["Aşk","Yeni biriyle tanıştım, devam etmeli miyim?"],["İş ve para","İşimi değiştirsem mi?"],["Genel","2027 bana ne getirecek?"],["Aşk","Neden hep aynı insanlara çekiliyorum?"],["Tarot","Kalbimdeki soruya evet mi, hayır mı?"],["Genel","İçimdeki bu huzursuzluk ne?"],["İş ve para","Sınavım iyi geçecek mi?"],["Aşk","Bana hâlâ yazıyor, ne istiyor?"],["Genel","Bu hafta şansım açık mı?"],["Aşk","İlk adımı ben mi atmalıyım?"],["İş ve para","Kendi işimi kurmalı mıyım?"],["Tarot","Önümdeki ay nasıl geçecek?"]];
+const Q=[["Aşk","Eski sevgilim geri döner mi?"],["İş ve para","Bu ay zam alır mıyım?"],["Aşk","O da beni düşünüyor mu?"],["Genel","Taşınmak için doğru zaman mı?"],["Aşk","Yeni biriyle tanıştım, devam etmeli miyim?"],["İş ve para","İşimi değiştirsem mi?"],["Genel","2027 bana ne getirecek?"],["Aşk","Neden hep aynı insanlara çekiliyorum?"],["Genel","Bu kararı vermeli miyim?"],["Genel","İçimdeki bu huzursuzluk ne?"],["İş ve para","Sınavım iyi geçecek mi?"],["Aşk","Bana hâlâ yazıyor, ne istiyor?"],["Genel","Bu hafta şansım açık mı?"],["Aşk","İlk adımı ben mi atmalıyım?"],["İş ve para","Kendi işimi kurmalı mıyım?"],["Genel","Önümdeki ay nasıl geçecek?"]];
 const kc=$("kartlar"),K=[];
 for(let i=0;i<30;i++){const q=Q[i%Q.length],z=BZ[(i*5)%12];const d=document.createElement("div");d.className="q";d.innerHTML=`<small>${q[0]} <i>${GL[z]}︎</i> ${BA[z]}</small><b>${q[1]}</b>`;kc.appendChild(d);
   K.push({el:d,a:6.15+i*.19,ang:i*2.39996+rnd()*.4,dist:300+rnd()*140,rot:(rnd()-.5)*14,col:i%3,ofs:rnd()})}
