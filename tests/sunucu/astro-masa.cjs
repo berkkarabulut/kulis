@@ -11,14 +11,16 @@ const say=async uid=>(await db.collection(`users/${uid}/notifs`).where("type","=
   for(const u of [ACIK,BEKL,YAKIN,ESKI,BAN,PUSHYOK]) await db.doc(`users/${u}`).set({n:u.slice(0,8),s:"koc",g:"Kadın"});
   for(const u of [ACIK,BEKL,YAKIN,ESKI,BAN]) await db.doc(`users/${u}/push/tok1`).set({t:"x",ts:Date.now()});
   await db.collection("astro").add({uid:BEKL,durum:"bekl",ts:new Date(Date.now()-3*864e5),metin:"x"});
-  await db.collection("astro").add({uid:YAKIN,durum:"cevap",ts:new Date(Date.now()-2*3600e3),metin:"x"});
+  await db.collection("astro").add({uid:YAKIN,durum:"cevap",ts:new Date(),metin:"x"});
+  await db.doc(`astroGun/${YAKIN}`).set({gun:new Date(Date.now()+3*3600e3).toISOString().slice(0,10)});
+  await db.doc(`astroGun/${ESKI}`).set({gun:"2000-01-01"});
   await db.collection("astro").add({uid:ESKI,durum:"kapali",ts:new Date(Date.now()-5*864e5),metin:"x"});
   await db.doc(`bans/${BAN}`).set({by:"x",reason:"x"});
   await F.astroMasa.run({});
   k("Bildirimi açık, sorusu olmayan üyeye gider",await say(ACIK)===1);
   k("Eski sorusu kapanmış üyeye de gider",await say(ESKI)===1);
   k("Cevap bekleyen sorusu olana gitmez",await say(BEKL)===0);
-  k("Son 24 saatte soru sorana gitmez",await say(YAKIN)===0);
+  k("Bugünkü soru hakkını kullanmış olana gitmez",await say(YAKIN)===0);
   k("Banlıya gitmez",await say(BAN)===0);
   k("Bildirimi kapalıya (push yok) gitmez",await say(PUSHYOK)===0);
   const n=(await db.collection(`users/${ACIK}/notifs`).where("type","==","astromasa").get()).docs[0].data();

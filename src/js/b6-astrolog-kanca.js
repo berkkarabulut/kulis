@@ -6,6 +6,7 @@
      (kulis_astro_bekleyen, 7 gün), üyelik bitince kendiliğinden astroloğa gider.
    - kulistr.com/astrolog (ya da ?astrolog) doğrudan soru ekranını açar.
    - Misafir duvarına ve karşılama ekranına astrolog satırı, burç yorumunun altına "sana özel" köprüsü, örnek soru-cevap.
+   - Günde 1 soru (sunucu astroGun ile tutar; ek soru sayılmaz). Bugün sormuş üyede form kapalı, not çıkar.
    - Astrolog masası her sabah 10:00'da açılır; o saatte sunucu "astromasa" bildirimi atar (functions: astroMasa). */
 const AK_BEKLEYEN="kulis_astro_bekleyen",AK_KART="kulis_astro_kart_kapat";
 const AK={poll:null,gonderiliyor:false,link:false};
@@ -156,3 +157,13 @@ try{const q=new URLSearchParams(location.search);if(q.has("astrolog")||location.
 {const bgAk=bildirimeGit;bildirimeGit=function(n){if(n&&n.type==="astromasa"){try{if(!n.read){n.read=true;if(REMOTE&&KDB.markNotifsRead)KDB.markNotifsRead([n.id]).catch(()=>{})}closeSheet();setTimeout(()=>showAstro(),260)}catch(e){}return}return bgAk.apply(this,arguments)}}
 NIC.astromasa="spark";
 akKarsilama();
+
+// ---- Günde 1 soru: bugün sormuş üyede gönder kapalı, altta not ----
+const akGun=t=>new Date((+t||0)+3*36e5).toISOString().slice(0,10);
+function akBugunSordu(){return !akMisafirMi()&&asListe().some(x=>x.ts&&akGun(x.ts)===akGun(Date.now()))}
+function akGunNot(){const f=$("#asSayfa .as-form");if(!f)return;const v=akBugunSordu();let n=f.querySelector(".as-gun");
+  if(v&&!n){f.insertAdjacentHTML("beforeend",`<p class="as-gun">Bugünlük soru hakkını kullandın. Yarın yine sorabilirsin. Cevap gelince bir ek soru hakkın da olacak.</p>`)}else if(!v&&n)n.remove();
+  const b=$("#asGo");if(b&&v)b.disabled=true}
+{const ssAk=asSayac;asSayac=function(){const r=ssAk.apply(this,arguments);try{akGunNot()}catch(e){}return r}}
+{const cAk=asCiz;asCiz=function(){const r=cAk.apply(this,arguments);try{akGunNot()}catch(e){}return r}}
+{const gAk=asGonder;asGonder=function(){if(akBugunSordu()){toast(asHata({message:"gunluk"}));return}return gAk.apply(this,arguments)}}

@@ -2,7 +2,7 @@
    Akış'taki burç düğmesi → burç sayfası → "Kulis Astroloğu'na sor". Üye konusunu seçer (aşk, iş, aile, genel, tarot),
    derdini anlatır; cevabı yönetim ekibi panelden yazar, bildirim gelir. Soru ve cevap sadece soranla ekipte, Akış'a düşmez.
    Her soruda bir ek soru hakkı var, ek soru da cevaplanınca konu kapanır. Şimdilik herkese ücretsiz (sonra Premium).
-   Sınır (sunucu): aynı anda en fazla 2 cevap bekleyen soru, 24 saatte en fazla 3 yeni soru.
+   Sınır (sunucu): aynı anda en fazla 2 cevap bekleyen soru, günde 1 yeni soru (ek soru buna sayılmaz).
    Beta ve yerel denemede sunucu olmadığı için sorular sadece bu cihazda tutulur (deneme modu). */
 const AS_KONU=[["ask","Aşk"],["is","İş ve para"],["aile","Aile"],["genel","Genel"],["tarot","Tarot"]];
 const AS_KONU_AD=k=>(AS_KONU.find(x=>x[0]===k)||["","Genel"])[1];
@@ -66,7 +66,7 @@ function asBagla(){
 function asHata(e){
   const m=String((e&&(e.message||e.code))||"");
   if(/acik/.test(m))return "Cevap bekleyen 2 sorun var. Onlar yanıtlanınca yenisini sorabilirsin.";
-  if(/gunluk/.test(m))return "Bugünlük soru hakkın doldu (24 saatte 3 soru). Yarın yine sor.";
+  if(/gunluk/.test(m))return "Bugünlük soru hakkını kullandın. Yarın yine sorabilirsin.";
   if(/kelime/.test(m))return "Yazdığında uygun olmayan bir kelime var, biraz değiştirip tekrar dene.";
   if(/uzunluk/.test(m))return "Biraz daha anlat, en az 15 harf yazmalısın.";
   if(/ek/.test(m))return "Bu soru için ek soru hakkını kullandın.";

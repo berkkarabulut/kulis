@@ -72,3 +72,4 @@ body.as-tanit:not(.as-yeni) #auBurc::after{content:"";position:absolute;top:4px;
   color:var(--kagit);background:rgba(var(--altin-rgb),.14);border:1px solid rgba(var(--altin-rgb),.45)}
 @media (min-width:600px){.onb-as{max-width:440px;margin:14px auto 0}}
 .onb-as>svg{flex:none;width:20px;height:20px;color:var(--altin)}
+.as-gun{margin:10px 0 0;padding:10px 12px;border-radius:12px;font-size:13.5px;line-height:1.45;color:var(--kagit);background:rgba(var(--nar-rgb),.12);border:1px solid rgba(var(--nar-rgb),.35)}
