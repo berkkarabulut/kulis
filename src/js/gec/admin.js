@@ -1229,7 +1229,7 @@ function astroAdmHTML(){
   let x=ADM.asId?(R.astroAdm||[]).find(y=>y.id===ADM.asId):null;
   if(ADM.asId&&!x&&R.astroAdm){ADM.asId=null}
   setTimeout(astroAdmBagla,0);
-  const ust=`<div class="as-bas"><p class="hint ym-ac">Üyeler burç sayfasındaki “Kulis Astroloğu'na sor”dan yazar. Cevabın sadece soran kişiye görünür; her soruda bir ek soru hakkı var. Söz verdiğimiz süre: genelde 24 saat.</p>${asKpiHTML(bek)}
+  const ust=`<div class="as-bas"><p class="hint ym-ac">Üyeler burç sayfasındaki “Kulis Astroloğu'na sor”dan yazar. Cevabın sadece soran kişiye görünür; her soruda bir ek soru hakkı var. Masa her sabah 10:00'da açılır, o saatte üyelere "Astrolog masası açıldı" bildirimi gider. Söz verdiğimiz süre: genelde 24 saat.</p>${asKpiHTML(bek)}
     <button type="button" class="btn gold wide as-basla" id="asBasla" ${asSiradaki(ADM.asId)?"":"disabled"}>Sıradakine başla <small>en uzun bekleyen</small></button></div>`;
   if(masa)return `${ust}<div class="as-iki"><div class="as-sol">${asListeHTML()}</div><div class="as-sag">${x?asDetayHTML(x):`<div class="as-sec-yok"><b>Soldan bir soru seç</b><p class="muted">ya da “Sıradakine başla”ya bas, en uzun bekleyen soru açılsın.</p></div>`}</div></div>`;
   return x?asDetayHTML(x):`${ust}${asListeHTML()}`;
