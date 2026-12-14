@@ -94,15 +94,23 @@ const P="kulis-1647d"; const sorun=[]; const k=(ad,ok,not="")=>{console.log((ok?
   const dB=(await db.doc(`astro/${r.result&&r.result.id}`).get()).data()||{};
   k("Doğum tarihi yoksa harita boş kalır, soru yine gider",!!(r.result&&r.result.id)&&dB.harita===null,JSON.stringify(dB.harita));
   // sınırlar
-  const r2=await fn("astroSor",A,{konu:"is",metin:"İş yerinde terfi alacak mıyım acaba?"}), r3=await fn("astroSor",A,{konu:"genel",metin:"Bu yıl taşınmalı mıyım, ne dersiniz?"});
-  k("İkinci ve üçüncü soru gönderildi",!!(r2.result&&r3.result));
-  r=await fn("astroSor",A,{konu:"aile",metin:"Cevap bekleyen iki sorum varken bir tane daha"}); k("Cevap bekleyen 2 soru varken yenisi sorulamaz",!!r.error&&/acik/.test(JSON.stringify(r)));
+  r=await fn("astroSor",A,{konu:"aile",metin:"Aynı gün ikinci soruyu soruyorum burada"}); k("Günde 1 soru: aynı gün ikinci soru sorulamaz",!!r.error&&/gunluk/.test(JSON.stringify(r)),JSON.stringify(r));
+  const ertesi=()=>db.doc(`astroGun/${A}`).set({gun:"2000-01-01"});
+  k("Günlük hak sunucuda tutuluyor (bugünün tarihi)",/^\d{4}-\d{2}-\d{2}$/.test(((await db.doc(`astroGun/${A}`).get()).data()||{}).gun||""));
+  k("Üye günlük hak kaydını okuyamaz",await oku(A,`astroGun/${A}`)===403);
+  await ertesi(); const r2=await fn("astroSor",A,{konu:"is",metin:"İş yerinde terfi alacak mıyım acaba?"});
+  await ertesi(); const r3=await fn("astroSor",A,{konu:"genel",metin:"Bu yıl taşınmalı mıyım, ne dersiniz?"});
+  k("Ertesi gün yine sorabilir",!!(r2.result&&r3.result),JSON.stringify([r2,r3]));
+  await ertesi(); r=await fn("astroSor",A,{konu:"aile",metin:"Cevap bekleyen iki sorum varken bir tane daha"}); k("Cevap bekleyen 2 soru varken yenisi sorulamaz",!!r.error&&/acik/.test(JSON.stringify(r)));
+  k("Reddedilen soru günlük hakkı yemez",((await db.doc(`astroGun/${A}`).get()).data()||{}).gun==="2000-01-01");
   await geriAl(r2.result.id); await fn("astroCevap",M,{id:r2.result.id,metin:"Terfi kapıda görünüyor."});
-  r=await fn("astroSor",A,{konu:"aile",metin:"24 saatte dördüncü soruyu soruyorum"}); k("24 saatte 3'ten fazla soru sorulamaz",!!r.error&&/gunluk/.test(JSON.stringify(r)),JSON.stringify(r));
+  r=await fn("astroEk",A,{id:r2.result.id,metin:"Peki maaş da artar mı?"}); k("Ek soru günlük hakka sayılmaz",!!(r.result&&r.result.ok),JSON.stringify(r));
   // silme
   k("Başkası soruyu silemez",await sil(B,`astro/${id1}`)===403);
   k("Soran kendi sorusunu silebilir",await sil(A,`astro/${id1}`)===200&&!(await db.doc(`astro/${id1}`).get()).exists);
   k("Moderatör soruyu silebilir",await sil(M,`astro/${r3.result.id}`)===200);
+  await db.doc(`astroGun/${A}`).set({gun:new Date(Date.now()+3*3600e3).toISOString().slice(0,10)});
+  r=await fn("astroSor",A,{konu:"aile",metin:"Sorumu sildim, bugün yenisini sorabilir miyim?"}); k("Sorusunu silen aynı gün yeni soru soramaz",!!r.error&&/gunluk/.test(JSON.stringify(r)),JSON.stringify(r));
   r=await fn("astroCevap",M,{id:"yokBoyleBirSoru000001",metin:"olmayan soruya cevap"}); k("Olmayan soruya cevap yazılamaz",!!r.error);
   console.log(sorun.length?"SORUN: "+sorun.length:"HEPSİ TEMİZ"); process.exit(sorun.length?1:0);
 })().catch(e=>{console.error(e);process.exit(2)});

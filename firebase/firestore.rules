@@ -609,6 +609,10 @@ service cloud.firestore {
         && (!('bakan' in request.resource.data) || (request.resource.data.bakan.uid == request.auth.uid && request.resource.data.bakan.ts == request.time));
       allow delete: if signedIn() && (resource.data.uid == request.auth.uid || isMod());
     }
+    // Kulis Astroloğu günlük soru hakkı (14 Aralık 2026): sadece sunucu okur ve yazar
+    match /astroGun/{uid} {
+      allow read, write: if false;
+    }
     // silinen eşleşme beklemesi: sadece iki taraf okur, sadece sunucu yazar
     match /eslesBitis/{cid} {
       allow read: if signedIn() && request.auth.uid in resource.data.members;

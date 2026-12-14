@@ -45,9 +45,9 @@ function onCallK(ad, opts, fn) {
 }
 
 const SITE = "https://kulistr.com/";
-const TITLES = { alkis: "Alkış 👏", astro: "Kulis Astroloğu 🔮", mektup: "Geçmişten bir mektup 💌", kulissaati: "Kulis Saati 🔴", haftanin: "Haftanın itirafı 👑", soru: "Yeni anonim soru", super: "Süper beğeni", dogrula: "Profil doğrulama", seri: "Serin bozulmasın", cm: "Yeni yorum", react: "İtirafına tepki", req: "Mesaj isteği", dm: "Yeni mesaj", match: "Eşleştiniz", like: "Biri seni beğendi", call: "Cevapsız arama", perde: "Perde", rapor: "Şikâyetin sonuçlandı", kilometre: "İtirafın ilgi görüyor", duyuru: "Kulis", hatirla: "Kulis'te seni bekleyenler var" };
+const TITLES = { alkis: "Alkış 👏", astro: "Kulis Astroloğu 🔮", astromasa: "Kulis Astroloğu 🔮", mektup: "Geçmişten bir mektup 💌", kulissaati: "Kulis Saati 🔴", haftanin: "Haftanın itirafı 👑", soru: "Yeni anonim soru", super: "Süper beğeni", dogrula: "Profil doğrulama", seri: "Serin bozulmasın", cm: "Yeni yorum", react: "İtirafına tepki", req: "Mesaj isteği", dm: "Yeni mesaj", match: "Eşleştiniz", like: "Biri seni beğendi", call: "Cevapsız arama", perde: "Perde", rapor: "Şikâyetin sonuçlandı", kilometre: "İtirafın ilgi görüyor", duyuru: "Kulis", hatirla: "Kulis'te seni bekleyenler var" };
 // bazı bildirim türleri ayarlarda başka bir anahtarla açılıp kapanır
-const TUR_AYAR = { alkis: "like", mektup: "hatirla", kilometre: "react", super: "like", seri: "hatirla", kulissaati: "hatirla", haftanin: "react" };
+const TUR_AYAR = { astromasa: "hatirla", alkis: "like", mektup: "hatirla", kilometre: "react", super: "like", seri: "hatirla", kulissaati: "hatirla", haftanin: "react" };
 
 // ---------------- Kullanıcı ayarları ----------------
 // users/{uid}/settings/main: n (bildirim türü -> açık/kapalı), quiet + qFrom/qTo (Türkiye saatiyle sessiz saatler)
@@ -2337,6 +2337,27 @@ exports.kulisSaati = onSchedule({ schedule: "0 21 * * *", timeZone: "Europe/Ista
   logger.info("kulisSaati", { kisi: uids.length });
 });
 
+// Astrolog masası (her sabah 10:00): bildirimi açık üyelere "masa açıldı" bildirimi. Ayarlardan "Hatırlatmalar" ile kapanır.
+// Cevap bekleyen sorusu olana ya da bugünkü soru hakkını kullanmış olana gitmez. config/genel.astroMasa === false ise hiç gitmez.
+const AM_METIN = ["Astrolog masası açıldı ☕ Aklını kurcalayan ne varsa yaz, burcuna ve haritana bakıp sana özel yorumlayalım.", "Günaydın 🌙 Astrolog masası açık. Aşk, iş, aile… Derdini anlat, cevabı sadece sen gör.", "Yıldızlar bugün sana ne diyor? Kulis Astroloğu'na sor, sana özel yorum gelsin.", "Astrolog masası 10:00'da açıldı 🔮 Tarot da bakıyoruz, sorunu yaz.", "Kimseye soramadığın bir şey mi var? Astrolog masası açık, burcuna ve haritana bakalım."];
+exports.astroMasa = onSchedule({ schedule: "0 10 * * *", timeZone: "Europe/Istanbul", region: "europe-west1", timeoutSeconds: 300 }, async () => {
+  if ((await db.doc("config/genel").get().catch(() => null))?.data()?.astroMasa === false) return;
+  const [t, bek, yakin] = await Promise.all([
+    db.collectionGroup("push").get(),
+    db.collection("astro").where("durum", "==", "bekl").limit(2000).get(),
+    db.collection("astroGun").where("gun", "==", ackGun()).limit(5000).get()]);
+  const atla = new Set([...bek.docs.map(d => d.get("uid")), ...yakin.docs.map(d => d.id)].filter(Boolean));
+  const uids = [...new Set(t.docs.map(d => d.ref.parent.parent && d.ref.parent.parent.id).filter(Boolean))].filter(u => !atla.has(u));
+  const metin = AM_METIN[new Date().getUTCDate() % AM_METIN.length];
+  for (let i = 0; i < uids.length; i += 50) {
+    await Promise.all(uids.slice(i, i + 50).map(async uid => {
+      if (await db.doc(`bans/${uid}`).get().then(banAktif).catch(() => true)) return;
+      await db.collection(`users/${uid}/notifs`).add({ type: "astromasa", text: metin, go: null, ts: FV.serverTimestamp(), read: false }).catch(() => {});
+    }));
+  }
+  logger.info("astroMasa", { kisi: uids.length, atlanan: atla.size });
+});
+
 // Perde hatırlatması (her akşam 20:00):
 // - 24 saattir cevaplanmamış perde isteği: karşı tarafa bir kez "perde sırası sende"
 // - 3 günden eski, en az 30 mesajlı ama perdesi hiç açılmamış sohbet: iki tarafa bir kez "perdeyi açmaya ne dersiniz?"
@@ -2393,7 +2414,8 @@ exports.adminAppCheck = onCall({ enforceAppCheck: false, maxInstances: 2 }, asyn
 // Üye derdini anlatır (konu: aşk, iş, aile, genel, tarot); cevabı yönetim ekibi panelden yazar.
 // Soru ve cevap astro/{id} belgesinde durur; sadece soran ve yönetim ekibi okur (kural). Akış'a düşmez.
 // Akış: bekl (cevap bekliyor) → cevap (yanıtlandı, bir ek soru hakkı var) → bekl (ek soru) → kapali.
-// Sınır: aynı anda en fazla 2 cevap bekleyen soru, 24 saatte en fazla 3 yeni soru. Şimdilik herkese açık (sonra Premium).
+// Sınır: aynı anda en fazla 2 cevap bekleyen soru; günde 1 yeni soru (Türkiye günü, astroGun/{uid}; soru silinse de hak geri gelmez).
+// Ek soru her soruda 1 kez ve günlük hakka sayılmaz. Şimdilik herkese açık (sonra Premium).
 const ASTRO_KONU = ["ask", "is", "aile", "genel", "tarot"];
 // Doğum haritası (13 Aralık 2026): soru sorulduğu an doğum tarihinden (varsa saat ve ilden) hesaplanıp soruya yazılır.
 // Gezegen konumları astronomy-engine (ücretsiz, açık kaynak) ile; yükselen için saat ve doğum yeri gerekir.
@@ -2475,7 +2497,8 @@ exports.astroSor = onCallK("astroSor", { enforceAppCheck: false, maxInstances: 5
   const simdi = Date.now();
   const l = eski.docs.map(d => d.data());
   if (l.filter(x => x.durum === "bekl").length >= 2) throw new HttpsError("resource-exhausted", "acik");
-  if (l.filter(x => x.ts && x.ts.toMillis && simdi - x.ts.toMillis() < 864e5).length >= 3) throw new HttpsError("resource-exhausted", "gunluk");
+  const bugun = ackGun(), gunRef = db.doc(`astroGun/${a.uid}`);
+  if ((await gunRef.get()).get("gun") === bugun) throw new HttpsError("resource-exhausted", "gunluk");
   const ud = u.data(), b = (p.exists && p.data().b) || null, dg = dgD.exists ? dgD.data() : null;
   let dogum = "", yas = null;
   if (b && b.d && b.m && b.y) {
@@ -2483,10 +2506,17 @@ exports.astroSor = onCallK("astroSor", { enforceAppCheck: false, maxInstances: 5
     const n = new Date(), dt = new Date(+b.y, +b.m - 1, +b.d);
     yas = n.getFullYear() - dt.getFullYear() - ((n.getMonth() < dt.getMonth() || (n.getMonth() === dt.getMonth() && n.getDate() < dt.getDate())) ? 1 : 0);
   }
-  const ref = await db.collection("astro").add({
+  const ref = db.collection("astro").doc();
+  const veri = ({
     uid: a.uid, n: String(ud.n || "Üye").slice(0, 20), s: String(ud.s || ""), g: String(ud.g || ""), dogum, yas,
     konu, metin, ts: FV.serverTimestamp(), durum: "bekl", okundu: true, son: FV.serverTimestamp(),
     saat: dg && dg.saat ? dg.saat : null, il: dg && dg.il ? dg.il : "", harita: astroHarita(b, dg)
+  });
+  // aynı anda iki istek gelirse ikisi birden geçmesin: günlük hak ve soru tek işlemde yazılır
+  await db.runTransaction(async tx => {
+    if ((await tx.get(gunRef)).get("gun") === bugun) throw new HttpsError("resource-exhausted", "gunluk");
+    tx.set(gunRef, { gun: bugun, ts: FV.serverTimestamp() });
+    tx.set(ref, veri);
   });
   logger.info("astroSor", { uid: a.uid, id: ref.id, konu });
   return { id: ref.id };

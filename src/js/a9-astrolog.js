@@ -2,7 +2,7 @@
    Akış'taki burç düğmesi → burç sayfası → "Kulis Astroloğu'na sor". Üye konusunu seçer (aşk, iş, aile, genel, tarot),
    derdini anlatır; cevabı yönetim ekibi panelden yazar, bildirim gelir. Soru ve cevap sadece soranla ekipte, Akış'a düşmez.
    Her soruda bir ek soru hakkı var, ek soru da cevaplanınca konu kapanır. Şimdilik herkese ücretsiz (sonra Premium).
-   Sınır (sunucu): aynı anda en fazla 2 cevap bekleyen soru, 24 saatte en fazla 3 yeni soru.
+   Sınır (sunucu): aynı anda en fazla 2 cevap bekleyen soru, günde 1 yeni soru (ek soru buna sayılmaz).
    Beta ve yerel denemede sunucu olmadığı için sorular sadece bu cihazda tutulur (deneme modu). */
 const AS_KONU=[["ask","Aşk"],["is","İş ve para"],["aile","Aile"],["genel","Genel"],["tarot","Tarot"]];
 const AS_KONU_AD=k=>(AS_KONU.find(x=>x[0]===k)||["","Genel"])[1];
@@ -31,7 +31,7 @@ function asRozet(){
 function asKart(x){
   const kapali=x.durum==="kapali",bekl=x.durum==="bekl";
   const cv=(c,ek)=>c?`<div class="as-cevap"><div class="as-cevap-b">${AS_IC}<b>Kulis Astroloğu</b><small>${asTarih(c.ts)}</small></div><p>${asMetin(c.t)}</p></div>`:"";
-  const bekle=`<div class="as-bekle"><span class="as-saat" aria-hidden="true"></span>Cevap bekleniyor · genelde 24 saat içinde</div>`;
+  const bekle=`<div class="as-bekle"><span class="as-saat" aria-hidden="true"></span>Cevap bekleniyor · astrolog masası her sabah 10:00'da açılır</div>`;
   let ek="";
   if(x.ek)ek=`<div class="as-ek"><small>Ek sorun</small><p>${asMetin(x.ek.t)}</p></div>${x.ekCevap?cv(x.ekCevap):bekle}`;
   else if(x.durum==="cevap")ek=AS.ekAcik===x.id?`<div class="as-ekform"><textarea id="asEkIn" maxlength="600" rows="3" placeholder="Aklına takılan bir şey daha varsa yaz"></textarea>
@@ -66,7 +66,7 @@ function asBagla(){
 function asHata(e){
   const m=String((e&&(e.message||e.code))||"");
   if(/acik/.test(m))return "Cevap bekleyen 2 sorun var. Onlar yanıtlanınca yenisini sorabilirsin.";
-  if(/gunluk/.test(m))return "Bugünlük soru hakkın doldu (24 saatte 3 soru). Yarın yine sor.";
+  if(/gunluk/.test(m))return "Bugünlük soru hakkını kullandın. Yarın yine sorabilirsin.";
   if(/kelime/.test(m))return "Yazdığında uygun olmayan bir kelime var, biraz değiştirip tekrar dene.";
   if(/uzunluk/.test(m))return "Biraz daha anlat, en az 15 harf yazmalısın.";
   if(/ek/.test(m))return "Bu soru için ek soru hakkını kullandın.";
@@ -148,7 +148,7 @@ function showAstro(odak){
       <label class="as-et" for="asIn">Anlat bakalım</label>
       <textarea id="asIn" maxlength="1500" rows="6" placeholder="Neye takıldın, ne yaşıyorsun? İçini dök. ${z?esc(z.n)+" burcuna ve ":"Burcuna ve "}doğum tarihine bakıp sana özel yorumlayalım.">${esc(taslak)}</textarea>
       <div class="as-alt"><small id="asSay">0/1500</small><button class="btn gold" id="asGo" disabled>Astroloğa gönder</button></div>
-      <p class="as-not">Genelde 24 saat içinde cevaplanır. Sorunu ve cevabı sadece sen görürsün, Akış'ta paylaşılmaz.</p>
+      <p class="as-not">Astrolog masası her sabah 10:00'da açılır, cevabın genelde 24 saat içinde gelir. Sorunu ve cevabı sadece sen görürsün, Akış'ta paylaşılmaz.</p>
     </div>
     <div id="asListe"></div>
     ${asGercek()?"":`<p class="hint" style="text-align:center">Deneme modu: sorular sadece bu cihazda duruyor.</p>`}

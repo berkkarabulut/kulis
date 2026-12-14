@@ -3,7 +3,7 @@ name: Kulis Astroloğu testi (emülatörde)
 on:
   workflow_dispatch: {}
   push:
-    paths: ["functions/index.js", "firebase/firestore.rules", "tests/sunucu/astro.cjs", ".github/workflows/astro-test.yml"]
+    paths: ["functions/index.js", "firebase/firestore.rules", "tests/sunucu/astro.cjs", "tests/sunucu/astro-masa.cjs", ".github/workflows/astro-test.yml"]
 permissions: { contents: read }
 concurrency:
   group: astro-${{ github.ref }}
@@ -20,4 +20,4 @@ jobs:
         with: { distribution: temurin, java-version: 21 }
       - run: npm install --prefix functions --no-audit --no-fund
       - name: Senaryolar
-        run: npx -y firebase-tools@latest emulators:exec --only auth,firestore,functions --project kulis-1647d "node tests/sunucu/astro.cjs"
+        run: npx -y firebase-tools@latest emulators:exec --only auth,firestore,functions --project kulis-1647d "node tests/sunucu/astro.cjs && node tests/sunucu/astro-masa.cjs"

@@ -1,0 +1,75 @@
+/* Astrolog ile üye kazanma (14 Aralık 2026): Akış kartı, hikâye çemberi, burç noktası, misafir formu, duvar ve karşılama satırları */
+/* Akış kartı: itiraf kartıyla aynı genişlik, altın kenar; yanıp sönme yok, sadece sakin bir ışık */
+.as-akis{position:relative;margin:0 0 14px;padding:16px 16px 14px;border-radius:22px;color:var(--kagit);
+  background:radial-gradient(120% 120% at 0% 0%,rgba(var(--altin-rgb),.22),transparent 55%),radial-gradient(120% 140% at 100% 100%,rgba(var(--nar-rgb),.16),transparent 60%),var(--yuzey);
+  border:1px solid rgba(var(--altin-rgb),.55);box-shadow:0 8px 26px rgba(var(--altin-rgb),.14),inset 0 1px 0 rgba(255,255,255,.06)}
+.as-akis-ust{display:flex;align-items:flex-start;gap:12px}
+.as-akis-i{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:var(--altin);
+  background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.2),rgba(var(--altin-rgb),.2) 60%);box-shadow:0 0 16px rgba(var(--altin-rgb),.35)}
+.as-akis-i svg{width:24px;height:24px}
+.as-akis-m{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.as-akis-m small{font-size:12.5px;font-weight:700;letter-spacing:.02em;color:var(--altin)}
+.as-akis-m small em{font-style:normal;color:var(--nar)}
+.as-akis-m b{font-family:var(--display);font-style:italic;font-weight:600;font-size:20px;line-height:1.2}
+.as-akis-m>span{font-size:14px;color:var(--soluk);line-height:1.4}
+.as-akis-x{flex:none;width:36px;height:36px;margin:-6px -6px 0 0;border-radius:50%;border:0;background:transparent;color:var(--soluk);display:grid;place-items:center;cursor:pointer}
+.as-akis-x svg{width:15px;height:15px}
+.as-akis-p{margin:10px 0 12px;font-size:14.5px;line-height:1.5;color:var(--kagit);opacity:.9}
+.as-akis-yaz{display:flex;align-items:center;gap:10px;width:100%;min-height:52px;padding:6px 6px 6px 14px;border-radius:16px;cursor:pointer;text-align:left;font:inherit;
+  border:1px solid var(--cizgi);background:var(--yuzey2,rgba(0,0,0,.15));color:var(--soluk)}
+.as-akis-yaz span{flex:1;font-size:15px}
+.as-akis-yaz i{flex:none;font-style:normal;font-weight:700;font-size:14.5px;padding:10px 14px;border-radius:12px;background:var(--altin);color:#1b1407}
+.as-akis-yaz:active{transform:scale(.99)}
+.as-akis-alt{display:flex;align-items:center;gap:8px;margin:10px 2px 0;font-size:12.5px;color:var(--soluk)}
+.as-akis.cevap{padding:0}
+.as-akis-tam{display:flex;align-items:center;gap:12px;width:100%;padding:16px;border:0;background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer;border-radius:inherit}
+.as-akis.cevap .as-akis-m b{font-size:19px}
+/* hikâye çemberi: altın halka, içinde astrolog simgesi */
+.as-hk .hl{background:conic-gradient(from 210deg,#E8C27A,#FFE3A3,#C9A227,#E8C27A)}
+.as-hk.goruldu .hl{background:rgba(148,163,192,.4)}
+.as-hk-i{width:100%;height:100%;display:grid;place-items:center;color:var(--altin);background:radial-gradient(circle at 40% 35%,rgba(var(--altin-rgb),.3),#0B1220 70%)}
+.as-hk-i svg{width:30px;height:30px}
+/* burç düğmesi: astroloğa hiç girmemiş üyeye altın nokta (cevap noktası varsa o öncelikli) */
+body.as-tanit:not(.as-yeni) #auBurc::after{content:"";position:absolute;top:4px;right:4px;width:10px;height:10px;border-radius:50%;background:var(--altin);box-shadow:0 0 0 2px var(--sheet,#14101c)}
+/* misafir formu */
+.as-msf-guven{list-style:none;display:flex;flex-wrap:wrap;justify-content:center;gap:6px 14px;margin:-4px 0 14px;padding:0;font-size:13px;color:var(--soluk)}
+.as-msf-guven li{display:flex;align-items:center;gap:6px}
+.as-msf-guven li::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--altin)}
+.as-ornek-y{margin-top:14px}
+/* örnek soru-cevap (açılır) */
+.as-ornek{margin:14px 0 0;border-radius:18px;border:1px dashed rgba(var(--altin-rgb),.45);background:rgba(var(--altin-rgb),.05)}
+.as-ornek summary{display:flex;align-items:center;gap:8px;min-height:48px;padding:0 14px;cursor:pointer;list-style:none;font-size:14.5px;font-weight:600;color:var(--altin)}
+.as-ornek summary::-webkit-details-marker{display:none}
+.as-ornek summary::after{content:"›";margin-left:auto;font-size:20px;color:var(--soluk);transition:transform .2s}
+.as-ornek[open] summary::after{transform:rotate(90deg)}
+.as-ornek summary svg{width:18px;height:18px;flex:none}
+.as-ornek-in{padding:0 14px 14px}
+.as-ornek-s{margin:0;font-size:15px;line-height:1.55}
+.as-ornek-s small{display:block;margin-bottom:4px;font-size:12px;font-weight:700;color:var(--nar)}
+.as-ornek-not{margin:10px 0 0;font-size:12.5px;line-height:1.45;color:var(--soluk)}
+/* burç yorumu altındaki köprü */
+.as-kopru{display:flex;align-items:center;gap:10px;width:100%;margin:12px 0 4px;padding:12px 14px;border-radius:16px;cursor:pointer;text-align:left;font:inherit;font-size:14px;line-height:1.4;color:var(--soluk);
+  border:1px solid rgba(var(--altin-rgb),.4);background:rgba(var(--altin-rgb),.07)}
+.as-kopru>svg{flex:none;width:22px;height:22px;color:var(--altin)}
+.as-kopru span:not(.as-giris-ok){flex:1}
+.as-kopru b{display:block;color:var(--kagit);font-size:15px}
+/* misafir duvarı satırı */
+.msf-as{display:flex;align-items:center;gap:10px;width:100%;max-width:360px;padding:10px 12px;border-radius:14px;text-align:left;font-size:13.5px;line-height:1.4;color:var(--soluk);
+  background:rgba(var(--altin-rgb),.09);border:1px solid rgba(var(--altin-rgb),.35)}
+.msf-as>svg{flex:none;width:22px;height:22px;color:var(--altin)}
+.msf-as b{color:var(--kagit)}
+.msf-as.hazir{border-color:rgba(var(--altin-rgb),.6)}
+.msf-as-ok{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-weight:800;background:var(--altin);color:#1b1407}
+/* karşılama ekranı şeridi */
+.wel-astro{display:flex;align-items:center;gap:12px;margin:10px 0 0;padding:12px 14px;border-radius:16px;text-align:left;
+  background:radial-gradient(120% 140% at 0% 0%,rgba(var(--altin-rgb),.18),transparent 60%),rgba(var(--kagit-rgb),.03);border:1px solid rgba(var(--altin-rgb),.4)}
+.wel-astro>svg{flex:none;width:30px;height:30px;color:var(--altin)}
+.wel-astro span{display:flex;flex-direction:column;gap:2px}
+.wel-astro b{font-size:14.5px}
+.wel-astro small{font-size:12.5px;line-height:1.35;color:var(--soluk)}
+/* kayıt ekranında bekleyen soru hatırlatması */
+.onb-as{position:relative;z-index:3;display:flex;align-items:center;gap:10px;margin:14px 64px 0 16px;padding:10px 14px;border-radius:14px;font-size:13.5px;line-height:1.4;
+  color:var(--kagit);background:rgba(var(--altin-rgb),.14);border:1px solid rgba(var(--altin-rgb),.45)}
+@media (min-width:600px){.onb-as{max-width:440px;margin:14px auto 0}}
+.onb-as>svg{flex:none;width:20px;height:20px;color:var(--altin)}
+.as-gun{margin:10px 0 0;padding:10px 12px;border-radius:12px;font-size:13.5px;line-height:1.45;color:var(--kagit);background:rgba(var(--nar-rgb),.12);border:1px solid rgba(var(--nar-rgb),.35)}
