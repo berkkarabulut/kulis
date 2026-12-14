@@ -1,0 +1,16 @@
+@font-face{font-family:"CTB";src:url("file:///usr/share/fonts/truetype/google-fonts/ofl/crimsontext/CrimsonText-SemiBoldItalic.ttf")}
+@font-face{font-family:"CTI";src:url("file:///usr/share/fonts/truetype/google-fonts/ofl/crimsontext/CrimsonText-Italic.ttf")}
+@font-face{font-family:"DMS";src:url("file:///usr/share/fonts/truetype/google-fonts/ofl/dmsans/DMSans[opsz,wght].ttf")}
+@font-face{font-family:"ZOD";src:url("file:///usr/share/fonts/truetype/dejavu/DejaVuSans.ttf")}
+html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:#0B0814}
+#s{position:relative;width:1080px;height:1920px;overflow:hidden;font-family:"DMS",sans-serif;color:#F1E9FF}
+canvas.bg{position:absolute;inset:0}
+.k{position:absolute;left:110px;right:110px;text-align:center;opacity:0;will-change:transform,opacity}
+.ust{font-size:42px;font-weight:700;letter-spacing:.07em;color:#FFB49C}
+.bas{font-family:"CTB",serif;font-size:128px;line-height:1.0}
+.alt{font-size:40px;color:#E6D9F5;line-height:1.35}
+.zod{font-family:"ZOD"}
+.hap{display:inline-block;padding:18px 40px;border-radius:99px;border:2px solid rgba(255,138,101,.8);color:#FFB49C;font-size:44px;font-weight:700;background:rgba(255,138,101,.08)}
+.cip{display:inline-block;margin:6px;padding:12px 24px;border-radius:99px;background:rgba(255,255,255,.07);border:1.5px solid rgba(241,233,255,.25);font-size:32px;color:#EDE3FA}
+#logo{width:170px;height:170px;border-radius:42px;overflow:hidden;margin:0 auto;box-shadow:0 0 0 1px rgba(244,238,230,.1),0 18px 40px rgba(0,0,0,.5)}#logo img{width:100%;height:100%;display:block}
+.not{font-size:28px;color:#B9A8D2}

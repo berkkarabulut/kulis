@@ -1,0 +1,51 @@
+<!doctype html><html lang="tr"><head><meta charset="utf-8"><link rel="stylesheet" href="../ortak.css"><style>
+#s{background:radial-gradient(900px 1000px at 50% 55%,rgba(255,170,120,.12),transparent 70%),linear-gradient(180deg,#120B1C,#0B0814 55%,#090612)}
+#tel{position:absolute;left:220px;width:640px;top:440px;height:1060px;border-radius:64px;overflow:hidden;background:#000;box-shadow:0 0 0 12px #050309,0 0 0 14px rgba(255,255,255,.08),0 40px 100px rgba(0,0,0,.7);opacity:0}
+#duv{position:absolute;inset:0;background:radial-gradient(500px 500px at 70% 20%,rgba(255,150,120,.35),transparent 60%),radial-gradient(600px 600px at 20% 90%,rgba(120,90,220,.45),transparent 60%),linear-gradient(180deg,#1C1236,#0B0818)}
+#kil{position:absolute;left:0;right:0;top:110px;text-align:center}
+#kil small{display:block;font-size:30px;color:rgba(255,255,255,.8);font-weight:500}
+#saat{position:relative;height:190px;margin-top:6px}
+#saat span{position:absolute;left:0;right:0;font-size:176px;font-weight:600;color:#fff;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.bl{position:absolute;left:28px;right:28px;padding:22px 24px;border-radius:30px;background:rgba(40,30,60,.72);backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,.12);display:flex;gap:18px;opacity:0}
+.bl .ic{flex:none;width:68px;height:68px;border-radius:16px;overflow:hidden}.bl .ic img{width:100%;height:100%}
+.bl b{display:block;font-size:27px}.bl p{margin:4px 0 0;font-size:27px;line-height:1.32;color:#EDE6F8}
+.bl small{position:absolute;right:24px;top:22px;font-size:22px;color:rgba(255,255,255,.6)}
+#ac{position:absolute;inset:0;opacity:0}#ac img{position:absolute;left:0;top:0;width:390px;transform-origin:0 0}
+#kilalt{position:absolute;left:0;right:0;bottom:34px;text-align:center;font-size:24px;color:rgba(255,255,255,.7)}
+#cap{position:absolute;left:110px;right:110px;top:340px;text-align:center}
+#cap div{position:absolute;left:0;right:0;opacity:0;font-family:"CTB";font-size:66px;line-height:1.05}
+#hal{position:absolute;border-radius:50%;border:4px solid rgba(255,255,255,.85);opacity:0}
+</style></head><body><span class="zod" style="position:absolute;opacity:0">♏︎</span><div id="s"><canvas class="bg" id="c" width="1080" height="1920"></canvas>
+<div id="tel"><div id="duv"></div>
+ <div id="kil"><small>Pazartesi, 14 Aralık</small><div id="saat"><span id="s1">09:59</span><span id="s2">10:00</span></div></div>
+ <div class="bl" id="n1" style="top:440px"><span class="ic"><img src="../logo.svg"></span><div><b>Kulis Astroloğu 🔮</b><p>Astrolog masası açıldı ☕ Aşk mı, iş mi, aile mi? Sorunu yaz, haritana bakalım.</p></div><small>şimdi</small></div>
+ <div class="bl" id="n2" style="top:440px"><span class="ic"><img src="../logo.svg"></span><div><b>Kulis Astroloğu 🔮</b><p>Kulis Astroloğu soruna cevap yazdı 🔮</p></div><small>şimdi</small></div>
+ <div id="kilalt">Açmak için yukarı kaydır</div>
+ <div id="ac"><img src="../a5-kullanim/s6.jpg"></div>
+</div><div id="hal"></div>
+<div id="cap"><div id="c1">Her sabah tam 10:00'da…</div><div id="c2">Sorunu yazdın. Biraz sonra…</div><div id="c3">Cevabın sadece sende.</div></div>
+<div class="k" id="e1" style="top:480px"><div class="bas" style="font-size:112px">Masa açılınca<br>ilk sen sor</div></div>
+<div class="k" id="e2" style="top:760px"><div class="alt">Bildirimleri aç,<br>saat 10:00'da haber verelim.</div></div>
+<script src="../ortak.js"></script><script>
+document.getElementById("s").insertAdjacentHTML("beforeend",kapanisHTML("Kulis Astroloğu'na<br>sor",["Üyelere ücretsiz","Her gün 1 soru","Her sabah 10:00"]));
+const B=60/112;window.J=+(44*B).toFixed(3);window.SON=+(J+10.2).toFixed(3);
+window.SC=[[0,8*B],[8*B,16*B],[16*B,24*B],[24*B,34*B],[34*B,J],[J,SON]];
+const cv=$("c"),cx=cv.getContext("2d");
+const T1=4*B,TN1=6*B,TR=14*B,TN2=16*B,TAP=20*B,TAC=21*B,CTA=34*B;
+function sa(t){if(t<T1+.2)return["09:59",null,0];if(t<TR)return["09:59","10:00",ease((t-T1)/.6)];const m=Math.round(cl((t-TR)/1.0,0,1)*24);const s="10:"+String(m).padStart(2,"0");return["10:00",s,m>0?1:0]}
+window.frame=function(t){gece(cx,t,{perde:false});
+  {const i=ease((t-.1)/.7),o=1-ease((t-(CTA-.6))/.6),v=t>CTA?0:Math.min(i,o);$("tel").style.opacity=v;$("tel").style.transform=`translateY(${(1-i)*70}px) scale(${.96+.04*i})`}
+  {const [a,b,p]=sa(t);$("s1").textContent=t<TR?"09:59":"10:00";$("s2").textContent=b||"";const f=t<TR?p:1;$("s1").style.opacity=t<TR?1-f:0;$("s1").style.transform=`translateY(${-50*f}px)`;$("s2").style.opacity=t<TR?f:1;$("s2").style.transform=`translateY(${t<TR?50*(1-f):0}px)`}
+  // bildirimler
+  {const i=ease((t-TN1)/.5),o=t<TR?1:1-ease((t-TR)/.4);const v=t<TN1?0:Math.min(i,o);$("n1").style.opacity=v;$("n1").style.transform=`translateY(${(1-i)*-80}px) scale(${.96+.04*i})`}
+  {const i=ease((t-TN2)/.5),o=1-ease((t-TAC)/.3);const v=t<TN2?0:Math.min(i,o);$("n2").style.opacity=v;$("n2").style.transform=`translateY(${(1-i)*-80}px) scale(${.96+.04*i})`}
+  $("kilalt").style.opacity=t<TAC?.8:0;
+  // dokunuş ve açılış
+  {const p=(t-TAP)/.6;const h=$("hal");if(p>0&&p<1){const r=40+120*eo(p);h.style.opacity=1-p;h.style.left=(540-r)+"px";h.style.top=(440+500-r)+"px";h.style.width=h.style.height=2*r+"px"}else h.style.opacity=0}
+  {const i=ease((t-TAC)/.5);$("ac").style.opacity=t<TAC?0:i;const p=ease(cl((t-TAC)/(CTA-TAC-.5),0,1)),y=120+70*p,sc=640/390;$("ac").querySelector("img").style.transform=`scale(${sc}) translate(0px,${-y}px)`;$("duv").style.filter=`blur(${8*i}px)`}
+  g("c1",t,1.2,TR-.1,.5,16);g("c2",t,TR,TAC,.5,16);g("c3",t,TAC+.2,CTA-.2,.5,16);
+  g("e1",t,CTA,J,.7,40);g("e2",t,CTA+1.0,J,.7,20);
+  kapanis(t,J);
+};
+frame(0);
+</script></div></body></html>

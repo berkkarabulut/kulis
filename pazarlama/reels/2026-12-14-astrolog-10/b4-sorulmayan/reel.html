@@ -1,0 +1,38 @@
+<!doctype html><html lang="tr"><head><meta charset="utf-8"><link rel="stylesheet" href="../ortak.css"><style>
+#s{background:radial-gradient(900px 800px at 50% 48%,rgba(255,138,101,.10),transparent 70%),linear-gradient(180deg,#0E0A18,#0A0712 60%,#080510)}
+#kutu{position:absolute;left:170px;right:170px;top:700px;height:300px;border-radius:36px;background:#160F24;border:3px solid rgba(255,138,101,.55);box-shadow:0 0 0 10px rgba(255,138,101,.06),0 30px 80px rgba(0,0,0,.6);padding:40px 44px;box-sizing:border-box;opacity:0}
+#kutu small{position:absolute;left:44px;top:-56px;font-size:30px;font-weight:700;color:#C9B8E6}
+#yz{font-size:54px;line-height:1.22;color:#FFF5EE;font-family:"CTI"}
+#yz i{display:inline-block;width:4px;height:58px;background:#FF8A65;vertical-align:-8px;margin-left:4px}
+#btn{position:absolute;left:0;right:0;top:1050px;text-align:center;opacity:0}
+#btn span{display:inline-block;padding:30px 64px;border-radius:99px;background:linear-gradient(135deg,#FFB49C,#FF8A65);color:#1B0F0A;font-size:46px;font-weight:700;box-shadow:0 20px 60px rgba(255,138,101,.4)}
+#cap{position:absolute;left:110px;right:110px;top:400px;text-align:center}
+#cap div{position:absolute;left:0;right:0;opacity:0;font-family:"CTB";font-size:80px;line-height:1.05}
+#ok{position:absolute;left:0;right:0;top:760px;text-align:center;opacity:0}
+#ok span{display:inline-flex;align-items:center;gap:18px;padding:26px 40px;border-radius:30px;background:rgba(255,255,255,.07);border:1.5px solid rgba(255,255,255,.18);font-size:40px}
+#ok b{width:62px;height:62px;border-radius:50%;background:#9BD49B;color:#0B1A0B;display:grid;place-items:center;font-size:36px}
+</style></head><body><div id="s"><canvas class="bg" id="c" width="1080" height="1920"></canvas>
+<div id="cap"><div id="c1">Herkesin içinde<br>sorulmamış<br>bir soru var.</div><div id="c2">Yazıyorsun…<br>siliyorsun.</div><div id="c3">Bu sefer silme.</div></div>
+<div id="kutu"><small>Kulis Astroloğu'na sor</small><div id="yz"></div></div>
+<div id="btn"><span>Astroloğa gönder</span></div>
+<div id="ok"><span><b>✓</b>Sorun masada. Sabah 10:00'da açılıyor.</span></div>
+<div class="k" id="e1" style="top:520px"><div class="bas" style="font-size:112px">Sorulmayan soru<br><span style="color:#FFB49C">cevapsız kalır.</span></div></div>
+<script src="../ortak.js"></script><script>
+document.getElementById("s").insertAdjacentHTML("beforeend",kapanisHTML("Kulis Astroloğu'na<br>sor",["Üyelere ücretsiz","Her gün 1 soru","Cevabı sadece sen görürsün"]));
+window.J=26.5;window.SON=36.7;window.SC=[[0,4.5],[4.5,9],[9,13.5],[13.5,18],[18,22.5],[22.5,26.5],[26.5,36.7]];
+// [yazmaya başla, yazma süresi, bekle, silme süresi]
+const YZ=[["Ona yazsam mı…",4.2,1.2,.8,.6],["Beni hâlâ düşünüyor mu?",7.0,1.4,.9,.6],["Neden hep ben kırılıyorum?",10.1,1.4,.9,.6],["Bu yıl gerçekten bir şeyler değişecek mi?",13.6,2.2,9,0]];
+function metin(t){for(const [m,a,w,bk,s] of YZ){const yb=a+w,sb=yb+bk,se=sb+s;if(t<a)return null;if(t<yb)return m.slice(0,Math.floor((t-a)/w*m.length));if(t<sb||s===0)return m;if(t<se)return m.slice(0,Math.ceil((1-(t-sb)/s)*m.length));}return ""}
+const cv=$("c"),cx=cv.getContext("2d");
+const TG=17.6,TOK=18.4;
+window.frame=function(t){gece(cx,t,{perde:false,yildiz:.7});
+  g("c1",t,.2,4.0,.7,30);g("c2",t,4.4,12.8,.6,20);g("c3",t,13.0,TG,.6,20);
+  {const i=ease((t-3.6)/.6),o=1-ease((t-TG)/.5),v=t<3.6||t>TG+.5?0:Math.min(i,o);$("kutu").style.opacity=v;$("kutu").style.transform=`translateY(${(1-i)*40-(t>TG?ease((t-TG)/.5)*220:0)}px) scale(${1-(t>TG?.15*ease((t-TG)/.5):0)})`}
+  let m=metin(t);if(m===null)m="";const imlec=(Math.floor(t*2.2)%2===0)||(t%1<.5&&m.length%2);$("yz").innerHTML=m.replace(/</g,"&lt;")+(t<TG?`<i style="opacity:${Math.floor(t*2.4)%2?0:1}"></i>`:"");
+  {const a=15.9,i=ease((t-a)/.5),o=1-ease((t-TG)/.4),v=t<a||t>TG+.4?0:Math.min(i,o);const bas=t>17.2&&t<17.5?.94:1;$("btn").style.opacity=v;$("btn").style.transform=`translateY(${(1-i)*30}px) scale(${bas})`}
+  g("ok",t,TOK,22.4,.6,20);
+  g("e1",t,22.5,J,.8,40);
+  kapanis(t,J);
+};
+frame(0);
+</script></div></body></html>

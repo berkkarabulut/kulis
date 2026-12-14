@@ -1,0 +1,58 @@
+<!doctype html><html lang="tr"><head><meta charset="utf-8"><link rel="stylesheet" href="../ortak.css"><style>
+#s{background:radial-gradient(800px 700px at 50% 62%,rgba(150,120,255,.20),transparent 70%),linear-gradient(180deg,#140A1E,#0B0814 60%,#090612)}
+.pr{position:absolute;top:0;height:1920px;width:560px;background:repeating-linear-gradient(90deg,#6E1023 0 34px,#8C1830 34px 58px,#5C0C1C 58px 82px);box-shadow:inset 0 -120px 160px rgba(0,0,0,.5),0 0 60px rgba(0,0,0,.6);z-index:5}
+#pl{left:0}#pr{right:0}
+.pr::after{content:"";position:absolute;left:0;right:0;top:0;height:120px;background:repeating-linear-gradient(90deg,#B98A3A 0 12px,#8A6526 12px 24px);opacity:.9}
+.not{position:absolute;left:0;top:0;width:250px;padding:18px 20px 22px;box-sizing:border-box;background:#F6EEDD;color:#2A1F14;border-radius:6px;box-shadow:0 14px 30px rgba(0,0,0,.45);font-family:"CTI";font-size:38px;line-height:1.1;opacity:0;will-change:transform}
+.not::before{content:"";position:absolute;left:50%;top:-10px;width:26px;height:26px;margin-left:-13px;border-radius:50%;background:#FF8A65;box-shadow:0 2px 4px rgba(0,0,0,.4)}
+#cvp{position:absolute;left:160px;right:160px;top:560px;padding:34px 38px;border-radius:30px;background:rgba(24,16,38,.96);border:2px solid rgba(190,170,255,.5);box-shadow:0 30px 80px rgba(0,0,0,.6);opacity:0;z-index:3}
+#cvp small{display:block;font-size:28px;font-weight:700;color:#C9B8FF}
+#cvp .s{font-family:"CTI";font-size:44px;line-height:1.15;margin:10px 0 18px;color:#FFE9DC}
+#cvp p{margin:0;font-size:33px;line-height:1.42;color:#F4EEFF;min-height:150px}
+#cap{position:absolute;left:110px;right:110px;top:350px;text-align:center;z-index:4}
+#cap div{position:absolute;left:0;right:0;opacity:0;font-family:"CTB";font-size:84px;line-height:1.02}
+</style></head><body><span class="zod" style="position:absolute;opacity:0">♏︎</span><div id="s"><canvas class="bg" id="c" width="1080" height="1920"></canvas>
+<div id="notlar"></div>
+<div id="cvp"><small>☾ Kulis Astroloğu</small><div class="s">“Ona söylemeli miyim?”</div><p id="cvpT"></p></div>
+<div id="cap"><div id="c1">Saat 10:00.<br>Perde açıldı.</div><div id="c2">Sorular<br>masaya düşüyor</div><div id="c3">Biri seçildi.<br>Cevap yazılıyor…</div></div>
+<div class="pr" id="pl"></div><div class="pr" id="pr"></div>
+<div class="k" id="e1" style="top:450px;z-index:4"><div class="bas" style="font-size:112px">Senin notun da<br>masada olsun</div></div>
+<div class="k" id="e2" style="top:740px;z-index:4"><div class="alt">Her sabah 10:00'da masa açılır.<br>Sorunu yaz, haritana bakalım.</div></div>
+<script src="../ortak.js"></script><script>
+document.getElementById("s").insertAdjacentHTML("beforeend",kapanisHTML("Kulis Astroloğu'na<br>sor",["Üyelere ücretsiz","Her gün 1 soru","Her sabah 10:00"]));
+window.J=26.0;window.SON=36.2;window.SC=[[0,5],[5,10],[10,15],[15,19],[19,22.5],[22.5,26],[26,36.2]];
+const Q=["Bana yazacak mı?","Zam gelir mi?","Taşınmalı mıyım?","2027 nasıl geçecek?","Ona söylemeli miyim?","İş değiştireyim mi?","Doğru kişi mi?","Bu ay şansım açık mı?","Sınavım nasıl geçer?","Neden hep ben?"];
+// iniş noktaları: masanın üstü, kürenin etrafı (sağ alt güvenli alandan uzak)
+const P=[[170,1180,-8],[560,1205,7],[300,1300,4],[460,1330,-5],[150,1330,9],[580,1310,-9],[350,1170,-3],[595,1110,6],[230,1080,10],[520,1075,-6]];
+const nc=$("notlar"),N=[];Q.forEach((q,i)=>{const d=document.createElement("div");d.className="not";d.textContent=q;nc.appendChild(d);N.push({el:d,a:9.2+i*.55,x0:120+rnd()*560,p:P[i]})});
+const SEC=4;// "Ona söylemeli miyim?"
+const CVP="Akrep burcusun, Ay'ın Terazi'de. Söylememek seni daha çok yoruyor. Cuma akşamı sakin bir anda, kısa ve net söyle; cevabı ne olursa olsun içindeki yük hafifleyecek.";
+const cv=$("c"),cx=cv.getContext("2d");
+function masa(t){// masa + kristal küre
+  const isi=.55+.45*Math.sin(t*1.6),guc=t>15?1+.6*ease((t-15)/1.5):1;
+  const mo=1-ease((t-22)/.8);if(mo<=0)return;cx.save();cx.globalAlpha=mo;cx.fillStyle="rgba(0,0,0,.45)";cx.beginPath();cx.ellipse(540,1270,430,120,0,0,6.283);cx.fill();
+  const tb=cx.createLinearGradient(0,1150,0,1390);tb.addColorStop(0,"#3A2342");tb.addColorStop(1,"#1A0F22");cx.fillStyle=tb;cx.beginPath();cx.ellipse(540,1240,420,115,0,0,6.283);cx.fill();
+  cx.strokeStyle="rgba(232,194,122,.55)";cx.lineWidth=4;cx.stroke();
+  // küre ışığı
+  const gl=cx.createRadialGradient(540,1020,10,540,1020,330*guc);gl.addColorStop(0,`rgba(190,170,255,${.45*isi*guc})`);gl.addColorStop(1,"rgba(0,0,0,0)");cx.fillStyle=gl;cx.beginPath();cx.arc(540,1020,330*guc,0,6.283);cx.fill();
+  // ayak
+  cx.fillStyle="#B98A3A";cx.beginPath();cx.moveTo(470,1150);cx.lineTo(610,1150);cx.lineTo(580,1110);cx.lineTo(500,1110);cx.closePath();cx.fill();
+  const kb=cx.createRadialGradient(500,970,10,540,1020,140);kb.addColorStop(0,"rgba(255,255,255,.85)");kb.addColorStop(.35,"rgba(200,185,255,.55)");kb.addColorStop(1,"rgba(90,60,170,.55)");cx.fillStyle=kb;cx.beginPath();cx.arc(540,1020,135,0,6.283);cx.fill();
+  cx.save();cx.beginPath();cx.arc(540,1020,135,0,6.283);cx.clip();for(let i=0;i<3;i++){cx.strokeStyle=`rgba(255,255,255,${.25*isi})`;cx.lineWidth=6;cx.beginPath();cx.ellipse(540,1020,100-i*25,40+i*10,t*.6+i*1.2,0,6.283);cx.stroke()}cx.restore();
+  cx.restore()}
+window.frame=function(t){gece(cx,t,{perde:false,yildiz:.8});masa(t);
+  // perde: başta kapalı, 1.2-3.4 açılır; CTA'da kapanmaz
+  const ac=ease((t-1.2)/2.2);$("pl").style.transform=`translateX(${-ac*470}px)`;$("pr").style.transform=`translateX(${ac*470}px)`;
+  g("c1",t,3.0,8.8,.6,20);g("c2",t,9.0,15.0,.6,20);g("c3",t,15.2,22.2,.6,20);
+  for(let i=0;i<N.length;i++){const n=N[i],el=n.el;if(t<n.a){el.style.opacity=0;continue}
+    const p=eo((t-n.a)/1.4);let x=n.x0+(n.p[0]-n.x0)*p,y=-260+(n.p[1]+260)*p,r=n.p[2]+(1-p)*30*Math.sin(i+t*2),o=Math.min(1,(t-n.a)/.3),sc=1;
+    if(i===SEC&&t>15.6){const q=ease((t-15.6)/1.0);x=x+(380-x)*q;y=y+(620-y)*q;r=r*(1-q);sc=1+.25*q;o=1-ease((t-16.4)/.4)}
+    if(t>22.0){o*=1-ease((t-22.0)/.5)}
+    el.style.opacity=o;el.style.transform=`translate(${x}px,${y}px) rotate(${r}deg) scale(${sc})`;el.style.zIndex=i===SEC?2:1}
+  {const i=ease((t-16.4)/.6),o=1-ease((t-21.9)/.5),v=t<16.4||t>22.4?0:Math.min(i,o);$("cvp").style.opacity=v;$("cvp").style.transform=`translateY(${(1-i)*30}px) scale(${.95+.05*i})`;
+   const n=Math.floor(cl((t-17.2)/3.0,0,1)*CVP.length);$("cvpT").textContent=CVP.slice(0,n)+(n<CVP.length&&t>17.2?"▍":"")}
+  g("e1",t,22.5,J,.7,40);g("e2",t,23.4,J,.7,20);
+  kapanis(t,J);
+};
+frame(0);
+</script></div></body></html>

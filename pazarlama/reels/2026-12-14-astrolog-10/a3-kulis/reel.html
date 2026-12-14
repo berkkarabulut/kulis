@@ -1,0 +1,48 @@
+<!doctype html><html lang="tr"><head><meta charset="utf-8"><link rel="stylesheet" href="../ortak.css"><style>
+#s{background:radial-gradient(900px 900px at 50% 45%,rgba(124,90,190,.22),transparent 70%),linear-gradient(180deg,#140A1E,#0B0814 55%,#090612)}
+.kart{position:absolute;left:0;right:0;top:0;height:1920px;opacity:0}
+.ba{position:absolute;left:0;right:0;top:350px;text-align:center}
+.ba span{display:inline-flex;align-items:center;gap:18px;padding:12px 34px 12px 16px;border-radius:99px;background:rgba(255,255,255,.07);border:1.5px solid rgba(255,255,255,.16)}
+.ba i{font-style:normal;font-family:"ZOD";width:72px;height:72px;border-radius:50%;display:grid;place-items:center;background:#FF8A65;color:#1B0F0A;font-size:42px}
+.ba b{font-family:"CTB";font-size:64px;font-weight:600}
+.pan{position:absolute;left:150px;right:150px;border-radius:34px;overflow:hidden;box-sizing:border-box;padding:28px 40px}
+.sah{top:470px;height:270px;background:radial-gradient(500px 240px at 50% 0%,rgba(255,226,190,.32),rgba(40,28,58,.92) 70%);border:1.5px solid rgba(255,226,190,.35)}
+.kul{top:770px;height:280px;background:#1A0F22;border:1.5px solid rgba(255,138,101,.45)}
+.pan small{display:block;font-size:28px;font-weight:700;letter-spacing:.12em}
+.sah small{color:#FFE2BE}.kul small{color:#FF9B7B}
+.pan p{margin:12px 0 0;font-family:"CTB";font-size:56px;line-height:1.1}
+.pd{position:absolute;top:0;bottom:0;width:51%;background:repeating-linear-gradient(90deg,#6E1023 0 26px,#8C1830 26px 44px,#5C0C1C 44px 62px);box-shadow:inset 0 -30px 50px rgba(0,0,0,.45)}
+.pd.l{left:0;border-right:2px solid rgba(255,200,150,.25)}.pd.r{right:0;border-left:2px solid rgba(255,200,150,.25)}
+.pd em{position:absolute;bottom:18px;font-style:normal;font-size:26px;color:rgba(255,220,200,.7);white-space:nowrap}
+.pd.l em{right:18px}.pd.r em{left:18px}
+</style></head><body><span class="zod" style="position:absolute;opacity:0">♏︎</span><div id="s"><canvas class="bg" id="c" width="1080" height="1920"></canvas>
+<div class="k" id="h1" style="top:470px"><div class="bas" style="font-size:120px">Herkesin bir<br>sahnesi var.</div></div>
+<div class="k" id="h2" style="top:760px"><div class="bas" style="font-size:120px;color:#FFB49C">Bir de<br>kulisi.</div></div>
+<div id="kartlar"></div>
+<div class="k" id="e1" style="top:450px"><div class="bas" style="font-size:116px">Senin kulisinde<br>ne var?</div></div>
+<div class="k" id="e2" style="top:780px"><div class="alt">Kimseye söyleyemediğini astroloğa anlat.<br>Burcuna ve haritana bakıp<br>sana özel yorumlasın.</div></div>
+<script src="../ortak.js"></script><script>
+document.getElementById("s").insertAdjacentHTML("beforeend",kapanisHTML("Kulis Astroloğu'na<br>sor",["Üyelere ücretsiz","Her gün 1 soru","Cevabı sadece sen görürsün"]));
+const KUL={koc:["Korkusuz, hızlı, her işe ilk o atılır.","Tartışmayı kazanınca eve gidip “haklı mıydım?” diye üç saat düşünür."],
+ yengec:["Güçlü görünür, herkesin derdini dinler.","Altı yıl önceki bir mesajın ekran görüntüsünü hâlâ saklar."],
+ basak:["Düzenli, titiz, her şeyi planlamış.","Gönderdiği mesajı yazım hatası var mı diye dört kez okur."],
+ akrep:["Gizemli, sakin, hiçbir şey belli etmez.","Görüldü atar, ama sen çevrimiçi olunca anında fark eder."],
+ oglak:["Soğukkanlı, planlı, her şey kontrol altında.","İlk mesajı on dört kez yazıp siler, sonra “naber” atar."],
+ kova:["Farklı, fikirleri hep bir adım önde.","“Ben duygusal biri değilim” der, gece üçte hüzünlü şarkı listesi yapar."]};
+const SIRA=Object.keys(KUL),B=60/124,T0=8*B,KD=6*B,CTA=T0+SIRA.length*KD;
+window.J=+(CTA+8*B).toFixed(3);window.SON=+(J+10.2).toFixed(3);window.SC=[[0,T0],[T0,T0+2*KD],[T0+2*KD,T0+4*KD],[T0+4*KD,CTA],[CTA,J],[J,SON]];
+const kc=$("kartlar");SIRA.forEach((z,i)=>{kc.insertAdjacentHTML("beforeend",`<div class="kart" id="k${i}"><div class="ba"><span><i>${gl(z)}</i><b>${BA[z]}</b></span></div>
+ <div class="pan sah"><small>SAHNEDE</small><p>${KUL[z][0]}</p></div>
+ <div class="pan kul"><small>KULİSTE</small><p>${KUL[z][1]}</p><div class="pd l"><em>perdeyi</em></div><div class="pd r"><em>aralıyoruz…</em></div></div></div>`)});
+const cv=$("c"),cx=cv.getContext("2d");
+window.frame=function(t){gece(cx,t);
+  g("h1",t,.2,T0,.7,30);g("h2",t,1.6,T0,.7,30);
+  for(let i=0;i<SIRA.length;i++){const el=$("k"+i),a=T0+i*KD,b=a+KD;if(t<a-.3||t>b+.3){el.style.opacity=0;continue}
+    const gir=ease((t-a)/.4),cik=ease((t-(b-.3))/.35);el.style.opacity=Math.min(gir,1-cik);el.style.transform=`translateY(${(1-gir)*40}px)`;
+    const ac=ease((t-a-1.15)/.75);el.querySelector(".pd.l").style.transform=`translateX(${-102*ac}%)`;el.querySelector(".pd.r").style.transform=`translateX(${102*ac}%)`;
+    const kp=el.querySelector(".kul p");kp.style.opacity=.15+.85*ac}
+  g("e1",t,CTA,J,.6,40);g("e2",t,CTA+1.1,J,.7,20);
+  kapanis(t,J);
+};
+frame(0);
+</script></div></body></html>

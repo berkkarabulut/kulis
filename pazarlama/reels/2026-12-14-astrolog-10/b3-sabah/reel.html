@@ -1,0 +1,45 @@
+<!doctype html><html lang="tr"><head><meta charset="utf-8"><link rel="stylesheet" href="../ortak.css"><style>
+#s{background:linear-gradient(180deg,#FFD9B8 0%,#F7B9A4 40%,#C98BAA 75%,#6E4F8E 100%)}
+#gece{position:absolute;inset:0;background:linear-gradient(180deg,#140A1E,#0B0814 55%,#090612);opacity:0}
+.dark{color:#2B1530}
+.kart{position:absolute;left:230px;width:620px;top:560px;height:740px;border-radius:44px;background:#FFF8F1;box-shadow:0 40px 80px rgba(80,30,60,.28);opacity:0;text-align:center;color:#2B1530;box-sizing:border-box;padding:56px 44px;will-change:transform,opacity}
+.kart .em{font-size:190px;line-height:1}
+.kart .sa{display:inline-block;margin-top:26px;padding:8px 22px;border-radius:99px;background:#2B1530;color:#FFE7D6;font-size:30px;font-weight:700}
+.kart h3{font-family:"CTB";font-size:68px;font-weight:600;margin:24px 0 0;line-height:1.05}
+.kart p{font-size:32px;line-height:1.38;color:#5A3E5E;margin:18px 0 0}
+.kart .bl{display:flex;gap:16px;text-align:left;margin-top:26px;padding:20px;border-radius:24px;background:#2D2144;color:#F3ECFF}
+.kart .bl img{width:60px;height:60px;border-radius:14px;flex:none}.kart .bl b{display:block;font-size:24px}.kart .bl span{display:block;font-size:24px;line-height:1.3;margin-top:2px;color:#DCD2F0}
+.kart .q{font-family:"CTI";font-size:50px;line-height:1.12;margin-top:20px;color:#2B1530}
+#adim{position:absolute;left:0;right:0;top:350px;text-align:center}
+#adim div{position:absolute;left:0;right:0;opacity:0;font-size:40px;font-weight:700;letter-spacing:.08em;color:#4A2340}
+</style></head><body><div id="s"><div id="gece"></div><canvas class="bg" id="c" width="1080" height="1920" style="opacity:0"></canvas>
+<div class="k" id="h1" style="top:600px"><div class="bas dark" style="font-size:118px">Sabah rutinime<br>yeni bir şey<br>ekledim</div></div>
+<div id="adim"><div id="d0">ADIM 1</div><div id="d1">ADIM 2</div><div id="d2">ADIM 3</div><div id="d3">VE…</div></div>
+<div class="kart" id="k0"><div class="em">☕</div><span class="sa">09:58</span><h3>Kahve hazır</h3><p>Telefon elimde, bildirimi bekliyorum.</p></div>
+<div class="kart" id="k1"><div class="em">📱</div><span class="sa">10:00</span><h3>Masa açıldı</h3><div class="bl"><img src="../logo.svg"><div><b>Kulis Astroloğu 🔮</b><span>Astrolog masası açıldı ☕ Sorunu yaz, haritana bakalım.</span></div></div></div>
+<div class="kart" id="k2"><div class="em">✍️</div><span class="sa">10:02</span><h3>Bugünkü sorum</h3><div class="q">“Bu hafta ona ilk ben mi yazmalıyım?”</div></div>
+<div class="kart" id="k3"><div class="em">🌙</div><span class="sa">10:31</span><h3>Cevabım geldi</h3><p style="font-size:33px;color:#3A2440">Kova burcusun, Ay bugün senin burcunda. Bekledikçe aklın daha çok karışıyor; bu hafta ilk adımı sen at, kısa ve sıcak bir mesaj yeter.</p></div>
+<div class="k" id="m1" style="top:560px"><div class="bas dark" style="font-size:104px">Kahve +<br>sana özel yorum</div></div>
+<div class="k" id="m2" style="top:850px"><div class="alt" style="color:#3A2440">Her gün bir soru hakkın var.<br>Sabahın en güzel on dakikası.</div></div>
+<div class="k" id="e1" style="top:520px"><div class="bas" style="font-size:116px">Yarın sabah<br>sen de dene</div></div>
+<script src="../ortak.js"></script><script>
+document.getElementById("s").insertAdjacentHTML("beforeend",kapanisHTML("Kulis Astroloğu'na<br>sor",["Üyelere ücretsiz","Her gün 1 soru","Her sabah 10:00"]));
+const B=60/84,H=6*B,AD=4*B,T4=H+4*AD,CTA=T4+8*B;window.J=+(CTA+6*B).toFixed(3);window.SON=+(J+10.2).toFixed(3);
+window.SC=[[0,H],[H,H+2*AD],[H+2*AD,T4],[T4,CTA],[CTA,J],[J,SON]];
+const cv=$("c"),cx=cv.getContext("2d");
+// sıcak sabah ışığı: yavaş süzülen toz parçacıkları
+const TZ=[];for(let i=0;i<60;i++)TZ.push({x:rnd()*1080,y:rnd()*1920,s:1.5+rnd()*3,v:8+rnd()*16,w:rnd()*6.28});
+function toz(t,a){if(a<=0)return;const c2=$("c2").getContext("2d");}
+window.frame=function(t){
+  // CTA'ya geçerken gece'ye döner (marka kapanışı)
+  const gk=ease((t-CTA)/.9);$("gece").style.opacity=gk;$("c").style.opacity=gk;gece(cx,t,{perde:false});
+  g("h1",t,.2,H,.8,40);
+  for(let i=0;i<4;i++){const a=H+i*AD,b=a+AD,el=$("k"+i);g("d"+i,t,a,b,.35,10);
+    if(t<a-.3||t>b+.3){el.style.opacity=0;continue}
+    const gir=ease((t-a)/.5),cik=ease((t-(b-.35))/.45);el.style.opacity=Math.min(gir,1-cik);el.style.transform=`translateX(${(1-gir)*300-cik*300}px) rotate(${(1-gir)*6-cik*6}deg)`}
+  g("m1",t,T4,CTA,.7,40);g("m2",t,T4+1.2,CTA,.7,20);
+  g("e1",t,CTA+.2,J,.7,40);
+  kapanis(t,J);
+};
+frame(0);
+</script></div></body></html>

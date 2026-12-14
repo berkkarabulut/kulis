@@ -1,0 +1,49 @@
+<!doctype html><html lang="tr"><head><meta charset="utf-8"><link rel="stylesheet" href="../ortak.css"><style>
+#s{background:radial-gradient(900px 700px at 50% 25%,rgba(255,197,107,.16),transparent 70%),linear-gradient(180deg,#140A1E,#0B0814 55%,#090612)}
+#masa{position:absolute;left:150px;right:150px;top:370px;height:250px;border-radius:40px;border:2px solid rgba(255,197,107,.55);background:linear-gradient(180deg,rgba(255,197,107,.14),rgba(255,197,107,.03));box-shadow:0 0 80px rgba(255,197,107,.12);opacity:0}
+#masa em{position:absolute;left:0;right:0;top:-30px;text-align:center;font-style:normal}
+#masa em span{display:inline-block;padding:10px 28px;border-radius:99px;background:#FFC56B;color:#2A1A05;font-size:28px;font-weight:800;letter-spacing:.1em}
+.tk{position:absolute;left:230px;width:620px;height:140px;border-radius:26px;background:#211735;border:1.5px solid rgba(255,255,255,.12);display:flex;align-items:center;gap:22px;padding:0 26px;box-sizing:border-box;opacity:0;will-change:transform,opacity}
+.tk i{flex:none;width:84px;height:84px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-family:"ZOD";font-size:46px;color:#0B0814}
+.tk b{display:block;font-size:24px;font-weight:700;color:#FF9B7B;letter-spacing:.04em}
+.tk span{display:block;font-size:33px;color:#F4EEFF;margin-top:4px;white-space:nowrap}
+.tk .dg{position:absolute;right:22px;top:50%;margin-top:-26px;padding:10px 18px;border-radius:99px;background:#9BD49B;color:#0B1A0B;font-size:24px;font-weight:800;opacity:0}
+.tk.bos{background:transparent;border:3px dashed rgba(255,180,156,.8)}
+.tk.bos span{font-family:"CTB";font-size:48px;color:#FFB49C}
+#cap{position:absolute;left:110px;right:110px;top:350px;text-align:center}
+</style></head><body><span class="zod" style="position:absolute;opacity:0">♏︎</span><div id="s"><canvas class="bg" id="c" width="1080" height="1920"></canvas>
+<div class="k" id="h1" style="top:560px"><div class="bas" style="font-size:124px">Saat 10:00.<br><span style="color:#FFC56B">Sıra başladı.</span></div></div>
+<div id="masa"><em><span>ASTROLOG MASASI · AÇIK</span></em></div>
+<div id="tkl"></div>
+<div class="k" id="e1" style="top:720px"><div class="bas" style="font-size:120px">Sıradaki<br><span style="color:#FFB49C">sen ol.</span></div></div>
+<div class="k" id="e2" style="top:1000px"><div class="alt">Her gün 1 soru hakkın var.</div></div>
+<script src="../ortak.js"></script><script>
+document.getElementById("s").insertAdjacentHTML("beforeend",kapanisHTML("Kulis Astroloğu'na<br>sor",["Üyelere ücretsiz","Her gün 1 soru","Her sabah 10:00"]));
+const B=60/124,H=8*B,ADIM=2*B,NA=14,QE=H+NA*ADIM;window.J=+(QE+8*B).toFixed(3);window.SON=+(J+10.2).toFixed(3);
+window.SC=[[0,H],[H,H+5*ADIM],[H+5*ADIM,H+10*ADIM],[H+10*ADIM,QE],[QE,J],[J,SON]];
+const EC={ates:"#FF7A59",toprak:"#9BD49B",hava:"#8EC9FF",su:"#B79CFF"};
+const ZE={koc:"ates",aslan:"ates",yay:"ates",boga:"toprak",basak:"toprak",oglak:"toprak",ikizler:"hava",terazi:"hava",kova:"hava",yengec:"su",akrep:"su",balik:"su"};
+const Q=[["koc","Aşk","Bana yazacak mı?"],["basak","İş ve para","Zam gelir mi?"],["balik","Genel","İçimdeki bu his ne?"],["aslan","Aşk","İlk adımı ben mi atayım?"],["kova","Genel","2027 nasıl geçecek?"],["boga","İş ve para","İşi bırakmalı mıyım?"],["yengec","Aşk","O da beni özlüyor mu?"],["ikizler","Genel","Taşınmalı mıyım?"],["akrep","Aşk","Ona güvenebilir miyim?"],["oglak","İş ve para","Kendi işimi kursam mı?"],["terazi","Aşk","Doğru kişi mi?"],["yay","Genel","Bu ay şansım açık mı?"],["koc","İş ve para","Sınavım nasıl geçer?"],["balik","Aşk","Neden hep aynı hata?"]];
+const kc=$("tkl");Q.forEach(([z,k,q],i)=>kc.insertAdjacentHTML("beforeend",`<div class="tk" id="t${i}"><i style="background:${EC[ZE[z]]}">${gl(z)}</i><div><b>${k.toLocaleUpperCase("tr")} · ${BA[z].toLocaleUpperCase("tr")}</b><span>${q}</span></div><div class="dg">✓ Cevaplandı</div></div>`));
+kc.insertAdjacentHTML("beforeend",`<div class="tk bos" id="t${Q.length}"><span>Senin sorun?</span></div>`);
+const TOP=Q.length+1;
+function adv(t){if(t<H)return 0;const k=Math.floor((t-H)/ADIM),f=(t-H-k*ADIM)/ADIM;return Math.min(NA,k+ease(f/.45))}
+const cv=$("c"),cx=cv.getContext("2d");
+function ypos(s){return s<=0?440:600+(s-1)*165}
+window.frame=function(t){gece(cx,t);
+  g("h1",t,.2,H-.2,.7,40);
+  const mv=t<H-.4?0:Math.min(ease((t-(H-.4))/.6),1-ease((t-(J-.6))/.6));$("masa").style.opacity=mv;
+  const a=adv(t);
+  for(let i=0;i<TOP;i++){const el=$("t"+i),s=i-a;let x=0,y,o=1;
+    if(s<=0){y=440+(i===TOP-1?0:0);const out=-s;x=out*700;o=1-cl(out*1.3,0,1)}else{y=ypos(s)}
+    if(i===TOP-1&&s<=0){x=0;o=1}
+    const gorun=t<H-.4?0:Math.min(1,ease((t-(H-.4)-Math.max(0,i-a-6)*0)/.6));
+    if(y>1600)o=0;else if(y>1350)o*=1-(y-1350)/250;
+    o*=gorun*(1-ease((t-(J-.6))/.6));
+    el.style.opacity=o;el.style.transform=`translate(${x}px,${y}px)`;
+    const dg=el.querySelector(".dg");if(dg){const arr=i===0?H:H+(i-1)*ADIM+.45*ADIM;dg.style.opacity=(s<=0.001&&s>-0.95)?ease((t-arr-.12)/.25):0}}
+  g("e1",t,QE+.3,J,.6,30);g("e2",t,QE+1.0,J,.6,20);
+  kapanis(t,J);
+};
+frame(0);
+</script></div></body></html>

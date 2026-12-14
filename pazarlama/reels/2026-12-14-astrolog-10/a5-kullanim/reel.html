@@ -1,0 +1,49 @@
+<!doctype html><html lang="tr"><head><meta charset="utf-8"><link rel="stylesheet" href="../ortak.css"><style>
+#s{background:radial-gradient(900px 1000px at 50% 55%,rgba(142,201,255,.14),transparent 70%),linear-gradient(180deg,#0F0B1E,#0B0814 55%,#090612)}
+#tel{position:absolute;left:220px;width:640px;top:470px;height:1030px;border-radius:58px;background:#000;box-shadow:0 0 0 12px #050309,0 0 0 14px rgba(255,255,255,.08),0 40px 100px rgba(0,0,0,.7);overflow:hidden;opacity:0}
+#tel img{position:absolute;left:0;top:0;width:390px;transform-origin:0 0;opacity:0}
+#parm{position:absolute;width:110px;height:110px;margin:-55px 0 0 -55px;border-radius:50%;background:rgba(255,255,255,.28);border:3px solid rgba(255,255,255,.7);box-shadow:0 8px 24px rgba(0,0,0,.4);opacity:0}
+#hal{position:absolute;border-radius:50%;border:4px solid rgba(255,255,255,.8);opacity:0}
+#cap{position:absolute;left:110px;right:110px;top:345px;text-align:center}
+#cap div{position:absolute;left:0;right:0;opacity:0;font-size:44px;font-weight:700}
+#cap b{display:inline-grid;place-items:center;width:62px;height:62px;border-radius:50%;background:#FF8A65;color:#1B0F0A;margin-right:16px;font-size:34px;vertical-align:middle}
+#ara{position:absolute;left:0;right:0;top:880px;text-align:center;opacity:0}
+#ara span{display:inline-block;padding:30px 46px;border-radius:40px;background:rgba(20,14,32,.95);border:2px solid rgba(255,197,107,.5);font-size:44px;font-weight:700;color:#FFE2B6;box-shadow:0 30px 70px rgba(0,0,0,.6)}
+#ara small{display:block;font-size:32px;font-weight:500;color:#D8CCEE;margin-top:10px}
+</style></head><body><span class="zod" style="position:absolute;opacity:0">♏︎</span><div id="s"><canvas class="bg" id="c" width="1080" height="1920"></canvas>
+<div class="k" id="h1" style="top:560px"><div class="bas" style="font-size:118px">Astroloğa<br>soru sormak<br>bu kadar kolay</div></div>
+<div id="tel"><img id="i1" src="s1.jpg"><img id="i2" src="s2.jpg"><img id="i3" src="s3_0.jpg"><img id="i4" src="s3_1.jpg"><img id="i5" src="s3_2.jpg"><img id="i6" src="s4.jpg"><img id="i7" src="s5.jpg"><img id="i8" src="s6.jpg"></div>
+<div id="hal"></div><div id="parm"></div>
+<div id="cap"><div id="c1"><b>1</b>Akış'taki karta dokun</div><div id="c2"><b>2</b>Konunu seç, derdini yaz</div><div id="c3"><b>3</b>Astroloğa gönder</div><div id="c4">Sorun masada, sadece sen görürsün</div><div id="c5"><b>4</b>Cevabın geldi</div><div id="c6"><b>5</b>Burcuna ve haritana özel</div></div>
+<div id="ara"><span>Ertesi sabah 10:00 ☕<small>Astrolog masası açıldı</small></span></div>
+<div class="k" id="e1" style="top:520px"><div class="bas" style="font-size:124px">Sen de sor.<br><span style="color:#FFB49C">Bugün.</span></div></div>
+<script src="../ortak.js"></script><script>
+document.getElementById("s").insertAdjacentHTML("beforeend",kapanisHTML("Kulis Astroloğu'na<br>sor",["Üyelere ücretsiz","Her gün 1 soru","Cevabı sadece sen görürsün"]));
+const B=60/132;window.J=+(58*B).toFixed(3);window.SON=+(J+10.2).toFixed(3);
+window.SC=[[0,8*B],[8*B,9.6],[9.6,13.5],[13.5,17.4],[17.4,22.4],[22.4,J],[J,SON]];
+const SC_=640/390,TX=220,TY=470;
+// [img, başla, bit, pencere y başı, pencere y sonu (pan)]
+const IM=[["i1",3.64,5.9,150,150],["i2",5.6,7.3,30,30],["i3",7.0,8.1,30,30],["i4",7.8,8.9,30,30],["i5",8.6,10.9,30,30],["i6",10.6,15.6,140,140],["i7",15.3,17.7,100,100],["i8",17.4,22.5,120,165]];
+const R={"yaz":[31,454.6,328,55.8],"ask":[32,302.6,55.8,38],"go":[196.5,569.6,161.5,46],"kart":[14,259.8,362,118.7]};
+// dokunuşlar: [zaman, hedef, o anki pencere y]
+const DK=[[5.0,"yaz",150],[6.35,"ask",30],[10.0,"go",30],[16.8,"kart",100]];
+const CP=[["c1",3.8,5.6],["c2",5.6,9.5],["c3",9.5,10.6],["c4",10.6,13.4],["c5",15.4,17.4],["c6",17.4,22.3]];
+const cv=$("c"),cx=cv.getContext("2d");
+window.frame=function(t){gece(cx,t,{perde:false});
+  g("h1",t,.15,8*B-.1,.7,40);
+  {const i=ease((t-3.5)/.7),o=1-ease((t-21.9)/.6),v=t<3.5||t>22.5?0:Math.min(i,o);const dim=(t>13.4&&t<15.6)?Math.min(ease((t-13.4)/.4),1-ease((t-15.2)/.4)):0;$("tel").style.opacity=v*(1-.65*dim);$("tel").style.transform=`translateY(${(1-i)*80}px) scale(${.96+.04*i})`}
+  for(const [id,a,b,y0,y1] of IM){const el=$(id);if(t<a||t>b){el.style.opacity=0;continue}const v=ease((t-a)/.25);const p=ease((t-a)/(b-a)),y=y0+(y1-y0)*p;el.style.opacity=v;el.style.transform=`scale(${SC_}) translate(0px,${-y}px)`}
+  // parmak ve dokunuş halkası
+  let pv=0,px=540,py=1000,hv=0,hr=0,hx=0,hy=0;
+  for(const [tt,h,wy] of DK){const r=R[h],x=TX+(r[0]+r[2]/2)*SC_,y=TY+(r[1]+r[3]/2-wy)*SC_;
+    if(t>tt-.7&&t<tt+.35){const gel=ease((t-(tt-.7))/.5);pv=Math.min(gel,1-ease((t-(tt+.1))/.25));px=x+(1-gel)*120;py=y+(1-gel)*160}
+    if(t>=tt&&t<tt+.6){const p=(t-tt)/.6;hv=1-p;hr=40+110*eo(p);hx=x;hy=y}}
+  const pm=$("parm");pm.style.opacity=pv;pm.style.left=px+"px";pm.style.top=py+"px";pm.style.transform=`scale(${t%1<0?1:1})`;
+  const hl=$("hal");hl.style.opacity=hv;hl.style.left=(hx-hr)+"px";hl.style.top=(hy-hr)+"px";hl.style.width=hl.style.height=(2*hr)+"px";
+  for(const [id,a,b] of CP)g(id,t,a,b,.35,16);
+  {const v=(t>13.5&&t<15.5)?Math.min(ease((t-13.5)/.45),1-ease((t-15.1)/.4)):0;$("ara").style.opacity=v;$("ara").style.transform=`translateY(${(1-Math.min(1,(t-13.5)/.45))*30}px)`}
+  g("e1",t,22.4,J,.7,40);
+  kapanis(t,J);
+};
+frame(0);
+</script></div></body></html>
