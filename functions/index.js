@@ -585,7 +585,7 @@ exports.adminFmDinleyen = onCallK("adminFmDinleyen", { enforceAppCheck: false, m
   const { getDatabaseWithUrl } = require("firebase-admin/database");
   const rdb = getDatabaseWithUrl(RTDB_URL);
   // yöneticinin istemciden fmDinle'yi canlı okuyabilmesi için okuma izni (kendini onarır; asıl liste fmYetkiYenile'de)
-  await rdb.ref("fmYetki/" + me).set(true).catch(() => {});
+  await Promise.race([rdb.ref("fmYetki/" + me).set(true), new Promise(r => setTimeout(r, 5000))]).catch(() => {});
   const v = (await rdb.ref("fmDinle").get()).val() || {};
   const sinir = Date.now() - 6 * 36e5; let kisi = 0, cihaz = 0;
   Object.values(v).forEach(o => { const n = Object.values(o || {}).filter(ts => typeof ts === "number" && ts > sinir).length; if (n) { kisi++; cihaz += n; } });
@@ -598,10 +598,12 @@ async function fmYetkiYenile() {
   const [a, m] = await Promise.all([db.doc("config/admins").get(), db.doc("config/mods").get()]);
   const uids = [...new Set([...((a.exists && a.data().uids) || []), ...((m.exists && m.data().uids) || [])])].filter(u => typeof u === "string" && u && !/[.#$\[\]\/]/.test(u));
   const harita = {}; uids.forEach(u => { harita[u] = true; });
-  await require("firebase-admin/database").getDatabaseWithUrl(RTDB_URL).ref("fmYetki").set(Object.keys(harita).length ? harita : null);
+  // RTDB'ye ulaşılamazsa (ör. veritabanı emülatörü olmayan testler) bekleyip kuyruğu tıkamasın: 8 sn'de vazgeç
+  const yaz = require("firebase-admin/database").getDatabaseWithUrl(RTDB_URL).ref("fmYetki").set(Object.keys(harita).length ? harita : null);
+  await Promise.race([yaz, new Promise(r => setTimeout(r, 8000))]).catch(() => {});
 }
-exports.fmYetkiSahip = onDocumentWritten("config/admins", async () => { await fmYetkiYenile(); });
-exports.fmYetkiYonetici = onDocumentWritten("config/mods", async () => { await fmYetkiYenile(); });
+exports.fmYetkiSahip = onDocumentWritten({ document: "config/admins", timeoutSeconds: 20 }, async () => { await fmYetkiYenile(); });
+exports.fmYetkiYonetici = onDocumentWritten({ document: "config/mods", timeoutSeconds: 20 }, async () => { await fmYetkiYenile(); });
 // ---------------- Kulis FM canlı sohbet (12 Aralık 2026) ----------------
 // Mesajlar RTDB fmSohbet/{id} = { u, n, c, t, ts }. Doğrulanmış üyeler sadece OKUR; yazmak, silmek ve susturmak bu fonksiyonlarla:
 // takma ad profilden gelir (kimse başkası adına yazamaz), yayın kapalıyken yazılamaz, 5 sn'de bir mesaj, yasaklı kelime listesi,
