@@ -1,0 +1,23 @@
+name: Meta inceleme girişi
+# build/teshis/inceleme-kur.mjs değişince çalışır: incelemeGiris/ayar'ı açar/kapatır, kodu sadece Berk'in mailine yollar.
+on:
+  push:
+    branches: [main]
+    paths: ["build/teshis/inceleme-kur.mjs"]
+permissions: { contents: read, id-token: write }
+concurrency:
+  group: inceleme
+  cancel-in-progress: false
+jobs:
+  kur:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: projects/165708007413/locations/global/workloadIdentityPools/github/providers/github
+          service_account: github-deploy@kulis-1647d.iam.gserviceaccount.com
+      - run: npm i --no-save --no-audit --no-fund firebase-admin@13
+      - run: node build/teshis/inceleme-kur.mjs
