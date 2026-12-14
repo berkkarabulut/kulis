@@ -301,6 +301,40 @@ ${nick ? `<tr><td style="font-size:15px;line-height:1.5;color:#C9C3BA;padding-bo
 <tr><td style="font-size:12px;line-height:1.5;color:#8A8E9A;padding-top:22px">Bu maili Kulis'e giriş yapmak istendiği için aldın. Bu isteği sen yapmadıysan maili yok sayabilirsin, kod kullanılmazsa kendiliğinden geçersiz olur.</td></tr>
 </table></td></tr></table></body></html>`;
 }
+// ---------------- İnceleme girişi (14 Aralık 2026) ----------------
+// Meta'nın reklam inceleme ekibi Gmail'e giremiyor (Google yeni cihazda telefona kod soruyor), bu yüzden mail kodunu da göremiyor.
+// incelemeGiris/ayar belgesinde tek bir hesap (email) ve sabit bir 6 haneli kodun tuzlu özeti durur. Kodun kendisi hiçbir yerde yazmaz.
+// Bu hesap için "E-posta ile giriş" maile kod göndermez; kişi sabit kodu yazar ve girer. Süre dolunca (bitis) ya da acik:false olunca
+// her şey eski haline döner. Hesap yönetici ya da moderatörse bu yoldan giriş YAPILAMAZ. 100 yanlış denemede kendiliğinden kapanır.
+const INCELEME_YANLIS = 100;
+async function incelemeAyari() {
+  const d = await db.doc("incelemeGiris/ayar").get().catch(() => null);
+  if (!d || !d.exists) return null;
+  const v = d.data();
+  if (v.acik !== true || !(v.bitis > Date.now()) || typeof v.email !== "string" || typeof v.h !== "string" || v.h.length !== 64 || !v.tuz) return null;
+  return v;
+}
+async function incelemeKoduGir(v, kod) {
+  const dogru = crypto.timingSafeEqual(Buffer.from(ozet(v.tuz + ":" + kod)), Buffer.from(v.h));
+  if (!dogru) {
+    const n = (v.yanlis || 0) + 1;
+    await db.doc("incelemeGiris/ayar").set(n >= INCELEME_YANLIS ? { yanlis: n, acik: false } : { yanlis: n }, { merge: true }).catch(() => {});
+    logger.warn("inceleme-yanlis", { n });
+    throw new HttpsError("invalid-argument", "yanlis");
+  }
+  let au = await admin.auth().getUserByEmail(v.email).catch(e => { if (e && e.code === "auth/user-not-found") return null; throw e; });
+  let yeni = false;
+  if (!au) { au = await admin.auth().createUser({ email: v.email, emailVerified: true }); yeni = true; }
+  if ((await rolesOf(au.uid)).mod) { logger.warn("inceleme-yetkili-hesap"); throw new HttpsError("permission-denied", "yetkili"); }
+  if (au.disabled || await banli(au.uid)) throw new HttpsError("permission-denied", "ban");
+  if (!au.emailVerified) au = await admin.auth().updateUser(au.uid, { emailVerified: true });
+  let token;
+  try { token = await admin.auth().createCustomToken(au.uid); }
+  catch (e) { logger.error("inceleme-token", { hata: String(e.message || e).slice(0, 300) }); throw new HttpsError("internal", "token"); }
+  await db.doc("incelemeGiris/ayar").set({ sonGiris: FV.serverTimestamp(), girisSay: FV.increment(1) }, { merge: true }).catch(() => {});
+  logger.info("inceleme-giris", { yeni });
+  return { token, yeni };
+}
 exports.epostaKoduGonder = onCallK("epostaKoduGonder", { enforceAppCheck: false, maxInstances: 5 }, async (req) => {
   const kim = String((req.data && req.data.kim) || "").trim();
   if (kim.length < 3 || kim.length > 254) throw new HttpsError("invalid-argument", "bos");
@@ -318,6 +352,11 @@ exports.epostaKoduGonder = onCallK("epostaKoduGonder", { enforceAppCheck: false,
     const au = uid ? await admin.auth().getUser(uid).catch(() => null) : null;
     if (!au || !au.email) throw new HttpsError("not-found", "takma");
     email = au.email.toLowerCase(); maske = true;
+  }
+  const inc = await incelemeAyari();
+  if (inc && email === inc.email) {
+    logger.info("inceleme-kod-istek");
+    return { ref: ozet("kod:" + email).slice(0, 40), hedef: maske ? maskele(email) : email, sure: KOD_SURE / 1000 };
   }
   if (!(await saatSayac("e" + ozet(email).slice(0, 32), 4))) throw new HttpsError("resource-exhausted", "cok");
   // mailde takma adı da yazalım: takma adını unutan buradan öğrenir
@@ -356,6 +395,8 @@ exports.epostaKoduGir = onCallK("epostaKoduGir", { enforceAppCheck: false, maxIn
   if (ref.length !== 40 || kod.length !== 6) throw new HttpsError("invalid-argument", "kod");
   const ip = ipOf(req);
   if (!(await saatSayac("v" + ozet(ip || "yok").slice(0, 32), 30))) throw new HttpsError("resource-exhausted", "cok");
+  const inc = await incelemeAyari();
+  if (inc && ref === ozet("kod:" + inc.email).slice(0, 40)) return incelemeKoduGir(inc, kod);
   const dref = db.doc(`epostaKod/${ref}`);
   const s = await db.runTransaction(async tx => {
     const d = await tx.get(dref);
