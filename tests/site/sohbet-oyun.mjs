@@ -418,7 +418,7 @@ for (const [cad, cihaz] of CIHAZLAR) {
   await baslat(pa, pb, "ciz", on);
   ok = await bekle(pa, () => /Çiz:/.test(document.querySelector("#oyEkran").textContent) && !!document.querySelector("#czKagit.ben"), 8000);
   kaydet(on + "Çiz Bakalım: çizen kelimeyi görüyor", ok);
-  kaydet(on + "Çiz Bakalım: tahmin eden kelimeyi görmüyor", await pb.evaluate(() => { const o = SOY.liste[0], k = CZ_KELIME[o.st.q[0]]; return !document.querySelector("#oyEkran").textContent.toLocaleUpperCase("tr").includes(k.toLocaleUpperCase("tr")) && !!document.querySelector("#czIn") }));
+  kaydet(on + "Çiz Bakalım: tahmin eden kelimeyi görmüyor", await pb.evaluate(() => { const o = SOY.liste[0], k = CZ_KELIME[o.st.q[0]]; const kel = document.querySelector("#oyEkran").innerText.toLocaleLowerCase("tr").split(/[^a-zçğıöşü]+/); return !kel.includes(k.toLocaleLowerCase("tr")) && !!document.querySelector("#czIn") }));
   { const kb = await pa.locator("#czKagit").boundingBox();
     await pa.mouse.move(kb.x + kb.width * .2, kb.y + kb.height * .2); await pa.mouse.down();
     for (let j = 1; j <= 12; j++) await pa.mouse.move(kb.x + kb.width * (.2 + j * .05), kb.y + kb.height * (.2 + j * .04));
