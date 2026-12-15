@@ -1,7 +1,0 @@
-file 'sahne0.mp4'
-file 'sahne1.mp4'
-file 'sahne2.mp4'
-file 'sahne3.mp4'
-file 'sahne4.mp4'
-file 'sahne5.mp4'
-file 'sahne6.mp4'

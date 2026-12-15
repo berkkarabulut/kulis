@@ -1,0 +1,24 @@
+<!doctype html><html lang="tr"><head><meta charset="utf-8"><link rel="stylesheet" href="../ortak.css"></head><body><div id="s"><canvas class="bg" id="c" width="1080" height="1920"></canvas>
+<div class="k" id="o1" style="top:600px"><div class="bas" style="font-size:118px">Her gün<br>bir mesaj yeter.</div></div>
+<div class="k" id="o2" style="top:900px"><div class="bas" style="font-size:80px;color:#FFC36B">Nokta bile olur 😄</div></div>
+<script src="../ortak.js"></script><script src="../ortak2.js"></script><script>
+$("s").insertAdjacentHTML("beforeend",kapanisHTML("Serini<br>bugün başlat",["Her gün 1 mesaj","Ayda 1 kurtarma","Şimdilik ücretsiz"]));
+const H=[130,150,1.9];
+motor([
+ [0,"y_n1",...H],
+ [4.2,"y_n1",195,530,1],
+ [6.3,"y_n2",195,530,1],
+ [8.0,"y_n3",195,330,1],[9.0,"y_n3",...H],
+ [10.6,"y_n4",195,330,1],[12.8,"y_n5",195,340,1],[14.4,"y_n6",195,350,1],
+ [16.8,"y_n7",195,330,1],
+ [19.8,"y_s5",195,530,1]
+],[[7.6,333,804]],
+[[.2,2.2,"Saat 23:58."],[2.2,4.1,"34 günlük seri 🔥"],[4.2,6.2,"2 dakika kaldı.<br>Ne yazsam?"],[6.3,7.9,"Düşünecek vakit yok:"],[8.0,10.5,"Seri kurtarıldı 😅"],[10.6,12.7,"…ama yakalandın 😂"],[12.8,14.3,"Savunma:"],[14.4,16.7,"35. gün kutlu olsun 🎂"],[16.8,19.7,"Bütün seriler<br>listede yanar"],[19.8,22.6,"Kaçırırsan?<br>Ayda bir kez kurtar"]]);
+window.J=27.2;window.SON=37.4;window.SC=[[0,4.2],[4.2,8.4],[8.4,12.8],[12.8,16.8],[16.8,22.8],[22.8,27.2],[27.2,37.4]];
+const cv=$("c"),cx=cv.getContext("2d");
+window.frame=function(t){zemin(cx,t,["#FF6FA0","#7B4DFF","#FF8A65"]);
+  telCiz(t,0,22.8);
+  g("o1",t,23.0,27.0,.7,30);g("o2",t,24.2,27.0,.6,16);
+  kapanis(t,J)};
+frame(0);
+</script></div></body></html>
