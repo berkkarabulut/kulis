@@ -170,7 +170,8 @@
     "b7-fm-kim.js",
     "b8-fm-canli-yayin.js",
     "c1-sohbet-seri.js",
-    "c2-sohbet-oyun.js"
+    "c2-sohbet-oyun.js",
+    "c3-sohbet-oyun-2.js"
   ],
   "gec": {
     "admin": [

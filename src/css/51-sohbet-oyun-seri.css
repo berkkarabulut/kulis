@@ -222,3 +222,63 @@ html.oyun-acik,html.oyun-acik body{overflow:hidden}
 .oy-yaz button svg{width:20px;height:20px}
 @media (min-width:700px){.oy-yaz{justify-content:center}.oy-yaz input{max-width:470px}}
 @media (max-width:360px){.oy-secim{min-height:210px;font-size:22px}.oy-baslik{font-size:26px}.oy-tile{height:128px}.oy-soru{font-size:22px}}
+/* ---- 2. parti ---- */
+.oy-e-tani{background:linear-gradient(180deg,#8B5CF6 0%,#5B33D6 40%,#1E1260 80%,#120C35 100%)}
+.oy-e-burc{background:radial-gradient(120% 60% at 50% 0%,#4A2BB8 0%,#1E1260 55%,#120C35 100%)}
+.oy-e-dc{background:linear-gradient(180deg,#2FD49A 0%,#14A36E 40%,#0E5A5A 80%,#120C35 100%)}
+.oy-e-dort{background:linear-gradient(180deg,#2B1B7A 0%,#1A1150 60%,#120C35 100%)}
+.oy-e-emoji{background:linear-gradient(180deg,#B48CFF 0%,#7A4DF0 45%,#2B1B7A 90%,#120C35 100%)}
+.oy-baslik.kucuk{font-size:24px;line-height:1.15;margin-top:8px}
+.oy-secenek{display:flex;flex-direction:column;gap:10px;margin-top:16px}
+.oy-sec-b{min-height:54px;border:0;border-radius:18px;background:#fff;color:#2B1B7A;box-shadow:0 5px 0 #C9C2F2;font-family:Fredoka,var(--body);font-weight:700;font-size:17px;padding:8px 14px;cursor:pointer;word-break:break-word}
+.oy-secenek.tahmin .oy-sec-b{background:#FFE7A3;color:#5A3A00;box-shadow:0 5px 0 #E0A200}
+.oy-sec-b:active{transform:translateY(4px);box-shadow:none}
+.oy-sec-b:disabled{opacity:.6;cursor:default}
+.oy-tani-son .oy-liste li b{color:#2B1B7A}
+.oy-kalp{position:relative;width:190px;height:172px;margin:6px auto 0}
+.oy-kalp svg{width:100%;height:100%}
+.oy-kalp>div{position:absolute;left:0;right:0;top:44px;text-align:center}
+.oy-kalp b{display:block;font-family:Fredoka,var(--body);font-weight:700;font-size:52px;line-height:1;text-shadow:0 4px 0 #A8125A}
+.oy-kalp small{font-family:Fredoka,var(--body);font-weight:700;font-size:12px;letter-spacing:.08em}
+.oy-tani-alt{margin:6px 0 0;font-weight:700;font-size:14px}
+.oy-burc-ust{display:flex;align-items:center;justify-content:center;gap:16px;margin-top:14px}
+.oy-burc-r{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0}
+.oy-burc-r b{font-family:Fredoka,var(--body);font-weight:700;font-size:17px}
+.oy-burc-r small{font-size:12px;color:rgba(255,255,255,.75);max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.oy-burc-ic{width:84px;height:84px;border-radius:28px;background:linear-gradient(150deg,var(--a),var(--b));box-shadow:0 6px 0 var(--c),0 12px 24px rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center}
+.oy-burc-ic span{font-size:44px;line-height:1;color:#fff;font-family:"Segoe UI Symbol","Apple Symbols","Noto Sans Symbols 2",var(--body)}
+.oy-burc-kalp{width:40px;height:40px;margin-top:-28px}
+.oy-buyuk.altin{background:linear-gradient(180deg,#FFF3C4,#FFC93C);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;filter:drop-shadow(0 4px 0 rgba(0,0,0,.3));font-size:68px;margin-top:16px}
+.oy-burc-baslik{font-family:Fredoka,var(--body);font-weight:700;font-size:20px;margin-top:4px}
+.oy-cubuklar{margin-top:16px;padding:16px;border-radius:22px;background:rgba(255,255,255,.1);display:flex;flex-direction:column;gap:12px}
+.oy-cubuk>div{display:flex;justify-content:space-between;font-size:14px;font-weight:700}
+.oy-cubuk>div b{font-family:Fredoka,var(--body)}
+.oy-cubuk i{display:block;margin-top:6px;height:14px;border-radius:7px;background:rgba(0,0,0,.3);overflow:hidden}
+.oy-cubuk em{display:block;height:100%;border-radius:7px;box-shadow:inset 0 -3px 0 rgba(0,0,0,.2)}
+.oy-dc-sec{display:flex;gap:12px;margin-top:20px}
+.oy-dc-b{flex:1;min-height:170px;border:0;border-radius:26px;color:#fff;font-family:Fredoka,var(--body);font-weight:700;font-size:20px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;cursor:pointer}
+.oy-dc-b span{width:64px;height:64px;border-radius:50%;background:rgba(255,255,255,.25);display:flex;align-items:center;justify-content:center;font-size:30px}
+.oy-dc-b.dc-d{background:linear-gradient(170deg,#5CC6FF,#2A8BF2);box-shadow:0 8px 0 #1A5FB0}
+.oy-dc-b.dc-c{background:linear-gradient(170deg,#FF8F75,#FF5A3C);box-shadow:0 8px 0 #B8381F}
+.oy-dc-b:active{transform:translateY(5px);box-shadow:none}
+.oy-soru-etk.yesil{background:#DDFBEE;color:#0B7A4E}
+.oy-dc-l{list-style:none;margin:18px 0 0;padding:0;display:flex;flex-direction:column;gap:10px}
+.oy-dc-l li{padding:12px 14px;border-radius:16px;background:rgba(0,0,0,.2);font-size:14px;line-height:1.4}
+.oy-dc-l small{display:block;font-size:11px;font-weight:700;color:#BFF5DC;letter-spacing:.02em}
+.oy-dc-l b{display:block;margin:2px 0;font-weight:700}
+.oy-dc-l span{display:block}
+.oy-dc-l em{display:block;font-style:normal;opacity:.75;font-size:13px}
+.oy-dort-tepsi{margin:16px auto 0;max-width:min(360px,52vh);padding:10px 8px 12px;border-radius:24px;background:linear-gradient(180deg,#3D8BFF,#2563EB);box-shadow:0 9px 0 #1A3F9E,0 22px 36px rgba(0,0,0,.4)}
+.oy-dort{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+.oy-sutun{border:0;background:none;padding:0;display:flex;flex-direction:column;gap:5px;cursor:pointer;border-radius:12px}
+.oy-sutun:not(:disabled):hover{background:rgba(255,255,255,.12)}
+.oy-sutun:disabled{cursor:default}
+.oy-tas4{display:block;width:100%;aspect-ratio:1;border-radius:50%;background:#1A3F9E;box-shadow:inset 0 4px 0 rgba(0,0,0,.35)}
+.oy-tas4.t-r{background:radial-gradient(circle at 35% 30%,#FF8F75,#FF5A3C);box-shadow:inset 0 -4px 0 #B8381F}
+.oy-tas4.t-y{background:radial-gradient(circle at 35% 30%,#FFF0B8,#FFC93C);box-shadow:inset 0 -4px 0 #C48A00}
+.oy-tas4.kazan{outline:3px solid #fff;outline-offset:-1px}
+.oy-mini-tas{display:inline-block;width:16px;height:16px;border-radius:50%;vertical-align:-2px;margin-left:4px}
+.oy-mini-tas.t-r{background:#FF5A3C;box-shadow:inset 0 -2px 0 #B8381F}.oy-mini-tas.t-y{background:#FFC93C;box-shadow:inset 0 -2px 0 #C48A00}
+.oy-emoji-kart{margin:14px 10px 0;padding:26px 10px;border-radius:28px;background:#fff;box-shadow:0 7px 0 #C9C2F2,0 18px 30px rgba(0,0,0,.3);text-align:center;font-size:52px;line-height:1.1;letter-spacing:6px}
+.oy-emoji-sik{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
+.oy-emoji-sik .oy-sec-b{font-size:15px;min-height:58px}

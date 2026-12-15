@@ -72,7 +72,7 @@ const OY_KURAL={
       return {st,du:"bitti",kaz:a===b?"b":(a?o.by:o.to)}}}
 };
 // Sonuç kartı ve sohbet listesi için kısa metin (yazan kişinin değil, herkesin okuyacağı biçimde)
-function oySonucMetni(o){const T=OY_TUR[o.k];
+function oySonucMetni(o){const T=OY_TUR[o.k];if(T.sonucMetni)return T.sonucMetni(o);
   if(o.k==="bumu"){const u=bumuUyum(o);return `🎮 ${T.ad} bitti · %${u.yuzde} uyum`}
   if(o.k==="acil")return `🎮 ${T.ad} bitti · ${(o.st.q||[]).length} soru açıldı`;
   if(o.kaz==="b")return `🎮 ${T.ad} bitti · berabere`;
@@ -159,7 +159,8 @@ function oyKartHTML(m){
 function oySonucKartHTML(o,sty){
   const T=OY_TUR[o.k],me=R.uid,ot=oyKarisi(o);
   let rozet="",orta="";
-  if(o.k==="bumu"){const u=bumuUyum(o);rozet=`%${u.yuzde} UYUM`;orta=`<div class="oy-sonuc-skor">${u.ayni}<small>/ ${u.top} aynı</small></div>`}
+  if(T.sonucKart){const r=T.sonucKart(o);rozet=r.rozet;orta=r.orta}
+  else if(o.k==="bumu"){const u=bumuUyum(o);rozet=`%${u.yuzde} UYUM`;orta=`<div class="oy-sonuc-skor">${u.ayni}<small>/ ${u.top} aynı</small></div>`}
   else if(o.k==="acil"){rozet="CEVAPLAR AÇIK";orta=`<div class="oy-sonuc-not">${(o.st.q||[]).length} soruyu birlikte cevapladınız</div>`}
   else{rozet=o.kaz==="b"?"BERABERE":o.kaz===me?"KAZANDIN":"KAYBETTİN";const s=oySkor(o.k);
     orta=`<div class="oy-sonuc-vs"><span class="oy-av ben">${esc(oyAd(me).charAt(0).toLocaleUpperCase("tr"))}</span><b>${s[me]||0} <i>–</i> ${s[ot]||0}</b><span class="oy-av">${esc(oyAd(ot).charAt(0).toLocaleUpperCase("tr"))}</span></div>`}
@@ -187,7 +188,7 @@ function oySohbetBagla(){
   kutu.querySelectorAll("[data-oyk]").forEach(b=>b.onclick=()=>oyDavetEt(c,b.dataset.oyk));
   const tum=$("#oyBosTum");if(tum)tum.onclick=()=>oyMenu(c);
   kutu.querySelectorAll("[data-oy-kabul]").forEach(b=>b.onclick=async e=>{e.stopPropagation();b.disabled=true;const o=oyBul(b.dataset.oyKabul);if(!o)return;
-    const y=await oyYaz(o,x=>x.du==="davet"&&x.to===R.uid?{du:"aktif"}:null);if(y){track("oyun_kabul_"+o.k);oyEkranAc(o.id)}else b.disabled=false});
+    const y=await oyYaz(o,x=>x.du==="davet"&&x.to===R.uid?{du:"aktif"}:null);if(y){track("oyun_kabul_"+o.k);oyKabulSonra(o);oyEkranAc(o.id)}else b.disabled=false});
   kutu.querySelectorAll("[data-oy-red]").forEach(b=>b.onclick=async e=>{e.stopPropagation();b.disabled=true;const o=oyBul(b.dataset.oyRed);if(!o)return;
     await oyYaz(o,x=>x.du==="davet"&&x.to===R.uid?{du:"red"}:null)});
   kutu.querySelectorAll("[data-oy-geri]").forEach(b=>b.onclick=async e=>{e.stopPropagation();b.disabled=true;const o=oyBul(b.dataset.oyGeri);if(!o)return;
@@ -261,7 +262,10 @@ function oyDavetGovde(o){const ben=o.by===R.uid;
   if(o.du==="red")return `<div class="oy-bekle"><p>Davet sonraya bırakıldı.</p></div>`;
   if(o.du==="iptal")return `<div class="oy-bekle"><p>Bu oyun iptal edildi.</p></div>`;
   return ""}
-function oyDavetBagla(o){const k=$("#oyKabulE");if(k)k.onclick=async()=>{k.disabled=true;const y=await oyYaz(o,x=>x.du==="davet"&&x.to===R.uid?{du:"aktif"}:null);if(!y)k.disabled=false}}
+function oyDavetBagla(o){const k=$("#oyKabulE");if(k)k.onclick=async()=>{k.disabled=true;const y=await oyYaz(o,x=>x.du==="davet"&&x.to===R.uid?{du:"aktif"}:null);if(!y)k.disabled=false;else oyKabulSonra(o)}}
+// Kabul edilir edilmez biten oyunlar (Burç Uyumu): kabul eden sonucu yazar
+async function oyKabulSonra(o){const T=OY_TUR[o.k];if(!T||!T.anlik)return;
+  for(let i=0;i<6;i++){await new Promise(r=>setTimeout(r,300+i*300));const g=oyBul(o.id)||o;if(g.du==="bitti")return;if(SOY.mesgul)continue;const y=await oyYaz(g,x=>x.du==="aktif"?{du:"bitti",kaz:"b",sira:""}:null);if(y)return}}
 function oyRovansHTML(o){return o.du==="bitti"?`<div class="oy-alt-b"><button type="button" class="oy-b3 yesil" id="oyRovans">Rövanş!</button></div>`:""}
 function oyRovansBagla(o,c){const r=$("#oyRovans");if(r)r.onclick=()=>{oyEkranKapat();oyDavetEt(c,o.k)}}
 

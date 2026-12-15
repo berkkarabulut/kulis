@@ -42,6 +42,8 @@ for (const b of [A, B, C, D, E]) {
   await yaz("nicks/" + b.n, { uid: b.uid });
 }
 async function sohbetKur() {
+  // canlıdaki gibi açılış dönemi (web tamamen ücretsiz): uzun test oyun kartlarıyla 20 mesaj sınırına takılmasın
+  await yaz("config/genel", { acilis: true });
   // Ayşe–Mert: 7 günlük seri bugün tamamlanmış (başlıkta işaret + "7 gündür" satırı)
   await yaz("chats/" + cid(A, B), { members: [A.uid, B.uid].sort(), reqBy: A.uid, status: "open", match: false, from: null, last: "selam", lastBy: B.uid, lastAt: once(3), n: 2,
     seri: { n: 7, gun: gun(0), en: 7, g: { [A.uid]: gun(0), [B.uid]: gun(0) } } });
@@ -144,8 +146,8 @@ for (const [cad, cihaz] of CIHAZLAR) {
   await foto(pa, cad + "-02-sohbet-seri");
   // ---- Menü ----
   await pa.click("#oyB");
-  ok = await bekle(pa, () => document.querySelectorAll("#sheet [data-oyk]").length === 4, 5000);
-  kaydet(on + "Oyun koluna dokununca 4 oyunluk menü açılıyor", ok);
+  ok = await bekle(pa, () => document.querySelectorAll("#sheet [data-oyk]").length === 9, 5000);
+  kaydet(on + "Oyun koluna dokununca 9 oyunluk menü açılıyor", ok, String(await pa.evaluate(() => document.querySelectorAll("#sheet [data-oyk]").length)));
   kaydet(on + "Menü başlığı 'Oyun zamanı!'", await pa.evaluate(() => /Oyun zamanı!/.test(document.querySelector("#sheet .oy-menu h2").textContent)));
   kaydet(on + "Kola dokununca 'yeni' noktası kalkıyor", await pa.evaluate(() => !document.querySelector("#oyB").classList.contains("yeni")));
   { const t = await pa.evaluate(() => { const s = document.querySelector("#sheet"); return s.scrollWidth - s.clientWidth }); kaydet(on + "Menü yana taşmıyor", t <= 1, t + "px"); }
@@ -278,6 +280,69 @@ for (const [cad, cihaz] of CIHAZLAR) {
   ok = await bekle(pa, () => /oy_mert kazandı/.test((document.querySelector("#oyEkran .oy-hap") || {}).textContent || ""), 10000);
   kaydet(on + "2 Doğru 1 Yalan: bilemeyen 'oy_mert kazandı' görüyor", ok);
   await foto(pa, cad + "-19-yalan-sonuc");
+  // ---- 4'lü Bağla ----
+  await baslat(pa, pb, "dort", on);
+  const dortOyna = async (p, x, diger) => { await bekle(p, xx => { const b = document.querySelector(`#oyEkran [data-dort="${xx}"]`); return b && !b.disabled }, 8000, x); await p.click(`#oyEkran [data-dort="${x}"]`); await p.waitForTimeout(250); };
+  for (const [p, x] of [[pa, 0], [pb, 1], [pa, 0], [pb, 1], [pa, 0], [pb, 1]]) await dortOyna(p, x);
+  await foto(pa, cad + "-22-dort-orta");
+  await dortOyna(pa, 0);
+  ok = await bekle(pa, () => /Kazandın!/.test((document.querySelector("#oyEkran .oy-hap") || {}).textContent || "") && document.querySelectorAll("#oyEkran .oy-tas4.kazan").length === 4, 8000);
+  kaydet(on + "4'lü Bağla: dört taş üst üste gelince kazanılıyor, taşlar işaretleniyor", ok);
+  ok = await bekle(pb, () => /oy_ayse kazandı/.test((document.querySelector("#oyEkran .oy-hap") || {}).textContent || ""), 8000);
+  kaydet(on + "4'lü Bağla: karşı taraf kaybettiğini görüyor", ok);
+  { const t = await tasma(pa); kaydet(on + "Oyun ekranı yana taşmıyor (4'lü Bağla)", t <= 2, t + "px"); }
+  await foto(pa, cad + "-23-dort-son");
+  // ---- Beni Ne Kadar Tanıyorsun ----
+  await baslat(pa, pb, "tani", on);
+  await foto(pa, cad + "-24-tani-soru");
+  for (let i = 0; i < 5; i++) {
+    for (const [p, tah] of [[pa, 0], [pb, 1]]) {
+      await bekle(p, ii => (document.querySelector("#oyEkran .oy-ilerle") || {}).textContent === `SORU ${ii + 1} / 5` && !!document.querySelector('#oyEkran [data-tken="0"]'), 10000, i);
+      await p.click('#oyEkran [data-tken="0"]');
+      await bekle(p, () => !!document.querySelector('#oyEkran [data-ttah]'), 5000);
+      if (i === 0 && p === pa) await foto(pa, cad + "-25-tani-tahmin");
+      await p.click(`#oyEkran [data-ttah="${tah}"]`);
+    }
+  }
+  ok = await bekle(pa, () => /%50/.test((document.querySelector("#oyEkran .oy-kalp b") || {}).textContent || "") && /Sen 5\/5 bildin/.test(document.querySelector("#oyEkran").textContent), 10000);
+  kaydet(on + "Beni Ne Kadar Tanıyorsun: Ayşe 5/5, Mert 0/5, uyum %50", ok);
+  await foto(pa, cad + "-26-tani-son");
+  // ---- Burç Uyumu ----
+  await baslat(pa, pb, "burc", on);
+  ok = await bekle(pa, () => /%\d+/.test((document.querySelector("#oyEkran .oy-buyuk.altin") || {}).textContent || "") && /Eğlence amaçlıdır/.test(document.querySelector("#oyEkran").textContent), 10000);
+  kaydet(on + "Burç Uyumu: kabul edilince sonuç iki tarafta da açılıyor", ok && await bekle(pb, () => !!document.querySelector("#oyEkran .oy-buyuk.altin"), 8000));
+  kaydet(on + "Burç Uyumu: iki tarafın burcu doğru (Yengeç ve Akrep)", await pa.evaluate(() => /Yengeç/.test(document.querySelector("#oyEkran").textContent) && /Akrep/.test(document.querySelector("#oyEkran").textContent)));
+  await foto(pa, cad + "-27-burc");
+  // ---- Doğruluk mu Cesaret mi ----
+  await baslat(pa, pb, "dc", on);
+  await bekle(pa, () => !!document.querySelector('#oyEkran [data-dc="d"]'), 8000);
+  await foto(pa, cad + "-28-dc-sec");
+  await pa.click('#oyEkran [data-dc="d"]');
+  await bekle(pa, () => !!document.querySelector("#dcIn"), 8000);
+  await foto(pa, cad + "-29-dc-soru");
+  await pa.fill("#dcIn", "Dün akşam"); await pa.click("#dcGo");
+  ok = await bekle(pb, () => !!document.querySelector('#oyEkran [data-dc="c"]') && /Dün akşam/.test(document.querySelector("#oyEkran").textContent), 8000);
+  kaydet(on + "Doğruluk mu Cesaret mi: cevap karşıya geçiyor, sıra karşıya dönüyor", ok);
+  await pb.click('#oyEkran [data-dc="c"]'); await bekle(pb, () => !!document.querySelector("#dcGo"), 8000); await pb.click("#dcGo");
+  await bekle(pa, () => !!document.querySelector('#oyEkran [data-dc="d"]'), 8000); await pa.click('#oyEkran [data-dc="d"]');
+  await bekle(pa, () => !!document.querySelector("#dcPas"), 8000); await pa.click("#dcPas");
+  await bekle(pb, () => !!document.querySelector("#dcBitir") && !!document.querySelector('#oyEkran [data-dc="d"]'), 8000); await pb.click("#dcBitir");
+  ok = await bekle(pa, () => /3 tur oynadınız/.test(document.querySelector("#oyEkran").textContent), 8000);
+  kaydet(on + "Doğruluk mu Cesaret mi: 3 tur sonra bitirilince özet çıkıyor (pas dahil)", ok);
+  await foto(pa, cad + "-30-dc-son");
+  // ---- Emojiyle Bul ----
+  await baslat(pa, pb, "emoji", on);
+  await foto(pa, cad + "-31-emoji");
+  for (let i = 0; i < 6; i++) {
+    const p = i % 2 ? pb : pa;
+    await bekle(p, ii => (document.querySelector("#oyEkran .oy-ilerle") || {}).textContent.startsWith(`TUR ${ii + 1} / 6`) && !!document.querySelector("#oyEkran [data-emoji]:not([disabled])"), 10000, i);
+    const sec = await p.evaluate(ii => { const o = SOY.liste[0], d = EMOJI_BUL[o.st.q[ii]][1], l = [...document.querySelectorAll("#oyEkran [data-emoji]")].map(b => b.dataset.emoji); return ii % 2 ? l.find(x => x !== d) : d }, i);
+    await p.click(`#oyEkran [data-emoji="${sec}"]`);
+  }
+  ok = await bekle(pa, () => /Kazandın!/.test((document.querySelector("#oyEkran .oy-hap") || {}).textContent || "") && /60 – 0/.test(document.querySelector("#oyEkran .oy-skor").textContent), 10000);
+  kaydet(on + "Emojiyle Bul: 6 tur, doğru bilen 60-0 kazanıyor", ok);
+  kaydet(on + "Emojiyle Bul: şıklar iki tarafta aynı ve doğru cevap içinde", await pa.evaluate(() => { const o = SOY.liste[0]; return [0, 1, 2, 3, 4, 5].every(i => emojiSiklar(o, i).includes(EMOJI_BUL[o.st.q[i]][1]) && emojiSiklar(o, i).length === 4) }));
+  await foto(pa, cad + "-32-emoji-son");
   // ---- oyundan çıkma ----
   await baslat(pa, pb, "xox", on);
   await pb.click("#oyCik");
