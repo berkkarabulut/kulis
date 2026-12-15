@@ -127,7 +127,7 @@ OY_KURAL.zincir={bas:(by,to)=>({st:{w:[],s:by,can:{[by]:ZN_CAN,[to]:ZN_CAN},l:""
     if(o.du!=="aktif"||o.st.s!==kim)return null;const can={...(o.st.can||{})};can[kim]=Math.max(0,(can[kim]||0)-1);const ot=kim===o.by?o.to:o.by;
     const st={...o.st,can,s:ot,bt:Date.now()};if(can[kim]<=0)return {st,du:"bitti",kaz:ot};return {st}}};
 OY_EKRAN.zincir=function(o){const me=R.uid,ot=oyKarisi(o),st=o.st||{},w=st.w||[],can=st.can||{};
-  const kalp=n=>[0,1,2].map(i=>`<i class="${i<n?"":"bos"}"></i>`).join("");
+  const kalp=n=>[0,1,2].map(i=>`<i class="${i<n?"":"can-bos"}"></i>`).join("");
   const ust=`<div class="oy-vs"><div class="oy-oyuncu${st.s===me&&o.du==="aktif"?" sirada":""}"><span class="oy-av ben">S</span><b>Sen</b><span class="oy-can">${kalp(can[me]||0)}</span></div><div class="oy-vs-orta"><b class="oy-skor">${w.length}</b></div><div class="oy-oyuncu sag${st.s===ot&&o.du==="aktif"?" sirada":""}"><span class="oy-can">${kalp(can[ot]||0)}</span><b>${esc(oyAd(ot))}</b><span class="oy-av">${esc(oyAd(ot).charAt(0).toLocaleUpperCase("tr"))}</span></div></div>`;
   if(o.du==="davet"||o.du==="red"||o.du==="iptal")return oyOyuncular(o)+oyDavetGovde(o);
   const zincir=w.slice(-6).map(x=>`<div class="oy-zk${x.u===me?" ben":""}">${esc(oyBuyuk(x.k).slice(0,-1))}<b>${esc(oyBuyuk(x.k).slice(-1))}</b></div>`).join("");
@@ -185,7 +185,7 @@ OY_EKRAN.ciz=function(o){const me=R.uid,ot=oyKarisi(o),st=o.st||{},i=st.i||0,p=s
     <div class="oy-ciz-kagit${ben?" ben":""}" id="czKagit"><svg viewBox="0 0 100 100" preserveAspectRatio="none" id="czSvg">${czSVG((st.c||[]).concat(ben?(SOY.czBek||[]).filter(b=>b.gid===o.id&&b.i===i).map(b=>b.v):[]))}</svg>${!ben?`<span class="oy-ciz-ipucu">${[...k].map(x=>x===" "?"&nbsp;":"_").join(" ")} (${k.replace(/ /g,"").length} harf)</span>`:""}</div>
     ${ben?`<div class="oy-ciz-renk">${CZ_RENK.map((r,j)=>`<button type="button" class="oy-ciz-r${j===renk?" sec":""}" data-czr="${j}" style="background:${r}" aria-label="Renk ${j+1}"></button>`).join("")}<button type="button" class="oy-b2" id="czSil">Temizle</button></div>
       <div class="oy-ciz-tah">${gs?`<small>Tahminler:</small>${gs}`:'<small>Tahminler burada görünecek</small>'}</div>`
-      :`<div class="oy-ciz-tah">${gs}</div><div class="oy-zn-g"><input id="czIn" maxlength="30" autocomplete="off" placeholder="Tahminini yaz…" enterkeyhint="send"><button type="button" class="oy-b3 kucuk" id="czGo">Tahmin</button></div>`}`};
+      :`<div class="oy-zn-g"><input id="czIn" maxlength="30" autocomplete="off" placeholder="Tahminini yaz…" enterkeyhint="send"><button type="button" class="oy-b3 kucuk" id="czGo">Tahmin</button></div><div class="oy-ciz-tah">${gs}</div>`}`};
 OY_BAGLA.ciz=function(o,c){oyDavetBagla(o);oyRovansBagla(o,c);clearInterval(SOY.czT);if(o.du!=="aktif")return;
   const st=o.st||{},me=R.uid,i=st.i||0,ben=OY_KURAL.ciz.cizen(o,i)===me;
   // turun süresi çizen ekrana gelince başlar

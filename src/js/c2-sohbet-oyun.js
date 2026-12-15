@@ -277,8 +277,8 @@ const OY_EKRAN={
     const ust=oyOyuncular(o,`<b class="oy-skor">${s[me]||0} – ${s[ot]||0}</b>`);
     if(o.du==="davet"||o.du==="red"||o.du==="iptal")return ust+oyDavetGovde(o);
     const isaret=u=>o.st.x===u?"X":"O";
-    const tas=t=>t==="X"?`<svg class="oy-tas x" viewBox="0 0 62 64" aria-hidden="true"><path d="M13 15l36 36M49 15L13 51" stroke="#B8381F" stroke-width="16" stroke-linecap="round" fill="none"/><path d="M13 10l36 36M49 10L13 46" stroke="#FF6B4A" stroke-width="16" stroke-linecap="round" fill="none"/></svg>`
-      :t==="O"?`<svg class="oy-tas o" viewBox="0 0 62 64" aria-hidden="true"><circle cx="31" cy="35" r="20" fill="none" stroke="#1A5FB0" stroke-width="14"/><circle cx="31" cy="30" r="20" fill="none" stroke="#3DB2FF" stroke-width="14"/></svg>`:"";
+    const tas=t=>t==="X"?`<svg class="oy-tas" viewBox="0 0 62 64" aria-hidden="true"><path d="M13 15l36 36M49 15L13 51" stroke="#B8381F" stroke-width="16" stroke-linecap="round" fill="none"/><path d="M13 10l36 36M49 10L13 46" stroke="#FF6B4A" stroke-width="16" stroke-linecap="round" fill="none"/></svg>`
+      :t==="O"?`<svg class="oy-tas" viewBox="0 0 62 64" aria-hidden="true"><circle cx="31" cy="35" r="20" fill="none" stroke="#1A5FB0" stroke-width="14"/><circle cx="31" cy="30" r="20" fill="none" stroke="#3DB2FF" stroke-width="14"/></svg>`:"";
     const tahta=[...b].map((t,i)=>`<button type="button" class="oy-kare${w&&w.h.includes(i)?" kazan":""}" data-xox="${i}" aria-label="Kare ${i+1}${t==="_"?", boş":": "+t}"${t!=="_"||o.du!=="aktif"||o.sira!==me?" disabled":""}>${tas(t)}</button>`).join("");
     let hap;
     if(o.du==="bitti")hap=o.kaz==="b"?oyDurumHap("Berabere!","beyaz"):o.kaz===me?oyDurumHap("Kazandın!","sari"):oyDurumHap(`${esc(oyAd(ot))} kazandı`,"mavi");
