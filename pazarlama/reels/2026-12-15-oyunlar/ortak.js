@@ -13,6 +13,6 @@ function kapanisHTML(baslik,cipler,not){return `<div class="k" id="z1" style="to
 <div class="k" id="z2" style="top:590px"><div class="bas" style="font-size:100px">${baslik}</div></div>
 <div class="k" id="z3" style="top:850px">${cipler.map(c=>`<span class="cip">${c}</span>`).join("")}</div>
 <div class="k" id="z4" style="top:1070px"><span class="hap">kulistr.com</span></div>
-<div class="k" id="z5" style="top:1210px"><div class="bas" style="font-size:78px;color:#FFD3C2">Herkesin bir<br>kulisi var.</div></div>
+<div class="k" id="z5" style="top:1210px"><div class="bas" style="font-size:78px;color:#FFFFFF">Herkesin bir<br>kulisi var.</div></div>
 ${not?`<div class="k" id="z6" style="top:1445px"><div class="not">${not}</div></div>`:""}`}
 function kapanis(t,J){g("z1",t,J,99,.8,24);g("z2",t,J+.4,99,.8,24);g("z3",t,J+1.4,99,.8,16);g("z4",t,J+2.6,99,.8,16);if($("z6"))g("z6",t,J+3.6,99,.8,10);g("z5",t,J+8.2,99,.9,16)}
