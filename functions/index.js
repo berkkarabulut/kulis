@@ -1966,6 +1966,7 @@ exports.sohbetTemizle = onDocumentDeleted("chats/{cid}", async (event) => {
   const s = await ref.get().catch(() => null);
   if (s) await Promise.all(s.docs.flatMap(d => [d.get("img"), d.get("aud")]).filter(Boolean).map(u => delPath(pathOfUrl(u)).catch(() => {})));
   await db.recursiveDelete(ref).catch(e => logger.warn("sohbetTemizle", String(e && e.message)));
+  await db.recursiveDelete(db.collection(`chats/${cid}/oyunlar`)).catch(e => logger.warn("sohbetTemizle-oyun", String(e && e.message)));
   await Promise.all([db.doc(`perde/${cid}`).delete(), db.doc(`perdeDurt/${cid}`).delete()].map(p => p.catch(() => {})));
   logger.info("sohbetTemizle", { mesaj: s ? s.size : 0 });
 });
@@ -2698,4 +2699,102 @@ exports.astroCevap = onCallK("astroCevap", { enforceAppCheck: false, maxInstance
   await db.collection(`users/${sonuc.uid}/notifs`).add({ from: null, type: "astro", text: sonuc.ilk ? "Kulis Astroloğu soruna cevap yazdı 🔮" : "Kulis Astroloğu ek sorunu da yanıtladı 🔮", go: { astro: id }, ts: FV.serverTimestamp(), read: false }).catch(() => {});
   logger.info("astroCevap", { id, by: me, ilk: sonuc.ilk });
   return { ok: true };
+});
+
+// ---------------- Sohbet serisi (iki kişi arasında) ----------------
+// İki taraf da aynı gün (Türkiye saatiyle) birbirine en az bir mesaj yazınca o gün sayılır. Dün de sayıldıysa seri büyür,
+// bir gün atlanırsa 1'den başlar. Sohbet belgesinde "seri" alanı: {n, gun, en, g:{uid:son yazdığı gün}, kopan?, kurt?}.
+// Sadece sunucu yazar (kurallar istemcinin bu alanı değiştirmesine izin vermez). Seri 3. günden itibaren görünür.
+// Tam bir gün kaçırılıp bugün yeniden 1'e düşerse eski sayı "kopan" olarak saklanır: kişi ayda bir "Seriyi kurtar" diyebilir.
+const SERI_GOR = 3;
+function seriIsle(s0, uid, members, bugun, dun, evvel) {
+  const s = Object.assign({ n: 0, gun: "", en: 0 }, s0 || {});
+  s.g = {}; for (const u of members) if (s0 && s0.g && s0.g[u]) s.g[u] = s0.g[u];
+  if (s.g[uid] === bugun) return null;                 // bu kişi bugün zaten sayıldı
+  s.g[uid] = bugun;
+  if (members.length === 2 && members.every(u => s.g[u] === bugun) && s.gun !== bugun) {
+    if (s.gun === dun) s.n = (s.n || 0) + 1;
+    else {
+      if ((s.n || 0) >= SERI_GOR && s.gun === evvel) s.kopan = { n: s.n, gun: bugun };
+      s.n = 1;
+    }
+    s.gun = bugun; s.en = Math.max(s.en || 0, s.n);
+  }
+  if (s.kopan && s.kopan.gun !== bugun) delete s.kopan;
+  return s;
+}
+// kurtarılabilir mi: "a" = dün kaçtı, bugün henüz kimse tamamlamadı; "b" = dün kaçtı, bugün 1'den başladı
+function seriKurtarilir(s, bugun, evvel) {
+  if (!s) return "";
+  if ((s.n || 0) >= SERI_GOR && s.gun === evvel) return "a";
+  if (s.kopan && s.kopan.gun === bugun && (s.kopan.n || 0) >= SERI_GOR) return "b";
+  return "";
+}
+exports.sohbetSeri = onDocumentCreated("chats/{cid}/messages/{mid}", async (event) => {
+  const m = event.data && event.data.data();
+  if (!m || !m.uid || m.mod || m.sil || m.kind === "call") return;
+  const ms = zamanMs(m.ts) || olayMs(event) || Date.now(), G = 864e5;
+  const bugun = trGun(ms), dun = trGun(ms - G), evvel = trGun(ms - 2 * G);
+  const ref = db.doc(`chats/${event.params.cid}`);
+  await db.runTransaction(async tx => {
+    const c = await tx.get(ref);
+    if (!c.exists) return;
+    const d = c.data();
+    if (d.status !== "open" || !Array.isArray(d.members) || !d.members.includes(m.uid)) return;
+    const s = seriIsle(d.seri, m.uid, d.members, bugun, dun, evvel);
+    if (s) tx.update(ref, { seri: s });
+  }).catch(e => logger.warn("sohbetSeri", String(e && e.message)));
+});
+exports.seriKurtar = onCallK("seriKurtar", { enforceAppCheck: false, maxInstances: 5 }, async (req) => {
+  const uid = req.auth && req.auth.uid;
+  if (!uid) throw new HttpsError("unauthenticated", "giris");
+  const cid = String((req.data || {}).cid || "");
+  if (!/^[A-Za-z0-9]{1,128}_[A-Za-z0-9]{1,128}$/.test(cid)) throw new HttpsError("invalid-argument", "sohbet");
+  const simdi = Date.now(), G = 864e5, bugun = trGun(simdi), dun = trGun(simdi - G), evvel = trGun(simdi - 2 * G), ay = bugun.slice(0, 7);
+  const ref = db.doc(`chats/${cid}`), hak = db.doc(`users/${uid}/meta/seriKurtar`);
+  const r = await db.runTransaction(async tx => {
+    const c = await tx.get(ref), h = await tx.get(hak);
+    if (!c.exists) throw new HttpsError("not-found", "sohbet");
+    const d = c.data();
+    if (!(d.members || []).includes(uid) || d.status !== "open") throw new HttpsError("permission-denied", "uye");
+    if (h.exists && h.data().ay === ay) throw new HttpsError("resource-exhausted", "hak");
+    const s = Object.assign({}, d.seri || {});
+    const tur = seriKurtarilir(s, bugun, evvel);
+    if (!tur) throw new HttpsError("failed-precondition", "kurtarilamaz");
+    if (tur === "a") s.gun = dun;
+    else { s.n = s.kopan.n + 1; s.gun = bugun; s.en = Math.max(s.en || 0, s.n); }
+    delete s.kopan; s.kurt = { by: uid, gun: bugun };
+    tx.update(ref, { seri: s });
+    tx.set(hak, { ay, cid, ts: FV.serverTimestamp() });
+    return { n: tur === "a" ? s.n : s.n, to: (d.members || []).find(x => x !== uid) };
+  });
+  if (r.to) await db.collection(`users/${r.to}/notifs`).add({ from: uid, type: "seri", text: `serinizi kurtardı 🔥 ${r.n} gün, devam!`, go: { chat: uid }, ts: FV.serverTimestamp(), read: false }).catch(() => {});
+  return { n: r.n };
+});
+// Akşam hatırlatması: dün sayılmış (seri canlı) ama bugün henüz tamamlanmamış, en az 3 günlük serilerde
+// bugün yazmamış tarafa tek bildirim. Ayarlardaki "hatırlatmalar" kapalıysa ya da sessiz saatteyse gitmez.
+exports.seriHatirlat = onSchedule({ schedule: "10 20 * * *", timeZone: "Europe/Istanbul", region: "europe-west1", timeoutSeconds: 300 }, async () => {
+  const simdi = Date.now(), G = 864e5, bugun = trGun(simdi), dun = trGun(simdi - G);
+  const ss = await db.collection("chats").where("seri.gun", "==", dun).limit(1000).get();
+  let gitti = 0;
+  for (const c of ss.docs) {
+    const d = c.data(), s = d.seri || {};
+    if ((s.n || 0) < SERI_GOR || d.status !== "open" || !Array.isArray(d.members) || d.members.length !== 2) continue;
+    for (const u of d.members) {
+      if (s.g && s.g[u] === bugun) continue;            // bu taraf bugün yazmış
+      const o = d.members.find(x => x !== u);
+      try {
+        const st = await settingsOf(u);
+        if (st.n && st.n.hatirla === false) continue;
+        if (inQuiet(st)) continue;
+        const od = await db.doc(`users/${o}`).get().catch(() => null);
+        const ad = (od && od.exists && od.data().n) || "Sohbet ettiğin kişi";
+        const nid = `seri_${c.id}`;
+        await db.doc(`users/${u}/notifs/${nid}`).set({ from: o, type: "seri", srv: true, text: `ile ${s.n} günlük serin bu gece bitiyor 🔥 Bir mesaj yazman yeter.`, go: { chat: o }, ts: FV.serverTimestamp(), read: false });
+        await sendPush(u, { title: TITLES.seri, body: `${ad} ile ${s.n} günlük serin bu gece bitiyor 🔥`, link: SITE + "?nf=" + encodeURIComponent(nid), tag: nid }, 4 * 3600);
+        gitti++;
+      } catch (e) { logger.warn("seriHatirlat", String(e && e.message)); }
+    }
+  }
+  logger.info("seriHatirlat", { sohbet: ss.size, gitti });
 });

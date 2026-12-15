@@ -1,7 +1,7 @@
 // Kulis güvenlik kuralları testi: yükleme öncesi Firestore emülatöründe çalışır; bir senaryo bile tutmazsa yükleme durur.
 import { initializeTestEnvironment, assertSucceeds, assertFails } from "@firebase/rules-unit-testing";
 import { readFileSync } from "node:fs";
-import { doc, setDoc, getDoc, updateDoc, addDoc, collection, writeBatch, serverTimestamp, query, where, getDocs, increment, Timestamp } from "firebase/firestore";
+import { doc, setDoc, getDoc, updateDoc, deleteDoc, addDoc, collection, writeBatch, serverTimestamp, query, where, getDocs, increment, Timestamp } from "firebase/firestore";
 
 const env = await initializeTestEnvironment({ projectId: "demo-kulis", firestore: { rules: readFileSync("firebase/firestore.rules", "utf8") } });
 const ctx = uid => env.authenticatedContext(uid, { email_verified: true }).firestore();
@@ -831,6 +831,76 @@ await t("Profil düzenleme hâlâ çalışır", () => updateDoc(doc(A, "users/ua
   await t("Mektup: başkası mühürleri göremez", () => getDocs(collection(MX, "users/umk/mektup")), false);
   await t("Mektup: açılan mektuba cevap yazılır", () => updateDoc(doc(MK, "users/umk/mektup/eskiMektup0001"), { cevap: "evet", okundu: true }), true);
   await t("Mektup: açılmamış mektubun tarihi değiştirilemez", () => updateDoc(doc(MK, "users/umk/mektup/yeniMektup0001"), { ac: Timestamp.fromMillis(Date.now()) }), false);
+}
+
+// ---- Sohbet oyunları ve oyun kartı mesajı ----
+{
+  await env.withSecurityRulesDisabled(async c => {
+    const d = c.firestore();
+    for (const u of ["oyA", "oyB", "oyC"]) await setDoc(doc(d, "users", u), { n: "oyuncu" + u, g: "Kadın" });
+    await setDoc(doc(d, "chats/oyA_oyB"), { members: ["oyA", "oyB"], status: "open", reqBy: "oyA", n: 0 });
+    await setDoc(doc(d, "chats/oyA_oyC"), { members: ["oyA", "oyC"], status: "wait", reqBy: "oyA", n: 0 });
+  });
+  const OA = ctx("oyA"), OB = ctx("oyB"), OC = ctx("oyC");
+  const G = (d, id) => doc(d, "chats/oyA_oyB/oyunlar/" + id);
+  const yeni = (ek = {}) => ({ k: "xox", by: "oyA", to: "oyB", du: "davet", sira: "oyA", st: "{\"b\":\"_________\"}", kaz: "", v: 0, ts: serverTimestamp(), at: serverTimestamp(), ...ek });
+  const gun = (d, id, ek) => updateDoc(G(d, id), { at: serverTimestamp(), ...ek });
+  await t("Oyun: açık sohbette davet oluşturulur", () => setDoc(G(OA, "g1"), yeni()), true);
+  await t("Oyun: başkası adına davet oluşturulamaz", () => setDoc(G(OA, "g2"), yeni({ by: "oyB", to: "oyA" })), false);
+  await t("Oyun: sohbette olmayan kişiye davet olmaz", () => setDoc(G(OA, "g3"), yeni({ to: "oyC" })), false);
+  await t("Oyun: sohbet dışındaki kişi oyun açamaz", () => setDoc(G(OC, "g4"), yeni({ by: "oyC" })), false);
+  await t("Oyun: bilinmeyen oyun türü reddedilir", () => setDoc(G(OA, "g5"), yeni({ k: "poker" })), false);
+  await t("Oyun: fazladan alan reddedilir", () => setDoc(G(OA, "g6"), yeni({ hack: 1 })), false);
+  await t("Oyun: aktif başlatılamaz (önce davet)", () => setDoc(G(OA, "g7"), yeni({ du: "aktif" })), false);
+  await t("Oyun: bekleyen istekte oyun açılamaz", () => setDoc(doc(OA, "chats/oyA_oyC/oyunlar/g8"), yeni({ to: "oyC" })), false);
+  await t("Oyun: sohbet dışındaki kişi oyunu okuyamaz", () => getDoc(G(OC, "g1")), false);
+  await t("Oyun: taraflar oyunu okur", () => getDoc(G(OB, "g1")), true);
+  await t("Oyun: daveti eden kendi davetini kabul edemez", () => gun(OA, "g1", { du: "aktif", v: 1 }), false);
+  await t("Oyun: sürüm atlanırsa reddedilir", () => gun(OB, "g1", { du: "aktif", v: 5 }), false);
+  await t("Oyun: davet edilen kabul eder", () => gun(OB, "g1", { du: "aktif", v: 1 }), true);
+  await t("Oyun: sırası olmayan hamle yapamaz", () => gun(OB, "g1", { st: "{\"b\":\"_X_______\"}", sira: "oyA", v: 2 }), false);
+  await t("Oyun: sırası olan hamle yapar", () => gun(OA, "g1", { st: "{\"b\":\"X________\"}", sira: "oyB", v: 2 }), true);
+  await t("Oyun: aynı sürümle ikinci yazış reddedilir", () => gun(OB, "g1", { st: "{\"b\":\"XO_______\"}", sira: "oyA", v: 2 }), false);
+  await t("Oyun: oyunun türü değiştirilemez", () => gun(OB, "g1", { k: "dort", v: 3 }), false);
+  await t("Oyun: davet eden değiştirilemez", () => gun(OB, "g1", { by: "oyB", v: 3 }), false);
+  await t("Oyun: 8000 karakterden uzun durum reddedilir", () => gun(OB, "g1", { st: "x".repeat(8001), sira: "oyA", v: 3 }), false);
+  await t("Oyun: hamle ve bitiş yazılır", () => gun(OB, "g1", { st: "{\"b\":\"XO_______\"}", sira: "", du: "bitti", kaz: "oyB", v: 3 }), true);
+  await t("Oyun: bitmiş oyun değiştirilemez", () => gun(OA, "g1", { st: "{}", v: 4 }), false);
+  await t("Oyun: bitmiş oyun yeniden açılamaz", () => gun(OA, "g1", { du: "aktif", v: 4 }), false);
+  await t("Oyun: oyun silinemez", () => deleteDoc(G(OA, "g1")), false);
+  await t("Oyun: ikinci davet oluşturulur", () => setDoc(G(OB, "g9"), yeni({ by: "oyB", to: "oyA", sira: "" })), true);
+  await t("Oyun: davet edilen reddeder", () => gun(OA, "g9", { du: "red", v: 1 }), true);
+  await t("Oyun: reddedilen davet kabul edilemez", () => gun(OA, "g9", { du: "aktif", v: 2 }), false);
+  await t("Oyun: üçüncü davet oluşturulur", () => setDoc(G(OA, "g10"), yeni({ k: "bumu", sira: "" })), true);
+  await t("Oyun: davet edilen iptal edemez (reddeder)", () => gun(OB, "g10", { du: "iptal", v: 1 }), false);
+  await t("Oyun: davet eden davetini geri çeker", () => gun(OA, "g10", { du: "iptal", v: 1 }), true);
+  await t("Oyun: aynı anda oynanan oyunda iki taraf da yazar", async () => {
+    await setDoc(G(OA, "g11"), yeni({ k: "bumu", sira: "" }));
+    await gun(OB, "g11", { du: "aktif", v: 1 });
+    await gun(OA, "g11", { st: "{\"c\":{\"oyA\":\"a\"}}", v: 2 });
+    await gun(OB, "g11", { st: "{\"c\":{\"oyA\":\"a\",\"oyB\":\"b\"}}", v: 3 });
+  }, true);
+  await t("Oyun: süren oyundan iki taraf da çıkabilir", () => gun(OB, "g11", { du: "iptal", v: 4 }), true);
+  await env.withSecurityRulesDisabled(async c => setDoc(doc(c.firestore(), "config/moderation"), { re: "kufurkelime" }));
+  await t("Oyun: yasaklı kelime oyun durumuna yazılamaz", async () => {
+    await setDoc(G(OA, "g12"), yeni({ k: "yalan", sira: "" }));
+    await gun(OB, "g12", { du: "aktif", v: 1 });
+    await gun(OA, "g12", { st: "{\"y\":\"kufurkelime\"}", v: 2 });
+  }, false);
+  await env.withSecurityRulesDisabled(async c => setDoc(doc(c.firestore(), "config/moderation"), { re: "" }));
+  // oyun kartı mesajı
+  await wait(1200);
+  await t("Oyun kartı: davet mesajı gönderilir", () => msgAs(OA, "oyA", "oyA_oyB", { t: "🎮 XOX oynamaya çağırdı", oy: { id: "g1", k: "xox", tip: "davet" } }), true);
+  await wait(1200);
+  await t("Oyun kartı: sonuç mesajı gönderilir", () => msgAs(OB, "oyB", "oyA_oyB", { t: "🎮 XOX bitti", oy: { id: "g1", k: "xox", tip: "sonuc" } }), true);
+  await wait(1200);
+  await t("Oyun kartı: bilinmeyen tür reddedilir", () => msgAs(OA, "oyA", "oyA_oyB", { t: "x", oy: { id: "g1", k: "poker", tip: "davet" } }), false);
+  await t("Oyun kartı: fazladan alan reddedilir", () => msgAs(OA, "oyA", "oyA_oyB", { t: "x", oy: { id: "g1", k: "xox", tip: "davet", hack: 1 } }), false);
+  await t("Oyun kartı: fotoğrafla birlikte olamaz", () => msgAs(OA, "oyA", "oyA_oyB", { t: "x", img: stu("m", "oyA"), oy: { id: "g1", k: "xox", tip: "davet" } }), false);
+  await t("Oyun kartı: boş metinle gönderilemez", () => msgAs(OA, "oyA", "oyA_oyB", { t: "", oy: { id: "g1", k: "xox", tip: "davet" } }), false);
+  // sohbet serisi: sadece sunucu yazar
+  await t("Seri: kullanıcı sohbet serisini değiştiremez", () => updateDoc(doc(OA, "chats/oyA_oyB"), { seri: { n: 99, gun: "2026-12-15" } }), false);
+  await t("Seri: kullanıcı kurtarma hakkını kendisi yazamaz", () => setDoc(doc(OA, "users/oyA/meta/seriKurtar"), { ay: "2000-01" }), false);
 }
 
 

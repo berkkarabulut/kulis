@@ -58,6 +58,7 @@ service cloud.firestore {
         || staffOrReviewer();
     }
     function str(v, lo, hi) { return v is string && v.size() >= lo && v.size() <= hi; }
+    function oyunTurleri() { return ['xox','yalan','bumu','acil','dort','tani','burc','dc','emoji','amiral','balon','zincir','ciz']; }
     // Yüklenen dosyalar sadece Kulis'in kendi depolama alanından gelebilir
     function stUrl(v, dir) {
       return v is string && v.size() < 600
@@ -751,6 +752,33 @@ service cloud.firestore {
         && (!('status' in changed()) || (request.resource.data.status == 'open' && resource.data.reqBy != request.auth.uid));
       allow delete: if member();
 
+      // ---- Sohbet oyunları: chats/{cid}/oyunlar/{gid} ----
+      // Davet eden (by) oluşturur, davet edilen (to) kabul eder ya da reddeder. Oyun sürerken sıra kimdeyse o yazar
+      // (sira boşsa iki taraf da yazabilir: aynı anda oynanan oyunlar). Her yazışta sürüm (v) bir artar: aynı anda iki yazış
+      // birbirinin üstüne yazamaz. Oyun durumu (st) en fazla 8000 karakterlik metin, yasaklı kelime süzgecinden geçer.
+      match /oyunlar/{gid} {
+        function och() { return get(/databases/$(database)/documents/chats/$(cid)).data; }
+        function ouye() { return signedIn() && request.auth.uid in och().members; }
+        function od() { return request.resource.data; }
+        function oyunAlan() { return od().k in oyunTurleri() && od().by is string && od().to is string
+          && od().sira is string && od().sira.size() <= 128 && str(od().kaz, 0, 128)
+          && od().st is string && od().st.size() <= 8000 && clean(od().st)
+          && od().v is int && od().at == request.time; }
+        allow read: if ouye();
+        allow create: if ouye() && och().status == 'open'
+          && od().keys().hasOnly(['k','by','to','du','sira','st','kaz','v','ts','at'])
+          && oyunAlan() && od().by == request.auth.uid && od().to in och().members && od().to != request.auth.uid
+          && !blockedBy(od().to) && !askida(od().to)
+          && od().du == 'davet' && od().v == 0 && od().kaz == '' && od().ts == request.time;
+        allow update: if ouye() && oyunAlan()
+          && changed().hasOnly(['du','sira','st','kaz','v','at'])
+          && od().v == resource.data.v + 1
+          && ((resource.data.du == 'davet' && od().du in ['aktif','red'] && request.auth.uid == resource.data.to)
+            || (resource.data.du == 'davet' && od().du == 'iptal' && request.auth.uid == resource.data.by)
+            || (resource.data.du == 'aktif' && od().du in ['aktif','bitti'] && (resource.data.sira == '' || resource.data.sira == request.auth.uid))
+            || (resource.data.du == 'aktif' && od().du == 'iptal'));
+      }
+
       match /messages/{mid} {
         function chatAfter() { return getAfter(/databases/$(database)/documents/chats/$(cid)).data; }
         allow read: if signedIn() && request.auth.uid in get(/databases/$(database)/documents/chats/$(cid)).data.members;
@@ -758,7 +786,11 @@ service cloud.firestore {
           && !blockedBy(other(chatAfter().members))
           && !askida(other(chatAfter().members))
           && request.resource.data.uid == request.auth.uid
-          && request.resource.data.keys().hasOnly(['uid','t','ts','img','aud','dur','re','g','tek'])
+          && request.resource.data.keys().hasOnly(['uid','t','ts','img','aud','dur','re','g','tek','oy'])
+          // sohbet oyunu kartı (davet ya da sonuç): hangi oyun belgesine baktığı. Metin (t) eski sürümlerde düz yazı olarak görünür.
+          && (!('oy' in request.resource.data) || (request.resource.data.oy is map && request.resource.data.oy.keys().hasOnly(['id','k','tip'])
+                && str(request.resource.data.oy.id, 1, 40) && request.resource.data.oy.k in oyunTurleri()
+                && request.resource.data.oy.tip in ['davet','sonuc'] && !('img' in request.resource.data) && !('aud' in request.resource.data) && !('g' in request.resource.data)))
           && (!('tek' in request.resource.data) || (request.resource.data.tek == true && 'img' in request.resource.data && request.resource.data.t == ''))
           && (!('g' in request.resource.data) || (request.resource.data.g is string && request.resource.data.g.matches('^[A-Za-z0-9]{4,40}$')))
           && (!('re' in request.resource.data) || (request.resource.data.re is map && request.resource.data.re.keys().hasOnly(['id','t','u'])
