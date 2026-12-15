@@ -114,16 +114,21 @@ function fmDinleyenGuncelle(){
     .finally(()=>{FM_DY_T=setTimeout(()=>{const acik=$("#scrim").classList.contains("open")&&$("#fmDinleyen");if(acik||$("#adm.open #fmAdmDinleyen"))fmDinleyenGuncelle()},15000)});
 }
 
-// ---------- Akış: "Popüler / Yeni / Haftanın" satırının sağında küçük Kulis FM hapı (yayın açıkken) ----------
+// ---------- Akış: Kulis Saati / Günün sorusu kartının hemen altında geniş Kulis FM şeridi (yayın açıkken) ----------
+// 15 Aralık 2026: sıralama satırından buraya taşındı, daha dikkat çeksin diye tam genişlik.
 function fmAkisHap(){try{
-  const h=document.querySelector("#view .feed-head");let b=$("#fmAkis");
-  if(!h||!fmKanal()){if(b)b.remove();if(document.body.classList.contains("fm-akis-gorunur"))document.body.classList.remove("fm-akis-gorunur");return}
-  if(!b||b.parentNode!==h){if(b)b.remove();b=document.createElement("button");b.id="fmAkis";b.className="fm-akis";
-    b.onclick=e=>{e.stopPropagation();if(e.target.closest(".fm-akis-i")){try{track("fm_akis_oynat")}catch(er){}fmDegistir();return}try{track("fm_akis_tik")}catch(er){}if(!(FM.caliyor||FM.yukleniyor))fmCal();fmCanliPencere()};h.appendChild(b)}
+  const v=$("#view"),q=v&&v.querySelector(".qc"),h=v&&v.querySelector(".feed-head");let b=$("#fmAkis");
+  if(!(q||h)||!fmKanal()){if(b)b.remove();if(document.body.classList.contains("fm-akis-gorunur"))document.body.classList.remove("fm-akis-gorunur");return}
+  const yerde=b&&(q?b.previousElementSibling===q:b.nextElementSibling===h);
+  if(!b||!yerde){if(b)b.remove();b=document.createElement("button");b.type="button";b.id="fmAkis";b.className="fm-akis";
+    b.onclick=e=>{e.stopPropagation();if(e.target.closest(".fm-akis-i")){try{track("fm_akis_oynat")}catch(er){}fmDegistir();return}try{track("fm_akis_tik")}catch(er){}if(!(FM.caliyor||FM.yukleniyor))fmCal();fmCanliPencere()};
+    if(q)q.after(b);else h.before(b)}
   const cal=FM.caliyor||FM.yukleniyor;b.classList.toggle("calar",cal);
-  b.setAttribute("aria-label",cal?"Kulis FM çalıyor. Pencereyi ve sohbeti açmak için dokun":"Kulis FM canlı yayın. Dinlemek için dokun");
+  b.setAttribute("aria-label",cal?"Kulis FM çalıyor. Pencereyi ve sohbeti açmak için dokun":"Kulis FM canlı yayında. Dinlemek için dokun");
   requestAnimationFrame(fmAkisGorunur);
-  b.innerHTML=`<span class="fm-akis-i" role="button" aria-label="${cal?"Durdur":"Oynat"}">${fmIkon()}</span><span class="fm-akis-m"><span class="fm-akis-roz"><i aria-hidden="true"></i>KULİS FM</span><span class="fm-akis-y">${FM.caliyor?`Çalıyor ${FM_CUBUK(3)}`:`<span class="kisa">Dinle</span><span class="uzun">Canlı dinle</span>`}</span></span>`;
+  const k=typeof fmKonuMetni==="function"?fmKonuMetni():"";
+  const alt=FM.caliyor?`Çalıyor ${FM_CUBUK(3)}`:(k?esc(k):"Şu an yayındayız, herkes aynı şarkıyı dinliyor");
+  b.innerHTML=`<span class="fm-akis-i" role="button" aria-label="${cal?"Durdur":"Oynat"}">${fmIkon()}</span><span class="fm-akis-m"><span class="fm-akis-roz"><i aria-hidden="true"></i>CANLI · KULİS FM</span><span class="fm-akis-y">${alt}</span></span><span class="fm-akis-git">${cal?"Aç":"Dinle"}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>`;
 }catch(e){}}
 {const vAkisFm=vAkis;vAkis=function(){vAkisFm();fmAkisHap();fmAkisGorunur()}}
 // hap ekrandayken alttaki yüzen küçük düğme gizlensin (aynı şey iki kere görünmesin)

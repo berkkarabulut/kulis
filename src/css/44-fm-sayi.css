@@ -1,5 +1,5 @@
 /* akıştaki Kulis FM hapında dinleyen sayısı (yöneticiler): hapın sağ üst köşesinde rozet, yer kaplamaz (burç düğmesi daralmasın) */
-.feed-head .fm-akis{position:relative;overflow:visible}
+.fm-akis{position:relative;overflow:visible}
 .fm-akis-n{position:absolute;top:-8px;right:-4px;display:inline-flex;align-items:center;gap:2px;height:19px;padding:0 6px 0 5px;border-radius:10px;background:var(--murekkep,#0f1528);color:var(--kagit,#fff);border:1.5px solid var(--nar);font-size:11px;line-height:1;box-shadow:0 2px 6px rgba(0,0,0,.35);pointer-events:none}
 .fm-akis-n svg{width:10px;height:10px;color:var(--nar)}
 .fm-akis-n b{font-weight:800;font-variant-numeric:tabular-nums}

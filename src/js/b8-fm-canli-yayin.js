@@ -8,7 +8,7 @@ R.fmKonu="";R.fmBas=0;
 function fmKonuGeldi(d){
   const k=d&&typeof d.fmKonu==="string"?d.fmKonu.slice(0,80):"",b=d&&typeof d.fmBas==="number"?d.fmBas:0;
   if(k===R.fmKonu&&b===R.fmBas)return;R.fmKonu=k;R.fmBas=b;
-  fmKonuBas();
+  fmKonuBas();try{fmAkisHap()}catch(e){}
 }
 function fmKonuMetni(){return R.fm==="kendi"&&R.fmKonu?R.fmKonu:""}
 // radyo penceresi açıksa konuyu başlığın altına yaz (pencere her çizildiğinde de)

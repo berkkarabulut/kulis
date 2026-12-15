@@ -2,8 +2,6 @@
 #topAyar{display:grid}
 #topBurc{display:none!important}
 .feed-head.au-head{justify-content:flex-start;gap:8px}
-.feed-head.au-head .fm-akis{margin-left:auto}
-.feed-head.au-head .fm-akis-y .uzun{display:none}.feed-head.au-head .fm-akis-y .kisa{display:inline}
 .au-sira{display:inline-flex;align-items:center;gap:6px;height:44px;padding:0 12px;border-radius:14px;flex:none;
   background:var(--yuzey);border:1px solid var(--cizgi);color:var(--kagit);font-weight:700;font-size:14px;cursor:pointer}
 .au-sira[aria-expanded="true"]{border-color:var(--nar)}

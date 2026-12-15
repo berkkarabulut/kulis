@@ -1,0 +1,22 @@
+/* Akış: Günün sorusu / Kulis Saati kartının altında tam genişlik Kulis FM şeridi (15 Aralık 2026). Yayın açıkken görünür, usulca nabız atar. */
+#view .fm-akis{position:relative;overflow:visible;display:flex;align-items:center;gap:12px;width:100%;min-height:64px;margin:-2px 0 14px;padding:8px 12px 8px 8px;border-radius:18px;cursor:pointer;text-align:left;
+  background:linear-gradient(120deg,var(--nar-hi,#FF9877),var(--nar));color:var(--on-nar);border:0;
+  box-shadow:0 8px 22px -8px rgba(var(--nar-rgb),.8);animation:fmAkisNabiz 1.6s ease-in-out infinite}
+#view .fm-akis:active{transform:scale(.985)}
+#view .fm-akis .fm-akis-i{width:46px;height:46px}
+#view .fm-akis .fm-akis-i svg{width:18px;height:18px}
+#view .fm-akis-m{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;line-height:1.15}
+.fm-akis-i{display:inline-flex;border-radius:50%;align-items:center;justify-content:center;flex-shrink:0;background:var(--on-nar);color:var(--nar)}
+.fm-akis-roz{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:800;letter-spacing:.12em;opacity:.95}
+.fm-akis-roz i{width:8px;height:8px;border-radius:50%;background:#fff;box-shadow:0 0 0 3px rgba(255,255,255,.35);animation:fmAkisNokta 1s ease-in-out infinite alternate}
+.fm-akis-y{display:block;max-width:100%;font-size:15px;font-weight:700;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fm-akis .fm-eq{height:12px;display:inline-flex;vertical-align:-1px;margin-left:4px}.fm-akis .fm-eq i{background:currentColor}
+.fm-akis-git{display:inline-flex;align-items:center;gap:2px;flex:none;height:36px;padding:0 10px 0 14px;border-radius:18px;background:rgba(255,255,255,.22);font-size:14px;font-weight:800}
+.fm-akis-git svg{width:16px;height:16px}
+#view .fm-akis.calar{animation:none;box-shadow:0 6px 16px -8px rgba(var(--nar-rgb),.7)}
+#view .fm-akis.calar .fm-akis-roz i{animation:none}
+@keyframes fmAkisNabiz{0%,100%{box-shadow:0 8px 22px -8px rgba(var(--nar-rgb),.8),0 0 0 0 rgba(var(--nar-rgb),.55);filter:brightness(1)}
+  50%{box-shadow:0 8px 26px -6px rgba(var(--nar-rgb),.95),0 0 0 9px rgba(var(--nar-rgb),0);filter:brightness(1.1)}}
+@keyframes fmAkisNokta{from{opacity:1}to{opacity:.2}}
+@media (max-width:359px){#view .fm-akis{gap:9px;padding:7px 9px 7px 7px}#view .fm-akis .fm-akis-i{width:40px;height:40px}.fm-akis-y{font-size:13.5px}.fm-akis-roz{font-size:10px;letter-spacing:.08em}.fm-akis-git{padding:0 8px 0 11px;font-size:13px}}
+@media (prefers-reduced-motion:reduce){#view .fm-akis,.fm-akis-roz i{animation:none}}
