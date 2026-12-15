@@ -12,6 +12,11 @@ on:
       - "firebase/test/**"
       - ".github/workflows/sunucu.yml"
   workflow_dispatch:
+    inputs:
+      sadece:
+        description: "Sadece bu fonksiyonlar (örn. functions:a,functions:b). Boşsa hepsi."
+        required: false
+        default: ""
 
 permissions:
   contents: read
@@ -49,7 +54,13 @@ jobs:
         run: |
           if [ -n "$GIPHY_KEY" ]; then printf 'GIPHY_KEY=%s\n' "$GIPHY_KEY" > functions/.env; echo "GIPHY anahtarı eklendi"; else echo "GIPHY_KEY secret'ı yok, GIF araması kapalı kalacak"; fi
       - name: Firebase'e yükle
-        run: npx -y firebase-tools@latest deploy --only firestore:rules,functions --project kulis-1647d --non-interactive --force
+        env:
+          SADECE: ${{ inputs.sadece }}
+        run: |
+          ONLY="firestore:rules,functions"
+          if [ -n "$SADECE" ]; then ONLY="firestore:rules,$SADECE"; fi
+          echo "Yüklenen: $ONLY"
+          npx -y firebase-tools@latest deploy --only "$ONLY" --project kulis-1647d --non-interactive --force
       - name: Anlık durum veritabanını (Realtime Database) oluştur, yoksa
         run: |
           gcloud services enable firebasedatabase.googleapis.com --project kulis-1647d
