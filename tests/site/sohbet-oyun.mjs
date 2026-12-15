@@ -211,9 +211,11 @@ for (const [cad, cihaz] of CIHAZLAR) {
   // ---- Bu mu Şu mu ----
   await baslat(pa, pb, "bumu", on);
   await foto(pa, cad + "-11-bumu-soru");
+  for (const p of [pa, pb]) await p.evaluate(() => { window.__t = []; const t = document.querySelector("#toast"); new MutationObserver(() => window.__t.push(t.textContent)).observe(t, { childList: true, characterData: true, subtree: true }); });
   for (let i = 0; i < 10; i++) {
-    for (const [p, s] of [[pa, "a"], [pb, i % 2 ? "b" : "a"]]) {
-      await bekle(p, ii => (document.querySelector("#oyEkran .oy-ilerle") || {}).textContent === `SORU ${ii + 1} / 10` && !document.querySelector("#oyEkran [data-bumu]").disabled, 8000, i);
+    for (const [p, s, ad] of [[pa, "a", "Ayşe"], [pb, i % 2 ? "b" : "a", "Mert"]]) {
+      const hazir = await bekle(p, ii => (document.querySelector("#oyEkran .oy-ilerle") || {}).textContent === `SORU ${ii + 1} / 10` && !document.querySelector("#oyEkran [data-bumu]").disabled, 10000, i);
+      if (!hazir) console.log(`  (bumu ${ad} soru ${i + 1} hazır değil: ${await p.evaluate(() => JSON.stringify({ e: (document.querySelector("#oyEkran .oy-ilerle") || {}).textContent, st: SOY.liste[0] && SOY.liste[0].st && SOY.liste[0].st.c, v: SOY.liste[0] && SOY.liste[0].v, t: window.__t, m: SOY.mesgul }))})`);
       await p.click(`#oyEkran [data-bumu="${s}"]`);
     }
   }
