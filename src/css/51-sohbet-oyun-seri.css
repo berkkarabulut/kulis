@@ -25,7 +25,7 @@
 .oy-tb.yeni::after{content:"";position:absolute;top:6px;right:5px;width:8px;height:8px;border-radius:50%;background:#FF6B4A;box-shadow:0 0 0 2px var(--yuzey)}
 .oy-tb svg{width:22px;height:22px}
 /* yazma kutusu: yazarken yan butonlar çekilir; dar ekranda butonlar biraz daralır */
-.composer .box.yaziyor>.tb{display:none}
+@media (max-width:600px){.composer .box.yaziyor>.tb:not(#emoB){display:none}}
 @media (max-width:420px){.composer .box>.tb{width:32px}.composer .box>.gif-tb{width:30px;margin:10px 2px}.composer .box .go{padding:0 12px}}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 /* Menü (alttan açılan pencere) */

@@ -137,8 +137,8 @@ for (const [cad, cihaz] of CIHAZLAR) {
   { const r = await pa.evaluate(() => { const k = document.querySelector("#chatIn .composer .box"), t = document.querySelector("#mIn"); return { kutu: k.scrollWidth - k.clientWidth, yazi: t.getBoundingClientRect().width } });
     kaydet(on + "Yazma kutusu taşmıyor, yazı alanı yeterince geniş", r.kutu <= 1 && r.yazi >= 100, JSON.stringify(r));
     await pa.fill("#mIn", "biraz uzun bir mesaj yazıyorum");
-    const g = await pa.evaluate(() => ({ w: document.querySelector("#mIn").getBoundingClientRect().width, tb: [...document.querySelectorAll("#chatIn .composer .box>.tb")].filter(x => x.offsetWidth).length }));
-    kaydet(on + "Yazarken yan butonlar çekiliyor, yazı alanı genişliyor", g.tb === 0 && g.w >= 200, JSON.stringify(g));
+    const g = await pa.evaluate(() => ({ w: document.querySelector("#mIn").getBoundingClientRect().width, tb: [...document.querySelectorAll("#chatIn .composer .box>.tb:not(#emoB)")].filter(x => x.offsetWidth).length, genis: innerWidth > 600 }));
+    kaydet(on + "Telefonda yazarken yan butonlar çekiliyor, yazı alanı genişliyor", g.genis || (g.tb === 0 && g.w >= 200), JSON.stringify(g));
     await pa.fill("#mIn", "");
     kaydet(on + "Yazı silinince butonlar geri geliyor", await pa.evaluate(() => [...document.querySelectorAll("#chatIn .composer .box>.tb")].filter(x => x.offsetWidth).length >= 3)); }
   await foto(pa, cad + "-02-sohbet-seri");
