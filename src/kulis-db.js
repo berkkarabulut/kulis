@@ -26,6 +26,21 @@ let rtInst = null;
 const rt = async () => { if (KDB.isTest || !KDB.uid) return null; const m = await fbRt(); if (!rtInst) { rtInst = m.getDatabase(app, RTDB_URL); if (EMU) m.connectDatabaseEmulator(rtInst, "127.0.0.1", 9000); } return { m, d: rtInst }; };
 let fnsInst = null;
 // sunucu fonksiyonunu çağır (europe-west1)
+// Giriş kodu çağrıları: Firebase kütüphanesini ve güvenlik doğrulamasını (App Check) beklemeden doğrudan sunucuya gider.
+// Instagram'ın uygulama içi tarayıcısında doğrulama takılınca istek hiç çıkmıyordu. Bu iki fonksiyon doğrulama istemiyor.
+const dogrudanFn = async (name, data, ms = 20000) => {
+  if (EMU) return callFn(name, data);
+  const ctl = typeof AbortController === "function" ? new AbortController() : null, t = ctl ? setTimeout(() => ctl.abort(), ms) : 0;
+  try {
+    let r;
+    try { r = await fetch(`https://europe-west1-kulis-1647d.cloudfunctions.net/${name}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ data }), signal: ctl ? ctl.signal : undefined }); }
+    catch (e) { const x = new Error(e && e.name === "AbortError" ? "zaman" : "ag"); x.code = "functions/unavailable"; throw x; }
+    const j = await r.json().catch(() => ({}));
+    if (j && j.error) { const x = new Error(j.error.message || "hata"); x.code = "functions/" + String(j.error.status || "internal").toLowerCase().replace(/_/g, "-"); x.details = j.error.details; throw x; }
+    if (!r.ok || !j || !("result" in j)) { const x = new Error("sunucu"); x.code = "functions/internal"; throw x; }
+    return { data: j.result };
+  } finally { if (t) clearTimeout(t); }
+};
 const callFn = async (name, data, opts) => { const m = await fbFns(); if (!fnsInst) { fnsInst = m.getFunctions(app, "europe-west1"); if (EMU) m.connectFunctionsEmulator(fnsInst, "127.0.0.1", 5001); } return m.httpsCallable(fnsInst, name, opts)(data); };
 
 // Capacitor uygulaması: native Google girişi eklentisi (@capacitor-firebase/authentication, skipNativeAuth)
@@ -405,8 +420,8 @@ const KDB = {
   // giriş kodu: girişli cihazda kod al, diğer cihazda kodla gir
   async girisKoduAl() { return (await callFn("girisKoduAl", {})).data; },
   // e-posta kodu: e-posta ya da takma ad yaz, maile 6 haneli kod gelsin, kodu yazıp gir (üyelik de aynı yoldan)
-  async kodGonder(kim) { return (await callFn("epostaKoduGonder", { kim })).data; },
-  async kodIleGir(ref, kod) { const r = await callFn("epostaKoduGir", { ref, kod }); const u = (await signInWithCustomToken(auth, r.data.token)).user; try { await u.reload(); } catch (e) {} return { user: auth.currentUser || u, yeni: !!r.data.yeni }; },
+  async kodGonder(kim) { return (await dogrudanFn("epostaKoduGonder", { kim })).data; },
+  async kodIleGir(ref, kod) { const r = await dogrudanFn("epostaKoduGir", { ref, kod }); const u = (await signInWithCustomToken(auth, r.data.token)).user; try { await u.reload(); } catch (e) {} return { user: auth.currentUser || u, yeni: !!r.data.yeni }; },
   async girisKoduIleGir(kod) { const r = await callFn("girisKoduKullan", { kod }); return (await signInWithCustomToken(auth, r.data.token)).user; },
   async etkGecmis() { return (await callFn("etkGecmis", {}, { timeout: 540000 })).data; }, // yönetici: etkileşim sayaçlarının bir kerelik geçmiş sayımı
   async adminAnonSayilari() { return (await callFn("adminAnonSayilari", {})).data || {}; },

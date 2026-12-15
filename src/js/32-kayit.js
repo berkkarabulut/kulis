@@ -37,13 +37,13 @@ async function kodIste(yeniden){
   const kim=String(ob.kim||"").trim();const b=$(yeniden?"#kodYeni":"#obN");if(b){b.disabled=true;b.dataset.gid=1}
   try{if(typeof msfSay==="function")msfSay("kodIste")}catch(e){}
   try{const r=await KDB.kodGonder(kim);Object.assign(ob,{kodRef:r.ref,kodHedef:r.hedef,kodBitis:Date.now()+(r.sure||600)*1000,kodGon:Date.now(),kod:""});
-    try{track("kod_istendi",{takma:!kim.includes("@")})}catch(e){}
+    try{track("kod_istendi",{takma:!kim.includes("@")})}catch(e){}try{if(typeof msfSay==="function")msfSay("kodGitti")}catch(e){}
     drawOnb();if(yeniden)toast("Yeni kod gönderildi. En son gelen kodu yaz.")}
-  catch(e){if(b){b.disabled=false;delete b.dataset.gid}toast(kodHata(e,true))}}
+  catch(e){if(b){b.disabled=false;delete b.dataset.gid}try{if(typeof msfSay==="function")msfSay(/zaman|ag$/.test(String(e&&e.message))?"kodAg":"kodHata")}catch(x){}toast(kodHata(e,true))}}
 async function kodIleGir(){
   const b=$("#obN");if(!b||b.dataset.gid)return;b.disabled=true;b.dataset.gid=1;
   try{const r=await KDB.kodIleGir(ob.kodRef,ob.kod);clearInterval(kodSaat);Object.assign(ob,{kodRef:null,kod:"",kim:""});
-    try{track("kod_giris",{yeni:r.yeni})}catch(e){}
+    try{track("kod_giris",{yeni:r.yeni})}catch(e){}try{if(typeof msfSay==="function")msfSay("kodGirdi")}catch(e){}
     $("#onb").hidden=true;const g=$("#msfGeri");g&&g.remove();remoteAfterAuth(r.user,"email")}
   catch(e){delete b.dataset.gid;const c=String(e&&(e.message||e.code)||"");toast(kodHata(e,false));
     if(/yandi|sure|gecersiz/.test(c)){ob.kod="";ob.kodRef=null;ob.kodBitis=0;ob.kodGon=0;clearInterval(kodSaat);drawOnb()}
