@@ -212,15 +212,22 @@ for (const [cad, cihaz] of CIHAZLAR) {
   await baslat(pa, pb, "bumu", on);
   await foto(pa, cad + "-11-bumu-soru");
   for (const p of [pa, pb]) await p.evaluate(() => { window.__t = []; const t = document.querySelector("#toast"); new MutationObserver(() => window.__t.push(t.textContent)).observe(t, { childList: true, characterData: true, subtree: true }); });
+  const hazirMi = async (p, i, ad) => { const h = await bekle(p, ii => (document.querySelector("#oyEkran .oy-ilerle") || {}).textContent === `SORU ${ii + 1} / 10` && !document.querySelector("#oyEkran [data-bumu]").disabled, 10000, i);
+    if (!h) console.log(`  (bumu ${ad} soru ${i + 1} hazır değil: ${await p.evaluate(() => JSON.stringify({ e: (document.querySelector("#oyEkran .oy-ilerle") || {}).textContent, st: SOY.liste[0] && SOY.liste[0].st && SOY.liste[0].st.c, v: SOY.liste[0] && SOY.liste[0].v, t: window.__t, m: SOY.mesgul }))})`); return h };
   for (let i = 0; i < 10; i++) {
-    for (const [p, s, ad] of [[pa, "a", "Ayşe"], [pb, i % 2 ? "b" : "a", "Mert"]]) {
-      const hazir = await bekle(p, ii => (document.querySelector("#oyEkran .oy-ilerle") || {}).textContent === `SORU ${ii + 1} / 10` && !document.querySelector("#oyEkran [data-bumu]").disabled, 10000, i);
-      if (!hazir) console.log(`  (bumu ${ad} soru ${i + 1} hazır değil: ${await p.evaluate(() => JSON.stringify({ e: (document.querySelector("#oyEkran .oy-ilerle") || {}).textContent, st: SOY.liste[0] && SOY.liste[0].st && SOY.liste[0].st.c, v: SOY.liste[0] && SOY.liste[0].v, t: window.__t, m: SOY.mesgul }))})`);
-      await p.click(`#oyEkran [data-bumu="${s}"]`);
+    const sb = i % 2 ? "b" : "a";
+    if (i % 3 === 0) {
+      // ikisi aynı anda dokunuyor: geç kalanın cevabı kaybolmamalı
+      await hazirMi(pa, i, "Ayşe"); await hazirMi(pb, i, "Mert");
+      await Promise.all([pa.click(`#oyEkran [data-bumu="a"]`), pb.click(`#oyEkran [data-bumu="${sb}"]`)]);
+    } else {
+      await hazirMi(pa, i, "Ayşe"); await pa.click(`#oyEkran [data-bumu="a"]`);
+      await hazirMi(pb, i, "Mert"); await pb.click(`#oyEkran [data-bumu="${sb}"]`);
     }
   }
   ok = await bekle(pa, () => /%50/.test((document.querySelector("#oyEkran .oy-buyuk") || {}).textContent || ""), 10000);
-  kaydet(on + "Bu mu Şu mu: 10 soru bitince %50 uyum (5/10 aynı)", ok);
+  kaydet(on + "Bu mu Şu mu: 10 soru bitince %50 uyum (5/10 aynı), aynı anda dokunuşlarda cevap kaybolmuyor", ok);
+  kaydet(on + "Bu mu Şu mu: hiç hata mesajı çıkmadı", await pa.evaluate(() => !(window.__t || []).some(x => /Olmadı/.test(x))) && await pb.evaluate(() => !(window.__t || []).some(x => /Olmadı/.test(x))));
   kaydet(on + "Bu mu Şu mu: cevap listesi 10 satır", await pa.evaluate(() => document.querySelectorAll("#oyEkran .oy-liste li").length === 10));
   await foto(pa, cad + "-12-bumu-sonuc");
   // ---- Aynı Anda Aç ----
