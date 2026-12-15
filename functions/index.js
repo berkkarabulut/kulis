@@ -728,8 +728,8 @@ exports.fmTepki = onCallK("fmTepki", { enforceAppCheck: false, maxInstances: 10 
   if (!a || !a.token.email_verified) throw new HttpsError("unauthenticated", "giris");
   const uid = a.uid, d = req.data || {};
   const id = String(d.id || ""); if (!/^[-_A-Za-z0-9]{10,40}$/.test(id)) throw new HttpsError("invalid-argument", "id");
-  const e = d.e === null || d.e === undefined ? null : Number(d.e);
-  if (e !== null && !(Number.isInteger(e) && e >= 0 && e < FM_TEPKI_N)) throw new HttpsError("invalid-argument", "emoji");
+  const e = d.e === null || d.e === undefined ? null : d.e;
+  if (e !== null && !(typeof e === "number" && Number.isInteger(e) && e >= 0 && e < FM_TEPKI_N)) throw new HttpsError("invalid-argument", "emoji");
   if (await banli(uid)) throw new HttpsError("permission-denied", "ban");
   const rdb = fmRt();
   const [g, sus, m] = await Promise.all([db.doc("config/genel").get(), rdb.ref(`fmSustur/${uid}`).get(), rdb.ref(`fmSohbet/${id}/u`).get()]);
