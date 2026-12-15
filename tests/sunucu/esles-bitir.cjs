@@ -79,7 +79,16 @@ const var_=async yol=>(await db.doc(yol).get()).exists;
   r=await fn("anonBegen",I,{pid:PJ}); k("Eski eşleşmede anonim beğeni eşleşmeyi geri açmıyor",!(await var_(`chats/${IJ}`))&&await var_(`eslesBitis/${IJ}`),JSON.stringify(r));
   // 4) yeni, normal eşleşme hâlâ çalışıyor: K, J'nin anonim itirafını beğeniyor, J de K'yı beğenmişti (K'nın J'ye eski beğenisi yok)
   await db.doc(`likes/${J}_${K}`).set({from:J,to:K,pid:null,ts:TS});
-  r=await fn("anonBegen",K,{pid:PJ}); k("Yeni karşılıklı beğeni hâlâ eşleşme açıyor",r.result&&r.result.cid===cid(J,K)&&await var_(`chats/${cid(J,K)}`),JSON.stringify(r));
+  r=await fn("anonBegen",K,{pid:PJ}); k("Yazar önceden beğenmiş olsa da anonim beğeni kendiliğinden eşleşme açmıyor (kimlik gizli kalıyor)",r.result&&!r.result.cid&&!r.result.uid&&!(await var_(`chats/${cid(J,K)}`)),JSON.stringify(r));
+  k("Beğeni yazarın 'Seni beğenenler' listesine düştü",await var_(`users/${J}/anonBegenen/${K}`));
+  r=await fn("anonBegenTara",J,{}); k("Günlük tarama da eşleşme açmıyor",r.result&&r.result.eslesti===0&&!(await var_(`chats/${cid(J,K)}`)),JSON.stringify(r));
+  r=await fn("anonGeriBegen",J,{from:K}); k("Yazar geri beğenince eşleşme açılıyor",r.result&&r.result.cid===cid(J,K)&&await var_(`chats/${cid(J,K)}`),JSON.stringify(r));
+  // eski kayıt taşıma: sahip önceden beğenmiş + eski anonBegeni kaydı -> tarama sadece listeye taşır
+  const L2=("esL2"+"0".repeat(30)).slice(0,27), PL="esAnonItiraf00000000004";
+  await admin.auth().createUser({uid:L2,email:"l2@ornek.com",emailVerified:true}).catch(()=>{}); await db.doc(`users/${L2}`).set({n:"l2",g:"Erkek"});
+  await db.doc(`posts/${PL}`).set({anon:true,t:"J'nin ikinci anonim itirafı",cat:"kimse",ts:TS}); await db.doc(`anonOwners/${PL}`).set({uid:J});
+  await db.doc(`likes/${J}_${L2}`).set({from:J,to:L2,pid:null,ts:TS}); await db.doc(`anonBegeni/${PL}_${L2}`).set({ts:TS});
+  r=await fn("anonBegenTara",J,{}); k("Eski anonim beğeni taramada eşleşmeye dönmüyor, listeye taşınıyor",r.result&&r.result.eslesti===0&&!(await var_(`chats/${cid(J,L2)}`))&&await var_(`users/${J}/anonBegenen/${L2}`),JSON.stringify(r));
 
   console.log(sorun.length?"SORUN: "+sorun.length:"HEPSİ TEMİZ"); process.exit(sorun.length?1:0);
 })().catch(e=>{console.error(e);process.exit(2)});

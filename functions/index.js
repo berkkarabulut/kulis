@@ -487,7 +487,7 @@ exports.eslesmeBitir = onCallK("eslesmeBitir", { enforceAppCheck: false, maxInst
   }
   return { n };
 });
-// Keşfet'te anonim itirafa sağa kaydırma: beğeni yazara bildirim olarak gider. Yazarın kimliği beğenene asla dönmez, eşleşme olmaz.
+// Keşfet'te anonim itirafa sağa kaydırma: beğeni yazara bildirim olarak gider. Yazarın kimliği beğenene asla dönmez, kendiliğinden eşleşme olmaz.
 exports.anonBegen = onCallK("anonBegen", { enforceAppCheck: false, maxInstances: 5 }, async (req) => {
   const a = req.auth;
   if (!a || !a.token.email_verified) throw new HttpsError("unauthenticated", "giris");
@@ -508,17 +508,10 @@ exports.anonBegen = onCallK("anonBegen", { enforceAppCheck: false, maxInstances:
   if (!ilk) return { ok: true };
   if (await db.doc(`users/${sahip}/blocks/${a.uid}`).get().then(x => x.exists).catch(() => false)) return { ok: true };
   await db.collection(`users/${sahip}/notifs`).add({ from: a.uid, type: "like", text: "anonim itirafını Keşfet'te beğendi 💫", go: { post: pid }, ts: FV.serverTimestamp(), read: false });
-  // itiraf sahibi bu kişiyi zaten beğenmişse: karşılıklı beğeni, eşleşme hemen açılır
+  // 15 Aralık 2026: anonim itirafa beğeni ASLA kendiliğinden eşleşme açmaz (sahip bu kişiyi önceden beğenmiş olsa bile).
+  // Kimliğini göstermek yazarın kararı: beğeni "Seni beğenenler"e düşer, eşleşme sadece yazar geri beğenince (anonGeriBegen) açılır.
   const sahipBegendi = await db.doc(`likes/${sahip}_${a.uid}`).get().then(x => x.exists).catch(() => false);
   if (sahipBegendi && await bitmisEslesmeMi(sahip, a.uid)) { await eslesmeyiKapat(sahip, a.uid, a.uid); return { ok: true }; } // silinmiş eski eşleşme
-  if (sahipBegendi) {
-    const cid = sahip < a.uid ? sahip + "_" + a.uid : a.uid + "_" + sahip;
-    const c = db.doc(`chats/${cid}`);
-    if (!(await c.get()).exists) await c.set({ members: [sahip, a.uid].sort(), reqBy: a.uid, status: "open", match: true, from: null, last: null, lastBy: a.uid, lastAt: FV.serverTimestamp() });
-    await db.doc(`likes/${a.uid}_${sahip}`).set({ from: a.uid, to: sahip, pid: null, ts: FV.serverTimestamp() });
-    await db.collection(`users/${sahip}/notifs`).add({ from: a.uid, type: "match", text: "ile eşleştin", go: { chat: a.uid, kesfet: 1 }, ts: FV.serverTimestamp(), read: false });
-    return { ok: true, cid, uid: sahip };
-  }
   // "Seni beğenenler" listesinde görünsün diye: sadece itiraf sahibinin okuyabildiği yere yazılır
   await db.doc(`users/${sahip}/anonBegenen/${a.uid}`).set({ from: a.uid, pid, ts: FV.serverTimestamp() });
   return { ok: true };
@@ -536,7 +529,7 @@ exports.anonTanidik = onCallK("anonTanidik", { enforceAppCheck: false, maxInstan
   }
   return { pids };
 });
-// Eski anonim beğenileri "Seni beğenenler"e taşır; sahip o kişiyi zaten beğenmişse eşleşmeyi açar (uygulama açılışında, günde bir)
+// Eski anonim beğenileri "Seni beğenenler"e taşır (uygulama açılışında, günde bir). Eşleşme açmaz: yazar isterse geri beğenir.
 exports.anonBegenTara = onCallK("anonBegenTara", { enforceAppCheck: false, maxInstances: 3 }, async (req) => {
   const a = req.auth;
   if (!a || !a.token.email_verified) throw new HttpsError("unauthenticated", "giris");
@@ -556,14 +549,8 @@ exports.anonBegenTara = onCallK("anonBegenTara", { enforceAppCheck: false, maxIn
       if (await eslesBekliyor(me, from)) continue; // yakın zamanda biten eşleşme
       if (!(await db.doc(`users/${from}`).get()).exists) { await b.ref.delete().catch(() => {}); continue; } // beğenen hesabını silmiş
       if (ben.exists && await bitmisEslesmeMi(me, from)) { await eslesmeyiKapat(me, from, me); continue; } // silinmiş eski eşleşme: geri açılmaz
-      if (ben.exists) {
-        // ikisi de birbirini beğenmiş: eşleşme
-        await db.doc(`chats/${cid}`).set({ members: [me, from].sort(), reqBy: me, status: "open", match: true, from: null, last: null, lastBy: me, lastAt: FV.serverTimestamp() });
-        await db.collection(`users/${from}/notifs`).add({ from: me, type: "match", text: "ile eşleştin", go: { chat: me, kesfet: 1 }, ts: FV.serverTimestamp(), read: false });
-        await db.collection(`users/${me}/notifs`).add({ from, type: "match", text: "ile eşleştin", go: { chat: from, kesfet: 1 }, ts: FV.serverTimestamp(), read: false });
-        if (ab.exists) await ab.ref.delete();
-        eslesti++;
-      } else if (!ab.exists) {
+      // 15 Aralık 2026: sahip bu kişiyi önceden beğenmiş olsa da eşleşme kendiliğinden açılmaz; beğeni "Seni beğenenler"e taşınır, karar yazarda
+      if (!ab.exists) {
         await ab.ref.set({ from, pid, ts: b.get("ts") || FV.serverTimestamp() });
         tasindi++;
       }
