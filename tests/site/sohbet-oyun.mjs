@@ -127,7 +127,7 @@ for (const [cad, cihaz] of CIHAZLAR) {
     ok && seriler.includes("oy_mert:7") && seriler.includes("oy_emre:5") && seriler.includes("oy_deniz:-") && seriler.includes("oy_can:-"), seriler.join(", "));
   const aksam = new Date(Date.now() + 3 * 36e5).getUTCHours() >= 18;
   const uyari = await pa.evaluate(() => { const u = document.querySelector("#sseriUyari"); return u ? u.textContent : "" });
-  kaydet(on + `Bitmek üzere uyarısı ${aksam ? "akşam çıkıyor" : "18:00'den önce çıkmıyor"}`, aksam ? /oy_emre ile serin bu gece bitiyor/.test(uyari) : !uyari, uyari);
+  kaydet(on + `Bitmek üzere uyarısı ${aksam ? "akşam çıkıyor" : "18:00'den önce çıkmıyor"}`, aksam ? /oy_emre ile seriniz bu gece bitiyor/.test(uyari) : !uyari, uyari);
   { const t = await tasma(pa); kaydet(on + "Sayfa yana taşmıyor (Mesajlar)", t <= 2, t + "px"); }
   await foto(pa, cad + "-01-mesajlar-seri");
   // ---- Seri: sohbet başlığı ve 7. gün satırı ----

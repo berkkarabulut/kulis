@@ -4,7 +4,7 @@
 NIC.soru="dm";NIC.super="spark";NIC.dogrula="spark";
 NOTIF_KINDS.splice(NOTIF_KINDS.findIndex(k=>k[0]==="like")+1,0,["soru","Anonim sorular"]);
 {const lk=NOTIF_KINDS.find(k=>k[0]==="like");if(lk)lk[1]="Beğeniler ve süper beğeniler"}
-{const hz=NOTIF_KINDS.find(k=>k[0]==="hatirla");if(hz)hz[1]="Hatırlatmalar (birkaç gün girmeyince, serin bozulmak üzereyken)"}
+{const hz=NOTIF_KINDS.find(k=>k[0]==="hatirla");if(hz)hz[1]="Hatırlatmalar (birkaç gün girmeyince, seri bozulmak üzereyken)"}
 {const reaZ=remoteEnterApp;remoteEnterApp=function(a,b){const r=reaZ(a,b);
   if(window.KDB&&KDB.listenZiyaret)KDB.listenZiyaret(l=>{ZIYARET=l;const t=$("#ziyTile");if(t)t.outerHTML=ziyTileHTML()});
   return r}}

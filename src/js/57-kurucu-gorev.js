@@ -34,7 +34,7 @@ function gorevAlt(k,g){
   if(!g)return "";
   if(k==="profil"&&Array.isArray(g.profilEksik)&&g.profilEksik.length){const ad={gorsel:"profil görseli",kapak:"kapak",cumle:"hakkında cümlesi"};return "Eksik: "+g.profilEksik.map(x=>ad[x]||x).join(", ")}
   if(k==="gun")return `${Math.min(g.gunSay||0,15)}/15 gün`;
-  if(k==="itiraf")return `En uzun serin: ${Math.min(g.itirafSeri||0,3)}/3 gün`;
+  if(k==="itiraf")return `En uzun itiraf serisi: ${Math.min(g.itirafSeri||0,3)}/3 gün`;
   return "";
 }
 function gorevCiz(){

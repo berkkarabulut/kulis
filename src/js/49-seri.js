@@ -14,7 +14,7 @@ function seriIsaretle(){
   try{localStorage.setItem("kulis_seri_"+(REMOTE?R.uid:"demo"),JSON.stringify(SERI))}catch(e){}
   if(REMOTE&&window.KDB&&KDB.seriYaz)KDB.seriYaz(SERI).catch(()=>{});
   if(SERI_ROZET.includes(n)){track("seri_"+n);setTimeout(()=>toast(`🔥 ${n} günlük seri! ${n>=7?"Kulis'in müdavimlerindensin.":"Yarın da gel, seri büyüsün."}`),500)}
-  else if(n>1)setTimeout(()=>toast(`🔥 Serin ${n} gün`),500);
+  else if(n>1)setTimeout(()=>toast(`🔥 Seri: ${n}. gün`),500);
   const t=$("#seriTile");if(t)t.outerHTML=seriTileHTML();
 }
 /* Profilim kısayol kutucuğu: simge, sayı, etiket. Dört kutucuk tek kartta yan yana durur. */
@@ -28,13 +28,13 @@ function seriTileHTML(){const n=seriSimdi();return pkHTML("seri",n,"günlük ser
 function showSeri(){
   const n=seriSimdi(),en=SERI&&SERI.en||0,bugun=SERI&&SERI.gun===trGun();
   openSheet(`<div class="sheet-head"><h2>Günlük seri</h2></div>
-    <div class="seri-b${n?"":" sifir"}"><i class="seri-alev" aria-hidden="true">${PK_IC.seri}</i><div><b>${n}<small> gün</small></b><span>${n?`${n} gündür her gün buradasın.`:"Henüz bir serin yok. Bugün başla."}</span></div></div>
-    <p class="muted" style="margin:10px 0">${bugun?"Bugünü tamamladın. Yarın bir itirafa tepki bırakırsan ya da bir mesaj yazarsan serin devam eder.":"Serin büyüsün diye bugün bir itirafa tepki bırak, yorum yap ya da bir mesaj yaz."}</p>
+    <div class="seri-b${n?"":" sifir"}"><i class="seri-alev" aria-hidden="true">${PK_IC.seri}</i><div><b>${n}<small> gün</small></b><span>${n?`${n} gündür her gün buradasın.`:"Henüz bir seri başlamadı. Bugün başla."}</span></div></div>
+    <p class="muted" style="margin:10px 0">${bugun?"Bugünü tamamladın. Yarın bir itirafa tepki bırakırsan ya da bir mesaj yazarsan seri devam eder.":"Seri büyüsün diye bugün bir itirafa tepki bırak, yorum yap ya da bir mesaj yaz."}</p>
     ${(()=>{const sonraki=SERI_ROZET.find(r=>r>n),onceki=[...SERI_ROZET].reverse().find(r=>r<=n)||0;
       const yuzde=sonraki?Math.max(4,Math.round(n/sonraki*100)):100;
       return `${sonraki?`<div class="seri-hedef"><div><b>Sıradaki rozet: ${sonraki} gün</b><span>${sonraki-n} gün kaldı</span></div><div class="seri-bar" role="progressbar" aria-valuenow="${n}" aria-valuemax="${sonraki}"><i style="width:${yuzde}%"></i></div></div>`:`<div class="seri-hedef"><b>Bütün rozetleri topladın</b></div>`}
       <ol class="seri-r" aria-label="Seri rozetleri">${SERI_ROZET.map(r=>`<li class="${en>=r?"on":""}"><span>${r}</span><small>gün</small></li>`).join("")}</ol>`})()}
-    <p class="hint" style="margin-top:10px">En uzun serin: ${en} gün</p>`);
+    <p class="hint" style="margin-top:10px">En uzun seri: ${en} gün</p>`);
 }
 // eylemleri yakala
 {const trS=track;track=function(ad,p){try{if(["itiraf_yazildi","yorum","mesaj","eslesme","begen","paylas","mesaj_tepki","buz_kirici"].includes(ad))seriIsaretle()}catch(e){}return trS(ad,p)}}

@@ -45,7 +45,7 @@ function onCallK(ad, opts, fn) {
 }
 
 const SITE = "https://kulistr.com/";
-const TITLES = { alkis: "Alkış 👏", astro: "Kulis Astroloğu 🔮", astromasa: "Kulis Astroloğu 🔮", mektup: "Geçmişten bir mektup 💌", kulissaati: "Kulis Saati 🔴", haftanin: "Haftanın itirafı 👑", soru: "Yeni anonim soru", super: "Süper beğeni", dogrula: "Profil doğrulama", seri: "Serin bozulmasın", cm: "Yeni yorum", react: "İtirafına tepki", req: "Mesaj isteği", dm: "Yeni mesaj", match: "Eşleştiniz", like: "Biri seni beğendi", call: "Cevapsız arama", perde: "Perde", rapor: "Şikâyetin sonuçlandı", kilometre: "İtirafın ilgi görüyor", duyuru: "Kulis", fm: "🔴 Kulis FM canlı", hatirla: "Kulis'te seni bekleyenler var" };
+const TITLES = { alkis: "Alkış 👏", astro: "Kulis Astroloğu 🔮", astromasa: "Kulis Astroloğu 🔮", mektup: "Geçmişten bir mektup 💌", kulissaati: "Kulis Saati 🔴", haftanin: "Haftanın itirafı 👑", soru: "Yeni anonim soru", super: "Süper beğeni", dogrula: "Profil doğrulama", seri: "Seri bozulmasın 🔥", cm: "Yeni yorum", react: "İtirafına tepki", req: "Mesaj isteği", dm: "Yeni mesaj", match: "Eşleştiniz", like: "Biri seni beğendi", call: "Cevapsız arama", perde: "Perde", rapor: "Şikâyetin sonuçlandı", kilometre: "İtirafın ilgi görüyor", duyuru: "Kulis", fm: "🔴 Kulis FM canlı", hatirla: "Kulis'te seni bekleyenler var" };
 // bazı bildirim türleri ayarlarda başka bir anahtarla açılıp kapanır
 const TUR_AYAR = { astromasa: "hatirla", alkis: "like", mektup: "hatirla", kilometre: "react", super: "like", seri: "hatirla", kulissaati: "hatirla", haftanin: "react" };
 
@@ -1241,7 +1241,7 @@ exports.senYokken = onSchedule({ schedule: "40 19 * * *", timeZone: "Europe/Ista
       if (inQuiet(st)) continue;
       const toks = await db.collection(`users/${d.id}/push`).limit(1).get();
       if (toks.empty) continue;
-      await sendPush(d.id, { title: TITLES.seri, body: `${n} günlük serin bu gece bitiyor 🔥 Bir itirafa tepki bırakman yeter.`, link: SITE + "?git=akis", tag: "seri" }, 5 * 3600);
+      await sendPush(d.id, { title: TITLES.seri, body: `${n} günlük seri bu gece bitiyor 🔥 Bir itirafa tepki bırakman yeter.`, link: SITE + "?git=akis", tag: "seri" }, 5 * 3600);
       seriGitti++;
     }
   } catch (e) { logger.warn("seri", String(e && e.message)); }
@@ -1271,7 +1271,7 @@ exports.senYokken = onSchedule({ schedule: "40 19 * * *", timeZone: "Europe/Ista
         if (m.exists && m.data().gun === bugun) continue;
         const toks = await db.collection(`users/${uid}/push`).limit(1).get();
         if (toks.empty) continue;
-        await sendPush(uid, { title: "Kurucu görevi", body: seri === 2 ? "İtiraf serin 2/3. Bugün bir itiraf daha yaz, görev tamam ✅" : "Dün itiraf yazdın, harika. Bugün de yaz, serin 2/3 olsun.", link: SITE + "?git=itiraf", tag: "gorev" }, 5 * 3600);
+        await sendPush(uid, { title: "Kurucu görevi", body: seri === 2 ? "İtiraf serisi 2/3. Bugün bir itiraf daha yaz, görev tamam ✅" : "Dün itiraf yazdın, harika. Bugün de yaz, seri 2/3 olsun.", link: SITE + "?git=itiraf", tag: "gorev" }, 5 * 3600);
         await db.doc(`users/${uid}/meta/gorevHatirla`).set({ gun: bugun });
         gorevGitti++;
       }
@@ -2790,8 +2790,8 @@ exports.seriHatirlat = onSchedule({ schedule: "10 20 * * *", timeZone: "Europe/I
         const od = await db.doc(`users/${o}`).get().catch(() => null);
         const ad = (od && od.exists && od.data().n) || "Sohbet ettiğin kişi";
         const nid = `seri_${c.id}`;
-        await db.doc(`users/${u}/notifs/${nid}`).set({ from: o, type: "seri", srv: true, text: `ile ${s.n} günlük serin bu gece bitiyor 🔥 Bir mesaj yazman yeter.`, go: { chat: o }, ts: FV.serverTimestamp(), read: false });
-        await sendPush(u, { title: TITLES.seri, body: `${ad} ile ${s.n} günlük serin bu gece bitiyor 🔥`, link: SITE + "?nf=" + encodeURIComponent(nid), tag: nid }, 4 * 3600);
+        await db.doc(`users/${u}/notifs/${nid}`).set({ from: o, type: "seri", srv: true, text: `ile ${s.n} günlük seri bu gece bitiyor 🔥 Bir mesaj yazman yeter.`, go: { chat: o }, ts: FV.serverTimestamp(), read: false });
+        await sendPush(u, { title: TITLES.seri, body: `${ad} ile ${s.n} günlük seri bu gece bitiyor 🔥`, link: SITE + "?nf=" + encodeURIComponent(nid), tag: nid }, 4 * 3600);
         gitti++;
       } catch (e) { logger.warn("seriHatirlat", String(e && e.message)); }
     }

@@ -30,7 +30,7 @@ function sohbetSeriListe(){
   const u=$("#sseriUyari");if(u)u.remove();
   const c=state.chats.find(sohbetSeriTehlike);if(!c)return;
   const ilk=document.querySelector("#view .row[data-chat]");if(!ilk)return;
-  ilk.insertAdjacentHTML("beforebegin",`<button class="sseri-uyari" id="sseriUyari" type="button">${SERI_ATES}<span><b>${esc((U[c.u]||{}).n||"")}</b> ile serin bu gece bitiyor</span></button>`);
+  ilk.insertAdjacentHTML("beforebegin",`<button class="sseri-uyari" id="sseriUyari" type="button">${SERI_ATES}<span><b>${esc((U[c.u]||{}).n||"")}</b> ile seriniz bu gece bitiyor</span></button>`);
   $("#sseriUyari").onclick=()=>{const i=state.chats.indexOf(c);if(i>=0)openChat(i)};
 }
 {const vmSeri=vMesajlar;vMesajlar=function(){const r=vmSeri.apply(this,arguments);try{sohbetSeriListe()}catch(e){}return r}}

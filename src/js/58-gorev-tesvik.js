@@ -52,6 +52,6 @@ function gorevKarsila(){
 // 3) itiraf yazınca seri dürtmesi
 {const t=setInterval(()=>{if(!window.KDB||!KDB.addPost)return;clearInterval(t);
   const sonra=()=>{if(!gorevAktif())return;setTimeout(()=>gorevGetir(null,true).then(g=>{if(!g||!g.gorevler||g.gorevler.itiraf)return;
-    const s=Math.max(1,Math.min(g.itirafSeri||1,2));gorevDurt(s===1?"İtiraf serin başladı: 1/3 gün. Yarın da yaz!":"Serin 2/3 gün. Yarın bir itiraf daha, görev tamam!")}),2500)};
+    const s=Math.max(1,Math.min(g.itirafSeri||1,2));gorevDurt(s===1?"İtiraf serisi başladı: 1/3 gün. Yarın da yaz!":"Seri 2/3 gün. Yarın bir itiraf daha, görev tamam!")}),2500)};
   for(const ad of ["addPost","anonPost"]){const f=KDB[ad];if(typeof f!=="function")continue;KDB[ad]=function(){return f.apply(KDB,arguments).then(r=>{sonra();return r})}}
 },1500)}
