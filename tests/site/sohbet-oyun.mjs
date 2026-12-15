@@ -280,7 +280,15 @@ for (const [cad, cihaz] of CIHAZLAR) {
   await pa.fill("#oyMsg", "oyundan selam"); await pa.click("#oyMsgGo");
   ok = await bekle(pb, () => state.chats[openIdx].msgs.some(m => m.t === "oyundan selam"), 8000);
   kaydet(on + "Oyun ekranından yazılan mesaj sohbete düşüyor", ok);
-  await pa.evaluate(() => oyEkranKapat());
+  // geri tuşu: önce oyun ekranı kapanır, sohbet açık kalır; ikinci geri sohbeti kapatır
+  await pa.waitForTimeout(600);
+  await pa.evaluate(() => history.back());
+  ok = await bekle(pa, () => !document.querySelector("#oyEkran.acik") && !!document.querySelector("#chat.open"), 5000);
+  kaydet(on + "Geri tuşu önce oyun ekranını kapatıyor, sohbet açık kalıyor", ok);
+  await pa.waitForTimeout(600);
+  await pa.evaluate(() => history.back());
+  ok = await bekle(pa, () => !document.querySelector("#chat.open"), 5000);
+  kaydet(on + "İkinci geri sohbeti kapatıyor", ok);
   // ---- boş sohbet kartı ----
   await sohbetAc(pa, C.uid);
   ok = await bekle(pa, () => !!document.querySelector("#msgs .oy-bos") && document.querySelectorAll("#msgs .oy-bos [data-oyk]").length === 3, 8000);

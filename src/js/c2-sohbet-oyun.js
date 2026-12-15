@@ -199,7 +199,7 @@ function oySohbetBagla(){
 
 /* ---------- Oyunları dinle (açık sohbet) ---------- */
 {const ocOy=openChat;openChat=function(i){const c=state.chats[i];
-  if(REMOTE&&c&&c.id&&KDB.listenOyunlar&&SOY.cid!==c.id){SOY.cid=c.id;SOY.liste=[];SOY.hazir=false;
+  if(REMOTE&&c&&c.id&&KDB.listenOyunlar&&SOY.cid!==c.id){oyEkranKapat();SOY.cid=c.id;SOY.liste=[];SOY.hazir=false;
     KDB.listenOyunlar(c.id,l=>{if(SOY.cid!==c.id)return;if(l===null){SOY.hazir=true;return}SOY.liste=l;SOY.hazir=true;
       if(state.chats[openIdx]&&state.chats[openIdx].id===c.id){try{drawChat()}catch(e){}}
       if(SOY.acik){const o=oyBul(SOY.acik);if(o)oyEkranCiz(o);else oyEkranKapat()}})}
@@ -207,8 +207,9 @@ function oySohbetBagla(){
 {const ccOy=closeChat;closeChat=function(){if(SOY.cid){try{KDB.stopOyunlar()}catch(e){}SOY.cid=null;SOY.liste=[];SOY.hazir=false}oyEkranKapat();return ccOy.apply(this,arguments)}}
 
 /* ---------- Oyun ekranı ---------- */
+function oyGeriSar(){if(SOY.ccSar)return;SOY.ccSar=1;const cc=closeChat;closeChat=function(){if(SOY.acik){oyEkranKapat();return}return cc.apply(this,arguments)}}
 function oyEkranAc(id){
-  const o=oyBul(id);if(!o)return;oyFont();
+  const o=oyBul(id);if(!o)return;oyFont();oyGeriSar();
   SOY.acik=id;let e=$("#oyEkran");
   if(!e){e=document.createElement("div");e.id="oyEkran";e.className="oy-ekran";e.setAttribute("role","dialog");e.setAttribute("aria-modal","true");document.body.appendChild(e)}
   e.classList.add("acik");document.documentElement.classList.add("oyun-acik");
@@ -323,6 +324,6 @@ const OY_BAGLA={
       g.disabled=true;oyYaz(o,x=>OY_KURAL.yalan.yaz(x,s,+l.value)).then(y=>{if(!y)g.disabled=false})};
     document.querySelectorAll("#oyEkran [data-yalan]").forEach(b=>b.onclick=()=>{document.querySelectorAll("#oyEkran [data-yalan]").forEach(x=>x.disabled=true);oyYaz(o,x=>OY_KURAL.yalan.tahmin(x,+b.dataset.yalan))})}
 };
-// Bildirimden ya da başka yerden sohbet kapanınca/değişince oyun ekranı da kapanır; geri tuşu önce oyun ekranını kapatır
-window.addEventListener("popstate",()=>{if(SOY.acik)oyEkranKapat()});
+// Geri tuşu (tarayıcı ve Android) sohbeti kapatmak için closeChat'i çağırır: oyun ekranı açıksa önce sadece o kapanır.
+// En dıştaki closeChat'i sarmak için ilk oyun ekranı açılışında (giriş sonrası bütün sarmalayıcılar kurulmuşken) bir kez sarılır.
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&SOY.acik)oyEkranKapat()});
