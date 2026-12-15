@@ -4,7 +4,7 @@ name: Sohbet oyunları ve seri testi (emülatörde)
 on:
   workflow_dispatch: {}
   push:
-    paths: ["src/**", "firebase/firestore.rules", "tests/site/sohbet-oyun.mjs", ".github/workflows/mesaj-istekleri-test.yml"]
+    paths: ["src/**", "firebase/firestore.rules", "tests/site/sohbet-oyun.mjs", ".github/workflows/sohbet-oyun-test.yml"]
 permissions: { contents: read }
 concurrency:
   group: sohbet-oyun-${{ github.ref }}

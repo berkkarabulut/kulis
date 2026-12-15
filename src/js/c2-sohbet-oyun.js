@@ -128,6 +128,8 @@ function oyDugme(){
   let gordu=false;try{gordu=localStorage.getItem("kulis_oyun_gordu")==="1"}catch(e){}
   if(!gordu)b.classList.add("yeni");
   const gif=$("#gifB");(gif||t).before(b);
+  // yazarken yan butonlar gizlenir, yazı alanı genişler (WhatsApp gibi)
+  const kutu=t.closest(".box");if(kutu&&!t._oyYz){t._oyYz=1;const g=()=>kutu.classList.toggle("yaziyor",!!t.value.trim());t.addEventListener("input",g);g()}
   b.onclick=()=>{try{localStorage.setItem("kulis_oyun_gordu","1")}catch(e){}b.classList.remove("yeni");oyMenu(c)};
 }
 

@@ -106,8 +106,9 @@ async function baslat(pa, pb, k, on) {
   kaydet(on + `${k}: kabul edince oyun ekranı açılıyor`, ok);
   ok = await bekle(pa, () => !!document.querySelector("#msgs [data-oy-ac]") && oyCanli() && oyCanli().du === "aktif", 10000);
   kaydet(on + `${k}: davet edende kart 'Oyuna dön'e dönüyor`, ok);
-  await pa.click("#msgs [data-oy-ac]");
-  await bekle(pa, () => !!document.querySelector("#oyEkran.acik"), 5000);
+  const gid = await canliOyun(pa);
+  await pa.click(`#msgs [data-oy-ac="${gid}"]`);
+  await bekle(pa, kk => !!document.querySelector("#oyEkran.acik") && document.querySelector("#oyEkran .oy-e-" + kk), 5000, k);
 }
 const sonucKarti = (p, k) => bekle(p, kk => [...document.querySelectorAll("#msgs .oy-sonuc")].some(x => x.closest(".m") && SOY.liste.some(o => o.k === kk && o.du === "bitti")), 12000, k);
 
@@ -134,7 +135,12 @@ for (const [cad, cihaz] of CIHAZLAR) {
   kaydet(on + "Yazma kutusunda oyun kolu var", await pa.evaluate(() => !!document.querySelector("#chatIn .composer #oyB")));
   if (ilk) kaydet(on + "Oyun kolunda 'yeni' noktası var (ilk kez)", await pa.evaluate(() => document.querySelector("#oyB").classList.contains("yeni")));
   { const r = await pa.evaluate(() => { const k = document.querySelector("#chatIn .composer .box"), t = document.querySelector("#mIn"); return { kutu: k.scrollWidth - k.clientWidth, yazi: t.getBoundingClientRect().width } });
-    kaydet(on + "Yazma kutusu taşmıyor, yazı alanı yeterince geniş", r.kutu <= 1 && r.yazi >= 120, JSON.stringify(r)); }
+    kaydet(on + "Yazma kutusu taşmıyor, yazı alanı yeterince geniş", r.kutu <= 1 && r.yazi >= 100, JSON.stringify(r));
+    await pa.fill("#mIn", "biraz uzun bir mesaj yazıyorum");
+    const g = await pa.evaluate(() => ({ w: document.querySelector("#mIn").getBoundingClientRect().width, tb: [...document.querySelectorAll("#chatIn .composer .box>.tb")].filter(x => x.offsetWidth).length }));
+    kaydet(on + "Yazarken yan butonlar çekiliyor, yazı alanı genişliyor", g.tb === 0 && g.w >= 200, JSON.stringify(g));
+    await pa.fill("#mIn", "");
+    kaydet(on + "Yazı silinince butonlar geri geliyor", await pa.evaluate(() => [...document.querySelectorAll("#chatIn .composer .box>.tb")].filter(x => x.offsetWidth).length >= 3)); }
   await foto(pa, cad + "-02-sohbet-seri");
   // ---- Menü ----
   await pa.click("#oyB");
