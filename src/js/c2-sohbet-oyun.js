@@ -211,13 +211,17 @@ function oyGeriSar(){if(SOY.ccSar)return;SOY.ccSar=1;const cc=closeChat;closeCha
 function oyEkranAc(id){
   const o=oyBul(id);if(!o)return;oyFont();oyGeriSar();
   SOY.acik=id;let e=$("#oyEkran");
-  if(!e){e=document.createElement("div");e.id="oyEkran";e.className="oy-ekran";e.setAttribute("role","dialog");e.setAttribute("aria-modal","true");document.body.appendChild(e)}
+  if(!e){e=document.createElement("div");e.id="oyEkran";e.className="oy-ekran";e.setAttribute("role","dialog");e.setAttribute("aria-modal","true");document.body.appendChild(e);
+    // parmak ekrandayken gelen güncelleme, dokunulan butonu silip dokunuşu boşa çıkarmasın: bırakınca çizilir
+    const bas=()=>{SOY.basili=true;SOY.basT=Date.now()},birak=()=>{SOY.basili=false;if(SOY.ertele){SOY.ertele=false;setTimeout(()=>{if(SOY.basili)return;const o2=SOY.acik&&oyBul(SOY.acik);if(o2)oyEkranCiz(o2)},80)}};
+    e.addEventListener("pointerdown",bas,true);e.addEventListener("pointerup",birak,true);e.addEventListener("pointercancel",birak,true)}
   e.classList.add("acik");document.documentElement.classList.add("oyun-acik");
   oyEkranCiz(o);track("oyun_ac_"+o.k);
 }
 function oyEkranKapat(){SOY.acik=null;const e=$("#oyEkran");if(e){e.classList.remove("acik");e.innerHTML=""}document.documentElement.classList.remove("oyun-acik")}
 function oyEkranCiz(o){
   const e=$("#oyEkran");if(!e||!SOY.acik)return;
+  if(SOY.basili&&Date.now()-(SOY.basT||0)<1500){SOY.ertele=true;setTimeout(()=>{if(SOY.ertele&&!SOY.basili)return;SOY.basili=false;SOY.ertele=false;const o2=SOY.acik&&oyBul(SOY.acik);if(o2)oyEkranCiz(o2)},1600);return}
   const T=OY_TUR[o.k],c=state.chats[openIdx];if(!c){oyEkranKapat();return}
   // yeniden çizerken yazılanlar (mesaj, cevap, üç cümle), işaretler ve odak kaybolmasın
   const tut={},isaret={};e.querySelectorAll("input[id],textarea[id]").forEach(x=>{tut[x.id]=x.value});
