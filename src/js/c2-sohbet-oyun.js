@@ -225,7 +225,7 @@ function oyEkranCiz(o){
   const odak=document.activeElement&&e.contains(document.activeElement)?document.activeElement.id:"";
   const govde=OY_EKRAN[o.k](o,c);
   const sag=o.du==="aktif"?`<button type="button" class="oy-ust-b" id="oyCik">Oyundan çık</button>`:o.du==="davet"&&o.by===R.uid?`<button type="button" class="oy-ust-b" id="oyGeriCek">Geri çek</button>`:"<span class=\"oy-ust-bos\"></span>";
-  const son=[...c.msgs].reverse().find(m=>!m.me&&!m.oy&&!m.sil&&!m.mod&&m.t);
+  const son=[...c.msgs].reverse().find(m=>!m.me&&!m.oy&&!m.sil&&!m.mod&&m.t&&(m.ts||0)>=(o.ts||0));// sadece oyun başladıktan sonra gelen son mesaj
   e.innerHTML=`<div class="oy-e oy-e-${o.k}">
     <div class="oy-ust"><button type="button" class="oy-ust-g" id="oyKapat" aria-label="Sohbete dön">${OY_GERI}</button><h2>${T.ad}</h2>${sag}</div>
     <div class="oy-govde">${govde}</div>
