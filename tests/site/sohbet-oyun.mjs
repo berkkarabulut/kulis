@@ -146,8 +146,8 @@ for (const [cad, cihaz] of CIHAZLAR) {
   await foto(pa, cad + "-02-sohbet-seri");
   // ---- Menü ----
   await pa.click("#oyB");
-  ok = await bekle(pa, () => document.querySelectorAll("#sheet [data-oyk]").length === 9, 5000);
-  kaydet(on + "Oyun koluna dokununca 9 oyunluk menü açılıyor", ok, String(await pa.evaluate(() => document.querySelectorAll("#sheet [data-oyk]").length)));
+  ok = await bekle(pa, () => document.querySelectorAll("#sheet [data-oyk]").length === 13, 5000);
+  kaydet(on + "Oyun koluna dokununca 13 oyunluk menü açılıyor", ok, String(await pa.evaluate(() => document.querySelectorAll("#sheet [data-oyk]").length)));
   kaydet(on + "Menü başlığı 'Oyun zamanı!'", await pa.evaluate(() => /Oyun zamanı!/.test(document.querySelector("#sheet .oy-menu h2").textContent)));
   kaydet(on + "Kola dokununca 'yeni' noktası kalkıyor", await pa.evaluate(() => !document.querySelector("#oyB").classList.contains("yeni")));
   { const t = await pa.evaluate(() => { const s = document.querySelector("#sheet"); return s.scrollWidth - s.clientWidth }); kaydet(on + "Menü yana taşmıyor", t <= 1, t + "px"); }
@@ -343,6 +343,103 @@ for (const [cad, cihaz] of CIHAZLAR) {
   kaydet(on + "Emojiyle Bul: 6 tur, doğru bilen 60-0 kazanıyor", ok);
   kaydet(on + "Emojiyle Bul: şıklar iki tarafta aynı ve doğru cevap içinde", await pa.evaluate(() => { const o = SOY.liste[0]; return [0, 1, 2, 3, 4, 5].every(i => emojiSiklar(o, i).includes(EMOJI_BUL[o.st.q[i]][1]) && emojiSiklar(o, i).length === 4) }));
   await foto(pa, cad + "-32-emoji-son");
+  // ---- Amiral Battı ----
+  await baslat(pa, pb, "amiral", on);
+  await bekle(pa, () => !!document.querySelector("#amHazir"), 8000);
+  kaydet(on + "Amiral Battı: gemiler otomatik diziliyor (12 hücre)", await pa.evaluate(() => document.querySelectorAll("#oyEkran .oy-am-k.gemi").length === 12));
+  await pa.click("#amKaristir"); await foto(pa, cad + "-33-amiral-diz");
+  await pa.click("#amHazir");
+  ok = await bekle(pa, () => /gemilerini diziyor/.test(document.querySelector("#oyEkran").textContent), 8000);
+  kaydet(on + "Amiral Battı: hazır olan karşıyı bekliyor", ok);
+  await bekle(pb, () => !!document.querySelector("#amHazir"), 8000); await pb.click("#amHazir");
+  ok = await bekle(pa, () => !!document.querySelector("#oyEkran [data-am]"), 10000);
+  kaydet(on + "Amiral Battı: ikisi de hazır olunca savaş başlıyor, sıra davet edende", ok);
+  kaydet(on + "Amiral Battı: rakibin gemileri görünmüyor", await pa.evaluate(() => document.querySelectorAll("#oyEkran .deniz .oy-am-k.gemi").length === 0) && await pb.evaluate(() => document.querySelectorAll("#oyEkran .deniz .oy-am-k.gemi").length === 0));
+  const gemiB = await pa.evaluate(() => { const o = SOY.liste[0]; return o.st.g[o.to].flat() });
+  const gemiA = await pa.evaluate(() => { const o = SOY.liste[0]; return o.st.g[o.by].flat() });
+  const bos = (g) => { for (let c = 0; c < 64; c++) if (!g.includes(c)) return c; };
+  const ates = async (p, c) => { await bekle(p, cc => !!document.querySelector(`#oyEkran [data-am="${cc}"]`), 8000, c); await p.click(`#oyEkran [data-am="${c}"]`); await bekle(p, () => !!document.querySelector("#amAtes:not([disabled])"), 3000); await p.click("#amAtes"); await p.waitForTimeout(300); };
+  await ates(pa, bos(gemiB));
+  ok = await bekle(pb, () => !!document.querySelector("#oyEkran [data-am]"), 8000);
+  kaydet(on + "Amiral Battı: karavana atınca sıra karşıya geçiyor", ok);
+  await foto(pb, cad + "-34-amiral-mert");
+  await ates(pb, bos(gemiA));
+  for (const c of gemiB) await ates(pa, c);
+  ok = await bekle(pa, () => /Kazandın/.test((document.querySelector("#oyEkran .oy-hap") || {}).textContent || ""), 10000);
+  kaydet(on + "Amiral Battı: isabet eden tekrar atıyor, bütün gemileri batıran kazanıyor", ok);
+  { const t = await tasma(pa); kaydet(on + "Oyun ekranı yana taşmıyor (Amiral Battı)", t <= 2, t + "px"); }
+  await foto(pa, cad + "-35-amiral-son");
+  // ---- Balon Patlat ----
+  await baslat(pa, pb, "balon", on);
+  await bekle(pa, () => !!document.querySelector("#blK"), 8000);
+  await pa.fill("#blK", "kulis"); await pa.fill("#blI", "Bir uygulama"); await foto(pa, cad + "-36-balon-kelime"); await pa.click("#blGo");
+  ok = await bekle(pb, () => document.querySelectorAll("#oyEkran .oy-harf-k").length === 5 && /Bir uygulama/.test(document.querySelector("#oyEkran").textContent), 8000);
+  kaydet(on + "Balon Patlat: kelime karşıya 5 boş kutu ve ipucuyla gidiyor", ok);
+  kaydet(on + "Balon Patlat: kelime bulana görünmüyor", await pb.evaluate(() => !/KULİS/.test([...document.querySelectorAll("#oyEkran .oy-harf-k")].map(x => x.textContent).join(""))));
+  for (const h of ["K", "U", "A", "L", "İ", "S"]) { await bekle(pb, hh => { const b = document.querySelector(`#oyEkran [data-bl="${hh}"]`); return b && !b.disabled }, 8000, h); await pb.click(`#oyEkran [data-bl="${h}"]`); await pb.waitForTimeout(200); }
+  ok = await bekle(pb, () => !!document.querySelector("#blK"), 8000);
+  kaydet(on + "Balon Patlat: kelime bulununca sıra bulana geçiyor (kelime seçme)", ok);
+  await foto(pa, cad + "-37-balon-tur1");
+  await pb.fill("#blK", "elma"); await pb.click("#blGo");
+  for (const h of ["B", "C", "D", "F", "G", "H"]) { await bekle(pa, hh => { const b = document.querySelector(`#oyEkran [data-bl="${hh}"]`); return b && !b.disabled }, 8000, h); await pa.click(`#oyEkran [data-bl="${h}"]`); await pa.waitForTimeout(200); }
+  ok = await bekle(pb, () => /Kazandın!/.test((document.querySelector("#oyEkran .oy-hap") || {}).textContent || "") && /5 – 0/.test(document.querySelector("#oyEkran .oy-skor").textContent), 10000);
+  kaydet(on + "Balon Patlat: 6 balon patlayınca tur bitiyor, puanlar doğru (5-0)", ok);
+  await foto(pa, cad + "-38-balon-son");
+  // ---- Kelime Zinciri ----
+  await baslat(pa, pb, "zincir", on);
+  const kelime = async (p, w) => { await bekle(p, () => !!document.querySelector("#znIn") && !document.querySelector("#znGo").disabled, 8000); await p.fill("#znIn", w); await p.click("#znGo"); await p.waitForTimeout(300); };
+  await kelime(pa, "kalem"); await kelime(pb, "masa");
+  await foto(pa, cad + "-39-zincir");
+  await kelime(pa, "araba");
+  await bekle(pb, () => !!document.querySelector("#znIn"), 8000);
+  await pb.evaluate(() => { window.__t = []; const t = document.querySelector("#toast"); new MutationObserver(() => window.__t.push(t.textContent)).observe(t, { childList: true, characterData: true, subtree: true }) });
+  await pb.fill("#znIn", "elma"); await pb.click("#znGo");
+  kaydet(on + "Kelime Zinciri: yanlış harfle başlayan kelime kabul edilmiyor", await bekle(pb, () => (window.__t || []).some(x => /ile başlamalı/.test(x)), 3000));
+  await kelime(pb, "anahtar");
+  ok = await bekle(pa, () => document.querySelectorAll("#oyEkran .oy-zk").length === 4 && /R/.test(document.querySelector("#oyEkran .oy-zn-harf").textContent), 8000);
+  kaydet(on + "Kelime Zinciri: zincir büyüyor, sıradaki harf doğru (R)", ok);
+  for (const w of ["radyo", "okul", null]) {
+    await bekle(pa, () => !!document.querySelector("#znPas"), 8000); await pa.click("#znPas");
+    if (w) await kelime(pb, w);
+  }
+  ok = await bekle(pb, () => /Kazandın!/.test((document.querySelector("#oyEkran .oy-hap") || {}).textContent || ""), 10000);
+  kaydet(on + "Kelime Zinciri: 3 canı biten kaybediyor", ok);
+  await foto(pa, cad + "-40-zincir-son");
+  if (ilk) {
+    // süre dolunca: sırası olan cevap vermezse bekleyen taraf turu geçiriyor
+    await baslat(pa, pb, "zincir", on);
+    await pa.evaluate(() => oyEkranKapat()); // Ayşe ekranı kapattı (sitesi süreyi işaretleyemez)
+    ok = await bekle(pb, () => /oy_ayse.*?(\d)/.test("") || (SOY.liste[0] && SOY.liste[0].st.can && SOY.liste[0].st.can[SOY.liste[0].by] === 2), 40000);
+    kaydet(on + "Kelime Zinciri: süresi dolan taraf can kaybediyor (bekleyen taraf işaretliyor)", ok);
+    await pb.click("#oyCik").catch(() => {});
+    await bekle(pa, () => !oyCanli(), 8000);
+  }
+  // ---- Çiz Bakalım ----
+  await baslat(pa, pb, "ciz", on);
+  ok = await bekle(pa, () => /Çiz:/.test(document.querySelector("#oyEkran").textContent) && !!document.querySelector("#czKagit.ben"), 8000);
+  kaydet(on + "Çiz Bakalım: çizen kelimeyi görüyor", ok);
+  kaydet(on + "Çiz Bakalım: tahmin eden kelimeyi görmüyor", await pb.evaluate(() => { const o = SOY.liste[0], k = CZ_KELIME[o.st.q[0]]; return !document.querySelector("#oyEkran").textContent.toLocaleUpperCase("tr").includes(k.toLocaleUpperCase("tr")) && !!document.querySelector("#czIn") }));
+  { const kb = await pa.locator("#czKagit").boundingBox();
+    await pa.mouse.move(kb.x + kb.width * .2, kb.y + kb.height * .2); await pa.mouse.down();
+    for (let j = 1; j <= 12; j++) await pa.mouse.move(kb.x + kb.width * (.2 + j * .05), kb.y + kb.height * (.2 + j * .04));
+    await pa.mouse.up(); }
+  ok = await bekle(pb, () => document.querySelectorAll("#czSvg polyline").length === 1, 8000);
+  kaydet(on + "Çiz Bakalım: çizilen çizgi karşıya geçiyor", ok);
+  await foto(pa, cad + "-41-ciz-cizen"); 
+  const tahmin = async (p, v) => { await bekle(p, () => !!document.querySelector("#czIn"), 8000); await p.fill("#czIn", v); await p.click("#czGo"); await p.waitForTimeout(400); };
+  await tahmin(pb, "yanlışkelime");
+  ok = await bekle(pa, () => /yanlışkelime/.test((document.querySelector("#oyEkran .oy-ciz-tah") || {}).textContent || ""), 8000);
+  kaydet(on + "Çiz Bakalım: yanlış tahmin çizene görünüyor", ok);
+  await foto(pb, cad + "-42-ciz-tahmin");
+  for (let tur = 0; tur < 4; tur++) {
+    const [cizen, bilen] = tur % 2 ? [pb, pa] : [pa, pb];
+    await bekle(bilen, tt => SOY.liste[0] && (SOY.liste[0].st.i || 0) === tt && !!document.querySelector("#czIn"), 10000, tur);
+    const k = await bilen.evaluate(() => { const o = SOY.liste[0]; return CZ_KELIME[o.st.q[o.st.i || 0]] });
+    await tahmin(bilen, k.toLocaleUpperCase("tr"));
+  }
+  ok = await bekle(pa, () => /Berabere!/.test((document.querySelector("#oyEkran .oy-hap") || {}).textContent || "") && /30 – 30/.test(document.querySelector("#oyEkran .oy-skor").textContent), 10000);
+  kaydet(on + "Çiz Bakalım: 4 tur, bilen +10 çizen +5, 30-30 berabere", ok);
+  await foto(pa, cad + "-43-ciz-son");
   // ---- oyundan çıkma ----
   await baslat(pa, pb, "xox", on);
   await pb.click("#oyCik");

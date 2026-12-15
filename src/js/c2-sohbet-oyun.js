@@ -222,7 +222,8 @@ function oyEkranAc(id){
 function oyEkranKapat(){SOY.acik=null;const e=$("#oyEkran");if(e){e.classList.remove("acik");e.innerHTML=""}document.documentElement.classList.remove("oyun-acik")}
 function oyEkranCiz(o){
   const e=$("#oyEkran");if(!e||!SOY.acik)return;
-  if(SOY.basili&&Date.now()-(SOY.basT||0)<1500){SOY.ertele=true;setTimeout(()=>{if(SOY.ertele&&!SOY.basili)return;SOY.basili=false;SOY.ertele=false;const o2=SOY.acik&&oyBul(SOY.acik);if(o2)oyEkranCiz(o2)},1600);return}
+  const basLim=o.k==="ciz"?30000:1500;// çizerken parmak uzun süre ekranda kalabilir
+  if(SOY.basili&&Date.now()-(SOY.basT||0)<basLim){SOY.ertele=true;setTimeout(()=>{if(SOY.ertele&&!SOY.basili)return;SOY.basili=false;SOY.ertele=false;const o2=SOY.acik&&oyBul(SOY.acik);if(o2)oyEkranCiz(o2)},basLim+100);return}
   const T=OY_TUR[o.k],c=state.chats[openIdx];if(!c){oyEkranKapat();return}
   // yeniden çizerken yazılanlar (mesaj, cevap, üç cümle), işaretler ve odak kaybolmasın
   const tut={},isaret={};e.querySelectorAll("input[id],textarea[id]").forEach(x=>{tut[x.id]=x.value});
