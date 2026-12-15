@@ -720,6 +720,31 @@ exports.fmSohbetSil = onCallK("fmSohbetSil", { enforceAppCheck: false, maxInstan
   await rdb.ref(`fmSohbet/${id}`).remove();
   return { ok: true };
 });
+// Kulis FM sohbetinde mesaja emoji tepkisi (15 Aralık 2026): fmSohbet/{id}/r/{uid} = emoji sırası (0-5). Kişi başı mesaja tek tepki;
+// aynısına tekrar basınca kalkar (e=null). Yayın açık olmalı; banlı ve susturulan tepki veremez; 0,7 sn'de bir.
+const FM_TEPKI_N = 6;
+exports.fmTepki = onCallK("fmTepki", { enforceAppCheck: false, maxInstances: 10 }, async (req) => {
+  const a = req.auth;
+  if (!a || !a.token.email_verified) throw new HttpsError("unauthenticated", "giris");
+  const uid = a.uid, d = req.data || {};
+  const id = String(d.id || ""); if (!/^[-_A-Za-z0-9]{10,40}$/.test(id)) throw new HttpsError("invalid-argument", "id");
+  const e = d.e === null || d.e === undefined ? null : Number(d.e);
+  if (e !== null && !(Number.isInteger(e) && e >= 0 && e < FM_TEPKI_N)) throw new HttpsError("invalid-argument", "emoji");
+  if (await banli(uid)) throw new HttpsError("permission-denied", "ban");
+  const rdb = fmRt();
+  const [g, sus, m] = await Promise.all([db.doc("config/genel").get(), rdb.ref(`fmSustur/${uid}`).get(), rdb.ref(`fmSohbet/${id}/u`).get()]);
+  const fm = g.exists ? g.data().fm : "";
+  if (!["cfm", "tcs", "kendi", "kar"].includes(fm)) throw new HttpsError("failed-precondition", "kapali");
+  const sv = sus.val();
+  if (sv === true || (typeof sv === "number" && sv > Date.now())) throw new HttpsError("permission-denied", "susturuldu");
+  if (!m.exists()) throw new HttpsError("not-found", "mesaj");
+  const simdi = Date.now();
+  const tx = await rdb.ref(`fmTepkiSon/${uid}`).transaction(cur => (typeof cur === "number" && simdi - cur < 700) ? undefined : simdi);
+  if (!tx.committed) throw new HttpsError("resource-exhausted", "hiz");
+  const r = rdb.ref(`fmSohbet/${id}/r/${uid}`);
+  if (e === null) await r.remove(); else await r.set(e);
+  return { ok: true, e };
+});
 // Moderatör / yönetici: bir kişiyi sohbetten sustur (dk dakika; 0 = susturmayı kaldır). Yönetici susturulamaz.
 exports.fmSustur = onCallK("fmSustur", { enforceAppCheck: false, maxInstances: 3 }, async (req) => {
   const me = req.auth && req.auth.uid;

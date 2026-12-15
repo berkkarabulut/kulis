@@ -51,7 +51,8 @@
     "49-fm-kim.css",
     "50-fm-canli-yayin.css",
     "51-sohbet-oyun-seri.css",
-    "52-fm-akis-serit.css"
+    "52-fm-akis-serit.css",
+    "53-fm-tepki.css"
   ],
   "js": [
     "01-giris.js",
@@ -173,7 +174,8 @@
     "c1-sohbet-seri.js",
     "c2-sohbet-oyun.js",
     "c3-sohbet-oyun-2.js",
-    "c4-sohbet-oyun-3.js"
+    "c4-sohbet-oyun-3.js",
+    "c5-fm-tepki.js"
   ],
   "gec": {
     "admin": [
