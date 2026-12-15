@@ -104,7 +104,7 @@ html.oyun-acik,html.oyun-acik body{overflow:hidden}
 .oy-e-acil{background:linear-gradient(180deg,#FF5FA2 0%,#C2318A 45%,#4A1A7A 85%,#2B1B7A 100%)}
 .oy-e-yalan{background:linear-gradient(180deg,#1E5FD6 0%,#1A3C9E 45%,#120C35 100%)}
 .oy-ust{display:flex;align-items:center;gap:10px;padding:12px 14px 6px;max-width:560px;width:100%;margin:0 auto;box-sizing:border-box}
-.oy-ust h2{flex:1;margin:0;text-align:center;font-family:Fredoka,var(--body);font-weight:700;font-size:20px;color:#fff}
+.oy-ust h2{flex:1;min-width:0;margin:0;text-align:center;font-family:Fredoka,var(--body);font-weight:700;font-size:clamp(15px,4.4vw,20px);line-height:1.15;color:#fff}
 .oy-ust-g{width:44px;height:44px;flex:none;border-radius:14px;border:0;background:rgba(255,255,255,.14);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer}
 .oy-ust-g svg{width:20px;height:20px}
 .oy-ust-b{height:36px;padding:0 12px;border-radius:12px;border:0;background:rgba(255,255,255,.14);color:#fff;font-weight:700;font-size:12px;cursor:pointer;white-space:nowrap}
