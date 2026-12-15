@@ -109,6 +109,7 @@ html.oyun-acik,html.oyun-acik body{overflow:hidden}
 .oy-ust-g svg{width:20px;height:20px}
 .oy-ust-b{height:36px;padding:0 12px;border-radius:12px;border:0;background:rgba(255,255,255,.14);color:#fff;font-weight:700;font-size:12px;cursor:pointer;white-space:nowrap}
 .oy-ust-bos{width:44px;flex:none}
+.oy-govde.bekliyor{cursor:progress}
 .oy-govde{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:6px 16px 16px;max-width:560px;width:100%;margin:0 auto;box-sizing:border-box}
 .oy-vs{display:flex;align-items:center;gap:8px;margin-top:8px}
 .oy-oyuncu{flex:1;min-width:0;display:flex;align-items:center;gap:8px;padding:9px;border-radius:18px;background:rgba(255,255,255,.06)}
