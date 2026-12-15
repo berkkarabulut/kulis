@@ -34,7 +34,7 @@ function itkAcildi(){ITK.durum=true;try{localStorage.setItem(itkAnahtar(),"1")}c
 function itkYenile(){try{if(state.tab==="kesfet"&&sw.mode==="eslesme"&&typeof vEsles==="function")vEsles()}catch(e){}}
 function itkPencere(neden){
   track("itiraf_kapisi_"+neden);
-  const ne={tepki:"tepki vermek",yorum:"yorum yazmak",oy:"yorumlara oy vermek",mesaj:"mesaj atmak",soru:"soru sormak",kaydir:"kaydırıp eşleşmek",begen:"beğenmek"}[neden]||"etkileşime geçmek";
+  const ne={tepki:"tepki vermek",yorum:"yorum yazmak",oy:"yorumlara oy vermek",mesaj:"mesaj atmak",soru:"soru sormak",kaydir:"kaydırıp eşleşmek",begen:"beğenmek",alkis:"alkış göndermek"}[neden]||"etkileşime geçmek";
   openSheet(`<div class="itk"><div class="cf-ic">${IC.spark}</div><h2>Önce bir itiraf yaz</h2>
     <p class="muted">Kulis'te ${ne} için önce senin de bir itirafın olmalı. İnsanlar seni yazdıklarınla tanıyor. İstersen anonim de yazabilirsin, kimse senin olduğunu bilmez.</p>
     <button class="btn gold wide" id="itkYaz">İtirafımı yaz</button><button class="btn line wide" id="itkSonra" style="margin-top:8px">Şimdilik bakıyorum</button></div>`);
@@ -44,10 +44,10 @@ function itkPencere(neden){
 // tıklamalar: misafir duvarından sonra, uygulamanın kendi olaylarından önce yakalanır
 document.addEventListener("click",e=>{
   const t=e.target;if(!t||!t.closest)return;
-  const el=t.closest("[data-react],[data-rdaha],[data-oy],#cmGo,[data-yan],[data-dm],#soruGo,#swYes,#swNo,#swUndo,#likers,[data-lk],[data-bgy],#mGo1,.itk-ort");
+  const el=t.closest("[data-alkis],[data-react],[data-rdaha],[data-oy],#cmGo,[data-yan],[data-dm],#soruGo,#swYes,#swNo,#swUndo,#likers,[data-lk],[data-bgy],#mGo1,.itk-ort");
   if(!el||!itirafKapisiKapali())return;
   e.preventDefault();e.stopImmediatePropagation();
-  const n=el.closest("[data-react],[data-rdaha]")?"tepki":el.closest("[data-oy]")?"oy":el.closest("#cmGo,[data-yan]")?"yorum":el.closest("[data-dm],#mGo1")?"mesaj":el.closest("#soruGo")?"soru":el.closest("[data-bgy]")?"begen":"kaydir";
+  const n=el.closest("[data-alkis]")?"alkis":el.closest("[data-react],[data-rdaha]")?"tepki":el.closest("[data-oy]")?"oy":el.closest("#cmGo,[data-yan]")?"yorum":el.closest("[data-dm],#mGo1")?"mesaj":el.closest("#soruGo")?"soru":el.closest("[data-bgy]")?"begen":"kaydir";
   itkPencere(n);
 },true);
 // yorum kutusuna yazmaya başlamak da kapıya takılır

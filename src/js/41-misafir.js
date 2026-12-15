@@ -115,7 +115,7 @@ if(REMOTE){
     if(!el)return;
     if(el.closest("[data-legal]")||el.matches('.nb[data-tab="akis"]'))return;
     e.preventDefault();e.stopImmediatePropagation();
-    const n=el.closest("[data-react]")?"tepki":el.closest("[data-open]")?"yorum":el.closest("[data-dm]")?"mesaj":el.closest("#confessBtn")?"itiraf":el.closest(".nb")?"sekme":el.closest("[data-u],.who")?"profil":"sekme";
+    const n=el.closest("[data-react],[data-alkis]")?"tepki":el.closest("[data-open]")?"yorum":el.closest("[data-dm]")?"mesaj":el.closest("#confessBtn")?"itiraf":el.closest(".nb")?"sekme":el.closest("[data-u],.who")?"profil":"sekme";
     misafirDuvar(n);
   },true);
 }

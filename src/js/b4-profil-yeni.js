@@ -1,6 +1,6 @@
 /* ============ BAŞKASININ PROFİLİ: YENİ DÜZEN (13 Aralık 2026) ============
    Akışta fotoğrafa / ada dokununca açılan profil. Profilim'deki yeni düzenle aynı dil: kapak, avatar, ad, çevrimiçi durumu,
-   etiketler (burç, cinsiyet, sahne basamağı, takılı rol, niyet), cümle, ilgi/şarkı, Özelden yaz + 👏 Alkışla,
+   etiketler (burç, cinsiyet, sahne basamağı, takılı rol, niyet), cümle, ilgi/şarkı, Özelden yaz,
    sayılar (itiraf, yorum, tepki, alkış), burç uyumu, itirafları/yorumları sekmesi. Engelle ve şikâyet en altta.
    Önceki katmanların (ziyaret izi, ilgi, niyet, sahne rozeti) işi burada tek seferde yapılır; sekme değişince sheet baştan
    açılmaz, sadece liste değişir (eskiden sekme değişince ilgi/niyet/rozetler kayboluyordu). */
@@ -37,7 +37,7 @@ showProfile=function(k){
   const niy=REMOTE&&typeof niyetTemiz==="function"?niyetTemiz(u.niyet):[];
   const ilgi=REMOTE&&typeof ilgiBlok==="function"?ilgiBlok(u,false):"";
   const p=zU&&zB?uyum(me.s,u.s):null;
-  const alkisAcik=REMOTE&&!!KDB.alkisVer&&!u.guest;
+  const alkisAcik=false; // alkış 15 Aralık 2026'dan beri itiraflardan gönderiliyor
   const sayi=pkSayilar(k);
   const draw=()=>{
     openSheet(`<div class="pro-wrap kprof" style="--acc:${u.c}"><div class="cover kp-kapak" style="${coverCSS(u)}"></div>
@@ -56,7 +56,6 @@ showProfile=function(k){
       </div></div>`);
     const sh=$("#sheet");
     sh.querySelectorAll("[data-pkt]").forEach(b=>b.onclick=()=>{PK.sekme=b.dataset.pkt;sh.querySelectorAll("[data-pkt]").forEach(x=>x.setAttribute("aria-pressed",x===b));$("#pkListe").innerHTML=pkListe(k,PK.sekme)});
-    const al=$("#pkAlk");if(al)al.onclick=()=>{if(typeof sahneYukle==="function")sahneYukle();alkisPenceresi({u:k,geri:()=>showProfile(k)})};
     const sb=$("#pkSahne");if(sb)sb.onclick=()=>alkisSiralama(()=>showProfile(k));
     sh.querySelectorAll('[data-pks="sira"]').forEach(b=>b.onclick=()=>alkisSiralama(()=>showProfile(k)));
     const rpp=$("#rpPhoto");if(rpp)rpp.onclick=()=>{rpp.disabled=true;logReport("u:"+k,"Uygunsuz perde fotoğrafı").then(()=>toast("Şikâyetin alındı. Fotoğraf incelenecek.")).catch(()=>{rpp.disabled=false})};

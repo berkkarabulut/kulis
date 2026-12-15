@@ -1,14 +1,14 @@
 /* ============ SAHNE YOLCULUĞU (13 Aralık 2026, v2: roller + hediye alkış) ============
    Kalıcı basamak: Seyirci → Figüran → Oyuncu → Başrol → Yıldız → Usta → Efsane. Puanın adı alkış.
    Alkışı ve rolleri sunucu (sahneDurum) hesaplar; günlük sınırlar var, basamak düşmez.
-   Roller ayrı işlerle açılır; biri profile takılır. Hediye alkış: haftalık 30'luk keseden, sadece eşleşilen (açık sohbet) kişiye.
+   Roller ayrı işlerle açılır; biri profile takılır. Hediye alkış: haftalık 30'luk keseden, itiraflara dokunarak 1'er alkış (itiraf başına en fazla 5).
    Başkaları sadece basamağın adını ve taktığın rolü görür. */
 const SAHNE_AD=["Seyirci","Figüran","Oyuncu","Başrol","Yıldız","Usta","Efsane"];
 const SAHNE_YON=["Seyirci'ye","Figüran'a","Oyuncu'ya","Başrol'e","Yıldız'a","Usta'ya","Efsane'ye"];// basamak adına -e/-a eki
 const SAHNE_ESIK=[0,100,500,1100,2000,3300,5000];
 const SAHNE_KAYNAK=[["gun","Kulis'e girdiğin her gün","Günde bir kez sayılır","+5"],["itiraf","Paylaştığın her itiraf","Günde en fazla 2 itiraf sayılır","+10"],
   ["sohbet","Yeni biriyle gerçek sohbet","İkinizin de yazdığı, en az 6 mesajlık sohbet","+10"],["tepki","İtiraflarına gelen tepkiler","2 tepki 1 alkış, bir itiraftan en fazla 10 alkış","+½"],
-  ["rol","Açtığın her rol","Yukarıdaki rollerden biri","+25"],["hediye","Eşleştiğin kişilerin gönderdiği alkış","Haftada en fazla 50","👏"]];
+  ["rol","Açtığın her rol","Yukarıdaki rollerden biri","+25"],["hediye","İtiraflarına gelen alkışlar","Haftada en fazla 50","👏"]];
 // [kimlik, ad, simge, sayaç, eşik, şart metni]
 const SAHNE_ROL=[
   ["mudavim","Müdavim","🎟️","gun",7,"Kulis'e 7 farklı gün gir"],["demirbas","Kulis'in Demirbaşı","🪑","gun",30,"Kulis'e 30 farklı gün gir"],["perdearkasi","Perde Arkası Sakini","🎭","gun",100,"Kulis'e 100 farklı gün gir"],
@@ -54,7 +54,7 @@ function sahneDetay(secili){
     <h3 class="sh-bas">Rollerin <span class="muted">${acik}/${SAHNE_ROL.length}</span></h3>
     <p class="muted sh-ac">Her rolü bir görevi tamamlayarak açarsın, açtığın her rol 25 alkış kazandırır. İstediğin rolü profiline takabilirsin. Kilitli bir role dokunursan ne kadar kaldığını görürsün.</p>
     <div class="sh-roller">${kutu}</div>${secili?sahneRolDetay(d,secili):""}
-    <div class="sh-kese"><span>👏</span><div><b>Alkış keseni: ${d.kese?d.kese.kalan:30}/30</b><small>Kesen her pazartesi yeniden dolar. Eşleştiğin birine sohbetteki 👏'ye dokunarak alkış gönderebilirsin, istersen adın görünmez. Gönderdiğin alkış kendi alkışından düşmez.</small></div></div>
+    <div class="sh-kese"><span>👏</span><div><b>Alkış keseni: ${d.kese?d.kese.kalan:30}/30</b><small>Kesen her pazartesi yeniden dolar. Beğendiğin itiraflardaki alkış ikonuna dokunarak alkış gönderirsin, her dokunuş 1 alkış. Bir itirafa en fazla 5 alkış verebilirsin. Gönderdiğin alkış kendi alkışından düşmez.</small></div></div>
     <h3 class="sh-bas">Nasıl alkış toplarsın?</h3>
     <p class="muted" style="font-size:13px;margin:0 0 6px">Her şeyin günlük bir sınırı var, mesaj yağdırarak kimse öne geçemez. Bir basamağa çıktığında bir daha düşmezsin.</p>
     <ul class="sh-liste">${SAHNE_KAYNAK.map(([k,a,b,p])=>`<li><span>${a}<small>${b}</small></span><b>${p}</b><em>${parca[k]||0}</em></li>`).join("")}</ul>
@@ -66,26 +66,54 @@ function sahneDetay(secili){
     (KDB.sahneRolTak?KDB.sahneRolTak(rol):Promise.reject(new Error("yok"))).then(()=>{R.sahne.rol=rol;LSset("kulis_sahne",R.sahne);if(U[R.uid])U[R.uid].rol=rol;toast(rol?"Rolün profiline takıldı":"Rol profilinden çıkarıldı");sahneDetay(R.shSecili);try{track("sahne_rol")}catch(e){}})
     .catch(e=>{tk.disabled=false;toast(/kilitli/.test(String(e&&e.message))?"Bu rol henüz açılmamış":"Kaydedilemedi, tekrar dene")})};
 }
-// ---- Hediye alkış (profil ekranındaki 👏 Alkışla) ----
-function alkisPenceresi(c){
-  const u=U[c.u]||{},kalan=R.sahne&&R.sahne.kese?R.sahne.kese.kalan:30;
-  openSheet(`<div class="sheet-head"><h2>${esc(u.n||"Bu kişi")} için alkış 👏</h2><button class="x" id="alX" aria-label="Kapat">${IC.close}</button></div>
-    <p class="muted sh-ac">Bu hafta kesende <b>${kalan}</b> alkış var. Gönderdiğin alkış kendi alkışından düşmez, karşı tarafın alkışına eklenir. Aynı kişiye haftada en fazla 10 alkış gönderebilirsin.</p>
-    <div class="sh-alm" role="radiogroup" aria-label="Kaç alkış">${[5,10].map((m,i)=>`<button role="radio" aria-checked="${i===0}" data-alm="${m}" ${m>kalan?"disabled":""}><b>${m}</b><small>alkış</small></button>`).join("")}</div>
-    <label class="sh-gizli"><input type="checkbox" id="alGiz"> <span>Adım görünmesin<small>Bildirimde "Biri sana alkış verdi" yazar</small></span></label>
-    <button class="btn wide" id="alGo" ${kalan<5?"disabled":""}>${kalan<5?"Bu haftalık kesen boşaldı":"Alkış gönder"}</button>`);
-  let m=5;$("#alX").onclick=closeSheet;
-  document.querySelectorAll("[data-alm]").forEach(b=>b.onclick=()=>{m=+b.dataset.alm;document.querySelectorAll("[data-alm]").forEach(x=>x.setAttribute("aria-checked",x===b))});
-  $("#alGo").onclick=()=>{const g=$("#alGo");g.disabled=true;
-    KDB.alkisVer(c.u,m,$("#alGiz").checked).then(r=>{if(R.sahne){R.sahne.kese={kalan:r&&typeof r.kalan==="number"?r.kalan:Math.max(0,kalan-m),toplam:30};LSset("kulis_sahne",R.sahne)}if(U[c.u]&&typeof U[c.u].alkis==="number")U[c.u].alkis+=m;closeSheet();toast(`${m} alkış gönderdin 👏`);if(c.geri)setTimeout(c.geri,240);try{track("alkis_ver")}catch(e){}})
-    .catch(e=>{g.disabled=false;const s=String(e&&e.message||"");toast(/kese/.test(s)?"Bu haftalık kesen boşaldı, pazartesi yeniden dolar":/kisi/.test(s)?"Bu kişiye bu hafta en fazla 10 alkış verebilirsin":/dolu/.test(s)?"Bu kişi bu hafta yeterince alkış aldı":/engel/.test(s)?"Bu kişiye alkış gönderemezsin":/yok/.test(s)?"Bu hesap şu an alkış alamıyor":/ban/.test(s)?"Hesabın kısıtlı olduğu için alkış gönderemezsin":"Alkış gönderilemedi, tekrar dene")})};
+// ---- İtirafa alkış (15 Aralık 2026): her dokunuş 1 alkış, bir itirafa en fazla 5, haftalık 30'luk keseden ----
+const ALK={v:null,bekle:{},z:Promise.resolve()};
+function alkVerdim(){if(!ALK.v){try{ALK.v=JSON.parse(localStorage.getItem("kulis_alkis_v")||"{}")||{}}catch(e){ALK.v={}}}return ALK.v}
+function alkKaydet(){try{const v=alkVerdim(),k=Object.keys(v);if(k.length>500)k.slice(0,k.length-500).forEach(x=>delete v[x]);localStorage.setItem("kulis_alkis_v",JSON.stringify(v))}catch(e){}}
+function alkisButon(p){
+  if(!REMOTE||!p||!p.id||typeof KDB==="undefined"||!KDB.itirafAlkis)return "";
+  const n=(p.al||0)+(ALK.bekle[p.id]||0),ben=(alkVerdim()[p.id]||0)+(ALK.bekle[p.id]||0);
+  if(p.u==="me")return n?`<span class="r r-alkis benim" title="İtirafına gelen alkış" aria-label="İtirafına ${n} alkış geldi">${IC.alkis}<span class="n">${tepkiSayi(n)}</span></span>`:"";
+  return `<button class="r r-alkis" type="button" data-alkis="${p.id}" aria-pressed="${ben>0}" title="Alkışla" aria-label="Alkışla${n?", "+n+" alkış":""}">${IC.alkis}${n?`<span class="n">${tepkiSayi(n)}</span>`:""}</button>`;
 }
+function alkPost(id){return (R.mapped||[]).find(x=>x.id===id)||(typeof allPosts==="function"?allPosts().find(x=>x.id===id):null)}
+function alkCiz(id){const p=alkPost(id);if(!p)return;document.querySelectorAll(`[data-alkis="${CSS.escape(id)}"]`).forEach(b=>{const t=document.createElement("span");t.innerHTML=alkisButon(p);const y=t.firstElementChild;if(y)b.replaceWith(y)})}
+function alkArti(id){
+  try{const b=document.querySelector(`[data-alkis="${CSS.escape(id)}"]`);if(!b)return;b.classList.remove("r-zipla");void b.offsetWidth;b.classList.add("r-zipla");setTimeout(()=>b.classList.remove("r-zipla"),500);
+    if(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+    const r=b.getBoundingClientRect();if(!r.width)return;const e=document.createElement("span");e.className="alk-arti";e.setAttribute("aria-hidden","true");e.textContent="+1";
+    e.style.left=(r.left+r.width/2)+"px";e.style.top=r.top+"px";document.body.appendChild(e);setTimeout(()=>e.remove(),900)}catch(x){}
+}
+function alkisTikla(b){
+  const id=b.dataset.alkis,p=alkPost(id);if(!id||!p||p.u==="me")return;
+  const ben=(alkVerdim()[id]||0)+(ALK.bekle[id]||0);
+  if(ben>=5){toast("Bu itirafa en fazla 5 alkış verebilirsin");return}
+  const bekleyen=Object.values(ALK.bekle).reduce((a,x)=>a+x,0),kese=R.sahne&&R.sahne.kese&&typeof R.sahne.kese.kalan==="number"?R.sahne.kese.kalan:null;
+  if(kese!==null&&kese-bekleyen<=0){toast("Bu haftalık alkış kesen boşaldı, pazartesi yeniden dolar");return}
+  ALK.bekle[id]=(ALK.bekle[id]||0)+1;alkCiz(id);alkArti(id);
+  ALK.z=ALK.z.then(()=>KDB.itirafAlkis(id).then(r=>{
+    ALK.bekle[id]=Math.max(0,(ALK.bekle[id]||1)-1);if(!ALK.bekle[id])delete ALK.bekle[id];
+    const v=alkVerdim();v[id]=r&&r.n||((v[id]||0)+1);alkKaydet();
+    const pp=alkPost(id);if(pp&&r&&typeof r.al==="number")pp.al=Math.max(pp.al||0,r.al);
+    if(R.sahne&&r&&typeof r.kalan==="number"){R.sahne.kese={kalan:r.kalan,toplam:30};LSset("kulis_sahne",R.sahne)}
+    alkCiz(id);try{track("alkis_ver")}catch(e){}
+  }).catch(e=>{
+    ALK.bekle[id]=Math.max(0,(ALK.bekle[id]||1)-1);if(!ALK.bekle[id])delete ALK.bekle[id];
+    const s=String(e&&e.message||"");
+    if(/itirafsiz/.test(s)){if(typeof itkPencere==="function")itkPencere("alkis");alkCiz(id);return}
+    if(/itiraf/.test(s)){const v=alkVerdim();v[id]=5;alkKaydet()}
+    if(/kese/.test(s)&&R.sahne){R.sahne.kese={kalan:0,toplam:30};LSset("kulis_sahne",R.sahne)}
+    alkCiz(id);
+    toast(/itiraf/.test(s)?"Bu itirafa en fazla 5 alkış verebilirsin":/kese/.test(s)?"Bu haftalık alkış kesen boşaldı, pazartesi yeniden dolar":/kisi/.test(s)?"Aynı kişiye haftada en fazla 10 alkış gönderebilirsin":/dolu/.test(s)?"Bu itirafın sahibi bu hafta yeterince alkış aldı":/kendine/.test(s)?"Kendi itirafına alkış gönderemezsin":/engel/.test(s)?"Bu itirafa alkış gönderemezsin":/ban/.test(s)?"Hesabın kısıtlı olduğu için alkış gönderemezsin":/yok/.test(s)?"Bu itiraf şu an alkış alamıyor":"Alkış gönderilemedi, tekrar dene");
+  }));
+}
+document.addEventListener("click",e=>{const b=e.target&&e.target.closest&&e.target.closest("[data-alkis]");if(!b)return;e.preventDefault();e.stopPropagation();alkisTikla(b)});
 {const vbS=vBen;vBen=function(){const r=vbS.apply(this,arguments);try{
   if(!REMOTE||!state.me||view.querySelector("#shKart"))return r;sahneYukle();
   const yer=view.querySelector(".pro-btns")||view.querySelector(".pro2 .badges");if(!yer)return r;
   yer.insertAdjacentHTML("afterend",sahneKartHTML());const k=$("#shKart");if(k)k.onclick=()=>{if(!R.sahne){R.sahneHata=false;sahneYukle(true);render();return}try{track("sahne_ac")}catch(e){}sahneDetay();sahneYukle(true)};
 }catch(e){}return r}}
-try{NIC.alkis="spark"}catch(e){}
+try{NIC.alkis="alkis"}catch(e){}
 {const bgS=bildirimeGit;bildirimeGit=function(n){if(n&&n.go&&n.go.sahne){try{if(!n.read){n.read=true;if(REMOTE&&KDB.markNotifsRead)KDB.markNotifsRead([n.id]).catch(()=>{})}closeSheet();state.tab="ben";render();setTimeout(()=>{if(R.sahne)sahneDetay();sahneYukle(true)},260)}catch(e){}return}return bgS.apply(this,arguments)}}
 setTimeout(()=>{try{sahneYukle()}catch(e){}},8000);
 

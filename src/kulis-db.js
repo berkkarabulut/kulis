@@ -396,7 +396,7 @@ const KDB = {
   // hesabımı askıya al / aç (sunucu yapar) ve askıdakiler listesi
   sahneDurum() { if (IS_TEST || EMU0) return Promise.reject(new Error("test")); return callFn("sahneDurum", {}).then(r => r.data); },
   sahneRolTak(rol) { return callFn("sahneRolTak", { rol: rol || null }).then(r => r.data); },
-  alkisVer(to, m, gizli) { return callFn("alkisVer", { to, m, gizli: !!gizli }).then(r => r.data); },
+  itirafAlkis(pid) { return callFn("itirafAlkis", { pid }).then(r => r.data); },
   alkisSirasi() { if (IS_TEST || EMU0) return Promise.reject(new Error("test")); return callFn("alkisSirasi", {}).then(r => r.data); },
   // geleceğe mektup
   async mektupYaz(t, sarki, acMs, renk, simge, sor) {
