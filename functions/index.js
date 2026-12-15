@@ -47,7 +47,7 @@ function onCallK(ad, opts, fn) {
 const SITE = "https://kulistr.com/";
 const TITLES = { alkis: "Alkış 👏", astro: "Kulis Astroloğu 🔮", astromasa: "Kulis Astroloğu 🔮", mektup: "Geçmişten bir mektup 💌", kulissaati: "Kulis Saati 🔴", haftanin: "Haftanın itirafı 👑", soru: "Yeni anonim soru", super: "Süper beğeni", dogrula: "Profil doğrulama", seri: "Seri bozulmasın 🔥", cm: "Yeni yorum", react: "İtirafına tepki", req: "Mesaj isteği", dm: "Yeni mesaj", match: "Eşleştiniz", like: "Biri seni beğendi", call: "Cevapsız arama", perde: "Perde", rapor: "Şikâyetin sonuçlandı", kilometre: "İtirafın ilgi görüyor", duyuru: "Kulis", fm: "🔴 Kulis FM canlı", hatirla: "Kulis'te seni bekleyenler var" };
 // bazı bildirim türleri ayarlarda başka bir anahtarla açılıp kapanır
-const TUR_AYAR = { astromasa: "hatirla", alkis: "like", mektup: "hatirla", kilometre: "react", super: "like", seri: "hatirla", kulissaati: "hatirla", haftanin: "react" };
+const TUR_AYAR = { astromasa: "hatirla", alkis: "react", mektup: "hatirla", kilometre: "react", super: "like", seri: "hatirla", kulissaati: "hatirla", haftanin: "react" };
 
 // ---------------- Kullanıcı ayarları ----------------
 // users/{uid}/settings/main: n (bildirim türü -> açık/kapalı), quiet + qFrom/qTo (Türkiye saatiyle sessiz saatler)
@@ -1711,8 +1711,8 @@ exports.hesapAc = onCallK("hesapAc", { enforceAppCheck: false, maxInstances: 3, 
 // uğradığın her gün +5 (günde bir), itiraf +10 (günde en fazla 2), gerçek sohbet +10 (açık sohbet, en az 6 mesaj),
 // itirafına gelen her 2 tepki +1 (bir itiraftan en fazla 10), açılan her rol +25, eşleştiklerinin verdiği hediye alkış.
 // Basamak hiç düşmez. Başkaları sadece basamağın adını ve taktığın rolü görür.
-// Hediye alkış: herkesin haftalık 30 alkışlık kesesi var (Pazartesi dolar), sadece açık sohbeti olduğu (eşleştiği) kişiye verir;
-// bir kişiye haftada en fazla 10, bir kişi haftada en fazla 50 hediye alır. Veren isterse adını gizler. Verenin kendi alkışı düşmez.
+// Hediye alkış: herkesin haftalık 30 alkışlık kesesi var (Pazartesi dolar), itiraflara dokunarak 1'er alkış verir (itiraf başına en fazla 5);
+// aynı kişiye haftada en fazla 10, bir kişi haftada en fazla 50 hediye alır. Verenin kendi alkışı düşmez.
 const SAHNE_BASAMAK = [0, 100, 500, 1100, 2000, 3300, 5000];
 const SAHNE_ROLLER = [
   ["mudavim", "gun", 7], ["demirbas", "gun", 30], ["perdearkasi", "gun", 100],
@@ -1785,41 +1785,61 @@ exports.sahneRolTak = onCallK("sahneRolTak", { enforceAppCheck: false, maxInstan
   await db.doc(`users/${uid}`).set({ rol }, { merge: true });
   return { ok: true, rol };
 });
-// Hediye alkış: profilinden herkese verilebilir (engel varsa verilemez). Kendi alkışından düşmez, haftalık keseden gider.
-exports.alkisVer = onCallK("alkisVer", { enforceAppCheck: false, maxInstances: 5 }, async (req) => {
+// Hediye alkış artık profilden değil itiraflardan gönderiliyor (15 Aralık 2026). Eski sürümler için kapalı tutulur.
+exports.alkisVer = onCallK("alkisVer", { enforceAppCheck: false, maxInstances: 2 }, async (req) => {
+  if (!(req.auth && req.auth.uid)) throw new HttpsError("unauthenticated", "giris");
+  throw new HttpsError("failed-precondition", "tasindi");
+});
+// İtirafa alkış (15 Aralık 2026): her dokunuş 1 alkış, bir itirafa en fazla 5. Haftalık 30'luk keseden gider, verenin kendi alkışı düşmez.
+// Aynı kişinin itiraflarına haftada en fazla 10, bir kişi haftada en fazla 50 hediye alkış alır. Kendi itirafına, engel varsa,
+// askıdaki/banlı hesaba verilemez; itirafı olmayan veremez. Anonim itirafta yazarın kimliği verene asla dönmez; anonim itirafa
+// gelen alkış profil sayısına hemen değil, yazarın bir sonraki sahne hesabında eklenir (anlık artış kimliği ele vermesin diye).
+const ALKIS_ITIRAF_SINIR = 5;
+exports.itirafAlkis = onCallK("itirafAlkis", { enforceAppCheck: false, maxInstances: 10 }, async (req) => {
   const uid = req.auth && req.auth.uid;
   if (!uid) throw new HttpsError("unauthenticated", "giris");
-  const to = req.data && req.data.to, m = req.data && req.data.m, gizli = !!(req.data && req.data.gizli);
-  if (typeof to !== "string" || !/^[A-Za-z0-9]{10,40}$/.test(to)) throw new HttpsError("invalid-argument", "yok");
+  const pid = req.data && req.data.pid;
+  if (typeof pid !== "string" || !/^[A-Za-z0-9_-]{1,60}$/.test(pid)) throw new HttpsError("invalid-argument", "yok");
+  const pRef = db.doc(`posts/${pid}`), ps = await pRef.get();
+  if (!ps.exists) throw new HttpsError("not-found", "yok");
+  const pd = ps.data(), anon = !!pd.anon;
+  let to = pd.uid;
+  if (anon) { const o = await db.doc(`anonOwners/${pid}`).get(); to = o.exists ? o.data().uid : null; }
+  if (typeof to !== "string" || !to || to === "anon") throw new HttpsError("not-found", "yok");
   if (to === uid) throw new HttpsError("invalid-argument", "kendine");
-  if (m !== 5 && m !== 10) throw new HttpsError("invalid-argument", "miktar");
-  const cid = uid < to ? uid + "_" + to : to + "_" + uid;
-  const [c, tu, e1, e2] = await Promise.all([db.doc(`chats/${cid}`).get(), db.doc(`users/${to}`).get(),
-    db.doc(`users/${to}/blocks/${uid}`).get(), db.doc(`users/${uid}/blocks/${to}`).get()]);
+  const vRef = db.doc(`users/${uid}/private/sahne`), aRef = db.doc(`users/${to}/private/sahne`), kRef = db.doc(`posts/${pid}/alkis/${uid}`);
+  const [tu, e1, e2, vs0] = await Promise.all([db.doc(`users/${to}`).get(), db.doc(`users/${to}/blocks/${uid}`).get(), db.doc(`users/${uid}/blocks/${to}`).get(), vRef.get()]);
   if (!tu.exists || tu.data().askida || tu.data().guest) throw new HttpsError("not-found", "yok");
   if (e1.exists || e2.exists) throw new HttpsError("permission-denied", "engel");
   if (await banli(uid)) throw new HttpsError("permission-denied", "ban");
   if (await banli(to)) throw new HttpsError("not-found", "yok");
-  const sohbetVar = c.exists && c.data().status === "open";
-  const hafta = sahneHafta(Date.now()), vRef = db.doc(`users/${uid}/private/sahne`), aRef = db.doc(`users/${to}/private/sahne`);
-  const kalan = await db.runTransaction(async tx => {
-    const [vs, as] = await Promise.all([tx.get(vRef), tx.get(aRef)]);
-    const v = vs.exists ? vs.data() : {}, a = as.exists ? as.data() : {};
+  // itirafı olmayan alkış veremez (bir kez doğrulanınca işaretlenir, tekrar okunmaz)
+  if (!(vs0.exists && vs0.data().itirafVar)) {
+    const [p1, p2] = await Promise.all([db.collection("posts").where("uid", "==", uid).limit(1).get(), db.collection(`users/${uid}/anon`).limit(1).get()]);
+    if (p1.empty && p2.empty) throw new HttpsError("failed-precondition", "itirafsiz");
+    await vRef.set({ itirafVar: true }, { merge: true });
+  }
+  const hafta = sahneHafta(Date.now());
+  const sonuc = await db.runTransaction(async tx => {
+    const [vs, as, ks] = await Promise.all([tx.get(vRef), tx.get(aRef), tx.get(kRef)]);
+    const v = vs.exists ? vs.data() : {}, a = as.exists ? as.data() : {}, kn = ks.exists ? (ks.data().n || 0) : 0;
     const kese = v.kese && v.kese.hafta === hafta ? v.kese : { hafta, n: 0, kisi: {} };
     const alinan = a.alinan && a.alinan.hafta === hafta ? a.alinan : { hafta, n: 0 };
-    if ((kese.n || 0) + m > SAHNE_KESE) throw new HttpsError("resource-exhausted", "kese");
-    if (((kese.kisi || {})[to] || 0) + m > SAHNE_KISI_SINIR) throw new HttpsError("resource-exhausted", "kisi");
-    if ((alinan.n || 0) + m > SAHNE_ALMA_SINIR) throw new HttpsError("resource-exhausted", "dolu");
-    tx.set(vRef, { kese: { hafta, n: (kese.n || 0) + m, kisi: { ...(kese.kisi || {}), [to]: ((kese.kisi || {})[to] || 0) + m } } }, { merge: true });
-    tx.set(aRef, { alinan: { hafta, n: (alinan.n || 0) + m }, hediye: FV.increment(m) }, { merge: true });
-    tx.set(db.doc(`users/${to}`), { alkis: FV.increment(m) }, { merge: true });
-    return SAHNE_KESE - (kese.n || 0) - m;
+    if (kn + 1 > ALKIS_ITIRAF_SINIR) throw new HttpsError("resource-exhausted", "itiraf");
+    if ((kese.n || 0) + 1 > SAHNE_KESE) throw new HttpsError("resource-exhausted", "kese");
+    if (((kese.kisi || {})[to] || 0) + 1 > SAHNE_KISI_SINIR) throw new HttpsError("resource-exhausted", "kisi");
+    if ((alinan.n || 0) + 1 > SAHNE_ALMA_SINIR) throw new HttpsError("resource-exhausted", "dolu");
+    tx.set(vRef, { kese: { hafta, n: (kese.n || 0) + 1, kisi: { ...(kese.kisi || {}), [to]: ((kese.kisi || {})[to] || 0) + 1 } } }, { merge: true });
+    tx.set(aRef, { alinan: { hafta, n: (alinan.n || 0) + 1 }, hediye: FV.increment(1) }, { merge: true });
+    tx.set(kRef, { n: kn + 1, ts: FV.serverTimestamp() });
+    tx.set(pRef, { al: FV.increment(1) }, { merge: true });
+    if (!anon) tx.set(db.doc(`users/${to}`), { alkis: FV.increment(1) }, { merge: true });
+    return { n: kn + 1, kalan: SAHNE_KESE - (kese.n || 0) - 1, al: (pd.al || 0) + 1 };
   });
-  await db.collection(`users/${to}/notifs`).add(gizli
-    ? { from: null, type: "alkis", text: `Biri sana ${m} alkış verdi 👏`, go: { sahne: 1 }, ts: FV.serverTimestamp(), read: false }
-    : { from: uid, type: "alkis", text: `sana ${m} alkış verdi 👏`, go: sohbetVar ? { chat: uid } : { sahne: 1 }, ts: FV.serverTimestamp(), read: false }).catch(() => {});
-  ALKIS_SIRA.ts = 0;
-  return { ok: true, kalan };
+  // bildirim: aynı kişiden aynı itiraf için sadece ilk alkışta (dokunuş başına bildirim yağmasın)
+  if (sonuc.n === 1) await db.collection(`users/${to}/notifs`).add({ from: uid, type: "alkis", text: anon ? "anonim itirafını alkışladı 👏" : "itirafını alkışladı 👏", go: { post: pid }, ts: FV.serverTimestamp(), read: false }).catch(() => {});
+  if (!anon) ALKIS_SIRA.ts = 0;
+  return { ok: true, n: sonuc.n, kalan: sonuc.kalan, al: sonuc.al };
 });
 // Alkış sıralaması: herkes görür. En çok alkışı olan 50 kişi + çağıranın kendi sırası.
 // Askıya alınmış, misafir ve banlı hesaplar listede çıkmaz. Liste 3 dakika önbellekte tutulur (okuma maliyeti).

@@ -34,49 +34,62 @@ const P="kulis-1647d"; const sorun=[]; const k=(ad,ok,not="")=>{console.log((ok?
   r=await fn("sahneRolTak",B,{rol:"buzkiran"}); k("Hiç hesaplanmamış kişi rol takamaz",!!r.error);
   r=await fn("sahneRolTak",A,{rol:null}); k("Rol çıkarılır",r.result&&(await db.doc(`users/${A}`).get()).data().rol===undefined,JSON.stringify(r));
   await fn("sahneRolTak",A,{rol:"buzkiran"});
-  // hediye alkış
-  r=await fn("alkisVer",B,{to:A,m:5}); k("Eşleşene 5 alkış verilir, kese 25 kalır",r.result&&r.result.kalan===25,JSON.stringify(r));
-  k("Alana hediye yazıldı",(await db.doc(`users/${A}/private/sahne`).get()).data().hediye===5);
-  let nl=(await db.collection(`users/${A}/notifs`).where("type","==","alkis").get()).docs.map(x=>x.data());
-  k("Adıyla verince bildirim kimden geldiğini taşıyor",nl.length===1&&nl[0].from===B&&/5 alkış/.test(nl[0].text),JSON.stringify(nl));
-  r=await fn("alkisVer",B,{to:A,m:10}); k("Bir kişiye haftada en fazla 10",r.error&&/kisi/.test(r.error.message),JSON.stringify(r));
-  r=await fn("alkisVer",B,{to:A,m:5,gizli:true}); k("Gizli 5 daha verilir (toplam 10)",r.result&&r.result.kalan===20,JSON.stringify(r));
-  nl=(await db.collection(`users/${A}/notifs`).where("type","==","alkis").get()).docs.map(x=>x.data());
-  k("Gizli bildirimde kimden yok",nl.some(n=>n.from===null&&/Biri sana 5/.test(n.text)),JSON.stringify(nl));
-  r=await fn("alkisVer",A,{to:A,m:5}); k("Kendine veremez",!!r.error);
-  r=await fn("alkisVer",A,{to:"x".repeat(12),m:5}); k("Olmayan kişiye veremez",r.error&&/yok/.test(r.error.message),JSON.stringify(r));
-  k("Alkış alanın profil sayısı da arttı (users.alkis)",(await db.doc(`users/${A}`).get()).data().alkis>=10,JSON.stringify((await db.doc(`users/${A}`).get()).data()));
-  // profilden alkış: sohbet şartı yok
+  // itirafa alkış (15 Aralık 2026): her dokunuş 1, itiraf başına en fazla 5
+  const alk=async(uid,pid,kez=1)=>{let x;for(let i=0;i<kez;i++)x=await fn("itirafAlkis",uid,{pid});return x};
+  const alkN=async u=>(await db.collection(`users/${u}/notifs`).where("type","==","alkis").get()).docs.map(x=>x.data());
+  r=await alk(B,"sp0"); k("İtirafı olmayan alkış veremez",r.error&&/itirafsiz/.test(r.error.message),JSON.stringify(r));
+  await db.doc("posts/bp").set({uid:B,t:"B nin itirafı burada",cat:"kimse",r:{},cm:0,ts:T});
+  r=await alk(B,"sp0"); k("İtiraf yazınca 1 alkış verilir, kese 29 kalır",r.result&&r.result.n===1&&r.result.kalan===29&&r.result.al===1,JSON.stringify(r));
+  k("Alana hediye yazıldı (1)",(await db.doc(`users/${A}/private/sahne`).get()).data().hediye===1);
+  k("İtirafın alkış sayısı yazıldı (1)",(await db.doc("posts/sp0").get()).data().al===1);
+  let nl=await alkN(A);
+  k("İlk alkışta bildirim gider, kimden geldiğini ve itirafı taşır",nl.length===1&&nl[0].from===B&&/itirafını alkışladı/.test(nl[0].text)&&nl[0].go.post==="sp0",JSON.stringify(nl));
+  r=await alk(B,"sp0",4); k("Aynı itirafa 5'e kadar çıkar",r.result&&r.result.n===5&&r.result.kalan===25,JSON.stringify(r));
+  k("Aynı itiraftaki sonraki alkışlar yeni bildirim atmaz",(await alkN(A)).length===1);
+  r=await alk(B,"sp0"); k("Bir itirafa en fazla 5 alkış",r.error&&/itiraf/.test(r.error.message),JSON.stringify(r));
+  r=await alk(B,"sp1",5); k("Aynı kişinin başka itirafına 5 daha (kişiye 10)",r.result&&r.result.n===5&&r.result.kalan===20,JSON.stringify(r));
+  r=await alk(B,"sp2"); k("Aynı kişiye haftada en fazla 10",r.error&&/kisi/.test(r.error.message),JSON.stringify(r));
+  r=await alk(A,"sp0"); k("Kendi itirafına veremez",r.error&&/kendine/.test(r.error.message),JSON.stringify(r));
+  r=await alk(A,"yokyok"); k("Olmayan itirafa veremez",r.error&&/yok/.test(r.error.message),JSON.stringify(r));
+  r=await alk(A,"../x"); k("Bozuk numara reddedilir",!!r.error);
+  r=await alk(null,"sp0"); k("Giriş yapmadan veremez",!!r.error);
+  k("Alkış alanın profil sayısı arttı (users.alkis)",(await db.doc(`users/${A}`).get()).data().alkis>=10,JSON.stringify((await db.doc(`users/${A}`).get()).data()));
+  r=await fn("alkisVer",B,{to:A,m:5}); k("Profilden alkış artık kapalı",r.error&&/tasindi/.test(r.error.message),JSON.stringify(r));
   const Y="sahneUid00000000000000000yy",Z1="sahneUid00000000000000000zz",AS="sahneUid00000000000000000as",BN="sahneUid00000000000000000bn";
-  for(const u of [Y,Z1,AS,BN]){await admin.auth().createUser({uid:u}).catch(()=>{});await db.doc(`users/${u}`).set({n:u.slice(-2),g:"Kadın"})}
+  for(const u of [Y,Z1,AS,BN]){await admin.auth().createUser({uid:u}).catch(()=>{});await db.doc(`users/${u}`).set({n:u.slice(-2),g:"Kadın"});await db.doc(`posts/p${u.slice(-2)}`).set({uid:u,t:"itiraf metni burada uzun",cat:"kimse",r:{},cm:0,ts:T})}
   await db.doc(`users/${AS}`).set({askida:true},{merge:true});
   await db.doc(`bans/${BN}`).set({by:"test"});
-  r=await fn("alkisVer",A,{to:Y,m:5}); k("Sohbeti olmayan birine profilinden alkış verilir",r.result&&r.result.kalan===25,JSON.stringify(r));
-  nl=(await db.collection(`users/${Y}/notifs`).where("type","==","alkis").get()).docs.map(x=>x.data());
-  k("Sohbet yoksa bildirim sahne ekranına gider",nl.length===1&&nl[0].go&&nl[0].go.sahne===1&&nl[0].from===A,JSON.stringify(nl));
-  k("Profil alkış sayısı yazıldı (5)",(await db.doc(`users/${Y}`).get()).data().alkis===5);
   await db.doc(`users/${Z1}/blocks/${A}`).set({ts:1});
-  r=await fn("alkisVer",A,{to:Z1,m:5}); k("Seni engelleyene veremez",r.error&&/engel/.test(r.error.message),JSON.stringify(r));
+  r=await alk(A,"pzz"); k("Seni engelleyenin itirafına veremez",r.error&&/engel/.test(r.error.message),JSON.stringify(r));
   await db.doc(`users/${A}/blocks/${Y}`).set({ts:1});
-  r=await fn("alkisVer",A,{to:Y,m:5}); k("Engellediğine veremez",r.error&&/engel/.test(r.error.message),JSON.stringify(r));
+  r=await alk(A,"pyy"); k("Engellediğinin itirafına veremez",r.error&&/engel/.test(r.error.message),JSON.stringify(r));
   await db.doc(`users/${A}/blocks/${Y}`).delete();
-  r=await fn("alkisVer",A,{to:AS,m:5}); k("Askıdaki hesaba veremez",r.error&&/yok/.test(r.error.message),JSON.stringify(r));
-  r=await fn("alkisVer",A,{to:BN,m:5}); k("Banlı hesaba veremez",r.error&&/yok/.test(r.error.message),JSON.stringify(r));
-  r=await fn("alkisVer",BN,{to:A,m:5}); k("Banlı kişi alkış veremez",!!r.error,JSON.stringify(r));
-  const kz=(await db.doc(`users/${A}/private/sahne`).get()).data().kese; k("Reddedilen denemeler keseden düşmedi (25)",kz.n===5,JSON.stringify(kz));
-  r=await fn("alkisVer",B,{to:A,m:7}); k("Sadece 5 ya da 10",!!r.error);
-  r=await fn("alkisVer",null,{to:A,m:5}); k("Giriş yapmadan veremez",!!r.error);
+  r=await alk(A,"pas"); k("Askıdaki hesabın itirafına veremez",r.error&&/yok/.test(r.error.message),JSON.stringify(r));
+  r=await alk(A,"pbn"); k("Banlı hesabın itirafına veremez",r.error&&/yok/.test(r.error.message),JSON.stringify(r));
+  r=await alk(BN,"sp0"); k("Banlı kişi alkış veremez",!!r.error,JSON.stringify(r));
+  r=await alk(A,"pyy",4); k("Engel kalkınca verilir (4)",r.result&&r.result.n===4,JSON.stringify(r));
+  k("Profil alkış sayısı yazıldı (4)",(await db.doc(`users/${Y}`).get()).data().alkis===4);
+  // anonim itiraf: yazar Y; kimlik verene dönmez, profil sayısı anında artmaz
+  await db.doc("posts/anp").set({anon:true,t:"anonim itiraf metni burada",cat:"kimse",r:{},cm:0,ts:T});await db.doc("anonOwners/anp").set({uid:Y});
+  r=await alk(A,"anp"); k("Anonim itirafa alkış verilir",r.result&&r.result.n===1,JSON.stringify(r));
+  k("Cevapta yazarın kimliği yok",!JSON.stringify(r).includes(Y),JSON.stringify(r));
+  k("Anonim alkış profil sayısını anında değiştirmez (4)",(await db.doc(`users/${Y}`).get()).data().alkis===4);
+  k("Anonim alkış yazarın hediye hanesine yazıldı (5)",(await db.doc(`users/${Y}/private/sahne`).get()).data().hediye===5);
+  nl=await alkN(Y); k("Anonim itiraf bildirimi sahibine gider",nl.some(n=>n.from===A&&/anonim itirafını/.test(n.text)&&n.go.post==="anp"),JSON.stringify(nl));
+  await db.doc("posts/anq").set({anon:true,t:"kendi anonim itirafım",cat:"kimse",r:{},cm:0,ts:T});await db.doc("anonOwners/anq").set({uid:A});
+  r=await alk(A,"anq"); k("Kendi anonim itirafına veremez",r.error&&/kendine/.test(r.error.message),JSON.stringify(r));
+  const kz=(await db.doc(`users/${A}/private/sahne`).get()).data().kese; k("Reddedilen denemeler keseden düşmedi (5)",kz.n===5,JSON.stringify(kz));
+  // kese ve alma sınırı
   const C=["sahneUid00000000000000000c1","sahneUid00000000000000000c2","sahneUid00000000000000000c3"];
-  for(const c of C){await admin.auth().createUser({uid:c}).catch(()=>{});await db.doc(`users/${c}`).set({n:c.slice(-2),g:"Kadın"});await db.doc(`chats/${[B,c].sort().join("_")}`).set({members:[B,c],status:"open",n:2})}
-  r=await fn("alkisVer",B,{to:C[0],m:10}); k("Başka eşleşene 10 (kese 10)",r.result&&r.result.kalan===10,JSON.stringify(r));
-  r=await fn("alkisVer",B,{to:C[1],m:10}); k("Kese tam bitti (0)",r.result&&r.result.kalan===0,JSON.stringify(r));
-  r=await fn("alkisVer",B,{to:C[2],m:5}); k("Haftalık 30 kese aşılamaz",r.error&&/kese/.test(r.error.message),JSON.stringify(r));
+  for(const c of C){await admin.auth().createUser({uid:c}).catch(()=>{});await db.doc(`users/${c}`).set({n:c.slice(-2),g:"Kadın"});for(const j of [1,2])await db.doc(`posts/q${c.slice(-2)}${j}`).set({uid:c,t:"itiraf metni burada uzun",cat:"kimse",r:{},cm:0,ts:T})}
+  await alk(B,"qc11",5);await alk(B,"qc12",5);await alk(B,"qc21",5);r=await alk(B,"qc22",5);
+  k("Kese tam bitti (0)",r.result&&r.result.kalan===0,JSON.stringify(r));
+  r=await alk(B,"qc31"); k("Haftalık 30 kese aşılamaz",r.error&&/kese/.test(r.error.message),JSON.stringify(r));
   const hf=(()=>{const x=new Date(Date.now()+3*36e5);x.setUTCDate(x.getUTCDate()-((x.getUTCDay()+6)%7));return x.toISOString().slice(0,10)})();
-  await db.doc(`users/${A}/private/sahne`).set({alinan:{hafta:hf,n:48}},{merge:true});
-  await db.doc(`chats/${[A,C[2]].sort().join("_")}`).set({members:[A,C[2]],status:"open",n:2});
-  r=await fn("alkisVer",C[2],{to:A,m:5}); k("Bir kişi haftada en fazla 50 hediye alır",r.error&&/dolu/.test(r.error.message),JSON.stringify(r));
+  await db.doc(`users/${A}/private/sahne`).set({alinan:{hafta:hf,n:50}},{merge:true});
+  r=await alk(C[2],"sp2"); k("Bir kişi haftada en fazla 50 hediye alır",r.error&&/dolu/.test(r.error.message),JSON.stringify(r));
   await db.doc(`users/${B}/private/sahne`).set({kese:{hafta:"2000-01-03",n:30,kisi:{}}},{merge:true});
-  r=await fn("alkisVer",B,{to:C[2],m:5}); k("Yeni haftada kese yeniden dolar",r.result&&r.result.kalan===25,JSON.stringify(r));
+  r=await alk(B,"qc31"); k("Yeni haftada kese yeniden dolar",r.result&&r.result.kalan===29,JSON.stringify(r));
   const r5=await fn("sahneDurum",A); k("Alınan hediye alkışa eklenir (693 + 10 = 703)",r5.result&&r5.result.parca.hediye===10&&r5.result.alkis===703&&r5.result.rol==="buzkiran",JSON.stringify(r5));
   await db.doc(`users/${A}/private/sahne`).set({gunSay:0,sonGun:"1999-01-01"},{merge:true});
   const r4=await fn("sahneDurum",A); k("Basamak düşmez",r4.result&&r4.result.b===2,JSON.stringify(r4));
@@ -89,7 +102,7 @@ const P="kulis-1647d"; const sorun=[]; const k=(ad,ok,not="")=>{console.log((ok?
   k("Sıralamada en üstte A",L[0]&&L[0].u===A&&L[0].alkis===r4.result.alkis&&L[0].b===2&&L[0].rol==="buzkiran",JSON.stringify(r).slice(0,400));
   k("Askıdaki ve banlı hesap sıralamada yok",!L.some(x=>x.u===AS||x.u===BN),JSON.stringify(L.map(x=>x.u)));
   k("Sıralama büyükten küçüğe",L.every((x,i)=>!i||L[i-1].alkis>=x.alkis));
-  k("Kendi sırası geliyor",r.result.ben&&r.result.ben.alkis===5&&r.result.ben.sira===L.findIndex(x=>x.u===Y)+1,JSON.stringify(r.result.ben));
+  k("Kendi sırası geliyor",r.result.ben&&r.result.ben.alkis===4&&r.result.ben.sira===L.findIndex(x=>x.u===Y)+1,JSON.stringify(r.result.ben));
   k("Listede e-posta ya da gizli bilgi yok",L.every(x=>Object.keys(x).every(t=>["u","n","c","s","g","av","alkis","b","rol"].includes(t))));
   // geçmiş giriş günleri: kurucu görevlerinin kaydından alınır, bir kez
   const E="sahneUid00000000000000000ee";await admin.auth().createUser({uid:E}).catch(()=>{});await db.doc(`users/${E}`).set({n:"eee",g:"Kadın"});
