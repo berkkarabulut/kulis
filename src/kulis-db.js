@@ -691,7 +691,9 @@ const KDB = {
     stop("msgs");
     // son 500 mesaj (eskiden ilk 500 alınıyordu: 500'ü geçen sohbette yeni mesajlar ekrana hiç gelmiyordu)
     unsubs.msgs = onSnapshot(query(collection(db, "chats", cid, "messages"), orderBy("ts", "asc"), limitToLast(500)),
-      s => cb(s.docs.map(d => ({ id: d.id, ...d.data(), ts: ms(d.data().ts) }))), e => console.warn("msgs", e));
+      // gönderilen mesajın saati sunucu onaylayana kadar boş: yerel tahmini saat kullanılır ve sıraya göre dizilir
+      // (yoksa yeni mesaj bir anlığına listenin başına düşüp görünmüyordu)
+      s => cb(s.docs.map(d => { const v = d.data({ serverTimestamps: "estimate" }); return { id: d.id, ...v, ts: ms(v.ts) }; }).sort((a, b) => (a.ts || 0) - (b.ts || 0))), e => console.warn("msgs", e));
   },
   stopMsgs() { stop("msgs"); },
   // tek görünümlük fotoğraf açıldı: bağlantı silinir (dosyayı sunucu siler)

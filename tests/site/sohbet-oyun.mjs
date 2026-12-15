@@ -352,8 +352,12 @@ for (const [cad, cihaz] of CIHAZLAR) {
   await pa.evaluate(() => { const c = state.chats[openIdx]; oyEkranAc(SOY.liste[0].id) });
   await pa.waitForTimeout(1300);
   await pa.fill("#oyMsg", "oyundan selam"); await pa.click("#oyMsgGo");
+  kaydet(on + "Oyun ekranından yazılan mesaj gönderende anında görünüyor (oyun ekranında)", await bekle(pa, () => /Sen: oyundan selam/.test((document.querySelector("#oyEkran .oy-son") || {}).textContent || ""), 1500));
+  kaydet(on + "Oyun ekranından yazılan mesaj sohbetin en altında anında görünüyor", await bekle(pa, () => { const l = [...document.querySelectorAll("#msgs .m")]; return l.length && /oyundan selam/.test(l[l.length - 1].textContent) }, 1500));
   ok = await bekle(pb, () => state.chats[openIdx].msgs.some(m => m.t === "oyundan selam"), 8000);
-  kaydet(on + "Oyun ekranından yazılan mesaj sohbete düşüyor", ok);
+  kaydet(on + "Oyun ekranından yazılan mesaj karşı tarafa düşüyor", ok);
+  await pa.waitForTimeout(1500);
+  kaydet(on + "Sunucu onayından sonra da mesaj sohbetin en altında kalıyor", await pa.evaluate(() => { const l = state.chats[openIdx].msgs; return l[l.length - 1].t === "oyundan selam" && l.filter(m => m.t === "oyundan selam").length === 1 }));
   // geri tuşu: önce oyun ekranı kapanır, sohbet açık kalır; ikinci geri sohbeti kapatır
   await pa.waitForTimeout(600);
   await pa.evaluate(() => history.back());

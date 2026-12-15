@@ -213,6 +213,7 @@ html.oyun-acik,html.oyun-acik body{overflow:hidden}
 .oy-sonuc-kutu.iyi{background:#5CF2A8;color:#0B4A2C;box-shadow:0 5px 0 #14A866}
 /* Alt kısım: karşı tarafın son mesajı ve yazma kutusu */
 .oy-son{display:flex;align-items:center;gap:8px;margin:0 auto 8px;padding:8px 12px;max-width:528px;width:calc(100% - 32px);box-sizing:border-box;border-radius:16px;background:rgba(0,0,0,.25);font-size:14px;line-height:1.35}
+.oy-son.ben{background:rgba(255,255,255,.1)}
 .oy-son .oy-av{width:28px;height:28px;border-radius:9px;font-size:13px}
 .oy-son span:last-child{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .oy-yaz{display:flex;gap:10px;align-items:center;padding:10px 12px calc(14px + env(safe-area-inset-bottom));background:rgba(10,6,30,.55)}

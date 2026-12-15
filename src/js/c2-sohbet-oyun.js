@@ -230,11 +230,11 @@ function oyEkranCiz(o){
   const odak=document.activeElement&&e.contains(document.activeElement)?document.activeElement.id:"";
   const govde=OY_EKRAN[o.k](o,c);
   const sag=o.du==="aktif"?`<button type="button" class="oy-ust-b" id="oyCik">Oyundan çık</button>`:o.du==="davet"&&o.by===R.uid?`<button type="button" class="oy-ust-b" id="oyGeriCek">Geri çek</button>`:"<span class=\"oy-ust-bos\"></span>";
-  const son=[...c.msgs].reverse().find(m=>!m.me&&!m.oy&&!m.sil&&!m.mod&&m.t&&(m.ts||0)>=(o.ts||0));// sadece oyun başladıktan sonra gelen son mesaj
+  const son=[...c.msgs].reverse().find(m=>!m.oy&&!m.sil&&!m.mod&&m.t&&(m.ts||0)>=(o.ts||0));// oyun başladıktan sonraki son mesaj (senin ya da onun)
   e.innerHTML=`<div class="oy-e oy-e-${o.k}">
     <div class="oy-ust"><button type="button" class="oy-ust-g" id="oyKapat" aria-label="Sohbete dön">${OY_GERI}</button><h2>${T.ad}</h2>${sag}</div>
     <div class="oy-govde">${govde}</div>
-    ${son?`<div class="oy-son"><span class="oy-av">${esc(oyAd(c.u).charAt(0).toLocaleUpperCase("tr"))}</span><span>${esc(String(son.t).slice(0,140))}</span></div>`:""}
+    ${son?`<div class="oy-son${son.me?" ben":""}"><span class="oy-av${son.me?" ben":""}">${esc(oyAd(son.me?R.uid:c.u).charAt(0).toLocaleUpperCase("tr"))}</span><span>${son.me?"Sen: ":""}${esc(String(son.t).slice(0,140))}</span></div>`:""}
     <div class="oy-yaz"><label for="oyMsg" class="sr">Mesaj</label><input id="oyMsg" maxlength="500" placeholder="Laf at…" autocomplete="off" enterkeyhint="send"><button type="button" id="oyMsgGo" aria-label="Gönder"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div>
   </div>`;
   Object.keys(tut).forEach(id=>{const x=document.getElementById(id);if(x&&e.contains(x)&&tut[id])x.value=tut[id]});
@@ -245,7 +245,9 @@ function oyEkranCiz(o){
   const cik=$("#oyCik");if(cik)cik.onclick=async()=>{if(!confirm("Oyundan çıkmak istiyor musun? Oyun iptal olur."))return;await oyYaz(o,x=>x.du==="aktif"?{du:"iptal",sira:""}:null)};
   const gc=$("#oyGeriCek");if(gc)gc.onclick=()=>oyYaz(o,x=>x.du==="davet"&&x.by===R.uid?{du:"iptal"}:null);
   const gonder=()=>{const v=mi.value.trim();if(!v)return;const mc=modCheck(v,"mesaj");if(mc){toast(mc);return}const bad=contactBlock(v);if(bad){toast(`${bad} paylaşılamaz`);return}
-    mi.value="";KDB.sendMsg(c.id,v).catch(er=>{mi.value=v;toast(writeErr(er,"mesaj"))})};
+    // sohbetteki gibi: mesaj hemen görünür, gitmezse geri alınır
+    mi.value="";const om={me:true,t:v,ts:Date.now()};c.msgs.push(om);try{drawChat()}catch(x){}SOY.sonBen=v;const o3=oyBul(SOY.acik);if(o3)oyEkranCiz(o3);
+    KDB.sendMsg(c.id,v).catch(er=>{c.msgs=c.msgs.filter(x=>x!==om);try{drawChat()}catch(x){}if(!mi.value)mi.value=v;toast(writeErr(er,"mesaj"))})};
   $("#oyMsgGo").onclick=gonder;mi.onkeydown=ev=>{if(ev.key==="Enter"){ev.preventDefault();gonder()}};
   (OY_BAGLA[o.k]||(()=>{}))(o,c);
   // hamle sunucuya giderken oyun butonları kapalı durur (çift dokunuş ya da eski soruya cevap gitmesin)
