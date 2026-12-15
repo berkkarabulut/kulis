@@ -1,0 +1,40 @@
+<!doctype html><html lang="tr"><head><meta charset="utf-8"><link rel="stylesheet" href="../ortak.css"><style>
+#kilit{background:radial-gradient(260px 300px at 70% 20%,rgba(255,170,110,.35),transparent 70%),radial-gradient(300px 300px at 20% 80%,rgba(140,80,200,.45),transparent 70%),linear-gradient(180deg,#24142E,#120A1C);color:#fff;font-family:"FT"}
+#kilit .tarih{position:absolute;top:92px;left:0;right:0;text-align:center;font-size:19px;font-weight:600;opacity:.85}
+#kilit .saat{position:absolute;top:112px;left:0;right:0;text-align:center;font-family:"FR";font-weight:600;font-size:96px;letter-spacing:-.02em}
+#bild{position:absolute;left:14px;right:14px;top:330px;padding:14px 16px;border-radius:22px;background:rgba(255,255,255,.16);backdrop-filter:blur(8px);display:flex;gap:12px;align-items:flex-start;opacity:0}
+#bild img{width:38px;height:38px;border-radius:10px}
+#bild b{display:block;font-size:15px}#bild span{display:block;font-size:15px;line-height:1.3;margin-top:2px;opacity:.95}
+#bild small{position:absolute;right:16px;top:14px;font-size:13px;opacity:.7}
+#kilit .alt{position:absolute;bottom:22px;left:50%;width:134px;height:5px;margin-left:-67px;border-radius:3px;background:#fff;opacity:.8}
+</style></head><body><div id="s"><canvas class="bg" id="c" width="1080" height="1920"></canvas>
+<div id="kilit"><div class="tarih">Salı, 15 Aralık</div><div class="saat">23:41</div>
+ <div id="bild"><img src="../logo.svg"><div><b>Kulis</b><span>gecekuşu ile 34 günlük serin bu gece bitiyor 🔥 Bir mesaj yeter.</span></div><small>şimdi</small></div><div class="alt"></div></div>
+<div class="k" id="o1" style="top:560px"><div class="bas" style="font-size:118px">Her gün<br>tek bir mesaj.</div></div>
+<div class="k" id="o2" style="top:900px"><div class="alt">Gerisini seri halleder.<br>Kaçırırsan ayda bir kez kurtar.</div></div>
+<script src="../ortak.js"></script><script src="../ortak2.js"></script><script>
+$("s").insertAdjacentHTML("beforeend",kapanisHTML("Serini<br>bugün başlat",["Her gün 1 mesaj","Ayda 1 kurtarma","Şimdilik ücretsiz"]));
+motor([
+ [0,"#kilit",195,360,1],
+ [6.6,"y_s1",195,314,1],[7.4,"y_s1",130,150,1.9],
+ [9.6,"y_s2",195,530,1],
+ [11.3,"y_s3",195,530,1],[12.2,"y_s3",130,150,1.9],
+ [14.3,"y_s4",195,330,1],
+ [17.0,"y_s5",195,530,1]
+],[[6.2,195,370],[11.0,327,804]],
+[[.3,3.3,"Saat 23:41.<br>Tam uyuyacakken…"],[3.4,6.4,"…bu bildirim geliyor"],[6.6,9.4,"34 gündür her gün<br>konuşuyorsunuz 🔥"],[9.6,11.7,"Tek mesaj yeter"],[11.8,14.2,"Seri: 35. gün"],[14.3,16.9,"gecekuşu da yazdı.<br>Yarın 36."],[17.0,20.4,"Unuttun mu?<br>Ayda bir kez kurtar"]]);
+window.J=27.6;window.SON=37.8;window.SC=[[0,5],[5,9.6],[9.6,14.3],[14.3,18.6],[18.6,23.2],[23.2,27.6],[27.6,37.8]];
+const cv=$("c"),cx=cv.getContext("2d");
+let _q=11;const rq=()=>{_q=(_q*16807)%2147483647;return _q/2147483647};
+const BK=[];for(let i=0;i<26;i++)BK.push({x:rq()*1080,y:rq()*1920,r:40+rq()*140,h:rq(),s:.2+rq()*.5,w:rq()*6.28});
+function sicak(t){cx.fillStyle="#170D14";cx.fillRect(0,0,1080,1920);
+  const l=cx.createRadialGradient(860,380,0,860,380,1100);l.addColorStop(0,"rgba(255,170,90,.42)");l.addColorStop(.5,"rgba(200,90,60,.14)");l.addColorStop(1,"rgba(0,0,0,0)");cx.fillStyle=l;cx.fillRect(0,0,1080,1920);
+  for(const b of BK){const y=b.y-t*b.s*14,yy=((y%2100)+2100)%2100-90,a=.06+.06*Math.sin(t*.6+b.w);const gr=cx.createRadialGradient(b.x,yy,0,b.x,yy,b.r);const c=b.h<.6?"255,180,110":"255,120,140";gr.addColorStop(0,`rgba(${c},${a})`);gr.addColorStop(1,`rgba(${c},0)`);cx.fillStyle=gr;cx.beginPath();cx.arc(b.x,yy,b.r,0,6.283);cx.fill()}
+  const v=cx.createLinearGradient(0,0,0,1920);v.addColorStop(0,"rgba(10,5,8,.5)");v.addColorStop(.3,"rgba(10,5,8,0)");v.addColorStop(.8,"rgba(10,5,8,0)");v.addColorStop(1,"rgba(10,5,8,.75)");cx.fillStyle=v;cx.fillRect(0,0,1080,1920)}
+window.frame=function(t){sicak(t);
+  const q=ease((t-2.6)/.7);$("bild").style.opacity=t<2.6?0:q;$("bild").style.transform=`translateY(${(1-q)*-24}px)`;
+  telCiz(t,0,20.6);
+  g("o1",t,20.9,27.4,.7,30);g("o2",t,21.9,27.4,.7,16);
+  kapanis(t,J)};
+frame(0);
+</script></div></body></html>

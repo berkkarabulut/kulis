@@ -1,0 +1,23 @@
+<!doctype html><html lang="tr"><head><meta charset="utf-8"><link rel="stylesheet" href="../ortak.css"></head><body><div id="s"><canvas class="bg" id="c" width="1080" height="1920"></canvas>
+<script src="../ortak.js"></script><script src="../ortak2.js"></script><script>
+$("s").insertAdjacentHTML("beforeend",kapanisHTML("Üye ol,<br>sohbetin ölmesin",["13 oyun","Sohbetin içinde","Şimdilik ücretsiz"]));
+const D=[195,314,1];
+motor([
+ [0,"y_d1",...D],[1.2,"y_d2",...D],[2.3,"y_d3",...D],[3.4,"y_d4",...D],[4.6,"y_d5",...D],[6.0,"y_d6",...D],[7.6,"y_d7",...D],
+ [10.0,"y_d7",195,530,1],
+ [11.2,"y_d_menu",195,430,1],
+ [12.5,"y_f1",195,300,1],[13.8,"y_f2",195,300,1],[15.0,"y_f3",195,300,1],[16.6,"y_f4",195,300,1],
+ [18.0,"y_f5",195,330,1],
+ [20.6,"y_g0",195,530,1],[21.5,"y_g1",195,530,1],[22.3,"y_g2",195,530,1],[23.1,"y_g3",195,530,1],[23.9,"y_g4",195,530,1],[24.7,"y_g5",195,530,1],[25.5,"y_g6",195,530,1]
+],[[10.9,105,805],[12.1,103.5,473.7],[13.5,287.5,285]],
+[[.2,3.3,"Eşleştiniz.<br>Heyecan dorukta:"],[3.4,5.9,"Sohbet nefes<br>almıyor…"],[6.0,7.5,"“hmm”"],[7.6,9.9,"“aynen”<br>Sohbet vefat etti 🪦"],
+ [10.0,12.4,"Kurtarma operasyonu:<br>bir oyun at"],[12.5,14.9,"Çay mı, kahve mi?"],[15.0,17.9,"Aynısını seçmiş 👀"],[18.0,20.5,"8/10 aynı.<br>Ruh ikizi mi bu?"],[20.6,27.4,"Ve sohbet<br>dirildi 😂"]]);
+window.J=28.0;window.SON=38.2;window.SC=[[0,5],[5,10],[10,14.6],[14.6,19.4],[19.4,23.8],[23.8,28],[28,38.2]];
+const cv=$("c"),cx=cv.getContext("2d");
+window.frame=function(t){zemin(cx,t,["#7B4DFF","#FF6FA0","#2FBF97"]);
+  // ölü sohbet: renkler soluk, oyunla birlikte geri geliyor
+  const sat=t<10?.12:t<12.6?.12+.88*ease((t-10.6)/2):1;$("s").style.filter=sat<.999?`saturate(${sat})`:"";
+  telCiz(t,0,27.6);
+  kapanis(t,J)};
+frame(0);
+</script></div></body></html>

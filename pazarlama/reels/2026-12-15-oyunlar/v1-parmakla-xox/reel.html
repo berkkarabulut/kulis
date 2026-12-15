@@ -1,0 +1,22 @@
+<!doctype html><html lang="tr"><head><meta charset="utf-8"><link rel="stylesheet" href="../ortak.css"></head><body><div id="s"><canvas class="bg" id="c" width="1080" height="1920"></canvas>
+<div class="k" id="o1" style="top:560px"><div class="bas" style="font-size:112px">13 oyun,<br>sohbetin<br>içinde.</div></div>
+<div class="k" id="o2" style="top:1010px"><div class="alt">XOX, Bu mu Şu mu, Çiz Bakalım,<br>Amiral Battı ve daha fazlası.</div></div>
+<script src="../ortak.js"></script><script src="../ortak2.js"></script><script>
+$("s").insertAdjacentHTML("beforeend",kapanisHTML("Üye ol,<br>ilk hamle senden",["13 oyun","Sohbetin içinde","Şimdilik ücretsiz"]));
+const Z=[195,290,1.08];
+motor([
+ [0,"y_a1",195,300,1],[1.6,"y_a1",195,530,1],
+ [3.3,"y_a2",195,420,1],
+ [5.5,"y_a3",195,360,1],
+ [7.4,"y_x0",...Z],[8.7,"y_x1",...Z],[9.8,"y_x2",...Z],[11.1,"y_x3",...Z],[12.2,"y_x4",...Z],[13.5,"y_x5",...Z],[14.6,"y_x6",...Z],[15.9,"y_x7",...Z],
+ [18.6,"y_a4",195,420,1],[20.0,"y_a5",195,440,1],[21.4,"y_a6",195,450,1]
+],[[2.9,105,805],[5.1,103.5,456.7],[8.4,195,311],[10.8,90,206],[13.2,90,416],[15.6,90,311]],
+[[.2,2.9,"Sohbet sıkıcı mı<br>geçiyor?"],[3.0,5.4,"Oyun butonuna bas,<br>XOX'u seç"],[5.5,7.3,"Davet gitti…"],[7.4,9.7,"Kabul etti.<br>Sıra sende!"],[9.8,12.4,"Hamle hamle,<br>canlı oynanıyor"],[12.5,15.8,"Bir hamle kaldı…"],[15.9,18.4,"Kazandın! 🏆"],[18.6,23.0,"Sohbet de kendiliğinden<br>açıldı 😄"]]);
+window.J=28.6;window.SON=38.8;window.SC=[[0,5.5],[5.5,10],[10,14.6],[14.6,19],[19,23.4],[23.4,28.6],[28.6,38.8]];
+const cv=$("c"),cx=cv.getContext("2d");
+window.frame=function(t){zemin(cx,t,["#7B4DFF","#FF6FA0","#3DB2FF"]);
+  telCiz(t,0,23.4);
+  g("o1",t,23.6,28.4,.7,30);g("o2",t,24.4,28.4,.7,16);
+  kapanis(t,J)};
+frame(0);
+</script></div></body></html>
