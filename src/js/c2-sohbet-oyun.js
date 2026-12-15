@@ -1,0 +1,326 @@
+/* ============ SOHBET OYUNLARI ============
+   Sohbette iki kişi birbiriyle oyun oynar. Yazma kutusundaki oyun koluna dokununca oyun menüsü açılır; seçilen oyunun
+   daveti sohbete kart olarak düşer (chats/{cid}/oyunlar/{gid} + mesajda "oy" alanı). Karşı taraf kabul edince oyun ekranı
+   açılır; hamleler anında karşıya geçer. Oyun bitince bitiren taraf sohbete sonuç kartı bırakır.
+   - Bir sohbette aynı anda tek oyun (davet ya da süren): yenisi için önce o bitmeli ya da çıkılmalı.
+   - Mesajlar eskisi gibi akar; oyun ekranının altından da yazılabilir.
+   - Kurallar (firestore.rules): sıra kimdeyse o yazar, her yazışta sürüm bir artar, durum metni yasaklı kelime süzgecinden geçer. */
+const SOY={cid:null,liste:[],hazir:false,acik:null,mesgul:false,font:false};
+const OY_BOLUM=[["tan","Tanışmalık","sohbeti açar"],["kap","Kapışmalık","kim daha zeki"],["gul","Gülmelik","hızlı eğlence"]];
+const OY_TUR={
+  acil:{ad:"Aynı Anda Aç",kisa:"İkiniz de yazınca cevaplar birlikte açılır",bolum:"tan",genis:true,etiket:"POPÜLER",
+    renk:["#FF7AB6","#E0307E","#9E1A55"],ikon:'<rect x="10" y="20" width="28" height="22" rx="4"/><path d="M16 20v-6a8 8 0 0 1 15-4M24 29v5"/>'},
+  bumu:{ad:"Bu mu Şu mu",kisa:"10 soru · kaçı aynı?",bolum:"tan",renk:["#B48CFF","#7A4DF0","#4F2BB0"],ikon:'<path d="M10 14h12v20H10zM26 14h12v20H26zM24 8v32"/>'},
+  xox:{ad:"XOX",kisa:"1 dk · hızlı",bolum:"kap",renk:["#FF8F75","#FF5A3C","#B8381F"],ikon:'<path d="M10 10l14 14M24 10L10 24"/><circle cx="37" cy="37" r="8"/>'},
+  yalan:{ad:"2 Doğru 1 Yalan",kisa:"yalanı yakala",bolum:"gul",renk:["#5CC6FF","#2A8BF2","#1A5FB0"],ikon:'<rect x="6" y="10" width="16" height="24" rx="3" transform="rotate(-12 14 22)"/><rect x="26" y="10" width="16" height="24" rx="3" transform="rotate(12 34 22)"/>'}
+};
+const OY_KOL='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h10a4 4 0 0 1 4 4l.6 5a2.5 2.5 0 0 1-4.4 1.8L15.5 16h-7l-1.7 1.8A2.5 2.5 0 0 1 2.4 16L3 11a4 4 0 0 1 4-4z"/><path d="M8 10v3M6.5 11.5h3"/><circle cx="16" cy="10.5" r=".7" fill="currentColor"/><circle cx="17.5" cy="12.5" r=".7" fill="currentColor"/></svg>';
+const OY_X='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+const OY_GERI='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>';
+const OY_TIK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>';
+const oyIkon=(k,b)=>`<svg viewBox="0 0 48 48" width="${b||34}" height="${b||34}" fill="none" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${OY_TUR[k].ikon}</svg>`;
+const oyAd=uid=>uid===R.uid?"Sen":((U[uid]||{}).n||"Karşı taraf");
+const oyBen=()=>R.uid;
+function oyFont(){if(SOY.font)return;SOY.font=true;const l=document.createElement("link");l.rel="stylesheet";l.href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&display=swap";document.head.appendChild(l)}
+function oyCanli(){return SOY.liste.find(o=>o.du==="davet"||o.du==="aktif")}
+function oyBul(id){return SOY.liste.find(o=>o.id===id)}
+function oyKarisi(o){return o.by===R.uid?o.to:o.by}
+// Biten oyunlarda bu ikilinin aynı oyundaki skoru (sohbetteki son 40 oyun)
+function oySkor(k){const s={};SOY.liste.filter(o=>o.k===k&&o.du==="bitti"&&o.kaz&&o.kaz!=="b").forEach(o=>{s[o.kaz]=(s[o.kaz]||0)+1});return s}
+function oyKaristir(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function oyHata(e){const c=e&&e.code||"";if(c==="permission-denied")return "Olmadı. Sıra sende olmayabilir ya da oyun bitmiş olabilir.";if(c==="not-found")return "Bu oyun artık yok.";if(c==="aborted")return "Aynı anda hamle yapıldı, tekrar dene.";return "Şu an olmadı, tekrar dene."}
+
+/* ---------- Soru havuzları ---------- */
+const BUMU_SORU=[["Deniz","Dağ"],["Gece","Sabah"],["Çay","Kahve"],["Kedi","Köpek"],["Film","Dizi"],["Yaz","Kış"],["Ev partisi","Kalabalık mekan"],["Mesaj","Sesli arama"],["Plan","Akışına bırak"],["Tatlı","Tuzlu"],
+  ["Kitap","Podcast"],["Şehir","Kasaba"],["Erken yatmak","Sabaha kadar uyanık"],["Rap","Pop"],["Romantik komedi","Korku filmi"],["Pizza","Lahmacun"],["Sinema","Evde film"],["Uçak","Araba yolculuğu"],["Kalabalık arkadaş grubu","Bir iki yakın dost"],["Söylemek","Hissettirmek"],
+  ["Sürpriz","Bilerek beklemek"],["Kıskanç","Rahat"],["İlk adımı atan","Bekleyen"],["Kavgada susan","Konuşup çözen"],["Eski sevgiliyle arkadaşlık","Tamamen silmek"],["Uzun mesaj","Kısa cevap"],["Fotoğraf çeken","Çekilen"],["Yemek yapan","Bulaşık yıkayan"],["Spontane gezi","Planlı tatil"],["Kahvaltı","Akşam yemeği"],
+  ["Kar","Yağmur"],["Futbol","Basketbol"],["Instagram","TikTok"],["Doğum günü sürprizi","Sade kutlama"],["Kalp","Akıl"],["Geçmiş","Gelecek"],["Gülmek","Ağlamak (film sonunda)"],["Sessiz sakin","Hareketli"],["Sarılmak","El ele tutuşmak"],["İlk görüşte aşk","Zamanla gelen aşk"]];
+const ACIL_SORU=[["En son ne zaman ağladın?",0],["Kimseye söylemediğin bir hayalin ne?",0],["Seni en çok ne güldürür?",0],["Çocukken ne olmak isterdin?",0],["Hayatında en çok pişman olduğun küçük şey ne?",0],
+  ["Biri seni nasıl mutlu eder?",0],["En son kime kızdın, neden?",0],["Gece uyumadan önce aklından ne geçer?",0],["Kendinde değiştirmek istediğin bir şey?",0],["En sevdiğin anın hangisi?",0],
+  ["Seni en çok ne korkutur?",0],["İlk izlenimde insanlarda neye bakarsın?",0],["Bir günlüğüne başka biri olsan kim olurdun?",0],["Hiç kimseye söylemediğin bir sırrın var mı? Bir ipucu ver.",1],["Bir ilişkide asla affetmeyeceğin şey ne?",1],
+  ["En son kimi özledin?",1],["Hayatında kalbini en çok kıran şey neydi?",1],["Bana ilk mesajı attığında (ya da aldığında) ne düşündün?",1],["Aşık olduğunu nasıl anlarsın?",1],["En utandığın an hangisi?",1],
+  ["Şu an hayatında eksik olan ne?",1],["Kendini en yalnız hissettiğin an?",1],["Kıskandığın biri var mı?",1],["Kimsenin bilmediği bir yeteneğin?",0],["Bir mesajı yazıp silip göndermediğin oldu mu? Kime?",1]];
+
+/* ---------- Oyunların kuralları ---------- */
+const XOX_HAT=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+function xoxKazanan(b){for(const h of XOX_HAT){if(b[h[0]]!=="_"&&b[h[0]]===b[h[1]]&&b[h[0]]===b[h[2]])return {t:b[h[0]],h}}return null}
+const OY_KURAL={
+  xox:{bas:(by)=>({st:{b:"_________",x:by},sira:by}),
+    hamle(o,i){const me=oyBen();if(o.du!=="aktif"||o.sira!==me)return null;const b=o.st.b||"_________";if(b[i]!=="_")return null;
+      const t=o.st.x===me?"X":"O",nb=b.slice(0,i)+t+b.slice(i+1),w=xoxKazanan(nb),st={...o.st,b:nb};
+      if(w)return {st,du:"bitti",kaz:me,sira:""};if(!nb.includes("_"))return {st,du:"bitti",kaz:"b",sira:""};
+      return {st,sira:oyKarisi(o)}}},
+  bumu:{bas:()=>({st:{q:oyKaristir(BUMU_SORU.map((x,i)=>i)).slice(0,10),c:{}},sira:""}),
+    hamle(o,secim){const me=oyBen();if(o.du!=="aktif")return null;const c={...(o.st.c||{})},q=o.st.q||[],benim=c[me]||"";
+      if(benim.length>=q.length||!/^[ab]$/.test(secim))return null;c[me]=benim+secim;const st={...o.st,c};
+      const ot=c[oyKarisi(o)]||"";if(c[me].length>=q.length&&ot.length>=q.length)return {st,du:"bitti",kaz:"b"};return {st}}},
+  acil:{bas:()=>{const n=ACIL_SORU.map((x,i)=>i).filter(i=>!ACIL_SORU[i][1]),q=oyKaristir(n).slice(0,5);return {st:{q,i:0,c:{}},sira:""}},
+    cevap(o,t){const me=oyBen();if(o.du!=="aktif")return null;const i=o.st.i||0,c={...(o.st.c||{})},ben=(c[me]||[]).slice();if(ben[i]!=null)return null;
+      ben[i]=t;c[me]=ben;const st={...o.st,c},ot=(c[oyKarisi(o)]||[]);
+      if(ot[i]!=null&&i>=(o.st.q||[]).length-1)return {st,du:"bitti",kaz:"b"};return {st}},
+    sonraki(o){if(o.du!=="aktif")return null;const i=o.st.i||0,c=o.st.c||{};if(!o.st.q||i>=o.st.q.length-1)return null;
+      if(!Object.keys(c).length||[o.by,o.to].some(u=>!c[u]||c[u][i]==null))return null;return {st:{...o.st,i:i+1}}},
+    degistir(o,cesur){if(o.du!=="aktif")return null;const i=o.st.i||0,c=o.st.c||{};if([o.by,o.to].some(u=>c[u]&&c[u][i]!=null))return null;
+      const q=(o.st.q||[]).slice(),kul=new Set(q),aday=ACIL_SORU.map((x,j)=>j).filter(j=>!kul.has(j)&&(cesur?ACIL_SORU[j][1]:!ACIL_SORU[j][1]));
+      const havuz=aday.length?aday:ACIL_SORU.map((x,j)=>j).filter(j=>!kul.has(j));if(!havuz.length)return null;
+      q[i]=havuz[Math.floor(Math.random()*havuz.length)];return {st:{...o.st,q}}}},
+  yalan:{bas:()=>({st:{y:{},t:{}},sira:""}),
+    yaz(o,s,l){const me=oyBen();if(o.du!=="aktif")return null;const y={...(o.st.y||{})};if(y[me])return null;y[me]={s,l};return {st:{...o.st,y}}},
+    tahmin(o,i){const me=oyBen(),ot=oyKarisi(o);if(o.du!=="aktif")return null;const y=o.st.y||{},t={...(o.st.t||{})};if(!y[me]||!y[ot]||t[me]!=null)return null;
+      t[me]=i;const st={...o.st,t};if(t[ot]==null)return {st};
+      const dogru=u=>t[u]===y[u===o.by?o.to:o.by].l,a=dogru(o.by),b=dogru(o.to);
+      return {st,du:"bitti",kaz:a===b?"b":(a?o.by:o.to)}}}
+};
+// Sonuç kartı ve sohbet listesi için kısa metin (yazan kişinin değil, herkesin okuyacağı biçimde)
+function oySonucMetni(o){const T=OY_TUR[o.k];
+  if(o.k==="bumu"){const u=bumuUyum(o);return `🎮 ${T.ad} bitti · %${u.yuzde} uyum`}
+  if(o.k==="acil")return `🎮 ${T.ad} bitti · ${(o.st.q||[]).length} soru açıldı`;
+  if(o.kaz==="b")return `🎮 ${T.ad} bitti · berabere`;
+  return `🎮 ${T.ad} bitti · ${(U[o.kaz]||{}).n||"biri"} kazandı`}
+function bumuUyum(o){const c=o.st.c||{},a=c[o.by]||"",b=c[o.to]||"",n=Math.min(a.length,b.length);let ay=0;for(let i=0;i<n;i++)if(a[i]===b[i])ay++;
+  const top=(o.st.q||[]).length||10;return {ayni:ay,top,yuzde:Math.round(ay/top*100)}}
+
+/* ---------- Hamle yazma ---------- */
+async function oyYaz(o,fn){
+  if(SOY.mesgul)return null;SOY.mesgul=true;
+  try{const y=await KDB.oyunYaz(SOY.cid,o.id,fn);
+    if(y&&y.du==="bitti"){const son={...o,...y,st:y.st||o.st};KDB.oyunSonucKarti(SOY.cid,o.id,o.k,oySonucMetni(son)).catch(()=>{});track("oyun_bitti_"+o.k)}
+    return y}
+  catch(e){toast(oyHata(e));return null}
+  finally{SOY.mesgul=false}
+}
+
+/* ---------- Davet ---------- */
+async function oyDavetEt(c,k){
+  if(!REMOTE){toast("Oyunlar canlı sürümde açık");return}
+  if(c.status!=="open"){toast("Önce isteğin kabul edilmeli");return}
+  if(!SOY.hazir){toast("Oyunlar yükleniyor, bir saniye");return}
+  const canli=oyCanli();
+  if(canli){closeSheet();toast(canli.du==="davet"?"Bekleyen bir oyun daveti var":"Süren bir oyununuz var");oyEkranAc(canli.id);return}
+  const T=OY_TUR[k],b=OY_KURAL[k].bas(R.uid,c.u);
+  closeSheet();
+  try{await KDB.oyunDavet(c.id,k,c.u,b.st,b.sira,`🎮 ${T.ad} oynamaya çağırdı`);track("oyun_davet_"+k);
+    try{localStorage.setItem("kulis_oyun_gordu","1")}catch(e){}const ob=$("#oyB");if(ob)ob.classList.remove("yeni")}
+  catch(e){if(e&&e.code==="permission-denied"&&!state.premium&&(c.srvN||0)>=FREE_LIMIT){showPremium("sohbet");return}toast(writeErr(e,"mesaj"))}
+}
+function oyMenu(c){
+  if(!REMOTE){toast("Oyunlar canlı sürümde açık");return}
+  if(c.status!=="open"){toast("Önce isteğin kabul edilmeli");return}
+  oyFont();track("oyun_menu");
+  const kart=k=>{const T=OY_TUR[k];return `<button type="button" class="oy-tile${T.genis?" genis":""}" data-oyk="${k}" style="--a:${T.renk[0]};--b:${T.renk[1]};--c:${T.renk[2]}">
+      ${T.etiket?`<span class="oy-etk">${T.etiket}</span>`:""}<span class="oy-tile-ic">${oyIkon(k)}</span>
+      <span class="oy-tile-alt"><b>${T.ad}</b><small>${T.kisa}</small></span></button>`};
+  openSheet(`<div class="oy-menu"><div class="oy-menu-bas"><h2>Oyun zamanı!</h2><p>Seç, davet gitsin. ${esc((U[c.u]||{}).n||"")} kabul ederse anında başlarsınız.</p></div>
+    ${OY_BOLUM.map(([b,ad,alt])=>{const ks=Object.keys(OY_TUR).filter(k=>OY_TUR[k].bolum===b);return ks.length?`<div class="oy-bolum"><h3>${ad}</h3><span>${alt}</span></div><div class="oy-grid">${ks.map(kart).join("")}</div>`:""}).join("")}
+    <p class="oy-menu-not">Oynarken sohbet kapanmaz, mesajlaşmaya devam edersiniz.</p></div>`);
+  $("#sheet").classList.add("oy-sheet");
+  document.querySelectorAll("#sheet [data-oyk]").forEach(b=>b.onclick=()=>oyDavetEt(c,b.dataset.oyk));
+}
+// sheet kapanınca oyun sınıfı kalksın (başka pencereler normal görünsün)
+{const csOy=closeSheet;closeSheet=function(){const s=$("#sheet");if(s)s.classList.remove("oy-sheet");return csOy.apply(this,arguments)}}
+{const osOy=openSheet;openSheet=function(){const s=$("#sheet");if(s)s.classList.remove("oy-sheet");return osOy.apply(this,arguments)}}
+
+/* ---------- Yazma kutusundaki oyun kolu ---------- */
+function oyDugme(){
+  const c=state.chats[openIdx];if(!c||c.status!=="open"||!REMOTE)return;
+  const t=$("#mIn");if(!t||$("#oyB"))return;
+  const b=document.createElement("button");b.className="tb oy-tb";b.id="oyB";b.type="button";b.innerHTML=OY_KOL;b.setAttribute("aria-label","Oyun oyna");
+  let gordu=false;try{gordu=localStorage.getItem("kulis_oyun_gordu")==="1"}catch(e){}
+  if(!gordu)b.classList.add("yeni");
+  const gif=$("#gifB");(gif||t).before(b);
+  b.onclick=()=>{try{localStorage.setItem("kulis_oyun_gordu","1")}catch(e){}b.classList.remove("yeni");oyMenu(c)};
+}
+
+/* ---------- Sohbetteki kartlar ---------- */
+function oyKartHTML(m){
+  const o=oyBul(m.oy.id),k=OY_TUR[m.oy.k]?m.oy.k:null;
+  if(!k)return "";
+  const T=OY_TUR[k],sty=`--a:${T.renk[0]};--b:${T.renk[1]};--c:${T.renk[2]}`,saat=m.ts?new Date(m.ts).toLocaleTimeString("tr-TR",{hour:"2-digit",minute:"2-digit"}):"";
+  if(m.oy.tip==="sonuc"){
+    if(!o)return `<div class="oy-sonuc"><div class="oy-sonuc-ust"><span class="oy-mini" style="${sty}">${oyIkon(k,16)}</span><b>${esc(m.t||T.ad)}</b></div></div>`;
+    return oySonucKartHTML(o,sty);
+  }
+  // davet kartı
+  const ben=m.me,du=o?o.du:"yukleniyor";
+  let alt="",butonlar="";
+  if(!o)alt=SOY.hazir?"Bu oyun artık yok":"Yükleniyor…";
+  else if(du==="davet"&&ben){alt="Cevap bekleniyor…";butonlar=`<div class="oy-kb"><button type="button" class="oy-k2" data-oy-geri="${o.id}">Geri çek</button></div>`}
+  else if(du==="davet"){alt=`${esc(oyAd(o.by))} seni çağırıyor`;butonlar=`<div class="oy-kb"><button type="button" class="oy-k1" data-oy-kabul="${o.id}">Kabul et</button><button type="button" class="oy-k2" data-oy-red="${o.id}">Sonra</button></div>`}
+  else if(du==="aktif"){alt="Oyun sürüyor";butonlar=`<div class="oy-kb"><button type="button" class="oy-k1" data-oy-ac="${o.id}">Oyuna dön</button></div>`}
+  else if(du==="bitti"){alt="Oyun bitti";butonlar=`<div class="oy-kb"><button type="button" class="oy-k2" data-oy-ac="${o.id}">Sonucu gör</button></div>`}
+  else if(du==="red")alt=ben?`${esc(oyAd(o.to))} sonraya bıraktı`:"Sonraya bıraktın";
+  else if(du==="iptal")alt="Oyun iptal edildi";
+  return `<div class="oy-davet${ben?" ben":""}${du==="red"||du==="iptal"?" sonuk":""}" style="${sty}">
+    <div class="oy-davet-ust"><span class="oy-davet-ic">${oyIkon(k,26)}</span><span><b>${T.ad}${ben?" daveti":"?"}</b><small>${alt}</small></span></div>
+    ${butonlar}${saat?`<span class="oy-saat">${saat}</span>`:""}</div>`;
+}
+function oySonucKartHTML(o,sty){
+  const T=OY_TUR[o.k],me=R.uid,ot=oyKarisi(o);
+  let rozet="",orta="";
+  if(o.k==="bumu"){const u=bumuUyum(o);rozet=`%${u.yuzde} UYUM`;orta=`<div class="oy-sonuc-skor">${u.ayni}<small>/ ${u.top} aynı</small></div>`}
+  else if(o.k==="acil"){rozet="CEVAPLAR AÇIK";orta=`<div class="oy-sonuc-not">${(o.st.q||[]).length} soruyu birlikte cevapladınız</div>`}
+  else{rozet=o.kaz==="b"?"BERABERE":o.kaz===me?"KAZANDIN":"KAYBETTİN";const s=oySkor(o.k);
+    orta=`<div class="oy-sonuc-vs"><span class="oy-av ben">${esc(oyAd(me).charAt(0).toLocaleUpperCase("tr"))}</span><b>${s[me]||0} <i>–</i> ${s[ot]||0}</b><span class="oy-av">${esc(oyAd(ot).charAt(0).toLocaleUpperCase("tr"))}</span></div>`}
+  return `<div class="oy-sonuc" style="${sty}"><div class="oy-sonuc-ust"><span class="oy-mini">${oyIkon(o.k,16)}</span><b>${T.ad} bitti</b><span class="oy-rozet${o.kaz===me?" alt":""}">${rozet}</span></div>
+    ${orta}<div class="oy-kb"><button type="button" class="oy-k1 yesil" data-oy-rovans="${o.k}">Rövanş!</button><button type="button" class="oy-k2" data-oy-ac="${o.id}">Detay</button></div></div>`;
+}
+{const mhOy=msgHTML;msgHTML=function(m,lk){
+  if(!m||!m.oy||m.mod||m.sil||lk)return mhOy(m,lk);
+  const h=oyKartHTML(m);if(!h)return mhOy(m,lk);
+  return `<div class="m oy-m ${m.me?"me":"them"}"${m.id?` data-mid="${esc(m.id)}"`:""}>${h}</div>`}}
+// Boş sohbet: "Bir oyunla başla" kartı
+function oyBosKart(c){
+  if(!REMOTE||c.status!=="open"||c.msgs.length||!SOY.hazir||SOY.liste.length)return "";
+  const k3=["acil","bumu","xox"];
+  return `<div class="oy-bos"><p class="oy-bos-ust">Ne yazacağını bilemedin mi?</p><h3>Bir oyunla başla!</h3>
+    <div class="oy-bos-l">${k3.map(k=>{const T=OY_TUR[k];return `<button type="button" class="oy-bos-b" data-oyk="${k}" style="--a:${T.renk[0]};--b:${T.renk[1]};--c:${T.renk[2]}">${oyIkon(k,26)}<span>${T.ad}</span></button>`}).join("")}</div>
+    <button type="button" class="oy-bos-tum" id="oyBosTum">Tüm oyunlar ›</button></div>`;
+}
+function oySohbetBagla(){
+  const c=state.chats[openIdx];if(!c||!REMOTE)return;
+  const kutu=$("#chatIn");if(!kutu)return;
+  const m=$("#msgs");
+  if(m&&!m.querySelector(".oy-bos")){const h=oyBosKart(c);if(h){oyFont();const y=m.querySelector(".typing");y?y.insertAdjacentHTML("beforebegin",h):m.insertAdjacentHTML("beforeend",h)}}
+  if(m&&m.querySelector(".oy-m,.oy-bos"))oyFont();
+  kutu.querySelectorAll("[data-oyk]").forEach(b=>b.onclick=()=>oyDavetEt(c,b.dataset.oyk));
+  const tum=$("#oyBosTum");if(tum)tum.onclick=()=>oyMenu(c);
+  kutu.querySelectorAll("[data-oy-kabul]").forEach(b=>b.onclick=async e=>{e.stopPropagation();b.disabled=true;const o=oyBul(b.dataset.oyKabul);if(!o)return;
+    const y=await oyYaz(o,x=>x.du==="davet"&&x.to===R.uid?{du:"aktif"}:null);if(y){track("oyun_kabul_"+o.k);oyEkranAc(o.id)}else b.disabled=false});
+  kutu.querySelectorAll("[data-oy-red]").forEach(b=>b.onclick=async e=>{e.stopPropagation();b.disabled=true;const o=oyBul(b.dataset.oyRed);if(!o)return;
+    await oyYaz(o,x=>x.du==="davet"&&x.to===R.uid?{du:"red"}:null)});
+  kutu.querySelectorAll("[data-oy-geri]").forEach(b=>b.onclick=async e=>{e.stopPropagation();b.disabled=true;const o=oyBul(b.dataset.oyGeri);if(!o)return;
+    await oyYaz(o,x=>x.du==="davet"&&x.by===R.uid?{du:"iptal"}:null)});
+  kutu.querySelectorAll("[data-oy-ac]").forEach(b=>b.onclick=e=>{e.stopPropagation();oyEkranAc(b.dataset.oyAc)});
+  kutu.querySelectorAll("[data-oy-rovans]").forEach(b=>b.onclick=e=>{e.stopPropagation();oyDavetEt(c,b.dataset.oyRovans)});
+}
+{const dcOy=drawChat;drawChat=function(){const r=dcOy.apply(this,arguments);try{oyDugme();oySohbetBagla()}catch(e){console.warn("oyun",e)}return r}}
+
+/* ---------- Oyunları dinle (açık sohbet) ---------- */
+{const ocOy=openChat;openChat=function(i){const c=state.chats[i];
+  if(REMOTE&&c&&c.id&&KDB.listenOyunlar&&SOY.cid!==c.id){SOY.cid=c.id;SOY.liste=[];SOY.hazir=false;
+    KDB.listenOyunlar(c.id,l=>{if(SOY.cid!==c.id)return;if(l===null){SOY.hazir=true;return}SOY.liste=l;SOY.hazir=true;
+      if(state.chats[openIdx]&&state.chats[openIdx].id===c.id){try{drawChat()}catch(e){}}
+      if(SOY.acik){const o=oyBul(SOY.acik);if(o)oyEkranCiz(o);else oyEkranKapat()}})}
+  return ocOy.apply(this,arguments)}}
+{const ccOy=closeChat;closeChat=function(){if(SOY.cid){try{KDB.stopOyunlar()}catch(e){}SOY.cid=null;SOY.liste=[];SOY.hazir=false}oyEkranKapat();return ccOy.apply(this,arguments)}}
+
+/* ---------- Oyun ekranı ---------- */
+function oyEkranAc(id){
+  const o=oyBul(id);if(!o)return;oyFont();
+  SOY.acik=id;let e=$("#oyEkran");
+  if(!e){e=document.createElement("div");e.id="oyEkran";e.className="oy-ekran";e.setAttribute("role","dialog");e.setAttribute("aria-modal","true");document.body.appendChild(e)}
+  e.classList.add("acik");document.documentElement.classList.add("oyun-acik");
+  oyEkranCiz(o);track("oyun_ac_"+o.k);
+}
+function oyEkranKapat(){SOY.acik=null;const e=$("#oyEkran");if(e){e.classList.remove("acik");e.innerHTML=""}document.documentElement.classList.remove("oyun-acik")}
+function oyEkranCiz(o){
+  const e=$("#oyEkran");if(!e||!SOY.acik)return;
+  const T=OY_TUR[o.k],c=state.chats[openIdx];if(!c){oyEkranKapat();return}
+  // yazı kutusu dolu ve odaktaysa yeniden çizerken kaybolmasın
+  const ai=$("#oyMsg"),yazi=ai?ai.value:"",odak=document.activeElement&&document.activeElement.id;
+  const govde=OY_EKRAN[o.k](o,c);
+  const sag=o.du==="aktif"?`<button type="button" class="oy-ust-b" id="oyCik">Oyundan çık</button>`:o.du==="davet"&&o.by===R.uid?`<button type="button" class="oy-ust-b" id="oyGeriCek">Geri çek</button>`:"<span class=\"oy-ust-bos\"></span>";
+  const son=[...c.msgs].reverse().find(m=>!m.me&&!m.oy&&!m.sil&&!m.mod&&m.t);
+  e.innerHTML=`<div class="oy-e oy-e-${o.k}">
+    <div class="oy-ust"><button type="button" class="oy-ust-g" id="oyKapat" aria-label="Sohbete dön">${OY_GERI}</button><h2>${T.ad}</h2>${sag}</div>
+    <div class="oy-govde">${govde}</div>
+    ${son?`<div class="oy-son"><span class="oy-av">${esc(oyAd(c.u).charAt(0).toLocaleUpperCase("tr"))}</span><span>${esc(String(son.t).slice(0,140))}</span></div>`:""}
+    <div class="oy-yaz"><label for="oyMsg" class="sr">Mesaj</label><input id="oyMsg" maxlength="500" placeholder="Laf at…" autocomplete="off" enterkeyhint="send"><button type="button" id="oyMsgGo" aria-label="Gönder"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div>
+  </div>`;
+  const mi=$("#oyMsg");if(yazi){mi.value=yazi}if(odak==="oyMsg")mi.focus({preventScroll:true});
+  $("#oyKapat").onclick=oyEkranKapat;
+  const cik=$("#oyCik");if(cik)cik.onclick=async()=>{if(!confirm("Oyundan çıkmak istiyor musun? Oyun iptal olur."))return;await oyYaz(o,x=>x.du==="aktif"?{du:"iptal",sira:""}:null)};
+  const gc=$("#oyGeriCek");if(gc)gc.onclick=()=>oyYaz(o,x=>x.du==="davet"&&x.by===R.uid?{du:"iptal"}:null);
+  const gonder=()=>{const v=mi.value.trim();if(!v)return;const mc=modCheck(v,"mesaj");if(mc){toast(mc);return}const bad=contactBlock(v);if(bad){toast(`${bad} paylaşılamaz`);return}
+    mi.value="";KDB.sendMsg(c.id,v).catch(er=>{mi.value=v;toast(writeErr(er,"mesaj"))})};
+  $("#oyMsgGo").onclick=gonder;mi.onkeydown=ev=>{if(ev.key==="Enter"){ev.preventDefault();gonder()}};
+  (OY_BAGLA[o.k]||(()=>{}))(o,c);
+}
+// üst bilgi: iki oyuncu, skor/durum
+function oyOyuncular(o,orta){const me=R.uid,ot=oyKarisi(o),sira=o.du==="aktif"?o.sira:"";
+  return `<div class="oy-vs"><div class="oy-oyuncu${sira===me?" sirada":""}"><span class="oy-av ben">${esc(oyAd(me).charAt(0).toLocaleUpperCase("tr"))}</span><b>Sen</b></div>
+    <div class="oy-vs-orta">${orta||'<span class="oy-vs-r">VS</span>'}</div>
+    <div class="oy-oyuncu sag${sira===ot?" sirada":""}"><b>${esc(oyAd(ot))}</b><span class="oy-av">${esc(oyAd(ot).charAt(0).toLocaleUpperCase("tr"))}</span></div></div>`}
+function oyDurumHap(t,tur){return `<div class="oy-hap ${tur||""}">${t}</div>`}
+function oyDavetGovde(o){const ben=o.by===R.uid;
+  if(o.du==="davet")return `<div class="oy-bekle">${ben?`<p>${esc(oyAd(o.to))} davetini henüz kabul etmedi.</p><p class="oy-kucuk">Kabul edince oyun burada başlar.</p>`:`<p>${esc(oyAd(o.by))} seni oynamaya çağırıyor.</p><button type="button" class="oy-b3" id="oyKabulE">Kabul et</button>`}</div>`;
+  if(o.du==="red")return `<div class="oy-bekle"><p>Davet sonraya bırakıldı.</p></div>`;
+  if(o.du==="iptal")return `<div class="oy-bekle"><p>Bu oyun iptal edildi.</p></div>`;
+  return ""}
+function oyDavetBagla(o){const k=$("#oyKabulE");if(k)k.onclick=async()=>{k.disabled=true;const y=await oyYaz(o,x=>x.du==="davet"&&x.to===R.uid?{du:"aktif"}:null);if(!y)k.disabled=false}}
+function oyRovansHTML(o){return o.du==="bitti"?`<div class="oy-alt-b"><button type="button" class="oy-b3 yesil" id="oyRovans">Rövanş!</button></div>`:""}
+function oyRovansBagla(o,c){const r=$("#oyRovans");if(r)r.onclick=()=>{oyEkranKapat();oyDavetEt(c,o.k)}}
+
+const OY_EKRAN={
+  xox(o){const me=R.uid,s=oySkor("xox"),ot=oyKarisi(o),b=(o.st.b||"_________"),w=o.du==="bitti"?xoxKazanan(b):null;
+    const ust=oyOyuncular(o,`<b class="oy-skor">${s[me]||0} – ${s[ot]||0}</b>`);
+    if(o.du==="davet"||o.du==="red"||o.du==="iptal")return ust+oyDavetGovde(o);
+    const isaret=u=>o.st.x===u?"X":"O";
+    const tas=t=>t==="X"?`<svg class="oy-tas x" viewBox="0 0 62 64" aria-hidden="true"><path d="M13 15l36 36M49 15L13 51" stroke="#B8381F" stroke-width="16" stroke-linecap="round" fill="none"/><path d="M13 10l36 36M49 10L13 46" stroke="#FF6B4A" stroke-width="16" stroke-linecap="round" fill="none"/></svg>`
+      :t==="O"?`<svg class="oy-tas o" viewBox="0 0 62 64" aria-hidden="true"><circle cx="31" cy="35" r="20" fill="none" stroke="#1A5FB0" stroke-width="14"/><circle cx="31" cy="30" r="20" fill="none" stroke="#3DB2FF" stroke-width="14"/></svg>`:"";
+    const tahta=[...b].map((t,i)=>`<button type="button" class="oy-kare${w&&w.h.includes(i)?" kazan":""}" data-xox="${i}" aria-label="Kare ${i+1}${t==="_"?", boş":": "+t}"${t!=="_"||o.du!=="aktif"||o.sira!==me?" disabled":""}>${tas(t)}</button>`).join("");
+    let hap;
+    if(o.du==="bitti")hap=o.kaz==="b"?oyDurumHap("Berabere!","beyaz"):o.kaz===me?oyDurumHap("Kazandın!","sari"):oyDurumHap(`${esc(oyAd(ot))} kazandı`,"mavi");
+    else if(o.du==="aktif")hap=o.sira===me?oyDurumHap(`Sıra sende! <small>(${isaret(me)})</small>`,"turuncu"):oyDurumHap(`${esc(oyAd(ot))} düşünüyor…`,"soluk");
+    return ust+`<div class="oy-xox-tepsi"><div class="oy-xox">${tahta}</div></div>`+hap+oyRovansHTML(o)},
+  bumu(o){const me=R.uid,ot=oyKarisi(o),q=o.st.q||[],c=o.st.c||{},a=c[me]||"",b=c[ot]||"";
+    if(o.du==="davet"||o.du==="red"||o.du==="iptal")return oyOyuncular(o)+oyDavetGovde(o);
+    if(o.du==="bitti"||a.length>=q.length){
+      const u=bumuUyum(o),bitti=o.du==="bitti";
+      const satir=q.map((qi,i)=>{const P=BUMU_SORU[qi]||["?","?"],x=a[i],y=b[i];if(x==null)return "";const gor=y!=null;
+        return `<li class="${gor?(x===y?"ayni":"farkli"):""}"><span>${esc(P[0])} / ${esc(P[1])}</span><b>${esc(P[x==="a"?0:1])}</b>${gor?`<i>${x===y?OY_TIK:esc(P[y==="a"?0:1])}</i>`:`<i class="bek">…</i>`}</li>`}).join("");
+      return `<div class="oy-bumu-son">${bitti?`<div class="oy-buyuk">%${u.yuzde}</div><p>${u.ayni}/${u.top} soruda aynı şeyi seçtiniz</p>`:`<div class="oy-bekle"><p>Sen bitirdin. ${esc(oyAd(ot))} ${b.length}/${q.length}'de.</p><p class="oy-kucuk">O da bitirince uyumunuz çıkar.</p></div>`}
+        <ul class="oy-liste">${satir}</ul></div>`+oyRovansHTML(o)}
+    const i=a.length,P=BUMU_SORU[q[i]]||["?","?"],otDurum=b.length>i?`${esc(oyAd(ot))} bu soruyu cevapladı`:`${esc(oyAd(ot))} ${b.length}/${q.length}'de`;
+    const onceki=i>0&&b.length>=i?(a[i-1]===b[i-1]?`<div class="oy-onceki ayni">${OY_TIK} Önceki soruda aynısını seçtiniz</div>`:`<div class="oy-onceki">Önceki soruda farklı seçtiniz</div>`):"";
+    return `<div class="oy-bumu"><div class="oy-ilerle">SORU ${i+1} / ${q.length}</div><h3 class="oy-baslik">Hangisi sensin?</h3>
+      <div class="oy-ikili"><button type="button" class="oy-secim a" data-bumu="a">${esc(P[0])}</button><span class="oy-vs-r">VS</span><button type="button" class="oy-secim b" data-bumu="b">${esc(P[1])}</button></div>
+      ${onceki}<div class="oy-kucuk oy-ortala">${otDurum}</div></div>`},
+  acil(o){const me=R.uid,ot=oyKarisi(o),q=o.st.q||[],i=o.st.i||0,c=o.st.c||{},a=(c[me]||[])[i],b=(c[ot]||[])[i],soru=(ACIL_SORU[q[i]]||["?"])[0],cesur=(ACIL_SORU[q[i]]||[])[1];
+    if(o.du==="davet"||o.du==="red"||o.du==="iptal")return oyOyuncular(o)+oyDavetGovde(o);
+    const nokta=q.map((x,j)=>`<span class="${j<i||(j===i&&a!=null&&b!=null)?"dolu":j===i?"simdi":""}"></span>`).join("");
+    if(o.du==="bitti"){
+      const l=q.map((qi,j)=>`<li><b>${esc((ACIL_SORU[qi]||["?"])[0])}</b><div class="oy-cevap ben"><small>Sen</small>${esc((c[me]||[])[j]||"—")}</div><div class="oy-cevap"><small>${esc(oyAd(ot))}</small>${esc((c[ot]||[])[j]||"—")}</div></li>`).join("");
+      return `<div class="oy-acil-son"><div class="oy-buyuk kucuk">Hepsi açıldı</div><ul class="oy-acil-l">${l}</ul></div>`+oyRovansHTML(o)}
+    const ikisi=a!=null&&b!=null;
+    return `<div class="oy-acil"><div class="oy-nokta" role="img" aria-label="Soru ${i+1} / ${q.length}">${nokta}</div>
+      <div class="oy-soru-kart"><span class="oy-soru-etk">${cesur?"CESUR SORU":"SORU "+(i+1)}</span><div class="oy-soru">${esc(soru)}</div><small>İkiniz de yazınca cevaplar aynı anda açılır</small></div>
+      <div class="oy-cevap ben"><small>Senin cevabın${a!=null?" · gönderildi":""}</small>${a!=null?esc(a):`<textarea id="acilIn" maxlength="200" rows="2" placeholder="Cevabını yaz…"></textarea><button type="button" class="oy-b3 kucuk" id="acilGo">Gönder</button>`}</div>
+      <div class="oy-cevap${ikisi?"":" kilit"}"><small>${esc(oyAd(ot))}${b!=null?(ikisi?"":" · yazdı"):" · yazıyor…"}</small>${ikisi?esc(b):`<span class="oy-bulanik">${b!=null?"Cevabını yazdı, seninki gelince açılır":"Henüz yazmadı"}</span>`}</div>
+      ${ikisi?`<div class="oy-alt-b"><button type="button" class="oy-b3" id="acilSonra">Sonraki soru</button></div>`:a==null&&b==null?`<div class="oy-alt-b iki"><button type="button" class="oy-b2" id="acilBaska">Başka soru</button><button type="button" class="oy-b2 cesur" id="acilCesur">Daha cesur soru</button></div>`:""}</div>`},
+  yalan(o){const me=R.uid,ot=oyKarisi(o),y=o.st.y||{},t=o.st.t||{};
+    if(o.du==="davet"||o.du==="red"||o.du==="iptal")return oyOyuncular(o)+oyDavetGovde(o);
+    if(!y[me]&&o.du==="aktif")return `<div class="oy-yalan"><h3 class="oy-baslik">Üç şey yaz</h3><p class="oy-kucuk oy-ortala">İkisi doğru, biri yalan olsun. Yalan olanı işaretle.</p>
+      ${[0,1,2].map(i=>`<div class="oy-yalan-g"><input id="yl${i}" maxlength="120" placeholder="${["Hiç denize girmedim","Bir konserde sahneye çıktım","Gece 3'ten önce uyumam"][i]}" autocomplete="off"><label class="oy-yalan-l"><input type="radio" name="ylL" value="${i}"><span>Yalan</span></label></div>`).join("")}
+      <div class="oy-alt-b"><button type="button" class="oy-b3" id="ylGo">Gönder</button></div></div>`;
+    if(!y[ot]&&o.du==="aktif")return `<div class="oy-bekle"><p>Seninkiler gitti.</p><p class="oy-kucuk">${esc(oyAd(ot))} kendi üç şeyini yazıyor…</p></div>`;
+    const S=y[ot]||{s:[]},bildi=t[me]!=null,acik=bildi||o.du==="bitti";
+    const kart=S.s.map((s,i)=>{const yalanMi=i===S.l,sec=t[me]===i;
+      return `<button type="button" class="oy-yalan-k${acik&&yalanMi?" yalan":""}${acik&&!yalanMi?" dogru":""}" data-yalan="${i}"${acik?" disabled":""}><span class="oy-harf">${"ABC"[i]}</span><span>${esc(s)}</span>${acik&&yalanMi?'<em class="oy-damga">YALAN!</em>':""}${acik&&sec&&!yalanMi?'<em class="oy-sec">senin seçimin</em>':""}</button>`}).join("");
+    let alt="";
+    if(bildi){const dogru=t[me]===S.l;alt=`<div class="oy-sonuc-kutu${dogru?" iyi":""}"><b>${dogru?"+10":"0"}</b><span>${dogru?"Yakaladın!":"Kaçtı!"} ${o.du==="bitti"?"":esc(oyAd(ot))+" de seninkileri tahmin ediyor…"}</span></div>`}
+    if(o.du==="bitti"){const M=y[me]||{s:[]},ob=t[ot]===M.l;alt+=`<div class="oy-sonuc-kutu${ob?"":" iyi"}"><b>${ob?"Bildi":"Bilemedi"}</b><span>${esc(oyAd(ot))} senin yalanını ${ob?"yakaladı":"yakalayamadı"}: “${esc(M.s[M.l]||"")}”</span></div>`+
+      oyDurumHap(o.kaz==="b"?"Berabere!":o.kaz===me?"Kazandın!":`${esc(oyAd(ot))} kazandı`,o.kaz===me?"sari":o.kaz==="b"?"beyaz":"mavi")}
+    return `<div class="oy-yalan"><div class="oy-ilerle">${esc(oyAd(ot)).toLocaleUpperCase("tr")} YAZDI</div><h3 class="oy-baslik">Hangisi yalan?</h3><div class="oy-yalan-liste">${kart}</div>${alt}</div>`+oyRovansHTML(o)}
+};
+const OY_BAGLA={
+  xox(o,c){oyDavetBagla(o);oyRovansBagla(o,c);document.querySelectorAll("#oyEkran [data-xox]").forEach(b=>b.onclick=()=>{const i=+b.dataset.xox;oyYaz(o,x=>OY_KURAL.xox.hamle(x,i))})},
+  bumu(o,c){oyDavetBagla(o);oyRovansBagla(o,c);document.querySelectorAll("#oyEkran [data-bumu]").forEach(b=>b.onclick=()=>{const s=b.dataset.bumu;document.querySelectorAll("#oyEkran [data-bumu]").forEach(x=>x.disabled=true);b.classList.add("secili");
+    oyYaz(o,x=>OY_KURAL.bumu.hamle(x,s)).then(y=>{if(!y)document.querySelectorAll("#oyEkran [data-bumu]").forEach(x=>x.disabled=false)})})},
+  acil(o,c){oyDavetBagla(o);oyRovansBagla(o,c);
+    const g=$("#acilGo");if(g)g.onclick=()=>{const t=$("#acilIn"),v=(t.value||"").trim();if(!v){t.focus();return}
+      const mc=modCheck(v,"mesaj");if(mc){toast(mc);return}const bad=contactBlock(v);if(bad){toast(`${bad} paylaşılamaz`);return}
+      g.disabled=true;oyYaz(o,x=>OY_KURAL.acil.cevap(x,v)).then(y=>{if(!y)g.disabled=false})};
+    const s=$("#acilSonra");if(s)s.onclick=()=>{s.disabled=true;oyYaz(o,x=>OY_KURAL.acil.sonraki(x)).then(y=>{if(!y)s.disabled=false})};
+    const ba=$("#acilBaska");if(ba)ba.onclick=()=>oyYaz(o,x=>OY_KURAL.acil.degistir(x,false));
+    const ce=$("#acilCesur");if(ce)ce.onclick=()=>oyYaz(o,x=>OY_KURAL.acil.degistir(x,true))},
+  yalan(o,c){oyDavetBagla(o);oyRovansBagla(o,c);
+    const g=$("#ylGo");if(g)g.onclick=()=>{const s=[0,1,2].map(i=>($("#yl"+i).value||"").trim()),l=document.querySelector("#oyEkran input[name=ylL]:checked");
+      if(s.some(x=>!x)){toast("Üçünü de yaz");return}if(!l){toast("Hangisinin yalan olduğunu işaretle");return}
+      for(const v of s){const mc=modCheck(v,"mesaj");if(mc){toast(mc);return}const bad=contactBlock(v);if(bad){toast(`${bad} paylaşılamaz`);return}}
+      g.disabled=true;oyYaz(o,x=>OY_KURAL.yalan.yaz(x,s,+l.value)).then(y=>{if(!y)g.disabled=false})};
+    document.querySelectorAll("#oyEkran [data-yalan]").forEach(b=>b.onclick=()=>{document.querySelectorAll("#oyEkran [data-yalan]").forEach(x=>x.disabled=true);oyYaz(o,x=>OY_KURAL.yalan.tahmin(x,+b.dataset.yalan))})}
+};
+// Bildirimden ya da başka yerden sohbet kapanınca/değişince oyun ekranı da kapanır; geri tuşu önce oyun ekranını kapatır
+window.addEventListener("popstate",()=>{if(SOY.acik)oyEkranKapat()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&SOY.acik)oyEkranKapat()});

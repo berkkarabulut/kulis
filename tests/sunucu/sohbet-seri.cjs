@@ -16,7 +16,8 @@ const ogle=(()=>{const t=gun(Date.now());return Date.parse(t+"T12:00:00+03:00")}
   const fn=async(ad,uid,data)=>{const h={"Content-Type":"application/json"};if(uid)h.Authorization="Bearer "+await tok(uid);const r=await fetch(`http://127.0.0.1:5001/${P}/europe-west1/${ad}`,{method:"POST",headers:h,body:JSON.stringify({data})});return r.json()};
   const cid=(x,y)=>x<y?x+"_"+y:y+"_"+x;
   const ac=async(x,y,status="open")=>db.doc(`chats/${cid(x,y)}`).set({members:[x,y].sort(),reqBy:x,status,match:false,from:null,last:null,lastBy:x,lastAt:admin.firestore.Timestamp.now()});
-  const yaz=async(c,u,ms,ek={})=>{await db.collection(`chats/${c}/messages`).add({uid:u,t:"mesaj",ts:admin.firestore.Timestamp.fromMillis(ms),...ek});await bekle(1500)};
+  const yaz=async(c,u,ms,ek={})=>{await db.collection(`chats/${c}/messages`).add({uid:u,t:"mesaj",ts:admin.firestore.Timestamp.fromMillis(ms),...ek});
+    if(ek.sil)return bekle(4000);for(let i=0;i<60;i++){const d=(await db.doc(`chats/${c}`).get()).data()||{};if(d.status!=="open")return bekle(4000);if(d.seri&&d.seri.g&&d.seri.g[u]>=gun(ms))return;await bekle(500)}console.log("  (uyarı: tetikleyici 30 sn içinde işlemedi)")};
   const seri=async c=>((await db.doc(`chats/${c}`).get()).data()||{}).seri||{};
   const AB=cid(A,B), AC=cid(A,C), AD=cid(A,D), BC=cid(B,C);
   await ac(A,B); await ac(A,C); await ac(A,D); await ac(B,C,"wait");

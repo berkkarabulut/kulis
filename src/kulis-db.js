@@ -12,7 +12,7 @@ import {
 import {
   initializeFirestore, persistentLocalCache, persistentMultipleTabManager,
   doc, getDoc, setDoc, addDoc, updateDoc, deleteDoc, collection, query, where, orderBy, limit, limitToLast,
-  onSnapshot, serverTimestamp, increment, writeBatch, getDocs, deleteField, connectFirestoreEmulator, documentId, Timestamp
+  onSnapshot, serverTimestamp, increment, writeBatch, getDocs, deleteField, connectFirestoreEmulator, documentId, Timestamp, runTransaction
 } from "https://www.gstatic.com/firebasejs/12.8.0/firebase-firestore.js";
 // Açılışta gerekmeyen Firebase parçaları (bildirim, sunucu fonksiyonları, dosya yükleme) ilk kullanıldıklarında indirilir
 const gecYukle = u => { let p; return () => p || (p = import(u)); };
@@ -642,6 +642,51 @@ const KDB = {
     stamp(b, "msgAt");
     await b.commit();
   },
+  // ---- Sohbet oyunları (chats/{cid}/oyunlar) ----
+  // Davet: oyun belgesi + sohbete davet kartı mesajı tek pakette gider (mesaj sayacı ve hız sınırı normal mesaj gibi).
+  async oyunDavet(cid, k, to, st, sira, metin) {
+    const b = writeBatch(db), g = doc(collection(db, "chats", cid, "oyunlar"));
+    b.set(g, { k, by: KDB.uid, to, du: "davet", sira: sira || "", st: JSON.stringify(st || {}), kaz: "", v: 0, ts: serverTimestamp(), at: serverTimestamp() });
+    b.set(doc(collection(db, "chats", cid, "messages")), { uid: KDB.uid, t: metin, ts: serverTimestamp(), oy: { id: g.id, k, tip: "davet" } });
+    b.update(doc(db, "chats", cid), { last: metin.slice(0, 120), lastBy: KDB.uid, lastAt: serverTimestamp(), n: increment(1) });
+    stamp(b, "msgAt");
+    await b.commit();
+    return g.id;
+  },
+  // Hamle: güncel belgeyi okur, fn(oyun) yeni alanları döner (ya da null: değişiklik yok). Sürüm (v) bir artar.
+  async oyunYaz(cid, gid, fn) {
+    const ref = doc(db, "chats", cid, "oyunlar", gid);
+    return runTransaction(db, async tx => {
+      const d = await tx.get(ref);
+      if (!d.exists()) throw Object.assign(new Error("oyun yok"), { code: "not-found" });
+      const o = d.data(); let st = {}; try { st = JSON.parse(o.st || "{}"); } catch (e) {}
+      const y = fn({ ...o, id: gid, st });
+      if (!y) return null;
+      const g = { v: (o.v || 0) + 1, at: serverTimestamp() };
+      if ("st" in y) g.st = JSON.stringify(y.st);
+      ["du", "sira", "kaz"].forEach(k => { if (k in y) g[k] = y[k]; });
+      tx.update(ref, g);
+      return y;
+    });
+  },
+  // Oyun bitince sohbete sonuç kartı (normal mesaj gibi sayılır). Hız sınırına takılırsa bir kez daha dener.
+  async oyunSonucKarti(cid, gid, k, metin) {
+    const yaz = async () => { const b = writeBatch(db);
+      b.set(doc(collection(db, "chats", cid, "messages")), { uid: KDB.uid, t: metin, ts: serverTimestamp(), oy: { id: gid, k, tip: "sonuc" } });
+      b.update(doc(db, "chats", cid), { last: metin.slice(0, 120), lastBy: KDB.uid, lastAt: serverTimestamp(), n: increment(1) });
+      stamp(b, "msgAt"); await b.commit(); };
+    try { await yaz(); } catch (e) { await new Promise(r => setTimeout(r, 1300)); await yaz(); }
+  },
+  listenOyunlar(cid, cb) {
+    stop("oyunlar");
+    unsubs.oyunlar = onSnapshot(query(collection(db, "chats", cid, "oyunlar"), orderBy("ts", "desc"), limit(40)),
+      s => cb(s.docs.map(d => { const o = d.data(); let st = {}; try { st = JSON.parse(o.st || "{}"); } catch (e) {} return { id: d.id, ...o, st, ts: ms(o.ts), at: ms(o.at) }; })),
+      e => { console.warn("oyunlar", e); cb(null); });
+  },
+  stopOyunlar() { stop("oyunlar"); },
+  // ---- Sohbet serisi ----
+  seriKurtar(cid) { return callFn("seriKurtar", { cid }).then(r => r.data); },
+  async seriHakKullandi() { const d = await getDoc(doc(db, "users", KDB.uid, "meta", "seriKurtar")).catch(() => null); return d && d.exists() ? (d.data().ay || "") : ""; },
   listenMsgs(cid, cb) {
     stop("msgs");
     // son 500 mesaj (eskiden ilk 500 alınıyordu: 500'ü geçen sohbette yeni mesajlar ekrana hiç gelmiyordu)
