@@ -6,6 +6,8 @@ const ob={step:0,provider:null,kimMod:"eposta",email:"",ad:"",soyad:"",tel:"",ko
 const DOGUM_IL=["Adana","Adıyaman","Afyonkarahisar","Ağrı","Aksaray","Amasya","Ankara","Antalya","Ardahan","Artvin","Aydın","Balıkesir","Bartın","Batman","Bayburt","Bilecik","Bingöl","Bitlis","Bolu","Burdur","Bursa","Çanakkale","Çankırı","Çorum","Denizli","Diyarbakır","Düzce","Edirne","Elazığ","Erzincan","Erzurum","Eskişehir","Gaziantep","Giresun","Gümüşhane","Hakkari","Hatay","Iğdır","Isparta","İstanbul","İzmir","Kahramanmaraş","Karabük","Karaman","Kars","Kastamonu","Kayseri","Kırıkkale","Kırklareli","Kırşehir","Kilis","Kocaeli","Konya","Kütahya","Malatya","Manisa","Mardin","Mersin","Muğla","Muş","Nevşehir","Niğde","Ordu","Osmaniye","Rize","Sakarya","Samsun","Siirt","Sinop","Sivas","Şanlıurfa","Şırnak","Tekirdağ","Tokat","Trabzon","Tunceli","Uşak","Van","Yalova","Yozgat","Zonguldak","KKTC","Yurt dışı"];
 const DOGUM_NOT="Doğum saatini ve ilini yükselen burcunu, Ay burcunu ve burç haritanı çıkarmak için kullanıyoruz. Kulis Astroloğu da yorumlarını buna göre yazıyor. Profilinde görünmez, kimseyle paylaşılmaz.";
 const dogumSaatGecerli=v=>/^([01]\d|2[0-3]):[0-5]\d$/.test(v||"");
+// 16 Aralık 2026: ad ve soyad isteğe bağlı; yazıldıysa en az 2 harf olmalı
+const adSoyadOk=()=>{const a=ob.ad.trim(),b=ob.soyad.trim();return (!a||a.length>=2)&&(!b||b.length>=2)};
 const dogumTamam=()=>!!ob.il&&(ob.saatYok||dogumSaatGecerli(ob.saat));
 function dogumAlanHTML(){return `<div class="dg-blok">
     <div class="dg-iki"><div><label class="lbl" for="dgSaat">Doğum saatin</label><input id="dgSaat" class="dg-in" type="time" value="${esc(ob.saatYok?"":ob.saat)}" ${ob.saatYok?"disabled":""}></div>
@@ -64,7 +66,7 @@ function startOnb(edit){ob.editing=!!(edit&&state.me);if(edit&&state.me)Object.a
 function drawOnb(){
   if(ob.g&&ob.g!=="Kadın"&&ob.g!=="Erkek")ob.g=null;
   const s=ob.step;let body="",cta="Devam",ok=true;
-  if(s===0){const emOk=/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(ob.email.trim()),nameOk=ob.ad.trim().length>=2&&ob.soyad.trim().length>=2;
+  if(s===0){const emOk=/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(ob.email.trim()),nameOk=adSoyadOk();
     if(!ob.provider&&REMOTE){
       body=`${welcomeHero()}
       <p class="lead wel-lead">Adın ve e-postan gizli kalır, herkes seni takma adınla görür.</p>
@@ -128,8 +130,8 @@ function drawOnb(){
     } else {
       const pn={google:"Google",apple:"Apple",email:"E-posta"}[ob.provider];
       body=`<h1>Bilgilerin</h1><p class="lead">${ob.provider==="email"?(REMOTE?(window.KDB&&KDB.uid?"E-postan doğrulandı.":"E-postana bir giriş bağlantısı göndereceğiz."):"E-postana bir doğrulama kodu göndereceğiz."):`${pn} hesabından gelen bilgileri kontrol et.`} Bu bilgiler hiçbir kullanıcıya gösterilmez.</p>
-      <label class="lbl" for="ad">Ad</label><input class="city-search" style="margin-top:6px" id="ad" value="${esc(ob.ad)}" autocomplete="given-name" maxlength="30">
-      <label class="lbl" for="soyad">Soyad</label><input class="city-search" style="margin-top:6px" id="soyad" value="${esc(ob.soyad)}" autocomplete="family-name" maxlength="30">
+      <label class="lbl" for="ad">Ad <small class="ist">(isteğe bağlı)</small></label><input class="city-search" style="margin-top:6px" id="ad" value="${esc(ob.ad)}" autocomplete="given-name" maxlength="30">
+      <label class="lbl" for="soyad">Soyad <small class="ist">(isteğe bağlı)</small></label><input class="city-search" style="margin-top:6px" id="soyad" value="${esc(ob.soyad)}" autocomplete="family-name" maxlength="30">
       <label class="lbl" for="email">E-posta</label><input class="city-search" style="margin-top:6px" id="email" type="email" value="${esc(ob.email)}" autocomplete="email" maxlength="80" ${(ob.provider!=="email"||(REMOTE&&window.KDB&&KDB.uid))&&ob.email?"readonly":""}>
       ${ob.provider==="email"&&ob.codeSent&&!REMOTE?`<label class="lbl" for="kod">E-postana gelen 6 haneli kod</label><input class="city-search" style="margin-top:6px;letter-spacing:.4em;font-size:20px;text-align:center" id="kod" inputmode="numeric" maxlength="6" value="${esc(ob.kod)}">`:""}
       <p class="hint" style="margin-top:12px" ${REMOTE?"hidden":""}>Prototip: gerçek sürümde ${ob.provider==="email"?"kod e-postana gelir":`bu alanlar ${pn} hesabından otomatik dolar`}. ${ob.provider==="email"?"Şimdilik herhangi 6 rakam kabul edilir.":""}</p>
@@ -148,7 +150,7 @@ function drawOnb(){
     <div class="wlab" style="grid-template-columns:1fr 2fr 1.3fr"><span>Gün</span><span>Ay</span><span>Yıl</span></div>
     <div class="sign-big" id="sb"><div class="g glyph">${sign.g}</div><div><b style="font-size:17px">${sign.n}</b><div class="muted" style="font-size:13px">${EL[sign.e]} grubu</div></div></div>
     <p class="warn" id="ageWarn" ${ageOf(ob.y,ob.m,ob.d)>=18?"hidden":""} style="margin-top:12px">Kulis'i kullanmak için 18 yaşını doldurmuş olman gerekiyor.</p>
-    ${ob.editing?"":dogumAlanHTML()}`;ok=ageOf(ob.y,ob.m,ob.d)>=18&&(ob.editing||dogumTamam());}
+    `;ok=ageOf(ob.y,ob.m,ob.d)>=18;}
   if(s===3){body=`<h1>Biraz daha</h1><p class="lead">Profilinde görünür, sohbet önerilerinde kullanılır.</p>
     <label class="lbl">Cinsiyet</label><div class="choice">${["Kadın","Erkek"].map(g=>`<button data-g="${g}" aria-pressed="${ob.g===g}">${g}</button>`).join("")}</div>`;ok=!!ob.g;}
   if(s===4){body=`<h1>Burada kurallar kısa</h1>
@@ -176,7 +178,7 @@ function drawOnb(){
     else if(ob.provider==="kod"){const k=$("#gkIn");k.oninput=()=>{ob.kod=k.value.replace(/\D/g,"").slice(0,6);k.value=ob.kod;$("#obN").disabled=ob.kod.length!==6;if(ob.kod.length===6)$("#obN").click()};$("#chg").onclick=()=>{ob.provider=null;ob.kod="";drawOnb()};setTimeout(()=>k.focus(),120)}
     else     if(ob.provider==="girisMail"){const e=$("#email");e.oninput=()=>{ob.email=e.value;$("#obN").disabled=!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(ob.email.trim())};
       e.onkeydown=x=>{if(x.key==="Enter"&&!$("#obN").disabled)$("#obN").click()};$("#chg").onclick=()=>{ob.provider=null;drawOnb()};setTimeout(()=>e.focus(),120)}
-    else if(ob.provider){const upd=()=>{const emOk=/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(ob.email.trim()),nameOk=ob.ad.trim().length>=2&&ob.soyad.trim().length>=2;$("#obN").disabled=!(nameOk&&emOk&&(ob.provider!=="email"||!ob.codeSent||/^\d{6}$/.test(ob.kod)))};
+    else if(ob.provider){const upd=()=>{const emOk=/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(ob.email.trim()),nameOk=adSoyadOk();$("#obN").disabled=!(nameOk&&emOk&&(ob.provider!=="email"||!ob.codeSent||/^\d{6}$/.test(ob.kod)))};
       $("#ad").oninput=e=>{ob.ad=e.target.value;upd()};$("#soyad").oninput=e=>{ob.soyad=e.target.value;upd()};
       $("#email").oninput=e=>{ob.email=e.target.value;if(ob.codeSent){ob.codeSent=false;ob.kod="";drawOnb();return}upd()};
       const k=$("#kod");if(k)k.oninput=e=>{ob.kod=e.target.value.replace(/\D/g,"");e.target.value=ob.kod;upd()};
@@ -186,11 +188,11 @@ function drawOnb(){
   if(s===1){const n=$("#nk");n.oninput=()=>{ob.n=n.value.replace(/\s/g,"").toLocaleLowerCase("tr");if(n.value!==ob.n)n.value=ob.n;$("#obN").disabled=ob.n.length<3};
     document.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>{ob.c=b.dataset.c;drawOnb()});if(!ob.n)setTimeout(()=>n.focus(),120)}
   if(s===2){const ds=$("#dgSaat"),di=$("#dgIl"),dy=$("#dgYok");
-    const dgUpd=()=>{const nb=$("#obN");if(nb)nb.disabled=!(ageOf(ob.y,ob.m,ob.d)>=18&&(ob.editing||dogumTamam()))};
+    const dgUpd=()=>{const nb=$("#obN");if(nb)nb.disabled=!(ageOf(ob.y,ob.m,ob.d)>=18)};
     if(ds){ds.oninput=ds.onchange=()=>{ob.saat=ds.value;dgUpd()}}
     if(di)di.onchange=()=>{ob.il=di.value;dgUpd()};
     if(dy)dy.onclick=()=>{ob.saatYok=!ob.saatYok;if(ob.saatYok)ob.saat="";drawOnb()};
-    const upd=()=>{if(!$("#sb"))return;const ad=ageOf(ob.y,ob.m,ob.d)>=18;const w=$("#ageWarn");if(w)w.hidden=ad;const nb=$("#obN");if(nb)nb.disabled=!(ad&&(ob.editing||dogumTamam()));const sign=Z[signOf(ob.m,ob.d)];$("#sb").innerHTML=`<div class="g glyph">${sign.g}</div><div><b style="font-size:17px">${sign.n}</b><div class="muted" style="font-size:13px">${EL[sign.e]} grubu</div></div>`};
+    const upd=()=>{if(!$("#sb"))return;const ad=ageOf(ob.y,ob.m,ob.d)>=18;const w=$("#ageWarn");if(w)w.hidden=ad;const nb=$("#obN");if(nb)nb.disabled=!ad;const sign=Z[signOf(ob.m,ob.d)];$("#sb").innerHTML=`<div class="g glyph">${sign.g}</div><div><b style="font-size:17px">${sign.n}</b><div class="muted" style="font-size:13px">${EL[sign.e]} grubu</div></div>`};
     bindWheel("gun",v=>{ob.d=v;upd()});bindWheel("ay",v=>{ob.m=v;fixDays();upd()});bindWheel("yil",v=>{ob.y=v;fixDays();upd()})}
   if(s===3)document.querySelectorAll("[data-g]").forEach(b=>b.onclick=()=>{ob.g=b.dataset.g;drawOnb()});
   if(s===4){$("#ck").onclick=()=>{ob.ok=!ob.ok;drawOnb()};const ci=$("#ckI");if(ci)ci.onclick=()=>{ob.inst=!ob.inst;drawOnb()}}
@@ -200,7 +202,7 @@ function confirmIdentity(){
   const g=document.createElement("div");g.className="cf-scrim";g.setAttribute("role","dialog");g.setAttribute("aria-modal","true");
   g.innerHTML=`<div class="cf"><div class="cf-ic">${IC.lock}</div><h2>Bilgilerin doğru mu?</h2>
     <p class="muted" style="font-size:14px;margin:6px 0 14px">Aşağıdaki bilgileri <b style="color:var(--kagit)">daha sonra değiştiremezsin</b>. Doğruluğundan emin misin?</p>
-    <div class="cf-list">${ob.provider==="guest"?"":`<div><span>Ad soyad</span><b>${esc(ob.ad.trim())} ${esc(ob.soyad.trim())}</b></div><div><span>E-posta</span><b>${esc(ob.email.trim())}</b></div>`}<div><span>Doğum tarihi</span><b>${ob.d} ${AYLAR[ob.m-1]} ${ob.y}</b></div><div><span>Cinsiyet</span><b>${esc(ob.g)}</b></div></div>
+    <div class="cf-list">${ob.provider==="guest"?"":`${(ob.ad.trim()+ob.soyad.trim())?`<div><span>Ad soyad</span><b>${esc(ob.ad.trim())} ${esc(ob.soyad.trim())}</b></div>`:""}<div><span>E-posta</span><b>${esc(ob.email.trim())}</b></div>`}<div><span>Doğum tarihi</span><b>${ob.d} ${AYLAR[ob.m-1]} ${ob.y}</b></div><div><span>Cinsiyet</span><b>${esc(ob.g)}</b></div></div>
     <p class="hint" style="margin:10px 0 14px">Bu bilgiler diğer kullanıcılara gösterilmez. Takma adın, profil fotoğrafın ve profil cümlen ise istediğin zaman değiştirilebilir.</p>
     <div style="display:grid;gap:8px"><button class="btn wide" id="cfY">Evet, eminim</button><button class="btn line wide" id="cfN">Geri dön ve düzelt</button></div></div>`;
   document.body.appendChild(g);
@@ -234,7 +236,6 @@ function obNext(){
   if(ob.step<STEPS-1){ob.step++;drawOnb();$("#onb").scrollTop=0;return}
   const bio=state.me?state.me.bio:"";
   if(ageOf(ob.y,ob.m,ob.d)<18){ob.step=2;drawOnb();toast("18 yaşından küçükler kayıt olamaz");return}
-  if(!ob.editing&&!dogumTamam()){ob.step=2;drawOnb();toast("Doğum ilini seç, saatini bilmiyorsan kutuyu işaretle");return}
   if(!ob.editing&&ob.inst&&!isStandalone()){
     if(instEvt){const ev=instEvt;instEvt=null;try{ev.prompt();ev.userChoice.then(r=>{if(r&&r.outcome==="accepted")toast("Kulis ana ekranına ekleniyor")}).catch(()=>{})}catch(e){}}
     else if(isIOS()){try{sessionStorage.setItem("kulis_ios_now","1")}catch(e){}}

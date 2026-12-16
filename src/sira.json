@@ -177,7 +177,9 @@
     "c4-sohbet-oyun-3.js",
     "c5-fm-tepki.js",
     "c6-fm-tek-yayin.js",
-    "c7-fm-sarki.js"
+    "c7-fm-sarki.js",
+    "c8-meta-piksel.js",
+    "c9-reklam-karsilama.js"
   ],
   "gec": {
     "admin": [
