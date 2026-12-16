@@ -175,7 +175,8 @@
     "c2-sohbet-oyun.js",
     "c3-sohbet-oyun-2.js",
     "c4-sohbet-oyun-3.js",
-    "c5-fm-tepki.js"
+    "c5-fm-tepki.js",
+    "c6-fm-tek-yayin.js"
   ],
   "gec": {
     "admin": [
