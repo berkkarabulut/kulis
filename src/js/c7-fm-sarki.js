@@ -24,6 +24,7 @@ async function fmSarkiSor(){
       const r=await fetch(FMSR_URL+"?_="+Date.now(),{cache:"no-store"});
       const j=await r.json();let s=j&&j.icestats&&j.icestats.source;
       if(Array.isArray(s))s=s.find(x=>/\/kulis$/.test(x.listenurl||""))||s[0];
+      if(s&&typeof s.listeners==="number"&&s.listeners!==FMSR.ice){FMSR.ice=s.listeners;try{fmDinleyenYaz(FMSR.son_d)}catch(e){}}
       let ad="";
       if(s){// Icecast 2.5 şarkı adını metadata.x_icy_title'da ve playlist'in son satırında veriyor; eski sürümler title'da
         const md=s.metadata||{},tl=s.playlist&&Array.isArray(s.playlist.trackList)?s.playlist.trackList:[],son=tl.length?tl[tl.length-1]:null;
@@ -48,3 +49,8 @@ function fmSarkiBas(){try{
 {const p=fmCanliPencere;fmCanliPencere=function(){const r=p.apply(this,arguments);fmSarkiBas();if(Date.now()-FMSR.son>5000)fmSarkiSor();return r}}
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&Date.now()-FMSR.son>15000)fmSarkiSor()});
 setTimeout(fmSarkiSor,3000);
+
+// Yöneticiye radyo sunucusunun gerçek bağlantı sayısı da görünsün: üye olmadan dinleyenler (misafir, KulisFM sayfası) listede adıyla çıkmaz.
+{const y0=fmDinleyenYaz;fmDinleyenYaz=function(d){FMSR.son_d=d;y0.apply(this,arguments);
+  try{if(!d||R.fm!=="kendi"||typeof FMSR.ice!=="number")return;const fark=Math.max(0,FMSR.ice-(d.cihaz||d.kisi||0));
+    document.querySelectorAll("#fmDinleyen span,#fmAdmDinleyen span").forEach(e=>{e.insertAdjacentHTML("beforeend",` <small class="fm-ice">· radyoya toplam ${FMSR.ice} bağlantı var${fark?`, ${fark} tanesi listede görünmüyor (giriş yapmamış ya da sayfası eski)`:""}</small>`)})}catch(e){}}}

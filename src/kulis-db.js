@@ -497,8 +497,22 @@ const KDB = {
       const x = await rt(); if (!x) return; const { m, d } = x;
       if (!KDB._fmId) KDB._fmId = Math.random().toString(36).slice(2, 12);
       const r = m.ref(d, "fmDinle/" + KDB.uid + "/" + KDB._fmId);
-      if (on) { await m.onDisconnect(r).remove(); await m.set(r, m.serverTimestamp()); }
-      else { await m.onDisconnect(r).cancel().catch(() => {}); await m.remove(r); }
+      KDB._fmOn = !!on;
+      if (on) {
+        if (!KDB._fmBas) KDB._fmBas = Date.now() - 6000; // başlama zamanı (yeniden yazarken korunur; kural "şimdiden ileri olamaz" der)
+        await m.onDisconnect(r).remove(); await m.set(r, m.serverTimestamp());
+        // 16 Aralık 2026: telefon kilitlenince ya da başka uygulamaya geçince bağlantı kopar, sunucu kaydı siler, müzik ise çalmaya devam eder.
+        // Bağlantı geri gelince hâlâ dinliyorsa kaydı yeniden yaz (başlama zamanını koruyarak).
+        if (!KDB._fmBagli) {
+          KDB._fmBagli = true; let ilk = true;
+          m.onValue(m.ref(d, ".info/connected"), async sn => {
+            if (ilk) { ilk = false; return; }
+            if (sn.val() !== true || !KDB._fmOn || !KDB.uid) return;
+            try { const r2 = m.ref(d, "fmDinle/" + KDB.uid + "/" + KDB._fmId); await m.onDisconnect(r2).remove(); await m.set(r2, Math.min(KDB._fmBas, Date.now() - 6000)); } catch (e) {}
+          });
+        }
+      }
+      else { KDB._fmBas = 0; await m.onDisconnect(r).cancel().catch(() => {}); await m.remove(r); }
     } catch (e) {}
   },
   // Yönetici: canlı yayın konusu (+ istenirse herkese bildirim). Dönüş: {konu, gitti, atlandi?, kalanDk?}
