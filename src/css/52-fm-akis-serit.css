@@ -20,3 +20,6 @@
 @keyframes fmAkisNokta{from{opacity:1}to{opacity:.2}}
 @media (max-width:359px){#view .fm-akis{gap:9px;padding:7px 9px 7px 7px}#view .fm-akis .fm-akis-i{width:40px;height:40px}.fm-akis-y{font-size:13.5px}.fm-akis-roz{font-size:10px;letter-spacing:.08em}.fm-akis-git{padding:0 8px 0 11px;font-size:13px}}
 @media (prefers-reduced-motion:reduce){#view .fm-akis,.fm-akis-roz i{animation:none}}
+/* Kulis FM: çalan şarkının adı (16 Aralık 2026) */
+.fm-p-sarki{margin:0 auto 10px;max-width:340px;padding:7px 14px;border-radius:14px;color:var(--kagit);font-size:14.5px;font-weight:600;line-height:1.4;overflow-wrap:anywhere;opacity:.92}
+.fm-p-sarki span:last-child{font-style:italic}
