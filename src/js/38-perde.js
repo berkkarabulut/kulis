@@ -263,7 +263,7 @@ function showWebviewHelp(){
   document.body.appendChild(g);
   g.onclick=e=>{if(e.target===g)g.remove()};
   g.querySelector("#wvX").onclick=()=>g.remove();
-  g.querySelector("#wvE").onclick=()=>{g.remove();try{track("wv_eposta")}catch(e){}if(typeof MSF!=="undefined"&&MSF.on&&typeof misafirKayit==="function"){misafirKayit(false)}else{$("#onb").hidden=false;ob.provider="eposta";ob.codeSent=false;ob.kod="";ob.kodRef=null;drawOnb()}};
+  g.querySelector("#wvE").onclick=()=>{g.remove();try{track("wv_eposta")}catch(e){}if(typeof MSF!=="undefined"&&MSF.on&&typeof misafirKayit==="function"){misafirKayit(false)}else{$("#onb").hidden=false;ob.provider="eposta";ob.kimMod="eposta";ob.codeSent=false;ob.kod="";ob.kodRef=null;drawOnb()}};
   g.querySelector("#wvT").onclick=()=>{g.remove();tarayiciyaGec("tekrar")};
   g.querySelector("#wvC").onclick=async()=>{const l=tarayiciUrl().href;try{await navigator.clipboard.writeText(l);toast("Link kopyalandı, tarayıcına yapıştır")}catch(e){toast("kulistr.com")}};
 }

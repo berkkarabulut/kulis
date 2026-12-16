@@ -52,7 +52,7 @@ function misafirKayit(google,giris,kod){
   msfSay("kayitAc");
   if(google&&IN_WEBVIEW){tarayiciyaGec("misafir");return}
   startOnb();
-  if(!google){ob.provider=kod?"kod":"eposta";ob.codeSent=false;ob.kod="";ob.kodRef=null;drawOnb();try{track("kayit_eposta_ac",{wv:IN_WEBVIEW?WV_APP:""})}catch(e){}}
+  if(!google){ob.provider=kod?"kod":"eposta";ob.kimMod="eposta";ob.codeSent=false;ob.kod="";ob.kodRef=null;drawOnb();try{track("kayit_eposta_ac",{wv:IN_WEBVIEW?WV_APP:""})}catch(e){}}
   if(!$("#msfGeri")){const b=document.createElement("button");b.id="msfGeri";b.className="ib";b.setAttribute("aria-label","Kapat, itiraflara dön");b.innerHTML=IC.close;
     b.onclick=()=>{$("#onb").hidden=true;b.remove();render()};$("#onb").appendChild(b)}
   if(google){const g=$('#onb [data-prov="google"]');if(g)g.click()}
