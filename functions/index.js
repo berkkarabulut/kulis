@@ -2830,3 +2830,78 @@ exports.seriHatirlat = onSchedule({ schedule: "10 20 * * *", timeZone: "Europe/I
   }
   logger.info("seriHatirlat", { sohbet: ss.size, gitti });
 });
+
+// ---------------- Kaydı yarım kalanlara hatırlatma (16 Aralık 2026) ----------------
+// Yarım saatte bir bakar, her kişiye EN FAZLA BİR KEZ mail atar (hatirlatma/{e-posta özeti} kaydı):
+//  A) Kodu girip hesabı açılmış ama profilini (takma ad, doğum tarihi, cinsiyet) tamamlamamış olanlar
+//  B) Giriş kodu isteyip hiç girmemiş, hesabı hiç açılmamış olanlar
+// Kişi işlemden en az 1 saat sonra, en geç 14 gün içinde hatırlatma alır. Ekip, inceleme hesabı ve banlılar atlanır.
+// Otomatik mail havuzundan harcar (mailKota "oto"), giriş kodu mailleri için her gün yer kalır. Bir çalışmada en fazla 40 mail.
+const HATIRLAT_EN_AZ = process.env.HATIRLAT_TEST_MS ? +process.env.HATIRLAT_TEST_MS : 36e5, HATIRLAT_EN_COK = 14 * 864e5, HATIRLAT_TUR_BASI = 40;
+const HATIRLAT_METIN = {
+  A: { konu: "Kulis'te yerin hazır, 1 dakikan kaldı", baslik: "Profilin yarım kaldı",
+    metin: "Selam, Kulis'e girişini yapmışsın ama profilin yarım kaldı.\nTakma adını seçip birkaç bilgiyi tamamlayınca itirafları okuyabilir, eşleşebilir, sohbet edebilirsin. Gerçek adın hiçbir yerde görünmez.\nE-postanla girersen kaldığın yerden devam eder." },
+  B: { konu: "Kulis giriş kodun ulaştı mı?", baslik: "Giriş kodun sende mi?",
+    metin: "Selam, Kulis'e katılmak için giriş kodu istemiştin ama giriş yapılmamış.\nKod gelmediyse Spam ya da Gereksiz klasörüne bak. Kodun süresi dolduysa sorun değil, Kulis'i açıp e-postanla yenisini isteyebilirsin. Şifre yok, 30 saniye sürer." }
+};
+async function hatirlatmaGonder(m, email, tur) {
+  const t = HATIRLAT_METIN[tur], link = SITE + "?src=mail-hatirlat" + tur;
+  const alt = "Bu maili Kulis'e katılmak için giriş kodu istediğin için aldın. Bu tek seferlik bir hatırlatma, bir daha göndermeyeceğiz.";
+  const html = mailHTML(t.baslik, t.metin, "", alt, link).replace(/<br><a href="" style="color:#8A8E9A">[^<]*<\/a>/, "");
+  const r = await fetch("https://api.brevo.com/v3/smtp/email", {
+    method: "POST",
+    headers: { "api-key": m.key, "content-type": "application/json", accept: "application/json" },
+    body: JSON.stringify({ sender: { name: "Kulis", email: m.gonderen }, to: [{ email }], subject: t.konu, htmlContent: html,
+      textContent: `${t.metin}\n\nKulis'i aç: ${link}\n\n${alt}`, tags: ["hatirlat-" + tur] })
+  });
+  if (!r.ok) throw new Error("brevo " + r.status);
+}
+async function hatirlatmaAdaylari(simdi) {
+  const ekip = new Set();
+  for (const y of ["config/admins", "config/mods"]) { const d = await db.doc(y).get().catch(() => null); ((d && d.exists && d.data().uids) || []).forEach(u => ekip.add(u)); }
+  const inc = await db.doc("incelemeGiris/ayar").get().catch(() => null), incMail = inc && inc.exists && String(inc.data().email || "").toLowerCase();
+  const atla = e => !e || e === incMail || /@(test\.kulis|example\.com)$/.test(e);
+  const aday = new Map();
+  // A) hesabı açık, profili yok
+  let sayfa;
+  do {
+    const r = await admin.auth().listUsers(1000, sayfa); sayfa = r.pageToken;
+    for (const u of r.users) {
+      const c = Date.parse(u.metadata.creationTime), e = String(u.email || "").toLowerCase();
+      if (!(simdi - c >= HATIRLAT_EN_AZ && simdi - c <= HATIRLAT_EN_COK) || u.disabled || ekip.has(u.uid) || atla(e)) continue;
+      const p = await db.doc(`users/${u.uid}`).get();
+      if (!p.exists && !(await banli(u.uid))) aday.set(e, "A");
+    }
+  } while (sayfa);
+  // B) kod istemiş, hiç girmemiş, hesabı yok
+  const k = await db.collection("epostaKod").get();
+  for (const d of k.docs) {
+    const v = d.data(), e = String(v.email || "").toLowerCase(), t = v.ts && v.ts.toMillis ? v.ts.toMillis() : 0;
+    if (atla(e) || aday.has(e) || !t || simdi - t < HATIRLAT_EN_AZ || simdi - t > HATIRLAT_EN_COK || v.exp > simdi) continue;
+    const var0 = await admin.auth().getUserByEmail(e).catch(() => null);
+    if (!var0) aday.set(e, "B");
+  }
+  return aday;
+}
+async function hatirlatmaCalistir(kuru) {
+  const m = await mailAyari();
+  if (!m && !kuru) return { gitti: 0, neden: "mail ayarı yok" };
+  const aday = await hatirlatmaAdaylari(Date.now());
+  let gitti = 0, atlandi = 0; const tur = { A: 0, B: 0 };
+  for (const [email, t] of aday) {
+    if (gitti >= HATIRLAT_TUR_BASI) break;
+    const ref = db.doc(`hatirlatma/${ozet("hatirlat:" + email).slice(0, 40)}`);
+    if ((await ref.get()).exists) { atlandi++; continue; }
+    if (kuru) { tur[t]++; gitti++; continue; }
+    if (!(await mailKota("oto"))) { logger.warn("hatirlat-kota-doldu"); break; }
+    try { await ref.create({ tur: t, ts: FV.serverTimestamp() }); } catch (e) { atlandi++; continue; } // aynı anda iki çalışma olursa ikinci atlar
+    try { await hatirlatmaGonder(m, email, t); gitti++; tur[t]++; }
+    catch (e) { logger.warn("hatirlat-hata", { hata: String(e.message || e).slice(0, 120) }); }
+  }
+  logger.info("hatirlat", { kuru: !!kuru, aday: aday.size, gitti, atlandi, A: tur.A, B: tur.B });
+  return { aday: aday.size, gitti, atlandi, A: tur.A, B: tur.B };
+}
+exports.kayitHatirlat = onSchedule({ schedule: "every 30 minutes", timeZone: "Europe/Istanbul", region: "europe-west1", timeoutSeconds: 300 }, async () => {
+  if (EMU_FN) return;
+  await hatirlatmaCalistir(false);
+});
