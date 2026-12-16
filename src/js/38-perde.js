@@ -222,8 +222,7 @@ async function remoteAfterAuth(user,provider){
   if(!ob.ad&&user.displayName){const parts=user.displayName.trim().split(/\s+/);ob.soyad=parts.length>1?parts.pop():"";ob.ad=parts.join(" ")}
   ob.codeSent=true;ob.kod="000000";
   // Google bilgileri hazırsa bilgi ekranını atla, direkt takma ada geç
-  // 16 Aralık 2026: ad soyad isteğe bağlı oldu; e-postası belli olan (Google ya da kodla gelen) doğrudan takma ada geçer
-  ob.step=(ob.provider==="guest"||!!ob.email)?1:0;$("#onb").hidden=false;drawOnb();$("#onb").scrollTop=0;
+  ob.step=(ob.provider==="guest"||(ob.provider==="google"&&ob.ad&&ob.email))?1:0;$("#onb").hidden=false;drawOnb();$("#onb").scrollTop=0;
 }
 async function remoteFinishOnb(){
   const n=ob.n.trim();

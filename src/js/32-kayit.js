@@ -6,8 +6,8 @@ const ob={step:0,provider:null,kimMod:"eposta",email:"",ad:"",soyad:"",tel:"",ko
 const DOGUM_IL=["Adana","Adıyaman","Afyonkarahisar","Ağrı","Aksaray","Amasya","Ankara","Antalya","Ardahan","Artvin","Aydın","Balıkesir","Bartın","Batman","Bayburt","Bilecik","Bingöl","Bitlis","Bolu","Burdur","Bursa","Çanakkale","Çankırı","Çorum","Denizli","Diyarbakır","Düzce","Edirne","Elazığ","Erzincan","Erzurum","Eskişehir","Gaziantep","Giresun","Gümüşhane","Hakkari","Hatay","Iğdır","Isparta","İstanbul","İzmir","Kahramanmaraş","Karabük","Karaman","Kars","Kastamonu","Kayseri","Kırıkkale","Kırklareli","Kırşehir","Kilis","Kocaeli","Konya","Kütahya","Malatya","Manisa","Mardin","Mersin","Muğla","Muş","Nevşehir","Niğde","Ordu","Osmaniye","Rize","Sakarya","Samsun","Siirt","Sinop","Sivas","Şanlıurfa","Şırnak","Tekirdağ","Tokat","Trabzon","Tunceli","Uşak","Van","Yalova","Yozgat","Zonguldak","KKTC","Yurt dışı"];
 const DOGUM_NOT="Doğum saatini ve ilini yükselen burcunu, Ay burcunu ve burç haritanı çıkarmak için kullanıyoruz. Kulis Astroloğu da yorumlarını buna göre yazıyor. Profilinde görünmez, kimseyle paylaşılmaz.";
 const dogumSaatGecerli=v=>/^([01]\d|2[0-3]):[0-5]\d$/.test(v||"");
-// 16 Aralık 2026: ad ve soyad isteğe bağlı; yazıldıysa en az 2 harf olmalı
-const adSoyadOk=()=>{const a=ob.ad.trim(),b=ob.soyad.trim();return (!a||a.length>=2)&&(!b||b.length>=2)};
+// ad ve soyad zorunlu (en az 2 harf)
+const adSoyadOk=()=>ob.ad.trim().length>=2&&ob.soyad.trim().length>=2;
 const dogumTamam=()=>!!ob.il&&(ob.saatYok||dogumSaatGecerli(ob.saat));
 function dogumAlanHTML(){return `<div class="dg-blok">
     <div class="dg-iki"><div><label class="lbl" for="dgSaat">Doğum saatin</label><input id="dgSaat" class="dg-in" type="time" value="${esc(ob.saatYok?"":ob.saat)}" ${ob.saatYok?"disabled":""}></div>
@@ -130,8 +130,8 @@ function drawOnb(){
     } else {
       const pn={google:"Google",apple:"Apple",email:"E-posta"}[ob.provider];
       body=`<h1>Bilgilerin</h1><p class="lead">${ob.provider==="email"?(REMOTE?(window.KDB&&KDB.uid?"E-postan doğrulandı.":"E-postana bir giriş bağlantısı göndereceğiz."):"E-postana bir doğrulama kodu göndereceğiz."):`${pn} hesabından gelen bilgileri kontrol et.`} Bu bilgiler hiçbir kullanıcıya gösterilmez.</p>
-      <label class="lbl" for="ad">Ad <small class="ist">(isteğe bağlı)</small></label><input class="city-search" style="margin-top:6px" id="ad" value="${esc(ob.ad)}" autocomplete="given-name" maxlength="30">
-      <label class="lbl" for="soyad">Soyad <small class="ist">(isteğe bağlı)</small></label><input class="city-search" style="margin-top:6px" id="soyad" value="${esc(ob.soyad)}" autocomplete="family-name" maxlength="30">
+      <label class="lbl" for="ad">Ad</label><input class="city-search" style="margin-top:6px" id="ad" value="${esc(ob.ad)}" autocomplete="given-name" maxlength="30">
+      <label class="lbl" for="soyad">Soyad</label><input class="city-search" style="margin-top:6px" id="soyad" value="${esc(ob.soyad)}" autocomplete="family-name" maxlength="30">
       <label class="lbl" for="email">E-posta</label><input class="city-search" style="margin-top:6px" id="email" type="email" value="${esc(ob.email)}" autocomplete="email" maxlength="80" ${(ob.provider!=="email"||(REMOTE&&window.KDB&&KDB.uid))&&ob.email?"readonly":""}>
       ${ob.provider==="email"&&ob.codeSent&&!REMOTE?`<label class="lbl" for="kod">E-postana gelen 6 haneli kod</label><input class="city-search" style="margin-top:6px;letter-spacing:.4em;font-size:20px;text-align:center" id="kod" inputmode="numeric" maxlength="6" value="${esc(ob.kod)}">`:""}
       <p class="hint" style="margin-top:12px" ${REMOTE?"hidden":""}>Prototip: gerçek sürümde ${ob.provider==="email"?"kod e-postana gelir":`bu alanlar ${pn} hesabından otomatik dolar`}. ${ob.provider==="email"?"Şimdilik herhangi 6 rakam kabul edilir.":""}</p>

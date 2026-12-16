@@ -134,15 +134,16 @@ try {
     kaydet("Yanlış kodda '4 deneme hakkın kaldı' yazıyor", /4 deneme hakkın kaldı/.test(await toast(page)), await toast(page));
     kaydet("Yanlış koddan sonra kutu boşalıyor, ekranda kalıyor", await page.evaluate(() => !!$("#epIn") && $("#epIn").value === ""));
     await yazKod(page, k.kod);
-    await page.waitForSelector("#nk", { timeout: 25000 });
-    const b = await page.evaluate(() => ({ adim: ob.step, ad: !!$("#ad"), metin: $("#onb").innerText.slice(0, 80) }));
-    kaydet("Yeni üye ad-soyad ekranını atlayıp doğrudan takma ad adımına geçti", b.adim === 1 && !b.ad, JSON.stringify(b));
+    await page.waitForSelector("#ad", { timeout: 25000 });
+    const b = await page.evaluate(() => ({ ro: $("#email").readOnly, mail: $("#email").value, dogru: /E-postan doğrulandı/.test($("#onb").innerText), zaten: !!$("#girisGec"), cta: $("#obN").textContent, kapali: $("#obN").disabled }));
+    kaydet("Yeni üye bilgi ekranına geçti: e-posta dolu ve kilitli, 'doğrulandı' yazıyor, ad soyad boşken Devam kapalı", b.ro && b.mail === "yeni.uye@test.kulis" && b.dogru && !b.zaten && b.cta === "Devam" && b.kapali, JSON.stringify(b));
     const au = await authKullanici("yeni.uye@test.kulis");
     kaydet("Firebase'de e-postası doğrulanmış hesap açıldı", !!au && au.emailVerified === true, JSON.stringify(au && { e: au.email, v: au.emailVerified }));
-    await page.screenshot({ path: `${EKRAN}/4-takma-ad.png`, fullPage: true });
+    await page.screenshot({ path: `${EKRAN}/4-bilgiler.png`, fullPage: true });
     const ad = async (ad, fn) => { try { await fn(); await page.waitForTimeout(300); } catch (e) {
       const d = await page.evaluate(() => ({ adim: ob.step, prov: ob.provider, metin: $("#onb").innerText.slice(0, 200), dugme: $("#obN") && { dis: $("#obN").disabled, t: $("#obN").textContent }, ust: (() => { const b = $("#obN"); if (!b) return ""; const r = b.getBoundingClientRect(); const e = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2); return e ? e.tagName + "." + e.className + "#" + e.id : "yok" })() }));
       throw new Error(`${ad} adımında takıldı: ${JSON.stringify(d)} ${String(e.message).slice(0, 200)}`) } };
+    await ad("bilgiler", async () => { await page.fill("#ad", "Yeni"); await page.fill("#soyad", "Üye"); await page.click("#obN"); });
     await ad("takma ad", async () => { await page.fill("#nk", "yeniuye"); await page.click("#obN"); });
     await ad("doğum tarihi", async () => {
       kaydet("Doğum adımında saat ve il sorulmuyor, sadece tarihle ilerlenebiliyor", await page.evaluate(() => !$("#dgIl") && !$("#dgSaat") && !$("#obN").disabled));
@@ -154,7 +155,7 @@ try {
     { const dg = await page.evaluate(() => KDB.dogumOku().catch(e => ({ hata: String(e && e.code) })));
       kaydet("Doğum saati/ili girilmedi, hesapta boş (Astroloğa sorarken istenecek)", !dg || !dg.il, JSON.stringify(dg));
       const pv = await page.evaluate(() => KDB.getPrivate().catch(e => ({ hata: String(e && e.code) })));
-      kaydet("Ad soyad girilmeden kayıt tamamlandı, gizli bilgide e-posta var", !!pv && pv.email === "yeni.uye@test.kulis" && !pv.ad && !pv.soyad, JSON.stringify(pv && { e: pv.email, ad: pv.ad, s: pv.soyad })); }
+      kaydet("Kayıt tamamlandı, gizli bilgide ad, soyad ve e-posta var", !!pv && pv.email === "yeni.uye@test.kulis" && pv.ad === "Yeni" && pv.soyad === "Üye", JSON.stringify(pv && { e: pv.email, ad: pv.ad, s: pv.soyad })); }
     kaydet("Yeni üye akışında sayfa hatası yok", !page._hata.length, page._hata.join(" | "));
     await page.evaluate(() => KDB.signOut());
     await ctx.close();
