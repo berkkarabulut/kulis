@@ -25,7 +25,10 @@ async function fmSarkiSor(){
       const j=await r.json();let s=j&&j.icestats&&j.icestats.source;
       if(Array.isArray(s))s=s.find(x=>/\/kulis$/.test(x.listenurl||""))||s[0];
       let ad="";
-      if(s){const t=fmSarkiTemizle(s.title),a=fmSarkiTemizle(s.artist);ad=a&&t&&!t.includes(a)?t+" – "+a:(t||a)}
+      if(s){// Icecast 2.5 şarkı adını metadata.x_icy_title'da ve playlist'in son satırında veriyor; eski sürümler title'da
+        const md=s.metadata||{},tl=s.playlist&&Array.isArray(s.playlist.trackList)?s.playlist.trackList:[],son=tl.length?tl[tl.length-1]:null;
+        const t=fmSarkiTemizle(md.x_icy_title||s.title||s["display-title"]||(son&&son.title)),a=fmSarkiTemizle(s.artist);
+        ad=a&&t&&!t.includes(a)?t+" – "+a:(t||a)}
       if(ad!==FMSR.ad){FMSR.ad=ad;fmSarkiBas()}
     }
   }catch(e){}
