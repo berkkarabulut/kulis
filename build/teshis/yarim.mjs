@@ -26,3 +26,6 @@ for (const d of k.docs) {
   bT++; B[gun(t)] = (B[gun(t)] || 0) + 1;
 }
 console.log("B) kod isteyip hiç girmeyen, hesabı yok:", bT, JSON.stringify(B), "| şu an süresi dolmamış:", bekle, "| epostaKod toplam:", k.size);
+const h = await db.collection("hatirlatma").get(); const ht = {};
+h.docs.forEach(d => { const t = d.get("tur") || "?"; ht[t] = (ht[t] || 0) + 1; });
+console.log("C) hatırlatma gönderilen:", h.size, JSON.stringify(ht));
