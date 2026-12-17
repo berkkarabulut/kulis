@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8">
+<style>
+@font-face{font-family:"CT";font-style:italic;font-weight:600;src:local("Crimson Text SemiBold Italic"),url("file:///usr/share/fonts/truetype/google-fonts/ofl/crimsontext/CrimsonText-SemiBoldItalic.ttf")}
+@font-face{font-family:"CT";font-style:italic;font-weight:400;src:url("file:///usr/share/fonts/truetype/google-fonts/ofl/crimsontext/CrimsonText-Italic.ttf")}
+@font-face{font-family:"DS";src:url("file:///usr/share/fonts/truetype/google-fonts/ofl/dmsans/DMSans[opsz,wght].ttf");font-weight:100 900}
+html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:#0B1220}
+*{box-sizing:border-box}
+#bg{position:absolute;inset:0}
+.ab{position:absolute;left:0;top:0}
+.cap{position:absolute;left:110px;width:860px;text-align:center;font-family:"CT";font-style:italic;font-weight:600;font-size:78px;line-height:1.08;
+ background:linear-gradient(180deg,#FFF1E4 0%,#FFD2B8 55%,#FF9E7E 100%);-webkit-background-clip:text;background-clip:text;color:transparent;
+ filter:drop-shadow(0 4px 18px rgba(0,0,0,.65)) drop-shadow(0 0 26px rgba(255,138,101,.18));opacity:0}
+.sub{position:absolute;left:110px;width:860px;text-align:center;font-family:"DS";font-weight:500;font-size:38px;line-height:1.3;color:#E7DBFF;opacity:0;text-shadow:0 2px 14px rgba(0,0,0,.8)}
+.pill{position:absolute;left:50%;transform:translateX(-50%);padding:14px 30px;border-radius:999px;font-family:"DS";font-weight:600;font-size:32px;color:#F5ECFF;
+ background:rgba(220,207,255,.12);border:1.5px solid rgba(220,207,255,.35);white-space:nowrap;opacity:0}
+#phone{position:absolute;left:540px;top:560px;width:640px;height:1385px;margin-left:-320px;border-radius:64px;overflow:hidden;
+ box-shadow:0 0 0 12px #161B28,0 0 0 14px #2A3142,0 40px 120px rgba(0,0,0,.7),0 0 140px rgba(255,138,101,.10);transform-origin:50% 0;opacity:0}
+#phone img{position:absolute;left:0;top:0;width:640px;height:1385px}
+#lock{position:absolute;inset:0;opacity:0}
+#lkDate{position:absolute;top:410px;width:100%;text-align:center;font-family:"DS";font-weight:500;font-size:40px;color:#E7DBFF}
+#lkTime{position:absolute;top:455px;width:100%;text-align:center;font-family:"DS";font-weight:300;font-size:230px;letter-spacing:-6px;color:#F6EEFF;text-shadow:0 8px 40px rgba(0,0,0,.5)}
+#notif{position:absolute;left:130px;width:820px;top:800px;border-radius:44px;padding:30px 34px;background:rgba(40,44,66,.72);border:1.5px solid rgba(255,255,255,.12);
+ backdrop-filter:blur(18px);display:flex;gap:26px;align-items:flex-start;opacity:0;box-shadow:0 20px 60px rgba(0,0,0,.45)}
+#notif .ic{width:92px;height:92px;border-radius:24px;flex:none;overflow:hidden}
+#notif .ic img{width:92px;height:92px}
+#notif .tx{flex:1;font-family:"DS"}
+#notif .h{display:flex;justify-content:space-between;font-size:28px;color:#B9B3D6;font-weight:600;letter-spacing:.5px}
+#notif .t{font-size:36px;color:#FFF;font-weight:700;margin-top:6px}
+#notif .b{font-size:33px;color:#E6E1F5;margin-top:6px;line-height:1.3}
+#vhs{position:absolute;inset:0;opacity:0;pointer-events:none}
+#vhsTx{position:absolute;top:840px;width:100%;text-align:center;font-family:"DS";font-weight:700;font-size:64px;color:#FF8A65;letter-spacing:2px;text-shadow:3px 0 rgba(0,200,255,.45),-3px 0 rgba(255,60,90,.45)}
+#vhsDate{position:absolute;top:940px;width:100%;text-align:center;font-family:"DS";font-weight:600;font-size:50px;color:#F1E9FF;text-shadow:3px 0 rgba(0,200,255,.4),-3px 0 rgba(255,60,90,.4)}
+#env{position:absolute;left:540px;top:1000px;width:640px;height:440px;margin-left:-320px;margin-top:-220px;opacity:0}
+#env svg{overflow:visible}
+#tap{position:absolute;width:110px;height:110px;margin:-55px 0 0 -55px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.55),rgba(255,255,255,.18) 60%,rgba(255,255,255,0) 72%);opacity:0}
+#ring{position:absolute;width:110px;height:110px;margin:-55px 0 0 -55px;border-radius:50%;border:4px solid rgba(255,214,196,.9);opacity:0}
+#logo{position:absolute;left:540px;top:1140px;width:190px;height:190px;margin-left:-95px;border-radius:44px;overflow:hidden;opacity:0;box-shadow:0 0 80px rgba(255,138,101,.25)}
+#logo img{width:190px;height:190px}
+.chk{position:absolute;left:50%;transform:translateX(-50%);font-family:"DS";font-weight:600;font-size:40px;color:#F1E9FF;white-space:nowrap;opacity:0;text-shadow:0 2px 12px rgba(0,0,0,.8)}
+.chk b{color:#FF8A65;margin-right:14px}
+#band{position:absolute;left:0;top:290px;width:1080px;height:330px;background:linear-gradient(180deg,rgba(5,7,13,0),rgba(5,7,13,.86) 22%,rgba(5,7,13,.86) 70%,rgba(5,7,13,0));opacity:0}
+#fade{position:absolute;inset:0;background:#05070d;opacity:0}
+</style></head><body>
+<canvas id="bg" width="1080" height="1920"></canvas>
+<div id="lock"><div id="lkDate">Cuma, 17 Aralık 2027</div><div id="lkTime">21:00</div>
+ <div id="notif"><div class="ic"><img src="logo.svg"></div><div class="tx"><div class="h"><span>KULİS</span><span>şimdi</span></div>
+ <div class="t">Bir mektubun var</div><div class="b">Bir yıl önceki sen yazmış. Mühür bugün açılıyor.</div></div></div></div>
+<div id="phone"><img id="pi" src="ty_00.jpg"><img id="pi2" src="acildi_evet.jpg" style="opacity:0"></div>
+<div id="band"></div><div id="env"></div>
+<div id="vhs"><div id="vhsTx">◀◀ Geri sar</div><div id="vhsDate">17 Aralık 2027</div></div>
+<div class="pill" id="chip" style="top:338px">17 Aralık 2026 · 23:41</div>
+<div class="cap" id="c1" style="top:1230px">Bir yıl önce kendine ne yazmıştın?</div>
+<div class="cap" id="c2" style="top:428px">Kimseye değil.<br>Kendine yaz.</div>
+<div class="sub" id="s2" style="top:622px">İtiraf et › Gelecekteki bana</div>
+<div class="cap" id="c3" style="top:428px">Bir de şarkı ekle.</div>
+<div class="sub" id="s3" style="top:528px">Açıldığı gün o şarkı çalsın.</div>
+<div class="cap" id="c4" style="top:400px;font-size:96px">Mühürlendi.</div>
+<div class="sub" id="s4" style="top:530px">Tam bir yıl boyunca kimse okuyamaz.<br>Sen bile.</div>
+<div class="sub" id="s4b" style="top:1300px;font-size:32px;color:#CDBFEA">Açılış: 17 Aralık 2027</div>
+<div class="cap" id="c5" style="top:390px">Ve bir yıl geçti…</div>
+<div class="sub" id="s5" style="top:500px;font-size:46px;font-weight:700;color:#FFD2B8">Gün 1</div>
+<div class="sub" id="s5b" style="top:1310px;font-size:40px;font-weight:600">Ocak</div>
+<div class="cap" id="c6" style="top:400px">Ve mühür açılıyor.</div>
+<div class="cap" id="c7" style="top:360px;font-size:70px">Bir yıl önceki sen yazmış.</div>
+<div class="cap" id="c8" style="top:360px;font-size:74px">Dileğin gerçekleşmiş.</div>
+<div class="sub" id="s8" style="top:450px">Sana bunu hatırlatan da sendin.</div>
+<div class="cap" id="c9" style="top:420px;font-size:84px">Yılbaşına 14 gün var.</div>
+<div class="cap" id="c10" style="top:560px;font-size:70px">2027'deki sana<br>bir mektup bırak.</div>
+<div class="chk" id="k1" style="top:800px"><b>✓</b>Takma adla gir</div>
+<div class="chk" id="k2" style="top:875px"><b>✓</b>Gerçek adın kimseye görünmez</div>
+<div class="chk" id="k3" style="top:950px"><b>✓</b>Şimdilik her şey ücretsiz</div>
+<div class="cap" id="c11" style="top:830px;font-size:80px">Herkesin bir kulisi var.</div>
+<div id="logo"><img src="logo.svg"></div>
+<div class="pill" id="url" style="top:1370px;font-size:40px;background:rgba(255,138,101,.16);border-color:rgba(255,138,101,.6);color:#FFE3D6">kulistr.com</div>
+<div id="tap"></div><div id="ring"></div>
+<div id="fade"></div>
+<script>
+const $=id=>document.getElementById(id);
+const C=x=>Math.max(0,Math.min(1,x));
+const O=(t,a,b)=>C((t-a)/(b-a));
+const eio=x=>x<.5?2*x*x:1-Math.pow(-2*x+2,2)/2;
+const eo=x=>1-Math.pow(1-x,3);
+const win=(t,a,b,f=.45)=>Math.min(O(t,a,a+f),1-O(t,b-f,b)); // fade in/out window
+const lerp=(a,b,x)=>a+(b-a)*x;
+function rnd(i){const x=Math.sin(i*127.1+311.7)*43758.5453;return x-Math.floor(x)}
+// preload images
+const TY=[],SR=[];for(let i=0;i<29;i++){const im=new Image();im.src=`ty_${String(i).padStart(2,'0')}.jpg`;TY.push(im.src)}
+for(let i=0;i<10;i++){SR.push(`sr_${String(i).padStart(2,'0')}.jpg`);new Image().src=SR[i]}
+['son_form.jpg','acildi.jpg','acildi_evet.jpg'].forEach(s=>new Image().src=s);
+const ctx=$('bg').getContext('2d');
+// sezon renkleri [üst, alt, parçacık türü]
+const SEZ=[["#0B1220","#1A1230","kar"],["#1A1630","#3A2240","cicek"],["#2A1E1A","#4A3418","isik"],["#24140E","#3E1E10","yaprak"],["#0B1220","#1A1230","kar"]];
+function hex(h){return [1,3,5].map(i=>parseInt(h.slice(i,i+2),16))}
+function mix(a,b,x){const A=hex(a),B=hex(b);return `rgb(${A.map((v,i)=>Math.round(lerp(v,B[i],x))).join(',')})`}
+function sezonAt(t){ // 23.4-28.8 arası yıl döngüsü
+  const p=O(t,23.6,28.4);const f=p*4;const i=Math.min(3,Math.floor(f));const x=eio(f-i);
+  return {top:mix(SEZ[i][0],SEZ[i+1][0],x),bot:mix(SEZ[i][1],SEZ[i+1][1],x),tip:x<.5?SEZ[i][2]:SEZ[i+1][2],p}
+}
+function drawBG(t){
+  let top="#0B1220",bot="#1A1230",tip="kar";
+  if(t>23.4&&t<28.8){const s=sezonAt(t);top=s.top;bot=s.bot;tip=s.tip}
+  const g=ctx.createLinearGradient(0,0,0,1920);g.addColorStop(0,top);g.addColorStop(1,bot);ctx.fillStyle=g;ctx.fillRect(0,0,1080,1920);
+  // sıcak ışık
+  let warm=.10;if(t>29.2&&t<31.5)warm=.10+.35*Math.sin(Math.PI*O(t,29.2,31.5));
+  const r=ctx.createRadialGradient(540,1000,0,540,1000,900);r.addColorStop(0,`rgba(255,138,101,${warm})`);r.addColorStop(1,'rgba(255,138,101,0)');ctx.fillStyle=r;ctx.fillRect(0,0,1080,1920);
+  // vinyet
+  const v=ctx.createRadialGradient(540,960,500,540,960,1250);v.addColorStop(0,'rgba(0,0,0,0)');v.addColorStop(1,'rgba(0,0,0,.55)');ctx.fillStyle=v;ctx.fillRect(0,0,1080,1920);
+  // parçacıklar
+  for(let i=0;i<70;i++){
+    const sp=40+rnd(i)*70, x0=rnd(i+.3)*1080, y=((rnd(i+.7)*1920+t*sp)%2040)-60, x=x0+Math.sin(t*.6+i)*30;
+    const sz=2+rnd(i+.9)*5;
+    if(tip==="kar"){ctx.fillStyle=`rgba(240,236,255,${.25+rnd(i+1.3)*.45})`;ctx.beginPath();ctx.arc(x,y,sz,0,7);ctx.fill()}
+    else if(tip==="cicek"){ctx.save();ctx.translate(x,y);ctx.rotate(t*.8+i);ctx.fillStyle=`rgba(255,182,206,${.4+rnd(i)*.4})`;ctx.beginPath();ctx.ellipse(0,0,sz*1.8,sz*1.1,0,0,7);ctx.fill();ctx.restore()}
+    else if(tip==="isik"){const yy=1920-y;ctx.fillStyle=`rgba(255,214,140,${.18+rnd(i)*.3})`;ctx.beginPath();ctx.arc(x,yy,sz*1.2,0,7);ctx.fill()}
+    else {ctx.save();ctx.translate(x,y);ctx.rotate(t*1.1+i);ctx.fillStyle=`rgba(${220+rnd(i)*35|0},${110+rnd(i+2)*60|0},50,${.45+rnd(i)*.35})`;ctx.beginPath();ctx.ellipse(0,0,sz*2.2,sz*1.1,0,0,7);ctx.fill();ctx.restore()}
+  }
+}
+// zarf
+const PAPER="#F4E9DA",PAPER2="#E6D5BF",FLAP="#EADBC6";
+function envSVG(letterY,flapK,sealA,sealS,crack){
+  // flapK: 0 açık (yukarı), 1 kapalı
+  const fy=lerp(-200,200,flapK); // kapak ucu y
+  const s1=crack*70, r1=crack*18;
+  const seal=(sealA>0)?`<g opacity="${sealA}" transform="translate(320 ${200}) scale(${sealS})">
+     <ellipse cx="0" cy="14" rx="86" ry="20" fill="rgba(0,0,0,.25)"/>
+     <g transform="translate(${-s1} ${s1*.4}) rotate(${-r1})"><path d="M0 -78 A78 78 0 0 0 0 78 L 10 20 L -6 0 L 8 -22 Z" fill="#E8705A"/><path d="M0 -62 A62 62 0 0 0 0 62" fill="none" stroke="#C9553F" stroke-width="5"/></g>
+     <g transform="translate(${s1} ${-s1*.2}) rotate(${r1})"><path d="M0 -78 A78 78 0 0 1 0 78 L 10 20 L -6 0 L 8 -22 Z" fill="#F07D63"/><path d="M0 -62 A62 62 0 0 1 0 62" fill="none" stroke="#C9553F" stroke-width="5"/></g>
+     <text x="0" y="26" text-anchor="middle" font-family="CT" font-style="italic" font-weight="600" font-size="84" fill="#FFE6DC" opacity="${1-crack}">K</text>
+   </g>`:"";
+  return `<svg width="640" height="440" viewBox="0 0 640 440">
+   <defs><linearGradient id="eg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${PAPER}"/><stop offset="1" stop-color="${PAPER2}"/></linearGradient>
+   <filter id="sh"><feDropShadow dx="0" dy="24" stdDeviation="26" flood-color="#000" flood-opacity=".55"/></filter></defs>
+   <g filter="url(#sh)"><rect x="0" y="0" width="640" height="440" rx="22" fill="#D9C4A8"/></g>
+   ${flapK<.5?`<path d="M0 0 L320 ${fy} L640 0 Z" fill="${FLAP}" stroke="#CDB596" stroke-width="2"/>`:""}
+   <g transform="translate(0 ${letterY})"><rect x="46" y="-330" width="548" height="420" rx="10" fill="#FFFBF4"/>
+     ${[0,1,2,3,4].map(i=>`<line x1="86" x2="554" y1="${-238+i*56}" y2="${-238+i*56}" stroke="#E4D6C2" stroke-width="2"/>`).join("")}
+     <text x="90" y="-260" font-family="CT" font-style="italic" font-size="40" fill="#5A4636">Bir yıl sonra bu satırları</text>
+     <text x="90" y="-204" font-family="CT" font-style="italic" font-size="40" fill="#5A4636">okurken umarım…</text></g>
+   <path d="M0 440 L320 210 L640 440 Z" fill="url(#eg)"/>
+   <path d="M0 0 L0 440 L300 220 Z" fill="${PAPER}"/><path d="M640 0 L640 440 L340 220 Z" fill="${PAPER}"/>
+   ${flapK>=.5?`<path d="M0 0 L320 ${fy} L640 0 Z" fill="${FLAP}" stroke="#CDB596" stroke-width="2"/>`:""}
+   ${seal}</svg>`;
+}
+function setCap(id,t,a,b,dy=26){const e=$(id);const o=win(t,a,b,.5);e.style.opacity=o;e.style.transform=`translateY(${(1-eo(O(t,a,a+.7)))*dy}px)`}
+function setO(id,o){$(id).style.opacity=o}
+window.frame=function(t){
+  drawBG(t);
+  // S1 kilit ekranı
+  const lockO=1-O(t,4.0,4.5);$('lock').style.opacity=t<4.6?lockO:0;
+  const nIn=eo(O(t,0.7,1.5));$('notif').style.opacity=nIn;$('notif').style.transform=`translateY(${(1-nIn)*-40}px)`;
+  $('lkTime').style.opacity=1;
+  setCap('c1',t,-1,4.2);
+  // S2 VHS
+  const vo=win(t,4.15,5.7,.2);$('vhs').style.opacity=vo;
+  if(vo>0){const k=O(t,4.3,5.3);$('vhsDate').textContent=k<.98?`${17} Aralık ${k<.55?2027:2026}`:"17 Aralık 2026";
+    const j=Math.sin(t*90)*6*vo;$('vhsTx').style.transform=`translateX(${j}px)`;$('vhsDate').style.transform=`translateX(${-j}px)`;
+    ctx.fillStyle=`rgba(5,7,13,${.55*vo})`;ctx.fillRect(0,0,1080,1920);
+    for(let y=0;y<1920;y+=6){ctx.fillStyle=`rgba(255,255,255,${.035*vo})`;ctx.fillRect(0,y,1080,2)}
+    const by=(t*2600)%1920;ctx.fillStyle=`rgba(255,255,255,${.10*vo})`;ctx.fillRect(0,by,1080,46);
+  }
+  // S3 telefon
+  let pO=0,pY=560,pZ=1.15,src=TY[0];
+  if(t>=5.5&&t<17.4){
+    pZ=1.1;pO=eo(O(t,5.6,6.2))*(1-O(t,16.9,17.4));pY=lerp(870,705,eo(O(t,5.6,6.3)));
+    if(t>12.8)pY=lerp(705,610,eio(O(t,12.8,13.4)));
+    if(t>15.1)pY=lerp(610,-10,eio(O(t,15.1,16.0)));
+    if(t<6.3)src=TY[0];else if(t<12.7){src=TY[Math.min(28,Math.floor(O(t,6.3,12.6)*28.999))]}
+    else if(t<13.5)src=TY[28];else if(t<14.9)src=SR[Math.min(9,Math.floor(O(t,13.5,14.8)*9.999))];else src="son_form.jpg";
+  }
+  // S6 açılan mektup
+  if(t>=30.4&&t<38){pO=eo(O(t,30.5,31.2))*(1-O(t,37.4,37.9));pZ=1.0;pY=lerp(260,150,eo(O(t,30.5,31.4)));src="acildi.jpg"}
+  const ph=$('phone');ph.style.opacity=pO;ph.style.transform=`scale(${pZ})`;ph.style.top=pY+"px";
+  const pi=$('pi');if(!pi.src.endsWith(src))pi.src=src;
+  $('pi2').style.opacity=(t>=30.4)?O(t,34.75,35.1):0;
+  setO('chip',win(t,5.8,15.0,.4));
+  setCap('c2',t,6.1,12.9);setO('s2',win(t,6.6,12.9,.5));
+  setCap('c3',t,13.0,15.1);setO('s3',win(t,13.4,15.1,.4));
+  // dokunuş
+  let tapO=0,tx=540,ty=0,tS=1,rO=0,rS=1;
+  if(t>15.5&&t<17.0){const m=eio(O(t,15.6,16.3));tx=lerp(820,540,m);ty=lerp(1700,(-10+(776+23)*1.641*1.1),m);tapO=win(t,15.6,16.9,.25);tS=1-.12*Math.sin(Math.PI*O(t,16.3,16.6));rO=(1-O(t,16.35,17.0))*(t>16.35?1:0)*.9;rS=1+O(t,16.35,17.0)*1.2}
+  if(t>33.4&&t<35.4){const ex=(32+29)*1.641+((540-320)),ey=150+(771+18)*1.641;const m=eio(O(t,33.5,34.2));tx=lerp(760,ex,m);ty=lerp(1650,ey,m);tapO=win(t,33.5,35.3,.25);tS=1-.12*Math.sin(Math.PI*O(t,34.25,34.55));rO=(1-O(t,34.3,35.0))*(t>34.3?1:0)*.9;rS=1+O(t,34.3,35.0)*1.2}
+  const tp=$('tap');tp.style.opacity=tapO;tp.style.left=tx+"px";tp.style.top=ty+"px";tp.style.transform=`scale(${tS})`;
+  const rg=$('ring');rg.style.opacity=rO;rg.style.left=tx+"px";rg.style.top=ty+"px";rg.style.transform=`scale(${rS})`;
+  // S4-S6 zarf
+  let eO=0;
+  if(t>=17.3&&t<31.2){
+    eO=eo(O(t,17.4,18.0))*(1-O(t,30.6,31.1));
+    const letterY=lerp(-40,330,eio(O(t,17.9,19.2)));
+    const flap=eio(O(t,19.2,19.9));
+    const sA=O(t,20.0,20.5),sS=lerp(1.22,1,eo(O(t,20.0,20.9)));
+    const crack=eio(O(t,29.6,30.8));
+    let sc=1,ey=1000;if(t>23.2)sc=lerp(1,.82,eio(O(t,23.2,24.0)));if(t>28.6)sc=lerp(.82,1,eio(O(t,28.6,29.4)));
+    const e=$('env');e.innerHTML=envSVG(letterY,flap,sA,sS,crack);e.style.opacity=eO;
+    const bob=Math.sin(t*1.3)*6;e.style.transform=`translateY(${(ey-1000)+bob}px) scale(${sc})`;
+  }else $('env').style.opacity=0;
+  setCap('c4',t,20.6,23.3);setO('s4',win(t,21.2,23.3,.4));setO('s4b',win(t,21.4,23.3,.4));
+  // S5 zaman
+  setCap('c5',t,23.6,28.7);
+  if(t>23.4&&t<28.9){const p=O(t,23.9,28.2);const gun=Math.max(1,Math.round(1+364*eio(p)));$('s5').textContent=`Gün ${gun}`;
+    const AY=["Ocak","Şubat","Mart","Nisan","Mayıs","Haziran","Temmuz","Ağustos","Eylül","Ekim","Kasım","Aralık"];
+    $('s5b').textContent=AY[Math.min(11,Math.floor((gun-1)/30.5))]+" 2027";}
+  setO('s5',win(t,23.9,28.7,.4));setO('s5b',win(t,24.0,28.7,.4));
+  setCap('c6',t,28.9,30.7);
+  setCap('c7',t,31.0,34.6);setCap('c8',t,34.9,37.6);setO('s8',win(t,35.3,37.6,.4));
+  // S7 kapanış
+  setCap('c9',t,37.9,45.8,20);setCap('c10',t,38.7,45.8,20);
+  setO('k1',win(t,39.6,45.6,.45));setO('k2',win(t,39.95,45.6,.45));setO('k3',win(t,40.3,45.6,.45));
+  setCap('c11',t,46.0,49.5,16);
+  const lo=eo(O(t,41.2,42.0));$('logo').style.opacity=lo*(1-O(t,48.6,49.2));$('logo').style.transform=`translateY(${(1-lo)*20}px)`;
+  setO('url',eo(O(t,41.8,42.6))*(1-O(t,48.6,49.2)));
+  $('band').style.opacity=(t>=30.4&&t<38)?pO:0;
+  $('fade').style.opacity=O(t,48.5,49.2);
+};
+frame(0);
+</script></body></html>
