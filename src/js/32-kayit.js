@@ -38,21 +38,27 @@ function kodHata(e,gonder){const c=String(e&&(e.message||e.code)||""),cd=String(
   if(/sure|gecersiz/.test(c))return "Kodun süresi dolmuş ya da kullanılmış. Yeni kod iste.";
   if(/cok|resource-exhausted/.test(c+cd))return "Çok fazla deneme oldu. Biraz bekleyip tekrar dene.";
   return "Giriş olmadı. İnternetini kontrol edip tekrar dene."}
+// 17 Aralık 2026: Instagram'ın tarayıcısından maile bakmaya çıkan kişi geri dönünce sayfa yenileniyor, kod ekranı kayboluyordu.
+// Bekleyen kod (sadece ref, maskeli adres ve süreler; kodun kendisi değil) cihazda kod süresi boyunca saklanır, dönünce ekran kaldığı yerden açılır.
+const KOD_LS="kulis_kodBekle";
+function kodKaydet(){try{localStorage.setItem(KOD_LS,JSON.stringify({kodRef:ob.kodRef,kodHedef:ob.kodHedef,kodBitis:ob.kodBitis,kodGon:ob.kodGon,kim:ob.kim,kimMod:ob.kimMod}))}catch(e){}}
+function kodSil(){try{localStorage.removeItem(KOD_LS)}catch(e){}}
+function kodBekleyen(){try{const o=JSON.parse(localStorage.getItem(KOD_LS)||"null");if(o&&o.kodRef&&o.kodBitis>Date.now())return o;kodSil()}catch(e){}return null}
 async function kodIste(yeniden){
   const kim=String(ob.kim||"").trim();const b=$(yeniden?"#kodYeni":"#obN");if(b){b.disabled=true;b.dataset.gid=1}
   try{if(typeof msfSay==="function")msfSay("kodIste")}catch(e){}
-  try{const r=await KDB.kodGonder(kim);Object.assign(ob,{kodRef:r.ref,kodHedef:r.hedef,kodBitis:Date.now()+(r.sure||600)*1000,kodGon:Date.now(),kod:""});
+  try{const r=await KDB.kodGonder(kim);Object.assign(ob,{kodRef:r.ref,kodHedef:r.hedef,kodBitis:Date.now()+(r.sure||600)*1000,kodGon:Date.now(),kod:""});kodKaydet();
     try{track("kod_istendi",{takma:!kim.includes("@")})}catch(e){}try{if(typeof msfSay==="function")msfSay("kodGitti")}catch(e){}
     drawOnb();if(yeniden)toast("Yeni kod gönderildi. En son gelen kodu yaz.")}
   catch(e){if(b){b.disabled=false;delete b.dataset.gid}try{if(typeof msfSay==="function")msfSay(/zaman|ag$/.test(String(e&&e.message))?"kodAg":"kodHata")}catch(x){}toast(kodHata(e,true));
     if(!yeniden&&/takma/.test(String(e&&(e.message||e.code)||""))&&!kim.includes("@")){ob.kimMod="eposta";ob.kim="";drawOnb()}}}
 async function kodIleGir(){
   const b=$("#obN");if(!b||b.dataset.gid)return;b.disabled=true;b.dataset.gid=1;
-  try{const r=await KDB.kodIleGir(ob.kodRef,ob.kod);clearInterval(kodSaat);Object.assign(ob,{kodRef:null,kod:"",kim:""});
+  try{const r=await KDB.kodIleGir(ob.kodRef,ob.kod);clearInterval(kodSaat);kodSil();Object.assign(ob,{kodRef:null,kod:"",kim:""});
     try{track("kod_giris",{yeni:r.yeni})}catch(e){}try{if(typeof msfSay==="function")msfSay("kodGirdi")}catch(e){}
     $("#onb").hidden=true;const g=$("#msfGeri");g&&g.remove();remoteAfterAuth(r.user,"email")}
   catch(e){delete b.dataset.gid;const c=String(e&&(e.message||e.code)||"");toast(kodHata(e,false));
-    if(/yandi|sure|gecersiz/.test(c)){ob.kod="";ob.kodRef=null;ob.kodBitis=0;ob.kodGon=0;clearInterval(kodSaat);drawOnb()}
+    if(/yandi|sure|gecersiz/.test(c)){kodSil();ob.kod="";ob.kodRef=null;ob.kodBitis=0;ob.kodGon=0;clearInterval(kodSaat);drawOnb()}
     else{ob.kod="";const i=$("#epIn");if(i){i.value="";i.focus()}b.disabled=true}}}
 const range=(a,b,f=x=>x)=>Array.from({length:b-a+1},(_,i)=>[a+i,f(a+i)]);
 function wheel(id,items,sel){return `<div class="wheel" id="${id}" tabindex="0" aria-label="${id}"><div class="pad"></div>${items.map(([v,l])=>`<button data-v="${v}" class="${v==sel?"sel":""}" tabindex="-1">${l}</button>`).join("")}<div class="pad"></div></div>`}
@@ -99,7 +105,7 @@ function drawOnb(){
       body=`<h1>Kodu yaz</h1><p class="lead"><b>${esc(ob.kodHedef||"")}</b> adresine 6 haneli bir giriş kodu gönderdik.</p>
       <input class="city-search" style="margin-top:10px;letter-spacing:.4em;font-size:24px;text-align:center" id="epIn" inputmode="numeric" autocomplete="one-time-code" maxlength="6" aria-label="Giriş kodu" value="${esc(ob.kod||"")}">
       <p class="hint" id="kodSure" style="margin-top:8px;text-align:center">${kodSureMetni()}</p>
-      ${ms?`<p class="warn" style="margin-top:10px">Hotmail/Outlook kullanıyorsun: mail çoğu zaman <b>Gereksiz E-posta</b> klasörüne düşüyor, oraya da bak.</p>`:`<p class="hint" style="margin-top:6px">Mail gelmediyse <b>Spam</b> ya da <b>Gereksiz</b> klasörüne bak.</p>`}
+      <div class="kod-spam" role="note"><b>Kod gelmedi mi?</b> ${ms?`Hotmail/Outlook kullanıyorsun, mail çoğu zaman <b>Gereksiz E-posta</b> klasörüne düşüyor. Gelen kutunda yoksa mutlaka oraya bak.`:`Mail bazen <b>Spam</b> ya da <b>Gereksiz</b> klasörüne düşüyor. Gelen kutunda yoksa mutlaka oraya bak.`}<small>Maile bakıp geri döndüğünde bu ekran seni bekliyor olacak.</small></div>
       <div style="display:grid;gap:4px;margin-top:8px;justify-items:center"><button class="dice" id="kodYeni" ${kodYeniKalan()>0?"disabled":""}>${kodYeniKalan()>0?`Tekrar gönder (${kodYeniKalan()})`:"Tekrar gönder"}</button>
       <button class="dice" id="kodDegis">Farklı e-posta ya da takma ad yaz</button>
       <button class="dice" id="chg">Başka yöntemle giriş yap</button></div>`;

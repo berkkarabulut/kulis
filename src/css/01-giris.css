@@ -330,3 +330,7 @@ span.city-search{display:grid}
 
 /* arama ekranı açıkken çıkan izin penceresi aramanın üstünde görünsün */
 body:has(.callscr.open) #scrim.open{z-index:60}
+/* Kod ekranı: spam uyarısı belirgin (17 Aralık 2026) */
+.kod-spam{margin-top:12px;padding:12px 14px;border-radius:14px;border:1px solid rgba(var(--nar-rgb),.45);background:rgba(var(--nar-rgb),.12);color:var(--kagit);font-size:14px;line-height:1.45;text-align:left}
+.kod-spam>b:first-child{display:block;color:var(--nar-soft);margin-bottom:2px}
+.kod-spam small{display:block;margin-top:6px;color:var(--soluk);font-size:12.5px}

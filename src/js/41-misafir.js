@@ -21,6 +21,8 @@ function misafirBasla(){
   // Hız: daha önce gelmiş misafir son gördüğü vitrini beklemeden görür, taze liste arkadan gelince yenilenir
   let onbellek=null;try{const o=JSON.parse(localStorage.getItem("kulis_vitrin")||"null");if(o&&Array.isArray(o.list)&&o.list.length&&Date.now()-o.at<864e5)onbellek=o.list}catch(e){}
   if(onbellek){msfVitrinKur(onbellek);if(MSF.on)render()}
+  // maile bakmaya çıkıp dönen kişi: kod ekranı kaldığı yerden açılır
+  {const kb=typeof kodBekleyen==="function"&&kodBekleyen();if(kb){setTimeout(()=>{if(state.me||!MSF.on)return;misafirKayit(false);Object.assign(ob,kb,{provider:"eposta",kod:""});drawOnb()},300)}}
   fetch(MSF_URL,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({data:{cid:cihazId()}})})
     .then(r=>r.ok?r.json():Promise.reject(new Error("durum "+r.status)))
     .then(j=>{
