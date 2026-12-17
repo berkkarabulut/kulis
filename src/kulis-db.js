@@ -12,7 +12,8 @@ import {
 import {
   initializeFirestore, persistentLocalCache, persistentMultipleTabManager,
   doc, getDoc, setDoc, addDoc, updateDoc, deleteDoc, collection, query, where, orderBy, limit, limitToLast,
-  onSnapshot, serverTimestamp, increment, writeBatch, getDocs, deleteField, connectFirestoreEmulator, documentId, Timestamp, runTransaction
+  onSnapshot, serverTimestamp, increment, writeBatch, getDocs, deleteField, connectFirestoreEmulator, documentId, Timestamp, runTransaction,
+  enableNetwork, disableNetwork
 } from "https://www.gstatic.com/firebasejs/12.8.0/firebase-firestore.js";
 // Açılışta gerekmeyen Firebase parçaları (bildirim, sunucu fonksiyonları, dosya yükleme) ilk kullanıldıklarında indirilir
 const gecYukle = u => { let p; return () => p || (p = import(u)); };
@@ -454,6 +455,9 @@ const KDB = {
   // ---------- Kaydedilen itiraflar ----------
   listenSaved(cb) { stop("kayit"); unsubs.kayit = onSnapshot(collection(db, "users", KDB.uid, "kayit"), s => cb(s.docs.map(d => ({ id: d.id, ts: ms(d.data().ts) }))), e => cb([])); },
   save(pid, on) { const r = doc(db, "users", KDB.uid, "kayit", pid); return on ? setDoc(r, { ts: serverTimestamp() }) : deleteDoc(r); },
+  // bir üyenin adıyla yazdığı itirafları (anonimler bu sorguya hiç girmez: uid alanları yok). Profil ekranı için, en fazla 60
+  async kisiItiraflari(uid) { const s = await getDocs(query(collection(db, "posts"), where("uid", "==", uid), limit(60)));
+    return s.docs.map(d => ({ id: d.id, ...d.data(), ts: ms(d.data().ts) })); },
   async getPost(pid) { try { const s = await getDoc(doc(db, "posts", pid)); return s.exists() ? { id: s.id, ...s.data(), ts: ms(s.data().ts) } : null; } catch (e) { return null; } },
   // ---------- Yazıyor / görüldü ----------
   // ---------- Anlık durum ----------
@@ -726,6 +730,11 @@ const KDB = {
       s => cb(s.docs.map(d => { const v = d.data({ serverTimestamps: "estimate" }); return { id: d.id, ...v, ts: ms(v.ts) }; }).sort((a, b) => (a.ts || 0) - (b.ts || 0))), e => console.warn("msgs", e));
   },
   stopMsgs() { stop("msgs"); },
+  // Uygulamaya geri dönüş (17 Aralık 2026): iPhone arka planda bağlantıyı sessizce kesiyor, SDK bunu ancak bir süre sonra fark edip
+  // yeniden bağlanıyordu; sohbet geç geliyordu. Dönüşte bağlantı beklenmeden kapatılıp açılır, bütün dinleyiciler hemen tazelenir.
+  // Gönderilmeyi bekleyen mesajlar kaybolmaz (yerel kuyrukta durur, bağlantı açılınca gider).
+  async baglantiTazele() { if (KDB._tazeleniyor) return; KDB._tazeleniyor = true;
+    try { await disableNetwork(db); } catch (e) {} finally { try { await enableNetwork(db); } catch (e) { console.warn("enableNetwork", e); } KDB._tazeleniyor = false; } },
   // tek görünümlük fotoğraf açıldı: bağlantı silinir (dosyayı sunucu siler)
   tekAcildi(cid, mid) { return updateDoc(doc(db, "chats", cid, "messages", mid), { img: deleteField(), acildi: serverTimestamp() }); },
 

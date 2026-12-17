@@ -37,7 +37,7 @@ function misafirBasla(){
 }
 function msfVitrinKur(list){
   R.mapped=list.slice(0,5).map(p=>{
-    if(!p.anon)putUser(p.k,p.a||{});
+    if(!p.anon)putUser(p.k,p.a||{},true);
     return {id:p.id,feat:0,anon:!!p.anon,ag:p.a&&p.a.g||null,u:p.anon?"anon":p.k,uid:p.anon?"anon":p.k,cat:p.cat,q:null,t:p.t,ts:p.ts,ago:agoOf(p.ts),r:p.r||{bende:0,saril:0,yok:0},cm:[],cmCount:p.cm||0,today:false}});
   MSF.hazir=true;
 }

@@ -7,10 +7,19 @@ function monthTR(ts){const d=new Date(ts);return AYLAR[d.getMonth()]+" "+d.getFu
 // Güvenlik: sunucudan gelen profil alanları HTML'e basılmadan önce süzülür (renk sadece #RRGGBB, görsel sadece hazır görsel)
 const okRenk=v=>typeof v==="string"&&/^#[0-9A-Fa-f]{6}$/.test(v)?v:null,okGorsel=v=>typeof v==="string"&&/^preset:[a-z0-9]{1,8}$/.test(v)?v:null;
 function temizProfil(d){d=d&&typeof d==="object"?d:{};const o={...d};o.c=okRenk(d.c);o.av=okGorsel(d.av);o.banner=okGorsel(d.banner);o.s=(typeof d.s==="string"&&Z[d.s])?d.s:null;o.g=["Kadın","Erkek","Belirtmeyeyim"].includes(d.g)?d.g:null;o.age=typeof d.age==="string"?d.age.slice(0,8):null;o.n=typeof d.n==="string"?d.n.slice(0,20):null;o.bio=typeof d.bio==="string"?d.bio.slice(0,120):null;return o}
-function putUser(uid,d){if(!uid||uid===R.uid)return;d=temizProfil(d);const o=U[uid]||{};const rl=R.real&&R.real[uid];if(rl){o.realAv=rl.av||null;o.realBn=rl.banner||null}U[uid]=Object.assign(o,{n:d.n||o.n||"kullanıcı",s:d.s||o.s||"koc",age:d.age||o.age||"",g:d.g||o.g||"Belirtmeyeyim",c:d.c||o.c||"#7CC4FF",bio:d.bio!=null?d.bio:(o.bio||""),photo:d.av||o.photo,banner:d.banner||o.banner,since:d.createdAt?monthTR(d.createdAt.toMillis?d.createdAt.toMillis():d.createdAt):(o.since||""),stat:o.stat||[0,0,0],dg:d.dg!=null?!!d.dg:!!o.dg,ls:Math.max(o.ls||0,typeof d.lastSeen==="number"?d.lastSeen:(d.lastSeen&&d.lastSeen.toMillis?d.lastSeen.toMillis():0))})}
+/* kopya=true: itiraf/yorum içine yazıldığı anda kopyalanan yazar bilgisi (ad, avatar). Kişi sonradan adını değiştirmiş olabilir,
+   o yüzden üyenin kendi kaydı (users) bir kez geldiyse kopya onun üstüne yazmaz; sadece henüz hiç bilgi yokken boşluğu doldurur. */
+function putUser(uid,d,kopya){if(!uid||uid===R.uid)return;d=temizProfil(d);const o=U[uid]||{};
+  if(kopya&&o._tam)return;if(!kopya&&d&&d.n)o._tam=true;const rl=R.real&&R.real[uid];if(rl){o.realAv=rl.av||null;o.realBn=rl.banner||null}U[uid]=Object.assign(o,{n:d.n||o.n||"kullanıcı",s:d.s||o.s||"koc",age:d.age||o.age||"",g:d.g||o.g||"Belirtmeyeyim",c:d.c||o.c||"#7CC4FF",bio:d.bio!=null?d.bio:(o.bio||""),photo:d.av||o.photo,banner:d.banner||o.banner,since:d.createdAt?monthTR(d.createdAt.toMillis?d.createdAt.toMillis():d.createdAt):(o.since||""),katilis:d.createdAt?(d.createdAt.toMillis?d.createdAt.toMillis():+d.createdAt)||o.katilis||0:(o.katilis||0),stat:o.stat||[0,0,0],dg:d.dg!=null?!!d.dg:!!o.dg,ls:Math.max(o.ls||0,typeof d.lastSeen==="number"?d.lastSeen:(d.lastSeen&&d.lastSeen.toMillis?d.lastSeen.toMillis():0))})}
+// Üye listesi en yeni 200 kişiyi dinler; dışında kalanların güncel adı/avatarı kendi kaydından bir kez çekilir
+const UT={bekle:new Set(),istendi:new Set(),zm:0};
+function uyeTazele(uid){if(!uid||uid==="anon"||UT.istendi.has(uid)||typeof KDB==="undefined"||!KDB.userPub)return;UT.istendi.add(uid);UT.bekle.add(uid);clearTimeout(UT.zm);UT.zm=setTimeout(uyeTazeleGonder,400)}
+function uyeTazeleGonder(){const l=[...UT.bekle].slice(0,40);l.forEach(u=>UT.bekle.delete(u));let degisti=false;
+  Promise.all(l.map(u=>KDB.userPub(u).then(d=>{if(d){const eski=U[u]&&U[u].n;putUser(u,d);if(U[u]&&U[u].n!==eski)degisti=true}}).catch(()=>{})))
+    .then(()=>{if(degisti){try{rerender()}catch(e){}}if(UT.bekle.size)UT.zm=setTimeout(uyeTazeleGonder,400)})}
 function mapPost(p){
   if(p.anon){const m=!!(R.myAnon&&R.myAnon.has(p.id));return {id:p.id,feat:p.feat||0,anon:true,ag:p.a&&p.a.g||null,u:m?"me":"anon",uid:"anon",cat:p.cat,q:null,t:p.t,ts:p.ts,ago:agoOf(p.ts),r:p.r||{bende:0,saril:0,yok:0},cm:R.cm[p.id]||[],cmCount:p.cm||0,al:typeof p.al==="number"&&p.al>0?p.al:0,today:dayKeyOf(Date.now())===dayKeyOf(p.ts)}}
-  const mine=p.uid===R.uid;if(!mine&&p.a)putUser(p.uid,p.a);
+  const mine=p.uid===R.uid;if(!mine&&p.a){putUser(p.uid,p.a,true);if(U[p.uid]&&!U[p.uid]._tam)uyeTazele(p.uid)}
   return {id:p.id,feat:p.feat||0,u:mine?"me":p.uid,uid:p.uid,cat:p.cat,q:p.q||null,t:p.t,ts:p.ts,ago:agoOf(p.ts),r:p.r||{bende:0,saril:0,yok:0},cm:R.cm[p.id]||[],cmCount:p.cm||0,al:typeof p.al==="number"&&p.al>0?p.al:0,today:dayKeyOf(Date.now())===dayKeyOf(p.ts)}}
 const dayKeyOf=ts=>{const d=new Date(ts);return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate()};
 function refreshStats(){const by={};R.posts.forEach(p=>{const k=p.uid;by[k]=by[k]||[0,0,0];by[k][0]++;by[k][2]+=reactTotal(p)});Object.keys(U).forEach(k=>{U[k].stat=by[k]||[0,0,0]})}
