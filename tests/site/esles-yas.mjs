@@ -103,6 +103,7 @@ kaydet("Telefon: 25–35 aralığında sadece A'nın kartı var", JSON.stringify
 kaydet("Telefon: Eşleş'te 'Yaş aralığın: 25 – 35' notu görünüyor", await t1.p.evaluate(() => { const b = document.querySelector("#yasEsles"); return !!b && /25 – 35/.test(b.innerText) && b.getBoundingClientRect().width > 0; }));
 await t1.p.screenshot({ path: "/tmp/esles-yas-telefon.png" });
 // not -> ayarlar, gizlilik grubu açık, yaş sürgüsü görünür
+await t1.p.evaluate(() => { try { if (document.querySelector("#scrim.open")) closeSheet(); } catch (e) {} }); await t1.p.waitForTimeout(500);
 await t1.p.click("#yasEsles"); await t1.p.waitForTimeout(900);
 kaydet("Nota dokununca Ayarlar'da yaş aralığı açılıyor", await t1.p.evaluate(() => { const y = document.querySelector("#yasAra"); return !!y && y.offsetParent !== null && /Eşleş/.test(y.innerText); }));
 await t1.p.screenshot({ path: "/tmp/esles-yas-ayar.png" });
