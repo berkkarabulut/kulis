@@ -2,7 +2,7 @@
    Ayarlar > Kimler bana yazabilir > Yaş aralığı artık Eşleş'i de etkiler, iki yönlü: kartın sahibinin yaşı senin aralığında,
    senin yaşın da onun aralığında olmalı. Yaşlar sunucuda karşılaştırılır (eslesYas); kimseye yaş gitmez, sadece "uygun / değil".
    Kontrol edilmemiş kart gösterilmez; kontrol sürerken deste "hazırlanıyor" der. Sunucuya ulaşılamazsa Eşleş boş kalmasın diye
-   kartlar süzülmeden gösterilir (anonim beğeni ve geri beğenide sunucu yine kontrol eder). Uyumlu kişiler ve Seni beğenenler de süzülür. */
+   kartlar süzülmeden gösterilir (anonim beğeni ve geri beğenide sunucu yine kontrol eder). Uyumlu kişiler (17 Aralık öğleden sonra: sadece aralıktakiler, kontrol edilmemiş kimse gösterilmez) ve Seni beğenenler de süzülür. */
 if(REMOTE){
   const YZ={u:new Map(),p:new Map(),bekle:false,anahtar:"",hata:0,sonra:0};
   const yzAnahtar=()=>{const s=R.settings||{};return (KDB.uid||"")+"|"+(+s.yasMin||YAS_ALT)+"-"+(+s.yasMax||YAS_UST)};
@@ -15,7 +15,8 @@ if(REMOTE){
   swipePool=function(){yzTaze();return hamHavuz().filter(yzKart)};
   // seni beğenenler: yaşı uymayan şeritte ve listede görünmez
   const bgY=begenGecildi;begenGecildi=function(uid){yzTaze();if(YZ.u.get(uid)===false)return true;return bgY.apply(this,arguments)};
-  yasOk=function(k){yzTaze();return YZ.u.get(k)!==false};
+  // Uyumlu kişiler: sadece sunucunun "uygun" dediği kişiler (kontrol edilmemiş kişi gösterilmez; sunucuya ulaşılamazsa süzmeden)
+  yasOk=function(k){yzTaze();const v=YZ.u.get(k);return v===true||(v===undefined&&yzHataVar())};
   function yzSor(uids,pids,sonra){
     yzTaze();
     uids=[...new Set(uids)].filter(k=>k&&k!=="anon"&&k!=="me"&&!YZ.u.has(k)).slice(0,300);
@@ -61,14 +62,30 @@ if(REMOTE){
     }catch(e){console.warn("esles-yas",e)}
     return r;
   };
-  // Uyumlu kişiler: listedekilerin yaşı da sorulur, cevap gelince liste yenilenir
+  // Uyumlu kişiler: listedekilerin yaşı sorulur, cevap gelince liste yenilenir; sorgu sürerken "hazırlanıyor",
+  // aralığa uyan kimse yoksa aralığı değiştirme önerisi; aralık daraltılmışsa üstte "Yaş aralığın · Değiştir" notu
+  const yasAyarAc=()=>{R.ayarAc="gizlilik";showSettings();setTimeout(()=>{const y=$("#yasAra");if(y)y.scrollIntoView({block:"center",behavior:"smooth"})},250)};
   const vuY=vUyumlu;
   vUyumlu=function(){
     const r=vuY.apply(this,arguments);
-    try{yzTaze();if(!KDB.uid||yzHataVar())return r;const tg=swTarget();
-      const sor=Object.keys(U).filter(k=>k!=="anon"&&U[k]&&!U[k].silindi&&(!tg||U[k].g===tg)&&!YZ.u.has(k));
-      if(sor.length)yzSor(sor,[],()=>{if(state.tab==="kesfet"&&sw.mode==="uyum"&&$("#ksBody"))vUyumlu()});
-    }catch(e){}
+    try{yzTaze();const body=$("#ksBody");if(!KDB.uid||!body)return r;
+      const aday=Object.keys(U).filter(k=>k!=="anon"&&k!==KDB.uid&&U[k]&&!U[k].silindi&&genderOk(k)&&!askidaMi({uid:k}));
+      const sor=aday.filter(k=>!YZ.u.has(k));
+      if(sor.length&&!yzHataVar())yzSor(sor,[],()=>{if(state.tab==="kesfet"&&sw.mode==="uyum"&&$("#ksBody"))vUyumlu()});
+      const s=R.settings||{},mn=+s.yasMin||YAS_ALT,mx=+s.yasMax||YAS_UST,kisitli=!(mn<=YAS_ALT&&mx>=YAS_UST);
+      const gorunen=body.querySelectorAll("[data-prof]").length;
+      if(!gorunen&&aday.length&&(YZ.bekle||sor.length)&&!yzHataVar()){
+        body.innerHTML=`<div class="swc end" style="position:relative;min-height:220px"><div class="cf-ic">${IC.spark}</div><h2>Liste hazırlanıyor</h2><p class="muted">Yaş aralığına uyan kişiler seçiliyor, birkaç saniye sürer.</p></div>`;
+      }else if(!gorunen&&aday.length&&kisitli){
+        body.innerHTML=`<div class="swc end" style="position:relative;min-height:220px"><div class="cf-ic">${IC.spark}</div><h2>Yaş aralığına uyan kimse yok</h2><p class="muted">Seçtiğin yaşlarda şu an uyumlu üye görünmüyor. Aralığı biraz genişletirsen liste dolar.</p><button class="btn wide" id="yasGenisU">Yaş aralığını değiştir</button></div>`;
+        const g=$("#yasGenisU");if(g)g.onclick=yasAyarAc;
+      }
+      if(kisitli&&!$("#yasUyum")){
+        const b=document.createElement("button");b.type="button";b.id="yasUyum";b.className="yas-esles";b.style.margin="0 auto 14px";
+        b.innerHTML=`Yaş aralığın: <b>${yasAraYazi(mn,mx)}</b><span>Değiştir</span>`;b.onclick=yasAyarAc;
+        body.prepend(b);
+      }
+    }catch(e){console.warn("uyum-yas",e)}
     return r;
   };
 }
