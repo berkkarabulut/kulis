@@ -312,37 +312,53 @@ function openAdminRemote(){
 // ---- İstatistik: dönem seçimi (24 saat / 7 / 15 / 30 / 30+ gün) ve sekmeler (Özet, Kayıt hunisi, Reklam kaynakları, Şehirler, İlk adımlar, Gün gün) ----
 const IST_DONEM=[[1,"24 saat"],[7,"7 gün"],[15,"15 gün"],[30,"30 gün"],[0,"30+ gün"]];
 const istGunKey=t=>new Date(t+3*36e5).toISOString().slice(0,10);
-function istHesap(all,basT,bitT,h24){
-  const basK=istGunKey(basT),bitK=istGunKey(bitT-1);
-  const ist=(R.ist||[]).filter(x=>x.gun>=basK&&x.gun<=bitK);
-  const gunluk=k=>ist.reduce((a,x)=>a+(x[k+"_t"]!=null?x[k+"_t"]:(x[k]||0)),0);// tekil kişi varsa onu say
-  const top=h24?k=>(h24.say[k]||0):gunluk;// son 24 saat: tekil kayıtların zamanından tam sayı
+// Huni sayıları sunucudan (huniHesap): seçilen aralıkta her cihaz her adımda bir kez. Aynı aralık 5 dakika önbellekte tutulur.
+function huniAl(bas,bit,ekran){
+  if(!R.huni)R.huni={};
+  const a=bas+"-"+bit,c=R.huni[a];
+  if(c&&c.d)return c.d;
+  if(c&&(c.yuk||(c.hata&&Date.now()-c.at<60e3)))return null;
+  R.huni[a]={yuk:1,at:Date.now()};
+  if(window.KDB&&KDB.huniHesap)KDB.huniHesap(bas,bit).then(d=>{R.huni[a]={d,at:Date.now()};if($("#adm.open")&&(!ekran||ekran()))openAdminRemote()})
+    .catch(e=>{R.huni[a]={hata:String(e&&(e.code||e.message)||e),at:Date.now()};if($("#adm.open")&&(!ekran||ekran()))openAdminRemote()});
+  return null;
+}
+const huniHata=(bas,bit)=>{const c=R.huni&&R.huni[bas+"-"+bit];return c&&c.hata?c.hata:null};
+// 5 dakikalık dilimlere yuvarlanmış "şimdi": aynı ekran açıkken sayılar her saniye değişip yeniden çağrı yapılmasın
+const huniSimdi=()=>Math.ceil(Date.now()/3e5)*3e5;
+function istHesap(all,basT,bitT,hd){
+  const top=k=>(hd&&hd.say&&hd.say[k])||0;
   const yeni=all.filter(u=>u.created>=basT&&u.created<bitT),itiraf=yeni.filter(u=>u.posts>0);
   const uygun=yeni.filter(u=>Date.now()-u.created>=24*36e5),dondu=uygun.filter(u=>u.seen-u.created>=20*36e5);
-  let sehir={};ist.forEach(x=>{if(x.sehir&&typeof x.sehir==="object")Object.entries(x.sehir).forEach(([k,v])=>{sehir[k]=(sehir[k]||0)+(+v||0)})});
-  if(h24&&Object.keys(h24.sehir).length)sehir=Object.assign({},h24.sehir);
-  const kay=Object.keys(KAYNAK_AD).map(k=>({k,g:top("k_"+k),u:ist.reduce((a,x)=>a+(x["uye_k_"+k]||0),0)})).filter(x=>x.g||x.u).sort((a,b)=>b.u-a.u||b.g-a.g);
-  return {ist,top,yeni,itiraf,uygun,dondu,sehir,kay,misafir:top("misafir"),kayitAc:top("kayitAc"),reklam:kay.reduce((a,x)=>a+x.g,0)};
+  const sehir=Object.assign({},(hd&&hd.sehir)||{});
+  const uk=(hd&&hd.uye&&hd.uye.kaynak)||{};
+  const kay=Object.keys(KAYNAK_AD).map(k=>({k,g:top("k_"+k),u:uk[k]||0})).filter(x=>x.g||x.u).sort((a,b)=>b.u-a.u||b.g-a.g);
+  const reklamUye=kay.reduce((a,x)=>a+x.u,0);
+  return {top,yeni,itiraf,uygun,dondu,sehir,kay,hd,misafir:top("misafir"),kayitAc:top("kayitAc"),reklam:kay.reduce((a,x)=>a+x.g,0),reklamUye,
+    google:hd&&hd.uye?hd.uye.google:0,eposta:hd&&hd.uye?hd.uye.eposta:0};
 }
 function istHTML(all,errs){
   if(!R.ist&&!R.istYuk){R.istYuk=true;KDB.istatistik(400).then(l=>{R.etkDurum=(l||[]).find(x=>x.gun==="etk_durum")||null;R.ist=(l||[]).filter(x=>/^\d{4}-\d\d-\d\d$/.test(x.gun));R.istYuk=false;if($("#adm.open")&&(ADM.tab.startsWith("rk_")||ADM.tab.startsWith("ist_")))openAdminRemote()}).catch(e=>{R.istYuk=false;R.ist=[];toast("İstatistik okunamadı: "+(e.code||e.message))})}
   const per=ADM.per==null?7:ADM.per,now=Date.now();
   let basT,oncT=null;
-  if(per===1){basT=now-864e5;oncT=now-2*864e5}
+  const nowY=huniSimdi();
+  if(per===1){basT=nowY-864e5;oncT=nowY-2*864e5}
   else if(per>0){const b=new Date(now-(per-1)*864e5);b.setHours(0,0,0,0);basT=b.getTime();oncT=basT-per*864e5}
   else{const ilkG=(R.ist||[]).reduce((a,x)=>x.gun<a?x.gun:a,istGunKey(now)),ilkU=all.reduce((a,u)=>u.created&&u.created<a?u.created:a,now);basT=Math.min(new Date(ilkG+"T00:00:00+03:00").getTime(),ilkU)}
-  if(per===1&&(!R.ist24||now-R.ist24.at>5*60e3)&&!R.ist24Y&&KDB.istatistik24){R.ist24Y=true;KDB.istatistik24().then(d=>{R.ist24=d;R.ist24Y=false;if($("#adm.open")&&ADM.per===1)openAdminRemote()}).catch(()=>{R.ist24Y=false;R.ist24={hata:1,at:now,say:{},sehir:{}}})}
-  const h24=per===1&&R.ist24&&!R.ist24.hata?R.ist24:null;
-  const H=istHesap(all,basT,now+1,h24),O=oncT!=null?istHesap(all,oncT,basT):null;
+  const ekr=()=>ADM.tab.startsWith("rk_")||ADM.tab.startsWith("ist_");
+  const bitT=per===1?nowY:huniSimdi();
+  const hd=huniAl(basT,bitT,ekr),hdO=oncT!=null?huniAl(oncT,basT,ekr):null,hh=huniHata(basT,bitT);
+  const H=istHesap(all,basT,bitT,hd),O=oncT!=null&&hdO?istHesap(all,oncT,basT,hdO):null;
   const yuz=(a,b)=>b?Math.round(a*100/b)+"%":"—";
   const fmtG=t=>new Date(t).toLocaleDateString("tr-TR",{day:"numeric",month:"short"});
   const gunSay=Math.max(1,Math.round((now-basT)/864e5));
   const seg=`<div class="ym-per" role="radiogroup" aria-label="Dönem">${IST_DONEM.map(([g,l])=>`<button role="radio" aria-checked="${per===g}" data-ymper="${g}">${l}</button>`).join("")}</div>
     <p class="ym-ara">${per===1?"Son 24 saat":fmtG(basT)+" – bugün"}${O&&per!==1?` · önceki ${per} güne göre`:""}${R.ist?"":" · sayaçlar yükleniyor…"}</p>
-    ${per===1&&!h24?`<p class="hint ym-not">${R.ist24&&R.ist24.hata?"Tam 24 saat sayımı okunamadı, gün gün sayaçlar gösteriliyor (dünün tamamı da sayılıyor).":"Tam son 24 saat sayılıyor…"}</p>`:""}`;
+    ${!hd?`<p class="hint ym-not">${hh?"Rakamlar hesaplanamadı ("+esc(hh)+"). Bir dakika sonra yeniden aç.":"Rakamlar hesaplanıyor… İlk açılışta 10-20 saniye sürebilir."}</p>`:""}
+    ${hd&&hd.yaklasik&&hd.yaklasik.length?`<p class="hint ym-not">${hd.yaklasik.length} eski günde kişi kişi kayıt yok, o günler günlük sayaçtan eklendi (aynı kişi birden fazla gün geldiyse orada birden fazla sayılmış olabilir).</p>`:""}`;
   setTimeout(()=>document.querySelectorAll("[data-ymper]").forEach(b=>b.onclick=()=>{ADM.per=+b.dataset.ymper;openAdminRemote()}),0);
   // önceki döneme göre değişim: sayaçlarda 24 saat ve 30+ günde karşılaştırma yok (gün gün tutuluyor)
-  const fark=(a,b,puan,sayac)=>{if(b==null||(sayac&&per===1))return "";if(puan){const d=Math.round((a-b)*10)/10;return d?`<i class="${d>0?"ym-up":"ym-dn"}">${d>0?"▲":"▼"} ${Math.abs(d).toLocaleString("tr-TR")} puan</i>`:`<i class="ym-eq">değişmedi</i>`}
+  const fark=(a,b,puan,sayac)=>{if(b==null)return "";if(puan){const d=Math.round((a-b)*10)/10;return d?`<i class="${d>0?"ym-up":"ym-dn"}">${d>0?"▲":"▼"} ${Math.abs(d).toLocaleString("tr-TR")} puan</i>`:`<i class="ym-eq">değişmedi</i>`}
     if(!b)return a?`<i class="ym-up">▲ yeni</i>`:"";const d=Math.round((a-b)*100/b);return d?`<i class="${d>0?"ym-up":"ym-dn"}">${d>0?"▲":"▼"} %${Math.abs(d)}</i>`:`<i class="ym-eq">değişmedi</i>`};
   const kart=(ad,deger,f,cls)=>`<div class="ym-k ${cls||""}"><small>${ad}</small><b>${deger}</b>${f||""}</div>`;
   const oran=x=>x.misafir?x.yeni.length*100/x.misafir:0,donO=x=>x.uygun.length?x.dondu.length*100/x.uygun.length:0;
@@ -350,8 +366,11 @@ function istHTML(all,errs){
   const sehirSat=(l,en)=>l.map(([k,v])=>`<div class="ym-sat ym-pas"><span class="ym-st"><b>${esc(k)}</b><i class="ym-bar"><i style="width:${Math.max(2,v*100/en)}%"></i></i></span><span class="ym-sn"><b>${v}</b><small>${Math.round(v*100/(sehirTop||1))}%</small></span></div>`).join("");
   const kaySat=l=>{const en=Math.max(1,...l.map(x=>x.g));return l.map(x=>`<div class="ym-sat ym-pas"><span class="ym-st"><b>${esc(KAYNAK_AD[x.k])}</b><small>${x.k} · ${x.g} geldi</small><i class="ym-bar"><i style="width:${Math.max(2,x.g*100/en)}%"></i></i></span><span class="ym-sn"><b>${x.u} üye</b><small>${x.g?Math.round(x.u*100/x.g)+"%":"—"}</small></span></div>`).join("")};
   // gün gün
-  const gunler=[];{const n=Math.min(per===1?2:gunSay,120);for(let i=n-1;i>=0;i--){const t=now-i*864e5,k=istGunKey(t),x=(R.ist||[]).find(z=>z.gun===k)||{},d0=new Date(k+"T00:00:00+03:00").getTime();
-    const tk=a=>x[a+"_t"]!=null?x[a+"_t"]:(x[a]||0);gunler.push({k,t,m:tk("misafir"),d:tk("duvar"),ka:tk("kayitAc"),u:all.filter(u=>u.created>=d0&&u.created<d0+864e5).length})}}
+  // gün gün: her gün kendi içinde tekil (aynı kişi iki gün geldiyse iki satırda da var; dönem toplamında bir kez)
+  const gunler=[];{const n=Math.min(per===1?2:gunSay,120);for(let i=n-1;i>=0;i--){const t=now-i*864e5,k=istGunKey(t),x=(hd&&hd.gun&&hd.gun[k])||{},d0=new Date(k+"T00:00:00+03:00").getTime();
+    const tk=a=>+x[a]||0,a0=Math.max(d0,basT),a1=Math.min(d0+864e5,bitT);
+    gunler.push({k,t,m:tk("misafir"),d:tk("duvar"),ka:tk("kayitAc"),ki:tk("kodIste"),kg:tk("kodGirdi"),r:Object.keys(x).filter(z=>z.startsWith("k_")).reduce((s2,z)=>s2+(+x[z]||0),0),
+      u:all.filter(u=>u.created>=a0&&u.created<a1).length,ru:(hd&&hd.uye&&hd.uye.kaynakGun&&hd.uye.kaynakGun[k])||0})}}
   const grafik=()=>{const enM=Math.max(1,...gunler.map(g=>g.m)),enU=Math.max(1,...gunler.map(g=>g.u)),ad=gunler.length>10?Math.ceil(gunler.length/7):1;
     return `<div class="ym-kart ym-graf"><div class="ym-bars">${gunler.map(g=>`<div title="${fmtG(g.t)}: ${g.m} ziyaretçi, ${g.u} üye"><i style="height:${Math.max(2,g.m*100/enM)}%"></i><i class="u" style="height:${Math.max(g.u?6:0,g.u*38/enU)}%"></i></div>`).join("")}</div>
       <div class="ym-bl">${gunler.map((g,i)=>`<span>${i===gunler.length-1?"Bugün":(gunler.length-1-i)%ad?"":new Date(g.t).toLocaleDateString("tr-TR",{day:"numeric"})}</span>`).join("")}</div>
@@ -364,7 +383,8 @@ function istHTML(all,errs){
       ${kart("Kayıt ekranını açan",H.kayitAc,fark(H.kayitAc,O&&O.kayitAc,false,true))}
       ${kart("İtiraf yazan yeni üye",H.itiraf.length,fark(H.itiraf.length,O&&O.itiraf.length))}
       ${kart("Ertesi gün dönen",H.uygun.length?Math.round(donO(H))+"%":"—",O&&O.uygun.length&&H.uygun.length?fark(donO(H),donO(O),true):"")}
-      ${kart("Reklamdan gelen",H.reklam,fark(H.reklam,O&&O.reklam,false,true))}</div>
+      ${kart("Reklam linkinden gelen",H.reklam,fark(H.reklam,O&&O.reklam,false,true))}
+      ${kart("Reklam linkinden üye",H.reklamUye,fark(H.reklamUye,O&&O.reklamUye))}</div>
       <h3 class="ym-h">Gün gün</h3>${grafik()}`;
   } else if(t==="ist_etk"){
     // Etkileşim: canlı sayaç (e_) + bir kerelik geçmiş sayımı (g_). Geçmiş hiç sayılmadıysa ilk açılışta sunucuya saydırılır.
@@ -400,20 +420,26 @@ function istHTML(all,errs){
       <p class="hint ym-not">Sesli/görüntülü: açılıp konuşulan / başlatılan arama. Eşleşme: karşılıklı beğeniyle açılan sohbet (bir eşleşme = iki kişi). Mesajlaşan kişi o gün en az bir mesaj yazan üye; arama kayıtları ve ekip mesajları sayılmaz.${baslaT?` Geçmiş ${new Date(baslaT).toLocaleDateString("tr-TR",{day:"numeric",month:"long"})} öncesi kayıtlardan sayıldı: kapatılan perdeler ve reddedilip silinen istekler o günlerde eksik görünebilir.`:""}</p>`;
   } else if(t==="ist_huni"){
     const top=H.top;
+    // [ad, sayı, açıklama, yüzdenin hesaplandığı adımın sırası]
     const adim=[["Üye olmadan siteye girdi",top("misafir"),"Misafir vitrini açıldı"],
-      ["Instagram/TikTok içinden açtı",top("webview"),"Uygulamanın kendi tarayıcısı: Google girişi çalışmaz",0],["“Tarayıcıya geç”e bastı",top("tarayiciAc"),"Gerçek tarayıcıya geçmeye çalıştı",1],["Tarayıcıda açıldı",top("tgGeldi"),"Geçiş başarılı: Chrome/Safari",2],
-      ["Üyelik penceresini gördü",top("duvar"),"Bir yere dokundu ya da sona kaydırdı",0],["Kayıt ekranını açtı",top("kayitAc"),"Üyelik penceresinde bir şeye bastı",4],
+      ["Instagram/TikTok içinden açtı",top("webview"),"Uygulamanın kendi tarayıcısı: Google girişi orada çalışmaz",0],
+      ["“Chrome/Safari'de aç”a bastı",top("tarayiciAc"),"Gerçek tarayıcıya geçmeye çalıştı",1],
+      ["Chrome/Safari'de açıldı",top("tgGeldi"),"Geçiş başarılı",2],
+      ["Üyelik penceresini gördü",top("duvar"),"Bir yere dokundu ya da sona kaydırdı",0],
+      ["Kayıt ekranını açtı",top("kayitAc"),"Üyelik penceresinde bir butona bastı",4],
       ["Google'a bastı",top("gTik"),"Google ile devam et",5],["Google girişi tamamlandı",top("gOk"),"Google hesabını seçip geri döndü",6],["Google girişi hata verdi",top("gHata"),"Pencere engellendi ya da Google hata döndü",6],
-      ["E-postaya kod istedi",top("kodIste"),"E-posta ile kod gönder'e bastı",5],
-      ["Üye oldu",H.yeni.length,"Bu dönemde açılan hesap",5],["İtiraf yazdı",H.itiraf.length,"Yeni üyelerden (anonimler hariç)",10]];
+      ["E-postaya kod istedi",top("kodIste"),"Kod gönder'e bastı",5],["Kod maili gitti",top("kodGitti"),"Sunucu maili gönderdi",9],["Kodu girdi",top("kodGirdi"),"Doğru kodu yazdı (kayıt ya da tekrar giriş)",10],
+      ["Üye oldu",H.yeni.length,`Bu dönemde açılan hesap · ${H.google} Google, ${H.eposta} e-posta`,5],["İtiraf yazdı",H.itiraf.length,"Yeni üyelerden (anonimler hariç)",12]];
     const enCok=Math.max(1,...adim.map(a=>a[1]));
-    ic=`<div class="hn">${adim.map((a,i)=>`<div class="hn-s"><div class="hn-t"><b>${a[0]}</b><small>${a[2]}</small></div><div class="hn-bar"><i style="width:${Math.max(2,a[1]*100/enCok)}%"></i></div><div class="hn-n"><b>${a[1]}</b>${i?`<small>${yuz(a[1],adim[a[3]!=null?a[3]:i-1][1])} ${a[3]!=null?"“"+esc(adim[a[3]][0])+"” içinden":"önceki adımdan"}</small>`:""}</div></div>`).join("")}
+    ic=`<div class="hn">${adim.map((a,i)=>`<div class="hn-s"><div class="hn-t"><b>${a[0]}</b><small>${a[2]}</small></div><div class="hn-bar"><i style="width:${Math.max(2,a[1]*100/enCok)}%"></i></div><div class="hn-n"><b>${a[1]}</b>${i?`<small>${yuz(a[1],adim[a[3]][1])} “${esc(adim[a[3]][0])}” içinden</small>`:""}</div></div>`).join("")}
       <div class="hn-s hn-don"><div class="hn-t"><b>Ertesi gün geri döndü</b><small>Üye olduktan 20+ saat sonra tekrar girdi (24 saati dolanlar arasından)</small></div><div class="hn-bar"><i style="width:${H.uygun.length?H.dondu.length*100/H.uygun.length:0}%"></i></div><div class="hn-n"><b>${H.dondu.length}/${H.uygun.length}</b><small>${yuz(H.dondu.length,H.uygun.length)}</small></div></div></div>
-      <p class="hint ym-not">Sayılar tekil kişi: aynı kişi sayfayı kaç kez açarsa açsın günde bir kez sayılır. Misafir sayaçları 24 Kasım 2026'dan, Google ve kod sayaçları 9 Aralık 2026'dan itibaren tutuluyor. Son görülmesini gizleyenler "geri döndü" hesabında eksik kalabilir.</p>`;
+      <p class="hint ym-not">Her sayı tekil kişi: seçtiğin dönemde aynı cihaz bir adımı kaç kez yaparsa yapsın bir kez sayılır (3 gün gelen kişi 1 kişidir). Bütün ekranlar aynı kuralla sayar. "Üye oldu" doğrudan hesap kayıtlarından gelir, silinen hesaplar sayılmaz. "Kodu girdi" tekrar giriş yapan eski üyeleri de içerir. Ekibin kendi cihazları da sayılır.</p>`;
   } else if(t==="ist_kay"){
-    ic=H.kay.length?`<div class="ym-kpi">${kart("Kaynak linkiyle gelen",H.reklam,fark(H.reklam,O&&O.reklam,false,true))}${kart("Bu linklerden üye",H.kay.reduce((a,x)=>a+x.u,0))}</div><h3 class="ym-h">Kaynak kaynak</h3><div class="ym-kart">${kaySat(H.kay)}</div>
-      <p class="hint ym-not">"Geldi" günde bir kez sayılan tekil kişi. "Üye" o linkle gelip 30 gün içinde hesap açan. Üye başı maliyet = o kaynağa ödenen para ÷ üye.</p>`
-      :`<p class="hint ym-not">Bu dönemde kaynak linkiyle (kulistr.com/?k=r1 gibi) gelen olmadı.</p>`;
+    const bil=Math.max(0,H.yeni.length-H.reklamUye);
+    ic=H.kay.length||H.yeni.length?`<div class="ym-kpi">${kart("Reklam linkiyle gelen",H.reklam,fark(H.reklam,O&&O.reklam,false,true))}${kart("Bu linklerden üye",H.reklamUye,fark(H.reklamUye,O&&O.reklamUye))}${kart("Kaynağı bilinmeyen üye",bil,`<i class="ym-eq">linksiz gelen ya da kaynağı kaybolan</i>`)}</div>
+      ${H.kay.length?`<h3 class="ym-h">Kaynak kaynak</h3><div class="ym-kart">${kaySat(H.kay)}</div>`:""}
+      <p class="hint ym-not">"Geldi": o linkle gelen tekil kişi. "Üye": o linkle gelip hesap açan kişi, doğrudan hesap kayıtlarından sayılır. 18 Aralık'a kadar Instagram içinden Chrome/Safari'ye geçip Google ile üye olanların kaynağı kayboluyordu, o üyeler "kaynağı bilinmeyen"de. Bu tarihten sonra düzeldi.</p>`
+      :`<p class="hint ym-not">Bu dönemde kaynak linkiyle (kulistr.com/?k=r5 gibi) gelen olmadı.</p>`;
   } else if(t==="ist_sehir"){
     if(!sehirL.length)ic=`<p class="hint ym-not">Bu dönemde şehir verisi yok. Şehir sayacı 8 Aralık 2026 akşamından itibaren tutuluyor.</p>`;
     else{const onceS={};if(O)O.ist.forEach(x=>{if(x.sehir&&typeof x.sehir==="object")Object.entries(x.sehir).forEach(([k,v])=>{onceS[k]=(onceS[k]||0)+(+v||0)})});
@@ -427,14 +453,15 @@ function istHTML(all,errs){
     const ilkEn=Math.max(1,...ilkA.map(a=>a[1]));
     ic=`<div class="hn">${ilkA.map((a,i)=>`<div class="hn-s"><div class="hn-t"><b>${a[0]}</b><small>${a[2]}</small></div><div class="hn-bar"><i style="width:${Math.max(2,a[1]*100/ilkEn)}%"></i></div><div class="hn-n"><b>${a[1]}</b>${i?`<small>${yuz(a[1],ilkA[0][1])} üyelerin</small>`:""}</div></div>`).join("")}</div><p class="hint ym-not">İlk adım sayaçları 25 Kasım 2026'dan sonra üye olanlar için tutuluyor.</p>`;
   } else {
-    ic=`${t==="ist_gun_tablo"?"":grafik()}<table class="hn-tab"><thead><tr><th>Gün</th><th>Misafir</th><th>Pencere</th><th>Kayıt ekranı</th><th>Üye</th></tr></thead><tbody>${gunler.slice().reverse().map(g=>`<tr><td>${new Date(g.k+"T12:00:00").toLocaleDateString("tr-TR",{day:"numeric",month:"short"})}</td><td>${g.m}</td><td>${g.d}</td><td>${g.ka}</td><td>${g.u}</td></tr>`).join("")}</tbody></table>`;
+    ic=`${t==="ist_gun_tablo"?"":grafik()}<div class="ym-tab-kay"><table class="hn-tab"><thead><tr><th>Gün</th><th>Misafir</th><th>Reklam</th><th>Kayıt ekranı</th><th>Kod istedi</th><th>Üye</th><th>Reklamdan üye</th></tr></thead><tbody>${gunler.slice().reverse().map(g=>`<tr><td>${new Date(g.k+"T12:00:00").toLocaleDateString("tr-TR",{day:"numeric",month:"short"})}</td><td>${g.m}</td><td>${g.r}</td><td>${g.ka}</td><td>${g.ki}</td><td>${g.u}</td><td>${g.ru}</td></tr>`).join("")}</tbody></table></div>
+      <p class="hint ym-not">Her gün kendi içinde tekil sayılır. Aynı kişi iki gün geldiyse iki satırda da görünür, dönem toplamında ise bir kez sayılır. Bu yüzden satırların toplamı üstteki toplamdan büyük olabilir.</p>`;
   }
   return ic};
   const T=ADM.tab,h=b=>`<h3 class="ym-h">${b}</h3>`;
   const ic=T==="rk_buyume"?bolum("huni")+h("İlk adımlar")+bolum("ist_ilk")+h("Gün gün tablo")+bolum("ist_gun_tablo")
     :T==="rk_reklam"?rkMaliyetHTML(H,basT)+h("Nereden geldiler")+bolum("ist_kay")+h("Kayıt yolu")+bolum("ist_huni")+h("Şehirler")+bolum("ist_sehir")
     :bolum(T);
-  return seg+ic;
+  return seg+(hd||T==="ist_etk"?ic:"");
 }
 // Reklam neye mal oldu (tahmini, 13 Aralık 2026): reklamların çoğunda kaynak linki olmadığı için "linkten gelen üye" yanıltıyordu.
 // Dönemdeki reklam harcaması ÷ siteye gelen tekil ziyaretçi ve ÷ dönemde açılan hesap. Bütün yöneticiler görür.
@@ -454,14 +481,7 @@ function rkMaliyetHTML(H,basT){
 }
 
 // ---- Reklam kaynakları: ?k=kod linkiyle gelen tekil kişi ve o koddan açılan hesap ----
-const KAYNAK_AD=Object.fromEntries([...Array.from({length:12},(_,i)=>["b"+(i+1),"Burç sayfası "+(i+1)]),...Array.from({length:6},(_,i)=>["tt"+(i+1),"TikTok öne çıkarma "+(i+1)]),["fb1","Facebook grubu 1"],["fb2","Facebook grubu 2"],["fb3","Facebook grubu 3"],["ig","Kendi Instagram'ımız"],["r1","Reklam · Eşleşme Bölüm 1"],["r2","Reklam · Eşleşme Bölüm 2"],["r3","Reklam · Eşleşme Bölüm 3"],["r4","Reklam · Eşleşme Bölüm 4"],...Array.from({length:16},(_,i)=>["r"+(i+5),"Reklam "+(i+5)])]);
-function kaynakHTML(ist){
-  const top=k=>ist.reduce((a,x)=>a+(x[k+"_t"]!=null?x[k+"_t"]:(x[k]||0)),0);
-  const l=Object.keys(KAYNAK_AD).map(k=>({k,g:top("k_"+k),u:ist.reduce((a,x)=>a+(x["uye_k_"+k]||0),0)})).filter(x=>x.g||x.u).sort((a,b)=>b.u-a.u||b.g-a.g);
-  if(!l.length)return `<p class="hint" style="margin:0 2px 10px">Bu dönemde kaynak linkiyle (kulistr.com/?k=b1 gibi) gelen olmadı.</p>`;
-  return `<table class="hn-tab"><thead><tr><th>Kaynak</th><th>Geldi</th><th>Üye</th><th>Oran</th></tr></thead><tbody>${l.map(x=>`<tr><td>${KAYNAK_AD[x.k]} <small class="muted">(${x.k})</small></td><td>${x.g}</td><td>${x.u}</td><td>${x.g?Math.round(x.u*100/x.g)+"%":"—"}</td></tr>`).join("")}</tbody></table><p class="hint" style="margin:6px 2px 12px">"Geldi" günde bir kez sayılan tekil kişi. "Üye" o linkle gelip 30 gün içinde hesap açan. Üye başı maliyet = o kaynağa ödenen para ÷ üye.</p>`;
-}
-
+const KAYNAK_AD=Object.fromEntries([...Array.from({length:12},(_,i)=>["b"+(i+1),"Burç sayfası "+(i+1)]),...Array.from({length:6},(_,i)=>["tt"+(i+1),"TikTok öne çıkarma "+(i+1)]),["fb1","Facebook grubu 1"],["fb2","Facebook grubu 2"],["fb3","Facebook grubu 3"],["ig","Kendi Instagram'ımız"],["r1","Reklam · Eşleşme Bölüm 1"],["r2","Reklam · Eşleşme Bölüm 2"],["r3","Reklam · Eşleşme Bölüm 3"],["r4","Reklam · Eşleşme Bölüm 4"],["r5","Meta · Eşleşme Bölüm 1"],["r6","Meta · Eşleşme Bölüm 2"],["r7","Meta · Eşleşme Vitrin"],["r8","Meta · Astrolog A5"],["r9","Meta · Astrolog A4"],["r10","Meta · Bölüm 2 (kadın seti)"],...Array.from({length:10},(_,i)=>["r"+(i+11),"Reklam "+(i+11)])]);
 // ---- Panel bölümleri: 5 ana grup, altında sekmeler. Moderatör sadece Şikâyetler, Destek ve Doğrulama'yı görür ----
 // Menü (12 Aralık 2026, ekip önerisi): altta 5 düğme. Az bakılanlar "Daha fazla"da; harcama, ayar, yetki sadece site sahibinde.
 const ADM_GRUP=[
@@ -1054,12 +1074,14 @@ function anaHTML(c){
   const istY=()=>{if(!R.ist&&!R.istYuk&&R.admin&&window.KDB&&KDB.istatistik){R.istYuk=true;KDB.istatistik(400).then(l=>{R.etkDurum=(l||[]).find(x=>x.gun==="etk_durum")||null;R.ist=(l||[]).filter(x=>/^\d{4}-\d\d-\d\d$/.test(x.gun));R.istYuk=false;if($("#adm.open")&&ADM.tab==="ana")openAdminRemote()}).catch(()=>{R.istYuk=false;R.ist=[]})}};istY();
   if(R.admin&&!R.dgBek&&!R.dgYuk&&window.KDB&&KDB.dogrulamaBekleyen){R.dgYuk=true;KDB.dogrulamaBekleyen().then(l=>{R.dgBek=l;R.dgYuk=false;if($("#adm.open")&&ADM.tab==="ana")openAdminRemote()}).catch(()=>{R.dgYuk=false;R.dgBek=[]})}
   const now=Date.now(),bugunK=istGunKey(now),dunK=istGunKey(now-864e5),bg=(R.ist||[]).find(x=>x.gun===bugunK)||{},dn=(R.ist||[]).find(x=>x.gun===dunK)||{};
-  const v=(x,a)=>(+x["e_"+a]||0)+(+x["g_"+a]||0),uyeK=x=>Object.keys(x).filter(k=>k.startsWith("uye_k_")).reduce((a,k)=>a+(+x[k]||0),0);
+  const v=(x,a)=>(+x["e_"+a]||0)+(+x["g_"+a]||0);
   const d0=dayStart(),dunU=c.all.filter(u=>u.created>=d0-864e5&&u.created<now-864e5).length;
   // dün bu saate kadar: saatlik döküm (sa) varsa geçmiş saatler tam, içinde bulunulan saat dakikaya göre oranlanır; döküm yoksa kıyas gösterilmez
   const trS=new Date(now+3*36e5),sS=trS.getUTCHours(),dkO=trS.getUTCMinutes()/60;
   const dunSaat=(alanlar)=>{const sa=dn.sa;if(!sa)return null;let t=0;alanlar.forEach(a=>{const m=sa[a]||{};for(let h=0;h<sS;h++)t+=+m[String(h).padStart(2,"0")]||0;t+=(+m[String(sS).padStart(2,"0")]||0)*dkO});return Math.round(t)};
-  const uyeAlan=x=>Object.keys(x||{}).filter(k=>k.startsWith("uye_k_"));
+  // reklamdan üye: hesap kayıtlarından (huniHesap), dün aynı saate kadarla kıyas
+  const hY=huniSimdi(),anaE=()=>ADM.tab==="ana",hB=R.admin?huniAl(d0,hY,anaE):null,hD=R.admin?huniAl(d0-864e5,hY-864e5,anaE):null;
+  const rUye=d=>d&&d.uye?Object.values(d.uye.kaynak||{}).reduce((a,x)=>a+x,0):null;
   const sik=c.openReps.length,msj=(R.ekipList||[]).filter(x=>x.staffUnread&&!/rozet/i.test(x.last||"")).length,roz=R.admin?((R.dgBek||[]).length+c.rozetIst.length):0;
   const bek=[[sik,"şikâyet","sikayet"],[msj,"mesaj","destek"],[astroBekleyen().length,"astrolog sorusu","astro"],[roz,"rozet",(R.dgBek||[]).length?"dogru":"destek"]].filter(x=>x[0]);
   const kart=(ad,deger,f)=>`<div class="ym-k"><small>${ad}</small><b>${deger}</b>${f||""}</div>`;
@@ -1080,7 +1102,7 @@ function anaHTML(c){
       ${kart("Yeni üye",c.newToday.length,admFark(c.newToday.length,dunU))}
       ${kart("Şu an sitede",c.online.length,"")}
       ${kart("Bugün giren",c.activeToday.length,"")}
-      ${kart("Reklamdan üye",R.ist?uyeK(bg):"…",R.ist?admFark(uyeK(bg),dunSaat(uyeAlan(dn.sa))):"")}
+      ${kart("Reklam linkinden üye",rUye(hB)==null?"…":rUye(hB),rUye(hB)!=null&&rUye(hD)!=null?admFark(rUye(hB),rUye(hD)):"")}
       ${kart("Eşleşme",R.ist?v(bg,"esles"):"…",R.ist?admFark(v(bg,"esles"),dunSaat(["esles"])):"")}
       ${kart("Mesajlaşan",R.ist?v(bg,"mk"):"…",R.ist?admFark(v(bg,"mk"),dunSaat(["mk"])):"")}</div>
     <h3 class="ym-h">Son 7 gün · yeni üye</h3>

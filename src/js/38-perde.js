@@ -242,7 +242,7 @@ const IN_WEBVIEW=!IS_CAP&&(/Instagram|FBAN|FBAV|FB_IAB|WhatsApp|TikTok|musical_l
 // Android: intent:// ile Chrome/varsayılan tarayıcı; iPhone: x-safari-https:// ile Safari. Olmazsa adım adım tarif.
 const IS_ANDROID=/Android/i.test(navigator.userAgent),IS_IPHONE=/iPhone|iPad|iPod/i.test(navigator.userAgent);
 const WV_APP=/Instagram/i.test(navigator.userAgent)?"Instagram":/TikTok|musical_ly|Bytedance/i.test(navigator.userAgent)?"TikTok":/WhatsApp/i.test(navigator.userAgent)?"WhatsApp":/FBAN|FBAV|FB_IAB/i.test(navigator.userAgent)?"Facebook":"bu uygulama";
-function tarayiciUrl(){const u=new URL(location.href);u.searchParams.set("tg","1");u.hash="";return u}
+function tarayiciUrl(){const u=new URL(location.href);u.searchParams.set("tg","1");try{const k=kaynakAl();if(k)u.searchParams.set("kt",k)}catch(e){}u.hash="";return u}
 function tarayiciyaGec(neden){
   try{if(typeof msfSay==="function")msfSay("tarayiciAc")}catch(e){}
   try{track("tarayiciya_gec",{neden:neden||"",app:WV_APP})}catch(e){}

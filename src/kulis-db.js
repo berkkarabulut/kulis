@@ -443,6 +443,8 @@ const KDB = {
     }
     return { say, sehir, at: now };
   },
+  // yönetici: huni sayıları, tek kural (her cihaz seçilen aralıkta her adımda bir kez) — sunucu hesaplar
+  async huniHesap(bas, bit) { return (await callFn("huniHesap", { bas, bit })).data; },
   duyuruAcildi(did, kanal, cid) { return callFn("duyuruAcildi", { did, kanal, cid }).catch(() => {}); },
   kelimeYakala(i) { return callFn("kelimeYakala", { i }).catch(() => {}); },
   async hazirCevap() { const s = await getDoc(doc(db, "config", "hazirCevap")); return s.exists() && Array.isArray(s.data().l) ? s.data().l : []; },

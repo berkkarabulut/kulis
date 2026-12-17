@@ -1358,6 +1358,78 @@ const sayTekil = async (alan, cid) => {
   const g = gunId();
   try { await db.doc(`istatistik/${g}/tekil/${alan}_${cid}`).create({ ts: Date.now() }); await db.doc(`istatistik/${g}`).set({ [alan + "_t"]: FV.increment(1) }, { merge: true }); } catch (e) { /* zaten sayılmış */ }
 };
+// ---------------- Huni sayımı: tek kural (18 Aralık 2026) ----------------
+// Paneldeki bütün ziyaretçi/huni sayıları buradan gelir. Kural: seçilen zaman aralığında her cihaz her adımda BİR kez sayılır
+// (aynı kişi 3 gün geldiyse dönemde 1 kişi). Kaynak: istatistik/<gün>/tekil/<adım>_<cihaz> kayıtları (ilk görüldüğü an).
+// Biten günlerin cihaz listesi istatistik/<gün>/ozet/cid belgesine bir kez yazılır, sonraki sorgular ucuzlar.
+// Tekil kaydı olmayan eski günlerde (sayaç o gün yoktu) günlük sayaç kullanılır ve "yaklasik" listesinde döner.
+// Üyeler ve "hangi kaynaktan üye oldu": sayaçtan değil, doğrudan hesap kayıtlarından (users.createdAt + private/info.k).
+async function gunCihazlari(g, bugun) {
+  if (g < bugun) {
+    const oz = await db.doc(`istatistik/${g}/ozet/cid`).get().catch(() => null);
+    if (oz && oz.exists && typeof oz.data().j === "string") { try { return JSON.parse(oz.data().j); } catch (e) { /* yeniden okunur */ } }
+  }
+  const s = await db.collection(`istatistik/${g}/tekil`).get();
+  const m = {};
+  s.docs.forEach(d => { const id = d.id, i = id.lastIndexOf("_"); if (i < 1) return; const alan = id.slice(0, i), cid = id.slice(i + 1);
+    if (/^kw\d+$/.test(alan)) return; const x = d.data() || {}; (m[alan] || (m[alan] = {}))[cid] = alan === "sehir" ? [x.ts || 0, x.il || ""] : (x.ts || 0); });
+  if (g < bugun && s.size) await db.doc(`istatistik/${g}/ozet/cid`).set({ j: JSON.stringify(m), n: s.size, at: Date.now() }).catch(() => {});
+  return m;
+}
+exports.huniHesap = onCallK("huniHesap", { enforceAppCheck: false, maxInstances: 2, timeoutSeconds: 120, memory: "512MiB" }, async (req) => {
+  const me = req.auth && req.auth.uid;
+  if (!me) throw new HttpsError("unauthenticated", "giris");
+  if (!(await rolesOf(me)).admin) throw new HttpsError("permission-denied", "yetki");
+  const simdi = Date.now(), G = 864e5;
+  let bas = +req.data.bas || 0, bit = +req.data.bit || simdi;
+  if (bit > simdi) bit = simdi; if (!bas || bas >= bit) throw new HttpsError("invalid-argument", "aralik");
+  if (bit - bas > 400 * G) bas = bit - 400 * G;
+  const bugun = gunOf(simdi), gunler = [];
+  for (let t = bas; gunOf(t) <= gunOf(bit - 1); t += G) { const g = gunOf(t); if (!gunler.includes(g)) gunler.push(g); }
+  if (!gunler.includes(gunOf(bit - 1))) gunler.push(gunOf(bit - 1));
+  const kume = {}, gun = {}, sehir = {}, yaklasik = [];
+  const ilk = await Promise.all(gunler.map(g => gunCihazlari(g, bugun).catch(() => ({}))));
+  const sayacGun = {};
+  for (let i = 0; i < gunler.length; i++) {
+    const g = gunler[i], m = ilk[i], gg = {};
+    if (!Object.keys(m).length) {           // bu gün için tekil kayıt yok: günlük sayaç (eski günler)
+      const d = await db.doc(`istatistik/${g}`).get().catch(() => null), x = d && d.exists ? d.data() : {};
+      sayacGun[g] = 1; if (Object.keys(x).length) yaklasik.push(g);
+      Object.keys(x).forEach(k => { if (k === "sa" || k === "sehir" || /^(e_|g_|uye_k_|kw)/.test(k) || k.endsWith("_t") || typeof x[k] !== "number") return;
+        const v = x[k + "_t"] != null ? x[k + "_t"] : x[k]; gg[k] = v; kume[k] = kume[k] || new Set(); kume[k].ek = (kume[k].ek || 0) + v; });
+      if (x.sehir && typeof x.sehir === "object") Object.entries(x.sehir).forEach(([il, v]) => { sehir[il] = (sehir[il] || 0) + (+v || 0); });
+      gun[g] = gg; continue;
+    }
+    for (const [alan, cl] of Object.entries(m)) {
+      const k = kume[alan] || (kume[alan] = new Set());
+      let n = 0;
+      for (const [cid, v] of Object.entries(cl)) {
+        const ts = Array.isArray(v) ? v[0] : v;
+        if (ts < bas || ts >= bit) continue;
+        n++;
+        if (alan === "sehir") { if (!k.has(cid) && v[1]) sehir[v[1]] = (sehir[v[1]] || 0) + 1; }
+        k.add(cid);
+      }
+      gg[alan] = n;
+    }
+    gun[g] = gg;
+  }
+  const say = {};
+  Object.entries(kume).forEach(([a, k]) => { say[a] = k.size + (k.ek || 0); });
+  // üyeler: hesap kayıtlarından (silinen hesaplar sayılmaz)
+  const FS = require("firebase-admin/firestore");
+  const us = await db.collection("users").where("createdAt", ">=", FS.Timestamp.fromMillis(bas)).where("createdAt", "<", FS.Timestamp.fromMillis(bit)).select("createdAt", "guest").get();
+  const uye = { toplam: 0, kaynak: {}, google: 0, eposta: 0, gun: {}, kaynakGun: {} };
+  await Promise.all(us.docs.map(async d => {
+    if (d.get("guest")) return;
+    const t = zamanMs(d.get("createdAt")), g = gunOf(t);
+    const p = await db.doc(`users/${d.id}/private/info`).get().catch(() => null), x = p && p.exists ? p.data() : {};
+    uye.toplam++; uye.gun[g] = (uye.gun[g] || 0) + 1;
+    if (x.provider === "google") uye.google++; else uye.eposta++;
+    if (typeof x.k === "string" && KAYNAK_RE.test(x.k)) { uye.kaynak[x.k] = (uye.kaynak[x.k] || 0) + 1; uye.kaynakGun[g] = (uye.kaynakGun[g] || 0) + 1; }
+  }));
+  return { say, gun, sehir, uye, yaklasik, gunler, bas, bit, at: simdi };
+});
 // ---------------- Etkileşim sayaçları (yönetici paneli > İstatistik > Etkileşim) ----------------
 // Günlük sayı: eşleşme, mesaj isteği, perde isteği/açılan perde, sesli/görüntülü arama (başlatılan/bağlanan), mesaj ve mesajlaşan kişi.
 // Canlı sayaç "e_<ad>" alanına, bir kerelik geçmiş sayımı "g_<ad>" alanına yazılır; panel ikisini toplar.

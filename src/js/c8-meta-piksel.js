@@ -1,7 +1,9 @@
 /* ============ META PİKSELİ (16 Aralık 2026) ============
    Reklamların "üye olan" kişiyi bulabilmesi için Meta'ya üç olay gider: PageView (sayfa açıldı),
    Lead (giriş kodu istendi), CompleteRegistration (kayıt tamamlandı).
-   Google Analytics gibi sadece çerez uyarısında "Kabul et" diyenlerde yüklenir. Beta'da ve yerelde hiç yüklenmez.
+   18 Aralık 2026: çerez onayından bağımsız, canlı sitede herkeste yüklenir (onaya bağlıyken reklamdan gelenlerin
+   çoğu onay vermediği için Meta kayıtların ancak %20'sini görüyordu). Beta'da ve yerelde hiç yüklenmez.
+   Kayıt olayı aynı kişide iki kez gitmesin diye cihazda işaretlenir.
    İtiraf, mesaj, ad, e-posta gibi hiçbir kişisel bilgi gönderilmez. */
 const META_PIKSEL="1916003426062946";
 const pikselSite=()=>/(^|\.)kulistr\.com$/.test(location.hostname)&&!/^\/beta/.test(location.pathname);
@@ -13,8 +15,8 @@ function pikselYukle(){
   fbq("init",META_PIKSEL);fbq("track","PageView");
 }
 function pikselOlay(ad,veri){try{if(window.fbq)fbq("track",ad,veri||{})}catch(e){}}
-{const g0=loadGA;loadGA=function(){const r=g0.apply(this,arguments);try{pikselYukle()}catch(e){}return r}}
-if(consent()==="yes")pikselYukle();
+try{pikselYukle()}catch(e){}
 {const t0=track;track=function(ev,data){
-  try{if(ev==="kod_istendi")pikselOlay("Lead");else if(ev==="kayit")pikselOlay("CompleteRegistration",{content_name:kaynakAl()||"dogrudan"})}catch(e){}
+  try{if(ev==="kod_istendi")pikselOlay("Lead");else if(ev==="kayit"){let once=null;try{once=localStorage.getItem("kulis_px_kayit")}catch(x){}
+    if(!once){try{localStorage.setItem("kulis_px_kayit","1")}catch(x){}pikselOlay("CompleteRegistration",{content_name:kaynakAl()||"dogrudan"})}}}catch(e){}
   return t0.apply(this,arguments)}}
