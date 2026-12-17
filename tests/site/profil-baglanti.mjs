@@ -124,24 +124,28 @@ const G = uidOf("gecekusu");
 
 // 1) PROFİL: akışta yüklü olmasa da itirafları sunucudan gelir
 await p.evaluate(g => { R.mapped = (R.mapped || []).filter(x => x.u !== g); closeSheet(); showProfile(g); }, G);
-try { await p.waitForFunction(() => document.querySelectorAll("#sheet .kp-top").length === 3, null, { timeout: 15000 }); } catch (e) {}
-const pr = await p.evaluate(() => ({ kart: document.querySelectorAll("#sheet .kp-top").length, kilit: (document.querySelector("#sheet .kp-kilit h4") || {}).textContent || "",
-  ilk: (document.querySelector("#sheet .kp-top q") || {}).textContent || "", sayi: (document.querySelector("#pkSayi b") || {}).textContent || "", bos: !!document.querySelector("#sheet .kp-bos2") }));
+try { await p.waitForFunction(() => document.querySelectorAll("#sheet .kpr .serit .kart").length === 3, null, { timeout: 15000 }); } catch (e) {}
+const pr = await p.evaluate(() => ({ kart: document.querySelectorAll("#sheet .kpr .serit .kart").length, kilit: (document.querySelector("#sheet .kilitli h4") || {}).textContent || "",
+  ilk: (document.querySelector("#sheet .kpr .kart q") || {}).textContent || "", sayi: (document.querySelector("#pkSayi b") || {}).textContent || "", bos: !!document.querySelector("#sheet .kpr .bos") }));
 ok(pr.kart === 3, "profilde en çok tepki alan 3 itiraf görünüyor (" + pr.kart + ")");
 ok(/3 itirafı daha perde arkasında/.test(pr.kilit), "kalan 3 itiraf perde kartında: " + pr.kilit);
 ok(/arkadaşımın sevgilisine/.test(pr.ilk), "1. sırada en çok tepki alan itiraf var");
 ok(pr.sayi === "6", "itiraf sayısı 6 (" + pr.sayi + ")");
 ok(!pr.bos, "boş profil yazısı çıkmıyor");
+ok(await p.evaluate(() => document.querySelectorAll("#pkSayi > div").length === 3 && !!document.querySelector("#sheet .uyum2 .hat em")), "sayı kutuları (itiraf, tepki, alkış) ve burç uyumu kartı var");
+await p.click('#sheet [data-pkt="perde"]'); await p.waitForTimeout(400);
+ok(await p.evaluate(() => !!document.querySelector("#sheet .kilitli") && !document.querySelector("#sheet .serit")), "perde arkası sekmesi kapalı perdede kilit kartını gösteriyor");
+await p.click('#sheet [data-pkt="en"]'); await p.waitForTimeout(400);
 await temizle(); await p.screenshot({ path: `${OUT}/profil-ust.png` });
 await p.evaluate(() => { const s = document.querySelector("#sheet"); if (s) s.scrollTop = 99999 }); await p.waitForTimeout(400); await p.screenshot({ path: `${OUT}/profil-alt.png` });
 // itiraf kartına dokununca itiraf açılır
-await p.click("#sheet .kp-top"); await p.waitForTimeout(1500);
+await p.click("#sheet .kpr .serit .kart"); await p.waitForTimeout(1500);
 ok(await p.evaluate(() => /arkadaşımın sevgilisine/.test((document.querySelector("#sheet") || {}).textContent || "")), "profildeki itirafa dokununca itiraf açılıyor");
 await p.evaluate(() => closeSheet());
 // itirafı olmayan biri: boş yazısı
 await p.evaluate(() => { const k = Object.keys(U).find(k => U[k].n === "mavimerdiven"); showProfile(k) });
 await p.waitForTimeout(3000);
-ok(await p.evaluate(() => !!document.querySelector("#sheet .kp-bos2") && !document.querySelector("#sheet .kp-kilit")), "itirafı olmayan kişide boş yazısı var, perde kartı yok");
+ok(await p.evaluate(() => !!document.querySelector("#sheet .kpr .bos") && !document.querySelector("#sheet .kilitli")), "itirafı olmayan kişide boş yazısı var, perde kartı yok");
 await p.evaluate(() => closeSheet());
 
 // 2) ESKİ İSİM: ad değişince eski itirafların içindeki eski ad güncel adı ezmemeli

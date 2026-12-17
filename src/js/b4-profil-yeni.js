@@ -49,28 +49,36 @@ function pkYukle(k,bitti){
     PK_CEP[k]={t:Date.now(),l:l.map(p=>{const x=mapPost(p);x.u=k;return x})};bitti(true)})
    .catch(e=>{console.warn("kisiItiraflari",e&&e.code);bitti(false)});
 }
-function pkKart(x,i){return `<button type="button" class="kp-top" data-kpo="${esc(x.id)}"><span class="sira${i===0?" s1":""}" aria-hidden="true">${i+1}</span><q>“${esc(x.t.length>220?x.t.slice(0,218)+"…":x.t)}”</q>
-  <span class="alt">${x.cat==="soru"?"<span>Günün sorusu</span>":""}<i>${PK_KALP}<b>${pkSayi(reactTotal(x))}</b> tepki</i><i>${PK_YRM}<b>${pkSayi(x.cmCount||x.cm.length||0)}</b> yorum</i><span>${x.ago||""}</span></span></button>`}
+const PKR_IC={it:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h4v6H5V9a2 2 0 0 1 2-2zM17 7h4v6h-6V9a2 2 0 0 1 2-2z"/><path d="M5 13c0 2.5 1 4 3 4M15 13c0 2.5 1 4 3 4"/></svg>',
+  al:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 13V6.5a1.5 1.5 0 0 1 3 0V12M11 11V5a1.5 1.5 0 0 1 3 0v6M14 11V6.5a1.5 1.5 0 0 1 3 0V14c0 4-2.5 7-6 7-2.5 0-4-1.2-5.5-3.5L4 15a1.6 1.6 0 0 1 2.6-1.8L8 15"/><path d="M19 3l1-1M21 6h1.5M17 2V.5"/></svg>',
+  gun:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>',
+  kilit:'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>'};
+function pkKart(x,i){return `<button type="button" class="kart" data-kpo="${esc(x.id)}"><span class="no">#${i+1}</span><q>“${esc(x.t.length>240?x.t.slice(0,238)+"…":x.t)}”</q>
+  <span class="a">${x.cat==="soru"?"<span>Günün sorusu</span>":""}<span><b>${pkSayi(reactTotal(x))}</b> tepki</span><span><b>${pkSayi(x.cmCount||x.cm.length||0)}</b> yorum</span><span>${x.ago||""}</span></span></button>`}
+// PK.sekme: "en" (en çok konuşulanlar) | "perde" (perde arkası)
 function pkItirafBolum(k,yukleniyor){
   const u=U[k],ps=pkPerde(k),acik=ps==="acik",chatIdx=state.chats.findIndex(c=>c.u===k);
-  const l=pkItiraflar(k),ilk=acik?l:l.slice(0,3),kalan=l.length-ilk.length;
-  const bas=`<div class="kp-bolum"><h3>${acik?"Bütün itirafları":"En çok konuşulanlar"}</h3>${l.length?`<span>${acik?`${l.length} itiraf`:l.length>3?"En çok tepki alan 3 itirafı":""}</span>`:""}</div>`;
-  if(!l.length)return bas+(yukleniyor?`<div class="kp-yuk" aria-busy="true"><span></span><span></span></div>`:`<div class="kp-bos2">${esc(u.n)} henüz adıyla bir itiraf paylaşmadı.</div>`);
+  const l=pkItiraflar(k),ilk=l.slice(0,3),kalan=l.slice(3);
+  const sekme=PK.sekme==="perde"&&kalan.length?"perde":"en";
+  const kilitIc=PKR_IC.kilit.replace('width="20" height="20"','width="13" height="13"');
+  const bas=`<div class="sekme" role="tablist"><button type="button" role="tab" data-pkt="en" aria-pressed="${sekme==="en"}">En çok konuşulanlar</button>${kalan.length?`<button type="button" role="tab" data-pkt="perde" aria-pressed="${sekme==="perde"}">Perde arkası ${acik?"":kilitIc}</button>`:""}</div>`;
+  if(!l.length)return bas+(yukleniyor?`<div class="yuk" aria-busy="true"><span></span><span></span></div>`:`<div class="bos">${esc(u.n)} henüz adıyla bir itiraf paylaşmadı.</div>`);
   const btn=ps==="bende"?`<button class="btn line" type="button" disabled>Perde isteğin gitti, cevabını bekle</button>`
     :chatIdx>=0?`<button class="btn" type="button" data-chat="${chatIdx}">${ps==="onda"?"Sohbete git, perdeyi aç":"Sohbete git ve perdeyi aç"}</button>`
     :`<button class="btn" type="button" data-dm="${k}" data-from="">Özelden yaz</button>`;
-  const kilit=!kalan?"":`<div class="kp-kilit"><span class="perde-sol" aria-hidden="true"></span><span class="perde-sag" aria-hidden="true"></span>
-    <div class="bulanik" aria-hidden="true">${l.slice(3,5).map(()=>`<div>${"Perdenin arkasında kalan bir itiraf. ".repeat(3)}</div>`).join("")}</div>
-    <div class="ic"><h4>${kalan} itirafı daha perde arkasında</h4>
-    <p>${chatIdx>=0?"Sohbette perdeyi birlikte açtığınızda bütün itiraflarını ve gerçek fotoğrafını görürsün.":"Önce özelden yaz. Sohbette perdeyi birlikte açtığınızda bütün itiraflarını ve gerçek fotoğrafını görürsün."}</p>
-    ${btn}${ps==="bende"?"":`<span class="not">Perde iki taraf da isterse açılır.</span>`}</div></div>`;
-  return bas+(acik?`<div class="kp-acik-not">${PK_PERDE_IC.replace('width="20" height="20"','width="16" height="16"')}Perdeyi birlikte açtınız, hepsini görebilirsin</div>`:"")+ilk.map(pkKart).join("")+kilit;
+  const kilit=!kalan.length||acik?"":`<div class="kilitli"><div class="sira" aria-hidden="true">${kalan.slice(0,3).map(()=>`<div>${PKR_IC.kilit}</div>`).join("")}</div>
+    <h4>${kalan.length} itirafı daha perde arkasında</h4><p>${chatIdx>=0?"Sohbette perdeyi birlikte açınca hepsini ve gerçek fotoğrafını görürsün.":"Önce özelden yaz. Sohbette perdeyi birlikte açınca hepsini ve gerçek fotoğrafını görürsün."}</p>${btn}</div>`;
+  if(sekme==="perde"){
+    if(!acik)return bas+kilit;
+    return bas+`<div class="acik-not">${PK_PERDE_IC.replace('width="20" height="20"','width="16" height="16"')}Perdeyi birlikte açtınız, hepsini görebilirsin</div><div class="liste">${kalan.map((x,i)=>pkKart(x,i+3)).join("")}</div>`;
+  }
+  return bas+`<div class="serit">${ilk.map(pkKart).join("")}</div>`+kilit;
 }
 function pkSayilar2(k){
   const u=U[k],l=pkItiraflar(k),st=u.stat||[0,0,0];
-  const r=[[Math.max(l.length,st[0]||0),"itiraf"],[Math.max(l.reduce((a,x)=>a+reactTotal(x),0),st[2]||0),"tepki"]];
-  if(REMOTE&&typeof u.alkis==="number")r.push([u.alkis,"alkış","sira"]);
-  if(u.katilis){const g=Math.max(1,Math.floor((Date.now()-u.katilis)/864e5));r.push([g,"gündür burada"])}
+  const r=[[Math.max(l.length,st[0]||0),"itiraf",PKR_IC.it],[Math.max(l.reduce((a,x)=>a+reactTotal(x),0),st[2]||0),"tepki aldı",PK_KALP,"vurgu"]];
+  if(REMOTE&&typeof u.alkis==="number")r.push([u.alkis,"alkış",PKR_IC.al,"sira"]);
+  else if(u.katilis)r.push([Math.max(1,Math.floor((Date.now()-u.katilis)/864e5)),"gün",PKR_IC.gun]);
   return r;
 }
 showProfile=function(k){
@@ -85,37 +93,39 @@ showProfile=function(k){
   const niy=REMOTE&&typeof niyetTemiz==="function"?niyetTemiz(u.niyet):[];
   const ilgi=REMOTE&&typeof ilgiBlok==="function"?ilgiBlok(u,false):"";
   const p=zU&&zB?uyum(me.s,u.s):null;
-  const ps=pkPerde(k);
-  const perdeBtn=`<button type="button" class="kp-perde-btn${ps==="acik"?" acik":""}" id="pkPerde">${PK_PERDE_IC}${ps==="acik"?"Perde açık":ps==="bende"?"İstek gitti":ps==="onda"?"Perdeyi aç":"Perde kapalı"}</button>`;
-  const sayiHTML=()=>{const sayi=pkSayilar2(k);return `<div class="pf-sayi" id="pkSayi" style="grid-template-columns:repeat(${sayi.length},minmax(0,1fr))">${sayi.map(([v,t,x])=>`<button type="button" ${x?`data-pks="${x}"`:"tabindex=\"-1\""}><b>${pkSayi(v)}</b><span>${t}</span></button>`).join("")}</div>`};
+  const ps=pkPerde(k),cevrimici=durum==="çevrimiçi";
+  const gun=u.katilis?Math.max(1,Math.floor((Date.now()-u.katilis)/864e5)):0;
+  const alt=[cevrimici?"Şu an çevrimiçi":durum?durum.charAt(0).toLocaleUpperCase("tr")+durum.slice(1):"",gun?`${gun} gündür Kulis'te`:u.since?`Üyelik: ${u.since}`:""].filter(Boolean).join(" · ")||"Kulis üyesi";
+  const sayiHTML=()=>`<div class="say2" id="pkSayi">${pkSayilar2(k).map(([v,t,ic,x])=>`<div${x==="vurgu"?' class="vurgu"':""}${x==="sira"?' data-pks="sira" role="button" tabindex="0"':""}><span class="i">${ic}</span><b>${pkSayi(v)}</b><span>${t}</span></div>`).join("")}</div>`;
+  const perdeAd=ps==="acik"?"Perde açık":ps==="bende"?"Perde isteğin gitti":ps==="onda"?"Perdeyi aç":"Perde kapalı";
   const yukleniyor=REMOTE&&!(PK_CEP[k]&&Date.now()-PK_CEP[k].t<60e3);
-  openSheet(`<div class="pro-wrap kprof kp2" style="--acc:${u.c}"><div class="cover kp-kapak" style="${coverCSS(u)}"></div><button type="button" class="kp-ust-btn" data-block="${k}" aria-label="Engelle ya da şikâyet et">${PK_DAHA}</button>
-    <div class="kp-ic">
-      <div class="pf-bas"><div class="pf-av">${av(k,92,true)}</div>
-        <div class="pf-ad"><h2>${esc(u.n)}${pb(k)}${dgb(k)}</h2><small>${durum==="çevrimiçi"?`<i class="kp-on" aria-hidden="true"></i>Şu an çevrimiçi`:durum?esc(durum.charAt(0).toLocaleUpperCase("tr")+durum.slice(1)):u.since?`Üyelik: ${esc(u.since)}`:"Kulis üyesi"}</small></div></div>
-      <div class="pf-etiket">${zU?`<span>${zU.g} ${zU.n}</span>`:""}${u.g&&u.g!=="Belirtmeyeyim"?`<span>${esc(u.g)}</span>`:""}${sahne?`<button type="button" class="nar" id="pkSahne">${sahne}</button>`:""}${rol?`<span class="mavi">${rol[2]} ${esc(rol[1])}</span>`:""}${niy.map(n=>`<span class="kesik">${esc(NIYET_AD[n][3])}</span>`).join("")}</div>
-      ${u.bio?`<p class="pf-bio">${esc(u.bio)}</p>`:""}
-      ${ilgi?`<div class="pf-ilgi">${ilgi}</div>`:""}
-      <div class="kp-eylem">${chatIdx>=0?`<button class="btn" data-chat="${chatIdx}">${PK_MSJ}Sohbete git</button>`:`<button class="btn" data-dm="${k}" data-from="">${PK_MSJ}Özelden yaz</button>`}${REMOTE?perdeBtn:""}</div>
-      ${sayiHTML()}
-      ${p!=null?`<div class="kp-uyum">${ringSVG(p)}<div><b>Seninle burç uyumu</b><p>${zB.n} ve ${zU.n}. ${uyumText(me.s,u.s,p)}</p></div></div>`:""}
-      <div id="pkListe">${pkItirafBolum(k,yukleniyor)}</div>
-      <div class="kp-alt">${REMOTE&&(u.realAv||u.realBn)?`<button class="dice" id="rpPhoto" type="button">Fotoğrafı şikâyet et</button>`:""}<button class="dice" data-block="${k}" type="button">Engelle ya da şikâyet et</button></div>
-    </div></div>`);
+  PK.sekme="en";
+  openSheet(`<div class="kpr" style="--acc:${u.c}">
+    <div class="ust"><span class="av">${av(k,92,true)}${cevrimici?'<i class="on" aria-label="Çevrimiçi"></i>':""}</span>${sayiHTML()}</div>
+    <h2>${esc(u.n)}${pb(k)}${dgb(k)}</h2><div class="alt-ad">${esc(alt)}</div>
+    ${u.bio?`<p class="bio">${esc(u.bio)}</p>`:""}
+    <div class="cips">${zU?`<span>${zU.g} ${zU.n}</span>`:""}${u.g&&u.g!=="Belirtmeyeyim"?`<span>${esc(u.g)}</span>`:""}${sahne?`<span class="nar" id="pkSahne" role="button" tabindex="0">${sahne}</span>`:""}${rol?`<span>${rol[2]} ${esc(rol[1])}</span>`:""}${niy.map(n=>`<span>${esc(NIYET_AD[n][3])}</span>`).join("")}</div>
+    ${ilgi?`<div class="pf-ilgi">${ilgi}</div>`:""}
+    <div class="eylem">${chatIdx>=0?`<button class="btn" data-chat="${chatIdx}">${PK_MSJ}Sohbete git</button>`:`<button class="btn" data-dm="${k}" data-from="">${PK_MSJ}Özelden yaz</button>`}${REMOTE?`<button type="button" class="kpr-ikon ${ps==="acik"?"acik":"nar"}" id="pkPerde" aria-label="${perdeAd}" title="${perdeAd}">${PK_PERDE_IC}</button>`:""}<button type="button" class="kpr-ikon" data-block="${k}" aria-label="Engelle ya da şikâyet et">${PK_DAHA}</button></div>
+    ${p!=null?`<div class="uyum2"><div class="cift"><div class="burc"><span class="g">${zB.g}</span><span><small>Sen</small><b>${zB.n}</b></span></div><div class="hat"><em>%${p}</em></div><div class="burc sag"><span class="g">${zU.g}</span><span><small>${esc(u.n)}</small><b>${zU.n}</b></span></div></div><div class="bar"><i style="width:${p}%"></i></div><p><b>Burç uyumunuz.</b> ${uyumText(me.s,u.s,p)}</p></div>`:""}
+    <div id="pkListe">${pkItirafBolum(k,yukleniyor)}</div>
+    <div class="son">${REMOTE&&(u.realAv||u.realBn)?`<button class="dice" id="rpPhoto" type="button">Fotoğrafı şikâyet et</button>`:""}<button class="dice" data-block="${k}" type="button">Engelle ya da şikâyet et</button></div>
+  </div>`);
   const sh=$("#sheet");
   const bagla=()=>{
     sh.querySelectorAll("[data-kpo]").forEach(b=>b.onclick=e=>{e.stopPropagation();const id=b.dataset.kpo;
       const x=pkItiraflar(k).find(y=>y.id===id);if(x&&REMOTE&&R.mapped&&!R.mapped.some(y=>y.id===id))R.mapped.push(x);showPost(id)});
+    sh.querySelectorAll("[data-pkt]").forEach(b=>b.onclick=()=>{PK.sekme=b.dataset.pkt==="perde"?"perde":"en";const L=$("#pkListe");if(L){L.innerHTML=pkItirafBolum(k,false);bagla()}});
     sh.querySelectorAll('[data-pks="sira"]').forEach(b=>b.onclick=()=>alkisSiralama(()=>showProfile(k)));
   };
   bagla();
   const pb2=$("#pkPerde");if(pb2)pb2.onclick=()=>{const i=state.chats.findIndex(c=>c.u===k);
-    if(ps==="acik"){toast("Perdeyi birlikte açtınız");return}
+    if(ps==="acik"){PK.sekme="perde";const L=$("#pkListe");if(L){L.innerHTML=pkItirafBolum(k,false);bagla();L.scrollIntoView({block:"start",behavior:"smooth"})}return}
     if(ps==="bende"){toast("Perde isteğin gitti, cevabını bekliyoruz");return}
     if(i>=0){openChat(i);return}
     toast("Perde sohbetten açılır. Önce özelden yaz.")};
   const sb=$("#pkSahne");if(sb)sb.onclick=()=>alkisSiralama(()=>showProfile(k));
   const rpp=$("#rpPhoto");if(rpp)rpp.onclick=()=>{rpp.disabled=true;logReport("u:"+k,"Uygunsuz perde fotoğrafı").then(()=>toast("Şikâyetin alındı. Fotoğraf incelenecek.")).catch(()=>{rpp.disabled=false})};
-  pkYukle(k,()=>{const L=$("#pkListe");if(!L||!sh.querySelector(".kp2")||!$("#scrim").classList.contains("open"))return;
+  pkYukle(k,()=>{const L=$("#pkListe");if(!L||!sh.querySelector(".kpr")||!$("#scrim").classList.contains("open"))return;
     L.innerHTML=pkItirafBolum(k,false);const S=$("#pkSayi");if(S)S.outerHTML=sayiHTML();bagla()});
 };
