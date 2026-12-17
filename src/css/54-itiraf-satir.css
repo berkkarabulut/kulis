@@ -1,0 +1,2 @@
+/* İtirafta Enter ile inilen satırlar her yerde aynen görünür (17 Aralık 2026). pre-line: satır sonları kalır, fazla boşluklar birleşir */
+.it blockquote,.swq,.kpr .kart q,.kp-it q,.mini q,.pf-l-m,.pf-it-m,.bs-it p,.it-q{white-space:pre-line}

@@ -17,10 +17,12 @@ function uyeTazele(uid){if(!uid||uid==="anon"||UT.istendi.has(uid)||typeof KDB==
 function uyeTazeleGonder(){const l=[...UT.bekle].slice(0,40);l.forEach(u=>UT.bekle.delete(u));let degisti=false;
   Promise.all(l.map(u=>KDB.userPub(u).then(d=>{if(d){const eski=U[u]&&U[u].n;putUser(u,d);if(U[u]&&U[u].n!==eski)degisti=true}}).catch(()=>{})))
     .then(()=>{if(degisti){try{rerender()}catch(e){}}if(UT.bekle.size)UT.zm=setTimeout(uyeTazeleGonder,400)})}
+// itirafta Enter ile inilen satırlar korunur (17 Aralık 2026); art arda 3+ boş satır ikiye indirilir ki biri ekranı boşlukla dolduramasın
+const itMetin=t=>String(t||"").replace(/\r\n?/g,"\n").replace(/[ \t]+\n/g,"\n").replace(/\n{3,}/g,"\n\n");
 function mapPost(p){
-  if(p.anon){const m=!!(R.myAnon&&R.myAnon.has(p.id));return {id:p.id,feat:p.feat||0,anon:true,ag:p.a&&p.a.g||null,u:m?"me":"anon",uid:"anon",cat:p.cat,q:null,t:p.t,ts:p.ts,ago:agoOf(p.ts),r:p.r||{bende:0,saril:0,yok:0},cm:R.cm[p.id]||[],cmCount:p.cm||0,al:typeof p.al==="number"&&p.al>0?p.al:0,today:dayKeyOf(Date.now())===dayKeyOf(p.ts)}}
+  if(p.anon){const m=!!(R.myAnon&&R.myAnon.has(p.id));return {id:p.id,feat:p.feat||0,anon:true,ag:p.a&&p.a.g||null,u:m?"me":"anon",uid:"anon",cat:p.cat,q:null,t:itMetin(p.t),ts:p.ts,ago:agoOf(p.ts),r:p.r||{bende:0,saril:0,yok:0},cm:R.cm[p.id]||[],cmCount:p.cm||0,al:typeof p.al==="number"&&p.al>0?p.al:0,today:dayKeyOf(Date.now())===dayKeyOf(p.ts)}}
   const mine=p.uid===R.uid;if(!mine&&p.a){putUser(p.uid,p.a,true);if(U[p.uid]&&!U[p.uid]._tam)uyeTazele(p.uid)}
-  return {id:p.id,feat:p.feat||0,u:mine?"me":p.uid,uid:p.uid,cat:p.cat,q:p.q||null,t:p.t,ts:p.ts,ago:agoOf(p.ts),r:p.r||{bende:0,saril:0,yok:0},cm:R.cm[p.id]||[],cmCount:p.cm||0,al:typeof p.al==="number"&&p.al>0?p.al:0,today:dayKeyOf(Date.now())===dayKeyOf(p.ts)}}
+  return {id:p.id,feat:p.feat||0,u:mine?"me":p.uid,uid:p.uid,cat:p.cat,q:p.q||null,t:itMetin(p.t),ts:p.ts,ago:agoOf(p.ts),r:p.r||{bende:0,saril:0,yok:0},cm:R.cm[p.id]||[],cmCount:p.cm||0,al:typeof p.al==="number"&&p.al>0?p.al:0,today:dayKeyOf(Date.now())===dayKeyOf(p.ts)}}
 const dayKeyOf=ts=>{const d=new Date(ts);return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate()};
 function refreshStats(){const by={};R.posts.forEach(p=>{const k=p.uid;by[k]=by[k]||[0,0,0];by[k][0]++;by[k][2]+=reactTotal(p)});Object.keys(U).forEach(k=>{U[k].stat=by[k]||[0,0,0]})}
 /* ---- Ekranı yenile: sadece bulunduğun ekran tazelenir; sitenin yeni sürümü varsa aynı ekrana dönülerek yüklenir ---- */

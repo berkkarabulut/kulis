@@ -1,9 +1,12 @@
 /* ============ HİKÂYEDE PAYLAŞ ============ */
 const SITE_URL="kulistr.com";
 function wrapLines(ctx,text,maxW){
-  const words=text.split(/\s+/),lines=[];let line="";
-  for(const w of words){const t=line?line+" "+w:w;if(ctx.measureText(t).width>maxW&&line){lines.push(line);line=w}else line=t}
-  if(line)lines.push(line);return lines;
+  // Enter ile inilen satırlar görselde de alt satıra geçer (boş satır kısa bir boşluk olur)
+  const lines=[];String(text||"").split(/\n/).forEach((par,i)=>{const words=par.trim().split(/\s+/).filter(Boolean);
+    if(!words.length){if(i&&lines.length&&lines[lines.length-1]!=="")lines.push("");return}
+    let line="";for(const w of words){const t=line?line+" "+w:w;if(ctx.measureText(t).width>maxW&&line){lines.push(line);line=w}else line=t}
+    if(line)lines.push(line)});
+  while(lines.length&&lines[lines.length-1]==="")lines.pop();return lines;
 }
 function rr(ctx,x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath()}
 
