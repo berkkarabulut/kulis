@@ -27,3 +27,7 @@
 .yas-etiket{position:relative;height:16px;margin:2px 4px 0;font-size:12px;color:var(--soluk);font-variant-numeric:tabular-nums}
 .yas-etiket span{position:absolute;transform:translateX(-50%)}
 .yas-etiket span:nth-child(1){left:2%}.yas-etiket span:nth-child(2){left:28.6%}.yas-etiket span:nth-child(3){left:64.3%}.yas-etiket span:nth-child(4){left:97%}
+/* Eşleş: yaş aralığı notu (17 Aralık 2026) */
+.yas-esles{display:flex;width:fit-content;max-width:100%;align-items:center;justify-content:center;flex-wrap:wrap;gap:4px 8px;margin:10px auto 0;padding:8px 14px;min-height:40px;border-radius:999px;border:1px solid var(--cizgi);background:var(--yuzey);color:var(--soluk);font-size:13px}
+.yas-esles b{color:var(--kagit);font-weight:700}
+.yas-esles span{color:var(--nar);font-weight:600;text-decoration:underline;text-underline-offset:2px}

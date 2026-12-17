@@ -3,7 +3,7 @@ name: Eşleş 1 hafta testi (emülatörde)
 on:
   workflow_dispatch: {}
   push:
-    paths: ["src/js/06-esles-itirafla-kaydirmali-eslesme.js", "src/js/40-yonetici-paneli-sunucu.js", "src/kulis-db.js", "firebase/firestore.rules", "tests/site/esles-hafta.mjs", ".github/workflows/esles-test.yml"]
+    paths: ["src/js/06-esles-itirafla-kaydirmali-eslesme.js", "src/js/40-yonetici-paneli-sunucu.js", "src/kulis-db.js", "firebase/firestore.rules", "tests/site/esles-hafta.mjs", "src/js/d1-esles-yas.js", "functions/index.js", ".github/workflows/esles-test.yml"]
 permissions: { contents: read }
 concurrency:
   group: esles-${{ github.ref }}
@@ -25,12 +25,13 @@ jobs:
       - name: Araçları kur
         run: |
           cd tests/site && npm i --no-save --no-audit --no-fund playwright@1.49.1 && npx playwright install --with-deps chromium
+      - run: npm install --prefix functions --no-audit --no-fund
       - name: Eşleş 1 hafta senaryoları
         run: |
           (cd dist && python3 -m http.server 8765 >/dev/null 2>&1 &)
           sleep 1
           cp tests/site/esles-hafta.mjs tests/site/_esles.mjs
-          npx -y firebase-tools@latest emulators:exec --only auth,firestore,database --project kulis-1647d "node tests/site/_esles.mjs"
+          npx -y firebase-tools@latest emulators:exec --only auth,firestore,database,functions --project kulis-1647d "node tests/site/_esles.mjs"
         env: {}
       - uses: actions/upload-artifact@v4
         if: always()

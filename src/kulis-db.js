@@ -1026,6 +1026,7 @@ const KDB = {
     unsubs.likesIn = onSnapshot(query(collection(db, "likes"), where("to", "==", KDB.uid)), s => cb(s.docs.map(d => d.data())), e => console.warn("likesIn", e));
   },
   bitenEslesmeler() { return callFn("bitenEslesmeler", {}).then(r => r.data); },
+  eslesYas(uids, pids) { return callFn("eslesYas", { uids: uids || [], pids: pids || [] }).then(r => r.data || {}); },
   anonTanidik() { return callFn("anonTanidik", {}).then(r => new Set((r.data && r.data.pids) || [])); },
   anonBegenTara() { return callFn("anonBegenTara", {}).then(r => r.data); },
   listenAnonBegenen(cb) {

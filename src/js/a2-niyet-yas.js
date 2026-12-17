@@ -1,7 +1,7 @@
 /* ============ NİYETİM ve BANA KİM YAZABİLSİN (13 Aralık 2026) ============
    Niyetim: kişi Kulis'e kimin için geldiğini seçer (en fazla 2). Profilinde küçük etiket olarak görünür.
-   Yaş aralığı: Ayarlar > Kimler bana yazabilir altında. Sadece MESAJ İSTEKLERİNİ etkiler; akışta herkes herkesi görür,
-   eşleşmeler etkilenmez. Sunucu kuralı da aralık dışından gelen isteği reddeder. Yaş kimseye gösterilmez. */
+   Yaş aralığı: Ayarlar > Kimler bana yazabilir altında. MESAJ İSTEKLERİNİ ve (17 Aralık 2026'dan beri) EŞLEŞ'i etkiler
+   (bkz. d1-esles-yas.js); akışta herkes herkesi görür. Sunucu kuralı aralık dışından gelen isteği reddeder. Yaş kimseye gösterilmez. */
 const NIYET=[["sirdas","Sırdaş","İçimi dökebileceğim, yargılamayan biri","Sırdaş arıyor"],
   ["gonul","Gönül işleri","Kalbim de bir yerlere ait olmak istiyor","Gönül işleri"],
   ["muhabbet","Muhabbet","Gece yarısı uzayan, keyifli sohbetler","Muhabbet"],
@@ -50,7 +50,7 @@ function yasAraKur(){
   const st=R.settings||{};let a=Math.max(YAS_ALT,Math.min(YAS_UST,+st.yasMin||YAS_ALT)),b=Math.max(a,Math.min(YAS_UST,+st.yasMax||YAS_UST));
   const el=document.createElement("div");el.id="yasAra";el.className="yas-ara";
   el.innerHTML=`<div class="yas-ust"><b>Yaş aralığı</b><span id="yasDeger">${yasAraYazi(a,b)}</span></div>
-    <p class="hint" style="margin:2px 0 12px">Sadece bu yaşlardakiler sana yeni mesaj isteği gönderebilir. Akışta herkesi görmeye devam edersin, eşleşmeler etkilenmez. Yaşın kimseye gösterilmez.</p>
+    <p class="hint" style="margin:2px 0 12px">Eşleş'te sadece bu yaşlardakilerin itirafları karşına çıkar, sana yeni mesaj isteğini de sadece onlar gönderebilir. Akışta herkesi görmeye devam edersin. Yaşın kimseye gösterilmez.</p>
     <div class="yas-iz"><div class="yas-dolu" id="yasDolu"></div>
       <input type="range" id="yasMin" min="${YAS_ALT}" max="${YAS_UST}" step="1" value="${a}" aria-label="En düşük yaş">
       <input type="range" id="yasMax" min="${YAS_ALT}" max="${YAS_UST}" step="1" value="${b}" aria-label="En yüksek yaş"></div>
