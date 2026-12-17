@@ -37,7 +37,7 @@ jobs:
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: 21
+          java-version: 25
       - name: Güvenlik kurallarını test et (emülatörde)
         run: |
           npm install --prefix firebase/test --no-audit --no-fund --legacy-peer-deps

@@ -503,6 +503,7 @@ exports.anonBegen = onCallK("anonBegen", { enforceAppCheck: false, maxInstances:
   // zaten eşleşmiş ya da sohbeti olan ikili: başka itirafını beğenmesi yeni bildirim/eşleşme doğurmaz
   const cid0 = sahip < a.uid ? sahip + "_" + a.uid : a.uid + "_" + sahip;
   if ((await db.doc(`chats/${cid0}`).get()).exists) return { ok: true, tanidik: true };
+  if (!(await yasUyumlu(a.uid, sahip))) return { ok: true }; // yaş aralıkları uymuyor: beğeni kaydedilmez, bildirim gitmez
   const ref = db.doc(`anonBegeni/${pid}_${a.uid}`);
   const ilk = await db.runTransaction(async tx => { const d = await tx.get(ref); if (d.exists) return false; tx.set(ref, { ts: FV.serverTimestamp() }); return true; });
   if (!ilk) return { ok: true };
@@ -528,6 +529,55 @@ exports.anonTanidik = onCallK("anonTanidik", { enforceAppCheck: false, maxInstan
     q.docs.forEach(d => pids.push(d.id));
   }
   return { pids };
+});
+// ---- Eşleş'te yaş aralığı (17 Aralık 2026) ----
+// Ayarlar > Kimler bana yazabilir > Yaş aralığı (settings/main yasMin/yasMax, 18–60; 60 = "60+") artık Eşleş'i de etkiler.
+// İki yönlü: karşı tarafın yaşı benim aralığımda VE benim yaşım onun aralığında olmalı. Yaşlar private/info.b'den hesaplanır,
+// kimseye dönmez: istemciye sadece "uygun / değil" gider. Aralığı açık (18–60+) olan herkes için o yön her zaman uygundur.
+const YAS_ALT = 18, YAS_UST = 60;
+function yasHesap(b) {
+  if (!b || !b.y) return null;
+  const n = new Date(Date.now() + 3 * 3600e3); // Türkiye saati
+  let a = n.getUTCFullYear() - Number(b.y);
+  const m = Number(b.m) || 1, d = Number(b.d) || 1;
+  if (n.getUTCMonth() + 1 < m || (n.getUTCMonth() + 1 === m && n.getUTCDate() < d)) a--;
+  return Number.isFinite(a) ? a : null;
+}
+function aralikAcik(st) { const a = Number(st.yasMin) || YAS_ALT, b = Number(st.yasMax) || YAS_UST; return a <= YAS_ALT && b >= YAS_UST; }
+function aralikta(st, yas) {
+  if (aralikAcik(st)) return true;
+  if (yas == null) return false;
+  const a = Number(st.yasMin) || YAS_ALT, b = Number(st.yasMax) || YAS_UST;
+  return yas >= a && (b >= YAS_UST || yas <= b);
+}
+async function yasBilgi(uid, cache) {
+  if (cache && cache.has(uid)) return cache.get(uid);
+  const [i, s] = await Promise.all([db.doc(`users/${uid}/private/info`).get().catch(() => null), db.doc(`users/${uid}/settings/main`).get().catch(() => null)]);
+  const v = { yas: yasHesap(i && i.exists ? i.get("b") : null), st: s && s.exists ? s.data() : {} };
+  if (cache) cache.set(uid, v);
+  return v;
+}
+async function yasUyumlu(x, y, cache) {
+  const [a, b] = await Promise.all([yasBilgi(x, cache), yasBilgi(y, cache)]);
+  return aralikta(a.st, b.yas) && aralikta(b.st, a.yas);
+}
+// Eşleş kartları ve "Seni beğenenler" için toplu kontrol: kişiler (uids) ve anonim itiraflar (pids). Anonim itirafın sahibi asla dönmez.
+exports.eslesYas = onCallK("eslesYas", { enforceAppCheck: false, maxInstances: 5 }, async (req) => {
+  const a = req.auth;
+  if (!a || !a.token.email_verified) throw new HttpsError("unauthenticated", "giris");
+  const me = a.uid, ok = v => typeof v === "string" && /^[A-Za-z0-9]{10,40}$/.test(v);
+  const uids = [...new Set((Array.isArray(req.data && req.data.uids) ? req.data.uids : []).filter(ok))].filter(x => x !== me).slice(0, 300);
+  const pids = [...new Set((Array.isArray(req.data && req.data.pids) ? req.data.pids : []).filter(ok))].slice(0, 300);
+  const cache = new Map(), u = {}, p = {};
+  const ben = await yasBilgi(me, cache);
+  for (let i = 0; i < uids.length; i += 40) await Promise.all(uids.slice(i, i + 40).map(async x => { u[x] = await yasUyumlu(me, x, cache); }));
+  const sahip = {};
+  for (let i = 0; i < pids.length; i += 30) {
+    const q = await db.getAll(...pids.slice(i, i + 30).map(x => db.doc(`anonOwners/${x}`)));
+    q.forEach(d => { if (d.exists && d.get("uid")) sahip[d.id] = d.get("uid"); });
+  }
+  for (let i = 0; i < pids.length; i += 40) await Promise.all(pids.slice(i, i + 40).map(async x => { const s = sahip[x]; p[x] = !s || s === me ? false : await yasUyumlu(me, s, cache); }));
+  return { u, p, acik: aralikAcik(ben.st) };
 });
 // Eski anonim beğenileri "Seni beğenenler"e taşır (uygulama açılışında, günde bir). Eşleşme açmaz: yazar isterse geri beğenir.
 exports.anonBegenTara = onCallK("anonBegenTara", { enforceAppCheck: false, maxInstances: 3 }, async (req) => {
@@ -571,6 +621,7 @@ exports.anonGeriBegen = onCallK("anonGeriBegen", { enforceAppCheck: false, maxIn
   if (await db.doc(`users/${from}/blocks/${me}`).get().then(x => x.exists).catch(() => false)) throw new HttpsError("permission-denied", "engel");
   if (await eslesBekliyor(me, from)) { await ab.ref.delete(); return { cid: null }; } // yakın zamanda biten eşleşme
   if (await bitmisEslesmeMi(me, from)) { await eslesmeyiKapat(me, from, me); return { cid: null }; } // silinmiş eski eşleşme
+  if (!(await yasUyumlu(me, from))) { await ab.ref.delete(); return { cid: null, yas: true }; } // yaş aralıkları uymuyor
   await db.doc(`likes/${me}_${from}`).set({ from: me, to: from, pid: null, ts: FV.serverTimestamp() });
   const cid = me < from ? me + "_" + from : from + "_" + me;
   const c = db.doc(`chats/${cid}`);
@@ -2232,7 +2283,7 @@ exports.superBegen = onCallK("superBegen", { enforceAppCheck: false }, async (re
   await db.collection(`users/${to}/notifs`).add({ type: "super", from: me, text: "sana süper beğeni gönderdi ⭐ İtirafın ona çok dokunmuş.", go: { tab: "kesfet" }, ts: FV.serverTimestamp(), read: false });
   let cid = null;
   const back = await db.doc(`likes/${to}_${me}`).get();
-  if (back.exists) {
+  if (back.exists && await yasUyumlu(me, to)) {
     cid = me < to ? me + "_" + to : to + "_" + me;
     const c = db.doc(`chats/${cid}`);
     if (!(await c.get()).exists) await c.set({ members: [me, to].sort(), reqBy: me, status: "open", match: true, from: null, last: null, lastBy: me, lastAt: FV.serverTimestamp() });

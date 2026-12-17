@@ -1,0 +1,38 @@
+name: Eşleş yaş aralığı testi (emülatörde)
+# Eşleş'te yaş aralığı: sunucu fonksiyonu + gerçek tarayıcı. Canlı veriye dokunmaz.
+on:
+  workflow_dispatch: {}
+  push:
+    paths: ["src/js/d1-esles-yas.js", "src/js/a2-niyet-yas.js", "functions/index.js", "tests/site/esles-yas.mjs", ".github/workflows/esles-yas-test.yml"]
+permissions: { contents: read }
+concurrency:
+  group: esles-yas-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 25 }
+      - name: Siteyi derle
+        run: |
+          npm i --no-save --no-audit --no-fund typescript@5.7.3
+          node build/derle.mjs --out dist
+      - name: Araçları kur
+        run: |
+          cd tests/site && npm i --no-save --no-audit --no-fund playwright@1.49.1 && npx playwright install --with-deps chromium
+      - run: npm install --prefix functions --no-audit --no-fund
+      - name: Eşleş yaş senaryoları
+        run: |
+          (cd dist && python3 -m http.server 8765 >/dev/null 2>&1 &)
+          sleep 1
+          cp tests/site/esles-yas.mjs tests/site/_esles.mjs
+          npx -y firebase-tools@latest emulators:exec --only auth,firestore,database,functions --project kulis-1647d "node tests/site/_esles.mjs"
+        env: {}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: esles-yas-ekranlari, path: /tmp/esles-yas-*.png }
