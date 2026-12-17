@@ -97,6 +97,8 @@ for (const [cad, cihaz] of CIHAZLAR) {
   await p.evaluate(() => { ADM.per = 7; openAdminRemote() });
   kaydet(on + "7 gün: 4 tekil ziyaretçi (gün gün toplamı değil)", await bekle(p, () => { const k = [...document.querySelectorAll("#adm .ym-k")].find(x => /Tekil ziyaretçi/.test(x.textContent)); return k && k.querySelector("b").textContent.trim() === "4" }, 30000), await kartDeger(p, "Tekil ziyaretçi"));
   kaydet(on + "Gün gün tablosunda 7 sütun ve açıklama var", await p.evaluate(() => { const t = document.querySelector("#adm .ym-tab-kay table"); return !!t && t.querySelectorAll("thead th").length === 7 && /satırların toplamı/.test(document.querySelector("#adm").textContent) }));
+  kaydet(on + "7 günde tabloda tam 7 gün var", await p.evaluate(() => document.querySelectorAll("#adm .ym-tab-kay tbody tr").length === 7));
+  kaydet(on + "Adım adlarında çift tırnak yok", await p.evaluate(() => !/[“"]{2}|””/.test(document.querySelector("#adm").textContent)));
   kaydet(on + "Gün gün tablosu kendi kutusunda kayıyor, sayfayı taşırmıyor", (await tasma(p)) <= 2, (await tasma(p)) + "px");
   await p.evaluate(() => document.querySelector("#adm .ym-tab-kay")?.scrollIntoView({ block: "center" }));
   await foto(p, cad + "-3-buyume-7g-tablo");

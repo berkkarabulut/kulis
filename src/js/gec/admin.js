@@ -368,7 +368,7 @@ function istHTML(all,errs){
   const kaySat=l=>{const en=Math.max(1,...l.map(x=>x.g));return l.map(x=>`<div class="ym-sat ym-pas"><span class="ym-st"><b>${esc(KAYNAK_AD[x.k])}</b><small>${x.k} · ${x.g} geldi</small><i class="ym-bar"><i style="width:${Math.max(2,x.g*100/en)}%"></i></i></span><span class="ym-sn"><b>${x.u} üye</b><small>${x.g?Math.round(x.u*100/x.g)+"%":"—"}</small></span></div>`).join("")};
   // gün gün
   // gün gün: her gün kendi içinde tekil (aynı kişi iki gün geldiyse iki satırda da var; dönem toplamında bir kez)
-  const gunler=[];{const n=Math.min(per===1?2:gunSay,120);for(let i=n-1;i>=0;i--){const t=now-i*864e5,k=istGunKey(t),x=(hd&&hd.gun&&hd.gun[k])||{},d0=new Date(k+"T00:00:00+03:00").getTime();
+  const gunler=[];{const n=Math.min(per===1?2:per>0?per:gunSay+1,120);for(let i=n-1;i>=0;i--){const t=now-i*864e5,k=istGunKey(t),x=(hd&&hd.gun&&hd.gun[k])||{},d0=new Date(k+"T00:00:00+03:00").getTime();
     const tk=a=>+x[a]||0,a0=Math.max(d0,basT),a1=Math.min(d0+864e5,bitT);
     gunler.push({k,t,m:tk("misafir"),d:tk("duvar"),ka:tk("kayitAc"),ki:tk("kodIste"),kg:tk("kodGirdi"),r:Object.keys(x).filter(z=>z.startsWith("k_")).reduce((s2,z)=>s2+(+x[z]||0),0),
       u:all.filter(u=>u.created>=a0&&u.created<a1).length,ru:(hd&&hd.uye&&hd.uye.kaynakGun&&hd.uye.kaynakGun[k])||0})}}
@@ -424,7 +424,7 @@ function istHTML(all,errs){
     // [ad, sayı, açıklama, yüzdenin hesaplandığı adımın sırası]
     const adim=[["Üye olmadan siteye girdi",top("misafir"),"Misafir vitrini açıldı"],
       ["Instagram/TikTok içinden açtı",top("webview"),"Uygulamanın kendi tarayıcısı: Google girişi orada çalışmaz",0],
-      ["“Chrome/Safari'de aç”a bastı",top("tarayiciAc"),"Gerçek tarayıcıya geçmeye çalıştı",1],
+      ["Chrome/Safari'de aç'a bastı",top("tarayiciAc"),"Gerçek tarayıcıya geçmeye çalıştı",1],
       ["Chrome/Safari'de açıldı",top("tgGeldi"),"Geçiş başarılı",2],
       ["Üyelik penceresini gördü",top("duvar"),"Bir yere dokundu ya da sona kaydırdı",0],
       ["Kayıt ekranını açtı",top("kayitAc"),"Üyelik penceresinde bir butona bastı",4],
