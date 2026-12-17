@@ -1,9 +1,11 @@
 name: Huni sayımı testi (emülatörde)
-# huniHesap: aynı cihaz dönemde bir kez mi sayılıyor, üye kaynakları hesaplardan doğru mu. Canlı veriye dokunmaz.
+# huniHesap: aynı cihaz dönemde bir kez mi sayılıyor, üye kaynakları hesaplardan doğru mu; panelin rakam ekranları 3 boyutta.
+# Firebase emülatörlerinde; canlı veriye dokunmaz.
 on:
   workflow_dispatch: {}
   push:
-    paths: ["functions/index.js", "tests/sunucu/huni.cjs", ".github/workflows/huni-test.yml"]
+    branches-ignore: [main]
+    paths: ["functions/index.js", "src/js/gec/admin.js", "src/kulis-db.js", "tests/sunucu/huni.cjs", "tests/site/huni-admin.mjs", ".github/workflows/huni-test.yml"]
 permissions: { contents: read }
 concurrency:
   group: huni-test-${{ github.ref }}
@@ -11,13 +13,29 @@ concurrency:
 jobs:
   test:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: 25 }
-      - run: npm install --prefix functions --no-audit --no-fund
-      - name: Senaryolar
+      - name: Siteyi derle
+        run: |
+          npm i --no-save --no-audit --no-fund typescript@5.7.3
+          node build/derle.mjs --out dist
+      - name: Araçları kur
+        run: |
+          npm install --prefix functions --no-audit --no-fund
+          cd tests/site && npm i --no-save --no-audit --no-fund playwright@1.49.1 && npx playwright install --with-deps chromium
+      - name: Sunucu senaryoları
         run: npx -y firebase-tools@latest emulators:exec --only auth,firestore,functions --project kulis-1647d "node tests/sunucu/huni.cjs"
+      - name: Panel ekranları (3 boyut)
+        run: |
+          (cd dist && python3 -m http.server 8765 >/dev/null 2>&1 &)
+          sleep 1
+          npx -y firebase-tools@latest emulators:exec --only auth,firestore,database,functions --project kulis-1647d "node tests/site/huni-admin.mjs"
+        env: { EKRAN_DIR: /tmp/huni-ekran, EKRAN_LOG: "1" }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: huni-ekranlari, path: /tmp/huni-ekran }

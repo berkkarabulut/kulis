@@ -45,7 +45,8 @@ const cagir=async(uid,data)=>{const r=await fetch(`http://127.0.0.1:5001/${P}/eu
   k("48 saat: üç farklı cihaz (misafir=3)",d2.say&&d2.say.misafir===3,JSON.stringify(d2.say));
   k("48 saat: üye 4, r6 kaynaktan 1",d2.uye&&d2.uye.toplam===4&&d2.uye.kaynak.r6===1,JSON.stringify(d2.uye));
   const toplamGun=Object.values(d2.gun||{}).reduce((a,x)=>a+(x.misafir||0),0);
-  k("Gün gün: her gün kendi içinde tekil (satır toplamı 4, dönem 3)",toplamGun===4,JSON.stringify(d2.gun));
+  const beklenen=new Set([[gunOf(now-20*H),"a"],[gunOf(now-1*H),"a"],[gunOf(now-30*H),"b"],[gunOf(now-2*H),"c"]].map(x=>x.join(":"))).size;
+  k(`Gün gün: her gün kendi içinde tekil (satır toplamı ${beklenen}, dönem 3)`,toplamGun===beklenen,JSON.stringify(d2.gun));
 
   const dun=gunOf(now-30*H);
   if(dun<gunOf(now)){const oz=await db.doc(`istatistik/${dun}/ozet/cid`).get();k("Biten günün cihaz listesi önbelleğe yazıldı",oz.exists&&typeof oz.data().j==="string")}
