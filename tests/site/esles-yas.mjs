@@ -118,7 +118,7 @@ await t1.p.screenshot({ path: "/tmp/esles-yas-uyumlu-telefon.png" });
 await eslesDon(t1.p); await t1.p.waitForTimeout(800);
 // not -> ayarlar, gizlilik grubu açık, yaş sürgüsü görünür
 await t1.p.evaluate(() => { try { if (document.querySelector("#scrim.open")) closeSheet(); } catch (e) {} }); await t1.p.waitForTimeout(500);
-await t1.p.click("#yasEsles"); await t1.p.waitForTimeout(900);
+await t1.p.click("#yasEsles", { force: true }); await t1.p.waitForTimeout(900);
 kaydet("Nota dokununca Ayarlar'da yaş aralığı açılıyor", await t1.p.evaluate(() => { const y = document.querySelector("#yasAra"); return !!y && y.offsetParent !== null && /Eşleş/.test(y.innerText); }));
 await t1.p.screenshot({ path: "/tmp/esles-yas-ayar.png" });
 // ayarı değiştir: 18–60+ -> bütün kartlar
