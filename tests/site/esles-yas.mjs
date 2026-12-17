@@ -96,12 +96,26 @@ async function cihaz(ayar) {
   return { ctx, p };
 }
 const kartlar = p => p.evaluate(() => swipePool().map(c => c.id).filter(id => /^yasTest/.test(id)).sort());
+const TEST_U = [A.uid, C.uid, D.uid];
+async function uyumListe(p) {
+  await p.evaluate(() => { sw.mode = "uyum"; state.tab = "kesfet"; render(); });
+  await p.waitForFunction(() => { vUyumlu(); return !/hazırlanıyor/.test((document.querySelector("#ksBody") || {}).innerText || ""); }, null, { timeout: 30000, polling: 1000 }).catch(() => {});
+  await p.waitForTimeout(400);
+  const r = await p.evaluate(t => ({ ids: [...document.querySelectorAll("#ksBody [data-prof]")].map(b => b.dataset.prof).filter(k => t.includes(k)).sort(), not: !!document.querySelector("#yasUyum"), metin: (document.querySelector("#ksBody") || {}).innerText || "", tasma: document.documentElement.scrollWidth > innerWidth + 1 }), TEST_U);
+  return r;
+}
+const eslesDon = p => p.evaluate(() => { sw.mode = "eslesme"; render(); });
 
 await ayar(A.uid, 18, 60); await ayar(C.uid, 18, 60); await ayar(B.uid, 25, 35);
 const t1 = await cihaz(devices["iPhone 13"]);
 kaydet("Telefon: 25–35 aralığında sadece A'nın kartı var", JSON.stringify(await kartlar(t1.p)) === JSON.stringify([PA]), JSON.stringify(await kartlar(t1.p)));
 kaydet("Telefon: Eşleş'te 'Yaş aralığın: 25 – 35' notu görünüyor", await t1.p.evaluate(() => { const b = document.querySelector("#yasEsles"); return !!b && /25 – 35/.test(b.innerText) && b.getBoundingClientRect().width > 0; }));
 await t1.p.screenshot({ path: "/tmp/esles-yas-telefon.png" });
+let uy = await uyumListe(t1.p);
+kaydet("Telefon: Uyumlu kişilerde 25–35 aralığında sadece A var", JSON.stringify(uy.ids) === JSON.stringify([A.uid]), JSON.stringify(uy));
+kaydet("Telefon: Uyumlu kişilerde 'Yaş aralığın' notu var, sayfa yana taşmıyor", uy.not && /25 – 35/.test(uy.metin) && !uy.tasma, uy.metin.slice(0, 200));
+await t1.p.screenshot({ path: "/tmp/esles-yas-uyumlu-telefon.png" });
+await eslesDon(t1.p); await t1.p.waitForTimeout(800);
 // not -> ayarlar, gizlilik grubu açık, yaş sürgüsü görünür
 await t1.p.evaluate(() => { try { if (document.querySelector("#scrim.open")) closeSheet(); } catch (e) {} }); await t1.p.waitForTimeout(500);
 await t1.p.click("#yasEsles"); await t1.p.waitForTimeout(900);
@@ -121,6 +135,9 @@ await ayar(B.uid, 18, 60); await ayar(A.uid, 30, 40);
 const t2 = await cihaz({ viewport: { width: 1366, height: 800 } });
 kaydet("Bilgisayar: A'nın aralığına uymayan B, A'nın kartını görmüyor", !(await kartlar(t2.p)).includes(PA) && (await kartlar(t2.p)).includes(PC), JSON.stringify(await kartlar(t2.p)));
 await t2.p.screenshot({ path: "/tmp/esles-yas-bilgisayar.png" });
+uy = await uyumListe(t2.p);
+kaydet("Bilgisayar: Uyumlu kişilerde A yok (iki yönlü), C ve D var, aralık açıkken not yok", JSON.stringify(uy.ids) === JSON.stringify([C.uid, D.uid].sort()) && !uy.not, JSON.stringify(uy));
+await t2.p.screenshot({ path: "/tmp/esles-yas-uyumlu-bilgisayar.png" });
 kaydet("Bilgisayarda sayfa hatası yok", !t2.p._hata.length, t2.p._hata.join(" | "));
 await t2.ctx.close();
 
@@ -129,6 +146,10 @@ await ayar(A.uid, 18, 60); await ayar(B.uid, 55, 60);
 const t3 = await cihaz(devices["Pixel 7"]);
 kaydet("Aralığa uyan kart yoksa 'Yaş aralığına uyan kart kalmadı' çıkıyor", await t3.p.evaluate(() => /Yaş aralığına uyan kart kalmadı/.test((document.querySelector("#deck") || {}).innerText || "") && !!document.querySelector("#yasGenis")), await t3.p.evaluate(() => (document.querySelector("#ksBody") || {}).innerText));
 await t3.p.screenshot({ path: "/tmp/esles-yas-bos.png" });
+uy = await uyumListe(t3.p);
+kaydet("Uyumlu kişilerde aralığa uyan kimse yoksa 'Yaş aralığına uyan kimse yok' çıkıyor", uy.ids.length === 0 && /Yaş aralığına uyan kimse yok/.test(uy.metin) && !/Henüz başka üye yok/.test(uy.metin), uy.metin.slice(0, 200));
+await t3.p.screenshot({ path: "/tmp/esles-yas-uyumlu-bos.png" });
+await eslesDon(t3.p); await t3.p.waitForTimeout(800);
 // seni beğenenler: aralık dışındaki beğenen şeritte görünmez
 await yaz(`likes/${C.uid}_${B.uid}`, { from: C.uid, to: B.uid, pid: null, ts: simdi() });
 await ayar(B.uid, 25, 35);
