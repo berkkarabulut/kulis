@@ -21,6 +21,8 @@ const anahtar = uid => { const t = Math.floor(Date.now() / 1000);
 const YASAL = JSON.parse(fs.readFileSync(new URL("../../build/yasal-metinler.json", import.meta.url), "utf8")).surum;
 const trGun = ms => new Date(ms + 3 * 36e5).toISOString().slice(0, 10);
 const now = Date.now(), H = 36e5;
+// "bugün" Türkiye gece yarısından başlar: test gece yarısından hemen sonra çalışsa da bugünkü üyeler bugüne düşsün
+const trGece = new Date(trGun(now) + "T00:00:00+03:00").getTime(), bugunT = d => Math.max(now - d * H, trGece + 60e3);
 const ADM = { uid: "huniAdmin00000000000000001", n: "huniyonetici" };
 await fetch(`${AUTH}/identitytoolkit.googleapis.com/v1/projects/${P}/accounts`, { method: "POST", headers: OWNER, body: JSON.stringify({ localId: ADM.uid, email: "huni@bot.kulis.test", emailVerified: true, displayName: ADM.n }) });
 await yaz("users/" + ADM.uid, { n: ADM.n, c: "#7CC4FF", s: "koc", g: "Erkek", createdAt: new Date(now - 30 * 24 * H), lastSeen: new Date() });
@@ -41,8 +43,8 @@ await koy("sehir", "cihaza1", now - 0.5 * H, { il: "Ankara" }); await koy("sehir
 await yaz(`istatistik/${trGun(now)}`, { misafir: 9, misafir_t: 3 }); await yaz(`istatistik/${trGun(now - 30 * H)}`, { misafir: 4, misafir_t: 2 });
 // üyeler: biri r5 linkiyle e-postayla, biri Google ile kaynaksız, biri 40 saat önce r6
 const uye = async (uid, n, t, info) => { await yaz("users/" + uid, { n, c: "#FF8A65", s: "koc", g: "Kadın", createdAt: new Date(t), lastSeen: new Date(t) }); await yaz(`users/${uid}/private/info`, { ad: "U", soyad: n, email: n + "@bot.kulis.test", b: { d: 1, m: 1, y: 1995 }, ...info }); await yaz("nicks/" + n, { uid }); };
-await uye("huniUye1000000000000000001", "huniuye1", now - 0.3 * H, { provider: "email", k: "r5" });
-await uye("huniUye2000000000000000001", "huniuye2", now - 0.2 * H, { provider: "google" });
+await uye("huniUye1000000000000000001", "huniuye1", bugunT(0.3), { provider: "email", k: "r5" });
+await uye("huniUye2000000000000000001", "huniuye2", bugunT(0.2), { provider: "google" });
 await uye("huniUye3000000000000000001", "huniuye3", now - 40 * H, { provider: "google", k: "r6" });
 console.log("Hazırlık tamam");
 
@@ -61,6 +63,7 @@ for (const [cad, cihaz] of CIHAZLAR) {
   const on = `[${cad}] `;
   const ctx = await browser.newContext({ ...cihaz, locale: "tr-TR", timezoneId: "Europe/Istanbul", serviceWorkers: "block" });
   await ctx.addInitScript(() => { try { localStorage.setItem("kulis_cerez", "0"); localStorage.setItem("arcana_consent", "no") } catch (e) {} });
+  await ctx.route(/misafirOlay|misafirAkis|ziyaretSay|sehirSay/, r => r.abort());
   const p = await ctx.newPage(); p._hata = [];
   p.on("pageerror", e => p._hata.push(String(e).slice(0, 240)));
   await p.goto(SITE + "?emu=1");

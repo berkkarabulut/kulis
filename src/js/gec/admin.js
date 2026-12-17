@@ -327,6 +327,7 @@ const huniHata=(bas,bit)=>{const c=R.huni&&R.huni[bas+"-"+bit];return c&&c.hata?
 // 5 dakikalık dilimlere yuvarlanmış "şimdi": aynı ekran açıkken sayılar her saniye değişip yeniden çağrı yapılmasın
 const huniSimdi=()=>Math.ceil(Date.now()/3e5)*3e5;
 function istHesap(all,basT,bitT,hd){
+  const ist=(R.ist||[]).filter(x=>x.gun>=istGunKey(basT)&&x.gun<=istGunKey(bitT-1));// günlük belgeler: sadece Etkileşim sekmesi kullanır
   const top=k=>(hd&&hd.say&&hd.say[k])||0;
   const yeni=all.filter(u=>u.created>=basT&&u.created<bitT),itiraf=yeni.filter(u=>u.posts>0);
   const uygun=yeni.filter(u=>Date.now()-u.created>=24*36e5),dondu=uygun.filter(u=>u.seen-u.created>=20*36e5);
@@ -334,7 +335,7 @@ function istHesap(all,basT,bitT,hd){
   const uk=(hd&&hd.uye&&hd.uye.kaynak)||{};
   const kay=Object.keys(KAYNAK_AD).map(k=>({k,g:top("k_"+k),u:uk[k]||0})).filter(x=>x.g||x.u).sort((a,b)=>b.u-a.u||b.g-a.g);
   const reklamUye=kay.reduce((a,x)=>a+x.u,0);
-  return {top,yeni,itiraf,uygun,dondu,sehir,kay,hd,misafir:top("misafir"),kayitAc:top("kayitAc"),reklam:kay.reduce((a,x)=>a+x.g,0),reklamUye,
+  return {ist,top,yeni,itiraf,uygun,dondu,sehir,kay,hd,misafir:top("misafir"),kayitAc:top("kayitAc"),reklam:kay.reduce((a,x)=>a+x.g,0),reklamUye,
     google:hd&&hd.uye?hd.uye.google:0,eposta:hd&&hd.uye?hd.uye.eposta:0};
 }
 function istHTML(all,errs){
@@ -390,7 +391,7 @@ function istHTML(all,errs){
     // Etkileşim: canlı sayaç (e_) + bir kerelik geçmiş sayımı (g_). Geçmiş hiç sayılmadıysa ilk açılışta sunucuya saydırılır.
     const ED=R.etkDurum;
     if(R.ist&&(!ED||ED.durum!=="tamam")&&!R.etkCagri&&KDB.etkGecmis){R.etkCagri=1;KDB.etkGecmis().then(()=>{R.etkCagri=2}).catch(()=>{R.etkCagri=3}).finally(()=>{setTimeout(()=>{R.ist=null;if($("#adm.open")&&ADM.tab==="ist_etk")openAdminRemote()},1500)})}
-    const bugunK=istGunKey(now),gl=per===1?(R.ist||[]).filter(x=>x.gun===bugunK):H.ist,glO=O?(per===1?(R.ist||[]).filter(x=>x.gun===istGunKey(now-864e5)):O.ist):null;
+    const bugunK=istGunKey(now),gl=per===1?(R.ist||[]).filter(x=>x.gun===bugunK):H.ist,glO=oncT!=null?(per===1?(R.ist||[]).filter(x=>x.gun===istGunKey(now-864e5)):(R.ist||[]).filter(x=>x.gun>=istGunKey(oncT)&&x.gun<=istGunKey(basT-1))):null;
     const v=(x,a)=>(+x["e_"+a]||0)+(+x["g_"+a]||0),T=(l,a)=>(l||[]).reduce((s,x)=>s+v(x,a),0);
     const S=l=>({es:T(l,"esles"),is:T(l,"istek"),pi:T(l,"perdeIstek"),pe:T(l,"perde"),ss:T(l,"ses"),so:T(l,"sesOk"),vs:T(l,"vid"),vo:T(l,"vidOk"),ms:T(l,"mesaj"),mk:T(l,"mk"),g:(l||[]).length});
     const A=S(gl),B=glO?S(glO):null,f2=(a,b)=>per===1?"":fark(a,b);
@@ -442,7 +443,7 @@ function istHTML(all,errs){
       :`<p class="hint ym-not">Bu dönemde kaynak linkiyle (kulistr.com/?k=r5 gibi) gelen olmadı.</p>`;
   } else if(t==="ist_sehir"){
     if(!sehirL.length)ic=`<p class="hint ym-not">Bu dönemde şehir verisi yok. Şehir sayacı 8 Aralık 2026 akşamından itibaren tutuluyor.</p>`;
-    else{const onceS={};if(O)O.ist.forEach(x=>{if(x.sehir&&typeof x.sehir==="object")Object.entries(x.sehir).forEach(([k,v])=>{onceS[k]=(onceS[k]||0)+(+v||0)})});
+    else{const onceS=O?Object.assign({},O.sehir):{};
       const yeniS=per!==1&&O&&Object.keys(onceS).length?sehirL.filter(([k])=>!onceS[k]).length:null;
       const ust=sehirL.slice(0,12),kalan=sehirL.slice(12),kalanT=kalan.reduce((a,x)=>a+x[1],0);
       ic=`<p class="ym-ara" style="margin-top:-4px">${sehirTop} ziyaret · ${sehirL.length} şehir</p><div class="ym-kpi">${kart("En çok gelen",esc(sehirL[0][0]),O&&per!==1?fark(sehirL[0][1],onceS[sehirL[0][0]]||0):"","ym-sehir")}${kart("Bu dönem yeni şehir",yeniS==null?"—":yeniS,`<i class="ym-eq">önceki dönemde hiç gelmeyen</i>`)}</div>
