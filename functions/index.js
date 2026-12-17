@@ -1392,8 +1392,9 @@ exports.huniHesap = onCallK("huniHesap", { enforceAppCheck: false, maxInstances:
   const sayacGun = {};
   for (let i = 0; i < gunler.length; i++) {
     const g = gunler[i], m = ilk[i], gg = {};
-    if (!Object.keys(m).length) {           // bu gün için tekil kayıt yok: günlük sayaç (eski günler)
+    if (!Object.keys(m).length) {           // bu gün için tekil kayıt yok: kişi kişi sayımdan önceki eski günse günlük sayaç
       const d = await db.doc(`istatistik/${g}`).get().catch(() => null), x = d && d.exists ? d.data() : {};
+      if (Object.keys(x).some(k => k.endsWith("_t"))) { gun[g] = {}; continue; } // o gün tekil sayım vardı, sadece kimse gelmemiş
       sayacGun[g] = 1; if (Object.keys(x).length) yaklasik.push(g);
       Object.keys(x).forEach(k => { if (k === "sa" || k === "sehir" || /^(e_|g_|uye_k_|kw)/.test(k) || k.endsWith("_t") || typeof x[k] !== "number") return;
         const v = x[k + "_t"] != null ? x[k + "_t"] : x[k]; gg[k] = v; kume[k] = kume[k] || new Set(); kume[k].ek = (kume[k].ek || 0) + v; });

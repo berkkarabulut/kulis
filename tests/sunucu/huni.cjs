@@ -20,7 +20,7 @@ const cagir=async(uid,data)=>{const r=await fetch(`http://127.0.0.1:5001/${P}/eu
   await koy("sehir","cihaza1",now-20*H,{il:"Ankara"}); await koy("sehir","cihaza1",now-1*H,{il:"Ankara"}); await koy("sehir","cihazc1",now-2*H,{il:"İzmir"});
   await koy("kw3","cihaza1",now-2*H);        // kelime kayıtları sayılmaz
   // eski gün: tekil kaydı yok, sadece günlük sayaç
-  const eski=gunOf(now-8*24*H); await db.doc(`istatistik/${eski}`).set({misafir:50,misafir_t:40,k_r5:9});
+  const eski=gunOf(now-8*24*H); await db.doc(`istatistik/${eski}`).set({misafir:50,k_r5:9});
   // hesaplar
   const uye=async(uid,t,info,guest)=>{await db.doc(`users/${uid}`).set({n:uid.slice(0,6),createdAt:TS.fromMillis(t),...(guest?{guest:true}:{})});await db.doc(`users/${uid}/private/info`).set(info)};
   await uye("uyeBir000000000000000000001",now-3*H,{provider:"email",k:"r5"});
@@ -53,9 +53,12 @@ const cagir=async(uid,data)=>{const r=await fetch(`http://127.0.0.1:5001/${P}/eu
   r=await cagir(ADM,{bas:now-48*H,bit:now}); k("Önbellekten ikinci okuma aynı sonucu verir",JSON.stringify(r.result&&r.result.say)===JSON.stringify(d2.say),JSON.stringify(r.result&&r.result.say));
 
   r=await cagir(ADM,{bas:now-10*24*H,bit:now}); const d3=r.result||{};
-  k("Eski gün günlük sayaçtan eklendi ve yaklaşık diye işaretlendi",d3.yaklasik&&d3.yaklasik.includes(eski)&&d3.say.misafir===3+40,JSON.stringify({y:d3.yaklasik,m:d3.say&&d3.say.misafir}));
+  k("Eski gün günlük sayaçtan eklendi ve yaklaşık diye işaretlendi",d3.yaklasik&&d3.yaklasik.includes(eski)&&d3.say.misafir===3+50,JSON.stringify({y:d3.yaklasik,m:d3.say&&d3.say.misafir}));
   k("Eski gün reklam sayacı da eklendi",d3.say&&d3.say.k_r5===1+9,JSON.stringify(d3.say));
 
+  // bugün tekil sayım açıkken kimse gelmemiş bir gün (sadece _t alanı var) günlük sayaçtan eklenmez
+  const bos=gunOf(now-6*24*H); await db.doc(`istatistik/${bos}`).set({misafir:7,misafir_t:7});
+  r=await cagir(ADM,{bas:now-10*24*H,bit:now}); k("Tekil sayımın olduğu günde günlük sayaca dönülmez",r.result&&r.result.say.misafir===3+50&&!r.result.yaklasik.includes(bos),JSON.stringify(r.result&&{m:r.result.say.misafir,y:r.result.yaklasik}));
   console.log(sorun.length?`\n❌ ${sorun.length} sorun`:"\n✅ Hepsi geçti");
   process.exit(sorun.length?1:0);
 })().catch(e=>{console.error(e);process.exit(1)});
