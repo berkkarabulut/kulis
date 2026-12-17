@@ -47,6 +47,9 @@ async function cihaz(ayar) {
   await p.waitForFunction(() => typeof state !== "undefined" && state.me && (R.mapped || []).some(x => x.id === "eslesTestItiraf0001"), null, { timeout: 25000 });
   await p.evaluate(() => { document.querySelectorAll("#ckb,.cf-scrim").forEach(x => x.remove()); sw.mode = "eslesme"; state.tab = "kesfet"; render(); });
   await p.waitForTimeout(2500); // kaydırdıklarım listesi sunucudan gelsin
+  // Eşleş yaş kontrolü (eslesYas) sunucudan dönsün: emülatörde fonksiyonun ilk açılışı birkaç saniye sürebilir
+  await p.waitForFunction(() => { vEsles(); const d = document.querySelector("#deck"); return !d || !/hazırlanıyor/.test(d.innerText); }, null, { timeout: 30000, polling: 1000 }).catch(() => {});
+  await p.waitForTimeout(500);
   return { ctx, p };
 }
 const kartlar = p => p.evaluate(() => swipePool().map(c => c.id).filter(id => /^eslesTest/.test(id)));
