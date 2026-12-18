@@ -14,7 +14,7 @@ function yilbasiUygula(){try{
 yilbasiUygula();
 /* Yılbaşı arka planı: 1 Ankara silueti, 2 Ay Işığında Zirveler, 3 Ormanda Kulübe, 4 Karlı Ankara (fotoğraf).
    Varsayılan "her gün": Türkiye saatiyle gece yarısı sıradakine geçer (18 Aralık = Zirveler).
-   Üye Profilim > Görünüm altından birini sabitleyebilir (localStorage: kulis_yb_arka = "oto" | "1".."4"). */
+   Üye Görünüm penceresinden (Profilim > Görünüm ya da üstteki palet) birini sabitleyebilir (localStorage: kulis_yb_arka = "oto" | "1".."4"). */
 function ybArkaSecim(){try{return localStorage.getItem("kulis_yb_arka")||"oto"}catch(e){return "oto"}}
 function ybGununArkasi(s){const gun=Math.floor((s+108e5)/864e5),bas=Math.floor((Date.UTC(2026,11,18)+108e5)/864e5);return ((gun-bas+1)%4+4)%4+1}
 function ybArkaUygula(){try{
@@ -28,8 +28,8 @@ function ybArkaSecici(){
   if(!document.documentElement.classList.contains("yilbasi"))return "";
   const sec=ybArkaSecim(),k=n=>`url(icons/yilbasi/k-${n}.jpg)`;
   const ops=[["oto","Her gün",`${k("siluet")} 0 0/50% 50% no-repeat,${k("zirveler")} 100% 0/50% 50% no-repeat,${k("kulube")} 0 100%/50% 50% no-repeat,${k("ankara")} 100% 100%/50% 50% no-repeat`],
-    ["1","Ankara silueti",k("siluet")+" center/cover"],["2","Zirveler",k("zirveler")+" center/cover"],["3","Kulübe",k("kulube")+" center/cover"],["4","Karlı Ankara",k("ankara")+" center/cover"]];
-  return `<div class="ayar-h">Yılbaşı arka planı</div><div class="yb-pick" role="group" aria-label="Yılbaşı arka planı">${ops.map(([v,l,bg])=>`<button data-ybarka="${v}" aria-pressed="${sec===v}"><i style="background:${bg}"></i>${l}</button>`).join("")}</div>`;
+    ["1","Ankara",k("siluet")+" center/cover"],["2","Zirveler",k("zirveler")+" center/cover"],["3","Kulübe",k("kulube")+" center/cover"],["4","Anıtkabir",k("ankara")+" center/cover"]];
+  return `<div class="kenar-pick yb-sec"><div class="kp-b">Yılbaşı arka planı <small>Her gün kendiliğinden değişir. İstersen birini seç, hep o kalsın.</small></div><div class="yb-pick" role="group" aria-label="Yılbaşı arka planı">${ops.map(([v,l,bg])=>`<button data-ybarka="${v}" aria-pressed="${sec===v}"><i style="background:${bg}"></i><span class="kp-a">${l}</span></button>`).join("")}</div></div>`;
 }
 document.addEventListener("click",e=>{const b=e.target.closest("[data-ybarka]");if(!b)return;
   try{localStorage.setItem("kulis_yb_arka",b.dataset.ybarka)}catch(_){}

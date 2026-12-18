@@ -66,7 +66,7 @@ function setKenar(k){try{localStorage.setItem("kulis_kenar",k)}catch(e){}kenarCi
 const PALET='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.8-.8 1.8-1.7 0-.5-.2-.9-.5-1.2-.3-.3-.5-.7-.5-1.2 0-.9.8-1.7 1.7-1.7H16a5 5 0 0 0 5-5c0-3.9-4-7.2-9-7.2z"/><circle cx="7.5" cy="11.5" r="1.2" fill="currentColor"/><circle cx="10.5" cy="7.5" r="1.2" fill="currentColor"/><circle cx="15" cy="7.8" r="1.2" fill="currentColor"/></svg>';
 const tp0=themePicker;
 function gorunumHTML(){const k=kenarPref(),ac=kenarAcikMi();
-  return `<div class="sheet-head" id="gorSheet"><h2>Görünüm</h2></div>${tp0().replace('<div class="ayar-h">Görünüm</div>','')}
+  return `<div class="sheet-head" id="gorSheet"><h2>Görünüm</h2></div>${tp0().replace('<div class="ayar-h">Görünüm</div>','')}${typeof ybArkaSecici==="function"?ybArkaSecici():""}
   <div class="kenar-pick"><div class="kp-b">Arka plan süsü <small>Sohbetlerin arka planında, bilgisayarda sitenin iki yanında da görünür</small></div><div class="kp-l" role="group" aria-label="Arka plan süsü">${KENAR_LISTE.map(([id,ad])=>`<button data-kenar="${id}" aria-pressed="${k===id}" title="${ad}"><span class="kp-o">${id==="yok"?"":kenarSVG(id,ac,true).replace(/width="640" height="930" /,'width="100%" height="100%" ').replace(/<g opacity="[.0-9]+">/,'<g>')}</span><span class="kp-a">${ad}</span></button>`).join("")}</div></div>`}
 function openGorunum(){openSheet(gorunumHTML())}
 const gorAcikMi=()=>!!document.getElementById("gorSheet")&&$("#scrim").classList.contains("open");
