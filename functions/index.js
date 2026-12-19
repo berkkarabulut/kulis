@@ -2018,7 +2018,7 @@ exports.ekipMesaji = onDocumentCreated("ekip/{uid}/m/{mid}", async (event) => {
   const m = event.data && event.data.data();
   if (!m || !m.staff) return;
   const uid = event.params.uid;
-  await sendPush(uid, { title: "Kulis Ekibi", body: String(m.t || "").slice(0, 160), link: SITE + "?ekip=1", tag: "ekip" });
+  await sendPush(uid, { title: "Kulis Destek Ekibi", body: String(m.t || "").slice(0, 160), link: SITE + "?ekip=1", tag: "ekip" });
 });
 
 // ---------------- Admin bildirimi (13 Aralık 2026) ----------------
@@ -2027,7 +2027,7 @@ exports.ekipMesaji = onDocumentCreated("ekip/{uid}/m/{mid}", async (event) => {
 // kendisi dışında ekipten kimlere gideceğini seçer: config/adminBildirim { kapali: {tur:true}, uids: [ekipten uid] }.
 // Ekipten çıkarılan kişiye bildirim gitmez (her gönderimde ekip listesiyle süzülür). Aynı türden üst üste gelenler telefonda
 // tek bildirimde toplanır (aynı etiket), metinde bekleyen sayısı yazar.
-const ADMIN_TUR = { sikayet: "Şikâyet", astro: "Astroloğa soru", ekip: "Ekibe mesaj", satin: "Satın alma", ban: "Ban" };
+const ADMIN_TUR = { sikayet: "Şikâyet", astro: "Astroloğa soru", ekip: "Canlı destek", satin: "Satın alma", ban: "Ban" };
 const ADMIN_SEKME = { sikayet: "sikayet", astro: "astro", ekip: "destek", satin: "ana", ban: "uye" };
 async function ekipListesi() {
   const [a, m, md] = await Promise.all([db.doc("config/admins").get(), db.doc("config/mods").get(), db.doc("config/moderators").get()]);
@@ -3031,4 +3031,4 @@ exports.kayitHatirlat = onSchedule({ schedule: "every 30 minutes", timeZone: "Eu
 });
 
 // ---------------- Kulis Destek Ekibi (19 Aralık 2026): asistan + ekibe aktarma, bkz. destek.js ----------------
-Object.assign(exports, require("./destek.js")({ db, FV, admin, onCallK, onDocumentCreated, onDocumentUpdated, HttpsError, logger, sendPush, gunId, banAktif, SITE }));
+Object.assign(exports, require("./destek.js")({ db, FV, FTS, admin, onCallK, onDocumentCreated, onDocumentUpdated, HttpsError, logger, sendPush, gunId, banAktif, SITE }));
