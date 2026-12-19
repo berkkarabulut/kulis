@@ -3029,3 +3029,6 @@ exports.kayitHatirlat = onSchedule({ schedule: "every 30 minutes", timeZone: "Eu
   if (EMU_FN) return;
   await hatirlatmaCalistir(false);
 });
+
+// ---------------- Kulis Destek Ekibi (19 Aralık 2026): asistan + ekibe aktarma, bkz. destek.js ----------------
+Object.assign(exports, require("./destek.js")({ db, FV, admin, onCallK, onDocumentCreated, onDocumentUpdated, HttpsError, logger, sendPush, gunId, banAktif, SITE }));

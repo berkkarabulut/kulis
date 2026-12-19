@@ -269,6 +269,25 @@ await t("Moderatör bütün yazışmaları listeler", () => getDocs(collection(M
 
 await t("Sıradan üye yazışma listesini göremez", () => getDocs(collection(A, "ekip")), false);
 await t("Kullanıcı okundu işaretler", () => updateDoc(doc(B, "ekip/ub"), { userUnread: false }), true);
+// ---- Kulis Destek Ekibi (19 Aralık 2026) ----
+const UNA = env.unauthenticatedContext().firestore();
+await t("Destek: üye talebinin durumunu değiştiremez", () => updateDoc(doc(B, "ekip/ub"), { durum: "kapali" }), false);
+await t("Destek: üye asistan özetini değiştiremez", () => updateDoc(doc(B, "ekip/ub"), { ozet: [] }), false);
+await t("Destek: ekip talebi Çözüldü yapar", () => updateDoc(doc(MOD, "ekip/ub"), { durum: "kapali", kapAt: serverTimestamp(), kapBy: "umod" }), true);
+await t("Destek: ekip başkası adına kapatamaz", () => updateDoc(doc(MOD, "ekip/ub"), { durum: "kapali", kapAt: serverTimestamp(), kapBy: "uadmin" }), false);
+await t("Destek: geçersiz durum yazılamaz", () => updateDoc(doc(MOD, "ekip/ub"), { durum: "hack" }), false);
+await t("Destek: ekip asistan özetini değiştiremez", () => updateDoc(doc(MOD, "ekip/ub"), { ozet: [] }), false);
+await t("Destek: kapalı talepte üye yine yazabilir", () => ekipYaz(B, "ub", "ub", false, null, "Bir sorum daha var"), true);
+await t("Destek: sık sorulanları misafir de okur", () => getDocs(collection(UNA, "destekSSS")), true);
+await t("Destek: üye sık sorulan ekleyemez", () => setDoc(doc(B, "destekSSS/x1"), { s: "Soru nedir?", c: "Cevap budur.", git: "", vitrin: false, ekleyen: "ub", ts: serverTimestamp() }), false);
+await t("Destek: ekip sık sorulan ekler", () => setDoc(doc(MOD, "destekSSS/x1"), { s: "Soru nedir?", c: "Cevap budur.", git: "ayarlar", vitrin: true, ekleyen: "umod", ts: serverTimestamp() }), true);
+await t("Destek: sık sorulanda fazladan alan olamaz", () => setDoc(doc(MOD, "destekSSS/x2"), { s: "Soru nedir?", c: "Cevap budur.", hack: 1, ekleyen: "umod", ts: serverTimestamp() }), false);
+await t("Destek: üye bilinmeyen soruları göremez", () => getDocs(collection(B, "destekBilinmeyen")), false);
+await t("Destek: ekip bilinmeyen soruları görür", () => getDocs(collection(MOD, "destekBilinmeyen")), true);
+await t("Destek: üye asistan kayıtlarını göremez", () => getDocs(collection(B, "destekLog")), false);
+await t("Destek: ekip çevrimiçi bilgisi bırakır", () => setDoc(doc(MOD, "destekDurum/umod"), { ts: serverTimestamp() }), true);
+await t("Destek: üye kendini ekip çevrimiçi gösteremez", () => setDoc(doc(B, "destekDurum/ub"), { ts: serverTimestamp() }), false);
+await t("Destek: herkes ekibin çevrimiçi olup olmadığını okur", () => getDocs(collection(UNA, "destekDurum")), true);
 
 // ---- Premium sunucuda: mesaj sınırı ve arama paketleri ----
 const E = ctx("ue"), F = ctx("uf");
