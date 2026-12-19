@@ -2876,6 +2876,7 @@ exports.astroCevap = onCallK("astroCevap", { enforceAppCheck: false, maxInstance
     const ilk = !d.get("cevap");
     const alan = ilk ? "cevap" : "ekCevap";
     tx.update(ref, { [alan]: { t: metin, ts: FV.serverTimestamp(), by: me }, durum: ilk ? "cevap" : "kapali", okundu: false, son: FV.serverTimestamp(), bakan: FV.delete() });
+    tx.delete(db.doc(`astroTaslak/${id}`)); // (19 Aralık 2026) ekibin ortak taslağı cevapla birlikte silinir
     return { uid: d.get("uid"), ilk };
   });
   await db.collection(`users/${sonuc.uid}/notifs`).add({ from: null, type: "astro", text: sonuc.ilk ? "Kulis Astroloğu soruna cevap yazdı 🔮" : "Kulis Astroloğu ek sorunu da yanıtladı 🔮", go: { astro: id }, ts: FV.serverTimestamp(), read: false }).catch(() => {});

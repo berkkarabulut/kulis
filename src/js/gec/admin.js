@@ -1198,14 +1198,36 @@ const asAcilis=x=>(x.son||x.ts||Date.now())+AS_BEKLE_MS;
 const asErken=x=>x.durum==="bekl"&&Date.now()<asAcilis(x);
 const asKalanYaz=x=>Math.max(1,Math.ceil((asAcilis(x)-Date.now())/6e4))+" dk";
 const asSaatYaz=t=>new Date(t).toLocaleTimeString("tr-TR",{timeZone:TRZ,hour:"2-digit",minute:"2-digit"});
-function astroAdmBasla(){if(R.astroAdmD||!window.KDB||!KDB.astroAdminDinle||!(R.admin||R.isMod)||KDB.isTest)return;R.astroAdmD=true;KDB.astroAdminDinle(l=>{R.astroAdm=l;const ac=$("#adm.open");if(ac&&(ADM.tab==="astro"||ADM.tab==="ana"||ADM.tab==="gelen")&&!(document.activeElement&&document.activeElement.matches&&document.activeElement.matches("[data-astxt],#asAra")))openAdminRemote()})}
+function astroAdmBasla(){try{asTaslakBasla()}catch(e){}if(R.astroAdmD||!window.KDB||!KDB.astroAdminDinle||!(R.admin||R.isMod)||KDB.isTest)return;R.astroAdmD=true;KDB.astroAdminDinle(l=>{R.astroAdm=l;const ac=$("#adm.open");if(ac&&(ADM.tab==="astro"||ADM.tab==="ana"||ADM.tab==="gelen")&&!(document.activeElement&&document.activeElement.matches&&document.activeElement.matches("[data-astxt],#asAra")))openAdminRemote()})}
 function astroBekleyen(){return (R.astroAdm||[]).filter(x=>x.durum==="bekl")}
 const asBekleme=x=>Date.now()-(x.son||x.ts||Date.now());
 const asSureYaz=ms=>{const m=Math.floor(ms/6e4);return m<60?Math.max(1,m)+" dk":m<1440?Math.floor(m/60)+" sa":Math.floor(m/1440)+" gün"};
 const asSureRenk=ms=>ms>=864e5?"as-gec":ms>=12*36e5?"as-orta":"";
 const asBurc=k=>k&&typeof Z!=="undefined"&&Z[k]?`${Z[k].g} ${Z[k].n}`:"";
 const asKilitli=x=>x.bakan&&x.bakan.uid!==R.uid&&(Date.now()-(x.bakan.ts||0))<AS_KILIT_MS;
-function asTaslak(id,v){try{if(v===undefined)return localStorage.getItem("kulis_astro_cvp_"+id)||"";if(v)localStorage.setItem("kulis_astro_cvp_"+id,v.slice(0,3000));else localStorage.removeItem("kulis_astro_cvp_"+id)}catch(e){return ""}}
+// (19 Aralık 2026) taslak artık ortak: astroTaslak/{id} bütün ekibe görünür, kimin yazdığı ve ne zaman yazdığı durur.
+// Ortak taslaklar yüklenene kadar (ya da sunucuya ulaşılamazsa) bu cihazdaki kopya kullanılır. Yazarken 1,2 sn sonra kaydedilir.
+function asTaslak(id,v){
+  if(v===undefined){const o=(R.asTsk||{})[id];if(o)return o.t||"";if(R.asTskY)return "";try{return localStorage.getItem("kulis_astro_cvp_"+id)||""}catch(e){return ""}}
+  try{if(v)localStorage.setItem("kulis_astro_cvp_"+id,v.slice(0,3000));else localStorage.removeItem("kulis_astro_cvp_"+id)}catch(e){}
+  R.asTsk=R.asTsk||{};if(v)R.asTsk[id]={t:v.slice(0,3000),by:R.uid,n:(state.me&&state.me.n)||"Ekip",ts:Date.now()};else delete R.asTsk[id];
+  const tm=ADM.asTskT||(ADM.asTskT={});clearTimeout(tm[id]);
+  tm[id]=setTimeout(()=>{if(KDB.astroTaslakYaz)KDB.astroTaslakYaz(id,v||"",state.me&&state.me.n).catch(e=>console.warn("taslak",e))},v?1200:0);
+  const b=document.getElementById("asTskBilgi");if(b)b.innerHTML=asTskBilgi(id);
+}
+function asTskBilgi(id){
+  const o=(R.asTsk||{})[id];if(!o||!o.t)return `<span>Taslak otomatik kaydedilir, bütün ekip görür.</span>`;
+  const sure=Math.max(0,Math.floor((Date.now()-(o.ts||Date.now()))/6e4)),zm=sure<1?"az önce":sure+" dk önce";
+  if(o.by===R.uid)return `<span>✎ Taslağı sen yazdın · ${zm} · bütün ekip görür</span>`;
+  const simdi=Date.now()-(o.ts||0)<90e3;
+  return `<span class="${simdi?"as-tsk-uyari":""}">✎ Taslağı <b>${esc(o.n||admName(o.by)||"ekipten biri")}</b> yazdı · ${zm}${simdi?" · <b>şu an yazıyor olabilir</b>, aynı anda düzenlemeyin":""}</span>`;
+}
+function asTaslakBasla(){if(R.asTskD||!KDB.astroTaslakDinle)return;R.asTskD=true;
+  KDB.astroTaslakDinle(o=>{R.asTsk=o;R.asTskY=true;
+    const t=document.getElementById("asCvp");
+    if(t&&document.activeElement!==t){const id=t.dataset.astxt,yeni=(o[id]&&o[id].t)||"";if(yeni&&t.value!==yeni){t.value=yeni;t.dispatchEvent(new Event("input"))}}
+    if(t){const b=document.getElementById("asTskBilgi");if(b)b.innerHTML=asTskBilgi(t.dataset.astxt)}
+    if($("#adm.open")&&ADM.tab==="astro"&&!(document.activeElement&&document.activeElement.matches&&document.activeElement.matches("[data-astxt],#asAra")))openAdminRemote()})}
 function asSiradaki(haric){const atla=ADM.asAtla||(ADM.asAtla=new Set());return astroBekleyen().filter(x=>x.id!==haric&&!atla.has(x.id)&&!asKilitli(x)&&!asErken(x)).sort((a,b)=>asBekleme(b)-asBekleme(a))[0]||null}
 function asAc(id){const eski=ADM.asId;if(id!==eski){ADM.asSek="soru";ADM.asYzAcik=null;ADM.asAiAcik=null}if(eski&&eski!==id&&KDB.astroBirak)KDB.astroBirak(eski);ADM.asId=id;if(id){const x=(R.astroAdm||[]).find(y=>y.id===id);if(x&&x.durum==="bekl"&&!asKilitli(x)&&KDB.astroBak)KDB.astroBak(id,state.me&&state.me.n)}openAdminRemote();const el=$("#adm");if(el&&innerWidth<1000)el.scrollTop=0}
 function asPrompt(x){
@@ -1243,7 +1265,7 @@ function asSatir(x,secili){
   return `<button type="button" class="as-sat${secili?" sec":""}" data-asac="${x.id}">${asAvatar(x)}
     <span class="as-sat-m"><span class="as-sat-u"><b>${esc(x.n||"Üye")}</b><span>${asBurc(x.s)}</span>${bekl?asSurePil(ms):`<i class="as-pil">${x.durum==="kapali"?"kapandı":"cevaplandı"}</i>`}</span>
     <span class="as-sat-t">${esc((x.ek&&bekl?x.ek.t:x.metin)||"").slice(0,220)}</span>
-    <span class="as-sat-r"><em>${AS_KONU_ADM[x.konu]||"Genel"}</em>${x.ek&&bekl?`<em class="as-r-ek">Ek soru</em>`:""}${asErken(x)?`<em class="as-r-kl" data-askalan="${x.id}">${asKalanYaz(x)} sonra açılır</em>`:""}${k?`<em class="as-r-kl">${esc(x.bakan.n||"Ekip")} bakıyor</em>`:""}${asTaslak(x.id)?`<em class="as-r-ts">Taslak var</em>`:""}</span></span></button>`;
+    <span class="as-sat-r"><em>${AS_KONU_ADM[x.konu]||"Genel"}</em>${x.ek&&bekl?`<em class="as-r-ek">Ek soru</em>`:""}${bekl&&R.asTsk&&R.asTsk[x.id]&&R.asTsk[x.id].t?`<em class="as-r-tsk">✎ ${esc(R.asTsk[x.id].by===R.uid?"Taslağın var":"Taslak: "+(R.asTsk[x.id].n||"ekip"))}</em>`:""}${asErken(x)?`<em class="as-r-kl" data-askalan="${x.id}">${asKalanYaz(x)} sonra açılır</em>`:""}${k?`<em class="as-r-kl">${esc(x.bakan.n||"Ekip")} bakıyor</em>`:""}${asTaslak(x.id)?`<em class="as-r-ts">Taslak var</em>`:""}</span></span></button>`;
 }
 function asListeHTML(){
   const l=R.astroAdm||[],bek=astroBekleyen(),f=ADM.asf||"hepsi",ara=(ADM.asAra||"").trim().toLocaleLowerCase("tr");
@@ -1284,7 +1306,7 @@ function asYaziHTML(x){
     ${erken?`<div class="as-yz-kl">${IC.lock||""}<span>${x.ek?"Ek soru":"Soru"} yeni geldi, <b>${asSaatYaz(asAcilis(x))}</b>'de cevaplanabilir (<span data-askalan="${x.id}">${asKalanYaz(x)}</span> kaldı). Şimdiden yazabilirsin, taslak kaydolur.</span></div>`:""}
     <div class="as-yz-u"><b>${x.cevap?"Ek soruya cevabın":"Cevabın"}</b><small>“Kulis Astroloğu” imzasıyla gider</small><button type="button" class="as-yz-kapa" data-asyzkapa aria-label="Yazma alanını küçült">${IC.close||"×"}</button></div>
     <div class="as-yz-k"><label for="asCvp" class="sr-only">${x.cevap?"Ek soruya cevabın":"Cevabın"}</label><textarea id="asCvp" data-astxt="${x.id}" rows="1" maxlength="3000" placeholder="Cevabını yaz ya da yapıştır…">${esc(t)}</textarea><button type="button" class="as-yz-yap" data-asyap="${x.id}">Yapıştır</button></div>
-    <div class="as-yz-a"><span>Taslak bu cihazda otomatik kaydedilir${asMasa()?" · Ctrl+Enter: gönder":""}</span><span id="asSay">${t.length} / 3000</span></div>
+    <div class="as-yz-a"><span id="asTskBilgi">${asTskBilgi(x.id)}</span><span id="asSay">${t.length} / 3000</span></div>${asMasa()?`<div class="as-yz-a as-yz-kk"><span>Ctrl+Enter: gönder</span></div>`:""}
     <div class="as-yz-b"><button type="button" class="btn gold as-gon" data-asgo="${x.id}" data-sonraki="1" disabled>Gönder ve sıradakine geç</button><button type="button" class="as-yz-m" data-asmenu aria-label="Diğer seçenekler" aria-expanded="false">⋯</button>
       <div class="as-yz-menu" hidden><button type="button" data-asgo="${x.id}" disabled>Sadece gönder, listede kal</button><button type="button" data-aststemiz="${x.id}">Taslağı temizle</button><button type="button" class="kr" data-asadmsil="${x.id}">Soruyu sil</button></div></div>
   </div>`;
@@ -1365,7 +1387,7 @@ function astroAdmBagla(){
     KDB.astroCevap(id,v).then(()=>{asTaslak(id,"");toast("Cevap gönderildi, kullanıcıya bildirim gitti");t.blur();
       const x=(R.astroAdm||[]).find(y=>y.id===id);if(x)x.durum=x.cevap?"kapali":"cevap";
       if(sonraki){const n=asSiradaki(id);if(n)asAc(n.id);else{asAc(null);toast("Tebrikler, sırada bekleyen soru kalmadı")}}else openAdminRemote()})
-    .catch(e=>{durum();b.textContent=sonraki?"Gönder ve sıradakine geç":"Sadece gönder, listede kal";const em=String(e&&e.message);toast(/cevaplanmis/.test(em)?"Bu soruyu başka biri cevapladı":/bekleme/.test(em)?"Bu soru henüz 1 saati doldurmadı, biraz sonra gönderebilirsin":"Gönderilemedi: "+((e&&e.code)||"hata"))})});
+    .catch(e=>{durum();b.textContent=sonraki?"Gönder ve sıradakine geç":"Sadece gönder, listede kal";const em=String(e&&e.message);const xx=(R.astroAdm||[]).find(y=>y.id===id),cv=xx&&(xx.ekCevap||xx.cevap),kim=cv&&cv.by?(cv.by===R.uid?"sen":admName(cv.by)):"";if(/cevaplanmis/.test(em)){asTaslak(id,"");setTimeout(()=>openAdminRemote(),300)}toast(/cevaplanmis/.test(em)?`Bu soruya az önce ${kim&&kim!=="sen"?kim:"ekipten biri"} cevap verdi, seninki gönderilmedi`:/bekleme/.test(em)?"Bu soru henüz 1 saati doldurmadı, biraz sonra gönderebilirsin":"Gönderilemedi: "+((e&&e.code)||"hata"))})});
   el.querySelectorAll("[data-asadmsil]").forEach(b=>b.onclick=async()=>{if(!(await admOnay("Bu soru silinsin mi?","Soru ve cevap kullanıcıdan da silinir, geri alınamaz.","Sil")))return;KDB.astroSil(b.dataset.asadmsil).then(()=>{toast("Silindi");asAc(null)}).catch(()=>toast("Silinemedi"))});
 }
 

@@ -239,3 +239,8 @@
 .ds-yaz-kapali .ds-git{width:100%}
 .ds-yaz-kapali .ds-link{font-size:13.5px}
 .ds-asistan.ekip{margin-top:6px}
+/* astrolog masası: ortak taslak */
+#adm .as-sat-r .as-r-tsk{background:rgba(var(--altin-rgb),.14);color:var(--altin)}
+.as-tsk-uyari{color:#C98A1E}
+:root:not([data-theme="light"]) .as-tsk-uyari{color:#F4C46A}
+.as-yz-kk{opacity:.7}

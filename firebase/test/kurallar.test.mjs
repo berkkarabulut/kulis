@@ -288,6 +288,11 @@ await t("Destek: üye asistan kayıtlarını göremez", () => getDocs(collection
 await t("Destek: ekip çevrimiçi bilgisi bırakır", () => setDoc(doc(MOD, "destekDurum/umod"), { ts: serverTimestamp() }), true);
 await t("Destek: üye kendini ekip çevrimiçi gösteremez", () => setDoc(doc(B, "destekDurum/ub"), { ts: serverTimestamp() }), false);
 await t("Destek: herkes ekibin çevrimiçi olup olmadığını okur", () => getDocs(collection(UNA, "destekDurum")), true);
+await t("Astrolog taslağı: ekip yazar", () => setDoc(doc(MOD, "astroTaslak/q1"), { t: "Merhaba, bu hafta…", by: "umod", n: "mod", ts: serverTimestamp() }), true);
+await t("Astrolog taslağı: ekip başkası adına yazamaz", () => setDoc(doc(MOD, "astroTaslak/q1"), { t: "x", by: "uadmin", n: "x", ts: serverTimestamp() }), false);
+await t("Astrolog taslağı: üye göremez", () => getDoc(doc(B, "astroTaslak/q1")), false);
+await t("Astrolog taslağı: üye yazamaz", () => setDoc(doc(B, "astroTaslak/q2"), { t: "x", by: "ub", n: "x", ts: serverTimestamp() }), false);
+await t("Astrolog taslağı: ekip okur", () => getDoc(doc(MOD, "astroTaslak/q1")), true);
 
 // ---- Premium sunucuda: mesaj sınırı ve arama paketleri ----
 const E = ctx("ue"), F = ctx("uf");

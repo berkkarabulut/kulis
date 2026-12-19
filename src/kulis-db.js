@@ -978,6 +978,9 @@ const KDB = {
   async dogumOku() { const d = await getDoc(doc(db, "users", KDB.uid, "private", "dogum")).catch(() => null); return d && d.exists() ? d.data() : null; },
   async dogumKaydet(x) { await setDoc(doc(db, "users", KDB.uid, "private", "dogum"), { saat: x.saat || null, il: String(x.il || ""), yak: !!x.yak, bilmiyor: !x.saat, ts: serverTimestamp() }); },
   astroBak(id, n) { return updateDoc(doc(db, "astro", id), { bakan: { uid: KDB.uid, n: String(n || "Ekip").slice(0, 20), ts: serverTimestamp() } }).catch(() => {}); },
+  // (19 Aralık 2026) ekibin ortak astrolog taslakları
+  astroTaslakDinle(cb) { stop("astroTsk"); unsubs.astroTsk = onSnapshot(query(collection(db, "astroTaslak"), limit(300)), s => { const o = {}; s.docs.forEach(d => { const x = d.data(); o[d.id] = { t: x.t || "", by: x.by, n: x.n || "", ts: x.ts && x.ts.toMillis ? x.ts.toMillis() : Date.now(), yerel: d.metadata.hasPendingWrites }; }); cb(o); }, e => console.warn("astroTaslak", e)); },
+  astroTaslakYaz(id, t, n) { return t ? setDoc(doc(db, "astroTaslak", id), { t: String(t).slice(0, 3000), by: KDB.uid, n: String(n || "Ekip").slice(0, 30), ts: serverTimestamp() }) : deleteDoc(doc(db, "astroTaslak", id)); },
   astroBirak(id) { return updateDoc(doc(db, "astro", id), { bakan: deleteField() }).catch(() => {}); },
   async astroSor(konu, metin) { return (await callFn("astroSor", { konu, metin })).data; },
   async astroEk(id, metin) { return (await callFn("astroEk", { id, metin })).data; },

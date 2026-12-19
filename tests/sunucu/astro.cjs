@@ -70,10 +70,13 @@ const P="kulis-1647d"; const sorun=[]; const k=(ad,ok,not="")=>{console.log((ok?
   r=await fn("astroCevap",M,{id:id1,metin:"Daha bir saat dolmadı ama cevaplıyorum."}); k("Gelen soru ilk 1 saat cevaplanamaz",!!r.error&&/bekleme/.test(JSON.stringify(r)),JSON.stringify(r));
   k("Erken cevap denemesi soruyu değiştirmedi",(await db.doc(`astro/${id1}`).get()).get("durum")==="bekl");
   await geriAl(id1);
+  await db.doc(`astroTaslak/${id1}`).set({t:"taslak metin",by:M,n:"moderator",ts:admin.firestore.FieldValue.serverTimestamp()});
   r=await fn("astroCevap",M,{id:id1,metin:"Akrep burcu olarak bu hafta acele etme."}); k("Moderatör cevap yazdı",r.result&&r.result.ok,JSON.stringify(r));
   let d=(await db.doc(`astro/${id1}`).get()).data();
   k("Cevap kaydedildi, durum 'cevaplandı', okunmadı",d.durum==="cevap"&&d.cevap&&d.cevap.t.includes("Akrep")&&d.cevap.by===M&&d.okundu===false);
   k("Cevap yazılınca kilit kalktı",!d.bakan);
+  k("Cevap gidince ekibin ortak taslağı silindi",!(await db.doc(`astroTaslak/${id1}`).get()).exists);
+  r=await fn("astroCevap",M,{id:id1,metin:"Aynı soruya ikinci kez cevap gönderiyorum."}); k("Aynı soruya ikinci cevap gönderilemez (mükerrer yok)",!!r.error&&/cevaplanmis/.test(JSON.stringify(r)),JSON.stringify(r));
   let nf=(await db.collection(`users/${A}/notifs`).where("type","==","astro").get()).docs.map(x=>x.data());
   k("Sorana bildirim gitti, ilgili soruya götürüyor",nf.length===1&&nf[0].go&&nf[0].go.astro===id1&&nf[0].from===null&&/Astroloğu/.test(nf[0].text),JSON.stringify(nf));
   r=await fn("astroCevap",M,{id:id1,metin:"ikinci kez cevap"}); k("Cevaplanmış soruya tekrar cevap yazılamaz",!!r.error&&/cevaplanmis/.test(JSON.stringify(r)));
