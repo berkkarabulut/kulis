@@ -145,7 +145,7 @@ ${bilgi}`;
     // 1) hassas konu: doğrudan ekibe
     const neden = direktMi(soru);
     if (neden) {
-      say({ direkt: 1 }); kayit(uid, soru, "", "direkt", { neden });
+      await Promise.all([say({ direkt: 1 }), kayit(uid, soru, "", "direkt", { neden })]);
       return { tur: "aktar", neden, acil: neden === "Acil durum",
         cevap: neden === "Acil durum" ? "Yalnız değilsin. Seni hemen bir ekip üyesine aktarıyorum. Kendini güvende hissetmiyorsan lütfen hemen 112'yi ara." : "Bu konuya ekibimizin bakması gerekiyor. Seni hemen bir ekip üyesine aktarıyorum." };
     }
@@ -156,7 +156,7 @@ ${bilgi}`;
     const key = process.env.GEMINI_KEY || "";
     const aiVar = !!key && ay.ai !== false;
     if (e && e.p >= (aiVar ? 4 : 2.5) && e.fark >= 1) {
-      say({ hazir: 1 }); kayit(uid, soru, e.b.c, "hazir", { id: e.b.id });
+      await Promise.all([say({ hazir: 1 }), kayit(uid, soru, e.b.c, "hazir", { id: e.b.id })]);
       return { tur: "hazir", id: e.b.id, cevap: e.b.c, git: e.b.git || null };
     }
     // 3) yapay zekâ
@@ -165,27 +165,27 @@ ${bilgi}`;
       for (const m of (Array.isArray(ay.modeller) && ay.modeller.length ? ay.modeller : VARSAYILAN.modeller)) {
         try {
           const r = await gemini(String(m), key, sistem, gecmis, gizle(soru));
-          if (r && r.ekibe) { say({ ai: 1, aiEkibe: 1 }); kayit(uid, soru, r.cevap, "ai-ekibe", { m }); bilinmeyenYaz(soru);
+          if (r && r.ekibe) { await Promise.all([say({ ai: 1, aiEkibe: 1 }), kayit(uid, soru, r.cevap, "ai-ekibe", { m })]); await bilinmeyenYaz(soru);
             return { tur: "aktar", neden: "Asistan ekibe yönlendirdi", cevap: "Bu konuya ekibimizin bakması gerekiyor. Seni hemen bir ekip üyesine aktarıyorum." }; }
-          if (!r || r.bilmiyorum) { say({ ai: 1, bilmiyor: 1 }); kayit(uid, soru, r && r.cevap, "ai-bilmiyor", { m }); bilinmeyenYaz(soru);
+          if (!r || r.bilmiyorum) { await Promise.all([say({ ai: 1, bilmiyor: 1 }), kayit(uid, soru, r && r.cevap, "ai-bilmiyor", { m })]); await bilinmeyenYaz(soru);
             const konuDisi = r && /yardımcı olamıyorum/i.test(String(r.cevap || ""));
             return { tur: "bilmiyor", konuDisi, cevap: konuDisi ? "Bu konuda yardımcı olamıyorum, Kulis'le ilgili bir şey sorabilirsin." : "Bunu tam bilemedim. İstersen sorunu ekibimize ileteyim, en kısa sürede cevap versinler." }; }
           const c = await cevapSuz(r.cevap);
           if (!c) break;
           const kay = liste.find(b => b.id === String(r.kaynak || ""));
           const git = GIT.has(String(r.git || "")) ? String(r.git) : (kay && kay.git) || null;
-          say({ ai: 1 }); kayit(uid, soru, c, "ai", { m, kaynak: kay ? kay.id : null });
+          await Promise.all([say({ ai: 1 }), kayit(uid, soru, c, "ai", { m, kaynak: kay ? kay.id : null })]);
           return { tur: "ai", cevap: c, git };
         } catch (err) {
           logger.warn("destek-gemini", { m, durum: err.durum, err: String(err.message || err).slice(0, 200) });
           continue; // sıradaki modeli dene (kota dolduysa 429, model yoksa 404)
         }
       }
-      say({ aiHata: 1 });
+      await say({ aiHata: 1 });
     }
     // 4) yapay zekâ yok ya da cevap veremedi: zayıf eşleşme varsa onu, yoksa ekibe aktarmayı öner
-    if (e && e.p >= 2 && e.fark >= 0.7) { say({ hazir: 1 }); kayit(uid, soru, e.b.c, "hazir-zayif", { id: e.b.id }); return { tur: "hazir", id: e.b.id, cevap: e.b.c, git: e.b.git || null }; }
-    say({ bilmiyor: 1 }); kayit(uid, soru, "", "bilmiyor"); bilinmeyenYaz(soru);
+    if (e && e.p >= 2 && e.fark >= 0.7) { await Promise.all([say({ hazir: 1 }), kayit(uid, soru, e.b.c, "hazir-zayif", { id: e.b.id })]); return { tur: "hazir", id: e.b.id, cevap: e.b.c, git: e.b.git || null }; }
+    await Promise.all([say({ bilmiyor: 1 }), kayit(uid, soru, "", "bilmiyor")]); await bilinmeyenYaz(soru);
     return { tur: "bilmiyor", cevap: "Bunu tam bilemedim. İstersen sorunu ekibimize ileteyim, en kısa sürede cevap versinler." };
   });
 
@@ -223,7 +223,7 @@ ${bilgi}`;
         durum: "bekl", kaynak, neden, bekAt: eski.durum === "bekl" && eski.bekAt ? eski.bekAt : FV.serverTimestamp(), ozet: gecmis, ozetAt: FV.serverTimestamp() }, { merge: true });
       tx.set(m, { from: uid, staff: false, t: ilk, ts: FV.serverTimestamp(), aktar: true });
     });
-    say({ aktar: 1 });
+    await say({ aktar: 1 });
     return { ok: true };
   });
 

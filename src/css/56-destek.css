@@ -21,7 +21,7 @@
 .ds-k-x{position:absolute;top:-10px;left:-10px;width:28px;height:28px;border-radius:50%;border:1px solid var(--cizgi);background:var(--yuzey2);color:var(--soluk);font-size:16px;line-height:1;z-index:1}
 
 /* pencere: #sheet içinde tam boy, kendi başlığı ve kaydırma alanıyla */
-#sheet:has(>.ds){height:92%;padding:0;display:flex;flex-direction:column;overflow:hidden}
+#sheet:has(>.ds){position:relative;height:92%;padding:0;display:flex;flex-direction:column;overflow:hidden}
 #sheet:has(>.ds)>.sh-kb{position:absolute;right:14px;top:14px;z-index:3}
 #sheet:has(>.ds)>.grab{position:absolute;left:50%;top:8px;margin:0 0 0 -20px;z-index:3}
 .ds{flex:1;min-height:0;display:flex;flex-direction:column;position:relative}
