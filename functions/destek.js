@@ -101,7 +101,8 @@ ${bilgi}`;
   }
   // asistanın cevabını yayına çıkmadan süz: bağlantı/e-posta/telefon atılır, uzunluk sınırlanır, yasaklı kelime varsa cevap verilmez
   async function cevapSuz(t) {
-    let c = temizMetin(t, 900).replace(/https?:\/\/\S+|www\.\S+/gi, "").replace(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g, "").replace(/düğme/gi, "buton");
+    // model adımları bazen tek satırda yazar ("…: 1. … 2. …"): her adımı ayrı satıra al ki sitede numaralı adım olarak görünsün
+    let c = temizMetin(t, 900).replace(/([:.!?])\s+(\d{1,2})\.\s+/g, "$1\n$2. ").replace(/https?:\/\/\S+|www\.\S+/gi, "").replace(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g, "").replace(/düğme/gi, "buton");
     try { const m = await db.doc("config/moderation").get(); const re = m.exists ? m.data().re : ""; if (re && new RegExp(re, "s").test(kucuk(c))) return ""; } catch (e) {}
     return c.length >= 2 ? c : "";
   }
