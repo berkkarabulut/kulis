@@ -60,7 +60,7 @@ const bekle=ms=>new Promise(r=>setTimeout(r,ms));
   k("Günlük destek sayıları tutulur",ist.hazir>=1&&ist.direkt>=2&&ist.aktar===1&&ist.yanitN===1&&ist.kapandi===1,J(ist));
   r=await fn("destekGeri",A,{iyi:true}); k("Çözüldü mü cevabı sayılır",r.result&&r.result.ok);
   // aktarma sınırı
-  for(let i=0;i<4;i++)await fn("destekAktar",B,{t:"bir sorum var "+i});
+  for(let i=0;i<5;i++)await fn("destekAktar",B,{t:"bir sorum var "+i});
   r=await fn("destekAktar",B,{t:"altıncı talep"}); k("Günde 5'ten fazla talep açılamaz",!!r.error&&/aktar/.test(J(r)),J(r));
   r=await fn("destekAktar",Y,{t:"banlıyım ama yazıyorum"}); k("Banlı ekibe aktaramaz",!!r.error);
   console.log(sorun.length?"SORUN: "+sorun.length:"HEPSİ TEMİZ"); process.exit(sorun.length?1:0);

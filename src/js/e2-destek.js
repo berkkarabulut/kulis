@@ -65,7 +65,7 @@ function dsGorunurMu(e){if(!e)return false;const r=e.getBoundingClientRect();ret
 function dsBalonGuncelle(){
   const b=$("#dsBalon");if(!b)return;
   const ac=(s)=>{const e=document.querySelector(s);return !!e&&dsGorunurMu(e)};
-  const gizle=dsBalonKapali()||$("#scrim").classList.contains("open")||ac("#chat.open")||ac(".callscr.open")||ac(".onb")||ac("#perdeOv")||ac("#adm.open")||ac("#msfDuvar")
+  const gizle=dsBalonKapali()||$("#scrim").classList.contains("open")||ac("#chat.open")||ac(".callscr.open")||ac(".onb")||ac("#perdeOv")||ac("#adm.open")||ac("#msfDuvar")||ac("#ckb")
     ||(document.activeElement&&/^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName))||!ac(".nav");
   b.hidden=gizle;const k=$("#dsKarsila");if(k)k.hidden=gizle;
   if(gizle)return;
@@ -114,7 +114,7 @@ function dsCiz(sadeceUst){
   if(DS.ekran==="sohbet"||DS.ekran==="talep")dsAltaKay();
   if(DS.ekran==="talep")dsTalepBasla();
 }
-const dsDurumHap=()=>`<span class="ds-durum${DS.cevrimici?" acik":""}"><i></i>${DS.cevrimici?"Ekip çevrimiçi":"Ekip şu an çevrimdışı"}</span>`;
+const dsDurumHap=()=>`<span class="ds-durum${DS.cevrimici?" acik":""}"><i></i>${DS.cevrimici?"Ekip çevrimiçi":"Mesajını bırak, dönelim"}</span>`;
 const dsLogo=(w=42)=>`<img class="ds-logo" src="icons/logo.svg" alt="Kulis" width="${w}" height="${w}">`;
 function dsSekmeler(){
   const t=(k,ic,ad)=>`<button type="button" class="ds-sek${DS.ekran===k||(k==="talep"&&DS.ekran==="sohbet")?" on":""}" data-dsek="${k}">${dsIc(ic,21)}<span>${ad}</span>${k==="talep"&&R.ekip&&R.ekip.userUnread?'<i class="ds-sek-n"></i>':""}</button>`;
@@ -194,7 +194,7 @@ function dsTalepKart(){
     <small>Cevap gelince bildirim gönderiyoruz. Bu pencereyi kapatabilirsin, yazışman Mesajlar'da durur.</small></div>`;
 }
 function dsTalepMesajlar(){
-  const l=DS.talepMsgs||[];if(!l.length)return `<p class="ds-bos">Yükleniyor…</p>`;
+  const l=DS.talepMsgs||[];if(!l.length)return `<p class="ds-bos">${DS.talepYuklendi?"Henüz mesaj yok.":"Yükleniyor…"}</p>`;
   let son="";
   return l.map(m=>{const g=new Date(m.ts).toLocaleDateString("tr-TR",{day:"numeric",month:"long"});const ay=g!==son?`<div class="ds-tarih">${g}</div>`:"";son=g;
     const saat=new Date(m.ts).toLocaleTimeString("tr-TR",{hour:"2-digit",minute:"2-digit"});
@@ -207,13 +207,13 @@ function dsTalepHTML(){
 }
 function dsTalepBasla(){
   if(!REMOTE||!R.uid||DS.talepDinle)return;DS.talepDinle=true;
-  KDB.listenEkipMsgs(R.uid,l=>{DS.talepMsgs=l;const x=$("#dsTalepL");if(x){const alt=dsEnAltta();x.innerHTML=dsTalepMesajlar();if(alt)dsAltaKay()}
+  KDB.listenEkipMsgs(R.uid,l=>{DS.talepMsgs=l;DS.talepYuklendi=true;const x=$("#dsTalepL");if(x){const alt=dsEnAltta();x.innerHTML=dsTalepMesajlar();if(alt)dsAltaKay()}
     if(R.ekip&&R.ekip.userUnread)KDB.ekipRead(R.uid,false)});
 }
 // talep durumu değişince (ekip cevap verdi, kapattı) açık pencereyi tazele
 {const oe=onEkipThread;onEkipThread=function(th){const r=oe.apply(this,arguments);try{const ic=$("#dsIc");if(ic&&DS.ekran==="talep"){const k=ic.querySelector(".ds-talep");if(k)k.outerHTML=dsTalepKart()}dsBalonGuncelle()}catch(e){}return r}}
 // Mesajlar'daki "Kulis Ekibi" satırı ve bildirimden gelen ?ekip=1 artık destek penceresinin yazışma ekranını açar
-openEkip=function(){dsAc(R.ekip?"talep":"ana")};
+openEkip=function(){const t0=Date.now(),f=()=>{if(R.ekip||Date.now()-t0>3000)dsAc(R.ekip?"talep":"ana");else setTimeout(f,300)};f()};
 
 /* ---------- olaylar ---------- */
 const dsEnAltta=()=>{const a=$("#dsAkis");return !a||a.scrollHeight-a.scrollTop-a.clientHeight<80};
@@ -299,7 +299,7 @@ function dsAyarKur(){
   const acik=!dsBalonKapali();
   d.innerHTML=`<summary><span class="ag-ic">${dsIc("kulaklik",20)}</span><span class="ag-t"><b>Destek</b><small>Kulis Destek Ekibi, destek balonu</small></span><span class="chev">${IC.chev}</span></summary>
     <div class="ag-ic2"><button class="set-row" type="button" id="dsAyarAc"><span><b>Kulis Destek Ekibi'ne yaz</b><small>Sık sorulanlara bak, bize mesaj gönder</small></span></button>
-    <button class="set-row" type="button" role="switch" id="dsAyarBalon" aria-checked="${acik}"><span><b>Sağ alttaki destek balonu</b><small>Kapalıyken desteğe buradan ulaşırsın</small></span><span class="tgl"><i></i></span></button></div>`;
+    <button class="set-row" type="button" role="switch" id="dsAyarBalon" aria-checked="${acik}"><span><b>Sağ alttaki destek balonu</b><small>Kapalıyken desteğe buradan ulaşırsın</small></span><i class="tgl"><i></i></i></button></div>`;
   son.after(d);
   d.addEventListener("toggle",()=>{if(!d.open)return;sh.querySelectorAll("details.ayar-grup").forEach(x=>{if(x!==d)x.open=false})});
   d.querySelector("#dsAyarAc").onclick=()=>dsAc("ana");
