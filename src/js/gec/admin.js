@@ -1267,13 +1267,14 @@ const asMasa=()=>innerWidth>=1000;
 // 20 Aralık 2026: telefonda cevap kutusuna dokununca olduğu yerde büyüyüp klavyenin arkasında kalıyordu (üstteki bant ve başlık üst üste biniyordu).
 // Artık telefonda açık yazma alanı tam ekran açılır; boyu klavye açıkken görünen alana (visualViewport) göre ayarlanır, böylece yazı ve Gönder hep klavyenin üstünde kalır.
 function asYzTam(){
-  const yz=document.querySelector("#adm .as-yz"),tam=!!(yz&&yz.classList.contains("acik")&&!asMasa());
+  const yz=document.querySelector("#adm .as-yz"),tam=!!(yz&&yz.classList.contains("acik"));// telefonda tam ekran, bilgisayarda ortada büyük pencere
   document.documentElement.classList.toggle("as-yz-tam",tam);
   if(!yz)return;yz.classList.toggle("tam",tam);
+  const ta=yz.querySelector("#asCvp");if(ta){const kilit=!yz.classList.contains("acik");ta.readOnly=kilit;ta.toggleAttribute("inputmode",false);if(kilit)ta.setAttribute("inputmode","none")}
   // telefonda Yapıştır yazının üstüne binmesin: tam ekranda başlık satırına (× yanına) taşınır, küçülünce yerine döner
   const yap=yz.querySelector(".as-yz-yap"),u=yz.querySelector(".as-yz-u"),k=yz.querySelector(".as-yz-k");
   if(yap&&u&&k){if(tam&&yap.parentNode!==u)u.insertBefore(yap,u.querySelector(".as-yz-kapa"));else if(!tam&&yap.parentNode!==k)k.appendChild(yap)}
-  if(!tam){yz.classList.remove("dar");yz.style.removeProperty("--as-vv-top");yz.style.removeProperty("--as-vv-h");return}
+  if(!tam||asMasa()){yz.classList.remove("dar");yz.style.removeProperty("--as-vv-top");yz.style.removeProperty("--as-vv-h");return}
   const vv=window.visualViewport;
   const h=vv?vv.height:innerHeight;
   yz.style.setProperty("--as-vv-top",(vv?vv.offsetTop:0)+"px");yz.style.setProperty("--as-vv-h",h+"px");
@@ -1405,7 +1406,8 @@ function astroAdmBagla(){
   if(yz&&!ADM.asMenuDis){ADM.asMenuDis=true;document.addEventListener("click",e=>{const m=document.querySelector("#adm .as-yz-menu");if(m&&!m.hidden&&!e.target.closest(".as-yz-menu,[data-asmenu]")){m.hidden=true;const b=document.querySelector("#adm [data-asmenu]");if(b)b.setAttribute("aria-expanded","false")}})}
   const t=$("#asCvp");asYzTam();
   const durum=()=>{const v=t?t.value.trim():"",sx=t&&(R.astroAdm||[]).find(y=>y.id===t.dataset.astxt),erken=!!(sx&&asErken(sx));el.querySelectorAll("[data-asgo]").forEach(g=>g.disabled=v.length<5||erken);const sy=$("#asSay");if(sy&&t)sy.textContent=`${t.value.length} / 3000`};
-  if(t){t.onfocus=ac;t.oninput=()=>{asTaslak(t.dataset.astxt,t.value);durum()};t.onkeydown=e=>{if((e.ctrlKey||e.metaKey)&&e.key==="Enter"){e.preventDefault();const g=el.querySelector('[data-asgo][data-sonraki]');if(g&&!g.disabled)g.click()}};durum()}
+  if(t){t.onclick=()=>{if(!t.readOnly)return;ac();t.readOnly=false;t.removeAttribute("inputmode");t.blur();t.focus({preventScroll:true});const n=t.value.length;try{t.setSelectionRange(n,n)}catch(e){}t.scrollTop=t.scrollHeight;asYzTam()};
+    t.onfocus=()=>{if(t.readOnly)return;ac()};t.oninput=()=>{asTaslak(t.dataset.astxt,t.value);durum()};t.onkeydown=e=>{if(e.key==="Escape"){e.preventDefault();e.stopPropagation();kapa();return}if((e.ctrlKey||e.metaKey)&&e.key==="Enter"){e.preventDefault();const g=el.querySelector('[data-asgo][data-sonraki]');if(g&&!g.disabled)g.click()}};durum()}
   el.querySelectorAll("[data-aststemiz]").forEach(b=>b.onclick=()=>{if(!t)return;t.value="";asTaslak(b.dataset.aststemiz,"");durum();const m=yz&&yz.querySelector(".as-yz-menu");if(m)m.hidden=true;toast("Taslak temizlendi")});
   el.querySelectorAll("[data-asyap]").forEach(b=>b.onclick=async()=>{if(!t)return;ac();let v="";try{v=await navigator.clipboard.readText()}catch(e){}
     if(!v){t.focus();toast("Panoya erişilemedi, kutuya uzun basıp yapıştır");return}

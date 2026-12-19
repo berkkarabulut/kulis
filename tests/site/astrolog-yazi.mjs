@@ -1,4 +1,4 @@
-// Astrolog masası: telefonda cevap kutusu açılınca tam ekran yazma alanı, klavye açıkken (görünen alan küçülünce) yazı ve Gönder görünür kalmalı (20 Aralık 2026)
+// Astrolog masası: cevap kutusuna dokununca telefonda tam ekran, bilgisayarda ortada pencere açılmalı. Telefonda cevap kutusu açılınca tam ekran yazma alanı, klavye açıkken (görünen alan küçülünce) yazı ve Gönder görünür kalmalı (20 Aralık 2026)
 import { chromium, devices } from "playwright";
 const URL = process.env.HEDEF_URL || "http://localhost:8765/";
 const CIKTI = process.env.CIKTI || ".";
@@ -27,7 +27,11 @@ for (const tema of ["dark", "light"]) for (const erkenMi of [true, false]) for (
   await page.waitForTimeout(500);
   const etiket = `${tema}-${erkenMi ? "erken" : "acik"}-${ad}`;
   await page.screenshot({ path: `${CIKTI}/${etiket}-1kapali.png` });
+  const ro = await page.evaluate(() => document.querySelector("#asCvp").readOnly);
+  if (!ro) sorun.push(`${etiket}: kapalıyken kutu yazılabilir (iPhone'da olduğu yerde açılır)`);
   await page.click("#asCvp"); await page.waitForTimeout(400);
+  const ac0 = await page.evaluate(() => ({ ro: document.querySelector("#asCvp").readOnly, odak: document.activeElement === document.querySelector("#asCvp") }));
+  if (ac0.ro || !ac0.odak) sorun.push(`${etiket}: dokununca yazmaya hazır değil ${JSON.stringify(ac0)}`);
   const kontrol = async ad2 => page.evaluate(() => {
     const vv = visualViewport, yz = document.querySelector("#asYz"), r = e => e && e.getBoundingClientRect();
     const t = document.querySelector("#asCvp"), g = document.querySelector(".as-gon"), u = document.querySelector(".as-yz-u"), so = document.querySelector(".as-yz-soru");
@@ -40,7 +44,14 @@ for (const tema of ["dark", "light"]) for (const erkenMi of [true, false]) for (
   });
   let d = await kontrol();
   const masa = !klavyeli;
-  if (masa) { if (d.tam) sorun.push(`${etiket}: masaüstünde tam ekran olmamalı`) }
+  if (masa) {
+    const m = await page.evaluate(() => { const b = document.querySelector("#asYz").getBoundingClientRect(); return { tam: document.querySelector("#asYz").classList.contains("tam"), l: b.left, t: b.top, r: innerWidth - b.right, alt: innerHeight - b.bottom, w: b.width } });
+    if (!m.tam || !d.yazi || !d.gonder || !d.baslik || d.cak.length || Math.abs(m.l - m.r) > 2 || m.t < 0 || m.alt < 0 || m.w < 600) sorun.push(`${etiket}: bilgisayarda pencere ${JSON.stringify({ ...m, ...d })}`);
+    await page.screenshot({ path: `${CIKTI}/${etiket}-2acik.png` });
+    await page.keyboard.press("Escape"); await page.waitForTimeout(300);
+    if (await page.evaluate(() => document.querySelector("#asYz").classList.contains("acik"))) sorun.push(`${etiket}: Esc ile kapanmadı`);
+    if (!(await page.evaluate(() => document.querySelector("#adm.open") || document.querySelector("#adm")))) sorun.push(`${etiket}: Esc paneli kapattı`);
+  }
   else {
     if (!d.tam || !d.yazi || !d.gonder || !d.baslik || d.soru === false) sorun.push(`${etiket}: açılınca ${JSON.stringify(d)}`);
     if (d.cak.length) sorun.push(`${etiket}: üst üste binme ${d.cak.join(", ")}`);
