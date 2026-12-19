@@ -597,6 +597,21 @@ const KDB = {
     return b.commit();
   },
   ekipRead(uid, staff) { return updateDoc(doc(db, "ekip", uid), staff ? { staffUnread: false } : { userUnread: false }).catch(() => {}); },
+  // ---------- Kulis Destek Ekibi (19 Aralık 2026) ----------
+  async destekBilgi() { return (await callFn("destekBilgi", {})).data; },
+  async destekSor(t, g) { return (await callFn("destekSor", { t, g })).data; },
+  async destekAktar(o) { return (await callFn("destekAktar", o)).data; },
+  destekGeri(iyi) { return callFn("destekGeri", { iyi: !!iyi }).catch(() => {}); },
+  async destekSSS() { const s = await getDocs(query(collection(db, "destekSSS"), limit(60))); return s.docs.map(d => ({ id: d.id, ...d.data(), ts: d.data().ts ? ms(d.data().ts) : 0 })); },
+  async destekCevrimici() { const s = await getDocs(query(collection(db, "destekDurum"), where("ts", ">", Timestamp.fromMillis(Date.now() - 10 * 60e3)), limit(1))); return !s.empty; },
+  destekBenCevrimici(acik) { const r = doc(db, "destekDurum", KDB.uid); return acik ? setDoc(r, { ts: serverTimestamp() }) : deleteDoc(r); },
+  destekKapat(uid) { return updateDoc(doc(db, "ekip", uid), { durum: "kapali", kapAt: serverTimestamp(), kapBy: KDB.uid }); },
+  async destekBilinmeyen() { const s = await getDocs(query(collection(db, "destekBilinmeyen"), orderBy("n", "desc"), limit(25))); return s.docs.map(d => ({ id: d.id, ...d.data() })).filter(x => !x.cevaplandi); },
+  destekBilinmeyenTamam(id) { return updateDoc(doc(db, "destekBilinmeyen", id), { cevaplandi: true }); },
+  destekSSSEkle(o) { return addDoc(collection(db, "destekSSS"), { s: o.s, c: o.c, git: o.git || "", vitrin: !!o.vitrin, ekleyen: KDB.uid, ts: serverTimestamp() }); },
+  destekSSSSil(id) { return deleteDoc(doc(db, "destekSSS", id)); },
+  async destekIst(gun) { const s = await getDoc(doc(db, "istatistik", "destek_" + gun)); return s.exists() ? s.data() : {}; },
+  async destekLog() { const s = await getDocs(query(collection(db, "destekLog"), orderBy("ts", "desc"), limit(30))); return s.docs.map(d => ({ id: d.id, ...d.data(), ts: d.data().ts ? ms(d.data().ts) : 0 })); },
   // ---------- Perde ----------
   listenPerde(cb) {
     stop("perde");

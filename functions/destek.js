@@ -7,14 +7,14 @@
 // Asistanın hiçbir yetkisi yoktur: sadece metin döner, "Beni oraya götür" için de yalnızca GIT listesindeki ekranlardan birini seçebilir.
 // Ekibe aktarılan talep mevcut Kulis Ekibi yazışmasına (ekip/{uid}) düşer: durum (bekl/cevap/kapali), kaynak, neden ve asistanla konuşma özeti.
 module.exports = (d) => {
-  const { db, FV, admin, onCallK, onDocumentCreated, onDocumentUpdated, HttpsError, logger, sendPush, gunId, banAktif, SITE } = d;
+  const { db, FV, FTS, admin, onCallK, onDocumentCreated, onDocumentUpdated, HttpsError, logger, sendPush, gunId, banAktif, SITE } = d;
   const { BILGI, EKIBE_DIREKT } = require("./destek-bilgi.js");
   const ex = {};
 
   const GIT = new Set(["duzenle", "gorunum", "ayarlar", "mesajlar", "kesfet", "itiraf", "profil", "astrolog", "anaekran"]);
   const GUNLUK_SORU = 10, DAKIKA_SORU = 3, GUNLUK_AKTAR = 5;
   const VARSAYILAN = { modeller: ["gemini-3.1-flash-lite", "gemini-3.5-flash-lite"], gunlukAI: 900, ai: true };
-  const ttl = (gun) => admin.firestore.Timestamp.fromMillis(Date.now() + gun * 864e5);
+  const ttl = (gun) => FTS.fromMillis(Date.now() + gun * 864e5);
 
   // ---- metin yardımcıları ----
   const kucuk = (t) => String(t || "").toLocaleLowerCase("tr");
@@ -187,6 +187,12 @@ ${bilgi}`;
     if (e && e.p >= 2 && e.fark >= 0.7) { say({ hazir: 1 }); kayit(uid, soru, e.b.c, "hazir-zayif", { id: e.b.id }); return { tur: "hazir", id: e.b.id, cevap: e.b.c, git: e.b.git || null }; }
     say({ bilmiyor: 1 }); kayit(uid, soru, "", "bilmiyor"); bilinmeyenYaz(soru);
     return { tur: "bilmiyor", cevap: "Bunu tam bilemedim. İstersen sorunu ekibimize ileteyim, en kısa sürede cevap versinler." };
+  });
+
+  // ---- destek penceresi: sık sorulanlar listesi (misafir de görür; asistanla aynı bilgi) ----
+  ex.destekBilgi = onCallK("destekBilgi", { enforceAppCheck: false, maxInstances: 3 }, async () => {
+    const ek = await ekBilgi();
+    return { v: 1, l: [...BILGI.map(b => ({ id: b.id, s: b.s, c: b.c, git: b.git || null, vitrin: !!b.vitrin })), ...ek.map(b => ({ id: b.id, s: b.s, c: b.c, git: b.git, vitrin: false, panel: true }))] };
   });
 
   // ---- üye: "çözüldü mü" cevabı ----

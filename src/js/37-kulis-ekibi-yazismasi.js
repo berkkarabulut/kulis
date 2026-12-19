@@ -21,5 +21,5 @@ function openEkip(){
     KDB.ekipSend(R.uid,v).then(()=>{t.value="";grow(t)}).catch(e=>{g.disabled=false;toast(writeErr(e,"mesaj"))})};
 }
 function onEkipThread(th){const prev=R.ekip;R.ekip=th;
-  if(th&&th.lastStaff&&th.userUnread&&prev!==undefined&&(!prev||prev.lastAt!==th.lastAt))toast("🛡️ Kulis Ekibi'nden yeni mesajın var");
+  if(th&&th.lastStaff&&th.userUnread&&prev!==undefined&&(!prev||prev.lastAt!==th.lastAt))toast("🛡️ Kulis Destek Ekibi'nden yeni mesajın var");
   if(state.tab==="mesajlar")render();else{const pip=$("#pip");if(pip&&th&&th.userUnread)pip.hidden=false}}

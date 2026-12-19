@@ -55,7 +55,8 @@
   "53-fm-tepki.css",
   "54-itiraf-satir.css",
   "55-play-yonlendir.css",
-  "56-android-duyuru.css"
+  "56-android-duyuru.css",
+  "57-destek.css"
  ],
  "js": [
   "00-uyg-ilk.js",
@@ -189,7 +190,8 @@
   "d2-donus-baglanti.js",
   "d3-play-yonlendir.js",
   "d4-uyg-sayac.js",
-  "e1-android-duyuru.js"
+  "e1-android-duyuru.js",
+  "e2-destek.js"
  ],
  "gec": {
   "admin": [

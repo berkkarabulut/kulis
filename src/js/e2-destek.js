@@ -1,0 +1,312 @@
+/* ============ KULİS DESTEK EKİBİ (19 Aralık 2026) ============
+   Sağ altta destek balonu (alt menünün hemen üstünde; Kulis FM çipi ya da Google Play bandı varsa onların üstüne çıkar).
+   Dokununca alttan "Kulis Destek Ekibi" penceresi açılır (parmakla aşağı çekince ya da X ile kapanır):
+   - Ana sayfa: Bize mesaj gönder, Yardım ara, Sık sorulanlar, info@kulistr.com
+   - Sohbet: önce Kulis Asistanı cevaplar (sunucu: destekSor). Hazır cevap ya da yapay zekâ; "otomatik yanıt" diye açıkça yazar.
+     "Beni oraya götür" yalnızca DESTEK_GIT'teki ekranları açar. Bilmediği konuda "Ekibe ilet" önerir; hassas konular doğrudan ekibe gider.
+   - Talep: ekibe aktarılan yazışma (ekip/{uid}), durum kartı (Alındı > Ekip inceliyor > Yanıtlandı / Çözüldü). Mesajlar'daki Kulis Ekibi satırı da buraya açılır.
+   Balon gizlenebilir: karşılama kartı ×, balonu tamamen kapatmak Ayarlar > Destek'ten (oradan da destek açılır).
+   Misafir sık sorulanları görür; asistana yazmak için üye olması gerekir. */
+const DS={ekran:"ana",gecmis:[],sss:null,cevrimici:null,bekle:false,arama:"",son:0,talepMsgs:[],talepDinle:false};
+const DS_IC={kulaklik:'<path d="M4 13v-1a8 8 0 0 1 16 0v1"/><rect x="3" y="13" width="4" height="6" rx="1.6"/><rect x="17" y="13" width="4" height="6" rx="1.6"/><path d="M19 19c0 1.7-2 2.5-5 2.5"/>',
+  gonder:'<path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4 20-7z"/>',ara:'<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',zarf:'<rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 7 8 6 8-6"/>',
+  ev:'<path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/>',balon:'<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.6A8 8 0 1 1 21 12z"/>',soru:'<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.3"/><path d="M12 17h.01"/>',
+  geri:'<path d="m15 18-6-6 6-6"/>',ok:'<path d="M5 12h14"/><path d="m13 6 6 6-6 6"/>',yukari:'<path d="M12 19V5"/><path d="m5 12 7-7 7 7"/>',tik:'<path d="M20 6 9 17l-5-5"/>',sag:'<path d="m9 6 6 6-6 6"/>'};
+const dsIc=(k,w=20,ek="")=>`<svg viewBox="0 0 24 24" width="${w}" height="${w}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"${ek}>${DS_IC[k]}</svg>`;
+// Sunucuya ulaşılamazsa bile pencere boş kalmasın: sık sorulanların ilk altısı (functions/destek-bilgi.js ile aynı)
+const DESTEK_VITRIN=[
+  {id:"foto-kaldir",git:"duzenle",s:"Fotoğrafımı nasıl kaldırırım?",c:"Kolay, şöyle yapıyorsun:\n1. Alttaki menüden Profilim'e gir.\n2. Düzenle'ye dokun.\n3. Avatarının ya da gerçek fotoğrafının yanındaki Kaldır'a bas, sonra Kaydet."},
+  {id:"arka-plan",git:"gorunum",s:"Arka planı nasıl değiştiririm?",c:"Arka planı ve temayı Görünüm'den seçiyorsun:\n1. Sağ üstteki Ayarlar simgesine dokun.\n2. Görünüm'e gir.\n3. Yılbaşı arka planlarından birini seç. Seçmezsen her gün kendiliğinden değişir. Açık/koyu temayı da buradan değiştirebilirsin."},
+  {id:"perde",git:"mesajlar",s:"Perdeyi aç ne işe yarıyor?",c:"Kulis'te herkes önce hazır avatarını görür, gerçek fotoğrafın perde arkasında durur.\n1. Bir sohbete gir.\n2. Üstteki Perdeyi aç'a dokun, karşı tarafa istek gider.\n3. O da kabul edince ikiniz de birbirinizin gerçek fotoğrafını ve kapağını görürsünüz. Ücretsizdir, istediğin an kapatabilirsin."},
+  {id:"takma-ad",git:"duzenle",s:"Takma adımı nasıl değiştiririm?",c:"Takma adını profilinden değiştiriyorsun:\n1. Profilim'e gir.\n2. Düzenle'ye dokun.\n3. Takma adını yaz ve Kaydet'e bas.\nTakma adını 15 gün içinde en fazla 2 kez değiştirebilirsin."},
+  {id:"esles",git:"kesfet",s:"Eşleş nasıl çalışıyor?",c:"Eşleş'te itiraf kartlarını kaydırıyorsun:\n1. Alttaki menüden Keşfet'e gir, Eşleş'i aç.\n2. Beğendiğin itirafı sağa, geçmek istediğini sola kaydır.\n3. İkiniz de birbirinizi beğenirseniz eşleşirsiniz ve sohbet açılır.\nKaydırdığın kart 1 hafta boyunca tekrar karşına çıkmaz."},
+  {id:"hesap-sil",git:"ayarlar",s:"Hesabımı nasıl silerim?",c:"Hesabını Ayarlar'dan silebilirsin:\n1. Sağ üstteki Ayarlar simgesine dokun.\n2. Hesap'ı aç.\n3. En alttaki Hesabımı sil'e bas ve onayla.\nSilmek yerine bir süre ara vermek istersen aynı yerde Hesabımı askıya al da var."}];
+// "Beni oraya götür": asistan sadece bu ekranları açabilir
+const DESTEK_GIT={
+  duzenle:()=>{state.tab="ben";render();setTimeout(()=>{if(typeof showEditProfile==="function")showEditProfile()},250)},
+  gorunum:()=>{if(typeof openGorunum==="function")openGorunum()},
+  ayarlar:()=>{if(typeof showSettings==="function")showSettings()},
+  mesajlar:()=>{state.tab="mesajlar";render()},
+  kesfet:()=>{state.tab="kesfet";render()},
+  itiraf:()=>{if(typeof showConfess==="function")showConfess()},
+  profil:()=>{state.tab="ben";render()},
+  astrolog:()=>{if(typeof showAstro==="function")showAstro()},
+  anaekran:()=>{if(typeof installApp==="function")installApp()}};
+const dsMisafir=()=>document.body.classList.contains("misafir")||!state.me||(REMOTE&&!R.uid);
+const dsYerel=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}};
+const dsBalonKapali=()=>dsYerel("kulis_ds_balon")==="kapali";
+
+/* ---------- sık sorulanlar (sunucudan, 1 gün önbellek) ---------- */
+function dsSSSYukle(){
+  if(DS.sss)return Promise.resolve(DS.sss);
+  try{const c=JSON.parse(dsYerel("kulis_ds_sss")||"null");if(c&&c.t>Date.now()-864e5&&Array.isArray(c.l)&&c.l.length){DS.sss=c.l;return Promise.resolve(DS.sss)}}catch(e){}
+  if(!REMOTE||!KDB.destekBilgi)return Promise.resolve(DS.sss=DESTEK_VITRIN.map(x=>({...x,vitrin:true})));
+  return KDB.destekBilgi().then(r=>{DS.sss=(r&&r.l&&r.l.length)?r.l:DESTEK_VITRIN.map(x=>({...x,vitrin:true}));dsYerel("kulis_ds_sss",JSON.stringify({t:Date.now(),l:DS.sss}));return DS.sss})
+    .catch(()=>DS.sss=DESTEK_VITRIN.map(x=>({...x,vitrin:true})));
+}
+function dsCevrimiciYukle(){
+  if(DS.cevrimici!==null&&Date.now()-DS.son<120e3)return Promise.resolve(DS.cevrimici);
+  if(!REMOTE||!KDB.destekCevrimici)return Promise.resolve(DS.cevrimici=false);
+  return KDB.destekCevrimici().then(v=>{DS.cevrimici=!!v;DS.son=Date.now();return DS.cevrimici}).catch(()=>DS.cevrimici=false);
+}
+const dsAltYazi=()=>DS.cevrimici?"Genelde birkaç dakika içinde yanıt veriyoruz":"Genelde birkaç saat içinde yanıt veriyoruz";
+
+/* ---------- balon ---------- */
+function dsBalonKur(){
+  if($("#dsBalon"))return;
+  const b=document.createElement("button");b.id="dsBalon";b.type="button";b.className="ds-balon";b.setAttribute("aria-label","Kulis Destek Ekibi'ni aç");
+  b.innerHTML=`${dsIc("kulaklik",26)}<span class="ds-nokta" hidden></span>`;b.onclick=()=>{dsKarsilaKapat(true);dsAc("ana")};
+  document.body.appendChild(b);
+  setInterval(dsBalonGuncelle,800);dsBalonGuncelle();
+  // karşılama kartı: ilk girişte bir kez, balon görünürken
+  if(!dsYerel("kulis_ds_karsila"))setTimeout(dsKarsilaGoster,6000);
+}
+function dsGorunurMu(e){if(!e)return false;const r=e.getBoundingClientRect();return r.width>0&&r.height>0&&getComputedStyle(e).visibility!=="hidden"&&getComputedStyle(e).display!=="none"}
+function dsBalonGuncelle(){
+  const b=$("#dsBalon");if(!b)return;
+  const ac=(s)=>{const e=document.querySelector(s);return !!e&&dsGorunurMu(e)};
+  const gizle=dsBalonKapali()||$("#scrim").classList.contains("open")||ac("#chat.open")||ac(".callscr.open")||ac(".onb")||ac("#perdeOv")||ac("#adm.open")||ac("#msfDuvar")
+    ||(document.activeElement&&/^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName))||!ac(".nav");
+  b.hidden=gizle;const k=$("#dsKarsila");if(k)k.hidden=gizle;
+  if(gizle)return;
+  // en üstteki alt eleman: menü, FM çipi, Google Play bandı
+  let alt=12;const H=innerHeight;
+  for(const s of [".nav .nav-in",".nav","#fmChip",".ply-bant"]){const e=document.querySelector(s);if(!dsGorunurMu(e))continue;const r=e.getBoundingClientRect();if(r.top<H&&r.top>H*0.45)alt=Math.max(alt,H-r.top+12)}
+  b.style.bottom=alt+"px";if(k)k.style.bottom=(alt+70)+"px";
+  // ekipten okunmamış cevap varsa noktada belirt
+  const n=b.querySelector(".ds-nokta");if(n)n.hidden=!(R.ekip&&R.ekip.userUnread);
+}
+function dsKarsilaGoster(){
+  if($("#dsKarsila")||dsYerel("kulis_ds_karsila")||dsBalonKapali())return;
+  const b=$("#dsBalon");if(!b||b.hidden){setTimeout(dsKarsilaGoster,8000);return}
+  const k=document.createElement("div");k.id="dsKarsila";k.className="ds-karsila";k.setAttribute("role","status");
+  k.innerHTML=`<button type="button" class="ds-k-x" aria-label="Mesajı kapat">×</button><button type="button" class="ds-k-ic"><span class="ds-k-av"><img src="icons/logo.svg" alt="" width="38" height="38"><i></i></span>
+    <span class="ds-k-t"><b>Kulis Destek Ekibi</b><span>Merhaba! Bir sorunun mu var? Yaz, hemen yardımcı olalım.</span></span></button>`;
+  document.body.appendChild(k);dsBalonGuncelle();
+  k.querySelector(".ds-k-x").onclick=()=>dsKarsilaKapat(true);
+  k.querySelector(".ds-k-ic").onclick=()=>{dsKarsilaKapat(true);dsAc("ana")};
+  setTimeout(()=>dsKarsilaKapat(true),15000);
+}
+function dsKarsilaKapat(kalici){const k=$("#dsKarsila");if(k)k.remove();if(kalici)dsYerel("kulis_ds_karsila","1")}
+
+/* ---------- pencere ---------- */
+function dsAc(ekran){
+  dsKarsilaKapat(true);
+  if(ekran==="talep"&&!(R.ekip&&!dsMisafir()))ekran="ana";
+  DS.ekran=ekran||"ana";
+  try{DS.gecmis=JSON.parse(sessionStorage.getItem("kulis_ds_gecmis")||"[]")}catch(e){DS.gecmis=[]}
+  openSheet(`<div class="ds" id="dsIc"></div>`);
+  sheetGuard=()=>{dsTalepBirak();return false};
+  dsCiz();
+  dsSSSYukle().then(()=>{if(DS.ekran!=="sohbet"&&$("#dsIc"))dsCiz()});
+  dsCevrimiciYukle().then(()=>{if($("#dsIc"))dsCiz(true)});
+  try{track("destek_ac",{e:DS.ekran})}catch(e){}
+}
+function dsKaydet(){try{sessionStorage.setItem("kulis_ds_gecmis",JSON.stringify(DS.gecmis.slice(-30)))}catch(e){}}
+function dsKapat(){dsTalepBirak();closeSheet()}
+function dsTalepBirak(){if(DS.talepDinle){DS.talepDinle=false;try{KDB.stopEkipMsgs()}catch(e){}}}
+function dsCiz(sadeceUst){
+  const ic=$("#dsIc");if(!ic)return;
+  if(sadeceUst){const u=ic.querySelector(".ds-durum");if(u){u.outerHTML=dsDurumHap();return}const a=ic.querySelector(".ds-ust-alt");if(a)a.textContent=DS.cevrimici?"Çevrimiçi · birkaç dakikada yanıt verir":"Genelde birkaç saatte yanıt verir";return}
+  if(DS.ekran!=="talep")dsTalepBirak();
+  ic.innerHTML=DS.ekran==="sohbet"?dsSohbetHTML():DS.ekran==="talep"?dsTalepHTML():DS.ekran==="yardim"?dsAnaHTML(true):dsAnaHTML(false);
+  dsBagla();
+  if(DS.ekran==="sohbet"||DS.ekran==="talep")dsAltaKay();
+  if(DS.ekran==="talep")dsTalepBasla();
+}
+const dsDurumHap=()=>`<span class="ds-durum${DS.cevrimici?" acik":""}"><i></i>${DS.cevrimici?"Ekip çevrimiçi":"Ekip şu an çevrimdışı"}</span>`;
+const dsLogo=(w=42)=>`<img class="ds-logo" src="icons/logo.svg" alt="Kulis" width="${w}" height="${w}">`;
+function dsSekmeler(){
+  const t=(k,ic,ad)=>`<button type="button" class="ds-sek${DS.ekran===k||(k==="talep"&&DS.ekran==="sohbet")?" on":""}" data-dsek="${k}">${dsIc(ic,21)}<span>${ad}</span>${k==="talep"&&R.ekip&&R.ekip.userUnread?'<i class="ds-sek-n"></i>':""}</button>`;
+  return `<nav class="ds-sekmeler" aria-label="Destek menüsü">${t("ana","ev","Ana sayfa")}${t("talep","balon","Mesajlar")}${t("yardim","soru","Yardım")}</nav>`;
+}
+function dsSSSListe(hepsi){
+  const l=(DS.sss||DESTEK_VITRIN.map(x=>({...x,vitrin:true})));const q=(DS.arama||"").trim().toLocaleLowerCase("tr");
+  let g=q?l.filter(x=>(x.s+" "+x.c).toLocaleLowerCase("tr").includes(q)):hepsi?l:l.filter(x=>x.vitrin);
+  if(!hepsi&&!q)g=g.slice(0,6);
+  if(!g.length)return `<p class="ds-bos">Bununla ilgili hazır bir cevap bulamadım. <button type="button" class="ds-link" id="dsAraSor">Asistana sor</button></p>`;
+  return g.slice(0,hepsi||q?40:6).map(x=>`<button type="button" class="ds-sss" data-dsss="${esc(x.id)}"><span>${esc(x.s)}</span>${dsIc("sag",18)}</button>`).join("");
+}
+function dsAnaHTML(yardim){
+  const talepVar=!dsMisafir()&&R.ekip;
+  return `<div class="ds-kaydir">
+    <header class="ds-bas">
+      <div class="ds-perde" aria-hidden="true"><i></i><i></i></div>
+      <div class="ds-bas-ust">${dsLogo()}${dsDurumHap()}</div>
+      ${yardim?`<h2 class="ds-baslik kucuk">Yardım</h2><p class="ds-alt">Sık sorulan sorular ve cevapları</p>`:`<h2 class="ds-baslik">Merhaba</h2><p class="ds-alt">Sana nasıl yardımcı olabiliriz?</p>`}
+    </header>
+    <div class="ds-govde">
+      ${yardim?"":`<button type="button" class="ds-kart ds-mesaj" id="dsYaz"><span><b>Bize mesaj gönder</b><small>${dsAltYazi()}</small></span><i class="ds-yuvarlak">${dsIc("gonder",20)}</i></button>
+      ${talepVar?`<button type="button" class="ds-kart ds-talep-kart" id="dsTalepAc"><span><b>Ekiple yazışman</b><small>${esc((R.ekip.lastStaff?"Ekip: ":"Sen: ")+(R.ekip.last||""))}</small></span>${R.ekip.userUnread?'<i class="ds-yeni">Yeni</i>':dsIc("sag",18)}</button>`:""}`}
+      <div class="ds-kart ds-sss-kart">
+        <label class="ds-ara">${dsIc("ara",17)}<input id="dsAra" type="search" placeholder="Yardım ara" aria-label="Yardım ara" maxlength="80" value="${esc(DS.arama)}" autocomplete="off"></label>
+        <div class="ds-k-baslik">${DS.arama?"ARAMA SONUÇLARI":yardim?"BÜTÜN KONULAR":"SIK SORULANLAR"}</div>
+        <div id="dsSSS">${dsSSSListe(yardim)}</div>
+        ${yardim||DS.arama?"":`<button type="button" class="ds-link ds-tumu" data-dsek="yardim">Bütün konular</button>`}
+      </div>
+      <a class="ds-kart ds-eposta" href="mailto:info@kulistr.com"><i class="ds-kare">${dsIc("zarf",19)}</i><span><small>E-posta ile ulaş</small><b>info@kulistr.com</b></span>${dsIc("sag",18)}</a>
+    </div></div>${dsSekmeler()}`;
+}
+function dsSohbetUst(baslik){
+  return `<header class="ds-ust"><button type="button" class="ds-ikon" data-dsek="ana" aria-label="Geri">${dsIc("geri",22)}</button>
+    <span class="ds-ust-av">${dsLogo(40)}<i class="${DS.cevrimici?"acik":""}"></i></span>
+    <span class="ds-ust-t"><b>${baslik||"Kulis Destek Ekibi"}</b><small class="ds-ust-alt">${DS.cevrimici?"Çevrimiçi · birkaç dakikada yanıt verir":"Genelde birkaç saatte yanıt verir"}</small></span></header>`;
+}
+// asistan cevabı: "1. …" satırları numaralı adımlara dönüşür
+function dsCevapHTML(c){
+  const sat=String(c||"").split("\n").map(x=>x.trim()).filter(Boolean);let h="",adim=false;
+  for(const s of sat){const m=s.match(/^(\d+)[.)]\s+(.*)$/);
+    if(m){h+=`<div class="ds-adim"><i>${esc(m[1])}</i><span>${dsKalin(m[2])}</span></div>`;adim=true}
+    else h+=`<p>${dsKalin(s)}</p>`}
+  return h;
+}
+// bilinen ekran adlarını kalın yaz (cevap metni sunucudan gelir, önce kaçışlanır)
+function dsKalin(t){return esc(t).replace(/(Profilim|Düzenle|Kaldır|Kaydet|Ayarlar|Görünüm|Hesap|Hesabımı sil|Hesabımı askıya al|Mesajlar|Mesaj istekleri|Keşfet|Eşleş|Akış|İtiraf et|Anonim paylaş|Perdeyi aç|Bildirimler|Gizlilik ve mesajlar|Aramalar|Kabul et|Reddet|Engelle|Şikâyet et|Başka cihazda giriş kodu|Giriş kodum var|E-posta ile giriş|Ana ekrana ekle|Cevapla|Astrolog|Kulis FM)(?=[^a-zçğıöşüA-ZÇĞİÖŞÜ]|$)/g,"<b>$1</b>")}
+function dsMesajHTML(m,i,son){
+  if(m.k==="u")return `<div class="ds-m ds-ben">${esc(m.t)}</div>`;
+  if(m.k==="sis")return `<div class="ds-ayrac"><span>${esc(m.t)}</span></div>`;
+  const git=m.git&&DESTEK_GIT[m.git]?`<button type="button" class="ds-git" data-dsgit="${esc(m.git)}">Beni oraya götür ${dsIc("ok",16)}</button>`:"";
+  let alt="";
+  if(son&&!m.cevaplandi){
+    if(m.tur==="hazir"||m.tur==="ai")alt=`<div class="ds-soru"><small>Sorunun çözüldü mü?</small><div><button type="button" class="ds-hap yesil" data-dsiyi="1">Evet, teşekkürler</button><button type="button" class="ds-hap" data-dsiyi="0">Hayır, ekiple konuşayım</button></div></div>`;
+    else if(m.tur==="bilmiyor"&&!m.konuDisi)alt=`<div class="ds-soru"><div><button type="button" class="ds-hap dolu" data-dsaktar="1">Ekibe ilet</button><button type="button" class="ds-hap" data-dsiyi="x">Gerek yok</button></div></div>`;
+  }
+  return `<div class="ds-asistan"><img src="icons/logo.svg" alt="" width="28" height="28"><div class="ds-a-ic"><small><b>Kulis Asistanı</b> · otomatik yanıt</small>
+    <div class="ds-m ds-o">${dsCevapHTML(m.t)}${git}</div>${alt}</div></div>`;
+}
+function dsSohbetHTML(){
+  const l=DS.gecmis;const sonA=l.map(x=>x.k).lastIndexOf("a");
+  const ilk=`<div class="ds-asistan"><img src="icons/logo.svg" alt="" width="28" height="28"><div class="ds-a-ic"><small><b>Kulis Asistanı</b> · otomatik yanıt</small><div class="ds-m ds-o"><p>Selam! Sitede bir şeyi nasıl yapacağını bulamadıysan yaz, hemen anlatayım. Çözemezsem seni ekibe aktarırım.</p></div></div></div>`;
+  const hizli=l.length?"":`<div class="ds-hizli">${(DS.sss||DESTEK_VITRIN).filter(x=>x.vitrin!==false).slice(0,4).map(x=>`<button type="button" class="ds-hap mavi" data-dsss="${esc(x.id)}">${esc(x.s)}</button>`).join("")}</div>`;
+  return `${dsSohbetUst()}<div class="ds-akis" id="dsAkis">${ilk}${hizli}${l.map((m,i)=>dsMesajHTML(m,i,i===sonA&&i>=l.length-2)).join("")}${DS.bekle?`<div class="ds-asistan"><img src="icons/logo.svg" alt="" width="28" height="28"><div class="ds-yaziyor"><i></i><i></i><i></i></div></div>`:""}</div>
+    ${dsYazHTML("Mesajını yaz…","dsSor")}`;
+}
+const dsYazHTML=(ph,id)=>`<div class="ds-yaz"><div class="ds-yaz-k"><textarea id="${id}" rows="1" maxlength="300" placeholder="${ph}" aria-label="${ph.replace("…","")}"></textarea><button type="button" class="ds-yuvarlak" id="${id}Go" aria-label="Gönder" disabled>${dsIc("yukari",19)}</button></div>
+    <small class="ds-not">Giriş kodu, telefon gibi kişisel bilgilerini buraya yazma.</small></div>`;
+
+/* ---------- talep (ekiple yazışma) ---------- */
+function dsTalepKart(){
+  const e=R.ekip||{},d=e.durum||(e.staffUnread?"bekl":e.lastStaff?"cevap":"bekl");
+  if(d==="kapali")return `<div class="ds-talep kapali"><b>${dsIc("tik",17)} Talebin çözüldü</b><small>Başka bir sorun olursa aşağıdan yazman yeterli, talep yeniden açılır.</small></div>`;
+  const a=(ad,hal)=>`<div class="ds-adim2 ${hal}"><i>${hal==="ok"?dsIc("tik",13):""}</i>${ad}</div>`;
+  return `<div class="ds-talep"><div class="ds-talep-ust"><b>${d==="cevap"?"Talebin yanıtlandı":"Talebin alındı"}</b><span class="ds-etiket ${d==="cevap"?"yesil":""}">${d==="cevap"?"Yanıtlandı":"İnceleniyor"}</span></div>
+    ${a("Alındı","ok")}${a("Ekip inceliyor",d==="cevap"?"ok":"simdi")}${a("Yanıtlandı",d==="cevap"?"ok":"")}
+    <small>Cevap gelince bildirim gönderiyoruz. Bu pencereyi kapatabilirsin, yazışman Mesajlar'da durur.</small></div>`;
+}
+function dsTalepMesajlar(){
+  const l=DS.talepMsgs||[];if(!l.length)return `<p class="ds-bos">Yükleniyor…</p>`;
+  let son="";
+  return l.map(m=>{const g=new Date(m.ts).toLocaleDateString("tr-TR",{day:"numeric",month:"long"});const ay=g!==son?`<div class="ds-tarih">${g}</div>`:"";son=g;
+    const saat=new Date(m.ts).toLocaleTimeString("tr-TR",{hour:"2-digit",minute:"2-digit"});
+    if(!m.staff)return `${ay}<div class="ds-m ds-ben">${esc(m.t).replace(/\n/g,"<br>")}<time>${saat}</time></div>`;
+    return `${ay}<div class="ds-asistan ekip"><img src="icons/logo.svg" alt="" width="28" height="28"><div class="ds-a-ic"><small><b>Kulis Destek Ekibi</b> · ${esc(m.role||"Ekip")}</small><div class="ds-m ds-o">${esc(m.t).replace(/\n/g,"<br>")}<time>${saat}</time></div></div></div>`}).join("");
+}
+function dsTalepHTML(){
+  if(dsMisafir()||!R.ekip)return `${dsSohbetUst()}<div class="ds-akis"><p class="ds-bos">Henüz ekiple bir yazışman yok. Bir sorun olursa <button type="button" class="ds-link" data-dsek="sohbet">bize mesaj gönder</button>.</p></div>${dsSekmeler()}`;
+  return `${dsSohbetUst()}<div class="ds-akis" id="dsAkis">${dsTalepKart()}<div id="dsTalepL">${dsTalepMesajlar()}</div><div class="ds-eposta-not">Acelen varsa: <a href="mailto:info@kulistr.com">info@kulistr.com</a></div></div>${dsYazHTML("Ekibe yaz…","dsEkip")}`;
+}
+function dsTalepBasla(){
+  if(!REMOTE||!R.uid||DS.talepDinle)return;DS.talepDinle=true;
+  KDB.listenEkipMsgs(R.uid,l=>{DS.talepMsgs=l;const x=$("#dsTalepL");if(x){const alt=dsEnAltta();x.innerHTML=dsTalepMesajlar();if(alt)dsAltaKay()}
+    if(R.ekip&&R.ekip.userUnread)KDB.ekipRead(R.uid,false)});
+}
+// talep durumu değişince (ekip cevap verdi, kapattı) açık pencereyi tazele
+{const oe=onEkipThread;onEkipThread=function(th){const r=oe.apply(this,arguments);try{const ic=$("#dsIc");if(ic&&DS.ekran==="talep"){const k=ic.querySelector(".ds-talep");if(k)k.outerHTML=dsTalepKart()}dsBalonGuncelle()}catch(e){}return r}}
+// Mesajlar'daki "Kulis Ekibi" satırı ve bildirimden gelen ?ekip=1 artık destek penceresinin yazışma ekranını açar
+openEkip=function(){dsAc(R.ekip?"talep":"ana")};
+
+/* ---------- olaylar ---------- */
+const dsEnAltta=()=>{const a=$("#dsAkis");return !a||a.scrollHeight-a.scrollTop-a.clientHeight<80};
+function dsAltaKay(){const a=$("#dsAkis");if(a)requestAnimationFrame(()=>{a.scrollTop=a.scrollHeight})}
+function dsBagla(){
+  const ic=$("#dsIc");if(!ic)return;
+  ic.querySelectorAll("[data-dsek]").forEach(b=>b.onclick=()=>{const k=b.dataset.dsek;if(k==="sohbet"&&dsMisafir()){dsMisafirUyari();return}DS.ekran=k;DS.arama="";dsCiz()});
+  ic.querySelectorAll("[data-dsss]").forEach(b=>b.onclick=()=>dsSSSAc(b.dataset.dsss));
+  ic.querySelectorAll("[data-dsgit]").forEach(b=>b.onclick=()=>{const f=DESTEK_GIT[b.dataset.dsgit];dsKapat();try{track("destek_git",{g:b.dataset.dsgit})}catch(e){}if(f)setTimeout(f,260)});
+  ic.querySelectorAll("[data-dsiyi]").forEach(b=>b.onclick=()=>dsGeri(b.dataset.dsiyi));
+  ic.querySelectorAll("[data-dsaktar]").forEach(b=>b.onclick=()=>dsAktar("Asistan çözemedi"));
+  const y=$("#dsYaz");if(y)y.onclick=()=>{if(dsMisafir()){dsMisafirUyari();return}if(R.ekip&&R.ekip.durum!=="kapali"&&R.ekip.durum){DS.ekran="talep"}else DS.ekran="sohbet";dsCiz()};
+  const ta=$("#dsTalepAc");if(ta)ta.onclick=()=>{DS.ekran="talep";dsCiz()};
+  const ar=$("#dsAra");if(ar){ar.oninput=()=>{DS.arama=ar.value;const l=$("#dsSSS");if(l){l.innerHTML=dsSSSListe(DS.ekran==="yardim");dsBagla()}const kb=ic.querySelector(".ds-k-baslik");if(kb)kb.textContent=DS.arama?"ARAMA SONUÇLARI":DS.ekran==="yardim"?"BÜTÜN KONULAR":"SIK SORULANLAR"};
+    ar.onkeydown=e=>{if(e.key==="Enter"&&ar.value.trim().length>2){e.preventDefault();dsAraSor()}}}
+  const as=$("#dsAraSor");if(as)as.onclick=dsAraSor;
+  // yazma kutuları
+  for(const [id,f] of [["dsSor",dsSor],["dsEkip",dsEkipYaz]]){const t=$("#"+id),g=$("#"+id+"Go");if(!t)continue;
+    t.oninput=()=>{grow(t);g.disabled=!t.value.trim()};t.onkeydown=e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();if(!g.disabled)g.click()}};
+    g.onclick=()=>{const v=t.value.trim();if(!v)return;t.value="";grow(t);g.disabled=true;f(v)}}
+  // mesaj listesi aşağı kaydırılmışken pencereyi sürüklemesin
+  const ak=$("#dsAkis");if(ak){const f=()=>ak.toggleAttribute("data-no-drag",ak.scrollTop>4);ak.onscroll=f;f()}
+}
+function dsMisafirUyari(){dsKapat();setTimeout(()=>{if(typeof misafirDuvar==="function")misafirDuvar("destek");else toast("Destek ekibine yazmak için üye ol")},260)}
+function dsAraSor(){const v=(DS.arama||"").trim();if(v.length<2)return;if(dsMisafir()){dsMisafirUyari();return}DS.arama="";DS.ekran="sohbet";dsCiz();dsSor(v)}
+function dsSSSAc(id){
+  const x=(DS.sss||[]).find(y=>y.id===id)||DESTEK_VITRIN.find(y=>y.id===id);if(!x)return;
+  DS.gecmis.push({k:"u",t:x.s},{k:"a",t:x.c,git:x.git||null,tur:"hazir",id:x.id});dsKaydet();
+  DS.ekran="sohbet";DS.arama="";dsCiz();try{track("destek_sss",{id})}catch(e){}
+}
+function dsSonAsistan(){for(let i=DS.gecmis.length-1;i>=0;i--)if(DS.gecmis[i].k==="a")return DS.gecmis[i];return null}
+function dsSor(v){
+  if(dsMisafir()){dsMisafirUyari();return}
+  if(DS.bekle)return;
+  const sa=dsSonAsistan();if(sa)sa.cevaplandi=true;
+  DS.gecmis.push({k:"u",t:v});DS.bekle=true;dsKaydet();dsCiz();
+  const g=DS.gecmis.slice(-7,-1).filter(m=>m.k==="u"||m.k==="a").map(m=>({k:m.k,t:String(m.t).slice(0,400)}));
+  KDB.destekSor(v,g).then(r=>{
+    DS.bekle=false;r=r||{};
+    if(r.tur==="aktar"){DS.gecmis.push({k:"a",t:r.cevap,tur:"aktar"});dsKaydet();dsCiz();dsAktar(r.neden||"Ekibe yönlendirildi");return}
+    DS.gecmis.push({k:"a",t:r.cevap||"Şu an cevap veremiyorum.",git:r.git||null,tur:r.tur||"bilmiyor",konuDisi:!!r.konuDisi,id:r.id||null});dsKaydet();dsCiz();
+  }).catch(e=>{
+    DS.bekle=false;const c=String((e&&(e.message||e.code))||"");
+    const t=/gunluk/.test(c)?"Bugünlük asistana soru hakkın doldu. İstersen sorunu ekibimize iletebilirim.":/dakika/.test(c)?"Biraz hızlı gittin, birkaç saniye sonra tekrar yazar mısın?":/ban/.test(c)?"Hesabın kısıtlı olduğu için şu an yazamıyorsun. info@kulistr.com adresinden bize ulaşabilirsin.":"Şu an cevap veremiyorum. İstersen sorunu ekibimize ileteyim.";
+    DS.gecmis.push({k:"a",t,tur:/dakika|ban/.test(c)?"bilgi":"bilmiyor"});dsKaydet();dsCiz();
+  });
+}
+function dsGeri(v){
+  const sa=dsSonAsistan();if(sa)sa.cevaplandi=true;
+  if(v==="1"){KDB.destekGeri&&KDB.destekGeri(true);DS.gecmis.push({k:"a",t:"Ne güzel! Başka bir sorun olursa buradayım.",tur:"bilgi"});dsKaydet();dsCiz();return}
+  if(v==="x"){DS.gecmis.push({k:"a",t:"Tamam. Başka bir şey sormak istersen buradayım.",tur:"bilgi"});dsKaydet();dsCiz();return}
+  KDB.destekGeri&&KDB.destekGeri(false);dsAktar("Asistanın cevabı yetmedi");
+}
+function dsAktar(neden){
+  if(dsMisafir()){dsMisafirUyari();return}
+  const sa=dsSonAsistan();if(sa)sa.cevaplandi=true;
+  const g=DS.gecmis.filter(m=>m.k==="u"||m.k==="a").slice(-10).map(m=>({k:m.k,t:String(m.t).slice(0,300)}));
+  if(!g.some(m=>m.k==="u")){DS.ekran="talep";dsCiz();return}
+  DS.bekle=true;dsCiz();
+  KDB.destekAktar({g,neden}).then(()=>{
+    DS.bekle=false;DS.gecmis=[];dsKaydet();
+    // yazışma belgesi birazdan dinleyiciye düşer; beklemeden talep ekranına geç
+    if(!R.ekip)R.ekip={durum:"bekl",staffUnread:true,last:g.filter(m=>m.k==="u").pop().t};
+    DS.ekran="talep";dsCiz();toast("Talebin ekibe iletildi");try{track("destek_aktar")}catch(e){}
+  }).catch(e=>{DS.bekle=false;const c=String((e&&(e.message||e.code))||"");
+    DS.gecmis.push({k:"a",t:/aktar/.test(c)?"Bugün ekibe çok fazla talep gönderdin. Acil bir durumsa info@kulistr.com adresine yazabilirsin.":"Talebin şu an iletilemedi. Biraz sonra tekrar dene ya da info@kulistr.com adresine yaz.",tur:"bilgi"});dsKaydet();dsCiz()});
+}
+function dsEkipYaz(v){
+  const mc=typeof modCheck==="function"?modCheck(v,"mesaj"):null;if(mc){toast(mc);return}
+  KDB.ekipSend(R.uid,v).catch(e=>toast(typeof writeErr==="function"?writeErr(e,"mesaj"):"Gönderilemedi"));
+}
+
+/* ---------- Ayarlar: Görünüm ve Destek ---------- */
+function dsAyarKur(){
+  const sh=$("#sheet");if(!sh||!sh.querySelector(".ayar-grup")||sh.querySelector('[data-grup="destek"]'))return;
+  const ilk=sh.querySelector(".ayar-grup"),son=[...sh.querySelectorAll(".ayar-grup")].pop();
+  if(typeof openGorunum==="function"&&!sh.querySelector('[data-grup="gorunum"]')){
+    const g=document.createElement("div");g.className="ayar-grup";g.dataset.grup="gorunum";
+    g.innerHTML=`<button type="button" class="ds-ag-btn" id="dsGorunum"><span class="ag-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18z" fill="currentColor"/></svg></span><span class="ag-t"><b>Görünüm</b><small>Açık/koyu tema, yılbaşı arka planı</small></span><span class="chev">${dsIc("sag",18)}</span></button>`;
+    ilk.before(g);g.querySelector("#dsGorunum").onclick=()=>openGorunum();
+  }
+  const d=document.createElement("details");d.className="ayar-grup";d.dataset.grup="destek";
+  const acik=!dsBalonKapali();
+  d.innerHTML=`<summary><span class="ag-ic">${dsIc("kulaklik",20)}</span><span class="ag-t"><b>Destek</b><small>Kulis Destek Ekibi, destek balonu</small></span><span class="chev">${IC.chev}</span></summary>
+    <div class="ag-ic2"><button class="set-row" type="button" id="dsAyarAc"><span><b>Kulis Destek Ekibi'ne yaz</b><small>Sık sorulanlara bak, bize mesaj gönder</small></span></button>
+    <button class="set-row" type="button" role="switch" id="dsAyarBalon" aria-checked="${acik}"><span><b>Sağ alttaki destek balonu</b><small>Kapalıyken desteğe buradan ulaşırsın</small></span><span class="tgl"><i></i></span></button></div>`;
+  son.after(d);
+  d.addEventListener("toggle",()=>{if(!d.open)return;sh.querySelectorAll("details.ayar-grup").forEach(x=>{if(x!==d)x.open=false})});
+  d.querySelector("#dsAyarAc").onclick=()=>dsAc("ana");
+  const t=d.querySelector("#dsAyarBalon");t.onclick=()=>{const yeni=t.getAttribute("aria-checked")!=="true";t.setAttribute("aria-checked",String(yeni));dsYerel("kulis_ds_balon",yeni?"acik":"kapali");if(!yeni)dsKarsilaKapat(true);dsBalonGuncelle();
+    toast(yeni?"Destek balonu açıldı":"Destek balonu gizlendi. Buradan tekrar açabilirsin.")};
+}
+{const ssDs=showSettings;showSettings=function(){const r=ssDs.apply(this,arguments);try{dsAyarKur()}catch(e){console.warn("destek ayar",e)}return r}}
+
+// başlangıç: sayfa çizildikten sonra balon
+setTimeout(()=>{try{dsBalonKur()}catch(e){console.warn("destek",e)}},1500);
