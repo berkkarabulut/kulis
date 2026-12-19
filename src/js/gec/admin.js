@@ -55,9 +55,11 @@ function convHTML(r,nameOf){const bn=nameOf(r.by),kn=nameOf(r.target);const del=
     const sec=ADM.msecMod===r.id&&m.id&&!m.mod,isa=sec&&ADM.msecSet&&ADM.msecSet.has(m.id);
     return `<div class="ac-m ${me?"ac-sag":"ac-sol"}${sec?" ac-secilir":""}${isa?" ac-secili":""}"><small>${esc(who)}${m.ts?" · "+new Date(m.ts).toLocaleString("tr-TR",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}):""}</small>${sec?`<label class="ac-sec"><input type="checkbox" data-msec="${esc(m.id)}" ${isa?"checked":""} aria-label="Bu mesajı silmek için seç"><div class="ac-b">${body}</div></label>`:`<div class="ac-b">${body}</div>`}</div>`}).join("")}</div>`}
 const ONLINE_MS=5*60e3;
-const dayStart=()=>{const d=new Date();d.setHours(0,0,0,0);return d.getTime()};
-function relTime(ts){if(!ts)return "bilinmiyor";const m=Math.floor((Date.now()-ts)/60000);if(m<1)return "az önce";if(m<60)return m+" dk önce";const h=Math.floor(m/60);if(h<24)return h+" sa önce";const d=Math.floor(h/24);return d===1?"dün":d<30?d+" gün önce":new Date(ts).toLocaleDateString("tr-TR",{day:"numeric",month:"short",year:"numeric"})}
-const fmtDate=ts=>ts?new Date(ts).toLocaleDateString("tr-TR",{day:"numeric",month:"long",year:"numeric"})+" "+new Date(ts).toLocaleTimeString("tr-TR",{hour:"2-digit",minute:"2-digit"}):"—";
+// panel her cihazda Türkiye saatiyle çalışır (yurt dışındaki/UTC ayarlı cihazda gün 3 saat kaymasın)
+const TRZ="Europe/Istanbul",trGunBas=t=>{const x=t+3*36e5;return x-x%864e5-3*36e5};
+const dayStart=()=>trGunBas(Date.now());
+function relTime(ts){if(!ts)return "bilinmiyor";const m=Math.floor((Date.now()-ts)/60000);if(m<1)return "az önce";if(m<60)return m+" dk önce";const h=Math.floor(m/60);if(h<24)return h+" sa önce";const d=Math.floor(h/24);return d===1?"dün":d<30?d+" gün önce":new Date(ts).toLocaleDateString("tr-TR",{timeZone:TRZ,day:"numeric",month:"short",year:"numeric"})}
+const fmtDate=ts=>ts?new Date(ts).toLocaleDateString("tr-TR",{timeZone:TRZ,day:"numeric",month:"long",year:"numeric"})+" "+new Date(ts).toLocaleTimeString("tr-TR",{timeZone:TRZ,hour:"2-digit",minute:"2-digit"}):"—";
 function admUsers(){
   const posts={};(R.posts||[]).forEach(p=>{posts[p.uid]=(posts[p.uid]||0)+1});
   return (R.usersRaw||[]).map(u=>({uid:u.id,n:u.n,c:u.c,s:u.s,g:u.g,age:u.age,av:u.av,prem:!!u.prem,dg:!!u.dg,created:u.createdAt||0,seen:Math.max(u.lastSeen||0,u.createdAt||0),posts:(posts[u.id]||0)+((R.anonSay||{})[u.id]||0),anon:(R.anonSay||{})[u.id]||0,me:u.id===R.uid}));
@@ -344,14 +346,14 @@ function istHTML(all,errs){
   let basT,oncT=null;
   const nowY=huniSimdi();
   if(per===1){basT=nowY-864e5;oncT=nowY-2*864e5}
-  else if(per>0){const b=new Date(now-(per-1)*864e5);b.setHours(0,0,0,0);basT=b.getTime();oncT=basT-per*864e5}
+  else if(per>0){basT=trGunBas(now-(per-1)*864e5);oncT=basT-per*864e5}
   else{const ilkG=(R.ist||[]).reduce((a,x)=>x.gun<a?x.gun:a,istGunKey(now)),ilkU=all.reduce((a,u)=>u.created&&u.created<a?u.created:a,now);basT=Math.min(new Date(ilkG+"T00:00:00+03:00").getTime(),ilkU)}
   const ekr=()=>ADM.tab.startsWith("rk_")||ADM.tab.startsWith("ist_");
   const bitT=per===1?nowY:huniSimdi();
   const hd=huniAl(basT,bitT,ekr),hdO=oncT!=null?huniAl(oncT,basT,ekr):null,hh=huniHata(basT,bitT);
   const H=istHesap(all,basT,bitT,hd),O=oncT!=null&&hdO?istHesap(all,oncT,basT,hdO):null;
   const yuz=(a,b)=>b?Math.round(a*100/b)+"%":"—";
-  const fmtG=t=>new Date(t).toLocaleDateString("tr-TR",{day:"numeric",month:"short"});
+  const fmtG=t=>new Date(t).toLocaleDateString("tr-TR",{timeZone:TRZ,day:"numeric",month:"short"});
   const gunSay=Math.max(1,Math.round((now-basT)/864e5));
   const seg=`<div class="ym-per" role="radiogroup" aria-label="Dönem">${IST_DONEM.map(([g,l])=>`<button role="radio" aria-checked="${per===g}" data-ymper="${g}">${l}</button>`).join("")}</div>
     <p class="ym-ara">${per===1?"Son 24 saat":fmtG(basT)+" – bugün"}${O&&per!==1?` · önceki ${per} güne göre`:""}${R.ist?"":" · sayaçlar yükleniyor…"}</p>
@@ -374,7 +376,7 @@ function istHTML(all,errs){
       u:all.filter(u=>u.created>=a0&&u.created<a1).length,ru:(hd&&hd.uye&&hd.uye.kaynakGun&&hd.uye.kaynakGun[k])||0})}}
   const grafik=()=>{const enM=Math.max(1,...gunler.map(g=>g.m)),enU=Math.max(1,...gunler.map(g=>g.u)),ad=gunler.length>10?Math.ceil(gunler.length/7):1;
     return `<div class="ym-kart ym-graf"><div class="ym-bars">${gunler.map(g=>`<div title="${fmtG(g.t)}: ${g.m} ziyaretçi, ${g.u} üye"><i style="height:${Math.max(2,g.m*100/enM)}%"></i><i class="u" style="height:${Math.max(g.u?6:0,g.u*38/enU)}%"></i></div>`).join("")}</div>
-      <div class="ym-bl">${gunler.map((g,i)=>`<span>${i===gunler.length-1?"Bugün":(gunler.length-1-i)%ad?"":new Date(g.t).toLocaleDateString("tr-TR",{day:"numeric"})}</span>`).join("")}</div>
+      <div class="ym-bl">${gunler.map((g,i)=>`<span>${i===gunler.length-1?"Bugün":(gunler.length-1-i)%ad?"":new Date(g.t).toLocaleDateString("tr-TR",{timeZone:TRZ,day:"numeric"})}</span>`).join("")}</div>
       <div class="ym-leg"><span><i></i>Ziyaretçi</span><span><i class="u"></i>Yeni üye</span></div></div>`};
   const bolum=t=>{let ic="";
   if(t==="huni"){
@@ -403,7 +405,7 @@ function istHTML(all,errs){
     const gg=[];{const n=per===1?1:Math.min(gunSay,120);for(let i=n-1;i>=0;i--){const t2=now-i*864e5,k=istGunKey(t2),x=(R.ist||[]).find(z=>z.gun===k)||{};gg.push({k,t:t2,es:v(x,"esles"),pe:v(x,"perde"),ss:v(x,"ses"),so:v(x,"sesOk"),vs:v(x,"vid"),vo:v(x,"vidOk"),ms:v(x,"mesaj"),mk:v(x,"mk")})}}
     const enM=Math.max(1,...gg.map(g=>g.ms)),enE=Math.max(1,...gg.map(g=>g.es)),adm=gg.length>10?Math.ceil(gg.length/7):1;
     const graf=gg.length>1?`<div class="ym-kart ym-graf"><div class="ym-bars">${gg.map(g=>`<div title="${fmtG(g.t)}: ${g.ms} mesaj, ${g.es} eşleşme"><i style="height:${Math.max(2,g.ms*100/enM)}%"></i><i class="u" style="height:${Math.max(g.es?6:0,g.es*38/enE)}%"></i></div>`).join("")}</div>
-      <div class="ym-bl">${gg.map((g,i)=>`<span>${i===gg.length-1?"Bugün":(gg.length-1-i)%adm?"":new Date(g.t).toLocaleDateString("tr-TR",{day:"numeric"})}</span>`).join("")}</div>
+      <div class="ym-bl">${gg.map((g,i)=>`<span>${i===gg.length-1?"Bugün":(gg.length-1-i)%adm?"":new Date(g.t).toLocaleDateString("tr-TR",{timeZone:TRZ,day:"numeric"})}</span>`).join("")}</div>
       <div class="ym-leg"><span><i></i>Mesaj</span><span><i class="u"></i>Eşleşme</span></div></div>`:"";
     const ar=(o,s2)=>`${sayi(o)}<span class="ym-soluk" style="font-size:.55em;font-weight:500"> / ${sayi(s2)}</span>`;
     ic=`${bekl?`<p class="hint ym-not">${R.etkCagri===3?"Geçmiş sayımı tamamlanamadı, birazdan bu sekmeyi yeniden aç.":"Geçmiş günler bir kereliğine sayılıyor, biraz sürebilir…"}</p>`:""}
@@ -417,8 +419,8 @@ function istHTML(all,errs){
       ${kart("Görüntülü arama <em>bağlanan / başlatılan</em>",ar(A.vo,A.vs),f2(A.vo,B&&B.vo))}
       ${kart("Kişi başı mesaj <em>mesajlaşan başına</em>",A.mk?(A.ms/A.mk).toLocaleString("tr-TR",{maximumFractionDigits:1}):"—")}</div>
       ${graf?`<h3 class="ym-h">Gün gün</h3>${graf}`:""}
-      <table class="hn-tab ym-etk"><thead><tr><th>Gün</th><th>Eşleşme</th><th>Perde</th><th>Sesli</th><th>Görünt.</th><th>Mesaj</th></tr></thead><tbody>${gg.slice().reverse().map(g=>`<tr><td>${new Date(g.k+"T12:00:00").toLocaleDateString("tr-TR",{day:"numeric",month:"short"})}</td><td>${g.es}</td><td>${g.pe}</td><td>${g.so}/${g.ss}</td><td>${g.vo}/${g.vs}</td><td>${sayi(g.ms)}<small class="muted">${g.mk} kişi</small></td></tr>`).join("")}</tbody></table>
-      <p class="hint ym-not">Sesli/görüntülü: açılıp konuşulan / başlatılan arama. Eşleşme: karşılıklı beğeniyle açılan sohbet (bir eşleşme = iki kişi). Mesajlaşan kişi o gün en az bir mesaj yazan üye; arama kayıtları ve ekip mesajları sayılmaz.${baslaT?` Geçmiş ${new Date(baslaT).toLocaleDateString("tr-TR",{day:"numeric",month:"long"})} öncesi kayıtlardan sayıldı: kapatılan perdeler ve reddedilip silinen istekler o günlerde eksik görünebilir.`:""}</p>`;
+      <table class="hn-tab ym-etk"><thead><tr><th>Gün</th><th>Eşleşme</th><th>Perde</th><th>Sesli</th><th>Görünt.</th><th>Mesaj</th></tr></thead><tbody>${gg.slice().reverse().map(g=>`<tr><td>${new Date(g.k+"T12:00:00").toLocaleDateString("tr-TR",{timeZone:TRZ,day:"numeric",month:"short"})}</td><td>${g.es}</td><td>${g.pe}</td><td>${g.so}/${g.ss}</td><td>${g.vo}/${g.vs}</td><td>${sayi(g.ms)}<small class="muted">${g.mk} kişi</small></td></tr>`).join("")}</tbody></table>
+      <p class="hint ym-not">Sesli/görüntülü: açılıp konuşulan / başlatılan arama. Eşleşme: karşılıklı beğeniyle açılan sohbet (bir eşleşme = iki kişi). Mesajlaşan kişi o gün en az bir mesaj yazan üye; arama kayıtları ve ekip mesajları sayılmaz.${baslaT?` Geçmiş ${new Date(baslaT).toLocaleDateString("tr-TR",{timeZone:TRZ,day:"numeric",month:"long"})} öncesi kayıtlardan sayıldı: kapatılan perdeler ve reddedilip silinen istekler o günlerde eksik görünebilir.`:""}</p>`;
   } else if(t==="ist_huni"){
     const top=H.top;
     // [ad, sayı, açıklama, yüzdenin hesaplandığı adımın sırası]
@@ -454,7 +456,7 @@ function istHTML(all,errs){
     const ilkEn=Math.max(1,...ilkA.map(a=>a[1]));
     ic=`<div class="hn">${ilkA.map((a,i)=>`<div class="hn-s"><div class="hn-t"><b>${a[0]}</b><small>${a[2]}</small></div><div class="hn-bar"><i style="width:${Math.max(2,a[1]*100/ilkEn)}%"></i></div><div class="hn-n"><b>${a[1]}</b>${i?`<small>${yuz(a[1],ilkA[0][1])} üyelerin</small>`:""}</div></div>`).join("")}</div><p class="hint ym-not">İlk adım sayaçları 25 Kasım 2026'dan sonra üye olanlar için tutuluyor.</p>`;
   } else {
-    ic=`${t==="ist_gun_tablo"?"":grafik()}<div class="ym-tab-kay"><table class="hn-tab"><thead><tr><th>Gün</th><th>Misafir</th><th>Reklam</th><th>Kayıt ekranı</th><th>Kod istedi</th><th>Üye</th><th>Reklamdan üye</th></tr></thead><tbody>${gunler.slice().reverse().map(g=>`<tr><td>${new Date(g.k+"T12:00:00").toLocaleDateString("tr-TR",{day:"numeric",month:"short"})}</td><td>${g.m}</td><td>${g.r}</td><td>${g.ka}</td><td>${g.ki}</td><td>${g.u}</td><td>${g.ru}</td></tr>`).join("")}</tbody></table></div>
+    ic=`${t==="ist_gun_tablo"?"":grafik()}<div class="ym-tab-kay"><table class="hn-tab"><thead><tr><th>Gün</th><th>Misafir</th><th>Reklam</th><th>Kayıt ekranı</th><th>Kod istedi</th><th>Üye</th><th>Reklamdan üye</th></tr></thead><tbody>${gunler.slice().reverse().map(g=>`<tr><td>${new Date(g.k+"T12:00:00").toLocaleDateString("tr-TR",{timeZone:TRZ,day:"numeric",month:"short"})}</td><td>${g.m}</td><td>${g.r}</td><td>${g.ka}</td><td>${g.ki}</td><td>${g.u}</td><td>${g.ru}</td></tr>`).join("")}</tbody></table></div>
       <p class="hint ym-not">Her gün kendi içinde tekil sayılır. Aynı kişi iki gün geldiyse iki satırda da görünür, dönem toplamında ise bir kez sayılır. Bu yüzden satırların toplamı üstteki toplamdan büyük olabilir.</p>`;
   }
   return ic};
@@ -606,7 +608,7 @@ function duyuruHTML(){
 function duyuruOniz(){
   const o=$("#duyOniz");if(!o)return;const kanal=ADM.kanal||"bildirim",m=ADM.duyMetin||"",k=ADM.duyKonu||"Kulis'ten haber var";
   const bos=`<i class="muted">Metni yazınca burada görünecek</i>`;
-  const sa=new Date().toLocaleTimeString("tr-TR",{hour:"2-digit",minute:"2-digit"});
+  const sa=new Date().toLocaleTimeString("tr-TR",{timeZone:TRZ,hour:"2-digit",minute:"2-digit"});
   o.innerHTML=(kanal!=="mail"?`<div class="ym-tel"><div class="ym-saat">${sa}</div><div class="oz-bild"><span class="oz-ik">K<i>.</i></span><span><b>Kulis</b><small>${m?esc(m.slice(0,180)):bos}</small></span><em>şimdi</em></div></div>`:"")+
     (kanal!=="bildirim"?`<div class="oz-mail"><small>Kimden: Kulis &lt;${esc((R.mailP&&R.mailP.gonderen)||"bildirim@kulistr.com")}&gt;</small><b>${esc(k)}</b><div class="oz-kart"><i>Kulis<span>.</span></i><strong>${esc(k)}</strong><p>${m?esc(m).replace(/\n/g,"<br>"):bos}</p><span class="oz-btn">Kulis'i aç</span></div></div>`:"");
 }
@@ -750,7 +752,7 @@ function gorevAdmHTML(){
   let g=f==="hak"?hak:f==="yakin"?yakin:l;
   const q=lowTR((ADM.gvq||"").trim());if(q)g=g.filter(x=>lowTR(x.n||"").includes(q));
   g=[...g].sort((a,b)=>(b.tamam-a.tamam)||(a.tamam?(a.tamamTs||0)-(b.tamamTs||0):0)||(b.say-a.say)||(b.gunSay-a.gunSay)||String(a.n).localeCompare(String(b.n),"tr"));
-  const tarih=ts=>ts?new Date(ts).toLocaleDateString("tr-TR",{day:"numeric",month:"short"}):"";
+  const tarih=ts=>ts?new Date(ts).toLocaleDateString("tr-TR",{timeZone:TRZ,day:"numeric",month:"short"}):"";
   const eksikNot=x=>{const n=[];const gv=x.gorevler||{};
     if(!gv.profil&&x.profilEksik&&x.profilEksik.length)n.push("profilde eksik: "+x.profilEksik.map(k=>({gorsel:"görsel",kapak:"kapak",cumle:"cümle"})[k]||k).join(", "));
     if(!gv.gun)n.push(`giriş ${Math.min(x.gunSay||0,15)}/15 gün`);
@@ -770,7 +772,7 @@ function gorevAdmHTML(){
     <div class="au-chips ym-chips">${[["hak","Hak edenler",hak.length],["yakin","Yaklaşanlar",yakin.length],["hepsi","Hepsi",l.length]].map(([k,n,c])=>`<button class="c" data-gvaf="${k}" aria-pressed="${f===k}">${n} <span>${c}</span></button>`).join("")}</div>
     ${g.length?g.map(satir).join(""):`<p class="muted" style="font-size:14px;padding:18px 4px">${f==="hak"?"Henüz 6 görevin hepsini bitiren yok.":f==="yakin"?"4 ya da 5 görevi biten üye yok.":"Bu aramada üye yok."}</p>`}
     <div class="adm-iki" style="margin-top:12px">${hak.length?`<button class="btn line" id="gvaKop">Hak edenlerin adlarını kopyala</button>`:""}<button class="btn line" id="gvaYen">Yenile</button></div>
-    ${R.gvAdm.ts?`<p class="hint" style="margin:8px 2px 0">Son sayım: ${new Date(R.gvAdm.ts).toLocaleTimeString("tr-TR",{hour:"2-digit",minute:"2-digit"})}</p>`:""}`;
+    ${R.gvAdm.ts?`<p class="hint" style="margin:8px 2px 0">Son sayım: ${new Date(R.gvAdm.ts).toLocaleTimeString("tr-TR",{timeZone:TRZ,hour:"2-digit",minute:"2-digit"})}</p>`:""}`;
 }
 function gorevAdmBagla(){
   document.querySelectorAll("[data-gvaf]").forEach(b=>b.onclick=()=>{ADM.gvf=b.dataset.gvaf;openAdminRemote()});
@@ -1094,7 +1096,7 @@ function anaHTML(c){
   if(!R.gunluk&&!R.gunlukYuk){R.gunlukYuk=true;fetch("veri/gelistirme.json?v="+Date.now(),{cache:"no-store"}).then(r=>r.json()).then(d=>{R.gunluk=d;R.gunlukYuk=false;if($("#adm.open")&&ADM.tab==="ana")openAdminRemote()}).catch(()=>{R.gunlukYuk=false;R.gunluk={gunler:[]}})}
   const glBug=R.gunluk?(R.gunluk.gunler||[]).slice(-1)[0]:null,glM=glBug?glBug.m||[]:[],glOk=glM.filter(m=>m[2]==="ok").length,glBek=(R.gunluk?(R.gunluk.gunler||[]).flatMap(g=>g.m||[]):[]).filter(m=>m[2]==="bekl").length;
   const hiz=[["duyuru","Duyuru gönder",'<path d="M3 10v4h3l6 4V6L6 10z"/><path d="M16 9a4 4 0 0 1 0 6"/>'],["hikaye","Hikâye ekle",'<circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>'],["fm","Kulis FM",'<path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3" y="14" width="4.5" height="6.5" rx="1.6"/><rect x="16.5" y="14" width="4.5" height="6.5" rx="1.6"/>'],["uye","Üye bul",'<circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/>']];
-  return `<p class="ym-ara" style="margin:-2px 2px 12px">${new Date().toLocaleDateString("tr-TR",{weekday:"long",day:"numeric",month:"long"})}</p>
+  return `<p class="ym-ara" style="margin:-2px 2px 12px">${new Date().toLocaleDateString("tr-TR",{timeZone:TRZ,weekday:"long",day:"numeric",month:"long"})}</p>
     ${R.admin?`<div class="ym-hiz">${hiz.map(([t,n,ic])=>`<button data-admgit="${t}">${admSvg(ic)}<b>${n}</b></button>`).join("")}</div>`:""}
     <div class="ym-bek ${bek.length?"":"temiz"}"><b>${bek.length?"Seni bekleyenler":"Her şey yolunda ✓"}</b>${bek.length?`<div>${bek.map(([n,ad,t])=>`<button data-admgit="${t}">${n} ${ad}</button>`).join("")}</div>`:`<small>Bekleyen şikâyet ya da mesaj yok.</small>`}</div>
     ${hataBugun?`<button class="ym-uyari" data-admgit="hata">⚠ Bugün ${hataBugun} yeni hata kaydı var</button>`:""}
@@ -1108,7 +1110,7 @@ function anaHTML(c){
       ${kart("Mesajlaşan",R.ist?v(bg,"mk"):"…",R.ist?admFark(v(bg,"mk"),dunSaat(["mk"])):"")}</div>
     <h3 class="ym-h">Son 7 gün · yeni üye</h3>
     <div class="ym-kart ym-graf"><div class="ym-bars">${gun7.map(g=>`<div title="${g.u} yeni üye"><i class="u" style="height:${Math.max(g.u?6:2,g.u*100/en)}%"></i></div>`).join("")}</div>
-      <div class="ym-bl">${gun7.map((g,i)=>`<span>${i===6?"Bugün":new Date(g.t).toLocaleDateString("tr-TR",{weekday:"short"})}</span>`).join("")}</div></div>
+      <div class="ym-bl">${gun7.map((g,i)=>`<span>${i===6?"Bugün":new Date(g.t).toLocaleDateString("tr-TR",{timeZone:TRZ,weekday:"short"})}</span>`).join("")}</div></div>
     ${glBug?`<h3 class="ym-h">Geliştirme günlüğü</h3><button class="ym-gl" data-admgit="gunluk"><span class="ym-gl-s"><b>${glOk}</b><small>bugün biten</small></span><span class="ym-gl-s"><b>${glBek}</b><small>bekleyen</small></span><span class="ym-gl-t">${esc(glBug.b||"")}<small>${glM.slice(-2).map(m=>esc(m[0].slice(0,60))).join(" · ")}</small></span><span class="ym-ok">›</span></button>`:""}
     <button class="ym-fm ${fm?"acik":""}" data-admgit="fm"><i></i><span>${fm?`<b>Kulis FM yayında</b> · ${esc(fm.ad)}`:"<b>Kulis FM kapalı</b>"}</span>${fm?`<p class="fm-dinleyen fm-adm-dy" id="fmAdmDinleyen"><i></i><span>…</span></p>`:""}</button>
     <button class="adm-geri ym-detay" data-admgit="rk_buyume">Bütün rakamlar ›</button>`:""}`;
@@ -1183,7 +1185,7 @@ const AS_BEKLE_MS=60*60e3;
 const asAcilis=x=>(x.son||x.ts||Date.now())+AS_BEKLE_MS;
 const asErken=x=>x.durum==="bekl"&&Date.now()<asAcilis(x);
 const asKalanYaz=x=>Math.max(1,Math.ceil((asAcilis(x)-Date.now())/6e4))+" dk";
-const asSaatYaz=t=>{const d=new Date(t);return String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0")};
+const asSaatYaz=t=>new Date(t).toLocaleTimeString("tr-TR",{timeZone:TRZ,hour:"2-digit",minute:"2-digit"});
 function astroAdmBasla(){if(R.astroAdmD||!window.KDB||!KDB.astroAdminDinle||!(R.admin||R.isMod)||KDB.isTest)return;R.astroAdmD=true;KDB.astroAdminDinle(l=>{R.astroAdm=l;const ac=$("#adm.open");if(ac&&(ADM.tab==="astro"||ADM.tab==="ana"||ADM.tab==="gelen")&&!(document.activeElement&&document.activeElement.matches&&document.activeElement.matches("[data-astxt],#asAra")))openAdminRemote()})}
 function astroBekleyen(){return (R.astroAdm||[]).filter(x=>x.durum==="bekl")}
 const asBekleme=x=>Date.now()-(x.son||x.ts||Date.now());

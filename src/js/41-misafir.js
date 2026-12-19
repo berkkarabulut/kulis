@@ -51,6 +51,7 @@ function misafirBitir(){
 // kayıt / giriş ekranını aç; misafir isterse çarpıyla akışa geri dönebilir
 function misafirKayit(google,giris,kod){
   const d=$("#msfDuvar");d&&d.remove();
+  MSF.gozuktu=true; // kayıt ekranına kendisi geçti: sona kaydırma penceresi artık kendiliğinden açılmasın
   msfSay("kayitAc");
   if(google&&IN_WEBVIEW){tarayiciyaGec("misafir");return}
   startOnb();
@@ -61,7 +62,8 @@ function misafirKayit(google,giris,kod){
 }
 // Instagram tarzı alttan açılan üyelik penceresi
 function misafirDuvar(neden){
-  if($("#msfDuvar")||!MSF.on)return;
+  // giriş/kayıt ekranı açıksa pencere onun üstüne binmesin (ikisi birden açılınca ekran kilitleniyordu)
+  if($("#msfDuvar")||!MSF.on||!$("#onb").hidden)return;
   track("misafir_duvar",{neden:neden||"kaydirma"});msfSay("duvar");
   const baslik={tepki:"Tepki vermek için üye ol",yorum:"Yorumları okumak için üye ol",mesaj:"Mesaj atmak için üye ol",itiraf:"İtiraf etmek için üye ol",sekme:"Devam etmek için üye ol",profil:"Profilleri görmek için üye ol"}[neden]||"Devamını görmek için üye ol";
   const g=document.createElement("div");g.id="msfDuvar";g.setAttribute("role","dialog");g.setAttribute("aria-modal","true");g.setAttribute("aria-labelledby","msfB");
