@@ -89,6 +89,34 @@ for (const cihaz of CIHAZLAR) {
     kaydet(cihaz.ad, "Misafir modunda sayfa hatası yok", !page._hata.length, page._hata.join(" | "));
     await ctx.close();
   }
+  // ---------- 1b) Misafir akışın sonuna gelip hemen "E-posta ile devam et"e basıyor (19 Aralık hatası) ----------
+  // Sona kaydırınca üyelik penceresi 300 ms sonra kendiliğinden açılıyordu; bu arada e-posta ekranı açıldıysa
+  // pencere onun üstüne biniyor, ikisi de kilitleniyordu (kutuya yazılamıyor, pencere kapanmıyor).
+  {
+    const { ctx, page } = await yeniSayfa(cihaz, false);
+    await ctx.route(/misafirAkis/, rt => rt.fulfill({ contentType: "application/json", body: JSON.stringify({ result: { list: Array.from({ length: 7 }, (_, i) => ({ id: "q" + i, k: "n" + i, anon: false, t: "Yerel test itirafı numara " + i + ", sadece deneme amaçlı yazıldı ve biraz uzun tutuldu ki sayfa kaysın.", cat: "ask", cm: i, r: { bende: i, saril: i, yok: 0 }, ts: Date.now() - i * 36e5, a: { n: "kisi" + i, c: "#7CC4FF", s: "koc", g: "Kadın", age: "25-34", av: null } })) } }) }));
+    await page.goto(URL + "?_=" + Date.now(), { waitUntil: "domcontentloaded" });
+    await page.waitForSelector("#msfSon", { timeout: 15000 }).catch(() => {});
+    await page.click("#ckNo", { timeout: 5000 }).catch(() => {});
+    for (const [ad, sec] of [["E-posta ile devam et", '#msfSon [data-msf-ac="kayit"]'], ["Giriş kodum var", '#msfSon [data-msf-ac="kod"]']]) {
+      await adim(page, cihaz, `Misafir: akışın sonunda '${ad}' (pencere üstüne binmiyor)`, async () => {
+        await page.evaluate(() => { const d = document.querySelector("#msfDuvar"); d && d.remove(); MSF.gozuktu = false; const o = document.querySelector("#onb"); if (!o.hidden) { const g = document.querySelector("#msfGeri"); g ? g.click() : (o.hidden = true) } scrollTo(0, 0) });
+        await page.waitForTimeout(300);
+        await page.evaluate(s => { scrollTo(0, document.documentElement.scrollHeight); document.querySelector(s).click() }, sec);
+        await page.waitForTimeout(1200);
+      }, () => {
+        const o = document.querySelector("#onb");
+        if (o.hidden) return "giriş ekranı açılmadı";
+        if (document.querySelector("#msfDuvar")) return "üyelik penceresi giriş ekranının üstüne bindi";
+        const k = [...o.querySelectorAll("input")].find(i => i.offsetParent);
+        if (!k) return "giriş ekranında yazı kutusu yok";
+        const r = k.getBoundingClientRect(), e = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2);
+        return e === k || k.contains(e) || (e ? "kutunun üstünü kapatan: " + e.tagName + "#" + e.id + "." + e.className : "kutu ekranda değil");
+      });
+    }
+    kaydet(cihaz.ad, "Misafir (sona kaydırma) sayfa hatası yok", !page._hata.length, page._hata.join(" | "));
+    await ctx.close();
+  }
 
   // ---------- 2) Demo modu: üye olmuş biri gibi bütün ekranlar ----------
   {
