@@ -53,7 +53,8 @@
   "51-sohbet-oyun-seri.css",
   "52-fm-akis-serit.css",
   "53-fm-tepki.css",
-  "54-itiraf-satir.css"
+  "54-itiraf-satir.css",
+  "55-play-yonlendir.css"
  ],
  "js": [
   "01-giris.js",
@@ -183,7 +184,8 @@
   "c8-meta-piksel.js",
   "c9-reklam-karsilama.js",
   "d1-esles-yas.js",
-  "d2-donus-baglanti.js"
+  "d2-donus-baglanti.js",
+  "d3-play-yonlendir.js"
  ],
  "gec": {
   "admin": [

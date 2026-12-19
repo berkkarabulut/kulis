@@ -1,0 +1,23 @@
+/* ============ ANDROID → GOOGLE PLAY (19 Aralık 2026) ============ */
+/* tam ekran: .uyg-ac kartını kullanır; indir butonunda Play simgesi */
+.ply-ekran .ply-indir{gap:8px}
+.ply-ekran .ply-indir svg{flex:0 0 auto}
+.ply-ekran .ply-web{font-size:14px}
+/* ince bant: alt menünün hemen üstünde, menünün altında kalır (açılan pencereler ve sohbet üstüne biner) */
+.ply-bant{position:fixed;left:50%;transform:translateX(-50%);z-index:19;width:calc(100% - 24px);max-width:460px;
+  bottom:calc(66px + 12px + 22px + env(safe-area-inset-bottom));display:flex;align-items:center;gap:10px;padding:8px 6px 8px 10px;
+  border-radius:16px;background:color-mix(in srgb,var(--yuzey,#1B1626) 94%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  border:1px solid var(--cizgi,rgba(255,255,255,.1));box-shadow:0 10px 26px rgba(0,0,0,.28);animation:plyGir .35s ease-out both}
+.ply-bant img{width:34px;height:34px;border-radius:9px;flex:0 0 auto}
+.ply-bant-y{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;line-height:1.2}
+.ply-bant-y b{font-size:14px;color:var(--kagit,#fff);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ply-bant-y small{font-size:12px;color:var(--soluk,#aab);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ply-bant-btn{flex:0 0 auto;min-height:36px;padding:0 16px;border-radius:11px;display:flex;align-items:center;background:var(--nar,#FF8A65);color:var(--on-nar,#fff);font-weight:700;font-size:14px;text-decoration:none}
+.ply-bant-x{flex:0 0 auto;width:36px;height:36px;border:0;background:none;color:var(--soluk,#aab);display:grid;place-items:center;cursor:pointer;border-radius:10px}
+html.sohbet-acik .ply-bant,html.oyun-acik .ply-bant{display:none}
+/* kayıt/giriş ekranı, çerez bandı, üyelik penceresi ya da alttan pencere açıkken bant hiç görünmez */
+body:has(#onb:not([hidden])) .ply-bant,body:has(#ckb) .ply-bant,body:has(#msfDuvar) .ply-bant,body:has(.scrim.open) .ply-bant{display:none}
+@keyframes plyGir{from{opacity:0;transform:translate(-50%,10px)}to{opacity:1;transform:translate(-50%,0)}}
+@media (prefers-reduced-motion:reduce){.ply-bant{animation:none}}
+@media (max-width:340px){.ply-bant img{display:none}.ply-bant{gap:8px}.ply-bant-btn{padding:0 12px}}
+.ply-ekran .ply-guven{margin:-10px 0 22px}
