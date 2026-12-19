@@ -58,6 +58,8 @@ function dsBalonKur(){
   const b=document.createElement("button");b.id="dsBalon";b.type="button";b.className="ds-balon";b.setAttribute("aria-label","Kulis Destek Ekibi'ni aç");
   b.innerHTML=`${dsIc("kulaklik",26)}<span class="ds-nokta" hidden></span>`;b.onclick=()=>{dsKarsilaKapat(true);dsAc("ana")};
   document.body.appendChild(b);
+  // (19 Aralık 2026) kaydırırken balon küçülüp yarı saydam olur, altındaki kartı kapatmaz; durunca 0,7 sn sonra geri gelir
+  {let t=0;addEventListener("scroll",()=>{b.classList.add("ds-kaydir");clearTimeout(t);t=setTimeout(()=>b.classList.remove("ds-kaydir"),700)},{passive:true,capture:true})}
   setInterval(dsBalonGuncelle,800);dsBalonGuncelle();
   // karşılama kartı: ilk girişte bir kez, balon görünürken
   if(!dsYerel("kulis_ds_karsila"))setTimeout(dsKarsilaGoster,6000);

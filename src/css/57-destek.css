@@ -270,3 +270,7 @@
 #adm .cd-etf button{flex:none;font:inherit;font-size:12px;font-weight:600;padding:6px 10px;border-radius:99px;border:1px solid var(--cizgi);background:transparent;color:var(--soluk);cursor:pointer}
 #adm .cd-etf button b{font-weight:700;margin-left:3px}
 #adm .cd-etf button[aria-pressed="true"]{background:var(--altin);border-color:var(--altin);color:var(--on-altin)}
+/* kaydırırken balon küçülür ve saydamlaşır (altındaki içeriği kapatmasın) */
+.ds-balon{transition:bottom .2s,scale .25s ease,opacity .25s ease,box-shadow .25s ease;transform-origin:100% 100%}
+.ds-balon.ds-kaydir{scale:.62;opacity:.4;box-shadow:0 4px 10px rgba(0,0,0,.25);animation:none}
+@media (prefers-reduced-motion:reduce){.ds-balon{transition:opacity .15s}.ds-balon.ds-kaydir{scale:1;opacity:.35}}
