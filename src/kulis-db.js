@@ -636,6 +636,9 @@ const KDB = {
   async destekBilinmeyen() { const s = await getDocs(query(collection(db, "destekBilinmeyen"), orderBy("n", "desc"), limit(25))); return s.docs.map(d => ({ id: d.id, ...d.data() })).filter(x => !x.cevaplandi); },
   destekBilinmeyenTamam(id) { return updateDoc(doc(db, "destekBilinmeyen", id), { cevaplandi: true }); },
   destekSSSEkle(o) { return addDoc(collection(db, "destekSSS"), { s: o.s, c: o.c, git: o.git || "", vitrin: !!o.vitrin, ekleyen: KDB.uid, ts: serverTimestamp() }); },
+  // (19 Aralık 2026) talep etiketleri (sadece ekip)
+  listenDestekEtiket(cb) { stop("dsEt"); unsubs.dsEt = onSnapshot(collection(db, "destekEtiket"), s => { const o = {}; s.docs.forEach(d => { const x = d.data(); o[d.id] = { e: Array.isArray(x.e) ? x.e : [], by: x.by, ts: x.ts && x.ts.toMillis ? x.ts.toMillis() : Date.now() }; }); cb(o); }, () => cb({})); },
+  destekEtiketYaz(uid, e) { const l = [...new Set((e || []).map(x => String(x).trim().slice(0, 30)).filter(Boolean))].slice(0, 6); return l.length ? setDoc(doc(db, "destekEtiket", uid), { e: l, by: KDB.uid, ts: serverTimestamp() }) : deleteDoc(doc(db, "destekEtiket", uid)); },
   destekSSSSil(id) { return deleteDoc(doc(db, "destekSSS", id)); },
   async destekIst(gun) { const s = await getDoc(doc(db, "istatistik", "destek_" + gun)); return s.exists() ? s.data() : {}; },
   async destekLog() { const s = await getDocs(query(collection(db, "destekLog"), orderBy("ts", "desc"), limit(30))); return s.docs.map(d => ({ id: d.id, ...d.data(), ts: d.data().ts ? ms(d.data().ts) : 0 })); },

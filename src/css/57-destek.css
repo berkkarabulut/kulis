@@ -244,3 +244,29 @@
 .as-tsk-uyari{color:#C98A1E}
 :root:not([data-theme="light"]) .as-tsk-uyari{color:#F4C46A}
 .as-yz-kk{opacity:.7}
+/* canlı destek: talep etiketleri (sadece ekip) */
+#adm .cd-et{display:inline-flex;align-items:center;font-style:normal;font-size:12px;font-weight:600;line-height:1;padding:5px 9px;border-radius:99px;border:1px solid transparent;background:rgba(127,127,127,.14);color:var(--kagit);white-space:nowrap}
+#adm .cd-et.r0{background:rgba(255,138,101,.16);color:#E0714F}
+#adm .cd-et.r1{background:rgba(91,141,239,.16);color:#4E7FE0}
+#adm .cd-et.r2{background:rgba(230,80,80,.15);color:#D44848}
+#adm .cd-et.r3{background:rgba(232,178,60,.18);color:#B9871B}
+#adm .cd-et.r4{background:rgba(56,170,120,.16);color:#2C9466}
+#adm .cd-et.r5{background:rgba(160,110,230,.16);color:#8A5BD6}
+#adm .cd-et.r6{background:rgba(40,170,190,.16);color:#1F95A6}
+#adm .cd-et.r7{background:rgba(200,100,160,.16);color:#B4538E}
+:root:not([data-theme="light"]) #adm .cd-et.r0{color:#FFA584}:root:not([data-theme="light"]) #adm .cd-et.r1{color:#8EB2FF}:root:not([data-theme="light"]) #adm .cd-et.r2{color:#FF8A8A}:root:not([data-theme="light"]) #adm .cd-et.r3{color:#F4C46A}:root:not([data-theme="light"]) #adm .cd-et.r4{color:#6FD6A5}:root:not([data-theme="light"]) #adm .cd-et.r5{color:#C4A1FF}:root:not([data-theme="light"]) #adm .cd-et.r6{color:#6FD3E2}:root:not([data-theme="light"]) #adm .cd-et.r7{color:#F29AC9}
+#adm .cd-etl{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px}
+#adm .cd-etl .cd-et{font-size:11px;padding:3px 7px}
+#adm .cd-etk{margin:10px 0;padding:12px;border-radius:14px;border:1px dashed var(--cizgi);background:rgba(127,127,127,.05)}
+#adm .cd-etk-u{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px;margin-bottom:8px}
+#adm .cd-etk-u small{color:var(--soluk);font-size:12px}
+#adm .cd-etk-l{display:flex;flex-wrap:wrap;gap:6px}
+#adm .cd-etk-l .cd-et{cursor:pointer;padding:7px 11px;font-size:13px;min-height:32px;opacity:.6}
+#adm .cd-etk-l .cd-et[aria-pressed="true"]{opacity:1;border-color:currentColor}
+#adm .cd-etk-y{display:flex;gap:6px;margin-top:10px}
+#adm .cd-etk-y input{flex:1;min-width:0;font:inherit;font-size:14px;padding:8px 12px;border-radius:10px;border:1px solid var(--cizgi);background:var(--yuzey);color:var(--kagit)}
+#adm .cd-etf{display:flex;gap:6px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:none}
+#adm .cd-etf::-webkit-scrollbar{display:none}
+#adm .cd-etf button{flex:none;font:inherit;font-size:12px;font-weight:600;padding:6px 10px;border-radius:99px;border:1px solid var(--cizgi);background:transparent;color:var(--soluk);cursor:pointer}
+#adm .cd-etf button b{font-weight:700;margin-left:3px}
+#adm .cd-etf button[aria-pressed="true"]{background:var(--altin);border-color:var(--altin);color:var(--on-altin)}

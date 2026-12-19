@@ -416,6 +416,14 @@ service cloud.firestore {
       allow write: if false;
     }
     // ekip çevrimiçi: panelde "Çevrimiçisin" açık olan ekip üyesi birkaç dakikada bir zaman damgası bırakır. Herkes okur (sadece sayı/zaman, isim yok).
+    // (19 Aralık 2026) Canlı destek talep etiketleri: sadece ekip görür ve değiştirir, üye hiç okuyamaz
+    match /destekEtiket/{uid} {
+      allow read: if isMod();
+      allow create, update: if isMod() && request.resource.data.keys().hasOnly(['e','by','ts'])
+        && request.resource.data.e is list && request.resource.data.e.size() <= 6
+        && request.resource.data.by == request.auth.uid && request.resource.data.ts == request.time;
+      allow delete: if isMod();
+    }
     match /destekDurum/{uid} {
       allow read: if true;
       allow create, update: if isMod() && isMe(uid) && request.resource.data.keys().hasOnly(['ts']) && request.resource.data.ts == request.time;

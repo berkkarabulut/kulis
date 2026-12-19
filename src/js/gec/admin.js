@@ -225,6 +225,7 @@ function openAdminRemote(){
   }
   if(ADM.dm){const uid=ADM.dm,th=(R.ekipList||[]).find(x=>x.id===uid)||{},d=cdDurum(th),oz=Array.isArray(th.ozet)?th.ozet:[],ilk=oz.find(m=>m.k==="u");
     body=`<div class="adm-dm cd-dm"><div class="cd-dm-ust"><button class="cd-geri" id="admDmBack" aria-label="Listeye dön">‹</button>${cdAv(uid,40)}<span class="cd-dm-ad"><b>${esc(admName(uid))}</b><small class="${d==="bekl"?cdRenk(th):""}">${d==="bekl"?`${esc(cdBekle(th))}'dır cevap bekliyor`:d==="kapali"?"Çözüldü, talep kapalı":"Cevap verildi, üyeden haber bekleniyor"}</small></span></div>
+      ${cdEtkDmHTML(uid)}
       ${oz.length?`<div class="cd-ozet"><b>${th.kaynak==="asistan"?"Asistan çözemedi, sana aktarıldı":"Üye ekibe yazdı"}</b>${ilk?`<p><b>İlk sorusu:</b> ${esc(ilk.t)}</p>`:""}<details><summary>Asistanla konuşmasının tamamını gör (${oz.length} mesaj)</summary>${oz.map(m=>`<p class="${m.k==="u"?"u":""}"><b>${m.k==="u"?esc(admName(uid)):"Asistan"}:</b> ${esc(m.t)}</p>`).join("")}</details></div>`:""}
       <div class="ek-box" id="admEkBox">${ekipMsgsHTML(ADM.dmMsgs||[],true,uid)}</div>
       ${d==="kapali"?`<div class="cd-kapali"><b>Bu talep çözüldü olarak kapandı.</b><small>Üye yeniden yazarsa kendiliğinden açılır.</small><button class="btn line" id="cdYenidenAc">Talebi yeniden aç</button></div>`:`<div class="cd-yaz">
@@ -1444,20 +1445,22 @@ function cdNabiz(){// panel açıkken ve "Mesaidesin" açıkken 4 dakikada bir i
   at();window.__cdNabiz=setInterval(at,4*60e3);
 }
 function canliDestekHTML(){
-  cdVeriYukle();cdNabiz();
+  cdVeriYukle();cdNabiz();cdEtkBasla();
   if(ADM.cdEkran==="egit")return cdEgitHTML();
   const l=R.ekipList||[],grup={bekl:[],cevap:[],kapali:[]};l.forEach(x=>(grup[cdDurum(x)]||grup.cevap).push(x));
   grup.bekl.sort((a,b)=>cdDk(b)-cdDk(a));// en uzun bekleyen en üstte
-  const df=ADM.dsf&&grup[ADM.dsf]?ADM.dsf:"bekl",gl=grup[df],nb=grup.bekl.length,mesai=cdCevrimici();
+  const df=ADM.dsf&&grup[ADM.dsf]?ADM.dsf:"bekl",nb=grup.bekl.length,mesai=cdCevrimici();
+  const etf=ADM.cdEtf&&cdEtkSay(grup[df])[ADM.cdEtf]?ADM.cdEtf:null,gl=etf?grup[df].filter(x=>cdEtk(x.id).includes(etf)):grup[df];
   const kart=x=>{const d=cdDurum(x),oz=Array.isArray(x.ozet)?x.ozet:[],ilk=(oz.find(m=>m.k==="u")||{}).t||x.last||"";
-    return `<button class="cd-kart" data-ekt="${x.id}"><span class="cd-k1">${cdAv(x.id,40)}<span class="cd-k-t"><b>${esc(admName(x.id))}</b><small>${esc(ilk)}</small></span></span>
+    return `<button class="cd-kart" data-ekt="${x.id}"><span class="cd-k1">${cdAv(x.id,40)}<span class="cd-k-t"><b>${esc(admName(x.id))}</b><small>${esc(ilk)}</small>${cdEtk(x.id).length?`<span class="cd-etl">${cdEtk(x.id).map(e=>`<i class="cd-et ${cdEtkRenk(e)}">${esc(e)}</i>`).join("")}</span>`:""}</span></span>
       <span class="cd-k2">${d==="bekl"?`<em class="cd-sure ${cdRenk(x)}">${cdBekle(x)} bekliyor</em>`:d==="cevap"?`<em class="cd-sure">${relTime(x.lastAt)} cevaplandı</em>`:`<em class="cd-sure">Çözüldü</em>`}
       ${oz.length?`<span class="cd-asis">${oz.filter(m=>m.k==="u").length} mesaj asistanla</span>`:""}<span class="cd-cevapla ${d==="bekl"?"":"ikincil"}">${d==="bekl"?"Cevapla":"Aç"}</span></span></button>`};
   const bil=(ADM.cdBil||[]).length;
   return `<div class="cd-bas"><h3>Canlı destek</h3><button class="cd-mesai${mesai?" acik":""}" id="cdCev" role="switch" aria-checked="${mesai}">${mesai?"Mesaidesin":"Mesai dışı"}<i><i></i></i></button></div>
     <div class="cd-ozet-k ${nb?"var":"yok"}"><b>${nb||"✓"}</b><span><strong>${nb?`${nb} kişi cevap bekliyor`:"Bekleyen kimse yok"}</strong><small>${nb?"En uzun bekleyen en üstte. Sırayla cevapla.":"Her şey yolunda. Yeni talep gelince bildirim gelir."}</small></span></div>
     <div class="cd-sek" role="tablist">${[["bekl",`Bekleyen${nb?` (${nb})`:""}`],["cevap","Cevaplandı"],["kapali","Çözüldü"]].map(([k,n])=>`<button role="tab" aria-selected="${df===k}" data-ymdsf="${k}">${n}</button>`).join("")}</div>
-    <div class="cd-liste">${gl.length?gl.map(kart).join(""):`<p class="cd-bos">${df==="bekl"?"Cevap bekleyen talep yok.":df==="cevap"?"Cevap verilmiş, üyeden haber beklenen talep yok.":"Henüz çözülen talep yok."}</p>`}</div>
+    ${cdEtfHTML(grup[df],etf)}
+    <div class="cd-liste">${gl.length?gl.map(kart).join(""):`<p class="cd-bos">${etf?`Bu sekmede “${esc(etf)}” etiketli talep yok.`:df==="bekl"?"Cevap bekleyen talep yok.":df==="cevap"?"Cevap verilmiş, üyeden haber beklenen talep yok.":"Henüz çözülen talep yok."}</p>`}</div>
     <div class="cd-nasil"><b>Nasıl çalışır?</b>
       <p><i>1</i><span>Mesaiye başlayınca sağ üstten <b>Mesaidesin</b>'i aç. Üyeler "Ekip çevrimiçi" görür.</span></p>
       <p><i>2</i><span>Bekleyen talebe <b>Cevapla</b> de, cevabını yaz. Hazır cevaplardan da seçebilirsin.</span></p>
@@ -1481,6 +1484,11 @@ function cdEgitHTML(){
     <details class="cd-acilir"${ADM.cdHzAcik?" open":""} id="cdHz"><summary><span><b>Hazır cevaplarım</b><small>Talepte tek dokunuşla gelen metinler</small></span></summary>${hazirYonetHTML()}</details>`;
 }
 function cdBagla(){
+  document.querySelectorAll("[data-cdetf]").forEach(b=>b.onclick=()=>{ADM.cdEtf=b.dataset.cdetf||null;openAdminRemote()});
+  document.querySelectorAll("[data-cdetk]").forEach(b=>b.onclick=()=>{const uid=ADM.dm;if(!uid)return;const e=b.dataset.cdetk,l=cdEtk(uid);cdEtkKaydet(uid,l.includes(e)?l.filter(x=>x!==e):l.concat(e))});
+  const ey=$("#cdEtkYeni"),eyb=$("#cdEtkEkle");
+  if(ey&&eyb){const ekle=()=>{const uid=ADM.dm,v=ey.value.replace(/\s+/g," ").trim().slice(0,30);if(!uid||v.length<2){toast("Etiket en az 2 harf olsun");return}const l=cdEtk(uid);if(l.some(x=>x.toLocaleLowerCase("tr")===v.toLocaleLowerCase("tr"))){toast("Bu etiket zaten var");return}if(l.length>=6){toast("Bir talebe en fazla 6 etiket konur");return}ey.value="";cdEtkKaydet(uid,l.concat(v))};
+    eyb.onclick=ekle;ey.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();ekle()}}}
   setTimeout(()=>document.querySelectorAll("[data-ymdsf]").forEach(b=>b.onclick=()=>{ADM.dsf=b.dataset.ymdsf;openAdminRemote()}),0);
   const c=$("#cdCev");if(c)c.onclick=()=>{const yeni=!cdCevrimici();try{localStorage.setItem("kulis_ds_cevrimici",yeni?"1":"0")}catch(e){}
     if(KDB.destekBenCevrimici)KDB.destekBenCevrimici(yeni).catch(e=>toast("Olmadı: "+(e.code||e.message)));toast(yeni?"Mesaidesin: üyeler balonda “Ekip çevrimiçi” görür":"Mesai dışı: üyeler “Mesajını bırak, dönelim” görür");openAdminRemote()};
@@ -1529,3 +1537,21 @@ function kuralAdmBagla(){
     if(!(await admOnay("Kural kartı yayınlansın mı?","Kartı kapatmış olanlar dahil bütün üyeler akışın en üstünde yeniden görecek.","Yayınla")))return;
     kaydet({acik:true,b:bb,t:tt,v:(k.v||1)+1},"Yayınlandı, herkes yeniden görecek")};
 }
+
+// ---- Canlı destek talep etiketleri (19 Aralık 2026): "Geliştirme gerekiyor", "Geliştirmede"… Sadece ekip görür (destekEtiket/{uid}), üye görmez ----
+const CD_ETK=["Geliştirme gerekiyor","Geliştirmede","Hata","Takipte","Öneri"];
+function cdEtkBasla(){if(R.dsEtD||!KDB.listenDestekEtiket)return;R.dsEtD=true;
+  KDB.listenDestekEtiket(o=>{R.dsEt=o;const ac=document.activeElement;if($("#adm.open")&&ADM.tab==="destek"&&ADM.cdEkran!=="egit"&&!(ac&&ac.matches&&ac.matches("#admEkIn,#cdEtkYeni")))openAdminRemote()})}
+const cdEtk=uid=>((R.dsEt||{})[uid]||{}).e||[];
+function cdEtkRenk(e){const i=CD_ETK.indexOf(e);if(i>=0)return "r"+i;let h=0;for(const c of e)h=(h*31+c.charCodeAt(0))>>>0;return "r"+(5+h%3)}
+function cdEtkSay(l){const o={};(l||[]).forEach(x=>cdEtk(x.id).forEach(e=>o[e]=(o[e]||0)+1));return o}
+function cdEtfHTML(l,etf){const say=cdEtkSay(l),k=Object.keys(say).sort((a,b)=>{const ia=CD_ETK.indexOf(a),ib=CD_ETK.indexOf(b);return (ia<0?99:ia)-(ib<0?99:ib)||say[b]-say[a]});
+  if(!k.length)return "";
+  return `<div class="cd-etf" role="group" aria-label="Etikete göre süz"><button data-cdetf="" aria-pressed="${!etf}">Hepsi</button>${k.map(e=>`<button data-cdetf="${esc(e)}" aria-pressed="${etf===e}" class="${cdEtkRenk(e)}">${esc(e)} <b>${say[e]}</b></button>`).join("")}</div>`}
+function cdEtkDmHTML(uid){
+  const l=cdEtk(uid),o=(R.dsEt||{})[uid],tum=[...new Set(CD_ETK.concat(...Object.values(R.dsEt||{}).map(x=>x.e||[])))];
+  return `<div class="cd-etk"><div class="cd-etk-u"><b>Etiketler</b><small>Sadece ekip görür, üye görmez${o&&o.by?` · son değiştiren ${esc(o.by===R.uid?"sen":admName(o.by))}`:""}</small></div>
+    <div class="cd-etk-l">${tum.map(e=>`<button type="button" class="cd-et ${cdEtkRenk(e)}" data-cdetk="${esc(e)}" aria-pressed="${l.includes(e)}">${l.includes(e)?"✓ ":""}${esc(e)}</button>`).join("")}</div>
+    <div class="cd-etk-y"><input id="cdEtkYeni" maxlength="30" placeholder="Yeni etiket yaz, örn. Ödeme sorunu" aria-label="Yeni etiket"><button type="button" class="btn line sm" id="cdEtkEkle">Ekle</button></div></div>`}
+function cdEtkKaydet(uid,l){R.dsEt=R.dsEt||{};const eski=R.dsEt[uid];R.dsEt[uid]={e:l.slice(0,6),by:R.uid,ts:Date.now()};openAdminRemote();
+  KDB.destekEtiketYaz(uid,l).catch(e=>{if(eski)R.dsEt[uid]=eski;else delete R.dsEt[uid];openAdminRemote();toast("Etiket kaydedilemedi: "+(e.code||e.message))})}
