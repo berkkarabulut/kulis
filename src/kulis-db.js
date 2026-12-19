@@ -606,6 +606,7 @@ const KDB = {
   async destekSSS() { const s = await getDocs(query(collection(db, "destekSSS"), limit(60))); return s.docs.map(d => ({ id: d.id, ...d.data(), ts: d.data().ts ? ms(d.data().ts) : 0 })); },
   async destekCevrimici() { const s = await getDocs(query(collection(db, "destekDurum"), where("ts", ">", Timestamp.fromMillis(Date.now() - 10 * 60e3)), limit(1))); return !s.empty; },
   destekBenCevrimici(acik) { const r = doc(db, "destekDurum", KDB.uid); return acik ? setDoc(r, { ts: serverTimestamp() }) : deleteDoc(r); },
+  destekAc(uid) { return updateDoc(doc(db, "ekip", uid), { durum: "bekl" }); },
   destekKapat(uid) { return updateDoc(doc(db, "ekip", uid), { durum: "kapali", kapAt: serverTimestamp(), kapBy: KDB.uid }); },
   async destekBilinmeyen() { const s = await getDocs(query(collection(db, "destekBilinmeyen"), orderBy("n", "desc"), limit(25))); return s.docs.map(d => ({ id: d.id, ...d.data() })).filter(x => !x.cevaplandi); },
   destekBilinmeyenTamam(id) { return updateDoc(doc(db, "destekBilinmeyen", id), { cevaplandi: true }); },
