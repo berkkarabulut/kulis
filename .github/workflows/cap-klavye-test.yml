@@ -22,12 +22,12 @@ jobs:
       - name: APK'yi indir ve deneme anahtarıyla imzala
         env: { GH_TOKEN: "${{ github.token }}" }
         run: |
-          gh release download cap-deneme -p kulis-imzasiz.apk -p apksigner.jar -p zipalign -p surum.txt -D /tmp/apk
+          gh release download cap-deneme -p kulis-imzasiz.apk -p surum.txt -D /tmp/apk
+          BT=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1)
           echo "Sürüm: 2.0.$(cat /tmp/apk/surum.txt)"
-          chmod +x /tmp/apk/zipalign
           keytool -genkeypair -keystore /tmp/apk/d.jks -storepass android -keypass android -alias d -dname CN=test -keyalg RSA -validity 365 >/dev/null 2>&1
-          /tmp/apk/zipalign -f 4 /tmp/apk/kulis-imzasiz.apk /tmp/apk/hizali.apk
-          java -jar /tmp/apk/apksigner.jar sign --ks /tmp/apk/d.jks --ks-pass pass:android --out /tmp/apk/kulis.apk /tmp/apk/hizali.apk
+          $BT/zipalign -f 4 /tmp/apk/kulis-imzasiz.apk /tmp/apk/hizali.apk
+          $BT/apksigner sign --ks /tmp/apk/d.jks --ks-pass pass:android --out /tmp/apk/kulis.apk /tmp/apk/hizali.apk
       - uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 35
