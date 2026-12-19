@@ -225,7 +225,7 @@ function dsBagla(){
   ic.querySelectorAll("[data-dsgit]").forEach(b=>b.onclick=()=>{const f=DESTEK_GIT[b.dataset.dsgit];dsKapat();try{track("destek_git",{g:b.dataset.dsgit})}catch(e){}if(f)setTimeout(f,260)});
   ic.querySelectorAll("[data-dsiyi]").forEach(b=>b.onclick=()=>dsGeri(b.dataset.dsiyi));
   ic.querySelectorAll("[data-dsaktar]").forEach(b=>b.onclick=()=>dsAktar("Asistan çözemedi"));
-  const y=$("#dsYaz");if(y)y.onclick=()=>{if(dsMisafir()){dsMisafirUyari();return}if(R.ekip&&R.ekip.durum!=="kapali"&&R.ekip.durum){DS.ekran="talep"}else DS.ekran="sohbet";dsCiz()};
+  const y=$("#dsYaz");if(y)y.onclick=()=>{if(dsMisafir()){dsMisafirUyari();return}DS.ekran="sohbet";dsCiz()};// açık talep varsa "Ekiple yazışman" kartından girilir; yeni soru önce asistana
   const ta=$("#dsTalepAc");if(ta)ta.onclick=()=>{DS.ekran="talep";dsCiz()};
   const ar=$("#dsAra");if(ar){ar.oninput=()=>{DS.arama=ar.value;const l=$("#dsSSS");if(l){l.innerHTML=dsSSSListe(DS.ekran==="yardim");dsBagla()}const kb=ic.querySelector(".ds-k-baslik");if(kb)kb.textContent=DS.arama?"ARAMA SONUÇLARI":DS.ekran==="yardim"?"BÜTÜN KONULAR":"SIK SORULANLAR"};
     ar.onkeydown=e=>{if(e.key==="Enter"&&ar.value.trim().length>2){e.preventDefault();dsAraSor()}}}
