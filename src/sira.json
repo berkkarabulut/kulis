@@ -57,6 +57,7 @@
   "55-play-yonlendir.css"
  ],
  "js": [
+  "00-uyg-ilk.js",
   "01-giris.js",
   "02-veri.js",
   "03-hazir-gorseller.js",
@@ -185,7 +186,8 @@
   "c9-reklam-karsilama.js",
   "d1-esles-yas.js",
   "d2-donus-baglanti.js",
-  "d3-play-yonlendir.js"
+  "d3-play-yonlendir.js",
+  "d4-uyg-sayac.js"
  ],
  "gec": {
   "admin": [
