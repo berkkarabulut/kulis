@@ -35,11 +35,14 @@ def ara(t,lines,dur=3.4,top=760):
   return t+dur
 def bul(k,**kw):return [x for x in M if x["k"]==k and all(x.get(a)==b for a,b in kw.items())]
 L=lambda text,**kw:dict(text=text,**kw)
+def zoom(a,b,box):
+  """itirafa yaklaş ve mercan çerçeveyle vurgula (Berk, 19 Aralık: her videoda itiraf belli olsun)"""
+  x,y,w,h=box;z=min(1.6,820/(w*640/390*PS));extra["zoom"]=dict(a=a,b=b,cx=x+w/2,cy=y+h/2,z=round(z,3),r=[x-10,y-10,w+20,h+20])
 if V=="v1":
   lock=dict(date="Cumartesi, 19 Aralık",time="01:47",until=5.0,ntf=[dict(t=-.7,top=700,ago="şimdi",title="mavimerdiven itirafına yorum yaptı",body="söyleme tahmin edicem")])
   ses("mesaj",.1)
   caps+=[L("Gece 01:47.",top=1240,a=1.7,b=4.9),L("Bir yabancı, onun sırrına yorum yazdı.",sub=1,top=1345,a=2.3,b=4.9)]
-  put(0,bul("yorum")[0]["f"]);t=ara(8.0,[L("Sadece bir sır yazmıştı."),L("Hangi şarkıyla uyuduğunu kimse bilmiyordu.",sub=1)])
+  yo=bul("yorum")[0];put(0,yo["f"]);zoom(5.4,10.0,yo["kutu"]);t=ara(10.3,[L("Sadece bir sır yazmıştı."),L("Hangi şarkıyla uyuduğunu kimse bilmiyordu.",sub=1)])
   il=bul("istek_liste")[0];ia=bul("istek_ac")[0]
   put(t+.2,il["f"],True);ses("istek",t+.2);taps.append([t+2.2]+il["tap"]);put(t+2.5,ia["f"],True);taps.append([t+5.0]+ia["tap"]);put(t+5.4,bul("sohbet")[0]["f"],True)
   rest=[x for x in M if x["k"] not in("yorum","istek_liste","istek_ac","sohbet")]
@@ -53,7 +56,7 @@ if V=="v1":
   phone=[dict(a=5.0,b=cur+2.0)]
   caps+=[L("Cevabı sadece<br>ikisi biliyor.",top=820,a=cur+2.0,b=cur+5.6,koyu=1)]
   Ca=cur+6.0
-  caps+=[L("Sen de bir sır bırak.<br>Bakalım kim tahmin edecek.",top=360,a=Ca,b=Ca+7.2,size=70)]
+  caps+=[L("Senin de bir sırrın var, biliyoruz.<br>Gel, bakalım kim bilecek.",top=360,a=Ca,b=Ca+7.2,size=68)]
 elif V=="v2":
   lock=dict(date="Cumartesi, 19 Aralık",time="03:04",until=5.0,ntf=[dict(t=-.7,top=700,ago="şimdi",title="Eşleştiniz! 🌙",body="Balkonda çay içen biriyle eşleştin.")])
   ses("mesaj",.1)
@@ -62,7 +65,7 @@ elif V=="v2":
   rest=[x for x in M if x["k"] not in("eslesti","sohbet")]
   c1=[i for i,x in enumerate(rest) if x.get("t")=="sen de söyleme böyle daha güzel"][0]+1
   c2=[i for i,x in enumerate(rest) if x.get("t")=="bi gökyüzüne baksana"][0]+1
-  extra["zoom"]=dict(a=9.4,b=14.4,cx=195,cy=118,z=1.5,r=[16,82,358,72])
+  zoom(9.4,14.4,bul("sohbet")[0]["kutu"])
   t=chat(14.8,rest[:c1]);t=ara(t+.2,[L("İsim yok. Şehir yok."),L("Sadece aynı saatte uyanıklar.",sub=1)],3.4)
   t=chat(t+.4,rest[c1:c2])
   S0=t-.3;K1=S0+4.4
@@ -75,12 +78,12 @@ elif V=="v2":
   phone=[dict(a=5.0,b=S0+.7),dict(a=P2,b=S1+.7)]
   caps+=[L("Farklı şehirler.",top=300,a=S1+1.0,b=S1+6.2),L("Aynı gökyüzü.",top=400,a=S1+2.2,b=S1+6.2,size=92)]
   Ca=S1+6.4
-  caps+=[L("Belki o da<br>şu an uyanık.",top=360,a=Ca,b=Ca+7.2,size=76)]
+  caps+=[L("Belki seninki de<br>şu an uyanık.",top=360,a=Ca,b=Ca+7.2,size=80)]
 else:
   lock=dict(date="Pazar, 13 Aralık",time="22:10",until=5.0,ntf=[dict(t=-.7,top=700,ago="şimdi",title="mavimerdiven",body="itirafını okudum ben de her akşam 10 gibi camdayım 😄")])
   ses("mesaj",.1)
   caps+=[L("Her akşam 22:10.",top=1240,a=1.7,b=4.9),L("Bir akşam biri ona cevap verdi.",sub=1,top=1345,a=2.3,b=4.9)]
-  g=bul("gece");t=5.0;moon=[5.0]
+  g=bul("gece");zoom(5.4,10.0,g[0]["kutu"]);t=10.2;moon=[5.0]
   gunler=[(0,3,None),(3,5,("2. akşam","Pazartesi · 22:10")),(5,7,("4. akşam","Hiç kaçırmadılar.")),(7,9,("6. akşam","Ne isim vardı, ne yüz."))]
   for a,b,baslik in gunler:
     if baslik:moon.append(t);t=ara(t,[L(baslik[0],size=104),L(baslik[1],sub=1)],2.6,top=720)
@@ -99,7 +102,7 @@ else:
   phone=[dict(a=5.0,b=cur+.4)]
   caps+=[L("Sen olsan<br>açar mıydın?",top=820,a=cur+.8,b=cur+6.0,size=92,koyu=1)]
   Ca=cur+6.4
-  caps+=[L("Karar hep senin.",top=380,a=Ca,b=Ca+7.2,size=84)]
+  caps+=[L("Gel, sen de bir akşam yaz.<br>Gerisi zamanla.",top=360,a=Ca,b=Ca+7.2,size=74)]
 for p in phone:p.setdefault("T",PT);p.setdefault("S",PS)
 DUR_T=round(Ca+11.6,2)
 cfg=dict(zoom=extra.get("zoom"),dur=DUR_T,lock=lock,seq=seq,taps=taps,caps=caps,phone=phone,close=Ca,dim=dim,**({"blur":extra["blur"]} if "blur" in extra else {}))

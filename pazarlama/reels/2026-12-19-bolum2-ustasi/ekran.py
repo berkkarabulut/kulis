@@ -13,6 +13,10 @@ async def shot(pg,kind,**kw):
   await pg.screenshot(path=f,type='jpeg',quality=90);MAN.append({"f":os.path.basename(f),"k":kind,**kw});return f
 async def rect(pg,sel):
   return await pg.evaluate(f"()=>{{const e=document.querySelector('{sel}');if(!e)return null;const r=e.getBoundingClientRect();return [r.x+r.width/2,r.y+r.height/2]}}")
+async def kutu(pg,sel=None,metin=None):
+  return await pg.evaluate("""([sel,m])=>{let e=null;if(sel)e=document.querySelector(sel);else{const a=[...document.querySelectorAll('body *')].filter(x=>x.offsetParent&&x.textContent.trim().startsWith(m));e=a[a.length-1];
+      for(let i=0;i<3&&e&&e.parentElement;i++){const p=e.parentElement;if(p.getBoundingClientRect().height<170)e=p;else break}}
+    if(!e)return null;const r=e.getBoundingClientRect();return [r.x,r.y,r.width,r.height]}""",[sel,metin])
 async def chat_steps(pg,steps):
   # steps: ("me",metin,ts) | ("them",metin,ts,[yazıyor kesik]) | ("seen",ts) | ("js",kod,etiket)
   for s in steps:
@@ -66,14 +70,14 @@ async def main():
       MET="Her gece aynı şarkıyı dinlemeden uyuyamıyorum. Hangisi olduğunu kimse bilmiyor."
       await pg.evaluate("""(t)=>{state.myPosts.unshift({id:"mk1",u:"me",cat:"kimse",t,ago:"3 dk",r:{bende:38,saril:21,yok:2},cm:[
         {u:"mavimerdiven",t:"söyleme tahmin edicem",ago:"şimdi"}],today:true,day:dayKey(),ts:Date.now()-3*6e4});render();showPost("mk1")}""",MET)
-      await pg.wait_for_timeout(900);await pg.evaluate(HIDE);await shot(pg,"yorum")
+      await pg.wait_for_timeout(900);await pg.evaluate(HIDE);await shot(pg,"yorum",kutu=await kutu(pg,metin=MET[:24]))
       await pg.evaluate("()=>closeSheet()");await pg.wait_for_timeout(500)
       await pg.evaluate("""([t,ts])=>{state.requests=[{u:"mavimerdiven",first:"3 tahmin hakkım olsun. bilirsem sen de bana bi şarkı önericen",from:t,ts}];render();showIstekler()}""",[MET,ts(1,49)])
       await pg.wait_for_timeout(900);await pg.evaluate(HIDE);await shot(pg,"istek_liste",tap=await rect(pg,'.istek-li'))
       await pg.evaluate("()=>istekAc(state.requests[0])");await pg.wait_for_timeout(900);await pg.evaluate(HIDE)
       await shot(pg,"istek_ac",tap=await rect(pg,'#istekKabul'))
       await pg.evaluate("()=>document.querySelector('#istekKabul').click()");await pg.wait_for_timeout(1200)
-      await pg.evaluate(f"()=>{{const c=state.chats[openIdx];c.msgs.forEach(m=>m.ts={ts(1,49)});drawChat()}}");await pg.evaluate(HIDE);await shot(pg,"sohbet")
+      await pg.evaluate(f"()=>{{const c=state.chats[openIdx];c.msgs.forEach(m=>m.ts={ts(1,49)});drawChat()}}");await pg.evaluate(HIDE);await shot(pg,"sohbet",kutu=await kutu(pg,".origin"))
       await chat_steps(pg,[("me","bilemezsin ki 😄",ts(1,50)),("them","yabancı bi şarkı",ts(1,50),1),
         ("me","yok",ts(1,51)),("them","hmm içinde yağmur geçiyo",ts(1,51),1),
         ("me","ısınıyosun",ts(1,52)),("seen",ts(1,52)),("them","tamam son hakkım. bunu bildiysem kahve senden",ts(1,53),2)])
@@ -83,7 +87,7 @@ async def main():
       await pg.wait_for_timeout(1500);await pg.evaluate("()=>document.querySelectorAll('.m-kalpler i').forEach(i=>{i.style.animation='none';i.style.opacity='.3';i.style.top=(20+Math.random()*60)+'%'})")
       await shot(pg,"eslesti",tap=await rect(pg,'#mGo1'))
       await pg.evaluate("""([t,ts])=>{document.querySelectorAll('.match-scrim').forEach(x=>x.remove());state.chats=[{u:"mavimerdiven",from:t,match:true,msgs:[],status:"open",unread:false}];openChat(0)}""",[MET,ts(3,4)])
-      await pg.wait_for_timeout(900);await pg.evaluate(HIDE);await shot(pg,"sohbet")
+      await pg.wait_for_timeout(900);await pg.evaluate(HIDE);await shot(pg,"sohbet",kutu=await kutu(pg,".origin"))
       await chat_steps(pg,[("me","sen de mi balkondasın şu an",ts(3,4)),("them","evet çay bile demledim 😅",ts(3,5),1),
         ("me","hangi şehirdesin",ts(3,5)),("them","söylemesem olur mu",ts(3,6),1),("them","sen de söyleme böyle daha güzel",ts(3,6),1),
         ("me","tamam anlaştık",ts(3,7)),("seen",ts(3,7)),("them","bi gökyüzüne baksana",ts(3,8),1),
@@ -98,7 +102,7 @@ async def main():
       await pg.wait_for_timeout(800)
       for i,(w,m,t) in enumerate(gun):
         await pg.evaluate("([w,t,ts])=>{const c=state.chats[openIdx];c.msgs.push({me:w==='me',t,ts});c.seenO=ts;drawChat()}",[w,m,t]);await pg.wait_for_timeout(120);await pg.evaluate(HIDE)
-        await shot(pg,"gece",i=i)
+        await shot(pg,"gece",i=i,kutu=await kutu(pg,".origin"))
       await chat_steps(pg,[("them","perdeyi açalım mı artık",ts(22,10),1)])
       # gerçek perde isteği kartı (sitede canlıdaki markup'ın aynısı)
       await pg.evaluate("""()=>{const c=state.chats[openIdx];const box=document.querySelector('#msgs');const d=document.createElement('div');d.innerHTML=`<div class="perde-req"><div class="pr-t">${PERDE_IC} Perde isteği</div><div><b>mavimerdiven</b> seninle perdeyi açmak istiyor</div><small>Kabul edersen birbirinizin gerçek fotoğrafını görürsünüz.</small><div class="pr-b"><button class="btn line sm" id="prNo">Şimdi değil</button><button class="btn gold sm" id="prOk">Kabul et</button></div></div>`;box.appendChild(d.firstChild);box.scrollTop=box.scrollHeight;
