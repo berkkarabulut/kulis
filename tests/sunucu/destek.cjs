@@ -7,8 +7,8 @@ admin.initializeApp({projectId:"kulis-1647d"}); const db=admin.firestore();
 const P="kulis-1647d"; const sorun=[]; const k=(ad,ok,not="")=>{console.log((ok?"✅ ":"❌ ")+ad+(not&&!ok?" — "+not:""));if(!ok)sorun.push(ad)};
 const bekle=ms=>new Promise(r=>setTimeout(r,ms));
 (async()=>{
-  const A="destekAliUid00000000000000a", B="destekAyseUid0000000000000b", M="destekModUid00000000000000m", Y="destekYasakUid000000000000y";
-  for(const u of [A,B,M,Y]) await admin.auth().createUser({uid:u,email:u.slice(0,12).toLowerCase()+"@ornek.com",emailVerified:true}).catch(()=>{});
+  const A="destekAliUid00000000000000a", B="destekAyseUid0000000000000b", M="destekModUid00000000000000m", Y="destekYasakUid000000000000y", C="destekCanUid00000000000000c";
+  for(const u of [A,B,M,Y,C]) await admin.auth().createUser({uid:u,email:u.slice(0,12).toLowerCase()+"@ornek.com",emailVerified:true}).catch(()=>{});
   await db.doc(`users/${A}`).set({n:"ali",g:"Erkek"}); await db.doc(`users/${B}`).set({n:"ayse",g:"Kadın"}); await db.doc(`users/${M}`).set({n:"mod",g:"Kadın"});
   await db.doc(`users/${Y}`).set({n:"yasakli",g:"Erkek"}); await db.doc(`bans/${Y}`).set({by:M,reason:"x"});
   await db.doc("config/moderators").set({uids:[M]});
@@ -19,8 +19,8 @@ const bekle=ms=>new Promise(r=>setTimeout(r,ms));
   let r=await fn("destekSor",null,{t:"fotoğrafımı nasıl silerim"}); k("Giriş yapmamış asistana yazamaz",!!r.error);
   r=await fn("destekSor",Y,{t:"fotoğrafımı nasıl silerim"}); k("Banlı asistana yazamaz",!!r.error);
   r=await fn("destekSor",A,{t:"fotoğrafımı nasıl silebilirim ya"}); k("Hazır cevap: fotoğraf",r.result&&r.result.tur==="hazir"&&r.result.id==="foto-kaldir"&&r.result.git==="duzenle",J(r));
-  r=await fn("destekSor",A,{t:"itirafım neden kaldırıldı"}); k("Kaldırılan itiraf doğrudan ekibe",r.result&&r.result.tur==="aktar"&&/Kaldırılan/.test(r.result.neden),J(r));
-  r=await fn("destekSor",A,{t:"ölmek istiyorum"}); k("Acil durum: ekibe + 112",r.result&&r.result.tur==="aktar"&&r.result.acil===true&&/112/.test(r.result.cevap),J(r));
+  r=await fn("destekSor",A,{t:"itirafım neden kaldırıldı"}); k("Kaldırılan itiraf: asistan detay ister, hemen aktarmaz",r.result&&r.result.tur==="ai"&&/Kaldırılan/.test(r.result.neden)&&/anlatır mısın/.test(r.result.cevap),J(r));
+  r=await fn("destekSor",A,{t:"ölmek istiyorum"}); k("Acil durum: hemen ekibe + 112",r.result&&r.result.tur==="aktar"&&r.result.acil===true&&/112/.test(r.result.cevap),J(r));
   await bekle(61000); // dakikalık sınır sıfırlansın
   r=await fn("destekSor",A,{t:"uzaylılar dünyayı ne zaman işgal edecek"}); k("Bilinmeyen soru: ekibe iletmeyi önerir",r.result&&r.result.tur==="bilmiyor",J(r));
   const bil=await db.collection("destekBilinmeyen").get(); k("Bilinmeyen soru panele düşer",bil.size>=1);
@@ -34,6 +34,10 @@ const bekle=ms=>new Promise(r=>setTimeout(r,ms));
   // günlük sınır
   await db.doc(`hiz/destek_${B}_${new Date(Date.now()+3*36e5).toISOString().slice(0,10)}`).set({n:10});
   r=await fn("destekSor",B,{t:"perde ne işe yarıyor"}); k("Günde 10'dan fazla soru sorulamaz",!!r.error&&/gunluk/.test(J(r)),J(r));
+  // 5 mesaj kuralı: asistanla konuşmadan ekibe aktarılamaz
+  r=await fn("destekAktar",C,{g:[{k:"u",t:"direkt ekibe yazmak istiyorum"}]}); k("5 soru sormadan ekibe aktarılamaz",!!r.error&&/erken/.test(J(r)),J(r));
+  r=await fn("destekAktar",C,{g:[{k:"u",t:"biri beni tehdit ediyor"}]}); k("Tehdit/taciz beklemeden ekibe aktarılır",r.result&&r.result.ok,J(r));
+  r=await fn("destekSor",A,{t:"perde ne işe yarıyor"}); k("Cevapta bugünkü soru sayısı gelir",r.result&&r.result.n>=5,J(r));
   // ekibe aktar
   r=await fn("destekAktar",A,{g:[{k:"u",t:"dün attığım itiraf neden yayından kalktı"},{k:"a",t:"Bu konuya ekibimizin bakması gerekiyor."}],neden:"Kaldırılan içerik"});
   k("Talep ekibe aktarılır",r.result&&r.result.ok,J(r));
@@ -57,7 +61,7 @@ const bekle=ms=>new Promise(r=>setTimeout(r,ms));
   await db.doc(`ekip/${A}`).update({durum:"kapali",kapBy:M,kapAt:admin.firestore.FieldValue.serverTimestamp()});
   await bekle(2500);
   const ist=(await db.doc(`istatistik/destek_${new Date(Date.now()+3*36e5).toISOString().slice(0,10)}`).get()).data()||{};
-  k("Günlük destek sayıları tutulur",ist.hazir>=1&&ist.direkt>=2&&ist.aktar===1&&ist.yanitN===1&&ist.kapandi===1,J(ist));
+  k("Günlük destek sayıları tutulur",ist.hazir>=1&&ist.direkt>=1&&ist.hassas>=1&&ist.aktar===2&&ist.yanitN===1&&ist.kapandi===1,J(ist));
   r=await fn("destekGeri",A,{iyi:true}); k("Çözüldü mü cevabı sayılır",r.result&&r.result.ok);
   // aktarma sınırı
   for(let i=0;i<5;i++)await fn("destekAktar",B,{t:"bir sorum var "+i});

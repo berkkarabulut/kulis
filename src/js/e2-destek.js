@@ -7,7 +7,8 @@
    - Talep: ekibe aktarılan yazışma (ekip/{uid}), durum kartı (Alındı > Ekip inceliyor > Yanıtlandı / Çözüldü). Mesajlar'daki Kulis Ekibi satırı da buraya açılır.
    Balon gizlenebilir: karşılama kartı ×, balonu tamamen kapatmak Ayarlar > Destek'ten (oradan da destek açılır).
    Misafir sık sorulanları görür; asistana yazmak için üye olması gerekir. */
-const DS={ekran:"ana",gecmis:[],sss:null,cevrimici:null,bekle:false,arama:"",son:0,talepMsgs:[],talepDinle:false};
+const DS_ESIK=5;// asistan en az 5 cevap verince "Sorunun çözüldü mü?" çıkar; çözülemedi diyen canlı desteğe katılır (sunucu da kontrol eder)
+const DS={sunucuN:0,ekran:"ana",gecmis:[],sss:null,cevrimici:null,bekle:false,arama:"",son:0,talepMsgs:[],talepDinle:false};
 const DS_IC={kulaklik:'<path d="M4 13v-1a8 8 0 0 1 16 0v1"/><rect x="3" y="13" width="4" height="6" rx="1.6"/><rect x="17" y="13" width="4" height="6" rx="1.6"/><path d="M19 19c0 1.7-2 2.5-5 2.5"/>',
   gonder:'<path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4 20-7z"/>',ara:'<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',zarf:'<rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 7 8 6 8-6"/>',
   ev:'<path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/>',balon:'<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.6A8 8 0 1 1 21 12z"/>',soru:'<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.3"/><path d="M12 17h.01"/>',
@@ -162,21 +163,22 @@ function dsCevapHTML(c){
 }
 // bilinen ekran adlarını kalın yaz (cevap metni sunucudan gelir, önce kaçışlanır)
 function dsKalin(t){return esc(t).replace(/(Profilim|Düzenle|Kaldır|Kaydet|Ayarlar|Görünüm|Hesap|Hesabımı sil|Hesabımı askıya al|Mesajlar|Mesaj istekleri|Keşfet|Eşleş|Akış|İtiraf et|Anonim paylaş|Perdeyi aç|Bildirimler|Gizlilik ve mesajlar|Aramalar|Kabul et|Reddet|Engelle|Şikâyet et|Başka cihazda giriş kodu|Giriş kodum var|E-posta ile giriş|Ana ekrana ekle|Cevapla|Astrolog|Kulis FM)(?=[^a-zçğıöşüA-ZÇĞİÖŞÜ]|$)/g,"<b>$1</b>")}
+const dsCevapSay=()=>Math.max(DS.sunucuN||0,DS.gecmis.filter(m=>m.k==="a"&&!m.yerel&&["hazir","ai","bilmiyor"].includes(m.tur)).length);
 function dsMesajHTML(m,i,son){
   if(m.k==="u")return `<div class="ds-m ds-ben">${esc(m.t)}</div>`;
   if(m.k==="sis")return `<div class="ds-ayrac"><span>${esc(m.t)}</span></div>`;
   const git=m.git&&DESTEK_GIT[m.git]?`<button type="button" class="ds-git" data-dsgit="${esc(m.git)}">Beni oraya götür ${dsIc("ok",16)}</button>`:"";
   let alt="";
   if(son&&!m.cevaplandi){
-    if(m.tur==="hazir"||m.tur==="ai")alt=`<div class="ds-soru"><small>Sorunun çözüldü mü?</small><div><button type="button" class="ds-hap yesil" data-dsiyi="1">Evet, teşekkürler</button><button type="button" class="ds-hap" data-dsiyi="0">Hayır, ekiple konuşayım</button></div></div>`;
-    else if(m.tur==="bilmiyor"&&!m.konuDisi)alt=`<div class="ds-soru"><div><button type="button" class="ds-hap dolu" data-dsaktar="1">Ekibe ilet</button><button type="button" class="ds-hap" data-dsiyi="x">Gerek yok</button></div></div>`;
+    if(m.ekibeIzin)alt=`<div class="ds-soru"><div><button type="button" class="ds-hap dolu" data-dsaktar="1">Canlı desteğe bağlan</button></div></div>`;
+    else if(["hazir","ai","bilmiyor"].includes(m.tur)&&!m.yerel&&dsCevapSay()>=DS_ESIK)alt=`<div class="ds-soru"><small>Sorunun çözüldü mü?</small><div><button type="button" class="ds-hap yesil" data-dsiyi="1">Evet, çözüldü</button><button type="button" class="ds-hap" data-dsiyi="0">Hayır, çözülemedi</button></div></div>`;
   }
   return `<div class="ds-asistan"><img src="icons/logo.svg" alt="" width="28" height="28"><div class="ds-a-ic"><small><b>Kulis Asistanı</b> · otomatik yanıt</small>
     <div class="ds-m ds-o">${dsCevapHTML(m.t)}${git}</div>${alt}</div></div>`;
 }
 function dsSohbetHTML(){
   const l=DS.gecmis;const sonA=l.map(x=>x.k).lastIndexOf("a");
-  const ilk=`<div class="ds-asistan"><img src="icons/logo.svg" alt="" width="28" height="28"><div class="ds-a-ic"><small><b>Kulis Asistanı</b> · otomatik yanıt</small><div class="ds-m ds-o"><p>Selam! Sitede bir şeyi nasıl yapacağını bulamadıysan yaz, hemen anlatayım. Çözemezsem seni ekibe aktarırım.</p></div></div></div>`;
+  const ilk=`<div class="ds-asistan"><img src="icons/logo.svg" alt="" width="28" height="28"><div class="ds-a-ic"><small><b>Kulis Asistanı</b> · otomatik yanıt</small><div class="ds-m ds-o"><p>Selam! Sorununu yaz, hemen yardımcı olayım. Birkaç mesajda çözemezsek seni canlı desteğe bağlarım.</p></div></div></div>`;
   const hizli=l.length?"":`<div class="ds-hizli">${(DS.sss||DESTEK_VITRIN).filter(x=>x.vitrin!==false).slice(0,4).map(x=>`<button type="button" class="ds-hap mavi" data-dsss="${esc(x.id)}">${esc(x.s)}</button>`).join("")}</div>`;
   return `${dsSohbetUst()}<div class="ds-akis" id="dsAkis">${ilk}${hizli}${l.map((m,i)=>dsMesajHTML(m,i,i===sonA&&i>=l.length-2)).join("")}${DS.bekle?`<div class="ds-asistan"><img src="icons/logo.svg" alt="" width="28" height="28"><div class="ds-yaziyor"><i></i><i></i><i></i></div></div>`:""}</div>
     ${dsYazHTML("Mesajını yaz…","dsSor")}`;
@@ -187,7 +189,7 @@ const dsYazHTML=(ph,id)=>`<div class="ds-yaz"><div class="ds-yaz-k"><textarea id
 /* ---------- talep (ekiple yazışma) ---------- */
 function dsTalepKart(){
   const e=R.ekip||{},d=e.durum||(e.staffUnread?"bekl":e.lastStaff?"cevap":"bekl");
-  if(d==="kapali")return `<div class="ds-talep kapali"><b>${dsIc("tik",17)} Talebin çözüldü</b><small>Başka bir sorun olursa aşağıdan yazman yeterli, talep yeniden açılır.</small></div>`;
+  if(d==="kapali")return `<div class="ds-talep kapali"><b>${dsIc("tik",17)} Talebin çözüldü</b><small>Başka bir sorun olursa önce asistana yaz, çözülmezse seni yine canlı desteğe bağlar.</small></div>`;
   const a=(ad,hal)=>`<div class="ds-adim2 ${hal}"><i>${hal==="ok"?dsIc("tik",13):""}</i>${ad}</div>`;
   return `<div class="ds-talep"><div class="ds-talep-ust"><b>${d==="cevap"?"Talebin yanıtlandı":"Talebin alındı"}</b><span class="ds-etiket ${d==="cevap"?"yesil":""}">${d==="cevap"?"Yanıtlandı":"İnceleniyor"}</span></div>
     ${a("Alındı","ok")}${a("Ekip inceliyor",d==="cevap"?"ok":"simdi")}${a("Yanıtlandı",d==="cevap"?"ok":"")}
@@ -203,7 +205,8 @@ function dsTalepMesajlar(){
 }
 function dsTalepHTML(){
   if(dsMisafir()||!R.ekip)return `${dsSohbetUst()}<div class="ds-akis"><p class="ds-bos">Henüz ekiple bir yazışman yok. Bir sorun olursa <button type="button" class="ds-link" data-dsek="sohbet">bize mesaj gönder</button>.</p></div>${dsSekmeler()}`;
-  return `${dsSohbetUst()}<div class="ds-akis" id="dsAkis">${dsTalepKart()}<div id="dsTalepL">${dsTalepMesajlar()}</div><div class="ds-eposta-not">Acelen varsa: <a href="mailto:info@kulistr.com">info@kulistr.com</a></div></div>${dsYazHTML("Ekibe yaz…","dsEkip")}`;
+  const kapali=(R.ekip.durum||"")==="kapali";
+  return `${dsSohbetUst()}<div class="ds-akis" id="dsAkis">${dsTalepKart()}<div id="dsTalepL">${dsTalepMesajlar()}</div><div class="ds-eposta-not">Acelen varsa: <a href="mailto:info@kulistr.com">info@kulistr.com</a></div></div>${kapali?`<div class="ds-yaz"><button type="button" class="ds-git ds-yeni-soru" data-dsek="sohbet">Yeni bir sorun mu var? Asistana sor ${dsIc("ok",16)}</button></div>`:dsYazHTML("Ekibe yaz…","dsEkip")}`;
 }
 function dsTalepBasla(){
   if(!REMOTE||!R.uid||DS.talepDinle)return;DS.talepDinle=true;
@@ -241,7 +244,7 @@ function dsMisafirUyari(){dsKapat();setTimeout(()=>{if(typeof misafirDuvar==="fu
 function dsAraSor(){const v=(DS.arama||"").trim();if(v.length<2)return;if(dsMisafir()){dsMisafirUyari();return}DS.arama="";DS.ekran="sohbet";dsCiz();dsSor(v)}
 function dsSSSAc(id){
   const x=(DS.sss||[]).find(y=>y.id===id)||DESTEK_VITRIN.find(y=>y.id===id);if(!x)return;
-  DS.gecmis.push({k:"u",t:x.s},{k:"a",t:x.c,git:x.git||null,tur:"hazir",id:x.id});dsKaydet();
+  DS.gecmis.push({k:"u",t:x.s},{k:"a",t:x.c,git:x.git||null,tur:"hazir",id:x.id,yerel:true});dsKaydet();
   DS.ekran="sohbet";DS.arama="";dsCiz();try{track("destek_sss",{id})}catch(e){}
 }
 function dsSonAsistan(){for(let i=DS.gecmis.length-1;i>=0;i--)if(DS.gecmis[i].k==="a")return DS.gecmis[i];return null}
@@ -252,20 +255,20 @@ function dsSor(v){
   DS.gecmis.push({k:"u",t:v});DS.bekle=true;dsKaydet();dsCiz();
   const g=DS.gecmis.slice(-7,-1).filter(m=>m.k==="u"||m.k==="a").map(m=>({k:m.k,t:String(m.t).slice(0,400)}));
   KDB.destekSor(v,g).then(r=>{
-    DS.bekle=false;r=r||{};
+    DS.bekle=false;r=r||{};if(r.n)DS.sunucuN=Math.max(DS.sunucuN||0,r.n);
     if(r.tur==="aktar"){DS.gecmis.push({k:"a",t:r.cevap,tur:"aktar"});dsKaydet();dsCiz();dsAktar(r.neden||"Ekibe yönlendirildi");return}
     DS.gecmis.push({k:"a",t:r.cevap||"Şu an cevap veremiyorum.",git:r.git||null,tur:r.tur||"bilmiyor",konuDisi:!!r.konuDisi,id:r.id||null});dsKaydet();dsCiz();
   }).catch(e=>{
     DS.bekle=false;const c=String((e&&(e.message||e.code))||"");
-    const t=/gunluk/.test(c)?"Bugünlük asistana soru hakkın doldu. İstersen sorunu ekibimize iletebilirim.":/dakika/.test(c)?"Biraz hızlı gittin, birkaç saniye sonra tekrar yazar mısın?":/ban/.test(c)?"Hesabın kısıtlı olduğu için şu an yazamıyorsun. info@kulistr.com adresinden bize ulaşabilirsin.":"Şu an cevap veremiyorum. İstersen sorunu ekibimize ileteyim.";
-    DS.gecmis.push({k:"a",t,tur:/dakika|ban/.test(c)?"bilgi":"bilmiyor"});dsKaydet();dsCiz();
+    const t=/gunluk/.test(c)?"Bugünlük asistana soru hakkın doldu. Sorunun çözülmediyse seni canlı desteğe bağlayabilirim.":/dakika/.test(c)?"Biraz hızlı gittin, birkaç saniye sonra tekrar yazar mısın?":/ban/.test(c)?"Hesabın kısıtlı olduğu için şu an yazamıyorsun. info@kulistr.com adresinden bize ulaşabilirsin.":"Şu an cevap veremiyorum. İstersen sorunu ekibimize ileteyim.";
+    DS.gecmis.push({k:"a",t,tur:/dakika|ban/.test(c)?"bilgi":"bilmiyor",yerel:true,ekibeIzin:/gunluk/.test(c)});dsKaydet();dsCiz();
   });
 }
 function dsGeri(v){
   const sa=dsSonAsistan();if(sa)sa.cevaplandi=true;
-  if(v==="1"){KDB.destekGeri&&KDB.destekGeri(true);DS.gecmis.push({k:"a",t:"Ne güzel! Başka bir sorun olursa buradayım.",tur:"bilgi"});dsKaydet();dsCiz();return}
-  if(v==="x"){DS.gecmis.push({k:"a",t:"Tamam. Başka bir şey sormak istersen buradayım.",tur:"bilgi"});dsKaydet();dsCiz();return}
-  KDB.destekGeri&&KDB.destekGeri(false);dsAktar("Asistanın cevabı yetmedi");
+  if(v==="1"){KDB.destekGeri&&KDB.destekGeri(true);DS.gecmis.push({k:"a",t:"Ne güzel! Başka bir sorun olursa buradayım.",tur:"bilgi",yerel:true});dsKaydet();dsCiz();return}
+  if(v==="x"){DS.gecmis.push({k:"a",t:"Tamam. Başka bir şey sormak istersen buradayım.",tur:"bilgi",yerel:true});dsKaydet();dsCiz();return}
+  KDB.destekGeri&&KDB.destekGeri(false);dsAktar("Asistanla çözülemedi");
 }
 function dsAktar(neden){
   if(dsMisafir()){dsMisafirUyari();return}
@@ -279,7 +282,7 @@ function dsAktar(neden){
     if(!R.ekip)R.ekip={durum:"bekl",staffUnread:true,last:g.filter(m=>m.k==="u").pop().t};
     DS.ekran="talep";dsCiz();toast("Talebin ekibe iletildi");try{track("destek_aktar")}catch(e){}
   }).catch(e=>{DS.bekle=false;const c=String((e&&(e.message||e.code))||"");
-    DS.gecmis.push({k:"a",t:/aktar/.test(c)?"Bugün ekibe çok fazla talep gönderdin. Acil bir durumsa info@kulistr.com adresine yazabilirsin.":"Talebin şu an iletilemedi. Biraz sonra tekrar dene ya da info@kulistr.com adresine yaz.",tur:"bilgi"});dsKaydet();dsCiz()});
+    DS.gecmis.push({k:"a",t:/erken/.test(c)?"Önce birkaç mesajla sorununu bana anlat, çözemezsem seni canlı desteğe bağlayacağım.":/aktar/.test(c)?"Bugün ekibe çok fazla talep gönderdin. Acil bir durumsa info@kulistr.com adresine yazabilirsin.":"Talebin şu an iletilemedi. Biraz sonra tekrar dene ya da info@kulistr.com adresine yaz.",tur:"bilgi",yerel:true});dsKaydet();dsCiz()});
 }
 function dsEkipYaz(v){
   const mc=typeof modCheck==="function"?modCheck(v,"mesaj"):null;if(mc){toast(mc);return}

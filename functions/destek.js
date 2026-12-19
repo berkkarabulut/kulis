@@ -12,7 +12,7 @@ module.exports = (d) => {
   const ex = {};
 
   const GIT = new Set(["duzenle", "gorunum", "ayarlar", "mesajlar", "kesfet", "itiraf", "profil", "astrolog", "anaekran"]);
-  const GUNLUK_SORU = 10, DAKIKA_SORU = 3, GUNLUK_AKTAR = 5;
+  const GUNLUK_SORU = 10, DAKIKA_SORU = 3, GUNLUK_AKTAR = 5, AKTAR_ESIK = 5; // ekibe aktarma için önce asistanla en az 5 soru-cevap
   const VARSAYILAN = { modeller: ["gemini-3.1-flash-lite", "gemini-3.5-flash-lite"], gunlukAI: 900, ai: true };
   const ttl = (gun) => FTS.fromMillis(Date.now() + gun * 864e5);
 
@@ -116,12 +116,13 @@ ${bilgi}`;
   }
   async function hizKontrol(uid) {
     const g = db.doc(`hiz/destek_${uid}_${gunId()}`), dk = db.doc(`hiz/destekDk_${uid}_${new Date().toISOString().slice(0, 16)}`);
-    await db.runTransaction(async tx => {
+    return db.runTransaction(async tx => {
       const [a, b] = await Promise.all([tx.get(g), tx.get(dk)]);
       if ((a.exists ? a.data().n : 0) >= GUNLUK_SORU) throw new HttpsError("resource-exhausted", "gunluk");
       if ((b.exists ? b.data().n : 0) >= DAKIKA_SORU) throw new HttpsError("resource-exhausted", "dakika");
       tx.set(g, { n: FV.increment(1), sil: ttl(2) }, { merge: true });
       tx.set(dk, { n: FV.increment(1), sil: ttl(1) }, { merge: true });
+      return (a.exists ? a.data().n : 0) + 1;
     });
   }
   async function aiKotaAl(limit) {
@@ -133,7 +134,7 @@ ${bilgi}`;
     }).catch(() => false);
   }
   const gecmisAl = (g) => (Array.isArray(g) ? g : []).slice(-6).map(x => ({ k: x && x.k === "a" ? "a" : "u", t: gizle(temizMetin(x && x.t, 400)) })).filter(x => x.t);
-  const direktMi = (t) => { const q = kucuk(t), qs = sade(t); const e = EKIBE_DIREKT.find(x => x.re.test(q) || x.re.test(qs)); return e ? e.neden : null; };
+  const direktMi = (t) => { const q = kucuk(t), qs = sade(t); return EKIBE_DIREKT.find(x => x.re.test(q) || x.re.test(qs)) || null; };
 
   // ---- üye: asistana soru ----
   ex.destekSor = onCallK("destekSor", { enforceAppCheck: false, maxInstances: 10, timeoutSeconds: 30 }, async (req) => {
@@ -142,14 +143,17 @@ ${bilgi}`;
     const soru = temizMetin(req.data && req.data.t, 300).replace(/\s+/g, " ");
     if (soru.length < 2) throw new HttpsError("invalid-argument", "kisa");
     if (await db.doc(`bans/${uid}`).get().then(banAktif)) throw new HttpsError("permission-denied", "ban");
-    await hizKontrol(uid);
-    // 1) hassas konu: doğrudan ekibe
-    const neden = direktMi(soru);
-    if (neden) {
+    const n = await hizKontrol(uid);
+    // 1) acil konu (acil durum, taciz/şikâyet): beklemeden ekibe. Diğer hassas konular asistana gider, asistan detay toplar.
+    const hassas = direktMi(soru);
+    if (hassas && hassas.acil) {
+      const neden = hassas.neden;
       await Promise.all([say({ direkt: 1 }), kayit(uid, soru, "", "direkt", { neden })]);
-      return { tur: "aktar", neden, acil: neden === "Acil durum",
+      return { tur: "aktar", neden, acil: neden === "Acil durum", n,
         cevap: neden === "Acil durum" ? "Yalnız değilsin. Seni hemen bir ekip üyesine aktarıyorum. Kendini güvende hissetmiyorsan lütfen hemen 112'yi ara." : "Bu konuya ekibimizin bakması gerekiyor. Seni hemen bir ekip üyesine aktarıyorum." };
     }
+    const DETAY = "Bu konuya ekibimizin bakması gerekiyor. Ne olduğunu biraz daha anlatır mısın? Ne zaman oldu, ekranda ne yazıyordu? Ekibe aktardığımda baştan sormalarına gerek kalmasın.";
+    if (hassas) { await Promise.all([say({ hassas: 1 }), kayit(uid, soru, DETAY, "hassas", { neden: hassas.neden })]); return { tur: "ai", cevap: DETAY, neden: hassas.neden, n }; }
     const liste = [...BILGI, ...(await ekBilgi())];
     const ay = await ayar();
     // 2) güçlü hazır eşleşme
@@ -158,7 +162,7 @@ ${bilgi}`;
     const aiVar = !!key && ay.ai !== false;
     if (e && e.p >= (aiVar ? 4 : 2.5) && e.fark >= 1) {
       await Promise.all([say({ hazir: 1 }), kayit(uid, soru, e.b.c, "hazir", { id: e.b.id })]);
-      return { tur: "hazir", id: e.b.id, cevap: e.b.c, git: e.b.git || null };
+      return { tur: "hazir", id: e.b.id, cevap: e.b.c, git: e.b.git || null, n };
     }
     // 3) yapay zekâ
     if (aiVar && await aiKotaAl(Number(ay.gunlukAI) || VARSAYILAN.gunlukAI)) {
@@ -166,17 +170,17 @@ ${bilgi}`;
       for (const m of (Array.isArray(ay.modeller) && ay.modeller.length ? ay.modeller : VARSAYILAN.modeller)) {
         try {
           const r = await gemini(String(m), key, sistem, gecmis, gizle(soru));
-          if (r && r.ekibe) { await Promise.all([say({ ai: 1, aiEkibe: 1 }), kayit(uid, soru, r.cevap, "ai-ekibe", { m })]); await bilinmeyenYaz(soru);
-            return { tur: "aktar", neden: "Asistan ekibe yönlendirdi", cevap: "Bu konuya ekibimizin bakması gerekiyor. Seni hemen bir ekip üyesine aktarıyorum." }; }
+          if (r && r.ekibe) { await Promise.all([say({ ai: 1, aiEkibe: 1 }), kayit(uid, soru, DETAY, "ai-ekibe", { m })]); await bilinmeyenYaz(soru);
+            return { tur: "ai", cevap: DETAY, neden: "Asistan ekibe yönlendirdi", n }; }
           if (!r || r.bilmiyorum) { await Promise.all([say({ ai: 1, bilmiyor: 1 }), kayit(uid, soru, r && r.cevap, "ai-bilmiyor", { m })]); await bilinmeyenYaz(soru);
             const konuDisi = r && /yardımcı olamıyorum/i.test(String(r.cevap || ""));
-            return { tur: "bilmiyor", konuDisi, cevap: konuDisi ? "Bu konuda yardımcı olamıyorum, Kulis'le ilgili bir şey sorabilirsin." : "Bunu tam bilemedim. İstersen sorunu ekibimize ileteyim, en kısa sürede cevap versinler." }; }
+            return { tur: "bilmiyor", konuDisi, n, cevap: konuDisi ? "Bu konuda yardımcı olamıyorum, Kulis'le ilgili bir şey sorabilirsin." : "Bunu tam bilemedim. Biraz farklı anlatır mısın? Hangi ekranda ne yapmaya çalışıyorsun?" }; }
           const c = await cevapSuz(r.cevap);
           if (!c) break;
           const kay = liste.find(b => b.id === String(r.kaynak || ""));
           const git = GIT.has(String(r.git || "")) ? String(r.git) : (kay && kay.git) || null;
           await Promise.all([say({ ai: 1 }), kayit(uid, soru, c, "ai", { m, kaynak: kay ? kay.id : null })]);
-          return { tur: "ai", cevap: c, git };
+          return { tur: "ai", cevap: c, git, n };
         } catch (err) {
           logger.warn("destek-gemini", { m, durum: err.durum, err: String(err.message || err).slice(0, 200) });
           continue; // sıradaki modeli dene (kota dolduysa 429, model yoksa 404)
@@ -185,9 +189,9 @@ ${bilgi}`;
       await say({ aiHata: 1 });
     }
     // 4) yapay zekâ yok ya da cevap veremedi: zayıf eşleşme varsa onu, yoksa ekibe aktarmayı öner
-    if (e && e.p >= 2 && e.fark >= 0.7) { await Promise.all([say({ hazir: 1 }), kayit(uid, soru, e.b.c, "hazir-zayif", { id: e.b.id })]); return { tur: "hazir", id: e.b.id, cevap: e.b.c, git: e.b.git || null }; }
+    if (e && e.p >= 2 && e.fark >= 0.7) { await Promise.all([say({ hazir: 1 }), kayit(uid, soru, e.b.c, "hazir-zayif", { id: e.b.id })]); return { tur: "hazir", id: e.b.id, cevap: e.b.c, git: e.b.git || null, n }; }
     await Promise.all([say({ bilmiyor: 1 }), kayit(uid, soru, "", "bilmiyor")]); await bilinmeyenYaz(soru);
-    return { tur: "bilmiyor", cevap: "Bunu tam bilemedim. İstersen sorunu ekibimize ileteyim, en kısa sürede cevap versinler." };
+    return { tur: "bilmiyor", n, cevap: "Bunu tam bilemedim. Biraz farklı anlatır mısın? Hangi ekranda ne yapmaya çalışıyorsun?" };
   });
 
   // ---- destek penceresi: sık sorulanlar listesi (misafir de görür; asistanla aynı bilgi) ----
@@ -212,6 +216,10 @@ ${bilgi}`;
     const sonSoru = [...gecmis].reverse().find(x => x.k === "u");
     const ilk = temizMetin((req.data && req.data.t) || (sonSoru && sonSoru.t), 1000);
     if (ilk.length < 2) throw new HttpsError("invalid-argument", "bos");
+    // önce asistan: bugün en az AKTAR_ESIK soru sorulmuş olmalı (acil konular hariç). Sayacı sunucu tutar, cihaz atlatamaz.
+    const hz = await db.doc(`hiz/destek_${uid}_${gunId()}`).get().catch(() => null), soruSay = hz && hz.exists ? hz.data().n || 0 : 0;
+    const acil = gecmis.some(x => x.k === "u" && (direktMi(x.t) || {}).acil) || (direktMi(ilk) || {}).acil;
+    if (soruSay < AKTAR_ESIK && !acil) throw new HttpsError("failed-precondition", "erken");
     const neden = temizMetin(req.data && req.data.neden, 60) || "Asistan çözemedi";
     const kaynak = req.data && req.data.kaynak === "dogrudan" ? "dogrudan" : "asistan";
     const g = db.doc(`hiz/destekAktar_${uid}_${gunId()}`), th = db.doc(`ekip/${uid}`), m = db.collection(`ekip/${uid}/m`).doc();

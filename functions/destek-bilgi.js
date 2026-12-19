@@ -104,13 +104,14 @@ const BILGI = [
     k: ["tepki veremiyorum", "begenemiyorum", "mesaj atamiyorum", "yorum yapamiyorum", "yazamiyorum", "kilitli"] },
 ];
 
-// Bu konular asistana hiç sorulmadan ekibe gider (asistan yanlış ya da eksik bilgi vermesin)
+// Hassas konular. acil: true olanlar (acil durum, taciz/şikâyet) asistanla 5 mesaj beklemeden HEMEN ekibe gider.
+// Diğerleri (ban, kaldırılan içerik, ödeme) asistana gider; asistan detayı toplar, 5 cevaptan sonra ekibe aktarılabilir.
 const EKIBE_DIREKT = [
   { neden: "Ban ya da hesap kısıtlaması", re: /\bban(land[ıi]m|land[ıi]|lad[ıi]n[ıi]z|lam[ıi][sş]s[ıi]n[ıi]z|l[ıi]y[ıi]m|liyim)?\b|yasakland|hesab[ıi]m kapat[ıi]ld|hesab[ıi]m[ıi] kapatt|as[ıi]ya al[ıi]nd|askiya alind/ },
   { neden: "Kaldırılan içerik", re: /(kald[ıi]r[ıi]ld|silindi|silinmi[sş]|yay[ıi]ndan kalkt|yay[ıi]ndan kald[ıi]r|neden sildiniz|niye sildiniz|niye kald[ıi]rd|neden kald[ıi]rd)/ },
-  { neden: "Şikâyet", re: /(sikayet|şikayet|şikâyet|taciz|tehdit|santaj|şantaj|dolandir|dolandır|sahte hesap|reşit|resit|cocuk|çocuk)/ },
+  { neden: "Şikâyet", acil: true, re: /(sikayet|şikayet|şikâyet|taciz|tehdit|santaj|şantaj|dolandir|dolandır|sahte hesap|reşit|resit|cocuk|çocuk)/ },
   { neden: "Ödeme", re: /(odeme|ödeme|iade|kartimdan|kartımdan|para cek|para çek|ucret alindi|ücret alındı|fatura|abonelik iptal)/ },
-  { neden: "Acil durum", re: /(intihar|kendime zarar|olmek istiyorum|ölmek istiyorum|yasamak istemiyorum|yaşamak istemiyorum)/ },
+  { neden: "Acil durum", acil: true, re: /(intihar|kendime zarar|olmek istiyorum|ölmek istiyorum|yasamak istemiyorum|yaşamak istemiyorum)/ },
 ];
 
 module.exports = { BILGI, EKIBE_DIREKT };
