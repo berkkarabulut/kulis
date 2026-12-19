@@ -6,8 +6,10 @@ let ISTEK_ACIK=null;// açık isteğin kimliği (cid ya da demo için kullanıc�
 const ISTEK_IC='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 13.5V18a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4.5"/><path d="M4 13.5 6.6 6.3A2 2 0 0 1 8.5 5h7a2 2 0 0 1 1.9 1.3l2.6 7.2"/><path d="M4 13.5h4.2l1.3 2.2h5l1.3-2.2H20"/></svg>';
 const istekAnahtar=r=>r.cid||("demo:"+r.u);
 function istekZaman(ts){if(!ts)return "";const g=gunYazi(ts);return g==="Bugün"?SAAT_FMT(ts):g}
+// gösterilebilen istekler: sayaç da liste de bunu kullanır, sayı ile açılan liste hep aynı olsun
+function istekListesi(){return (state.requests||[]).filter(r=>r&&U[r.u])}
 function istekSatiriHTML(){
-  const n=state.requests.length,ilk=state.requests.filter(r=>U[r.u]).slice(0,3);
+  const l=istekListesi(),n=l.length,ilk=l.slice(0,3);
   return `<button class="row istek-row${n?" var":""}" id="istekRow" aria-label="Mesaj istekleri${n?`, ${n} bekleyen`:""}">
     <span class="istek-ic">${n?`<span class="istek-avs">${ilk.map(r=>av(r.u,28,true)).join("")}</span>`:ISTEK_IC}</span>
     <span class="t"><b>Mesaj istekleri</b><div>${n?`${n} kişi sana yazmak istiyor`:"Bekleyen istek yok"}</div></span>
@@ -16,7 +18,7 @@ function istekSatiriHTML(){
 function showIstekler(kim){
   if(kim){const r=state.requests.find(x=>x.u===kim);if(r){istekAc(r);return}}
   ISTEK_ACIK=null;if(REMOTE&&window.KDB&&KDB.stopMsgs)KDB.stopMsgs();
-  const l=state.requests.filter(r=>U[r.u]).sort((a,b)=>(b.ts||0)-(a.ts||0));
+  const l=istekListesi().sort((a,b)=>(b.ts||0)-(a.ts||0));
   openSheet(`<h2>Mesaj istekleri</h2><p class="muted istek-bilgi">İstekleri okuman karşı tarafa görünmez. Kabul edersen sohbet açılır ve yazışmaya başlarsınız.</p>
     ${l.length?`<div class="istek-liste">${l.map(r=>{const u=U[r.u]||{n:"kullanıcı",s:"koc"};return `<button class="row istek-li" data-istek="${esc(istekAnahtar(r))}">${av(r.u,46)}<span class="t"><b>${esc(u.n)}${pb(r.u)} <span class="muted istek-burc">${Z[u.s]?Z[u.s].n:""}</span></b><div>${esc(r.first||"Mesaj")}</div></span><span class="meta"><small class="muted">${istekZaman(r.ts)}</small><span class="dot"></span></span></button>`}).join("")}</div>`
       :`<div class="istek-bos">${ISTEK_IC}<b>Şu an bekleyen istek yok</b><span class="muted">Biri sana yazmak istediğinde burada görürsün.</span></div>`}`);
@@ -57,7 +59,7 @@ function istekKarar(r,ok,red,kabul){
     if(ok){state.chats.unshift({u:r.u,from:r.from,msgs:[{me:false,t:r.first}],status:"open",unread:false});state.tab="mesajlar";render();openChat(0)}
     else{render();toast("İstek silindi")}
     return}
-  if(!ok){KDB.declineChat(r.cid).then(()=>{bitir();toast("İstek silindi");state.requests.length?showIstekler():closeSheet()}).catch(hata);return}
+  if(!ok){KDB.declineChat(r.cid).then(()=>{bitir();toast("İstek silindi");istekListesi().length?showIstekler():closeSheet()}).catch(hata);return}
   KDB.acceptChat(r.cid).then(()=>{
     try{KDB.notify(r.u,"dm","mesaj isteğini kabul etti",{chat:R.uid})}catch(e){}
     bitir();closeSheet();state.tab="mesajlar";render();

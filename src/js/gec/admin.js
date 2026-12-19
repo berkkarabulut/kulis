@@ -75,10 +75,12 @@ function openAdminRemote(){
   const online=all.filter(u=>now-u.seen<ONLINE_MS),activeToday=all.filter(u=>u.seen>=today),newToday=all.filter(u=>u.created>=today),newWeek=all.filter(u=>now-u.created<7*864e5);
   const reps=(R.reports||[]).map(r=>Object.assign({},r,{status:r.status||"bekliyor"})),openReps=reps.filter(r=>r.status==="bekliyor");
   const errs=R.errors||[];
-  const sayi={uye:all.length,sikayet:openReps.length,mod:((R.mods||[]).length+(R.moderators||[]).length)||null,destek:(R.ekipList||[]).filter(x=>x.staffUnread).length||null,dogru:(R.dgBek||[]).length||null,hata:errs.length||null};
-  const rozetIst=(R.ekipList||[]).filter(x=>x.staffUnread&&/rozet/i.test(x.last||""));
+  // sayaçlar ve listeler aynı kaynaktan: sekmedeki sayı ile açılan listedeki satır sayısı hep aynı olsun
+  const cdBekL=(R.ekipList||[]).filter(x=>cdDurum(x)==="bekl");
+  const sayi={uye:all.length,sikayet:openReps.length,mod:((R.mods||[]).length+(R.moderators||[]).length)||null,destek:cdBekL.length||null,dogru:(R.dgBek||[]).length||null,hata:errs.length||null};
+  const rozetIst=cdBekL.filter(x=>/rozet/i.test(x.last||""));
   sayi.astro=astroBekleyen().length||null;
-  sayi.gelen=(openReps.length+(sayi.destek||0)+(sayi.astro||0)+(R.admin?(sayi.dogru||0):0))||null;
+  sayi.gelen=admBekleyenler(openReps).length||null;
   const modIzin=["ana","gelen","sikayet","destek","astro"];// moderatör: Ana sayfa + Gelenler (şikâyet, Kulis Ekibi yazışmaları)
   const sahip=R.owner===true;// harcama, ayarlar, yetkiler gibi bölümler sadece site sahibinde
   const gruplar=ADM_GRUP.map(g=>Object.assign({},g,{alt:g.alt.filter(([k])=>(R.admin||modIzin.includes(k))&&(sahip||!ADM_SAHIP.has(k)))})).filter(g=>g.alt.length);
@@ -1100,8 +1102,8 @@ function anaHTML(c){
   // reklamdan üye: hesap kayıtlarından (huniHesap), dün aynı saate kadarla kıyas
   const hY=huniSimdi(),anaE=()=>ADM.tab==="ana",hB=R.admin?huniAl(d0,hY,anaE):null,hD=R.admin?huniAl(d0-864e5,hY-864e5,anaE):null;
   const rUye=d=>d&&d.uye?Object.values(d.uye.kaynak||{}).reduce((a,x)=>a+x,0):null;
-  const sik=c.openReps.length,msj=(R.ekipList||[]).filter(x=>x.staffUnread&&!/rozet/i.test(x.last||"")).length,roz=R.admin?((R.dgBek||[]).length+c.rozetIst.length):0;
-  const bek=[[sik,"şikâyet","sikayet"],[msj,"mesaj","destek"],[astroBekleyen().length,"astrolog sorusu","astro"],[roz,"rozet",(R.dgBek||[]).length?"dogru":"destek"]].filter(x=>x[0]);
+  const sik=c.openReps.length,msj=(R.ekipList||[]).filter(x=>cdDurum(x)==="bekl"&&!/rozet/i.test(x.last||"")).length,roz=R.admin?((R.dgBek||[]).length+c.rozetIst.length):0;
+  const bek=[[sik,"şikâyet","sikayet"],[msj,"destek talebi","destek"],[astroBekleyen().length,"astrolog sorusu","astro"],[roz,"rozet",(R.dgBek||[]).length?"dogru":"destek"]].filter(x=>x[0]);
   const kart=(ad,deger,f)=>`<div class="ym-k"><small>${ad}</small><b>${deger}</b>${f||""}</div>`;
   const gun7=[];for(let i=6;i>=0;i--){const b=d0-i*864e5;gun7.push({t:b,u:c.all.filter(u=>u.created>=b&&u.created<b+864e5).length})}
   const en=Math.max(1,...gun7.map(g=>g.u));
@@ -1113,7 +1115,7 @@ function anaHTML(c){
   const hiz=[["duyuru","Duyuru gönder",'<path d="M3 10v4h3l6 4V6L6 10z"/><path d="M16 9a4 4 0 0 1 0 6"/>'],["hikaye","Hikâye ekle",'<circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>'],["fm","Kulis FM",'<path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3" y="14" width="4.5" height="6.5" rx="1.6"/><rect x="16.5" y="14" width="4.5" height="6.5" rx="1.6"/>'],["uye","Üye bul",'<circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/>']];
   return `<p class="ym-ara" style="margin:-2px 2px 12px">${new Date().toLocaleDateString("tr-TR",{timeZone:TRZ,weekday:"long",day:"numeric",month:"long"})}</p>
     ${R.admin?`<div class="ym-hiz">${hiz.map(([t,n,ic])=>`<button data-admgit="${t}">${admSvg(ic)}<b>${n}</b></button>`).join("")}</div>`:""}
-    <div class="ym-bek ${bek.length?"":"temiz"}"><b>${bek.length?"Seni bekleyenler":"Her şey yolunda ✓"}</b>${bek.length?`<div>${bek.map(([n,ad,t])=>`<button data-admgit="${t}">${n} ${ad}</button>`).join("")}</div>`:`<small>Bekleyen şikâyet ya da mesaj yok.</small>`}</div>
+    <div class="ym-bek ${bek.length?"":"temiz"}"><b>${bek.length?"Seni bekleyenler":"Her şey yolunda ✓"}</b>${bek.length?`<div>${bek.map(([n,ad,t])=>`<button data-admgit="${t}">${n} ${ad}</button>`).join("")}</div>`:`<small>Bekleyen şikâyet, destek talebi, astrolog sorusu ya da rozet isteği yok.</small>`}</div>
     ${hataBugun?`<button class="ym-uyari" data-admgit="hata">⚠ Bugün ${hataBugun} yeni hata kaydı var</button>`:""}
     ${R.uid==="yKz7mewPvJYXTVJqbdIlcrvaqTT2"&&admUsers().length>=1000?`<div class="ym-bek ym-nox"><b>🎉 1000 üye olduk</b><small>nox, 1000 üye olunca sana şahsi bir itirafta bulunacağını söylemişti. Sözünü hatırlat. Hatırlamadıysan: ithafed</small></div>`:""}
     ${R.admin?`<div class="ym-kpi ym-ana6">
@@ -1130,19 +1132,25 @@ function anaHTML(c){
     <button class="ym-fm ${fm?"acik":""}" data-admgit="fm"><i></i><span>${fm?`<b>Kulis FM yayında</b> · ${esc(fm.ad)}`:"<b>Kulis FM kapalı</b>"}</span>${fm?`<p class="fm-dinleyen fm-adm-dy" id="fmAdmDinleyen"><i></i><span>…</span></p>`:""}</button>
     <button class="adm-geri ym-detay" data-admgit="rk_buyume">Bütün rakamlar ›</button>`:""}`;
 }
-function gelenHTML(c){
-  if(R.admin&&!R.dgBek&&!R.dgYuk&&window.KDB&&KDB.dogrulamaBekleyen){R.dgYuk=true;KDB.dogrulamaBekleyen().then(l=>{R.dgBek=l;R.dgYuk=false;if($("#adm.open")&&ADM.tab==="gelen")openAdminRemote()}).catch(()=>{R.dgYuk=false;R.dgBek=[]})}
+// Gelen kutusunda bekleyen her iş: "Hepsi" listesi ve bütün sayaçlar buradan beslenir
+function admBekleyenler(openReps){
   const acil=r=>/taciz|tehdit|çocuk|cocuk|reşit|resit|şiddet|siddet|intihar|cinsel/i.test(r.reason||"");
   const isler=[];
-  c.openReps.forEach(r=>{const m=r.preview&&String(r.preview).match(/^([^:]*): ([^|]*) \| ([\s\S]*)$/);
+  (openReps||[]).forEach(r=>{const m=r.preview&&String(r.preview).match(/^([^:]*): ([^|]*) \| ([\s\S]*)$/);
     isler.push({o:acil(r)?0:1,ts:r.ts||0,tur:acil(r)?"ACİL":"ŞİKÂYET",cls:acil(r)?"kir":"tur",b:esc((m?m[1]+" · ":"")+(r.reason||"Şikâyet")),s:`${m?esc(m[2])+" · ":""}${relTime(r.ts)}`,git:"sikayet"})});
-  (R.ekipList||[]).filter(x=>x.staffUnread).forEach(x=>{const roz=/rozet/i.test(x.last||"");if(roz&&!R.admin)return;
-    isler.push({o:roz?3:2,ts:tms0(x.lastAt)||0,tur:roz?"ROZET":"MESAJ",cls:roz?"yes":"mav",b:esc(admName(x.id)),s:`“${esc(String(x.last||"").slice(0,60))}”`,git:"dm:"+x.id})});
-  if(R.admin)(R.dgBek||[]).forEach(d=>isler.push({o:3,ts:tms0(d.ts||d.at)||0,tur:"ROZET",cls:"yes",b:esc(admName(d.uid||d.id)),s:"Doğrulama fotoğrafı yükledi",git:"dogru"}));
-  isler.sort((a,b)=>a.o-b.o||(a.o<2?a.ts-b.ts:b.ts-a.ts));// şikâyette en eski üstte, mesajda en yeni
+  (R.ekipList||[]).filter(x=>cdDurum(x)==="bekl").forEach(x=>{const roz=R.admin&&/rozet/i.test(x.last||"");// moderatör rozet onaylayamaz ama talep Canlı destek'te durur, burada da destek olarak görünür
+    isler.push({o:roz?4:2,ts:tms0(x.lastAt)||0,tur:roz?"ROZET":"DESTEK",cls:roz?"yes":"mav",b:esc(admName(x.id)),s:`“${esc(String(x.last||"").slice(0,60))}”`,git:"dm:"+x.id})});
+  astroBekleyen().forEach(x=>isler.push({o:3,ts:x.son||x.ts||0,tur:"ASTROLOG",cls:"mor",b:esc(x.n||admName(x.uid)||"Üye"),s:`${x.ek?"Ek soru · ":""}“${esc(String((x.ek&&x.ek.t)||x.metin||"").slice(0,60))}” · ${asErken(x)?asKalanYaz(x)+" sonra açılır":relTime(x.son||x.ts)}`,git:"astro"}));
+  if(R.admin)(R.dgBek||[]).forEach(d=>isler.push({o:4,ts:tms0(d.ts||d.at)||0,tur:"ROZET",cls:"yes",b:esc(admName(d.uid||d.id)),s:"Doğrulama fotoğrafı yükledi",git:"dogru"}));
+  isler.sort((a,b)=>a.o-b.o||(a.o===2||a.o===4?b.ts-a.ts:a.ts-b.ts));// şikâyette ve astrologda en eski üstte, mesajda en yeni
+  return isler;
+}
+function gelenHTML(c){
+  if(R.admin&&!R.dgBek&&!R.dgYuk&&window.KDB&&KDB.dogrulamaBekleyen){R.dgYuk=true;KDB.dogrulamaBekleyen().then(l=>{R.dgBek=l;R.dgYuk=false;if($("#adm.open")&&ADM.tab==="gelen")openAdminRemote()}).catch(()=>{R.dgYuk=false;R.dgBek=[]})}
+  const isler=admBekleyenler(c.openReps);
   return `<p class="hint ym-ac">Bekleyen her şey burada, en acil olan en üstte. Dokununca ilgili yere gider.</p>
     ${isler.length?isler.map(x=>`<button class="ym-is" data-admgit="${x.git}"><span class="ym-et ${x.cls}">${x.tur}</span><span class="ym-it"><b>${x.b}</b><small>${x.s}</small></span><span class="ym-ok">›</span></button>`).join("")
-      :`<div class="ym-bek temiz"><b>Her şey yolunda ✓</b><small>Bekleyen şikâyet, mesaj ya da rozet isteği yok.</small></div>`}`;
+      :`<div class="ym-bek temiz"><b>Her şey yolunda ✓</b><small>Bekleyen şikâyet, destek talebi, astrolog sorusu ya da rozet isteği yok.</small></div>`}`;
 }
 const tms0=v=>!v?0:typeof v==="number"?v:v.toMillis?v.toMillis():v.seconds?v.seconds*1e3:0;
 function dahaHTML(sahip){
