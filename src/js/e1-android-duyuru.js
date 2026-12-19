@@ -110,6 +110,8 @@ try{if(playWebAndroid()){
   const yaz=()=>{
     const a=document.getElementById("pfAna");
     if(a&&!a.dataset.play){a.dataset.play=1;const b=a.querySelector("b"),s=a.querySelector("small");if(b)b.textContent="Kulis'i Google Play'den indir";if(s)s.textContent="Aynı hesapla gir, bildirimler anında gelir"}
+    const i=document.getElementById("inst");
+    if(i&&!i.dataset.play){i.dataset.play=1;const b=i.querySelector("b"),s=i.querySelector("small"),g=document.getElementById("instGo");if(b)b.textContent="Kulis Google Play'de";if(s)s.textContent="Uygulamayı indir, aynı hesapla gir.";if(g)g.textContent="İndir"}
     const h=document.getElementById("hsAna");
     if(h&&!h.dataset.play){h.dataset.play=1;const b=h.querySelector("b"),s=h.querySelector("small");if(b)b.textContent="Uygulamayı indir";if(s)s.textContent="Kulis Google Play'de, aynı hesapla gir"}
   };
