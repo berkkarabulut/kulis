@@ -306,9 +306,13 @@ select.dg-in{background-image:linear-gradient(45deg,transparent 50%,currentColor
   :root.as-yz-tam,:root.as-yz-tam body{overflow:hidden}
 }
 @media (min-width:1000px){
-  #adm .as-yz.tam{left:50%;top:50%;bottom:auto;transform:translate(-50%,-50%);width:min(780px,calc(100vw - 48px));height:min(760px,calc(100vh - 64px));padding:18px 20px;
-    border:1px solid var(--cizgi);border-radius:22px;box-shadow:0 0 0 100vmax rgba(0,0,0,.55),0 30px 80px rgba(0,0,0,.5)}
-  #adm .as-yz.tam .as-yz-soru p{-webkit-line-clamp:4;font-size:14.5px}
-  #adm .as-yz.tam #asCvp{font-size:15.5px;line-height:1.55;padding:14px 16px}
-  #adm .as-yz.tam .as-gon{font-size:15.5px}
+  /* bilgisayarda yazarken ikiye bölünmüş ekran: solda soru, harita, yapay zekâ metni; sağda ekran boyu yazma alanı */
+  #adm.as-yaziyor .as-sol{display:none}
+  #adm.as-yaziyor .as-det{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);column-gap:18px;row-gap:10px;align-items:start}
+  #adm.as-yaziyor .as-det>*{grid-column:1;min-width:0}
+  #adm.as-yaziyor .as-bas{display:none}
+  #adm.as-yaziyor .as-det>.as-yz.tam{grid-column:2;grid-row:1 / span 30;position:sticky;top:12px;z-index:4;transform:none;left:auto;width:auto;
+    height:var(--as-masa-h,min(calc(100vh - 220px),760px));max-height:800px;min-height:320px;margin:0;padding:16px 18px;border:1px solid var(--cizgi);border-radius:20px;box-shadow:0 16px 40px rgba(0,0,0,.3)}
+  #adm.as-yaziyor .as-yz.tam .as-yz-soru{display:none}
+  #adm.as-yaziyor .as-yz.tam #asCvp{font-size:15.5px;line-height:1.55;padding:14px 16px}
 }

@@ -1268,7 +1268,11 @@ const asMasa=()=>innerWidth>=1000;
 // Artık telefonda açık yazma alanı tam ekran açılır; boyu klavye açıkken görünen alana (visualViewport) göre ayarlanır, böylece yazı ve Gönder hep klavyenin üstünde kalır.
 function asYzTam(){
   const yz=document.querySelector("#adm .as-yz"),tam=!!(yz&&yz.classList.contains("acik"));// telefonda tam ekran, bilgisayarda ortada büyük pencere
-  document.documentElement.classList.toggle("as-yz-tam",tam);
+  document.documentElement.classList.toggle("as-yz-tam",tam&&!asMasa());
+  {const adm=document.querySelector("#adm");if(adm)adm.classList.toggle("as-yaziyor",tam&&asMasa())}// bilgisayarda: liste gizlenir, solda soru/harita, sağda yazma alanı
+  if(tam&&asMasa()){requestAnimationFrame(()=>{const r=yz.getBoundingClientRect(),nav=document.querySelector("#adm .adm-alt"),nh=nav&&getComputedStyle(nav).display!=="none"?nav.getBoundingClientRect().height:0;
+    yz.style.setProperty("--as-masa-h",Math.max(320,Math.round(innerHeight-Math.max(r.top,12)-nh-18))+"px")});
+    if(!ADM.asMasaDinle){ADM.asMasaDinle=true;addEventListener("resize",()=>requestAnimationFrame(asYzTam))}}
   if(!yz)return;yz.classList.toggle("tam",tam);
   const ta=yz.querySelector("#asCvp");if(ta){const kilit=!yz.classList.contains("acik");ta.readOnly=kilit;ta.toggleAttribute("inputmode",false);if(kilit)ta.setAttribute("inputmode","none")}
   // telefonda Yapıştır yazının üstüne binmesin: tam ekranda başlık satırına (× yanına) taşınır, küçülünce yerine döner

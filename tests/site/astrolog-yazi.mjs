@@ -45,12 +45,23 @@ for (const tema of ["dark", "light"]) for (const erkenMi of [true, false]) for (
   let d = await kontrol();
   const masa = !klavyeli;
   if (masa) {
-    const m = await page.evaluate(() => { const b = document.querySelector("#asYz").getBoundingClientRect(); return { tam: document.querySelector("#asYz").classList.contains("tam"), l: b.left, t: b.top, r: innerWidth - b.right, alt: innerHeight - b.bottom, w: b.width } });
-    if (!m.tam || !d.yazi || !d.gonder || !d.baslik || d.cak.length || Math.abs(m.l - m.r) > 2 || m.t < 0 || m.alt < 0 || m.w < 600) sorun.push(`${etiket}: bilgisayarda pencere ${JSON.stringify({ ...m, ...d })}`);
+    const olc = () => page.evaluate(() => { const r = e => e && e.getBoundingClientRect(), yz = r(document.querySelector("#asYz")), sk = r(document.querySelector(".as-sek-ic")), g = r(document.querySelector(".as-gon")), nav = r(document.querySelector("#adm .adm-alt"));
+      return { bolunmus: document.querySelector("#adm").classList.contains("as-yaziyor"), liste: getComputedStyle(document.querySelector(".as-sol") || document.body).display, solda: sk && sk.right <= yz.left + 1, gonder: g.bottom <= (nav ? nav.top : innerHeight) + 1 && g.top >= 0, ekran: yz.bottom <= innerHeight };
+    });
+    let m = await olc();
+    if (!m.bolunmus || m.liste !== "none" || !m.solda || !m.gonder || !m.ekran || !d.yazi || d.cak.length) sorun.push(`${etiket}: bilgisayarda bölünmüş ekran ${JSON.stringify({ ...m, ...d })}`);
     await page.screenshot({ path: `${CIKTI}/${etiket}-2acik.png` });
-    await page.keyboard.press("Escape"); await page.waitForTimeout(300);
-    if (await page.evaluate(() => document.querySelector("#asYz").classList.contains("acik"))) sorun.push(`${etiket}: Esc ile kapanmadı`);
-    if (!(await page.evaluate(() => document.querySelector("#adm.open") || document.querySelector("#adm")))) sorun.push(`${etiket}: Esc paneli kapattı`);
+    // yazarken Harita sekmesine geç: yazma alanı açık kalmalı, taslak durmalı
+    await page.fill("#asCvp", "Merhaba, harita sekmesine bakarken yazıyorum"); await page.dispatchEvent("#asCvp", "input");
+    await page.click('[data-assek="harita"]'); await page.waitForTimeout(400);
+    m = await olc(); const v = await page.inputValue("#asCvp");
+    if (!m.bolunmus || !m.gonder || !v.includes("harita sekmesine")) sorun.push(`${etiket}: Harita'ya geçince ${JSON.stringify({ ...m, v })}`);
+    await page.screenshot({ path: `${CIKTI}/${etiket}-3harita.png` });
+    await page.click('[data-assek="soru"]'); await page.waitForTimeout(300);
+    await page.focus("#asCvp"); await page.keyboard.press("Escape"); await page.waitForTimeout(300);
+    const k = await page.evaluate(() => ({ acik: document.querySelector("#asYz").classList.contains("acik"), bol: document.querySelector("#adm").classList.contains("as-yaziyor"), liste: getComputedStyle(document.querySelector(".as-sol")).display }));
+    if (k.acik || k.bol || k.liste === "none") sorun.push(`${etiket}: Esc ile kapanınca ${JSON.stringify(k)}`);
+    await page.screenshot({ path: `${CIKTI}/${etiket}-4kucuk.png` });
   }
   else {
     if (!d.tam || !d.yazi || !d.gonder || !d.baslik || d.soru === false) sorun.push(`${etiket}: açılınca ${JSON.stringify(d)}`);
