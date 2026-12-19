@@ -14,3 +14,6 @@
 .nf-t{flex:1;min-width:0;font-size:14px;line-height:1.38;color:rgba(var(--kagit-rgb),.9)}
 .nf-t b{color:var(--kagit)}
 .nf-t small{display:block;color:var(--soluk);font-size:12px;margin-top:2px}
+/* bildirim görselleri (19 Aralık 2026): her sistem bildiriminin kendi görseli */
+.nf-sys.nf-sys-g{background:none;width:42px;height:42px;box-shadow:0 2px 8px rgba(0,0,0,.18)}
+.nf-sys.nf-sys-g svg.nf-gor{width:42px;height:42px;display:block}
