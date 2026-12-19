@@ -64,7 +64,12 @@ function inQuiet(st) {
 async function sendPush(uid, data, ttlSec) {
   const toks = await db.collection(`users/${uid}/push`).get();
   if (toks.empty) return;
-  const tokens = toks.docs.map(d => d.id);
+  // Kişi Android uygulamasını kurduysa aynı telefondaki Android tarayıcı (web) kaydına ayrıca gönderilmez: aynı bildirim iki kez gelmesin.
+  // Bilgisayar ve iPhone tarayıcı kayıtları etkilenmez. (19 Aralık 2026)
+  const uaOf = d => String(d.get("ua") || "");
+  const uygVar = toks.docs.some(d => uaOf(d).startsWith("kulis-app"));
+  const tokens = toks.docs.filter(d => !(uygVar && /Android/i.test(uaOf(d)) && !uaOf(d).startsWith("kulis-app"))).map(d => d.id);
+  if (!tokens.length) return;
   const res = await admin.messaging().sendEachForMulticast({
     tokens, data,
     webpush: { headers: { Urgency: "high", TTL: String(ttlSec || 86400) } },
@@ -1219,7 +1224,7 @@ exports.sikayetSonucu = onDocumentUpdated("reports/{rid}", async (event) => {
 // Misafirin huni adımları: üyelik penceresini gördü (duvar), kayıt ekranını açtı (kayitAc). Sadece bu iki sayı artırılabilir.
 exports.misafirOlay = onCallK("misafirOlay", { enforceAppCheck: false, maxInstances: 5 }, async (req) => {
   const o = req.data && req.data.olay;
-  if (["duvar", "kayitAc", "ilkTepki", "ilkItiraf", "ilkBegeni", "ilkBitti", "webview", "tarayiciAc", "tgGeldi", "uyumSayfa", "uyumKatil", "cevapSayfa", "gTik", "gOk", "gHata", "kodIste", "kodGitti", "kodHata", "kodAg", "kodGirdi", "playEkran", "playBant", "playTik", "playWeb", "uygKurulum", "uygActi"].includes(o)
+  if (["duvar", "kayitAc", "ilkTepki", "ilkItiraf", "ilkBegeni", "ilkBitti", "webview", "tarayiciAc", "tgGeldi", "uyumSayfa", "uyumKatil", "cevapSayfa", "gTik", "gOk", "gHata", "kodIste", "kodGitti", "kodHata", "kodAg", "kodGirdi", "playEkran", "playBant", "playTik", "playWeb", "playTanit", "uygKurulum", "uygActi"].includes(o)
     || (typeof o === "string" && o.startsWith("k_") && KAYNAK_RE.test(o.slice(2)))) await Promise.all([say(o), sayTekil(o, req.data.cid)]);
   return { ok: true };
 });
@@ -2193,6 +2198,7 @@ exports.duyuruGonder = onCallK("duyuruGonder", { enforceAppCheck: false, timeout
   const mailAt = async (uid, havuz) => { try { return await mailDogrudan(uid, metin, konu, havuz, dRef.id); } catch (e) { logger.warn("mail-hata", { hata: String(e.message || e).slice(0, 200) }); return "hata"; } };
   if (hedef === "deneme") {
     delete kayit.did;
+    if (d.play === true) kayit.go = { play: 1 };   // "Android web'dekiler" duyurusunu yönetici önce kendine dener
     if (bildirim) await db.collection(`users/${me}/notifs`).add(kayit);
     const mail = mailIste ? await mailAt(me) : null;
     return { gitti: 1, mail };
@@ -2208,6 +2214,26 @@ exports.duyuruGonder = onCallK("duyuruGonder", { enforceAppCheck: false, timeout
     await dRef.set({ metin, kanal, ...(mailIste ? { konu, mail: mail || "yok" } : {}), by: me, kisi: 1, hedef: uid, hedefN: u.data().n || "", ts: FV.serverTimestamp() });
     logger.info("duyuru-kisi", { kanal, telefon: tel, mail });
     return { gitti: 1, telefon: bildirim && tel, mail };
+  }
+  // "android": Android telefondan TARAYICIYLA bildirime kayıtlı olup Android uygulamasını henüz kurmamış üyeler.
+  // Bildirime dokununca sitede "Google Play'den indir" penceresi açılır (go.play). Sadece bildirim kanalı. (19 Aralık 2026)
+  if (hedef === "android") {
+    if (!bildirim) throw new HttpsError("invalid-argument", "kanal");
+    const us = await db.collection("users").select().get();
+    const kayit2 = { ...kayit, go: { play: 1 } };
+    let b = db.batch(), n = 0, top = 0;
+    for (const u of us.docs) {
+      const p = await db.collection(`users/${u.id}/push`).get();
+      const ua = p.docs.map(d => String(d.get("ua") || ""));
+      if (!ua.some(x => /Android/i.test(x) && !x.startsWith("kulis-app")) || ua.some(x => x.startsWith("kulis-app"))) continue;
+      if (await banli(u.id)) continue;
+      b.set(db.collection(`users/${u.id}/notifs`).doc(), kayit2); n++; top++;
+      if (n >= 400) { await b.commit(); b = db.batch(); n = 0; }
+    }
+    if (n) await b.commit();
+    await dRef.set({ metin, kanal, by: me, kisi: top, hedef: "android", hedefN: `Android web'dekiler (${top})`, ts: FV.serverTimestamp() });
+    logger.info("duyuru-android", { kisi: top });
+    return { gitti: top };
   }
   if (hedef !== "herkes") throw new HttpsError("invalid-argument", "hedef");
   const us = await db.collection("users").select().get();

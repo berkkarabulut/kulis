@@ -439,7 +439,7 @@ function istHTML(all,errs){
       ["E-postaya kod istedi",top("kodIste"),"Kod gönder'e bastı",5],["Kod maili gitti",top("kodGitti"),"Sunucu maili gönderdi",9],["Kodu girdi",top("kodGirdi"),"Doğru kodu yazdı (kayıt ya da tekrar giriş)",10],
       ["Üye oldu",H.yeni.length,`Bu dönemde açılan hesap · ${H.google} Google, ${H.eposta} e-posta`,5],["İtiraf yazdı",H.itiraf.length,"Yeni üyelerden (anonimler hariç)",12],
       ["Android: Play tam ekranını gördü",top("playEkran"),"Reklamdan/Instagram'dan gelen Android'li (19 Aralık'tan beri)",0],["Android: Play bandını gördü",top("playBant"),"Google'dan ya da doğrudan gelen Android'li",0],
-      ["Play'e gitti",top("playTik"),"Google Play'den indir'e bastı (tam ekran + bant)",14],["Web'den devam etti",top("playWeb"),"Tam ekranda Web'den devam et'e bastı",14],
+      ["Play'e gitti",top("playTik"),"Google Play'den indir'e bastı (tam ekran + bant)",14],["Web'den devam etti",top("playWeb"),"Tam ekranda Web'den devam et'e bastı",14],["Android üye: Play penceresini gördü",top("playTanit"),"Android'den web'e giren üyeye bir kez çıkan tanıtım penceresi",0],
       ["Android uygulaması: yeni kurulum",top("uygKurulum"),"Uygulamayı bu telefonda ilk kez açtı (19 Aralık akşamından beri)",0],["Android uygulamasını açan",top("uygActi"),"Uygulamayı kullanan tekil telefon (web hariç)",0]];
     const enCok=Math.max(1,...adim.map(a=>a[1]));
     ic=`<div class="hn">${adim.map((a,i)=>`<div class="hn-s"><div class="hn-t"><b>${a[0]}</b><small>${a[2]}</small></div><div class="hn-bar"><i style="width:${Math.max(2,a[1]*100/enCok)}%"></i></div><div class="hn-n"><b>${a[1]}</b>${i?`<small>${yuz(a[1],adim[a[3]][1])} “${esc(adim[a[3]][0])}” içinden</small>`:""}</div></div>`).join("")}
@@ -597,15 +597,16 @@ const MAIL_SONUC={gitti:"Mail de gitti.",kapali:"Mail gitmedi: bu kişi e-posta 
 function duyuruHTML(){
   setTimeout(duyuruBagla,0);
   
-  const kime=ADM.kime||"kisi",kanal=ADM.kanal||"bildirim",mailVar=kanal!=="bildirim",bildVar=kanal!=="mail",max=bildVar?180:600;
+  const kime=ADM.kime||"kisi",kanal=kime==="android"?"bildirim":(ADM.kanal||"bildirim"),mailVar=kanal!=="bildirim",bildVar=kanal!=="mail",max=bildVar?180:600;
   const seg=(ad,sec,l)=>`<div class="seg3 duy-seg" role="radiogroup" aria-label="${ad}">${l.map(([k,n])=>`<button role="radio" data-${ad==="Kime"?"kime":"kanal"}="${k}" aria-checked="${sec===k}" class="${sec===k?"on":""}">${n}</button>`).join("")}</div>`;
   return `<div class="duy-form">
-    <label class="duy-l">Kime</label>${seg("Kime",kime,[["deneme","Kendime dene"],["kisi","Bir kişiye"],...(R.admin?[["herkes","Herkese"]]:[])])}
+    <label class="duy-l">Kime</label>${seg("Kime",kime,[["deneme","Kendime dene"],["kisi","Bir kişiye"],...(R.admin?[["herkes","Herkese"],["android","Android web"]]:[])])}
     <div id="duyKisiAlan" ${kime==="kisi"?"":"hidden"}><div id="duySecili"></div>
       <input id="duyAra" class="city-search" type="search" placeholder="Takma adla ara" autocomplete="off" style="width:100%;padding:11px 12px;margin-top:8px">
       <div id="duyListe" class="duy-liste"></div></div>
-    <label class="duy-l">Nasıl gitsin?</label>${seg("Kanal",kanal,[["bildirim","Bildirim"],["mail","Mail"],["ikisi","İkisi de"]])}
-    <p class="hint duy-acik">${kanal==="bildirim"?"Uygulamadaki bildirimlere düşer, bildirime izin verenlerin telefonuna da gider."+(kime==="herkes"&&R.bdDurum?` Şu an ${Object.values(R.bdDurum).filter(x=>x&&x.acik).length} üyenin telefon bildirimi açık.`:""):kanal==="mail"?"Sadece mail gider. Doğrulanmış e-postası olan ve mailleri kapatmamış üyelere.":"Hem bildirim hem mail gider."}${kime==="herkes"&&mailVar?" Herkese mail tek seferde en fazla 100 kişiye gider (Brevo ücretsiz sınırı günde 300).":""}</p>
+    ${kime==="android"?`<p class="hint duy-acik">Android telefondan tarayıcıyla bildirime kayıtlı olup Kulis uygulamasını henüz kurmamış üyelere gider. Bildirime dokunan kişide "Google Play'den indir" penceresi açılır. iPhone, bilgisayar ve uygulamayı kuranlar almaz. Sadece bildirim olarak gider.</p>
+    <label class="duy-play"><input type="checkbox" id="duyPlayDene"> Önce kendime dene (bildirime dokununca indirme penceresi açılsın)</label>`:`<label class="duy-l">Nasıl gitsin?</label>${seg("Kanal",kanal,[["bildirim","Bildirim"],["mail","Mail"],["ikisi","İkisi de"]])}`}
+    <p class="hint duy-acik" ${kime==="android"?"hidden":""}>${kanal==="bildirim"?"Uygulamadaki bildirimlere düşer, bildirime izin verenlerin telefonuna da gider."+(kime==="herkes"&&R.bdDurum?` Şu an ${Object.values(R.bdDurum).filter(x=>x&&x.acik).length} üyenin telefon bildirimi açık.`:""):kanal==="mail"?"Sadece mail gider. Doğrulanmış e-postası olan ve mailleri kapatmamış üyelere.":"Hem bildirim hem mail gider."}${kime==="herkes"&&mailVar?" Herkese mail tek seferde en fazla 100 kişiye gider (Brevo ücretsiz sınırı günde 300).":""}</p>
     ${mailVar?`<label class="duy-l" for="duyKonu">Mail konusu</label><input id="duyKonu" class="city-search" maxlength="80" placeholder="Örnek: Kulis'e yeni özellik geldi" value="${esc(ADM.duyKonu||"")}" style="width:100%;padding:11px 12px">`:""}
     <label class="duy-l" for="duyMetin">Metin</label>
     <textarea id="duyMetin" class="city-search" rows="${bildVar?3:6}" maxlength="${max}" placeholder="Örnek: Bu akşamın sorusu geldi: En son ne zaman ağladın? Gel cevapla 👀" style="width:100%;resize:vertical;padding:12px;font:inherit">${esc((ADM.duyMetin||"").slice(0,max))}</textarea>
@@ -624,9 +625,11 @@ function duyuruBagla(){
   const t=$("#duyMetin");if(!t||t.dataset.bagli)return;t.dataset.bagli=1;
   if(!R.mailP&&!R.mailPY&&R.admin){R.mailPY=true;KDB.mailPanel().then(d=>{R.mailP=d;R.mailPY=false;duyuruOniz()}).catch(()=>{R.mailPY=false})}
   const sayac=()=>{$("#duySay").textContent=t.value.length+"/"+t.maxLength};
-  const kime=ADM.kime||"kisi",kanal=ADM.kanal||"bildirim";
+  const kime=ADM.kime||"kisi",kanal=kime==="android"?"bildirim":(ADM.kanal||"bildirim");
+  const pd=()=>kime==="android"&&$("#duyPlayDene")&&$("#duyPlayDene").checked;
   const dugme=()=>{const b=$("#duyGo");if(!b)return;const s=admUsers().find(u=>u.uid===ADM.duyUid);
-    const n=admUsers().length;b.textContent=kime==="deneme"?"Bana gönder":kime==="kisi"?(s?`${s.n} kişisine gönder`:"Önce kişiyi seç"):`Herkese gönder (${n} üye)`;b.disabled=kime==="kisi"&&!s};
+    const n=admUsers().length;b.textContent=kime==="android"?(pd()?"Bana dene":"Android web'dekilere gönder"):kime==="deneme"?"Bana gönder":kime==="kisi"?(s?`${s.n} kişisine gönder`:"Önce kişiyi seç"):`Herkese gönder (${n} üye)`;b.disabled=kime==="kisi"&&!s};
+  if($("#duyPlayDene"))$("#duyPlayDene").onchange=dugme;
   t.oninput=()=>{ADM.duyMetin=t.value;sayac();duyuruOniz()};sayac();duyuruOniz();
   const kn=$("#duyKonu");if(kn)kn.oninput=()=>{ADM.duyKonu=kn.value;duyuruOniz()};
   document.querySelectorAll("[data-kime]").forEach(b=>b.onclick=()=>{ADM.kime=b.dataset.kime;openAdminRemote()});
@@ -639,12 +642,15 @@ function duyuruBagla(){
     const nasil={bildirim:"bildirim olarak",mail:"mail olarak",ikisi:"hem bildirim hem mail olarak"}[kanal];
     if(kime==="herkes"){if(!R.admin){toast("Herkese duyuruyu yöneticiler gönderebilir");return}
       const n=admUsers().length;if(!(await admYazOnay(`${n} kişiye gidecek`,`Bu metin bütün üyelere ${nasil} gidecek, geri alınamaz:\n\n“${m}”\n\nEmin olmak için aşağıya GÖNDER yaz.`,"GÖNDER",`${n} kişiye gönder`)))return}
+    if(kime==="android"&&pd()){btn.disabled=true;try{await KDB.duyuru(m,"deneme",null,"bildirim","",true);toast("Sana gönderildi. Bildirime dokununca indirme penceresi açılır (Android tarayıcıda).")}catch(e){toast("Gönderilemedi: "+(e.code||e.message))}finally{btn.disabled=false;dugme()}return}
+    if(kime==="android"&&!(await admYazOnay("Android web'dekilere gidecek",`Bu bildirim, Android telefondan tarayıcıyla bildirime kayıtlı olup uygulamayı kurmamış üyelere gidecek, geri alınamaz:\n\n“${m}”\n\nEmin olmak için aşağıya GÖNDER yaz.`,"GÖNDER","Gönder")))return;
     if(kime==="kisi"&&!confirm(`Bu metin sadece ${kisi.n} adlı üyeye ${nasil} gidecek:\n\n"${m}"\n\nGönderilsin mi?`))return;
     btn.disabled=true;btn.textContent="Gönderiliyor…";
     try{const r=await KDB.duyuru(m,kime,kisi&&kisi.uid,kanal,konu);const mt=r&&r.mail?" "+(MAIL_SONUC[r.mail]||""):"";
       let msg;
       if(kime==="deneme")msg=(kanal==="mail"?"Mail sana gönderildi.":"Sana gönderildi, bildirimlerine bak.")+(kanal==="ikisi"?mt:kanal==="mail"&&r.mail!=="gitti"?" "+(MAIL_SONUC[r.mail]||""):"");
       else if(kime==="kisi")msg=(kanal==="mail"?`${kisi.n}: `+(MAIL_SONUC[r.mail]||"").replace("Mail de gitti.","mail gitti."):(r.telefon?`${kisi.n} kişisine gönderildi, telefonuna da gitti.`:`${kisi.n} kişisine gönderildi. Telefonu bildirime kayıtlı değil, uygulamayı açınca görecek.`)+(kanal==="ikisi"?mt:""));
+      else if(kime==="android")msg=`${r.gitti} kişiye gitti (Android web'de olup uygulamayı kurmamış üyeler).`;
       else msg=(kanal!=="mail"?`${r.gitti} kişiye bildirim gitti.`:"")+(r.mailGitti!=null?` ${r.mailGitti} kişiye mail gitti.${r.mailDoldu?" Mail sınırına gelindi, kalanlara gitmedi.":""}`:"");
       toast(msg.trim());
       if(kime!=="deneme"){ADM.duyMetin="";ADM.duyKonu="";R.duyG=null;R.mailP=null;openAdminRemote()}}

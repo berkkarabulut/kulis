@@ -1,0 +1,12 @@
+/* ============ ANDROID UYGULAMASI DUYURUSU (19 Aralık 2026) ============ */
+.ad-p .ad-ik{width:76px;height:76px;border-radius:20px;box-shadow:0 10px 26px rgba(0,0,0,.4);margin-bottom:4px}
+.ad-p .ad-etk{font-size:11.5px;font-weight:700;letter-spacing:.22em;text-transform:uppercase;color:var(--nar,#FF8A65)}
+.ad-p h2{font-family:"Crimson Text",Georgia,serif;font-style:italic;font-weight:600;font-size:28px;line-height:1.1}
+.ad-p .bs-l{text-align:left}
+.ad-p .ad-indir{display:flex;justify-content:center;align-items:center;text-decoration:none}
+.ad-p .ad-kutu{width:100%;max-width:330px;text-align:left;display:flex;flex-direction:column;gap:2px;padding:11px 14px;border-radius:14px;font-size:14px;line-height:1.4;
+  background:color-mix(in srgb,var(--nar,#FF8A65) 9%,transparent);border:1px solid color-mix(in srgb,var(--nar,#FF8A65) 32%,transparent)}
+.ad-p .ad-kutu span{color:var(--soluk,#aab)}
+/* Yönetim > İletişim: 4 seçenekli "Kime" satırı dar ekranda sığsın */
+.duy-form .duy-seg:has(> :nth-child(4)){grid-template-columns:repeat(2,1fr)}
+.duy-form .duy-play{display:flex;gap:8px;align-items:center;font-size:13.5px;margin:10px 2px 0;color:var(--soluk,#aab)}
