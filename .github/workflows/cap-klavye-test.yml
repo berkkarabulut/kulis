@@ -1,0 +1,46 @@
+name: Capacitor klavye testi (emülatör)
+# Son "cap-deneme" APK'sini Android 15 emülatörüne kurar; bir yazı kutusuna dokunup
+# klavye açılınca sitenin (WebView) klavyenin üstüne küçüldüğünü kontrol eder.
+on:
+  workflow_dispatch:
+  workflow_run:
+    workflows: ["Capacitor Android (deneme APK)"]
+    types: [completed]
+jobs:
+  test:
+    if: ${{ github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21 }
+      - name: KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - name: APK'yi indir ve deneme anahtarıyla imzala
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          gh release download cap-deneme -p kulis-imzasiz.apk -p apksigner.jar -p zipalign -p surum.txt -D /tmp/apk
+          echo "Sürüm: 2.0.$(cat /tmp/apk/surum.txt)"
+          chmod +x /tmp/apk/zipalign
+          keytool -genkeypair -keystore /tmp/apk/d.jks -storepass android -keypass android -alias d -dname CN=test -keyalg RSA -validity 365 >/dev/null 2>&1
+          /tmp/apk/zipalign -f 4 /tmp/apk/kulis-imzasiz.apk /tmp/apk/hizali.apk
+          java -jar /tmp/apk/apksigner.jar sign --ks /tmp/apk/d.jks --ks-pass pass:android --out /tmp/apk/kulis.apk /tmp/apk/hizali.apk
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          disable-animations: true
+          script: |
+            adb install -r /tmp/apk/kulis.apk
+            adb shell am start -n com.kulistr.app/.MainActivity
+            sleep 30
+            python3 tests/android/klavye.py /tmp/klavye
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: klavye-ekran
+          path: /tmp/klavye
