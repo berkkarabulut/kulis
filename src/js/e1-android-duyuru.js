@@ -117,3 +117,15 @@ try{if(playWebAndroid()){
   };
   new MutationObserver(yaz).observe(document.documentElement,{childList:true,subtree:true});
 }}catch(e){}
+// 7) iPhone (web): "iPhone uygulaması yolda" — ana ekrana ekle yerlerinde ve kurucu görevinde (19 Aralık 2026)
+const playIphone=()=>{try{return /iPhone|iPad|iPod/i.test(navigator.userAgent||"")&&!playUygulamada()}catch(e){return false}};
+try{if(playIphone()){
+  if(typeof GOREV_LISTE!=="undefined"){const g=GOREV_LISTE.find(x=>x.k==="anaEkran");if(g)g.d="iPhone uygulamamız yolda. O zamana kadar Kulis'i ana ekrana ekle, sonra bir kez oradan aç.";}
+  if(typeof GIP!=="undefined"){const g=GIP.find(x=>x.k==="anaekran");if(g)g.d="iPhone uygulamamız yolda. O zamana kadar ana ekrana ekle, tek dokunuşla açılsın."}
+  const yazI=()=>{
+    const a=document.getElementById("pfAna");if(a&&!a.dataset.ios){a.dataset.ios=1;const s=a.querySelector("small");if(s)s.textContent="iPhone uygulaması yolda, o zamana kadar tek dokunuşla buradan aç"}
+    const h=document.getElementById("hsAna");if(h&&!h.dataset.ios){h.dataset.ios=1;const s=h.querySelector("small");if(s)s.textContent="iPhone uygulaması yolda, o zamana kadar böyle aç"}
+    const i=document.getElementById("inst");if(i&&!i.dataset.ios){i.dataset.ios=1;const s=i.querySelector("small");if(s)s.textContent="iPhone uygulaması yolda, o zamana kadar böyle aç."}
+  };
+  new MutationObserver(yazI).observe(document.documentElement,{childList:true,subtree:true});
+}}catch(e){}
