@@ -32,6 +32,17 @@ print("düğüm sayısı:", len(nodes(x)))
 for t, c, b in nodes(x)[:120]:
     print("  ", c.split(".")[-1], repr(t[:50]), b)
 yazi = [n for n in nodes(x) if n[1] == "android.widget.EditText"]
+if not yazi and len(nodes(x)) < 20:
+    # site ağacı erişilebilirlikte görünmüyor: çerez bandını kapat, "Ücretsiz katıl"a koordinatla dokun
+    W, H = map(int, re.findall(r"\d+", ekran)[-2:])
+    adb("shell", "input", "tap", str(int(W * .27)), str(int(H * .912))); time.sleep(2)
+    adb("shell", "input", "tap", str(W // 2), str(int(H * .315))); time.sleep(5); ss("2-katil")
+    for _ in range(3):
+        x = dump(); time.sleep(2)
+    print("katıl sonrası düğüm:", len(nodes(x)), "klavye:", klavye())
+    for t, c, b in nodes(x)[:150]:
+        print("  ", c.split(".")[-1], repr(t[:50]), b)
+    yazi = [n for n in nodes(x) if n[1] == "android.widget.EditText"]
 if not yazi:
     for anah in ["E-posta ile", "Giriş yap", "Üye ol", "Giriş"]:
         aday = [n for n in nodes(x) if anah.lower() in n[0].lower()]
