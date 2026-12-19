@@ -27,7 +27,7 @@ def tap(b):
 def klavye():
     return "mInputShown=true" in adb("shell", "dumpsys", "input_method")
 ekran = adb("shell", "wm", "size").strip(); print("ekran:", ekran)
-x = dump(); ss("1-acilis"); print("WebView ilk:", webview(x))
+x = dump(); ss("1-acilis"); ILK = webview(x); print("WebView ilk:", ILK)
 print("düğüm sayısı:", len(nodes(x)))
 for t, c, b in nodes(x)[:120]:
     print("  ", c.split(".")[-1], repr(t[:50]), b)
@@ -52,7 +52,7 @@ if not yazi:
             if yazi: break
 if not yazi:
     print("SONUC: yazi kutusu bulunamadi"); sys.exit(2)
-once = webview(x); print("klavye öncesi WebView:", once, "yazı kutusu:", yazi[0][2])
+once = ILK; print("klavye öncesi WebView:", once, "yazı kutusu:", yazi[0][2])
 tap(yazi[0][2]); time.sleep(4)
 x2 = dump(); ss("3-klavye"); sonra = webview(x2)
 k = klavye(); print("klavye açık:", k, "klavye sonrası WebView:", sonra)
