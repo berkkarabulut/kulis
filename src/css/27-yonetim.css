@@ -252,3 +252,16 @@ button.ym-sat:active{opacity:.7}
    Safari yatay kayan satırları panelin kendi kaydırmasıyla karıştırıyordu: satırlara kendi katmanını veriyoruz. */
 #adm{-webkit-overflow-scrolling:touch}
 #adm .adm-tabs,#adm .au-chips{-webkit-transform:translateZ(0);transform:translateZ(0)}
+
+/* Üyeler: cinsiyet dağılımı */
+.ym-cs{margin-bottom:10px;padding:12px 14px}
+.ym-cs>small{margin-bottom:6px}
+.ym-cs-r{display:grid;grid-template-columns:76px minmax(0,1fr);gap:2px 10px;align-items:center;padding:6px 0}
+.ym-cs-r+.ym-cs-r{border-top:1px solid var(--cizgi)}
+.ym-cs-ad{font-size:13px;color:var(--soluk);grid-row:span 2}
+.ym-cs-bar{display:flex;height:8px;border-radius:99px;overflow:hidden;background:var(--cizgi)}
+.ym-cs-bar i{display:block;height:100%}
+.ym-cs-bar i.e{background:#4FA3E8}.ym-cs-bar i.k{background:#E2669A}
+.ym-cs-n{font-size:13px;color:var(--kagit);line-height:1.3}
+.ym-cs-n span{font-weight:700;font-size:15px}.ym-cs-n span.e{color:#4FA3E8}.ym-cs-n span.k{color:#E2669A}
+.ym-cs-n em{font-style:normal;color:var(--soluk);font-size:12px;white-space:nowrap}
