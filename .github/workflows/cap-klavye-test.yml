@@ -36,11 +36,13 @@ jobs:
           target: google_apis
           arch: x86_64
           profile: pixel_6
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -dns-server 8.8.8.8,1.1.1.1
           disable-animations: true
           script: |
             adb install -r /tmp/apk/kulis.apk
+            adb shell svc wifi enable; adb shell svc data enable; for i in $(seq 1 40); do adb shell ping -c1 -W2 kulistr.com >/dev/null 2>&1 && echo ag-hazir && break; sleep 3; done
             adb shell am start -n com.kulistr.app/.MainActivity
-            sleep 30
+            sleep 40
             python3 tests/android/klavye.py /tmp/klavye; echo $? > /tmp/klavye/sonuc.txt; exit $(cat /tmp/klavye/sonuc.txt)
       - name: Ekran görüntülerini klavye-test dalına koy
         if: always()
