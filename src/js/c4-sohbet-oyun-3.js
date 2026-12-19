@@ -140,7 +140,7 @@ OY_EKRAN.zincir=function(o){const me=R.uid,ot=oyKarisi(o),st=o.st||{},w=st.w||[]
       <div class="oy-alt-b"><button type="button" class="oy-b2" id="znPas">Pas geç (1 can)</button></div>`
       :`<div class="oy-bekle"><p>${esc(oyAd(ot))} düşünüyor…</p><p class="oy-kucuk">“${harf||"?"}” harfiyle bir kelime bulmalı</p></div>`}`};
 OY_BAGLA.zincir=function(o,c){oyDavetBagla(o);oyRovansBagla(o,c);clearInterval(SOY.znT);if(o.du!=="aktif")return;
-  const st=o.st||{},me=R.uid,ben=st.s===me,bas=st.bt||o.at||Date.now(),kim=st.s;
+  const st=o.st||{},me=R.uid,ben=st.s===me,bas=oyYerelBas(o.id+":zn",st.bt||o.at)||Date.now(),kim=st.s;
   const tik=()=>{const kalan=Math.max(0,ZN_SURE-Math.floor((Date.now()-bas)/1000)),sn=$("#znSn"),br=$("#znBar");if(sn)sn.textContent=kalan+" sn";if(br)br.style.width=(kalan/ZN_SURE*100)+"%";
     // süre doldu: sırası olan pas geçmiş sayılır. Sırası olanın sitesi yazar; o kapalıysa 5 sn sonra bekleyen taraf yazar.
     if(kalan<=0&&!SOY.znYazdi){const gec=Math.floor((Date.now()-bas)/1000)-ZN_SURE;if(ben||gec>=5){SOY.znYazdi=1;oyYaz(o,x=>x.st.s===kim&&(x.st.bt||0)===(st.bt||0)?OY_KURAL.zincir.kacir(x,kim):null).finally(()=>{SOY.znYazdi=0})}}};
@@ -157,13 +157,13 @@ OY_BAGLA.zincir=function(o,c){oyDavetBagla(o);oyRovansBagla(o,c);clearInterval(S
 const CZ_KELIME=["ev","kedi","araba","güneş","ağaç","balık","çiçek","uçak","gözlük","şemsiye","kalp","yıldız","bulut","top","kitap","saat","telefon","pizza","dondurma","bisiklet",
   "gemi","köpek","elma","muz","anahtar","kapı","sandalye","masa","gitar","kale","dağ","yılan","kuş","kelebek","örümcek","robot","roket","şapka","ayakkabı","bardak",
   "şişe","mum","hediye","pasta","balon","köprü","tren","kalem","makas","çanta","taç","ay","şimşek","kardan adam","tavşan","fil","zürafa","çadır","deniz","kahve"];
-const CZ_RENK=["#2B1B7A","#FF6B4A","#FFC93C","#14B877","#3DB2FF","#FF6FAE"],CZ_SURE=90,CZ_TUR=4;
-// çizgiler: [renk, "x,y x,y ..."] (0–99 arası), en fazla ~5500 karakter
+const CZ_RENK=["#2B1B7A","#FF6B4A","#FFC93C","#14B877","#3DB2FF","#FF6FAE"],CZ_SURE=90,CZ_TUR=4,CZ_SINIR=7000;
+// çizgiler: [renk, "x,y x,y ..."] (0–99 arası), hepsi en fazla 7000 karakter (sunucu kuralı: oyun durumu en fazla 8000)
 const czMetin=o=>JSON.stringify(o.st.c||[]).length;
 OY_KURAL.ciz={bas:(by,to)=>{const k=oyKaristir(CZ_KELIME.map((x,i)=>i)).slice(0,CZ_TUR);return {st:{q:k,i:0,c:[],g:[],p:{},bt:0,son:null},sira:""}},
   cizen:(o,i)=>(i%2===0?o.by:o.to),
   basla(o){if(o.du!=="aktif"||o.st.bt)return null;return {st:{...o.st,bt:Date.now()}}},
-  cizgi(o,cz){const me=oyBen(),i=o.st.i||0;if(o.du!=="aktif"||OY_KURAL.ciz.cizen(o,i)!==me)return null;const c=(o.st.c||[]).concat([cz]);if(JSON.stringify(c).length>5500)return null;return {st:{...o.st,c}}},
+  cizgi(o,cz){const me=oyBen(),i=o.st.i||0;if(o.du!=="aktif"||OY_KURAL.ciz.cizen(o,i)!==me)return null;const c=(o.st.c||[]).concat([cz]);if(JSON.stringify(c).length>CZ_SINIR)return null;return {st:{...o.st,c}}},
   temizle(o){const me=oyBen(),i=o.st.i||0;if(o.du!=="aktif"||OY_KURAL.ciz.cizen(o,i)!==me)return null;return {st:{...o.st,c:[]}}},
   tahmin(o,t){const me=oyBen(),i=o.st.i||0,cz=OY_KURAL.ciz.cizen(o,i);if(o.du!=="aktif"||cz===me)return null;const k=CZ_KELIME[(o.st.q||[])[i]]||"";
     const n=x=>oyKucuk(x).replace(/\s+/g," ");if(n(t)===n(k)){const p={...(o.st.p||{})};p[me]=(p[me]||0)+10;p[cz]=(p[cz]||0)+5;return OY_KURAL.ciz.sonraki(o,{...o.st,p},{k,bil:me})}
@@ -171,46 +171,107 @@ OY_KURAL.ciz={bas:(by,to)=>{const k=oyKaristir(CZ_KELIME.map((x,i)=>i)).slice(0,
   sonraki(o,st,son){const i=(st.i||0)+1;st={...st,son:son||{k:CZ_KELIME[(st.q||[])[st.i||0]]||"",bil:""}};
     if(i>=(st.q||[]).length){const p=st.p||{},a=p[o.by]||0,b=p[o.to]||0;return {st,du:"bitti",kaz:a===b?"b":(a>b?o.by:o.to)}}
     return {st:{...st,i,c:[],g:[],bt:0}}},
-  sure(o){if(o.du!=="aktif"||!o.st.bt||Date.now()-o.st.bt<CZ_SURE*1000)return null;return OY_KURAL.ciz.sonraki(o,{...o.st},null)}};
+  // süre dolunca tur geçer. Sürenin dolduğuna site karar verir (iki telefonun saati farklı olabilir), burada sadece tur başlamış mı bakılır.
+  sure(o){if(o.du!=="aktif"||!o.st.bt)return null;return OY_KURAL.ciz.sonraki(o,{...o.st},null)}};
 function czSVG(c){return (c||[]).map(([r,p])=>`<polyline points="${esc(p)}" fill="none" stroke="${CZ_RENK[r]||CZ_RENK[0]}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>`).join("")}
+function czCizgiEl(r,pts){const e=document.createElementNS("http://www.w3.org/2000/svg","polyline");e.setAttribute("fill","none");e.setAttribute("stroke",CZ_RENK[r]||CZ_RENK[0]);
+  e.setAttribute("stroke-width","1.6");e.setAttribute("stroke-linecap","round");e.setAttribute("stroke-linejoin","round");if(pts)e.setAttribute("points",pts);return e}
+// Çizgiyi sadeleştirir (Ramer–Douglas–Peucker): şekil aynı kalır, nokta sayısı ve gönderilen veri çok azalır
+function czSade(n,e){if(n.length<3)return n;const a=n[0],b=n[n.length-1],dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy);let m=-1,mi=0;
+  for(let j=1;j<n.length-1;j++){const d=L<.5?Math.hypot(n[j][0]-a[0],n[j][1]-a[1]):Math.abs(dy*n[j][0]-dx*n[j][1]+b[0]*a[1]-b[1]*a[0])/L;if(d>m){m=d;mi=j}}
+  if(m<=e)return [a,b];return czSade(n.slice(0,mi+1),e).slice(0,-1).concat(czSade(n.slice(mi),e))}
+function czTahHTML(st,ben){const gs=(st.g||[]).map(g=>`<span class="oy-ciz-t">${esc(g)}</span>`).join("");return ben?(gs?`<small>Tahminler:</small>${gs}`:'<small>Tahminler burada görünecek</small>'):gs}
+
+/* Çizgiler parmak kalkmayı beklemeden ~0,3 sn'lik parçalar halinde yola çıkar. Aynı anda tek gönderim olur; o sürerken
+   biriken parçalar bir sonraki gönderimde topluca gider (çizgi kaybolmaz, sıra bozulmaz, karşı taraf çizimi canlı görür). */
+function czKuyruk(it){(SOY.czKuy=SOY.czKuy||[]).push(it);czGonder()}
+async function czGonder(){
+  if(SOY.czGidiyor||!SOY.czKuy||!SOY.czKuy.length||!SOY.cid)return;
+  const gid=SOY.czKuy[0].gid,paket=SOY.czKuy.filter(x=>x.gid===gid);SOY.czKuy=SOY.czKuy.filter(x=>x.gid!==gid);
+  SOY.czGidiyor=1;let dolu=[],hata=null;
+  try{await oySureli(KDB.oyunYaz(SOY.cid,gid,x=>{dolu=[];let st=x.st,deg=false;
+      for(const it of paket){if((st.i||0)!==it.i)continue;const y=it.t==="s"?OY_KURAL.ciz.temizle({...x,st}):OY_KURAL.ciz.cizgi({...x,st},it.v);
+        if(y){st=y.st;deg=true}else if(it.t==="c")dolu.push(it)}
+      return deg?{st}:null}),15000)}
+  catch(e){hata=e}
+  SOY.czGidiyor=0;
+  if(hata){const k=hata.code||"";
+    // bağlantı ya da çakışma: iki kez daha dene, olmazsa çizgileri geri al
+    const tekrar=paket.filter(x=>(x.n=(x.n||0)+1)<=2);
+    if(tekrar.length&&k!=="permission-denied"&&k!=="not-found"){SOY.czKuy=tekrar.concat(SOY.czKuy||[]);setTimeout(czGonder,600);return}
+    paket.forEach(x=>{if(x.bek){x.bek.el&&x.bek.el.remove();SOY.czBek=(SOY.czBek||[]).filter(b=>b!==x.bek)}});
+    if(k!=="permission-denied"&&k!=="not-found")toast(oyHata(hata))}
+  else{paket.forEach(x=>{if(x.bek)x.bek.gitti=1});
+    if(dolu.length){dolu.forEach(x=>{if(x.bek){x.bek.el&&x.bek.el.remove();SOY.czBek=(SOY.czBek||[]).filter(b=>b!==x.bek)}});
+      const g=oyBul(gid);if(g&&g.du==="aktif"&&OY_KURAL.ciz.cizen(g,g.st.i||0)===R.uid)toast("Kâğıt doldu, temizleyip devam et")}
+    const o2=oyBul(gid);if(o2&&SOY.acik===gid)OY_YAMA.ciz(o2)}
+  if(SOY.czKuy&&SOY.czKuy.length)czGonder()}
+// tahminler de sıraya girer: üst üste yazılan tahmin kaybolmaz, çizgi gönderimini beklemez
+function czTahminGonder(gid,i,v){SOY.czTS=(SOY.czTS||Promise.resolve()).then(async()=>{
+  try{const y=await oySureli(KDB.oyunYaz(SOY.cid,gid,x=>(x.st.i||0)===i?OY_KURAL.ciz.tahmin(x,v):null));
+    if(y&&y.du==="bitti"){const o=oyBul(gid);if(o){KDB.oyunSonucKarti(SOY.cid,gid,"ciz",oySonucMetni({...o,...y,st:y.st})).catch(()=>{});track("oyun_bitti_ciz")}}}
+  catch(e){toast(oyHata(e))}})}
+
 OY_EKRAN.ciz=function(o){const me=R.uid,ot=oyKarisi(o),st=o.st||{},i=st.i||0,p=st.p||{},cizen=OY_KURAL.ciz.cizen(o,i),ben=cizen===me,k=CZ_KELIME[(st.q||[])[i]]||"";
   const ust=oyOyuncular(o,`<b class="oy-skor">${p[me]||0} – ${p[ot]||0}</b>`);
   if(o.du==="davet"||o.du==="red"||o.du==="iptal")return ust+oyDavetGovde(o);
   const son=st.son?`<div class="oy-sonuc-kutu${st.son.bil?" iyi":""}"><b>${st.son.bil?"+10":"0"}</b><span>${st.son.bil?`${esc(oyAd(st.son.bil))} “${esc(st.son.k)}” kelimesini bildi!`:`Süre doldu, kelime “${esc(st.son.k)}” idi`}</span></div>`:"";
   if(o.du==="bitti")return ust+son+(o.kaz==="b"?oyDurumHap("Berabere!","beyaz"):o.kaz===me?oyDurumHap("Kazandın!","sari"):oyDurumHap(`${esc(oyAd(ot))} kazandı`,"mavi"))+oyRovansHTML(o);
-  const gs=(st.g||[]).map(g=>`<span class="oy-ciz-t">${esc(g)}</span>`).join("");
   const renk=SOY.czRenk||0;
   return ust+`<div class="oy-ciz-bas"><div><b>${ben?`Çiz: “${esc(oyBuyuk(k))}”`:`${esc(oyAd(ot))} çiziyor`}</b><small>TUR ${i+1} / ${CZ_TUR} · ${ben?"Harf ya da kelime yazmak yok!":"Ne olduğunu tahmin et"}</small></div><div class="oy-ciz-sure"><b id="czSn">${CZ_SURE}</b></div></div>
-    ${son&&!st.c.length?son:""}
-    <div class="oy-ciz-kagit${ben?" ben":""}" id="czKagit"><svg viewBox="0 0 100 100" preserveAspectRatio="none" id="czSvg">${czSVG((st.c||[]).concat(ben?(SOY.czBek||[]).filter(b=>b.gid===o.id&&b.i===i).map(b=>b.v):[]))}</svg>${!ben?`<span class="oy-ciz-ipucu">${[...k].map(x=>x===" "?"&nbsp;":"_").join(" ")} (${k.replace(/ /g,"").length} harf)</span>`:""}</div>
+    ${son&&!(st.c||[]).length?son:""}
+    <div class="oy-ciz-kagit${ben?" ben":""}" id="czKagit"><svg viewBox="0 0 100 100" preserveAspectRatio="none" id="czSvg"><g id="czSrv">${czSVG(st.c)}</g><g id="czYer"></g></svg>${!ben?`<span class="oy-ciz-ipucu">${[...k].map(x=>x===" "?"&nbsp;":"_").join(" ")} (${k.replace(/ /g,"").length} harf)</span>`:""}</div>
     ${ben?`<div class="oy-ciz-renk">${CZ_RENK.map((r,j)=>`<button type="button" class="oy-ciz-r${j===renk?" sec":""}" data-czr="${j}" style="background:${r}" aria-label="Renk ${j+1}"></button>`).join("")}<button type="button" class="oy-b2" id="czSil">Temizle</button></div>
-      <div class="oy-ciz-tah">${gs?`<small>Tahminler:</small>${gs}`:'<small>Tahminler burada görünecek</small>'}</div>`
-      :`<div class="oy-zn-g"><input id="czIn" maxlength="30" autocomplete="off" placeholder="Tahminini yaz…" enterkeyhint="send"><button type="button" class="oy-b3 kucuk" id="czGo">Tahmin</button></div><div class="oy-ciz-tah">${gs}</div>`}`};
-OY_BAGLA.ciz=function(o,c){oyDavetBagla(o);oyRovansBagla(o,c);clearInterval(SOY.czT);if(o.du!=="aktif")return;
+      <div class="oy-ciz-tah">${czTahHTML(st,true)}</div>`
+      :`<div class="oy-zn-g"><input id="czIn" maxlength="30" autocomplete="off" placeholder="Tahminini yaz…" enterkeyhint="send"><button type="button" class="oy-b3 kucuk" id="czGo">Tahmin</button></div><div class="oy-ciz-tah">${czTahHTML(st,false)}</div>`}`};
+// Aynı tur sürerken gelen güncelleme (çizgi, tahmin, skor, mesaj) ekranı baştan kurmaz, yerinde işlenir.
+OY_YAMA.ciz=function(o){const e=$("#oyEkran"),k=SOY.czEk,svg=$("#czSrv");if(!e||!k||!svg||k.gid!==o.id||o.du!=="aktif")return false;
+  const me=R.uid,st=o.st||{},i=st.i||0,ben=OY_KURAL.ciz.cizen(o,i)===me;if(k.i!==i||k.ben!==ben)return false;
+  const p=st.p||{},ot=oyKarisi(o),sk=e.querySelector(".oy-skor");if(sk)sk.textContent=`${p[me]||0} – ${p[ot]||0}`;
+  const cm=JSON.stringify(st.c||[]);if(cm!==k.cm){k.cm=cm;svg.innerHTML=czSVG(st.c)}
+  if((st.c||[]).length){const sk2=e.querySelector(".oy-ciz-bas + .oy-sonuc-kutu");if(sk2)sk2.remove()}
+  // sunucuya ulaşıp karşıya giden çizgilerin geçici kopyası silinir (sunucudaki zaten çizili)
+  const var_=new Set((st.c||[]).map(z=>z[1]));
+  SOY.czBek=(SOY.czBek||[]).filter(b=>{if(b.gid===o.id&&b.gitti&&var_.has(b.v[1])){b.el&&b.el.remove();return false}return true});
+  const t=e.querySelector(".oy-ciz-tah");if(t){const h=czTahHTML(st,ben);if(t.innerHTML!==h)t.innerHTML=h}
+  const c=state.chats[openIdx];if(c){const h=oySonHTML(o,c),es=e.querySelector(".oy-son"),yz=e.querySelector(".oy-yaz");
+    if(es){if(!h)es.remove();else if(es.outerHTML!==h)es.outerHTML=h}else if(h&&yz)yz.insertAdjacentHTML("beforebegin",h)}
+  return true};
+OY_BAGLA.ciz=function(o,c){oyDavetBagla(o);oyRovansBagla(o,c);clearInterval(SOY.czT);SOY.czEk=null;if(o.du!=="aktif")return;
   const st=o.st||{},me=R.uid,i=st.i||0,ben=OY_KURAL.ciz.cizen(o,i)===me;
-  // turun süresi çizen ekrana gelince başlar
-  if(ben&&!st.bt&&!SOY.czBas){SOY.czBas=1;oyYaz(o,x=>OY_KURAL.ciz.basla(x)).finally(()=>{SOY.czBas=0})}
-  const tik=()=>{const sn=$("#czSn");if(!sn)return;const kalan=st.bt?Math.max(0,CZ_SURE-Math.floor((Date.now()-st.bt)/1000)):CZ_SURE;sn.textContent=kalan;
-    if(st.bt&&kalan<=0&&!SOY.czYaz){const gec=Math.floor((Date.now()-st.bt)/1000)-CZ_SURE;if(ben||gec>=5){SOY.czYaz=1;oyYaz(o,x=>(x.st.i||0)===i?OY_KURAL.ciz.sure(x):null).finally(()=>{SOY.czYaz=0})}}};
+  SOY.czEk={gid:o.id,i,ben,cm:JSON.stringify(st.c||[])};
+  // sayaç: turun süresi çizen ekrana gelince başlar
+  const tik=()=>{const sn=$("#czSn");if(!sn)return;const g=oyBul(o.id)||o,gs=g.st||{};if(g.du!=="aktif"||(gs.i||0)!==i)return;
+    if(ben&&!gs.bt&&!SOY.czBas&&!SOY.mesgul){SOY.czBas=1;oyYaz(g,x=>(x.st.i||0)===i?OY_KURAL.ciz.basla(x):null).finally(()=>{SOY.czBas=0})}
+    const bas=oyYerelBas(o.id+":cz"+i,gs.bt),gecen=gs.bt?Math.floor((Date.now()-bas)/1000):0,kalan=Math.max(0,CZ_SURE-gecen);sn.textContent=kalan;
+    // süre doldu: çizenin sitesi turu geçirir; o kapalıysa 5 sn sonra tahmin eden geçirir
+    if(gs.bt&&kalan<=0&&!SOY.czYaz&&(ben||gecen-CZ_SURE>=5)){SOY.czYaz=1;const bt=gs.bt;oyYaz(g,x=>(x.st.i||0)===i&&x.st.bt===bt?OY_KURAL.ciz.sure(x):null).finally(()=>{SOY.czYaz=0})}};
   tik();SOY.czT=setInterval(()=>{if(!SOY.acik||!$("#czSn")){clearInterval(SOY.czT);return}tik()},500);
   if(ben){
+    const kg=$("#czKagit"),yer=$("#czYer");if(!kg||!yer)return;
+    // yolda olan (henüz karşıya ulaşmamış) çizgiler ekranda kalsın
+    (SOY.czBek||[]).filter(b=>b.gid===o.id&&b.i===i).forEach(b=>{b.el=czCizgiEl(b.v[0],b.v[1]);yer.appendChild(b.el)});
     document.querySelectorAll("#oyEkran [data-czr]").forEach(b=>b.onclick=()=>{SOY.czRenk=+b.dataset.czr;document.querySelectorAll("#oyEkran [data-czr]").forEach(x=>x.classList.toggle("sec",x===b))});
-    const sl=$("#czSil");if(sl)sl.onclick=()=>oyYaz(o,x=>OY_KURAL.ciz.temizle(x));
-    const kg=$("#czKagit"),svg=$("#czSvg");if(!kg)return;let nok=null,cz=null;
-    const yer=e=>{const r=kg.getBoundingClientRect();return [Math.max(0,Math.min(99,Math.round((e.clientX-r.left)/r.width*100))),Math.max(0,Math.min(99,Math.round((e.clientY-r.top)/r.height*100)))]};
-    kg.onpointerdown=e=>{e.preventDefault();kg.setPointerCapture&&kg.setPointerCapture(e.pointerId);nok=[yer(e)];cz=document.createElementNS("http://www.w3.org/2000/svg","polyline");
-      cz.setAttribute("fill","none");cz.setAttribute("stroke",CZ_RENK[SOY.czRenk||0]);cz.setAttribute("stroke-width","1.6");cz.setAttribute("stroke-linecap","round");cz.setAttribute("stroke-linejoin","round");svg.appendChild(cz);cz.setAttribute("points",nok.map(x=>x.join(",")).join(" "))};
-    kg.onpointermove=e=>{if(!nok)return;const p=yer(e),s=nok[nok.length-1];if(Math.abs(p[0]-s[0])+Math.abs(p[1]-s[1])<2)return;nok.push(p);cz.setAttribute("points",nok.map(x=>x.join(",")).join(" "))};
-    const bitir=()=>{if(!nok)return;const n=nok.length===1?[nok[0],[nok[0][0]+1,nok[0][1]]]:nok;nok=null;
-      // çok uzun çizgi seyreltilir
-      const s=n.length>120?n.filter((x,j)=>j%Math.ceil(n.length/120)===0||j===n.length-1):n;
-      const veri=[SOY.czRenk||0,s.map(x=>x.join(",")).join(" ")];
-      const bek={gid:o.id,i,v:veri};(SOY.czBek=SOY.czBek||[]).push(bek);
-      const yaz=()=>oyYaz(oyBul(o.id)||o,x=>OY_KURAL.ciz.cizgi(x,veri));
-      // bir önceki çizgi hâlâ gidiyorsa sırayla gitsin (çizgi kaybolmasın)
-      SOY.czSira=(SOY.czSira||Promise.resolve()).then(async()=>{for(let d=0;d<20&&SOY.mesgul;d++)await new Promise(r=>setTimeout(r,120));const y=await yaz();
-        SOY.czBek=(SOY.czBek||[]).filter(b=>b!==bek);if(!y&&czMetin(oyBul(o.id)||o)>5000)toast("Kâğıt doldu, temizleyip devam et")})};
-    kg.onpointerup=bitir;kg.onpointercancel=bitir;
+    const sl=$("#czSil");if(sl)sl.onclick=()=>{// kâğıt hemen temizlenir, silme isteği çizgilerle aynı sıradan gider
+      (SOY.czBek||[]).filter(b=>b.gid===o.id).forEach(b=>b.el&&b.el.remove());SOY.czBek=(SOY.czBek||[]).filter(b=>b.gid!==o.id);
+      const sv=$("#czSrv");if(sv)sv.innerHTML="";if(SOY.czEk)SOY.czEk.cm="[]";czKuyruk({gid:o.id,i,t:"s"})};
+    let nok=null,el=null,devam=false,parT=0,renk=0;
+    const yer2=e=>{const r=kg.getBoundingClientRect();return [Math.max(0,Math.min(99,Math.round((e.clientX-r.left)/r.width*100))),Math.max(0,Math.min(99,Math.round((e.clientY-r.top)/r.height*100)))]};
+    const ciz=()=>el.setAttribute("points",nok.map(x=>x.join(",")).join(" "));
+    // elde olan parçayı yola çıkarır; çizgi sürüyorsa yeni parça son noktadan devam eder
+    const parca=bitti=>{if(!nok)return;let n=nok;
+      if(n.length===1){if(devam){el.remove();nok=null;el=null;return}n=[n[0],[Math.min(99,n[0][0]+1),n[0][1]]]}
+      n=czSade(n,.6);if(n.length>150)n=n.filter((x,j)=>j%Math.ceil(n.length/150)===0||j===n.length-1);
+      const veri=[renk,n.map(x=>x.join(",")).join(" ")];el.setAttribute("points",veri[1]);
+      const bek={gid:o.id,i,v:veri,el};(SOY.czBek=SOY.czBek||[]).push(bek);czKuyruk({gid:o.id,i,t:"c",v:veri,bek});
+      if(bitti){nok=null;el=null;devam=false;return}
+      const sonN=nok[nok.length-1];nok=[sonN];el=czCizgiEl(renk);yer.appendChild(el);ciz();devam=true;parT=Date.now()};
+    kg.onpointerdown=e=>{e.preventDefault();if(nok)parca(true);kg.setPointerCapture&&kg.setPointerCapture(e.pointerId);renk=SOY.czRenk||0;
+      nok=[yer2(e)];devam=false;parT=Date.now();el=czCizgiEl(renk);yer.appendChild(el);ciz()};
+    kg.onpointermove=e=>{if(!nok)return;const p=yer2(e),s=nok[nok.length-1];if(Math.abs(p[0]-s[0])+Math.abs(p[1]-s[1])<2)return;nok.push(p);ciz();
+      if(nok.length>=3&&Date.now()-parT>=300)parca(false)};
+    kg.onpointerup=()=>parca(true);kg.onpointercancel=()=>parca(true);
   }else{const g=$("#czGo"),inp=$("#czIn");if(!g)return;
-    const gonder=()=>{const v=(inp.value||"").trim();if(!v)return;const mc=modCheck(v,"mesaj");if(mc){toast(mc);return}inp.value="";oyYaz(o,x=>OY_KURAL.ciz.tahmin(x,v))};
+    const gonder=()=>{const v=(inp.value||"").trim();if(!v)return;const mc=modCheck(v,"mesaj");if(mc){toast(mc);return}inp.value="";czTahminGonder(o.id,i,v)};
     g.onclick=gonder;inp.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();gonder()}}}};
+{const kapC=oyEkranKapat;oyEkranKapat=function(){SOY.czEk=null;return kapC.apply(this,arguments)}}
