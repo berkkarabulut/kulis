@@ -1,7 +1,8 @@
 /* ============ ANDROID → GOOGLE PLAY YÖNLENDİRMESİ (19 Aralık 2026) ============
    Kulis Android uygulaması Google Play'de yayında. Android telefondan tarayıcıyla girenler uygulamaya yönlendirilir:
    - Reklamdan / sosyal medyadan gelen (bu açılışta ?k= linkiyle geldi ya da Instagram/Facebook/TikTok içi tarayıcı):
-     tam ekran "Uygulamayı indir" ekranı, altında küçük "Web'den devam et". Oturum başına bir kez.
+     19 Aralık 23:30'dan beri tam ekran YOK (reklamdan gelenler tam ekranda çıkıp gidiyordu, üye kaybı).
+     Web'den direkt devam ederler; isteyen alttaki ince "İndir" bandıyla uygulamayı indirir. playEkranAc() duruyor, kullanılmıyor.
    - Google'dan ya da doğrudan gelen: altta ince "Kulis Google Play'de · İndir" bandı. Kapatılırsa 3 gün çıkmaz.
      (Google arama sonucundan gelene içeriği kapatan tam ekran gösterilmez: Google bunu cezalandırıyor.)
    - iPhone, bilgisayar, Kulis uygulamasının içi, arama motoru botları: hiçbir şey görmez.
@@ -50,9 +51,7 @@ function playBaslat(){
   if(!playAndroid()||playUygulamada())return;
   // giriş bağlantısı / Google dönüşü sürerken araya girme
   try{if(/[?&](oobCode|apiKey|mode)=/.test(location.search))return;if(Date.now()-(+sessionStorage.getItem("kulis_gr")||0)<15*6e4)return}catch(e){}
-  if(playReklamdan()&&playEkranAc())return;
-  // reklamla gelip "Web'den devam et" diyen bu oturumda bant da görmesin
-  try{if(sessionStorage.getItem(PLAY_SS))return}catch(e){}
+  // Reklamdan gelene de tam ekran yok: herkes ince bandı görür (kayıt ekranı açıkken bant zaten beklemede).
   // Bant, kayıt/giriş ekranı (#onb), çerez bandı ya da üyelik penceresi açıkken gösterilmez: kayıt akışına asla binmesin.
   // Bunlar kapanınca (misafir akışa geçti ya da üye giriş yaptı) çıkar.
   let n=0;const bekle=()=>{if(++n>600)return;const onb=document.getElementById("onb");
