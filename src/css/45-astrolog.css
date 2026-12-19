@@ -276,3 +276,30 @@ select.dg-in{background-image:linear-gradient(45deg,transparent 50%,currentColor
 #adm.as-odak .adm-in>.as-det{flex:1}
 #adm .as-det>.as-yz{margin-top:auto}
 @media (min-width:1000px){#adm.as-genis .adm-in{max-width:1180px}#adm.as-genis .as-kpi{max-width:760px}}
+/* telefonda açık cevap kutusu: tam ekran yazma alanı, klavyenin üstünde (20 Aralık 2026) */
+#adm .as-yz-soru{display:none}
+@media (max-width:999px){
+  #adm .as-yz.tam{position:fixed;left:0;right:0;top:var(--as-vv-top,0px);bottom:auto;height:var(--as-vv-h,100dvh);z-index:80;margin:0;
+    display:flex;flex-direction:column;padding:max(12px,env(safe-area-inset-top)) 14px 10px;border:0;border-radius:0;box-shadow:none;background:var(--murekkep);overflow:hidden}
+  #adm .as-yz.tam>*{flex-shrink:0}
+  #adm .as-yz.tam .as-yz-u{order:-2;margin-bottom:10px;align-items:center}
+  #adm .as-yz.tam .as-yz-u b{font-size:17px}
+  #adm .as-yz.tam .as-yz-kapa{width:40px;height:40px;margin:-8px -8px -8px 0;border-radius:50%;background:var(--yuzey);color:var(--kagit)}
+  #adm .as-yz.tam .as-yz-soru{order:-1;display:block;margin-bottom:8px;padding:8px 12px;border-radius:12px;background:var(--yuzey);border:1px solid var(--cizgi)}
+  #adm .as-yz.tam .as-yz-soru small{font-size:11.5px;font-weight:700;color:var(--soluk)}
+  #adm .as-yz.tam .as-yz-soru p{margin:2px 0 0;font-size:13.5px;line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+  #adm .as-yz.tam .as-yz-kl{padding:6px 10px;margin-bottom:8px;font-size:12px}
+  #adm .as-yz.tam .as-yz-k{flex:1 1 auto;min-height:72px;align-items:stretch;flex-direction:column}
+  #adm .as-yz.tam #asCvp{flex:1;min-height:0;height:auto;max-height:none;resize:none;white-space:pre-wrap;overflow:auto;font-size:16px}
+  #adm .as-yz.tam .as-yz-u .as-yz-yap{flex:none;height:36px;padding:0 12px;font-size:13px;margin:-6px 0}
+  #adm .as-yz.tam .as-yz-b{margin-top:8px;padding-bottom:env(safe-area-inset-bottom)}
+  #adm .as-yz.tam .as-yz-a{gap:10px}
+  #adm .as-yz.tam #asTskBilgi{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #adm .as-yz.tam #asSay{flex:none;white-space:nowrap}
+  #adm .as-yz.tam .as-gon{white-space:nowrap;padding:0 10px;font-size:clamp(14px,4vw,15.5px)}
+  #adm .as-yz.tam.dar .as-yz-soru{display:none}
+  #adm .as-yz.tam.dar .as-yz-kl{align-items:center}
+  #adm .as-yz.tam.dar .as-yz-kl>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+  #adm .as-yz.tam.dar .as-yz-u{margin-bottom:6px}
+    :root.as-yz-tam,:root.as-yz-tam body{overflow:hidden}
+}

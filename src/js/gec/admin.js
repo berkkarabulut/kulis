@@ -1264,6 +1264,22 @@ async function asKopyala(t){try{await navigator.clipboard.writeText(t);return tr
 // (19 Aralık 2026) Yeni düzen: telefonda soru açınca ekran aşağı uzamasın diye liste sadeleşti, soru/harita/geçmiş sekmelere ayrıldı,
 // yapay zekâ metni tek "Kopyala" butonuna indi, cevap kutusu hep ekranın altında (WhatsApp gibi). Soru açıkken telefonda üst başlık ve alt menü gizlenir (odak modu).
 const asMasa=()=>innerWidth>=1000;
+// 20 Aralık 2026: telefonda cevap kutusuna dokununca olduğu yerde büyüyüp klavyenin arkasında kalıyordu (üstteki bant ve başlık üst üste biniyordu).
+// Artık telefonda açık yazma alanı tam ekran açılır; boyu klavye açıkken görünen alana (visualViewport) göre ayarlanır, böylece yazı ve Gönder hep klavyenin üstünde kalır.
+function asYzTam(){
+  const yz=document.querySelector("#adm .as-yz"),tam=!!(yz&&yz.classList.contains("acik")&&!asMasa());
+  document.documentElement.classList.toggle("as-yz-tam",tam);
+  if(!yz)return;yz.classList.toggle("tam",tam);
+  // telefonda Yapıştır yazının üstüne binmesin: tam ekranda başlık satırına (× yanına) taşınır, küçülünce yerine döner
+  const yap=yz.querySelector(".as-yz-yap"),u=yz.querySelector(".as-yz-u"),k=yz.querySelector(".as-yz-k");
+  if(yap&&u&&k){if(tam&&yap.parentNode!==u)u.insertBefore(yap,u.querySelector(".as-yz-kapa"));else if(!tam&&yap.parentNode!==k)k.appendChild(yap)}
+  if(!tam){yz.classList.remove("dar");yz.style.removeProperty("--as-vv-top");yz.style.removeProperty("--as-vv-h");return}
+  const vv=window.visualViewport;
+  const h=vv?vv.height:innerHeight;
+  yz.style.setProperty("--as-vv-top",(vv?vv.offsetTop:0)+"px");yz.style.setProperty("--as-vv-h",h+"px");
+  yz.classList.toggle("dar",h<440);// küçük telefonda klavye açıkken soru kutusu gizlenir, uyarı tek satıra iner
+  if(!ADM.asVVDinle){ADM.asVVDinle=true;const f=()=>requestAnimationFrame(asYzTam);if(vv){vv.addEventListener("resize",f);vv.addEventListener("scroll",f)}addEventListener("resize",f)}
+}
 function asKpiHTML(bek){
   const d0=dayStart(),gec=bek.filter(x=>asBekleme(x)>=864e5).length,ort=bek.length?bek.reduce((a,x)=>a+asBekleme(x),0)/bek.length:0;
   const bugun=(R.astroAdm||[]).reduce((a,x)=>a+((x.cevap&&x.cevap.ts>=d0)?1:0)+((x.ekCevap&&x.ekCevap.ts>=d0)?1:0),0);
@@ -1315,6 +1331,7 @@ function asYaziHTML(x){
   const erken=asErken(x),t=asTaslak(x.id),acik=ADM.asYzAcik===x.id;
   return `<div class="as-yz${acik?" acik":""}" id="asYz">
     ${erken?`<div class="as-yz-kl">${IC.lock||""}<span>${x.ek?"Ek soru":"Soru"} yeni geldi, <b>${asSaatYaz(asAcilis(x))}</b>'de cevaplanabilir (<span data-askalan="${x.id}">${asKalanYaz(x)}</span> kaldı). Şimdiden yazabilirsin, taslak kaydolur.</span></div>`:""}
+    <div class="as-yz-soru"><small>${x.cevap?"Ek soru":"Soru"}</small><p>${esc((x.cevap&&x.ek?x.ek.t:x.metin)||"")}</p></div>
     <div class="as-yz-u"><b>${x.cevap?"Ek soruya cevabın":"Cevabın"}</b><small>“Kulis Astroloğu” imzasıyla gider</small><button type="button" class="as-yz-kapa" data-asyzkapa aria-label="Yazma alanını küçült">${IC.close||"×"}</button></div>
     <div class="as-yz-k"><label for="asCvp" class="sr-only">${x.cevap?"Ek soruya cevabın":"Cevabın"}</label><textarea id="asCvp" data-astxt="${x.id}" rows="1" maxlength="3000" placeholder="Cevabını yaz ya da yapıştır…">${esc(t)}</textarea><button type="button" class="as-yz-yap" data-asyap="${x.id}">Yapıştır</button></div>
     <div class="as-yz-a"><span id="asTskBilgi">${asTskBilgi(x.id)}</span><span id="asSay">${t.length} / 3000</span></div>${asMasa()?`<div class="as-yz-a as-yz-kk"><span>Ctrl+Enter: gönder</span></div>`:""}
@@ -1382,11 +1399,11 @@ function astroAdmBagla(){
   el.querySelectorAll("[data-asaraac]").forEach(b=>b.onclick=()=>{ADM.asAraAc=true;openAdminRemote();const a=$("#asAra");if(a)a.focus()});
   el.querySelectorAll("[data-asarakapa]").forEach(b=>b.onclick=()=>{ADM.asAraAc=false;ADM.asAra="";openAdminRemote()});
   el.querySelectorAll("[data-asaid]").forEach(d=>d.ontoggle=()=>{ADM.asAiAcik=d.open?d.dataset.asaid:null});
-  const yz=$("#asYz"),ac=()=>{if(!yz||yz.classList.contains("acik"))return;yz.classList.add("acik");ADM.asYzAcik=t&&t.dataset.astxt},kapa=()=>{if(!yz)return;yz.classList.remove("acik");ADM.asYzAcik=null;const m=yz.querySelector(".as-yz-menu");if(m)m.hidden=true;if(t)t.blur()};
+  const yz=$("#asYz"),ac=()=>{if(!yz||yz.classList.contains("acik"))return;yz.classList.add("acik");ADM.asYzAcik=t&&t.dataset.astxt;asYzTam()},kapa=()=>{if(!yz)return;yz.classList.remove("acik");ADM.asYzAcik=null;asYzTam();const m=yz.querySelector(".as-yz-menu");if(m)m.hidden=true;if(t)t.blur()};
   el.querySelectorAll("[data-asyzkapa]").forEach(b=>b.onclick=kapa);
   el.querySelectorAll("[data-asmenu]").forEach(b=>b.onclick=e=>{e.stopPropagation();const m=yz&&yz.querySelector(".as-yz-menu");if(!m)return;m.hidden=!m.hidden;b.setAttribute("aria-expanded",String(!m.hidden))});
   if(yz&&!ADM.asMenuDis){ADM.asMenuDis=true;document.addEventListener("click",e=>{const m=document.querySelector("#adm .as-yz-menu");if(m&&!m.hidden&&!e.target.closest(".as-yz-menu,[data-asmenu]")){m.hidden=true;const b=document.querySelector("#adm [data-asmenu]");if(b)b.setAttribute("aria-expanded","false")}})}
-  const t=$("#asCvp");
+  const t=$("#asCvp");asYzTam();
   const durum=()=>{const v=t?t.value.trim():"",sx=t&&(R.astroAdm||[]).find(y=>y.id===t.dataset.astxt),erken=!!(sx&&asErken(sx));el.querySelectorAll("[data-asgo]").forEach(g=>g.disabled=v.length<5||erken);const sy=$("#asSay");if(sy&&t)sy.textContent=`${t.value.length} / 3000`};
   if(t){t.onfocus=ac;t.oninput=()=>{asTaslak(t.dataset.astxt,t.value);durum()};t.onkeydown=e=>{if((e.ctrlKey||e.metaKey)&&e.key==="Enter"){e.preventDefault();const g=el.querySelector('[data-asgo][data-sonraki]');if(g&&!g.disabled)g.click()}};durum()}
   el.querySelectorAll("[data-aststemiz]").forEach(b=>b.onclick=()=>{if(!t)return;t.value="";asTaslak(b.dataset.aststemiz,"");durum();const m=yz&&yz.querySelector(".as-yz-menu");if(m)m.hidden=true;toast("Taslak temizlendi")});
