@@ -52,6 +52,14 @@ if (!bulundu) {
   bulundu = await ev(`!!${gorunurG}`);
 }
 console.log("Google butonu:", bulundu);
+// "klasik": yedek yolu doğrudan dene (Credential Manager'sız klasik Google hesap seçicisi açılmalı)
+if (etiket === "klasik") {
+  await ev(`(window.__klasik="bekliyor", window.Capacitor.Plugins.FirebaseAuthentication.signInWithGoogle({useCredentialManager:false}).then(()=>window.__klasik="tamam").catch(e=>window.__klasik="hata: "+(e&&e.message)), 1)`);
+  await sleep(9000);
+  const k = await ev(`window.__klasik`);
+  console.log("Sonuç:", JSON.stringify({ etiket, durum, klasik: k }));
+  ws.close(); process.exit(0);
+}
 const tik = bulundu ? await ev(`(()=>{const b=${gorunurG};b.click();return (b.innerText||'').trim()})()`) : "";
 console.log("Basıldı:", tik);
 await sleep(9000);

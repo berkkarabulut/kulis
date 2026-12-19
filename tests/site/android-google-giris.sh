@@ -22,10 +22,15 @@ dene() { # $1 etiket, $2 adres
 }
 dene canli "https://kulistr.com/?src=cap"
 dene beta "https://kulistr.com/beta/?src=cap"
+dene klasik "https://kulistr.com/?src=cap"
 echo "================ ÖZET ================"
-for e in canli beta; do echo "--- $e"; grep -E "^Sonuç|mCurrentFocus" /tmp/kg/$e.txt; done
+for e in canli beta klasik; do echo "--- $e"; grep -E "^Sonuç|mCurrentFocus" /tmp/kg/$e.txt; done
 # Beta (yeni kod) şartları: hata toast'ı yok, Google'ın ekranı açık
 B=/tmp/kg/beta.txt
 if grep -q "Google ile giriş olmadı" $B; then echo "BAŞARISIZ: beta'da hata çıktı"; exit 1; fi
 if ! grep -E "mCurrentFocus" $B | grep -q "com.google.android.gms"; then echo "BAŞARISIZ: beta'da Google hesap seçicisi açılmadı"; exit 1; fi
+K=/tmp/kg/klasik.txt
+if grep -q '"klasik":"hata' $K; then echo "BAŞARISIZ: klasik seçici hata verdi"; exit 1; fi
+if ! grep -E "mCurrentFocus" $K | grep -q "com.google.android.gms"; then echo "BAŞARISIZ: klasik Google seçicisi açılmadı"; exit 1; fi
+echo "BAŞARILI: yedek yol (klasik seçici) açılıyor"
 echo "BAŞARILI: beta'da Google hesap seçicisi açıldı, hata yok"
