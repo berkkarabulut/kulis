@@ -28,7 +28,7 @@ function oyKarisi(o){return o.by===R.uid?o.to:o.by}
 // Biten oyunlarda bu ikilinin aynı oyundaki skoru (sohbetteki son 40 oyun)
 function oySkor(k){const s={};SOY.liste.filter(o=>o.k===k&&o.du==="bitti"&&o.kaz&&o.kaz!=="b").forEach(o=>{s[o.kaz]=(s[o.kaz]||0)+1});return s}
 function oyKaristir(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
-function oyHata(e){const c=e&&e.code||"";if(c==="permission-denied")return "Olmadı. Sıra sende olmayabilir ya da oyun bitmiş olabilir.";if(c==="not-found")return "Bu oyun artık yok.";if(c==="aborted")return "Aynı anda hamle yapıldı, tekrar dene.";return "Şu an olmadı, tekrar dene."}
+function oyHata(e){const c=e&&e.code||"";if(c==="permission-denied")return "Olmadı. Sıra sende olmayabilir ya da oyun bitmiş olabilir.";if(c==="not-found")return "Bu oyun artık yok.";if(c==="aborted")return "Aynı anda hamle yapıldı, tekrar dene.";if(c==="yavas"||c==="unavailable")return "Bağlantı yavaş, hamlen gitmemiş olabilir. Tekrar dene.";return "Şu an olmadı, tekrar dene."}
 
 /* ---------- Soru havuzları ---------- */
 const BUMU_SORU=[["Deniz","Dağ"],["Gece","Sabah"],["Çay","Kahve"],["Kedi","Köpek"],["Film","Dizi"],["Yaz","Kış"],["Ev partisi","Kalabalık mekan"],["Mesaj","Sesli arama"],["Plan","Akışına bırak"],["Tatlı","Tuzlu"],
@@ -81,9 +81,11 @@ function bumuUyum(o){const c=o.st.c||{},a=c[o.by]||"",b=c[o.to]||"",n=Math.min(a
   const top=(o.st.q||[]).length||10;return {ayni:ay,top,yuzde:Math.round(ay/top*100)}}
 
 /* ---------- Hamle yazma ---------- */
+// Bağlantı takılırsa (işlem cevap vermezse) 12 sn sonra butonlar açılır; işlem arkada sürerse yine kurallara göre yazılır
+function oySureli(p,ms){return Promise.race([p,new Promise((_,red)=>setTimeout(()=>red(Object.assign(new Error("yavas"),{code:"yavas"})),ms||12000))])}
 async function oyYaz(o,fn){
   if(SOY.mesgul)return null;SOY.mesgul=true;
-  try{const y=await KDB.oyunYaz(SOY.cid,o.id,fn);
+  try{const y=await oySureli(KDB.oyunYaz(SOY.cid,o.id,fn));
     if(y&&y.du==="bitti"){const son={...o,...y,st:y.st||o.st};KDB.oyunSonucKarti(SOY.cid,o.id,o.k,oySonucMetni(son)).catch(()=>{});track("oyun_bitti_"+o.k)}
     return y}
   catch(e){toast(oyHata(e));return null}
@@ -200,9 +202,11 @@ function oySohbetBagla(){
 
 /* ---------- Oyunları dinle (açık sohbet) ---------- */
 {const ocOy=openChat;openChat=function(i){const c=state.chats[i];
-  if(REMOTE&&c&&c.id&&KDB.listenOyunlar&&SOY.cid!==c.id){oyEkranKapat();SOY.cid=c.id;SOY.liste=[];SOY.hazir=false;
+  if(REMOTE&&c&&c.id&&KDB.listenOyunlar&&SOY.cid!==c.id){oyEkranKapat();SOY.cid=c.id;SOY.liste=[];SOY.hazir=false;SOY.iz="";
     KDB.listenOyunlar(c.id,l=>{if(SOY.cid!==c.id)return;if(l===null){SOY.hazir=true;return}SOY.liste=l;SOY.hazir=true;
-      if(state.chats[openIdx]&&state.chats[openIdx].id===c.id){try{drawChat()}catch(e){}}
+      // sohbetteki kartlar sadece oyunun durumuna bakar: hamlelerde (çizgi, tahmin, kelime) sohbet baştan çizilmez
+      const iz=l.map(o=>o.id+":"+o.du+":"+(o.kaz||"")).join("|");
+      if(state.chats[openIdx]&&state.chats[openIdx].id===c.id&&iz!==SOY.iz){SOY.iz=iz;try{drawChat()}catch(e){}}
       if(SOY.acik){const o=oyBul(SOY.acik);if(o)oyEkranCiz(o);else oyEkranKapat()}})}
   return ocOy.apply(this,arguments)}}
 {const ccOy=closeChat;closeChat=function(){if(SOY.cid){try{KDB.stopOyunlar()}catch(e){}SOY.cid=null;SOY.liste=[];SOY.hazir=false}oyEkranKapat();return ccOy.apply(this,arguments)}}
@@ -214,7 +218,7 @@ function oyEkranAc(id){
   SOY.acik=id;let e=$("#oyEkran");
   if(!e){e=document.createElement("div");e.id="oyEkran";e.className="oy-ekran";e.setAttribute("role","dialog");e.setAttribute("aria-modal","true");document.body.appendChild(e);
     // parmak ekrandayken gelen güncelleme, dokunulan butonu silip dokunuşu boşa çıkarmasın: bırakınca çizilir
-    const bas=()=>{SOY.basili=true;SOY.basT=Date.now()},birak=()=>{SOY.basili=false;if(SOY.ertele){SOY.ertele=false;setTimeout(()=>{if(SOY.basili)return;const o2=SOY.acik&&oyBul(SOY.acik);if(o2)oyEkranCiz(o2)},80)}};
+    const bas=()=>{SOY.basili=true;SOY.basT=Date.now()},birak=()=>{SOY.basili=false;clearTimeout(SOY.ertT);if(SOY.ertele){SOY.ertele=false;setTimeout(()=>{if(SOY.basili)return;const o2=SOY.acik&&oyBul(SOY.acik);if(o2)oyEkranCiz(o2)},80)}};
     e.addEventListener("pointerdown",bas,true);e.addEventListener("pointerup",birak,true);e.addEventListener("pointercancel",birak,true)}
   e.classList.add("acik");document.documentElement.classList.add("oyun-acik");
   oyEkranCiz(o);track("oyun_ac_"+o.k);
@@ -223,7 +227,10 @@ function oyEkranKapat(){SOY.acik=null;const e=$("#oyEkran");if(e){e.classList.re
 function oyEkranCiz(o){
   const e=$("#oyEkran");if(!e||!SOY.acik)return;
   const basLim=o.k==="ciz"?30000:1500;// çizerken parmak uzun süre ekranda kalabilir
-  if(SOY.basili&&Date.now()-(SOY.basT||0)<basLim){SOY.ertele=true;setTimeout(()=>{if(SOY.ertele&&!SOY.basili)return;SOY.basili=false;SOY.ertele=false;const o2=SOY.acik&&oyBul(SOY.acik);if(o2)oyEkranCiz(o2)},basLim+100);return}
+  // Çiz Bakalım: çizgi ve tahminler ekran baştan kurulmadan yerinde güncellenir (çizerken parmak kesilmez, klavye kapanmaz)
+  if(OY_YAMA[o.k]&&OY_YAMA[o.k](o))return;
+  if(SOY.basili&&Date.now()-(SOY.basT||0)<basLim){SOY.ertele=true;clearTimeout(SOY.ertT);
+    SOY.ertT=setTimeout(()=>{if(!SOY.ertele)return;if(SOY.basili&&Date.now()-(SOY.basT||0)<basLim)return;SOY.basili=false;SOY.ertele=false;const o2=SOY.acik&&oyBul(SOY.acik);if(o2)oyEkranCiz(o2)},basLim+100);return}
   const T=OY_TUR[o.k],c=state.chats[openIdx];if(!c){oyEkranKapat();return}
   // yeniden çizerken yazılanlar (mesaj, cevap, üç cümle), işaretler ve odak kaybolmasın
   const tut={},isaret={};e.querySelectorAll("input[id],textarea[id]").forEach(x=>{tut[x.id]=x.value});
@@ -231,11 +238,10 @@ function oyEkranCiz(o){
   const odak=document.activeElement&&e.contains(document.activeElement)?document.activeElement.id:"";
   const govde=OY_EKRAN[o.k](o,c);
   const sag=o.du==="aktif"?`<button type="button" class="oy-ust-b" id="oyCik">Oyundan çık</button>`:o.du==="davet"&&o.by===R.uid?`<button type="button" class="oy-ust-b" id="oyGeriCek">Geri çek</button>`:"<span class=\"oy-ust-bos\"></span>";
-  const son=[...c.msgs].reverse().find(m=>!m.oy&&!m.sil&&!m.mod&&m.t&&(m.ts||0)>=(o.ts||0));// oyun başladıktan sonraki son mesaj (senin ya da onun)
   e.innerHTML=`<div class="oy-e oy-e-${o.k}">
     <div class="oy-ust"><button type="button" class="oy-ust-g" id="oyKapat" aria-label="Sohbete dön">${OY_GERI}</button><h2>${T.ad}</h2>${sag}</div>
     <div class="oy-govde">${govde}</div>
-    ${son?`<div class="oy-son${son.me?" ben":""}"><span class="oy-av${son.me?" ben":""}">${esc(oyAd(son.me?R.uid:c.u).charAt(0).toLocaleUpperCase("tr"))}</span><span>${son.me?"Sen: ":""}${esc(String(son.t).slice(0,140))}</span></div>`:""}
+    ${oySonHTML(o,c)}
     <div class="oy-yaz"><label for="oyMsg" class="sr">Mesaj</label><input id="oyMsg" maxlength="500" placeholder="Laf at…" autocomplete="off" enterkeyhint="send"><button type="button" id="oyMsgGo" aria-label="Gönder"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div>
   </div>`;
   Object.keys(tut).forEach(id=>{const x=document.getElementById(id);if(x&&e.contains(x)&&tut[id])x.value=tut[id]});
@@ -254,6 +260,12 @@ function oyEkranCiz(o){
   // hamle sunucuya giderken oyun butonları kapalı durur (çift dokunuş ya da eski soruya cevap gitmesin)
   if(SOY.mesgul){e.querySelector(".oy-govde").classList.add("bekliyor");e.querySelectorAll(".oy-govde button").forEach(b=>b.disabled=true)}
 }
+// oyun başladıktan sonraki son mesaj (senin ya da onun)
+function oySonHTML(o,c){const son=[...c.msgs].reverse().find(m=>!m.oy&&!m.sil&&!m.mod&&m.t&&(m.ts||0)>=(o.ts||0));
+  return son?`<div class="oy-son${son.me?" ben":""}"><span class="oy-av${son.me?" ben":""}">${esc(oyAd(son.me?R.uid:c.u).charAt(0).toLocaleUpperCase("tr"))}</span><span>${son.me?"Sen: ":""}${esc(String(son.t).slice(0,140))}</span></div>`:""}
+// Süreli oyunlarda sayaç: başlangıç anı (bt) yazan telefonun saatinden gelir. İki telefonun saati farklıysa süre yanlış
+// akmasın diye: bt bu cihazın onu ilk gördüğü anla uyumluysa (15 sn içinde) bt, değilse ilk görülen an esas alınır.
+function oyYerelBas(anahtar,bt){if(!bt)return 0;SOY.gor=SOY.gor||{};const k=anahtar+":"+bt;if(!SOY.gor[k])SOY.gor[k]=Date.now();const g=SOY.gor[k];return Math.abs(g-bt)<=15000?bt:g}
 // üst bilgi: iki oyuncu, skor/durum
 function oyOyuncular(o,orta){const me=R.uid,ot=oyKarisi(o),sira=o.du==="aktif"?o.sira:"";
   return `<div class="oy-vs"><div class="oy-oyuncu${sira===me?" sirada":""}"><span class="oy-av ben">${esc(oyAd(me).charAt(0).toLocaleUpperCase("tr"))}</span><b>Sen</b></div>
@@ -272,6 +284,7 @@ async function oyKabulSonra(o){const T=OY_TUR[o.k];if(!T||!T.anlik)return;
 function oyRovansHTML(o){return o.du==="bitti"?`<div class="oy-alt-b"><button type="button" class="oy-b3 yesil" id="oyRovans">Rövanş!</button></div>`:""}
 function oyRovansBagla(o,c){const r=$("#oyRovans");if(r)r.onclick=()=>{oyEkranKapat();oyDavetEt(c,o.k)}}
 
+const OY_YAMA={};
 const OY_EKRAN={
   xox(o){const me=R.uid,s=oySkor("xox"),ot=oyKarisi(o),b=(o.st.b||"_________"),w=o.du==="bitti"?xoxKazanan(b):null;
     const ust=oyOyuncular(o,`<b class="oy-skor">${s[me]||0} – ${s[ot]||0}</b>`);

@@ -416,6 +416,7 @@ for (const [cad, cihaz] of CIHAZLAR) {
   }
   // ---- Çiz Bakalım ----
   await baslat(pa, pb, "ciz", on);
+  await pa.evaluate(() => { window.__t = []; const t = document.querySelector("#toast"); new MutationObserver(() => window.__t.push(t.textContent)).observe(t, { childList: true, characterData: true, subtree: true }) });
   ok = await bekle(pa, () => /Çiz:/.test(document.querySelector("#oyEkran").textContent) && !!document.querySelector("#czKagit.ben"), 8000);
   kaydet(on + "Çiz Bakalım: çizen kelimeyi görüyor", ok);
   kaydet(on + "Çiz Bakalım: tahmin eden kelimeyi görmüyor", await pb.evaluate(() => { const o = SOY.liste[0], k = CZ_KELIME[o.st.q[0]]; const kel = document.querySelector("#oyEkran").innerText.toLocaleLowerCase("tr").split(/[^a-zçğıöşü]+/); return !kel.includes(k.toLocaleLowerCase("tr")) && !!document.querySelector("#czIn") }));
@@ -426,6 +427,44 @@ for (const [cad, cihaz] of CIHAZLAR) {
   ok = await bekle(pb, () => document.querySelectorAll("#czSvg polyline").length === 1, 8000);
   kaydet(on + "Çiz Bakalım: çizilen çizgi karşıya geçiyor", ok);
   await foto(pa, cad + "-41-ciz-cizen"); 
+  // ---- Aralık 2026: "çizim donuyor, geç geliyor" şikâyeti için ek senaryolar ----
+  { const kb = () => pa.locator("#czKagit").boundingBox();
+    const sayB = () => pb.evaluate(() => document.querySelectorAll("#czSvg polyline").length);
+    // tahmin kutusuna yazılan yazı ve kutunun kendisi çizgiler gelirken bozulmasın (iPhone'da klavye kapanmasın)
+    await pb.fill("#czIn", "yazıyorum"); await pb.evaluate(() => { window.__czIn = document.querySelector("#czIn"); window.__czIn.focus() });
+    // 1) canlı çizim: parmak kalkmadan çizginin bir kısmı karşıya geçiyor
+    const once1 = await sayB(); let k = await kb();
+    await pa.mouse.move(k.x + k.width * .1, k.y + k.height * .7); await pa.mouse.down();
+    for (let j = 1; j <= 14; j++) { await pa.mouse.move(k.x + k.width * (.1 + j * .05), k.y + k.height * (.7 - (j % 2) * .15)); await pa.waitForTimeout(110); }
+    ok = await bekle(pb, n => document.querySelectorAll("#czSvg polyline").length > n, 4000, once1);
+    kaydet(on + "Çiz Bakalım: çizim parmak kalkmadan karşıya canlı geçiyor", ok);
+    await pa.mouse.up();
+    // 2) yavaş internet + hızlı ardışık çizgiler: hiçbiri kaybolmuyor, hepsi karşıya geçiyor
+    await pa.evaluate(() => { const y = KDB.oyunYaz; window.__czYaz = y; KDB.oyunYaz = async (...a) => { await new Promise(r => setTimeout(r, 900)); return y(...a) } });
+    k = await kb();
+    for (let s = 0; s < 12; s++) { const y0 = .08 + s * .07; await pa.mouse.move(k.x + k.width * .15, k.y + k.height * y0); await pa.mouse.down();
+      for (let j = 1; j <= 8; j++) await pa.mouse.move(k.x + k.width * (.15 + j * .08), k.y + k.height * (y0 + (j % 2) * .03));
+      await pa.mouse.up(); }
+    const yerelHemen = await pa.evaluate(() => document.querySelectorAll("#czSvg polyline").length);
+    ok = await bekle(pa, () => !SOY.czGidiyor && !(SOY.czKuy || []).length && !(SOY.czBek || []).length, 20000);
+    kaydet(on + "Çiz Bakalım: yavaş internette art arda çizilen 12 çizginin gönderimi bitiyor", ok);
+    await pa.evaluate(() => { KDB.oyunYaz = window.__czYaz });
+    const sunucu = await pa.evaluate(() => SOY.liste[0].st.c.length);
+    ok = await bekle(pb, n => document.querySelectorAll("#czSvg polyline").length === n, 8000, sunucu);
+    const yerelSon = await pa.evaluate(() => document.querySelectorAll("#czSvg polyline").length);
+    kaydet(on + "Çiz Bakalım: hiçbir çizgi kaybolmuyor (çizende ve karşıda aynı sayıda)", ok && yerelSon === sunucu && yerelHemen >= once1 + 13, `çizen hemen ${yerelHemen}, çizen sonra ${yerelSon}, sunucu ${sunucu}`);
+    kaydet(on + "Çiz Bakalım: 'Kâğıt doldu' uyarısı erken çıkmıyor", await pa.evaluate(() => !(window.__t || []).some(t => /Kâğıt doldu/.test(t)) && czMetin(SOY.liste[0]) < 7000));
+    kaydet(on + "Çiz Bakalım: çizgiler gelirken tahmin kutusu yerinde, yazı ve odak duruyor", await pb.evaluate(() => document.querySelector("#czIn") === window.__czIn && window.__czIn.value === "yazıyorum" && document.activeElement === window.__czIn));
+    await foto(pb, cad + "-41b-ciz-tahminci-cok-cizgi");
+    // 3) Temizle: iki tarafta da kâğıt boşalıyor
+    await pa.click("#czSil");
+    ok = await bekle(pb, () => document.querySelectorAll("#czSvg polyline").length === 0 && SOY.liste[0].st.c.length === 0, 8000);
+    kaydet(on + "Çiz Bakalım: Temizle iki tarafta da kâğıdı boşaltıyor", ok && await pa.evaluate(() => document.querySelectorAll("#czSvg polyline").length === 0));
+    await pb.fill("#czIn", "");
+    // tekrar bir çizgi (sonraki adımlar için)
+    k = await kb(); await pa.mouse.move(k.x + k.width * .3, k.y + k.height * .3); await pa.mouse.down(); await pa.mouse.move(k.x + k.width * .6, k.y + k.height * .5); await pa.mouse.up();
+    await bekle(pb, () => document.querySelectorAll("#czSvg polyline").length >= 1, 8000);
+  }
   const tahmin = async (p, v) => { await bekle(p, () => !!document.querySelector("#czIn"), 8000); await p.fill("#czIn", v); await p.click("#czGo"); await p.waitForTimeout(400); };
   await tahmin(pb, "yanlışkelime");
   ok = await bekle(pa, () => /yanlışkelime/.test((document.querySelector("#oyEkran .oy-ciz-tah") || {}).textContent || ""), 8000);
