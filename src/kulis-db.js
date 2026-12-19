@@ -46,8 +46,21 @@ const callFn = async (name, data, opts) => { const m = await fbFns(); if (!fnsIn
 
 // Capacitor uygulaması: native Google girişi eklentisi (@capacitor-firebase/authentication, skipNativeAuth)
 const capGoogle = () => { try { return !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform() && window.Capacitor.Plugins && window.Capacitor.Plugins.FirebaseAuthentication); } catch (e) { return false; } };
+// Kişi hesap seçiciyi kendisi kapattıysa (Credential Manager: "cancelled by the user", klasik seçici: 12501) hata gösterme
+const capIptal = e => { try { return /cancel|12501|iptal/i.test(String((e && (e.message || e.code || e.errorMessage)) || e || "")); } catch (x) { return false; } };
+const capIptalHata = () => Object.assign(new Error("Google girişi iptal edildi"), { code: "auth/popup-closed-by-user" });
 async function capGoogleCred() {
-  const r = await window.Capacitor.Plugins.FirebaseAuthentication.signInWithGoogle();
+  const FA = window.Capacitor.Plugins.FirebaseAuthentication;
+  let r;
+  try { r = await FA.signInWithGoogle(); }
+  catch (e) {
+    if (capIptal(e)) throw capIptalHata();
+    // Yeni Google seçicisi (Credential Manager) bazen pencereyi hiç açmadan "No credentials available" diyor:
+    // telefonda Google hesabı yoksa, seçici az önce birkaç kez kapatıldıysa ya da Play Hizmetleri eskiyse.
+    // O zaman klasik Google hesap seçiciyle bir kez daha dene (orada "hesap ekle" de var).
+    try { r = await FA.signInWithGoogle({ useCredentialManager: false }); }
+    catch (e2) { if (capIptal(e2)) throw capIptalHata(); throw e2 || e; }
+  }
   const t = r && r.credential && r.credential.idToken;
   if (!t) throw Object.assign(new Error("Google girişi iptal edildi"), { code: "auth/popup-closed-by-user" });
   return GoogleAuthProvider.credential(t);
