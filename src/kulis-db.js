@@ -283,6 +283,18 @@ const KDB = {
     unsubs.posts = onSnapshot(query(collection(db, "posts"), orderBy("ts", "desc"), limit(150)),
       s => cb(s.docs.map(d => ({ id: d.id, ...d.data(), ts: ms(d.data().ts) }))), e => console.warn("posts", e));
   },
+  // (19 Aralık 2026) Profilim için kişinin bütün itirafları: akış sadece son 150 itirafı dinliyor, eskiler oradan düşüyordu.
+  // Adıyla yazılanlar uid ile, anonimler users/{uid}/anon listesindeki id'lerle (30'arlı gruplar) getirilir.
+  async benimItiraflar(anonIds) {
+    if (!KDB.uid) return [];
+    const m = d => ({ id: d.id, ...d.data(), ts: ms(d.data().ts) });
+    const out = (await getDocs(query(collection(db, "posts"), where("uid", "==", KDB.uid), limit(500)))).docs.map(m);
+    const ids = [...new Set(anonIds || [])].slice(0, 300);
+    for (let i = 0; i < ids.length; i += 30) {
+      try { (await getDocs(query(collection(db, "posts"), where(documentId(), "in", ids.slice(i, i + 30))))).docs.forEach(d => out.push(m(d))); } catch (e) { console.warn("anonItiraf", e && e.code); }
+    }
+    return out;
+  },
   // son itiraf zamanı (anonim dahil, sunucu da buraya yazar): hata mesajının doğru olması için
   async sonItirafMs() { try { const s = await getDoc(rlRef()); const v = s.exists() && s.data().postAt; return v && v.toMillis ? v.toMillis() : 0; } catch (e) { return 0; } },
   // en az bir itirafı var mı (normal ya da anonim, silinmiş olsa da yazmış sayılır): itiraf kapısı için

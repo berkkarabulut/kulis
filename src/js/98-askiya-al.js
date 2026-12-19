@@ -13,7 +13,7 @@ function askidaDinle(){
     const yeni=new Set(ids||[]),eski=R.askida||new Set();
     const ayni=yeni.size===eski.size&&[...yeni].every(x=>eski.has(x));R.askida=yeni;if(ayni)return;
     // akışı ham listeden yeniden süz (askıdan çıkan geri gelir, askıya alınan kaybolur)
-    if(R.postsHam){const list=R.postsHam.filter(p=>!askidaMi(p));R.posts=list;const mapped=list.map(mapPost);state.myPosts=mapped.filter(p=>p.u==="me");R.mapped=mapped;try{refreshStats()}catch(e){}}
+    if(R.postsHam){const list=R.postsHam.filter(p=>!askidaMi(p));R.posts=list;const mapped=list.map(mapPost);R.mapped=mapped;state.myPosts=benimBirlestir(mapped);try{refreshStats()}catch(e){}}
     try{rerender()}catch(e){}
     if(typeof openIdx!=="undefined"&&openIdx>=0)try{drawChat()}catch(e){}
   });

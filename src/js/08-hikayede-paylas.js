@@ -70,7 +70,7 @@ async function storyCanvas(p){
   return cv;
 }
 async function showShare(id){
-  const p=allPosts().find(x=>x.id===id);if(!p)return;
+  const p=postBul(id);if(!p)return;
   openSheet(`<div class="sheet-head"><h2>Hikâyede paylaş</h2></div><div class="sh-prev"><div class="sh-load">Görsel hazırlanıyor…</div></div>`);
   const cv=await storyCanvas(p);
   const blob=await new Promise(r=>cv.toBlob(r,"image/jpeg",.9));

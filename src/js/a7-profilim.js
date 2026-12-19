@@ -110,3 +110,17 @@ function pfHesapKur(){
     const t=sh.querySelector(".btn.wide");if(!t)return r;
     t.insertAdjacentHTML("beforebegin",`<button type="button" class="btn line wide" id="instVid" style="margin-top:14px">▶ Videolu anlatımı izle</button>`);
     $("#instVid").onclick=()=>{closeSheet();setTimeout(()=>{try{track("inst_video")}catch(e){}hkAc(gi,0)},220)}}catch(e){}return r}}
+// ---- (19 Aralık 2026) Bütün itiraflarım: akış sadece son 150 itirafı dinliyor, kişinin daha eski itirafları Profilim'den düşüyordu.
+// Kişinin bütün itirafları (adıyla + anonim) ayrıca bir kez çekilir, akıştakilerle birleştirilir. Akışın kendisi değişmez.
+function benimBirlestir(mapped){
+  const ana=(mapped||[]).filter(p=>p.u==="me"),gor=new Set(ana.map(p=>p.id)),sil=R.benimSil||new Set();
+  const ek=(R.benimEk||[]).filter(p=>!gor.has(p.id)&&!sil.has(p.id)&&!(typeof askidaMi==="function"&&askidaMi(p))).map(mapPost).filter(p=>p.u==="me");
+  return ana.filter(p=>!sil.has(p.id)).concat(ek).sort((a,b)=>(b.ts||0)-(a.ts||0));
+}
+function postBul(id){return allPosts().find(x=>x.id===id)||(state.myPosts||[]).find(x=>x.id===id)||null}
+function benimEskiYukle(anonIds){
+  if(!REMOTE||!window.KDB||!KDB.benimItiraflar||!KDB.uid)return;
+  if(KDB.deletePost&&!KDB._pfSil){const d0=KDB.deletePost.bind(KDB);KDB._pfSil=true;KDB.deletePost=function(id){(R.benimSil||(R.benimSil=new Set())).add(id);return d0(id).catch(e=>{R.benimSil.delete(id);throw e})}}
+  const anah=(anonIds||[]).slice().sort().join(",");if(R.benimAnah===anah&&R.benimEk)return;R.benimAnah=anah;
+  KDB.benimItiraflar(anonIds).then(l=>{R.benimEk=l;if(R.mapped){state.myPosts=benimBirlestir(R.mapped);try{rerender()}catch(e){}}}).catch(e=>console.warn("benimItiraflar",e&&e.code));
+}

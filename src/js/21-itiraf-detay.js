@@ -7,7 +7,7 @@ const ANON_AV=`<span class="anon-cm-av">${MASKE_IC}</span>`;
 function anonKim(c){return `<span class="who anon-cm"><span class="anon-cm-av">${MASKE_IC}</span><span><b>Anonim${c.benim?' <em class="me-tag">sen</em>':""}</b><small>${c.ago||""}</small></span></span>`}
 function cmKimHTML(){return `<div class="cm-kim" role="radiogroup" aria-label="Yorumu nasıl göndereceksin"><button type="button" data-cmkim="ad" aria-pressed="${!CM_ANON}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>Takma adımla</button><button type="button" data-cmkim="anon" aria-pressed="${CM_ANON}">${MASKE_IC}Anonim</button></div><p class="cm-kim-not" id="cmKimNot" ${CM_ANON?"":"hidden"}>Yorumun “Anonim” olarak görünür. Takma adın, burcun ve profilin kimseye gösterilmez.</p>`}
 function showPost(id){
-  const p=allPosts().find(x=>x.id===id); if(!p)return;
+  const p=postBul(id); if(!p)return;
   const cms=p.cm.map((c,i)=>({c,i})).filter(({i})=>!state.hidden.has("c:"+p.id+":"+i));
   openSheet(`<div class="sheet-head"><h2>Yorumlar <span class="muted" style="font-family:var(--body);font-size:15px">${cms.length}</span></h2><button class="x" id="ex" aria-label="Kapat">${IC.close}</button></div>
    ${postHTML(p,{full:true}).replace('<article class="it">','<article class="it" style="margin-bottom:6px">')}
@@ -49,7 +49,7 @@ function yorumSilSor(p,i){const c=p.cm[i];if(!cmSilebilir(p,c))return;
       .catch(e=>{y.disabled=false;y.textContent="Sil";toast("Silinemedi: "+(e.code==="permission-denied"?"bu yorumu silme yetkin yok":(e.code||e.message)))})};
 }
 function showMore(id){
-  const p=allPosts().find(x=>x.id===id); if(!p)return; const mine=p.u==="me";state.lastMore=id;
+  const p=postBul(id); if(!p)return; const mine=p.u==="me";state.lastMore=id;
   openSheet(`<div class="menu">
     <button id="m1">${IC.link}Bağlantıyı kopyala</button>
     ${REMOTE&&(R.admin||R.isMod)?`<button id="mF">${IC.spark}${isBoosted(p)?"Öne çıkarmayı kaldır ("+boostLeft(p)+" kaldı)":"Moderatör: 24 saat öne çıkar"}</button>`:""}
