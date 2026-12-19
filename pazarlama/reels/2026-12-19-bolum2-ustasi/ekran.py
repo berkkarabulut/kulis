@@ -80,7 +80,7 @@ async def main():
       await pg.evaluate(f"()=>{{const c=state.chats[openIdx];c.msgs.forEach(m=>m.ts={ts(1,49)});drawChat()}}");await pg.evaluate(HIDE);await shot(pg,"sohbet",kutu=await kutu(pg,".origin"))
       await chat_steps(pg,[("me","bilemezsin ki 😄",ts(1,50)),("them","yabancı bi şarkı",ts(1,50),1),
         ("me","yok",ts(1,51)),("them","hmm içinde yağmur geçiyo",ts(1,51),1),
-        ("me","ısınıyosun",ts(1,52)),("seen",ts(1,52)),("them","tamam son hakkım. bunu bildiysem kahve senden",ts(1,53),2)])
+        ("me","sıcak",ts(1,52)),("seen",ts(1,52)),("them","tamam son hakkım. bunu bildiysem kahve senden",ts(1,53),2)])
     elif V=="v2":
       MET="Her gece 3 gibi balkona çıkıp çay içiyorum. Herkes uyuyor, bir tek ben uyanığım."
       await pg.evaluate("""(t)=>{showMatch({u:"mavimerdiven",t})}""",MET)

@@ -78,7 +78,7 @@ elif V=="v2":
   phone=[dict(a=5.0,b=S0+.7),dict(a=P2,b=S1+.7)]
   caps+=[L("Farklı şehirler.",top=300,a=S1+1.0,b=S1+6.2),L("Aynı gökyüzü.",top=400,a=S1+2.2,b=S1+6.2,size=92)]
   Ca=S1+6.4
-  caps+=[L("Belki seninki de<br>şu an uyanık.",top=360,a=Ca,b=Ca+7.2,size=80)]
+  caps+=[L("Şu an bir yerde biri<br>senin baktığın yıldıza bakıyor.",top=360,a=Ca,b=Ca+7.2,size=68)]
 else:
   lock=dict(date="Pazar, 13 Aralık",time="22:10",until=5.0,ntf=[dict(t=-.7,top=700,ago="şimdi",title="mavimerdiven",body="itirafını okudum ben de her akşam 10 gibi camdayım 😄")])
   ses("mesaj",.1)
@@ -102,7 +102,7 @@ else:
   phone=[dict(a=5.0,b=cur+.4)]
   caps+=[L("Sen olsan<br>açar mıydın?",top=820,a=cur+.8,b=cur+6.0,size=92,koyu=1)]
   Ca=cur+6.4
-  caps+=[L("Gel, sen de bir akşam yaz.<br>Gerisi zamanla.",top=360,a=Ca,b=Ca+7.2,size=74)]
+  caps+=[L("Her şey bir akşam başlar.<br>Seninki bu akşam olsun.",top=360,a=Ca,b=Ca+7.2,size=72)]
 for p in phone:p.setdefault("T",PT);p.setdefault("S",PS)
 DUR_T=round(Ca+11.6,2)
 cfg=dict(zoom=extra.get("zoom"),dur=DUR_T,lock=lock,seq=seq,taps=taps,caps=caps,phone=phone,close=Ca,dim=dim,**({"blur":extra["blur"]} if "blur" in extra else {}))
