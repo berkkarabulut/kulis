@@ -2,13 +2,14 @@
    Sağ altta destek balonu (alt menünün hemen üstünde; Kulis FM çipi ya da Google Play bandı varsa onların üstüne çıkar).
    Dokununca alttan "Kulis Destek Ekibi" penceresi açılır (parmakla aşağı çekince ya da X ile kapanır):
    - Ana sayfa: Bize mesaj gönder, Yardım ara, Sık sorulanlar, info@kulistr.com
+   - Sık sorulan bir soruya dokununca cevap ayrı ekranda açılır (geri ile listeye döner); sohbet geçmişine yazılmaz.
    - Sohbet: önce Kulis Asistanı cevaplar (sunucu: destekSor). Hazır cevap ya da yapay zekâ; "otomatik yanıt" diye açıkça yazar.
      "Beni oraya götür" yalnızca DESTEK_GIT'teki ekranları açar. Bilmediği konuda "Ekibe ilet" önerir; hassas konular doğrudan ekibe gider.
    - Talep: ekibe aktarılan yazışma (ekip/{uid}), durum kartı (Alındı > Ekip inceliyor > Yanıtlandı / Çözüldü). Mesajlar'daki Kulis Ekibi satırı da buraya açılır.
    Balon gizlenebilir: karşılama kartı ×, balonu tamamen kapatmak Ayarlar > Destek'ten (oradan da destek açılır).
    Misafir sık sorulanları görür; asistana yazmak için üye olması gerekir. */
 const DS_ESIK=5;// asistan en az 5 cevap verince "Sorunun çözüldü mü?" çıkar; çözülemedi diyen canlı desteğe katılır (sunucu da kontrol eder)
-const DS={sunucuN:0,ekran:"ana",gecmis:[],sss:null,cevrimici:null,bekle:false,arama:"",son:0,talepMsgs:[],talepDinle:false};
+const DS={sunucuN:0,ekran:"ana",makale:null,donus:"ana",gecmis:[],sss:null,cevrimici:null,bekle:false,arama:"",son:0,talepMsgs:[],talepDinle:false};
 const DS_IC={kulaklik:'<path d="M4 13v-1a8 8 0 0 1 16 0v1"/><rect x="3" y="13" width="4" height="6" rx="1.6"/><rect x="17" y="13" width="4" height="6" rx="1.6"/><path d="M19 19c0 1.7-2 2.5-5 2.5"/>',
   gonder:'<path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4 20-7z"/>',ara:'<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',zarf:'<rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 7 8 6 8-6"/>',
   ev:'<path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/>',balon:'<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.6A8 8 0 1 1 21 12z"/>',soru:'<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.3"/><path d="M12 17h.01"/>',
@@ -96,14 +97,23 @@ function dsKarsilaKapat(kalici){const k=$("#dsKarsila");if(k)k.remove();if(kalic
 function dsAc(ekran){
   dsKarsilaKapat(true);
   if(ekran==="talep"&&!(R.ekip&&!dsMisafir()))ekran="ana";
-  DS.ekran=ekran||"ana";
+  DS.ekran=ekran||"ana";DS.arama="";DS.makale=null;DS.donus="ana";
   try{DS.gecmis=JSON.parse(sessionStorage.getItem("kulis_ds_gecmis")||"[]")}catch(e){DS.gecmis=[]}
+  dsSSSTemizle();
   openSheet(`<div class="ds" id="dsIc"></div>`);
   sheetGuard=()=>{dsTalepBirak();return false};
   dsCiz();
   dsSSSYukle().then(()=>{if(DS.ekran!=="sohbet"&&$("#dsIc"))dsCiz()});
   dsCevrimiciYukle().then(()=>{if($("#dsIc"))dsCiz(true)});
   try{track("destek_ac",{e:DS.ekran})}catch(e){}
+}
+// 20 Aralık 2026: sık sorulanlar artık sohbete düşmüyor; eskiden düşmüş olanları (hazır cevap + üstündeki soru) geçmişten temizle
+function dsSSSTemizle(){
+  const l=DS.gecmis||[],y=[];let d=false;
+  for(let i=0;i<l.length;i++){const m=l[i];
+    if(m&&m.k==="a"&&m.yerel&&m.tur==="hazir"){d=true;if(y.length&&y[y.length-1].k==="u")y.pop();continue}
+    y.push(m)}
+  if(d){DS.gecmis=y;dsKaydet()}
 }
 function dsKaydet(){try{sessionStorage.setItem("kulis_ds_gecmis",JSON.stringify(DS.gecmis.slice(-30)))}catch(e){}}
 function dsKapat(){dsTalepBirak();closeSheet()}
@@ -112,7 +122,8 @@ function dsCiz(sadeceUst){
   const ic=$("#dsIc");if(!ic)return;
   if(sadeceUst){const u=ic.querySelector(".ds-durum");if(u){u.outerHTML=dsDurumHap();return}const a=ic.querySelector(".ds-ust-alt");if(a)a.textContent=DS.cevrimici?"Çevrimiçi · birkaç dakikada yanıt verir":"Genelde birkaç saatte yanıt verir";return}
   if(DS.ekran!=="talep")dsTalepBirak();
-  ic.innerHTML=DS.ekran==="sohbet"?dsSohbetHTML():DS.ekran==="talep"?dsTalepHTML():DS.ekran==="yardim"?dsAnaHTML(true):dsAnaHTML(false);
+  if(DS.ekran==="makale"&&!dsMakaleBul(DS.makale))DS.ekran=DS.donus||"ana";
+  ic.innerHTML=DS.ekran==="makale"?dsMakaleHTML():DS.ekran==="sohbet"?dsSohbetHTML():DS.ekran==="talep"?dsTalepHTML():DS.ekran==="yardim"?dsAnaHTML(true):dsAnaHTML(false);
   dsBagla();
   if(DS.ekran==="sohbet"||DS.ekran==="talep")dsAltaKay();
   if(DS.ekran==="talep")dsTalepBasla();
@@ -120,7 +131,8 @@ function dsCiz(sadeceUst){
 const dsDurumHap=()=>`<span class="ds-durum${DS.cevrimici?" acik":""}"><i></i>${DS.cevrimici?"Ekip çevrimiçi":"Mesajını bırak, dönelim"}</span>`;
 const dsLogo=(w=42)=>`<img class="ds-logo" src="icons/logo.svg" alt="Kulis" width="${w}" height="${w}">`;
 function dsSekmeler(){
-  const t=(k,ic,ad)=>`<button type="button" class="ds-sek${DS.ekran===k||(k==="talep"&&DS.ekran==="sohbet")?" on":""}" data-dsek="${k}">${dsIc(ic,21)}<span>${ad}</span>${k==="talep"&&R.ekip&&R.ekip.userUnread?'<i class="ds-sek-n"></i>':""}</button>`;
+  const ek=DS.ekran==="makale"?(DS.donus==="yardim"?"yardim":"ana"):DS.ekran;
+  const t=(k,ic,ad)=>`<button type="button" class="ds-sek${ek===k||(k==="talep"&&ek==="sohbet")?" on":""}" data-dsek="${k}">${dsIc(ic,21)}<span>${ad}</span>${k==="talep"&&R.ekip&&R.ekip.userUnread?'<i class="ds-sek-n"></i>':""}</button>`;
   return `<nav class="ds-sekmeler" aria-label="Destek menüsü">${t("ana","ev","Ana sayfa")}${t("talep","balon","Mesajlar")}${t("yardim","soru","Yardım")}</nav>`;
 }
 function dsSSSListe(hepsi){
@@ -197,6 +209,24 @@ function dsSohbetHTML(){
 const dsYazHTML=(ph,id)=>`<div class="ds-yaz"><div class="ds-yaz-k"><textarea id="${id}" rows="1" maxlength="300" placeholder="${ph}" aria-label="${ph.replace("…","")}"></textarea><button type="button" class="ds-yuvarlak" id="${id}Go" aria-label="Gönder" disabled>${dsIc("yukari",19)}</button></div>
     <small class="ds-not">Giriş kodu, telefon gibi kişisel bilgilerini buraya yazma.</small></div>`;
 
+/* ---------- sık sorulan cevap ekranı (sohbete düşmez, sadece okunur) ---------- */
+const dsMakaleBul=id=>id?((DS.sss||[]).find(y=>y.id===id)||DESTEK_VITRIN.find(y=>y.id===id)||null):null;
+function dsMakaleHTML(){
+  const x=dsMakaleBul(DS.makale);
+  const git=x.git&&DESTEK_GIT[x.git]?`<button type="button" class="ds-git" data-dsgit="${esc(x.git)}">Beni oraya götür ${dsIc("ok",16)}</button>`:"";
+  const l=(DS.sss||DESTEK_VITRIN.map(y=>({...y,vitrin:true})));
+  const diger=l.filter(y=>y.id!==x.id&&y.vitrin!==false).slice(0,3);
+  return `<header class="ds-ust"><button type="button" class="ds-ikon" id="dsMakaleGeri" aria-label="Geri">${dsIc("geri",22)}</button>
+    <span class="ds-ust-t"><b>Yardım</b><small>Sık sorulan soru</small></span></header>
+    <div class="ds-kaydir ds-makale" id="dsAkis">
+      <h3 class="ds-mk-baslik">${esc(x.s)}</h3>
+      <div class="ds-mk-ic">${dsCevapHTML(x.c)}</div>
+      ${git}
+      <div class="ds-kart ds-mk-yardim"><span><b>Sorunun çözülmedi mi?</b><small>Asistanımıza yaz, gerekirse seni ekibe bağlar.</small></span><button type="button" class="ds-yuvarlak" id="dsMakaleYaz" aria-label="Bize mesaj gönder">${dsIc("gonder",20)}</button></div>
+      ${diger.length?`<div class="ds-k-baslik">DİĞER SORULAR</div><div class="ds-mk-diger">${diger.map(y=>`<button type="button" class="ds-sss" data-dsss="${esc(y.id)}"><span>${esc(y.s)}</span>${dsIc("sag",18)}</button>`).join("")}</div>`:""}
+    </div>${dsSekmeler()}`;
+}
+
 /* ---------- talep (ekiple yazışma) ---------- */
 function dsTalepKart(){
   const e=R.ekip||{},d=e.durum||(e.staffUnread?"bekl":e.lastStaff?"cevap":"bekl");
@@ -244,6 +274,8 @@ function dsBagla(){
   ic.querySelectorAll("[data-dsiyi]").forEach(b=>b.onclick=()=>dsGeri(b.dataset.dsiyi));
   ic.querySelectorAll("[data-dsaktar]").forEach(b=>b.onclick=()=>dsAktar("Asistan çözemedi"));
   const y=$("#dsYaz");if(y)y.onclick=()=>{if(dsMisafir()){dsMisafirUyari();return}DS.ekran="sohbet";dsCiz()};// açık talep varsa "Ekiple yazışman" kartından girilir; yeni soru önce asistana
+  const mg=$("#dsMakaleGeri");if(mg)mg.onclick=()=>{DS.ekran=DS.donus||"ana";DS.makale=null;dsCiz()};
+  const my=$("#dsMakaleYaz");if(my)my.onclick=()=>{if(dsMisafir()){dsMisafirUyari();return}DS.ekran="sohbet";DS.makale=null;DS.arama="";dsCiz()};
   const ta=$("#dsTalepAc");if(ta)ta.onclick=()=>{DS.ekran="talep";dsCiz()};
   const tk=$("#dsTalepKapat");if(tk)tk.onclick=()=>dsTalepIslem("kapat",tk);
   const ya=$("#dsYenidenAc");if(ya)ya.onclick=()=>dsTalepIslem("ac",ya);
@@ -266,8 +298,9 @@ function dsMisafirUyari(){dsKapat();setTimeout(()=>{if(typeof misafirDuvar==="fu
 function dsAraSor(){const v=(DS.arama||"").trim();if(v.length<2)return;if(dsMisafir()){dsMisafirUyari();return}DS.arama="";DS.ekran="sohbet";dsCiz();dsSor(v)}
 function dsSSSAc(id){
   const x=(DS.sss||[]).find(y=>y.id===id)||DESTEK_VITRIN.find(y=>y.id===id);if(!x)return;
-  DS.gecmis.push({k:"u",t:x.s},{k:"a",t:x.c,git:x.git||null,tur:"hazir",id:x.id,yerel:true});dsKaydet();
-  DS.ekran="sohbet";DS.arama="";dsCiz();try{track("destek_sss",{id})}catch(e){}
+  // cevap ayrı ekranda açılır, sohbet geçmişine yazılmaz; geri dönünce geldiği yere (ana, yardım, arama sonucu ya da sohbet) döner
+  if(DS.ekran!=="makale")DS.donus=DS.ekran||"ana";
+  DS.makale=x.id;DS.ekran="makale";dsCiz();try{track("destek_sss",{id})}catch(e){}
 }
 function dsSonAsistan(){for(let i=DS.gecmis.length-1;i>=0;i--)if(DS.gecmis[i].k==="a")return DS.gecmis[i];return null}
 function dsSor(v){

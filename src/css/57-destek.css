@@ -274,3 +274,16 @@
 .ds-balon{transition:bottom .2s,scale .25s ease,opacity .25s ease,box-shadow .25s ease;transform-origin:100% 100%}
 .ds-balon.ds-kaydir{scale:.62;opacity:.4;box-shadow:0 4px 10px rgba(0,0,0,.25);animation:none}
 @media (prefers-reduced-motion:reduce){.ds-balon{transition:opacity .15s}.ds-balon.ds-kaydir{scale:1;opacity:.35}}
+/* sık sorulan cevap ekranı (20 Aralık 2026) */
+.ds-makale{padding:18px 16px 20px;display:flex;flex-direction:column;gap:14px}
+.ds-makale>*{flex-shrink:0}
+.ds-mk-baslik{margin:0;font-family:var(--display);font-style:italic;font-size:26px;line-height:1.15;color:var(--kagit)}
+.ds-mk-ic{display:flex;flex-direction:column;gap:10px;font-size:15px;line-height:1.5;color:var(--kagit)}
+.ds-mk-ic p{margin:0}
+.ds-mk-ic .ds-adim{font-size:15px;line-height:1.45}
+.ds-makale>.ds-git{height:46px;margin-top:0}
+.ds-mk-yardim{margin-top:6px}
+.ds-mk-yardim small{white-space:normal}
+.ds-makale>.ds-k-baslik{margin:6px 4px -6px}
+.ds-mk-diger{border-radius:20px;background:var(--yuzey);border:1px solid var(--cizgi);padding:2px 12px}
+.ds-mk-diger .ds-sss:last-child{border-bottom:0}
