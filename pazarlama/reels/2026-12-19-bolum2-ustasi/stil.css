@@ -40,3 +40,5 @@ html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:#0B1220
 .pill{background:rgba(255,138,101,.16);border-color:rgba(255,138,101,.6);color:#FFE3D6;font-size:40px}
 .cap{background:linear-gradient(180deg,#FFF1E4 0%,#FFD2B8 55%,#FF9E7E 100%);-webkit-background-clip:text;background-clip:text;padding-bottom:14px}
 #band{top:240px;height:300px}
+
+#scrim{position:absolute;inset:0;opacity:0;background:radial-gradient(ellipse 620px 420px at 540px 860px,rgba(5,7,13,.72),rgba(5,7,13,.35) 70%,rgba(5,7,13,0))}

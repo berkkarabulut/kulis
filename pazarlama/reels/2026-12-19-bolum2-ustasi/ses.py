@@ -13,12 +13,13 @@ def add(x,t,g=1.):
 m=load(f"{D}/muzik.wav");jt=J["jingle"]
 # müzik jingle'dan önce yavaşça kısılır
 env=np.ones(len(m),np.float32);t=np.arange(len(m))/SR;env*=np.clip((jt+.6-t)/1.6,0,1);add(m*env[:,None],0,.55)
-S={k:load(f"/home/claude/kulis/src/ses/{k}.mp3") for k in ["mesaj","gelen","giden","istek"]}
-for k,tt in J["sfx"]:add(S[k],tt,.55)
+S={k:load(f"/home/claude/kulis/src/ses/{k}.mp3") for k in ["mesaj","istek"]}
+SEV={"mesaj":.9,"istek":.8}  # sitedeki seviyeler (72-mesaj-sesi.js)
+for k,tt in J["sfx"]:add(S[k],tt,SEV[k]*.62)
 rng=np.random.default_rng(1)
 for tt in J["keys"]:
   n=int(SR*.035);x=rng.standard_normal(n)*np.exp(-np.arange(n)/SR/.006);x=np.convolve(x,np.ones(6)/6,'same')
-  add(np.stack([x,x],1).astype(np.float32)*.05*(.7+.6*rng.random()),tt)
+  add(np.stack([x,x],1).astype(np.float32)*.03*(.7+.6*rng.random()),tt)
 add(load("/home/claude/kulis/pazarlama/ses/kulis-jingle.mp3"),jt,1.0)
 f=np.clip(np.arange(N)/SR/.3,0,1)*np.clip((DUR-np.arange(N)/SR)/.8,0,1);mix*=f[:,None]
 mix/=max(1e-6,np.abs(mix).max())/.9;wf.write(f"{D}/ham.wav",SR,(mix*32767).astype(np.int16))

@@ -11,7 +11,7 @@ document.body.insertAdjacentHTML("beforeend",`
 <div id="lock"><div id="lkDate">${K.lock.date}</div><div id="lkTime">${K.lock.time}</div></div>
 ${K.lock.ntf.map((n,i)=>`<div class="nt" id="n${i}" style="top:${n.top}px"><div class="ic"><img src="logo.svg"></div><div class="tx"><div class="h"><span>KULİS</span><span>${n.ago}</span></div><div class="t">${n.title}</div><div class="b">${n.body}</div></div></div>`).join("")}
 <div id="phone"><img id="pa"><img id="pb" style="opacity:0"><div id="blur"></div></div>
-<canvas id="fx" width="1080" height="1920"></canvas>
+<canvas id="fx" width="1080" height="1920"></canvas><div id="scrim"></div>
 <div id="band"></div>
 ${K.caps.map((c,i)=>`<div class="${c.sub?"sub":"cap"}" id="c${i}" style="top:${c.top}px;${c.size?`font-size:${c.size}px;`:""}${c.koyu?"filter:drop-shadow(0 0 30px rgba(20,0,6,.95)) drop-shadow(0 4px 14px rgba(0,0,0,.9));":""}">${c.text}</div>`).join("")}
 <div id="tag"></div>
@@ -68,12 +68,13 @@ window.frame=function(t){
   const lk=1-O(t,K.lock.until-.7,K.lock.until);$("lock").style.opacity=lk;
   K.lock.ntf.forEach((n,i)=>{const k=eo(O(t,n.t,n.t+.9)),e=$("n"+i);e.style.opacity=k*lk;e.style.transform=`translateY(${(1-k)*-36}px)`;e.style.filter=`blur(${O(t,K.lock.until-.8,K.lock.until)*10}px)`});
   // telefon
-  const P=phoneAt(t),ph=$("phone");ph.style.opacity=P.v;ph.style.top=P.T+"px";ph.style.transform=`scale(${P.S})`;
+  const P=phoneAt(t),ph=$("phone");let dv=0;for(const [a,b] of (K.dim||[]))dv=Math.max(dv,win(t,a,b,.55));dv=eio(dv);
+  ph.style.opacity=P.v;ph.style.top=P.T+"px";ph.style.transform=`scale(${P.S*(1-.05*dv)})`;ph.style.filter=dv>0?`brightness(${1-.7*dv}) blur(${dv*6}px)`:"none";$("scrim").style.opacity=dv*P.v;
   const i=seqAt(t),pa=$("pa"),pb=$("pb");const A=SEQ[i][1];if(!pa.src.endsWith(A))pa.src=A;
   const nx=SEQ[i+1];if(nx&&nx[2]&&t>nx[0]-.3){if(!pb.src.endsWith(nx[1]))pb.src=nx[1];pb.style.opacity=eio(O(t,nx[0]-.3,nx[0]))}else pb.style.opacity=0;
   // bulanık mesaj
   const bl=$("blur");if(K.blur&&t>=K.blur.t){const r=K.blur.r,s=640/390;bl.style.cssText=`left:${r[0]*s-8}px;top:${r[1]*s-8}px;width:${r[2]*s+16}px;height:${r[3]*s+16}px;opacity:${eo(O(t,K.blur.t,K.blur.t+.9))}`}else bl.style.opacity=0;
-  $("band").style.opacity=P.v*(K.band||1);
+  $("band").style.opacity=0;
   // parmak
   let tp=null;for(const [a,x,y] of K.taps){if(t>a-.9&&t<a+.7){tp=[a,x,y];break}}
   const te=$("tap"),rg=$("ring");
