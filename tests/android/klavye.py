@@ -12,7 +12,11 @@ def dump():
 def bounds(b):
     x1, y1, x2, y2 = map(int, re.findall(r"\d+", b)); return x1, y1, x2, y2
 def nodes(x):
-    return re.findall(r'<node [^>]*?text="([^"]*)"[^>]*?class="([^"]*)"[^>]*?bounds="([^"]*)"', x)
+    r = []
+    for n in re.findall(r"<node [^>]*>", x):
+        g = lambda k: (re.search(k + r'="([^"]*)"', n) or [None, ""])[1]
+        r.append((g("text") or g("content-desc"), g("class"), g("bounds")))
+    return r
 def webview(x):
     for t, c, b in nodes(x):
         if c == "android.webkit.WebView": return bounds(b)
@@ -24,8 +28,9 @@ def klavye():
     return "mInputShown=true" in adb("shell", "dumpsys", "input_method")
 ekran = adb("shell", "wm", "size").strip(); print("ekran:", ekran)
 x = dump(); ss("1-acilis"); print("WebView ilk:", webview(x))
-for t, c, b in nodes(x)[:80]:
-    if t: print("  ", c.split(".")[-1], repr(t[:50]), b)
+print("düğüm sayısı:", len(nodes(x)))
+for t, c, b in nodes(x)[:120]:
+    print("  ", c.split(".")[-1], repr(t[:50]), b)
 yazi = [n for n in nodes(x) if n[1] == "android.widget.EditText"]
 if not yazi:
     for anah in ["E-posta ile", "Giriş yap", "Üye ol", "Giriş"]:

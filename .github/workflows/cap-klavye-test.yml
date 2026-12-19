@@ -6,6 +6,8 @@ on:
   workflow_run:
     workflows: ["Capacitor Android (deneme APK)"]
     types: [completed]
+permissions:
+  contents: write
 jobs:
   test:
     if: ${{ github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success' }}
@@ -33,14 +35,16 @@ jobs:
           api-level: 35
           target: google_apis
           arch: x86_64
+          profile: pixel_6
           disable-animations: true
           script: |
             adb install -r /tmp/apk/kulis.apk
             adb shell am start -n com.kulistr.app/.MainActivity
             sleep 30
-            python3 tests/android/klavye.py /tmp/klavye
-      - uses: actions/upload-artifact@v4
+            python3 tests/android/klavye.py /tmp/klavye; echo $? > /tmp/klavye/sonuc.txt; exit $(cat /tmp/klavye/sonuc.txt)
+      - name: Ekran görüntülerini klavye-test dalına koy
         if: always()
-        with:
-          name: klavye-ekran
-          path: /tmp/klavye
+        run: |
+          mkdir -p /tmp/dal && cd /tmp/dal && git init -q && cp /tmp/klavye/* . 2>/dev/null || true
+          git -c user.name=ci -c user.email=ci@kulistr.com add -A && git -c user.name=ci -c user.email=ci@kulistr.com commit -qm "klavye testi ekranlari" || exit 0
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" HEAD:refs/heads/klavye-test
