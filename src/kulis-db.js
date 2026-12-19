@@ -915,6 +915,9 @@ const KDB = {
     stop("genel");
     unsubs.genel = onSnapshot(doc(db, "config", "genel"), s => cb(s.exists() ? s.data() : null), e => cb(null));
   },
+  // ---------- (19 Aralık 2026) Ana akıştaki sabit "Kulis Yönetimi" kural kartı (config/kural) ----------
+  listenKural(cb) { stop("kural"); unsubs.kural = onSnapshot(doc(db, "config", "kural"), s => cb(s.exists() ? s.data() : null), () => cb(null)); },
+  async setKural(k) { await setDoc(doc(db, "config", "kural"), { acik: !!k.acik, b: String(k.b || "").slice(0, 80), t: String(k.t || "").slice(0, 600), v: Math.floor(k.v || 1), updatedAt: Date.now(), by: KDB.uid }); },
   // ---------- Yayın sinyali (config/surum): canlıya alınınca yayın sistemi yeni sürüm kodunu yazar, açık uygulamalar yenilenir ----------
   listenSurum(cb) {
     stop("surum");

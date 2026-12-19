@@ -111,6 +111,11 @@ service cloud.firestore {
           && (!('herkesGorsun' in request.resource.data) || request.resource.data.herkesGorsun is bool)
           // Kulis FM yayını: "" kapalı, sadece bilinen yayınlar
           && (!('fm' in request.resource.data) || request.resource.data.fm in ['', 'cfm', 'tcs', 'kendi', 'kar']))
+        // (19 Aralık 2026) ana akıştaki sabit "Kulis Yönetimi" kural kartı
+        || (doc == 'kural' && isAdmin()
+          && request.resource.data.keys().hasOnly(['acik','b','t','v','updatedAt','by'])
+          && request.resource.data.acik is bool && str(request.resource.data.b, 2, 80) && str(request.resource.data.t, 10, 600)
+          && request.resource.data.v is int && request.resource.data.by == request.auth.uid)
         || (doc == 'mail' && isAdmin()
           && request.resource.data.keys().hasOnly(['key','gonderen','gizli','oto','updatedAt'])
           && request.resource.data.key is string && request.resource.data.key.size() < 200

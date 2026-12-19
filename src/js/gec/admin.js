@@ -185,6 +185,8 @@ function openAdminRemote(){
     body=fmAdmHTML();
   } else if(ADM.tab==="hikaye"){
     body=hikayeAdmHTML();
+  } else if(ADM.tab==="kural"){
+    body=kuralAdmHTML();
   } else if(ADM.tab==="gorev"){
     body=gorevAdmHTML();
   } else if(ADM.tab==="silinen"){
@@ -497,7 +499,7 @@ const ADM_GRUP=[
   {k:"ana",n:"Bugün",alt:[["ana","Bugün"]]},
   {k:"uyeler",n:"Topluluk",alt:[["uye","Üyeler"],["mod","Ekip"],["gorev","Kurucu görevleri"],["kelime","Kelimeler"],["silinen","Silinenler"]]},
   {k:"gelen",n:"Gelen",alt:[["gelen","Hepsi"],["sikayet","Şikâyet"],["destek","Canlı destek"],["astro","Astrolog"],["dogru","Rozet"]]},
-  {k:"duyuru",n:"Yayın",alt:[["duyuru","Duyuru"],["hikaye","Hikâyeler"],["fm","Kulis FM"],["oto","Otomatik"],["gecmis","Gönderilenler"]]},
+  {k:"duyuru",n:"Yayın",alt:[["duyuru","Duyuru"],["kural","Kural kartı"],["hikaye","Hikâyeler"],["fm","Kulis FM"],["oto","Otomatik"],["gecmis","Gönderilenler"]]},
   {k:"rakam",n:"Rakamlar",alt:[["rk_buyume","Büyüme"],["ist_etk","Etkileşim"],["rk_reklam","Reklam"],["harcama","Harcamalar"],["servis","Abonelikler"]]},
   {k:"sistem",n:"Sistem",alt:[["durum","Durum"],["ayar","Ayarlar"],["abildirim","Bildirimler"],["bot","Güvenlik"],["eposta","E-posta"],["hata","Hatalar"],["gunluk","Geliştirme"],["istek","İstekler"]]}];
 // 13 Aralık 2026: panelin her yeri bütün yöneticilere açık (sahibe özel bölüm kalmadı). Sistem alt menüde değil, üstteki dişliden açılır.
@@ -1497,4 +1499,33 @@ function cdBagla(){
       .catch(e=>{kp.disabled=false;toast("Kapatılamadı: "+(e.code||e.message))})};
   const ya=$("#cdYenidenAc");if(ya)ya.onclick=()=>{const uid=ADM.dm;if(!uid||!KDB.destekAc)return;ya.disabled=true;
     KDB.destekAc(uid).then(()=>{const th=(R.ekipList||[]).find(x=>x.id===uid);if(th)th.durum="bekl";toast("Talep yeniden açıldı");openAdminRemote()}).catch(e=>{ya.disabled=false;toast("Olmadı: "+(e.code||e.message))})};
+}
+
+// ---- Yayın > Kural kartı (19 Aralık 2026): ana akışın en üstündeki sabit "Kulis Yönetimi" kartı ----
+function kuralAdmHTML(){
+  setTimeout(kuralAdmBagla,0);
+  const k=typeof kuralVeri==="function"?kuralVeri():{acik:true,b:"",t:"",v:1},acik=k.acik!==false;
+  const d=ADM.krlTaslak||{b:k.b,t:k.t};
+  return `<p class="hint ym-ac">Ana akışın en üstünde, sıralamanın hemen altında duran sabit duyuru. Üye kapatınca o ay bir daha görmez, her ayın başında yeniden çıkar. "Yayınla" dersen kapatmış olanlar dahil herkese hemen tekrar görünür.</p>
+  <div class="ac-adm"><span><b>Kart ${acik?"açık":"kapalı"}</b><small>${acik?"Üyeler akışın en üstünde görüyor":"Şu an kimse görmüyor"}</small></span><button class="btn ${acik?"line":""} sm" id="krlAcKapa">${acik?"Kapat":"Aç"}</button></div>
+  <div class="krl-adm">
+    <label>Başlık<input id="krlB" maxlength="80" value="${esc(d.b)}"><span class="krl-say" id="krlBS">${d.b.length} / 80</span></label>
+    <label>Metin<textarea id="krlT" maxlength="600">${esc(d.t)}</textarea><span class="krl-say" id="krlTS">${d.t.length} / 600</span></label>
+    <div class="krl-b"><button class="btn sm" id="krlYay">Yayınla, herkese yeniden göster</button><button class="btn line sm" id="krlVars">Varsayılan metne dön</button></div>
+    <b style="font-size:13px">Üyeler böyle görecek</b>
+    <div class="krl-on" id="krlOn">${typeof kuralKartHTML==="function"?kuralKartHTML({b:d.b||"Başlık",t:d.t||"Metin"}).replace('id="krlKart"',''):""}</div>
+    <p class="hint">Son yayın: ${R.kural&&R.kural.updatedAt?new Date(R.kural.updatedAt).toLocaleString("tr-TR",{timeZone:TRZ}):"henüz yok, varsayılan metin gösteriliyor"}</p>
+  </div>`;
+}
+function kuralAdmBagla(){
+  const b=$("#krlB"),t=$("#krlT");if(!b||!t)return;
+  const on=()=>{ADM.krlTaslak={b:b.value,t:t.value};$("#krlBS").textContent=b.value.length+" / 80";$("#krlTS").textContent=t.value.length+" / 600";
+    const o=$("#krlOn");if(o)o.innerHTML=kuralKartHTML({b:b.value||"Başlık",t:t.value||"Metin"}).replace('id="krlKart"','')};
+  b.oninput=on;t.oninput=on;
+  const k=kuralVeri(),kaydet=async(yeni,msj)=>{try{await KDB.setKural(yeni);ADM.krlTaslak=null;toast(msj);openAdminRemote()}catch(e){toast("Kaydedilemedi: "+(e.code||e.message))}};
+  $("#krlAcKapa").onclick=()=>kaydet({acik:k.acik===false,b:k.b,t:k.t,v:k.v||1},k.acik===false?"Kart açıldı":"Kart kapatıldı, kimse görmüyor");
+  $("#krlVars").onclick=()=>{b.value=KURAL_VARS.b;t.value=KURAL_VARS.t;on();toast("Varsayılan metin geldi, yayınlamak için “Yayınla”ya bas")};
+  $("#krlYay").onclick=async()=>{const bb=b.value.trim(),tt=t.value.trim();if(bb.length<2||tt.length<10){toast("Başlık ya da metin çok kısa");return}
+    if(!(await admOnay("Kural kartı yayınlansın mı?","Kartı kapatmış olanlar dahil bütün üyeler akışın en üstünde yeniden görecek.","Yayınla")))return;
+    kaydet({acik:true,b:bb,t:tt,v:(k.v||1)+1},"Yayınlandı, herkes yeniden görecek")};
 }
