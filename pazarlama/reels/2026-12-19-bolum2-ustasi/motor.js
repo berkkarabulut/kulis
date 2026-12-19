@@ -10,7 +10,7 @@ document.body.insertAdjacentHTML("beforeend",`
 <canvas id="bg" width="1080" height="1920"></canvas>
 <div id="lock"><div id="lkDate">${K.lock.date}</div><div id="lkTime">${K.lock.time}</div></div>
 ${K.lock.ntf.map((n,i)=>`<div class="nt" id="n${i}" style="top:${n.top}px"><div class="ic"><img src="logo.svg"></div><div class="tx"><div class="h"><span>KULİS</span><span>${n.ago}</span></div><div class="t">${n.title}</div><div class="b">${n.body}</div></div></div>`).join("")}
-<div id="phone"><img id="pa"><img id="pb" style="opacity:0"><div id="blur"></div></div>
+<div id="phone"><img id="pa"><img id="pb" style="opacity:0"><div id="blur"></div><div id="vurgu"></div></div>
 <canvas id="fx" width="1080" height="1920"></canvas><div id="scrim"></div>
 <div id="band"></div>
 ${K.caps.map((c,i)=>`<div class="${c.sub?"sub":"cap"}" id="c${i}" style="top:${c.top}px;${c.size?`font-size:${c.size}px;`:""}${c.koyu?"filter:drop-shadow(0 0 30px rgba(20,0,6,.95)) drop-shadow(0 4px 14px rgba(0,0,0,.9));":""}">${c.text}</div>`).join("")}
@@ -69,7 +69,12 @@ window.frame=function(t){
   K.lock.ntf.forEach((n,i)=>{const k=eo(O(t,n.t,n.t+.9)),e=$("n"+i);e.style.opacity=k*lk;e.style.transform=`translateY(${(1-k)*-36}px)`;e.style.filter=`blur(${O(t,K.lock.until-.8,K.lock.until)*10}px)`});
   // telefon
   const P=phoneAt(t),ph=$("phone");let dv=0;for(const [a,b] of (K.dim||[]))dv=Math.max(dv,win(t,a,b,.55));dv=eio(dv);
-  ph.style.opacity=P.v;ph.style.top=P.T+"px";ph.style.transform=`scale(${P.S*(1-.05*dv)})`;ph.style.filter=dv>0?`brightness(${1-.7*dv}) blur(${dv*6}px)`:"none";$("scrim").style.opacity=dv*P.v;
+  let Sx=P.S,Ty=P.T,dx=0,zv=0;const Z=K.zoom;
+  if(Z&&t>Z.a-.1&&t<Z.b+.1){zv=eio(Math.min(O(t,Z.a,Z.a+1.0),1-O(t,Z.b-1.0,Z.b)));const S2=P.S*Z.z;
+    Sx=lerp(P.S,S2,zv);Ty=lerp(P.T,820-Z.cy*640/390*S2,zv);dx=lerp(0,-(Z.cx*640/390-320)*S2,zv);
+    const v=$("vurgu"),s=640/390,r=Z.r;v.style.cssText=`left:${r[0]*s}px;top:${r[1]*s}px;width:${r[2]*s}px;height:${r[3]*s}px;opacity:${eio(O(t,Z.a+.8,Z.a+1.4))*(1-O(t,Z.b-1.1,Z.b-.6))}`}
+  else $("vurgu").style.opacity=0;
+  ph.style.opacity=P.v;ph.style.top=Ty+"px";ph.style.transform=`translateX(${dx}px) scale(${Sx*(1-.05*dv)})`;ph.style.boxShadow=zv>0?`0 0 0 12px #161B28,0 0 0 14px #2A3142,0 40px 120px rgba(0,0,0,.7),0 0 ${140+80*zv}px rgba(255,138,101,${.10+.15*zv})`:"";ph.style.filter=dv>0?`brightness(${1-.7*dv}) blur(${dv*6}px)`:"none";$("scrim").style.opacity=dv*P.v;
   const i=seqAt(t),pa=$("pa"),pb=$("pb");const A=SEQ[i][1];if(!pa.src.endsWith(A))pa.src=A;
   const nx=SEQ[i+1];if(nx&&nx[2]&&t>nx[0]-.3){if(!pb.src.endsWith(nx[1]))pb.src=nx[1];pb.style.opacity=eio(O(t,nx[0]-.3,nx[0]))}else pb.style.opacity=0;
   // bulanık mesaj

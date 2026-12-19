@@ -62,7 +62,8 @@ elif V=="v2":
   rest=[x for x in M if x["k"] not in("eslesti","sohbet")]
   c1=[i for i,x in enumerate(rest) if x.get("t")=="sen de söyleme böyle daha güzel"][0]+1
   c2=[i for i,x in enumerate(rest) if x.get("t")=="bi gökyüzüne baksana"][0]+1
-  t=chat(10.0,rest[:c1]);t=ara(t+.2,[L("İsim yok. Şehir yok."),L("Sadece aynı saatte uyanıklar.",sub=1)],3.4)
+  extra["zoom"]=dict(a=9.4,b=14.4,cx=195,cy=118,z=1.5,r=[16,82,358,72])
+  t=chat(14.8,rest[:c1]);t=ara(t+.2,[L("İsim yok. Şehir yok."),L("Sadece aynı saatte uyanıklar.",sub=1)],3.4)
   t=chat(t+.4,rest[c1:c2])
   S0=t-.3;K1=S0+4.4
   caps+=[L("İkisi de başını kaldırdı.",top=380,a=S0+1.0,b=S0+4.0)]
@@ -101,7 +102,7 @@ else:
   caps+=[L("Karar hep senin.",top=380,a=Ca,b=Ca+7.2,size=84)]
 for p in phone:p.setdefault("T",PT);p.setdefault("S",PS)
 DUR_T=round(Ca+11.6,2)
-cfg=dict(dur=DUR_T,lock=lock,seq=seq,taps=taps,caps=caps,phone=phone,close=Ca,dim=dim,**({"blur":extra["blur"]} if "blur" in extra else {}))
+cfg=dict(zoom=extra.get("zoom"),dur=DUR_T,lock=lock,seq=seq,taps=taps,caps=caps,phone=phone,close=Ca,dim=dim,**({"blur":extra["blur"]} if "blur" in extra else {}))
 html=f"""<!DOCTYPE html><html lang="tr"><head><meta charset="utf-8"><link rel="stylesheet" href="stil.css"></head><body>
 <script>window.CFG={json.dumps(cfg,ensure_ascii=False)};const EX={json.dumps(extra,ensure_ascii=False)};</script>
 <script src="fx.js"></script><script src="gok.js"></script><script src="motor.js"></script></body></html>"""
