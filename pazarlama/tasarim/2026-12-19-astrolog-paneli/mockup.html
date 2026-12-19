@@ -1,0 +1,197 @@
+<!DOCTYPE html><html lang="tr"><head><meta charset="utf-8">
+<style>
+@font-face{font-family:Figtree;src:url(../../reels/2026-12-15-oyunlar/f/figtree-latin-500-normal.woff2);font-weight:500}
+@font-face{font-family:Figtree;src:url(../../reels/2026-12-15-oyunlar/f/figtree-latin-ext-500-normal.woff2);font-weight:500;unicode-range:U+0100-024F}
+@font-face{font-family:Figtree;src:url(../../reels/2026-12-15-oyunlar/f/figtree-latin-600-normal.woff2);font-weight:600}
+@font-face{font-family:Figtree;src:url(../../reels/2026-12-15-oyunlar/f/figtree-latin-700-normal.woff2);font-weight:700}
+@font-face{font-family:Figtree;src:url(../../reels/2026-12-15-oyunlar/f/figtree-latin-ext-700-normal.woff2);font-weight:700;unicode-range:U+0100-024F}
+@font-face{font-family:Figtree;src:url(../../reels/2026-12-15-oyunlar/f/figtree-latin-800-normal.woff2);font-weight:800}
+@font-face{font-family:Figtree;src:url(../../reels/2026-12-15-oyunlar/f/figtree-latin-ext-800-normal.woff2);font-weight:800;unicode-range:U+0100-024F}
+:root{--murekkep:#0B1220;--sheet:#0F1729;--yuzey:#131D33;--yuzey2:#1C2945;--nar:#FF8A65;--nar-rgb:255,138,101;--on-nar:#2A0F05;--altin:#7CC4FF;--altin-rgb:124,196,255;--kagit:#EEF3FF;--soluk:#94A3C0;--cizgi:rgba(238,243,255,.09);--kirmizi:#E8506A}
+*{box-sizing:border-box;margin:0}
+body{background:#05080F;font-family:Figtree,"Noto Sans Symbols 2","DejaVu Sans",system-ui,sans-serif;font-variant-emoji:text;color:var(--kagit);padding:40px 36px 46px;width:1840px}
+.baslik{font-family:Georgia,serif;font-style:italic;font-size:40px;margin:0 0 6px}
+.alt{color:var(--soluk);font-size:17px;margin-bottom:26px}
+.satir{display:flex;gap:30px;align-items:flex-start}
+.kol{width:390px}
+.etk{font-size:15px;font-weight:700;color:var(--nar);margin:0 0 10px 4px;letter-spacing:.02em}
+.etk small{display:block;color:var(--soluk);font-weight:500;font-size:13.5px;margin-top:3px;line-height:1.35}
+.tel{position:relative;width:390px;height:844px;border-radius:44px;background:var(--murekkep);overflow:hidden;box-shadow:0 0 0 10px #1a2134,0 0 0 11px #2a3350,0 30px 80px rgba(0,0,0,.6)}
+.sb{height:44px;display:flex;justify-content:space-between;align-items:center;padding:0 26px;font-size:14px;font-weight:700}
+.ic{width:18px;height:18px;flex:none}
+/* üst bar */
+.ub{display:flex;align-items:center;gap:10px;padding:6px 14px 10px;border-bottom:1px solid var(--cizgi)}
+.ub h2{font-family:Georgia,serif;font-style:italic;font-weight:400;font-size:23px;flex:1}
+.yb{width:36px;height:36px;border-radius:12px;display:grid;place-items:center;background:var(--yuzey);border:1px solid var(--cizgi);color:var(--soluk)}
+/* kpi şeridi */
+.kpi{display:flex;gap:8px;padding:12px 14px 4px}
+.kpi div{flex:1;padding:9px 10px;border-radius:14px;background:var(--yuzey);border:1px solid var(--cizgi)}
+.kpi small{display:block;font-size:11.5px;color:var(--soluk);white-space:nowrap}
+.kpi b{font-size:20px;line-height:1.2}
+.kpi .k{border-color:rgba(232,80,106,.5);background:rgba(232,80,106,.1)}.kpi .k b{color:var(--kirmizi)}
+.kpi .y b{color:#6FE0A8}
+/* çipler */
+.cip{display:flex;gap:7px;padding:10px 14px;overflow:hidden;white-space:nowrap}
+.cip span{flex:none;padding:7px 12px;border-radius:99px;border:1px solid var(--cizgi);font-size:13.5px;color:var(--soluk);background:transparent}
+.cip span b{font-weight:700;color:var(--kagit);margin-left:3px}
+.cip .on{background:rgba(var(--nar-rgb),.16);border-color:rgba(var(--nar-rgb),.55);color:var(--kagit)}
+.cip .ara{padding:7px 10px;display:flex;align-items:center}
+/* liste */
+.lst{padding:2px 10px 0}
+.row{display:flex;gap:11px;padding:12px 8px;border-bottom:1px solid var(--cizgi);align-items:flex-start}
+.av{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:16px;color:#1b1030}
+.rm{flex:1;min-width:0}
+.ru{display:flex;align-items:center;gap:6px;font-size:14.5px}
+.ru b{font-weight:700}
+.ru .bz{color:var(--soluk);font-size:13px}
+.ru i{margin-left:auto;font-style:normal;font-size:12px;font-weight:700;padding:2px 8px;border-radius:99px;background:var(--yuzey2);color:var(--soluk)}
+.ru i.g{background:rgba(232,80,106,.16);color:#FF8DA0}.ru i.o{background:rgba(255,190,90,.14);color:#FFC977}
+.rt{margin-top:3px;font-size:14px;line-height:1.4;color:#C9D3E8;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.rr{display:flex;gap:6px;margin-top:6px}
+.rr em{font-style:normal;font-size:11.5px;font-weight:700;padding:2px 8px;border-radius:99px;background:rgba(var(--altin-rgb),.12);color:var(--altin)}
+.rr em.ek{background:rgba(var(--nar-rgb),.15);color:var(--nar)}
+.rr em.kl{background:var(--yuzey2);color:var(--soluk)}
+/* yapışkan alt */
+.alt-bar{position:absolute;left:0;right:0;bottom:0;padding:12px 14px 26px;background:linear-gradient(180deg,rgba(11,18,32,0),var(--murekkep) 30%)}
+.bb{height:52px;border-radius:16px;display:flex;align-items:center;justify-content:center;gap:8px;font-weight:800;font-size:15.5px}
+.bb.n{background:linear-gradient(180deg,#FF9877,#EB7F5D);color:var(--on-nar);box-shadow:0 8px 22px rgba(var(--nar-rgb),.28)}
+.bb small{font-weight:600;opacity:.75;font-size:12.5px}
+/* detay */
+.db{display:flex;align-items:center;gap:8px;padding:4px 12px 10px;border-bottom:1px solid var(--cizgi)}
+.db .gr{display:flex;align-items:center;gap:4px;font-weight:700;font-size:14.5px;color:var(--kagit)}
+.db .sy{flex:1;text-align:center;font-size:13.5px;color:var(--soluk)}.db .sy b{color:var(--kagit)}
+.db .at{padding:7px 12px;border-radius:99px;border:1px solid var(--cizgi);font-size:13.5px;font-weight:700;color:var(--soluk)}
+.kis{display:flex;align-items:center;gap:10px;padding:12px 16px 0}
+.kis .av{width:44px;height:44px;font-size:17px}
+.kis>div:not(.av){flex:1;min-width:0}
+.kis b{font-size:16px}.kis small{display:block;color:var(--soluk);font-size:12.5px;margin-top:1px}
+.kis i{font-style:normal;font-size:12px;font-weight:700;padding:3px 9px;border-radius:99px;background:rgba(255,190,90,.14);color:#FFC977}
+.mh{display:flex;gap:6px;padding:10px 16px 0}
+.mh span{flex:1;display:flex;align-items:center;justify-content:center;gap:5px;padding:7px 4px;border-radius:12px;background:var(--yuzey);border:1px solid var(--cizgi);font-size:12.5px;color:var(--soluk)}
+.mh span b{color:var(--kagit);font-weight:700}
+.sk{margin:12px 14px 0;padding:14px 15px;border-radius:18px;background:linear-gradient(160deg,rgba(var(--altin-rgb),.10),rgba(var(--altin-rgb),.03));border:1px solid rgba(var(--altin-rgb),.35)}
+.sk-u{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.konu{font-size:12px;font-weight:800;padding:3px 10px;border-radius:99px;background:rgba(var(--nar-rgb),.16);color:var(--nar)}
+.sk-u small{color:var(--soluk);font-size:12.5px}
+.sk p{font-size:16px;line-height:1.55}
+.ekb{margin-top:10px;padding:10px 12px;border-radius:12px;background:rgba(var(--nar-rgb),.10);border-left:3px solid var(--nar)}
+.ekb small{font-size:11.5px;font-weight:800;color:var(--nar);letter-spacing:.04em}
+.ekb p{font-size:14.5px;margin-top:3px}
+.cvb{margin-top:10px;padding:10px 12px;border-radius:12px;background:var(--yuzey2)}
+.cvb small{font-size:11.5px;font-weight:800;color:var(--soluk);letter-spacing:.04em}
+.cvb p{font-size:13.5px;margin-top:3px;color:#C9D3E8;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.seg{display:flex;margin:12px 14px 0;padding:4px;border-radius:14px;background:var(--yuzey);border:1px solid var(--cizgi)}
+.seg span{flex:1;text-align:center;padding:8px 4px;border-radius:10px;font-size:13.5px;font-weight:700;color:var(--soluk)}
+.seg .on{background:var(--yuzey2);color:var(--kagit);box-shadow:inset 0 0 0 1px rgba(var(--nar-rgb),.45)}
+.ai{display:flex;align-items:center;gap:10px;margin:12px 14px 0;padding:12px 13px;border-radius:16px;background:var(--yuzey);border:1px solid var(--cizgi)}
+.ai .aii{flex:none;width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:rgba(var(--altin-rgb),.14);color:var(--altin)}
+.ai div{flex:1;min-width:0}.ai b{font-size:14.5px}.ai small{display:block;font-size:12px;color:var(--soluk);line-height:1.3}
+.ai .kb{flex:none;padding:9px 13px;border-radius:12px;background:linear-gradient(180deg,#90CDFF,#75B8F0);color:#06213A;font-weight:800;font-size:13.5px}
+/* alt yazma çubuğu */
+.yz{position:absolute;left:0;right:0;bottom:0;padding:10px 12px 24px;background:var(--sheet);border-top:1px solid var(--cizgi);box-shadow:0 -12px 30px rgba(0,0,0,.35)}
+.yz-k{display:flex;align-items:center;gap:8px}
+.yz-i{flex:1;height:46px;border-radius:14px;background:var(--yuzey);border:1px solid var(--cizgi);display:flex;align-items:center;padding:0 14px;color:var(--soluk);font-size:14.5px;gap:8px}
+.yz-y{flex:none;padding:0 12px;height:46px;border-radius:14px;display:grid;place-items:center;background:var(--yuzey);border:1px solid var(--cizgi);color:var(--altin);font-weight:800;font-size:13px}
+.yz-g{flex:none;width:46px;height:46px;border-radius:14px;display:grid;place-items:center;background:var(--yuzey2);color:var(--soluk)}
+.kilitb{display:flex;align-items:center;gap:8px;margin-bottom:9px;padding:8px 11px;border-radius:12px;background:rgba(255,190,90,.12);color:#FFD08A;font-size:12.8px;line-height:1.3}
+/* harita sekmesi */
+.hk3{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:12px 14px 0}
+.hk3 div{padding:10px 8px;border-radius:14px;background:var(--yuzey);border:1px solid var(--cizgi);text-align:center}
+.hk3 small{display:block;font-size:11.5px;color:var(--soluk)}.hk3 b{display:block;font-size:22px;margin:2px 0}.hk3 span{font-size:13px;font-weight:700}
+.hk3 .g{border-color:rgba(255,190,90,.35)}.hk3 .a{border-color:rgba(var(--altin-rgb),.35)}.hk3 .y{border-color:rgba(var(--nar-rgb),.35)}
+.gz{display:grid;grid-template-columns:repeat(2,1fr);gap:0;margin:10px 14px 0;border-radius:14px;background:var(--yuzey);border:1px solid var(--cizgi);overflow:hidden}
+.gz div{display:flex;justify-content:space-between;padding:8px 12px;font-size:13px;border-bottom:1px solid var(--cizgi)}
+.gz div:nth-child(odd){border-right:1px solid var(--cizgi)}
+.gz span{color:var(--soluk)}
+.el{display:flex;height:10px;border-radius:99px;overflow:hidden;margin:12px 14px 6px}
+.el i{display:block}
+.ely{display:flex;justify-content:space-between;margin:0 16px;font-size:12px;color:var(--soluk)}
+.ek4{display:grid;grid-template-columns:repeat(2,1fr);gap:7px;margin:12px 14px 0}
+.ek4 div{padding:9px 11px;border-radius:12px;background:var(--yuzey);border:1px solid var(--cizgi)}
+.ek4 small{display:block;font-size:11.5px;color:var(--soluk)}.ek4 b{font-size:14px}
+/* açık yazma alanı */
+.sh{position:absolute;left:0;right:0;bottom:0;padding:10px 14px 26px;background:var(--sheet);border-radius:24px 24px 0 0;border-top:1px solid rgba(var(--nar-rgb),.35);box-shadow:0 -20px 50px rgba(0,0,0,.5)}
+.tut{width:40px;height:5px;border-radius:99px;background:rgba(238,243,255,.2);margin:0 auto 10px}
+.sh-u{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.sh-u b{font-size:15px;flex:1}.sh-u small{color:var(--soluk);font-size:12.5px}
+.ta{height:196px;border-radius:16px;background:var(--yuzey);border:1px solid rgba(var(--nar-rgb),.5);box-shadow:0 0 0 3px rgba(var(--nar-rgb),.12);padding:12px 13px;font-size:14.5px;line-height:1.55;color:var(--kagit);overflow:hidden}
+.ta .cur{display:inline-block;width:2px;height:17px;background:var(--nar);vertical-align:-3px}
+.sh-a{display:flex;justify-content:space-between;margin:7px 2px 10px;font-size:12px;color:var(--soluk)}
+.sh-b{display:flex;gap:8px}
+.sh-b .bb{flex:1}
+.sh-b .dm{flex:none;width:52px;height:52px;border-radius:16px;display:grid;place-items:center;background:var(--yuzey);border:1px solid var(--cizgi);color:var(--soluk);font-size:20px;font-weight:800}
+.sh-ust{position:absolute;inset:0;background:rgba(3,6,12,.55)}
+.not{margin-top:28px;display:grid;grid-template-columns:repeat(4,1fr);gap:30px}
+.not div{font-size:14.5px;line-height:1.5;color:#C9D3E8}
+.not b{color:var(--kagit)}
+</style></head><body>
+<div class="baslik">Astrolog masası · yeni düzen</div>
+<div class="alt">Telefonda soru açınca ekranın kilometrelerce aşağı inmesi bitiyor. Önce soru, harita ve yapay zekâ ayrı sekmelerde, cevap alanı hep altta hazır.</div>
+<div class="satir">
+
+<!-- 1 LİSTE -->
+<div class="kol"><div class="etk">1 · Soru listesi<small>Uzun açıklama yazısı "i"ye girdi, 4 kutu tek sıraya indi, filtreler tek satır</small></div>
+<div class="tel"><div class="sb"><span>21:14</span><span>●●● 5G ▮</span></div>
+<div class="ub"><div class="yb"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M15 18l-6-6 6-6"/></svg></div><h2>Astrolog masası</h2><div class="yb" style="color:var(--altin)"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01" stroke-linecap="round"/></svg></div></div>
+<div class="kpi"><div><small>Bekleyen</small><b>7</b></div><div class="k"><small>24 saati geçen</small><b>2</b></div><div><small>Ort. bekleme</small><b>9 sa</b></div><div class="y"><small>Bugün</small><b>5</b></div></div>
+<div class="cip"><span class="ara"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></span><span class="on">Bekleyen<b>7</b></span><span>24 saat+<b>2</b></span><span>Ek soru<b>1</b></span><span>Aşk<b>4</b></span><span>İş</span></div>
+<div class="lst">
+ <div class="row"><div class="av" style="background:#FFB4A2">E</div><div class="rm"><div class="ru"><b>esmer_kiz</b><span class="bz">♏︎ Akrep</span><i class="g">1 gün</i></div><div class="rt">Eski sevgilim 3 ay sonra tekrar yazdı, cevap versem mi bilmiyorum. Bu dönem bana ne diyor?</div><div class="rr"><em>Aşk</em></div></div></div>
+ <div class="row"><div class="av" style="background:#C9A7FF">D</div><div class="rm"><div class="ru"><b>deniz.34</b><span class="bz">♓︎ Balık</span><i class="g">1 gün</i></div><div class="rt">İş yerinde terfi bekliyorum ama müdürüm sürekli erteliyor. Ne zaman açılır?</div><div class="rr"><em>İş ve para</em></div></div></div>
+ <div class="row"><div class="av" style="background:#9FE3C9">A</div><div class="rm"><div class="ru"><b>aysima</b><span class="bz">♌︎ Aslan</span><i class="o">14 sa</i></div><div class="rt">Teşekkürler 🙏 peki bu ay taşınma için uygun mu?</div><div class="rr"><em>Aşk</em><em class="ek">Ek soru</em></div></div></div>
+ <div class="row"><div class="av" style="background:#FFD98A">M</div><div class="rm"><div class="ru"><b>mavigece</b><span class="bz">♉︎ Boğa</span><i>3 sa</i></div><div class="rt">Ailem evlenmem için baskı yapıyor, ben hazır hissetmiyorum. Haritam ne söylüyor?</div><div class="rr"><em>Genel</em><em class="kl">Taslak var</em></div></div></div>
+ <div class="row"><div class="av" style="background:#A8D8FF">K</div><div class="rm"><div class="ru"><b>kumsal</b><span class="bz">♊︎ İkizler</span><i>40 dk</i></div><div class="rt">Yeni biriyle tanıştım, uyumumuz nasıl?</div><div class="rr"><em>Aşk</em><em class="kl">20 dk sonra açılır</em></div></div></div>
+</div>
+<div class="alt-bar"><div class="bb n">Sıradakine başla <small>· en uzun bekleyen</small></div></div>
+</div></div>
+
+<!-- 2 SORU -->
+<div class="kol"><div class="etk">2 · Soru açıldı<small>Önce kişi ve soru. Harita 3 kutuya indi, yapay zekâ metni tek butonda</small></div>
+<div class="tel"><div class="sb"><span>21:14</span><span>●●● 5G ▮</span></div>
+<div class="db"><span class="gr"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M15 18l-6-6 6-6"/></svg>Liste</span><span class="sy"><b>1</b> / 7 bekleyen</span><span class="at">Atla ›</span></div>
+<div class="kis"><div class="av" style="background:#FFB4A2">E</div><div><b>esmer_kiz</b><small>Kadın · 24 yaş · Kulis'te 6 gün · 3 itiraf</small></div><i>1 gün</i></div>
+<div class="mh"><span>☉ <b>Akrep</b></span><span>☽ <b>Yengeç</b></span><span>↑ <b>Kova</b></span></div>
+<div class="seg"><span class="on">Soru</span><span>Harita</span><span>Geçmiş · 2</span></div>
+<div class="sk"><div class="sk-u"><span class="konu">Aşk</span><small>1 gün önce sordu</small></div>
+<p>Eski sevgilim 3 ay sonra tekrar yazdı, cevap versem mi bilmiyorum. Ayrılırken çok kırılmıştım ama hâlâ aklımda. Bu dönem bana ne diyor?</p></div>
+<div class="ai"><div class="aii"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 4.6L18 9.5l-4.2 1.9L12 16l-1.8-4.6L6 9.5l4.2-1.9z"/><path d="M19 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></svg></div><div><b>Yapay zekâ metni</b><small>Harita + soru + yazım kuralları hazır</small></div><span class="kb">Kopyala</span></div>
+<div class="yz"><div class="yz-k"><div class="yz-i">Cevabını yaz ya da yapıştır…</div><div class="yz-y">Yapıştır</div></div></div>
+</div></div>
+
+<!-- 3 HARİTA -->
+<div class="kol"><div class="etk">3 · Harita sekmesi<small>Haritayı sadece lazım olunca açarsın, soru ekranını şişirmez</small></div>
+<div class="tel"><div class="sb"><span>21:14</span><span>●●● 5G ▮</span></div>
+<div class="db"><span class="gr"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M15 18l-6-6 6-6"/></svg>Liste</span><span class="sy"><b>1</b> / 7 bekleyen</span><span class="at">Atla ›</span></div>
+<div class="kis"><div class="av" style="background:#FFB4A2">E</div><div><b>esmer_kiz</b><small>14.11.2002 · saat 08:40 · İzmir</small></div><i>1 gün</i></div>
+<div class="seg"><span>Soru</span><span class="on">Harita</span><span>Geçmiş · 2</span></div>
+<div class="hk3"><div class="g"><small>Güneş</small><b>♏︎</b><span>Akrep</span></div><div class="a"><small>Ay</small><b>♋︎</b><span>Yengeç</span></div><div class="y"><small>Yükselen</small><b>♒︎</b><span>Kova</span></div></div>
+<div class="gz"><div><span>Merkür</span><b>♐︎ Yay</b></div><div><span>Venüs</span><b>♎︎ Terazi</b></div><div><span>Mars</span><b>♑︎ Oğlak</b></div><div><span>Jüpiter</span><b>♋︎ Yengeç</b></div><div><span>Satürn</span><b>♊︎ İkizler</b></div><div><span>Uranüs</span><b>♒︎ Kova</b></div><div><span>Neptün</span><b>♒︎ Kova</b></div><div><span>Plüton</span><b>♐︎ Yay</b></div></div>
+<div class="el"><i style="width:20%;background:#FF8A65"></i><i style="width:20%;background:#C8A26B"></i><i style="width:30%;background:#7CC4FF"></i><i style="width:30%;background:#8C7CFF"></i></div>
+<div class="ely"><span>Ateş 2</span><span>Toprak 2</span><span>Hava 3</span><span>Su 3</span></div>
+<div class="ek4"><div><small>Yaşam yolu</small><b>1</b></div><div><small>Çin burcu</small><b>At</b></div><div><small>Sorduğu gün Ay</small><b>♓︎ Balık</b></div><div><small>Sorduğu gün Güneş</small><b>♐︎ Yay</b></div></div>
+<div class="yz"><div class="yz-k"><div class="yz-i">Cevabını yaz ya da yapıştır…</div><div class="yz-y">Yapıştır</div></div></div>
+</div></div>
+
+<!-- 4 CEVAP -->
+<div class="kol"><div class="etk">4 · Cevap yazarken<small>Alttaki kutuya dokununca yazma alanı yukarı açılır. Tek basışla gönder, sıradakine geç</small></div>
+<div class="tel"><div class="sb"><span>21:15</span><span>●●● 5G ▮</span></div>
+<div class="db"><span class="gr"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M15 18l-6-6 6-6"/></svg>Liste</span><span class="sy"><b>1</b> / 7 bekleyen</span><span class="at">Atla ›</span></div>
+<div class="kis"><div class="av" style="background:#FFB4A2">E</div><div><b>esmer_kiz</b><small>Kadın · 24 yaş · Kulis'te 6 gün</small></div><i>1 gün</i></div>
+<div class="sk" style="opacity:.55"><div class="sk-u"><span class="konu">Aşk</span><small>1 gün önce sordu</small></div><p>Eski sevgilim 3 ay sonra tekrar yazdı, cevap versem mi bilmiyorum…</p></div>
+<div class="sh-ust" style="top:auto;height:0"></div>
+<div class="sh"><div class="tut"></div>
+<div class="sh-u"><b>Cevabın</b><small>“Kulis Astroloğu” imzasıyla gider</small></div>
+<div class="ta">Merhaba esmer_kiz, Akrep Güneşin duygularını derinden yaşamana neden oluyor, bu yüzden o kırgınlık hâlâ taze. Ay'ın Yengeç'te, yani geçmişe ve tanıdık olana çekiliyorsun. Bu dönem Venüs'ün Terazi'deki konumu sana önce kendi dengeni bulmanı söylüyor. Cevap vermek zorunda değilsin<span class="cur"></span></div>
+<div class="sh-a"><span>Taslak otomatik kaydediliyor</span><span>412 / 3000</span></div>
+<div class="sh-b"><div class="bb n">Gönder ve sıradakine geç</div><div class="dm">⋯</div></div>
+</div>
+</div></div>
+
+</div>
+<div class="not">
+<div><b>Liste:</b> Uzun bilgi yazısı sağ üstteki "i"de. Sayılar tek sırada. Filtreler kaydırılan tek satır, arama büyüteçte. Her soru 2 satır önizleme, bekleme süresi renkli (kırmızı 24 saat+, sarı 12 saat+).</div>
+<div><b>Soru:</b> Açılınca ilk ekranda kişi, Güneş·Ay·Yükselen ve sorunun tamamı görünür. Ek soru ve önceki cevabımız sorunun altında kısa bloklar halinde. Yapay zekâ metni artık sayfayı kaplamıyor: tek "Kopyala" butonu.</div>
+<div><b>Harita ve Geçmiş:</b> Ayrı sekme, sayfa aşağı uzamıyor. Geçmiş sekmesinde kişinin önceki soruları ve cevaplarımız. Sekmeler arasında gezince yazdığın cevap kaybolmaz.</div>
+<div><b>Cevap:</b> Yazma kutusu hep ekranın altında. "Yapıştır" ile yapay zekâ cevabı tek dokunuşla gelir. Gönder ve sıradakine geç ana buton. ⋯ menüsünde: sadece gönder, taslağı sil, soruyu sil. İlk 1 saat kilidi kutunun üstünde sarı şeritle görünür.</div>
+</div>
+</body></html>
