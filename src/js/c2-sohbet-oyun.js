@@ -258,7 +258,7 @@ function oyEkranCiz(o){
   $("#oyMsgGo").onclick=gonder;mi.onkeydown=ev=>{if(ev.key==="Enter"){ev.preventDefault();gonder()}};
   (OY_BAGLA[o.k]||(()=>{}))(o,c);
   // hamle sunucuya giderken oyun butonları kapalı durur (çift dokunuş ya da eski soruya cevap gitmesin)
-  if(SOY.mesgul){e.querySelector(".oy-govde").classList.add("bekliyor");e.querySelectorAll(".oy-govde button").forEach(b=>b.disabled=true)}
+  if(SOY.mesgul&&o.k!=="ciz"){e.querySelector(".oy-govde").classList.add("bekliyor");e.querySelectorAll(".oy-govde button").forEach(b=>b.disabled=true)}
 }
 // oyun başladıktan sonraki son mesaj (senin ya da onun)
 function oySonHTML(o,c){const son=[...c.msgs].reverse().find(m=>!m.oy&&!m.sil&&!m.mod&&m.t&&(m.ts||0)>=(o.ts||0));

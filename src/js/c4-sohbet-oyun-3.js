@@ -227,6 +227,8 @@ OY_EKRAN.ciz=function(o){const me=R.uid,ot=oyKarisi(o),st=o.st||{},i=st.i||0,p=s
 // Aynı tur sürerken gelen güncelleme (çizgi, tahmin, skor, mesaj) ekranı baştan kurmaz, yerinde işlenir.
 OY_YAMA.ciz=function(o){const e=$("#oyEkran"),k=SOY.czEk,svg=$("#czSrv");if(!e||!k||!svg||k.gid!==o.id||o.du!=="aktif")return false;
   const me=R.uid,st=o.st||{},i=st.i||0,ben=OY_KURAL.ciz.cizen(o,i)===me;if(k.i!==i||k.ben!==ben)return false;
+  // Çiz Bakalım'da renk, Temizle ve Tahmin butonları gönderim sürerken de açık kalır (hepsi sıraya girer)
+  const gv=e.querySelector(".oy-govde");if(gv&&gv.classList.contains("bekliyor")){gv.classList.remove("bekliyor");gv.querySelectorAll("button").forEach(b=>b.disabled=false)}
   const p=st.p||{},ot=oyKarisi(o),sk=e.querySelector(".oy-skor");if(sk)sk.textContent=`${p[me]||0} – ${p[ot]||0}`;
   const cm=JSON.stringify(st.c||[]);if(cm!==k.cm){k.cm=cm;svg.innerHTML=czSVG(st.c)}
   if((st.c||[]).length){const sk2=e.querySelector(".oy-ciz-bas + .oy-sonuc-kutu");if(sk2)sk2.remove()}
