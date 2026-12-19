@@ -62,6 +62,11 @@ const bekle=ms=>new Promise(r=>setTimeout(r,ms));
   await bekle(2500);
   const ist=(await db.doc(`istatistik/destek_${new Date(Date.now()+3*36e5).toISOString().slice(0,10)}`).get()).data()||{};
   k("Günlük destek sayıları tutulur",ist.hazir>=1&&ist.direkt>=1&&ist.hassas>=1&&ist.aktar===2&&ist.yanitN===1&&ist.kapandi===1,J(ist));
+  r=await fn("destekTalep",A,{islem:"ac"}); await bekle(1500); th=(await db.doc(`ekip/${A}`).get()).data()||{};
+  k("Üye kapanan talebini yeniden açar",r.result&&r.result.ok&&th.durum==="bekl"&&th.staffUnread===true,J(th));
+  r=await fn("destekTalep",A,{islem:"kapat"}); await bekle(1500); th=(await db.doc(`ekip/${A}`).get()).data()||{};
+  k("Üye kendi talebini kapatır",r.result&&r.result.ok&&th.durum==="kapali"&&th.kapBy===A,J(th));
+  r=await fn("destekTalep",M,{islem:"kapat"}); k("Talebi olmayan kapatamaz",!!r.error);
   r=await fn("destekGeri",A,{iyi:true}); k("Çözüldü mü cevabı sayılır",r.result&&r.result.ok);
   // aktarma sınırı
   for(let i=0;i<5;i++)await fn("destekAktar",B,{t:"bir sorum var "+i});

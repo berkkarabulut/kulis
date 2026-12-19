@@ -16,12 +16,12 @@ const DS_IC={kulaklik:'<path d="M4 13v-1a8 8 0 0 1 16 0v1"/><rect x="3" y="13" w
 const dsIc=(k,w=20,ek="")=>`<svg viewBox="0 0 24 24" width="${w}" height="${w}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"${ek}>${DS_IC[k]}</svg>`;
 // Sunucuya ulaşılamazsa bile pencere boş kalmasın: sık sorulanların ilk altısı (functions/destek-bilgi.js ile aynı)
 const DESTEK_VITRIN=[
-  {id:"foto-kaldir",git:"duzenle",s:"Fotoğrafımı nasıl kaldırırım?",c:"Kolay, şöyle yapıyorsun:\n1. Alttaki menüden Profilim'e gir.\n2. Düzenle'ye dokun.\n3. Avatarının ya da gerçek fotoğrafının yanındaki Kaldır'a bas, sonra Kaydet."},
-  {id:"arka-plan",git:"gorunum",s:"Arka planı nasıl değiştiririm?",c:"Arka planı ve temayı Görünüm'den seçiyorsun:\n1. Sağ üstteki Ayarlar simgesine dokun.\n2. Görünüm'e gir.\n3. Yılbaşı arka planlarından birini seç. Seçmezsen her gün kendiliğinden değişir. Açık/koyu temayı da buradan değiştirebilirsin."},
-  {id:"perde",git:"mesajlar",s:"Perdeyi aç ne işe yarıyor?",c:"Kulis'te herkes önce hazır avatarını görür, gerçek fotoğrafın perde arkasında durur.\n1. Bir sohbete gir.\n2. Üstteki Perdeyi aç'a dokun, karşı tarafa istek gider.\n3. O da kabul edince ikiniz de birbirinizin gerçek fotoğrafını ve kapağını görürsünüz. Ücretsizdir, istediğin an kapatabilirsin."},
-  {id:"takma-ad",git:"duzenle",s:"Takma adımı nasıl değiştiririm?",c:"Takma adını profilinden değiştiriyorsun:\n1. Profilim'e gir.\n2. Düzenle'ye dokun.\n3. Takma adını yaz ve Kaydet'e bas.\nTakma adını 15 gün içinde en fazla 2 kez değiştirebilirsin."},
-  {id:"esles",git:"kesfet",s:"Eşleş nasıl çalışıyor?",c:"Eşleş'te itiraf kartlarını kaydırıyorsun:\n1. Alttaki menüden Keşfet'e gir, Eşleş'i aç.\n2. Beğendiğin itirafı sağa, geçmek istediğini sola kaydır.\n3. İkiniz de birbirinizi beğenirseniz eşleşirsiniz ve sohbet açılır.\nKaydırdığın kart 1 hafta boyunca tekrar karşına çıkmaz."},
-  {id:"hesap-sil",git:"ayarlar",s:"Hesabımı nasıl silerim?",c:"Hesabını Ayarlar'dan silebilirsin:\n1. Sağ üstteki Ayarlar simgesine dokun.\n2. Hesap'ı aç.\n3. En alttaki Hesabımı sil'e bas ve onayla.\nSilmek yerine bir süre ara vermek istersen aynı yerde Hesabımı askıya al da var."}];
+  {id: "giris-kodu", git: "ayarlar", s: "Giriş yapamıyorum, kod gelmiyor", c: "Kulis'te şifre yok, kodla giriyorsun:\n1. Giriş ekranında E-posta ile giriş'i seç, e-postana 6 haneli kod gelir. Gelen kutunda yoksa Spam/Gereksiz klasörüne de bak.\n2. Ya da açık olan cihazında Ayarlar > Başka cihazda giriş kodu'ndan kod al, yeni cihazda Giriş kodum var'a yaz.\nE-postadaki kod 10 dakika, cihaz kodu 1 dakika geçerlidir."},
+  {id: "etkilesim-siniri", git: "itiraf", s: "Neden mesaj atamıyorum ya da tepki veremiyorum?", c: "Kulis'te etkileşim için önce en az bir itiraf yazman gerekiyor. İlk itirafını paylaştıktan sonra tepki verebilir, yorum yazabilir ve yeni mesaj gönderebilirsin."},
+  {id: "perde", git: "mesajlar", s: "Perdeyi aç ne işe yarıyor?", c: "Kulis'te herkes önce hazır avatarını görür, gerçek fotoğrafın perde arkasında durur.\n1. Bir sohbete gir.\n2. Üstteki Perdeyi aç'a dokun, karşı tarafa istek gider.\n3. O da kabul edince ikiniz de birbirinizin gerçek fotoğrafını ve kapağını görürsünüz. Ücretsizdir, istediğin an kapatabilirsin."},
+  {id: "foto-kaldir", git: "duzenle", s: "Fotoğrafımı nasıl kaldırırım?", c: "Kolay, şöyle yapıyorsun:\n1. Alttaki menüden Profilim'e gir.\n2. Düzenle'ye dokun.\n3. Avatarının ya da gerçek fotoğrafının yanındaki Kaldır'a bas, sonra Kaydet."},
+  {id: "takma-ad", git: "duzenle", s: "Takma adımı nasıl değiştiririm?", c: "Takma adını profilinden değiştiriyorsun:\n1. Profilim'e gir.\n2. Düzenle'ye dokun.\n3. Takma adını yaz ve Kaydet'e bas.\nTakma adını 15 gün içinde en fazla 2 kez değiştirebilirsin."},
+  {id: "esles", git: "kesfet", s: "Eşleş nasıl çalışıyor?", c: "Eşleş'te itiraf kartlarını kaydırıyorsun:\n1. Alttaki menüden Keşfet'e gir, Eşleş'i aç.\n2. Beğendiğin itirafı sağa, geçmek istediğini sola kaydır.\n3. İkiniz de birbirinizi beğenirseniz eşleşirsiniz ve sohbet açılır.\nKaydırdığın kart 1 hafta boyunca tekrar karşına çıkmaz."}];
 // "Beni oraya götür": asistan sadece bu ekranları açabilir
 const DESTEK_GIT={
   duzenle:()=>{state.tab="ben";render();setTimeout(()=>{if(typeof showEditProfile==="function")showEditProfile()},250)},
@@ -40,9 +40,9 @@ const dsBalonKapali=()=>dsYerel("kulis_ds_balon")==="kapali";
 /* ---------- sık sorulanlar (sunucudan, 1 gün önbellek) ---------- */
 function dsSSSYukle(){
   if(DS.sss)return Promise.resolve(DS.sss);
-  try{const c=JSON.parse(dsYerel("kulis_ds_sss")||"null");if(c&&c.t>Date.now()-864e5&&Array.isArray(c.l)&&c.l.length){DS.sss=c.l;return Promise.resolve(DS.sss)}}catch(e){}
+  try{const c=JSON.parse(dsYerel("kulis_ds_sss2")||"null");if(c&&c.t>Date.now()-864e5&&Array.isArray(c.l)&&c.l.length){DS.sss=c.l;return Promise.resolve(DS.sss)}}catch(e){}
   if(!REMOTE||!KDB.destekBilgi)return Promise.resolve(DS.sss=DESTEK_VITRIN.map(x=>({...x,vitrin:true})));
-  return KDB.destekBilgi().then(r=>{DS.sss=(r&&r.l&&r.l.length)?r.l:DESTEK_VITRIN.map(x=>({...x,vitrin:true}));dsYerel("kulis_ds_sss",JSON.stringify({t:Date.now(),l:DS.sss}));return DS.sss})
+  return KDB.destekBilgi().then(r=>{DS.sss=(r&&r.l&&r.l.length)?r.l:DESTEK_VITRIN.map(x=>({...x,vitrin:true}));dsYerel("kulis_ds_sss2",JSON.stringify({t:Date.now(),l:DS.sss}));return DS.sss})
     .catch(()=>DS.sss=DESTEK_VITRIN.map(x=>({...x,vitrin:true})));
 }
 function dsCevrimiciYukle(){
@@ -128,8 +128,18 @@ function dsSSSListe(hepsi){
   if(!g.length)return `<p class="ds-bos">Bununla ilgili hazır bir cevap bulamadım. <button type="button" class="ds-link" id="dsAraSor">Asistana sor</button></p>`;
   return g.slice(0,hepsi||q?40:6).map(x=>`<button type="button" class="ds-sss" data-dsss="${esc(x.id)}"><span>${esc(x.s)}</span>${dsIc("sag",18)}</button>`).join("");
 }
+// Ana sayfanın üst kartları (Intercom'daki gibi): açık talep varsa en üstte o durur, "Bize mesaj gönder" altına iner.
+// Talep çözüldüyse "Bize mesaj gönder" üstte, son 7 gün içinde kapanan talep altında "Son talebin" olarak görünür.
+function dsTalepOzet(){const e=R.ekip||{},d=e.durum||(e.staffUnread?"bekl":"cevap");return {d,ad:d==="kapali"?"Çözüldü":d==="cevap"?"Yanıtlandı":"İnceleniyor",son:(e.lastStaff?"Ekip: ":"Sen: ")+(e.last||"")}}
+function dsUstKartlar(){
+  const yaz=`<button type="button" class="ds-kart ds-mesaj" id="dsYaz"><span><b>Bize mesaj gönder</b><small>${dsAltYazi()}</small></span><i class="ds-yuvarlak">${dsIc("gonder",20)}</i></button>`;
+  if(dsMisafir()||!R.ekip)return yaz;
+  const o=dsTalepOzet(),e=R.ekip,kapAt=e.kapAt&&e.kapAt.toMillis?e.kapAt.toMillis():(typeof e.kapAt==="number"?e.kapAt:0);
+  const kart=(baslik,cls)=>`<button type="button" class="ds-kart ds-talep-kart ${cls}" id="dsTalepAc"><span><b>${baslik}</b><small>${esc(o.son)}</small></span><span class="ds-talep-sag"><em class="ds-etiket ${o.d==="kapali"||o.d==="cevap"?"yesil":""}">${o.ad}</em>${e.userUnread?'<i class="ds-yeni">Yeni mesaj</i>':""}</span></button>`;
+  if(o.d!=="kapali")return kart("Açık talebin","acik")+yaz;
+  return yaz+(!kapAt||Date.now()-kapAt<7*864e5?kart("Son talebin",""):"");
+}
 function dsAnaHTML(yardim){
-  const talepVar=!dsMisafir()&&R.ekip;
   return `<div class="ds-kaydir">
     <header class="ds-bas">
       <div class="ds-perde" aria-hidden="true"><i></i><i></i></div>
@@ -137,8 +147,7 @@ function dsAnaHTML(yardim){
       ${yardim?`<h2 class="ds-baslik kucuk">Yardım</h2><p class="ds-alt">Sık sorulan sorular ve cevapları</p>`:`<h2 class="ds-baslik">Merhaba</h2><p class="ds-alt">Sana nasıl yardımcı olabiliriz?</p>`}
     </header>
     <div class="ds-govde">
-      ${yardim?"":`<button type="button" class="ds-kart ds-mesaj" id="dsYaz"><span><b>Bize mesaj gönder</b><small>${dsAltYazi()}</small></span><i class="ds-yuvarlak">${dsIc("gonder",20)}</i></button>
-      ${talepVar?`<button type="button" class="ds-kart ds-talep-kart" id="dsTalepAc"><span><b>Ekiple yazışman</b><small>${esc((R.ekip.lastStaff?"Ekip: ":"Sen: ")+(R.ekip.last||""))}</small></span>${R.ekip.userUnread?'<i class="ds-yeni">Yeni</i>':dsIc("sag",18)}</button>`:""}`}
+      ${yardim?"":dsUstKartlar()}
       <div class="ds-kart ds-sss-kart">
         <label class="ds-ara">${dsIc("ara",17)}<input id="dsAra" type="search" placeholder="Yardım ara" aria-label="Yardım ara" maxlength="80" value="${esc(DS.arama)}" autocomplete="off"></label>
         <div class="ds-k-baslik">${DS.arama?"ARAMA SONUÇLARI":yardim?"BÜTÜN KONULAR":"SIK SORULANLAR"}</div>
@@ -189,7 +198,7 @@ const dsYazHTML=(ph,id)=>`<div class="ds-yaz"><div class="ds-yaz-k"><textarea id
 /* ---------- talep (ekiple yazışma) ---------- */
 function dsTalepKart(){
   const e=R.ekip||{},d=e.durum||(e.staffUnread?"bekl":e.lastStaff?"cevap":"bekl");
-  if(d==="kapali")return `<div class="ds-talep kapali"><b>${dsIc("tik",17)} Talebin çözüldü</b><small>Başka bir sorun olursa önce asistana yaz, çözülmezse seni yine canlı desteğe bağlar.</small></div>`;
+  if(d==="kapali")return `<div class="ds-talep kapali"><b>${dsIc("tik",17)} Talebin çözüldü ve kapandı</b><small>Sorun devam ediyorsa aşağıdan talebi yeniden açabilirsin.</small></div>`;
   const a=(ad,hal)=>`<div class="ds-adim2 ${hal}"><i>${hal==="ok"?dsIc("tik",13):""}</i>${ad}</div>`;
   return `<div class="ds-talep"><div class="ds-talep-ust"><b>${d==="cevap"?"Talebin yanıtlandı":"Talebin alındı"}</b><span class="ds-etiket ${d==="cevap"?"yesil":""}">${d==="cevap"?"Yanıtlandı":"İnceleniyor"}</span></div>
     ${a("Alındı","ok")}${a("Ekip inceliyor",d==="cevap"?"ok":"simdi")}${a("Yanıtlandı",d==="cevap"?"ok":"")}
@@ -206,7 +215,11 @@ function dsTalepMesajlar(){
 function dsTalepHTML(){
   if(dsMisafir()||!R.ekip)return `${dsSohbetUst()}<div class="ds-akis"><p class="ds-bos">Henüz ekiple bir yazışman yok. Bir sorun olursa <button type="button" class="ds-link" data-dsek="sohbet">bize mesaj gönder</button>.</p></div>${dsSekmeler()}`;
   const kapali=(R.ekip.durum||"")==="kapali";
-  return `${dsSohbetUst()}<div class="ds-akis" id="dsAkis">${dsTalepKart()}<div id="dsTalepL">${dsTalepMesajlar()}</div><div class="ds-eposta-not">Acelen varsa: <a href="mailto:info@kulistr.com">info@kulistr.com</a></div></div>${kapali?`<div class="ds-yaz"><button type="button" class="ds-git ds-yeni-soru" data-dsek="sohbet">Yeni bir sorun mu var? Asistana sor ${dsIc("ok",16)}</button></div>`:dsYazHTML("Ekibe yaz…","dsEkip")}`;
+  const alt=kapali?`<div class="ds-yaz ds-yaz-kapali"><button type="button" class="ds-git" id="dsYenidenAc">Talebi yeniden aç</button><button type="button" class="ds-link" data-dsek="sohbet">Başka bir sorun mu var? Asistana sor</button></div>`
+    :`${dsYazHTML("Ekibe yaz…","dsEkip")}`;
+  return `${dsSohbetUst()}<div class="ds-akis" id="dsAkis">${dsTalepKart()}<div id="dsTalepL">${dsTalepMesajlar()}</div>
+    ${kapali?"":`<button type="button" class="ds-kapat-talep" id="dsTalepKapat">${dsIc("tik",16)} Sorunum çözüldü, talebi kapat</button>`}
+    <div class="ds-eposta-not">Acelen varsa: <a href="mailto:info@kulistr.com">info@kulistr.com</a></div></div>${alt}`;
 }
 function dsTalepBasla(){
   if(!REMOTE||!R.uid||DS.talepDinle)return;DS.talepDinle=true;
@@ -230,6 +243,8 @@ function dsBagla(){
   ic.querySelectorAll("[data-dsaktar]").forEach(b=>b.onclick=()=>dsAktar("Asistan çözemedi"));
   const y=$("#dsYaz");if(y)y.onclick=()=>{if(dsMisafir()){dsMisafirUyari();return}DS.ekran="sohbet";dsCiz()};// açık talep varsa "Ekiple yazışman" kartından girilir; yeni soru önce asistana
   const ta=$("#dsTalepAc");if(ta)ta.onclick=()=>{DS.ekran="talep";dsCiz()};
+  const tk=$("#dsTalepKapat");if(tk)tk.onclick=()=>dsTalepIslem("kapat",tk);
+  const ya=$("#dsYenidenAc");if(ya)ya.onclick=()=>dsTalepIslem("ac",ya);
   const ar=$("#dsAra");if(ar){ar.oninput=()=>{DS.arama=ar.value;const l=$("#dsSSS");if(l){l.innerHTML=dsSSSListe(DS.ekran==="yardim");dsBagla()}const kb=ic.querySelector(".ds-k-baslik");if(kb)kb.textContent=DS.arama?"ARAMA SONUÇLARI":DS.ekran==="yardim"?"BÜTÜN KONULAR":"SIK SORULANLAR"};
     ar.onkeydown=e=>{if(e.key==="Enter"&&ar.value.trim().length>2){e.preventDefault();dsAraSor()}}}
   const as=$("#dsAraSor");if(as)as.onclick=dsAraSor;
@@ -239,6 +254,11 @@ function dsBagla(){
     g.onclick=()=>{const v=t.value.trim();if(!v)return;t.value="";grow(t);g.disabled=true;f(v)}}
   // mesaj listesi aşağı kaydırılmışken pencereyi sürüklemesin
   const ak=$("#dsAkis");if(ak){const f=()=>ak.toggleAttribute("data-no-drag",ak.scrollTop>4);ak.onscroll=f;f()}
+}
+function dsTalepIslem(islem,b){
+  if(!KDB.destekTalep)return;b.disabled=true;
+  KDB.destekTalep(islem).then(()=>{if(R.ekip){R.ekip.durum=islem==="kapat"?"kapali":"bekl";if(islem==="ac")R.ekip.kapAt=null}toast(islem==="kapat"?"Talebin kapatıldı":"Talebin yeniden açıldı, ekip bakacak");dsCiz();try{track("destek_"+islem)}catch(e){}})
+    .catch(e=>{b.disabled=false;toast("Olmadı, tekrar dene")});
 }
 function dsMisafirUyari(){dsKapat();setTimeout(()=>{if(typeof misafirDuvar==="function")misafirDuvar("destek");else toast("Destek ekibine yazmak için üye ol")},260)}
 function dsAraSor(){const v=(DS.arama||"").trim();if(v.length<2)return;if(dsMisafir()){dsMisafirUyari();return}DS.arama="";DS.ekran="sohbet";dsCiz();dsSor(v)}

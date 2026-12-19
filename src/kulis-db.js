@@ -601,6 +601,7 @@ const KDB = {
   async destekBilgi() { return (await callFn("destekBilgi", {})).data; },
   async destekSor(t, g) { return (await callFn("destekSor", { t, g })).data; },
   async destekAktar(o) { return (await callFn("destekAktar", o)).data; },
+  async destekTalep(islem) { return (await callFn("destekTalep", { islem })).data; },
   destekGeri(iyi) { return callFn("destekGeri", { iyi: !!iyi }).catch(() => {}); },
   async destekSSS() { const s = await getDocs(query(collection(db, "destekSSS"), limit(60))); return s.docs.map(d => ({ id: d.id, ...d.data(), ts: d.data().ts ? ms(d.data().ts) : 0 })); },
   async destekCevrimici() { const s = await getDocs(query(collection(db, "destekDurum"), where("ts", ">", Timestamp.fromMillis(Date.now() - 10 * 60e3)), limit(1))); return !s.empty; },

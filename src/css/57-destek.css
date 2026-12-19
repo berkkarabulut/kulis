@@ -204,3 +204,12 @@
 .cd-ozet small{display:block;margin-top:7px;font-size:11.5px;color:var(--soluk)}
 .cd-ozet small em{font-style:normal;color:#E0A63A;font-weight:700}
 .ds-yeni-soru{width:100%;margin:2px 0 4px}
+.ds-talep-kart.acik{border-color:rgba(var(--nar-rgb),.4);background:linear-gradient(160deg,var(--yuzey2),var(--yuzey));box-shadow:0 14px 34px rgba(0,0,0,.35)}
+.ds-talep-sag{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:5px}
+.ds-talep-sag .ds-etiket{font-style:normal}
+.ds-kapat-talep{align-self:center;display:inline-flex;align-items:center;gap:7px;min-height:40px;padding:0 16px;border-radius:99px;border:1px solid rgba(61,220,151,.45);background:rgba(61,220,151,.08);color:#2BB57A;font-size:13.5px;font-weight:800;margin-top:6px}
+:root:not([data-theme="light"]) .ds-kapat-talep{color:#7BE7B6}
+.ds-yaz-kapali{display:flex;flex-direction:column;align-items:center;gap:10px}
+.ds-yaz-kapali .ds-git{width:100%}
+.ds-yaz-kapali .ds-link{font-size:13.5px}
+.ds-asistan.ekip{margin-top:6px}

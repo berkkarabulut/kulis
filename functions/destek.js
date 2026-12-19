@@ -236,6 +236,27 @@ ${bilgi}`;
     return { ok: true };
   });
 
+  // ---- üye: kendi talebini kapatır ya da yeniden açar ----
+  ex.destekTalep = onCallK("destekTalep", { enforceAppCheck: false, maxInstances: 5 }, async (req) => {
+    const uid = req.auth && req.auth.uid;
+    if (!uid) throw new HttpsError("unauthenticated", "giris");
+    const islem = req.data && req.data.islem;
+    if (islem !== "kapat" && islem !== "ac") throw new HttpsError("invalid-argument", "islem");
+    const ref = db.doc(`ekip/${uid}`);
+    await db.runTransaction(async tx => {
+      const t = await tx.get(ref); if (!t.exists) throw new HttpsError("not-found", "talep");
+      const d = t.data().durum || "bekl";
+      if (islem === "kapat") { if (d === "kapali") return; tx.update(ref, { durum: "kapali", kapAt: FV.serverTimestamp(), kapBy: uid }); }
+      else {
+        if (d !== "kapali") return;
+        if (await db.doc(`bans/${uid}`).get().then(banAktif)) throw new HttpsError("permission-denied", "ban");
+        tx.update(ref, { durum: "bekl", bekAt: FV.serverTimestamp(), staffUnread: true, kapAt: FV.delete(), kapBy: FV.delete(), lastAt: FV.serverTimestamp() });
+      }
+    });
+    await say(islem === "kapat" ? { uyeKapatti: 1 } : { yenidenAcildi: 1 });
+    return { ok: true };
+  });
+
   // ---- yazışma durumu: üye yazınca "bekliyor", ekip yazınca "cevaplandı" ----
   ex.destekMesajDurum = onDocumentCreated("ekip/{uid}/m/{mid}", async (event) => {
     const msg = event.data && event.data.data(); if (!msg) return;
@@ -262,7 +283,8 @@ ${bilgi}`;
   ex.destekKapandi = onDocumentUpdated("ekip/{uid}", async (event) => {
     const b = event.data.before.data() || {}, a = event.data.after.data() || {};
     if (b.durum === "kapali" || a.durum !== "kapali") return;
-    say({ kapandi: 1 });
+    if (a.kapBy === event.params.uid) return; // üye kendi kapattı: bildirim gerekmez
+    await say({ kapandi: 1 });
     await sendPush(event.params.uid, { title: "Kulis Destek Ekibi", body: "Talebin çözüldü olarak kapatıldı. Başka bir sorun olursa bize yine yazabilirsin.", link: SITE + "?ekip=1", tag: "ekip" }).catch(() => {});
   });
 
