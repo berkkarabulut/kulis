@@ -48,11 +48,14 @@ jobs:
           service_account: github-deploy@kulis-1647d.iam.gserviceaccount.com
       - name: Fonksiyon paketlerini kur
         run: npm install --prefix functions --no-audit --no-fund
-      - name: Fonksiyon ortam değişkenleri (GIF anahtarı)
+      - name: Fonksiyon ortam değişkenleri (GIF ve destek asistanı anahtarları)
         env:
           GIPHY_KEY: ${{ secrets.GIPHY_KEY }}
+          GEMINI_KEY: ${{ secrets.GEMINI_KEY }}
         run: |
-          if [ -n "$GIPHY_KEY" ]; then printf 'GIPHY_KEY=%s\n' "$GIPHY_KEY" > functions/.env; echo "GIPHY anahtarı eklendi"; else echo "GIPHY_KEY secret'ı yok, GIF araması kapalı kalacak"; fi
+          : > functions/.env
+          if [ -n "$GIPHY_KEY" ]; then printf 'GIPHY_KEY=%s\n' "$GIPHY_KEY" >> functions/.env; echo "GIPHY anahtarı eklendi"; else echo "GIPHY_KEY secret'ı yok, GIF araması kapalı kalacak"; fi
+          if [ -n "$GEMINI_KEY" ]; then printf 'GEMINI_KEY=%s\n' "$GEMINI_KEY" >> functions/.env; echo "Destek asistanı anahtarı eklendi (uzunluk ${#GEMINI_KEY})"; else echo "GEMINI_KEY secret'ı yok, destek asistanı sadece hazır cevaplarla çalışacak"; fi
       - name: Firebase'e yükle
         env:
           SADECE: ${{ inputs.sadece }}

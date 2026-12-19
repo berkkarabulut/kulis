@@ -358,14 +358,22 @@ service cloud.firestore {
     match /ekip/{uid} {
       function thr() { return request.resource.data; }
       function thrOk() {
-        return thr().keys().hasOnly(['uid','last','lastAt','lastBy','lastStaff','staffUnread','userUnread'])
-          && thr().uid == uid && str(thr().get('last', ''), 0, 120);
+        // 19 Aralık 2026: Kulis Destek Ekibi alanları (durum, kaynak, neden, bekAt, ozet, ozetAt) sunucu (destekAktar) yazar;
+        // ekip sadece durum'u değiştirir (Çözüldü = kapali), kapAt/kapBy ile. Üye bu alanlara dokunamaz.
+        return thr().keys().hasOnly(['uid','last','lastAt','lastBy','lastStaff','staffUnread','userUnread','durum','kaynak','neden','bekAt','ozet','ozetAt','kapAt','kapBy'])
+          && thr().uid == uid && str(thr().get('last', ''), 0, 120)
+          && (!('durum' in thr()) || thr().durum in ['bekl','cevap','kapali']);
       }
+      function destekAlan() { return ['durum','kaynak','neden','bekAt','ozet','ozetAt','kapAt','kapBy']; }
       allow read: if isMe(uid) || isMod();
       allow create: if isMod() && thrOk() && thr().lastBy == request.auth.uid && thr().lastStaff == true;
       allow update: if thrOk() && (
-          (isMod() && (!('lastBy' in changed()) || thr().lastBy == request.auth.uid))
-          || (isMe(uid) && (!('lastBy' in changed()) || thr().lastBy == uid) && (!('lastStaff' in changed()) || thr().lastStaff == false)));
+          (isMod() && (!('lastBy' in changed()) || thr().lastBy == request.auth.uid)
+             && !changed().hasAny(['kaynak','neden','bekAt','ozet','ozetAt'])
+             && (!('kapBy' in changed()) || thr().kapBy == request.auth.uid)
+             && (!('kapAt' in changed()) || thr().kapAt == request.time))
+          || (isMe(uid) && (!('lastBy' in changed()) || thr().lastBy == uid) && (!('lastStaff' in changed()) || thr().lastStaff == false)
+             && !changed().hasAny(destekAlan())));
       allow delete: if isAdmin();
 
       match /m/{mid} {
@@ -378,6 +386,35 @@ service cloud.firestore {
                 && exists(/databases/$(database)/documents/ekip/$(uid)) && clean(msg().t) && stamped('msgAt')));
         allow update, delete: if false;
       }
+    }
+
+    // Kulis Destek Ekibi (19 Aralık 2026)
+    // destekSSS: panelden eklenen sık sorulanlar. Herkes okur (misafir de: destek penceresindeki liste), ekip yazar.
+    match /destekSSS/{id} {
+      allow read: if true;
+      allow create, update: if isMod() && request.resource.data.keys().hasOnly(['s','c','git','vitrin','sira','ekleyen','ts'])
+        && str(request.resource.data.s, 3, 120) && str(request.resource.data.c, 3, 1500)
+        && str(request.resource.data.get('git', ''), 0, 20) && request.resource.data.get('vitrin', false) is bool
+        && request.resource.data.ekleyen == request.auth.uid && request.resource.data.ts == request.time;
+      allow delete: if isMod();
+    }
+    // asistanın bilemediği sorular (sunucu yazar); ekip görür ve "cevaplandı" diye işaretler
+    match /destekBilinmeyen/{id} {
+      allow read: if isMod();
+      allow update: if isMod() && changed().hasOnly(['cevaplandi']) && request.resource.data.cevaplandi is bool;
+      allow create: if false;
+      allow delete: if isAdmin();
+    }
+    // asistan kayıtları (sunucu yazar, 30 gün): sadece ekip okur
+    match /destekLog/{id} {
+      allow read: if isMod();
+      allow write: if false;
+    }
+    // ekip çevrimiçi: panelde "Çevrimiçisin" açık olan ekip üyesi birkaç dakikada bir zaman damgası bırakır. Herkes okur (sadece sayı/zaman, isim yok).
+    match /destekDurum/{uid} {
+      allow read: if true;
+      allow create, update: if isMod() && isMe(uid) && request.resource.data.keys().hasOnly(['ts']) && request.resource.data.ts == request.time;
+      allow delete: if isMod() && isMe(uid);
     }
 
     // Harcamalar (yönetici paneli > Sistem > Harcamalar): sadece yöneticiler görür ve düzenler
