@@ -21,7 +21,7 @@ def chat(t,items,last_hold=None):
   return t
 caps=[];tag=[];extra={}
 if V=="v1":
-  lock=dict(date="Cumartesi, 19 Aralık",time="01:47",until=5.0,ntf=[dict(t=-.7,top=700,ago="şimdi",title="mavimerdiven itirafına yorum yaptı",body="Söyleme. Tahmin edeyim.")])
+  lock=dict(date="Cumartesi, 19 Aralık",time="01:47",until=5.0,ntf=[dict(t=-.7,top=700,ago="şimdi",title="mavimerdiven itirafına yorum yaptı",body="söyleme tahmin edicem")])
   sfx.append(["mesaj",.1])
   caps+= [dict(text="Gece 01:47.",top=1240,a=1.7,b=4.9),dict(sub=1,text="Bir yabancı, onun sırrına yorum yazdı.",top=1345,a=2.3,b=4.9)]
   byk={x["k"]:x for x in M if x["k"] in("yorum","istek_liste","istek_ac","sohbet")}
@@ -45,24 +45,32 @@ if V=="v1":
   Ca=cur+6.0
   caps+= [dict(text="Sen de bir sır bırak.<br>Bakalım kim tahmin edecek.",top=360,a=Ca,b=Ca+7.2,size=70)]
 elif V=="v2":
-  lock=dict(date="Cumartesi, 19 Aralık",time="03:04",until=5.0,ntf=[dict(t=-.7,top=700,ago="şimdi",title="Eşleştiniz! 🌙",body="Gece 3'te balkonda çay içen biriyle eşleştin.")])
+  lock=dict(date="Cumartesi, 19 Aralık",time="03:04",until=5.0,ntf=[dict(t=-.7,top=700,ago="şimdi",title="Eşleştiniz! 🌙",body="Balkonda çay içen biriyle eşleştin.")])
   sfx.append(["mesaj",.1])
   caps+= [dict(text="Gece 03:04.",top=1240,a=1.7,b=4.9),dict(sub=1,text="Şehir uyurken iki kişi uyanıktı.",top=1345,a=2.3,b=4.9)]
   es=[x for x in M if x["k"]=="eslesti"][0];so=[x for x in M if x["k"]=="sohbet"][0]
   put(0,es["f"]);put(10.0,so["f"],True);taps.append([9.6]+es["tap"])
   caps+= [dict(text="İkisi de balkondaydı.",top=300,a=5.5,b=9.8),dict(sub=1,text="Ama birbirlerini hiç görmemişlerdi.",top=408,a=6.1,b=9.8)]
   rest=[x for x in M if x["k"] not in("eslesti","sohbet")]
-  E=chat(11.2,rest)
-  gs=[s[0] for s in seq if s[1] in [x["f"] for x in M if x["k"]=="geldi"]]
-  caps+= [dict(text="Şehrini söylemedi.",top=300,a=gs[0]+2.6,b=gs[0]+5.8),dict(text="O da sormadı.",top=300,a=gs[1]-1.6,b=gs[1]+.2)]
-  S0=E+.6
-  extra["sky"]=dict(a=S0,b=S0+9.0)
-  phone=[dict(a=5.0,b=S0+.6,T=480,S=.92)]
-  caps+= [dict(text="Farklı şehirler.",top=350,a=S0+1.2,b=S0+8.6),dict(text="Aynı yıldız.",top=450,a=S0+2.6,b=S0+8.6,size=96)]
-  Ca=S0+9.2
+  cut=[i for i,x in enumerate(rest) if x.get("t")=="bi gökyüzüne baksana"][0]+1
+  E1=chat(11.2,rest[:cut])
+  gs=[s[0] for s in seq if s[1] in [x["f"] for x in rest if x["k"]=="geldi"]]
+  caps+= [dict(text="Şehrini söylemedi.",top=300,a=gs[1]-1.2,b=gs[1]+2.4),dict(text="O da sormadı.",top=300,a=gs[2]-.2,b=gs[2]+2.6)]
+  S0=E1-.3
+  K1=S0+4.4
+  caps+= [dict(text="İkisi de başını kaldırdı.",top=380,a=S0+1.0,b=S0+4.0)]
+  P2=K1+2.6
+  E2=chat(P2+.9,rest[cut:])
+  ik=seq[-1][0];sfx.append(["gelen",ik+.05])
+  caps+= [dict(text="Aynı saniyede yazdılar.",top=300,a=ik+.4,b=ik+4.0)]
+  S1=ik+4.2
+  extra["gok"]=dict(araliklar=[[S0,P2+.4,0,1],[S1,S1+7.0,.2,.42]],kayan=K1)
+  phone=[dict(a=5.0,b=S0+.7,T=480,S=.92),dict(a=P2,b=S1+.7,T=480,S=.92)]
+  caps+= [dict(text="Farklı şehirler.",top=300,a=S1+1.0,b=S1+6.6),dict(text="Aynı gökyüzü.",top=400,a=S1+2.2,b=S1+6.6,size=92)]
+  Ca=S1+6.8
   caps+= [dict(text="Belki o da<br>şu an uyanık.",top=360,a=Ca,b=Ca+7.2,size=76)]
 else:
-  lock=dict(date="Pazar, 13 Aralık",time="22:10",until=5.0,ntf=[dict(t=-.7,top=700,ago="şimdi",title="mavimerdiven",body="İtirafını okudum. Ben de her akşam aynı saatte camdayım.")])
+  lock=dict(date="Pazar, 13 Aralık",time="22:10",until=5.0,ntf=[dict(t=-.7,top=700,ago="şimdi",title="mavimerdiven",body="itirafını okudum ben de her akşam 10 gibi camdayım 😄")])
   sfx.append(["mesaj",.1])
   caps+= [dict(text="Her akşam 22:10.",top=1240,a=1.7,b=4.9),dict(sub=1,text="Bir akşam biri ona cevap verdi.",top=1345,a=2.3,b=4.9)]
   gece=[x for x in M if x["k"]=="gece"];t=5.0
@@ -93,8 +101,8 @@ DUR_T=round(Ca+11.6,2)
 cfg=dict(dur=DUR_T,lock=lock,seq=seq,taps=taps,caps=caps,phone=phone,close=Ca,tag=tag or None,**{k:v for k,v in extra.items() if k in("blur",)})
 html=f"""<!DOCTYPE html><html lang="tr"><head><meta charset="utf-8"><link rel="stylesheet" href="stil.css"></head><body>
 <script>window.CFG={json.dumps(cfg,ensure_ascii=False)};const EX={json.dumps(extra,ensure_ascii=False)};</script>
-<script src="fx.js"></script><script src="motor.js"></script></body></html>"""
+<script src="fx.js"></script><script src="gok.js"></script><script src="motor.js"></script></body></html>"""
 open(f"{D}/reel.html","w").write(html)
 json.dump(dict(dur=DUR_T,sfx=sfx,keys=keys,jingle=round(Ca+1.0,2)),open(f"{D}/ses.json","w"))
-shutil.copy(f"{HERE}/fx.js",D)
+shutil.copy(f"{HERE}/fx.js",D);shutil.copy(f"{HERE}/gok.js",D)
 print(V,"süre",DUR_T,"kapanış",round(Ca,1),"kare",len(seq))
