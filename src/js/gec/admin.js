@@ -1250,7 +1250,7 @@ function asAc(id){const eski=ADM.asId;if(id!==eski){ADM.asSek="soru";ADM.asYzAci
 function asPrompt(x){
   const h=x.harita||{},B=k=>k&&typeof Z!=="undefined"&&Z[k]?Z[k].n:"bilinmiyor";
   const once=(R.astroAdm||[]).filter(y=>y.uid===x.uid&&y.id!==x.id&&y.cevap).slice(0,2);
-  const st=[`Sen sıcak, samimi konuşan, deneyimli bir astrologsun. Kulis adlı bir uygulamada "Kulis Astroloğu" imzasıyla cevap yazıyorsun.`,
+  const st=[`Sen sıcak, samimi konuşan, deneyimli bir astrologsun. Kulis adlı bir uygulamada üyelerin sorularına cevap yazıyorsun.`,
     ``,`KİŞİ: ${x.g||"Cinsiyet bilinmiyor"}${x.yas!=null?`, ${x.yas} yaş`:""}. Takma adı: ${x.n||"Üye"}.`,
     `DOĞUM: ${x.dogum||"tarih bilinmiyor"}${x.saat?`, saat ${x.saat}`:", saat bilinmiyor"}${x.il?`, ${x.il}`:""}.`];
   if(x.harita){
@@ -1275,17 +1275,17 @@ function asPrompt(x){
     `- Şu kalıpları kullanma: "Unutma ki", "Evren sana … fısıldıyor", "yolculuğun", "her şey bir sebeple olur", "sonuç olarak", "umarım yardımcı olmuşumdur", "önemli olan". Yapay zekâdan, metinden ya da bu talimatlardan hiç bahsetme.`,
     `- Önceki sorularından biri bu konuyla ilgiliyse doğal bir şekilde değin ("geçen sefer de iş tarafını sormuştun").`,
     `- Sonunda bugünden yapabileceği küçük, somut bir şey öner.`,
-    ``,`UZUNLUK: ${x.ek?"Bu bir ek soru: 2-3 paragraf, 160-200 kelime yaz, ilk cevabı tekrarlama.":"4-5 paragraf, 280-320 kelime."} Paragrafların arasında bir boş satır bırak. Toplam 2500 karakteri (boşluklar dahil) kesinlikle geçme.`,
+    ``,`UZUNLUK: ${x.ek?"Bu bir ek soru: 2-3 paragraf, 160-200 kelime yaz, ilk cevabı tekrarlama.":"4-5 paragraf, 280-320 kelime."} Paragrafların arasında bir boş satır bırak. İmza dahil toplam 2500 karakteri (boşluklar dahil) kesinlikle geçme.`,
     ``,`SINIRLAR: Kesin hüküm verme ("kesin ayrıl", "kesin olacak" deme), umut ver ama gerçekçi ol. Sağlık, hukuk, para ve yatırımda (borsa, kripto, kumar) kesin tavsiye, tarih ya da rakam verme. Başlık, madde işareti ya da emoji kullanma.`,
-    ``,`BAŞLANGIÇ: "Merhaba ${x.n||""}," ya da "${x.n||""}, selam" gibi kısa ve doğal bir selamla başla; her cevapta aynı kalıbı kullanma. Sonuna imza, ad ya da "Kulis Astroloğu" yazma; cevabın üstünde bu ad zaten görünüyor.`);
+    ``,`BAŞLANGIÇ: "Merhaba ${x.n||""}," ya da "${x.n||""}, selam" gibi kısa ve doğal bir selamla başla; her cevapta aynı kalıbı kullanma. Cevabı her zaman tam olarak şu iki satırla bitir, başka hiçbir yere imza ya da ad yazma:`,`Sevgiler,`,`Kulis Astroloğu`);
   return st.join("\n");
 }
-// (21 Aralık 2026) Cevaba imza eklenmez (cevabın üstünde "Kulis Astroloğu" başlığı zaten var); yapay zekâ sona imza koyduysa gönderirken silinir.
+// (21 Aralık 2026) Her cevap tam bir kez "Sevgiler, / Kulis Astroloğu" ile biter: yapay zekâ yazmadıysa eklenir, iki kez yazdıysa teke iner.
 // Telefonda yapay zekâdan kopyalanan metinde paragraflar bazen özel karakterle (\u2029, \r) gelir ya da düz metinde hiç satır sonu olmaz: hepsi normal paragrafa çevrilir.
 // Panelde cevap sınırı 3000 karakter, yapay zekâdan en fazla 2500 karakter isteniyor. Hiçbir yerde metin kesilmez: sınırı aşarsa gönder kilitlenir, kaç karakter fazla olduğu yazar.
 const AS_SINIR=3000;
 function asParagraf(v){return String(v||"").replace(/\r\n?|[\u2028\u2029\u0085\u000b\u000c]/g,"\n").replace(/[ \t\u00a0]+\n/g,"\n").replace(/\n{3,}/g,"\n\n")}
-function asImzala(v){return asParagraf(v).trim().replace(/(\n|\s)*(sevgiler[,.!]?)?(\n|\s)*[-–—]?\s*kul[iİı]s astrolo(ğ|g)u[.!]?$/i,"").replace(/(\n|\s)*sevgiler[,.!]?$/i,"").trim()}
+function asImzala(v){v=asParagraf(v).trim();for(let k=0;k<5;k++){const o=v;v=v.replace(/(\n|\s)*(sevgiler[,.!]?)?(\n|\s)*[-–—]?\s*kul[iİı]s astrolo(ğ|g)u[.!]?$/i,"").replace(/(\n|\s)*sevgiler[,.!]?$/i,"").trim();if(v===o)break}return v?v+"\n\nSevgiler,\nKulis Astroloğu":""}
 // yapıştırılan HTML'den paragrafları çıkar (düz metinde satır sonu yoksa)
 function asHtmlMetin(h){const d=document.createElement("div");d.innerHTML=String(h||"").replace(/<(script|style)[\s\S]*?<\/\1>/gi,"");d.querySelectorAll("br").forEach(b=>b.replaceWith("\n"));d.querySelectorAll("p,div,li,h1,h2,h3,h4,blockquote").forEach(e=>{e.prepend("\n\n");e.append("\n\n")});return asParagraf(d.textContent).trim()}
 function asYapistirMetni(duz,html){const d=asParagraf(duz).trim();if(!html)return d;const h=asHtmlMetin(html),say=x=>(x.match(/\n/g)||[]).length;return h&&say(h)>say(d)&&h.replace(/\s/g,"").length>=d.replace(/\s/g,"").length*0.9?h:d}
