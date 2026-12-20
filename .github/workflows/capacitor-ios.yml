@@ -1,0 +1,125 @@
+name: Capacitor iOS (iPhone deneme derlemesi)
+
+# iPhone uygulamasını GitHub'ın Mac makinesinde derler (Berk'in Mac'i yok).
+# Şimdilik imzasız simülatör derlemesi: Apple Developer hesabı onaylanınca imza + TestFlight yüklemesi eklenecek.
+# 1. iş (ubuntu): Firebase'de iOS uygulaması (com.kulistr.app) yoksa açar, GoogleService-Info.plist'i indirir.
+# 2. iş (macOS): Capacitor iOS projesini üretir, ayarları yapar, derler.
+on:
+  push:
+    branches: [main]
+    paths: ["capacitor/**", ".github/workflows/capacitor-ios.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: capacitor-ios
+  cancel-in-progress: true
+
+jobs:
+  firebase:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: google-github-actions/auth@v2
+        id: auth
+        with:
+          workload_identity_provider: projects/165708007413/locations/global/workloadIdentityPools/github/providers/github
+          service_account: github-deploy@kulis-1647d.iam.gserviceaccount.com
+          token_format: access_token
+      - name: iOS uygulaması ve ayar dosyası
+        env:
+          TOKEN: ${{ steps.auth.outputs.access_token }}
+        run: |
+          python3 - <<'PY'
+          import json, os, time, base64, urllib.request
+          T = os.environ["TOKEN"]; P = "kulis-1647d"; B = "com.kulistr.app"
+          def api(m, u, d=None):
+              r = urllib.request.Request("https://firebase.googleapis.com/v1beta1/" + u, method=m,
+                  data=json.dumps(d).encode() if d is not None else None,
+                  headers={"Authorization": "Bearer " + T, "Content-Type": "application/json", "x-goog-user-project": P})
+              return json.load(urllib.request.urlopen(r))
+          apps = api("GET", f"projects/{P}/iosApps").get("apps", [])
+          app = next((a for a in apps if a.get("bundleId") == B), None)
+          if not app:
+              print("Firebase'de iOS uygulaması yok, açılıyor")
+              op = api("POST", f"projects/{P}/iosApps", {"bundleId": B, "displayName": "Kulis iOS"})
+              for _ in range(30):
+                  if op.get("done"): break
+                  time.sleep(3); op = api("GET", op["name"])
+              app = op["response"]
+          print("iOS uygulaması:", app["appId"])
+          c = api("GET", f"projects/{P}/iosApps/{app['appId']}/config")
+          open("GoogleService-Info.plist", "wb").write(base64.b64decode(c["configFileContents"]))
+          PY
+          grep -c REVERSED_CLIENT_ID GoogleService-Info.plist || echo "UYARI: REVERSED_CLIENT_ID yok (Google girişi için iOS OAuth istemcisi gerekecek)"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ios-firebase
+          path: GoogleService-Info.plist
+          retention-days: 1
+
+  derle:
+    needs: firebase
+    runs-on: macos-15
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/download-artifact@v4
+        with:
+          name: ios-firebase
+          path: /tmp/fb
+      - name: Bağımlılıklar
+        working-directory: capacitor
+        run: npm install --no-audit --no-fund
+      - name: iOS projesini üret
+        working-directory: capacitor
+        run: |
+          # Apple ile giriş sadece iOS'ta: sağlayıcı listesine burada eklenir (Android derlemesi etkilenmez)
+          python3 - <<'PY'
+          import json; p = "capacitor.config.json"; c = json.load(open(p))
+          pr = c["plugins"]["FirebaseAuthentication"]["providers"]
+          if "apple.com" not in pr: pr.append("apple.com")
+          c.setdefault("ios", {}).update({"backgroundColor": "#0B1220", "contentInset": "never", "scrollEnabled": True, "limitsNavigationsToAppBoundDomains": False})
+          json.dump(c, open(p, "w"), indent=2, ensure_ascii=False)
+          PY
+          npx cap add ios
+          # Google girişi için eklentinin Google parçası (iOS'ta ayrıca seçilmesi gerekiyor)
+          sed -i '' "s#pod 'CapacitorFirebaseAuthentication', :path => '\(.*\)'#pod 'CapacitorFirebaseAuthentication/Google', :path => '\1'#" ios/App/Podfile
+          grep -n "CapacitorFirebaseAuthentication" ios/App/Podfile
+          cp /tmp/fb/GoogleService-Info.plist ios/App/App/GoogleService-Info.plist
+          cp ios-kaynak/App.entitlements ios/App/App/App.entitlements
+          # Simge: 1024'lük tek simge (Xcode diğer boyutları kendisi üretir)
+          cp ios-kaynak/AppIcon-1024.png ios/App/App/Assets.xcassets/AppIcon.appiconset/AppIcon-512@2x.png
+          # Info.plist: izin açıklamaları, Google dönüş adresi, şifreleme beyanı, bildirim
+          REV=$(/usr/libexec/PlistBuddy -c "Print :REVERSED_CLIENT_ID" ios/App/App/GoogleService-Info.plist 2>/dev/null || true)
+          REV="$REV" python3 ios-kaynak/info-plist.py ios/App/App/Info.plist
+          npx cap sync ios
+          python3 ios-kaynak/appdelegate.py ios/App/App/AppDelegate.swift
+          # GoogleService-Info.plist ve entitlements Xcode projesine eklensin
+          gem list -i xcodeproj >/dev/null || sudo gem install xcodeproj --no-document
+          ruby ios-kaynak/xcode-ayar.rb ios/App/App.xcodeproj ${{ github.run_number }}
+      - name: Simülatör için derle (imzasız)
+        working-directory: capacitor/ios/App
+        run: |
+          xcodebuild -workspace App.xcworkspace -scheme App -configuration Release \
+            -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath /tmp/dd CODE_SIGNING_ALLOWED=NO build | tail -40
+          ls /tmp/dd/Build/Products/Release-iphonesimulator/
+          cd /tmp/dd/Build/Products/Release-iphonesimulator && zip -qr /tmp/Kulis-simulator.zip App.app
+      - name: Cihaz için derle (imzasız, sadece derleniyor mu diye)
+        working-directory: capacitor/ios/App
+        run: |
+          xcodebuild -workspace App.xcworkspace -scheme App -configuration Release \
+            -sdk iphoneos -destination 'generic/platform=iOS' \
+            -derivedDataPath /tmp/dd2 CODE_SIGNING_ALLOWED=NO build | tail -15
+      - uses: actions/upload-artifact@v4
+        with:
+          name: kulis-ios-simulator-${{ github.run_number }}
+          path: /tmp/Kulis-simulator.zip
+          retention-days: 14

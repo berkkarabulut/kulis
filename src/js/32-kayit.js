@@ -69,6 +69,9 @@ function bindWheel(id,cb){const w=document.getElementById(id);if(!w)return;const
 function ageOf(y,m,d){const n=new Date();let a=n.getFullYear()-y;if(n.getMonth()+1<m||(n.getMonth()+1===m&&n.getDate()<d))a--;return a}
 const ageBand=a=>a<20?"18-19":a<25?"20-24":a<30?"25-29":a<35?"30-34":a<40?"35-39":"40+";
 function startOnb(edit){ob.editing=!!(edit&&state.me);if(edit&&state.me)Object.assign(ob,{step:1,n:state.me.n,c:state.me.c,g:state.me.g,ok:true,ad:state.me.ad||"",soyad:state.me.soyad||"",email:state.me.email||"",provider:state.me.provider||"email",codeSent:true,kod:"000000",photo:state.me.photo},state.me.b);$("#onb").hidden=false;drawOnb()}
+// iPhone uygulaması mı? (Apple ile giriş sadece orada görünür; Android'de ve sitede yok)
+const IOS_APP=()=>{try{const C=window.Capacitor;return !!(C&&C.isNativePlatform&&C.isNativePlatform()&&C.getPlatform&&C.getPlatform()==="ios")}catch(e){return false}};
+const APPLE_SVG=`<svg width="18" height="20" viewBox="0 0 17 20" fill="currentColor" aria-hidden="true"><path d="M14.1 10.6c0-2.6 2.1-3.8 2.2-3.9-1.2-1.8-3.1-2-3.7-2-1.6-.2-3.1.9-3.9.9-.8 0-2.1-.9-3.4-.9C3.6 4.8 2 5.8 1.1 7.4c-1.9 3.2-.5 8 1.3 10.6.9 1.3 1.9 2.7 3.3 2.6 1.3-.1 1.8-.8 3.4-.8 1.6 0 2 .8 3.4.8 1.4 0 2.3-1.3 3.2-2.6 1-1.5 1.4-2.9 1.4-3-.1 0-2.9-1.1-3-4.4zM11.5 3c.7-.9 1.2-2 1.1-3.2-1 0-2.3.7-3 1.6-.7.8-1.2 2-1.1 3.1 1.2.1 2.3-.6 3-1.5z"/></svg>`;
 function drawOnb(){
   if(ob.g&&ob.g!=="Kadın"&&ob.g!=="Erkek")ob.g=null;
   const s=ob.step;let body="",cta="Devam",ok=true;
@@ -80,6 +83,8 @@ function drawOnb(){
        <button class="btn wide" data-prov="eposta" style="height:54px;gap:10px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3.5 7l8.5 6 8.5-6"/></svg>E-posta ile giriş</button>
        <button class="btn line wide" data-prov="google" style="height:54px;gap:12px">${GOOGLE_SVG}Google ile giriş</button>
        <p class="hint gk-not" style="margin:0 2px">Üye değilsen de buradan başla. E-postana gelen kodla hesabın kendiliğinden açılır, şifre gerekmez.</p>
+       ${IOS_APP()?`<button class="btn line wide" data-prov="apple" style="height:54px;gap:12px">${APPLE_SVG}Apple ile giriş</button>
+       <p class="hint gk-not" style="margin:0 2px">Daha önce Google ya da e-postayla üye olduysan yine onunla gir. Apple ile girersen ayrı bir hesap açılabilir.</p>`:""}
        <div style="display:flex;align-items:center;gap:10px;color:var(--soluk);font-size:13px;margin:4px 0"><i style="flex:1;height:1px;background:var(--cizgi)"></i>veya<i style="flex:1;height:1px;background:var(--cizgi)"></i></div>
        <button class="btn line wide" data-prov="kod" style="height:50px">Giriş kodum var</button>
        <p class="hint gk-not" style="margin:0 2px">Giriş kodunu, Kulis'e girişli olduğun başka bir telefonda ya da tarayıcıda <b>Profilim → Ayarlar → Başka cihazda giriş kodu</b>'na basarak alırsın. Kod 1 dakika geçerli.</p></div>

@@ -7,7 +7,7 @@ import {
   sendSignInLinkToEmail, isSignInWithEmailLink, signInWithEmailLink, signOut, linkWithPopup,
   deleteUser, reauthenticateWithPopup, connectAuthEmulator, signInWithCustomToken,
   signInWithCredential, linkWithCredential, reauthenticateWithCredential,
-  signInWithRedirect, getRedirectResult
+  signInWithRedirect, getRedirectResult, OAuthProvider, revokeAccessToken
 } from "https://www.gstatic.com/firebasejs/12.8.0/firebase-auth.js";
 import {
   initializeFirestore, persistentLocalCache, persistentMultipleTabManager,
@@ -64,6 +64,20 @@ async function capGoogleCred() {
   const t = r && r.credential && r.credential.idToken;
   if (!t) throw Object.assign(new Error("Google girişi iptal edildi"), { code: "auth/popup-closed-by-user" });
   return GoogleAuthProvider.credential(t);
+}
+// iPhone uygulaması: Apple ile giriş (sadece iOS'ta, @capacitor-firebase/authentication, skipNativeAuth).
+// Apple gizli e-posta verebilir; Firebase "her e-postaya tek hesap" kuralında aynı mail başka yöntemle kayıtlıysa
+// auth/account-exists-with-different-credential döner, site bunu "Google ya da e-postayla gir" diye anlatır.
+const capIOS = () => { try { return !!(window.Capacitor && window.Capacitor.getPlatform && window.Capacitor.getPlatform() === "ios" && window.Capacitor.Plugins && window.Capacitor.Plugins.FirebaseAuthentication); } catch (e) { return false; } };
+const appleIptalHata = () => Object.assign(new Error("Apple girişi iptal edildi"), { code: "auth/popup-closed-by-user" });
+async function capAppleSonuc() {
+  const FA = window.Capacitor.Plugins.FirebaseAuthentication;
+  let r;
+  try { r = await FA.signInWithApple({ scopes: ["email", "name"] }); }
+  catch (e) { if (/cancel|1001|iptal/i.test(String((e && (e.message || e.code)) || e || ""))) throw appleIptalHata(); throw e; }
+  const c = r && r.credential;
+  if (!c || !c.idToken) throw appleIptalHata();
+  return { cred: new OAuthProvider("apple.com").credential({ idToken: c.idToken, rawNonce: c.nonce }), kod: c.authorizationCode || null };
 }
 const IS_CAP_DB = () => { try { return !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()); } catch (e) { return false; } };
 const capPush = () => { try { return !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform() && window.Capacitor.Plugins && window.Capacitor.Plugins.FirebaseMessaging); } catch (e) { return false; } };
@@ -156,6 +170,16 @@ const KDB = {
     }
     try { return (await signInWithPopup(auth, p, browserPopupRedirectResolver)).user; }
     catch (e) { if (e && e.code === "auth/popup-blocked") return yonlendir(); throw e; }
+  },
+  // Apple ile giriş: sadece iPhone uygulamasında var (Apple, Google girişi olan iOS uygulamalarında şart koşuyor)
+  appleVar() { return capIOS(); },
+  async apple() {
+    if (!capIOS()) throw Object.assign(new Error("Apple ile giriş sadece iPhone uygulamasında"), { code: "auth/operation-not-supported-in-this-environment" });
+    const { cred } = await capAppleSonuc();
+    if (auth.currentUser && auth.currentUser.isAnonymous) {
+      try { return (await linkWithCredential(auth.currentUser, cred)).user; } catch (e) { /* hesap zaten varsa normal giriş */ }
+    }
+    return (await signInWithCredential(auth, cred)).user;
   },
   googleDonus() { return redirectSonuc; },
   async anon() { return (await signInAnonymously(auth)).user; },
@@ -260,11 +284,19 @@ const KDB = {
     await wipe(query(collection(db, "perde"), where("members", "array-contains", uid)));
     await KDB.deleteAccount();
     const u = auth.currentUser;
+    // Apple ile girmiş kişi: Apple'daki "Apple ile giriş" bağlantısını da kopar (App Store kuralı). Olmazsa silme yine sürer.
+    if (u && capIOS() && u.providerData.some(p => p.providerId === "apple.com")) {
+      try { const { cred, kod } = await capAppleSonuc(); await reauthenticateWithCredential(u, cred); if (kod) await revokeAccessToken(auth, kod); } catch (e) { /* iptal ettiyse ya da olmadıysa silmeye devam */ }
+    }
     try { await deleteUser(u); }
     catch (e) {
       if (e.code === "auth/requires-recent-login" && u.providerData.some(p => p.providerId === "google.com")) {
         if (capGoogle()) await reauthenticateWithCredential(u, await capGoogleCred());
         else await reauthenticateWithPopup(u, new GoogleAuthProvider(), browserPopupRedirectResolver);
+        await deleteUser(u);
+      } else if (e.code === "auth/requires-recent-login" && u.providerData.some(p => p.providerId === "apple.com") && capIOS()) {
+        const { cred } = await capAppleSonuc();
+        await reauthenticateWithCredential(u, cred);
         await deleteUser(u);
       } else { await signOut(auth); }
     }

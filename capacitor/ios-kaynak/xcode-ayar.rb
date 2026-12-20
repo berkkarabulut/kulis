@@ -1,0 +1,23 @@
+# Xcode proje ayarları (capacitor-ios.yml çağırır): ruby xcode-ayar.rb App.xcodeproj <derleme_no>
+require "xcodeproj"
+proj = Xcodeproj::Project.open(ARGV[0])
+no = ARGV[1] || "1"
+t = proj.targets.find { |x| x.name == "App" } or abort("App hedefi yok")
+grup = proj.main_group.children.find { |g| g.respond_to?(:path) && g.path == "App" } || proj.main_group
+# GoogleService-Info.plist uygulamanın içine girsin
+unless t.resources_build_phase.files_references.any? { |f| f && f.path.to_s.end_with?("GoogleService-Info.plist") }
+  ref = grup.new_reference("GoogleService-Info.plist")
+  t.resources_build_phase.add_file_reference(ref)
+end
+grup.new_reference("App.entitlements") unless grup.files.any? { |f| f.path.to_s.end_with?("App.entitlements") }
+t.build_configurations.each do |c|
+  s = c.build_settings
+  s["PRODUCT_BUNDLE_IDENTIFIER"] = "com.kulistr.app"
+  s["CODE_SIGN_ENTITLEMENTS"] = "App/App.entitlements"
+  s["MARKETING_VERSION"] = "1.0"
+  s["CURRENT_PROJECT_VERSION"] = no
+  s["TARGETED_DEVICE_FAMILY"] = "1"          # sadece iPhone (iPad ekran görüntüsü istemesin)
+  s["ASSETCATALOG_COMPILER_APPICON_NAME"] = "AppIcon"
+end
+proj.save
+puts "Xcode ayarı tamam (derleme #{no})"

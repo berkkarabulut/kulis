@@ -216,7 +216,7 @@ async function remoteAfterAuth(user,provider){
   if(pub){const priv=await KDB.getPrivate().catch(()=>null);remoteEnterApp(pub,priv);return}
   remoteLoading(false);
   const pend=LS("kulis_ob",null);
-  ob.provider=provider||(user.isAnonymous?"guest":(user.providerData[0]&&user.providerData[0].providerId==="google.com"?"google":"email"));
+  ob.provider=provider||(user.isAnonymous?"guest":(user.providerData[0]&&user.providerData[0].providerId==="google.com"?"google":user.providerData[0]&&user.providerData[0].providerId==="apple.com"?"apple":"email"));
   if(pend){ob.ad=pend.ad||ob.ad;ob.soyad=pend.soyad||ob.soyad;ob.email=pend.email||ob.email;try{localStorage.removeItem("kulis_ob")}catch(e){}}
   if(!ob.email&&user.email)ob.email=user.email;
   if(!ob.ad&&user.displayName){const parts=user.displayName.trim().split(/\s+/);ob.soyad=parts.length>1?parts.pop():"";ob.ad=parts.join(" ")}
@@ -326,9 +326,17 @@ function remoteInit(){
       // site daha yükleniyorsa kişiyi "tekrar dokun" diye bırakma: hazır olunca kendiliğinden devam et
       if(!window.KDB){remoteLoading(true);addEventListener("kdb-ready",()=>{remoteLoading(false);googleGiris()},{once:true});return}
       googleGiris();return}
-    if(pv&&pv.dataset.prov==="apple"){e.stopImmediatePropagation();e.preventDefault();toast("Apple ile giriş yakında. Şimdilik Google ya da e-postayla devam et.");return}
+    if(pv&&pv.dataset.prov==="apple"){e.stopImmediatePropagation();e.preventDefault();
+      if(!(window.KDB&&KDB.appleVar&&KDB.appleVar())){toast("Apple ile giriş sadece iPhone uygulamasında var. Google ya da e-postayla devam et.");return}
+      appleGiris();return}
 
   },true);
+  function appleGiris(){
+      KDB.apple().then(u=>{try{if(typeof msfSay==="function")msfSay("aOk")}catch(x){}remoteAfterAuth(u,"apple")}).catch(err=>{const c=err&&err.code;if(c==="auth/popup-closed-by-user")return;
+        if(c==="auth/user-disabled"){showBanned(null);return}
+        if(c==="auth/account-exists-with-different-credential"){toast("Bu e-postayla zaten üyesin. Önceki yöntemle (Google ya da e-posta) gir.");return}
+        toast("Apple ile giriş olmadı: "+(c||err.message))});
+  }
   function googleGiris(){
       KDB.google().then(u=>{try{if(typeof msfSay==="function")msfSay("gOk")}catch(x){}remoteAfterAuth(u,"google")}).catch(err=>{const c=err&&err.code;if(c==="auth/popup-closed-by-user"||c==="auth/cancelled-popup-request")return;
         try{if(typeof msfSay==="function")msfSay("gHata")}catch(x){}
