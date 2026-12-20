@@ -12,6 +12,14 @@ Bir kural bozuluyorsa değişiklik canlıya çıkmaz. Yeni bir şey eklerken "Wh
 4. Sayfa ya da uygulama kapanırsa sırada bekleyen mesaj cihazda saklanır, açılınca geri gelir.
 5. Kullanıcıların sohbet geçmişi buluttan asla silinmez.
 
+## 1b. Hız (telefon hızında ölçülür: işlemci 4 kat yavaşlatılmış, 600 mesajlık sohbet)
+
+- Sohbet son 50 mesajla açılır, son mesaj 1,5 sn içinde ekranda (cihazdaki kopyadan ikinci açılış 1 sn). Ekranda aynı anda en fazla ~60 mesaj çizilir.
+- Yukarı kaydırınca 50'şer eski mesaj gelir, okunan yer kaymaz, en başa kadar inilebilir.
+- Yazarken her harf ekrana 100 ms içinde düşer, karşıdan mesaj yağarken bile. Gelen değişiklik yazmayı kesmez.
+- Bir değişiklikte ekranın yeniden hesaplanması 120 ms altında.
+- Sohbet açıkken başka pencere (ana ekrana ekle vb.) araya girmez; sohbetten çıkınca gösterilir.
+
 ## 2. Mesajın durumu her an belli
 
 6. Saat simgesi: daha sunucuya ulaşmadı. ✓: ulaştı. Mavi ✓✓: karşı taraf gördü.
@@ -41,6 +49,7 @@ Bir kural bozuluyorsa değişiklik canlıya çıkmaz. Yeni bir şey eklerken "Wh
 
 Sohbete dokunan her değişiklik en az şu testlerden geçer (hepsi gerçek güvenlik kurallarıyla, Firebase emülatöründe ya da demo kipinde, iPhone, dar Android ve bilgisayar ekranında):
 
+- `tests/site/sohbet-hiz.mjs`: hız şartları (yukarıdaki 1b).
 - `tests/site/mesaj-kuyrugu.mjs`: art arda mesaj, bağlantı kopukken mesaj, gidemeyen mesaj (Tekrar dene / Sil), sayfa kapanınca kaybolmama, klavye geri yazma, taslak, kapalıyken gelen mesajların eksiksiz görünmesi.
 - `tests/site/whatsapp.mjs`: liste (saat, okunmamış sayısı, tik, yazıyor, taslak), sohbet (tikler, okunmamış ayracı, aşağı in, alıntı, bağlantı, emoji).
 - `tests/site/sohbet-kayma.mjs`: fotoğraf/GIF gelince ekranın kare kare kaymaması.
