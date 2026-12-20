@@ -150,8 +150,7 @@ for (const [cad, cihaz, tema] of CIHAZLAR) {
     kaydet(on + "İkinci açılışta yine en fazla 60 mesaj çiziliyor", (await pa.evaluate(() => document.querySelectorAll("#msgs .m").length)) <= 60);
     // ---- 7) mesaj gönderme hâlâ çalışıyor ----
     await pa.fill("#mIn", `${cad} son mesaj`); await pa.evaluate(() => document.querySelector("#mIn").dispatchEvent(new Event("input", { bubbles: true }))); await pa.click("#mGo");
-    const ok7 = await bekle(pb, c => true, 100);
-    let s7 = false; for (let i = 0; i < 30 && !s7; i++) { const l = await fetch(`${FS}/v1/projects/${P}/databases/(default)/documents/chats/${CID}/messages?pageSize=1000`, { headers: OWNER }).then(r => r.json()); s7 = (l.documents || []).some(d => (d.fields.t || {}).stringValue === `${cad} son mesaj`); if (!s7) await pa.waitForTimeout(400) }
+    let s7 = false; for (let i = 0; i < 30 && !s7; i++) { const l = await fetch(`${FS}/v1/projects/${P}/databases/(default)/documents/chats/${CID}:runQuery`, { method: "POST", headers: OWNER, body: JSON.stringify({ structuredQuery: { from: [{ collectionId: "messages" }], where: { fieldFilter: { field: { fieldPath: "t" }, op: "EQUAL", value: { stringValue: `${cad} son mesaj` } } } } }) }).then(r => r.json()); s7 = Array.isArray(l) && l.some(x => x.document); if (!s7) await pa.waitForTimeout(400) }
     kaydet(on + "Gönderilen mesaj sunucuya ulaştı", s7);
     kaydet(on + "Sayfada hata yok", !pa._hata.length, pa._hata.join(" | "));
     await foto(pa, cad + "-3-son");
