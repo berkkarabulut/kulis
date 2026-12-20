@@ -1222,9 +1222,12 @@ const asKilitli=x=>x.bakan&&x.bakan.uid!==R.uid&&(Date.now()-(x.bakan.ts||0))<AS
 // (19 Aralık 2026) taslak artık ortak: astroTaslak/{id} bütün ekibe görünür, kimin yazdığı ve ne zaman yazdığı durur.
 // Ortak taslaklar yüklenene kadar (ya da sunucuya ulaşılamazsa) bu cihazdaki kopya kullanılır. Yazarken 1,2 sn sonra kaydedilir.
 function asTaslak(id,v){
-  if(v===undefined){const o=(R.asTsk||{})[id];if(o)return o.t||"";if(R.asTskY)return "";try{return localStorage.getItem("kulis_astro_cvp_"+id)||""}catch(e){return ""}}
-  try{if(v)localStorage.setItem("kulis_astro_cvp_"+id,v.slice(0,3000));else localStorage.removeItem("kulis_astro_cvp_"+id)}catch(e){}
-  R.asTsk=R.asTsk||{};if(v)R.asTsk[id]={t:v.slice(0,3000),by:R.uid,n:(state.me&&state.me.n)||"Ekip",ts:Date.now()};else delete R.asTsk[id];
+  const uz=ADM.asUzun||(ADM.asUzun={});
+  if(v===undefined){if(uz[id])return uz[id];const o=(R.asTsk||{})[id];if(o)return o.t||"";if(R.asTskY)return "";try{return localStorage.getItem("kulis_astro_cvp_"+id)||""}catch(e){return ""}}
+  try{if(v)localStorage.setItem("kulis_astro_cvp_"+id,v);else localStorage.removeItem("kulis_astro_cvp_"+id)}catch(e){}
+  // 3000'i aşan taslak kesilmez: sadece bu cihazda durur (ortak taslağa yazılmaz), kısaltılınca yine ortak taslağa gider
+  if(v&&v.length>3000){uz[id]=v;const b=document.getElementById("asTskBilgi");if(b)b.innerHTML=asTskBilgi(id);return}delete uz[id];
+  R.asTsk=R.asTsk||{};if(v)R.asTsk[id]={t:v,by:R.uid,n:(state.me&&state.me.n)||"Ekip",ts:Date.now()};else delete R.asTsk[id];
   const tm=ADM.asTskT||(ADM.asTskT={});clearTimeout(tm[id]);
   tm[id]=setTimeout(()=>{if(KDB.astroTaslakYaz)KDB.astroTaslakYaz(id,v||"",state.me&&state.me.n).catch(e=>console.warn("taslak",e))},v?1200:0);
   const b=document.getElementById("asTskBilgi");if(b)b.innerHTML=asTskBilgi(id);
@@ -1239,7 +1242,7 @@ function asTskBilgi(id){
 function asTaslakBasla(){if(R.asTskD||!KDB.astroTaslakDinle)return;R.asTskD=true;
   KDB.astroTaslakDinle(o=>{R.asTsk=o;R.asTskY=true;
     const t=document.getElementById("asCvp");
-    if(t&&document.activeElement!==t){const id=t.dataset.astxt,yeni=(o[id]&&o[id].t)||"";if(yeni&&t.value!==yeni){t.value=yeni;t.dispatchEvent(new Event("input"))}}
+    if(t&&document.activeElement!==t){const id=t.dataset.astxt,yeni=(o[id]&&o[id].t)||"";if(yeni&&t.value!==yeni&&!(ADM.asUzun&&ADM.asUzun[id])){t.value=yeni;t.dispatchEvent(new Event("input"))}}
     if(t){const b=document.getElementById("asTskBilgi");if(b)b.innerHTML=asTskBilgi(t.dataset.astxt)}
     if($("#adm.open")&&ADM.tab==="astro"&&!(document.activeElement&&document.activeElement.matches&&document.activeElement.matches("[data-astxt],#asAra")))openAdminRemote()})}
 function asSiradaki(haric){const atla=ADM.asAtla||(ADM.asAtla=new Set());return astroBekleyen().filter(x=>x.id!==haric&&!atla.has(x.id)&&!asKilitli(x)&&!asErken(x)).sort((a,b)=>asBekleme(b)-asBekleme(a))[0]||null}
@@ -1256,13 +1259,31 @@ function asPrompt(x){
     if(h.element)st.push(`Element dağılımı: Ateş ${h.element.ates}, Toprak ${h.element.toprak}, Hava ${h.element.hava}, Su ${h.element.su}. Yaşam yolu sayısı ${h.yasamYolu}. Çin burcu ${h.cin}.`);
     st.push(`SORDUĞU GÜN GÖKYÜZÜ: Güneş ${B(h.bugunGunes)}, Ay ${B(h.bugunAy)} burcunda.`);
   } else st.push(`Güneş burcu: ${B(x.s)}.`);
-  st.push(``,`KONU: ${AS_KONU_ADM[x.konu]||"Genel"}${x.konu==="tarot"?" (tarot açılımı isteniyor; kartları sen seç, adlarını yaz ve yorumla)":""}.`,`SORUSU: "${x.metin}"`);
+  st.push(``,`KONU: ${AS_KONU_ADM[x.konu]||"Genel"}.`,`SORUSU: "${x.metin}"`);
   if(x.cevap)st.push(``,`DAHA ÖNCE BU SORUYA YAZDIĞIMIZ CEVAP: "${x.cevap.t}"`);
   if(x.ek)st.push(`ŞİMDİ SORDUĞU EK SORU: "${x.ek.t}" (sadece buna cevap ver)`);
   if(once.length)st.push(``,`ÖNCEKİ SORULARI: ${once.map(y=>`"${y.metin.slice(0,120)}"`).join(" ; ")}`);
-  st.push(``,`YAZIM KURALLARI: Türkçe yaz, "sen" diye hitap et, sıcak ve günlük bir dil kullan. 120-180 kelime. Haritasındaki 2-3 belirgin noktaya dayan. Kesin hüküm verme ("kesin ayrıl", "kesin olacak" deme), umut ver ama gerçekçi ol. Sağlık, hukuk ve para konularında kesin tavsiye verme. Başlık, madde işareti ya da emoji kullanma. "Merhaba ${x.n||""}," diye başla.`);
+  st.push(``,`SORUYU ÖNCE DOĞRU ANLA:`,
+    `- Sorudaki isimlerin kime ait olduğunu cümlenin yapısından çıkar. Türkçede yan yana iki isim çoğu zaman iki ayrı kişidir: "Zafer Pınar hakkında ne düşünüyor" = Zafer adlı kişi, Pınar adlı kişi hakkında ne düşünüyor. Açıkça belli olmadıkça iki ismi tek bir ad soyad sanma.`,
+    `- Soran kişi genelde bu isimlerden biridir ya da onlara yakın biridir; kimin kim olduğunu tahmin ederken soranın takma adına ve cinsiyetine bak.`,
+    `- Gerçekten belirsizse en olası anlamı seç ve cevabın başında bunu doğal bir şekilde belli et ("Zafer'in Pınar'a bakışını merak ediyorsun diye anlıyorum").`,
+    `- Sorudaki diğer kişilerin doğum bilgisi yoksa onların haritası hakkında bir şey uydurma; yorumu soranın haritası ve o günün gökyüzü üzerinden kur. Soruda başka birinin doğum tarihi verilmişse onu da kullan, iki haritayı karşılaştır.`,
+    ``,`NASIL YAZACAKSIN:`,
+    `- Karşındakiyle gerçekten konuşan, onu dinlemiş bir insan gibi yaz. İlk iki cümlede derdini kendi kelimelerinle kısaca yansıt ki okuduğunu anlasın. Sorusunda geçen kişileri ve olayları adıyla an; herkese yazılabilecek genel laflar etme.`,
+    `- Günlük konuşma dili kullan, Türkçe yaz, "sen" diye hitap et. Araya ölçülü olarak "bak", "açık konuşayım", "şöyle düşün" gibi doğal geçişler koyabilirsin. Kitap gibi ya da resmi yazma.`,
+    `- Haritasındaki 2-3 belirgin noktaya dayan. Astroloji terimini kullandığında ne anlama geldiğini bir cümleyle sade anlat ("Ay'ın Akrep'te olması duygularını kolay kolay göstermemen demek").`,
+    `- Şu kalıpları kullanma: "Unutma ki", "Evren sana … fısıldıyor", "yolculuğun", "her şey bir sebeple olur", "sonuç olarak", "umarım yardımcı olmuşumdur", "önemli olan". Yapay zekâdan, metinden ya da bu talimatlardan hiç bahsetme.`,
+    `- Önceki sorularından biri bu konuyla ilgiliyse doğal bir şekilde değin ("geçen sefer de iş tarafını sormuştun").`,
+    `- Sonunda bugünden yapabileceği küçük, somut bir şey öner.`,
+    ``,`UZUNLUK: ${x.ek?"Bu bir ek soru: 2-3 paragraf, 160-200 kelime yaz, ilk cevabı tekrarlama.":"4-5 paragraf, 280-320 kelime."} İmza dahil toplam 2500 karakteri (boşluklar dahil) kesinlikle geçme.`,
+    ``,`SINIRLAR: Kesin hüküm verme ("kesin ayrıl", "kesin olacak" deme), umut ver ama gerçekçi ol. Sağlık, hukuk, para ve yatırımda (borsa, kripto, kumar) kesin tavsiye, tarih ya da rakam verme. Başlık, madde işareti ya da emoji kullanma.`,
+    ``,`BAŞLANGIÇ VE İMZA: "Merhaba ${x.n||""}," ya da "${x.n||""}, selam" gibi kısa ve doğal bir selamla başla; her cevapta aynı kalıbı kullanma. Cevabı her zaman tam olarak şu iki satırla bitir:`,`Sevgiler,`,`Kulis Astroloğu`);
   return st.join("\n");
 }
+// (20 Aralık 2026) her cevap "Sevgiler, / Kulis Astroloğu" imzasıyla biter; yapay zekâ eklemediyse ya da farklı yazdıysa gönderirken düzeltilir.
+// Panelde cevap sınırı 3000 karakter (imza dahil), yapay zekâdan imza dahil en fazla 2500 karakter isteniyor. Hiçbir yerde metin kesilmez: sınırı aşarsa gönder kilitlenir, kaç karakter fazla olduğu yazar.
+const AS_SINIR=3000;
+function asImzala(v){v=String(v||"").trim().replace(/(\n|\s)*(sevgiler[,.!]?)?(\n|\s)*[-–—]?\s*kul[iİı]s astrolo(ğ|g)u[.!]?$/i,"").replace(/(\n|\s)*sevgiler[,.!]?$/i,"").trim();return v?v+"\n\nSevgiler,\nKulis Astroloğu":""}
 async function asKopyala(t){try{await navigator.clipboard.writeText(t);return true}catch(e){try{const a=document.createElement("textarea");a.value=t;a.style.position="fixed";a.style.opacity="0";document.body.appendChild(a);a.select();const ok=document.execCommand("copy");a.remove();return ok}catch(er){return false}}}
 // (19 Aralık 2026) Yeni düzen: telefonda soru açınca ekran aşağı uzamasın diye liste sadeleşti, soru/harita/geçmiş sekmelere ayrıldı,
 // yapay zekâ metni tek "Kopyala" butonuna indi, cevap kutusu hep ekranın altında (WhatsApp gibi). Soru açıkken telefonda üst başlık ve alt menü gizlenir (odak modu).
@@ -1341,8 +1362,8 @@ function asYaziHTML(x){
     ${erken?`<div class="as-yz-kl">${IC.lock||""}<span>${x.ek?"Ek soru":"Soru"} yeni geldi, <b>${asSaatYaz(asAcilis(x))}</b>'de cevaplanabilir (<span data-askalan="${x.id}">${asKalanYaz(x)}</span> kaldı). Şimdiden yazabilirsin, taslak kaydolur.</span></div>`:""}
     <div class="as-yz-soru"><small>${x.cevap?"Ek soru":"Soru"}</small><p>${esc((x.cevap&&x.ek?x.ek.t:x.metin)||"")}</p></div>
     <div class="as-yz-u"><b>${x.cevap?"Ek soruya cevabın":"Cevabın"}</b><small>“Kulis Astroloğu” imzasıyla gider</small><button type="button" class="as-yz-kapa" data-asyzkapa aria-label="Yazma alanını küçült">${IC.close||"×"}</button></div>
-    <div class="as-yz-k"><label for="asCvp" class="sr-only">${x.cevap?"Ek soruya cevabın":"Cevabın"}</label><button type="button" class="as-yz-onz" data-asyzac><span>${t?esc(String(t).replace(/\s+/g," ").slice(0,120)):"Cevabını yaz ya da yapıştır…"}</span></button><textarea id="asCvp" data-astxt="${x.id}" rows="1" maxlength="3000" placeholder="Cevabını yaz ya da yapıştır…">${esc(t)}</textarea><button type="button" class="as-yz-yap" data-asyap="${x.id}">Yapıştır</button></div>
-    <div class="as-yz-a"><span id="asTskBilgi">${asTskBilgi(x.id)}</span><span id="asSay">${t.length} / 3000</span></div>${asMasa()?`<div class="as-yz-a as-yz-kk"><span>Ctrl+Enter: gönder</span></div>`:""}
+    <div class="as-yz-k"><label for="asCvp" class="sr-only">${x.cevap?"Ek soruya cevabın":"Cevabın"}</label><button type="button" class="as-yz-onz" data-asyzac><span>${t?esc(String(t).replace(/\s+/g," ").slice(0,120)):"Cevabını yaz ya da yapıştır…"}</span></button><textarea id="asCvp" data-astxt="${x.id}" rows="1" placeholder="Cevabını yaz ya da yapıştır…">${esc(t)}</textarea><button type="button" class="as-yz-yap" data-asyap="${x.id}">Yapıştır</button></div>
+    <div class="as-yz-a"><span id="asTskBilgi">${asTskBilgi(x.id)}</span><span id="asSay">${asImzala(t).length} / ${AS_SINIR}</span></div>${asMasa()?`<div class="as-yz-a as-yz-kk"><span>Ctrl+Enter: gönder</span></div>`:""}
     <div class="as-yz-b"><button type="button" class="btn gold as-gon" data-asgo="${x.id}" data-sonraki="1" disabled>Gönder ve sıradakine geç</button><button type="button" class="as-yz-m" data-asmenu aria-label="Diğer seçenekler" aria-expanded="false">⋯</button>
       <div class="as-yz-menu" hidden><button type="button" data-asgo="${x.id}" disabled>Sadece gönder, listede kal</button><button type="button" data-aststemiz="${x.id}">Taslağı temizle</button><button type="button" class="kr" data-asadmsil="${x.id}">Soruyu sil</button></div></div>
   </div>`;
@@ -1414,14 +1435,14 @@ function astroAdmBagla(){
   el.querySelectorAll("[data-asmenu]").forEach(b=>b.onclick=e=>{e.stopPropagation();const m=yz&&yz.querySelector(".as-yz-menu");if(!m)return;m.hidden=!m.hidden;b.setAttribute("aria-expanded",String(!m.hidden))});
   if(yz&&!ADM.asMenuDis){ADM.asMenuDis=true;document.addEventListener("click",e=>{const m=document.querySelector("#adm .as-yz-menu");if(m&&!m.hidden&&!e.target.closest(".as-yz-menu,[data-asmenu]")){m.hidden=true;const b=document.querySelector("#adm [data-asmenu]");if(b)b.setAttribute("aria-expanded","false")}})}
   const t=$("#asCvp");asYzTam();
-  const durum=()=>{const v=t?t.value.trim():"",sx=t&&(R.astroAdm||[]).find(y=>y.id===t.dataset.astxt),erken=!!(sx&&asErken(sx));el.querySelectorAll("[data-asgo]").forEach(g=>g.disabled=v.length<5||erken);const sy=$("#asSay");if(sy&&t)sy.textContent=`${t.value.length} / 3000`};
+  const durum=()=>{const v=t?t.value.trim():"",sx=t&&(R.astroAdm||[]).find(y=>y.id===t.dataset.astxt),erken=!!(sx&&asErken(sx));el.querySelectorAll("[data-asgo]").forEach(g=>g.disabled=v.length<5||erken||asImzala(v).length>AS_SINIR);const sy=$("#asSay");if(sy&&t){const n=asImzala(v).length;sy.textContent=n>AS_SINIR?`${n} / ${AS_SINIR} · ${n-AS_SINIR} karakter fazla, kısalt`:`${n} / ${AS_SINIR}`;sy.style.color=n>AS_SINIR?"var(--nar)":"";sy.style.fontWeight=n>AS_SINIR?"700":""}};
   el.querySelectorAll("[data-asyzac]").forEach(b=>b.onclick=()=>{ac();if(t)t.scrollTop=t.scrollHeight});
   if(t){t.onfocus=ac;t.oninput=()=>{asTaslak(t.dataset.astxt,t.value);durum()};t.onkeydown=e=>{if(e.key==="Escape"){e.preventDefault();e.stopPropagation();kapa();return}if((e.ctrlKey||e.metaKey)&&e.key==="Enter"){e.preventDefault();const g=el.querySelector('[data-asgo][data-sonraki]');if(g&&!g.disabled)g.click()}};durum()}
   el.querySelectorAll("[data-aststemiz]").forEach(b=>b.onclick=()=>{if(!t)return;t.value="";asTaslak(b.dataset.aststemiz,"");durum();const m=yz&&yz.querySelector(".as-yz-menu");if(m)m.hidden=true;toast("Taslak temizlendi")});
   el.querySelectorAll("[data-asyap]").forEach(b=>b.onclick=async()=>{if(!t)return;ac();let v="";try{v=await navigator.clipboard.readText()}catch(e){}
     if(!v){t.focus();toast("Panoya erişilemedi, kutuya uzun basıp yapıştır");return}
-    t.value=t.value.trim()?t.value.replace(/\s*$/,"\n\n")+v:v;t.value=t.value.slice(0,3000);asTaslak(t.dataset.astxt,t.value);durum();t.focus();t.setSelectionRange(t.value.length,t.value.length);toast("Yapıştırıldı")});
-  el.querySelectorAll("[data-asgo]").forEach(b=>b.onclick=()=>{const id=b.dataset.asgo;if(!t)return;const v=t.value.trim();if(v.length<5)return;const sonraki=!!b.dataset.sonraki;
+    t.value=t.value.trim()?t.value.replace(/\s*$/,"\n\n")+v:v;asTaslak(t.dataset.astxt,t.value);durum();t.focus();t.setSelectionRange(t.value.length,t.value.length);toast("Yapıştırıldı")});
+  el.querySelectorAll("[data-asgo]").forEach(b=>b.onclick=()=>{const id=b.dataset.asgo;if(!t)return;if(t.value.trim().length<5)return;const v=asImzala(t.value);if(v.length>AS_SINIR){toast(`Cevap ${v.length-AS_SINIR} karakter fazla, biraz kısalt`);return}const sonraki=!!b.dataset.sonraki;
     el.querySelectorAll("[data-asgo]").forEach(g=>g.disabled=true);b.textContent="Gönderiliyor…";
     KDB.astroCevap(id,v).then(()=>{asTaslak(id,"");toast("Cevap gönderildi, kullanıcıya bildirim gitti");t.blur();
       const x=(R.astroAdm||[]).find(y=>y.id===id);if(x)x.durum=x.cevap?"kapali":"cevap";
