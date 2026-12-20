@@ -2,3 +2,4 @@ dist/
 node_modules/
 functions/.env
 firebase/test/package-lock.json
+tests/site/node_modules
