@@ -184,7 +184,7 @@ function kalip(o) {
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
 <tr><td style="font-family:Georgia,'Times New Roman',serif;font-style:italic;font-size:30px;line-height:34px;color:#F4EEE6;padding-bottom:18px">Kulis<span style="color:#FF8A65">.</span></td></tr>
 ${o.govde}
-<tr><td style="font-size:13px;line-height:1.55;color:#9AA0AC;padding-top:28px;border-top:1px solid #232C42">${kac(o.alt || "")}${o.kapat ? `<br><a href="${o.kapat}" style="display:inline-block;padding:12px 0;color:#C9C3BA;text-decoration:underline">${kac(o.kapatYazi || "Bu mailleri bir daha gönderme")}</a>` : ""}<br><span style="color:#6E7486">Kulis · kulistr.com</span></td></tr>
+<tr><td style="font-size:13px;line-height:1.55;color:#9AA0AC;padding-top:28px;border-top:1px solid #232C42">${kac(o.alt || "")}${o.kapat ? `<br><a href="${o.kapat}" style="display:inline-block;padding:12px 0;color:#C9C3BA;text-decoration:underline">${kac(o.kapatYazi || "Bu mailleri bir daha gönderme")}</a>` : ""}<br><span style="color:#6E7486">Kulis · <a href="https://kulistr.com/" style="color:#6E7486;text-decoration:none">kulistr.com</a></span></td></tr>
 </table></td></tr></table></td></tr></table></body></html>`;
 }
 const satir = (html, stil) => `<tr><td style="${stil || ""}">${html}</td></tr>`;
