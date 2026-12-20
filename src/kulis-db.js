@@ -13,7 +13,7 @@ import {
   initializeFirestore, persistentLocalCache, persistentMultipleTabManager,
   doc, getDoc, setDoc, addDoc, updateDoc, deleteDoc, collection, query, where, orderBy, limit, limitToLast,
   onSnapshot, serverTimestamp, increment, writeBatch, getDocs, deleteField, connectFirestoreEmulator, documentId, Timestamp, runTransaction,
-  enableNetwork, disableNetwork
+  enableNetwork, disableNetwork, getDocFromServer
 } from "https://www.gstatic.com/firebasejs/12.8.0/firebase-firestore.js";
 // Açılışta gerekmeyen Firebase parçaları (bildirim, sunucu fonksiyonları, dosya yükleme) ilk kullanıldıklarında indirilir
 const gecYukle = u => { let p; return () => p || (p = import(u)); };
@@ -158,19 +158,22 @@ const MK = { zincir: Promise.resolve(), sonOk: 0, bek: [], dinle: null, onay: ne
 const MK_LS = "kulis_bekleyen";
 const uyku = n => new Promise(r => setTimeout(r, n));
 function mkKaydet() {
-  try { localStorage.setItem(MK_LS, JSON.stringify(MK.bek.filter(x => !x.yazildi).map(x => ({ k: x.k, cid: x.cid, t: x.t, re: x.re || null, g: x.g || null, at: x.at, sahip: x.sahip })))); } catch (e) {}
+  // (21 Aralık 2026) sunucu onaylayana kadar saklanır (yazıldı olsa bile): sayfa hemen kapanırsa telefonun yerel kuyruğu
+  // yazmayı kaydetmeden kapanabiliyordu ve mesaj kayboluyordu. Mesaj kimliği sabit (k), iki kez gitmesi imkânsız.
+  try { localStorage.setItem(MK_LS, JSON.stringify(MK.bek.map(x => ({ k: x.k, cid: x.cid, t: x.t, re: x.re || null, g: x.g || null, at: x.at, sahip: x.sahip })))); } catch (e) {}
 }
 function mkYukle() {
-  try { const l = JSON.parse(localStorage.getItem(MK_LS) || "[]"); if (Array.isArray(l)) l.forEach(x => { if (x && x.k && x.cid && !MK.bek.some(y => y.k === x.k)) MK.bek.push({ ...x, hata: true }); }); } catch (e) {}
+  try { const l = JSON.parse(localStorage.getItem(MK_LS) || "[]"); if (Array.isArray(l)) l.forEach(x => { if (x && x.k && x.cid && !MK.bek.some(y => y.k === x.k)) MK.bek.push({ ...x, geri: true }); }); } catch (e) {}
 }
 mkYukle();
 // (21 Aralık 2026) sayfa/uygulama kapanırken sırada kalan mesajlar açılınca kendiliğinden gönderilir (WhatsApp gibi);
 // eskiden "Gönderilemedi" olarak kalıp elle "Tekrar dene" bekliyordu. Girişten sonra bir kez çağrılır.
 let mkYenidenYapildi = false;
+try { onAuthStateChanged(auth, u => { if (u) setTimeout(() => { try { mkYenidenGonder(); } catch (e) {} }, 1500); }); } catch (e) {}
 function mkYenidenGonder() {
   if (mkYenidenYapildi || !auth.currentUser) return; mkYenidenYapildi = true;
-  MK.bek.filter(x => x.hata && x.sahip === auth.currentUser.uid && Date.now() - (x.at || 0) < 7 * 864e5).forEach(x => {
-    x.hata = false; mkGonder(() => mesajYaz(x.cid, x.t, x.re, x.g), x).catch(() => {});
+  MK.bek.filter(x => x.geri && x.sahip === auth.currentUser.uid).forEach(x => {
+    x.geri = false; x.hata = false; mkGonder(() => mesajYaz(x.cid, x.t, x.re, x.g, x.k), x).catch(() => {});
   });
 }
 function mkTazele(cid) { try { if (MK.dinle && MK.dinle.cid === cid) MK.dinle.yeniden(); } catch (e) {} }
@@ -182,7 +185,7 @@ function mkGonder(is, kayit) {
       let zam = null;
       try {
         const p = is();
-        if (kayit) { kayit.yazildi = true; kayit.hata = false; mkKaydet(); }
+        if (kayit) { kayit.yazildi = true; kayit.hata = false; }
         // bağlantı sessizce kopmuşsa (iPhone arka plan) onay gelmez: 8 sn'de bağlantıyı bir kez tazele
         zam = setTimeout(() => { try { if (navigator.onLine !== false) KDB.baglantiTazele(); } catch (e) {} }, 8000);
         const id = await p; clearTimeout(zam);
@@ -194,6 +197,9 @@ function mkGonder(is, kayit) {
       } catch (e) {
         clearTimeout(zam);
         if (kayit) { kayit.yazildi = false; }
+        if (kayit && e && e.code === "permission-denied") {
+          try { const d = await getDocFromServer(doc(db, "chats", kayit.cid, "messages", kayit.k)); if (d.exists() && d.data().uid === KDB.uid) { MK.sonOk = Date.now(); MK.onay.add(kayit.k); MK.bek = MK.bek.filter(x => x !== kayit); mkKaydet(); mkTazele(kayit.cid); return; } } catch (x) {}
+        }
         if (e && e.code === "permission-denied" && deneme < 2) { MK.sonOk = Date.now(); continue; }
         console.warn("mesaj gidemedi", e && e.code, e && String(e.message || "").slice(0, 160));
         if (kayit) { kayit.hata = true; mkKaydet(); mkTazele(kayit.cid); if (e && typeof e === "object") e.yerel = kayit.k; }
@@ -211,8 +217,8 @@ function mkEkle(cid, list) {
     .map(x => ({ id: undefined, uid: KDB.uid, t: x.t, ts: x.at, ...(x.re ? { re: x.re } : {}), ...(x.g ? { g: x.g } : {}), bekl: !x.hata, hata: !!x.hata, yerel: x.k }));
   return ek.length ? list.concat(ek) : list;
 }
-async function mesajYaz(cid, t, re, g) {
-  const b = writeBatch(db), ref = doc(collection(db, "chats", cid, "messages"));
+async function mesajYaz(cid, t, re, g, id) {
+  const b = writeBatch(db), ref = id ? doc(db, "chats", cid, "messages", id) : doc(collection(db, "chats", cid, "messages"));
   b.set(ref, { uid: KDB.uid, t, ts: serverTimestamp(), ...(re ? { re } : {}), ...(g ? { g } : {}) });
   // sohbet sayacı: sunucu, ücretsiz üyelikte sohbet başına mesaj sınırını buna göre uygular
   b.update(doc(db, "chats", cid), { last: g ? "🎞️ GIF" : t.slice(0, 120), lastBy: KDB.uid, lastAt: serverTimestamp(), n: increment(1) });
@@ -851,17 +857,17 @@ const KDB = {
     return ref.id;
   },
   sendMsg(cid, t, re, g) {
-    const kayit = { k: "y" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7), cid, t, re: re || null, g: g || null, at: Date.now(), sahip: KDB.uid };
+    const kayit = { k: doc(collection(db, "chats", cid, "messages")).id, cid, t, re: re || null, g: g || null, at: Date.now(), sahip: KDB.uid };
     MK.bek.push(kayit); mkKaydet();
     // sırada bekleyecekse (öncekiler daha gitmedi) hemen saat simgesiyle görünsün; hemen yazıldıysa Firestore kendisi gösterir
     setTimeout(() => { if (!kayit.yazildi) mkTazele(cid); }, 0);
-    return mkGonder(() => mesajYaz(cid, t, re, g), kayit);
+    return mkGonder(() => mesajYaz(cid, t, re, g, kayit.k), kayit);
   },
   // gidemeyen mesaj: tekrar dene / sil (sohbet ekranındaki "Gönderilemedi" satırı)
   mesajTekrar(k) {
     const x = MK.bek.find(y => y.k === k); if (!x || !x.hata) return Promise.resolve();
     x.hata = false; x.at = Date.now(); mkKaydet(); mkTazele(x.cid);
-    return mkGonder(() => mesajYaz(x.cid, x.t, x.re, x.g), x);
+    return mkGonder(() => mesajYaz(x.cid, x.t, x.re, x.g, x.k), x);
   },
   bekleyenSil(k) { const x = MK.bek.find(y => y.k === k); MK.bek = MK.bek.filter(y => y.k !== k); mkKaydet(); if (x) mkTazele(x.cid); },
   bekleyenVar(cid) { return MK.bek.some(x => x.cid === cid && (!x.sahip || x.sahip === KDB.uid)); },
