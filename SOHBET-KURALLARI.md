@@ -63,7 +63,13 @@ aynı türden hata ikinci kez kaçmaz. Her sohbet işinde bu durumların hepsi d
 7. **"Sorun yok" denmez.** Rapor "şu durumlar denendi, şunlar denenemedi" diye yazılır. Emülatörün taklit edemediği şeyler
    (gerçek iPhone ana ekran uygulaması, gerçek mobil ağ) açıkça söylenir ve canlıdan sonra Berk'e iPhone'dan kısa bir kontrol
    listesi verilir. Berk "tamam" demeden iş kapandı sayılmaz.
-8. **Yeni bir hata kaçarsa** önce o hatayı yakalayan test yazılır, testin eski kodda gerçekten **kırmızı** yandığı görülür,
+8. **Tek kişiyle test yetmez (21 Aralık gecesi dersi).** 4 kişilik ekip testi ilk turda gerçek hatalar buldu: hızlı yazan
+   kişinin mesajları 1 sn hız sınırı yüzünden sırada birikiyordu, sayfa kapanınca sıradakiler "Gönderilemedi"ye düşüyordu,
+   gönderir göndermez kapanan sayfada mesaj kayboluyordu. Her sohbet işinde `sohbet-ekip.mjs` (4 kişi, 4 cihaz, aynı anda) geçer.
+9. **Fotoğraf gerçek yüklemeyle test edilir** (depolama emülatörü). Sahte adresle "fotoğraf gönderildi" saymak yetmez.
+10. **Sayfa kapanması ve yenileme her an olabilir:** gönderir göndermez, yükleme sürerken, kuyrukta mesaj varken. Hiçbirinde
+   mesaj kaybolmaz, iki kez de gitmez (mesaj kimliği sabit).
+11. **Yeni bir hata kaçarsa** önce o hatayı yakalayan test yazılır, testin eski kodda gerçekten **kırmızı** yandığı görülür,
    sonra düzeltilir ve bu listeye ders olarak eklenir.
 
 ## Test
