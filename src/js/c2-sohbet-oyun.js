@@ -254,7 +254,7 @@ function oyEkranCiz(o){
   const gonder=()=>{const v=mi.value.trim();if(!v)return;const mc=modCheck(v,"mesaj");if(mc){toast(mc);return}const bad=contactBlock(v);if(bad){toast(`${bad} paylaşılamaz`);return}
     // sohbetteki gibi: mesaj hemen görünür, gitmezse geri alınır
     mi.value="";const om={me:true,t:v,ts:Date.now()};c.msgs.push(om);try{drawChat()}catch(x){}SOY.sonBen=v;const o3=oyBul(SOY.acik);if(o3)oyEkranCiz(o3);
-    KDB.sendMsg(c.id,v).catch(er=>{if(er&&er.yerel)KDB.mesajSil(er.yerel);c.msgs=c.msgs.filter(x=>x!==om);try{drawChat()}catch(x){}if(!mi.value)mi.value=v;toast(writeErr(er,"mesaj"))})};
+    KDB.sendMsg(c.id,v).catch(er=>{if(er&&er.yerel)KDB.bekleyenSil(er.yerel);c.msgs=c.msgs.filter(x=>x!==om);try{drawChat()}catch(x){}if(!mi.value)mi.value=v;toast(writeErr(er,"mesaj"))})};
   $("#oyMsgGo").onclick=gonder;mi.onkeydown=ev=>{if(ev.key==="Enter"){ev.preventDefault();gonder()}};
   (OY_BAGLA[o.k]||(()=>{}))(o,c);
   // hamle sunucuya giderken oyun butonları kapalı durur (çift dokunuş ya da eski soruya cevap gitmesin)

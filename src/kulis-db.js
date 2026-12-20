@@ -837,7 +837,7 @@ const KDB = {
     x.hata = false; x.at = Date.now(); mkKaydet(); mkTazele(x.cid);
     return mkGonder(() => mesajYaz(x.cid, x.t, x.re, x.g), x);
   },
-  mesajSil(k) { const x = MK.bek.find(y => y.k === k); MK.bek = MK.bek.filter(y => y.k !== k); mkKaydet(); if (x) mkTazele(x.cid); },
+  bekleyenSil(k) { const x = MK.bek.find(y => y.k === k); MK.bek = MK.bek.filter(y => y.k !== k); mkKaydet(); if (x) mkTazele(x.cid); },
   bekleyenVar(cid) { return MK.bek.some(x => x.cid === cid && (!x.sahip || x.sahip === KDB.uid)); },
   // ---- Sohbet oyunları (chats/{cid}/oyunlar) ----
   // Davet: oyun belgesi + sohbete davet kartı mesajı tek pakette gider (mesaj sayacı ve hız sınırı normal mesaj gibi).

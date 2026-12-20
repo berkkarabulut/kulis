@@ -25,7 +25,7 @@ const MK_SAAT=`<svg viewBox="0 0 24 24" width="11" height="11" fill="none" strok
 document.addEventListener("click",e=>{
   const t=e.target.closest&&e.target.closest("[data-mtekrar],[data-msil]");if(!t||!window.KDB)return;
   e.preventDefault();e.stopPropagation();
-  if(t.dataset.msil){KDB.mesajSil(t.dataset.msil);return}
+  if(t.dataset.msil){KDB.bekleyenSil(t.dataset.msil);return}
   KDB.mesajTekrar(t.dataset.mtekrar).catch(er=>toast(writeErr(er,"mesaj")));
 },true);
 // iPhone klavyesinin gönderilen yazıyı kutuya geri yazmasını engelle

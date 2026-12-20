@@ -45,7 +45,7 @@ function gifGonder(c,id){
   c.msgs.push(om);drawChat();track("gif_gonder");
   KDB.sendMsg(c.id,"",re,id).then(()=>{}).catch(e=>{
     c.msgs=c.msgs.filter(x=>x!==om);drawChat();
-    if(e&&e.code==="permission-denied"&&!state.premium&&(c.srvN||0)>=FREE_LIMIT){if(e.yerel)KDB.mesajSil(e.yerel);showPremium("sohbet");return}
+    if(e&&e.code==="permission-denied"&&!state.premium&&(c.srvN||0)>=FREE_LIMIT){if(e.yerel)KDB.bekleyenSil(e.yerel);showPremium("sohbet");return}
     toast(writeErr(e,"mesaj"))});
 }
 function gifDugme(){
