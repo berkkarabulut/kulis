@@ -52,10 +52,12 @@ jobs:
         env:
           GIPHY_KEY: ${{ secrets.GIPHY_KEY }}
           GEMINI_KEY: ${{ secrets.GEMINI_KEY }}
+          SMTP_SIFRE: ${{ secrets.SMTP_SIFRE }}
         run: |
           : > functions/.env
           if [ -n "$GIPHY_KEY" ]; then printf 'GIPHY_KEY=%s\n' "$GIPHY_KEY" >> functions/.env; echo "GIPHY anahtarı eklendi"; else echo "GIPHY_KEY secret'ı yok, GIF araması kapalı kalacak"; fi
           if [ -n "$GEMINI_KEY" ]; then printf 'GEMINI_KEY=%s\n' "$GEMINI_KEY" >> functions/.env; echo "Destek asistanı anahtarı eklendi (uzunluk ${#GEMINI_KEY})"; else echo "GEMINI_KEY secret'ı yok, destek asistanı sadece hazır cevaplarla çalışacak"; fi
+          if [ -n "$SMTP_SIFRE" ]; then printf 'SMTP_SIFRE_B64=%s\n' "$(printf '%s' "$SMTP_SIFRE" | base64 -w0)" >> functions/.env; echo "Hostinger mail şifresi eklendi, mailler Bildirim@kulistr.com'dan Hostinger ile gidecek"; else echo "SMTP_SIFRE secret'ı yok, mailler Brevo'dan gitmeye devam edecek"; fi
       - name: Firebase'e yükle
         env:
           SADECE: ${{ inputs.sadece }}

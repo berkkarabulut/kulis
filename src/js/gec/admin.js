@@ -528,16 +528,16 @@ const ADM_IC={
   iletisim:admSvg('<rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3.5 6.5L12 13l8.5-6.5"/>'),
   sistem:admSvg('<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>')};
 
-// ---- Sistem > Ayarlar: site anahtarları ve Brevo mail anahtarı ----
+// ---- Sistem > Ayarlar: site anahtarları ve yedek (Brevo) mail anahtarı ----
 function ayarHTML(t){
   setTimeout(ayarBagla,0);
   const sat=(id,b,acik,acikY,kapaliY)=>`<div class="ac-adm"><span><b>${b}</b><small>${acik?acikY:kapaliY}</small></span><button class="btn ${acik?"line":""} sm" id="${id}">${acik?"Kapat":"Aç"}</button></div>`;
   const hepsi=LS("kulis_adm_hepsi",true);
   if(t==="bot")return `<p class="hint ym-ac">Sunucuya gelen isteklerin gerçekten Kulis'ten gelip gelmediğini sayar. Jetonsuzlar %1'in altına inmeden engellemeyi açma.</p><div id="ackKutu"><p class="hint" style="margin:0">Yükleniyor…</p></div>`;
-  if(t==="eposta")return `<p class="hint ym-ac">Brevo'daki API anahtarını buraya yapıştır. Anahtar sunucuda saklanır, kimseye (sana da) geri gösterilmez. Değiştirmek için yenisini yapıştırıp kaydetmen yeterli.</p>
+  if(t==="eposta")return `<p class="hint ym-ac">Mailler "Kulis" &lt;Bildirim@kulistr.com&gt; adresinden Hostinger ile gidiyor. Buradaki Brevo anahtarı sadece yedek: Hostinger hata verirse mailler Brevo'dan çıkar. Anahtar sunucuda saklanır, kimseye (sana da) geri gösterilmez.</p>
     <input id="mlKey" class="city-search" type="password" autocomplete="off" placeholder="xkeysib-… (Brevo API anahtarı)" style="width:100%;padding:11px 12px">
-    <input id="mlGon" class="city-search" type="email" autocomplete="off" value="${esc((R.mailP&&R.mailP.gonderen)||"bildirim@kulistr.com")}" style="width:100%;padding:11px 12px;margin-top:8px" aria-label="Gönderen adresi">
-    <div class="adm-iki"><button class="btn line" id="mlKaydet">Anahtarı kaydet</button><button class="btn line" id="mlDene">Bana deneme maili at</button></div>`;
+    <input id="mlGon" class="city-search" type="email" autocomplete="off" value="Bildirim@kulistr.com" readonly style="width:100%;padding:11px 12px;margin-top:8px;opacity:.7" aria-label="Gönderen adresi (sabit)">
+    <div class="adm-iki"><button class="btn line" id="mlKaydet">Yedek anahtarı kaydet</button><button class="btn line" id="mlDene">Bana deneme maili at</button></div>`;
   return `<h3 class="ayar-h" style="margin-top:0">Site</h3>
     ${sat("acAnahtar","Açılış dönemi: herkese ücretsiz Premium",R.acilis,"Açık: herkes her şeyi ücretsiz kullanıyor","Kapalı: ücretsiz sınırlar ve Premium satışı geçerli")}
     ${sat("hgAnahtar","Herkes herkesin itirafını görsün",R.herkesGorsun,"Açık: kadın ve erkek bütün üyeler akışta bütün itirafları görüyor (Eşleş yine karşı cins)","Kapalı: üyeler akışta sadece karşı cinsin itiraflarını görüyor")}
@@ -561,7 +561,7 @@ function durumHTML(errs){
   <div class="ym-kart">
     ${satir("ayar","Açılış dönemi","Herkese ücretsiz Premium",[R.acilis?"Açık":"Kapalı",R.acilis?"ym-y":"ym-s"])}
     ${satir("ayar","Herkes herkesi görsün",R.herkesGorsun?"Akışta cinsiyet ayrımı yok, Eşleş karşı cins":"Akışta sadece karşı cins",[R.herkesGorsun?"Açık":"Kapalı",R.herkesGorsun?"ym-y":"ym-s"])}
-    ${satir("eposta","E-posta kotası",p&&p.hata?"Okunamadı":p&&!p.ayarli?"Brevo anahtarı kayıtlı değil":"Brevo · bugün",[p&&!p.hata?`${s.top} / ${p.tavan||270}`:"…"],p&&p.tavan?"%"+Math.round(s.top*100/p.tavan):"",p&&p.tavan?s.top*100/p.tavan:null)}
+    ${satir("eposta","E-posta kotası",p&&p.hata?"Okunamadı":p&&!p.ayarli?"Mail ayarı yok":(p&&p.yol||"Mail")+" · bugün",[p&&!p.hata?`${s.top} / ${p.tavan||900}`:"…"],p&&p.tavan?"%"+Math.round(s.top*100/p.tavan):"",p&&p.tavan?s.top*100/p.tavan:null)}
     ${satir("bot","Bot koruması","Son 7 gün jetonlu istek",[ackY],ackS,ack?ackW:null,"#2CA98A")}
     ${satir("hata","Hatalar","Kullanıcı tarayıcılarından",[errs.length?errs.length+" kayıt":"Yok",errs.length?"ym-k":"ym-y"],sonH?"son: "+relTime(sonH):"")}
     ${satir("durum","Site sürümü","Şu an açık olan",[esc(ver)])}
@@ -598,7 +598,7 @@ function ayarBagla(){
 }
 
 // ---- İletişim > Gönder: kime (kendime / bir kişiye / herkese), kanal (bildirim / mail / ikisi), konu, metin, önizleme ----
-const MAIL_SONUC={gitti:"Mail de gitti.",kapali:"Mail gitmedi: bu kişi e-posta bildirimlerini kapatmış.","eposta-yok":"Mail gitmedi: doğrulanmış e-postası yok.",ayarsiz:"Mail gitmedi: Brevo anahtarı kayıtlı değil (Sistem → E-posta).",banli:"Mail gitmedi: kişi banlı.",kota:"Mail gitmedi: bugünkü mail sınırı doldu.",hata:"Mail gönderilemedi, sonra tekrar dene."};
+const MAIL_SONUC={gitti:"Mail de gitti.",kapali:"Mail gitmedi: bu kişi e-posta bildirimlerini kapatmış.","eposta-yok":"Mail gitmedi: doğrulanmış e-postası yok.",ayarsiz:"Mail gitmedi: mail ayarı yok (Sistem → E-posta).",banli:"Mail gitmedi: kişi banlı.",kota:"Mail gitmedi: bugünkü mail sınırı doldu.",hata:"Mail gönderilemedi, sonra tekrar dene."};
 function duyuruHTML(){
   setTimeout(duyuruBagla,0);
   
@@ -611,7 +611,7 @@ function duyuruHTML(){
       <div id="duyListe" class="duy-liste"></div></div>
     ${kime==="android"?`<p class="hint duy-acik">Android telefondan tarayıcıyla bildirime kayıtlı olup Kulis uygulamasını henüz kurmamış üyelere gider. Bildirime dokunan kişide "Google Play'den indir" penceresi açılır. iPhone, bilgisayar ve uygulamayı kuranlar almaz. Sadece bildirim olarak gider.</p>
     <label class="duy-play"><input type="checkbox" id="duyPlayDene"> Önce kendime dene (bildirime dokununca indirme penceresi açılsın)</label>`:`<label class="duy-l">Nasıl gitsin?</label>${seg("Kanal",kanal,[["bildirim","Bildirim"],["mail","Mail"],["ikisi","İkisi de"]])}`}
-    <p class="hint duy-acik" ${kime==="android"?"hidden":""}>${kanal==="bildirim"?"Uygulamadaki bildirimlere düşer, bildirime izin verenlerin telefonuna da gider."+(kime==="herkes"&&R.bdDurum?` Şu an ${Object.values(R.bdDurum).filter(x=>x&&x.acik).length} üyenin telefon bildirimi açık.`:""):kanal==="mail"?"Sadece mail gider. Doğrulanmış e-postası olan ve mailleri kapatmamış üyelere.":"Hem bildirim hem mail gider."}${kime==="herkes"&&mailVar?" Herkese mail tek seferde en fazla 100 kişiye gider (Brevo ücretsiz sınırı günde 300).":""}</p>
+    <p class="hint duy-acik" ${kime==="android"?"hidden":""}>${kanal==="bildirim"?"Uygulamadaki bildirimlere düşer, bildirime izin verenlerin telefonuna da gider."+(kime==="herkes"&&R.bdDurum?` Şu an ${Object.values(R.bdDurum).filter(x=>x&&x.acik).length} üyenin telefon bildirimi açık.`:""):kanal==="mail"?"Sadece mail gider. Doğrulanmış e-postası olan ve mailleri kapatmamış üyelere.":"Hem bildirim hem mail gider."}${kime==="herkes"&&mailVar?" Herkese mail tek seferde en fazla 250 kişiye gider, mailler yavaş yavaş (saniyede bir) çıkar; spam'e düşmemek için.":""}</p>
     ${mailVar?`<label class="duy-l" for="duyKonu">Mail konusu</label><input id="duyKonu" class="city-search" maxlength="80" placeholder="Örnek: Kulis'e yeni özellik geldi" value="${esc(ADM.duyKonu||"")}" style="width:100%;padding:11px 12px">`:""}
     <label class="duy-l" for="duyMetin">Metin</label>
     <textarea id="duyMetin" class="city-search" rows="${bildVar?3:6}" maxlength="${max}" placeholder="Örnek: Bu akşamın sorusu geldi: En son ne zaman ağladın? Gel cevapla 👀" style="width:100%;resize:vertical;padding:12px;font:inherit">${esc((ADM.duyMetin||"").slice(0,max))}</textarea>
@@ -685,8 +685,8 @@ function otoHTML(){
   if(!p)return `<p class="hint">Yükleniyor…</p>`;
   if(p.hata)return `<p class="hint">Mail durumu okunamadı: ${esc(p.hata)}</p><button class="dice" id="otoYenile">Tekrar dene</button>`;
   const s=p.sayac||{top:0,oto:0};
-  return `<div class="oto-ust"><span><b>${p.ayarli?"Mail hazır":"Brevo anahtarı yok"}</b><small>${p.ayarli?`Bugün ${s.top}/${p.tavan} mail gitti, ${s.oto}/${p.otoTavan} tanesi otomatik.`:"Önce Sistem → E-posta'dan anahtarı kaydet."}</small></span><button class="dice" id="otoYenile">Yenile</button></div>
-    <p class="hint" style="margin:0 0 12px">Banlıya ve mailleri kapatana gitmez. Her mailin altında tek tıkla çıkma linki var. Brevo günde 300 mail gönderiyor; 270'te dururuz, bildirim mailleri için her gün en az 120 yer kalır.</p>
+  return `<div class="oto-ust"><span><b>${p.ayarli?"Mail hazır"+(p.yol?" ("+p.yol+")":""):"Mail ayarı yok"}</b><small>${p.ayarli?`Bugün ${s.top}/${p.tavan} mail gitti, ${s.oto}/${p.otoTavan} tanesi otomatik.`:"Önce Sistem → E-posta'dan anahtarı kaydet."}</small></span><button class="dice" id="otoYenile">Yenile</button></div>
+    <p class="hint" style="margin:0 0 12px">Banlıya ve mailleri kapatana gitmez. Her mailin altında tek tıkla çıkma linki var. Mailler "Kulis" &lt;Bildirim@kulistr.com&gt; adresinden Hostinger ile gider (sorun olursa Brevo yedek). Günde en fazla 900 mail; otomatik mailler en fazla 400 harcar, giriş kodları için her gün yer kalır.</p>
     ${OTO_KART.map(c=>{const acik=p.oto&&p.oto[c.k],r=p.rapor&&p.rapor[c.k],o=p.ornek&&p.ornek[c.k];
       return `<div class="oto-k ${acik?"acik":""}"><div class="oto-b"><span><b>${c.n}</b><small>${c.ne}</small></span>
         <button class="set-row oto-sw" data-oto="${c.k}" role="switch" aria-checked="${!!acik}" aria-label="${c.n} ${acik?"açık":"kapalı"}" ${p.ayarli?"":"disabled"}><i class="tgl"><i></i></i></button></div>

@@ -85,11 +85,13 @@ async function sendPush(uid, data, ttlSec) {
   logger.info("push", { uid, tag: data.tag, sent: res.successCount, failed: res.failureCount });
 }
 
-// ---------------- E-posta yedeği (Brevo) ----------------
+// ---------------- E-posta (20 Aralık 2026'dan beri Hostinger, Brevo yedek) ----------------
+// Bütün mailler functions/posta.js'teki postaGonder'den geçer; kurallar MAIL-KURALLARI.md. Başka yoldan mail atma.
 // Telefon bildirimi olmayan ya da 1 gündür girmeyen üyeye, yeni mesaj / eşleşme-beğeni / admin duyurusu için kısa mail.
 // Gizlilik: mailde kimin yazdığı ve ne yazdığı yer almaz. Tür başına günde en fazla 1 mail. Her mailde tek tıkla kapatma linki.
 // Ayar: config/mail { key: Brevo API anahtarı, gonderen: "bildirim@kulistr.com", gizli: kapatma linki imza anahtarı } (istemciye kapalı)
 const crypto = require("crypto");
+const posta = require("./posta.js");
 const MAIL_TUR = { dm: "mesaj", req: "mesaj", match: "begeni", like: "begeni", super: "begeni", cm: "yorum", soru: "soru", call: "arama", perde: "perde" };
 const MAIL_KONU = { mesaj: "Kulis'te sana yeni bir mesaj geldi", begeni: "Kulis'te biri seninle ilgileniyor", yorum: "İtirafına yeni bir yorum geldi", soru: "Biri sana anonim bir soru sordu", arama: "Kulis'te cevapsız araman var", perde: "Kulis'te perde zamanı", duyuru: "Kulis'ten haber var" };
 const MAIL_METIN = {
@@ -105,7 +107,8 @@ async function mailAyari() {
   const d = await db.doc("config/mail").get().catch(() => null);
   if (!d || !d.exists) return null;
   const m = d.data();
-  if (!m.key || !m.gonderen) return null;
+  if (!m.key && !posta.smtpVar()) return null;
+  m.gonderen = posta.GONDEREN;                         // gönderen her zaman aynı: "Kulis" <Bildirim@kulistr.com>
   if (!m.gizli) { m.gizli = crypto.randomBytes(24).toString("hex"); await db.doc("config/mail").set({ gizli: m.gizli }, { merge: true }); }
   return m;
 }
@@ -125,34 +128,17 @@ function mailHTML(baslik, metin, kapat, alt, link) {
 async function mailGonder(m, to, konu, metin, kapat, o) {
   o = o || {};
   const link = SITE + "?src=mail" + (o.etiket ? "-" + o.etiket : "") + (o.ek || "");
-  const r = await fetch("https://api.brevo.com/v3/smtp/email", {
-    method: "POST",
-    headers: { "api-key": m.key, "content-type": "application/json", accept: "application/json" },
-    body: JSON.stringify({
-      sender: { name: "Kulis", email: m.gonderen }, to: [{ email: to }], subject: konu,
-      htmlContent: mailHTML(o.baslik || konu, metin, kapat, o.alt, link),
-      textContent: `${metin}\n\nKulis'i aç: ${link}\n\nBu mailleri bir daha almamak için: ${kapat}`,
-      headers: { "List-Unsubscribe": `<${kapat}>`, "List-Unsubscribe-Post": "List-Unsubscribe=One-Click" },
-      tags: [o.etiket || "bildirim"]
-    })
-  });
-  if (!r.ok) throw new Error("brevo " + r.status + " " + (await r.text()).slice(0, 200));
+  return posta.postaGonder(m, {
+    to, konu, tur: o.etiket || "bildirim", kapat, toplu: !!o.toplu,
+    html: mailHTML(o.baslik || konu, metin, kapat, o.alt, link),
+    text: `${metin}\n\nKulis'i aç: ${link}\n\nBu mailleri bir daha almamak için: ${kapat}\n\nKulis · kulistr.com`
+  }, logger);
 }
-// Brevo ücretsiz plan günde 300 mail. 270'te dururuz; otomatik mailler (hatırlatma, Kulis Saati, tekrar keşfet, herkese mail)
-// en fazla 150 harcar, böylece mesaj/eşleşme mailleri için her gün en az 120 yer kalır.
-const MAIL_TAVAN = 270, MAIL_OTO_TAVAN = 150;
+// Hostinger kutu başına günde 1000 mail. 900'de dururuz; otomatik/toplu mailler (hatırlatma, Kulis Saati, herkese mail)
+// en fazla 400 harcar, böylece giriş kodu ve mesaj/eşleşme mailleri için her gün en az 500 yer kalır.
+const MAIL_TAVAN = posta.TAVAN, MAIL_OTO_TAVAN = posta.OTO_TAVAN;
 const mailGun = () => new Date(Date.now() + 3 * 36e5).toISOString().slice(0, 10);
-async function mailKota(havuz) {
-  const ref = db.doc(`mailSayac/${mailGun()}`);
-  return db.runTransaction(async tx => {
-    const d = await tx.get(ref), v = d.exists ? d.data() : {};
-    const top = v.top || 0, oto = v.oto || 0;
-    if (top >= MAIL_TAVAN) return false;
-    if (havuz === "oto" && oto >= MAIL_OTO_TAVAN) return false;
-    tx.set(ref, { top: top + 1, ...(havuz === "oto" ? { oto: oto + 1 } : {}) }, { merge: true });
-    return true;
-  });
-}
+const mailKota = posta.kotaKur(db);
 // süreli ban (until) dolduysa ban yok sayılır; until yoksa süresiz
 const banAktif = d => { if (!d || !d.exists) return false; const u = d.data().until; return !u || (u.toMillis ? u.toMillis() : +u) > Date.now(); };
 const banli = uid => db.doc(`bans/${uid}`).get().then(banAktif).catch(() => true);
@@ -198,7 +184,7 @@ async function mailDogrudan(uid, metin, konu, havuz, did) {
   if (!au || !au.email || !au.emailVerified) return "eposta-yok";
   if (!(await mailKota(havuz || "islem"))) return "kota";
   await mailGonder(m, au.email, String(konu || MAIL_KONU.duyuru).slice(0, 80), String(metin).slice(0, 600), kapatLinki(m, uid),
-    { etiket: "duyuru", alt: "Bu maili Kulis ekibi gönderdi, çünkü Kulis üyesisin.", ek: did && /^[A-Za-z0-9]{10,40}$/.test(did) ? "&d=" + did : "" });
+    { etiket: "duyuru", toplu: havuz === "oto", alt: "Bu maili Kulis ekibi gönderdi, çünkü Kulis üyesisin.", ek: did && /^[A-Za-z0-9]{10,40}$/.test(did) ? "&d=" + did : "" });
   logger.info("mail", { tur: "duyuru" });
   return "gitti";
 }
@@ -223,18 +209,14 @@ exports.girisMaili = onCallK("girisMaili", { enforceAppCheck: false, maxInstance
   const istenen = String((req.data && req.data.url) || "");
   const url = /^https:\/\/kulistr\.com\/(beta\/)?(\?app=1)?$/.test(istenen) ? istenen : SITE + (req.data && req.data.app === true ? "?app=1" : "");
   const link = await admin.auth().generateSignInWithEmailLink(email, { url, handleCodeInApp: true });
-  const r = await fetch("https://api.brevo.com/v3/smtp/email", {
-    method: "POST",
-    headers: { "api-key": m.key, "content-type": "application/json", accept: "application/json" },
-    body: JSON.stringify({
-      sender: { name: "Kulis", email: m.gonderen }, to: [{ email }], subject: "Kulis'e giriş bağlantın",
-      htmlContent: mailHTML("Kulis'e giriş bağlantın", "Kulis'e girmek için aşağıdaki düğmeye bas. Bağlantı tek kullanımlık ve kısa süre geçerli.\nBu isteği sen yapmadıysan bu maili yok sayabilirsin.", link, "Bu maili Kulis'e giriş yapmak istediğin için aldın.", link)
-        .replace(">Kulis'i aç<", ">Kulis'e giriş yap<").replace(">Bu mailleri bir daha gönderme<", "><"),
-      textContent: `Kulis'e girmek için bu bağlantıya bas:\n${link}\n\nBu isteği sen yapmadıysan bu maili yok sayabilirsin.`,
-      tags: ["giris"]
-    })
-  });
-  if (!r.ok) { logger.warn("giris-mail-hata", { durum: r.status }); throw new HttpsError("internal", "gonderilemedi"); }
+  try {
+    await posta.postaGonder(m, {
+      to: email, konu: "Kulis'e giriş bağlantın", tur: "giris",
+      html: mailHTML("Kulis'e giriş bağlantın", "Kulis'e girmek için aşağıdaki düğmeye bas. Bağlantı tek kullanımlık ve kısa süre geçerli.\nBu isteği sen yapmadıysan bu maili yok sayabilirsin.", link, "Bu maili Kulis'e giriş yapmak istediğin için aldın.", link)
+        .replace(">Kulis'i aç<", ">Kulis'e giriş yap<").replace(/<br><a href="[^"]*" style="color:#8A8E9A">Bu mailleri bir daha gönderme<\/a>/, ""),
+      text: `Kulis'e girmek için bu bağlantıya bas:\n${link}\n\nBu isteği sen yapmadıysan bu maili yok sayabilirsin.\n\nKulis · kulistr.com`
+    }, logger);
+  } catch (e) { logger.warn("giris-mail-hata", { hata: String(e.message || e).slice(0, 160) }); throw new HttpsError("internal", "gonderilemedi"); }
   logger.info("giris-mail");
   return { ok: true };
 });
@@ -379,17 +361,13 @@ exports.epostaKoduGonder = onCallK("epostaKoduGonder", { enforceAppCheck: false,
   await db.doc(`epostaKod/${ref}`).set({ email, h: ozet(ref + ":" + kod), exp: Date.now() + KOD_SURE, deneme: 0, ts: FV.serverTimestamp() });
   if (EMU_FN) { await db.doc("_test/sonKod").set({ email, kod, nick }); }
   else {
-    const r = await fetch("https://api.brevo.com/v3/smtp/email", {
-      method: "POST",
-      headers: { "api-key": m.key, "content-type": "application/json", accept: "application/json" },
-      body: JSON.stringify({
-        sender: { name: "Kulis", email: m.gonderen }, to: [{ email }], subject: `Kulis giriş kodun: ${kod}`,
-        htmlContent: kodMailHTML(kod, nick),
-        textContent: `Kulis giriş kodun: ${kod}\n\nBu kodu Kulis'teki kod ekranına yaz. Kod 10 dakika geçerli ve tek kullanımlık.${nick ? `\nTakma adın: ${nick}` : ""}\n\nBu kodu kimseyle paylaşma. Kulis Ekibi kodunu asla istemez.\nBu isteği sen yapmadıysan maili yok sayabilirsin.`,
-        tags: ["giris-kod"]
-      })
-    });
-    if (!r.ok) { await db.doc(`epostaKod/${ref}`).delete().catch(() => {}); logger.warn("kod-mail-hata", { durum: r.status }); throw new HttpsError("internal", "gonderilemedi"); }
+    try {
+      await posta.postaGonder(m, {
+        to: email, konu: `Kulis giriş kodun: ${kod}`, tur: "giris-kod",
+        html: kodMailHTML(kod, nick),
+        text: `Kulis giriş kodun: ${kod}\n\nBu kodu Kulis'teki kod ekranına yaz. Kod 10 dakika geçerli ve tek kullanımlık.${nick ? `\nTakma adın: ${nick}` : ""}\n\nBu kodu kimseyle paylaşma. Kulis Ekibi kodunu asla istemez.\nBu isteği sen yapmadıysan maili yok sayabilirsin.\n\nKulis · kulistr.com`
+      }, logger);
+    } catch (e) { await db.doc(`epostaKod/${ref}`).delete().catch(() => {}); logger.warn("kod-mail-hata", { hata: String(e.message || e).slice(0, 160) }); throw new HttpsError("internal", "gonderilemedi"); }
   }
   logger.info("kod-mail", { takmaAdla: maske, yeni: !var0 });
   return { ref, hedef: maske ? maskele(email) : email, sure: KOD_SURE / 1000 };
@@ -881,7 +859,7 @@ async function otoCalistir(tur, m) {
     aday++;
     if (!(await mailKota("oto"))) { son = "kota"; break; }
     const t = otoMetin(tur, {}, gun);
-    try { await mailGonder(m, au.email, t.konu, t.metin, kapatLinki(m, uid, "haber"), { etiket: tur, alt: OTO_ALT }); }
+    try { await mailGonder(m, au.email, t.konu, t.metin, kapatLinki(m, uid, "haber"), { etiket: tur, alt: OTO_ALT, toplu: true }); }
     catch (e) { logger.warn("oto-mail-hata", { tur, hata: String(e.message || e).slice(0, 200) }); continue; }
     await dref.set({ ksSon: simdi }, { merge: true });
     gitti++;
@@ -927,7 +905,7 @@ exports.mailPanel = onCallK("mailPanel", { enforceAppCheck: false, maxInstances:
   Object.keys(OTO).forEach(k => { ornek[k] = otoMetin(k, {}, gun); });
   ornek.anlik = { konu: MAIL_KONU.mesaj, metin: MAIL_METIN.mesaj };
   return {
-    ayarli: !!m, gonderen: m ? m.gonderen : null, oto, rapor, ornek,
+    ayarli: !!m, gonderen: m ? m.gonderen : null, yol: posta.smtpVar() ? "Hostinger" : "Brevo", oto, rapor, ornek,
     sayac: sayac.exists ? { top: sayac.data().top || 0, oto: sayac.data().oto || 0 } : { top: 0, oto: 0 },
     tavan: MAIL_TAVAN, otoTavan: MAIL_OTO_TAVAN
   };
@@ -2196,6 +2174,7 @@ exports.duyuruGonder = onCallK("duyuruGonder", { enforceAppCheck: false, timeout
   const metin = String(d.metin || "").trim().slice(0, bildirim ? 180 : 600);
   const konu = String(d.konu || "").trim().slice(0, 80) || MAIL_KONU.duyuru;
   if (metin.length < 3) throw new HttpsError("invalid-argument", "metin");
+  if (mailIste) { try { posta.kuralKontrol({ to: "kontrol@kulistr.com", konu, html: "x", text: "x", tur: "duyuru", kapat: SITE }); } catch (e) { throw new HttpsError("invalid-argument", String(e.message).replace("kural: ", "Mail konusu: ")); } }
   const dRef = db.collection("duyurular").doc();// kimlik önceden: bildirim ve mail linki kaç kişinin açtığını bu kimlikle sayar
   const kayit = { type: "duyuru", text: metin.slice(0, 180), go: null, ts: FV.serverTimestamp(), read: false, did: dRef.id };
   const mailAt = async (uid, havuz) => { try { return await mailDogrudan(uid, metin, konu, havuz, dRef.id); } catch (e) { logger.warn("mail-hata", { hata: String(e.message || e).slice(0, 200) }); return "hata"; } };
@@ -2241,7 +2220,7 @@ exports.duyuruGonder = onCallK("duyuruGonder", { enforceAppCheck: false, timeout
   if (hedef !== "herkes") throw new HttpsError("invalid-argument", "hedef");
   const us = await db.collection("users").select().get();
   let b = db.batch(), n = 0, top = 0, mailGitti = 0, mailKota = false;
-  const HERKES_MAIL_TAVAN = 100;
+  const HERKES_MAIL_TAVAN = 250;   // toplu mail 1 sn arayla akar: 250 kişi ~5 dakika (fonksiyon sınırı 9 dakika)
   for (const u of us.docs) {
     if (await banli(u.id)) continue;
     if (bildirim) { b.set(db.collection(`users/${u.id}/notifs`).doc(), kayit); n++; if (n >= 400) { await b.commit(); b = db.batch(); n = 0; } }
@@ -3017,13 +2996,9 @@ async function hatirlatmaGonder(m, email, tur) {
   const t = HATIRLAT_METIN[tur], link = SITE + "?src=mail-hatirlat" + tur;
   const alt = "Bu maili Kulis'e katılmak için giriş kodu istediğin için aldın. Bu tek seferlik bir hatırlatma, bir daha göndermeyeceğiz.";
   const html = mailHTML(t.baslik, t.metin, "", alt, link).replace(/<br><a href="" style="color:#8A8E9A">[^<]*<\/a>/, "");
-  const r = await fetch("https://api.brevo.com/v3/smtp/email", {
-    method: "POST",
-    headers: { "api-key": m.key, "content-type": "application/json", accept: "application/json" },
-    body: JSON.stringify({ sender: { name: "Kulis", email: m.gonderen }, to: [{ email }], subject: t.konu, htmlContent: html,
-      textContent: `${t.metin}\n\nKulis'i aç: ${link}\n\n${alt}`, tags: ["hatirlat-" + tur] })
-  });
-  if (!r.ok) throw new Error("brevo " + r.status);
+  // tek seferlik hatırlatma: "bir daha gönderme" linki yerine mailto (bir daha zaten gitmez)
+  await posta.postaGonder(m, { to: email, konu: t.konu, tur: "hatirlat-" + tur, kapat: `mailto:${posta.CEVAP}?subject=unsubscribe`, toplu: true,
+    html, text: `${t.metin}\n\nKulis'i aç: ${link}\n\n${alt}\n\nKulis · kulistr.com` }, logger);
 }
 async function hatirlatmaAdaylari(simdi) {
   const ekip = new Set();
