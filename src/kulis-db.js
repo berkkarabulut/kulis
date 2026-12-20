@@ -934,7 +934,7 @@ const KDB = {
   },
   stopMsgs() { stop("msgs"); MK.limit = null; },
   // yukarı kaydırınca: 50 eski mesaj daha. Eski dinleyici, yenisi sunucudan cevap alana kadar açık kalır (arada cihaz kopyasına düşmez)
-  mesajDahaYukle() { const L = MK.limit; if (!L || L.yukleniyor) return false; L.yukleniyor = true; KDB.listenMsgs(L.cid, L.cb, L.n + 50, L.sonAt, true); return true; },
+  mesajDahaYukle() { const L = MK.limit; if (!L || L.yukleniyor) return false; L.yukleniyor = true; KDB.listenMsgs(L.cid, L.cb, L.n + Math.max(50, Math.round(L.n / 2)), L.sonAt, true); return true; },
   // Uygulamaya geri dönüş (17 Aralık 2026): iPhone arka planda bağlantıyı sessizce kesiyor, SDK bunu ancak bir süre sonra fark edip
   // yeniden bağlanıyordu; sohbet geç geliyordu. Dönüşte bağlantı beklenmeden kapatılıp açılır, bütün dinleyiciler hemen tazelenir.
   // Gönderilmeyi bekleyen mesajlar kaybolmaz (yerel kuyrukta durur, bağlantı açılınca gider).

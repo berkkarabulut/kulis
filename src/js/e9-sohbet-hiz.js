@@ -22,7 +22,7 @@ document.addEventListener("input",e=>{if(e.target&&(e.target.id==="mIn"||e.targe
     const m=e.target;if(!m||m.id!=="msgs"||!REMOTE||!window.KDB||!KDB.mesajDahaYukle)return;
     // yön: her kaydırmada önceki konum güncellenir (erken çıkışlardan önce; yoksa ikinci yükleme hiç tetiklenmiyordu)
     const onceki=m._sonUst??Infinity;m._sonUst=m.scrollTop;
-    if(m.scrollTop>600||yukleniyor||Date.now()-sonBitis<700)return;
+    if(m.scrollTop>1200||yukleniyor||Date.now()-sonBitis<700)return;
     const c=openIdx>=0?state.chats[openIdx]:null;if(!c||c.hepsi!==false||c.eksik)return;
     // ekran dolmamış kısa sohbette (kaydırılacak yer yok) tetiklenmez; sadece kişi gerçekten yukarı kaydırdıysa
     if(m.scrollHeight<=m.clientHeight+20||m.scrollTop>=onceki)return;

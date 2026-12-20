@@ -115,11 +115,11 @@ for (const [cad, cihaz, tema] of CIHAZLAR) {
     await cdp.send("Emulation.setCPUThrottlingRate", { rate: 1 });
     // ---- 4) yukarı kaydır: eski mesajlar gelir, okunan yer kaymaz ----
     let kaymaMax = 0, tur = 0, enUst = null;
-    for (tur = 0; tur < 20; tur++) {
+    for (tur = 0; tur < 40; tur++) {
       const r = await pa.evaluate(() => { const m = document.querySelector("#msgs"); const ust = [...m.querySelectorAll(".m[data-mid]")][0]; m.scrollTop = 0;
         return { id: ust && ust.dataset.mid, y: ust ? Math.round(ust.getBoundingClientRect().top) : null, hepsi: state.chats[openIdx].hepsi, n: state.chats[openIdx].msgs.length } });
       if (r.hepsi === true && r.n >= N) { enUst = r.id; break }
-      await pa.waitForTimeout(1200);
+      await bekle(pa, n => state.chats[openIdx].msgs.length > n || state.chats[openIdx].hepsi === true, 5000, r.n); await pa.waitForTimeout(800);
       const s = await pa.evaluate(id => { const e = document.querySelector(`#msgs .m[data-mid="${id}"]`); return { y: e ? Math.round(e.getBoundingClientRect().top) : null, n: state.chats[openIdx].msgs.length } }, r.id);
       if (s.n > r.n && s.y !== null) {
         // scrollTop=0 yapıldığı için okunan öğe ekranın üstündeydi; yeni mesajlar eklenince aynı yerde kalmalı (kaydırma konumu korunur)
