@@ -1,5 +1,5 @@
 /* Mesaj durumu (20 Aralık 2026): sunucuya ulaşmamış mesajda saat simgesi, gidemeyen mesajda uyarı satırı */
-.m .m-st .m-bk{display:inline-flex;vertical-align:-1px;margin-right:4px;opacity:.9}
+.m .m-st .m-bk{display:inline-flex;vertical-align:-1px;margin-left:4px;opacity:.9}
 .m.me.m-hatali{opacity:.6;outline:1.5px solid var(--hata,#e5484d);outline-offset:-1.5px}
 .m-hata-sat{align-self:flex-end;max-width:85%;margin:-2px 2px 8px auto;font-size:12.5px;line-height:1.3;color:var(--hata,#e5484d);text-align:right}
 .m-hata-sat button{background:none;border:0;padding:6px 2px;margin:-6px 0;font:inherit;font-weight:700;color:inherit;text-decoration:underline;text-underline-offset:2px;cursor:pointer;min-height:32px}

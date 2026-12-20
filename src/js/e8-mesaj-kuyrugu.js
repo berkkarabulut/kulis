@@ -16,7 +16,7 @@ const MK_SAAT=`<svg viewBox="0 0 24 24" width="11" height="11" fill="none" strok
       return h+`<div class="m-hata-sat" role="status"><span>Gönderilemedi</span>${k?` · <button type="button" data-mtekrar="${k}">Tekrar dene</button> · <button type="button" data-msil="${k}">Sil</button>`:""}</div>`;
     }
     const ic=`<span class="m-bk" title="Gönderiliyor" aria-label="Gönderiliyor">${MK_SAAT}</span>`;
-    if(/<span class="m-st[^"]*">/.test(h))return h.replace(/(<span class="m-st[^"]*">)/,"$1"+ic);
+    if(/<span class="m-st[^"]*">/.test(h))return h.replace(/(<span class="m-st[^"]*">[^<]*)/,"$1"+ic);// WhatsApp gibi: saatin sağında, tikin yerinde
     const i=typeof disKapanis==="function"?disKapanis(h.slice(h.indexOf('<div class="m me'))):-1;
     if(i<0)return h;const bas=h.indexOf('<div class="m me');
     return h.slice(0,bas+i)+`<span class="m-st">${ic}</span>`+h.slice(bas+i);

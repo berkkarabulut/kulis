@@ -38,7 +38,7 @@ function drawChat(){
     if(REMOTE){if(c.status==="wait"){toast("Karşı taraf isteğini kabul edince yazabilirsin");return}t.value="";grow(t);$("#mGo").disabled=true;const wasMine=c.lastBy===R.uid,omRe=cevapAl();KDB.sendMsg(c.id,v,omRe).then(()=>{askPushOnce("mesaj");if(!R.loggedMsg){R.loggedMsg=1;KDB.logAccess&&KDB.logAccess("mesaj")}}).catch(e=>{
       // sunucu ücretsiz sınırı uyguladıysa premium ekranını göster
       if(e&&e.code==="permission-denied"&&!state.premium&&(c.srvN||0)>=FREE_LIMIT){if(e.yerel)KDB.bekleyenSil(e.yerel);c.msgs=c.msgs.filter(x=>x!==om);drawChat();const mi=$("#mIn");if(mi)mi.value=v;showPremium("sohbet");return}
-      toast(writeErr(e,"mesaj"))});const om={me:true,t:v,re:omRe};c.msgs.push(om);drawChat();{const x=$("#mIn");if(x&&document.activeElement!==x)x.focus({preventScroll:true})}if(typeof sohbetEnAlta==="function")sohbetEnAlta();return}
+      if(!e||!e.yerel)toast(writeErr(e,"mesaj"))});const om={me:true,t:v,re:omRe};c.msgs.push(om);drawChat();{const x=$("#mIn");if(x&&document.activeElement!==x)x.focus({preventScroll:true})}if(typeof sohbetEnAlta==="function")sohbetEnAlta();return}
     t.value="";grow(t);$("#mGo").disabled=true;c.msgs.push({me:true,t:v});drawChat();
     const ci=c;setTimeout(()=>{ci.typing=true;if(state.chats[openIdx]===ci)drawChat()},700);
     setTimeout(()=>{ci.typing=false;ci.msgs.push({me:false,t:replyFor(ci)});if(state.chats[openIdx]===ci)drawChat();else{ci.unread=true;notify("dm",ci.u,"sana yeni mesaj gönderdi",{chat:ci.u});render()}
