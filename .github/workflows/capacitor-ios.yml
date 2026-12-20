@@ -6,7 +6,7 @@ name: Capacitor iOS (iPhone deneme derlemesi)
 # 2. iş (macOS): Capacitor iOS projesini üretir, ayarları yapar, derler.
 on:
   push:
-    branches: [main]
+    branches: [main, ios-hazirlik]
     paths: ["capacitor/**", ".github/workflows/capacitor-ios.yml"]
   workflow_dispatch:
 
