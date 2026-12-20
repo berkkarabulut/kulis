@@ -102,6 +102,7 @@ try {
   // ---- 1) mesaj yağmuru: herkes kendi sohbetlerine aynı anda yazıyor, arada sohbet değiştiriyor ----
   const isler = KUL.map(async b => {
     const p = P_(b); const karsi = CIFT.filter(c => c.includes(b)).map(c => c[0] === b ? c[1] : c[0]);
+    const t0 = Date.now();
     for (let tur = 0; tur < 3; tur++) for (const k of karsi) {
       await sohbetAc(p, k);
       const adet = 2 + ((tur + k.n.length) % 3);
@@ -143,7 +144,9 @@ try {
   // ---- 5) Zeynep, Ayşe ile sohbet kapalıyken gelen mesajları açınca eksiksiz görüyor ----
   await sohbetAc(P_(C), D);
   for (let i = 0; i < 4; i++) { const t = `ayse>zeynep kapalıyken ${i}`; BEKLENEN[cid(A, C)].push(t); await sohbetAc(P_(A), C); await gonder(P_(A), t) }
-  await P_(C).waitForTimeout(1500);
+  // Ayşe'nin 4 mesajı sunucuya ulaşsın (sohbet listesi de güncellensin), Zeynep sonra açsın
+  for (let i = 0; i < 40; i++) { const l = await sunucu(cid(A, C)); if (l.some(m => m.t === "ayse>zeynep kapalıyken 3")) break; await new Promise(r => setTimeout(r, 300)) }
+  await P_(C).waitForTimeout(800);
   await sohbetAc(P_(C), A);
   await P_(C).waitForTimeout(1000);
   const ilkBakis = await P_(C).evaluate(() => { const l = [...document.querySelectorAll("#msgs .m")]; const son = [...document.querySelectorAll("#msgs > *")].filter(x => x.offsetParent).pop(); return { son: son && son.textContent, yuk: !!document.querySelector(".msj-yuk") } });

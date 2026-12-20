@@ -164,11 +164,21 @@ function mkYukle() {
   try { const l = JSON.parse(localStorage.getItem(MK_LS) || "[]"); if (Array.isArray(l)) l.forEach(x => { if (x && x.k && x.cid && !MK.bek.some(y => y.k === x.k)) MK.bek.push({ ...x, hata: true }); }); } catch (e) {}
 }
 mkYukle();
+// (21 Aralık 2026) sayfa/uygulama kapanırken sırada kalan mesajlar açılınca kendiliğinden gönderilir (WhatsApp gibi);
+// eskiden "Gönderilemedi" olarak kalıp elle "Tekrar dene" bekliyordu. Girişten sonra bir kez çağrılır.
+let mkYenidenYapildi = false;
+function mkYenidenGonder() {
+  if (mkYenidenYapildi || !auth.currentUser) return; mkYenidenYapildi = true;
+  MK.bek.filter(x => x.hata && x.sahip === auth.currentUser.uid && Date.now() - (x.at || 0) < 7 * 864e5).forEach(x => {
+    x.hata = false; mkGonder(() => mesajYaz(x.cid, x.t, x.re, x.g), x).catch(() => {});
+  });
+}
 function mkTazele(cid) { try { if (MK.dinle && MK.dinle.cid === cid) MK.dinle.yeniden(); } catch (e) {} }
 function mkGonder(is, kayit) {
   const calis = async () => {
     for (let deneme = 0; ; deneme++) {
-      const bekle = MK.sonOk + 1100 - Date.now(); if (bekle > 0) await uyku(bekle);
+      // sunucu iki mesaj arasında 0,25 sn ister; onaydan 0,3 sn sonra sıradaki gider. Reddedilirse (eski kural 1 sn) 1,1 sn beklenir.
+      const bekle = MK.sonOk + (deneme ? 1100 : 300) - Date.now(); if (bekle > 0) await uyku(bekle);
       let zam = null;
       try {
         const p = is();
@@ -705,6 +715,7 @@ const KDB = {
   chatId,
   listenChats(cb) {
     stop("chats");
+    try { mkYenidenGonder(); } catch (e) {}
     unsubs.chats = onSnapshot(query(collection(db, "chats"), where("members", "array-contains", KDB.uid)),
       s => cb(s.docs.map(d => ({ id: d.id, ...d.data(), lastAt: ms(d.data().lastAt) }))), e => console.warn("chats", e));
   },
