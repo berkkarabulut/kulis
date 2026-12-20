@@ -195,7 +195,10 @@
   "e1-android-duyuru.js",
   "e2-destek.js",
   "e3-kural-karti.js",
-  "e4-sohbet-sabit.js"
+  "e4-sohbet-sabit.js",
+  "e5-okunmamis.js",
+  "e6-bildirim-hedef.js",
+  "e7-itiraf-duzenle.js"
  ],
  "gec": {
   "admin": [

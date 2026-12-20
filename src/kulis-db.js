@@ -362,7 +362,25 @@ const KDB = {
     await b.commit();
     return ref.id;
   },
-  deletePost(pid) { return deleteDoc(doc(db, "posts", pid)); },
+  // İtirafı düzenle: sadece metin, "düzenlendi" zamanıyla (kural: sadece sahibi)
+  editPost(pid, t) { return updateDoc(doc(db, "posts", pid), { t, ed: serverTimestamp() }); },
+  // İtiraf silinince: silinen, 15 dakika sayacını başlatan son itirafsa sayaç da sıfırlanır (yenisi hemen yazılabilir).
+  // Kurallar postAt alanının kaldırılmasına zaten izin veriyor; başka bir şey değişmez. (20 Aralık 2026)
+  async deletePost(pid) {
+    const pRef = doc(db, "posts", pid);
+    let sifirla = false;
+    try {
+      const [p, r] = await Promise.all([getDoc(pRef), getDoc(rlRef())]);
+      const ms = v => v && v.toMillis ? v.toMillis() : 0;
+      const pt = p.exists() ? ms(p.data().ts) : 0, rt = r.exists() ? ms(r.data().postAt) : 0;
+      sifirla = !!(pt && rt && Math.abs(pt - rt) < 15000 && Date.now() - rt < 15 * 60e3);
+    } catch (e) {}
+    if (!sifirla) return deleteDoc(pRef);
+    const b = writeBatch(db);
+    b.delete(pRef);
+    b.set(rlRef(), { postAt: deleteField() }, { merge: true });
+    try { await b.commit(); } catch (e) { await deleteDoc(pRef); }
+  },
   // yorum oyu: k = "up" | "down" | null (geri al); eski = önceki oyum
   async yorumOy(pid, cid, k, eski) {
     const b = writeBatch(db), cref = doc(db, "posts", pid, "comments", cid), oref = doc(db, "posts", pid, "comments", cid, "oy", KDB.uid);

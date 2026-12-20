@@ -137,7 +137,9 @@ function emojiAc(){
   p.addEventListener("click",e=>{const x=e.target.closest("[data-emo]");if(!x)return;const t=$("#mIn");if(!t)return;
     const e2=x.dataset.emo,a=t.selectionStart??t.value.length,z=t.selectionEnd??t.value.length;
     if((t.value.slice(0,a)+e2+t.value.slice(z)).length>(+t.maxLength>0?+t.maxLength:500))return;
-    t.focus();t.setRangeText(e2,a,z,"end");t.dispatchEvent(new Event("input",{bubbles:true}))});
+    // iPad Safari'de setRangeText bazen hiçbir şey eklemiyordu: değer doğrudan yazılır, imleç emojinin sonuna konur (20 Aralık 2026)
+    const v0=t.value;t.value=v0.slice(0,a)+e2+v0.slice(z);const yer=a+e2.length;try{t.focus({preventScroll:true})}catch(x){t.focus()}try{t.setSelectionRange(yer,yer)}catch(x){}
+    t.dispatchEvent(new Event("input",{bubbles:true}))});
 }
 function emojiKapat(){const p=$("#emoPanel");if(p)p.remove();const b=$("#emoB");if(b)b.setAttribute("aria-expanded","false")}
 document.addEventListener("pointerdown",e=>{if(!$("#emoPanel"))return;if(e.target.closest&&e.target.closest("#emoPanel,#emoB"))return;emojiKapat()},true);

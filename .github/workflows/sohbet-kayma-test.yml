@@ -1,10 +1,10 @@
-name: Sohbet kayma testi
+name: Sohbet kayma, bildirim ve itiraf düzenleme testi
 # Fotoğraf/GIF gelince, yüklenirken, yukarı kaydırırken, klavye açılıp kapanırken sohbet ekranı kaymıyor mu (kare kare ölçüm).
 # Demo kipinde, sunucu gerekmez; 4 ekran boyutunda (iPhone, 360, 320, bilgisayar).
 on:
   workflow_dispatch: {}
   push:
-    paths: ["src/**", "tests/site/sohbet-kayma.mjs", ".github/workflows/sohbet-kayma-test.yml"]
+    paths: ["src/**", "tests/site/sohbet-kayma.mjs", "tests/site/bildirim-itiraf.mjs", ".github/workflows/sohbet-kayma-test.yml"]
 permissions: { contents: read }
 concurrency:
   group: sohbet-kayma-${{ github.ref }}
@@ -31,6 +31,7 @@ jobs:
           (cd dist && python3 -m http.server 8765 >/dev/null 2>&1 &)
           sleep 1
           node tests/site/sohbet-kayma.mjs
+          EKRAN_DIR=/tmp/kayma-ekran/bildirim node tests/site/bildirim-itiraf.mjs
         env: { EKRAN_DIR: /tmp/kayma-ekran }
       - uses: actions/upload-artifact@v4
         if: always()

@@ -3,3 +3,12 @@
 .m.media img.foto-yuk{width:240px;height:auto;aspect-ratio:1;max-width:100%;object-fit:cover;background:rgba(128,128,128,.16)}
 .m.media img.foto-yuk.gif-yuk{width:200px;aspect-ratio:4/3}
 .m.media img[data-foto]:not([src^="blob:"]){background:rgba(128,128,128,.16)}
+/* Bildirim ayrıntısı (e6-bildirim-hedef.js) */
+.nf-detay{display:flex;flex-direction:column;gap:12px;padding:4px 2px 6px}
+.nf-detay-ust{display:flex;align-items:center;gap:12px}
+.nf-detay-ust h2{margin:0;font-size:19px}
+.nf-detay-ust .nf-sys{flex:0 0 auto}
+.nf-detay-t{margin:0;font-size:16px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}
+/* İtiraf düzenlendi etiketi (e7-itiraf-duzenle.js) */
+.it-top .it-ed{margin-left:auto;align-self:flex-start;font-size:12px;color:var(--soluk,rgba(128,128,128,.9));opacity:.8;white-space:nowrap}
+.it-top .it-ed+.it-cat{margin-left:8px}

@@ -582,6 +582,13 @@ service cloud.firestore {
         && (!('cm' in changed())
               || (request.resource.data.cm == resource.data.cm + 1 && stamped('cmAt'))
               || (request.resource.data.cm == resource.data.cm - 1 && request.resource.data.cm >= 0));
+      // İtirafı düzenleme (20 Aralık 2026): sadece sahibi (anonim itirafta anonOwners'taki sahibi), sadece metin ve düzenlenme zamanı
+      allow update: if signedIn() && changed().hasOnly(['t','ed'])
+        && (resource.data.uid == request.auth.uid
+            || (resource.data.get('anon', false) == true && exists(/databases/$(database)/documents/anonOwners/$(pid))
+                && get(/databases/$(database)/documents/anonOwners/$(pid)).data.uid == request.auth.uid))
+        && str(request.resource.data.t, resource.data.cat == 'soru' ? 3 : 15, 500) && clean(request.resource.data.t)
+        && request.resource.data.ed == request.time;
       allow delete: if signedIn() && (resource.data.uid == request.auth.uid || isMod()
         || (resource.data.get('anon', false) == true
             && get(/databases/$(database)/documents/anonOwners/$(pid)).data.uid == request.auth.uid));

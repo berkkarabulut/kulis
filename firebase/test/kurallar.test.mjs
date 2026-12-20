@@ -524,6 +524,22 @@ await t("İtiraftaki yazar görseline kod gömülemez", () => itirafAs(Q, "upb",
 await t("İtiraftaki yazar rengine kod gömülemez", () => itirafAs(Q, "upb", { n: "testupb", c: "#000;}</style><script>", s: "koc", g: "Kadın", age: "", av: null }), false);
 await t("İtiraftaki yazar özetine fazladan alan eklenemez", () => itirafAs(Q, "upb", { n: "testupb", c: "#FF8A65", s: "koc", g: "Kadın", age: "", av: null, html: "<b>" }), false);
 await t("Normal itiraf (yazar özetiyle) paylaşılır", () => itirafAs(Q, "upb", { n: "testupb", c: "#FF8A65", s: "koc", g: "Kadın", age: "", av: "preset:a1" }), true);
+// İtiraf silinince 15 dakika sayacı sıfırlanır (20 Aralık 2026): istemci itirafı silerken aynı anda postAt'ı kaldırır
+{ const AQ = { n: "testupb", c: "#FF8A65", s: "koc", g: "Kadın", age: "", av: "preset:a1" };
+  await t("Sayaç dolmadan ikinci itiraf gitmez", () => itirafAs(Q, "upb", AQ), false);
+  const son = (await getDocs(query(collection(Q, "posts"), where("uid", "==", "upb")))).docs[0];
+  await t("İtirafı silerken 15 dk sayacı da sıfırlanır", () => { const b = writeBatch(Q); b.delete(son.ref); b.set(rl(Q, "upb"), { postAt: deleteField() }, { merge: true }); return b.commit() }, true);
+  await t("Silince yeni itiraf hemen gider", () => itirafAs(Q, "upb", AQ), true);
+  await t("Sayaç başkasınınki sıfırlanamaz", () => setDoc(rl(Q, "upa"), { postAt: deleteField() }, { merge: true }), false);
+  // İtirafı düzenleme
+  const duz = (await getDocs(query(collection(Q, "posts"), where("uid", "==", "upb")))).docs[0].ref;
+  await t("Kişi kendi itirafını düzenler", () => updateDoc(duz, { t: "bu düzenlenmiş bir deneme itirafıdır", ed: serverTimestamp() }), true);
+  await t("Düzenleme zamanı olmadan metin değişmez", () => updateDoc(duz, { t: "zamansız düzenleme denemesi yapıyorum" }), false);
+  await t("Başkasının itirafı düzenlenemez", () => updateDoc(doc(P, "posts", duz.id), { t: "başkasının itirafını değiştirme denemesi", ed: serverTimestamp() }), false);
+  await t("Düzenlerken tepki sayısı değiştirilemez", () => updateDoc(duz, { t: "tepki hilesi deneme itirafı uzunca", ed: serverTimestamp(), r: { bende: 99, saril: 0, yok: 0 } }), false);
+  await t("Düzenlemede 15 karakterden kısa metin olmaz", () => updateDoc(duz, { t: "kısa", ed: serverTimestamp() }), false);
+  await t("Düzenleme zamanı geçmişe yazılamaz", () => updateDoc(duz, { t: "geçmiş zamanlı düzenleme denemesi", ed: new Date(Date.now() - 864e5) }), false);
+  await t("Sayaç geri tarihe çekilemez", () => setDoc(rl(Q, "upb"), { postAt: new Date(Date.now() - 36e5) }, { merge: true }), false); }
 async function yorumGuv(d, uid, extra) {
   const b = writeBatch(d);
   b.set(doc(collection(d, "posts", "pz", "comments")), { uid, t: "yorum", ts: serverTimestamp(), ...extra });
@@ -664,6 +680,8 @@ await t("Profil düzenleme hâlâ çalışır", () => updateDoc(doc(A, "users/ua
   await t("Anonim itirafın yorumunu başkası silemez", () => deleteDoc(doc(C, "posts/pasil/comments/as1")), false);
   await t("Anonim itirafın gerçek sahibi yorumu siler", () => deleteDoc(doc(A, "posts/pasil/comments/as1")), true);
   await t("Silinen yorum sayısı 1 azaltılabilir", () => updateDoc(doc(A, "posts/psil"), { cm: 3 }), true);
+  await t("Anonim itirafın gerçek sahibi itirafı düzenler", () => updateDoc(doc(A, "posts/pasil"), { t: "anonim itirafın düzenlenmiş hali", ed: serverTimestamp() }), true);
+  await t("Anonim itirafı başkası düzenleyemez", () => updateDoc(doc(C, "posts/pasil"), { t: "anonim itirafı ele geçirme denemesi", ed: serverTimestamp() }), false);
 }
 
 // ---- Takma ad: 15 günde en fazla 2 değişiklik (11 Aralık 2026) ----

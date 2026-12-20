@@ -5,7 +5,7 @@ function render(){
   // alt menüdeki Mesajlar sayısı, Mesajlar ekranında kalın görünen sohbetler ve görünen isteklerle aynı kuraldan sayılır
   const unread=state.chats.filter(c=>typeof sohbetOkunmamis==="function"?(typeof okunmamisSayi==="function"&&okunmamisSayi(c)>0)||sohbetOkunmamis(c):c.unread).length+istekListesi().length+(REMOTE&&R.ekip&&R.ekip.userUnread?1:0);
   $("#pip").hidden=!unread;$("#pip").textContent=unread;
-  const nu=state.notifs.filter(n=>!n.read).length;$("#bellPip").hidden=!nu;$("#bellPip").textContent=nu>9?"9+":nu;$("#topBell").setAttribute("aria-label",nu?`Bildirimler, ${nu} yeni`:"Bildirimler");
+  const nu=state.notifs.filter(n=>typeof zildeOkundu==="function"?!zildeOkundu(n):!n.read).length;$("#bellPip").hidden=!nu;$("#bellPip").textContent=nu>9?"9+":nu;$("#topBell").setAttribute("aria-label",nu?`Bildirimler, ${nu} yeni`:"Bildirimler");
   {const V={akis:vAkis,kesfet:vKesfet,mesajlar:vMesajlar,ben:vBen};if(typeof V[state.tab]!=="function")state.tab="akis";V[state.tab]()}// eski sürümden kalma ya da bozuk sekme adı siteyi çökertmesin
 }
 function allPosts(){return DEMO?[...state.myPosts,...POSTS]:[...state.myPosts]}
