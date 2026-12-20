@@ -1,6 +1,6 @@
 {
   "surum": "2026-12-09",
-  "guncelleme": "18 Aralık 2026",
+  "guncelleme": "20 Aralık 2026",
   "sorumlu": "Veri sorumlusu ve hizmet sağlayıcı: KulisTR",
   "docs": [
     {
@@ -65,8 +65,8 @@
           "Mağaza üzerinden yapılan satın almalarda iade talepleri Google Play veya App Store'a yapılır ve ilgili mağazanın kurallarına tabidir. Cayma hakkın ve diğer tüketici hakların, 6502 sayılı Tüketicinin Korunması Hakkında Kanun ve ilgili mevzuat çerçevesinde saklıdır. Kurallara aykırılık nedeniyle kapatılan hesaplar için kalan süre iadesi yapılmaz. Kulis ileride web sitesi üzerinden kartla satış yaparsa, satıştan önce ön bilgilendirme formu ve mesafeli satış sözleşmesi ayrıca onayına sunulur."
         ],
         [
-          "14. Burç yorumları",
-          "Günlük, haftalık ve aylık burç yorumları ile burç uyum oranları eğlence amaçlıdır. Bilimsel bir dayanak iddiası taşımaz, sağlık, hukuk, para ya da ilişki konularında tavsiye yerine geçmez. Acil bir durumda 112'yi ara."
+          "14. Burç yorumları ve Kulis Astroloğu",
+          "Günlük, haftalık ve aylık burç yorumları, burç uyum oranları ve Kulis Astroloğu'nun sorularına yazdığı kişisel yorumlar eğlence amaçlıdır. Bilimsel bir dayanak iddiası taşımaz. Para, yatırım, kazanç, iş, aşk ve ilişki, sağlık, hukuk ya da gelecekle ilgili hiçbir konuda tavsiye, öngörü veya garanti yerine geçmez. Bu yorumlara dayanarak verdiğin kararlar ve sonuçları senin sorumluluğundadır; Kulis bu kararlardan doğabilecek kayıp ve zararlardan sorumlu değildir. Kulis Astroloğu'na sorduğun sorular ve sana yazılan cevaplar, olası şikâyet ve hukuki taleplerde kanıt olarak kullanılabilmesi için, soruyu ya da hesabını silsen de 2 yıl saklanır. Acil bir durumda 112'yi ara."
         ],
         [
           "15. Fikri haklar",
@@ -78,7 +78,7 @@
         ],
         [
           "17. Hesabını kapatma ve sözleşmenin sona ermesi",
-          "Hesabını istediğin zaman uygulamanın içinden ya da kulistr.com/hesap-silme.html sayfasından silebilirsin. Hesabın silindiğinde profilin, itirafların, yorumların ve mesajların silinir. Yasal zorunluluk nedeniyle saklanması gereken kayıtlar ilgili süre boyunca saklanır ve sonra silinir. Kulis, bu sözleşmeye aykırılık halinde hesabını kapatarak sözleşmeyi sona erdirebilir."
+          "Hesabını istediğin zaman uygulamanın içinden ya da kulistr.com/hesap-silme.html sayfasından silebilirsin. Hesabın silindiğinde profilin, itirafların, yorumların ve mesajların silinir. Yasal zorunluluk nedeniyle saklanması gereken kayıtlar ve 14. maddedeki Kulis Astroloğu kayıtları ilgili süre boyunca saklanır ve sonra silinir. Kulis, bu sözleşmeye aykırılık halinde hesabını kapatarak sözleşmeyi sona erdirebilir."
         ],
         [
           "18. Değişiklikler",
@@ -137,7 +137,7 @@
         ],
         [
           "Ne kadar süre saklanır?",
-          "Hesap verileri hesabın açık olduğu sürece saklanır. Hesabını sildiğinde profilin, itirafların, yorumların ve mesajların silinir. 5651 sayılı Kanun ve ilgili mevzuat gereği tutulması zorunlu erişim kayıtları (IP adresi, port, tarih ve saat) 2 yıl saklanır ve bu sürenin sonunda otomatik olarak silinir. Bu kayıtlara yalnızca yasal bir talep olduğunda erişilir. Şikâyet ve yaptırım kayıtları, kötüye kullanımın tekrarını önlemek için en fazla 2 yıl saklanır. Yasal metin onay kayıtların hesabın açık olduğu sürece saklanır. Giriş kodları 10 dakika içinde geçersiz olur. Süresi dolan veriler silinir, yok edilir ya da anonim hale getirilir."
+          "Hesap verileri hesabın açık olduğu sürece saklanır. Hesabını sildiğinde profilin, itirafların, yorumların ve mesajların silinir. 5651 sayılı Kanun ve ilgili mevzuat gereği tutulması zorunlu erişim kayıtları (IP adresi, port, tarih ve saat) 2 yıl saklanır ve bu sürenin sonunda otomatik olarak silinir. Bu kayıtlara yalnızca yasal bir talep olduğunda erişilir. Kulis Astroloğu'na sorduğun sorular ve sana yazılan cevaplar, olası şikâyet ve hukuki taleplerde kanıt olarak kullanılabilmesi için soruyu ya da hesabını silsen de 2 yıl saklanır; bu kayıtları yalnızca yönetim ekibi görebilir. Şikâyet ve yaptırım kayıtları, kötüye kullanımın tekrarını önlemek için en fazla 2 yıl saklanır. Yasal metin onay kayıtların hesabın açık olduğu sürece saklanır. Giriş kodları 10 dakika içinde geçersiz olur. Süresi dolan veriler silinir, yok edilir ya da anonim hale getirilir."
         ],
         [
           "Çerezler ve istatistik",

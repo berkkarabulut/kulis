@@ -2802,6 +2802,13 @@ async function astroKelime(t) {
   const re = mod && mod.exists ? mod.data().re : "";
   if (re && new RegExp(re, "s").test(t.toLocaleLowerCase("tr"))) throw new HttpsError("permission-denied", "kelime");
 }
+// (20 Aralık 2026) Kulis Astroloğu arşivi: soru, ek soru ve cevaplar astroArsiv/{id} belgesine de yazılır.
+// Üye sorusunu ya da hesabını silse de 2 yıl saklanır (Kullanım Koşulları md. 14, KVKK saklama süresi);
+// olası şikâyet ve hukuki taleplerde kanıt. İstemci yazamaz; sadece yönetici okur. Süresi dolanlar cevap yazılırken ara ara silinir.
+const ASTRO_ARSIV_GUN = 730;
+const astroArsivRef = id => db.doc(`astroArsiv/${id}`);
+const astroArsivDel = () => FTS.fromMillis(Date.now() + ASTRO_ARSIV_GUN * 864e5);
+function astroArsivVeri(d) { const x = Object.assign({}, d); delete x.bakan; delete x.okundu; return x; }
 exports.astroSor = onCallK("astroSor", { enforceAppCheck: false, maxInstances: 5 }, async (req) => {
   const a = req.auth;
   if (!a || !a.token.email_verified) throw new HttpsError("unauthenticated", "giris");
@@ -2836,6 +2843,7 @@ exports.astroSor = onCallK("astroSor", { enforceAppCheck: false, maxInstances: 5
     if ((await tx.get(gunRef)).get("gun") === bugun) throw new HttpsError("resource-exhausted", "gunluk");
     tx.set(gunRef, { gun: bugun, ts: FV.serverTimestamp() });
     tx.set(ref, veri);
+    tx.set(astroArsivRef(ref.id), Object.assign(astroArsivVeri(veri), { del: astroArsivDel() }));
   });
   logger.info("astroSor", { uid: a.uid, id: ref.id, konu });
   return { id: ref.id };
@@ -2854,6 +2862,7 @@ exports.astroEk = onCallK("astroEk", { enforceAppCheck: false, maxInstances: 5 }
     if (!d.exists || d.get("uid") !== a.uid) throw new HttpsError("not-found", "yok");
     if (d.get("durum") !== "cevap" || d.get("ek")) throw new HttpsError("failed-precondition", "ek");
     tx.update(ref, { ek: { t: metin, ts: FV.serverTimestamp() }, durum: "bekl", okundu: true, son: FV.serverTimestamp() });
+    tx.set(astroArsivRef(id), Object.assign(astroArsivVeri(d.data()), { ek: { t: metin, ts: FV.serverTimestamp() }, durum: "bekl", del: astroArsivDel() }), { merge: true });
   });
   return { ok: true };
 });
@@ -2876,10 +2885,16 @@ exports.astroCevap = onCallK("astroCevap", { enforceAppCheck: false, maxInstance
     const ilk = !d.get("cevap");
     const alan = ilk ? "cevap" : "ekCevap";
     tx.update(ref, { [alan]: { t: metin, ts: FV.serverTimestamp(), by: me }, durum: ilk ? "cevap" : "kapali", okundu: false, son: FV.serverTimestamp(), bakan: FV.delete() });
+    // arşiv: soru ve önceki yazışma da kopyalanır (arşivden önce sorulmuş sorular için de tam kayıt olsun)
+    tx.set(astroArsivRef(id), Object.assign(astroArsivVeri(d.data()), { [alan]: { t: metin, ts: FV.serverTimestamp(), by: me }, durum: ilk ? "cevap" : "kapali", del: astroArsivDel() }), { merge: true });
     tx.delete(db.doc(`astroTaslak/${id}`)); // (19 Aralık 2026) ekibin ortak taslağı cevapla birlikte silinir
     return { uid: d.get("uid"), ilk };
   });
   await db.collection(`users/${sonuc.uid}/notifs`).add({ from: null, type: "astro", text: sonuc.ilk ? "Kulis Astroloğu soruna cevap yazdı 🔮" : "Kulis Astroloğu ek sorunu da yanıtladı 🔮", go: { astro: id }, ts: FV.serverTimestamp(), read: false }).catch(() => {});
+  if (Math.random() < 0.05) { // süresi (2 yıl) dolan arşiv kayıtlarını ara ara temizle
+    const eski = await db.collection("astroArsiv").where("del", "<", FTS.now()).limit(200).get().catch(() => null);
+    if (eski && !eski.empty) { const b = db.batch(); eski.docs.forEach(x => b.delete(x.ref)); await b.commit().catch(() => {}); }
+  }
   logger.info("astroCevap", { id, by: me, ilk: sonuc.ilk });
   return { ok: true };
 });

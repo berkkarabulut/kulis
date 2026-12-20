@@ -115,6 +115,26 @@ const P="kulis-1647d"; const sorun=[]; const k=(ad,ok,not="")=>{console.log((ok?
   k("Moderatör soruyu silebilir",await sil(M,`astro/${r3.result.id}`)===200);
   await db.doc(`astroGun/${A}`).set({gun:new Date(Date.now()+3*3600e3).toISOString().slice(0,10)});
   r=await fn("astroSor",A,{konu:"aile",metin:"Sorumu sildim, bugün yenisini sorabilir miyim?"}); k("Sorusunu silen aynı gün yeni soru soramaz",!!r.error&&/gunluk/.test(JSON.stringify(r)),JSON.stringify(r));
+  // (20 Aralık 2026) arşiv: üye silse de soru ve cevaplar astroArsiv/{id} içinde 2 yıl kalır, sadece yönetici okur
+  const YON="astroYonUid000000000000000z"; await admin.auth().createUser({uid:YON,email:"astroyon@ornek.com",emailVerified:true}).catch(()=>{});
+  await db.doc("config/mods").set({uids:[YON]},{merge:true});
+  const ar1=(await db.doc(`astroArsiv/${id1}`).get()).data()||{};
+  k("Silinen soru arşivde duruyor: soru, cevap, ek soru, ek cevap",ar1.uid===A&&/Ayrılmalı/.test(ar1.metin||"")&&ar1.cevap&&/Akrep/.test(ar1.cevap.t)&&ar1.ek&&ar1.ek.t==="Peki ne zaman?"&&ar1.ekCevap&&/Ay sonuna/.test(ar1.ekCevap.t)&&ar1.durum==="kapali",JSON.stringify(ar1).slice(0,300));
+  const kalan=ar1.del&&ar1.del.toMillis?ar1.del.toMillis()-Date.now():0;
+  k("Arşiv kaydının silinme tarihi yaklaşık 2 yıl sonra",kalan>720*864e5&&kalan<740*864e5,String(kalan));
+  k("Arşivde 'bakıyor' kilidi ve okundu işareti tutulmuyor",!("bakan" in ar1)&&!("okundu" in ar1));
+  const ar3=(await db.doc(`astroArsiv/${r3.result.id}`).get()).data()||{};
+  k("Cevaplanmadan silinen soru da arşivde",ar3.uid===A&&/taşınmalı/.test(ar3.metin||"")&&ar3.durum==="bekl");
+  const ar2=(await db.doc(`astroArsiv/${r2.result.id}`).get()).data()||{};
+  k("Ek soru arşive de yazıldı",ar2.ek&&/maaş/.test(ar2.ek.t)&&ar2.cevap&&/Terfi/.test(ar2.cevap.t));
+  k("Soran üye arşivi okuyamaz",await oku(A,`astroArsiv/${id1}`)===403);
+  k("Başka üye arşivi okuyamaz",await oku(B,`astroArsiv/${id1}`)===403);
+  k("Moderatör arşivi okuyamaz",await oku(M,`astroArsiv/${id1}`)===403);
+  k("Yönetici arşivi okuyabilir",await oku(YON,`astroArsiv/${id1}`)===200);
+  k("Üye arşive yazamaz",await yamala(A,`astroArsiv/${id1}`,{metin:"değiştirdim"})===403);
+  k("Yönetici de arşive elle yazamaz",await yamala(YON,`astroArsiv/${id1}`,{metin:"değiştirdim"})===403);
+  k("Üye arşivi silemez",await sil(A,`astroArsiv/${id1}`)===403);
+  k("Yönetici arşivi elle silemez",await sil(YON,`astroArsiv/${id1}`)===403);
   r=await fn("astroCevap",M,{id:"yokBoyleBirSoru000001",metin:"olmayan soruya cevap"}); k("Olmayan soruya cevap yazılamaz",!!r.error);
   console.log(sorun.length?"SORUN: "+sorun.length:"HEPSİ TEMİZ"); process.exit(sorun.length?1:0);
 })().catch(e=>{console.error(e);process.exit(2)});
