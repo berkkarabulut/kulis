@@ -112,6 +112,22 @@ jobs:
             -derivedDataPath /tmp/dd CODE_SIGNING_ALLOWED=NO build | tail -40
           ls /tmp/dd/Build/Products/Release-iphonesimulator/
           cd /tmp/dd/Build/Products/Release-iphonesimulator && zip -qr /tmp/Kulis-simulator.zip App.app
+      - name: Simülatörde aç, ekran görüntüsü al
+        run: |
+          xcrun simctl list devices available | grep -E "iPhone" | head -5
+          UDID=$(xcrun simctl list devices available -j | python3 -c "import json,sys;d=json.load(sys.stdin)['devices'];l=[x for k in sorted(d) if 'iOS' in k for x in d[k] if x['name'].startswith('iPhone')];print(l[-1]['udid'])")
+          xcrun simctl boot "$UDID"; xcrun simctl bootstatus "$UDID" -b >/dev/null
+          xcrun simctl install "$UDID" /tmp/dd/Build/Products/Release-iphonesimulator/App.app
+          xcrun simctl launch "$UDID" com.kulistr.app
+          sleep 35
+          mkdir -p /tmp/ekran && xcrun simctl io "$UDID" screenshot /tmp/ekran/acilis.png
+          # uygulama hâlâ açık mı (çökmedi mi)
+          xcrun simctl spawn "$UDID" launchctl list | grep -i kulistr || (echo "UYGULAMA ÇÖKTÜ"; exit 1)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: kulis-ios-ekran-${{ github.run_number }}
+          path: /tmp/ekran
+          retention-days: 14
       - name: Cihaz için derle (imzasız, sadece derleniyor mu diye)
         working-directory: capacitor/ios/App
         run: |
