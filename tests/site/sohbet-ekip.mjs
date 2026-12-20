@@ -109,7 +109,9 @@ try {
       await p.waitForTimeout(200 + Math.round(Math.random() * 400));
     }
   });
+  const izle = setInterval(async () => { for (const b of KUL) { try { const d = await P_(b).evaluate(() => KDB._mkDurum()); if (d.sira || d.hata || d.taze) console.log(`KUYRUK [${b.ad}] ${JSON.stringify(d)}`) } catch (e) {} } }, 4000);
   await Promise.all(isler);
+  setTimeout(() => clearInterval(izle), 30000);
   console.log("Mesaj yağmuru bitti");
   // ---- 2) fotoğraflar (gerçek yükleme) ----
   await sohbetAc(P_(A), B); await fotoGonder(P_(A), 0, "kedi bu"); BEKLENEN[cid(A, B)].push("kedi bu");

@@ -944,8 +944,10 @@ const KDB = {
   // Uygulamaya geri dönüş (17 Aralık 2026): iPhone arka planda bağlantıyı sessizce kesiyor, SDK bunu ancak bir süre sonra fark edip
   // yeniden bağlanıyordu; sohbet geç geliyordu. Dönüşte bağlantı beklenmeden kapatılıp açılır, bütün dinleyiciler hemen tazelenir.
   // Gönderilmeyi bekleyen mesajlar kaybolmaz (yerel kuyrukta durur, bağlantı açılınca gider).
-  async baglantiTazele() { if (KDB._tazeleniyor) return; KDB._tazeleniyor = true;
+  async baglantiTazele() { if (KDB._tazeleniyor) return; KDB._tazeleniyor = true; KDB._tazeSay = (KDB._tazeSay || 0) + 1;
     try { await disableNetwork(db); } catch (e) {} finally { try { await enableNetwork(db); } catch (e) { console.warn("enableNetwork", e); } KDB._tazeleniyor = false; } },
+  // teşhis: mesaj kuyruğunun durumu (sadece sayılar)
+  _mkDurum() { const b = MK.bek.filter(x => !x.hata); return { sira: b.length, yazildi: b.filter(x => x.yazildi).length, hata: MK.bek.filter(x => x.hata).length, enEski: b.length ? Math.round((Date.now() - Math.min(...b.map(x => x.at))) / 1000) : 0, taze: !!KDB._tazeleniyor, tazeSay: KDB._tazeSay || 0, onLine: navigator.onLine }; },
   // tek görünümlük fotoğraf açıldı: bağlantı silinir (dosyayı sunucu siler)
   tekAcildi(cid, mid) { return updateDoc(doc(db, "chats", cid, "messages", mid), { img: deleteField(), acildi: serverTimestamp() }); },
 
