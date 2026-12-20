@@ -108,7 +108,7 @@ try { await p.waitForFunction(() => typeof state !== "undefined" && state.me && 
 catch (e) { console.log(log.slice(-40).join("\n")); throw e; }
 await p.waitForTimeout(3000);
 console.log("TEŞHİS", JSON.stringify(await p.evaluate(() => ({ posts: R.posts && R.posts.length, mapped: R.mapped && R.mapped.length, all: allPosts().length, me: state.me.g, cat: state.cat, sort: state.sort, U: Object.keys(U).length, ornek: R.mapped && R.mapped[0] && { u: R.mapped[0].u, g: U[R.mapped[0].u] && U[R.mapped[0].u].g } }))));
-const temizle = () => p.evaluate(() => { document.querySelectorAll("#ckb").forEach(e => e.remove()); const t = document.querySelector("#toast"); if (t) t.classList.remove("show"); });
+const temizle = () => p.evaluate(() => { document.querySelectorAll("#ckb,#dsKarsila").forEach(e => e.remove()); const t = document.querySelector("#toast"); if (t) t.classList.remove("show"); });
 async function cek(ad, hazirla, bekle = 1500) {
   try {
     await p.evaluate(hazirla); await p.waitForTimeout(bekle); await temizle();
