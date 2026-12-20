@@ -1,0 +1,20 @@
+name: Mail kuralları testi
+# Kulis'in mail göndericisini (functions/posta.js) sahte bir SMTP sunucusuyla dener: Hostinger yolu, Brevo yedeği, spam kuralları.
+# Gerçek mail gitmez.
+on:
+  workflow_dispatch: {}
+  push:
+    paths: ["functions/posta.js", "functions/index.js", "functions/package.json", "tests/sunucu/posta.cjs", ".github/workflows/posta-test.yml"]
+permissions: { contents: read }
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm install --prefix functions --no-audit --no-fund
+      - run: npm install --prefix /tmp/pt smtp-server mailparser --no-audit --no-fund
+      - name: Senaryolar
+        run: NODE_PATH=/tmp/pt/node_modules:functions/node_modules node tests/sunucu/posta.cjs
