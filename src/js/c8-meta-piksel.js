@@ -6,7 +6,8 @@
    Kayıt olayı aynı kişide iki kez gitmesin diye cihazda işaretlenir.
    İtiraf, mesaj, ad, e-posta gibi hiçbir kişisel bilgi gönderilmez. */
 const META_PIKSEL="1916003426062946";
-const pikselSite=()=>/(^|\.)kulistr\.com$/.test(location.hostname)&&!/^\/beta/.test(location.pathname);
+// iPhone uygulamasında yüklenmez: Apple, izin penceresi (ATT) olmadan reklam takibini reddediyor
+const pikselSite=()=>/(^|\.)kulistr\.com$/.test(location.hostname)&&!/^\/beta/.test(location.pathname)&&!(typeof IOS_UYG!=="undefined"&&IOS_UYG);
 function pikselYukle(){
   if(window.fbq||!pikselSite())return;
   !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};

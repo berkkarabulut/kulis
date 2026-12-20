@@ -16,7 +16,7 @@ function showConsent(force){
   if(!GA_ID||(!force&&consent()))return;
   const old=$("#ckb");if(old)old.remove();
   const el=document.createElement("div");el.id="ckb";el.setAttribute("role","dialog");el.setAttribute("aria-label","Çerez tercihleri");
-  el.innerHTML=`<p><b>Çerez tercihin</b>Uygulamayı geliştirmek için Google Analytics kullanmak istiyoruz. Reklamlarımızı ölçmek için de Meta Pikseli kullanıyoruz. İtirafların, mesajların ve adın asla paylaşılmaz. <a href="gizlilik.html" data-legal="kvkk">Ayrıntılar</a></p>
+  el.innerHTML=`<p><b>Çerez tercihin</b>Uygulamayı geliştirmek için Google Analytics kullanmak istiyoruz. ${typeof IOS_UYG!=="undefined"&&IOS_UYG?"":"Reklamlarımızı ölçmek için de Meta Pikseli kullanıyoruz. "}İtirafların, mesajların ve adın asla paylaşılmaz. <a href="gizlilik.html" data-legal="kvkk">Ayrıntılar</a></p>
     <div><button class="btn line" id="ckNo">Şimdilik hayır</button><button class="btn" id="ckYes">Kabul et</button></div>`;
   document.body.appendChild(el);
   $("#ckYes").onclick=()=>{setConsent(true);toast("Teşekkürler")};
