@@ -124,8 +124,8 @@ jobs:
           # uygulama hâlâ açık mı (çökmedi mi)
           xcrun simctl spawn "$UDID" launchctl list | grep -i kulistr || (echo "UYGULAMA ÇÖKTÜ"; exit 1)
           # Görüntü kayda da yazılsın (artifact indirilemeyen yerlerden bakabilmek için)
-          sips -Z 700 -s format jpeg -s formatOptions 70 /tmp/ekran/acilis.png --out /tmp/ekran/kucuk.jpg >/dev/null
-          echo "EKRAN_BASLA"; base64 -i /tmp/ekran/kucuk.jpg | tr -d '\n'; echo; echo "EKRAN_BITTI"
+          sips -Z 560 -s format jpeg -s formatOptions 70 /tmp/ekran/acilis.png --out /tmp/ekran/kucuk.jpg >/dev/null
+          echo "EKRAN_BASLA"; base64 -i /tmp/ekran/kucuk.jpg | tr -d '\n' | fold -w 2000; echo; echo "EKRAN_BITTI"
       - uses: actions/upload-artifact@v4
         with:
           name: kulis-ios-ekran-${{ github.run_number }}
