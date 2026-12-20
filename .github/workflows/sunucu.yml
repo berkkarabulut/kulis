@@ -81,6 +81,12 @@ jobs:
         run: npx -y firebase-tools@latest deploy --only database --project kulis-1647d --non-interactive --force
       - name: Dosya (Storage) kurallarını yükle
         run: npx -y firebase-tools@latest deploy --only storage --project kulis-1647d --non-interactive --force
+      - name: Giriş kodu kayıtları kendiliğinden silinsin (TTL, alan "sil")
+        continue-on-error: true
+        run: |
+          gcloud firestore fields ttls list --project kulis-1647d --database='(default)' 2>/dev/null | grep -q "epostaKod" \
+            && echo "TTL zaten açık" \
+            || gcloud firestore fields ttls update sil --collection-group=epostaKod --enable-ttl --project kulis-1647d --database='(default)' --async
       - name: Günlük otomatik yedek (Firestore, 14 gün saklanır)
         continue-on-error: true
         run: |

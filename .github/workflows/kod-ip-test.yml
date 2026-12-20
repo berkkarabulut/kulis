@@ -1,0 +1,17 @@
+name: Giriş kodu IP sınırı testi (canlı)
+# Sahte X-Forwarded-For ile IP sınırı aşılabiliyor mu bakar. Mail GÖNDERMEZ: olmayan bir takma adla istek atar,
+# sunucu IP sayacını artırıp "takma ad yok" der. Sınır doğruysa 11. istek "cok" (resource-exhausted) döner.
+on: { workflow_dispatch: {} }
+permissions: { contents: read }
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 11 istek, her birinde farklı sahte IP
+        run: |
+          U=https://europe-west1-kulis-1647d.cloudfunctions.net/epostaKoduGonder
+          for i in $(seq 1 11); do
+            R=$(curl -s -X POST "$U" -H "content-type: application/json" -H "X-Forwarded-For: 10.9.8.$i" -d '{"data":{"kim":"@yokkimse9x"}}')
+            echo "$i: $R"
+          done | tee sonuc.txt
+          tail -1 sonuc.txt | grep -q "RESOURCE_EXHAUSTED" && echo "✅ Sahte IP ile sınır aşılamıyor" || { echo "❌ Sınır aşıldı"; exit 1; }

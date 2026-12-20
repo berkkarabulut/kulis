@@ -68,23 +68,43 @@ function kuralKontrol(p) {
   return { konu, islem };
 }
 
-// Sayaç: son 24 saat değil gün bazında tutulur (Türkiye günü). 900 sınırı Hostinger'ın 1000'inin altında kalır.
+// Sayaç Hostinger gibi SON 24 SAATE bakar (gece yarısı sıfırlanmaz): mailSayac/kayan içinde saat saat sayılar tutulur,
+// son 24 saatin toplamı 900'ü (otomatikler 400'ü) geçemez. Yönetici paneli için Türkiye günü sayacı (mailSayac/<gün>) da artar.
 function kotaKur(db) {
   const gun = () => new Date(Date.now() + 3 * 36e5).toISOString().slice(0, 10);
   return async function kota(havuz) {
-    const ref = db.doc(`mailSayac/${gun()}`);
+    const kRef = db.doc("mailSayac/kayan"), gRef = db.doc(`mailSayac/${gun()}`);
+    const saat = Math.floor(Date.now() / 36e5);
     return db.runTransaction(async tx => {
-      const d = await tx.get(ref), v = d.exists ? d.data() : {};
-      const top = v.top || 0, oto = v.oto || 0;
+      const [k, g] = await Promise.all([tx.get(kRef), tx.get(gRef)]);
+      const s = (k.exists && k.data().s) || {}, yeni = {};
+      let top = 0, oto = 0;
+      for (const [h, v] of Object.entries(s)) if (+h > saat - 24) { yeni[h] = v; top += v.t || 0; oto += v.o || 0; }
       if (top >= TAVAN) return false;
       if (havuz === "oto" && oto >= OTO_TAVAN) return false;
-      tx.set(ref, { top: top + 1, ...(havuz === "oto" ? { oto: oto + 1 } : {}) }, { merge: true });
+      const b = yeni[saat] || { t: 0, o: 0 };
+      yeni[saat] = { t: (b.t || 0) + 1, o: (b.o || 0) + (havuz === "oto" ? 1 : 0) };
+      tx.set(kRef, { s: yeni, son24: top + 1, son24oto: oto + (havuz === "oto" ? 1 : 0) });
+      const gv = g.exists ? g.data() : {};
+      tx.set(gRef, { top: (gv.top || 0) + 1, ...(havuz === "oto" ? { oto: (gv.oto || 0) + 1 } : {}) }, { merge: true });
       return true;
     });
   };
 }
 
 const bekle = ms => new Promise(r => setTimeout(r, ms));
+const crypto = require("crypto");
+const adresOzet = e => crypto.createHash("sha256").update("posta:" + String(e).trim().toLowerCase()).digest("hex").slice(0, 40);
+let DB = null;
+function kur(db) { DB = db; }
+// Geri dönen (bounce) adres: kesin hata (adres yok) bir kez, geçici hata üst üste 3 kez -> o adrese işlem maili dışında hiçbir şey gitmez
+async function adresOlu(email) {
+  if (!DB) return false;
+  const d = await DB.doc(`mailGecersiz/${adresOzet(email)}`).get().catch(() => null);
+  if (!d || !d.exists) return false;
+  const v = d.data();
+  return v.sert === true || (v.y || 0) >= 3;
+}
 
 async function brevoGonder(m, p, konu) {
   if (!m || !m.key) throw new Error("brevo anahtarı yok");
@@ -105,6 +125,7 @@ async function brevoGonder(m, p, konu) {
 // toplu: true ise gönderimden sonra 1 sn beklenir (toplu gönderim yavaş aksın, Hostinger hesabı kısıtlamasın)
 async function postaGonder(m, p, logger) {
   const { konu, islem } = kuralKontrol(p);
+  if (!islem && await adresOlu(p.to)) { const e = new Error("gecersiz-adres"); e.gecersiz = true; throw e; }
   const t = smtp();
   let yol = "hostinger";
   if (t) {
@@ -131,6 +152,8 @@ async function postaGonder(m, p, logger) {
       const kod = e && (e.responseCode || 0);
       // 5xx alıcı hatası (adres yok vb.): Brevo'ya atmanın anlamı yok
       if (kod >= 550 && kod < 560 && /recipient|mailbox|user/i.test(String(e.response || ""))) throw e;
+      // Brevo yedeği SADECE işlem maillerinde (giriş kodu/bağlantısı). Toplu/bildirim maili Hostinger reddederse durur, Brevo'ya kaçmaz.
+      if (!islem) { if (logger) logger.error("smtp-hata-durdu", { tur: p.tur, kod, hata: String(e.message || e).slice(0, 160) }); throw e; }
       if (logger) logger.warn("smtp-hata-brevoya", { kod, hata: String(e.message || e).slice(0, 160) });
       yol = "brevo";
       await brevoGonder(m, p, konu);
@@ -141,4 +164,31 @@ async function postaGonder(m, p, logger) {
   return yol;
 }
 
-module.exports = { postaGonder, kuralKontrol, kotaKur, smtpVar, GONDEREN, GONDEREN_AD, CEVAP, TAVAN, OTO_TAVAN };
+// ---------------- Ortak şablon (bütün mailler) ----------------
+// Koyu Kulis tasarımı. Koyu renkler Gmail/Outlook'ta ters dönmesin diye color-scheme + bgcolor; buton Outlook'ta da düzgün
+// (tablo hücresi); gelen kutusu önizleme satırı (on); kapatma linki parmakla basılacak büyüklükte, ayrı satırda.
+const kac = t => String(t).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+function buton(link, yazi) {
+  return `<table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr><td align="center" bgcolor="#FF8A65" style="background:#FF8A65;border-radius:14px">
+<a href="${link}" style="display:inline-block;padding:15px 30px;font-family:Arial,Helvetica,sans-serif;font-size:16px;line-height:18px;font-weight:bold;color:#1A0E0A;text-decoration:none;border-radius:14px">${kac(yazi)}</a></td></tr></table>`;
+}
+function kalip(o) {
+  const on = kac(o.on || "");
+  return `<!DOCTYPE html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark"><meta name="supported-color-schemes" content="dark"><meta name="format-detection" content="telephone=no,date=no,address=no,email=no">
+<title>Kulis</title><style>:root{color-scheme:dark;supported-color-schemes:dark}a[x-apple-data-detectors]{color:inherit!important;text-decoration:none!important}</style></head>
+<body style="margin:0;padding:0;background:#0B1220" bgcolor="#0B1220">
+<div style="display:none;max-height:0;max-width:0;overflow:hidden;opacity:0;font-size:1px;line-height:1px;color:#0B1220">${on}${"&#847;&zwnj;&nbsp;".repeat(40)}</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#0B1220" style="background:#0B1220"><tr><td align="center" style="padding:32px 12px">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#141B2D" style="max-width:480px;background:#141B2D;border-radius:20px"><tr><td style="padding:32px 28px;color:#F4EEE6;font-family:Arial,Helvetica,sans-serif">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+<tr><td style="font-family:Georgia,'Times New Roman',serif;font-style:italic;font-size:30px;line-height:34px;color:#F4EEE6;padding-bottom:18px">Kulis<span style="color:#FF8A65">.</span></td></tr>
+${o.govde}
+<tr><td style="font-size:13px;line-height:1.55;color:#9AA0AC;padding-top:28px;border-top:1px solid #232C42">${kac(o.alt || "")}${o.kapat ? `<br><a href="${o.kapat}" style="display:inline-block;padding:12px 0;color:#C9C3BA;text-decoration:underline">${kac(o.kapatYazi || "Bu mailleri bir daha gönderme")}</a>` : ""}<br><span style="color:#6E7486">Kulis · kulistr.com</span></td></tr>
+</table></td></tr></table></td></tr></table></body></html>`;
+}
+const satir = (html, stil) => `<tr><td style="${stil || ""}">${html}</td></tr>`;
+const baslikSatir = t => satir(kac(t), "font-size:21px;font-weight:bold;line-height:1.35;color:#F4EEE6;padding-bottom:12px");
+const metinSatir = t => satir(kac(t).replace(/\n/g, "<br><br>"), "font-size:16px;line-height:1.6;color:#C9C3BA;padding-bottom:26px");
+
+module.exports = { kalip, buton, kac, satir, baslikSatir, metinSatir, kur, adresOzet, postaGonder, kuralKontrol, kotaKur, smtpVar, GONDEREN, GONDEREN_AD, CEVAP, TAVAN, OTO_TAVAN };

@@ -21,22 +21,25 @@ const TS=admin.firestore.FieldValue.serverTimestamp(), eski=ms=>admin.firestore.
   await db.doc("incelemeGiris/ayar").set({email:"inceleme@ornek.org"});
   await mk("htIncel00000000000000000000e","inceleme@ornek.org",false); // inceleme hesabı → gitmez
   // B: kod istemiş, hiç girmemiş
-  await db.doc("epostaKod/b1").set({email:"kodgirmedi@ornek.org",h:"x",exp:Date.now()-1000,ts:eski(2*3600e3)});        // → gider
+  await db.doc("epostaKod/b1").set({email:"kodgirmedi@gmail.com",h:"x",exp:Date.now()-1000,ts:eski(2*3600e3)});        // → gider
   await db.doc("epostaKod/b2").set({email:"yenikod@ornek.org",h:"x",exp:Date.now()+600e3,ts:TS});                    // kodu hâlâ geçerli → gitmez
   await db.doc("epostaKod/b3").set({email:"cokeski@ornek.org",h:"x",exp:Date.now()-20*864e5,ts:eski(20*864e5)});    // 14 günden eski → gitmez
+  await db.doc("epostaKod/b5").set({email:"bilinmez@ornek.org",h:"x",exp:Date.now()-1000,ts:eski(2*3600e3)});        // büyük sağlayıcı değil → gitmez (20 Aralık 2026)
   await db.doc("epostaKod/b4").set({email:"tamam@ornek.org",h:"x",exp:Date.now()-1000,ts:eski(2*3600e3)});          // hesabı var → B'den gitmez
   await F.kayitHatirlat.run({});
   const kim=giden.map(g=>g.to).sort();
   k("Profili yarım kalana (A) hatırlatma gitti",kim.includes("yarim@ornek.org"),JSON.stringify(kim));
-  k("Kod isteyip girmeyene (B) hatırlatma gitti",kim.includes("kodgirmedi@ornek.org"),JSON.stringify(kim));
+  k("Kod isteyip girmeyene (B) hatırlatma gitti",kim.includes("kodgirmedi@gmail.com"),JSON.stringify(kim));
+  k("B hatırlatması büyük sağlayıcı olmayan adrese gitmedi",!kim.includes("bilinmez@ornek.org"),JSON.stringify(kim));
+  k("15 günden eski kod kaydı silindi",!(await db.doc("epostaKod/b3").get()).exists);
   k("Üye olana, ekipten olana, banlıya ve inceleme hesabına gitmedi",!kim.some(e=>["tamam@ornek.org","ekip@ornek.org","banli@ornek.org","inceleme@ornek.org"].includes(e)),JSON.stringify(kim));
   k("Kodu hâlâ geçerli olana ve 14 günden eskiye gitmedi",!kim.includes("yenikod@ornek.org")&&!kim.includes("cokeski@ornek.org"),JSON.stringify(kim));
   k("Toplam tam 2 mail gitti",giden.length===2,JSON.stringify(kim));
-  const a=giden.find(g=>g.to==="yarim@ornek.org")||{},b=giden.find(g=>g.to==="kodgirmedi@ornek.org")||{};
+  const a=giden.find(g=>g.to==="yarim@ornek.org")||{},b=giden.find(g=>g.to==="kodgirmedi@gmail.com")||{};
   k("A maili doğru konu ve metinle",a.konu==="Kulis'te yerin hazır, 1 dakikan kaldı"&&/profilin yarım kaldı/.test(a.html)&&a.tag==="hatirlat-A",a.konu);
   k("B maili doğru konu ve metinle",b.konu==="Kulis giriş kodun ulaştı mı?"&&/Spam ya da Gereksiz/.test(b.html)&&b.tag==="hatirlat-B",b.konu);
   k("Mailde 'bir daha göndermeyeceğiz' notu var, boş abonelik linki yok",/tek seferlik bir hatırlatma/.test(a.html)&&!/href=""/.test(a.html));
-  k("Mailde kişinin e-postası ya da kod yazmıyor",!/yarim@ornek\.org/.test(a.html)&&!/kodgirmedi@ornek\.org/.test(b.html));
+  k("Mailde kişinin e-postası ya da kod yazmıyor",!/yarim@ornek\.org/.test(a.html)&&!/kodgirmedi@gmail\.com/.test(b.html));
   giden.length=0; await F.kayitHatirlat.run({});
   k("İkinci çalışmada aynı kişilere tekrar gitmedi",giden.length===0,JSON.stringify(giden.map(g=>g.to)));
   const s=(await db.doc(`mailSayac/${new Date(Date.now()+3*3600e3).toISOString().slice(0,10)}`).get()).data()||{};

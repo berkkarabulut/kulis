@@ -676,8 +676,9 @@ function gecmisHTML(){
 
 // ---- İletişim > Otomatik: Hatırlatma, Kulis Saati, Tekrar keşfet ----
 const OTO_KART=[
-  {k:"anlik",n:"Bildirim mailleri",ne:"Gelişme oldukça, anında",kime:"Yeni mesaj, mesaj isteği, eşleşme, beğeni, süper beğeni, yorum, anonim soru, cevapsız arama ve perde olduğunda o kişiye. O an sitedeyse gitmez, bildirimi orada görüyor. Mailde kimin yazdığı ve ne yazdığı görünmez.",sik:"Aynı türde kişi başı saatte en fazla 1 (art arda 10 mesaja 10 mail gitmez)."},
-  {k:"ks",n:"Kulis Saati",ne:"Her gün 20:30",kime:"Son 90 günde girmiş ama bugün henüz girmemiş bütün üyeler.",sik:"Kişi başı günde 1. Günde en fazla 150 mail."}];
+  {k:"anlik",n:"Bildirim mailleri",ne:"Gelişme oldukça, anında",kime:"Yeni mesaj, mesaj isteği, eşleşme, beğeni, süper beğeni, yorum, anonim soru, cevapsız arama ve perde olduğunda o kişiye. O an sitedeyse gitmez, bildirimi orada görüyor. Mailde kimin yazdığı ve ne yazdığı görünmez.",sik:"Kişi başı günde en fazla 1 (tür fark etmez). Mail konusu sade: \"Kulis'te yeni bildirimin var\"; ayrıntı mailin içinde."},
+  {k:"ks",n:"Kulis Saati",ne:"Pazartesi, çarşamba, cuma 20:30",kime:"Son 90 günde girmiş ama o gün henüz girmemiş üyeler. Üst üste 8 davete gelmeyene 2 hafta gitmez.",sik:"Haftada en fazla 3. Bir akşamda en fazla 150 mail."},
+  {k:"seri",n:"Hoş geldin, geri çağırma, Android",ne:"Kendiliğinden, kişiye göre",kime:"Hoş geldin: profilini açana 1 saat sonra, 3. gün hâlâ itirafı yoksa bir tane daha (kadınlara gizliliği öne çıkaran metin). Geri çağırma: 14 gündür girmeyene 1, 30 gün sonra son 1. Android: telefonundan tarayıcıyla girip uygulamayı kurmayana tek seferlik.",sik:"Her mail kişi başı bir kez. Turda en fazla 40."}];
 function otoHTML(){
   if(!R.mailP&&!R.mailPY){R.mailPY=true;KDB.mailPanel().then(d=>{R.mailP=d;R.mailPY=false;if($("#adm.open")&&ADM.tab==="oto")openAdminRemote()}).catch(e=>{R.mailPY=false;R.mailP={hata:String(e.message||e.code)};if($("#adm.open")&&ADM.tab==="oto")openAdminRemote()})}
   setTimeout(otoBagla,0);
@@ -685,14 +686,14 @@ function otoHTML(){
   if(!p)return `<p class="hint">Yükleniyor…</p>`;
   if(p.hata)return `<p class="hint">Mail durumu okunamadı: ${esc(p.hata)}</p><button class="dice" id="otoYenile">Tekrar dene</button>`;
   const s=p.sayac||{top:0,oto:0};
-  return `<div class="oto-ust"><span><b>${p.ayarli?"Mail hazır"+(p.yol?" ("+p.yol+")":""):"Mail ayarı yok"}</b><small>${p.ayarli?`Bugün ${s.top}/${p.tavan} mail gitti, ${s.oto}/${p.otoTavan} tanesi otomatik.`:"Önce Sistem → E-posta'dan anahtarı kaydet."}</small></span><button class="dice" id="otoYenile">Yenile</button></div>
-    <p class="hint" style="margin:0 0 12px">Banlıya ve mailleri kapatana gitmez. Her mailin altında tek tıkla çıkma linki var. Mailler "Kulis" &lt;Bildirim@kulistr.com&gt; adresinden Hostinger ile gider (sorun olursa Brevo yedek). Günde en fazla 900 mail; otomatik mailler en fazla 400 harcar, giriş kodları için her gün yer kalır.</p>
+  return `<div class="oto-ust"><span><b>${p.ayarli?"Mail hazır"+(p.yol?" ("+p.yol+")":""):"Mail ayarı yok"}</b><small>${p.ayarli?`Son 24 saatte ${(p.son24||s).top}/${p.tavan} mail gitti, ${(p.son24||s).oto}/${p.otoTavan} tanesi otomatik. Bugün: ${s.top}.`:"Önce Sistem → E-posta'dan anahtarı kaydet."}</small></span><button class="dice" id="otoYenile">Yenile</button></div>
+    <p class="hint" style="margin:0 0 12px">Banlıya ve mailleri kapatana gitmez. Her mailin altında tek tıkla çıkma linki var. Mailler "Kulis" &lt;Bildirim@kulistr.com&gt; adresinden Hostinger ile gider (sorun olursa Brevo yedek). Son 24 saatte en fazla 900 mail; otomatik mailler en fazla 400 harcar, giriş kodları için her zaman yer kalır. Geri dönen (adresi olmayan) maillerin adresine bir daha bildirim gitmez.</p>
     ${OTO_KART.map(c=>{const acik=p.oto&&p.oto[c.k],r=p.rapor&&p.rapor[c.k],o=p.ornek&&p.ornek[c.k];
       return `<div class="oto-k ${acik?"acik":""}"><div class="oto-b"><span><b>${c.n}</b><small>${c.ne}</small></span>
         <button class="set-row oto-sw" data-oto="${c.k}" role="switch" aria-checked="${!!acik}" aria-label="${c.n} ${acik?"açık":"kapalı"}" ${p.ayarli?"":"disabled"}><i class="tgl"><i></i></i></button></div>
         <p><b>Kime:</b> ${c.kime}</p><p><b>Sıklık:</b> ${c.sik}</p>
         ${o?`<div class="oto-oz"><small>Örnek mail</small><strong>${esc(o.konu)}</strong><span>${esc(o.metin)}</span></div>`:""}
-        <div class="oto-alt"><small>${c.k==="anlik"?"Her bildirimle tek tek gider":r?`Son çalışma ${relTime(r.ts)}: ${r.gitti} kişiye gitti${r.aday>r.gitti?` (${r.aday} uygun kişi)`:""}${r.not==="kota"?", günlük sınır doldu":r.not==="tavan"?", 150 sınırına gelindi":""}`:"Henüz çalışmadı"}</small><button class="dice" data-otoor="${c.k}" ${p.ayarli?"":"disabled"}>Bana örnek gönder</button></div></div>`}).join("")}`;
+        <div class="oto-alt"><small>${c.k==="anlik"?"Her bildirimle tek tek gider":c.k==="seri"?"Yarım saatte bir (hoş geldin) ve her akşam 19:10'da (geri çağırma, Android) kendiliğinden çalışır":r?`Son çalışma ${relTime(r.ts)}: ${r.gitti} kişiye gitti${r.aday>r.gitti?` (${r.aday} uygun kişi)`:""}${r.not==="kota"?", günlük sınır doldu":r.not==="tavan"?", 150 sınırına gelindi":""}`:"Henüz çalışmadı"}</small>${c.k==="seri"?"":`<button class="dice" data-otoor="${c.k}" ${p.ayarli?"":"disabled"}>Bana örnek gönder</button>`}</div></div>`}).join("")}`;
 }
 function otoBagla(){
   const y=$("#otoYenile");if(y&&!y.dataset.b){y.dataset.b=1;y.onclick=()=>{R.mailP=null;openAdminRemote()}}

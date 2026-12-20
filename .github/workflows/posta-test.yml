@@ -4,7 +4,7 @@ name: Mail kuralları testi
 on:
   workflow_dispatch: {}
   push:
-    paths: ["functions/posta.js", "functions/index.js", "functions/package.json", "tests/sunucu/posta.cjs", ".github/workflows/posta-test.yml"]
+    paths: ["functions/posta.js", "functions/geri-donen.js", "functions/index.js", "functions/package.json", "tests/sunucu/posta.cjs", ".github/workflows/posta-test.yml"]
 permissions: { contents: read }
 jobs:
   test:

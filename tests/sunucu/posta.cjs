@@ -68,6 +68,45 @@ sunucu.listen(2525, "127.0.0.1", async () => {
       await P.postaGonder(m, { to: "d@gmail.com", konu: "Kulis giriş kodun ulaştı mı?", tur: "hatirlat-B", kapat: "mailto:info@kulistr.com?subject=unsubscribe", html: "<p>z</p>", text: "z" }, log);
       const g = gelen.pop(); assert.ok(!g.m.headerLines.some(l => l.key === "list-unsubscribe-post")); assert.ok(g.m.headerLines.some(l => l.key === "list-unsubscribe"));
     });
+    await dene("Hostinger hata verirse BİLDİRİM maili Brevo'ya kaçmaz, durur", async () => {
+      reddet = true; const once = brevo.length;
+      await assert.rejects(P.postaGonder(m, { to: "f@gmail.com", konu: "Kulis'te yeni bildirimin var", tur: "mesaj", kapat, html: html("x"), text: "x" }, log));
+      reddet = false; assert.equal(brevo.length, once);
+    });
+    await dene("ölü adrese (geri dönmüş) bildirim gitmez ama giriş kodu gider", async () => {
+      const bellek = {};
+      P.kur({ doc: y => ({ get: async () => ({ exists: !!bellek[y], data: () => bellek[y] }) }) });
+      bellek["mailGecersiz/" + P.adresOzet("olu@gmail.com")] = { sert: true };
+      await assert.rejects(P.postaGonder(m, { to: "olu@gmail.com", konu: "Kulis'te yeni bildirimin var", tur: "mesaj", kapat, html: html("x"), text: "x" }, log), /gecersiz/);
+      await P.postaGonder(m, { to: "olu@gmail.com", konu: "Kulis giriş kodun: 111222", tur: "giris-kod", html: "<p>k</p>", text: "k" }, log);
+      assert.equal(gelen.pop().m.subject, "Kulis giriş kodun: 111222");
+      bellek["mailGecersiz/" + P.adresOzet("yumusak@gmail.com")] = { y: 2 };
+      await P.postaGonder(m, { to: "yumusak@gmail.com", konu: "Kulis'te yeni bildirimin var", tur: "mesaj", kapat, html: html("x"), text: "x" }, log);
+      gelen.pop(); P.kur(null);
+    });
+    await dene("son 24 saat sayacı: 900'de durur, gece yarısı sıfırlanmaz", async () => {
+      const bellek = {}, sa = Math.floor(Date.now() / 36e5);
+      const db = { doc: y => ({ y }), runTransaction: async fn => fn({ get: async r => ({ exists: !!bellek[r.y], data: () => bellek[r.y] }), set: (r, v, o) => { bellek[r.y] = o && o.merge ? { ...(bellek[r.y] || {}), ...v } : v; } }) };
+      bellek["mailSayac/kayan"] = { s: { [sa - 23]: { t: 899, o: 10 }, [sa - 30]: { t: 500, o: 0 } } };
+      const kota = P.kotaKur(db);
+      assert.equal(await kota("islem"), true);
+      assert.equal(await kota("islem"), false);
+      assert.ok(!bellek["mailSayac/kayan"].s[sa - 30], "24 saatten eski saat silinir");
+      bellek["mailSayac/kayan"] = { s: { [sa - 2]: { t: 100, o: 400 } } };
+      assert.equal(await kota("oto"), false); assert.equal(await kota("islem"), true);
+    });
+    await dene("ortak şablon: önizleme satırı, koyu mod, resim yok, kurallara uyuyor", async () => {
+      const h = P.kalip({ on: "Ayrıntısı Kulis'te", govde: P.baslikSatir("Başlık") + P.metinSatir("a\nb") + P.satir(P.buton("https://kulistr.com/?src=mail", "Kulis'i aç")), alt: "alt", kapat });
+      assert.match(h, /color-scheme/); assert.match(h, /bgcolor="#0B1220"/); assert.match(h, /Ayrıntısı Kulis/); assert.ok(!/undefined/.test(h)); assert.ok(!/<img/i.test(h));
+      assert.ok(!/düğme/i.test(h));
+      P.kuralKontrol({ to: "a@gmail.com", konu: "Kulis'e hoş geldin", tur: "hg1", kapat, html: h, text: "x" });
+    });
+    await dene("teslim raporu okunur (kesin / geçici)", async () => {
+      const G = require(path.join(__dirname, "../../functions/geri-donen.js"));
+      const r = G.raporOku("Content-Type: multipart/report\r\n\r\nReporting-MTA: dns; mx\r\n\r\nFinal-Recipient: rfc822; Yok@Gmail.com\r\nAction: failed\r\nStatus: 5.1.1\r\n\r\nFinal-Recipient: rfc822; dolu@hotmail.com\r\nAction: failed\r\nStatus: 5.2.2\r\n");
+      assert.deepEqual(r, [{ adres: "yok@gmail.com", durum: "5.1.1" }, { adres: "dolu@hotmail.com", durum: "5.2.2" }]);
+      assert.equal(G.kesinMi("5.1.1"), true); assert.equal(G.kesinMi("5.2.2"), false); assert.equal(G.kesinMi("4.4.1"), false);
+    });
     await dene("Hostinger geçici hata verirse Brevo'ya düşer", async () => {
       reddet = true;
       assert.equal(await P.postaGonder(m, { to: "e@gmail.com", konu: "Kulis giriş kodun: 654321", tur: "giris-kod", html: "<p>k</p>", text: "k" }, log), "brevo");
