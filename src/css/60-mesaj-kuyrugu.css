@@ -5,3 +5,7 @@
 .m-hata-sat button{background:none;border:0;padding:6px 2px;margin:-6px 0;font:inherit;font-weight:700;color:inherit;text-decoration:underline;text-underline-offset:2px;cursor:pointer;min-height:32px}
 .m .m-st .m-bk~.tik{display:none}
 .m.m-hatali .m-st .tik{display:none}
+.msj-yuk{display:flex;align-items:center;justify-content:center;gap:8px;margin:10px auto 6px;font-size:12.5px;opacity:.75}
+.msj-yuk-d{width:12px;height:12px;border-radius:50%;border:2px solid currentColor;border-right-color:transparent;animation:msjYuk .8s linear infinite}
+@keyframes msjYuk{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.msj-yuk-d{animation:none;border-right-color:currentColor;opacity:.5}}

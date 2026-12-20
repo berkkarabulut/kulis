@@ -212,6 +212,40 @@ for (const [cad, cihaz, tema] of CIHAZLAR) {
     const sunucuSayi = (await sunucuMesajlar()).length, ekranSayi = await pa.evaluate(() => document.querySelectorAll("#msgs .m").length);
     kaydet(on + "Ekrandaki mesaj sayısı sunucudakiyle aynı", ekranSayi === sunucuSayi, `${ekranSayi}/${sunucuSayi}`);
     await foto(pa, cad + "-3-son");
+    // ---- 8) kısa sohbette yukarı-aşağı kaydırmak eski mesaj yüklemeyi tetiklemez (dinleyici baştan başlamaz) ----
+    await pa.evaluate(() => { window.__dy = 0; const o = KDB.mesajDahaYukle; KDB.mesajDahaYukle = function () { window.__dy++; return o.apply(this, arguments) } });
+    for (let i = 0; i < 8; i++) { await pa.evaluate(i => { const m = document.querySelector("#msgs"); m.scrollTop = i % 2 ? m.scrollHeight : 0; m.dispatchEvent(new Event("scroll")) }, i); await pa.waitForTimeout(250) }
+    kaydet(on + "Kısa sohbette kaydırınca eski mesaj yükleme hiç tetiklenmiyor", (await pa.evaluate(() => window.__dy)) === 0, String(await pa.evaluate(() => window.__dy)));
+    // ---- 9) eski cihaz kopyası + sunucuda yeni mesajlar + açılışta mesaj bağlantısı yavaş (iPhone, 21 Aralık) ----
+    await pa.evaluate(() => { closeChat(); state.tab = "mesajlar"; render() }); await pa.waitForTimeout(600);
+    const yeniler = [1, 2, 3].map(i => `${cad} dün ${i}`);
+    for (const [i, t] of yeniler.entries()) await yaz(`chats/${CID}/messages/dun${i}`, { uid: B.uid, t, ts: new Date(Date.now() + i) });
+    await yaz("chats/" + CID, { members: [A.uid, B.uid].sort(), reqBy: A.uid, status: "open", match: false, from: null, last: yeniler[2], lastBy: B.uid, lastAt: new Date(Date.now() + 5), n: 200 });
+    const ok9 = await bekle(pa, ([u, t]) => { const c = state.chats.find(x => x.u === u); return !!c && c.last === t }, 10000, [B.uid, yeniler[2]]);
+    kaydet(on + "Eski kopya: sohbet listesi yeni son mesajı biliyor", ok9);
+    // mesaj dinleme kanalı takılı (yazma kanalı açık): sohbet cihazdaki eski kopyayla açılır
+    const DINLE = /Listen\/channel/;
+    await pa.route(DINLE, rt => rt.abort());
+    await pa.evaluate(() => KDB.baglantiTazele()); await pa.waitForTimeout(500);
+    await sohbetAc(pa, B.uid).catch(() => {});
+    await pa.waitForTimeout(1200);
+    const e9 = await pa.evaluate(l => { const m = document.querySelector("#msgs"); const son = m && [...m.children].filter(x => x.offsetParent !== null).pop();
+      return { gosterge: !!document.querySelector("#msgs .msj-yuk"), sonGosterge: !!son && son.classList.contains("msj-yuk"), yeniVar: l.some(t => m && m.textContent.includes(t)) } }, yeniler);
+    kaydet(on + "Eski kopya: yeni mesajlar henüz yokken en altta 'Yeni mesajlar yükleniyor…' var", e9.gosterge && e9.sonGosterge, JSON.stringify(e9));
+    await foto(pa, cad + "-4-eski-kopya");
+    // bu sırada mesaj gönder: yazma kanalı açık, sunucu onaylar → saat simgesi kalkar (dinleyici takılı olsa da)
+    await yazGonder(pa, `${cad} soru?`);
+    let onay = false; for (let i = 0; i < 30 && !onay; i++) { const l = await sunucuMesajlar(); onay = l.includes(`${cad} soru?`); if (!onay) await pa.waitForTimeout(400) }
+    kaydet(on + "Eski kopya: bağlantı takılıyken gönderilen mesaj sunucuya ulaştı", onay);
+    const saatKalkti = await bekle(pa, t => { const m = [...document.querySelectorAll("#msgs .m.me")].find(x => x.textContent.includes(t)); return !!m && !m.querySelector(".m-bk") }, 8000, `${cad} soru?`);
+    kaydet(on + "Eski kopya: sunucu onaylayınca mesajdaki saat simgesi kalkıyor (listeyle aynı durum)", saatKalkti);
+    await pa.unroute(DINLE);
+    await pa.evaluate(() => KDB.baglantiTazele());
+    const geldi = await bekle(pa, l => l.every(t => [...document.querySelectorAll("#msgs .m")].some(m => m.textContent.includes(t))) && !document.querySelector("#msgs .msj-yuk"), 20000, yeniler);
+    kaydet(on + "Eski kopya: bağlantı gelince yeni mesajlar geliyor, gösterge kalkıyor", geldi);
+    const sira9 = await pa.evaluate(t => { const l = [...document.querySelectorAll("#msgs .m")].map(m => m.textContent); return l.findIndex(x => x.includes(t[2])) < l.findIndex(x => x.includes(t[3])) }, [...yeniler, `${cad} soru?`]);
+    kaydet(on + "Eski kopya: sıra doğru (dünkü mesajlar, sonra benim sorum)", sira9);
+    await foto(pa, cad + "-5-eski-kopya-sonra");
     kaydet(on + "Gönderenin sayfasında hata yok", !pa._hata.length, pa._hata.join(" | "));
     kaydet(on + "Alıcının sayfasında hata yok", !pb._hata.length, pb._hata.join(" | "));
   } catch (e) { kaydet(on + "Senaryo yarıda kesildi", false, String(e.message || e).replace(/\s+/g, " ").slice(0, 500)); await foto(pa, cad + "-HATA").catch(() => {}); }

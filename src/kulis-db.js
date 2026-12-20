@@ -150,7 +150,9 @@ const stamp = (b, ...keys) => b.set(rlRef(), Object.fromEntries(keys.map(k => [k
 // Artık: sohbet mesajları sırayla gider (bir önceki sunucuya ulaşmadan ve 1,1 sn geçmeden sonraki yazılmaz), hız sınırına
 // takılan mesaj 2 kez daha denenir, sunucuya ulaşmayan mesajda saat simgesi, hiç gidemeyende "Gönderilemedi · Tekrar dene" görünür.
 // Sırada bekleyen yazı mesajları cihazda da saklanır: sayfa kapanırsa kaybolmaz, sonra "Gönderilemedi" olarak döner.
-const MK = { zincir: Promise.resolve(), sonOk: 0, bek: [], dinle: null };
+const MK = { zincir: Promise.resolve(), sonOk: 0, bek: [], dinle: null, onay: new Set() };
+// (21 Aralık 2026) Sunucu yazmayı onayladığı halde mesaj dinleyicisi sunucuyla daha eşitlenmediyse (iPhone, yeniden bağlanma)
+// Firestore mesajı "bekliyor" sayıyor; sohbet listesinde tik varken içeride saat kalıyordu. Onaylanan kimlikler burada tutulur.
 const MK_LS = "kulis_bekleyen";
 const uyku = n => new Promise(r => setTimeout(r, n));
 function mkKaydet() {
@@ -171,9 +173,11 @@ function mkGonder(is, kayit) {
         if (kayit) { kayit.yazildi = true; kayit.hata = false; mkKaydet(); }
         // bağlantı sessizce kopmuşsa (iPhone arka plan) onay gelmez: 8 sn'de bağlantıyı bir kez tazele
         zam = setTimeout(() => { try { if (navigator.onLine !== false) KDB.baglantiTazele(); } catch (e) {} }, 8000);
-        await p; clearTimeout(zam);
+        const id = await p; clearTimeout(zam);
         MK.sonOk = Date.now();
+        if (typeof id === "string") { MK.onay.add(id); if (MK.onay.size > 300) MK.onay.delete(MK.onay.values().next().value); }
         if (kayit) { MK.bek = MK.bek.filter(x => x !== kayit); mkKaydet(); }
+        if (typeof id === "string" && kayit) mkTazele(kayit.cid); else if (typeof id === "string" && MK.dinle) try { MK.dinle.yeniden(); } catch (e) {}
         return;
       } catch (e) {
         clearTimeout(zam);
@@ -195,12 +199,13 @@ function mkEkle(cid, list) {
   return ek.length ? list.concat(ek) : list;
 }
 async function mesajYaz(cid, t, re, g) {
-  const b = writeBatch(db);
-  b.set(doc(collection(db, "chats", cid, "messages")), { uid: KDB.uid, t, ts: serverTimestamp(), ...(re ? { re } : {}), ...(g ? { g } : {}) });
+  const b = writeBatch(db), ref = doc(collection(db, "chats", cid, "messages"));
+  b.set(ref, { uid: KDB.uid, t, ts: serverTimestamp(), ...(re ? { re } : {}), ...(g ? { g } : {}) });
   // sohbet sayacı: sunucu, ücretsiz üyelikte sohbet başına mesaj sınırını buna göre uygular
   b.update(doc(db, "chats", cid), { last: g ? "🎞️ GIF" : t.slice(0, 120), lastBy: KDB.uid, lastAt: serverTimestamp(), n: increment(1) });
   stamp(b, "msgAt");
   await b.commit();
+  return ref.id;
 }
 
 const KDB = {
@@ -821,10 +826,12 @@ const KDB = {
     if (m.img) d.img = m.img;
     if (m.img && m.tek) { d.tek = true; d.t = ""; }
     if (m.aud) { d.aud = m.aud; d.dur = Math.max(1, Math.min(120, Math.round(m.dur || 1))); }
-    b.set(doc(collection(db, "chats", cid, "messages")), d);
+    const ref = doc(collection(db, "chats", cid, "messages"));
+    b.set(ref, d);
     b.update(doc(db, "chats", cid), { last: m.img ? (m.tek ? "① Fotoğraf" : "📷 Fotoğraf") : "🎤 Sesli mesaj", lastBy: KDB.uid, lastAt: serverTimestamp(), n: increment(1) });
     stamp(b, "msgAt");
     await b.commit();
+    return ref.id;
   },
   sendMsg(cid, t, re, g) {
     const kayit = { k: "y" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7), cid, t, re: re || null, g: g || null, at: Date.now(), sahip: KDB.uid };
@@ -889,31 +896,44 @@ const KDB = {
   async seriHakKullandi() { const d = await getDoc(doc(db, "users", KDB.uid, "meta", "seriKurtar")).catch(() => null); return d && d.exists() ? (d.data().ay || "") : ""; },
   // (20 Aralık 2026) WhatsApp gibi: sohbet son 50 mesajla açılır, yukarı kaydırınca 50'şer eski mesaj gelir (mesajDahaYukle).
   // Eskiden son 500 mesajın hepsi geliyor ve her değişiklikte hepsi elden geçiyordu: telefonda sohbet geç açılıyor, yazarken takılıyordu.
-  listenMsgs(cid, cb, n) {
+  // sonAt: sohbet listesindeki son mesaj zamanı. Cihazdaki kopyanın en yeni mesajı bundan eskiyse kopya eksiktir (eksik: true):
+  // ekran onu "son mesaj" gibi göstermez, altta "yükleniyor" çıkar, bağlantı beklemeden tazelenir (21 Aralık 2026).
+  listenMsgs(cid, cb, n, sonAt, _devam) {
     n = n || 50;
-    stop("msgs");
-    let son = [], bekci = null, tazelendi = false, hepsi;
-    MK.limit = { cid, cb, n };
-    const yay = () => cb(mkEkle(cid, son), { hepsi, n });
+    let son = [], bekci = null, tazelendi = false, hepsi, cache = true, sunucuGeldi = false, yerelId = new Set();
+    const eski = _devam ? unsubs.msgs : null;
+    if (!_devam) stop("msgs");
+    MK.limit = { cid, cb, n, sonAt };
+    // kendi gönderdiğimiz (sunucuyla daha eşitlenmemiş) mesajlar sayılmaz: onlar yeni ama aradaki mesajlar hâlâ eksik olabilir
+    const eksikMi = () => { if (!cache || !sonAt) return false; const k = son.filter(x => !yerelId.has(x.id)); const l = k.length ? k[k.length - 1].ts || 0 : 0; return l + 1500 < sonAt; };
+    const yay = () => { if (_devam && !sunucuGeldi) return; cb(mkEkle(cid, son), { hepsi, n, eksik: eksikMi(), cache }); };
     MK.dinle = { cid, yeniden: yay };
     const un = onSnapshot(query(collection(db, "chats", cid, "messages"), orderBy("ts", "asc"), limitToLast(n)), { includeMetadataChanges: true },
       // gönderilen mesajın saati sunucu onaylayana kadar boş: yerel tahmini saat kullanılır ve sıraya göre dizilir
       // (yoksa yeni mesaj bir anlığına listenin başına düşüp görünmüyordu). bekl: sunucuya daha ulaşmadı (saat simgesi)
       s => {
-        son = s.docs.map(d => { const v = d.data({ serverTimestamps: "estimate" }); return { id: d.id, ...v, ts: ms(v.ts), ...(d.metadata.hasPendingWrites ? { bekl: true } : {}) }; }).sort((a, b) => (a.ts || 0) - (b.ts || 0));
+        son = s.docs.map(d => { const v = d.data({ serverTimestamps: "estimate" }); return { id: d.id, ...v, ts: ms(v.ts), ...(d.metadata.hasPendingWrites && !MK.onay.has(d.id) ? { bekl: true } : {}) }; }).sort((a, b) => (a.ts || 0) - (b.ts || 0));
+        cache = s.metadata.fromCache;
+        yerelId = new Set(s.docs.filter(d => d.metadata.hasPendingWrites).map(d => d.id));
         // sohbet açılınca liste önce cihazdaki kopyadan gelir (son mesajlar eksik olabilir); sunucudan 3 sn'de cevap gelmezse
         // bağlantı sessizce kopmuş demektir: bir kez tazelenir
         clearTimeout(bekci);
-        if (s.metadata.fromCache && !tazelendi) bekci = setTimeout(() => { if (navigator.onLine !== false) { tazelendi = true; try { KDB.baglantiTazele(); } catch (e) {} } }, 3000);
+        // cihazdaki kopya eksikse (sohbet listesinde daha yeni mesaj var) beklemeden, değilse 3 sn sonra
+        if (s.metadata.fromCache && !tazelendi) bekci = setTimeout(() => { if (navigator.onLine !== false) { tazelendi = true; try { KDB.baglantiTazele(); } catch (e) {} } }, eksikMi() ? 600 : 3000);
         // daha eski mesaj var mı: sadece sunucudan gelen listeye güvenilir (cihazdaki kopya eksik olabilir)
-        if (!s.metadata.fromCache) hepsi = s.size < n;
+        if (!s.metadata.fromCache) {
+          hepsi = s.size < n;
+          // daha fazla yüklerken eski dinleyici, yenisi sunucudan cevap alana kadar ekranı tutar (arada eksik kopya görünmez)
+          if (_devam && !sunucuGeldi) { sunucuGeldi = true; try { eski && eski(); } catch (e) {} }
+          sunucuGeldi = true;
+        }
         yay();
       }, e => console.warn("msgs", e));
-    unsubs.msgs = () => { clearTimeout(bekci); if (MK.dinle && MK.dinle.yeniden === yay) MK.dinle = null; un(); };
+    unsubs.msgs = () => { clearTimeout(bekci); if (MK.dinle && MK.dinle.yeniden === yay) MK.dinle = null; un(); if (_devam && !sunucuGeldi) try { eski && eski(); } catch (e) {} };
   },
   stopMsgs() { stop("msgs"); MK.limit = null; },
-  // yukarı kaydırınca: 50 eski mesaj daha (aynı dinleyici, daha uzun liste; cihazdakiler hemen, gerisi sunucudan)
-  mesajDahaYukle() { const L = MK.limit; if (!L) return false; KDB.listenMsgs(L.cid, L.cb, L.n + 50); return true; },
+  // yukarı kaydırınca: 50 eski mesaj daha. Eski dinleyici, yenisi sunucudan cevap alana kadar açık kalır (arada cihaz kopyasına düşmez)
+  mesajDahaYukle() { const L = MK.limit; if (!L || L.yukleniyor) return false; L.yukleniyor = true; KDB.listenMsgs(L.cid, L.cb, L.n + 50, L.sonAt, true); return true; },
   // Uygulamaya geri dönüş (17 Aralık 2026): iPhone arka planda bağlantıyı sessizce kesiyor, SDK bunu ancak bir süre sonra fark edip
   // yeniden bağlanıyordu; sohbet geç geliyordu. Dönüşte bağlantı beklenmeden kapatılıp açılır, bütün dinleyiciler hemen tazelenir.
   // Gönderilmeyi bekleyen mesajlar kaybolmaz (yerel kuyrukta durur, bağlantı açılınca gider).
