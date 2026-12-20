@@ -906,13 +906,14 @@ const KDB = {
     MK.limit = { cid, cb, n, sonAt };
     // kendi gönderdiğimiz (sunucuyla daha eşitlenmemiş) mesajlar sayılmaz: onlar yeni ama aradaki mesajlar hâlâ eksik olabilir
     const eksikMi = () => { if (!cache || !sonAt) return false; const k = son.filter(x => !yerelId.has(x.id)); const l = k.length ? k[k.length - 1].ts || 0 : 0; return l + 1500 < sonAt; };
-    const yay = () => { if (_devam && !sunucuGeldi) return; cb(mkEkle(cid, son), { hepsi, n, eksik: eksikMi(), cache }); };
+    // bekl (saat simgesi) her yayında yeniden hesaplanır: sunucu onayı dinleyiciden önce gelirse saat hemen kalkar
+    const yay = () => { if (_devam && !sunucuGeldi) return; cb(mkEkle(cid, son.map(x => { const { _pw, ...y } = x; return _pw && !MK.onay.has(x.id) ? { ...y, bekl: true } : y; })), { hepsi, n, eksik: eksikMi(), cache }); };
     MK.dinle = { cid, yeniden: yay };
     const un = onSnapshot(query(collection(db, "chats", cid, "messages"), orderBy("ts", "asc"), limitToLast(n)), { includeMetadataChanges: true },
       // gönderilen mesajın saati sunucu onaylayana kadar boş: yerel tahmini saat kullanılır ve sıraya göre dizilir
       // (yoksa yeni mesaj bir anlığına listenin başına düşüp görünmüyordu). bekl: sunucuya daha ulaşmadı (saat simgesi)
       s => {
-        son = s.docs.map(d => { const v = d.data({ serverTimestamps: "estimate" }); return { id: d.id, ...v, ts: ms(v.ts), ...(d.metadata.hasPendingWrites && !MK.onay.has(d.id) ? { bekl: true } : {}) }; }).sort((a, b) => (a.ts || 0) - (b.ts || 0));
+        son = s.docs.map(d => { const v = d.data({ serverTimestamps: "estimate" }); return { id: d.id, ...v, ts: ms(v.ts), _pw: d.metadata.hasPendingWrites }; }).sort((a, b) => (a.ts || 0) - (b.ts || 0));
         cache = s.metadata.fromCache;
         yerelId = new Set(s.docs.filter(d => d.metadata.hasPendingWrites).map(d => d.id));
         // sohbet açılınca liste önce cihazdaki kopyadan gelir (son mesajlar eksik olabilir); sunucudan 3 sn'de cevap gelmezse

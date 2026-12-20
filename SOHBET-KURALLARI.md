@@ -45,12 +45,33 @@ Bir kural bozuluyorsa değişiklik canlıya çıkmaz. Yeni bir şey eklerken "Wh
 17. Yazıp göndermediğin mesaj o cihazda taslak olarak kalır, listede "Taslak: …" görünür.
 18. Gönderilen mesaj taslakta kalmaz.
 
+## Test kuralları (hatalardan alınan dersler)
+
+Kulis'in 200'den fazla üyesi var ve tek kaynağımız sohbet ekranı. Bir hata kaçtığında sebebi buraya kural olarak yazılır,
+aynı türden hata ikinci kez kaçmaz. Her sohbet işinde bu durumların hepsi denenir:
+
+1. **Boş telefonla test yetmez (21 Aralık 2026 dersi).** Sohbet hızı güncellemesi testlerden geçti ama gerçek iPhone'da sohbet,
+   telefondaki günler önceki kopyayla açıldı, dünkü mesajlar yoktu. Testler hep boş önbellekle başlıyordu. Artık her sohbet
+   değişikliğinde şunlar denenir: telefonda **eski kopya** var + sunucuda **yeni mesajlar** var + açılışta **bağlantı yavaş/takılı**.
+2. **Yazma ve dinleme ayrı ayrı bozulabilir.** Mesaj gitti (sunucu onayladı) ama sohbet ekranı sunucuyla daha eşitlenmedi:
+   liste tikli, içerisi saatli göründü. Test: dinleme kanalı takılıyken gönderilen mesajın durumu listeyle aynı olmalı.
+3. **Bağlantı her türlü denenir:** hiç yok, yavaş, yarıda kopan, güncellemeden/arka plandan dönünce yeniden kurulan.
+4. **Kaydırma tekrar tekrar denenir.** Tek seferlik yükleme çalışıyor diye ikincisi çalışmaz (20-21 Aralık: ikinci "eski mesaj
+   yükle" hiç tetiklenmiyordu). Her yükleme en baştaki mesaja kadar zincir halinde test edilir; kısa sohbette hiç tetiklenmez.
+5. **Sohbet boyları:** boş, kısa (ekranı doldurmayan), 50 civarı, 600+ mesaj.
+6. **Cihazlar:** iPhone ana ekran uygulaması, iPhone Safari, Android uygulaması, dar Android, bilgisayar.
+7. **"Sorun yok" denmez.** Rapor "şu durumlar denendi, şunlar denenemedi" diye yazılır. Emülatörün taklit edemediği şeyler
+   (gerçek iPhone ana ekran uygulaması, gerçek mobil ağ) açıkça söylenir ve canlıdan sonra Berk'e iPhone'dan kısa bir kontrol
+   listesi verilir. Berk "tamam" demeden iş kapandı sayılmaz.
+8. **Yeni bir hata kaçarsa** önce o hatayı yakalayan test yazılır, testin eski kodda gerçekten **kırmızı** yandığı görülür,
+   sonra düzeltilir ve bu listeye ders olarak eklenir.
+
 ## Test
 
 Sohbete dokunan her değişiklik en az şu testlerden geçer (hepsi gerçek güvenlik kurallarıyla, Firebase emülatöründe ya da demo kipinde, iPhone, dar Android ve bilgisayar ekranında):
 
 - `tests/site/sohbet-hiz.mjs`: hız şartları (yukarıdaki 1b).
-- `tests/site/mesaj-kuyrugu.mjs`: art arda mesaj, bağlantı kopukken mesaj, gidemeyen mesaj (Tekrar dene / Sil), sayfa kapanınca kaybolmama, klavye geri yazma, taslak, kapalıyken gelen mesajların eksiksiz görünmesi.
+- `tests/site/mesaj-kuyrugu.mjs`: eski cihaz kopyası + yavaş/takılı bağlantı + yeni mesajlar sunucuda, kısa sohbette kaydırma, art arda mesaj, bağlantı kopukken mesaj, gidemeyen mesaj (Tekrar dene / Sil), sayfa kapanınca kaybolmama, klavye geri yazma, taslak, kapalıyken gelen mesajların eksiksiz görünmesi.
 - `tests/site/whatsapp.mjs`: liste (saat, okunmamış sayısı, tik, yazıyor, taslak), sohbet (tikler, okunmamış ayracı, aşağı in, alıntı, bağlantı, emoji).
 - `tests/site/sohbet-kayma.mjs`: fotoğraf/GIF gelince ekranın kare kare kaymaması.
 - `tests/site/sohbet-ekleri.mjs`, `sohbet-oyun.mjs`, `mesaj-istekleri.mjs`: ekler, oyunlar, istekler.
