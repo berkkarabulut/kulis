@@ -144,6 +144,65 @@ function stopAll() { Object.keys(unsubs).forEach(stop); }
 const rlRef = () => doc(db, "users", auth.currentUser.uid, "meta", "rl");
 const stamp = (b, ...keys) => b.set(rlRef(), Object.fromEntries(keys.map(k => [k, serverTimestamp()])), { merge: true });
 
+// ---------- Mesaj kuyruğu (20 Aralık 2026) ----------
+// Sunucu iki mesaj arasında en az 1 sn ister (meta/rl msgAt). Hızlı yazınca ya da iPhone'da bağlantı kopukken biriken mesajlar
+// bağlantı gelince art arda gidince ilki dışındakiler sessizce reddediliyor, ekranda gitmiş gibi duruyordu.
+// Artık: sohbet mesajları sırayla gider (bir önceki sunucuya ulaşmadan ve 1,1 sn geçmeden sonraki yazılmaz), hız sınırına
+// takılan mesaj 2 kez daha denenir, sunucuya ulaşmayan mesajda saat simgesi, hiç gidemeyende "Gönderilemedi · Tekrar dene" görünür.
+// Sırada bekleyen yazı mesajları cihazda da saklanır: sayfa kapanırsa kaybolmaz, sonra "Gönderilemedi" olarak döner.
+const MK = { zincir: Promise.resolve(), sonOk: 0, bek: [], dinle: null };
+const MK_LS = "kulis_bekleyen";
+const uyku = n => new Promise(r => setTimeout(r, n));
+function mkKaydet() {
+  try { localStorage.setItem(MK_LS, JSON.stringify(MK.bek.filter(x => !x.yazildi).map(x => ({ k: x.k, cid: x.cid, t: x.t, re: x.re || null, g: x.g || null, at: x.at, sahip: x.sahip })))); } catch (e) {}
+}
+function mkYukle() {
+  try { const l = JSON.parse(localStorage.getItem(MK_LS) || "[]"); if (Array.isArray(l)) l.forEach(x => { if (x && x.k && x.cid && !MK.bek.some(y => y.k === x.k)) MK.bek.push({ ...x, hata: true }); }); } catch (e) {}
+}
+mkYukle();
+function mkTazele(cid) { try { if (MK.dinle && MK.dinle.cid === cid) MK.dinle.yeniden(); } catch (e) {} }
+function mkGonder(is, kayit) {
+  const calis = async () => {
+    for (let deneme = 0; ; deneme++) {
+      const bekle = MK.sonOk + 1100 - Date.now(); if (bekle > 0) await uyku(bekle);
+      let zam = null;
+      try {
+        const p = is();
+        if (kayit) { kayit.yazildi = true; kayit.hata = false; mkKaydet(); }
+        // bağlantı sessizce kopmuşsa (iPhone arka plan) onay gelmez: 8 sn'de bağlantıyı bir kez tazele
+        zam = setTimeout(() => { try { if (navigator.onLine !== false) KDB.baglantiTazele(); } catch (e) {} }, 8000);
+        await p; clearTimeout(zam);
+        MK.sonOk = Date.now();
+        if (kayit) { MK.bek = MK.bek.filter(x => x !== kayit); mkKaydet(); }
+        return;
+      } catch (e) {
+        clearTimeout(zam);
+        if (kayit) { kayit.yazildi = false; }
+        if (e && e.code === "permission-denied" && deneme < 2) { MK.sonOk = Date.now(); continue; }
+        if (kayit) { kayit.hata = true; mkKaydet(); mkTazele(kayit.cid); if (e && typeof e === "object") e.yerel = kayit.k; }
+        throw e;
+      }
+    }
+  };
+  const p = MK.zincir.then(calis, calis);
+  MK.zincir = p.catch(() => {});
+  return p;
+}
+// dinleyiciye giden listeye, sunucuya daha yazılmamış (sırada ya da gidemeyen) yazı mesajlarını ekle
+function mkEkle(cid, list) {
+  const ek = MK.bek.filter(x => x.cid === cid && !x.yazildi && (!x.sahip || x.sahip === KDB.uid))
+    .map(x => ({ id: undefined, uid: KDB.uid, t: x.t, ts: x.at, ...(x.re ? { re: x.re } : {}), ...(x.g ? { g: x.g } : {}), bekl: !x.hata, hata: !!x.hata, yerel: x.k }));
+  return ek.length ? list.concat(ek) : list;
+}
+async function mesajYaz(cid, t, re, g) {
+  const b = writeBatch(db);
+  b.set(doc(collection(db, "chats", cid, "messages")), { uid: KDB.uid, t, ts: serverTimestamp(), ...(re ? { re } : {}), ...(g ? { g } : {}) });
+  // sohbet sayacı: sunucu, ücretsiz üyelikte sohbet başına mesaj sınırını buna göre uygular
+  b.update(doc(db, "chats", cid), { last: g ? "🎞️ GIF" : t.slice(0, 120), lastBy: KDB.uid, lastAt: serverTimestamp(), n: increment(1) });
+  stamp(b, "msgAt");
+  await b.commit();
+}
+
 const KDB = {
   ready: true,
   isTest: IS_TEST,
@@ -651,8 +710,7 @@ const KDB = {
     b.set(ref, { members: [KDB.uid, toUid].sort(), reqBy: KDB.uid, status: "wait", match: false, from: fromText || null, last: first, lastBy: KDB.uid, lastAt: serverTimestamp() });
     stamp(b, "chAt");
     await b.commit();
-    try { await KDB.sendMsg(cid, first); }
-    catch (e) { await new Promise(r => setTimeout(r, 1200)); await KDB.sendMsg(cid, first); } // mesaj hız sınırı (1 sn) için bir kez daha dene
+    await KDB.sendMsg(cid, first); // hız sınırına takılırsa mesaj kuyruğu kendisi tekrar dener
     return cid;
   },
   acceptChat(cid) { return updateDoc(doc(db, "chats", cid), { status: "open" }); },
@@ -757,7 +815,8 @@ const KDB = {
     return path;
   },
   // Fotoğraf ya da sesli mesaj gönder
-  async sendMedia(cid, m) {
+  sendMedia(cid, m) { return mkGonder(() => KDB._sendMedia(cid, m)); },
+  async _sendMedia(cid, m) {
     const b = writeBatch(db), d = { uid: KDB.uid, t: m.t || "", ts: serverTimestamp() };
     if (m.img) d.img = m.img;
     if (m.img && m.tek) { d.tek = true; d.t = ""; }
@@ -767,17 +826,23 @@ const KDB = {
     stamp(b, "msgAt");
     await b.commit();
   },
-  async sendMsg(cid, t, re, g) {
-    const b = writeBatch(db);
-    b.set(doc(collection(db, "chats", cid, "messages")), { uid: KDB.uid, t, ts: serverTimestamp(), ...(re ? { re } : {}), ...(g ? { g } : {}) });
-    // sohbet sayacı: sunucu, ücretsiz üyelikte sohbet başına mesaj sınırını buna göre uygular
-    b.update(doc(db, "chats", cid), { last: g ? "🎞️ GIF" : t.slice(0, 120), lastBy: KDB.uid, lastAt: serverTimestamp(), n: increment(1) });
-    stamp(b, "msgAt");
-    await b.commit();
+  sendMsg(cid, t, re, g) {
+    const kayit = { k: "y" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7), cid, t, re: re || null, g: g || null, at: Date.now(), sahip: KDB.uid };
+    MK.bek.push(kayit); mkKaydet();
+    return mkGonder(() => mesajYaz(cid, t, re, g), kayit);
   },
+  // gidemeyen mesaj: tekrar dene / sil (sohbet ekranındaki "Gönderilemedi" satırı)
+  mesajTekrar(k) {
+    const x = MK.bek.find(y => y.k === k); if (!x || !x.hata) return Promise.resolve();
+    x.hata = false; x.at = Date.now(); mkKaydet(); mkTazele(x.cid);
+    return mkGonder(() => mesajYaz(x.cid, x.t, x.re, x.g), x);
+  },
+  mesajSil(k) { const x = MK.bek.find(y => y.k === k); MK.bek = MK.bek.filter(y => y.k !== k); mkKaydet(); if (x) mkTazele(x.cid); },
+  bekleyenVar(cid) { return MK.bek.some(x => x.cid === cid && (!x.sahip || x.sahip === KDB.uid)); },
   // ---- Sohbet oyunları (chats/{cid}/oyunlar) ----
   // Davet: oyun belgesi + sohbete davet kartı mesajı tek pakette gider (mesaj sayacı ve hız sınırı normal mesaj gibi).
-  async oyunDavet(cid, k, to, st, sira, metin) {
+  oyunDavet(...a) { let id = null; return mkGonder(async () => { id = await KDB._oyunDavet(...a); }).then(() => id); },
+  async _oyunDavet(cid, k, to, st, sira, metin) {
     const b = writeBatch(db), g = doc(collection(db, "chats", cid, "oyunlar"));
     b.set(g, { k, by: KDB.uid, to, du: "davet", sira: sira || "", st: JSON.stringify(st || {}), kaz: "", v: 0, ts: serverTimestamp(), at: serverTimestamp() });
     b.set(doc(collection(db, "chats", cid, "messages")), { uid: KDB.uid, t: metin, ts: serverTimestamp(), oy: { id: g.id, k, tip: "davet" } });
@@ -808,7 +873,7 @@ const KDB = {
       b.set(doc(collection(db, "chats", cid, "messages")), { uid: KDB.uid, t: metin, ts: serverTimestamp(), oy: { id: gid, k, tip: "sonuc" } });
       b.update(doc(db, "chats", cid), { last: metin.slice(0, 120), lastBy: KDB.uid, lastAt: serverTimestamp(), n: increment(1) });
       stamp(b, "msgAt"); await b.commit(); };
-    try { await yaz(); } catch (e) { await new Promise(r => setTimeout(r, 1300)); await yaz(); }
+    await mkGonder(yaz);
   },
   listenOyunlar(cid, cb) {
     stop("oyunlar");
@@ -823,10 +888,21 @@ const KDB = {
   listenMsgs(cid, cb) {
     stop("msgs");
     // son 500 mesaj (eskiden ilk 500 alınıyordu: 500'ü geçen sohbette yeni mesajlar ekrana hiç gelmiyordu)
-    unsubs.msgs = onSnapshot(query(collection(db, "chats", cid, "messages"), orderBy("ts", "asc"), limitToLast(500)),
+    let son = [], bekci = null, tazelendi = false;
+    const yay = () => cb(mkEkle(cid, son));
+    MK.dinle = { cid, yeniden: yay };
+    const un = onSnapshot(query(collection(db, "chats", cid, "messages"), orderBy("ts", "asc"), limitToLast(500)), { includeMetadataChanges: true },
       // gönderilen mesajın saati sunucu onaylayana kadar boş: yerel tahmini saat kullanılır ve sıraya göre dizilir
-      // (yoksa yeni mesaj bir anlığına listenin başına düşüp görünmüyordu)
-      s => cb(s.docs.map(d => { const v = d.data({ serverTimestamps: "estimate" }); return { id: d.id, ...v, ts: ms(v.ts) }; }).sort((a, b) => (a.ts || 0) - (b.ts || 0))), e => console.warn("msgs", e));
+      // (yoksa yeni mesaj bir anlığına listenin başına düşüp görünmüyordu). bekl: sunucuya daha ulaşmadı (saat simgesi)
+      s => {
+        son = s.docs.map(d => { const v = d.data({ serverTimestamps: "estimate" }); return { id: d.id, ...v, ts: ms(v.ts), ...(d.metadata.hasPendingWrites ? { bekl: true } : {}) }; }).sort((a, b) => (a.ts || 0) - (b.ts || 0));
+        // sohbet açılınca liste önce cihazdaki kopyadan gelir (son mesajlar eksik olabilir); sunucudan 3 sn'de cevap gelmezse
+        // bağlantı sessizce kopmuş demektir: bir kez tazelenir
+        clearTimeout(bekci);
+        if (s.metadata.fromCache && !tazelendi) bekci = setTimeout(() => { if (navigator.onLine !== false) { tazelendi = true; try { KDB.baglantiTazele(); } catch (e) {} } }, 3000);
+        yay();
+      }, e => console.warn("msgs", e));
+    unsubs.msgs = () => { clearTimeout(bekci); if (MK.dinle && MK.dinle.yeniden === yay) MK.dinle = null; un(); };
   },
   stopMsgs() { stop("msgs"); },
   // Uygulamaya geri dönüş (17 Aralık 2026): iPhone arka planda bağlantıyı sessizce kesiyor, SDK bunu ancak bir süre sonra fark edip

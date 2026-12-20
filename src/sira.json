@@ -58,7 +58,8 @@
   "56-android-duyuru.css",
   "57-destek.css",
   "58-kural-karti.css",
-  "59-sohbet-sabit.css"
+  "59-sohbet-sabit.css",
+  "60-mesaj-kuyrugu.css"
  ],
  "js": [
   "00-uyg-ilk.js",
@@ -199,6 +200,7 @@
   "e5-okunmamis.js",
   "e6-bildirim-hedef.js",
   "e7-itiraf-duzenle.js",
+  "e8-mesaj-kuyrugu.js",
   "f1-hizli-acilis.js"
  ],
  "gec": {
