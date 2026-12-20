@@ -27,17 +27,20 @@ async function uyeAc(uid, email, nick, g) {
   // en az bir itiraf olsun ki akış boş kalmasın
   await yaz(`posts/p_${uid}`, { uid, t: "Test itirafı " + nick, cat: "genel", r: { bende: 0, saril: 0, yok: 0 }, cm: 0, ts: new Date(), a: { n: nick, c: "#FF8A65", s: "yengec", g } });
 }
-const A = { uid: "hizliUyeA000000000000000001", email: "hizlia@test.kulis", nick: "hizlia" };
-const B = { uid: "hizliUyeB000000000000000001", email: "hizlib@test.kulis", nick: "hizlib" };
-await uyeAc(A.uid, A.email, A.nick, "Kadın");
-await uyeAc(B.uid, B.email, B.nick, "Erkek");
+// her cihaz kendi iki hesabıyla çalışır (aynı adrese art arda kod istemek sunucunun hız sınırına takılır)
+let A, B;
+async function hesaplar(i) {
+  A = { uid: `hizliUyeA${i}0000000000000000001`, email: `hizlia${i}@test.kulis`, nick: `hizlia${i}` };
+  B = { uid: `hizliUyeB${i}0000000000000000001`, email: `hizlib${i}@test.kulis`, nick: `hizlib${i}` };
+  await uyeAc(A.uid, A.email, A.nick, "Kadın"); await uyeAc(B.uid, B.email, B.nick, "Erkek");
+}
 
 async function sonKod() {
   for (let i = 0; i < 25; i++) { const r = await fetch(`${FS}/v1/projects/${P}/databases/(default)/documents/_test/sonKod`, { headers: OWNER }); if (r.ok) { const f = (await r.json()).fields; return f.kod.stringValue; } await new Promise(r => setTimeout(r, 300)); }
   throw new Error("kod yok");
 }
 const browser = await chromium.launch(process.env.CHROME ? { executablePath: process.env.CHROME } : {});
-const icerde = (page, ms = 25000) => page.waitForFunction(() => window.KDB && KDB.uid && window.state && state.me && $("#onb").hidden && !$("#remLoad"), null, { timeout: ms }).then(() => true).catch(() => false);
+const icerde = (page, ms = 25000) => page.waitForFunction(() => window.KDB && KDB.uid && typeof state !== "undefined" && state.me && $("#onb").hidden && !$("#remLoad"), null, { timeout: ms }).then(() => true).catch(() => false);
 async function girisYap(page, kim) {
   await page.evaluate(() => { document.querySelectorAll("#msfDuvar,.cf-scrim").forEach(x => x.remove()); ob.provider = null; ob.kodRef = null; ob.step = 0; startOnb(); });
   await sil("_test/sonKod");
@@ -50,6 +53,7 @@ async function yeniBaglam(ayar) {
   const ctx = await browser.newContext({ ...ayar, locale: "tr-TR", serviceWorkers: "block" });
   await ctx.addInitScript(() => { try { localStorage.setItem("arcana_consent", "no"); localStorage.setItem("kulis_yenilik_gordu", "2026-12-13"); } catch (e) {} });
   const page = await ctx.newPage(); page._hata = [];
+  page.on("console", m => { if (m.type() === "error" && /hizli|acilis|remoteAfterAuth/i.test(m.text())) page._hata.push("konsol: " + m.text().slice(0, 200)) });
   page.on("pageerror", e => page._hata.push(String(e).slice(0, 300)));
   return { ctx, page };
 }
@@ -66,7 +70,8 @@ const hizli = page => page.evaluate(() => { try { return JSON.parse(localStorage
 
 const CIHAZ = [["iphone", devices["iPhone 13"]], ["android", devices["Pixel 7"]], ["ipad", devices["iPad (gen 7)"]], ["kucuk-320", { viewport: { width: 320, height: 640 }, isMobile: true, hasTouch: true }], ["bilgisayar", { viewport: { width: 1366, height: 800 } }]];
 try {
-  for (const [ad, ayar] of CIHAZ) {
+  for (const [i, [ad, ayar]] of CIHAZ.entries()) {
+    await hesaplar(i);
     const { ctx, page } = await yeniBaglam(ayar);
     // 1) ilk giriş: kodla girer, profil cihaza yazılır
     await page.goto(SITE, { waitUntil: "load" });
