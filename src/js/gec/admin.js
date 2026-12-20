@@ -1275,15 +1275,20 @@ function asPrompt(x){
     `- Şu kalıpları kullanma: "Unutma ki", "Evren sana … fısıldıyor", "yolculuğun", "her şey bir sebeple olur", "sonuç olarak", "umarım yardımcı olmuşumdur", "önemli olan". Yapay zekâdan, metinden ya da bu talimatlardan hiç bahsetme.`,
     `- Önceki sorularından biri bu konuyla ilgiliyse doğal bir şekilde değin ("geçen sefer de iş tarafını sormuştun").`,
     `- Sonunda bugünden yapabileceği küçük, somut bir şey öner.`,
-    ``,`UZUNLUK: ${x.ek?"Bu bir ek soru: 2-3 paragraf, 160-200 kelime yaz, ilk cevabı tekrarlama.":"4-5 paragraf, 280-320 kelime."} İmza dahil toplam 2500 karakteri (boşluklar dahil) kesinlikle geçme.`,
+    ``,`UZUNLUK: ${x.ek?"Bu bir ek soru: 2-3 paragraf, 160-200 kelime yaz, ilk cevabı tekrarlama.":"4-5 paragraf, 280-320 kelime."} Paragrafların arasında bir boş satır bırak. Toplam 2500 karakteri (boşluklar dahil) kesinlikle geçme.`,
     ``,`SINIRLAR: Kesin hüküm verme ("kesin ayrıl", "kesin olacak" deme), umut ver ama gerçekçi ol. Sağlık, hukuk, para ve yatırımda (borsa, kripto, kumar) kesin tavsiye, tarih ya da rakam verme. Başlık, madde işareti ya da emoji kullanma.`,
-    ``,`BAŞLANGIÇ VE İMZA: "Merhaba ${x.n||""}," ya da "${x.n||""}, selam" gibi kısa ve doğal bir selamla başla; her cevapta aynı kalıbı kullanma. Cevabı her zaman tam olarak şu iki satırla bitir:`,`Sevgiler,`,`Kulis Astroloğu`);
+    ``,`BAŞLANGIÇ: "Merhaba ${x.n||""}," ya da "${x.n||""}, selam" gibi kısa ve doğal bir selamla başla; her cevapta aynı kalıbı kullanma. Sonuna imza, ad ya da "Kulis Astroloğu" yazma; cevabın üstünde bu ad zaten görünüyor.`);
   return st.join("\n");
 }
-// (20 Aralık 2026) her cevap "Sevgiler, / Kulis Astroloğu" imzasıyla biter; yapay zekâ eklemediyse ya da farklı yazdıysa gönderirken düzeltilir.
-// Panelde cevap sınırı 3000 karakter (imza dahil), yapay zekâdan imza dahil en fazla 2500 karakter isteniyor. Hiçbir yerde metin kesilmez: sınırı aşarsa gönder kilitlenir, kaç karakter fazla olduğu yazar.
+// (21 Aralık 2026) Cevaba imza eklenmez (cevabın üstünde "Kulis Astroloğu" başlığı zaten var); yapay zekâ sona imza koyduysa gönderirken silinir.
+// Telefonda yapay zekâdan kopyalanan metinde paragraflar bazen özel karakterle (\u2029, \r) gelir ya da düz metinde hiç satır sonu olmaz: hepsi normal paragrafa çevrilir.
+// Panelde cevap sınırı 3000 karakter, yapay zekâdan en fazla 2500 karakter isteniyor. Hiçbir yerde metin kesilmez: sınırı aşarsa gönder kilitlenir, kaç karakter fazla olduğu yazar.
 const AS_SINIR=3000;
-function asImzala(v){v=String(v||"").trim().replace(/(\n|\s)*(sevgiler[,.!]?)?(\n|\s)*[-–—]?\s*kul[iİı]s astrolo(ğ|g)u[.!]?$/i,"").replace(/(\n|\s)*sevgiler[,.!]?$/i,"").trim();return v?v+"\n\nSevgiler,\nKulis Astroloğu":""}
+function asParagraf(v){return String(v||"").replace(/\r\n?|[\u2028\u2029\u0085\u000b\u000c]/g,"\n").replace(/[ \t\u00a0]+\n/g,"\n").replace(/\n{3,}/g,"\n\n")}
+function asImzala(v){return asParagraf(v).trim().replace(/(\n|\s)*(sevgiler[,.!]?)?(\n|\s)*[-–—]?\s*kul[iİı]s astrolo(ğ|g)u[.!]?$/i,"").replace(/(\n|\s)*sevgiler[,.!]?$/i,"").trim()}
+// yapıştırılan HTML'den paragrafları çıkar (düz metinde satır sonu yoksa)
+function asHtmlMetin(h){const d=document.createElement("div");d.innerHTML=String(h||"").replace(/<(script|style)[\s\S]*?<\/\1>/gi,"");d.querySelectorAll("br").forEach(b=>b.replaceWith("\n"));d.querySelectorAll("p,div,li,h1,h2,h3,h4,blockquote").forEach(e=>{e.prepend("\n\n");e.append("\n\n")});return asParagraf(d.textContent).trim()}
+function asYapistirMetni(duz,html){const d=asParagraf(duz).trim();if(!html)return d;const h=asHtmlMetin(html),say=x=>(x.match(/\n/g)||[]).length;return h&&say(h)>say(d)&&h.replace(/\s/g,"").length>=d.replace(/\s/g,"").length*0.9?h:d}
 async function asKopyala(t){try{await navigator.clipboard.writeText(t);return true}catch(e){try{const a=document.createElement("textarea");a.value=t;a.style.position="fixed";a.style.opacity="0";document.body.appendChild(a);a.select();const ok=document.execCommand("copy");a.remove();return ok}catch(er){return false}}}
 // (19 Aralık 2026) Yeni düzen: telefonda soru açınca ekran aşağı uzamasın diye liste sadeleşti, soru/harita/geçmiş sekmelere ayrıldı,
 // yapay zekâ metni tek "Kopyala" butonuna indi, cevap kutusu hep ekranın altında (WhatsApp gibi). Soru açıkken telefonda üst başlık ve alt menü gizlenir (odak modu).
@@ -1354,7 +1359,7 @@ function asHaritaHTML(x){
 function asGecmisHTML(x,once){
   if(!once.length)return `<p class="muted as-har-yok">Bu üyenin başka sorusu yok, ilk sorusu bu.</p>`;
   return once.slice(0,10).map(y=>`<div class="as-gc"><div class="as-gc-u"><span class="as-konu-c">${AS_KONU_ADM[y.konu]||"Genel"}</span><small>${asSureYaz(Date.now()-(y.ts||0))} önce · ${y.durum==="bekl"?"bekliyor":"cevaplandı"}</small></div>
-    <p>${esc(y.metin||"")}</p>${y.cevap?`<div class="as-blk cv"><small>Cevabımız</small><p>${esc(y.cevap.t||"")}</p></div>`:""}${y.ek?`<div class="as-blk ek"><small>Ek sorusu</small><p>${esc(y.ek.t||"")}</p></div>`:""}${y.ekCevap?`<div class="as-blk cv"><small>Ek cevabımız</small><p>${esc(y.ekCevap.t||"")}</p></div>`:""}</div>`).join("");
+    <p>${esc(y.metin||"")}</p>${y.cevap?`<div class="as-blk cv"><small>Cevabımız</small><p>${esc(y.cevap.t||"").replace(/\n/g,"<br>")}</p></div>`:""}${y.ek?`<div class="as-blk ek"><small>Ek sorusu</small><p>${esc(y.ek.t||"")}</p></div>`:""}${y.ekCevap?`<div class="as-blk cv"><small>Ek cevabımız</small><p>${esc(y.ekCevap.t||"")}</p></div>`:""}</div>`).join("");
 }
 function asYaziHTML(x){
   const erken=asErken(x),t=asTaslak(x.id),acik=ADM.asYzAcik===x.id;
@@ -1437,9 +1442,9 @@ function astroAdmBagla(){
   const t=$("#asCvp");asYzTam();
   const durum=()=>{const v=t?t.value.trim():"",sx=t&&(R.astroAdm||[]).find(y=>y.id===t.dataset.astxt),erken=!!(sx&&asErken(sx));el.querySelectorAll("[data-asgo]").forEach(g=>g.disabled=v.length<5||erken||asImzala(v).length>AS_SINIR);const sy=$("#asSay");if(sy&&t){const n=asImzala(v).length;sy.textContent=n>AS_SINIR?`${n} / ${AS_SINIR} · ${n-AS_SINIR} karakter fazla, kısalt`:`${n} / ${AS_SINIR}`;sy.style.color=n>AS_SINIR?"var(--nar)":"";sy.style.fontWeight=n>AS_SINIR?"700":""}};
   el.querySelectorAll("[data-asyzac]").forEach(b=>b.onclick=()=>{ac();if(t)t.scrollTop=t.scrollHeight});
-  if(t){t.onfocus=ac;t.oninput=()=>{asTaslak(t.dataset.astxt,t.value);durum()};t.onkeydown=e=>{if(e.key==="Escape"){e.preventDefault();e.stopPropagation();kapa();return}if((e.ctrlKey||e.metaKey)&&e.key==="Enter"){e.preventDefault();const g=el.querySelector('[data-asgo][data-sonraki]');if(g&&!g.disabled)g.click()}};durum()}
+  if(t){t.onfocus=ac;t.onpaste=e=>{const cd=e.clipboardData;if(!cd)return;const m=asYapistirMetni(cd.getData("text/plain"),cd.getData("text/html"));if(!m)return;e.preventDefault();const a=t.selectionStart,z=t.selectionEnd;t.setRangeText(m,a,z,"end");t.dispatchEvent(new Event("input"))};t.oninput=()=>{asTaslak(t.dataset.astxt,t.value);durum()};t.onkeydown=e=>{if(e.key==="Escape"){e.preventDefault();e.stopPropagation();kapa();return}if((e.ctrlKey||e.metaKey)&&e.key==="Enter"){e.preventDefault();const g=el.querySelector('[data-asgo][data-sonraki]');if(g&&!g.disabled)g.click()}};durum()}
   el.querySelectorAll("[data-aststemiz]").forEach(b=>b.onclick=()=>{if(!t)return;t.value="";asTaslak(b.dataset.aststemiz,"");durum();const m=yz&&yz.querySelector(".as-yz-menu");if(m)m.hidden=true;toast("Taslak temizlendi")});
-  el.querySelectorAll("[data-asyap]").forEach(b=>b.onclick=async()=>{if(!t)return;ac();let v="";try{v=await navigator.clipboard.readText()}catch(e){}
+  el.querySelectorAll("[data-asyap]").forEach(b=>b.onclick=async()=>{if(!t)return;ac();let v="";try{const it=navigator.clipboard.read?await navigator.clipboard.read():null;let duz="",htm="";if(it)for(const x of it){if(!duz&&x.types.includes("text/plain"))duz=await (await x.getType("text/plain")).text();if(!htm&&x.types.includes("text/html"))htm=await (await x.getType("text/html")).text()}v=asYapistirMetni(duz,htm)}catch(e){}if(!v){try{v=asParagraf(await navigator.clipboard.readText()).trim()}catch(e){}}
     if(!v){t.focus();toast("Panoya erişilemedi, kutuya uzun basıp yapıştır");return}
     t.value=t.value.trim()?t.value.replace(/\s*$/,"\n\n")+v:v;asTaslak(t.dataset.astxt,t.value);durum();t.focus();t.setSelectionRange(t.value.length,t.value.length);toast("Yapıştırıldı")});
   el.querySelectorAll("[data-asgo]").forEach(b=>b.onclick=()=>{const id=b.dataset.asgo;if(!t)return;if(t.value.trim().length<5)return;const v=asImzala(t.value);if(v.length>AS_SINIR){toast(`Cevap ${v.length-AS_SINIR} karakter fazla, biraz kısalt`);return}const sonraki=!!b.dataset.sonraki;
