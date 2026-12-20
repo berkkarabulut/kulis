@@ -75,6 +75,10 @@ for (const b of KUL) {
   await ctx.addInitScript(() => { try { localStorage.setItem("kulis_cerez", "0"); localStorage.setItem("arcana_consent", "no"); localStorage.setItem("kulis_push_asked", "true"); localStorage.setItem("kulis_ios_nudge", String(Date.now())) } catch (e) {} });
   const p = await ctx.newPage(); p._hata = [];
   p.on("pageerror", e => p._hata.push(String(e.stack || e).replace(/\s+/g, " ").slice(0, 500)));
+  p._uyari = []; p.on("console", m => { const t = m.text(); if (/gidemedi|msgs|permission|denied|error/i.test(t)) p._uyari.push(t.slice(0, 220)) });
+  // emülatördeki fotoğraflar gerçek adres biçimiyle saklanır; tarayıcı o adresi emülatörden alır
+  await ctx.route("https://firebasestorage.googleapis.com/**", async r => { try { const u = r.request().url().replace("https://firebasestorage.googleapis.com", "http://127.0.0.1:9199"); const res = await fetch(u);
+    await r.fulfill({ status: res.status, headers: { "content-type": res.headers.get("content-type") || "image/jpeg", "access-control-allow-origin": "*" }, body: Buffer.from(await res.arrayBuffer()) }) } catch (e) { await r.abort() } });
   await giris(p, b);
   S[b.uid] = { ctx, p, b };
 }
@@ -171,8 +175,9 @@ try {
     }
     await foto(P_(x), `6-son-${x.ad}-${y.ad}`);
   }
+  for (const b of KUL) { const u = S[b.uid].p._uyari; if (u.length) console.log(`UYARI [${b.ad}] ` + [...new Set(u)].slice(0, 12).join(" || ")) }
   for (const b of KUL) kaydet(`[${b.ad}] sayfada hata yok`, !S[b.uid].p._hata.length, S[b.uid].p._hata.join(" | ").slice(0, 600));
-} catch (e) { kaydet("Senaryo yarıda kesildi", false, String(e.message || e).replace(/\s+/g, " ").slice(0, 600)); for (const b of KUL) await foto(P_(b), "HATA-" + b.ad); }
+} catch (e) { for (const b of KUL) { const u = S[b.uid].p._uyari; if (u.length) console.log(`UYARI [${b.ad}] ` + [...new Set(u)].slice(0, 12).join(" || ")) } kaydet("Senaryo yarıda kesildi", false, String(e.message || e).replace(/\s+/g, " ").slice(0, 600)); for (const b of KUL) await foto(P_(b), "HATA-" + b.ad); }
 await browser.close();
 const kotu = sonuc.filter(x => !x.ok);
 console.log(`\n${sonuc.length - kotu.length}/${sonuc.length} kontrol geçti`);

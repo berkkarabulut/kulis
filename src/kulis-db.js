@@ -185,6 +185,7 @@ function mkGonder(is, kayit) {
         clearTimeout(zam);
         if (kayit) { kayit.yazildi = false; }
         if (e && e.code === "permission-denied" && deneme < 2) { MK.sonOk = Date.now(); continue; }
+        console.warn("mesaj gidemedi", e && e.code, e && String(e.message || "").slice(0, 160));
         if (kayit) { kayit.hata = true; mkKaydet(); mkTazele(kayit.cid); if (e && typeof e === "object") e.yerel = kayit.k; }
         throw e;
       }
@@ -787,7 +788,9 @@ const KDB = {
     const name = Date.now().toString(36) + Math.random().toString(36).slice(2, 10) + boy + "." + ext;
     const r = sRef(st, `${dir}/${KDB.uid}/${name}`);
     await uploadBytes(r, blob, { contentType: blob.type, cacheControl: "public,max-age=31536000" });
-    return await getDownloadURL(r);
+    const u = await getDownloadURL(r);
+    // test (emülatör): bağlantı gerçek biçimine çevrilir, test tarayıcısı onu emülatöre yönlendirir (canlıda EMU hep false)
+    return EMU ? u.replace(/^http:\/\/(127\.0\.0\.1|localhost):9199/, "https://firebasestorage.googleapis.com") : u;
   },
   // ---------- Kulis Hikâyeleri (11 Aralık 2026) ----------
   // hikayeler/{id}: yöneticinin attığı 24 saatlik hikâyeler. Dosya h/{uid}/... altında.
