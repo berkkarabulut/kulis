@@ -120,12 +120,16 @@ const EMOJI_GRUP=[
   ["Diğer","🔥 ✨ ⭐ 🌟 💫 🌙 ☀️ 🌈 ❄️ ☃️ 🎄 🎉 🎊 🎁 🎂 ☕ 🍷 🍻 🍕 🍔 🍫 🌹 🌸 💐 🎶 🎵 🎧 📸 💯 ✅ ❌ ❓ ❗ 💤 💬 🗯️ 🙃 🫠 🤞"]
 ].map(([ad,s])=>[ad,s.split(" ").filter(Boolean)]);
 const bilgisayarMi=()=>!!(window.matchMedia&&matchMedia("(hover: hover) and (pointer: fine)").matches);
+// iPad ve diğer tabletler (20 Aralık 2026): iPad'e bağlı klavyenin emoji penceresinden seçilen emoji kutuya düşmüyordu (Berkem'in videosu).
+// Tablette de Kulis'in kendi emoji butonu gösterilir; telefonlarda gösterilmez (telefon klavyesinin emoji tuşu çalışıyor).
+const tabletMi=()=>{try{return (navigator.maxTouchPoints||0)>1&&Math.min(screen.width,screen.height)>=600}catch(e){return false}};
 function emojiDugme(){
-  const t=$("#mIn");if(!t||t.disabled||!bilgisayarMi()||$("#emoB"))return;
+  const t=$("#mIn");if(!t||t.disabled||!(bilgisayarMi()||tabletMi())||$("#emoB"))return;
   const b=document.createElement("button");b.type="button";b.id="emoB";b.className="tb";b.setAttribute("aria-label","Emoji ekle");b.setAttribute("aria-expanded","false");
   b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8.5 14.5s1.3 2 3.5 2 3.5-2 3.5-2"/><circle cx="9" cy="10" r=".9" fill="currentColor"/><circle cx="15" cy="10" r=".9" fill="currentColor"/></svg>';
   t.before(b);
   b.addEventListener("mousedown",e=>e.preventDefault());// yazı kutusu odağı kaybetmesin
+  b.addEventListener("pointerdown",e=>{if(e.pointerType!=="mouse")e.preventDefault()});
   b.onclick=()=>{$("#emoPanel")?emojiKapat():emojiAc()};
 }
 function emojiAc(){
@@ -134,6 +138,7 @@ function emojiAc(){
   p.innerHTML=EMOJI_GRUP.map(([ad,l])=>`<div class="emo-b">${ad}</div><div class="emo-l">${l.map(e=>`<button type="button" data-emo="${e}" aria-label="${e}">${e}</button>`).join("")}</div>`).join("");
   comp.prepend(p);const b=$("#emoB");if(b)b.setAttribute("aria-expanded","true");
   p.addEventListener("mousedown",e=>e.preventDefault());
+  p.addEventListener("pointerdown",e=>{if(e.pointerType!=="mouse"&&e.target.closest("[data-emo]"))e.preventDefault()});
   p.addEventListener("click",e=>{const x=e.target.closest("[data-emo]");if(!x)return;const t=$("#mIn");if(!t)return;
     const e2=x.dataset.emo,a=t.selectionStart??t.value.length,z=t.selectionEnd??t.value.length;
     if((t.value.slice(0,a)+e2+t.value.slice(z)).length>(+t.maxLength>0?+t.maxLength:500))return;
@@ -146,3 +151,11 @@ document.addEventListener("pointerdown",e=>{if(!$("#emoPanel"))return;if(e.targe
 window.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("#emoPanel")){emojiKapat();e.stopImmediatePropagation();e.preventDefault()}},true);
 {const dcE=drawChat;drawChat=function(){const r=dcE.apply(this,arguments);try{emojiDugme();if(!$("#emoB"))emojiKapat()}catch(e){}return r}}
 {const ccE=closeChat;closeChat=function(){emojiKapat();return ccE.apply(this,arguments)}}
+
+/* Teşhis (20 Aralık 2026): mesaj kutusuna emoji gelmek üzereyken (beforeinput) değer değişmezse sessizce kaydedilir.
+   iPad'in klavye emoji penceresinin neden emojiyi kutuya koymadığını görmek için; kişiye bir şey gösterilmez. */
+document.addEventListener("beforeinput",e=>{
+  const t=e.target;if(!t||t.id!=="mIn")return;const d=e.data||"";if(!/\p{Extended_Pictographic}/u.test(d))return;
+  const v0=t.value,odak=document.activeElement===t;
+  setTimeout(()=>{if(!t.isConnected||t.value!==v0)return;
+    try{track("emoji_eklenmedi",{it:String(e.inputType||""),iptal:e.defaultPrevented?1:0,odak:odak?1:0,tablet:tabletMi()?1:0,ua:navigator.userAgent.slice(0,120)})}catch(x){}},400)},true);

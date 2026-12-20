@@ -17,6 +17,8 @@ const CIHAZLAR = [
   ["iphone", devices["iPhone 13"], "koyu"],
   ["dar360", { viewport: { width: 360, height: 740 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true }, "acik"],
   ["kucuk320", { viewport: { width: 320, height: 568 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true }, "koyu"],
+  ["ipad", { ...devices["iPad Pro 11 landscape"] }, "koyu"],
+  ["ipad-dik", { ...devices["iPad (gen 7)"] }, "acik"],
   ["bilgisayar", { viewport: { width: 1280, height: 800 } }, "acik"],
 ];
 const svg = (w, h, renk) => `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><rect width="100%" height="100%" fill="${renk}"/><circle cx="${w / 2}" cy="${h / 2}" r="${Math.min(w, h) / 4}" fill="#fff" opacity=".5"/></svg>`;
@@ -28,6 +30,8 @@ const ESKI = (ad, w, h, d = 900) => `https://foto.kulis.test/${ad}.jpg?w=${w}&h=
 async function ac(cihaz, tema) {
   const ctx = await browser.newContext({ ...cihaz, locale: "tr-TR", serviceWorkers: "block", colorScheme: tema === "acik" ? "light" : "dark" });
   await ctx.addInitScript(t => { try { localStorage.setItem("kulis_remote", "0"); localStorage.setItem("kulis_cerez", "0"); localStorage.setItem("arcana_consent", "no"); localStorage.setItem("kulis_tema", t === "acik" ? "acik" : "koyu") } catch (e) {} }, tema);
+  // gerçek iPhone/iPad'de dokunma noktası 5'tir (Chromium taklidi 1 veriyor)
+  if (cihaz.hasTouch) await ctx.addInitScript(() => { try { Object.defineProperty(Navigator.prototype, "maxTouchPoints", { get: () => 5 }) } catch (e) {} });
   const yanit = async (route, w, h, d) => { await new Promise(r => setTimeout(r, d)); await route.fulfill({ status: 200, contentType: "image/svg+xml", headers: { "cache-control": "max-age=3600" }, body: svg(w, h, "#" + ((w * 7 + h * 13) % 0xffffff).toString(16).padStart(6, "8")) }) };
   await ctx.route("https://foto.kulis.test/**", r => { const u = new URL(r.request().url()); return yanit(r, +u.searchParams.get("w"), +u.searchParams.get("h"), +u.searchParams.get("d") || 0) });
   await ctx.route("https://firebasestorage.googleapis.com/**", r => { const u = r.request().url(), m = u.match(/_(\d+)x(\d+)\.jpg/), d = +(u.match(/token=0a1b-(\d+)/) || [0, 0])[1]; return yanit(r, m ? +m[1] : 600, m ? +m[2] : 800, d) });
@@ -226,6 +230,32 @@ for (const [cad, cihaz, tema] of CIHAZLAR) {
       await p.waitForTimeout(900); const a2 = (await durum(p)).alt;
       kaydet(on + "Tekerlekle yukarı çıkarken fotoğraflar yüklendi: en alta geri çekmedi", geri === 0 && a2 >= onceki - 5 && a2 > 300, `geri ${geri}, alt ${onceki}→${a2}`);
     }
+    // ---- 16) Emoji: tablette ve bilgisayarda Kulis'in emoji butonu var, telefonda yok; dokununca/tıklayınca emoji kutuya düşüyor ----
+    await kur(p); await p.waitForTimeout(300);
+    const emo = await p.evaluate(() => ({ b: !!document.querySelector("#emoB"), tp: navigator.maxTouchPoints, sw: Math.min(screen.width, screen.height) }));
+    const olmali = cad.startsWith("ipad") || cad === "bilgisayar";
+    kaydet(on + `Emoji butonu ${olmali ? "var" : "yok (telefon klavyesi kullanılır)"}`, emo.b === olmali, JSON.stringify(emo));
+    if (emo.b) {
+      await p.click("#mIn"); await p.keyboard.type("selam ");
+      await p.click("#emoB"); await p.waitForTimeout(200);
+      const btn = await p.$('#emoPanel [data-emo="😂"]');
+      if (cihaz.hasTouch) await btn.tap(); else await btn.click();
+      await p.waitForTimeout(150);
+      const btn2 = await p.$('#emoPanel [data-emo="❤️"]');
+      if (btn2) { if (cihaz.hasTouch) await btn2.tap(); else await btn2.click() }
+      await p.waitForTimeout(150);
+      const v = await p.evaluate(() => ({ v: document.querySelector("#mIn").value, odak: document.activeElement && document.activeElement.id, gon: !document.querySelector("#mGo").disabled }));
+      kaydet(on + "Emoji panelinden seçilen emojiler kutuya düştü, yazı korunuyor, Gönder açık", v.v === "selam 😂❤️" && v.gon, JSON.stringify(v));
+      await p.keyboard.type(" naber");
+      kaydet(on + "Emojiden sonra yazmaya devam edilebiliyor", await p.evaluate(() => document.querySelector("#mIn").value) === "selam 😂❤️ naber");
+      await p.screenshot({ path: `${EKRAN}/${cad}-emoji.png` });
+      await p.evaluate(() => { document.querySelector("#mIn").value = ""; document.querySelector("#mIn").dispatchEvent(new Event("input")); typeof emojiKapat === "function" && emojiKapat() });
+    }
+    // klavyenin kendi emojisi (iPad/iPhone emoji tuşu) kutuya düşüyor
+    await p.click("#mIn"); await p.keyboard.insertText("😘");
+    kaydet(on + "Klavyeden gelen emoji kutuya düştü", await p.evaluate(() => document.querySelector("#mIn").value) === "😘");
+    await p.evaluate(() => { document.querySelector("#mIn").value = ""; document.querySelector("#mIn").dispatchEvent(new Event("input")) });
+
     // ---- 9) Görünüm: taşma yok, fotoğraf balonları ekrana sığıyor ----
     const tas = await p.evaluate(() => { const b = document.querySelector("#msgs"), br = b.getBoundingClientRect();
       return { yatay: document.documentElement.scrollWidth - innerWidth, kutu: b.scrollWidth - b.clientWidth, foto: [...b.querySelectorAll(".m.media")].filter(m => { const r = m.getBoundingClientRect(); return r.right > br.right + 1 || r.left < br.left - 1 }).length } });
