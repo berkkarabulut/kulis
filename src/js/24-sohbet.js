@@ -1,6 +1,7 @@
 /* ============ SOHBET ============ */
 let openIdx=-1;
-function isLockedIdx(c,i){return !state.premium&&i>=FREE_LIMIT}
+// c.ofs: sohbet son 50 mesajla açılır, yüklenmemiş eski mesaj sayısı (ücretsiz sınır sohbetin başından sayılır)
+function isLockedIdx(c,i){return !state.premium&&i+(c&&c.ofs||0)>=FREE_LIMIT}
 function openChat(i){openIdx=i;state.chats[i].unread=false;closeSheet();$("#chat").classList.add("open");drawChat();render()}
 function closeChat(){openIdx=-1;$("#chat").classList.remove("open");render()}
 function drawChat(){

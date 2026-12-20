@@ -887,13 +887,16 @@ const KDB = {
   // ---- Sohbet serisi ----
   seriKurtar(cid) { return callFn("seriKurtar", { cid }).then(r => r.data); },
   async seriHakKullandi() { const d = await getDoc(doc(db, "users", KDB.uid, "meta", "seriKurtar")).catch(() => null); return d && d.exists() ? (d.data().ay || "") : ""; },
-  listenMsgs(cid, cb) {
+  // (20 Aralık 2026) WhatsApp gibi: sohbet son 50 mesajla açılır, yukarı kaydırınca 50'şer eski mesaj gelir (mesajDahaYukle).
+  // Eskiden son 500 mesajın hepsi geliyor ve her değişiklikte hepsi elden geçiyordu: telefonda sohbet geç açılıyor, yazarken takılıyordu.
+  listenMsgs(cid, cb, n) {
+    n = n || 50;
     stop("msgs");
-    // son 500 mesaj (eskiden ilk 500 alınıyordu: 500'ü geçen sohbette yeni mesajlar ekrana hiç gelmiyordu)
-    let son = [], bekci = null, tazelendi = false;
-    const yay = () => cb(mkEkle(cid, son));
+    let son = [], bekci = null, tazelendi = false, hepsi;
+    MK.limit = { cid, cb, n };
+    const yay = () => cb(mkEkle(cid, son), { hepsi, n });
     MK.dinle = { cid, yeniden: yay };
-    const un = onSnapshot(query(collection(db, "chats", cid, "messages"), orderBy("ts", "asc"), limitToLast(500)), { includeMetadataChanges: true },
+    const un = onSnapshot(query(collection(db, "chats", cid, "messages"), orderBy("ts", "asc"), limitToLast(n)), { includeMetadataChanges: true },
       // gönderilen mesajın saati sunucu onaylayana kadar boş: yerel tahmini saat kullanılır ve sıraya göre dizilir
       // (yoksa yeni mesaj bir anlığına listenin başına düşüp görünmüyordu). bekl: sunucuya daha ulaşmadı (saat simgesi)
       s => {
@@ -902,11 +905,15 @@ const KDB = {
         // bağlantı sessizce kopmuş demektir: bir kez tazelenir
         clearTimeout(bekci);
         if (s.metadata.fromCache && !tazelendi) bekci = setTimeout(() => { if (navigator.onLine !== false) { tazelendi = true; try { KDB.baglantiTazele(); } catch (e) {} } }, 3000);
+        // daha eski mesaj var mı: sadece sunucudan gelen listeye güvenilir (cihazdaki kopya eksik olabilir)
+        if (!s.metadata.fromCache) hepsi = s.size < n;
         yay();
       }, e => console.warn("msgs", e));
     unsubs.msgs = () => { clearTimeout(bekci); if (MK.dinle && MK.dinle.yeniden === yay) MK.dinle = null; un(); };
   },
-  stopMsgs() { stop("msgs"); },
+  stopMsgs() { stop("msgs"); MK.limit = null; },
+  // yukarı kaydırınca: 50 eski mesaj daha (aynı dinleyici, daha uzun liste; cihazdakiler hemen, gerisi sunucudan)
+  mesajDahaYukle() { const L = MK.limit; if (!L) return false; KDB.listenMsgs(L.cid, L.cb, L.n + 50); return true; },
   // Uygulamaya geri dönüş (17 Aralık 2026): iPhone arka planda bağlantıyı sessizce kesiyor, SDK bunu ancak bir süre sonra fark edip
   // yeniden bağlanıyordu; sohbet geç geliyordu. Dönüşte bağlantı beklenmeden kapatılıp açılır, bütün dinleyiciler hemen tazelenir.
   // Gönderilmeyi bekleyen mesajlar kaybolmaz (yerel kuyrukta durur, bağlantı açılınca gider).
