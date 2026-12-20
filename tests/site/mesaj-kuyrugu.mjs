@@ -173,14 +173,15 @@ for (const [cad, cihaz, tema] of CIHAZLAR) {
     kaydet(on + "Sayfa yenilenince: ilk mesaj kendiliğinden gitti", r.ok);
     ok = await bekle(pa, t => [...document.querySelectorAll("#msgs .m.me")].some(m => m.textContent.includes(t)), 10000, `${cad} sayfa 2`);
     kaydet(on + "Sayfa yenilenince: ikinci mesaj kaybolmadı (ekranda)", ok);
-    const s2 = await sunucuMesajlar();
-    if (!s2.includes(`${cad} sayfa 2`)) {
-      ok = await bekle(pa, () => !!document.querySelector(".m-hata-sat [data-mtekrar]"), 5000);
-      kaydet(on + "Sayfa yenilenince: ikinci mesajda 'Tekrar dene' var", ok);
-      if (ok) await pa.evaluate(() => { try { closeSheet() } catch (e) {} }); await pa.click(".m-hata-sat [data-mtekrar]");
-    } else kaydet(on + "Sayfa yenilenince: ikinci mesaj da gitti", true);
-    r = await sunucudaHepsi([`${cad} sayfa 2`], 15000);
+    r = await sunucudaHepsi([`${cad} sayfa 2`], 20000);
+    kaydet(on + "Sayfa yenilenince: sırada kalan ikinci mesaj kendiliğinden gitti (Tekrar dene gerekmeden)", r.ok);
     kaydet(on + "Sayfa yenilenince: sonunda ikisi de sunucuda, birer kez", r.ok && r.s.filter(t => t === `${cad} sayfa 1` || t === `${cad} sayfa 2`).length === 2);
+    kaydet(on + "Sayfa yenilenince: ekranda 'Gönderilemedi' kalmadı", await bekle(pa, () => !document.querySelector("#msgs .m-hatali"), 8000));
+    // gönderir göndermez sayfa kapanırsa mesaj kaybolmasın, iki kez de gitmesin
+    await yazGonder(pa, `${cad} hemen kapat`);
+    await pa.reload().catch(() => {}); await giris(pa, A); await sohbetAc(pa, B.uid);
+    r = await sunucudaHepsi([`${cad} hemen kapat`], 20000);
+    kaydet(on + "Gönderir göndermez sayfa kapandı: mesaj yine gitti, bir kez", r.ok && r.s.filter(t => t === `${cad} hemen kapat`).length === 1, String(r.s.filter(t => t === `${cad} hemen kapat`).length));
 
     // ---- 5) iPhone klavyesi gönderilen kelimeyi kutuya geri yazarsa ----
     await pa.fill("#mIn", `${cad} klavye testi`); await pa.evaluate(() => document.querySelector("#mIn").dispatchEvent(new Event("input", { bubbles: true })));
