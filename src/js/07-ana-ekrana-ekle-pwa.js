@@ -34,14 +34,17 @@ function iosInstallNudge(){
   let last=0;try{last=+localStorage.getItem("kulis_ios_nudge")||0}catch(e){}
   let now=false;try{now=sessionStorage.getItem("kulis_ios_now")==="1";sessionStorage.removeItem("kulis_ios_now")}catch(e){}
   if(!now&&Date.now()-last<3*864e5)return;
-  setTimeout(()=>{
+  const goster=()=>{
+    // sohbet açıkken araya girmez (SOHBET-KURALLARI.md): sohbetten çıkılınca gösterilir
+    if(typeof openIdx!=="undefined"&&openIdx>=0){setTimeout(goster,5000);return}
     if(isStandalone()||$("#scrim").classList.contains("open")||$("#gAsk")||$(".cf-scrim")){if(now)try{sessionStorage.setItem("kulis_ios_now","1")}catch(e){}return}
     try{localStorage.setItem("kulis_ios_nudge",String(Date.now()))}catch(e){}
     installApp();
     const sh=$("#sheet"),ok=sh.querySelector(".btn.wide");
     if(ok){ok.textContent="Tamam, ekledim";const l=document.createElement("button");l.className="dice";l.style.cssText="margin:10px auto 0;display:flex";l.textContent="Sonra hatırlat";l.onclick=closeSheet;ok.after(l)}
     const h=sh.querySelector(".sheet-head h2");if(h)h.textContent="iPhone'una Kulis'i ekle";
-  },now?1200:4000);
+  };
+  setTimeout(goster,now?1200:4000);
 }
 if("serviceWorker" in navigator&&location.protocol==="https:")addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
 
