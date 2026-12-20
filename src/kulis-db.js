@@ -699,7 +699,9 @@ const KDB = {
   // Dosya yükle: dir "p" (profil görselleri) ya da "m" (mesaj ekleri). İndirme bağlantısını döndürür.
   async upload(dir, blob, ext) {
     const { getStorage, ref: sRef, uploadBytes, getDownloadURL } = await fbSt(); const st = getStorage(app);
-    const name = Date.now().toString(36) + Math.random().toString(36).slice(2, 10) + "." + ext;
+    // fotoğrafın eni-boyu dosya adında (_800x1000): sohbette yüklenmeden yeri ayrılır, ekran kaymaz (20 Aralık 2026)
+    const boy = blob && blob._w > 0 && blob._h > 0 ? "_" + Math.round(blob._w) + "x" + Math.round(blob._h) : "";
+    const name = Date.now().toString(36) + Math.random().toString(36).slice(2, 10) + boy + "." + ext;
     const r = sRef(st, `${dir}/${KDB.uid}/${name}`);
     await uploadBytes(r, blob, { contentType: blob.type, cacheControl: "public,max-age=31536000" });
     return await getDownloadURL(r);

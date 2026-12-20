@@ -57,7 +57,8 @@
   "55-play-yonlendir.css",
   "56-android-duyuru.css",
   "57-destek.css",
-  "58-kural-karti.css"
+  "58-kural-karti.css",
+  "59-sohbet-sabit.css"
  ],
  "js": [
   "00-uyg-ilk.js",
@@ -193,7 +194,8 @@
   "d4-uyg-sayac.js",
   "e1-android-duyuru.js",
   "e2-destek.js",
-  "e3-kural-karti.js"
+  "e3-kural-karti.js",
+  "e4-sohbet-sabit.js"
  ],
  "gec": {
   "admin": [

@@ -1,0 +1,5 @@
+/* Sohbet sabit (20 Aralık 2026): fotoğrafın yeri yüklenmeden önce ayrılır, ekran kaymaz (e4-sohbet-sabit.js) */
+.m.media img[data-foto]{object-fit:cover;max-width:100%;max-height:none}
+.m.media img.foto-yuk{width:240px;height:auto;aspect-ratio:1;max-width:100%;object-fit:cover;background:rgba(128,128,128,.16)}
+.m.media img.foto-yuk.gif-yuk{width:200px;aspect-ratio:4/3}
+.m.media img[data-foto]:not([src^="blob:"]){background:rgba(128,128,128,.16)}

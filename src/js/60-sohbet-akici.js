@@ -25,10 +25,13 @@ function sohbetYerlestir(c,html){
   // başka özelliklerin sonradan eklediği kutuları (uyarı vb.) karşılaştırmaya katma: kaldır, onlar kendini yeniden ekler
   [...eM.children].forEach(x=>{if(!x._sb)x.remove()});
   const eski=[...eM.children],yeni=[...yM.children];yeni.forEach(x=>x._sb=1);
+  // değişen ya da kalkan eski mesajlardaki yüklü fotoğraflar yeni çizime taşınır (baştan yüklenip ekranı oynatmasın, e4-sohbet-sabit.js)
+  const ayni=eski.map((e,i)=>!!yeni[i]&&e.outerHTML===yeni[i].outerHTML);
+  const havuz=typeof medyaHavuz==="function"?medyaHavuz(eski.filter((e,i)=>!ayni[i])):[];
   for(let i=0;i<yeni.length;i++){
     const e=eski[i],y=yeni[i];
-    if(!e){eM.appendChild(y);continue}
-    if(e.outerHTML!==y.outerHTML)e.replaceWith(y);
+    if(!e){if(havuz.length)medyaKoru(havuz,y);eM.appendChild(y);continue}
+    if(!ayni[i]){if(havuz.length)medyaKoru(havuz,y);e.replaceWith(y)}
   }
   for(let i=yeni.length;i<eski.length;i++)eski[i].remove();
   // yazı kutusu: türü aynıysa (aynı düğmeler, aynı durum) olduğu gibi kalsın → odak ve klavye korunur

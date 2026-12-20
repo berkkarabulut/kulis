@@ -32,6 +32,8 @@ function fotoOnizle(c,f){
     <div class="md-alt"><p class="warn md-uyari" id="mdW" hidden></p><div class="md-satir"><button class="md-tek" id="mdTek" aria-pressed="false" aria-label="Tek görünümlük gönder" title="Tek görünümlük">${typeof TEK_IC!=="undefined"?TEK_IC:"1"}</button><textarea id="mdT" rows="1" maxlength="1000" placeholder="Açıklama ekle…" aria-label="Açıklama"></textarea>
       <button class="md-gonder" id="mdG" aria-label="Gönder">${IC.send||'<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M3 20.5V14l9-2-9-2V3.5L22 12z"/></svg>'}</button></div></div>`;
   document.body.appendChild(g);
+  // önizlemedeki fotoğrafın oranı: sohbete düşen geçici balon baştan doğru boyda açılsın (e4-sohbet-sabit.js)
+  {const oi=g.querySelector(".md-gorsel img");const ol=()=>{try{fotoOranKaydet(src,oi.naturalWidth,oi.naturalHeight)}catch(e){}};if(oi.complete&&oi.naturalWidth)ol();else oi.addEventListener("load",ol,{once:true})}
   const kapat=()=>{g.remove();URL.revokeObjectURL(src);removeEventListener("keydown",esk,true)};
   const esk=e=>{if(e.key==="Escape"){e.stopPropagation();kapat()}};addEventListener("keydown",esk,true);
   $("#mdX").onclick=kapat;
@@ -47,7 +49,7 @@ function fotoOnizle(c,f){
       const bad=contactBlock(v);if(bad){w.textContent=`Açıklamada ${bad} paylaşılamaz.`;w.hidden=false;return}}
     g.remove();removeEventListener("keydown",esk,true);
     const tmp=tek?{me:true,kind:"tek",src:null,t:"",sending:true}:{me:true,kind:"img",src,t:v,sending:true};c.msgs.push(tmp);drawChat();if(typeof sohbetEnAlta==="function")sohbetEnAlta();
-    try{const blob=await shrinkImg(f);const url=await KDB.upload("m",blob,"jpg");await KDB.sendMedia(c.id,tek?{img:url,tek:true}:v?{img:url,t:v}:{img:url});mediaSent(c);track(tek?"foto_gonder_tek":"foto_gonder"+(v?"_aciklama":""))}
+    try{const blob=await shrinkImg(f);const url=await KDB.upload("m",blob,"jpg");if(!tek)try{fotoOranKaydet(src,blob._w,blob._h);fotoYerelBagla(url,src)}catch(x){}await KDB.sendMedia(c.id,tek?{img:url,tek:true}:v?{img:url,t:v}:{img:url});mediaSent(c);track(tek?"foto_gonder_tek":"foto_gonder"+(v?"_aciklama":""))}
     catch(e){c.msgs=c.msgs.filter(x=>x!==tmp);drawChat();toast("Fotoğraf gönderilemedi: "+(e.code||e.message))}};
   setTimeout(()=>{if(!matchMedia("(pointer:coarse)").matches)t.focus()},50);
 }

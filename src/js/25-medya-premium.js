@@ -38,7 +38,7 @@ function media(kind,c){
 /* ---- gerçek fotoğraf ve sesli mesaj ---- */
 function shrinkImg(file,max=1600){return new Promise((ok,no)=>{const u=URL.createObjectURL(file),im=new Image();
   im.onload=()=>{const k=Math.min(1,max/Math.max(im.width,im.height)),cv=document.createElement("canvas");cv.width=Math.round(im.width*k);cv.height=Math.round(im.height*k);
-    cv.getContext("2d").drawImage(im,0,0,cv.width,cv.height);URL.revokeObjectURL(u);cv.toBlob(b=>b?ok(b):no(new Error("görsel işlenemedi")),"image/jpeg",.82)};
+    cv.getContext("2d").drawImage(im,0,0,cv.width,cv.height);URL.revokeObjectURL(u);cv.toBlob(b=>{if(!b)return no(new Error("görsel işlenemedi"));b._w=cv.width;b._h=cv.height;ok(b)},"image/jpeg",.82)};
   im.onerror=()=>{URL.revokeObjectURL(u);no(new Error("Bu fotoğraf açılamadı"))};im.src=u})}
 function mediaSent(c){const wasMine=c.lastBy===R.uid;askPushOnce("mesaj");}
 function sendPhotoRemote(c){
@@ -47,7 +47,7 @@ function sendPhotoRemote(c){
   picker.onchange=async()=>{const f=picker.files[0];picker.value="";if(!f)return;
     if(!f.type.startsWith("image/")){toast("Lütfen bir fotoğraf seç");return}
     const tmp={me:true,kind:"img",src:URL.createObjectURL(f),sending:true};c.msgs.push(tmp);drawChat();toast("Fotoğraf gönderiliyor…");
-    try{const blob=await shrinkImg(f);const url=await KDB.upload("m",blob,"jpg");await KDB.sendMedia(c.id,{img:url});mediaSent(c)}
+    try{const blob=await shrinkImg(f);const url=await KDB.upload("m",blob,"jpg");try{fotoOranKaydet(tmp.src,blob._w,blob._h);fotoYerelBagla(url,tmp.src)}catch(x){}await KDB.sendMedia(c.id,{img:url});mediaSent(c)}
     catch(e){c.msgs=c.msgs.filter(x=>x!==tmp);drawChat();toast("Fotoğraf gönderilemedi: "+(e.code||e.message))}};
   picker.click()}
 function recordVoiceRemote(c){

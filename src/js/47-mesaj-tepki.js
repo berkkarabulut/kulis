@@ -155,7 +155,7 @@ function sohbetSecCubuk(){
 function altaKilitBagla(){
   const box=$("#msgs");if(!box)return;
   if(!box._altaBagli){box._altaBagli=1;box._kilit=true;box._sonY=0;
-    const alta=()=>{if(box._kilit){box._prog=true;box.scrollTop=box.scrollHeight;requestAnimationFrame(()=>box._prog=false)}};
+    const alta=()=>{if(typeof kilitGecerli==="function"?kilitGecerli(box):box._kilit){box._prog=true;box.scrollTop=box.scrollHeight;box._sonY=box.scrollTop;requestAnimationFrame(()=>box._prog=false)}};
     box.addEventListener("load",e=>{if(e.target&&(e.target.tagName==="IMG"))alta()},true);
     box.addEventListener("loadedmetadata",alta,true);
     box.addEventListener("scroll",()=>{if(box._prog)return;const uzak=box.scrollHeight-box.scrollTop-box.clientHeight;
