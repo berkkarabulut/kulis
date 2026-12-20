@@ -85,7 +85,7 @@ jobs:
           import json; p = "capacitor.config.json"; c = json.load(open(p))
           pr = c["plugins"]["FirebaseAuthentication"]["providers"]
           if "apple.com" not in pr: pr.append("apple.com")
-          c.setdefault("ios", {}).update({"backgroundColor": "#0B1220", "contentInset": "never", "scrollEnabled": True, "limitsNavigationsToAppBoundDomains": False})
+          c.setdefault("ios", {}).update({"backgroundColor": "#0B1220", "contentInset": "always", "scrollEnabled": True, "limitsNavigationsToAppBoundDomains": False})
           json.dump(c, open(p, "w"), indent=2, ensure_ascii=False)
           PY
           npx cap add ios
