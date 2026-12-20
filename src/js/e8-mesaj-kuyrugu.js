@@ -33,8 +33,9 @@ document.addEventListener("click",e=>{
   document.addEventListener("click",e=>{if(!e.target.closest||!e.target.closest("#mGo"))return;const t=$("#mIn");sonYazi=t?t.value.trim():"";sonAn=Date.now()},true);
   document.addEventListener("input",e=>{const t=e.target;if(!t||t.id!=="mIn"||!sonYazi)return;
     if(Date.now()-sonAn>1500){sonYazi="";return}
+    if(typeof DUZ!=="undefined"&&DUZ)return;// mesaj düzenlenirken eski metin kutuya bilerek konur
     const v=t.value.trim(),tip=e.inputType||"";
-    const klavye=e.isComposing||/Composition|Replacement|insertFromPredictiveText/.test(tip)||(!tip&&v.length>1);
+    const klavye=e.isComposing||/Composition|Replacement|insertFromPredictiveText/.test(tip);
     if(v.length>=2&&klavye&&sonYazi.includes(v)){e.stopImmediatePropagation();t.value="";try{grow(t)}catch(x){}const g=$("#mGo");if(g)g.disabled=true;
       try{const c=openIdx>=0?state.chats[openIdx]:null;if(c&&typeof taslakYaz==="function")taslakYaz(c,"")}catch(x){}}
   },true);
