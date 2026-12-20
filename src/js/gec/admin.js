@@ -1607,7 +1607,7 @@ function hizHTML(){
     let b=0,orta="";for(const k of KOVA){b+=o[k]||0;if(!orta&&b>=top/2)orta=k===99?"15+ sn":`${k} sn altı`}
     const hizli=(o[1]||0)+(o[2]||0),yavas=(o[8]||0)+(o[15]||0)+(o[99]||0);
     const [c,s2]=a.split("_");
-    return `<tr><td><b>${CIH[c]}</b><small class="muted">${SEK[s2]}</small></td><td>${top}</td><td>${orta}</td><td>${Math.round(hizli*100/top)}%</td><td>${Math.round(yavas*100/top)}%</td></tr>`};
+    return `<tr><td><b>${CIH[c]}</b><small class="muted" style="display:block">${SEK[s2]}</small></td><td>${top}</td><td>${orta}</td><td>${Math.round(hizli*100/top)}%</td><td>${Math.round(yavas*100/top)}%</td></tr>`};
   const sira=["tel_h","tel_n","tel_m","tab_h","tab_n","tab_m","pc_h","pc_n","pc_m"],satirlar=sira.map(satir).join("");
   const dagilim=a=>{const o=say[a]||{},top=KOVA.reduce((t,k)=>t+(o[k]||0),0);if(!top)return "";const en=Math.max(1,...KOVA.map(k=>o[k]||0));const [c,s2]=a.split("_");
     return `<div class="ym-kart"><b style="display:block;margin-bottom:6px">${CIH[c]} · ${SEK[s2]} <small class="muted">${top} açılış</small></b>${KOVA.map(k=>`<div class="ym-sat ym-pas"><span class="ym-st"><b>${kovaAd(String(k))}</b><i class="ym-bar"><i style="width:${Math.max(2,(o[k]||0)*100/en)}%"></i></i></span><span class="ym-sn"><b>${o[k]||0}</b><small>${Math.round((o[k]||0)*100/top)}%</small></span></div>`).join("")}</div>`};
