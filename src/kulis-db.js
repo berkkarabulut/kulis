@@ -20,6 +20,8 @@ const gecYukle = u => { let p; return () => p || (p = import(u)); };
 const fbMsg = gecYukle("https://www.gstatic.com/firebasejs/12.8.0/firebase-messaging.js");
 const fbFns = gecYukle("https://www.gstatic.com/firebasejs/12.8.0/firebase-functions.js");
 const fbSt = gecYukle("https://www.gstatic.com/firebasejs/12.8.0/firebase-storage.js");
+// test: ?emu ile açılınca dosyalar da yerel depolama emülatörüne gider (canlıda hiçbir şey yapmaz)
+async function fbStE() { const m = await fbSt(); if (typeof EMU !== "undefined" && EMU && !fbStE.ok) { fbStE.ok = true; try { m.connectStorageEmulator(m.getStorage(app), "127.0.0.1", 9199); } catch (e) {} } return m; }
 // Anlık durum (çevrimiçi / yazıyor): Realtime Database, bağlantı kopunca kendiliğinden "çevrimdışı" yazar
 const fbRt = gecYukle("https://www.gstatic.com/firebasejs/12.8.0/firebase-database.js");
 const RTDB_URL = "https://kulis-1647d-default-rtdb.europe-west1.firebasedatabase.app";
@@ -779,7 +781,7 @@ const KDB = {
   },
   // Dosya yükle: dir "p" (profil görselleri) ya da "m" (mesaj ekleri). İndirme bağlantısını döndürür.
   async upload(dir, blob, ext) {
-    const { getStorage, ref: sRef, uploadBytes, getDownloadURL } = await fbSt(); const st = getStorage(app);
+    const { getStorage, ref: sRef, uploadBytes, getDownloadURL } = await fbStE(); const st = getStorage(app);
     // fotoğrafın eni-boyu dosya adında (_800x1000): sohbette yüklenmeden yeri ayrılır, ekran kaymaz (20 Aralık 2026)
     const boy = blob && blob._w > 0 && blob._h > 0 ? "_" + Math.round(blob._w) + "x" + Math.round(blob._h) : "";
     const name = Date.now().toString(36) + Math.random().toString(36).slice(2, 10) + boy + "." + ext;
@@ -820,7 +822,8 @@ const KDB = {
     return path;
   },
   // Fotoğraf ya da sesli mesaj gönder
-  sendMedia(cid, m) { return mkGonder(() => KDB._sendMedia(cid, m)); },
+  // yazildi: belge yazıldığı an (ekrandaki "yükleniyor" önizlemesi o an kalkar, aynı fotoğraf iki kez görünmez)
+  sendMedia(cid, m, yazildi) { return mkGonder(() => { const p = KDB._sendMedia(cid, m); try { yazildi && yazildi(); } catch (e) {} return p; }); },
   async _sendMedia(cid, m) {
     const b = writeBatch(db), d = { uid: KDB.uid, t: m.t || "", ts: serverTimestamp() };
     if (m.img) d.img = m.img;

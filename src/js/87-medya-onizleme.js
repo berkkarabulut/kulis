@@ -48,9 +48,15 @@ function fotoOnizle(c,f){
     if(v){const mc=modCheck(v,"mesaj");if(mc){w.textContent=mc.replace(/<[^>]+>/g,"");w.hidden=false;return}
       const bad=contactBlock(v);if(bad){w.textContent=`Açıklamada ${bad} paylaşılamaz.`;w.hidden=false;return}}
     g.remove();removeEventListener("keydown",esk,true);
-    const tmp=tek?{me:true,kind:"tek",src:null,t:"",sending:true}:{me:true,kind:"img",src,t:v,sending:true};c.msgs.push(tmp);drawChat();if(typeof sohbetEnAlta==="function")sohbetEnAlta();
-    try{const blob=await shrinkImg(f);const url=await KDB.upload("m",blob,"jpg");if(!tek)try{fotoOranKaydet(src,blob._w,blob._h);fotoYerelBagla(url,src)}catch(x){}await KDB.sendMedia(c.id,tek?{img:url,tek:true}:v?{img:url,t:v}:{img:url});mediaSent(c);track(tek?"foto_gonder_tek":"foto_gonder"+(v?"_aciklama":""))}
-    catch(e){c.msgs=c.msgs.filter(x=>x!==tmp);drawChat();toast("Fotoğraf gönderilemedi: "+(e.code||e.message))}};
+    const tmp=tek?{me:true,kind:"tek",src:null,t:"",sending:true}:{me:true,kind:"img",src,t:v,sending:true};
+    // (21 Aralık 2026) yüklenirken gelen mesajlar fotoğrafı ekrandan silmesin; gidemezse "Tekrar dene" ile kalsın (e8-mesaj-kuyrugu.js)
+    medyaGidenEkle(c,tmp);c.msgs.push(tmp);drawChat();if(typeof sohbetEnAlta==="function")sohbetEnAlta();
+    let blob=null,url=null;
+    const gonder=async()=>{
+      try{if(!blob)blob=await shrinkImg(f);if(!url)url=await KDB.upload("m",blob,"jpg");if(!tek)try{fotoOranKaydet(src,blob._w,blob._h);fotoYerelBagla(url,src)}catch(x){}
+        await KDB.sendMedia(c.id,tek?{img:url,tek:true}:v?{img:url,t:v}:{img:url},()=>medyaGidenCikar(c,tmp));mediaSent(c);track(tek?"foto_gonder_tek":"foto_gonder"+(v?"_aciklama":""))}
+      catch(e){medyaGidenHata(c,tmp,gonder);track("foto_gidemedi")}};
+    gonder()};
   setTimeout(()=>{if(!matchMedia("(pointer:coarse)").matches)t.focus()},50);
 }
 
@@ -127,10 +133,13 @@ function sesOnizle(c,blob,type,dur,seviyeler){
   const izle=setInterval(()=>{if(!$("#skPl")){birak();clearInterval(izle)}},400);
 }
 async function sesGonder(c,blob,type,dur,url){
-  const tmp={me:true,kind:"voice",dur,sending:true};c.msgs.push(tmp);drawChat();if(typeof sohbetEnAlta==="function")sohbetEnAlta();
-  try{const u=await KDB.upload("m",blob,type.includes("mp4")?"m4a":type.includes("ogg")?"ogg":"webm");await KDB.sendMedia(c.id,{aud:u,dur});mediaSent(c);track("ses_gonder")}
-  catch(e){c.msgs=c.msgs.filter(x=>x!==tmp);drawChat();toast("Sesli mesaj gönderilemedi: "+(e.code||e.message))}
-  finally{if(url)setTimeout(()=>URL.revokeObjectURL(url),5000)}
+  const tmp={me:true,kind:"voice",dur,sending:true};medyaGidenEkle(c,tmp);c.msgs.push(tmp);drawChat();if(typeof sohbetEnAlta==="function")sohbetEnAlta();
+  let u=null;
+  const gonder=async()=>{
+    try{if(!u)u=await KDB.upload("m",blob,type.includes("mp4")?"m4a":type.includes("ogg")?"ogg":"webm");await KDB.sendMedia(c.id,{aud:u,dur},()=>medyaGidenCikar(c,tmp));mediaSent(c);track("ses_gonder")}
+    catch(e){medyaGidenHata(c,tmp,gonder);track("ses_gidemedi")}};
+  await gonder();
+  if(url)setTimeout(()=>URL.revokeObjectURL(url),5000)
 }
 
 /* ---------- 3) Klavyeden yüz ifadesi → emoji (bilgisayarda WhatsApp gibi) ----------

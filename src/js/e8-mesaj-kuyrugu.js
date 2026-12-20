@@ -5,6 +5,11 @@
    Burada: sunucuya daha ulaşmamış mesajda saat simgesi; hiç gidemeyen mesajda "Gönderilemedi · Tekrar dene · Sil".
    Ayrıca iPhone klavyesi gönderdikten hemen sonra son kelimeyi kutuya geri yazabiliyor (öneri/otomatik düzeltme):
    gönderilen yazının parçası 1,5 sn içinde kutuya kendiliğinden dönerse silinir, taslak olarak da kaydedilmez. */
+// Gönderilmekte olan fotoğraf/ses: sunucuya yazılana kadar ekranda kalır, gidemezse "Gönderilemedi · Tekrar dene · Sil"
+const MEDYA_GIDEN={};
+function medyaGidenEkle(c,tmp){if(!tmp.mk)tmp.mk="f"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);const l=MEDYA_GIDEN[c.id]=MEDYA_GIDEN[c.id]||[];if(!l.includes(tmp))l.push(tmp)}
+function medyaGidenCikar(c,tmp){const l=MEDYA_GIDEN[c.id];if(l)MEDYA_GIDEN[c.id]=l.filter(x=>x!==tmp);if(c.msgs)c.msgs=c.msgs.filter(x=>x!==tmp)}
+function medyaGidenHata(c,tmp,tekrar){tmp.sending=false;tmp.hata=true;tmp.yerelM=tmp.mk;tmp.tekrar=tekrar;medyaGidenEkle(c,tmp);if(c.msgs&&!c.msgs.includes(tmp))c.msgs.push(tmp);if(state.chats[openIdx]===c)drawChat()}
 const MK_SAAT=`<svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>`;
 {const mhK8=msgHTML;msgHTML=function(m,lk){
   let h=mhK8(m,lk);
@@ -12,7 +17,8 @@ const MK_SAAT=`<svg viewBox="0 0 24 24" width="11" height="11" fill="none" strok
     if(!m||!m.me||lk||(!m.bekl&&!m.hata))return h;
     if(m.hata){
       h=h.replace(/<div class="m me/,'<div class="m me m-hatali');
-      const k=esc(m.yerel||"");
+      const k=esc(m.yerel||""),km=esc(m.yerelM||"");
+      if(km)return h+`<div class="m-hata-sat" role="status"><span>Gönderilemedi</span> · <button type="button" data-mtekrarm="${km}">Tekrar dene</button> · <button type="button" data-msilm="${km}">Sil</button></div>`;
       return h+`<div class="m-hata-sat" role="status"><span>Gönderilemedi</span>${k?` · <button type="button" data-mtekrar="${k}">Tekrar dene</button> · <button type="button" data-msil="${k}">Sil</button>`:""}</div>`;
     }
     const ic=`<span class="m-bk" title="Gönderiliyor" aria-label="Gönderiliyor">${MK_SAAT}</span>`;
@@ -23,6 +29,11 @@ const MK_SAAT=`<svg viewBox="0 0 24 24" width="11" height="11" fill="none" strok
   }catch(e){return h}
 }}
 document.addEventListener("click",e=>{
+  const tm=e.target.closest&&e.target.closest("[data-mtekrarm],[data-msilm]");
+  if(tm){e.preventDefault();e.stopPropagation();const c=openIdx>=0?state.chats[openIdx]:null;if(!c)return;
+    const k=tm.dataset.mtekrarm||tm.dataset.msilm,x=(MEDYA_GIDEN[c.id]||[]).find(y=>y.mk===k);if(!x)return;
+    if(tm.dataset.msilm){medyaGidenCikar(c,x);drawChat();return}
+    x.hata=false;x.sending=true;x.yerelM=null;drawChat();x.tekrar&&x.tekrar();return}
   const t=e.target.closest&&e.target.closest("[data-mtekrar],[data-msil]");if(!t||!window.KDB)return;
   e.preventDefault();e.stopPropagation();
   if(t.dataset.msil){KDB.bekleyenSil(t.dataset.msil);return}
