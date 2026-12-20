@@ -111,7 +111,7 @@ async function postaGonder(m, p, logger) {
     try {
       await t.sendMail({
         from: { name: GONDEREN_AD, address: GONDEREN },
-        sender: SMTP_KULLANICI,
+        // "Sender" başlığı yazılmaz: Outlook "info@ adına Bildirim@" diye gösterir, güven kaybettirir
         replyTo: CEVAP,
         to: p.to,
         subject: konu,

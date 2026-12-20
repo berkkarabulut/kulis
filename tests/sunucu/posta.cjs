@@ -51,6 +51,7 @@ sunucu.listen(2525, "127.0.0.1", async () => {
       assert.match(satir("list-unsubscribe-post"), /List-Unsubscribe=One-Click/);
       assert.match(g.m.messageId, /@kulistr\.com>?$/i);
       assert.equal(h.get("x-kulis-tur"), "mesaj");
+      assert.ok(!h.get("sender"), "Sender başlığı olmamalı (Outlook 'adına' yazar)");
       assert.ok(!h.get("precedence"), "tekil bildirimde Precedence olmaz");
     });
     await dene("giriş kodu: çıkış linki yok, Auto-Submitted var", async () => {
