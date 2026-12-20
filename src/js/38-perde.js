@@ -139,13 +139,18 @@ function askGender(){
   document.body.appendChild(g);
   g.querySelectorAll("[data-gq]").forEach(b=>b.onclick=()=>{state.me.g=b.dataset.gq;save();g.remove();toast("Cinsiyetin kaydedildi");render()});
 }
-function remoteEnterApp(pub,priv){
-  R.uid=KDB.uid;
+// sunucudaki profil -> ekrandaki "ben" (gerçek fotoğraf/kapak profilde durmaz, sadece perde açılınca görünür)
+function meFrom(pub,priv){
   const isPre=v=>v&&String(v).startsWith("preset:");
   if((pub.av&&!isPre(pub.av))||(pub.banner&&!isPre(pub.banner))){const f={};if(pub.av&&!isPre(pub.av))f.av=null;if(pub.banner&&!isPre(pub.banner))f.banner=null;KDB.updateProfile(f).catch(()=>{});if(pub.av&&!isPre(pub.av))pub.av=null;if(pub.banner&&!isPre(pub.banner))pub.banner=null}
-  state.me={n:pub.n,c:pub.c,s:pub.s,g:pub.g,age:pub.age,bio:pub.bio||"",ilgi:Array.isArray(pub.ilgi)?pub.ilgi.slice(0,5):[],sarki:typeof pub.sarki==="string"?pub.sarki.slice(0,60):"",photo:pub.av||undefined,banner:pub.banner||undefined,
+  return {n:pub.n,c:pub.c,s:pub.s,g:pub.g,age:pub.age,bio:pub.bio||"",ilgi:Array.isArray(pub.ilgi)?pub.ilgi.slice(0,5):[],sarki:typeof pub.sarki==="string"?pub.sarki.slice(0,60):"",photo:pub.av||undefined,banner:pub.banner||undefined,
     ad:priv?priv.ad||"":"",soyad:priv?priv.soyad||"":"",email:priv?priv.email||"":"",b:priv?priv.b:undefined,provider:priv?priv.provider:(pub.guest?"guest":"")};
+}
+function remoteEnterApp(pub,priv){
+  R.uid=KDB.uid;
+  state.me=meFrom(pub,priv);
   R.syncedMe=JSON.stringify({n:state.me.n,c:state.me.c,bio:state.me.bio,photo:state.me.photo,banner:state.me.banner,g:state.me.g});
+  try{if(typeof hizliYaz==="function")hizliYaz(pub,priv)}catch(e){}
   $("#onb").hidden=true;$("#remLoad")&&$("#remLoad").remove();
   remoteStartListeners();render();askGender();yasalOnayKontrol();iosInstallNudge();loadTurn();loadMyReal();
   if(KDB.logAccess)KDB.logAccess("giris");
@@ -197,14 +202,19 @@ async function tepkilerimiYukle(pids){
   if(degisti){try{saveData()}catch(e){}if(!$("#scrim").classList.contains("open")||!R.cmPid)rerender()}
 }
 async function remoteAfterAuth(user,provider){
-  if(KDB.myBan){const b=await KDB.myBan();if(b){await KDB.signOut().catch(()=>{});showBanned(b);return}}
   // sadece e-postası doğrulanmış hesaplar (Google veya e-posta bağlantısı) girebilir
-  if(!KDB.isTest&&(user.isAnonymous||!user.emailVerified)){await KDB.signOut().catch(()=>{});remoteLoading(false);ob.provider=null;ob.step=0;startOnb();toast("Devam etmek için Google ya da e-postana gelen kodla giriş yap");return}
+  if(!KDB.isTest&&(user.isAnonymous||!user.emailVerified)){if(typeof hizliSil==="function")hizliSil();await KDB.signOut().catch(()=>{});remoteLoading(false);ob.provider=null;ob.step=0;startOnb();toast("Devam etmek için Google ya da e-postana gelen kodla giriş yap");return}
+  // Anında açılış (20 Aralık 2026): bu cihazda aynı hesabın son profili duruyorsa beklemeden aç, kontroller arkada yapılır
+  if(!provider&&typeof hizliOku==="function"){const hz=hizliOku(user.uid);if(hz){remoteEnterApp(hz.pub,hz.priv);if(typeof acilisOlc==="function")acilisOlc("h");hizliDogrula(user);return}}
   remoteLoading(true);
+  // ban, profil ve gizli bilgi aynı anda sorulur (eskiden arka arkaya 3 bekleme vardı)
+  const banP=KDB.myBan?KDB.myBan().catch(()=>null):Promise.resolve(null);
+  const privP=KDB.getPrivate().catch(()=>null);
   // kayıtlı kullanıcıyı asla yeniden kayıt ekranına düşürme: profil okunamazsa birkaç kez dene
   let pub=null,ok=false;
   let lastErr=null;
   for(let i=0;i<(KDB.longPolling?3:2)&&!ok;i++){try{pub=await KDB.getProfile(user.uid);ok=true}catch(e){lastErr=e;console.warn(e);await new Promise(r=>setTimeout(r,700*(i+1)))}}
+  {const b=await banP;if(b){await KDB.signOut().catch(()=>{});showBanned(b);return}}
   // normal bağlantı engellendiyse bir kereliğine yedek bağlantı moduyla yeniden aç
   if(!ok&&!KDB.longPolling){try{localStorage.setItem("kulis_lp","1")}catch(e){}location.reload();return}
   if(!ok){
@@ -213,7 +223,7 @@ async function remoteAfterAuth(user,provider){
     g.innerHTML=`<div class="cf"><h2>Bağlanamadık</h2><p class="muted" style="font-size:14px;margin:6px 0 14px">${exists===true?"Hesabın duruyor ama tarayıcın Kulis'in sunucuyla konuşmasını engelliyor. Reklam ya da takip engelleyicinde kulistr.com'a izin verip tekrar dene.":"Hesabına ulaşırken bir sorun oldu. İnternetini kontrol edip tekrar dene."}</p><p class="hint" style="margin:0 0 12px">Hata: ${esc(String(lastErr&&(lastErr.code||lastErr.message)||"bilinmiyor"))}</p><button class="btn wide" id="rtY">Tekrar dene</button></div>`;
     document.body.appendChild(g);g.querySelector("#rtY").onclick=()=>location.reload();return}
   if(pub&&pub.askida){remoteLoading(false);askiAcEkrani();return}
-  if(pub){const priv=await KDB.getPrivate().catch(()=>null);remoteEnterApp(pub,priv);return}
+  if(pub){const priv=await privP;remoteEnterApp(pub,priv);if(!provider&&typeof acilisOlc==="function")acilisOlc("n");return}
   remoteLoading(false);
   const pend=LS("kulis_ob",null);
   ob.provider=provider||(user.isAnonymous?"guest":(user.providerData[0]&&user.providerData[0].providerId==="google.com"?"google":user.providerData[0]&&user.providerData[0].providerId==="apple.com"?"apple":"email"));
@@ -390,7 +400,7 @@ function remoteInit(){
       else if(r&&r.user){try{if(typeof msfSay==="function")msfSay("gOk")}catch(e){}}}
     let first=true;
     KDB.onAuth(u=>{if(!first)return;first=false;
-      if(u)remoteAfterAuth(u);else{remoteLoading(false);if(!R.onbErken)misafirBasla();testLoginButton();
+      if(u)remoteAfterAuth(u);else{if(typeof hizliSil==="function")hizliSil();remoteLoading(false);if(!R.onbErken)misafirBasla();testLoginButton();
         if(gDonus){setTimeout(()=>{if(state.me)return;if(typeof misafirKayit==="function"&&MSF.on){const d=$("#msfDuvar");d&&d.remove();startOnb()}else startOnb();
           toast(gHata?"Google ile giriş olmadı ("+gHata+"). Tekrar dene ya da e-postayla devam et.":"Google girişi tamamlanmadı. Tekrar dene ya da e-postayla devam et.")},600)}}});
   };

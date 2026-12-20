@@ -212,6 +212,8 @@ function openAdminRemote(){
     body=abHTML();
   } else if(ADM.tab==="durum"){
     body=durumHTML(errs);
+  } else if(ADM.tab==="hiz"){
+    body=hizHTML();
   } else {
     const banned=bannedList(),onServer=!!(R.mod&&Array.isArray(R.mod.words));
     body=`<p class="hint" style="margin:0 0 10px">Bu kelimeler itiraf, yorum, mesaj, takma ad ve profil yazısında engellenir. Kelimenin başı eşleşir. ${onServer?"Liste sunucuda: eklediğin kelime anında herkese uygulanır.":"Liste henüz sunucuda değil."}</p>
@@ -504,12 +506,12 @@ const ADM_GRUP=[
   {k:"gelen",n:"Gelen",alt:[["gelen","Hepsi"],["sikayet","Şikâyet"],["destek","Canlı destek"],["astro","Astrolog"],["dogru","Rozet"]]},
   {k:"duyuru",n:"Yayın",alt:[["duyuru","Duyuru"],["kural","Kural kartı"],["hikaye","Hikâyeler"],["fm","Kulis FM"],["oto","Otomatik"],["gecmis","Gönderilenler"]]},
   {k:"rakam",n:"Rakamlar",alt:[["rk_buyume","Büyüme"],["ist_etk","Etkileşim"],["rk_reklam","Reklam"],["harcama","Harcamalar"],["servis","Abonelikler"]]},
-  {k:"sistem",n:"Sistem",alt:[["durum","Durum"],["ayar","Ayarlar"],["abildirim","Bildirimler"],["bot","Güvenlik"],["eposta","E-posta"],["hata","Hatalar"],["gunluk","Geliştirme"],["istek","İstekler"]]}];
+  {k:"sistem",n:"Sistem",alt:[["durum","Durum"],["ayar","Ayarlar"],["abildirim","Bildirimler"],["bot","Güvenlik"],["eposta","E-posta"],["hata","Hatalar"],["hiz","Açılış hızı"],["gunluk","Geliştirme"],["istek","İstekler"]]}];
 // 13 Aralık 2026: panelin her yeri bütün yöneticilere açık (sahibe özel bölüm kalmadı). Sistem alt menüde değil, üstteki dişliden açılır.
 const ADM_SAHIP=new Set();
 const ADM_DAHA=[["Rakamlar",[["rk_buyume","Büyüme","yeni üye · ertesi gün dönen · ilk adımlar"],["rk_reklam","Reklam ve kayıt","nereden geldiler · kayıt yolu · şehirler"],["ist_etk","Etkileşim","eşleşme · mesaj · perde · arama"]]],
   ["Şirket · sadece sen",[["harcama","Harcamalar","+ bir üye kaça geldi"],["servis","Abonelikler","servislerin bitiş tarihleri"],["gunluk","Yapılanlar","geliştirme günlüğü"],["istek","İstekler","geliştirme istekleri"]]],
-  ["Ayarlar · sadece sen",[["durum","Site durumu","servisler, kotalar"],["hata","Hatalar",""],["ayar","Site ayarları",""],["abildirim","Admin bildirimleri","telefonuna ne gelsin, kime gitsin"],["eposta","E-posta",""],["bot","Bot koruması",""]]]];
+  ["Ayarlar · sadece sen",[["durum","Site durumu","servisler, kotalar"],["hata","Hatalar",""],["hiz","Açılış hızı","telefon · tablet · bilgisayar"],["ayar","Site ayarları",""],["abildirim","Admin bildirimleri","telefonuna ne gelsin, kime gitsin"],["eposta","E-posta",""],["bot","Bot koruması",""]]]];
 const ADM_ESKI={daha:"durum",huni:"rk_buyume",ist_gun:"rk_buyume",ist_ilk:"rk_buyume",ist_huni:"rk_reklam",ist_kay:"rk_reklam",ist_sehir:"rk_reklam"};
 const admSvg=d=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 const ADM_IC={
@@ -1588,3 +1590,29 @@ function cdEtkDmHTML(uid){
     <div class="cd-etk-y"><input id="cdEtkYeni" maxlength="30" placeholder="Yeni etiket yaz, örn. Ödeme sorunu" aria-label="Yeni etiket"><button type="button" class="btn line sm" id="cdEtkEkle">Ekle</button></div></div>`}
 function cdEtkKaydet(uid,l){R.dsEt=R.dsEt||{};const eski=R.dsEt[uid];R.dsEt[uid]={e:l.slice(0,6),by:R.uid,ts:Date.now()};openAdminRemote();
   KDB.destekEtiketYaz(uid,l).catch(e=>{if(eski)R.dsEt[uid]=eski;else delete R.dsEt[uid];openAdminRemote();toast("Etiket kaydedilemedi: "+(e.code||e.message))})}
+
+// ---- Açılış hızı (20 Aralık 2026): üyelerin ve misafirlerin cihazında site kaç saniyede açıldı ----
+// Sayaç adı: ac_<cihaz>_<şekil>_<saniye kovası>. Şekil: h = anında açılış (cihazdaki profille), n = normal (sunucu beklenerek), m = misafir.
+function hizHTML(){
+  if(!R.ist&&!R.istYuk){R.istYuk=true;KDB.istatistik(400).then(l=>{R.etkDurum=(l||[]).find(x=>x.gun==="etk_durum")||null;R.ist=(l||[]).filter(x=>/^\d{4}-\d\d-\d\d$/.test(x.gun));R.istYuk=false;if($("#adm.open")&&ADM.tab==="hiz")openAdminRemote()}).catch(()=>{R.istYuk=false;R.ist=[]})}
+  const per=ADM.hizPer||7,sinir=istGunKey(Date.now()-(per-1)*864e5);
+  const seg=`<div class="ym-per" role="radiogroup" aria-label="Dönem">${[[1,"Bugün"],[7,"7 gün"],[30,"30 gün"]].map(([g,l])=>`<button role="radio" aria-checked="${per===g}" data-hizper="${g}">${l}</button>`).join("")}</div>`;
+  setTimeout(()=>document.querySelectorAll("[data-hizper]").forEach(b=>b.onclick=()=>{ADM.hizPer=+b.dataset.hizper;openAdminRemote()}),0);
+  if(!R.ist)return seg+`<p class="hint ym-not">Yükleniyor…</p>`;
+  const KOVA=[1,2,3,5,8,15,99],say={};
+  R.ist.filter(x=>x.gun>=sinir).forEach(x=>Object.keys(x).forEach(k=>{const m=/^ac_(tel|tab|pc)_(h|n|m)_(\d+)$/.exec(k);if(!m)return;const a=m[1]+"_"+m[2];(say[a]||(say[a]={}))[m[3]]=((say[a]||{})[m[3]]||0)+(+x[k]||0)}));
+  const CIH={tel:"Telefon",tab:"Tablet",pc:"Bilgisayar"},SEK={h:"Üye · anında açılış",n:"Üye · normal açılış",m:"Misafir"};
+  const kovaAd=k=>k==="99"?"15+ sn":`${({1:"0",2:"1",3:"2",5:"3",8:"5",15:"8"})[k]}–${k} sn`;
+  const satir=a=>{const o=say[a]||{},top=KOVA.reduce((t,k)=>t+(o[k]||0),0);if(!top)return "";
+    let b=0,orta="";for(const k of KOVA){b+=o[k]||0;if(!orta&&b>=top/2)orta=k===99?"15+ sn":`${k} sn altı`}
+    const hizli=(o[1]||0)+(o[2]||0),yavas=(o[8]||0)+(o[15]||0)+(o[99]||0);
+    const [c,s2]=a.split("_");
+    return `<tr><td><b>${CIH[c]}</b><small class="muted">${SEK[s2]}</small></td><td>${top}</td><td>${orta}</td><td>${Math.round(hizli*100/top)}%</td><td>${Math.round(yavas*100/top)}%</td></tr>`};
+  const sira=["tel_h","tel_n","tel_m","tab_h","tab_n","tab_m","pc_h","pc_n","pc_m"],satirlar=sira.map(satir).join("");
+  const dagilim=a=>{const o=say[a]||{},top=KOVA.reduce((t,k)=>t+(o[k]||0),0);if(!top)return "";const en=Math.max(1,...KOVA.map(k=>o[k]||0));const [c,s2]=a.split("_");
+    return `<div class="ym-kart"><b style="display:block;margin-bottom:6px">${CIH[c]} · ${SEK[s2]} <small class="muted">${top} açılış</small></b>${KOVA.map(k=>`<div class="ym-sat ym-pas"><span class="ym-st"><b>${kovaAd(String(k))}</b><i class="ym-bar"><i style="width:${Math.max(2,(o[k]||0)*100/en)}%"></i></i></span><span class="ym-sn"><b>${o[k]||0}</b><small>${Math.round((o[k]||0)*100/top)}%</small></span></div>`).join("")}</div>`};
+  return seg+(satirlar?`<table class="hn-tab"><thead><tr><th>Cihaz</th><th>Açılış</th><th>Ortanca</th><th>2 sn altı</th><th>5 sn üstü</th></tr></thead><tbody>${satirlar}</tbody></table>
+    <h3 class="ym-h">Saniye saniye</h3>${sira.map(dagilim).join("")}`
+    :`<p class="hint ym-not">Bu dönemde ölçüm yok. Ölçüm 20 Aralık 2026 akşamından itibaren tutuluyor.</p>`)
+    +`<p class="hint ym-not">Süre, sayfa açılmaya başladığı andan akışın (misafirde vitrinin) ekrana geldiği ana kadar. "Anında açılış": üye bu cihazda daha önce girmiş, site profilini cihazdan alıp beklemeden açıyor. "Normal": ilk giriş ya da cihazda kayıt yok, sunucu bekleniyor. Arka planda açılan sekmeler sayılmaz. Ekibin cihazları da sayılır. Ortanca: açılışların yarısı bu süreden kısa.</p>`;
+}

@@ -7,12 +7,18 @@
    İtiraf, mesaj, ad, e-posta gibi hiçbir kişisel bilgi gönderilmez. */
 const META_PIKSEL="1916003426062946";
 const pikselSite=()=>/(^|\.)kulistr\.com$/.test(location.hostname)&&!/^\/beta/.test(location.pathname);
+// 20 Aralık 2026: Meta'nın dosyası (~900 KB) telefonda açılışla yarışıp siteyi yavaşlatıyordu. fbq kuyruğu hemen kurulur,
+// PageView ve sonraki olaylar kuyruğa düşer (veri kaybolmaz); asıl dosya site açıldıktan sonra (sayfa yüklenince +3 sn) iner.
 function pikselYukle(){
   if(window.fbq||!pikselSite())return;
-  !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};
-    if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version="2.0";n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;
-    s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,"script","https://connect.facebook.net/en_US/fbevents.js");
+  const f=window,n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+  if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version="2.0";n.queue=[];
   fbq("init",META_PIKSEL);fbq("track","PageView");
+  let indi=false;const indir=()=>{if(indi)return;indi=true;const t=document.createElement("script");t.async=true;t.src="https://connect.facebook.net/en_US/fbevents.js";document.head.appendChild(t)};
+  const sonra=()=>setTimeout(()=>{if(window.requestIdleCallback)requestIdleCallback(indir,{timeout:2000});else indir()},3000);
+  if(document.readyState==="complete")sonra();else addEventListener("load",sonra,{once:true});
+  // sayfa erken kapanırsa (geri tuşu) olaylar gitsin diye yine de indir
+  addEventListener("pagehide",indir,{once:true});
 }
 function pikselOlay(ad,veri){try{if(window.fbq)fbq("track",ad,veri||{})}catch(e){}}
 try{pikselYukle()}catch(e){}

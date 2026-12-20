@@ -27,6 +27,10 @@
 (function(){try{var t=localStorage.getItem("kulis_tema")||"sistem";var l=t==="acik"||(t==="sistem"&&matchMedia("(prefers-color-scheme: light)").matches);if(l)document.documentElement.setAttribute("data-theme","light")}catch(e){}})();
 </script>
 
+<script>
+// Hız: bu cihazda oturumu olan üye için sunucu bağlantısı dosyaları sayfanın geri kalanıyla aynı anda inmeye başlar
+(function(){try{if(!localStorage.getItem("kulis_hizli"))return;["{{DB_JS}}"].concat(["app","auth","firestore","app-check"].map(function(m){return "https://www.gstatic.com/firebasejs/12.8.0/firebase-"+m+".js"})).forEach(function(h){var l=document.createElement("link");l.rel="modulepreload";l.href=h;document.head.appendChild(l)})}catch(e){}})();
+</script>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">

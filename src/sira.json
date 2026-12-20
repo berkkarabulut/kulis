@@ -198,7 +198,8 @@
   "e4-sohbet-sabit.js",
   "e5-okunmamis.js",
   "e6-bildirim-hedef.js",
-  "e7-itiraf-duzenle.js"
+  "e7-itiraf-duzenle.js",
+  "f1-hizli-acilis.js"
  ],
  "gec": {
   "admin": [

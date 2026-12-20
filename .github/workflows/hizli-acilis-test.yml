@@ -1,0 +1,38 @@
+name: Anında açılış testi (emülatörde)
+# Cihazdaki profille beklemeden açılış + arkadaki ban/askı/profil kontrolleri, 5 ekran boyutunda. Canlı veriye dokunmaz.
+on:
+  workflow_dispatch: {}
+  push:
+    paths: ["src/js/38-perde.js", "src/js/f1-hizli-acilis.js", "src/js/41-misafir.js", "src/kulis-db.js", "src/index.html", "tests/site/hizli-acilis.mjs", ".github/workflows/hizli-acilis-test.yml"]
+permissions: { contents: read }
+concurrency:
+  group: hizli-acilis-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 25 }
+      - name: Siteyi derle
+        run: |
+          npm i --no-save --no-audit --no-fund typescript@5.7.3
+          node build/derle.mjs --out dist
+      - name: Araçları kur
+        run: |
+          npm install --prefix functions --no-audit --no-fund
+          cd tests/site && npm i --no-save --no-audit --no-fund playwright@1.49.1 && npx playwright install --with-deps chromium
+      - name: Anında açılış senaryoları
+        run: |
+          (cd dist && python3 -m http.server 8765 >/dev/null 2>&1 &)
+          sleep 1
+          cp tests/site/hizli-acilis.mjs tests/site/_hizli.mjs
+          npx -y firebase-tools@latest emulators:exec --only auth,firestore,functions --project kulis-1647d "node tests/site/_hizli.mjs"
+        env: { EKRAN_DIR: /tmp/hizli-ekran }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: hizli-acilis-ekranlari, path: /tmp/hizli-ekran }

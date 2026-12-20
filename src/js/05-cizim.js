@@ -112,5 +112,5 @@ function confirmLogout(){
   document.body.appendChild(g);
   g.onclick=e=>{if(e.target===g)g.remove()};
   g.querySelector("#loN").onclick=()=>g.remove();
-  g.querySelector("#loY").onclick=()=>{if(REMOTE){KDB.signOut().finally(()=>location.reload());return}try{localStorage.removeItem("itiraf_me");localStorage.removeItem("arcana_data")}catch(e){}location.reload()};
+  g.querySelector("#loY").onclick=()=>{if(REMOTE){try{localStorage.removeItem("kulis_hizli")}catch(e){}KDB.signOut().finally(()=>location.reload());return}try{localStorage.removeItem("itiraf_me");localStorage.removeItem("arcana_data")}catch(e){}location.reload()};
 }
