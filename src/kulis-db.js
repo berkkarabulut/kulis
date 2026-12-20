@@ -829,6 +829,8 @@ const KDB = {
   sendMsg(cid, t, re, g) {
     const kayit = { k: "y" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7), cid, t, re: re || null, g: g || null, at: Date.now(), sahip: KDB.uid };
     MK.bek.push(kayit); mkKaydet();
+    // sırada bekleyecekse (öncekiler daha gitmedi) hemen saat simgesiyle görünsün; hemen yazıldıysa Firestore kendisi gösterir
+    setTimeout(() => { if (!kayit.yazildi) mkTazele(cid); }, 0);
     return mkGonder(() => mesajYaz(cid, t, re, g), kayit);
   },
   // gidemeyen mesaj: tekrar dene / sil (sohbet ekranındaki "Gönderilemedi" satırı)
