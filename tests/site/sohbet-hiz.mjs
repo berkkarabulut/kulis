@@ -119,7 +119,8 @@ for (const [cad, cihaz, tema] of CIHAZLAR) {
       const r = await pa.evaluate(() => { const m = document.querySelector("#msgs"); const ust = [...m.querySelectorAll(".m[data-mid]")][0]; m.scrollTop = 0;
         return { id: ust && ust.dataset.mid, y: ust ? Math.round(ust.getBoundingClientRect().top) : null, hepsi: state.chats[openIdx].hepsi, n: state.chats[openIdx].msgs.length } });
       if (r.hepsi === true && r.n >= N) { enUst = r.id; break }
-      await bekle(pa, n => state.chats[openIdx].msgs.length > n || state.chats[openIdx].hepsi === true, 5000, r.n); await pa.waitForTimeout(800);
+      const buyudu = await bekle(pa, n => state.chats[openIdx].msgs.length > n || state.chats[openIdx].hepsi === true, 6000, r.n); await pa.waitForTimeout(700);
+      if (!buyudu) console.log(`YÜKLENMEDİ tur ${tur}: ` + JSON.stringify(await pa.evaluate(() => { const m = document.querySelector("#msgs"), c = state.chats[openIdx]; return { st: m.scrollTop, sh: m.scrollHeight, ch: m.clientHeight, hepsi: c.hepsi, eksik: c.eksik, n: c.msgs.length, yukAlt: c._yukAlt } })));
       const s = await pa.evaluate(id => { const e = document.querySelector(`#msgs .m[data-mid="${id}"]`); return { y: e ? Math.round(e.getBoundingClientRect().top) : null, n: state.chats[openIdx].msgs.length } }, r.id);
       if (s.n > r.n && s.y !== null) {
         // scrollTop=0 yapıldığı için okunan öğe ekranın üstündeydi; yeni mesajlar eklenince aynı yerde kalmalı (kaydırma konumu korunur)

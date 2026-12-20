@@ -20,12 +20,12 @@ document.addEventListener("input",e=>{if(e.target&&(e.target.id==="mIn"||e.targe
 {let yukleniyor=false,yukZaman=0,sonBitis=0;
   document.addEventListener("scroll",e=>{
     const m=e.target;if(!m||m.id!=="msgs"||!REMOTE||!window.KDB||!KDB.mesajDahaYukle)return;
-    // yön: her kaydırmada önceki konum güncellenir (erken çıkışlardan önce; yoksa ikinci yükleme hiç tetiklenmiyordu)
-    const onceki=m._sonUst??Infinity;m._sonUst=m.scrollTop;
-    if(m.scrollTop>1200||yukleniyor||Date.now()-sonBitis<700)return;
+    if(m.scrollTop>1200||yukleniyor||Date.now()-sonBitis<500)return;
+    // kısa sohbette (hepsi geldi) ya da kaydırılacak yer yokken tetiklenmez. Yön şartı kaldırıldı (21 Aralık):
+    // bazı ekranlarda ikinci yüklemeyi kaçırıyordu; başa yakınken aşağı kaydırmak da önden yükleme sayılır.
     const c=openIdx>=0?state.chats[openIdx]:null;if(!c||c.hepsi!==false||c.eksik)return;
-    // ekran dolmamış kısa sohbette (kaydırılacak yer yok) tetiklenmez; sadece kişi gerçekten yukarı kaydırdıysa
-    if(m.scrollHeight<=m.clientHeight+20||m.scrollTop>=onceki)return;
+    if(m.scrollHeight<=m.clientHeight+20)return;
+    c._kaydirdi=1;
     yukleniyor=true;yukZaman=Date.now();c._yukAlt=m.scrollHeight-m.scrollTop;c._yukSay=c.msgs.filter(x=>x.id).length;
     if(!KDB.mesajDahaYukle()){yukleniyor=false;c._yukAlt=null}
   },true);
@@ -36,6 +36,7 @@ document.addEventListener("input",e=>{if(e.target&&(e.target.id==="mIn"||e.targe
       if(yeni>c._yukSay||c.hepsi===true||Date.now()-yukZaman>8000){
         const m=$("#msgs");if(m&&yeni>c._yukSay){const alt=c._yukAlt;m.scrollTop=m.scrollHeight-alt;requestAnimationFrame(()=>{if(m.isConnected)m.scrollTop=m.scrollHeight-alt})}
         c._yukAlt=null;yukleniyor=false;sonBitis=Date.now()}}}catch(e){yukleniyor=false}
+    try{const m=$("#msgs");if(m&&c&&c._kaydirdi&&!yukleniyor&&c.hepsi===false&&!c.eksik&&m.scrollTop<300&&m.scrollHeight>m.clientHeight+20)setTimeout(()=>{if(m.isConnected&&m.scrollTop<300)m.dispatchEvent(new Event("scroll"))},550)}catch(e){}
     return r};
   const cc=closeChat;closeChat=function(){yukleniyor=false;try{state.chats.forEach(x=>{x._yukAlt=null})}catch(e){}return cc.apply(this,arguments)};
 }
