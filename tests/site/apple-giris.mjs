@@ -38,6 +38,19 @@ for (const tema of ["dark", "light"]) for (const [ort, cihazAd] of ortamlar) {
     if (!/zaten üyesin/.test(t.toast)) sorun.push(`${ad}: aynı mail uyarısı çıkmadı (${t.toast})`);
   }
   await page.screenshot({ path: `${CIKTI}/${tema}-${ort}-${(cihazAd || "masa").replace(/\s/g, "")}.png` });
+  // Premium ekranı: iPhone uygulamasında fiyat / Google Play yok; diğerlerinde eski ekran
+  await page.evaluate(() => { try { closeSheet() } catch (e) {} document.querySelector("#onb").hidden = true; showPremiumRemote("test") }); await page.waitForTimeout(500);
+  const pr = await page.evaluate(() => { const sh = document.querySelector("#sheet"); return { t: sh ? sh.innerText : "", ayar: 0 } });
+  if (ort === "ios") {
+    if (/Google Play|₺|abone ol/i.test(pr.t)) sorun.push(`${ad}: iPhone'da Premium ekranında fiyat/Google Play var`);
+    if (!/henüz yok/.test(pr.t)) sorun.push(`${ad}: iPhone Premium bilgi ekranı açılmadı`);
+    await page.screenshot({ path: `${CIKTI}/${tema}-${ort}-${(cihazAd || "masa").replace(/\s/g, "")}-premium.png` });
+  } else if (!/₺/.test(pr.t)) sorun.push(`${ad}: Premium ekranı bozuldu (fiyat yok)`);
+  const ckb = await page.evaluate(() => (document.querySelector("#ckb") || {}).innerText || "");
+  if (ckb && ort === "ios" && /Meta/.test(ckb)) sorun.push(`${ad}: iPhone'da çerez penceresi Meta Pikseli diyor`);
+  if (ckb && ort !== "ios" && !/Meta/.test(ckb)) sorun.push(`${ad}: çerez penceresinden Meta cümlesi düşmüş`);
+  const ios = await page.evaluate(() => typeof IOS_UYG !== "undefined" && IOS_UYG);
+  if (ios !== (ort === "ios")) sorun.push(`${ad}: IOS_UYG yanlış (${ios})`);
   if (pe.length) sorun.push(`${ad}: sayfa hatası ${pe.join(" | ")}`);
   await ctx.close();
 }

@@ -6,7 +6,8 @@
    Kayıt olayı aynı kişide iki kez gitmesin diye cihazda işaretlenir.
    İtiraf, mesaj, ad, e-posta gibi hiçbir kişisel bilgi gönderilmez. */
 const META_PIKSEL="1916003426062946";
-const pikselSite=()=>/(^|\.)kulistr\.com$/.test(location.hostname)&&!/^\/beta/.test(location.pathname);
+// iPhone uygulamasında yüklenmez: Apple, izin penceresi (ATT) olmadan reklam takibini reddediyor
+const pikselSite=()=>/(^|\.)kulistr\.com$/.test(location.hostname)&&!/^\/beta/.test(location.pathname)&&!(typeof IOS_UYG!=="undefined"&&IOS_UYG);
 // 20 Aralık 2026: Meta'nın dosyası (~900 KB) telefonda açılışla yarışıp siteyi yavaşlatıyordu. fbq kuyruğu hemen kurulur,
 // PageView ve sonraki olaylar kuyruğa düşer (veri kaybolmaz); asıl dosya site açıldıktan sonra (sayfa yüklenince +3 sn) iner.
 function pikselYukle(){

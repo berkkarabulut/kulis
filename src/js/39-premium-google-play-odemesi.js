@@ -52,6 +52,16 @@ async function playBuy(sku,btn){
   finally{if(btn)btn.disabled=false}
 }
 function showPremiumRemote(src){
+  // iPhone uygulaması: Premium henüz Apple üzerinden satılmıyor. Fiyat, Google Play linki ya da başka ödeme yolu gösterilmez (App Store kuralı).
+  if(typeof IOS_UYG!=="undefined"&&IOS_UYG){
+    try{track("premium_ios_"+(src||""))}catch(e){}
+    openSheet(`<h2>Kulis Premium</h2>
+    <p class="prem-free">${IC.spark}<span><b>Ücretsiz olanlar:</b> itiraf yazmak ve okumak, sohbet etmek, profil fotoğrafı ve Perde, görüldü ve yazıyor bilgisi.</span></p>
+    <p class="muted" style="font-size:14px;margin:10px 0 14px">Premium üyelik iPhone uygulamasında henüz yok. Hazır olunca burada göreceksin.</p>
+    <button class="btn wide" id="iosPremTamam">Tamam</button>`);
+    const b=$("#iosPremTamam");if(b)b.onclick=()=>closeSheet();
+    return;
+  }
   let tier="ses",per="aylik";const web=!IN_APP;
   // her paket sadece bir öncekine göre neyi eklediğini söyler
   const FARK={sohbet:["Sınırsız mesaj ve sohbet","İtiraflara sınırsız cevap"],ses:["Sohbet paketindeki her şey","Sesli arama"],tam:["Sohbet + Ses'teki her şey","Görüntülü arama","Eşleş'te sınırsız kaydırma ve geri alma","Seni beğenenleri gör"]};
