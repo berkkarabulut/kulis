@@ -279,7 +279,7 @@ row('Android uygulamasını kuran',gunler(A)[gunler(A).length-1]<'2026-12-19'?"S
 const yk=h&&h.yaklasik&&h.yaklasik.length;
 $('sayiNot').innerHTML=['Yeni üye, toplam üye ve aktif üyede ekip (yöneticiler) yok. Mesajlaşan üyede ekip de sayılır, "Kulis Ekibi" adına yazılan mesajlar sayılmaz.',
  yk?`${h.yaklasik.map(gy).join(', ')} için kişi kişi sayım yoktu, o günlerin ziyaretçi ve kayıt sayıları günlük sayaçtan geliyor.`:'',
- 'Sayılar '+new Date(AKTIF.at).toLocaleTimeString('tr-TR',{timeZone:'Europe/Istanbul',hour:'2-digit',minute:'2-digit'})+'\'de yüklendi. <button class="lnk" id="yenile">Yenile</button>'].filter(Boolean).join('<br>');
+ 'Son güncelleme: '+new Date(AKTIF.at).toLocaleTimeString('tr-TR',{timeZone:'Europe/Istanbul',hour:'2-digit',minute:'2-digit'})+'. <button class="lnk" id="yenile">Şimdi yenile</button>'].filter(Boolean).join('<br>');
 $('yenile').onclick=async()=>{for(const k in HUNI)delete HUNI[k];await basla(true)}}
 
 // Bekleyen
