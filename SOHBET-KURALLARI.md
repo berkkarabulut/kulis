@@ -69,13 +69,21 @@ aynı türden hata ikinci kez kaçmaz. Her sohbet işinde bu durumların hepsi d
 9. **Fotoğraf gerçek yüklemeyle test edilir** (depolama emülatörü). Sahte adresle "fotoğraf gönderildi" saymak yetmez.
 10. **Sayfa kapanması ve yenileme her an olabilir:** gönderir göndermez, yükleme sürerken, kuyrukta mesaj varken. Hiçbirinde
    mesaj kaybolmaz, iki kez de gitmez (mesaj kimliği sabit).
-11. **Yeni bir hata kaçarsa** önce o hatayı yakalayan test yazılır, testin eski kodda gerçekten **kırmızı** yandığı görülür,
+11. **Aynı hesap birden fazla cihazda** (telefon + bilgisayar) denenir: her mesaj iki cihazda da doğru tarafta, aynı sırada.
+12. **Rastgele uzun kullanım (21 Aralık sabahı dersi).** Kısa senaryolar geçerken 3 dakikalık rastgele kullanımda (5 cihaz, ~470 işlem:
+   yazı, foto, sohbet değiştirme, yenileme, kısa kopma) iki gerçek hata çıktı: yüklenirken uygulama kapanan fotoğraf kayboluyordu,
+   bağlantı tazelenirken aynı fotoğraf iki kez gidiyordu. `sohbet-dayaniklilik.mjs` her sohbet işinde geçer, rastgele olduğu için
+   önemli değişikliklerde en az 3 kez paralel çalıştırılır. Test sunucuyu okurken sayfalamaya dikkat: emülatör listede 150'den fazla
+   belge vermiyor, sorgu (runQuery) kullanılır.
+13. **Yeni bir hata kaçarsa** önce o hatayı yakalayan test yazılır, testin eski kodda gerçekten **kırmızı** yandığı görülür,
    sonra düzeltilir ve bu listeye ders olarak eklenir.
 
 ## Test
 
 Sohbete dokunan her değişiklik en az şu testlerden geçer (hepsi gerçek güvenlik kurallarıyla, Firebase emülatöründe ya da demo kipinde, iPhone, dar Android ve bilgisayar ekranında):
 
+- `tests/site/sohbet-dayaniklilik.mjs`: aynı hesap iki cihaz, arka plandan dönüş, mesaj silme, art arda 5 + büyük fotoğraf, yüklenirken kapanan fotoğraf, yavaş internet, 5 cihaz 3 dk rastgele kullanım.
+- `tests/site/sohbet-ekip.mjs`: 4 kişi aynı anda yazışma, fotoğraf, kopma, yenileme.
 - `tests/site/sohbet-hiz.mjs`: hız şartları (yukarıdaki 1b).
 - `tests/site/mesaj-kuyrugu.mjs`: eski cihaz kopyası + yavaş/takılı bağlantı + yeni mesajlar sunucuda, kısa sohbette kaydırma, art arda mesaj, bağlantı kopukken mesaj, gidemeyen mesaj (Tekrar dene / Sil), sayfa kapanınca kaybolmama, klavye geri yazma, taslak, kapalıyken gelen mesajların eksiksiz görünmesi.
 - `tests/site/whatsapp.mjs`: liste (saat, okunmamış sayısı, tik, yazıyor, taslak), sohbet (tikler, okunmamış ayracı, aşağı in, alıntı, bağlantı, emoji).
