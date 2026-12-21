@@ -1,0 +1,40 @@
+name: Akış ekranı 4 cihazda (emülatörde demo veri)
+# Android uygulaması, iPhone uygulaması, tablet ve bilgisayarda akış ekranını çeker, akis-ekran dalına yazar. Canlı veriye dokunmaz.
+on:
+  push:
+    branches: [main]
+    paths: ["tests/site/akis-cihazlar.mjs", ".github/workflows/akis-ekran.yml"]
+  workflow_dispatch: {}
+permissions: { contents: write }
+jobs:
+  ekran:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 25 }
+      - name: Siteyi derle
+        run: |
+          npm i --no-save --no-audit --no-fund typescript@5.7.3
+          node build/derle.mjs --out dist
+          cp -rn icons og.jpg dist/ 2>/dev/null || true
+      - name: Araçları kur
+        working-directory: tests/site
+        run: |
+          npm i --no-save --no-audit --no-fund playwright@1.49.1
+          npx playwright install --with-deps chromium
+      - name: Ekranları çek
+        run: |
+          (cd dist && python3 -m http.server 8765 >/dev/null 2>&1 &)
+          sleep 1
+          cp tests/site/akis-cihazlar.mjs tests/site/_akis.mjs
+          npx -y firebase-tools@latest emulators:exec --only auth,firestore,database --project kulis-1647d "node tests/site/_akis.mjs"
+        env: { OUT_DIR: /tmp/ekran }
+      - name: Dala yaz
+        if: always()
+        run: |
+          cd /tmp/ekran && git init -q && git checkout -q -b akis-ekran
+          git -c user.name=bot -c user.email=bot@x add . && git -c user.name=bot -c user.email=bot@x commit -qm ekranlar
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" akis-ekran
