@@ -69,8 +69,8 @@ jobs:
     timeout-minutes: 60
     env:
       ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
-      ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
-      ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+      ASC_KEY_ID: ${{ secrets.ASC_KEY_ID || 'QRFK3X3MSW' }}
+      ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID || 'de021394-f556-435c-9a89-e1e1833dbfeb' }}
       RUN_NO: ${{ github.run_number }}
     steps:
       - uses: actions/checkout@v4
