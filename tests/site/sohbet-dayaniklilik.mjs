@@ -270,3 +270,4 @@ console.log(`\n${sonuc.length - kotu.length}/${sonuc.length} kontrol geçti`);
 if (kotu.length) console.log("TUTMAYANLAR:\n" + kotu.map(x => "- " + x.ad).join("\n"));
 for (const e of EKRANLAR) await new Promise(r => process.stdout.write(e + "\n", r));
 process.exit(kotu.length ? 1 : 0);
+// tekrar 3 (geçici dal, dayanıklılık testini paralel tekrar etmek için)
