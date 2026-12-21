@@ -101,8 +101,11 @@ const fotoGonder = async (p, buf, aciklama) => {
   if (aciklama) await p.fill("#mdT", aciklama);
   await p.click("#mdG");
 };
-const sunucu = async c => { const l = await fetch(`${FS}/v1/projects/${P}/databases/(default)/documents/chats/${c}/messages?pageSize=300&orderBy=ts`, { headers: OWNER }).then(r => r.json()).catch(() => ({}));
-  return (l.documents || []).map(d => ({ id: d.name.split("/").pop(), t: (d.fields.t || {}).stringValue || "", img: !!(d.fields.img && d.fields.img.stringValue), uid: (d.fields.uid || {}).stringValue, ts: (d.fields.ts || {}).timestampValue, sil: !!(d.fields.sil && d.fields.sil.booleanValue) })) };
+// sayfa sayfa (emülatör bir sayfada en fazla 150 belge veriyor; ilk turda "eksik" sanılan mesajlar aslında 2. sayfadaydı)
+const sunucu = async c => { let docs = [], tok = "";
+  for (let i = 0; i < 20; i++) { const l = await fetch(`${FS}/v1/projects/${P}/databases/(default)/documents/chats/${c}/messages?pageSize=300&orderBy=ts${tok ? "&pageToken=" + encodeURIComponent(tok) : ""}`, { headers: OWNER }).then(r => r.json()).catch(() => ({}));
+    docs = docs.concat(l.documents || []); if (!l.nextPageToken) break; tok = l.nextPageToken }
+  return docs.map(d => ({ id: d.name.split("/").pop(), t: (d.fields.t || {}).stringValue || "", img: !!(d.fields.img && d.fields.img.stringValue), uid: (d.fields.uid || {}).stringValue, ts: (d.fields.ts || {}).timestampValue, sil: !!(d.fields.sil && d.fields.sil.booleanValue) })) };
 const BEKLENEN = {}; CIFT.forEach(([x, y]) => BEKLENEN[cid(x, y)] = ["merhaba", "selam"]);
 const ekrandaMi = (p, t, ms = 10000) => bekle(p, t => [...document.querySelectorAll("#msgs .m")].some(m => m.textContent.includes(t)), ms, t);
 // büyük fotoğraf: tarayıcıda gürültülü 2400x1800 JPEG üret (~1-3 MB)
@@ -117,13 +120,17 @@ try {
   await sohbetAc(a1, B); await sohbetAc(a2, B); await sohbetAc(pb, A);
   const iki = ["ayse tel 1", "ayse pc 1", "mert 1", "ayse tel 2", "ayse pc 2", "mert 2", "ayse tel 3"];
   for (const t of iki) { const p = t.startsWith("ayse tel") ? a1 : t.startsWith("ayse pc") ? a2 : pb; await gonder(p, t); BEKLENEN[cid(A, B)].push(t); await p.waitForTimeout(120) }
+  await new Promise(r => setTimeout(r, 1500));
+  const SUNUCU_SIRA = (await sunucu(cid(A, B))).map(m => m.t).filter(t => iki.includes(t));
+  console.log("Sunucudaki sıra: " + SUNUCU_SIRA.join(" | "));
   for (const [ad, p] of [["ayse-iphone", a1], ["ayse-pc", a2], ["mert-android", pb]]) {
     const ok = await bekle(p, l => l.every(t => [...document.querySelectorAll("#msgs .m")].some(m => m.textContent.includes(t))), 15000, iki);
     const yon = await p.evaluate(([l, ayse]) => l.map(t => { const m = [...document.querySelectorAll("#msgs .m")].find(m => m.textContent.includes(t)); return m ? (m.classList.contains("me") === (ayse === t.startsWith("ayse"))) : false }), [iki, ad.startsWith("ayse")]);
     kaydet(`İki cihaz [${ad}]: 7 mesajın hepsi ekranda`, ok);
     kaydet(`İki cihaz [${ad}]: her mesaj doğru tarafta (Ayşe'ninkiler iki cihazında da 'benim')`, yon.every(Boolean), yon.map(x => x ? "✓" : "✗").join(""));
-    const sira = await p.evaluate(l => { const tl = [...document.querySelectorAll("#msgs .m")].map(m => m.textContent); const ix = l.map(t => tl.findIndex(x => x.includes(t))); return ix.every((x, i) => !i || x > ix[i - 1]) }, iki);
-    kaydet(`İki cihaz [${ad}]: sıra herkeste aynı`, sira);
+    // gönderen cihazda kendi mesajı sunucu saatine oturana kadar bir an farklı yerde olabilir; 3 sn içinde herkeste aynı sıra
+    const sira = await bekle(p, l => { const tl = [...document.querySelectorAll("#msgs .m")].map(m => m.textContent); const ix = l.map(t => tl.findIndex(x => x.includes(t))); return ix.every((x, i) => !i || x > ix[i - 1]) }, 3000, SUNUCU_SIRA);
+    kaydet(`İki cihaz [${ad}]: sıra sunucudakiyle aynı (en geç 3 sn)`, sira, sira ? "" : await p.evaluate(l => [...document.querySelectorAll("#msgs .m")].map(m => m.textContent).filter(t => l.some(x => t.includes(x))).map(t => t.replace(/\s+/g, " ").slice(0, 14)).join(" | "), iki));
   }
   await foto(a2, "1-iki-cihaz-pc");
   // ---- 2) arka plana gidip bağlantısı kopan telefon (iPhone gibi), geri dönünce ----
