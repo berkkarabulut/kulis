@@ -21,7 +21,18 @@ from cryptography.x509.oid import NameOID
 BUNDLE = "com.kulistr.app"
 KEY_ID = os.environ["ASC_KEY_ID"].strip()
 ISSUER = os.environ["ASC_ISSUER_ID"].strip()
-P8 = os.environ["ASC_KEY_P8"].strip().replace("\\n", "\n")
+def _pem_duzelt(metin):
+    # Telefondan kopyalanınca baştaki tire eksik kalabiliyor ya da satırlar bozulabiliyor:
+    # BEGIN/END arasındaki base64'ü alıp düzgün PEM'i yeniden kur.
+    import re
+    metin = metin.replace("\\n", "\n")
+    govde = re.sub(r"-*\s*(BEGIN|END)\s+PRIVATE\s+KEY\s*-*", " ", metin)
+    govde = re.sub(r"[^A-Za-z0-9+/=]", "", govde)
+    satirlar = [govde[i:i + 64] for i in range(0, len(govde), 64)]
+    return "-----BEGIN PRIVATE KEY-----\n" + "\n".join(satirlar) + "\n-----END PRIVATE KEY-----"
+
+
+P8 = _pem_duzelt(os.environ["ASC_KEY_P8"])
 RUN = os.environ.get("RUN_NO", "0")
 DURUM = Path("/tmp/apple-durum.json")
 KEYCHAIN = "/tmp/kulis-imza.keychain-db"
