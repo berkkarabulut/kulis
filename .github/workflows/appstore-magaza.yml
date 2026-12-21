@@ -23,7 +23,7 @@ concurrency:
 
 env:
   GONDER: "hayir"
-  ILETISIM_TEL: ""
+  ILETISIM_TEL: ${{ secrets.ILETISIM_TEL }}
 
 jobs:
   magaza:
