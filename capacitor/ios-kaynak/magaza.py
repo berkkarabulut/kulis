@@ -262,7 +262,11 @@ def inceleme_bilgisi(vid):
     print("\n== İncelemeci bilgileri ==")
     kod_dosya = os.environ.get("INCELEME_KOD_DOSYA", "")
     kod = Path(kod_dosya).read_text().strip() if kod_dosya and Path(kod_dosya).exists() else ""
-    tel = os.environ.get("ILETISIM_TEL", "").strip()
+    tel = re.sub(r"[^\d+]", "", os.environ.get("ILETISIM_TEL", ""))
+    if tel.startswith("0"):
+        tel = "+90" + tel[1:]
+    if tel and not tel.startswith("+"):
+        tel = "+" + tel
     at = {"contactFirstName": "Mehmet Berk", "contactLastName": "Karabulut", "contactEmail": "info@kulistr.com",
           "demoAccountRequired": True, "notes": NOT}
     if tel:
