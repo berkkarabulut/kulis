@@ -74,7 +74,7 @@ function remoteStartListeners(){
   if(KDB.listenPerde)KDB.listenPerde(onPerde);
   if(KDB.listenEkipThread)KDB.listenEkipThread(onEkipThread);
   try{if(new URLSearchParams(location.search).get("ekip")==="1"){history.replaceState(null,"",location.pathname);setTimeout(()=>{state.tab="mesajlar";render();openEkip()},1200)}}catch(e){}
-  KDB.listenUsers(list=>{R.usersRaw=list;list.forEach(u=>putUser(u.id,u));if($("#adm.open")&&ADM.tab==="uye"&&!document.activeElement.closest("#adm input"))openAdminRemote();refreshStats();if(state.tab==="kesfet")rerender()});
+  KDB.listenUsers(list=>{R.usersRaw=uyeBirlestir(list);list.forEach(u=>putUser(u.id,u));if($("#adm.open")&&ADM.tab==="uye"&&!document.activeElement.closest("#adm input"))openAdminRemote();refreshStats();if(state.tab==="kesfet")rerender()});
   if(KDB.listenMyAnonCm)KDB.listenMyAnonCm(ids=>{R.myAnonCm=new Set(ids)});
   // silinmiş eski eşleşmeler geri açılmasın: günde bir kez sunucu kapatır (13 Aralık 2026 öncesi silinenlerde bekleme kaydı yoktu)
   try{const g="kulis_bes_"+KDB.uid,bugun=new Date().toDateString();if(KDB.bitenEslesmeler&&localStorage.getItem(g)!==bugun){localStorage.setItem(g,bugun);KDB.bitenEslesmeler().catch(()=>{try{localStorage.removeItem(g)}catch(e){}})}}catch(e){}
@@ -201,6 +201,8 @@ async function tepkilerimiYukle(pids){
   }
   if(degisti){try{saveData()}catch(e){}if(!$("#scrim").classList.contains("open")||!R.cmPid)rerender()}
 }
+// Canlı liste (en yeni 200) ile yönetim paneli için yüklenen tam listeyi birleştirir (21 Ara 2026)
+function uyeBirlestir(list){const ek=R.usersEk||[];if(!ek.length)return list;const v=new Set(list.map(u=>u.id));return list.concat(ek.filter(u=>!v.has(u.id))).sort((a,b)=>(b.createdAt||0)-(a.createdAt||0))}
 async function remoteAfterAuth(user,provider){
   // sadece e-postası doğrulanmış hesaplar (Google veya e-posta bağlantısı) girebilir
   if(!KDB.isTest&&(user.isAnonymous||!user.emailVerified)){if(typeof hizliSil==="function")hizliSil();await KDB.signOut().catch(()=>{});remoteLoading(false);ob.provider=null;ob.step=0;startOnb();toast("Devam etmek için Google ya da e-postana gelen kodla giriş yap");return}

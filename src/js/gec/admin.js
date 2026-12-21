@@ -65,6 +65,7 @@ function admUsers(){
   return (R.usersRaw||[]).map(u=>({uid:u.id,n:u.n,c:u.c,s:u.s,g:u.g,age:u.age,av:u.av,prem:!!u.prem,dg:!!u.dg,created:u.createdAt||0,seen:Math.max(u.lastSeen||0,u.createdAt||0),posts:(posts[u.id]||0)+((R.anonSay||{})[u.id]||0),anon:(R.anonSay||{})[u.id]||0,me:u.id===R.uid}));
 }
 function openAdminRemote(){
+  if(KDB.tumUyeler&&!R.tumUyeIstendi){R.tumUyeIstendi=1;KDB.tumUyeler().then(l=>{R.usersEk=l;R.usersRaw=uyeBirlestir(R.usersRaw||[]);l.forEach(u=>{if(!U[u.id])putUser(u.id,u)});if($("#adm.open"))openAdminRemote()}).catch(()=>{R.tumUyeIstendi=0})}
   if(KDB.uyeSayisi&&(!R.uyeSayAn||Date.now()-R.uyeSayAn>60000)){R.uyeSayAn=Date.now();KDB.uyeSayisi().then(n=>{if(n!==R.uyeToplam){R.uyeToplam=n;if($("#adm.open"))openAdminRemote()}}).catch(()=>{})}
   try{const t=sessionStorage.getItem("kulis_adm_ac");if(t){sessionStorage.removeItem("kulis_adm_ac");ADM.tab=t;ADM.dm=null}}catch(e){}
   if(!R.admin&&!R.isMod){toast("Bu panel sadece yöneticiler için");return}
@@ -155,7 +156,7 @@ function openAdminRemote(){
   } else if(ADM.tab==="destek"){
     body=canliDestekHTML();
   } else if(ADM.tab==="mod"){
-    const nm=id=>{const u=(R.usersRaw||[]).find(x=>x.id===id);return u?u.n:id.slice(0,8)+"…"};
+    const nm=id=>{if(id===R.uid&&state.me)return state.me.n;const u=(R.usersRaw||[]).find(x=>x.id===id);return u?u.n:(U[id]&&U[id].n)||id.slice(0,8)+"…"};
     const satir=(id,rol)=>`<div class="adm-rep" style="display:flex;align-items:center;gap:10px"><b style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis">${esc(nm(id))}</b>${id===R.uid?`<small class="muted">sen</small>`:`<button class="btn line" data-yetkix="${rol}:${id}" style="height:36px;font-size:13.5px">Çıkar</button>`}</div>`;
     const yon=R.mods||[],mdr=(R.moderators||[]).filter(x=>!yon.includes(x));
     body=`<h3 class="ym-h" style="margin-top:0">Yöneticiler</h3>

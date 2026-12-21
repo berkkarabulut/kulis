@@ -232,6 +232,7 @@ async function mesajYaz(cid, t, re, g, id) {
   return ref.id;
 }
 
+const uyeSatir = d => { const x = d.data(); return { id: d.id, ...x, createdAt: x.createdAt ? ms(x.createdAt) : 0, lastSeen: x.lastSeen ? ms(x.lastSeen) : 0 }; };
 const KDB = {
   ready: true,
   isTest: IS_TEST,
@@ -351,8 +352,10 @@ const KDB = {
   listenUsers(cb) {
     stop("users");
     unsubs.users = onSnapshot(query(collection(db, "users"), orderBy("createdAt", "desc"), limit(200)),
-      s => cb(s.docs.map(d => { const x = d.data(); return { id: d.id, ...x, createdAt: x.createdAt ? ms(x.createdAt) : 0, lastSeen: x.lastSeen ? ms(x.lastSeen) : 0 }; })), e => console.warn("users", e));
+      s => cb(s.docs.map(uyeSatir)), e => console.warn("users", e));
   },
+  // Yönetim paneli için bütün üyeler (21 Ara 2026): listenUsers en yeni 200 kişiyle sınırlı, eski üyeler panelde görünmüyordu
+  async tumUyeler() { const s = await getDocs(query(collection(db, "users"), orderBy("createdAt", "desc"))); return s.docs.map(uyeSatir); },
   // Hesabı ve kullanıcının bütün verisini sil (Google Play hesap silme zorunluluğu)
   async deleteEverything() {
     const uid = KDB.uid; if (!uid) return;

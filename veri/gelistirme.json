@@ -1753,6 +1753,11 @@
      "Admin panelinde üye sayısı önce 200 sonra 205 görünmesin, direkt doğru sayı görünsün",
      "Gerçek sayı gelene kadar yanlış sayı yerine \"…\" görünüyor",
      "ok"
+    ],
+    [
+     "Admin panelinde Ekip'te isimler kod gibi görünüyor (HCUXYD8F…)",
+     "Panel sadece en yeni 200 üyeyi tanıyordu, eski üyelerin adı bulunamıyordu. Yönetim paneli açılınca artık bütün üyeler yükleniyor, Üyeler listesinde de herkes görünüyor",
+     "ok"
     ]
    ]
   }
