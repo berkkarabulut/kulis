@@ -51,13 +51,18 @@ function misafirBitir(){
   if(MSF.kaydirma){removeEventListener("scroll",MSF.kaydirma);MSF.kaydirma=null}
 }
 // kayıt / giriş ekranını aç; misafir isterse çarpıyla akışa geri dönebilir
+// Android uygulamasında "Ücretsiz katıl" önce Google / e-posta seçimini gösterir (21 Ara 2026):
+// telefonda Google hesabı zaten açık, iki dokunuşta üye olunuyor. Web ve iPhone e-postayla açılmaya devam eder.
+const ANDROID_UYG=()=>{try{const C=window.Capacitor;if(C&&C.getPlatform)return C.getPlatform()==="android";return IS_CAP&&/Android/i.test(navigator.userAgent)}catch(e){return false}};
 function misafirKayit(google,giris,kod){
+  const secim=google==="secim";if(secim)google=false;
   const d=$("#msfDuvar");d&&d.remove();
   MSF.gozuktu=true; // kayıt ekranına kendisi geçti: sona kaydırma penceresi artık kendiliğinden açılmasın
   msfSay("kayitAc");
   if(google&&IN_WEBVIEW){tarayiciyaGec("misafir");return}
   startOnb();
-  if(!google){ob.provider=kod?"kod":"eposta";ob.kimMod="eposta";ob.codeSent=false;ob.kod="";ob.kodRef=null;drawOnb();try{track("kayit_eposta_ac",{wv:IN_WEBVIEW?WV_APP:""})}catch(e){}}
+  if(secim){ob.provider=null;ob.step=0;drawOnb();setTimeout(()=>{const g=$('#onb [data-prov="google"]');if(g)g.scrollIntoView({block:"center"})},60);try{track("kayit_secim_ac",{})}catch(e){}}
+  else if(!google){ob.provider=kod?"kod":"eposta";ob.kimMod="eposta";ob.codeSent=false;ob.kod="";ob.kodRef=null;drawOnb();try{track("kayit_eposta_ac",{wv:IN_WEBVIEW?WV_APP:""})}catch(e){}}
   if(!$("#msfGeri")){const b=document.createElement("button");b.id="msfGeri";b.className="ib";b.setAttribute("aria-label","Kapat, itiraflara dön");b.innerHTML=IC.close;
     b.onclick=()=>{$("#onb").hidden=true;b.remove();render()};$("#onb").appendChild(b)}
   if(google){const g=$('#onb [data-prov="google"]');if(g)g.click()}
@@ -98,7 +103,7 @@ if(REMOTE){
       <ul class="msf-guven"><li>Adın görünmez</li><li>Şifre yok</li><li>30 saniye</li></ul>
     </section>
     <div class="msf-ust"><b>Bugün en çok konuşulanlar</b><span>İlk 5 itiraf herkese açık. Kaydır, oku.</span></div>`);
-    view.querySelectorAll("[data-msf-hero]").forEach(b=>b.onclick=()=>{try{track("misafir_vitrin_katil",{wv:IN_WEBVIEW?WV_APP:""})}catch(e){}misafirKayit(false)});
+    view.querySelectorAll("[data-msf-hero]").forEach(b=>b.onclick=()=>{try{track("misafir_vitrin_katil",{wv:IN_WEBVIEW?WV_APP:""})}catch(e){}misafirKayit(ANDROID_UYG()?"secim":false)});
     if(MSF.tgAc){MSF.tgAc=false;setTimeout(()=>{if(MSF.on&&!state.me)misafirKayit()},700)}
     view.insertAdjacentHTML("beforeend",`<div class="msf-son" id="msfSon"><div class="msf-hayal" aria-hidden="true"><i></i><i></i><i></i></div>
       <div class="msf-son-in"><b>Devamı üyelere açık</b><p>Bütün itirafları görmek, tepki vermek ve yorum yazmak için üye ol. 30 saniye sürer.</p>

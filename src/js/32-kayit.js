@@ -79,11 +79,13 @@ function drawOnb(){
   if(REMOTE&&!ob.editing&&window.KDB&&KDB.uid&&typeof msfSay==="function"&&(s>0||(ob.provider&&ob.provider!=="eposta"&&ob.provider!=="kod"&&ob.provider!=="girisMail")))try{msfSay("obAdim"+s)}catch(e){}
   if(s===0){const emOk=/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(ob.email.trim()),nameOk=adSoyadOk();
     if(!ob.provider&&REMOTE){
+      // Android uygulamasında Google öne çıkar (telefonda hesap zaten açık, iki dokunuş)
+      const aG=typeof ANDROID_UYG==="function"&&ANDROID_UYG();
+      const _eB=`<button class="btn ${aG?"line ":""}wide" data-prov="eposta" style="height:54px;gap:10px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3.5 7l8.5 6 8.5-6"/></svg>E-posta ile giriş</button>`,_gB=`<button class="btn ${aG?"":"line "}wide" data-prov="google" style="height:54px;gap:12px">${GOOGLE_SVG}Google ile giriş</button>`;
       body=`${welcomeHero()}
       <p class="lead wel-lead">Adın ve e-postan gizli kalır, herkes seni takma adınla görür.</p>
       <div style="display:grid;gap:10px;margin-top:12px">
-       <button class="btn wide" data-prov="eposta" style="height:54px;gap:10px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3.5 7l8.5 6 8.5-6"/></svg>E-posta ile giriş</button>
-       <button class="btn line wide" data-prov="google" style="height:54px;gap:12px">${GOOGLE_SVG}Google ile giriş</button>
+       ${aG?_gB+_eB:_eB+_gB}
        <p class="hint gk-not" style="margin:0 2px">Üye değilsen de buradan başla. E-postana gelen kodla hesabın kendiliğinden açılır, şifre gerekmez.</p>
        ${IOS_APP()?`<button class="btn line wide" data-prov="apple" style="height:54px;gap:12px">${APPLE_SVG}Apple ile giriş</button>
        <p class="hint gk-not" style="margin:0 2px">Daha önce Google ya da e-postayla üye olduysan yine onunla gir. Apple ile girersen ayrı bir hesap açılabilir.</p>`:""}
