@@ -3,7 +3,7 @@
 process.env.FIRESTORE_EMULATOR_HOST = "127.0.0.1:8080";
 const path = require("path"), admin = require(path.join(__dirname, "../../functions/node_modules/firebase-admin"));
 admin.initializeApp({ projectId: "kulis-1647d" }); const db = admin.firestore();
-const { Timestamp } = require(path.join(__dirname, "../../functions/node_modules/firebase-admin/firestore"));
+const { Timestamp } = require(require.resolve("firebase-admin/firestore", { paths: [path.join(__dirname, "../../functions")] }));
 const kur = require(path.join(__dirname, "../../functions/widget.js"));
 const sorun = []; const k = (ad, ok, not = "") => { console.log((ok ? "✅ " : "❌ ") + ad + (not && !ok ? " — " + not : "")); if (!ok) sorun.push(ad); };
 const URL = "http://127.0.0.1:5001/kulis-1647d/europe-west1/widgetOzet";
