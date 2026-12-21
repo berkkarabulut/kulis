@@ -2,19 +2,36 @@
 
 Giriş (Google, Apple, e-posta kodu) Kulis'in temel taşıdır. Girişte çıkan bir hata doğrudan üye kaybıdır. Bu dosyadaki kurallar her giriş değişikliğinde geçerlidir.
 
+## Hedef: kayıt oranı en az %90
+- "Google ile giriş"e basanların en az %90'ı üye olmalı (60 kişi basarsa en az 54 kayıt).
+- Ölçü: Firestore `istatistik/<gün>` belgesinde `gTik_t` (bastı) ve `gOk_t` (girdi). E-posta kodu için `kodGitti_t` (kod gitti) ve `kodGirdi_t` (kodla girdi).
+- Bu oran günlük kontrol edilir. %90'ın altına düşerse kök sebep bulunana kadar iş kapanmaz.
+- Örnek: 19-21 Ara 2026'da Android'de 60 basıştan sadece 18'i girebildi (%30).
+
 ## 1. Kimse girişte takılıp kalmaz
 - Uygulamada (Android/iPhone) Google girişi patlarsa kişi hata yazısıyla bırakılmaz. Doğrudan "E-posta ile giriş" ekranına geçer.
-  Test: `tests/site/google-hata-eposta.mjs`
-- Kişi seçiciyi kendisi kapattıysa hiçbir şey gösterilmez.
+- Uygulamada Google penceresi "kapandı" diye dönerse de e-posta ekranına geçer (telefon gerçek hatayı bazen "kişi kapattı" diye bildiriyor).
+- Web tarayıcıda kişi pencereyi kendisi kapattıysa hiçbir şey gösterilmez.
+- Test: `tests/site/google-hata-eposta.mjs`
 
-## 2. "Tamam" demeden önce gerçek kullanıcının yolu denenir
-- Emülatör ve senaryo testi yetmez. Play Store'dan inen uygulamayı Google kendi anahtarıyla imzalar, emülatördeki sürüm ise bizim yükleme anahtarımızla imzalıdır. Google girişi bu imzaya bağlıdır.
-- Bu yüzden giriş değişikliği, **Play Store'dan indirilmiş sürümde, gerçek bir telefonda** (mümkünse eski Android'li ucuz bir modelde de) denenmeden kapanmaz.
-- Denenemediyse günlükte "denenmedi" diye açıkça yazılır. "Çalışıyor" denmez.
+## 2. Giriş testi nasıl yapılır (her giriş değişikliğinde, eksiksiz)
+"Tamam" demeden önce aşağıdakilerin hepsi tek tek yapılır. Biri yapılamadıysa günlükte "denenmedi: <hangisi>" diye açıkça yazılır, "çalışıyor" denmez.
+
+1. **Sıfırdan yeni üye gibi:** Hiç girişi olmayan bir tarayıcıda kulistr.com açılır, kayıt sonuna kadar götürülür (takma ad, cinsiyet, doğum tarihi, onaylar, ilk ekran).
+2. **Her giriş kapısı ayrı ayrı denenir:** misafir duvarındaki "Google ile devam et", "Ücretsiz katıl", karşılama ekranındaki "Google ile giriş", "E-posta ile giriş", "Giriş kodum var", Instagram/Facebook uygulama içi tarayıcısından gelen kişi.
+3. **Her ortam ayrı denenir:** Android uygulama (Play'den inen sürüm), iPhone uygulama, telefon tarayıcısı, bilgisayar tarayıcısı.
+4. **Hata yolları da denenir:** Google penceresinin kapanması, hata vermesi, internetin kesilmesi, yanlış kod, süresi dolmuş kod, kodun spam'e düşmesi.
+5. **Giriş bittikten sonraki ekran kontrol edilir:** Üst üste binen pencere olmamalı (örnek: 21 Ara 2026'da "Kulis'te neler yeni" ile "Sözleşmelerimizi güncelledik" üst üste çıkıyordu). En az 3 ekran boyutunda bakılır (360, 412, 1280 piksel).
+6. **Emülatör ve senaryo testi yetmez.** Play Store'dan inen uygulamayı Google kendi anahtarıyla imzalar, emülatördeki sürüm ise bizim yükleme anahtarımızla imzalıdır. Google girişi bu imzaya bağlıdır. Android girişi Play'den indirilmiş sürümde, gerçek telefonda denenmeden kapanmaz.
+7. **Canlıya çıktıktan sonra sayılara bakılır:** Bir sonraki gün `gTik_t` ve `gOk_t` karşılaştırılır. Oran düzelmediyse iş kapanmaz.
 
 ## 3. İmza izleri
-- Firebase'deki Android uygulamasında (com.kulistr.app) şunların SHA-1 izi kayıtlı olmalı: yükleme anahtarı, Play uygulama imzalama anahtarı ve (anahtar yükseltildiyse) önceki Play imzalama anahtarı.
-- Play Console'da imza anahtarı değişirse (Uygulama imzalama sayfası) aynı gün Firebase'e yeni SHA-1 eklenir ve google-services.json yenilenir.
+- Firebase'deki Android uygulamasında (com.kulistr.app) Play Console'daki **bütün** SHA-1 izleri kayıtlı olmalı: yükleme anahtarı, Play uygulama imzalama anahtarı (klasik ve kuantum sonrası) ve önceki Play imzalama anahtarı.
+- Kontrol: Play Console → Google Play ile korunanlar → Uygulama imzalama → "Tüm sertifika parmak izlerini kopyala → SHA-1" listesi ile Firebase → Proje ayarları → Kulis Android → SHA sertifika parmak izleri birebir karşılaştırılır.
+- Play'de imza anahtarı değişirse aynı gün Firebase'e yeni SHA-1 eklenir.
+- 21 Ara 2026 itibarıyla kayıtlı olması gereken izler: `91:37:FA…`, `92:5E:6C…`, `4F:CF:86…` (Play) ve `5C:F0:0F…` (yükleme anahtarı).
 
 ## Hatalardan alınan dersler
-- 19 Ara 2026: Android'de Google girişine "No credentials available" düzeltmesi yapıldı. Sadece emülatörde ve senaryo testinde denendi, Play sürümünde denenmedi. Gerçek kullanıcılarda giriş patlamaya devam etti (Play yorumu, 20 Ara). Kural 2 bu yüzden var.
+- 19 Ara 2026: Android'de Google girişine "No credentials available" düzeltmesi yapıldı. Sadece emülatörde ve senaryo testinde denendi, Play sürümünde denenmedi. Gerçek kullanıcılarda giriş patlamaya devam etti (Play yorumu, 20 Ara). Kural 2.6 bu yüzden var.
+- 21 Ara 2026: Kök sebep, Play'in 3 imza izinden 2'sinin Firebase'de olmamasıydı. Bu yüzden ~40 kişi Google'la giremedi. Kural 3 bu yüzden var.
+- 21 Ara 2026: Patlayanların bir kısmı hata kaydına bile düşmedi (telefon "kişi kapattı" dedi, ekranda hiçbir şey çıkmadı). Kural 1'in ikinci maddesi bu yüzden var.
