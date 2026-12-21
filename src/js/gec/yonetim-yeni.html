@@ -172,7 +172,7 @@ async function yukle(){
     KDB.astroArsivListe().catch(()=>null)]);
   const S0={},g=k=>S0[k]||(S0[k]={});
   // üyeler: hesap kayıtlarından (misafir ve ekip hariç)
-  UYE=uyeler.filter(u=>!u.guest);
+  UYE=uyeler.filter(u=>!u.guest&&!u.resmi);                         // resmi hesap (Kulis Ekibi gibi) üye değil
   for(const u of UYE){if(ekipMi(u.id)||!u.createdAt)continue;const o=g(TRG(u.createdAt));o.y=(o.y||0)+1;if(u.g==='Kadın')o.k=(o.k||0)+1;else if(u.g==='Erkek')o.e=(o.e||0)+1}
   // günlük etkileşim sayaçları (sunucu yazar: e_ canlı sayım + g_ geçmiş sayımı)
   for(const x of ist){if(!/^\d{4}-\d\d-\d\d$/.test(x.gun))continue;const o=g(x.gun),n=a=>(x['e_'+a]||0)+(x['g_'+a]||0);
