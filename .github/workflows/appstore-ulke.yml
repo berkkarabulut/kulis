@@ -1,0 +1,33 @@
+name: App Store satış ülkeleri
+
+# Kulis'i App Store'da bütün ülkelerde satışa açar (capacitor/ios-kaynak/ulkeler.py).
+# Sadece satış ülkelerine dokunur; sürüm, açıklama ve inceleme değişmez.
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/appstore-ulke.yml"
+      - "capacitor/ios-kaynak/ulkeler.py"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: appstore-magaza
+  cancel-in-progress: false
+
+jobs:
+  ulkeler:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+      ASC_KEY_ID: ${{ secrets.ASC_KEY_ID || 'QRFK3X3MSW' }}
+      ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID || 'de021394-f556-435c-9a89-e1e1833dbfeb' }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Bütün ülkelerde satışa aç
+        run: |
+          python3 -m pip install -q pyjwt cryptography
+          python3 capacitor/ios-kaynak/ulkeler.py
