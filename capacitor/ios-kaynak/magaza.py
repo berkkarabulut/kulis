@@ -316,7 +316,15 @@ def gonder(vid):
         "reviewSubmission": {"data": {"type": "reviewSubmissions", "id": sid}},
         "appStoreVersion": {"data": {"type": "appStoreVersions", "id": vid}}}}}, sessiz=True)
     if "_hata" in r and "already" not in r["_metin"].lower():
-        print("Sürüm eklenemedi:", hata_ozeti(r)); raise SystemExit(1)
+        print("Sürüm eklenemedi:", hata_ozeti(r))
+        try:
+            for x in json.loads(r["_metin"]).get("errors", []):
+                for k, v in ((x.get("meta") or {}).get("associatedErrors") or {}).items():
+                    for y in v:
+                        print("  EKSİK ALAN:", k.split("/")[-2:] , "-", y.get("code"), "-", y.get("detail"))
+        except Exception:
+            print(r["_metin"][:3000])
+        raise SystemExit(1)
     r = api("PATCH", f"reviewSubmissions/{sid}", {"data": {"type": "reviewSubmissions", "id": sid, "attributes": {"submitted": True}}}, sessiz=True)
     if "_hata" in r:
         print("GÖNDERİLEMEDİ:", hata_ozeti(r)); raise SystemExit(1)
