@@ -101,10 +101,10 @@ const fotoGonder = async (p, buf, aciklama) => {
   if (aciklama) await p.fill("#mdT", aciklama);
   await p.click("#mdG");
 };
-// sayfa sayfa (emülatör bir sayfada en fazla 150 belge veriyor; ilk turda "eksik" sanılan mesajlar aslında 2. sayfadaydı)
-const sunucu = async c => { let docs = [], tok = "";
-  for (let i = 0; i < 20; i++) { const l = await fetch(`${FS}/v1/projects/${P}/databases/(default)/documents/chats/${c}/messages?pageSize=300&orderBy=ts${tok ? "&pageToken=" + encodeURIComponent(tok) : ""}`, { headers: OWNER }).then(r => r.json()).catch(() => ({}));
-    docs = docs.concat(l.documents || []); if (!l.nextPageToken) break; tok = l.nextPageToken }
+// runQuery ile hepsi (emülatörün liste ucu tek sayfada 150 belge veriyor, sonraki sayfayı da vermiyor)
+const sunucu = async c => { const r = await fetch(`${FS}/v1/projects/${P}/databases/(default)/documents/chats/${c}:runQuery`, { method: "POST", headers: OWNER,
+    body: JSON.stringify({ structuredQuery: { from: [{ collectionId: "messages" }], orderBy: [{ field: { fieldPath: "ts" }, direction: "ASCENDING" }] } }) }).then(r => r.json()).catch(() => []);
+  const docs = (Array.isArray(r) ? r : []).filter(x => x.document).map(x => x.document);
   return docs.map(d => ({ id: d.name.split("/").pop(), t: (d.fields.t || {}).stringValue || "", img: !!(d.fields.img && d.fields.img.stringValue), uid: (d.fields.uid || {}).stringValue, ts: (d.fields.ts || {}).timestampValue, sil: !!(d.fields.sil && d.fields.sil.booleanValue) })) };
 const BEKLENEN = {}; CIFT.forEach(([x, y]) => BEKLENEN[cid(x, y)] = ["merhaba", "selam"]);
 const ekrandaMi = (p, t, ms = 10000) => bekle(p, t => [...document.querySelectorAll("#msgs .m")].some(m => m.textContent.includes(t)), ms, t);
@@ -193,7 +193,7 @@ try {
   kaydet("Yavaş internet: fotoğraf sonunda karşıya ulaşıyor", yavasFoto);
   // ---- 6) 3 dakika rastgele: 4 kişi, yazı / foto / sohbet değiştirme / yenileme / kısa kopma ----
   const rastgele = (n) => Math.floor(Math.random() * n);
-  const bitis = Date.now() + 180e3; let sayac = 0;
+  const bitis = Date.now() + 180e3; let sayac = 0; const GUNLUK = [];
   const KISI = ["ayse-iphone", "ayse-pc", "mert-android", "zeynep-pc", "can-iphoneSE"];
   await Promise.all(KISI.map(async ad => {
     const { p, b } = S[ad]; const karsi = CIFT.filter(c => c.includes(b)).map(c => c[0] === b ? c[1] : c[0]);
@@ -201,11 +201,12 @@ try {
     while (Date.now() < bitis) {
       const r = rastgele(100);
       try {
-        if (r < 70) { const t = `${ad} rastgele ${sayac++}`; BEKLENEN[cid(b, acik)].push(t); await gonder(p, t) }
-        else if (r < 78) { const t = `${ad} foto ${sayac++}`; BEKLENEN[cid(b, acik)].push(t); await fotoGonder(p, null, t) }
-        else if (r < 90) { acik = karsi[rastgele(karsi.length)]; await sohbetAc(p, acik) }
-        else if (r < 95) { await p.reload(); await giris(p, b); await sohbetAc(p, acik) }
-        else { await p.route(FS_YOLU, x => x.abort()); await p.evaluate(() => KDB.baglantiTazele()); const t = `${ad} kopukken ${sayac++}`; BEKLENEN[cid(b, acik)].push(t); await gonder(p, t); await p.waitForTimeout(4000); await p.unroute(FS_YOLU); await p.evaluate(() => KDB.baglantiTazele()) }
+        const g = x => GUNLUK.push(`${((Date.now() % 1e6) / 1000).toFixed(1)} ${ad} ${x}`);
+        if (r < 70) { const t = `${ad} rastgele ${sayac++}`; BEKLENEN[cid(b, acik)].push(t); g("yazı '" + t + "' → " + acik.n); await gonder(p, t) }
+        else if (r < 78) { const t = `${ad} foto ${sayac++}`; BEKLENEN[cid(b, acik)].push(t); g("foto '" + t + "' → " + acik.n); await fotoGonder(p, null, t) }
+        else if (r < 90) { acik = karsi[rastgele(karsi.length)]; g("sohbet değiştir → " + acik.n); await sohbetAc(p, acik) }
+        else if (r < 95) { g("YENİLE (kuyruk " + JSON.stringify(await p.evaluate(() => KDB._mkDurum()).catch(() => null)) + ")"); await p.reload(); await giris(p, b); await sohbetAc(p, acik); g("yenileme bitti") }
+        else { g("KOPMA başı"); await p.route(FS_YOLU, x => x.abort()); await p.evaluate(() => KDB.baglantiTazele()); const t = `${ad} kopukken ${sayac++}`; BEKLENEN[cid(b, acik)].push(t); g("yazı '" + t + "' → " + acik.n); await gonder(p, t); await p.waitForTimeout(4000); await p.unroute(FS_YOLU); await p.evaluate(() => KDB.baglantiTazele()); g("KOPMA sonu") }
       } catch (e) { console.log(`RASTGELE [${ad}] ${String(e.message || e).slice(0, 160)}`) }
       await p.waitForTimeout(300 + rastgele(1500));
     }
@@ -219,8 +220,10 @@ try {
     for (let i = 0; i < 60; i++) { s = await sunucu(c); if (BEKLENEN[c].filter(t => t).every(t => s.some(m => m.t === t))) break; await new Promise(r => setTimeout(r, 1000)) }
     const eksik = BEKLENEN[c].filter(t => t && !s.some(m => m.t === t));
     kaydet(`${ad}: gönderilen her mesaj sunucuda`, !eksik.length, eksik.length ? "eksik: " + eksik.join(" | ").slice(0, 300) : `${s.length} mesaj`);
+    for (const t of eksik) { const i = GUNLUK.findIndex(x => x.includes("'" + t + "'")); const dev = t.split(" ")[0]; console.log("EKSİK İZİ " + t + ":\n   " + GUNLUK.slice(Math.max(0, i - 25), i + 25).filter(x => x.includes(dev)).join("\n   ")) }
     const tekrar = s.filter(m => m.t).map(m => m.t).filter((t, i, l) => l.indexOf(t) !== i);
     kaydet(`${ad}: hiçbir mesaj iki kez gitmedi`, !tekrar.length, tekrar.join(", ").slice(0, 200));
+    for (const t of tekrar) { const i = GUNLUK.findIndex(x => x.includes("'" + t + "'")); const dev = t.split(" ")[0]; console.log("TEKRAR İZİ " + t + " " + JSON.stringify(s.filter(m => m.t === t).map(m => m.id + "@" + m.ts)) + ":\n   " + GUNLUK.slice(Math.max(0, i - 3), i + 30).filter(x => x.includes(dev)).join("\n   ")) }
     for (const k of CIHAZ.filter(k => k.b === x || k.b === y)) {
       const p = P_(k.ad), ka = k.b === x ? y : x;
       await sohbetAc(p, ka);
