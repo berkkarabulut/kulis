@@ -4,7 +4,8 @@ import { chromium } from "playwright";
 const durumlar = [
   { ad: "uygulama + No credentials", cap: true, kod: "auth/internal-error", mesaj: "No credentials available", bekle: "eposta" },
   { ad: "uygulama + 10 DEVELOPER_ERROR", cap: true, kod: undefined, mesaj: "10: ", bekle: "eposta" },
-  { ad: "uygulama + iptal", cap: true, kod: "auth/popup-closed-by-user", mesaj: "iptal", bekle: "sessiz" },
+  { ad: "uygulama + kapandı (sessiz hata da böyle gelir)", cap: true, kod: "auth/popup-closed-by-user", mesaj: "iptal", bekle: "eposta2" },
+  { ad: "web + iptal", cap: false, kod: "auth/popup-closed-by-user", mesaj: "iptal", bekle: "sessiz" },
   { ad: "uygulama + internet yok", cap: true, kod: "auth/network-request-failed", mesaj: "net", bekle: "toast" },
   { ad: "web tarayıcı + hata", cap: false, kod: "auth/internal-error", mesaj: "x", bekle: "toast" },
 ];
@@ -33,6 +34,7 @@ for (const d of durumlar) {
     let ok;
     if (r.yok) ok = false;
     else if (d.bekle === "eposta") ok = r.prov === "eposta" && r.eposta && r.kutu && r.toast.some(s => /E-postanı yaz/.test(s));
+    else if (d.bekle === "eposta2") ok = r.prov === "eposta" && r.eposta && r.kutu && r.toast.some(s => /olmadıysa e-postanı yaz/.test(s));
     else if (d.bekle === "sessiz") ok = r.prov !== "eposta" && !r.toast.some(s => /Google/.test(s));
     else ok = r.prov !== "eposta" && r.toast.some(s => /Google ile giriş olmadı/.test(s));
     if (!ok) hata++;

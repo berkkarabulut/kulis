@@ -348,7 +348,13 @@ function remoteInit(){
         toast("Apple ile giriş olmadı: "+(c||err.message))});
   }
   function googleGiris(){
-      KDB.google().then(u=>{try{if(typeof msfSay==="function")msfSay("gOk")}catch(x){}remoteAfterAuth(u,"google")}).catch(err=>{const c=err&&err.code;if(c==="auth/popup-closed-by-user"||c==="auth/cancelled-popup-request")return;
+      KDB.google().then(u=>{try{if(typeof msfSay==="function")msfSay("gOk")}catch(x){}remoteAfterAuth(u,"google")}).catch(err=>{const c=err&&err.code;
+        // Uygulamada telefon, imza/ayar hatasını da "kişi kapattı" diye bildirebiliyor (19 Ara 2026: 12 kişi hiçbir şey görmeden kaldı).
+        // O yüzden uygulamada kapanınca da e-postayla kod ekranına geç; gerçekten vazgeçen kişi Geri ile döner.
+        if((c==="auth/popup-closed-by-user"||c==="auth/cancelled-popup-request")&&typeof IS_CAP!=="undefined"&&IS_CAP){
+          ob.provider="eposta";ob.kimMod="eposta";ob.codeSent=false;ob.kod="";ob.kodRef=null;ob.step=0;drawOnb();
+          toast("Google'la olmadıysa e-postanı yaz, kod gönderelim, hemen girersin.");return}
+        if(c==="auth/popup-closed-by-user"||c==="auth/cancelled-popup-request")return;
         try{if(typeof msfSay==="function")msfSay("gHata")}catch(x){}
         if(c==="auth/user-disabled"){showBanned(null);return}
         if(c==="auth/popup-blocked"){toast("Giriş penceresi engellendi. Tarayıcıda açılır pencerelere izin verip tekrar dene.");return}
