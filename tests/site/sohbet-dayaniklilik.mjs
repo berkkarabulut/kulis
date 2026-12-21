@@ -250,6 +250,16 @@ try {
       const beklenenSon = s.map(m => m.id).slice(-ekran.length);
       const ayni = ekran.length >= Math.min(s.length, 45) && ekran.every((id, i) => id === beklenenSon[i]);
       kaydet(`${ad} [${k.ad}]: ekrandaki mesajlar sunucuyla birebir (son ${ekran.length}, sıra dahil), saat/hata işareti kalmadı`, ok && ayni, `ekran ${ekran.length} / sunucu ${s.length}`);
+      if (!(ok && ayni)) {
+        // neden tutmadı: bekleme mi doldu (saat/hata işareti), eksik/fazla mesaj mı, sıra mı
+        const isaret = await p.evaluate(() => ({ saat: document.querySelectorAll("#msgs .m-bk").length, hatali: document.querySelectorAll("#msgs .m-hatali").length, yuk: !!document.querySelector(".msj-yuk"), idsiz: state.chats[openIdx].msgs.filter(m => !m.id).length }));
+        const ilkFark = ekran.findIndex((id, i) => id !== beklenenSon[i]);
+        const sunucuda = new Set(s.map(m => m.id));
+        console.log(`FARK İZİ ${ad} [${k.ad}] bekleme:${ok} isaret:${JSON.stringify(isaret)} ilkFark:${ilkFark} ekranda-olup-sunucuda-olmayan:${JSON.stringify(ekran.filter(id => !sunucuda.has(id)).slice(0, 5))} ekranda-olmayan-son:${JSON.stringify(beklenenSon.filter(id => !ekran.includes(id)).slice(0, 5))}`);
+        if (ilkFark >= 0) console.log(`   ekran[${ilkFark - 2}..]: ${JSON.stringify(ekran.slice(Math.max(0, ilkFark - 2), ilkFark + 4))}\n   sunucu[..]: ${JSON.stringify(beklenenSon.slice(Math.max(0, ilkFark - 2), ilkFark + 4))}`);
+        const ts = id => { const m = s.find(x => x.id === id); return m ? m.ts : "?" };
+        if (ilkFark >= 0) console.log(`   ts: ${JSON.stringify(ekran.slice(Math.max(0, ilkFark - 1), ilkFark + 3).map(ts))} / ${JSON.stringify(beklenenSon.slice(Math.max(0, ilkFark - 1), ilkFark + 3).map(ts))}`);
+      }
     }
   }
   for (const k of CIHAZ) kaydet(`[${k.ad}] sayfada hata yok`, !S[k.ad].p._hata.length, S[k.ad].p._hata.join(" | ").slice(0, 600));
