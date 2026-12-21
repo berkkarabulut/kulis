@@ -177,7 +177,7 @@ function mkYenidenGonder() {
   });
 }
 function mkTazele(cid) { try { if (MK.dinle && MK.dinle.cid === cid) MK.dinle.yeniden(); } catch (e) {} }
-function mkGonder(is, kayit) {
+function mkGonder(is, kayit, varYol) {
   const calis = async () => {
     for (let deneme = 0; ; deneme++) {
       // sunucu iki mesaj arasında 0,25 sn ister; onaydan 0,3 sn sonra sıradaki gider. Reddedilirse (eski kural 1 sn) 1,1 sn beklenir.
@@ -199,6 +199,11 @@ function mkGonder(is, kayit) {
         if (kayit) { kayit.yazildi = false; }
         if (kayit && e && e.code === "permission-denied") {
           try { const d = await getDocFromServer(doc(db, "chats", kayit.cid, "messages", kayit.k)); if (d.exists() && d.data().uid === KDB.uid) { MK.sonOk = Date.now(); MK.onay.add(kayit.k); MK.bek = MK.bek.filter(x => x !== kayit); mkKaydet(); mkTazele(kayit.cid); return; } } catch (x) {}
+        }
+        // fotoğraf/ses: yazma sunucuya ulaşmış ama bağlantı tazelenirken ikinci kez gönderilip hız kuralına takılmış olabilir.
+        // Belge sunucuda varsa gitmiş sayılır, yeniden yazılmaz (21 Aralık dayanıklılık testi: aynı fotoğraf iki kez gidiyordu)
+        if (!kayit && varYol && e && e.code === "permission-denied") {
+          try { const d = await getDocFromServer(doc(db, "chats", varYol[0], "messages", varYol[1])); if (d.exists() && d.data().uid === KDB.uid) { MK.sonOk = Date.now(); MK.onay.add(varYol[1]); try { MK.dinle && MK.dinle.yeniden(); } catch (x) {} return; } } catch (x) {}
         }
         if (e && e.code === "permission-denied" && deneme < 2) { MK.sonOk = Date.now(); continue; }
         console.warn("mesaj gidemedi", e && e.code, e && String(e.message || "").slice(0, 160));
@@ -843,13 +848,14 @@ const KDB = {
   },
   // Fotoğraf ya da sesli mesaj gönder
   // yazildi: belge yazıldığı an (ekrandaki "yükleniyor" önizlemesi o an kalkar, aynı fotoğraf iki kez görünmez)
-  sendMedia(cid, m, yazildi) { return mkGonder(() => { const p = KDB._sendMedia(cid, m); try { yazildi && yazildi(); } catch (e) {} return p; }); },
-  async _sendMedia(cid, m) {
+  // belge kimliği bir kez alınır: tekrar denemede aynı belgeye yazılır, aynı fotoğraf iki kez gitmez
+  sendMedia(cid, m, yazildi) { const id = doc(collection(db, "chats", cid, "messages")).id; return mkGonder(() => { const p = KDB._sendMedia(cid, m, id); try { yazildi && yazildi(); } catch (e) {} return p; }, null, [cid, id]); },
+  async _sendMedia(cid, m, id) {
     const b = writeBatch(db), d = { uid: KDB.uid, t: m.t || "", ts: serverTimestamp() };
     if (m.img) d.img = m.img;
     if (m.img && m.tek) { d.tek = true; d.t = ""; }
     if (m.aud) { d.aud = m.aud; d.dur = Math.max(1, Math.min(120, Math.round(m.dur || 1))); }
-    const ref = doc(collection(db, "chats", cid, "messages"));
+    const ref = id ? doc(db, "chats", cid, "messages", id) : doc(collection(db, "chats", cid, "messages"));
     b.set(ref, d);
     b.update(doc(db, "chats", cid), { last: m.img ? (m.tek ? "① Fotoğraf" : "📷 Fotoğraf") : "🎤 Sesli mesaj", lastBy: KDB.uid, lastAt: serverTimestamp(), n: increment(1) });
     stamp(b, "msgAt");
