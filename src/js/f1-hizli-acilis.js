@@ -49,6 +49,7 @@ function acilisOlc(mod){
   if(ACILIS_GIZLENDI||/^\/beta/.test(location.pathname)||!/(^|\.)kulistr\.com$/.test(location.hostname))return;
   const sn=performance.now()/1000,kova=[1,2,3,5,8,15].find(x=>sn<=x)||99;
   const olay=`ac_${cihazTuru()}_${mod}_${kova}`;
+  if(typeof SAYAC_GERCEK!=="undefined"&&!SAYAC_GERCEK)return;
   try{fetch(MSF_URL.replace("misafirAkis","misafirOlay"),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({data:{olay,cid:cihazId()}}),keepalive:true}).catch(()=>{})}catch(e){}
 }
 {const mb0=misafirBasla;misafirBasla=function(){const r=mb0.apply(this,arguments);try{acilisOlc("m")}catch(e){}return r}}

@@ -1612,7 +1612,7 @@ async function vitrinHazirla() {
   return list;
 }
 exports.misafirAkis = onCallK("misafirAkis", { enforceAppCheck: false, maxInstances: 5 }, async (req) => {
-  const [list] = await Promise.all([vitrinHazirla(), say("misafir"), sayTekil("misafir", req.data && req.data.cid)]);
+  const [list] = await Promise.all([vitrinHazirla(), (req.data && req.data.test) ? null : say("misafir"), (req.data && req.data.test) ? null : sayTekil("misafir", req.data && req.data.cid)]);
   return { list };
 });
 

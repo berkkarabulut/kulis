@@ -1763,6 +1763,11 @@
      "Sitenin başka yerlerinde de 200 sınırı yüzünden sorun var mı?",
      "Keşfet'teki Uyumlu kişiler listesi en yeni 200 kayda bakıyordu, en eski üyeler görünmüyordu. Artık en son giren 300 kişiye bakıyor. Sohbet, beğeni, ziyaret, yorum gibi yerler eksik profili zaten sunucudan getiriyor, onlarda sorun yok. Kural GIRIS-KURALLARI.md'ye yazıldı",
      "ok"
+    ],
+    [
+     "Kod isteyenlerde yine kaçak var mı, bak",
+     "Paneldeki kod sayıları şişikti: otomatik testler her çalışınca canlı sayaca sahte kod istendi/girildi yazıyordu (bugün panel 432 kod gitti diyor, sunucuda gerçekte 30). Sayaçlar artık sadece kulistr.com'daki gerçek ziyaretçiyi sayıyor. Gerçek bugün: 30 kod gitti, 25 kişi girdi",
+     "ok"
     ]
    ]
   }

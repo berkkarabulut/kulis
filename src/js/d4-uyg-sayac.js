@@ -4,7 +4,7 @@
    - uygActi: uygulamayı açan tekil telefon (günlük kullanan). Web'den girenler sayılmaz.
    Kişisel bilgi yok: sadece cihazın rastgele kimliği. Yönetim > Rakamlar > Kayıt hunisi'nde görünür. */
 function uygSay(olay){
-  if(/^\/beta/.test(location.pathname))return;
+  if(/^\/beta/.test(location.pathname)||(typeof SAYAC_GERCEK!=="undefined"&&!SAYAC_GERCEK))return;
   try{fetch(MSF_URL.replace("misafirAkis","misafirOlay"),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({data:{olay,cid:cihazId()}}),keepalive:true}).catch(()=>{})}catch(e){}
 }
 try{if(typeof IS_CAP!=="undefined"&&IS_CAP){
