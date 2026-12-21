@@ -14,6 +14,6 @@ Aralık 2026'da TWA'dan Capacitor'a geçiş başladı (iPhone için de tek proje
 - Firebase'deki iOS uygulaması ve `GoogleService-Info.plist` derleme sırasında Firebase'den alınır.
 - Apple ile giriş sadece iPhone uygulamasında görünür (site `Capacitor.getPlatform()==="ios"` bakar). Android ve web'de yok.
 - Apple Developer üyeliği 21 Aralık 2026'da onaylandı (bireysel, 21 Aralık 2027'ye kadar).
-- İmza: `ios-kaynak/apple-kayit.py`, App Store Connect API anahtarıyla (Key ID QRFK3X3MSW, Admin; gizli anahtar GitHub'da `ASC_KEY_P8`) Kulis'i Apple'a kaydeder, her derlemede geçici dağıtım sertifikası + App Store profili açar, iş sonunda ikisini de siler. Mac'e de saklanan bir sertifikaya da gerek yok.
+- İmza: `ios-kaynak/apple-kayit.py`, App Store Connect API anahtarıyla (Key ID QRFK3X3MSW, Admin; gizli anahtar GitHub'da `ASC_KEY_P8`) Kulis'i Apple'a kaydeder, her derlemede geçici dağıtım sertifikası + App Store profili açar, iş sonunda ikisini de siler. Mac'e ya da saklanan bir sertifikaya gerek yok.
 - App Store Connect'te uygulama kaydı varsa derleme TestFlight'a yüklenir.
 - Sırada: APNs anahtarının Firebase'e yüklenmesi (bildirim), Firebase'de Apple ile girişin açılması.
