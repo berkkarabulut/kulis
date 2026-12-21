@@ -353,6 +353,11 @@ function remoteInit(){
         if(c==="auth/user-disabled"){showBanned(null);return}
         if(c==="auth/popup-blocked"){toast("Giriş penceresi engellendi. Tarayıcıda açılır pencerelere izin verip tekrar dene.");return}
         if(c==="auth/operation-not-supported-in-this-environment"||c==="auth/web-storage-unsupported"){showWebviewHelp();return}
+        // Uygulamada telefonun Google seçicisi patlarsa (bazı telefonlarda "No credentials", 10 vb.) kişiyi hata yazısıyla
+        // bırakma: direkt e-postayla kod ekranına geçir, kaydı kaçırmayalım (21 Ara 2026)
+        if(typeof IS_CAP!=="undefined"&&IS_CAP&&c!=="auth/network-request-failed"){
+          ob.provider="eposta";ob.kimMod="eposta";ob.codeSent=false;ob.kod="";ob.kodRef=null;ob.step=0;drawOnb();
+          toast("Google girişi bu telefonda açılmadı. E-postanı yaz, kod gönderelim, hemen girersin.");return}
         toast("Google ile giriş olmadı: "+(c||err.message))});
   }
   remoteLoading(true);
