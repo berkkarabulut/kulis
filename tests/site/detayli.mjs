@@ -118,6 +118,57 @@ for (const cihaz of CIHAZLAR) {
     await ctx.close();
   }
 
+  // ---------- 1c) Çerez kutusuna dokunmadan üye olma (21 Aralık 2026 dersi) ----------
+  // Bu dosya hep önce çerezi kapatıyordu; gerçek ziyaretçi kapatmadan "Ücretsiz katıl"a basınca "Kod gönder" çerez
+  // kutusunun altında kalıyordu ve kimse fark etmedi. Artık kutu açıkken, küçük telefon boylarında da denenir.
+  {
+    const boylar = cihaz.ad === "Bilgisayar" ? [[1366, 800]] : [[360, 640], [360, 740], [375, 667], [390, 844], [412, 915]];
+    for (const [en, boy] of boylar) {
+      const { ctx, page } = await yeniSayfa(cihaz, false), ek = ` (${en}×${boy})`;
+      await ctx.route(/misafirAkis/, rt => rt.fulfill({ contentType: "application/json", body: JSON.stringify({ result: { list: Array.from({ length: 5 }, (_, i) => ({ id: "c" + i, k: "o" + i, anon: false, t: "Yerel test itirafı numara " + i + ", sadece deneme.", cat: "ask", cm: 0, r: { bende: i, saril: i, yok: 0 }, ts: Date.now() - i * 36e5, a: { n: "kisi" + i, c: "#7CC4FF", s: "koc", g: "Kadın", age: "25-34", av: null } })) } }) }));
+      await page.setViewportSize({ width: en, height: boy });
+      await page.goto(URL + "?_=" + Date.now(), { waitUntil: "domcontentloaded" });
+      await page.waitForSelector("#msfSon", { timeout: 15000 }).catch(() => {});
+      await page.waitForSelector("#ckNo", { timeout: 6000 }).catch(() => {});
+      // basılabilir mi: öğenin ortasında gerçekten kendisi var mı
+      await page.evaluate(() => { window.basilir = s => { const b = typeof s === "string" ? document.querySelector(s) : s; if (!b || !b.offsetWidth) return "yok: " + s; const r = b.getBoundingClientRect(), y = r.top + r.height / 2; if (y < 0 || y > innerHeight) return "ekranın dışında: " + (b.innerText || b.id).trim() + " (" + Math.round(y) + "/" + innerHeight + ")"; const e = document.elementFromPoint(r.left + r.width / 2, y); return e === b || b.contains(e) || "üstünü kapatan: #" + (((e && e.closest("[id]")) || {}).id || e) } });
+      await adim(page, cihaz, "Üye olmayana Premium yazısı görünmüyor" + ek, () => page.waitForTimeout(50), () => { const p = document.querySelector("#premPill"); return !p || !p.offsetWidth || "görünüyor: " + p.innerText });
+      await adim(page, cihaz, "Çerez açıkken Ücretsiz katıl: Kod gönder basılabiliyor" + ek, () => page.locator(".msf-hero-btn").first().click({ timeout: 4000 }), () => document.querySelector("#onb").hidden ? "kayıt ekranı açılmadı" : basilir("#kim") === true ? basilir("#obN") : basilir("#kim"));
+      await adim(page, cihaz, "Çerez açıkken kod ekranı: Giriş yap basılabiliyor" + ek, () => page.evaluate(() => { ob.kim = "deneme@ornek.com"; ob.kodRef = "a".repeat(40); ob.kodHedef = ob.kim; ob.kodBitis = Date.now() + 6e5; ob.kodGon = Date.now(); drawOnb(); const n = document.querySelector("#obN"); n.scrollIntoView({ block: "nearest" }) }), () => basilir("#obN"));
+      await adim(page, cihaz, "Başka yöntemle giriş: Google ve e-posta butonu ekranda" + ek, () => page.click("#chg", { timeout: 4000 }), () => { const a = basilir('#onb [data-prov="google"]'), b = basilir('#onb [data-prov="eposta"]'); return a === true ? b : a });
+      await adim(page, cihaz, "Geri ile de giriş butonları ekranda" + ek, async () => { await page.click('#onb [data-prov="eposta"]', { timeout: 4000 }); await page.waitForTimeout(250); await page.click("#obB", { timeout: 4000 }) }, () => { const a = basilir('#onb [data-prov="google"]'), b = basilir('#onb [data-prov="eposta"]'); return a === true ? b : a });
+      await adim(page, cihaz, "Kayıt ekranı kapanınca çerez kutusu geri geliyor" + ek, () => page.evaluate(() => document.querySelector("#msfGeri").click()), () => document.querySelector("#onb").hidden ? basilir("#ckNo") : "kayıt ekranı kapanmadı");
+      kaydet(cihaz.ad, "Çerez açıkken üye olma: sayfa hatası yok" + ek, !page._hata.length, page._hata.join(" | "));
+      await ctx.close();
+    }
+  }
+  // ---------- 1d) Keşfet > Eşleş butonlarının üstünü hiçbir şey kapatmıyor (21 Aralık 2026 dersi) ----------
+  // Android tarayıcıda Google Play bandı, dar ekranda destek balonu kart butonlarının üstüne biniyordu.
+  {
+    const boylar = cihaz.ad === "Bilgisayar" ? [[1366, 800]] : [[360, 640], [360, 740], [375, 812], [412, 915]];
+    const { ctx, page } = await yeniSayfa(cihaz, true);
+    await ctx.addInitScript(() => { try { localStorage.setItem("kulis_ds_karsila", "1") } catch (e) {} });
+    await page.goto(URL + "?_=" + Date.now(), { waitUntil: "load" });
+    await page.waitForTimeout(1500);
+    await page.evaluate(() => { const b = document.querySelector("#ckNo"); b && b.click(); state.me = { n: "testci", c: COLORS[1], s: signOf(5, 12), g: "Erkek", age: "25-34", bio: "", b: { d: 12, m: 5, y: 1996 }, ad: "Test", soyad: "Kişi", email: "t@ornek.com", provider: "email" }; save(); document.querySelector("#onb").hidden = true; state.tab = "akis"; render(); seedDemo() });
+    if (/Android/.test(cihaz.ad)) await page.waitForSelector(".ply-bant", { timeout: 9000 }).catch(() => {});
+    const bant = await page.evaluate(() => !!document.querySelector(".ply-bant"));
+    if (/Android/.test(cihaz.ad)) kaydet(cihaz.ad, "Google Play bandı akışta çıkıyor", bant);
+    for (const [en, boy] of boylar) {
+      await page.setViewportSize({ width: en, height: boy });
+      await adim(page, cihaz, `Keşfet: kart butonlarının hepsi basılabiliyor (${en}×${boy}${bant ? ", Play bandı açık" : ""})`, async () => { await page.evaluate(() => { state.tab = "kesfet"; try { sw.mode = "eslesme" } catch (e) {} render(); scrollTo(0, 0) }); await page.waitForTimeout(1700); if (boy < 700) await page.evaluate(() => { const b = document.querySelector("#swYes"); b && b.scrollIntoView({ block: "center" }) }) /* çok kısa ekranda butonlar menünün altından başlıyor, kişi biraz kaydırıyor */ }, () => {
+        const ids = ["swUndo", "swNo", "swYes", "swSuper", "swProf"].filter(i => document.getElementById(i));
+        if (!ids.includes("swYes")) return "kart gelmedi";
+        for (const i of ids) { const b = document.getElementById(i), r = b.getBoundingClientRect(), e = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); if (e !== b && !b.contains(e)) return (b.getAttribute("aria-label") || i) + " kapalı: " + (((e && e.closest("#dsBalon,.ply-bant,.nav,[id]")) || {}).id || (e && e.className)) }
+        return true;
+      });
+      await adim(page, cihaz, `Akışa dönünce destek balonu yerinde (${en}×${boy})`, async () => { await page.evaluate(() => { state.tab = "akis"; render(); scrollTo(0, 0) }); await page.waitForTimeout(1200) }, () => { const b = document.querySelector("#dsBalon"); return (!!b && !b.hidden && b.offsetWidth > 0) || "balon kayboldu" });
+      if (bant) kaydet(cihaz.ad, `Akışa dönünce Play bandı yerinde (${en}×${boy})`, await page.evaluate(() => { const b = document.querySelector(".ply-bant"); return !!b && b.offsetWidth > 0 }));
+    }
+    kaydet(cihaz.ad, "Keşfet butonları: sayfa hatası yok", !page._hata.length, page._hata.join(" | "));
+    await ctx.close();
+  }
+
   // ---------- 2) Demo modu: üye olmuş biri gibi bütün ekranlar ----------
   {
     const { ctx, page } = await yeniSayfa(cihaz, true);

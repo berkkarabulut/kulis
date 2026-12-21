@@ -1,0 +1,11 @@
+/* ===== Butonların üstü kapanmasın (21 Aralık 2026, açıklama: js/f2-ust-uste.js) =====
+   Her durum iki kez yazılı: :has() ve <html> sınıfı ayrı kurallarda durmalı, :has() bilmeyen eski telefon ilkini atlar. */
+/* çerez kutusu kayıt ekranının, alttan açılan pencerenin, sohbetin ve aramanın üstüne binmesin; kapanınca geri gelir.
+   Çerez tercihleri linkinden bilerek açılan kutu (.zorla) her zaman görünür. */
+body:has(#onb:not([hidden])) #ckb:not(.zorla),body:has(.scrim.open) #ckb:not(.zorla),body:has(#chat.open) #ckb:not(.zorla),body:has(.callscr.open) #ckb:not(.zorla){display:none}
+html.onb-acik #ckb:not(.zorla){display:none}
+/* Keşfet > Eşleş: Google Play / App Store bandı kart butonlarını kapatmasın, diğer sekmelerde durur */
+body:has(#view #swYes) .ply-bant{display:none}
+html.deste-acik .ply-bant{display:none}
+/* üye olmayana Premium yazısı gösterilmez */
+.prem-pill[hidden]{display:none}

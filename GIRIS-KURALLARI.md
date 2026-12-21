@@ -24,6 +24,7 @@ Giriş (Google, Apple, e-posta kodu) Kulis'in temel taşıdır. Girişte çıkan
 5. **Giriş bittikten sonraki ekran kontrol edilir:** Üst üste binen pencere olmamalı (örnek: 21 Ara 2026'da "Kulis'te neler yeni" ile "Sözleşmelerimizi güncelledik" üst üste çıkıyordu). En az 3 ekran boyutunda bakılır (360, 412, 1280 piksel).
 6. **Emülatör ve senaryo testi yetmez.** Play Store'dan inen uygulamayı Google kendi anahtarıyla imzalar, emülatördeki sürüm ise bizim yükleme anahtarımızla imzalıdır. Google girişi bu imzaya bağlıdır. Android girişi Play'den indirilmiş sürümde, gerçek telefonda denenmeden kapanmaz.
 7. **Canlıya çıktıktan sonra sayılara bakılır:** Bir sonraki gün `gTik_t` ve `gOk_t` karşılaştırılır. Oran düzelmediyse iş kapanmaz.
+8. **Çerez kutusuna dokunmadan ve küçük telefonda denenir:** İlk kez gelen kişide ekranın altında çerez kutusu durur. Kutuya basmadan kayıt sonuna kadar gidilir, 360×640 boyutunda da denenir. Test: `tests/site/detayli.mjs` 1c.
 
 ## 3. İmza izleri
 - Firebase'deki Android uygulamasında (com.kulistr.app) Play Console'daki **bütün** SHA-1 izleri kayıtlı olmalı: yükleme anahtarı, Play uygulama imzalama anahtarı (klasik ve kuantum sonrası) ve önceki Play imzalama anahtarı.
@@ -35,6 +36,7 @@ Giriş (Google, Apple, e-posta kodu) Kulis'in temel taşıdır. Girişte çıkan
 - 19 Ara 2026: Android'de Google girişine "No credentials available" düzeltmesi yapıldı. Sadece emülatörde ve senaryo testinde denendi, Play sürümünde denenmedi. Gerçek kullanıcılarda giriş patlamaya devam etti (Play yorumu, 20 Ara). Kural 2.6 bu yüzden var.
 - 21 Ara 2026: Kök sebep, Play'in 3 imza izinden 2'sinin Firebase'de olmamasıydı. Bu yüzden ~40 kişi Google'la giremedi. Kural 3 bu yüzden var.
 - 21 Ara 2026: Patlayanların bir kısmı hata kaydına bile düşmedi (telefon "kişi kapattı" dedi, ekranda hiçbir şey çıkmadı). Kural 1'in ikinci maddesi bu yüzden var.
+- 21 Ara 2026: Çerez kutusuna basmadan "Ücretsiz katıl"a dokunan kişi "Kod gönder" butonunu göremiyordu, kutu üstünü kapatıyordu. Testler çerezi baştan kabul etmiş sayarak başladığı için bu hata görülmedi. Kural 2.8 bu yüzden var.
 
 ## Liste sınırları (21 Aralık 2026 dersi)
 Üye sayısı 200'ü geçince admin panelinde eski üyelerin adları kod gibi görünmeye başladı, toplam üye 200'de takıldı, Keşfet'te en eski üyeler kayboldu. Sebep: üye listesi en yeni 200 kayıtla sınırlıydı ve testler hep 200'den az üyeyle yapılıyordu.

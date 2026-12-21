@@ -70,7 +70,8 @@ function dsBalonGuncelle(){
   const b=$("#dsBalon");if(!b)return;
   const ac=(s)=>{const e=document.querySelector(s);return !!e&&dsGorunurMu(e)};
   const gizle=dsBalonKapali()||$("#scrim").classList.contains("open")||ac("#chat.open")||ac(".callscr.open")||ac(".onb")||ac("#perdeOv")||ac("#adm.open")||ac("#msfDuvar")||ac("#ckb")
-    ||(document.activeElement&&/^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName))||!ac(".nav");
+    ||(document.activeElement&&/^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName))||!ac(".nav")
+    ||(innerWidth<480&&ac("#view #swYes")); // (21 Aralık 2026) dar ekranda Eşleş'in "Profiline bak" butonunu kapatıyordu
   b.hidden=gizle;const k=$("#dsKarsila");if(k)k.hidden=gizle;
   if(gizle)return;
   // en üstteki alt eleman: menü, FM çipi, Google Play bandı

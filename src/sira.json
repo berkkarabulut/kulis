@@ -59,7 +59,8 @@
   "57-destek.css",
   "58-kural-karti.css",
   "59-sohbet-sabit.css",
-  "60-mesaj-kuyrugu.css"
+  "60-mesaj-kuyrugu.css",
+  "61-ust-uste.css"
  ],
  "js": [
   "00-uyg-ilk.js",
@@ -204,7 +205,8 @@
   "e9-sohbet-hiz.js",
   "e10-medya-kalici.js",
   "e11-app-store.js",
-  "f1-hizli-acilis.js"
+  "f1-hizli-acilis.js",
+  "f2-ust-uste.js"
  ],
  "gec": {
   "admin": [
