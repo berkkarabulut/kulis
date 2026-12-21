@@ -1748,6 +1748,11 @@
      "Hesap açıp profili bitirmeyen 36 kişi nerede bırakıyor, bulalım",
      "Kayıt ekranının her adımına sayaç kondu (bilgiler, takma ad, doğum tarihi, cinsiyet, kurallar, bitti, 18 altı, hata). Sayılar birikince en çok kayıp olan adım düzeltilecek",
      "bekl"
+    ],
+    [
+     "Admin panelinde üye sayısı önce 200 sonra 205 görünmesin, direkt doğru sayı görünsün",
+     "Gerçek sayı gelene kadar yanlış sayı yerine \"…\" görünüyor",
+     "ok"
     ]
    ]
   }
