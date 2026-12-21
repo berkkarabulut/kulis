@@ -1,0 +1,83 @@
+name: App Store mağaza sayfası
+
+# Kulis'in App Store sayfasını App Store Connect API ile doldurur (capacitor/ios-kaynak/magaza.py),
+# Firebase'de Apple ile girişi açar, Apple incelemecisi için sabit kodlu giriş hesabını kurar.
+# GONDER "evet" yapılıp main'e gönderilirse ve eksik yoksa sürüm Apple incelemesine gönderilir.
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/appstore-magaza.yml"
+      - "capacitor/ios-kaynak/magaza.py"
+      - "build/teshis/apple-inceleme.mjs"
+      - "magaza/app-store/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: appstore-magaza
+  cancel-in-progress: false
+
+env:
+  GONDER: "hayir"
+  ILETISIM_TEL: ""
+
+jobs:
+  magaza:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+      ASC_KEY_ID: ${{ secrets.ASC_KEY_ID || 'QRFK3X3MSW' }}
+      ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID || 'de021394-f556-435c-9a89-e1e1833dbfeb' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: google-github-actions/auth@v2
+        id: auth
+        with:
+          workload_identity_provider: projects/165708007413/locations/global/workloadIdentityPools/github/providers/github
+          service_account: github-deploy@kulis-1647d.iam.gserviceaccount.com
+          token_format: access_token
+      - name: "Firebase: Apple ile giriş"
+        continue-on-error: true
+        env:
+          TOKEN: ${{ steps.auth.outputs.access_token }}
+        run: |
+          python3 - <<'PY'
+          import json, os, urllib.request, urllib.error
+          T = os.environ["TOKEN"]; P = "kulis-1647d"
+          B = f"https://identitytoolkit.googleapis.com/admin/v2/projects/{P}/defaultSupportedIdpConfigs"
+          def api(m, u, d=None):
+              r = urllib.request.Request(u, method=m, data=json.dumps(d).encode() if d is not None else None,
+                  headers={"Authorization": "Bearer " + T, "Content-Type": "application/json", "x-goog-user-project": P})
+              try: return json.load(urllib.request.urlopen(r))
+              except urllib.error.HTTPError as e: return {"_hata": e.code, "_metin": e.read().decode()[:800]}
+          var = api("GET", B + "/apple.com")
+          print("Şu an:", {k: v for k, v in var.items() if k != "clientSecret"})
+          govde = {"enabled": True, "clientId": "com.kulistr.app", "appleSignInConfig": {"bundleIds": ["com.kulistr.app"]}}
+          if var.get("_hata") == 404:
+              r = api("POST", B + "?idpId=apple.com", govde)
+          else:
+              r = api("PATCH", B + "/apple.com?updateMask=enabled,clientId,appleSignInConfig.bundleIds", govde)
+          print("Sonuç:", {k: v for k, v in r.items() if k != "clientSecret"})
+          if "_hata" in r: raise SystemExit(1)
+          PY
+      - name: Apple incelemecisi için giriş kodu
+        id: inceleme
+        continue-on-error: true
+        run: |
+          npm i --no-save --no-audit --no-fund firebase-admin@13 >/dev/null
+          node build/teshis/apple-inceleme.mjs /tmp/inceleme-kod
+      - name: Mağaza sayfasını doldur
+        env:
+          INCELEME_KOD_DOSYA: /tmp/inceleme-kod
+          INCELEME_HESAP: kulistrinfo@gmail.com
+        run: |
+          python3 -m pip install -q pyjwt cryptography
+          if [ "$GONDER" = "evet" ]; then python3 capacitor/ios-kaynak/magaza.py gonder; else python3 capacitor/ios-kaynak/magaza.py; fi
+          rm -f /tmp/inceleme-kod
