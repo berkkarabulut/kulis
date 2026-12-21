@@ -1768,6 +1768,11 @@
      "Kod isteyenlerde yine kaçak var mı, bak",
      "Paneldeki kod sayıları şişikti: otomatik testler her çalışınca canlı sayaca sahte kod istendi/girildi yazıyordu (bugün panel 432 kod gitti diyor, sunucuda gerçekte 30). Sayaçlar artık sadece kulistr.com'daki gerçek ziyaretçiyi sayıyor. Gerçek bugün: 30 kod gitti, 25 kişi girdi",
      "ok"
+    ],
+    [
+     "Önceki günlerin şişik sayılarını da düzelt",
+     "Son 30 günde test makinelerinden gelen 15.943 istek bulundu (sunucu kayıtlarındaki makine adresleri), bunlara denk gelen 17.070 sahte kayıt silindi, panel sayıları düşürüldü. Kontrol: bugün panel 28 kod gitti diyor, sunucuda gerçek 30",
+     "ok"
     ]
    ]
   }
