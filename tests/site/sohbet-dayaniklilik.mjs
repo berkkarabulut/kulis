@@ -1,3 +1,4 @@
+// paralel tekrar b
 // Sohbet dayanıklılık testi (21 Aralık 2026 sabahı, Berk: "kendinde problemleri bul, WhatsApp kalitesi").
 // Ekip testinin denemediği durumlar: aynı hesap iki cihazda (telefon + bilgisayar), uygulama arka plana gidip bağlantısı
 // kopunca geri dönme, mesaj silme (iki tarafta ve yenilemeden sonra), art arda 5 fotoğraf + büyük fotoğraf, yavaş internette
