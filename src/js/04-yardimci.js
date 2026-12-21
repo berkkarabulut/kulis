@@ -35,15 +35,25 @@ const KULIS_HESAP="kulismoderator";
 const yerelGun=()=>{const d=new Date();return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate()};
 function popupHakki(){return LS("kulis_popup_gun","")!==yerelGun()}
 function popupKullan(){LSset("kulis_popup_gun",yerelGun())}
-/* Uygulamalar: mağazalara çıkınca sadece burayı değiştir ("yakinda" -> mağaza adresi) */
-const UYGULAMA={android:"yakinda",ios:"yakinda"};
+/* Uygulamalar: Android 19 Aralık 2026'dan beri Google Play'de. iPhone (App Store) 21 Aralık 2026'da Apple incelemesine gitti.
+   APPSTORE_CANLI: Apple onaylayınca true yap, iPhone'dan web'e girenler App Store'a yönlenir (e11-app-store.js).
+   Onaydan önce açılırsa link "uygulama bulunamadı" der. Önizleme için: kulistr.com/?appstore_dene=1 */
+const APPSTORE_ID="6850059772";
+const APPSTORE_CANLI=false;
+const appStoreAcik=()=>{if(APPSTORE_CANLI)return true;try{if(/[?&]appstore_dene=1/.test(location.search))sessionStorage.setItem("kulis_aps_dene","1");return sessionStorage.getItem("kulis_aps_dene")==="1"}catch(e){return false}};
+const UYGULAMA={android:"https://play.google.com/store/apps/details?id=com.kulistr.app",ios:appStoreAcik()?"https://apps.apple.com/tr/app/id"+APPSTORE_ID:"yakinda"};
+// "Ana ekrana ekle" artık sadece iPhone/iPad'de tarayıcıdan girene ve App Store açılana kadar (Android'de yerine Google Play var)
+const anaEkranGerek=()=>{try{return !isStandalone()&&isIOS()&&!appStoreAcik()}catch(e){return false}};
 const UYG_IC='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M10.5 18.5h3"/></svg>';
 function uygHTML(baslik,metin){
   // Uygulamanın içindeyken mağaza kartları ve "ana ekrana ekle" gereksiz: sadece başlık ve metin
   if(typeof IS_CAP!=="undefined"&&IS_CAP)return `<div class="uyg"><b class="uyg-b">${baslik||"Çok yakında"}</b><p>${metin||"Bu özellik çok yakında açılıyor."}</p></div>`;
   const k=(ad,d)=>d==="yakinda"?`<div class="uyg-k"><span class="uyg-ki" aria-hidden="true">${UYG_IC}</span><span><b>${ad}</b><small>Çok yakında</small></span></div>`:`<a class="uyg-k" href="${d}" target="_blank" rel="noopener"><span class="uyg-ki" aria-hidden="true">${UYG_IC}</span><span><b>${ad}</b><small>Hemen indir</small></span></a>`;
-  return `<div class="uyg"><b class="uyg-b">${baslik||"Kulis uygulamaları yolda"}</b><p>${metin||"Android ve iPhone uygulamaları çok yakında mağazalarda. O zamana kadar Kulis'i tarayıcından kullanabilir ya da ana ekranına ekleyip uygulama gibi açabilirsin."}</p>
-  <div class="uyg-l">${k("Android",UYGULAMA.android)}${k("iPhone",UYGULAMA.ios)}</div>${isStandalone()?"":`<button class="btn line wide uyg-ekle" data-uygekle>Ana ekrana ekle</button>`}</div>`}
+  const ikisi=UYGULAMA.ios!=="yakinda";
+  const vb=ikisi?"Kulis uygulamaları mağazalarda":"Kulis Google Play'de, iPhone yolda";
+  const vm=ikisi?"Android ve iPhone uygulamamızı ücretsiz indir, hesabınla aynen devam et.":"Android uygulamamız Google Play'de. iPhone uygulaması çok yakında App Store'da, o zamana kadar Kulis'i ana ekranına ekleyip uygulama gibi açabilirsin.";
+  return `<div class="uyg"><b class="uyg-b">${baslik||vb}</b><p>${metin||vm}</p>
+  <div class="uyg-l">${k("Android",UYGULAMA.android)}${k("iPhone",UYGULAMA.ios)}</div>${anaEkranGerek()?`<button class="btn line wide uyg-ekle" data-uygekle>Ana ekrana ekle</button>`:""}</div>`}
 document.addEventListener("click",e=>{if(e.target.closest("[data-uygekle]"))installApp()});
 /* Boş durum kutusu: simge, başlık, açıklama, isteğe bağlı düğme */
 function bosHTML(ic,baslik,metin,btn){return `<div class="bos"><span class="bos-i" aria-hidden="true">${ic||""}</span>${baslik?`<b>${baslik}</b>`:""}<p>${metin}</p>${btn||""}</div>`}

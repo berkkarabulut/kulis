@@ -119,7 +119,7 @@ try{if(playWebAndroid()){
 }}catch(e){}
 // 7) iPhone (web): "iPhone uygulaması yolda" — ana ekrana ekle yerlerinde ve kurucu görevinde (19 Aralık 2026)
 const playIphone=()=>{try{return /iPhone|iPad|iPod/i.test(navigator.userAgent||"")&&!playUygulamada()}catch(e){return false}};
-try{if(playIphone()){
+try{if(playIphone()&&!appStoreAcik()){// App Store açılınca bunun yerine e11-app-store.js
   if(typeof GOREV_LISTE!=="undefined"){const g=GOREV_LISTE.find(x=>x.k==="anaEkran");if(g)g.d="iPhone uygulamamız yolda. O zamana kadar Kulis'i ana ekrana ekle, sonra bir kez oradan aç.";}
   if(typeof GIP!=="undefined"){const g=GIP.find(x=>x.k==="anaekran");if(g)g.d="iPhone uygulamamız yolda. O zamana kadar ana ekrana ekle, tek dokunuşla açılsın."}
   const yazI=()=>{

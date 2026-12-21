@@ -30,7 +30,8 @@ function hkGruplar(){
   const k=HK_LISTE.filter(h=>h.url&&(!h.bitis||h.bitis>simdi)).sort((a,b)=>(a.ts||0)-(b.ts||0));
   if(k.length)g.push({id:"kulis",ad:"Kulis",kapak:"icons/icon-192.png",ogeler:k});
   // 4 nasıl yapılır videosu: her biri ayrı hikâye çemberi, kapakta videonun ilk karesi
-  HK_NASIL.forEach(o=>g.push({id:o.id,ad:o.ad,kapak:o.kapak.replace(".jpg","_k.jpg"),ogeler:[o]}));
+  // "Ana ekran" videosu sadece iPhone'da tarayıcıdan girene (App Store açılana kadar); uygulamada, Android'de ve bilgisayarda yok
+  HK_NASIL.forEach(o=>{if(o.id==="nasil_ana_ekran"&&!(typeof anaEkranGerek==="function"&&anaEkranGerek()))return;g.push({id:o.id,ad:o.ad,kapak:o.kapak.replace(".jpg","_k.jpg"),ogeler:[o]})});
   return g}
 function hkSiraHTML(){
   const gor=hkGorOku(),g=hkGruplar();

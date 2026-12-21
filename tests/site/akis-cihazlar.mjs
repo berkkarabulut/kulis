@@ -109,6 +109,10 @@ const CIHAZ = [
   { ad: "3-tablet", url: "?emu=1", o: { viewport: { width: 820, height: 1180 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true,
     userAgent: "Mozilla/5.0 (iPad; CPU OS 18_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.5 Mobile/15E148 Safari/604.1" } },
   { ad: "4-bilgisayar", url: "?emu=1", o: { viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2 } },
+  // App Store hazırlığı (21 Aralık 2026): iPhone'da tarayıcıdan giren, onaydan önce ve sonra (?appstore_dene=1); Android tarayıcı
+  { ad: "5-iphone-web-simdi", url: "?emu=1", profil: true, o: { viewport: { width: 393, height: 852 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true, userAgent: "Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.5 Mobile/15E148 Safari/604.1" } },
+  { ad: "6-iphone-web-appstore", url: "?emu=1&appstore_dene=1", profil: true, o: { viewport: { width: 393, height: 852 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true, userAgent: "Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.5 Mobile/15E148 Safari/604.1" } },
+  { ad: "7-android-web", url: "?emu=1", profil: true, o: { viewport: { width: 412, height: 915 }, deviceScaleFactor: 2.625, isMobile: true, hasTouch: true, userAgent: "Mozilla/5.0 (Linux; Android 14; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36" } },
 ];
 for (const c of CIHAZ) {
   try {
@@ -124,8 +128,18 @@ for (const c of CIHAZ) {
     await p.evaluate(() => { state.tab = "akis"; state.sort = "populer"; render(); scrollTo(0, 0); });
     await p.waitForTimeout(3500);
     await p.evaluate(() => { document.querySelectorAll("#ckb,#dsKarsila").forEach(e => e.remove()); const t = document.querySelector("#toast"); if (t) t.classList.remove("show"); });
+    await p.waitForTimeout(3000);// alttaki uygulama bandı 2,5 sn sonra çıkar
     await p.screenshot({ path: `${OUT}/${c.ad}.png` });
-    console.log("📸 " + c.ad, "| IOS_UYG:", await p.evaluate(() => typeof IOS_UYG !== "undefined" && IOS_UYG), log.slice(0, 5).join(" | "));
+    const bilgi = await p.evaluate(() => ({ hikaye: [...document.querySelectorAll(".hk-c b")].map(b => b.textContent),
+      bant: (document.querySelector(".ply-bant b") || {}).textContent || "-", uyg: typeof UYGULAMA !== "undefined" ? UYGULAMA.ios : "?",
+      anaEkran: typeof anaEkranGerek === "function" ? anaEkranGerek() : "?" }));
+    console.log("📸 " + c.ad, "| IOS_UYG:", await p.evaluate(() => typeof IOS_UYG !== "undefined" && IOS_UYG), "|", JSON.stringify(bilgi), log.slice(0, 5).join(" | "));
+    if (c.profil) {
+      await p.evaluate(() => { document.querySelectorAll(".sheet.open,.scrim.open").forEach(e => e.classList.remove("open")); state.tab = "ben"; render(); const a = document.getElementById("pfAna"); if (a) a.scrollIntoView({ block: "center" }); });
+      await p.waitForTimeout(1500);
+      await p.screenshot({ path: `${OUT}/${c.ad}-profil.png` });
+      console.log("   profil kartı:", await p.evaluate(() => { const a = document.getElementById("pfAna"); return a ? a.innerText.replace(/\s+/g, " ") : "yok"; }));
+    }
     await ctx.close();
   } catch (e) { console.log("❌ " + c.ad + ": " + String(e).slice(0, 300)); }
 }
