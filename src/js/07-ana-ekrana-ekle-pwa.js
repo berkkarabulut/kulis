@@ -30,7 +30,8 @@ async function installApp(){
 }
 // iPhone/iPad'de Safari'den girenlere bir kere "ana ekrana ekle" açılır penceresi (3 günde bir en fazla)
 function iosInstallNudge(){
-  if(!isIOS()||isStandalone())return;
+  // App Store açılınca bu pencere yok: yerine e11-app-store.js'teki bant ve tanıtım (installApp orada App Store'a gider)
+  if(!isIOS()||isStandalone()||appStoreAcik())return;
   let last=0;try{last=+localStorage.getItem("kulis_ios_nudge")||0}catch(e){}
   let now=false;try{now=sessionStorage.getItem("kulis_ios_now")==="1";sessionStorage.removeItem("kulis_ios_now")}catch(e){}
   if(!now&&Date.now()-last<3*864e5)return;

@@ -37,7 +37,8 @@ function popupHakki(){return LS("kulis_popup_gun","")!==yerelGun()}
 function popupKullan(){LSset("kulis_popup_gun",yerelGun())}
 /* Uygulamalar: Android 19 Aralık 2026'dan beri Google Play'de. iPhone (App Store) 21 Aralık 2026'da Apple incelemesine gitti.
    APPSTORE_CANLI: Apple onaylayınca true yap, iPhone'dan web'e girenler App Store'a yönlenir (e11-app-store.js).
-   Onaydan önce açılırsa link "uygulama bulunamadı" der. Önizleme için: kulistr.com/?appstore_dene=1 */
+   Onaydan önce açılırsa link "uygulama bulunamadı" der. Önizleme için: kulistr.com/?appstore_dene=1
+   Onay günü ayrıca: functions/destek-bilgi.js'teki "iPhone uygulaması yakında" cevabı (destek botu) güncellenip fonksiyonlar yüklenir. */
 const APPSTORE_ID="6850059772";
 const APPSTORE_CANLI=false;
 const appStoreAcik=()=>{if(APPSTORE_CANLI)return true;try{if(/[?&]appstore_dene=1/.test(location.search))sessionStorage.setItem("kulis_aps_dene","1");return sessionStorage.getItem("kulis_aps_dene")==="1"}catch(e){return false}};

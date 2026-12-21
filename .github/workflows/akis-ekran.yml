@@ -2,7 +2,7 @@ name: Akış ekranı 4 cihazda (emülatörde demo veri)
 # Android uygulaması, iPhone uygulaması, tablet ve bilgisayarda akış ekranını çeker, akis-ekran dalına yazar. Canlı veriye dokunmaz.
 on:
   push:
-    branches: [main, app-store-hazirlik]
+    branches: [main]
     paths: ["tests/site/akis-cihazlar.mjs", ".github/workflows/akis-ekran.yml"]
   workflow_dispatch: {}
 permissions: { contents: write }
