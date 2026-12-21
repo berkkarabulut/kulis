@@ -178,6 +178,24 @@ try {
   kaydet("Fotoğraf: 5 fotoğraf gönderildiği sırayla", fotoSira);
   await foto(pc, "4-fotolar");
   kaydet("Fotoğraf: gönderende saat/hata kalmadı", await bekle(pd, () => !document.querySelector("#msgs .m-bk,#msgs .m-hatali,.m-hata-sat"), 30000));
+  // ---- 4b) fotoğraf yüklenirken uygulama kapanıp açılıyor (21 Aralık: fotoğraf kayboluyordu) ----
+  {
+    const cdpD = await S["can-iphoneSE"].ctx.newCDPSession(pd);
+    await cdpD.send("Network.enable"); await cdpD.send("Network.emulateNetworkConditions", { offline: false, latency: 200, downloadThroughput: 300 * 1024, uploadThroughput: 40 * 1024 });
+    const ft = "yüklenirken kapandı"; await fotoGonder(pd, BUYUK, ft); BEKLENEN[cid(C, D)].push(ft);
+    await pd.waitForTimeout(700);
+    await cdpD.send("Network.emulateNetworkConditions", { offline: false, latency: 0, downloadThroughput: -1, uploadThroughput: -1 });
+    await pd.reload(); await giris(pd, D); await sohbetAc(pd, C);
+    const gorunur = await ekrandaMi(pd, ft, 8000);
+    kaydet("Yüklenirken kapanan fotoğraf: açılınca gönderenin ekranında duruyor", gorunur);
+    const ulasti = await ekrandaMi(pc, ft, 60000);
+    kaydet("Yüklenirken kapanan fotoğraf: açılınca kendiliğinden karşıya gidiyor", ulasti);
+    await pd.waitForTimeout(3000);
+    const kez = (await sunucu(cid(C, D))).filter(m => m.t === ft).length;
+    kaydet("Yüklenirken kapanan fotoğraf: sunucuda tam bir kez", kez === 1, String(kez));
+    const yuklu = await bekle(pc, t => { const m = [...document.querySelectorAll("#msgs .m.media")].find(x => x.textContent.includes(t)); const i = m && m.querySelector("img"); return !!i && i.complete && i.naturalWidth > 0 }, 30000, ft);
+    kaydet("Yüklenirken kapanan fotoğraf: karşıda açılıyor", yuklu);
+  }
   // ---- 5) yavaş internette fotoğraf yüklenirken yazı ----
   const cdp = await S["zeynep-pc"].ctx.newCDPSession(pc);
   await cdp.send("Network.enable"); await cdp.send("Network.emulateNetworkConditions", { offline: false, latency: 300, downloadThroughput: 200 * 1024, uploadThroughput: 60 * 1024 });

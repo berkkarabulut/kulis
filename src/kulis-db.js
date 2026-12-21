@@ -849,7 +849,8 @@ const KDB = {
   // Fotoğraf ya da sesli mesaj gönder
   // yazildi: belge yazıldığı an (ekrandaki "yükleniyor" önizlemesi o an kalkar, aynı fotoğraf iki kez görünmez)
   // belge kimliği bir kez alınır: tekrar denemede aynı belgeye yazılır, aynı fotoğraf iki kez gitmez
-  sendMedia(cid, m, yazildi) { const id = doc(collection(db, "chats", cid, "messages")).id; return mkGonder(() => { const p = KDB._sendMedia(cid, m, id); try { yazildi && yazildi(); } catch (e) {} return p; }, null, [cid, id]); },
+  yeniMesajId(cid) { return doc(collection(db, "chats", cid, "messages")).id; },
+  sendMedia(cid, m, yazildi, sabitId) { const id = sabitId || doc(collection(db, "chats", cid, "messages")).id; return mkGonder(() => { const p = KDB._sendMedia(cid, m, id); try { yazildi && yazildi(); } catch (e) {} return p; }, null, [cid, id]); },
   async _sendMedia(cid, m, id) {
     const b = writeBatch(db), d = { uid: KDB.uid, t: m.t || "", ts: serverTimestamp() };
     if (m.img) d.img = m.img;

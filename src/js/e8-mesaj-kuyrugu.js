@@ -32,7 +32,7 @@ document.addEventListener("click",e=>{
   const tm=e.target.closest&&e.target.closest("[data-mtekrarm],[data-msilm]");
   if(tm){e.preventDefault();e.stopPropagation();const c=openIdx>=0?state.chats[openIdx]:null;if(!c)return;
     const k=tm.dataset.mtekrarm||tm.dataset.msilm,x=(MEDYA_GIDEN[c.id]||[]).find(y=>y.mk===k);if(!x)return;
-    if(tm.dataset.msilm){medyaGidenCikar(c,x);drawChat();return}
+    if(tm.dataset.msilm){medyaGidenCikar(c,x);try{if(typeof medyaKaliciSil==="function")medyaKaliciSil(x.mk)}catch(y){}drawChat();return}
     x.hata=false;x.sending=true;x.yerelM=null;drawChat();x.tekrar&&x.tekrar();return}
   const t=e.target.closest&&e.target.closest("[data-mtekrar],[data-msil]");if(!t||!window.KDB)return;
   e.preventDefault();e.stopPropagation();

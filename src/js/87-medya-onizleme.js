@@ -51,12 +51,10 @@ function fotoOnizle(c,f){
     const tmp=tek?{me:true,kind:"tek",src:null,t:"",sending:true}:{me:true,kind:"img",src,t:v,sending:true};
     // (21 Aralık 2026) yüklenirken gelen mesajlar fotoğrafı ekrandan silmesin; gidemezse "Tekrar dene" ile kalsın (e8-mesaj-kuyrugu.js)
     medyaGidenEkle(c,tmp);c.msgs.push(tmp);drawChat();if(typeof sohbetEnAlta==="function")sohbetEnAlta();
-    let blob=null,url=null;
-    const gonder=async()=>{
-      try{if(!blob)blob=await shrinkImg(f);if(!url)url=await KDB.upload("m",blob,"jpg");if(!tek)try{fotoOranKaydet(src,blob._w,blob._h);fotoYerelBagla(url,src)}catch(x){}
-        await KDB.sendMedia(c.id,tek?{img:url,tek:true}:v?{img:url,t:v}:{img:url},()=>medyaGidenCikar(c,tmp));mediaSent(c);track(tek?"foto_gonder_tek":"foto_gonder"+(v?"_aciklama":""))}
-      catch(e){medyaGidenHata(c,tmp,gonder);track("foto_gidemedi")}};
-    gonder()};
+    // (21 Aralık 2026) mesaj kimliği baştan alınır, fotoğraf cihaza kaydedilir: yüklenirken uygulama kapanırsa açılınca kaldığı yerden gider (e10)
+    try{tmp.kid=KDB.yeniMesajId?KDB.yeniMesajId(c.id):null}catch(x){}
+    try{if(typeof medyaKaliciKaydet==="function")medyaKaliciKaydet({k:tmp.mk,uid:R.uid,cid:c.id,kid:tmp.kid,f,v,tek,at:Date.now()})}catch(x){}
+    medyaGonderCalis(c,tmp,f,v,tek,null,src)};
   setTimeout(()=>{if(!matchMedia("(pointer:coarse)").matches)t.focus()},50);
 }
 
@@ -161,3 +159,18 @@ addEventListener("input",e=>{if(emoKutu(e.target)&&e.inputType&&/insert/.test(e.
 addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey&&emoKutu(e.target))emojiKutusu(e.target,true)},true);
 addEventListener("pointerdown",e=>{const b=e.target.closest&&e.target.closest("#mGo,#mdG");if(b)emojiKutusu($(b.id==="mGo"?"#mIn":"#mdT"),true)},true);
 addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("#mGo,#mdG");if(b)emojiKutusu($(b.id==="mGo"?"#mIn":"#mdT"),true)},true);
+
+/* fotoğrafı yükle + gönder (önizlemeden ve yarım kalan gönderimden ortak). url0: daha önce yüklenmişse tekrar yüklenmez */
+function medyaGonderCalis(c,tmp,f,v,tek,url0,src){
+  let blob=null,url=url0||null;
+  const gonder=async()=>{
+    try{
+      if(!url){if(!blob)blob=await shrinkImg(f);url=await KDB.upload("m",blob,"jpg");
+        try{if(typeof medyaKaliciGuncelle==="function")medyaKaliciGuncelle(tmp.mk,{url})}catch(x){}
+        if(!tek&&src)try{fotoOranKaydet(src,blob._w,blob._h);fotoYerelBagla(url,src)}catch(x){}}
+      await KDB.sendMedia(c.id,tek?{img:url,tek:true}:v?{img:url,t:v}:{img:url},()=>medyaGidenCikar(c,tmp),tmp.kid);
+      try{if(typeof medyaKaliciSil==="function")medyaKaliciSil(tmp.mk)}catch(x){}
+      mediaSent(c);track(tek?"foto_gonder_tek":"foto_gonder"+(v?"_aciklama":""))}
+    catch(e){medyaGidenHata(c,tmp,gonder);track("foto_gidemedi")}};
+  gonder();
+}
