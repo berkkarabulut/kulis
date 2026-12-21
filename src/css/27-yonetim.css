@@ -218,7 +218,7 @@ button.ym-sat:active{opacity:.7}
 .ym-gl-s:first-child b{color:#5BD6A0}
 .ym-gl-t{flex:1;min-width:0;font-size:13px;font-weight:600;overflow:hidden}
 .ym-gl-t small{display:block;font-weight:400;color:var(--soluk);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.adm-tus .icon-btn.ym-akt{background:rgba(var(--nar-rgb),.16);color:var(--nar)}
+.adm-tus .icon-btn.ym-akt{grid-template-columns:none;gap:0;margin-top:0;background:rgba(var(--nar-rgb),.16);color:var(--nar)}
 .ym-uye4{grid-template-columns:repeat(4,minmax(0,1fr))!important;margin-bottom:10px}
 .ym-uye4 .ym-k{padding:10px 8px;text-align:center}.ym-uye4 .ym-k b{font-size:20px}.ym-uye4 .ym-k small{font-size:11px}
 .ym-uye4 .ym-yes{color:#5BD6A0}
@@ -269,4 +269,6 @@ button.ym-sat:active{opacity:.7}
 .ym-yeni{display:inline-flex;align-items:center;gap:6px;height:38px;padding:0 12px 0 14px;border-radius:99px;border:1px solid rgba(var(--nar-rgb),.45);background:rgba(var(--nar-rgb),.12);color:var(--nar);font-weight:700;font-size:13px;white-space:nowrap}
 .ym-yeni i{font-style:normal;font-size:10px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;padding:2px 6px;border-radius:99px;background:var(--nar);color:var(--on-nar)}
 .ym-yeni:active{transform:scale(.97)}
-@media(max-width:380px){.ym-yeni{padding:0 10px;font-size:12px}.ym-yeni i{display:none}}
+/* Telefon: başlık + bu buton + üç ikon tek satıra sığmıyor (Kapat ekrandan taşıyordu, 21 Aralık 2026). Buton alt satıra iner. */
+@media(max-width:480px){.adm-top{flex-wrap:wrap;gap:8px}.adm-top .ym-bas{margin-right:auto}.adm-top .adm-tus{display:contents}.adm-top .ym-yeni{order:9;flex:1 0 100%;justify-content:center;height:40px}}
+#adm{overflow-x:hidden}
