@@ -1758,6 +1758,11 @@
      "Admin panelinde Ekip'te isimler kod gibi görünüyor (HCUXYD8F…)",
      "Panel sadece en yeni 200 üyeyi tanıyordu, eski üyelerin adı bulunamıyordu. Yönetim paneli açılınca artık bütün üyeler yükleniyor, Üyeler listesinde de herkes görünüyor",
      "ok"
+    ],
+    [
+     "Sitenin başka yerlerinde de 200 sınırı yüzünden sorun var mı?",
+     "Keşfet'teki Uyumlu kişiler listesi en yeni 200 kayda bakıyordu, en eski üyeler görünmüyordu. Artık en son giren 300 kişiye bakıyor. Sohbet, beğeni, ziyaret, yorum gibi yerler eksik profili zaten sunucudan getiriyor, onlarda sorun yok. Kural GIRIS-KURALLARI.md'ye yazıldı",
+     "ok"
     ]
    ]
   }

@@ -35,3 +35,9 @@ Giriş (Google, Apple, e-posta kodu) Kulis'in temel taşıdır. Girişte çıkan
 - 19 Ara 2026: Android'de Google girişine "No credentials available" düzeltmesi yapıldı. Sadece emülatörde ve senaryo testinde denendi, Play sürümünde denenmedi. Gerçek kullanıcılarda giriş patlamaya devam etti (Play yorumu, 20 Ara). Kural 2.6 bu yüzden var.
 - 21 Ara 2026: Kök sebep, Play'in 3 imza izinden 2'sinin Firebase'de olmamasıydı. Bu yüzden ~40 kişi Google'la giremedi. Kural 3 bu yüzden var.
 - 21 Ara 2026: Patlayanların bir kısmı hata kaydına bile düşmedi (telefon "kişi kapattı" dedi, ekranda hiçbir şey çıkmadı). Kural 1'in ikinci maddesi bu yüzden var.
+
+## Liste sınırları (21 Aralık 2026 dersi)
+Üye sayısı 200'ü geçince admin panelinde eski üyelerin adları kod gibi görünmeye başladı, toplam üye 200'de takıldı, Keşfet'te en eski üyeler kayboldu. Sebep: üye listesi en yeni 200 kayıtla sınırlıydı ve testler hep 200'den az üyeyle yapılıyordu.
+- Bir listeye `limit(...)` koyan her değişiklikte "kayıt sayısı bu sınırı geçince ne olur" sorusu cevaplanır ve test edilir.
+- Sayım (toplam üye vb.) hiçbir zaman sınırlı bir listenin uzunluğundan yapılmaz; sunucudan sayılır.
+- İsim, profil gibi bilgiler sınırlı listede yoksa tek tek sunucudan getirilir; kimlik kodu kullanıcıya gösterilmez.
