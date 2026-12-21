@@ -11,23 +11,35 @@ const UYGULA = process.env.UYGULA === "evet";
 const GUN = +(process.env.GUN || 30);
 const gunOf = t => new Date(t + 3 * 36e5).toISOString().slice(0, 10);
 const saatOf = t => new Date(t + 3 * 36e5).toISOString().slice(11, 13);
-const filtre = `resource.type="cloud_run_revision" AND (resource.labels.service_name="misafirolay" OR resource.labels.service_name="misafirakis") AND httpRequest.requestMethod="POST" AND (httpRequest.userAgent:"HeadlessChrome" OR httpRequest.userAgent:"Playwright") AND timestamp>="${new Date(Date.now() - GUN * 864e5).toISOString()}"`;
-const ham = execFileSync("gcloud", ["logging", "read", filtre, "--project", "kulis-1647d", "--limit", "100000", "--format", "json(timestamp,resource.labels.service_name)"], { maxBuffer: 512 * 1024 * 1024 }).toString();
-const istek = JSON.parse(ham || "[]").map(x => ({ t: Date.parse(x.timestamp), s: x.resource.labels.service_name })).sort((a, b) => a.t - b.t);
-console.log("Test isteği (son", GUN, "gün):", istek.length);
+const filtre = `resource.type="cloud_run_revision" AND (resource.labels.service_name="misafirolay" OR resource.labels.service_name="misafirakis") AND httpRequest.requestMethod="POST" AND timestamp>="${new Date(Date.now() - GUN * 864e5).toISOString()}"`;
+const ham = execFileSync("gcloud", ["logging", "read", filtre, "--project", "kulis-1647d", "--limit", "300000", "--format", "json(timestamp,resource.labels.service_name,httpRequest.remoteIp,httpRequest.userAgent)"], { maxBuffer: 1024 * 1024 * 1024 }).toString();
+const hepsi = JSON.parse(ham || "[]").map(x => ({ t: Date.parse(x.timestamp), s: x.resource.labels.service_name, ip: (x.httpRequest || {}).remoteIp || "", ua: (x.httpRequest || {}).userAgent || "" }));
+// Test makinesi: HeadlessChrome/Playwright/curl gönderen her IP. Testler telefon taklidi yaparken (iPhone/Android kimliği) de aynı makineden gelir.
+const testIp = new Set(hepsi.filter(x => /HeadlessChrome|Playwright|curl\//i.test(x.ua)).map(x => x.ip).filter(Boolean));
+const istek = hepsi.filter(x => testIp.has(x.ip) || /HeadlessChrome|Playwright|curl\//i.test(x.ua)).sort((a, b) => a.t - b.t);
+console.log("Tüm istek:", hepsi.length, "| test makinesi IP:", testIp.size, "| test isteği (son", GUN, "gün):", istek.length);
 const gunler = [...new Set(istek.map(x => gunOf(x.t)))].sort();
 const bugun = gunOf(Date.now());
 let toplamSil = 0;
 for (const g of gunler) {
   const gi = istek.filter(x => gunOf(x.t) === g);
   const tk = await db.collection(`istatistik/${g}/tekil`).get();
-  const sil = [];
-  for (const d of tk.docs) {
-    const ts = (d.data() || {}).ts || 0, i = d.id.lastIndexOf("_"); if (i < 1 || !ts) continue;
-    const alan = d.id.slice(0, i);
-    // tekil kayıt, isteğin geldiği andan en çok 4 sn sonra yazılır
-    const uy = gi.some(x => ts >= x.t - 500 && ts <= x.t + 4000 && (alan === "misafir" ? x.s === "misafirakis" : x.s === "misafirolay"));
-    if (uy) sil.push({ ref: d.ref, alan, ts });
+  const sil = [], alindi = new Set();
+  // Bire bir eşleştirme: her test isteği en yakın zamanlı TEK kayıt alır (misafirAkis: bir misafir + bir sehir kaydı)
+  const kayit = tk.docs.map(d => { const ts = (d.data() || {}).ts || 0, i = d.id.lastIndexOf("_"); return { d, ts, alan: i > 0 ? d.id.slice(0, i) : "" }; }).filter(x => x.ts && x.alan);
+  for (const x of gi) {
+    const turler = x.s === "misafirakis" ? [["misafir"], ["sehir"]] : [null];
+    for (const tur of turler) {
+      let en = null, fark = 1e9;
+      for (const k of kayit) {
+        if (alindi.has(k.d.id)) continue;
+        const akis = k.alan === "misafir" || k.alan === "sehir";
+        if (tur ? !tur.includes(k.alan) : akis) continue;
+        const f = k.ts - x.t; if (f < -300 || f > 2500) continue;
+        if (Math.abs(f) < fark) { fark = Math.abs(f); en = k; }
+      }
+      if (en) { alindi.add(en.d.id); sil.push({ ref: en.d.ref, alan: en.alan, ts: en.ts }); }
+    }
   }
   const say = {}; sil.forEach(x => { say[x.alan] = (say[x.alan] || 0) + 1; });
   console.log(`${g}: test isteği ${gi.length}, silinecek tekil kayıt ${sil.length} ->`, JSON.stringify(say));
