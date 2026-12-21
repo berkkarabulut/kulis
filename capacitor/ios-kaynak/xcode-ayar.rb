@@ -18,6 +18,14 @@ t.build_configurations.each do |c|
   s["CURRENT_PROJECT_VERSION"] = no
   s["TARGETED_DEVICE_FAMILY"] = "1"          # sadece iPhone (iPad ekran görüntüsü istemesin)
   s["ASSETCATALOG_COMPILER_APPICON_NAME"] = "AppIcon"
+  # İmzalı derleme (Apple anahtarı varsa): sadece App hedefi elle imzalanır, Pods hedeflerine dokunulmaz
+  if ENV["PROFIL"].to_s != "" && ENV["TEAM_ID"].to_s != ""
+    s["CODE_SIGN_STYLE"] = "Manual"
+    s["DEVELOPMENT_TEAM"] = ENV["TEAM_ID"]
+    s["CODE_SIGN_IDENTITY"] = "Apple Distribution"
+    s["CODE_SIGN_IDENTITY[sdk=iphoneos*]"] = "Apple Distribution"
+    s["PROVISIONING_PROFILE_SPECIFIER"] = ENV["PROFIL"]
+  end
 end
 proj.save
 puts "Xcode ayarı tamam (derleme #{no})"

@@ -1,7 +1,9 @@
 name: Capacitor iOS (iPhone deneme derlemesi)
 
 # iPhone uygulamasını GitHub'ın Mac makinesinde derler (Berk'in Mac'i yok).
-# Şimdilik imzasız simülatör derlemesi: Apple Developer hesabı onaylanınca imza + TestFlight yüklemesi eklenecek.
+# Her zaman: imzasız simülatör derlemesi + ekran görüntüsü.
+# ASC_KEY_P8 / ASC_KEY_ID / ASC_ISSUER_ID gizlileri varsa ayrıca: Kulis'i Apple'a kaydeder, geçici sertifikayla
+# imzalar ve (App Store Connect'te uygulama kaydı açıldıysa) TestFlight'a yükler. Sertifika iş sonunda iptal edilir.
 # 1. iş (ubuntu): Firebase'de iOS uygulaması (com.kulistr.app) yoksa açar, GoogleService-Info.plist'i indirir.
 # 2. iş (macOS): Capacitor iOS projesini üretir, ayarları yapar, derler.
 on:
@@ -64,7 +66,12 @@ jobs:
   derle:
     needs: firebase
     runs-on: macos-15
-    timeout-minutes: 45
+    timeout-minutes: 60
+    env:
+      ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+      ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+      ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+      RUN_NO: ${{ github.run_number }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -74,11 +81,20 @@ jobs:
         with:
           name: ios-firebase
           path: /tmp/fb
+      - name: "Apple: kayıt ve geçici imza"
+        id: apple
+        if: env.ASC_KEY_P8 != '' && env.ASC_KEY_ID != '' && env.ASC_ISSUER_ID != ''
+        run: |
+          python3 -m venv /tmp/av && /tmp/av/bin/pip install -q pyjwt cryptography
+          /tmp/av/bin/python capacitor/ios-kaynak/apple-kayit.py hazirla
       - name: Bağımlılıklar
         working-directory: capacitor
         run: npm install --no-audit --no-fund
       - name: iOS projesini üret
         working-directory: capacitor
+        env:
+          PROFIL: ${{ steps.apple.outputs.profil_adi }}
+          TEAM_ID: ${{ steps.apple.outputs.team_id }}
         run: |
           # Apple ile giriş sadece iOS'ta: sağlayıcı listesine burada eklenir (Android derlemesi etkilenmez)
           python3 - <<'PY'
@@ -137,6 +153,46 @@ jobs:
           xcodebuild -workspace App.xcworkspace -scheme App -configuration Release \
             -sdk iphoneos -destination 'generic/platform=iOS' \
             -derivedDataPath /tmp/dd2 CODE_SIGNING_ALLOWED=NO build | tail -15
+      - name: İmzalı arşiv (App Store)
+        if: steps.apple.outcome == 'success'
+        working-directory: capacitor/ios/App
+        run: |
+          set -o pipefail
+          xcodebuild -workspace App.xcworkspace -scheme App -configuration Release \
+            -destination 'generic/platform=iOS' -archivePath /tmp/Kulis.xcarchive \
+            -derivedDataPath /tmp/dd3 archive | tail -30
+          cat > /tmp/ExportOptions.plist <<PL
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0"><dict>
+            <key>method</key><string>app-store-connect</string>
+            <key>signingStyle</key><string>manual</string>
+            <key>teamID</key><string>${{ steps.apple.outputs.team_id }}</string>
+            <key>provisioningProfiles</key><dict><key>com.kulistr.app</key><string>${{ steps.apple.outputs.profil_adi }}</string></dict>
+            <key>uploadSymbols</key><true/>
+            <key>destination</key><string>export</string>
+          </dict></plist>
+          PL
+          xcodebuild -exportArchive -archivePath /tmp/Kulis.xcarchive -exportPath /tmp/ipa \
+            -exportOptionsPlist /tmp/ExportOptions.plist | tail -15
+          ls -la /tmp/ipa
+          # imza kontrolü: yetkiler (Apple ile giriş, bildirim, linkler) gerçekten imzanın içinde mi
+          cd /tmp && rm -rf kontrol && mkdir kontrol && cd kontrol && unzip -q /tmp/ipa/*.ipa
+          codesign -d --entitlements :- Payload/App.app 2>/dev/null | tee /tmp/yetkiler.plist | grep -E "aps-environment|applesignin|associated-domains|team-identifier" -A2 || true
+          codesign --verify --strict Payload/App.app && echo "İMZA TAMAM"
+          echo "### iPhone derlemesi ${{ github.run_number }}: imzalı .ipa hazır" >> $GITHUB_STEP_SUMMARY
+      - name: TestFlight'a yükle
+        if: steps.apple.outcome == 'success' && steps.apple.outputs.uygulama == 'var'
+        run: |
+          IPA=$(ls /tmp/ipa/*.ipa | head -1)
+          xcrun altool --upload-app -f "$IPA" -t ios --apiKey "$ASC_KEY_ID" --apiIssuer "$ASC_ISSUER_ID" --output-format normal 2>&1 | tail -25
+          echo "TestFlight'a yüklendi (derleme ${{ github.run_number }}). Apple işlemesi 10-30 dk sürer." | tee -a $GITHUB_STEP_SUMMARY
+      - name: Uygulama kaydı yoksa uyar
+        if: steps.apple.outcome == 'success' && steps.apple.outputs.uygulama != 'var'
+        run: echo "TestFlight'a YÜKLENMEDİ - App Store Connect'te com.kulistr.app için uygulama kaydı yok (Apps → + → New App)." | tee -a $GITHUB_STEP_SUMMARY
+      - name: "Apple: geçici imzayı temizle"
+        if: always() && steps.apple.outcome != 'skipped'
+        run: /tmp/av/bin/python capacitor/ios-kaynak/apple-kayit.py temizle || true
       - uses: actions/upload-artifact@v4
         with:
           name: kulis-ios-simulator-${{ github.run_number }}
