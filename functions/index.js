@@ -3218,3 +3218,5 @@ exports.geriDonenler = onSchedule({ schedule: "every 60 minutes", timeZone: "Eur
 
 // ---------------- Kulis Destek Ekibi (19 Aralık 2026): asistan + ekibe aktarma, bkz. destek.js ----------------
 Object.assign(exports, require("./destek.js")({ db, FV, FTS, admin, onCallK, onDocumentCreated, onDocumentUpdated, HttpsError, logger, sendPush, gunId, banAktif, SITE }));
+// iPhone widget'ı: herkese açık toplam sayılar (kişisel bilgi yok)
+Object.assign(exports, require("./widget.js")({ db, FTS, onRequest, logger }));
