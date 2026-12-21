@@ -75,6 +75,8 @@ const APPLE_SVG=`<svg width="18" height="20" viewBox="0 0 17 20" fill="currentCo
 function drawOnb(){
   if(ob.g&&ob.g!=="Kadın"&&ob.g!=="Erkek")ob.g=null;
   const s=ob.step;let body="",cta="Devam",ok=true;
+  // Kayıt adım sayacı (21 Ara 2026): hesap açıp profili bitirmeyenler hangi adımda bırakıyor
+  if(REMOTE&&!ob.editing&&window.KDB&&KDB.uid&&typeof msfSay==="function"&&(s>0||(ob.provider&&ob.provider!=="eposta"&&ob.provider!=="kod"&&ob.provider!=="girisMail")))try{msfSay("obAdim"+s)}catch(e){}
   if(s===0){const emOk=/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(ob.email.trim()),nameOk=adSoyadOk();
     if(!ob.provider&&REMOTE){
       body=`${welcomeHero()}
@@ -246,7 +248,7 @@ function obNext(){
   if(ob.step===0&&ob.provider==="email"&&!ob.codeSent){ob.codeSent=true;drawOnb();toast("Doğrulama kodu e-postana gönderildi");setTimeout(()=>{const k=$("#kod");k&&k.focus()},150);return}
   if(ob.step<STEPS-1){ob.step++;drawOnb();$("#onb").scrollTop=0;return}
   const bio=state.me?state.me.bio:"";
-  if(ageOf(ob.y,ob.m,ob.d)<18){ob.step=2;drawOnb();toast("18 yaşından küçükler kayıt olamaz");return}
+  if(ageOf(ob.y,ob.m,ob.d)<18){try{msfSay("obGenc")}catch(e){}ob.step=2;drawOnb();toast("18 yaşından küçükler kayıt olamaz");return}
   if(!ob.editing&&ob.inst&&!isStandalone()){
     if(instEvt){const ev=instEvt;instEvt=null;try{ev.prompt();ev.userChoice.then(r=>{if(r&&r.outcome==="accepted")toast("Kulis ana ekranına ekleniyor")}).catch(()=>{})}catch(e){}}
     else if(isIOS()){try{sessionStorage.setItem("kulis_ios_now","1")}catch(e){}}

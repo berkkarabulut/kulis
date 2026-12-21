@@ -242,8 +242,8 @@ async function remoteFinishOnb(){
   try{const rf=localStorage.getItem("kulis_ref");if(rf&&rf!==KDB.uid)priv.ref=rf}catch(e){}
   try{const k=kaynakAl();if(k)priv.k=k}catch(e){}
   remoteLoading(true);
-  try{await KDB.createProfile(pub,priv,YASAL_SURUM);yasalOnayKaydet();track("kayit",{yontem:ob.provider});ilkBasla();remoteEnterApp(pub,priv);toast(`Hoş geldin ${n}`)}
-  catch(e){remoteLoading(false);toast("Kayıt tamamlanamadı: "+(e.code||e.message))}
+  try{await KDB.createProfile(pub,priv,YASAL_SURUM);yasalOnayKaydet();track("kayit",{yontem:ob.provider});try{msfSay("obBitti")}catch(e){}ilkBasla();remoteEnterApp(pub,priv);toast(`Hoş geldin ${n}`)}
+  catch(e){try{msfSay("obHata")}catch(x){}remoteLoading(false);toast("Kayıt tamamlanamadı: "+(e.code||e.message))}
 }
 // iPhone'da bazı uygulama içi tarayıcılar kendini tanıtmaz: "Safari/" imzası olmayan WebKit (ana ekrana eklenmiş Kulis hariç) de uygulama içi sayılır
 const IN_WEBVIEW=!IS_CAP&&(/Instagram|FBAN|FBAV|FB_IAB|WhatsApp|TikTok|musical_ly|BytedanceWebview|Snapchat|Line\/|Twitter|; wv\)/i.test(navigator.userAgent)

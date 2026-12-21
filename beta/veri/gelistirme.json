@@ -1743,6 +1743,11 @@
      "Admin panelinde toplam üye 200'de takılı kalıyordu",
      "Panel listeyi en yeni 200 kişiyle sınırlayıp sayıyordu. Toplam üye artık veritabanından doğrudan sayılıyor (21 Aralık'ta 201 profil, 237 hesap)",
      "ok"
+    ],
+    [
+     "Hesap açıp profili bitirmeyen 36 kişi nerede bırakıyor, bulalım",
+     "Kayıt ekranının her adımına sayaç kondu (bilgiler, takma ad, doğum tarihi, cinsiyet, kurallar, bitti, 18 altı, hata). Sayılar birikince en çok kayıp olan adım düzeltilecek",
+     "bekl"
     ]
    ]
   }
