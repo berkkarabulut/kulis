@@ -115,6 +115,8 @@ def yas_anketi(iid):
         "gunsOrOtherWeapons": yok, "gambling": False, "unrestrictedWebAccess": False, "lootBox": False,
         "messagingAndChat": True, "userGeneratedContent": True, "advertising": False,
         "parentalControls": False, "ageAssurance": False, "healthOrWellnessTopics": False,
+        # Kulis: sosyal ağ (itiraf akışı, profiller), karşı cinsle eşleşme, konum paylaşımı yok
+        "socialMedia": True, "socialMediaAgeRestricted": True, "datingAndRelationships": True, "sharedLocation": False,
         "ageRatingOverrideV2": "EIGHTEEN_PLUS",
     }
     at = {k: v for k, v in istenen.items() if k in mevcut}
@@ -221,20 +223,39 @@ def fiyat_ulke():
         if "_hata" in r:
             EKSIK.append("fiyat")
     else:
-        print("Fiyat zaten ayarlı")
+        fp = api("GET", f"appPriceSchedules/{var['data']['id']}/manualPrices?include=appPricePoint&limit=5", sessiz=True)
+        fiyat = [x["attributes"].get("customerPrice") for x in fp.get("included", [])] if "_hata" not in fp else "?"
+        print("Fiyat zaten ayarlı:", fiyat)
     av = api("GET", f"apps/{APP_ID}/appAvailabilityV2", sessiz=True)
     if "_hata" in av or not av.get("data"):
+        # Apple bütün ülkelerin listede olmasını istiyor: Türkiye açık, diğerleri kapalı
+        ulkeler = [t["id"] for t in api("GET", "territories?limit=200")["data"]]
+        print("Ülke sayısı:", len(ulkeler))
+        ta = [{"type": "territoryAvailabilities", "id": "${t" + u + "}"} for u in ulkeler]
+        inc = [{"type": "territoryAvailabilities", "id": "${t" + u + "}", "attributes": {"available": u == "TUR"},
+                "relationships": {"territory": {"data": {"type": "territories", "id": u}}}} for u in ulkeler]
+        inc += [{"type": "territories", "id": u} for u in ulkeler]
         r = api("POST", "v2/appAvailabilities", {
             "data": {"type": "appAvailabilities", "attributes": {"availableInNewTerritories": False}, "relationships": {
                 "app": {"data": {"type": "apps", "id": APP_ID}},
-                "territoryAvailabilities": {"data": [{"type": "territoryAvailabilities", "id": "${tur}"}]}}},
-            "included": [{"type": "territoryAvailabilities", "id": "${tur}", "attributes": {"available": True},
-                          "relationships": {"territory": {"data": {"type": "territories", "id": "TUR"}}}}]}, sessiz=True)
+                "territoryAvailabilities": {"data": ta}}},
+            "included": inc}, sessiz=True)
+        if "_hata" in r and "included" in r["_metin"]:
+            # territories'i included'a koymayı kabul etmezse onsuz dene
+            r = api("POST", "v2/appAvailabilities", {
+                "data": {"type": "appAvailabilities", "attributes": {"availableInNewTerritories": False}, "relationships": {
+                    "app": {"data": {"type": "apps", "id": APP_ID}},
+                    "territoryAvailabilities": {"data": ta}}},
+                "included": [x for x in inc if x["type"] == "territoryAvailabilities"]}, sessiz=True)
         print("Satış ülkesi (sadece Türkiye):", "tamam" if "_hata" not in r else "HATA " + hata_ozeti(r))
         if "_hata" in r:
             EKSIK.append("satış ülkesi")
     else:
-        print("Satış ülkeleri zaten ayarlı")
+        acik = api("GET", f"apps/{APP_ID}/appAvailabilityV2/territoryAvailabilities?limit=200", sessiz=True)
+        if "_hata" not in acik:
+            print("Satış ülkeleri zaten ayarlı, açık olan:", len([x for x in acik["data"] if x["attributes"].get("available")]))
+        else:
+            print("Satış ülkeleri zaten ayarlı")
 
 
 def inceleme_bilgisi(vid):
