@@ -658,7 +658,7 @@ row('Android uygulamas\u0131n\u0131 kuran',gunler(A)[gunler(A).length-1]<'2026-1
 const yk=h&&h.yaklasik&&h.yaklasik.length;
 $('sayiNot').innerHTML=['Yeni \xFCye, toplam \xFCye ve aktif \xFCyede ekip (y\xF6neticiler) yok. Mesajla\u015Fan \xFCyede ekip de say\u0131l\u0131r, "Kulis Ekibi" ad\u0131na yaz\u0131lan mesajlar say\u0131lmaz.',
  yk?\`\${h.yaklasik.map(gy).join(', ')} i\xE7in ki\u015Fi ki\u015Fi say\u0131m yoktu, o g\xFCnlerin ziyaret\xE7i ve kay\u0131t say\u0131lar\u0131 g\xFCnl\xFCk saya\xE7tan geliyor.\`:'',
- 'Say\u0131lar '+new Date(AKTIF.at).toLocaleTimeString('tr-TR',{timeZone:'Europe/Istanbul',hour:'2-digit',minute:'2-digit'})+'\\'de y\xFCklendi. <button class="lnk" id="yenile">Yenile</button>'].filter(Boolean).join('<br>');
+ 'Son g\xFCncelleme: '+new Date(AKTIF.at).toLocaleTimeString('tr-TR',{timeZone:'Europe/Istanbul',hour:'2-digit',minute:'2-digit'})+'. <button class="lnk" id="yenile">\u015Eimdi yenile</button>'].filter(Boolean).join('<br>');
 $('yenile').onclick=async()=>{for(const k in HUNI)delete HUNI[k];await basla(true)}}
 
 // Bekleyen
