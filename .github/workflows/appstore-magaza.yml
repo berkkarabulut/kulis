@@ -22,7 +22,7 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  GONDER: "hayir"
+  GONDER: "evet"
   ILETISIM_TEL: ${{ secrets.ILETISIM_TEL }}
 
 jobs:
