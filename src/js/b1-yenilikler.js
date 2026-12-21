@@ -35,6 +35,7 @@ function ynkGit(i){
 }
 function showYenilikler(zorla){
   if(!zorla&&ynkGordu())return;
+  if($("#yoAsk"))return; // sözleşme onayı ekranı varken üstüne açılma
   YNK.l=ynkSayfalar();YNK.i=0;if(!YNK.l.length)return;
   const eski=$("#ynk");if(eski)eski.remove();
   const o=document.createElement("div");o.id="ynk";o.className="ynk";o.setAttribute("role","dialog");o.setAttribute("aria-modal","true");o.setAttribute("aria-label","Kulis'te neler yeni");
