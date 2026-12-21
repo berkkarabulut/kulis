@@ -13,7 +13,7 @@ import {
   initializeFirestore, persistentLocalCache, persistentMultipleTabManager,
   doc, getDoc, setDoc, addDoc, updateDoc, deleteDoc, collection, query, where, orderBy, limit, limitToLast,
   onSnapshot, serverTimestamp, increment, writeBatch, getDocs, deleteField, connectFirestoreEmulator, documentId, Timestamp, runTransaction,
-  enableNetwork, disableNetwork, getDocFromServer
+  enableNetwork, disableNetwork, getDocFromServer, getCountFromServer
 } from "https://www.gstatic.com/firebasejs/12.8.0/firebase-firestore.js";
 // Açılışta gerekmeyen Firebase parçaları (bildirim, sunucu fonksiyonları, dosya yükleme) ilk kullanıldıklarında indirilir
 const gecYukle = u => { let p; return () => p || (p = import(u)); };
@@ -346,6 +346,8 @@ const KDB = {
   async onayVarMi(surum) { const r = await getDoc(doc(db, "users", KDB.uid, "private", "onay_" + surum)); return r.exists(); },
   async onayVer(surum) { await setDoc(doc(db, "users", KDB.uid, "private", "onay_" + surum), { surum, ts: serverTimestamp(), yol: "guncelleme" }); },
   async getPrivate() { const s = await Promise.race([getDoc(doc(db, "users", KDB.uid, "private", "info")), new Promise((_, rej) => setTimeout(() => rej(Object.assign(new Error("zaman aşımı"), { code: "timeout" })), 8000))]); return s.exists() ? s.data() : null; },
+  // Gerçek üye sayısı (21 Ara 2026): listenUsers en yeni 200 kişiyi getiriyor, panelin "Toplam üye"si 200'de takılıyordu
+  async uyeSayisi() { const r = await getCountFromServer(collection(db, "users")); return r.data().count; },
   listenUsers(cb) {
     stop("users");
     unsubs.users = onSnapshot(query(collection(db, "users"), orderBy("createdAt", "desc"), limit(200)),
