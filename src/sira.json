@@ -208,7 +208,9 @@
  ],
  "gec": {
   "admin": [
-   "gec/admin.js"
+   "gec/admin.js",
+   "gec/yonetim-yeni.js",
+   "gec/yonetim-yeni.html"
   ],
   "yasal": [
    "gec/yasal.js"

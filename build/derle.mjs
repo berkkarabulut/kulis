@@ -15,7 +15,8 @@ const css = sira.css.map(f => rd(`${S}/css/${f}`)).join("\n");
 const js = sira.js.map(f => rd(`${S}/js/${f}`)).join("\n");
 const db = rd(`${S}/kulis-db.js`);
 // geç yüklenen parçalar: sadece gerekince indirilir (yönetici paneli, yasal metinler…)
-const gec = Object.fromEntries(Object.entries(sira.gec || {}).map(([k, fs]) => [k, fs.map(f => rd(`${S}/js/${f}`)).join("\n")]));
+// .html parça: değişkene metin olarak gömülür (yonetim-yeni.html -> YONETIM_HTML)
+const gec = Object.fromEntries(Object.entries(sira.gec || {}).map(([k, fs]) => [k, fs.map(f => f.endsWith(".html") ? `var ${f.split("/").pop().replace(/\.html$/, "").replace(/-([a-z])/g, (m, c) => c.toUpperCase()).replace(/^./, c => c.toUpperCase()).replace(/([a-z])([A-Z])/g, "$1_$2").toUpperCase()}_HTML=${JSON.stringify(rd(`${S}/js/${f}`))};` : rd(`${S}/js/${f}`)).join("\n")]));
 
 // 2) BEKÇİLER: yayına hatalı kod çıkmasın
 // 2a) sözdizimi
@@ -33,7 +34,7 @@ const kopru = {};
 for (const [k, files] of Object.entries(sira.gec || {})) {
   try { new vm.Script(gec[k], { filename: k + ".js" }); } catch (e) { hatalar.push(`Geç parça ${k} sözdizimi: ${e.message}`); continue; }
   kopru[k] = [];
-  for (const f of files) for (const st of ust(`${S}/js/${f}`)) {
+  for (const f of files) for (const st of (f.endsWith(".html") ? [] : ust(`${S}/js/${f}`))) { // .html parça sadece metin değişkeni
     if (!st.names.length) { hatalar.push(`Geç parça ${k} (${f}) yüklenirken kendiliğinden çalışan kod içeriyor: ${st.text.trim().slice(0, 60)}`); continue; }
     for (const n of st.names) {
       if (fn[n]) hatalar.push(`"${n}" hem ana kodda hem geç parça ${k} içinde tanımlı`);
