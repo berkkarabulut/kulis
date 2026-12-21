@@ -209,7 +209,12 @@ def ekran_goruntuleri(lid):
 def fiyat_ulke():
     print("\n== Fiyat ve ülke ==")
     var = api("GET", f"apps/{APP_ID}/appPriceSchedule", sessiz=True)
-    if "_hata" in var or not var.get("data"):
+    fiyatlar = []
+    if "_hata" not in var and var.get("data"):
+        mp = api("GET", f"appPriceSchedules/{var['data']['id']}/manualPrices?limit=5", sessiz=True)
+        fiyatlar = mp.get("data", []) if "_hata" not in mp else []
+    print("Mevcut fiyat kaydı:", len(fiyatlar))
+    if not fiyatlar:
         pp = api("GET", f"apps/{APP_ID}/appPricePoints?filter[territory]=TUR&limit=200")["data"]
         bedava = next(p for p in pp if float(p["attributes"]["customerPrice"]) == 0)
         r = api("POST", "appPriceSchedules", {
