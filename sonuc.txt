@@ -1,0 +1,3 @@
+{"ios":true,"sinif":"yilbasi ios-uyg","ih":812,"vv":812,"ust":true}
+✅ 01-oncesi-akis {'saat': 27980}
+✅ 02-akis {'saat': 0}
