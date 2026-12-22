@@ -71,7 +71,7 @@ let YC_SON=null;
 {const osY=openSheet;openSheet=function(){const r=osY.apply(this,arguments);try{if($("#sheet #cmIn")){const id=(REMOTE&&R.cmPid)||YC_SON;if(id)yorumAgaci(id)}}catch(e){}return r}}
 function yorumAgaci(id){
   const p=allPosts().find(x=>x.id===id);if(!p||!Array.isArray(p.cm))return;
-  const cms=p.cm.map((c,i)=>({c,i})).filter(({i})=>!state.hidden.has("c:"+p.id+":"+i));
+  const cms=cmListe(p);
   const els=[...document.querySelectorAll("#sheet .cm")];
   if(!cms.length||els.length!==cms.length)return;// beklenmedik yapı: dokunma
   const kim={};cms.forEach((x,j)=>{x.el=els[j];x.key=String(x.c.id!=null?x.c.id:x.i);kim[x.key]=x});

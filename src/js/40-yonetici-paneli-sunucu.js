@@ -12,10 +12,12 @@ if(REMOTE){
     return (R.mapped||[]).filter(p=>p.u==="me"||p.uid===KULIS_HESAP||(p.anon?(()=>{const t=swTarget();return !t||p.ag===t})():genderOk(p.uid)))};
   seedDemo=function(){seeded=true};
   // yerel kayıt: sadece bu cihaza ait küçük tercihler (tepkilerim, kaydırdıklarım)
-  const LKEY="kulis_beta_local";
+  const LKEY="kulis_beta_local";let KDB_UID_SON=null;
+  // aynı cihazda başka hesaba girildiyse öncekinin tepkileri ve kaydırdığı kartlar yeni hesaba karışmasın (22 Aralık 2026)
+  {const reU=remoteEnterApp;remoteEnterApp=function(){try{if(KDB_UID_SON&&KDB.uid&&KDB_UID_SON!==KDB.uid){state.react={};state.replied=new Set();sw.done=new Set();sw.zaman={};sw.hist=[];sw.used=0}KDB_UID_SON=KDB.uid}catch(e){}return reU.apply(this,arguments)}}
   save=function(){remoteSyncMe()};
-  saveData=function(){if(!state.me)return;LSset(LKEY,{day:dayKey(),react:state.react,replied:[...state.replied],sw:{done:[...sw.done],zaman:sw.zaman,used:sw.used,hist:sw.hist.slice(-50)}})};
-  loadData=function(){const d=LS(LKEY,null);if(!d)return;const today=d.day===dayKey();state.react=d.react||{};state.replied=new Set(today?d.replied||[]:[]);if(d.sw){/* kaydırılan kart 1 hafta gelmez: eski kayıtlar (zamanı yok) bugünden sayılır */const z=d.sw.zaman||{},sinir=Date.now()-7*864e5;(d.sw.done||[]).forEach(id=>{if(!z[id])z[id]=Date.now()});
+  saveData=function(){if(!state.me)return;LSset(LKEY,{uid:R.uid||KDB_UID_SON,day:dayKey(),react:state.react,replied:[...state.replied],sw:{done:[...sw.done],zaman:sw.zaman,used:sw.used,hist:sw.hist.slice(-50)}})};
+  loadData=function(){const d=LS(LKEY,null);if(!d)return;KDB_UID_SON=d.uid||null;const today=d.day===dayKey();state.react=d.react||{};state.replied=new Set(today?d.replied||[]:[]);if(d.sw){/* kaydırılan kart 1 hafta gelmez: eski kayıtlar (zamanı yok) bugünden sayılır */const z=d.sw.zaman||{},sinir=Date.now()-7*864e5;(d.sw.done||[]).forEach(id=>{if(!z[id])z[id]=Date.now()});
     sw.zaman={};for(const id in z)if(z[id]>sinir)sw.zaman[id]=z[id];sw.done=new Set(Object.keys(sw.zaman));sw.used=today?d.sw.used||0:0;sw.hist=d.sw.hist||[]}};
   loadData();
   // Eşleş havuzu: karşı cinsin gerçek itirafları
@@ -27,7 +29,7 @@ if(REMOTE){
     KDB.anonTanidik().then(s=>{if(KDB.uid!==u)return;R.anonTan=s;if(document.querySelector("#deck")&&!sw.busy&&!document.querySelector(".swc.drag"))vEsles()}).catch(e=>{R.anonTanUid=null;console.warn("anonTanidik",e&&e.code)})};
   window.anonTanYenile=anonTanYenile;
   const ve0=vEsles;vEsles=function(){if(KDB.uid&&(R.anonTanUid!==KDB.uid||Date.now()-R.anonTanTaze>10*60e3))anonTanYenile();
-    if(KDB.uid&&R.haftaUid!==KDB.uid){R.haftaUid=KDB.uid;R.hafta=new Set();
+    if(KDB.uid&&R.haftaUid!==KDB.uid){R.haftaUid=KDB.uid;R.hafta=new Set();R.haftaTs=Date.now();
       KDB.kaydirdiklarim().then(s=>{if(R.haftaUid!==KDB.uid)return;R.hafta=s;if(document.querySelector("#deck")&&!sw.busy&&!document.querySelector(".swc.drag"))vEsles()}).catch(e=>console.warn("kaydirdiklarim",e&&e.code))}
     return ve0.apply(this,arguments)};
   swipePool=function(){const tg=swTarget();const tanidik=new Set([...sw.matched,...(state.chats||[]).map(c=>c.u)]);// eşleştiğin ya da zaten sohbetin olan kişinin kartı bir daha çıkmaz
@@ -35,9 +37,9 @@ if(REMOTE){
   // yorumlar canlı
   const showPost0=showPost;
   showPost=function(id){
-    if(R.cmPid!==id){R.cmPid=id;KDB.listenComments(id,list=>{list=list.filter(c=>!askidaMi(c));R.cm[id]=list.map(c=>{if(c.anon)return {id:c.id,u:"anon",uid:"anon",anon:true,benim:!!(R.myAnonCm&&R.myAnonCm.has(c.id)),t:c.t,ts:c.ts,ago:agoOf(c.ts),re:c.re||null,up:c.up||0,down:c.down||0};if(c.uid!==R.uid&&c.a)putUser(c.uid,c.a,true);return {id:c.id,u:c.uid===R.uid?"me":c.uid,uid:c.uid,t:c.t,ts:c.ts,ago:agoOf(c.ts),re:c.re||null,up:c.up||0,down:c.down||0}});
+    if(R.cmPid!==id){R.cmPid=id;delete YORUM_OY_SOR[id];KDB.listenComments(id,list=>{list=list.filter(c=>!askidaMi(c));R.cm[id]=list.map(c=>{if(c.anon)return {id:c.id,u:"anon",uid:"anon",anon:true,benim:!!(R.myAnonCm&&R.myAnonCm.has(c.id)),t:c.t,ts:c.ts,ago:agoOf(c.ts),re:c.re||null,up:c.up||0,down:c.down||0};if(c.uid!==R.uid&&c.a)putUser(c.uid,c.a,true);return {id:c.id,u:c.uid===R.uid?"me":c.uid,uid:c.uid,t:c.t,ts:c.ts,ago:agoOf(c.ts),re:c.re||null,up:c.up||0,down:c.down||0}});
       const p=(R.mapped||[]).find(x=>x.id===id);if(p)p.cm=R.cm[id];
-      const t=$("#cmIn");if(R.cmPid===id&&$("#scrim").classList.contains("open")&&(!t||!t.value))showPost0(id)})}
+      if(R.cmPid===id)cmYenile(id)})}
     const p=(R.mapped||[]).find(x=>x.id===id);if(p)p.cm=R.cm[id]||[];
     showPost0(id);
   };

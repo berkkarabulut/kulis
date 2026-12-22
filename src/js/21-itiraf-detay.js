@@ -6,31 +6,54 @@ const MASKE_IC='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strok
 const ANON_AV=`<span class="anon-cm-av">${MASKE_IC}</span>`;
 function anonKim(c){return `<span class="who anon-cm"><span class="anon-cm-av">${MASKE_IC}</span><span><b>Anonim${c.benim?' <em class="me-tag">sen</em>':""}</b><small>${c.ago||""}</small></span></span>`}
 function cmKimHTML(){return `<div class="cm-kim" role="radiogroup" aria-label="Yorumu nasıl göndereceksin"><button type="button" data-cmkim="ad" aria-pressed="${!CM_ANON}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>Takma adımla</button><button type="button" data-cmkim="anon" aria-pressed="${CM_ANON}">${MASKE_IC}Anonim</button></div><p class="cm-kim-not" id="cmKimNot" ${CM_ANON?"":"hidden"}>Yorumun “Anonim” olarak görünür. Takma adın, burcun ve profilin kimseye gösterilmez.</p>`}
+// Açık yorum penceresi (22 Aralık 2026). Canlı yorum/oy gelince pencerenin tamamı değil sadece liste yenilenir (cmYenile):
+// okunan yer, yazılan yazı, klavye ve "Yanıtla" ile seçilen kişi yerinde kalır. Eskiden her oyda pencere başa atıyordu.
+let CM_DUR=null;// {id, re, v}
+const cmListe=p=>p.cm.map((c,i)=>({c,i})).filter(({c,i})=>c.id&&REMOTE?!state.hidden.has("ci:"+c.id):!state.hidden.has("c:"+p.id+":"+i));
+function cmListeHTML(p){const cms=cmListe(p);
+  return cms.length?cms.map(({c,i})=>`<div class="cm${c.re?" cm-re":""}${c.anon?" cm-anon":""}" data-cid="${esc(String(c.id||i))}"><div class="who" style="width:100%">${c.anon?anonKim(c):who(c.u,c.ago)}<span class="cm-ack">${c.u==="me"||c.benim?"":`<button class="ib" data-report="c:${p.id}:${i}" aria-label="Yorumu şikâyet et" title="Şikâyet et">${IC.flag}</button>`}${cmSilebilir(p,c)?`<button class="ib cm-sil" data-cmsil="${i}" aria-label="Yorumu sil" title="Sil">${CM_SIL_IC}</button>`:""}</span></div>${c.re?`<small class="cm-to">↳ ${esc(c.re.n)} kişisine cevap</small>`:""}<p>${esc(c.t)}</p><div class="cm-alt">${REMOTE&&c.id?yorumOyHTML(p.id,c,i):""}${c.u==="me"||c.benim||(c.u==="anon"&&!c.anon)?"":`<button class="cm-yan" data-yan="${i}">Yanıtla</button>`}</div></div>`).join(""):`<p class="empty">İlk yorumu sen yaz. Yorumun takma adınla ve burcunla görünür.</p>`}
+function cmReCiz(){const k=$("#cmReBox");if(!k||!CM_DUR)return;const re=CM_DUR.re;
+  k.innerHTML=re?`<div class="cm-rechip"><span>↳ <b>${esc(re.n)}</b> kişisine cevap yazıyorsun</span><button class="ib" id="cmReX" aria-label="Cevabı iptal et">${IC.close}</button></div>`:"";const x=$("#cmReX");if(x)x.onclick=()=>{CM_DUR.re=null;cmReCiz()}}
+function cmListeBagla(p){
+  $("#sheet").querySelectorAll("[data-yan]").forEach(b=>b.onclick=()=>{const c=p.cm[+b.dataset.yan];if(!c||!CM_DUR)return;CM_DUR.re={id:String(c.id||b.dataset.yan),n:c.anon?"Anonim":(U[c.u]&&U[c.u].n||"kullanıcı").slice(0,20),uid:c.anon?null:(c.uid||c.u)};cmReCiz();const t=$("#cmIn");if(t)t.focus()});
+  yorumOyBagla(p);
+  $("#sheet").querySelectorAll("[data-cmsil]").forEach(b=>b.onclick=()=>yorumSilSor(p,+b.dataset.cmsil));
+}
+function cmYenile(id){
+  const l=$("#sheet #cmListe"),p=postBul(id);if(!l||!p||!CM_DUR||CM_DUR.id!==id||!$("#scrim").classList.contains("open"))return;
+  if(typeof zamanTazele==="function")zamanTazele();
+  const geri=typeof ekranCapa==="function"?ekranCapa("#cmListe .cm",e=>e.dataset.cid,$("#sheet")):null;
+  l.innerHTML=cmListeHTML(p);const s=$("#cmSay");if(s)s.textContent=cmListe(p).length;
+  cmListeBagla(p);if(typeof yorumAgaci==="function")try{yorumAgaci(id)}catch(e){}
+  if(geri)geri();
+}
 function showPost(id){
   const p=postBul(id); if(!p)return;
-  const cms=p.cm.map((c,i)=>({c,i})).filter(({i})=>!state.hidden.has("c:"+p.id+":"+i));
-  openSheet(`<div class="sheet-head"><h2>Yorumlar <span class="muted" style="font-family:var(--body);font-size:15px">${cms.length}</span></h2><button class="x" id="ex" aria-label="Kapat">${IC.close}</button></div>
+  // aynı itiraf zaten açıksa (tepki verince, yorum silme sorusundan dönünce) yazdığın ve kaldığın yer korunur
+  const eski=CM_DUR&&CM_DUR.id===id&&$("#scrim").classList.contains("open")?CM_DUR:null,eIn=eski&&$("#cmIn"),odak=eIn&&document.activeElement===eIn,yer=eIn?$("#sheet").scrollTop:0;
+  CM_DUR={id,re:eski?eski.re:null,v:eski?eski.v:""};
+  openSheet(`<div class="sheet-head"><h2>Yorumlar <span class="muted" style="font-family:var(--body);font-size:15px" id="cmSay">${cmListe(p).length}</span></h2><button class="x" id="ex" aria-label="Kapat">${IC.close}</button></div>
    ${postHTML(p,{full:true}).replace('<article class="it">','<article class="it" style="margin-bottom:6px">')}
-   <div>${cms.length?cms.map(({c,i})=>`<div class="cm${c.re?" cm-re":""}${c.anon?" cm-anon":""}"><div class="who" style="width:100%">${c.anon?anonKim(c):who(c.u,c.ago)}<span class="cm-ack">${c.u==="me"||c.benim?"":`<button class="ib" data-report="c:${p.id}:${i}" aria-label="Yorumu şikâyet et" title="Şikâyet et">${IC.flag}</button>`}${cmSilebilir(p,c)?`<button class="ib cm-sil" data-cmsil="${i}" aria-label="Yorumu sil" title="Sil">${CM_SIL_IC}</button>`:""}</span></div>${c.re?`<small class="cm-to">↳ ${esc(c.re.n)} kişisine cevap</small>`:""}<p>${esc(c.t)}</p><div class="cm-alt">${REMOTE&&c.id?yorumOyHTML(p.id,c,i):""}${c.u==="me"||c.benim||(c.u==="anon"&&!c.anon)?"":`<button class="cm-yan" data-yan="${i}">Yanıtla</button>`}</div></div>`).join(""):`<p class="empty">İlk yorumu sen yaz. Yorumun takma adınla ve burcunla görünür.</p>`}</div>
+   <div id="cmListe">${cmListeHTML(p)}</div>
    <div id="cmReBox"></div>
    ${REMOTE?cmKimHTML():""}<div class="composer2"><span id="cmAv">${CM_ANON&&REMOTE?ANON_AV:av("me",36)}</span><div class="box"><textarea id="cmIn" rows="1" maxlength="300" placeholder="${CM_ANON&&REMOTE?"Anonim yorum yaz":"Yorum yaz"}"></textarea><button class="go" id="cmGo" disabled>Gönder</button></div></div>
    <div id="cmWarn"></div>`);
   $("#ex").onclick=closeSheet;
-  const t=$("#cmIn"),g=$("#cmGo");let re=null;
+  const t=$("#cmIn"),g=$("#cmGo");
   $("#sheet").querySelectorAll("[data-cmkim]").forEach(b=>b.onclick=()=>{CM_ANON=b.dataset.cmkim==="anon";track(CM_ANON?"yorum_anonim_sec":"yorum_kimlik_sec");
     $("#sheet").querySelectorAll("[data-cmkim]").forEach(x=>x.setAttribute("aria-pressed",String((x.dataset.cmkim==="anon")===CM_ANON)));
     const n=$("#cmKimNot");if(n)n.hidden=!CM_ANON;const a=$("#cmAv");if(a)a.innerHTML=CM_ANON?ANON_AV:av("me",36);t.placeholder=CM_ANON?"Anonim yorum yaz":"Yorum yaz"});
-  const reCiz=()=>{$("#cmReBox").innerHTML=re?`<div class="cm-rechip"><span>↳ <b>${esc(re.n)}</b> kişisine cevap yazıyorsun</span><button class="ib" id="cmReX" aria-label="Cevabı iptal et">${IC.close}</button></div>`:"";const x=$("#cmReX");if(x)x.onclick=()=>{re=null;reCiz()}};
-  $("#sheet").querySelectorAll("[data-yan]").forEach(b=>b.onclick=()=>{const c=p.cm[+b.dataset.yan];if(!c)return;re={id:String(c.id||b.dataset.yan),n:c.anon?"Anonim":(U[c.u]&&U[c.u].n||"kullanıcı").slice(0,20),uid:c.anon?null:(c.uid||c.u)};reCiz();t.focus()});
-  yorumOyBagla(p);
-  $("#sheet").querySelectorAll("[data-cmsil]").forEach(b=>b.onclick=()=>yorumSilSor(p,+b.dataset.cmsil));
-  t.oninput=()=>{grow(t);g.disabled=t.value.trim().length<2};
+  cmReCiz();cmListeBagla(p);
+  t.oninput=()=>{if(CM_DUR&&CM_DUR.id===id)CM_DUR.v=t.value;grow(t);g.disabled=t.value.trim().length<2};
+  if(CM_DUR.v){t.value=CM_DUR.v;t.oninput();if(odak)t.focus({preventScroll:true})}
+  if(yer)$("#sheet").scrollTop=yer;
+  const bitti=()=>{t.value="";if(CM_DUR&&CM_DUR.id===id){CM_DUR.v="";CM_DUR.re=null}};
   g.onclick=()=>{const v=t.value.trim();const mc=modCheck(v,"yorum");if(mc){$("#cmWarn").innerHTML=`<p class="warn">${mc}</p>`;return}const bad=contactBlock(v);if(bad){$("#cmWarn").innerHTML=`<p class="warn">Yorumlarda ${bad} paylaşılamaz. Tanışmak istersen “Özelden yaz”ı kullan.</p>`;return}
     if(!state.premium&&p.u!=="me"&&!state.replied.has(p.u)&&state.replied.size>=3){premiumGate("Bugün daha fazla kişiye cevap yazamazsın","Ücretsiz planda günde sınırlı sayıda kişinin itirafına cevap yazabilirsin. Herkese sınırsız cevap yazmak için Premium'a geç.",()=>g.click());return}
     if(p.u!=="me")state.replied.add(p.u);
-    if(REMOTE&&CM_ANON){g.disabled=true;const r0=re;KDB.anonYorum(p.id,v,r0).then(()=>{track("yorum_anonim");state.myComments.push({on:p.t,t:v});t.value="";toast("Yorumun anonim olarak gönderildi");showPost(id)}).catch(e=>{g.disabled=false;const k=e&&e.code?String(e.code).replace("functions/",""):"";toast(k==="resource-exhausted"?"Çok hızlı gidiyorsun, birkaç saniye sonra tekrar dene":k==="permission-denied"?"Bu yorumda izin verilmeyen bir kelime var":"Yorum gönderilemedi, tekrar dene")});return}
-    if(REMOTE){g.disabled=true;const r0=re;KDB.addComment(p.id,v,authorSnap(),r0).then(()=>{track("yorum");if(r0&&r0.uid&&r0.uid!==R.uid&&r0.uid!==p.uid)setTimeout(()=>KDB.notify(r0.uid,"cm",`yorumuna cevap verdi: “${v.slice(0,60)}”`,{post:p.id}),2600);KDB.logAccess&&KDB.logAccess("yorum");state.myComments.push({on:p.t,t:v});t.value="";toast("Yorumun gönderildi");if(p.uid&&p.u!=="me"&&!p.anon)KDB.notify(p.uid,"cm",`itirafına yorum yaptı: “${v.slice(0,60)}”`,{post:p.id});showPost(id)}).catch(e=>{g.disabled=false;toast(writeErr(e,"yorum"))});return}
-    p.cm.push({u:"me",t:v,ago:"Şimdi",ts:Date.now(),re:re?{id:re.id,n:re.n}:null});track("yorum");state.myComments.push({on:p.t,t:v});toast("Yorumun gönderildi");showPost(id);render()};
+    if(REMOTE&&CM_ANON){g.disabled=true;const r0=CM_DUR&&CM_DUR.re;KDB.anonYorum(p.id,v,r0).then(()=>{track("yorum_anonim");state.myComments.push({on:p.t,t:v});bitti();toast("Yorumun anonim olarak gönderildi");showPost(id)}).catch(e=>{g.disabled=false;const k=e&&e.code?String(e.code).replace("functions/",""):"";toast(k==="resource-exhausted"?"Çok hızlı gidiyorsun, birkaç saniye sonra tekrar dene":k==="permission-denied"?"Bu yorumda izin verilmeyen bir kelime var":"Yorum gönderilemedi, tekrar dene")});return}
+    if(REMOTE){g.disabled=true;const r0=CM_DUR&&CM_DUR.re;KDB.addComment(p.id,v,authorSnap(),r0).then(()=>{track("yorum");if(r0&&r0.uid&&r0.uid!==R.uid&&r0.uid!==p.uid)setTimeout(()=>KDB.notify(r0.uid,"cm",`yorumuna cevap verdi: “${v.slice(0,60)}”`,{post:p.id}),2600);KDB.logAccess&&KDB.logAccess("yorum");state.myComments.push({on:p.t,t:v});bitti();toast("Yorumun gönderildi");if(p.uid&&p.u!=="me"&&!p.anon)KDB.notify(p.uid,"cm",`itirafına yorum yaptı: “${v.slice(0,60)}”`,{post:p.id});showPost(id)}).catch(e=>{g.disabled=false;toast(writeErr(e,"yorum"))});return}
+    const re=CM_DUR&&CM_DUR.re;p.cm.push({u:"me",t:v,ago:"Şimdi",ts:Date.now(),re:re?{id:re.id,n:re.n}:null});bitti();track("yorum");state.myComments.push({on:p.t,t:v});toast("Yorumun gönderildi");showPost(id);render()};
 }
 /* Yorum silme (13 Aralık 2026): yorumu ve alt yorumu (cevabı) yazan kişi, itirafın sahibi ve moderatör/yönetici silebilir.
    Silinen yorumun altındaki cevaplar yerinde kalır. Kural tarafı: firestore.rules > posts/comments delete. */
@@ -74,22 +97,23 @@ function showMore(id){
 }
 
 /* ---- Yorum beğen 👍 / beğenme 👎: her kişinin tek oyu, tekrar basınca geri alınır, sayılar herkese görünür ---- */
-const YORUM_OY={};// pid -> {cid: "up"|"down"|null}
+const YORUM_OY={},YORUM_OY_SOR={},YORUM_OY_YAZ=new Set();// pid -> {cid: "up"|"down"|null}; hangileri soruldu (pencere her açılınca yeniden); şu an yazılanlar
 function yorumOyHTML(pid,c,i){const b=(YORUM_OY[pid]||{})[c.id]||null;
   return `<span class="cm-oy"><button data-oy="${i}:up" aria-pressed="${b==="up"}" aria-label="Yorumu beğen">👍<span>${c.up||0}</span></button><button data-oy="${i}:down" aria-pressed="${b==="down"}" aria-label="Yorumu beğenme">👎<span>${c.down||0}</span></button></span>`}
+const sorulanSil=(pid,cid)=>{if(YORUM_OY_SOR[pid])YORUM_OY_SOR[pid].delete(cid)};
 function yorumOyBagla(p){
   if(!REMOTE||!KDB.yorumOy)return;
   const cms=(p.cm||[]).filter(c=>c.id);
   // oylarımı sunucudan bir kez oku (tekrar girişte de seçili görünsün)
-  const bilinen=YORUM_OY[p.id]||(YORUM_OY[p.id]={}),sor=cms.map(c=>c.id).filter(id=>!(id in bilinen));
-  if(sor.length){sor.forEach(id=>bilinen[id]=null);KDB.benimOylarim(p.id,sor).then(r=>{let d=false;Object.entries(r).forEach(([id,k])=>{if(bilinen[id]!==k){bilinen[id]=k;d=true}});if(d)$("#sheet").querySelectorAll("[data-oy]").forEach(b=>{const[i,k]=b.dataset.oy.split(":"),c=p.cm[+i];if(c)b.setAttribute("aria-pressed",bilinen[c.id]===k)})}).catch(()=>{})}
+  const bilinen=YORUM_OY[p.id]||(YORUM_OY[p.id]={}),sorulan=YORUM_OY_SOR[p.id]||(YORUM_OY_SOR[p.id]=new Set()),sor=cms.map(c=>c.id).filter(id=>!sorulan.has(id));
+  if(sor.length){sor.forEach(id=>sorulan.add(id));KDB.benimOylarim(p.id,sor).then(r=>{let d=false;sor.forEach(id=>{if(!(id in r))sorulan.delete(id)});Object.entries(r).forEach(([id,k])=>{if(YORUM_OY_YAZ.has(id))return;if((bilinen[id]||null)!==k){bilinen[id]=k;d=true}});if(d&&CM_DUR&&CM_DUR.id===p.id)$("#sheet").querySelectorAll("[data-oy]").forEach(b=>{const[i,k]=b.dataset.oy.split(":"),c=p.cm[+i];if(c)b.setAttribute("aria-pressed",bilinen[c.id]===k)})}).catch(()=>sor.forEach(id=>sorulan.delete(id)))}
   $("#sheet").querySelectorAll("[data-oy]").forEach(b=>b.onclick=()=>{
     const[i,k]=b.dataset.oy.split(":"),c=p.cm[+i];if(!c||!c.id||b.disabled)return;
     if(c.u==="me"){toast("Kendi yorumuna oy veremezsin");return}
     const eski=bilinen[c.id]||null,yeni=eski===k?null:k;
     const ciz=()=>{const kutu=b.closest(".cm-oy");if(!kutu)return;kutu.querySelectorAll("[data-oy]").forEach(x=>{const kk=x.dataset.oy.split(":")[1];x.setAttribute("aria-pressed",bilinen[c.id]===kk);x.querySelector("span").textContent=c[kk]||0})};
     if(eski)c[eski]=Math.max(0,(c[eski]||0)-1);if(yeni)c[yeni]=(c[yeni]||0)+1;bilinen[c.id]=yeni;ciz();
-    const kb=b.closest(".cm-oy").querySelectorAll("button");kb.forEach(x=>x.disabled=true);
-    KDB.yorumOy(p.id,c.id,yeni,eski).catch(e=>{if(yeni)c[yeni]=Math.max(0,(c[yeni]||0)-1);if(eski)c[eski]=(c[eski]||0)+1;bilinen[c.id]=eski;ciz();toast("Oy kaydedilemedi: "+(e.code||e.message))}).finally(()=>kb.forEach(x=>x.disabled=false));
+    const kb=b.closest(".cm-oy").querySelectorAll("button");kb.forEach(x=>x.disabled=true);YORUM_OY_YAZ.add(c.id);
+    KDB.yorumOy(p.id,c.id,yeni,eski).catch(e=>{if(yeni)c[yeni]=Math.max(0,(c[yeni]||0)-1);if(eski)c[eski]=(c[eski]||0)+1;bilinen[c.id]=eski;sorulanSil(p.id,c.id);ciz();toast("Oy kaydedilemedi: "+(e.code||e.message))}).finally(()=>{YORUM_OY_YAZ.delete(c.id);kb.forEach(x=>x.disabled=false)});
     if(yeni)track("yorum_oy",{k:yeni})});
 }

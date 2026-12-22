@@ -206,7 +206,7 @@
   "e10-medya-kalici.js",
   "e11-app-store.js",
   "f1-hizli-acilis.js",
-  "f2-ust-uste.js"
+  "f2-ust-uste.js", "f3-canli-ekran.js", "f4-senkron.js"
  ],
  "gec": {
   "admin": [

@@ -4,7 +4,7 @@ name: Sohbet kayma, bildirim ve itiraf düzenleme testi
 on:
   workflow_dispatch: {}
   push:
-    paths: ["src/**", "tests/site/sohbet-kayma.mjs", "tests/site/sohbet-eski.mjs", "tests/site/bildirim-itiraf.mjs", ".github/workflows/sohbet-kayma-test.yml"]
+    paths: ["src/**", "tests/site/sohbet-kayma.mjs", "tests/site/sohbet-eski.mjs", "tests/site/canli-ekran.mjs", "tests/site/bildirim-itiraf.mjs", ".github/workflows/sohbet-kayma-test.yml"]
 permissions: { contents: read }
 concurrency:
   group: sohbet-kayma-${{ github.ref }}
@@ -12,7 +12,7 @@ concurrency:
 jobs:
   test:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -32,6 +32,7 @@ jobs:
           sleep 1
           node tests/site/sohbet-kayma.mjs
           node tests/site/sohbet-eski.mjs
+          node tests/site/canli-ekran.mjs
           EKRAN_DIR=/tmp/kayma-ekran/bildirim node tests/site/bildirim-itiraf.mjs
         env: { EKRAN_DIR: /tmp/kayma-ekran }
       - uses: actions/upload-artifact@v4

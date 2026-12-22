@@ -7,8 +7,9 @@
 const ZIL_GORDU=(()=>{try{const o=JSON.parse(localStorage.getItem("kulis_zil_gordu")||"{}");return o&&typeof o==="object"?o:{}}catch(e){return {}}})();
 const mesajBildirimi=n=>!!n&&(n.type==="dm"||String(n.id||"").startsWith("dm_"));
 // zil için okundu mu: gerçekten okunduysa ya da mesaj bildirimi bu hâliyle (aynı zaman) zilde görüldüyse
-function zildeOkundu(n){return !!n&&(n.read||(mesajBildirimi(n)&&(ZIL_GORDU[n.id]||0)>=(n.ts||0)))}
-function zildeGorulduYaz(){try{const ks=Object.keys(ZIL_GORDU);if(ks.length>300)ks.slice(0,ks.length-300).forEach(k=>delete ZIL_GORDU[k]);localStorage.setItem("kulis_zil_gordu",JSON.stringify(ZIL_GORDU))}catch(e){}}
+function zildeOkundu(n){return !!n&&(n.read||(mesajBildirimi(n)&&Math.max(ZIL_GORDU[n.id]||0,ZIL_SON)>=(n.ts||0)))}
+let ZIL_SON=0;// başka cihazda zil en son ne zaman açıldı (f4-senkron.js)
+function zildeGorulduYaz(){try{senkronYaz({zil:Math.max(0,...(state.notifs||[]).filter(mesajBildirimi).map(n=>n.ts||0))})}catch(e){}try{const ks=Object.keys(ZIL_GORDU);if(ks.length>300)ks.slice(0,ks.length-300).forEach(k=>delete ZIL_GORDU[k]);localStorage.setItem("kulis_zil_gordu",JSON.stringify(ZIL_GORDU))}catch(e){}}
 {const snZ=showNotifs;showNotifs=function(){
   // mesaj bildirimleri zilde okundu yapılmaz: geçici olarak "okunmuş" gösterilip (sunucuya yazılmasın diye) sonra geri alınır
   const gecici=(state.notifs||[]).filter(n=>mesajBildirimi(n)&&!n.read);

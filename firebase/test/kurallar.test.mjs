@@ -956,6 +956,23 @@ await t("Profil düzenleme hâlâ çalışır", () => updateDoc(doc(A, "users/ua
 }
 
 
+// ---- Cihazlar arası senkron kaydı ve alkış okuma (22 Aralık 2026) ----
+{
+  const S = (d, u, k = "ana") => doc(d, "users", u, "senkron", k), arr = n => Array.from({ length: n }, (_, i) => "p:" + i);
+  await env.withSecurityRulesDisabled(async c => { await setDoc(doc(c.firestore(), "posts/pr1/alkis/ub"), { n: 2 }) });
+  await t("Senkron: kişi kendi kaydını yazar", () => setDoc(S(A, "ua"), { zil: 5, gizli: ["p:x"], hk: ["h1"], ts: serverTimestamp() }), true);
+  await t("Senkron: kişi kendi kaydını okur", () => getDoc(S(A, "ua")), true);
+  await t("Senkron: parça parça güncellenir", () => setDoc(S(A, "ua"), { zil: 9, ts: serverTimestamp() }, { merge: true }), true);
+  await t("Senkron: başkası okuyamaz", () => getDoc(S(B, "ua")), false);
+  await t("Senkron: başkası yazamaz", () => setDoc(S(B, "ua"), { zil: 5, ts: serverTimestamp() }), false);
+  await t("Senkron: fazladan alan reddedilir", () => setDoc(S(A, "ua"), { hack: 1, ts: serverTimestamp() }), false);
+  await t("Senkron: çok uzun liste reddedilir", () => setDoc(S(A, "ua"), { gizli: arr(501), ts: serverTimestamp() }), false);
+  await t("Senkron: başka belge adı reddedilir", () => setDoc(S(A, "ua", "baska"), { zil: 5, ts: serverTimestamp() }), false);
+  await t("Alkış: kişi kendi alkış kaydını okur", () => getDoc(doc(B, "posts/pr1/alkis/ub")), true);
+  await t("Alkış: başkasının kaydını okuyamaz", () => getDoc(doc(A, "posts/pr1/alkis/ub")), false);
+  await t("Alkış: kişi kendisi yazamaz", () => setDoc(doc(B, "posts/pr1/alkis/ub"), { n: 5 }), false);
+}
+
 await env.cleanup();
 console.log(fail ? `\n${fail} senaryo TUTMADI, yükleme durduruldu.` : "\nTüm senaryolar tamam.");
 process.exit(fail ? 1 : 0);

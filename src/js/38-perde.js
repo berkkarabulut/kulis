@@ -70,11 +70,11 @@ function playPerde(uid){
 function remoteStartListeners(){
   if(R.started)return;R.started=true;
   // yeni sürüm yüklendiyse kullanıcı kaldığı ekrana döner
-  try{const k=sessionStorage.getItem("kulis_tab");if(k){sessionStorage.removeItem("kulis_tab");const o=JSON.parse(k);if(o&&o.tab){state.tab=o.tab;setTimeout(()=>{render();scrollTo(0,o.y||0)},50)}}}catch(e){}
+  try{const k=sessionStorage.getItem("kulis_tab");if(k){sessionStorage.removeItem("kulis_tab");const o=JSON.parse(k);if(o&&o.tab){state.tab=o.tab;setTimeout(()=>{render();akYereGit(o.y||0)},50)}}}catch(e){}
   if(KDB.listenPerde)KDB.listenPerde(onPerde);
   if(KDB.listenEkipThread)KDB.listenEkipThread(onEkipThread);
   try{if(new URLSearchParams(location.search).get("ekip")==="1"){history.replaceState(null,"",location.pathname);setTimeout(()=>{state.tab="mesajlar";render();openEkip()},1200)}}catch(e){}
-  KDB.listenUsers(list=>{R.usersRaw=uyeBirlestir(list);list.forEach(u=>putUser(u.id,u));if($("#adm.open")&&ADM.tab==="uye"&&!document.activeElement.closest("#adm input"))openAdminRemote();refreshStats();if(state.tab==="kesfet")rerender()});
+  KDB.listenUsers(list=>{profilSenkron(list);R.usersRaw=uyeBirlestir(list);list.forEach(u=>putUser(u.id,u));if($("#adm.open")&&ADM.tab==="uye"&&!document.activeElement.closest("#adm input"))openAdminRemote();refreshStats();if(state.tab==="kesfet")rerender()});
   if(KDB.listenMyAnonCm)KDB.listenMyAnonCm(ids=>{R.myAnonCm=new Set(ids)});
   // silinmiş eski eşleşmeler geri açılmasın: günde bir kez sunucu kapatır (13 Aralık 2026 öncesi silinenlerde bekleme kaydı yoktu)
   try{const g="kulis_bes_"+KDB.uid,bugun=new Date().toDateString();if(KDB.bitenEslesmeler&&localStorage.getItem(g)!==bugun){localStorage.setItem(g,bugun);KDB.bitenEslesmeler().catch(()=>{try{localStorage.removeItem(g)}catch(e){}})}}catch(e){}
@@ -82,10 +82,10 @@ function remoteStartListeners(){
     // anonim itirafı olan: eski beğenileri günde bir kez sunucuya taratır (beğenenler listesine düşer, karşılıklıysa eşleşir)
     try{const g="kulis_abt_"+KDB.uid,bugun=new Date().toDateString();if(ids.length&&KDB.anonBegenTara&&localStorage.getItem(g)!==bugun){localStorage.setItem(g,bugun);KDB.anonBegenTara().then(r=>{if(r&&r.eslesti)toast(r.eslesti>1?`${r.eslesti} yeni eşleşmen var 💞`:"Yeni bir eşleşmen var 💞")}).catch(e=>{try{localStorage.removeItem(g)}catch(x){}console.warn("anonBegenTara",e&&e.code)})}}catch(e){}if(R.posts&&R.posts.length){R.mapped=R.posts.map(mapPost);state.myPosts=benimBirlestir(R.mapped);rerender()}benimEskiYukle(ids)});
   KDB.listenPosts(list=>{R.postsHam=list;list=list.filter(p=>!askidaMi(p));R.posts=list;const mapped=list.map(mapPost);R.mapped=mapped;state.myPosts=benimBirlestir(mapped);refreshStats();
-    if(!$("#scrim").classList.contains("open")||!R.cmPid)rerender();tepkilerimiYukle(list.map(p=>p.id))});
+    if(!$("#scrim").classList.contains("open")||!R.cmPid)rerender();tepkilerimiYukle(list)});
   if(KDB.listenIncoming)KDB.listenIncoming(list=>{const d=list.sort((a,b)=>b.ts-a.ts)[0];if(d)showIncoming(d)});
   if(KDB.listenSettings)KDB.listenSettings(st=>{R.settings=st;R.settingsOk=true});
-  KDB.listenNotifs(list=>{state.notifs=list.map(n=>({id:n.id,type:n.type,u:n.from,text:n.text,go:n.go,ts:n.ts,read:!!n.read,did:n.did,n:n.n||0}));render()});
+  KDB.listenNotifs(list=>{state.notifs=list.map(n=>({id:n.id,type:n.type,u:n.from,text:n.text,go:n.go,ts:n.ts,read:!!n.read,did:n.did,n:n.n||0}));hafifCiz();bildirimCanli()});
   KDB.listenBlocks(ids=>{R.blocks=ids;ids.forEach(id=>{(R.mapped||[]).filter(p=>p.uid===id).forEach(p=>state.hidden.add("p:"+p.id));state.hidden.add("u:"+id)});rerender()});
   {let lkIn=[],lkAnon=[];const tsMs=x=>x&&x.toMillis?x.toMillis():(+x||0);
    const birlestir=()=>{const hepsi=[...lkIn,...lkAnon];LIKED_ME.clear();hepsi.forEach(l=>LIKED_ME.add(l.from));BEGENENLER=hepsi.map(l=>({from:l.from,pid:l.pid||null,ts:tsMs(l.ts)}));
@@ -115,7 +115,7 @@ function remoteStartListeners(){
     const openId=openIdx>=0&&state.chats[openIdx]?state.chats[openIdx].id:null;
     state.chats=chats;state.requests=reqs;
     if(openId){openIdx=state.chats.findIndex(c=>c.id===openId);if(openIdx<0&&!SOHBET_SILIYORUM.has(openId)){$("#chat").classList.remove("open");toast("Bu sohbet silindi")}}
-    render();sohbetDurum();
+    hafifCiz();sohbetDurum();
     if(R.sohbetEksik&&R.sohbetEksik.size){const ek=[...R.sohbetEksik];R.sohbetEksik.clear();
       Promise.all(ek.map(u=>KDB.userPub(u).then(d=>{if(d)putUser(u,d);else if(d===null&&U[u])U[u].silindi=true}).catch(()=>{}))).then(()=>{try{
         const acikId=openIdx>=0&&state.chats[openIdx]?state.chats[openIdx].id:null;
@@ -189,18 +189,7 @@ function showBanned(b){remoteLoading(false);const g=document.createElement("div"
   document.body.appendChild(g);$("#banOk").onclick=()=>{g.remove();location.reload()}}
 // Benim tepkilerim sunucudan: tepki (Sarıl / Bende de / Yok artık) sunucuya kaydediliyordu ama hangisine benim bastığım
 // sadece bu cihazda tutuluyordu; tekrar girişte ya da başka cihazda düğme seçili görünmüyordu. Her itiraf için oturumda bir kez okunur.
-const TEPKI_SORULDU=new Set();
-async function tepkilerimiYukle(pids){
-  if(!REMOTE||!KDB.benimTepkim||!R.uid)return;
-  const yeni=pids.filter(id=>id&&!TEPKI_SORULDU.has(id));if(!yeni.length)return;
-  yeni.forEach(id=>TEPKI_SORULDU.add(id));
-  let degisti=false;
-  for(let i=0;i<yeni.length;i+=40){
-    const sonuc=await Promise.all(yeni.slice(i,i+40).map(id=>KDB.benimTepkim(id).then(k=>[id,k]).catch(()=>[id,undefined])));
-    sonuc.forEach(([id,k])=>{if(k===undefined)return;const v=k||null;if((state.react[id]||null)!==v){state.react[id]=v;degisti=true}});
-  }
-  if(degisti){try{saveData()}catch(e){}if(!$("#scrim").classList.contains("open")||!R.cmPid)rerender()}
-}
+// (22 Aralık 2026) okuma ve yazma f4-senkron.js'e taşındı
 // Canlı liste (en yeni 200) ile yönetim paneli için yüklenen tam listeyi birleştirir (21 Ara 2026)
 function uyeBirlestir(list){const ek=R.usersEk||[];if(!ek.length)return list;const v=new Set(list.map(u=>u.id));return list.concat(ek.filter(u=>!v.has(u.id))).sort((a,b)=>(b.createdAt||0)-(a.createdAt||0))}
 async function remoteAfterAuth(user,provider){

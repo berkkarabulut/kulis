@@ -23,7 +23,7 @@ const HK_IC={
   sessiz:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5L6 9H3v6h3l5 4z"/><path d="M16 9l5 6M21 9l-5 6"/></svg>',
   cop:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg>'};
 const hkGorOku=()=>{try{return new Set(JSON.parse(localStorage.getItem("kulis_hk_gor")||"[]"))}catch(e){return new Set()}};
-function hkGorYaz(id){try{const s=[...hkGorOku()];if(!s.includes(id)){s.push(id);localStorage.setItem("kulis_hk_gor",JSON.stringify(s.slice(-300)))}}catch(e){}}
+function hkGorYaz(id){try{const s=[...hkGorOku()];if(!s.includes(id)){s.push(id);localStorage.setItem("kulis_hk_gor",JSON.stringify(s.slice(-300)));senkronYaz({hk:[id]})}}catch(e){}}
 const hkYonetici=()=>REMOTE&&R.admin===true;
 function hkGruplar(){
   const g=[];const simdi=Date.now();

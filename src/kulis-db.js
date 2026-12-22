@@ -12,7 +12,7 @@ import {
 import {
   initializeFirestore, persistentLocalCache, persistentMultipleTabManager,
   doc, getDoc, setDoc, addDoc, updateDoc, deleteDoc, collection, query, where, orderBy, limit, limitToLast,
-  onSnapshot, serverTimestamp, increment, writeBatch, getDocs, deleteField, connectFirestoreEmulator, documentId, Timestamp, runTransaction,
+  onSnapshot, serverTimestamp, arrayUnion, increment, writeBatch, getDocs, deleteField, connectFirestoreEmulator, documentId, Timestamp, runTransaction,
   enableNetwork, disableNetwork, getDocFromServer, getCountFromServer
 } from "https://www.gstatic.com/firebasejs/12.8.0/firebase-firestore.js";
 // Açılışta gerekmeyen Firebase parçaları (bildirim, sunucu fonksiyonları, dosya yükleme) ilk kullanıldıklarında indirilir
@@ -489,6 +489,11 @@ const KDB = {
   async benimOylarim(pid, cids) { const r = await Promise.all(cids.map(c => getDoc(doc(db, "posts", pid, "comments", c, "oy", KDB.uid)).then(s => [c, s.exists() ? s.data().k : null]).catch(() => [c, undefined]))); return Object.fromEntries(r.filter(x => x[1] !== undefined)); },
   async anonBegen(pid) { return (await callFn("anonBegen", { pid })).data; },
   async benimTepkim(pid) { const s = await getDoc(doc(db, "posts", pid, "reactions", KDB.uid)); return s.exists() ? s.data().k || null : null; },
+  // (22 Aralık 2026) cihazlar arası aynı: alkışladıklarım, zilde görülen son an, gizlediklerim, izlediğim hikâyeler
+  async benimAlkisim(pid) { const s = await getDoc(doc(db, "posts", pid, "alkis", KDB.uid)); return s.exists() ? s.data().n || 0 : 0; },
+  listenSenkron(cb) { stop("senkron"); unsubs.senkron = onSnapshot(doc(db, "users", KDB.uid, "senkron", "ana"), s => { if (s.exists()) cb(s.data()); }, e => console.warn("senkron", e.code)); },
+  senkronYaz(d) { const v = { ts: serverTimestamp() }; if (d.zil) v.zil = Math.round(d.zil); if (d.gizli && d.gizli.length) v.gizli = arrayUnion(...d.gizli); if (d.hk && d.hk.length) v.hk = arrayUnion(...d.hk);
+    return setDoc(doc(db, "users", KDB.uid, "senkron", "ana"), v, { merge: true }); },
   async react(pid, newK, oldK) {
     const b = writeBatch(db), pref = doc(db, "posts", pid), rref = doc(db, "posts", pid, "reactions", KDB.uid);
     const upd = {};
@@ -1148,9 +1153,11 @@ const KDB = {
   // ---------- Eşleş: kaydırılan itiraf 1 hafta bir daha gösterilmez (hesaba bağlı, her cihazda aynı) ----------
   kaydir(pid) { if (KDB.uid && pid) return setDoc(doc(db, "users", KDB.uid, "kaydir", String(pid)), { ts: serverTimestamp() }).catch(e => console.warn("kaydir", e.code)); },
   kaydirGeriAl(pid) { if (KDB.uid && pid) return deleteDoc(doc(db, "users", KDB.uid, "kaydir", String(pid))).catch(() => {}); },
-  async kaydirdiklarim() {
+  async kaydirdiklarim(sonra) {
     const uid = KDB.uid; if (!uid) return new Set();
     const sinir = new Date(Date.now() - 7 * 864e5), kol = collection(db, "users", uid, "kaydir");
+    // sonra: sadece o andan sonra (başka cihazda) kaydırılanlar, bütün liste yeniden okunmaz
+    if (sonra) { const y = await getDocs(query(kol, where("ts", ">", new Date(sonra)), limit(500))); return new Set(y.docs.map(d => d.id)); }
     const s = await getDocs(query(kol, where("ts", ">", sinir), limit(3000)));
     // süresi dolanları arada temizle
     getDocs(query(kol, where("ts", "<=", sinir), limit(200))).then(e => e.docs.forEach(d => deleteDoc(d.ref).catch(() => {}))).catch(() => {});

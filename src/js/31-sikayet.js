@@ -20,6 +20,6 @@ function showReport(key){
     <div class="plans">${reasons.map(r=>`<button class="plan" data-rs="${r}" aria-pressed="${sel===r}"><b style="font-weight:600">${r}</b></button>`).join("")}</div>
     <button class="btn wide" id="rpGo" ${sel?"":"disabled"}>Şikâyeti gönder</button>`);
     $("#sheet").querySelectorAll("[data-rs]").forEach(b=>b.onclick=()=>{sel=b.dataset.rs;draw()});
-    $("#rpGo").onclick=()=>{state.hidden.add(key);const pr=logReport(key,sel);if(pr&&pr.catch)pr.catch(()=>{});closeSheet();toast("Şikâyetin alındı. Bu içerik artık sana gösterilmeyecek.");render()}};
+    $("#rpGo").onclick=()=>{icerikGizle(key);const pr=logReport(key,sel);if(pr&&pr.catch)pr.catch(()=>{});closeSheet();toast("Şikâyetin alındı. Bu içerik artık sana gösterilmeyecek.");render()}};
   draw();
 }

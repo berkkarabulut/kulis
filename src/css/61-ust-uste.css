@@ -9,3 +9,6 @@ body:has(#view #swYes) .ply-bant{display:none}
 html.deste-acik .ply-bant{display:none}
 /* üye olmayana Premium yazısı gösterilmez */
 .prem-pill[hidden]{display:none}
+
+/* canlı güncellemede okunan yeri f3-canli-ekran.js tutar; tarayıcının kendi düzeltmesi üstüne binip iki kez kaydırmasın */
+#view,#sheet{overflow-anchor:none}

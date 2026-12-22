@@ -1,13 +1,15 @@
 /* ============ KULİS DESTEK EKİBİ (19 Aralık 2026) ============ */
 /* balon: alt menünün üstünde, sağda; konumu (bottom) d5-destek.js hesaplar */
 .ds-balon{position:fixed;right:max(14px,calc(50% - 240px + 14px));bottom:96px;z-index:21;width:58px;height:58px;border-radius:50%;border:0;padding:0;display:grid;place-items:center;
-  background:linear-gradient(145deg,var(--nar-hi),var(--nar) 55%,var(--nar-lo));color:var(--on-nar);box-shadow:0 12px 28px rgba(0,0,0,.42);animation:dsNefes 2.6s ease-out infinite;transition:bottom .2s}
+  background:linear-gradient(145deg,var(--nar-hi),var(--nar) 55%,var(--nar-lo));color:var(--on-nar);box-shadow:0 12px 28px rgba(0,0,0,.42);transition:bottom .2s}
+/* nefes halkası ayrı katmanda büyür (22 Aralık 2026): gölgeyi canlandırmak telefona her karede yeniden çizim yaptırıyordu */
+.ds-balon::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:50%;background:rgba(var(--nar-rgb),.42);pointer-events:none;animation:dsNefes 2.6s ease-out infinite}
 .ds-balon[hidden]{display:none}
 .ds-balon:active{transform:scale(.94)}
 .ds-balon .ds-nokta{position:absolute;top:1px;right:1px;width:15px;height:15px;border-radius:50%;background:#3DDC97;border:3px solid var(--murekkep)}
 .ds-balon .ds-nokta[hidden]{display:none}
-@keyframes dsNefes{0%{box-shadow:0 0 0 0 rgba(var(--nar-rgb),.42),0 12px 28px rgba(0,0,0,.42)}100%{box-shadow:0 0 0 14px rgba(var(--nar-rgb),0),0 12px 28px rgba(0,0,0,.42)}}
-@media (prefers-reduced-motion:reduce){.ds-balon{animation:none}}
+@keyframes dsNefes{0%{transform:scale(1);opacity:1}100%{transform:scale(1.48);opacity:0}}
+@media (prefers-reduced-motion:reduce){.ds-balon::before{animation:none;opacity:0}}
 .ds-karsila{position:fixed;right:max(14px,calc(50% - 240px + 14px));bottom:166px;z-index:21;width:min(272px,calc(100vw - 40px));border-radius:20px 20px 6px 20px;
   background:linear-gradient(160deg,var(--yuzey2),var(--yuzey));border:1px solid var(--cizgi);box-shadow:0 18px 40px rgba(0,0,0,.45);animation:dsGel .35s cubic-bezier(.2,.8,.2,1)}
 .ds-karsila[hidden]{display:none}
@@ -272,7 +274,8 @@
 #adm .cd-etf button[aria-pressed="true"]{background:var(--altin);border-color:var(--altin);color:var(--on-altin)}
 /* kaydırırken balon küçülür ve saydamlaşır (altındaki içeriği kapatmasın) */
 .ds-balon{transition:bottom .2s,scale .25s ease,opacity .25s ease,box-shadow .25s ease;transform-origin:100% 100%}
-.ds-balon.ds-kaydir{scale:.62;opacity:.4;box-shadow:0 4px 10px rgba(0,0,0,.25);animation:none}
+.ds-balon.ds-kaydir{scale:.62;opacity:.4;box-shadow:0 4px 10px rgba(0,0,0,.25)}
+.ds-balon.ds-kaydir::before{animation:none;opacity:0}
 @media (prefers-reduced-motion:reduce){.ds-balon{transition:opacity .15s}.ds-balon.ds-kaydir{scale:1;opacity:.35}}
 /* sık sorulan cevap ekranı (20 Aralık 2026) */
 .ds-makale{padding:18px 16px 20px;display:flex;flex-direction:column;gap:14px}

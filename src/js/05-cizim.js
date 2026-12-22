@@ -24,6 +24,11 @@ function postHTML(p,opts={}){
    <button class="ib" data-more="${p.id}" aria-label="Diğer seçenekler">${IC.more}</button></div></div></article>`;
 }
 const reactTotal=p=>Object.values(p.r).reduce((a,b)=>a+b,0);
+// Akış parça parça çizilir (22 Aralık 2026): 150 itirafın hepsi her değişiklikte baştan kuruluyordu, telefonda her seferinde
+// ~0,4 sn donuyordu. İlk AKC.PARCA itiraf çizilir, kaydırdıkça devamı eklenir. Canlı değişiklikler: f3-canli-ekran.js
+const AKC={PARCA:20,n:20,imza:"",kalan:[],kirli:false,hafif:false,son:new Map()};
+const akImza=()=>[state.cat,state.sort,typeof ARA==="string"?ARA:"",typeof MSF!=="undefined"&&MSF.on?1:0,state.me?1:0].join("|");
+function akYaz(p,opts){const h=postHTML(p,opts);AKC.son.set(p.id,h);return h}
 function vAkis(){
   let list=allPosts().filter(p=>(state.cat==="hepsi"||p.cat===state.cat)&&!state.hidden.has("p:"+p.id));
   const boosted=list.filter(isBoosted);list=list.filter(p=>!isBoosted(p));
@@ -34,11 +39,13 @@ function vAkis(){
   const YENI=6*36e5,taze=p=>p.ts&&Date.now()-p.ts<YENI?6*(1-(Date.now()-p.ts)/YENI):0,pop=p=>reactTotal(p)+taze(p);
   if(state.sort==="populer"){list=[...list].sort((a,b)=>(b.u==="me")-(a.u==="me")||pop(b)-pop(a));
     if(state.cat==="hepsi"&&list.length>2){let i=-1;list.forEach((p,j)=>{if(p.u!=="me"&&(i<0||reactTotal(p)>reactTotal(list[i])))i=j});if(i>=0&&reactTotal(list[i])>0)feat=list.splice(i,1)[0]}}
+  {const im=akImza();if(im!==AKC.imza){AKC.imza=im;AKC.n=AKC.PARCA}}
+  AKC.son.clear();AKC.kirli=false;AKC.kalan=rank?[]:list.slice(AKC.n);const gor=rank?list:list.slice(0,AKC.n);
   view.innerHTML=`${instBanner()}${qCard()}${dailyCard()}<div class="cats" role="toolbar" aria-label="Kategori">${CATS.map(([k,l])=>`<button class="c" data-cat="${k}" aria-pressed="${state.cat===k}">${l}</button>`).join("")}</div>
    <div class="feed-head"><div class="seg2" role="group" aria-label="Sıralama"><button data-sort="populer" aria-pressed="${state.sort==="populer"}">Popüler</button><button data-sort="yeni" aria-pressed="${state.sort==="yeni"}">Yeni</button><button data-sort="hafta" aria-pressed="${state.sort==="hafta"}">Haftanın</button></div></div>
-   ${boosted.map(p=>`<div class="boost-wrap"><div class="boost-tag">${IC.spark}Öne çıkarıldı</div>${postHTML(p)}</div>`).join("")}${feat?`<div class="feat"><div class="it" style="padding-top:12px"><div class="feat-tag">${IC.spark}Bugün en çok sarılan</div>${postHTML(feat).replace('<article class="it">','<article class="it" style="background:none;border:0;padding:0;margin:0">')}</div></div>`:""}
+   ${boosted.map(p=>`<div class="boost-wrap"><div class="boost-tag">${IC.spark}Öne çıkarıldı</div>${akYaz(p)}</div>`).join("")}${feat?`<div class="feat"><div class="it" style="padding-top:12px"><div class="feat-tag">${IC.spark}Bugün en çok sarılan</div>${akYaz(feat).replace('<article class="it">','<article class="it" style="background:none;border:0;padding:0;margin:0">')}</div></div>`:""}
    ${rank&&list.length?`<p class="hint" style="margin:0 0 10px">Son 7 günün en çok sarılan ve konuşulan itirafları. Paylaş'a dokunup hikâye görseli yapabilirsin.</p>`:""}
-   ${list.length?list.map((p,i)=>rank?`<div class="wk"><span class="wk-n">${i+1}</span>${postHTML(p)}</div>`:postHTML(p)).join(""):(feat?"":bosHTML(IC.spark,rank?"Bu hafta sessiz geçti":"Burası henüz boş",rank?"Bu hafta henüz itiraf yok. İlk sen yaz, haftanın listesine gir.":"Bu kategoride henüz itiraf yok. İlk itirafı sen yaz.",'<button class="btn bos-b" id="bosYaz">İtiraf et</button>'))}`;
+   ${list.length?gor.map((p,i)=>rank?`<div class="wk"><span class="wk-n">${i+1}</span>${akYaz(p)}</div>`:akYaz(p)).join(""):(feat?"":bosHTML(IC.spark,rank?"Bu hafta sessiz geçti":"Burası henüz boş",rank?"Bu hafta henüz itiraf yok. İlk sen yaz, haftanın listesine gir.":"Bu kategoride henüz itiraf yok. İlk itirafı sen yaz.",'<button class="btn bos-b" id="bosYaz">İtiraf et</button>'))}<i id="akSon" hidden></i>`;
   bindInst();
   const dh=$("#dhCard");if(dh)dh.onclick=()=>showDaily();
   const qg=$("#qcGo");if(qg)qg.onclick=()=>showConfess({q:todayQ().t});
@@ -52,7 +59,7 @@ function vMesajlar(){
    <h3 style="font-size:20px;margin:16px 0 4px">Sohbetler</h3>
    ${REMOTE&&R.ekip?`<button class="row ekip-row" id="ekipRow"><span class="av ekip-av" style="width:46px;height:46px">🛡️</span><span class="t"><b>Kulis Destek Ekibi</b><div>${R.ekip.lastStaff?"":"Sen: "}${esc(R.ekip.last||"")}</div></span><span class="meta">${R.ekip.userUnread?'<span class="dot"></span>':""}</span></button>`:""}
    ${state.chats.length?state.chats.map((c,i)=>{const last=c.msgs[c.msgs.length-1];const locked=last&&!last.me&&isLockedIdx(c,c.msgs.length-1);
-     return `<button class="row" data-chat="${i}">${av(c.u,46)}<span class="t"><b>${esc(U[c.u].n)}${pb(c.u)}${c.match?'<span class="mtag">Eşleşme</span>':""}</b><div class="${locked?"blur":""}">${last?(last.me?"Sen: ":"")+(last.mod?"Mesaj moderatör tarafından silindi":last.kind==="tek"?"Tek görünümlük fotoğraf":last.kind==="img"?"Fotoğraf":last.kind==="vid"?"Video":last.kind==="voice"?"Ses kaydı":last.kind==="call"?(last.type==="video"?"Görüntülü arama":"Sesli arama"):esc(last.t)):"Sohbet başladı. İlk mesajı yaz."}</div></span><span class="meta">${(typeof sohbetOkunmamis==="function"?sohbetOkunmamis(c):c.unread)?'<span class="dot"></span>':""}</span></button>`}).join(""):bosHTML(IC.dm,"Henüz sohbetin yok","Akışta seni etkileyen bir itirafın altındaki “Özelden yaz”a dokun. Karşı taraf kabul edince sohbet burada açılır.",'<button class="btn bos-b" id="bosAkis">Akışa göz at</button>')}`;
+     return `<button class="row" data-chat="${i}" data-cid="${esc(String(c.id||c.u))}">${av(c.u,46)}<span class="t"><b>${esc(U[c.u].n)}${pb(c.u)}${c.match?'<span class="mtag">Eşleşme</span>':""}</b><div class="${locked?"blur":""}">${last?(last.me?"Sen: ":"")+(last.mod?"Mesaj moderatör tarafından silindi":last.kind==="tek"?"Tek görünümlük fotoğraf":last.kind==="img"?"Fotoğraf":last.kind==="vid"?"Video":last.kind==="voice"?"Ses kaydı":last.kind==="call"?(last.type==="video"?"Görüntülü arama":"Sesli arama"):esc(last.t)):"Sohbet başladı. İlk mesajı yaz."}</div></span><span class="meta">${(typeof sohbetOkunmamis==="function"?sohbetOkunmamis(c):c.unread)?'<span class="dot"></span>':""}</span></button>`}).join(""):bosHTML(IC.dm,"Henüz sohbetin yok","Akışta seni etkileyen bir itirafın altındaki “Özelden yaz”a dokun. Karşı taraf kabul edince sohbet burada açılır.",'<button class="btn bos-b" id="bosAkis">Akışa göz at</button>')}`;
   const er=$("#ekipRow");if(er)er.onclick=openEkip;
   const ba=$("#bosAkis");if(ba)ba.onclick=()=>{state.tab="akis";render();window.scrollTo(0,0)};
 }

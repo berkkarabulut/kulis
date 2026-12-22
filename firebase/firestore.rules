@@ -294,6 +294,16 @@ service cloud.firestore {
           && (!('ss' in request.resource.data) || request.resource.data.ss is bool)
           && request.resource.data.ts == request.time;
       }
+      // Cihazlar arası aynı kalsın diye (22 Aralık 2026): zilde görülen son an, gizlenen (şikâyet edilen) içerikler, izlenen hikâyeler
+      match /senkron/{d} {
+        function liste(k, n) { return !(k in request.resource.data) || (request.resource.data[k] is list && request.resource.data[k].size() <= n); }
+        allow read, delete: if isMe(uid);
+        allow create, update: if isMe(uid) && d == 'ana'
+          && request.resource.data.keys().hasOnly(['zil','gizli','hk','ts'])
+          && (!('zil' in request.resource.data) || request.resource.data.zil is int)
+          && liste('gizli', 500) && liste('hk', 300)
+          && request.resource.data.ts == request.time;
+      }
       // Kaydedilen itiraflar: sadece sahibi
       match /kayit/{pid} {
         allow read, delete: if isMe(uid);
@@ -600,6 +610,10 @@ service cloud.firestore {
         || (resource.data.get('anon', false) == true
             && get(/databases/$(database)/documents/anonOwners/$(pid)).data.uid == request.auth.uid));
 
+      // alkışladıklarım başka cihazda da işaretli görünsün: kişi sadece kendi alkış kaydını okur, yazmayı sadece sunucu yapar
+      match /alkis/{uid} {
+        allow read: if isMe(uid);
+      }
       match /reactions/{uid} {
         allow read: if signedIn();
         allow create, update: if isMe(uid) && request.resource.data.k in ['begen','bende','saril','yok','guldum','sevindim'];
