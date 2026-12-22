@@ -45,9 +45,9 @@ function onCallK(ad, opts, fn) {
 }
 
 const SITE = "https://kulistr.com/";
-const TITLES = { alkis: "Alkış 👏", astro: "Kulis Astroloğu 🔮", astromasa: "Kulis Astroloğu 🔮", mektup: "Geçmişten bir mektup 💌", kulissaati: "Kulis Saati 🔴", haftanin: "Haftanın itirafı 👑", soru: "Yeni anonim soru", super: "Süper beğeni", dogrula: "Profil doğrulama", seri: "Seri bozulmasın 🔥", cm: "Yeni yorum", react: "İtirafına tepki", req: "Mesaj isteği", dm: "Yeni mesaj", match: "Eşleştiniz", like: "Biri seni beğendi", call: "Cevapsız arama", perde: "Perde", rapor: "Şikâyetin sonuçlandı", kilometre: "İtirafın ilgi görüyor", duyuru: "Kulis", fm: "🔴 Kulis FM canlı", hatirla: "Kulis'te seni bekleyenler var" };
+const TITLES = { ig: "Kulis Instagram'da 🎬", puan: "Kulis'i puanla ⭐", alkis: "Alkış 👏", astro: "Kulis Astroloğu 🔮", astromasa: "Kulis Astroloğu 🔮", mektup: "Geçmişten bir mektup 💌", kulissaati: "Kulis Saati 🔴", haftanin: "Haftanın itirafı 👑", soru: "Yeni anonim soru", super: "Süper beğeni", dogrula: "Profil doğrulama", seri: "Seri bozulmasın 🔥", cm: "Yeni yorum", react: "İtirafına tepki", req: "Mesaj isteği", dm: "Yeni mesaj", match: "Eşleştiniz", like: "Biri seni beğendi", call: "Cevapsız arama", perde: "Perde", rapor: "Şikâyetin sonuçlandı", kilometre: "İtirafın ilgi görüyor", duyuru: "Kulis", fm: "🔴 Kulis FM canlı", hatirla: "Kulis'te seni bekleyenler var" };
 // bazı bildirim türleri ayarlarda başka bir anahtarla açılıp kapanır
-const TUR_AYAR = { astromasa: "hatirla", alkis: "react", mektup: "hatirla", kilometre: "react", super: "like", seri: "hatirla", kulissaati: "hatirla", haftanin: "react" };
+const TUR_AYAR = { ig: "duyuru", puan: "duyuru", astromasa: "hatirla", alkis: "react", mektup: "hatirla", kilometre: "react", super: "like", seri: "hatirla", kulissaati: "hatirla", haftanin: "react" };
 
 // ---------------- Kullanıcı ayarları ----------------
 // users/{uid}/settings/main: n (bildirim türü -> açık/kapalı), quiet + qFrom/qTo (Türkiye saatiyle sessiz saatler)
@@ -1273,7 +1273,7 @@ exports.sikayetOzet = onCallK("sikayetOzet", { enforceAppCheck: false, maxInstan
 const ACILIS_RE = /^ac_(tel|tab|pc)_(h|n|m)_(1|2|3|5|8|15|99)$/;
 exports.misafirOlay = onCallK("misafirOlay", { enforceAppCheck: false, maxInstances: 5 }, async (req) => {
   const o = req.data && req.data.olay;
-  if (["duvar", "kayitAc", "ilkTepki", "ilkItiraf", "ilkBegeni", "ilkBitti", "webview", "tarayiciAc", "tgGeldi", "uyumSayfa", "uyumKatil", "cevapSayfa", "gTik", "gOk", "gHata", "kodIste", "kodGitti", "kodHata", "kodAg", "kodGirdi", "obAdim0", "obAdim1", "obAdim2", "obAdim3", "obAdim4", "obGenc", "obBitti", "obHata", "playEkran", "playBant", "playTik", "playWeb", "playTanit", "uygKurulum", "uygActi"].includes(o)
+  if (["duvar", "kayitAc", "ilkTepki", "ilkItiraf", "ilkBegeni", "ilkBitti", "webview", "tarayiciAc", "tgGeldi", "uyumSayfa", "uyumKatil", "cevapSayfa", "gTik", "gOk", "gHata", "kodIste", "kodGitti", "kodHata", "kodAg", "kodGirdi", "obAdim0", "obAdim1", "obAdim2", "obAdim3", "obAdim4", "obGenc", "obBitti", "obHata", "playEkran", "playBant", "playTik", "playWeb", "playTanit", "uygKurulum", "uygActi", "igPop", "igTik", "puanPop", "puanTik"].includes(o)
     || (typeof o === "string" && o.startsWith("k_") && KAYNAK_RE.test(o.slice(2)))) await Promise.all([say(o), sayTekil(o, req.data.cid)]);
   // açılış süresi (20 Aralık 2026): cihaz türü + açılış şekli + saniye kovası, sadece sayı (tekil sayılmaz)
   else if (typeof o === "string" && ACILIS_RE.test(o)) await say(o);
@@ -2211,6 +2211,7 @@ exports.hesapDosyaTemizle = onDocumentDeleted("users/{uid}", async (event) => {
   }
   // yasal metin onay kayıtları hesapla birlikte silinir (gizlilik metninde yazdığı gibi)
   try { const ds = await db.collection(`users/${uid}/private`).listDocuments(); await Promise.all(ds.filter(d => d.id.startsWith("onay_") || d.id === "cihaz").map(d => d.delete())); } catch (e) { logger.warn("hesapDosyaTemizle-onay", { uid, err: String(e && e.message) }); }
+  await db.doc(`tanitim/${uid}`).delete().catch(() => {});  // yeni üye tanıtım serisi kaydı
   // sohbet ayarları (sabitle/arşiv/sessiz) da hesapla birlikte gider
   try { const ds = await db.collection(`users/${uid}/sohbetAyar`).listDocuments(); await Promise.all(ds.map(d => d.delete())); } catch (e) { logger.warn("hesapDosyaTemizle-sohbetAyar", { uid, err: String(e && e.message) }); }
   logger.info("hesapDosyaTemizle", { uid });
@@ -2732,6 +2733,56 @@ exports.astroMasa = onSchedule({ schedule: "0 10 * * *", timeZone: "Europe/Istan
     }));
   }
   logger.info("astroMasa", { kisi: uids.length, atlanan: atla.size });
+});
+
+// ---------------- Yeni üye tanıtım serisi (23 Aralık 2026) ----------------
+// Her akşam 18:30. Üye olunan gün = 0 (Türkiye takvimi):
+//  1. gün Instagram bildirimi, 3. gün puanlama bildirimi (sadece Android uygulamasını kurana), 5. gün Instagram'a geçmemişse ikinci bildirim.
+// Bir akşam kaçarsa ertesi akşam gider. Sadece TANITIM_BAS'tan sonra üye olanlar alır. "Kulis duyuruları" ayarı ve sessiz saatler geçerli.
+// iPhone'a puanlama bildirimi YOK: Apple kendi yorum isteğimizi yasaklıyor (5.6.1), orada sadece Apple'ın penceresi çıkar.
+// Kapatmak için: config/genel.yeniUyeSeri = false. Kim ne aldı: tanitim/{uid} (sadece sunucu).
+const TANITIM_BAS = +process.env.TANITIM_BAS_TEST || Date.UTC(2026, 11, 22, 21, 0);   // 23 Aralık 2026 00:00 Türkiye
+const TANITIM_METIN = {
+  ig1: { type: "ig", text: "Kısa filmlerimiz Instagram'da. @kulistrsohbet hesabını takip et, yenisi çıkınca gör." },
+  puan: { type: "puan", text: "Kulis mağazada daha yeni. Bir dakikan varsa yıldız ver, istersen iki satır yorum yaz." },
+  ig2: { type: "ig", text: "Metroda ağlayan birine peçete uzatamayan adamın hikâyesi Instagram'da. Dokun, izle." },
+};
+const trGunNo = t => Math.floor((t + 3 * 36e5) / 864e5);
+function tanitimSirasi(gun, d, androidUyg) {
+  if (gun >= 1 && gun <= 2 && !d.ig1) return "ig1";
+  if (gun >= 3 && gun <= 4 && !d.puan && androidUyg) return "puan";
+  if (gun >= 5 && gun <= 6 && !d.ig2 && !d.igTik) return "ig2";
+  return "";
+}
+exports.yeniUyeSeri = onSchedule({ schedule: "30 18 * * *", timeZone: "Europe/Istanbul", region: "europe-west1", timeoutSeconds: 300 }, async () => {
+  if ((await db.doc("config/genel").get().catch(() => null))?.data()?.yeniUyeSeri === false) return;
+  const simdi = Date.now(), gitti = { ig1: 0, puan: 0, ig2: 0 };
+  const us = await db.collection("users").where("createdAt", ">=", FTS.fromMillis(Math.max(TANITIM_BAS, simdi - 8 * 864e5))).limit(2000).get();
+  for (let i = 0; i < us.docs.length; i += 25) {
+    await Promise.all(us.docs.slice(i, i + 25).map(async u => {
+      try {
+        const v = u.data(), c = v.createdAt && v.createdAt.toMillis ? v.createdAt.toMillis() : 0;
+        if (!c || v.guest || v.askida || v.resmi) return;
+        const gun = trGunNo(simdi) - trGunNo(c), ref = db.doc(`tanitim/${u.id}`);
+        if (gun < 1 || gun > 6) return;
+        const [ds, ps] = await Promise.all([ref.get(), db.collection(`users/${u.id}/push`).get()]);
+        const android = ps.docs.some(p => { const a = String(p.get("ua") || ""); return a.startsWith("kulis-app") && /Android/i.test(a); });
+        const k = tanitimSirasi(gun, ds.exists ? ds.data() : {}, android);
+        if (!k || await banli(u.id)) return;
+        await ref.set({ [k]: simdi }, { merge: true });       // önce işaretle: hata olursa iki kez gitmesin
+        await db.collection(`users/${u.id}/notifs`).add({ ...TANITIM_METIN[k], go: null, ts: FV.serverTimestamp(), read: false });
+        gitti[k]++;
+      } catch (e) { logger.warn("yeniUyeSeri", { uid: u.id, err: String(e && e.message) }); }
+    }));
+  }
+  logger.info("yeniUyeSeri", gitti);
+});
+// Üye Instagram'a geçti: ikinci Instagram bildirimi gitmesin
+exports.tanitimTik = onCallK("tanitimTik", { enforceAppCheck: false, maxInstances: 5 }, async (req) => {
+  const uid = req.auth && req.auth.uid;
+  if (!uid) throw new HttpsError("unauthenticated", "giris");
+  await db.doc(`tanitim/${uid}`).set({ igTik: Date.now() }, { merge: true });
+  return { ok: true };
 });
 
 // Perde hatırlatması (her akşam 20:00):

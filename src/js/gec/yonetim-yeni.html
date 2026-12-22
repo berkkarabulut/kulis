@@ -336,7 +336,9 @@ $('sayiBas2').textContent='Diğer · '+aralik(A);
 $('sayilar2').innerHTML=[
 row('Mesaj isteği','',fmt(t('is'))),
 row('Astrolog sorusu',ARSIV&&(t('ae')||t('ac'))?`${fmt(t('ae'))} ek soru, ${fmt(t('ac'))} cevap`:'',ARSIV?fmt(t('as')):'?','',`data-git="astro"`),
-row('Android uygulamasını kuran',gunler(A)[gunler(A).length-1]<'2026-12-19'?"Sayım 19 Aralık'ta başladı":'',hs('uygKurulum'))].join('');
+row('Android uygulamasını kuran',gunler(A)[gunler(A).length-1]<'2026-12-19'?"Sayım 19 Aralık'ta başladı":'',hs('uygKurulum')),
+row('Instagram\'a geçen üye',s.igPop?`Instagram penceresini ${fmt(s.igPop)} kişi gördü`:'',hs('igTik')),
+row('Puanlama penceresi',s.puanTik?`${fmt(s.puanTik)} kişi mağaza sayfasına gitti`:'',hs('puanPop'))].join('');
 $('acik').innerHTML=[['Şu an sitede','Son 5 dakikada Kulis\'te olan üye. "Son görülmem gizli" diyen üye burada çıkmaz. Üye olmayan ziyaretçi sayılmaz.'],
 ['Yeni üye','Seçtiğin tarihlerde hesabı açılan üye.'],['Giren üye','Seçtiğin sürede Kulis\'e en az bir kez giren üye.'],
 ['Mesajlaşan üye','En az bir mesaj gönderen üye. Birden çok gün seçince her gün ayrı sayılır: 3 gün yazan 3 kez sayılır.'],

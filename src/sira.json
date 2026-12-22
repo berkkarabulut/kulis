@@ -210,7 +210,8 @@
   "f1-hizli-acilis.js",
   "f2-ust-uste.js", "f3-canli-ekran.js", "f4-senkron.js",
   "g1-ust-pencere.js",
-  "g2-iphone-kenar.js"
+  "g2-iphone-kenar.js",
+  "g3-tanitim.js"
  ],
  "gec": {
   "admin": [

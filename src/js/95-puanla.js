@@ -1,23 +1,31 @@
-/* ============ KULİS'İ PUANLA (sadece Android uygulaması, 12 Aralık 2026) ============
-   Google Play'in uygulama içi puanlama penceresi (In-App Review). Uygulamadan çıkmadan yıldız verilir.
-   - Ayarlar'da sabit "Kulis'i puanla" satırı.
-   - Kendiliğinden bir kez: ilk eşleşmeden biraz sonra ya da 5. farklı günde. Kapatılırsa bir daha zorlanmaz.
-   Google kuralı: pencereden önce "beğendin mi?" diye sorulmaz; pencereyi ne sıklıkla göstereceğine Google karar verir.
-   Eski uygulama sürümlerinde (eklenti yoksa) hiçbir şey görünmez. */
+/* ============ KULİS'İ PUANLA (Android ve iPhone uygulaması, 12 Aralık 2026; yeni takvim 23 Aralık 2026) ============
+   Mağazanın kendi puanlama penceresi (Google Play In-App Review / Apple requestReview). Uygulamadan çıkmadan yıldız verilir.
+   - Kendiliğinden: üyeliğin 3. gününden sonra uygulamaya ilk girişte, ekran boşken ya da sohbetten çıkınca.
+     Sonraki istek en az 60 gün sonra, yılda en fazla 3 (Apple'ın sınırı da 3). Günlük tek pencere hakkını kullanır.
+   - O gün birini şikâyet eden ya da engelleyen kişiye başka gün sorulur.
+   - Ayarlar'daki satır ve "puan" bildirimi mağazanın yorum sayfasını açar: Google, butona bağlanan pencerenin
+     hiç görünmeyebileceğini, onun yerine mağaza sayfasına gidilmesini istiyor.
+   Mağaza kuralları: pencereden önce "beğendin mi?" diye sorulmaz, puan karşılığı ödül verilmez, iPhone'da kendi yorum penceremiz yapılmaz.
+   Pencerenin gerçekten görünüp görünmediğini ve kaç yıldız verildiğini mağazalar bildirmez. */
+const PUAN_ARA=60*864e5,PUAN_YIL=3,PUAN_GUN=3;
 const puanVar=()=>{try{const C=window.Capacitor;return !!(C&&C.isNativePlatform&&C.isNativePlatform()&&C.isPluginAvailable&&C.isPluginAvailable("InAppReview"))}catch(e){return false}};
+const puanMagaza=()=>IOS_UYG?"https://apps.apple.com/app/id"+APPSTORE_ID+"?action=write-review":"https://play.google.com/store/apps/details?id=com.kulistr.app";
+function puanKaydet(){const s=Date.now();LSset("kulis_puan_soruldu",s);LSset("kulis_puan_liste",(LS("kulis_puan_liste",[])||[]).concat(s).slice(-6))}
+// süre kuralı ayrı dursun, test edilebilsin
+function puanZamani(simdi,son,liste){
+  if(son&&simdi-son<PUAN_ARA)return false;
+  return (liste||[]).filter(t=>simdi-t<365*864e5).length<PUAN_YIL;
+}
 async function puanlaAc(kaynak){
   if(!puanVar())return false;
-  try{track("puanla_"+(kaynak||"ayar"));await window.Capacitor.Plugins.InAppReview.requestReview();LSset("kulis_puan_soruldu",Date.now());return true}catch(e){return false}
+  try{track("puanla_"+(kaynak||"oto"));if(typeof msfSay==="function")msfSay("puanPop");puanKaydet();await window.Capacitor.Plugins.InAppReview.requestReview();return true}catch(e){return false}
 }
-function puanOtomatik(neden){
-  if(!puanVar()||LS("kulis_puan_soruldu",0))return;
-  setTimeout(()=>{if(document.hidden||$("#callscr.open"))return;puanlaAc(neden)},4000);
+function puanMagazaGit(kaynak){
+  try{track("puan_magaza_"+(kaynak||"ayar"));if(typeof msfSay==="function")msfSay("puanTik")}catch(e){}
+  puanKaydet();
 }
-// ilk eşleşmeden sonra (kutlama kapandıktan biraz sonra)
-{if(typeof showMatch==="function"){const sm0=showMatch;showMatch=function(){const s=sm0.apply(this,arguments);if(!LS("kulis_puan_esles",0)){LSset("kulis_puan_esles",1);setTimeout(()=>puanOtomatik("esles"),6000)}return s}}}
-// 5. farklı gün
-{try{if(puanVar()){const g=LS("kulis_puan_gunler",[]),bugun=dayKey();if(!g.includes(bugun)){g.push(bugun);LSset("kulis_puan_gunler",g.slice(-10))}if(g.length>=5)setTimeout(()=>puanOtomatik("gun5"),20000)}}catch(e){}}
-// Ayarlar'a satır
-{if(typeof showSettings==="function"){const ss0=showSettings;showSettings=function(){const s=ss0.apply(this,arguments);try{
-  if(puanVar()&&!$("#puanlaSatir")){const ref=$("#girisKoduAl")||$("#sheet .btn.wide");if(ref){ref.insertAdjacentHTML("beforebegin",`<button class="set-row" id="puanlaSatir" style="margin-top:14px"><span><b>⭐ Kulis'i puanla</b><small>Beğendiysen Google Play'de birkaç yıldız bırak, çok işimize yarıyor.</small></span></button>`);
-    $("#puanlaSatir").onclick=async()=>{const ok=await puanlaAc("ayar");if(!ok)toast("Puanlama şu an açılamadı, biraz sonra tekrar dene")}}}}catch(e){}return s}}}
+// Ayarlar'a satır (sadece uygulamada)
+{const ss0=showSettings;showSettings=function(){const s=ss0.apply(this,arguments);try{
+  if(IS_CAP&&!$("#puanlaSatir")){const ref=$("#girisKoduAl")||$("#sheet .btn.wide");if(ref){
+    ref.insertAdjacentHTML("beforebegin",`<a class="set-row" id="puanlaSatir" href="${puanMagaza()}" target="_blank" rel="noopener" style="margin-top:14px"><span><b>⭐ Kulis'i puanla</b><small>${IOS_UYG?"App Store":"Google Play"} sayfası açılır, yıldız verip yorum yazabilirsin.</small></span></a>`);
+    $("#puanlaSatir").addEventListener("click",()=>puanMagazaGit("ayar"))}}}catch(e){}return s}}
