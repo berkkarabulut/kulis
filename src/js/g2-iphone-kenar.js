@@ -7,7 +7,16 @@ if(IOS_UYG){try{
   document.documentElement.classList.add("ios-uyg");
   const ustO=document.createElement("div"),altO=document.createElement("div");ustO.id="ustOrt";altO.id="altOrt";
   for(const o of [ustO,altO]){o.setAttribute("aria-hidden","true");document.body.appendChild(o)}
-  // klavye açılınca iPhone görünen alanı aşağı kaydırabiliyor: kapak onunla gitsin
+  // klavye açılınca iPhone görünen alanı aşağı kaydırıyor, sayfanın boyu ise aynı kalıyor: kapak onunla gitsin; kayıt ekranı da klavyenin
+  // üstünde kalan yere otursun, yoksa "Geri" ve kapatma işareti yukarıda, "Kod gönder" klavyenin altında kalıyor
   const vv=window.visualViewport;
-  if(vv){const otur=()=>{ustO.style.transform=vv.offsetTop>0&&vv.scale<=1.01?`translateY(${vv.offsetTop}px)`:""};vv.addEventListener("resize",otur);vv.addEventListener("scroll",otur)}
+  if(vv){
+    const otur=()=>{const ky=vv.scale<=1.01,kay=ky?Math.max(0,vv.offsetTop):0,o=$("#onb"),g=document.getElementById("msfGeri");
+      ustO.style.transform=kay?`translateY(${kay}px)`:"";
+      const dar=ky&&o&&!o.hidden&&innerHeight-vv.height>80;
+      if(o){o.style.top=dar?kay+"px":"";o.style.bottom=dar?"auto":"";o.style.height=dar?vv.height+"px":""}
+      if(g)g.style.transform=dar&&kay?`translateY(${kay}px)`:""};
+    vv.addEventListener("resize",otur);vv.addEventListener("scroll",otur);
+    try{new MutationObserver(otur).observe($("#onb"),{attributes:true,attributeFilter:["hidden"]})}catch(e){}
+  }
 }catch(e){}}

@@ -9,7 +9,7 @@ def cek(ad):
 kalan = []; n = 0
 def pembe(im, y0, y1):
     w, h = im.size; c = im.crop((0, int(h*y0), w, int(h*y1))).resize((200, 200), Image.NEAREST)
-    return sum(1 for r, g, b in c.getdata() if r > g + 70 and b > g + 60 and r > 120)
+    return sum(1 for r, g, b in zip(*[iter(c.tobytes())]*3) if r > g + 70 and b > g + 60 and r > 120)
 def bak(ad, bolgeler, bekle_sizma=False, sure=1.2):
     global n; time.sleep(sure); im = cek(ad); s = {k: pembe(im, *v) for k, v in bolgeler.items()}; n += 1
     ok = (max(s.values()) > 200) if bekle_sizma else (max(s.values()) == 0)
@@ -26,7 +26,7 @@ print(js("return JSON.stringify({ios:IOS_UYG,sinif:document.documentElement.clas
 UST = {"saat": (0, .055)}
 cek("00-acilis")
 # pembe işaret: bütün akış kartları
-js("const s=document.createElement('style');s.id='isaret';s.textContent='#view{min-height:4000px;background:#FF00FF!important}';document.head.append(s);const c=document.querySelector('#ckb');if(c)c.remove();window.scrollTo(0,600)")
+js("const s=document.createElement('style');s.id='isaret';s.textContent='#view{min-height:4000px}#view,#view *{background:#FF00FF!important;color:#FF00FF!important}';document.head.append(s);const c=document.querySelector('#ckb');if(c)c.remove();window.scrollTo(0,600)")
 KAPAT = "const s=document.createElement('style');s.id='oncesi';s.textContent='#ustOrt,#altOrt{display:none!important}.shell,.nav{visibility:visible!important}';document.head.append(s)"
 AC = "document.querySelector('#oncesi').remove()"
 js(KAPAT); bak("01-oncesi-akis", UST, True); js(AC)
@@ -36,11 +36,22 @@ js("window.scrollTo(0,600);openSheet('<h2>Deneme</h2><p>Pencere</p><textarea id=
 bak("04-pencere", UST)
 js("document.querySelector('#dnm').focus()"); bak("05-pencere-klavye", UST, sure=2.5)
 js("document.activeElement.blur();closeSheet()"); time.sleep(1.5)
+# zorlama: kaydır, pencere aç/kapat, kayarken çek. Kapak bir kere bile kaybolmamalı
+for i in range(14):
+    y = [600, 40, 1700, 900, 2500, 300, 1200][i % 7]
+    if i % 3 == 0: js(f"window.scrollTo(0,{y});openSheet('<h2>Deneme</h2><p>Pencere</p>')"); bak(f"zor-{i:02}-pencere", UST, sure=.4 + (i % 4) * .4); js("closeSheet()"); time.sleep(.5)
+    elif i % 3 == 1: js(f"window.scrollTo({{top:{y},behavior:'smooth'}})"); bak(f"zor-{i:02}-kayarken", UST, sure=.05)
+    else: js(f"window.scrollTo(0,{y})"); bak(f"zor-{i:02}-kaydi", UST, sure=.2 + (i % 4) * .5)
 js("window.scrollTo(0,600);misafirKayit()"); bak("06-kayit", {**UST, "geri kalan": (.055, 1)}, sure=2)
 js("const k=document.querySelector('#kim');if(k)k.focus();return !!k"); bak("07-kayit-klavye", {**UST, "geri kalan": (.055, 1)}, sure=2.5)
 print("klavye:", js("return JSON.stringify({ih:innerHeight,vv:visualViewport.height,off:visualViewport.offsetTop,onb:document.querySelector('#onb').getBoundingClientRect().height,odak:document.activeElement.id})"))
+YER = """const v=visualViewport,ic=s=>{const e=document.querySelector(s);if(!e)return s+' yok';const r=e.getBoundingClientRect(),ust=v.offsetTop,alt=ust+v.height;return r.top>=ust-1&&r.bottom<=alt+1?true:s+' '+Math.round(r.top)+'-'+Math.round(r.bottom)+' / '+Math.round(ust)+'-'+Math.round(alt)};return ['#msfGeri','#obN','#%s'].map(ic)"""
+y = js(YER % "kim"); print("klavye açıkken kapat, Kod gönder, kutu ekranda:", y)
+if y != [True, True, True]: kalan.append("kayıtta klavye açıkken buton ekran dışı")
 js(KAPAT); bak("08-oncesi-kayit-klavye", UST, True); js(AC)
-js("document.activeElement.blur()"); time.sleep(1.5); bak("09-kayit-klavye-kapandi", {**UST, "geri kalan": (.055, 1)})
+js("document.activeElement.blur()"); time.sleep(1.5)
+if js("return document.querySelector('#onb').style.height") != "": kalan.append("klavye kapanınca kayıt ekranı küçük kaldı")
+bak("09-kayit-klavye-kapandi", {**UST, "geri kalan": (.055, 1)})
 js("const x=document.querySelector('#msfGeri');if(x)x.click();return !!x"); time.sleep(1.5)
 print("kapandı:", js("return document.querySelector('#onb').hidden+' akış görünür: '+getComputedStyle(document.querySelector('.shell')).visibility"))
 if js("return getComputedStyle(document.querySelector('.shell')).visibility") != "visible": kalan.append("kayıttan dönünce akış gizli kaldı")
@@ -53,5 +64,11 @@ js("document.activeElement.blur();document.querySelector('#chat').classList.remo
 js("document.documentElement.setAttribute('data-theme','light');window.scrollTo(0,900)"); bak("13-acik-tema", UST)
 js("document.querySelector('#isaret').remove();document.documentElement.removeAttribute('data-theme');window.scrollTo(0,350)"); time.sleep(1); cek("14-gercek-akis")
 js("misafirKayit()"); time.sleep(2); cek("15-gercek-kayit"); js("const k=document.querySelector('#kim');k&&k.focus()"); time.sleep(2.5); cek("16-gercek-kayit-klavye")
+js("document.activeElement.blur()"); time.sleep(1)
+# kod yazma adımı
+js("ob.kim='deneme@ornek.com';ob.step=0;document.querySelector('#kim').value='deneme@ornek.com';document.querySelector('#kim').dispatchEvent(new Event('input',{bubbles:true}));window.KDB=Object.assign(window.KDB||{},{kodGonder:async()=>({ref:'a'.repeat(40),hedef:'deneme@ornek.com',sure:600})});document.querySelector('#obN').click()"); time.sleep(3)
+js("const k=document.querySelector('#epIn');k&&k.focus()"); time.sleep(2.5); cek("17-kod-klavye")
+y = js(YER % "epIn"); print("kod adımı:", y)
+if y != [True, True, True]: kalan.append("kod adımında klavye açıkken buton ekran dışı")
 print("sayfa hataları:", js("return JSON.stringify(window.__hata.slice(0,8))"))
 print(f"{n-len(kalan)}/{n} geçti", "KALAN: " + ", ".join(kalan) if kalan else ""); sys.exit(1 if kalan else 0)

@@ -2,8 +2,9 @@
    Sadece html.ios-uyg (App Store uygulaması). #ustOrt ekranın en üstündeki saat/pil şeridini, #altOrt sayfanın altında kalan yeri
    (klavyenin arkası, ev çubuğu) kapatır. Renk, o an en üstte duran pencereyle aynı olur; yeni tam ekran pencere eklenince buraya da yazılmalı. */
 #ustOrt,#altOrt{position:fixed;left:0;right:0;z-index:2147483000;pointer-events:none;background:var(--murekkep)}
-#ustOrt{top:-140px;height:140px}
-#altOrt{top:100%;height:70vh;display:none}
+/* 1 piksel ekranın içinde dururlar: tamamen dışarıda olunca iPhone bazen hiç çizmiyor, akış yine sızıyordu (simülatörde yakalandı) */
+#ustOrt{top:-140px;height:141px;will-change:transform}
+#altOrt{top:calc(100% - 1px);height:70vh;display:none;will-change:transform}
 /* akış pencerenin arkasından görünmesin */
 html.ios-uyg.onb-acik .shell,html.ios-uyg.onb-acik .nav,html.ios-uyg.klavye-acik .shell,html.ios-uyg.klavye-acik .nav{visibility:hidden}
 body:has(#scrim.open) #altOrt,body:has(#chat.open) #altOrt,body:has(#onb:not([hidden])) #altOrt,body:has(#legal.open) #altOrt,body:has(#remLoad:not([hidden])) #altOrt,body:has(#adm.open) #altOrt{display:block}
