@@ -42,6 +42,9 @@ for i in range(14):
     if i % 3 == 0: js(f"window.scrollTo(0,{y});openSheet('<h2>Deneme</h2><p>Pencere</p>')"); bak(f"zor-{i:02}-pencere", UST, sure=.4 + (i % 4) * .4); js("closeSheet()"); time.sleep(.5)
     elif i % 3 == 1: js(f"window.scrollTo({{top:{y},behavior:'smooth'}})"); bak(f"zor-{i:02}-kayarken", UST, sure=.05)
     else: js(f"window.scrollTo(0,{y})"); bak(f"zor-{i:02}-kaydi", UST, sure=.2 + (i % 4) * .5)
+js("window.scrollTo(0,600);const d=document.querySelector('#msfDuvar');if(d)d.remove();showYenilikler(true)"); bak("neler-yeni", UST); js("ynkKapat('x')"); time.sleep(.6)
+for sec, ad in (("cf-scrim", "soru"), ("md-on", "foto"), ("hk-v", "hikaye")):
+    js(f"const d=document.createElement('div');d.className='{sec}';d.id='dnmKat';document.body.append(d)"); bak("kat-" + ad, UST, sure=.8); js("document.querySelector('#dnmKat').remove()")
 js("window.scrollTo(0,600);misafirKayit()"); bak("06-kayit", {**UST, "geri kalan": (.055, 1)}, sure=2)
 js("const k=document.querySelector('#kim');if(k)k.focus();return !!k"); bak("07-kayit-klavye", {**UST, "geri kalan": (.055, 1)}, sure=2.5)
 print("klavye:", js("return JSON.stringify({ih:innerHeight,vv:visualViewport.height,off:visualViewport.offsetTop,onb:document.querySelector('#onb').getBoundingClientRect().height,odak:document.activeElement.id})"))
@@ -76,7 +79,7 @@ for tel in ("dark", "light"):
     for tema in ("acik", "koyu", "sistem"):
         k = f"saat-telefon_{'koyu' if tel == 'dark' else 'acik'}-kulis_{tema}"
         js(f"setTheme('{tema}');window.scrollTo(0,900)"); saat(k + "-akis")
-        js("openSheet('<h2>Deneme</h2><p>Pencere</p>')"); saat(k + "-pencere"); js("closeSheet()"); time.sleep(.6)
+        js("window.openSheet('<h2>Deneme</h2><p>Pencere</p>')"); saat(k + "-pencere"); js("closeSheet()"); time.sleep(.6)
         js("misafirKayit()"); saat(k + "-kayit"); js("document.activeElement&&document.activeElement.blur();const x=document.querySelector('#msfGeri');if(x)x.click()"); time.sleep(1.2)
 subprocess.run(["xcrun", "simctl", "ui", U, "appearance", "dark"], check=True); js("setTheme('sistem')"); time.sleep(2)
 js("document.documentElement.removeAttribute('data-theme');window.scrollTo(0,350)"); time.sleep(1); cek("14-gercek-akis")
@@ -85,7 +88,7 @@ js("document.activeElement.blur()"); time.sleep(1)
 # kod yazma adımı
 js("ob.kim='deneme@ornek.com';ob.step=0;document.querySelector('#kim').value='deneme@ornek.com';document.querySelector('#kim').dispatchEvent(new Event('input',{bubbles:true}));window.KDB=Object.assign(window.KDB||{},{kodGonder:async()=>({ref:'a'.repeat(40),hedef:'deneme@ornek.com',sure:600})});document.querySelector('#obN').click()"); time.sleep(3)
 js("const k=document.querySelector('#epIn');k&&k.focus()"); time.sleep(2.5); cek("17-kod-klavye")
-y = js(YER % "epIn"); print("kod adımı:", y)
+y = js(YER % "epIn"); print("kod adımı:", y, js("const v=visualViewport,o=document.querySelector('#onb');return JSON.stringify({vv:v.height,off:v.offsetTop,ih:innerHeight,sy:scrollY,top:o.style.top,boy:o.style.height})")); cek("18-kod-klavye-olcum")
 if y != [True, True, True]: kalan.append("kod adımında klavye açıkken buton ekran dışı")
 print("sayfa hataları:", js("return JSON.stringify(window.__hata.slice(0,8))"))
 print(f"{n-len(kalan)}/{n} geçti", "KALAN: " + ", ".join(kalan) if kalan else ""); sys.exit(1 if kalan else 0)

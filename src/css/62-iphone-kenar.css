@@ -10,10 +10,11 @@ html.ios-uyg.onb-acik .shell,html.ios-uyg.onb-acik .nav,html.ios-uyg.klavye-acik
 body:has(#scrim.open) #altOrt,body:has(#chat.open) #altOrt,body:has(#onb:not([hidden])) #altOrt,body:has(#legal.open) #altOrt,body:has(#remLoad:not([hidden])) #altOrt,body:has(#adm.open) #altOrt{display:block}
 /* yılbaşında kayıt ekranının kadife saçağı saate kadar uzasın (açık temada saat siyah yazılır, orada düz renk kalır) */
 :root:not([data-theme="light"]).yilbasi body:has(#onb:not([hidden])) #ustOrt{background:#5A1D2B}
-/* arkası karartan pencereler: şerit de aynı kararsın */
-body:has(#scrim.open) #ustOrt,body:has(.cf-scrim) #ustOrt{background:linear-gradient(rgba(var(--zemin-rgb),.7),rgba(var(--zemin-rgb),.7)),var(--murekkep)}
-:root[data-theme="light"] body:has(#scrim.open) #ustOrt{background:linear-gradient(rgba(15,31,27,.35),rgba(15,31,27,.35)),var(--murekkep)}
-body:has(.ynk) #ustOrt{background:linear-gradient(rgba(6,4,12,.62),rgba(6,4,12,.62)),var(--murekkep)}
+/* arkası karartan pencereler: şerit de aynı kararsın. SADECE DÜZ RENK: iPhone ekran dışındaki parçada geçişli rengi ya da resmi çizmiyor,
+   kapak kayboluyor (simülatörde yakalandı). Renkler, karartmanın sayfa rengi üstündeki sonucu; koyu temada pencere karartması zaten aynı renk */
+:root[data-theme="light"] body:has(#scrim.open) #ustOrt{background:#A2ABA9}
+body:has(.ynk) #ustOrt{background:#080914}
+:root[data-theme="light"] body:has(.ynk) #ustOrt{background:#5F6065}
 /* kendi rengi olan tam ekranlar */
 body:has(#oyEkran.acik) #ustOrt{background:#2B1B7A}
 body:has(#oyEkran.acik) #altOrt{display:block;background:#120C35}

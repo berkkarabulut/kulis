@@ -19,6 +19,8 @@ if(IOS_UYG){try{
       if(o){o.style.top=dar?kay+"px":"";o.style.bottom=dar?"auto":"";o.style.height=dar?vv.height+"px":""}
       if(g)g.style.transform=dar&&kay?`translateY(${kay}px)`:""};
     vv.addEventListener("resize",otur);vv.addEventListener("scroll",otur);
+    // iPhone klavye otururken alanı bazen haber vermeden kaydırıyor: kutuya girince birkaç kez daha bakılır
+    addEventListener("focusin",()=>[150,400,800,1400].forEach(ms=>setTimeout(otur,ms)));addEventListener("focusout",()=>[150,500].forEach(ms=>setTimeout(otur,ms)));
     try{new MutationObserver(otur).observe($("#onb"),{attributes:true,attributeFilter:["hidden"]})}catch(e){}
   }
 }catch(e){}}
