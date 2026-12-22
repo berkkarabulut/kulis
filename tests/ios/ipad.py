@@ -26,27 +26,36 @@ def klavye(U, harici):
     subprocess.run(["killall", "cfprefsd"], capture_output=True)
     subprocess.run(["open", "-a", "Simulator", "--args", "-CurrentDeviceUDID", U]); time.sleep(12)
 def ac(U, app, bid):
-    sim("terminate", U, bid); sim("uninstall", U, bid); sim("install", U, app); r = sim("launch", U, bid); print("açılış:", (r.stdout + r.stderr).strip()[-200:], flush=True)
+    for b in (Y, E): sim("terminate", U, b); sim("uninstall", U, b)
+    sim("install", U, app); r = sim("launch", U, bid); print("açılış:", (r.stdout + r.stderr).strip()[-200:], flush=True)
     hazir = "return typeof misafirKayit==='function'&&typeof state!=='undefined'&&document.readyState==='complete'"
     for _ in range(60):
         if js(hazir) is True: break
         time.sleep(2)
     else: cek(U, "acilmadi"); kontrol("sayfa açıldı", False); return False
-    js("localStorage.setItem('kulis_remote','0');setTimeout(()=>location.reload(),50)"); time.sleep(6)
+    js("localStorage.setItem('kulis_remote','0');localStorage.setItem('kulis_yenilik_gordu','2026-12-13');setTimeout(()=>location.reload(),50)"); time.sleep(6)
     for _ in range(40):
         if js(hazir) is True: break
         time.sleep(1.5)
     time.sleep(2)
     js("""document.querySelectorAll('#ckb').forEach(e=>e.remove());state.me={n:'testci',c:COLORS[1],s:signOf(5,12),g:'Erkek',age:'25-34',bio:'',b:{d:12,m:5,y:1996},ad:'Test',soyad:'Kişi',email:'t@ornek.com',provider:'email'};save();$('#onb').hidden=true;render();seedDemo();render()"""); time.sleep(1.5)
     print(js("return JSON.stringify({ua:navigator.userAgent.slice(-60),en:innerWidth,boy:innerHeight,sinif:document.documentElement.className})"), flush=True); return True
-OLC = """const v=visualViewport,b=document.querySelector('.composer .box').getBoundingClientRect();return JSON.stringify({odak:document.activeElement.id,ih:innerHeight,vv:Math.round(v.height),off:Math.round(v.offsetTop),kutuUst:Math.round(b.top),kutuAlt:Math.round(b.bottom),cubuk:document.documentElement.classList.contains('cubuk-ustte')})"""
+OLC = """const v=visualViewport,b=document.querySelector('.composer .box').getBoundingClientRect();return JSON.stringify({odak:document.activeElement.id,ih:innerHeight,ekran:(innerWidth>innerHeight&&screen.height>screen.width?screen.width:screen.height),vv:Math.round(v.height),off:Math.round(v.offsetTop),kutuUst:Math.round(b.top),kutuAlt:Math.round(b.bottom),cubuk:document.documentElement.classList.contains('cubuk-ustte')})"""
 def sohbet(U, ad, harici):
     js("state.tab='mesajlar';render();openChat(0)"); time.sleep(1.5); cek(U, ad + "-sohbet")
     js("document.querySelector('#mIn').focus()"); time.sleep(3)
+    for _ in range(3):  # klavye beklenen halde değilse Simulator menüsünden değiştir (Connect Hardware Keyboard, cmd+shift+K)
+        ekranda = js("const a=window.__tam=(innerWidth>820&&innerWidth>innerHeight*1.2?Math.min(screen.width,screen.height):Math.max(screen.width,screen.height));return visualViewport.height<a*.82")
+        if ekranda is not harici: break
+        r = subprocess.run(["osascript", "-e", 'tell application "Simulator" to activate', "-e", "delay 1", "-e", 'tell application "System Events" to keystroke "k" using {command down, shift down}'], capture_output=True, text=True); print("  klavye değiştirildi", r.stderr.strip()[-160:], flush=True)
+        time.sleep(3); js("document.querySelector('#mIn').blur()"); time.sleep(1); js("document.querySelector('#mIn').focus()"); time.sleep(3)
     js("document.querySelector('#mIn').value='';document.execCommand('insertText',false,'ne yazdigim gorunuyor')"); time.sleep(1.5)
-    o = json.loads(js(OLC)); cek(U, ad + "-yazarken"); print("  ölçüm:", o, flush=True)
+    ham = js(OLC); cek(U, ad + "-yazarken")
+    try: o = json.loads(ham)
+    except Exception: kontrol(ad + ": ölçüm", False, str(ham)[:200]); return {"vv": 0, "ih": 0, "kutuAlt": 0, "cubuk": False}
+    print("  ölçüm:", o, flush=True)
     kontrol(ad + ": yazı kutusu odakta", o["odak"] == "mIn"); kontrol(ad + ": kutu görünen alanda", o["kutuAlt"] <= o["vv"] + o["off"] + 1, f"{o['kutuAlt']} / {o['vv'] + o['off']}")
-    kontrol(ad + (": ekran klavyesi yok (harici)" if harici else ": ekran klavyesi açık"), (o["vv"] > o["ih"] * .85) == harici, f"{o['vv']}/{o['ih']}")
+    kontrol(ad + (": ekran klavyesi yok (harici)" if harici else ": ekran klavyesi açık"), (o["vv"] > o["ekran"] * .82) == harici, f"{o['vv']}/{o['ekran']}")
     js("document.activeElement.blur();document.querySelector('#mIn').value='';closeChat()"); time.sleep(1.2); return o
 def serit(U, ad):
     js("state.tab='akis';render();const s=document.createElement('style');s.id='isaret';s.textContent='#view{min-height:4000px}#view,#view *{background:#FF00FF!important;color:#FF00FF!important}';document.head.append(s);window.scrollTo(0,700)"); time.sleep(1.5)
@@ -54,6 +63,13 @@ def serit(U, ad):
     c = im.crop((0, 0, w, max(20, int(ust * .8) if ust > 10 else int(h * .015)))).resize((200, 60), Image.NEAREST)
     p = sum(1 for r, g, b in zip(*[iter(c.tobytes())] * 3) if r > g + 70 and b > g + 60 and r > 120)
     kontrol(ad + ": saat şeridi temiz", p == 0, str(p)); js("document.querySelector('#isaret').remove();window.scrollTo(0,0)")
+def ust_renk(U, ad):
+    # sayfa en üstteyken saatin arkası sayfanın rengiyle aynı mı
+    for tema in ("acik", "koyu"):
+        js(f"setTheme('{tema}');state.tab='mesajlar';render();window.scrollTo(0,0)"); time.sleep(1.6); im = cek(U, f"{ad}-ust-{tema}"); w, h = im.size
+        a = im.getpixel((int(w * .42) if ad.startswith("ipad") else 30, int(h * .008))); beklenen = (241, 247, 245) if tema == "acik" else (11, 18, 32)
+        kontrol(f"{ad}: üst bant {tema} temada sayfa renginde", all(abs(x - y) < 14 for x, y in zip(a, beklenen)), str(a))
+    js("setTheme('sistem')"); time.sleep(.8)
 def gez(U, ad):
     for t in ("akis", "kesfet", "mesajlar", "ben"): js(f"state.tab='{t}';render();window.scrollTo(0,0)"); time.sleep(1.2); cek(U, f"{ad}-{t}")
     kontrol(ad + ": yana kayma yok", js("return document.documentElement.scrollWidth<=innerWidth") is True)
@@ -62,7 +78,7 @@ Y, E = "com.kulistr.kenartest", "com.kulistr.kenartest.eski"
 sim("boot", PAD); klavye(PAD, True); sim("bootstatus", PAD, "-b"); sim("ui", PAD, "appearance", "light")
 if ac(PAD, YENI, Y):
     en = js("return innerWidth"); kontrol("iPad: tam ekran (telefon kutusu değil)", isinstance(en, (int, float)) and en > 900, str(en))
-    gez(PAD, "ipad-dik"); serit(PAD, "ipad-dik"); sohbet(PAD, "ipad-harici", True)
+    gez(PAD, "ipad-dik"); ust_renk(PAD, "ipad-dik"); serit(PAD, "ipad-dik"); sohbet(PAD, "ipad-harici", True)
 # 2) iPad: şu anki sürüm 1.0, harici klavye: kutu çubuğun üstünde mi (geçici çözüm)
 if ac(PAD, ESKI, E):
     o = sohbet(PAD, "ipad-eski-harici", True); kontrol("eski sürüm: kutu çubuğun üstüne kalktı", o["cubuk"] and o["ih"] - o["kutuAlt"] >= 60, str(o["ih"] - o["kutuAlt"]))
@@ -80,6 +96,6 @@ subprocess.run(["osascript", "-e", 'quit app "Simulator"'], capture_output=True)
 sim("boot", TEL); klavye(TEL, False); sim("bootstatus", TEL, "-b"); sim("ui", TEL, "appearance", "dark")
 if ac(TEL, ESKI, E): eski = sohbet(TEL, "iphone-eski", False)
 if ac(TEL, YENI, Y):
-    yeni = sohbet(TEL, "iphone-yeni", False); kontrol("iPhone: çubuk kalktı, yer kazanıldı", yeni["vv"] - eski["vv"] >= 30, f"{eski['vv']} -> {yeni['vv']}")
-    serit(TEL, "iphone"); js("state.me=null;$('#onb').hidden=false;startOnb()"); time.sleep(1.5); cek(TEL, "iphone-kayit")
+    yeni = sohbet(TEL, "iphone-yeni", False); kontrol("iPhone: çubuk kalktı, yer kazanıldı", yeni["vv"] - eski["vv"] >= 30 and eski["vv"] > 0, f"{eski['vv']} -> {yeni['vv']}")
+    ust_renk(TEL, "iphone"); serit(TEL, "iphone"); js("state.me=null;$('#onb').hidden=false;startOnb()"); time.sleep(1.5); cek(TEL, "iphone-kayit")
 print(f"{n - len(kalan)}/{n} geçti", "KALAN: " + ", ".join(kalan) if kalan else ""); sys.exit(1 if kalan else 0)

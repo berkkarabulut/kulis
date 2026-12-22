@@ -20,6 +20,26 @@ if "klavyeCubugunuKaldir" not in s:
     bas = "didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {\n"
     assert bas in s and "import WebKit" in s, "AppDelegate şablonu değişmiş"
     s = s.replace(bas, bas + "        klavyeCubugunuKaldir()\n", 1)
+    # Sayfa en üstteyken saat şeridinin arkasında uygulamanın kendi rengi görünüyor: sitenin theme-color rengine uysun (açık temada lacivert kalıyordu)
+    akt = "func applicationDidBecomeActive(_ application: UIApplication) {\n"
+    assert akt in s and "var window: UIWindow?" in s, "AppDelegate şablonu değişmiş"
+    s = s.replace(akt, akt + "        ustRengiBagla()\n", 1)
+    s = s.replace("var window: UIWindow?\n", "var window: UIWindow?\n    private var temaGozcu: NSKeyValueObservation?\n", 1)
+    i = s.rstrip().rfind("}")
+    s = s[:i] + '''
+    private func ustRengiBagla() {
+        guard #available(iOS 15.0, *), temaGozcu == nil,
+              let ekran = window?.rootViewController as? CAPBridgeViewController, let web = ekran.webView else { return }
+        temaGozcu = web.observe(\\.themeColor, options: [.initial, .new]) { [weak ekran] gorunum, _ in
+            guard let renk = gorunum.themeColor else { return }
+            DispatchQueue.main.async {
+                gorunum.backgroundColor = renk
+                gorunum.scrollView.backgroundColor = renk
+                ekran?.view.backgroundColor = renk
+            }
+        }
+    }
+''' + s[i:]
     s = s.rstrip() + '''
 
 private func klavyeCubugunuKaldir() {

@@ -33,7 +33,7 @@ jobs:
             if [ "$1" = yeni ]; then UA='"appendUserAgent":"KulisIOS/11",'; ID=com.kulistr.kenartest; AILE="1,2"; else UA=""; ID=com.kulistr.kenartest.eski; AILE="1"; fi
             echo '{"appId":"'$ID'","appName":"KulisTest","webDir":"www","server":{"url":"http://localhost:8765/?src=cap"},"ios":{'$UA'"backgroundColor":"#0B1220","contentInset":"always","scrollEnabled":true,"limitsNavigationsToAppBoundDomains":false}}' > capacitor.config.json
             npx cap add ios
-            if [ "$1" = yeni ]; then python3 $K/info-plist.py ios/App/App/Info.plist; python3 $K/appdelegate.py ios/App/App/AppDelegate.swift; tail -45 ios/App/App/AppDelegate.swift; fi
+            if [ "$1" = yeni ]; then python3 $K/info-plist.py ios/App/App/Info.plist; python3 $K/appdelegate.py ios/App/App/AppDelegate.swift; cat ios/App/App/AppDelegate.swift; fi
             /usr/libexec/PlistBuddy -c "Add :NSAppTransportSecurity dict" -c "Add :NSAppTransportSecurity:NSAllowsArbitraryLoads bool true" ios/App/App/Info.plist
             (cd ios/App && set -o pipefail && xcodebuild -workspace App.xcworkspace -scheme App -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' ONLY_ACTIVE_ARCH=NO ARCHS=$(uname -m) -derivedDataPath /tmp/dd CODE_SIGNING_ALLOWED=NO TARGETED_DEVICE_FAMILY="$AILE" build | grep -E "error:|warning: .*klavye|BUILD" ) || exit 1
             rm -rf /tmp/$1.app; cp -R /tmp/dd/Build/Products/Debug-iphonesimulator/App.app /tmp/$1.app; }
