@@ -1,0 +1,26 @@
+<!DOCTYPE html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=390,initial-scale=1"><style>
+@font-face{font-family:"DS";src:url("file:///usr/share/fonts/truetype/google-fonts/ofl/dmsans/DMSans[opsz,wght].ttf");font-weight:100 900}
+*{box-sizing:border-box}body{margin:0;width:390px;height:844px;background:#101318;color:#E9ECF2;font-family:DS;overflow:hidden;position:relative}
+.sb{display:flex;justify-content:space-between;padding:14px 26px 0;font-weight:600;font-size:15px}
+.hd{display:flex;align-items:center;gap:12px;padding:18px 18px 14px;border-bottom:1px solid #22272F}
+.av{width:42px;height:42px;border-radius:50%;background:linear-gradient(150deg,#4B5568,#2C333F);display:flex;align-items:center;justify-content:center;font-weight:600;font-size:18px}
+.hd b{font-size:18px;display:block}.hd small{color:#8A93A3;font-size:13px}
+.ms{position:absolute;left:0;right:0;bottom:350px;padding:0 16px;display:flex;flex-direction:column;gap:8px}
+.d{align-self:center;color:#7D8696;font-size:12.5px;margin:10px 0}
+.m{max-width:76%;padding:10px 14px;border-radius:18px;font-size:16.5px;line-height:1.35}
+.o{background:#222831;align-self:flex-start;border-bottom-left-radius:5px}.b{background:#3B4A63;align-self:flex-end;border-bottom-right-radius:5px}
+.in{position:absolute;left:12px;right:12px;bottom:286px;height:48px;border-radius:24px;background:#1B2028;border:1px solid #2B323D;padding:0 18px;display:flex;align-items:center;font-size:17px}
+.in span.p{color:#6F7888}.im{display:inline-block;width:2px;height:22px;background:#8FB1FF;margin-left:1px}
+.kb{position:absolute;left:0;right:0;bottom:0;height:274px;background:#1A1E25;padding:10px 4px}
+.r{display:flex;justify-content:center;gap:4.5px;margin-bottom:11px}.k{height:43px;min-width:0;flex:0 1 27px;border-radius:6px;background:#343B47;display:flex;align-items:center;justify-content:center;font-size:18px}
+.k.g{flex:0 0 40px;background:#252A33;font-size:15px}.k.s{flex:0 0 190px;font-size:14px;color:#AEB6C4}.k.on{background:#6B7690}
+</style></head><body><div class="sb"><span id="sa">02:13</span><span style="font-size:12px;opacity:.8">%31</span></div>
+<div class="hd"><div class="av">O</div><div><b>O</b><small>son görülme dün 23:58</small></div></div>
+<div class="ms"><div class="d">3 hafta önce</div><div class="m b">tamam o zaman</div><div class="m o">kendine iyi bak</div></div>
+<div class="in" id="in"></div>
+<div class="kb"><div class="r">QWERTYUIOPĞÜ</div><div class="r">ASDFGHJKLŞİ</div><div class="r">↑ZXCVBNMÖÇ⌫</div><div class="r">_</div></div>
+<script>
+document.querySelectorAll('.r').forEach(r=>{const s=[...r.textContent];r.innerHTML=s[0]=='_'?'<div class="k g">123</div><div class="k s">boşluk</div><div class="k g" style="flex-basis:86px">gönder</div>':s.map(c=>`<div class="k ${'↑⌫'.includes(c)?'g':''}" data-k="${c}">${c}</div>`).join('')});
+window.yaz=(t,sil)=>{document.getElementById('in').innerHTML=(t?`<span>${t.replace(/ /g,'&nbsp;')}</span><i class="im"></i>`:'<i class="im"></i><span class="p">&nbsp;Mesaj</span>');
+ document.querySelectorAll('.k').forEach(k=>k.classList.remove('on'));const c=sil?'⌫':t.slice(-1).toLocaleUpperCase('tr');const k=document.querySelector(`[data-k="${c}"]`);if(k&&(t||sil))k.classList.add('on')};yaz('');
+</script></body></html>

@@ -1,0 +1,28 @@
+<!DOCTYPE html><html lang="tr"><head><meta charset="utf-8"><link rel="stylesheet" href="stil.css"><style>
+html,body{width:1080px;height:1350px}canvas{position:absolute;inset:0}
+.h{position:absolute;left:70px;top:118px;width:940px;text-align:center;font-family:CT;font-style:italic;font-weight:600;font-size:112px;line-height:1.02;background:linear-gradient(180deg,#FFF6EC 0%,#FFD2B8 55%,#FF9E7E 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 4px 22px rgba(20,0,6,.9)) drop-shadow(0 0 40px rgba(255,138,101,.3));padding-bottom:20px}
+.s{position:absolute;left:0;width:1080px;top:262px;text-align:center;font-family:DS;font-weight:500;font-size:36px;color:#FBEDE4;text-shadow:0 2px 14px rgba(20,0,6,.95)}
+.tel{position:absolute;left:50%;top:356px;width:520px;height:1125px;margin-left:-260px;border-radius:62px;overflow:hidden;box-shadow:0 0 0 11px #141826,0 0 0 13px #4A4458,0 30px 110px rgba(0,0,0,.8),0 0 150px rgba(255,170,120,.35)}
+.tel img{width:520px;display:block}
+.b{position:absolute;left:0;bottom:0;width:1080px;height:360px;background:linear-gradient(180deg,rgba(12,3,8,0),rgba(12,3,8,.985) 50%)}
+.p{position:absolute;left:50%;transform:translateX(-50%);bottom:112px;padding:20px 42px;border-radius:999px;font-family:DS;font-weight:700;font-size:42px;color:#2A0E08;background:linear-gradient(180deg,#FFB59A,#FF8A65);white-space:nowrap;box-shadow:0 10px 50px rgba(255,138,101,.4)}
+.u{position:absolute;left:0;width:1080px;bottom:52px;text-align:center;font-family:DS;font-weight:500;font-size:31px;color:#F3E2DA;letter-spacing:.6px}
+</style></head><body><canvas id="c" width="1080" height="1350"></canvas>
+<div class="tel"><img src="akis.jpg"></div><canvas id="o" width="1080" height="1350"></canvas>
+<div class="h">App Store’dayız.</div><div class="s">Kulis artık iPhone’unda da var.</div>
+<div class="b"></div><div class="p">Ücretsiz indir: “Kulis İtiraf” diye ara</div><div class="u">Android için Google Play’de · kulistr.com</div>
+<script>
+function rnd(i){const x=Math.sin(i*127.1+311.7)*43758.5453;return x-Math.floor(x)}
+const c=document.getElementById('c').getContext('2d'),o=document.getElementById('o').getContext('2d');
+let g=c.createLinearGradient(0,0,0,1350);g.addColorStop(0,'#1A0A18');g.addColorStop(1,'#0B1020');c.fillStyle=g;c.fillRect(0,0,1080,1350);
+g=c.createRadialGradient(540,760,40,540,760,760);g.addColorStop(0,'rgba(255,206,160,.62)');g.addColorStop(.4,'rgba(255,150,110,.24)');g.addColorStop(1,'rgba(255,138,101,0)');c.fillStyle=g;c.fillRect(0,0,1080,1350);
+c.fillStyle='rgba(255,226,190,.10)';c.beginPath();c.moveTo(430,0);c.lineTo(650,0);c.lineTo(960,1350);c.lineTo(120,1350);c.fill();
+for(let i=0;i<70;i++){c.fillStyle=`rgba(255,226,200,${.08+.3*rnd(i)})`;c.beginPath();c.arc(240+rnd(i+3)*600,200+rnd(i+7)*1000,1+rnd(i+2)*2.6,0,7);c.fill()}
+// iki yana çekilmiş kadife perde
+[-1,1].forEach(d=>{const F=8,top=0,bot=1350,w=y=>{const s=y/bot;return 330-130*Math.sin(Math.PI*Math.min(1,s*1.25))*(s<.8?1:1-(s-.8)*2)+18*Math.sin(s*5)};
+ for(let f=F-1;f>=0;f--){const a=f/F,b=(f+1)/F,px=(u,y)=>d<0?u*w(y):1080-u*w(y);o.beginPath();for(let y=top;y<=bot;y+=18)o.lineTo(px(a,y),y);for(let y=bot;y>=top;y-=18)o.lineTo(px(b,y),y);o.closePath();
+  const q=o.createLinearGradient(px(a,400),0,px(b,400),0);q.addColorStop(0,'#3A0A14');q.addColorStop(.42,'#8E1E2C');q.addColorStop(.6,'#B83242');q.addColorStop(1,'#3A0A14');o.fillStyle=q;o.fill()}});
+// üst saçak
+g=o.createLinearGradient(0,0,0,100);g.addColorStop(0,'#2A0610');g.addColorStop(1,'#8A1C2A');o.fillStyle=g;o.beginPath();o.moveTo(0,0);o.lineTo(1080,0);o.lineTo(1080,56);for(let i=11;i>=0;i--)o.quadraticCurveTo(i*90+45,112,i*90,56);o.closePath();o.fill();o.fillStyle='rgba(255,200,120,.75)';o.fillRect(0,48,1080,4);
+g=o.createLinearGradient(0,60,0,350);g.addColorStop(0,'rgba(20,3,10,.62)');g.addColorStop(.75,'rgba(20,3,10,.42)');g.addColorStop(1,'rgba(20,3,10,0)');o.fillStyle=g;o.fillRect(0,60,1080,290);
+</script></body></html>
