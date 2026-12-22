@@ -36,6 +36,7 @@ for (const b of [A, B, C]) {
 }
 
 for (let i = 0; i < 30; i++) await yaz("posts/skp" + String(i).padStart(2, "0"), { uid: i % 2 ? B.uid : C.uid, t: `test itirafı ${i} burada yazıyor`, cat: "ask", r: { bende: 2, saril: 1, yok: 0 }, cm: 0, ts: once(i * 7 + 1), a: { n: i % 2 ? B.n : C.n, c: "#7CC4FF", s: "koc", g: "Erkek", age: "25-29" } });
+await yaz("posts/skben", { uid: A.uid, t: "kendi itirafım, itiraf kapısı açık olsun", cat: "ask", r: { bende: 0, saril: 0, yok: 0 }, cm: 0, ts: once(3000) });
 await yaz("posts/skp03/comments/y1", { uid: B.uid, t: "ilk yorum burada", ts: once(5), a: { n: B.n, c: "#7CC4FF", s: "koc", g: "Erkek", age: "25-29" } });
 await yaz(`posts/skp05/alkis/${A.uid}`, { n: 2, ts: simdi() }); await yaz("posts/skp05", { uid: B.uid, t: "test itirafı 5 alkışlı", cat: "ask", r: { bende: 0, saril: 0, yok: 0 }, cm: 0, al: 2, ts: once(36) });
 await yaz("chats/" + CID, { members: [A.uid, B.uid].sort(), reqBy: A.uid, status: "open", match: false, from: null, last: "selam", lastBy: B.uid, lastAt: once(1), n: 1 });

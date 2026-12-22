@@ -51,6 +51,22 @@ function akYama(){
 {const vMs=vMesajlar;vMesajlar=function(){
   const geri=scrollY>150&&$("#view .row[data-cid]")?ekranCapa("#view .row[data-cid]",e=>e.dataset.cid):null;
   const r=vMs.apply(this,arguments);if(geri)geri();return r}}
+// Keşfet: bir üye çevrimiçi olunca ya da bir itiraf beğenilince kartlar baştan kuruluyordu, tam o an kaydırılan kart elden kaçıyordu.
+// Kartlar değişmediyse dokunulmaz; kişi kartı tutuyorsa çizim parmağını çekene kadar bekler.
+const KES={im:"",t:0};
+function kesImza(){
+  if(sw.mode==="uyum")return "uyum|"+Object.keys(U).filter(k=>genderOk(k)&&yasOk(k)&&!askidaMi({uid:k})).map(k=>k+U[k].n+U[k].s+(U[k].bio||"")+(U[k].av||"")).join("|");
+  const p=swipePool(),b=[...LIKED_ME].filter(k=>!sw.matched.has(k));if(!p.length)return "";/* boş deste (hazırlanıyor, bitti) hep yeniden çizilir */return ["kart",swTarget(),...p.slice(0,2).map(c=>c.id+c.t+(U[c.u]?U[c.u].n:"")),b.join(),state.premium,sw.used>=FREE_SWIPES,state.myPosts.length?1:0].join("|")}
+const kesTutuyor=()=>!!document.querySelector("#view #deck .swc.drag")||!!sw.busy;
+function kesBekle(){clearTimeout(KES.t);KES.t=setTimeout(()=>{if(state.tab!=="kesfet")return;if(kesTutuyor())kesBekle();else vKesfet()},350)}
+{const vk=vKesfet;vKesfet=function(){
+  if(REMOTE&&state.me&&$("#view #ksBody")&&$("#ksBody").children.length){if(kesTutuyor()){kesBekle();return}
+    let im="";try{im=kesImza()}catch(e){}if(im&&im===KES.im)return;
+    if(sw.mode==="uyum"&&scrollY>150&&KES.im.startsWith("uyum")){const geri=ekranCapa("#ksBody .row[data-prof]",e=>e.dataset.prof),r=vk.apply(this,arguments);geri();return r}}
+  return vk.apply(this,arguments)}}
+{const ve=vEsles;vEsles=function(){if(document.querySelector("#view #deck .swc.drag")){kesBekle();return}
+  const r=ve.apply(this,arguments);try{if(REMOTE&&state.me)KES.im=kesImza()}catch(e){}return r}}
+{const vu=vUyumlu;vUyumlu=function(){const r=vu.apply(this,arguments);try{if(REMOTE&&state.me)KES.im=kesImza()}catch(e){}return r}}
 // mesaj/bildirim geldi: akıştaysa sadece sayılar
 function hafifCiz(){AKC.hafif=true;try{render()}finally{AKC.hafif=false}}
 

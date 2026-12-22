@@ -21,7 +21,7 @@ async function ac(cihaz) {
     const bos = () => { const s = Promise.resolve(null), f = () => {}; f.then = s.then.bind(s); f.catch = s.catch.bind(s); f.finally = s.finally.bind(s); return f };
     const bekle = t => new Promise(r => setTimeout(r, t));
     const g = { uid: "u_ben", owners: [], isTest: true, pushSupported: async () => false, isAdmin: async () => false, isMod: async () => false,
-      userPub: async u => S.uye.find(x => x.id === u) || null, getSettings: async () => ({}), kaydirdiklarim: async () => new Set(), anonTanidik: async () => new Set(), getReal: async () => ({}), seriOku: async () => null,
+      userPub: async u => S.uye.find(x => x.id === u) || null, getSettings: async () => ({}), kaydirdiklarim: async () => new Set(), anonTanidik: async () => new Set(), getReal: async () => ({}), seriOku: async () => null, eslesYas: async (u, p) => ({ u: Object.fromEntries(u.map(x => [x, true])), p: Object.fromEntries(p.map(x => [x, true])) }),
       benimTepkim: async id => { S.cagri.push("benimTepkim:" + id); await bekle(S.gecikme); if (S.hata.oku > 0) { S.hata.oku--; throw Object.assign(new Error("offline"), { code: "unavailable" }) } return S.tepki[id] || null },
       react: async (id, yeni, eski) => { S.cagri.push(`react:${id}:${eski || "-"}>${yeni || "-"}`); await bekle(S.gecikme); if (S.hata.yaz > 0) { S.hata.yaz--; throw Object.assign(new Error("x"), { code: "unavailable" }) }
         if ((S.tepki[id] || null) !== (eski || null)) throw Object.assign(new Error("kural"), { code: "permission-denied" });
@@ -32,6 +32,7 @@ async function ac(cihaz) {
     const D = 6e4, t = Date.now();
     S.uye = Array.from({ length: 200 }, (_, i) => ({ id: "u" + i, n: "uye" + i, c: "#7CC4FF", s: ["koc", "boga", "ikizler", "yengec"][i % 4], g: i % 2 ? "Kadın" : "Erkek", age: "25-29", bio: "merhaba " + i, createdAt: t - i * 1e7, lastSeen: t - i * D }));
     S.itiraf = Array.from({ length: 150 }, (_, i) => ({ id: "p" + String(i).padStart(3, "0"), uid: "u" + (i * 2 + 1) % 200, t: `itiraf ${i} ` + "bugün içimde tuttuğum bir şeyi buraya bırakmak istedim ".repeat(1 + i % 4), cat: ["ask", "aile", "is", "okul"][i % 4], r: { bende: i % 7, saril: i % 5, yok: i % 3 }, cm: i % 6, ts: t - (i + 1) * 40 * D, a: null }));
+    S.itiraf.push({ id: "benim1", uid: "u_ben", t: "kendi itirafım, uzun zaman önce yazmıştım", cat: "ask", r: { bende: 1, saril: 0, yok: 0 }, cm: 0, ts: t - 9e8, a: null });
     S.bildirim = Array.from({ length: 60 }, (_, i) => ({ id: "n" + i, type: ["cm", "react", "match"][i % 3], from: "u" + i, text: "itirafına yorum yaptı " + i, go: { post: "p000" }, ts: t - i * 9 * D, read: i > 4 }));
     S.sohbet = Array.from({ length: 40 }, (_, i) => ({ id: "c" + i, members: ["u_ben", "u" + (i * 2 + 1)], reqBy: "u_ben", status: "open", last: "son mesaj " + i, lastBy: i % 2 ? "u_ben" : "u" + (i * 2 + 1), lastAt: t - i * 30 * D, n: 5, seen: {}, ty: {} }));
     S.yorum = Array.from({ length: 40 }, (_, i) => ({ id: "y" + i, uid: "u" + i, t: `yorum ${i} ` + "buna çok katılıyorum gerçekten ".repeat(1 + i % 3), ts: t - (50 - i) * D, up: i % 4, down: 0 }));
@@ -94,6 +95,13 @@ for (const [cad, cihaz] of CIHAZLAR) {
     r = await p.evaluate(async () => { state.tab = "ben"; render(); await uyu(1700); scrollTo(0, 500); await uyu(200); const y = scrollY, h = document.documentElement.scrollHeight; yay("listenNotifs"); yay("listenChats"); await uyu(1800); return { y, y2: scrollY, h, h2: document.documentElement.scrollHeight } });
     kaydet(on + "Profil: canlı veri gelince sayfa zıplamıyor", Math.abs(r.y - r.y2) <= 2 && Math.abs(r.h - r.h2) <= 4, JSON.stringify(r));
   });
+  await adim("kesfet", async () => {
+    r = await p.evaluate(async () => { closeSheet(); state.tab = "kesfet"; sw.mode = "eslesme"; render(); await uyu(1400); const top = () => document.querySelector("#swTop"), e = top(); if (!e) return { yok: 1 }; const o = {}, b = e.getBoundingClientRect(), ol = (ad, x) => e.dispatchEvent(new PointerEvent(ad, { bubbles: true, pointerId: 1, clientX: x, clientY: b.top + 60, isPrimary: true })); e.setPointerCapture = () => {};
+      ol("pointerdown", b.left + 100); ol("pointermove", b.left + 160); const d1 = e.style.transform; yay("listenUsers"); S.itiraf[80].r = { ...S.itiraf[80].r, bende: 9 }; yay("listenPosts"); yay("listenLikesToMe"); await uyu(200); o.tutarken = top() === e && e.style.transform === d1; ol("pointermove", b.left + 100); ol("pointerup", b.left + 100); await uyu(500); o.sonra = top() === e;
+      yay("listenUsers"); yay("listenPosts"); await uyu(300); o.dururken = top() === e; const id = swipePool()[0].id; document.querySelector("#swNo").click(); await olana(() => swipePool()[0].id !== id && top() && top() !== e, 3000); o.gecti = top() !== e && top().textContent.includes(swipePool()[0].t.slice(0, 20));
+      document.querySelector('[data-ks="uyum"]').click(); await uyu(300); o.uyum = document.querySelectorAll("#ksBody .row").length > 5; scrollTo(0, 900); await uyu(100); const c = sec("#ksBody .row b"); S.uye.push({ ...S.uye[1], id: "uy1", n: "yepyeni" }); yay("listenUsers"); await uyu(300); o.k = kay("#ksBody .row b", c); document.querySelector('[data-ks="eslesme"]').click(); await uyu(200); o.geri = !!top(); return o });
+    kaydet(on + "Keşfet: kartı tutarken canlı veri gelince kart elden kaçmıyor", r.tutarken && r.sonra, JSON.stringify(r)); kaydet(on + "Keşfet: kart değişmediyse baştan kurulmuyor, geçince sıradaki geliyor", r.dururken && r.gecti); kaydet(on + "Keşfet: uyumlu kişiler listesi açılıyor, okunan yer kaymıyor", r.uyum && r.geri && Math.abs(r.k) <= 2, r.k + " px");
+  });
   await adim("tepki", async () => {
     r = await p.evaluate(async () => { state.tab = "akis"; state.sort = "yeni"; render(); await uyu(300); const id = S.itiraf[1].id, bas = k => document.querySelector(`#view [data-react="${id}:${k}"]`), sec = k => (bas(k) || {}).getAttribute && bas(k).getAttribute("aria-pressed") === "true"; const K = bas("begen") ? "begen" : "bende"; const o = { K };
       // başka cihazda beğenildi
@@ -108,6 +116,8 @@ for (const [cad, cihaz] of CIHAZLAR) {
       for (let i = 0; i < 5; i++) { b2().click(); await uyu(8) } await uyu(1200); o.hizli = (S.tepki[id2] === K) === (b2().getAttribute("aria-pressed") === "true"); o.h1 = S.tepki[id2] + "/" + b2().getAttribute("aria-pressed"); return o });
     kaydet(on + "Tepki: başka cihazda beğendiğim burada da görünüyor", r.baska); kaydet(on + "Tepki: başka cihazda geri aldığım burada da kalkıyor", r.geri);
     kaydet(on + "Tepki: iki cihaz çakışınca ekran sunucuyla aynı", r.cakisma, r.c1); kaydet(on + "Tepki: kaydedilemeyen beğeni basılı kalmıyor", r.basarisiz); kaydet(on + "Tepki: hızlı hızlı basınca son hâl sunucuyla aynı", r.hizli, r.h1);
+    r = await p.evaluate(async () => { const id = S.itiraf[3].id, b = () => document.querySelector(`#view [data-react="${id}:bende"]`), v = () => b().getAttribute("aria-pressed") === "true"; if (v()) { b().click(); await uyu(300) } b().click(); await uyu(400); const o = { a: v() }; delete S.tepki[id]; const p = S.itiraf.find(x => x.id === id); p.r = { ...p.r, bende: p.r.bende - 1 }; yay("listenPosts"); o.b = await olana(() => !v(), 9000); return o });
+    kaydet(on + "Tepki: beğendikten 1 sn sonra öbür cihazda geri alınınca burada da kalkıyor", r.a && r.b, JSON.stringify(r));
     r = await p.evaluate(async () => { const id = S.itiraf[9].id; S.tepki[id] = "bende"; TEPKI_SORULDU.clear(); state.react = {}; S.hata.oku = 200; yay("listenPosts"); await uyu(600); S.hata.oku = 0; dispatchEvent(new Event("online")); return { ok: await olana(() => state.react[id] === "bende", 20000) } });
     kaydet(on + "Tepki: açılışta internet teklerse sonra tamamlanıyor", r.ok);
   });

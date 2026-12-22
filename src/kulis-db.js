@@ -353,7 +353,7 @@ const KDB = {
     stop("users");
     // 21 Ara 2026: en yeni 200 kayıt yerine en son giren 300 kişi (eski ama aktif üyeler Keşfet'ten düşmesin)
     unsubs.users = onSnapshot(query(collection(db, "users"), orderBy("lastSeen", "desc"), limit(300)),
-      s => cb(s.docs.map(uyeSatir)), e => console.warn("users", e));
+      s => cb(s.docs.map(uyeSatir), s.metadata.fromCache || s.metadata.hasPendingWrites), e => console.warn("users", e));
   },
   // Yönetim paneli için bütün üyeler (21 Ara 2026): listenUsers en yeni 200 kişiyle sınırlı, eski üyeler panelde görünmüyordu
   async tumUyeler() { const s = await getDocs(query(collection(db, "users"), orderBy("createdAt", "desc"))); return s.docs.map(uyeSatir); },

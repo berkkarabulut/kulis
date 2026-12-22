@@ -24,7 +24,8 @@ async function tepkiYazCalis(id,T){
       if(deneme>=3){if(T.istenen!==T.sunucu){T.istenen=T.sunucu;state.react[id]=T.sunucu;try{saveData()}catch(x){}toast("Tepkin kaydedilemedi, tekrar dene");tepkiCiz(id)}break}
       await new Promise(r=>setTimeout(r,500*deneme));
     }}}
-  finally{T.is=false;T.bitti=Date.now();state.react[id]=T.sunucu;try{saveData()}catch(x){}}
+  finally{T.is=false;T.bitti=Date.now();state.react[id]=T.sunucu;try{saveData()}catch(x){}
+    TS.bekleyen.add(id);tepkiSorPlan(4500)}// öbür cihazda da birkaç saniye içinde basılmış olabilir
 }
 function tepkiCiz(id){try{if($("#scrim").classList.contains("open")){if(CM_DUR&&CM_DUR.id===id&&$("#cmIn"))showPost(id)}else if(state.me)render()}catch(e){}}
 
@@ -34,7 +35,7 @@ const TS={bekleyen:new Set(),t:0,ara:0,is:false};
 function tepkilerimiYukle(list){
   if(!REMOTE||!KDB.benimTepkim||!R.uid)return;let ilk=false;
   list.forEach(p=>{if(!p||!p.id)return;const s=JSON.stringify(p.r||{});if(TEPKI_SORULDU.get(p.id)===s)return;
-    const T=TEPKI_YAZ[p.id];if(T&&(T.is||Date.now()-(T.bitti||0)<4000)){TEPKI_SORULDU.set(p.id,s);return}// değişen benim bu cihazdaki tepkim
+    const T=TEPKI_YAZ[p.id];if(T&&(T.is||Date.now()-(T.bitti||0)<4000)){TEPKI_SORULDU.set(p.id,s);return}// büyük ihtimalle bu cihazdaki tepkim; yazma bitince biraz sonra yine de sorulur (tepkiYazCalis)
     if(!TEPKI_SORULDU.has(p.id))ilk=true;TEPKI_SORULDU.set(p.id,s);TS.bekleyen.add(p.id)});
   if(TS.bekleyen.size)tepkiSorPlan(ilk?0:2000);
   alkisSor(list);
@@ -91,7 +92,8 @@ function senkronGeldi(d){
   }catch(e){}return r}}
 
 /* ---- profilim başka cihazda değişti: canlı üye listesinde kendi satırım da gelir ---- */
-function profilSenkron(list){try{
+function profilSenkron(list,kopya){try{
+  if(kopya)return;// cihazdaki eski kopya, sunucudan gelen yeni profili geri almasın
   const u=state.me&&R.syncedMe&&list.find(x=>x.id===R.uid);if(!u||!u.n)return;
   const m=state.me,sim=JSON.stringify({n:m.n,c:m.c,bio:m.bio,photo:m.photo,banner:m.banner,g:m.g});
   if(sim!==R.syncedMe||$("#scrim").classList.contains("open"))return;// burada kaydedilmemiş değişiklik ya da açık düzenleme var
@@ -100,6 +102,7 @@ function profilSenkron(list){try{
   if(!fark.length)return;
   fark.forEach(k=>{if(k!=="niyet")m[k]=y[k]});
   R.syncedMe=JSON.stringify({n:m.n,c:m.c,bio:m.bio,photo:m.photo,banner:m.banner,g:m.g});
+  try{const h=hizliOku(R.uid);if(h)hizliYaz({...h.pub,...u},h.priv)}catch(e){}// bir sonraki anında açılış da yeni hâliyle
   if(state.tab==="ben")render();
 }catch(e){console.warn("profilSenkron",e)}}
 

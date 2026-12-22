@@ -74,7 +74,7 @@ function remoteStartListeners(){
   if(KDB.listenPerde)KDB.listenPerde(onPerde);
   if(KDB.listenEkipThread)KDB.listenEkipThread(onEkipThread);
   try{if(new URLSearchParams(location.search).get("ekip")==="1"){history.replaceState(null,"",location.pathname);setTimeout(()=>{state.tab="mesajlar";render();openEkip()},1200)}}catch(e){}
-  KDB.listenUsers(list=>{profilSenkron(list);R.usersRaw=uyeBirlestir(list);list.forEach(u=>putUser(u.id,u));if($("#adm.open")&&ADM.tab==="uye"&&!document.activeElement.closest("#adm input"))openAdminRemote();refreshStats();if(state.tab==="kesfet")rerender()});
+  KDB.listenUsers((list,kopya)=>{profilSenkron(list,kopya);R.usersRaw=uyeBirlestir(list);list.forEach(u=>putUser(u.id,u));if($("#adm.open")&&ADM.tab==="uye"&&!document.activeElement.closest("#adm input"))openAdminRemote();refreshStats();if(state.tab==="kesfet")rerender()});
   if(KDB.listenMyAnonCm)KDB.listenMyAnonCm(ids=>{R.myAnonCm=new Set(ids)});
   // silinmiş eski eşleşmeler geri açılmasın: günde bir kez sunucu kapatır (13 Aralık 2026 öncesi silinenlerde bekleme kaydı yoktu)
   try{const g="kulis_bes_"+KDB.uid,bugun=new Date().toDateString();if(KDB.bitenEslesmeler&&localStorage.getItem(g)!==bugun){localStorage.setItem(g,bugun);KDB.bitenEslesmeler().catch(()=>{try{localStorage.removeItem(g)}catch(e){}})}}catch(e){}
