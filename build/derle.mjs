@@ -76,8 +76,10 @@ const gecAd = Object.fromEntries(Object.entries(gecO).map(([k, t]) => [k, `asset
 // köprüler: ana kod bir geç fonksiyonu çağırınca önce parçayı indirir, sonra asıl fonksiyonu çalıştırır
 const yukleyici = `
 var __GEC=${JSON.stringify(gecAd)},__gecP={},__ilk={};
-function __yukle(k){return __gecP[k]||(__gecP[k]=new Promise(function(ok,no){var s=document.createElement("script");s.src=__GEC[k];s.async=true;s.onload=ok;s.onerror=function(){delete __gecP[k];no(new Error("parça yüklenemedi"))};document.head.appendChild(s)}))}
-` + Object.entries(kopru).flatMap(([k, ns]) => ns.map(n => `function ${n}(){var a=arguments,t=this;return __yukle(${JSON.stringify(k)}).then(function(){if(window.${n}===__ilk.${n})throw new Error("${n} yüklenmedi");return window.${n}.apply(t,a)}).catch(function(e){console.error(e);try{toast("Bağlantı sorunu, tekrar dene.")}catch(x){}})}\n__ilk.${n}=${n};`)).join("\n");
+function __yukle(k){return __gecP[k]||(__gecP[k]=new Promise(function(ok,no){var s=document.createElement("script");s.src=__GEC[k];s.async=true;s.onload=ok;s.onerror=function(){delete __gecP[k];s.remove();no(new Error("parça yüklenemedi"))};document.head.appendChild(s)}))}
+// parça inmezse bir kez daha dener; yine olmazsa sebep yeni sürüm mü (sayfa eski kaldı) yoksa internet mi, onu söyler (src/js/68)
+function __yukle2(k){return __yukle(k).catch(function(){return new Promise(function(r){setTimeout(r,700)}).then(function(){return __yukle(k)})})}
+` + Object.entries(kopru).flatMap(([k, ns]) => ns.map(n => `function ${n}(){var a=arguments,t=this;return __yukle2(${JSON.stringify(k)}).then(function(){if(window.${n}===__ilk.${n})throw new Error("${n} yüklenmedi");return window.${n}.apply(t,a)}).catch(function(e){console.error(e);try{parcaOlmadi(${JSON.stringify(k)})}catch(x){}})}\n__ilk.${n}=${n};`)).join("\n");
 jsO = jsO + "\n" + yukleyici;
 // ses dosyaları (src/ses/*.mp3): adı içeriğinden gelir, assets/ altına kopyalanır; kod SES_DOSYA["mesaj"] gibi bulur
 const sesler = existsSync(`${S}/ses`) ? readdirSync(`${S}/ses`).filter(f => /\.mp3$/.test(f)).sort() : [];

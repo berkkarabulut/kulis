@@ -14,11 +14,28 @@ function oyMesgul(){
   if(oyRadyo())return true;// Kulis FM çalarken yenilenmesin, radyo kesilmesin: kapatınca yenilenir
   try{if(typeof CALL!=="undefined"&&CALL&&CALL.id)return true}catch(e){}
   const dolu=e=>!!(e&&typeof e.value==="string"&&e.value.trim());
+  // kayıt ekranı açıkken yenilenmez: yazdığı ad, takma ad ve seçtikleri silinip başa dönüyordu (22 Aralık 2026)
+  {const o=$("#onb");if(o&&!o.hidden&&(o.querySelector("#epIn,#gkIn,#kim")||ob.step>0||(window.KDB&&KDB.uid)))return true}
+  // ses kaydı ya da gönderilmeyi bekleyen fotoğraf önizlemesi açıkken
+  if($("#mdOn")||($("#scrim")&&$("#scrim").classList.contains("open")&&document.querySelector("#sheet .rec")))return true;
+  // panelde yazılan cevap, ban açıklaması
+  if([...document.querySelectorAll("#adm textarea,#adm input[type=text],.ym-ort textarea,.ym-ort input[type=text],.cf-scrim textarea")].some(dolu))return true;
   const a=document.activeElement;
   if(a&&(a.tagName==="TEXTAREA"||(a.tagName==="INPUT"&&/^(text|search|email|)$/.test(a.type||"")))&&dolu(a))return true;
   if(dolu($("#mIn"))||dolu($("#cfIn")))return true;
   const sh=$("#sheet");if(sh&&$("#scrim")&&$("#scrim").classList.contains("open")&&[...sh.querySelectorAll("textarea,input[type=text]")].some(dolu))return true;
   return false;
+}
+// Sonradan inen parça (yönetim paneli, yasal metin) gelmediyse: sayfa eski sürümde kalmış olabilir
+async function parcaOlmadi(k){
+  const v=await oySayfaSurumu();
+  if(!v){toast("Bağlantı sorunu, tekrar dene.");return}
+  if(v===pageVer()){toast("Açılamadı, birazdan tekrar dene.");return}
+  let once=false;try{once=sessionStorage.getItem("kulis_parca")===v;sessionStorage.setItem("kulis_parca",v)}catch(e){once=true}
+  if(k!=="admin"||once||oyMesgul()){toast("Kulis güncellendi. Sayfayı yenileyince açılacak.");return}
+  // yönetici: sayfa yenilenir ve panel kendiliğinden yeniden açılır
+  toast("Kulis güncellendi, yenileniyor…");try{sessionStorage.setItem("kulis_adm_ac",(typeof ADM!=="undefined"&&ADM.tab)||"ana")}catch(e){}
+  setTimeout(()=>{const u=new URL(location.href);u.searchParams.set("_v",v);location.replace(u.toString())},900);
 }
 async function oySayfaSurumu(){
   try{const h=await fetch(location.pathname+"?_="+Date.now(),{cache:"no-store"}).then(r=>r.text());

@@ -5,7 +5,7 @@ name: Derle ve yayınla
 on:
   push:
     branches: [main]
-    paths: ["src/**", "build/**", ".github/workflows/derle.yml", "tests/site/detayli.mjs", "tests/site/admin-tasma.mjs", "tests/site/yeni-panel.mjs", "tests/site/kayit-ekran.mjs"]
+    paths: ["src/**", "build/**", ".github/workflows/derle.yml", "tests/site/detayli.mjs", "tests/site/admin-tasma.mjs", "tests/site/yeni-panel.mjs", "tests/site/kayit-ekran.mjs", "tests/site/surum-yenileme.mjs"]
   workflow_dispatch:
     inputs:
       hedef:
@@ -43,7 +43,7 @@ jobs:
           VER=$(grep -o 'name="kulis-ver" content="[^"]*"' dist/index.html | sed 's/.*content="//; s/"//')
           echo "ver=$VER" >> $GITHUB_OUTPUT; echo "hedef=$HEDEF" >> $GITHUB_OUTPUT
           if [ "$HEDEF" = "canli" ]; then D="."; else D="beta"; fi
-          rm -rf "$D/assets"; mkdir -p "$D/assets"; cp dist/assets/* "$D/assets/"; cp dist/sw.js "$D/sw.js"
+          node build/eski-parca.mjs "$D" dist $([ "$HEDEF" = "canli" ] && echo 12 || echo 3); cp dist/sw.js "$D/sw.js"
           if [ "$HEDEF" = "canli" ]; then cp dist/index.html index.html; rm -f kulis-db.js
           else sed 's#<meta charset="utf-8">#<meta charset="utf-8">\n<meta name="robots" content="noindex">#' dist/index.html > beta/index.html; rm -f beta/kulis-db.js; fi
           # Google girişinde "kulistr.com" görünsün diye Firebase'in giriş yardımcı dosyaları kendi alan adımızda da durur
@@ -103,3 +103,4 @@ jobs:
           node admin-tasma.mjs
           node yeni-panel.mjs
           node kayit-ekran.mjs
+          node surum-yenileme.mjs
