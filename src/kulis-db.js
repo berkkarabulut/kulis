@@ -183,7 +183,8 @@ function mkGonder(is, kayit, varYol) {
   const calis = async () => {
     for (let deneme = 0; ; deneme++) {
       // sunucu iki mesaj arasında 0,25 sn ister; onaydan 0,3 sn sonra sıradaki gider. Reddedilirse (eski kural 1 sn) 1,1 sn beklenir.
-      const bekle = MK.sonOk + (deneme ? 900 + Math.random() * 700 : 300) - Date.now(); if (bekle > 0) await uyku(bekle);
+      // telefonun saati geri alınırsa (elle ya da kendiliğinden) fark büyür, mesaj o kadar bekliyordu: bekleme hiçbir zaman gereken aradan uzun olmaz (22 Aralık 2026)
+      const ara = deneme ? 900 + Math.random() * 700 : 300, bekle = Math.min(ara, MK.sonOk + ara - Date.now()); if (bekle > 0) await uyku(bekle);
       // Aynı hesap iki cihazda aynı anda yazıyorsa ikisi de aynı hız sınırına takılabilir: bekleme rastgele, deneme 5 kez (22 Aralık 2026,
       // 3 denemede arada bir mesaj "gönderilemedi" kalıyordu)
       let zam = null;
@@ -543,7 +544,7 @@ const KDB = {
     // Sunucu iki bildirim arasında en az 2 sn ister (meta/rl ntAt). Tepkinin hemen ardından yorum yazınca ikincisi sessizce düşüyordu:
     // bildirimler sıraya girer, arada 2,2 sn bırakılır, sınıra takılan bir kez daha denenir (22 Aralık 2026).
     const is = notifSira.then(async () => {
-      const kalan = notifSon + 2200 - Date.now(); if (kalan > 0) await bekle(kalan);
+      const kalan = Math.min(2200, notifSon + 2200 - Date.now()); if (kalan > 0) await bekle(kalan);
       if (KDB.uid !== ben) return;
       try { notifSon = Date.now(); await yaz() }
       catch (e) { if (e && e.code === "permission-denied") { await bekle(2400); if (KDB.uid !== ben) return; await yaz() } else throw e }
