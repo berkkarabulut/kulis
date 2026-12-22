@@ -46,7 +46,7 @@ for (const [w, h] of EKRANLAR) {
       document.querySelector("#admYeniBtn").click(); await bekle(1200);
       const f = document.querySelector("#admYeni"), fd = f && f.contentDocument, fs = [];
       if (!fd || !fd.body || !fd.body.innerText.trim()) fs.push("açılmadı"); else if (fd.documentElement.scrollWidth - innerWidth > 1) fs.push(`${fd.documentElement.scrollWidth - innerWidth}px yana taşıyor`);
-      cikti["yeni görünüm"] = fs; if (f) f.remove();
+      cikti["yeni görünüm"] = fs; if (f && window.YP_KOPRU) YP_KOPRU.eskiGorunum(); await bekle(300);
       try { localStorage.removeItem("kulis_yeni_gorunum") } catch (e) {}
       const x = document.querySelector("#admX"); x.scrollIntoView({ block: "center" }); x.click(); await bekle(400);
       cikti["çarpı"] = document.querySelector("#adm.open") ? ["paneli kapatmıyor"] : [];
