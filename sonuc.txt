@@ -1,0 +1,60 @@
+cihaz: ([26, 2], 'iPhone 17 Pro', '84580152-07FE-46A4-9F6A-F9B165C1FE69')
+cihaz: ([26, 2], 'iPad Pro 13-inch (M5)', 'AE3AA8C5-DCCD-450D-B397-40E4530A8CE0')
+açılış: com.kulistr.kenartest: 9080
+{"ua":"bKit/605.1.15 (KHTML, like Gecko) Mobile/15E148  KulisIOS/11","en":1032,"boy":1344,"sinif":"yilbasi ios-uyg"}
+✅ iPad: tam ekran (telefon kutusu değil) 1032
+✅ ipad-dik: yana kayma yok 
+✅ ipad-dik: üst bant acik temada sayfa renginde (241, 247, 245)
+✅ ipad-dik: üst bant koyu temada sayfa renginde (11, 18, 32)
+✅ ipad-dik: saat şeridi temiz 0
+  ölçüm: {'odak': 'mIn', 'ih': 1324, 'ekran': 1376, 'vv': 1324, 'off': 0, 'kutuUst': 1256, 'kutuAlt': 1312, 'cubuk': False}
+✅ ipad-harici: yazı kutusu odakta 
+✅ ipad-harici: kutu görünen alanda 1312 / 1324
+✅ ipad-harici: ekran klavyesi yok (harici) 1324/1376
+açılış: com.kulistr.kenartest.eski: 16702
+{"ua":"OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148","en":390,"boy":824,"sinif":"yukl yilbasi ios-uyg"}
+  klavye değiştirildi 
+  klavye değiştirildi 
+  ölçüm: {'odak': 'mIn', 'ih': 756, 'ekran': 844, 'vv': 756, 'off': 43, 'kutuUst': 630, 'kutuAlt': 686, 'cubuk': True}
+✅ ipad-eski-harici: yazı kutusu odakta 
+✅ ipad-eski-harici: kutu görünen alanda 686 / 799
+✅ ipad-eski-harici: ekran klavyesi yok (harici) 756/844
+✅ eski sürüm: kutu çubuğun üstüne kalktı 70
+açılış: com.kulistr.kenartest: 19082
+{"ua":"bKit/605.1.15 (KHTML, like Gecko) Mobile/15E148  KulisIOS/11","en":1376,"boy":975,"sinif":"yilbasi ios-uyg"}
+yatay mı: 1376x975
+✅ ipad-yatay: yana kayma yok 
+  ölçüm: {'odak': 'mIn', 'ih': 975, 'ekran': 1032, 'vv': 975, 'off': 0, 'kutuUst': 907, 'kutuAlt': 963, 'cubuk': False}
+✅ ipad-yatay-harici: yazı kutusu odakta 
+✅ ipad-yatay-harici: kutu görünen alanda 963 / 975
+✅ ipad-yatay-harici: ekran klavyesi yok (harici) 975/1032
+açılış: com.kulistr.kenartest: 23741
+{"ua":"bKit/605.1.15 (KHTML, like Gecko) Mobile/15E148  KulisIOS/11","en":1032,"boy":1344,"sinif":"yukl yilbasi ios-uyg"}
+  klavye değiştirildi 
+  ölçüm: {'odak': 'mIn', 'ih': 941, 'ekran': 1376, 'vv': 941, 'off': 383, 'kutuUst': 879, 'kutuAlt': 935, 'cubuk': False}
+✅ ipad-ekran-klavyesi: yazı kutusu odakta 
+✅ ipad-ekran-klavyesi: kutu görünen alanda 935 / 1324
+✅ ipad-ekran-klavyesi: ekran klavyesi açık 941/1376
+sayfa hataları: []
+açılış: com.kulistr.kenartest.eski: 33499
+{"ua":"OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148","en":402,"boy":812,"sinif":"yilbasi ios-uyg"}
+  klavye değiştirildi 
+  klavye değiştirildi 
+  klavye değiştirildi 
+  ölçüm: {'odak': 'mIn', 'ih': 409, 'ekran': 874, 'vv': 409, 'off': 369, 'kutuUst': 347, 'kutuAlt': 403, 'cubuk': False}
+✅ iphone-eski: yazı kutusu odakta 
+✅ iphone-eski: kutu görünen alanda 403 / 778
+✅ iphone-eski: ekran klavyesi açık 409/874
+açılış: com.kulistr.kenartest: 36768
+{"ua":"bKit/605.1.15 (KHTML, like Gecko) Mobile/15E148  KulisIOS/11","en":402,"boy":812,"sinif":"yilbasi ios-uyg"}
+  klavye değiştirildi 
+  klavye değiştirildi 
+  ölçüm: {'odak': 'mIn', 'ih': 477, 'ekran': 874, 'vv': 477, 'off': 301, 'kutuUst': 415, 'kutuAlt': 471, 'cubuk': False}
+✅ iphone-yeni: yazı kutusu odakta 
+✅ iphone-yeni: kutu görünen alanda 471 / 778
+✅ iphone-yeni: ekran klavyesi açık 477/874
+✅ iPhone: çubuk kalktı, yer kazanıldı 409 -> 477
+✅ iphone: üst bant acik temada sayfa renginde (241, 247, 245)
+✅ iphone: üst bant koyu temada sayfa renginde (11, 18, 32)
+✅ iphone: saat şeridi temiz 0
+29/29 geçti 
