@@ -8,9 +8,10 @@ const ms = t => t && t.toMillis ? t.toMillis() : (typeof t === "number" ? t : 0)
 const ekip = new Set(["kulismoderator"]);
 for (const p of ["admins", "mods", "moderators", "owners"]) ((await db.doc("config/" + p).get()).data()?.uids || []).forEach(u => ekip.add(u));
 const U = new Map();
-(await db.collection("users").get()).docs.forEach(d => { if (ekip.has(d.id)) return; const x = d.data(); U.set(d.id, { g: x.g === "Kadın" ? "k" : x.g === "Erkek" ? "e" : "?", c: ms(x.createdAt), l: ms(x.lastSeen) }); });
+(await db.collection("users").get()).docs.forEach(d => { if (ekip.has(d.id)) return; const x = d.data(); U.set(d.id, { g: x.g === "Kadın" ? "k" : x.g === "Erkek" ? "e" : "?", h: String(x.g), c: ms(x.createdAt), l: ms(x.lastSeen) }); });
 const L = [...U.values()], say = (a, f) => ["k", "e"].map(g => (g === "k" ? "kadın " : "erkek ") + a.filter(x => x.g === g && f(x)).length).join(", ");
 const med = a => { a = [...a].sort((x, y) => x - y); return a.length ? a[Math.floor(a.length / 2)] : 0; };
+console.log("cinsiyet değerleri:", JSON.stringify(L.reduce((o, x) => (o[x.h] = (o[x.h] || 0) + 1, o), {})));
 console.log("ekip hariç tutulan:", ekip.size, "| ÜYE", L.length, "|", say(L, () => true));
 for (const n of [1, 3, 7]) console.log(`son ${n * 24} saatte aktif:`, say(L, x => now - x.l < n * G));
 console.log("bugün aktif:", say(L, x => gun(x.l) === gun(now)));
