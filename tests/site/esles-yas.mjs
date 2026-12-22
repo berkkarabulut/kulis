@@ -84,7 +84,7 @@ if (r.result && r.result.cid) { await fetch(DOC("chats/" + r.result.cid), { meth
 const browser = await chromium.launch();
 async function cihaz(ayar) {
   const ctx = await browser.newContext({ ...ayar, locale: "tr-TR", serviceWorkers: "block" });
-  await ctx.addInitScript(() => { try { localStorage.setItem("arcana_consent", "no"); localStorage.setItem("kulis_ios_nudge", String(Date.now())) } catch (e) {} }); // iPhone "ana ekrana ekle" hatırlatması tıklamaların üstüne açılmasın
+  await ctx.addInitScript(() => { try { localStorage.setItem("arcana_consent", "no"); localStorage.setItem("kulis_aps_tanit", "1"); localStorage.setItem("kulis_play_tanit", "1"); localStorage.setItem("kulis_ios_nudge", String(Date.now())) } catch (e) {} }); // iPhone "ana ekrana ekle" hatırlatması tıklamaların üstüne açılmasın
   const p = await ctx.newPage(); p._hata = [];
   p.on("pageerror", e => p._hata.push(String(e).slice(0, 200)));
   await p.goto(SITE + "?emu=1");
