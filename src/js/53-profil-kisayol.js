@@ -19,4 +19,4 @@ function profilKisayol(){
 {const vBenPk=vBen;vBen=function(){vBenPk();try{profilKisayol()}catch(e){}}}
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-pk]");if(!b)return;
   const k=b.dataset.pk;track("kisayol_"+k);
-  if(k==="seri")showSeri();else if(k==="soru")showSorular();else if(k==="ziyaret")showZiyaretciler();else if(k==="begenen")showBegenenler()});
+  if(k==="seri")showSeri();else if(k==="itiraf"||k==="tepki"){PF.itFiltre="hepsi";pfHepsi()}else if(k==="soru")showSorular();else if(k==="ziyaret")showZiyaretciler();else if(k==="begenen")showBegenenler()});

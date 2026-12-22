@@ -267,7 +267,7 @@ function mailBakEkrani(em,giris){
     <div class="ob-foot" style="display:grid;gap:8px"><button class="btn wide" id="obYeni" disabled>Tekrar gönder (30)</button><button class="btn line wide" id="obRe">Başka yöntemle giriş yap</button></div>`;
   $("#obRe").onclick=()=>{ob.provider=null;drawOnb()};
   const b=$("#obYeni");let s=30;const t=setInterval(()=>{if(!document.body.contains(b)){clearInterval(t);return}s--;b.textContent=s>0?`Tekrar gönder (${s})`:"Tekrar gönder";if(s<=0){clearInterval(t);b.disabled=false}},1000);
-  b.onclick=()=>{b.disabled=true;KDB.sendLink(em).then(()=>{toast("Yeni bağlantı gönderildi, en son gelen maile bas");mailBakEkrani(em,giris)}).catch(e=>{b.disabled=false;toast("Gönderilemedi: "+(e.code||e.message))})};
+  b.onclick=()=>{b.disabled=true;KDB.sendLink(em).then(()=>{toast("Yeni bağlantı gönderildi, en son gelen maile bas");mailBakEkrani(em,giris)}).catch(e=>{b.disabled=false;toast("Gönderilemedi. "+hataNeden(e))})};
 }
 function obNext(){
   if(ob.step===STEPS-1&&!ob.editing&&!ob.confirmed){confirmIdentity();return}
@@ -278,7 +278,7 @@ function obNext(){
       toast(/not-found|gecersiz/.test(c)?"Kod yanlış ya da süresi dolmuş. Diğer cihazdan yeni kod al.":/resource-exhausted|cok/.test(c)?"Çok fazla deneme oldu, biraz sonra tekrar dene.":/ban/.test(c)?"Bu hesap kapatılmış.":"Giriş olmadı. İnternetini kontrol edip tekrar dene.")});return}
   if(REMOTE&&ob.step===0&&(ob.provider==="email"||ob.provider==="girisMail")&&!(window.KDB&&KDB.uid)){const em=ob.email.trim(),giris=ob.provider==="girisMail";$("#obN").disabled=true;
     KDB.sendLink(em).then(()=>{if(!giris)LSset("kulis_ob",{ad:ob.ad,soyad:ob.soyad,email:em});mailBakEkrani(em,giris)})
-    .catch(e=>{$("#obN").disabled=false;toast(e&&e.code==="auth/invalid-email"?"Bu e-posta adresi geçersiz görünüyor, kontrol et.":e&&e.code==="auth/quota-exceeded"?"Şu an çok fazla giriş isteği var, birkaç dakika sonra tekrar dene.":"Bağlantı gönderilemedi: "+(e.code||e.message))});return}
+    .catch(e=>{$("#obN").disabled=false;toast(e&&e.code==="auth/invalid-email"?"Bu e-posta adresi geçersiz görünüyor, kontrol et.":e&&e.code==="auth/quota-exceeded"?"Şu an çok fazla giriş isteği var, birkaç dakika sonra tekrar dene.":"Bağlantı gönderilemedi. "+hataNeden(e))});return}
   if(ob.step===0&&ob.provider==="email"&&!ob.codeSent){ob.codeSent=true;drawOnb();toast("Doğrulama kodu e-postana gönderildi");setTimeout(()=>{const k=$("#kod");k&&k.focus()},150);return}
   if(REMOTE&&ob.step===1&&!ob.editing&&window.KDB&&KDB.uid){nickKontrol();return}
   if(ob.step<STEPS-1){ob.step++;drawOnb();$("#onb").scrollTop=0;return}

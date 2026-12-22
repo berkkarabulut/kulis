@@ -132,7 +132,7 @@ if(!REMOTE)try{(JSON.parse(localStorage.getItem("kulis_kayit")||"[]")||[]).forEa
 function kaydetDegis(id){
   const on=!R.kayit.has(id);
   if(on)R.kayit.add(id);else R.kayit.delete(id);
-  if(REMOTE)KDB.save(id,on).catch(e=>{if(on)R.kayit.delete(id);else R.kayit.add(id);toast("Olmadı: "+(e.code||e.message))});
+  if(REMOTE)KDB.save(id,on).catch(e=>{if(on)R.kayit.delete(id);else R.kayit.add(id);toast("Olmadı. "+hataNeden(e))});
   else LSset("kulis_kayit",[...R.kayit]);
   toast(on?"Kaydedildi. Profilim > Kaydettiklerim'de bulursun":"Kaydedilenlerden çıkarıldı");
 }

@@ -38,6 +38,6 @@ async function selfieKamera(poz){
     $("#dgTek").onclick=()=>selfieKamera(poz);
     $("#dgGon").onclick=async()=>{const b=$("#dgGon");b.disabled=true;b.textContent="Gönderiliyor…";
       try{await KDB.dogrulamaGonder(blob,poz);track("dogrulama_gonder");closeSheet();toast("Selfie'n gitti. Sonuç bildirim olarak gelecek.")}
-      catch(e){b.disabled=false;b.textContent="Doğrulamaya gönder";toast("Gönderilemedi: "+(e.code||e.message))}};
+      catch(e){b.disabled=false;b.textContent="Doğrulamaya gönder";toast("Gönderilemedi. "+hataNeden(e))}};
   };
 }

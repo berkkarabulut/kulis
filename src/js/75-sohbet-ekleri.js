@@ -56,7 +56,7 @@ function duzenleBagla(){
     const bad=contactBlock(v);if(bad){$("#mWarn").innerHTML=`<p class="warn">Bu mesaj kaydedilmedi: ${bad} paylaşılamaz. Sohbetler sitede kalır, böylece iki taraf da güvende olur.</p>`;return}
     const eski=m.t,sonMu=c.msgs[c.msgs.length-1]===m;
     m.t=v;m.ed=true;duzenleBitir();drawChat();track("mesaj_duzenle");
-    KDB.mesajDuzenle(c.id,m.id,v,sonMu).then(()=>toast("Mesaj düzenlendi")).catch(e=>{m.t=eski;m.ed=false;drawChat();toast("Düzenlenemedi: "+(e.code==="permission-denied"?"süre dolmuş olabilir":(e.code||e.message)))});
+    KDB.mesajDuzenle(c.id,m.id,v,sonMu).then(()=>toast("Mesaj düzenlendi")).catch(e=>{m.t=eski;m.ed=false;drawChat();toast(e.code==="permission-denied"?"Düzenlenemedi, süresi dolmuş olabilir.":"Düzenlenemedi. "+hataNeden(e))});
   };
   fn._dz=1;g.onclick=fn;
 }
@@ -123,7 +123,7 @@ function sohbetAyarDegis(cid,v,mesaj){
   if(!REMOTE||!cid)return;
   if(v.sb===true&&Object.entries(SAYAR).filter(([k,x])=>x.sb&&k!==cid&&state.chats.some(c=>c.id===k)).length>=SABIT_MAX){toast(`En fazla ${SABIT_MAX} sohbet sabitlenebilir`);return}
   const eski=Object.assign({},SAYAR[cid]||{});SAYAR[cid]=Object.assign({},eski,v);render();
-  KDB.sohbetAyar(cid,v).then(()=>mesaj&&toast(mesaj)).catch(e=>{SAYAR[cid]=eski;render();toast("Kaydedilemedi: "+(e.code||e.message))});
+  KDB.sohbetAyar(cid,v).then(()=>mesaj&&toast(mesaj)).catch(e=>{SAYAR[cid]=eski;render();toast("Kaydedilemedi. "+hataNeden(e))});
 }
 const SA_IC={
   pin:'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4h6l-1 5 3 3v2H7v-2l3-3z"/><path d="M12 14v6"/></svg>',

@@ -11,7 +11,7 @@ const PF_IC={kalem:'<path d="M4 20h4L19 9l-4-4L4 16z"/>',paylas:'<path d="M12 15
 const pfIc=(k,w=18)=>`<svg viewBox="0 0 24 24" width="${w}" height="${w}" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${PF_IC[k]}</svg>`;
 const PF={itFiltre:"hepsi",kay:false};
 function pfSayilar(){const mine=state.myPosts||[];let seri=0,ziy=0;try{seri=seriSimdi()}catch(e){}try{ziy=ziyaretSon7().length}catch(e){}
-  return [[mine.length,"itiraf"],[mine.reduce((a,p)=>a+reactTotal(p),0),"tepki"],[seri,"günlük seri"],[ziy,"profil bakışı",REMOTE?"ziyaret":""]]}
+  return [[mine.length,"itiraf","itiraf"],[mine.reduce((a,p)=>a+reactTotal(p),0),"tepki","tepki"],[seri,"günlük seri","seri"],[ziy,"profil bakışı",REMOTE?"ziyaret":""]]}
 function pfItKart(p){const anon=!!(R.myAnon&&R.myAnon.has(p.id))||p.anon;const tur=p.cat==="soru"?"Günün sorusu":anon?"Anonim":"Adınla";
   return `<div class="pf-it"><small class="${tur==="Adınla"?"":"mavi"}">${tur}</small><button type="button" class="pf-it-m" data-open="${p.id}">“${esc(p.t.length>140?p.t.slice(0,138)+"…":p.t)}”</button>
     <span class="pf-it-a"><span>${reactTotal(p)} tepki · ${p.ago||""}</span><button type="button" data-share="${p.id}">Paylaş</button></span></div>`}

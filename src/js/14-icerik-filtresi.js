@@ -6,7 +6,7 @@ function bannedList(){if(REMOTE&&typeof R!=="undefined"&&R.mod&&Array.isArray(R.
 const lowTR=t=>t.toLocaleLowerCase("tr");
 // sunucu kuralının kullandığı düzenli ifade: kelimenin başı eşleşir (istemci filtresiyle aynı mantık)
 function bannedRegex(words){const ks=[...new Set(words.map(w=>lowTR(w).trim()).filter(Boolean))].map(k=>k.replace(/[.*+?^${}()|[\]\\]/g,"\\$&"));return ks.length?"(^|[^a-zçğıöşü0-9])("+ks.join("|")+")":""}
-async function saveBanned(list){if(!REMOTE){LSset("arcana_banned",list);return}try{await KDB.setModeration(list,bannedRegex(list));toast("Kelime listesi herkese uygulandı")}catch(e){toast("Kaydedilemedi: "+(e.code||e.message))}}
+async function saveBanned(list){if(!REMOTE){LSset("arcana_banned",list);return}try{await KDB.setModeration(list,bannedRegex(list));toast("Kelime listesi herkese uygulandı")}catch(e){toast("Kaydedilemedi. "+hataNeden(e))}}
 // sunucunun reddettiği yazmalar için anlaşılır mesaj
 function writeErr(e,kind){const c=e&&e.code||"";if(c==="permission-denied")return {itiraf:"İki itiraf arasında en az 15 dakika olmalı. Biraz sonra tekrar dene.",yorum:"Biraz yavaş ol, iki yorum arasında birkaç saniye bekle.",mesaj:"Mesajın gitmedi. Biraz yavaş yaz ya da karşı taraf seni engellemiş olabilir.",istek:"İstek gönderilemedi. Bu kişi seni engellemiş ya da mesaj isteklerini kapatmış olabilir.",perde:"Perde isteği gönderilemedi. Sohbet henüz kabul edilmemiş ya da zaten bir istek var."}[kind]||"Bu işlem şu an yapılamadı.";return "Olmadı: "+(c||e&&e.message||"bilinmeyen hata")}
 function bannedHit(t){

@@ -16,7 +16,7 @@ function gorevGetir(bildir,zorla){
   if(!REMOTE||!R.uid||!KDB.gorevDurum)return Promise.resolve(R.gorev);
   if(!bildir&&!zorla&&gorevYukleniyor)return gorevYukleniyor;
   if(!bildir&&!zorla&&R.gorev&&Date.now()-gorevSon<60e3)return Promise.resolve(R.gorev);
-  gorevYukleniyor=KDB.gorevDurum(bildir).then(g=>{const once=R.gorev;R.gorev=g;gorevSon=Date.now();gorevYukleniyor=null;
+  gorevYukleniyor=KDB.gorevDurum(bildir).then(g=>{if(!g){gorevYukleniyor=null;return R.gorev}/* boş cevapta yeniden çizim döngüsü olmasın */const once=R.gorev;R.gorev=g;gorevSon=Date.now();gorevYukleniyor=null;
     if(once&&!once.tamam&&g.tamam)gorevKutla();
     else if(once&&once.gorevler){const yeni=GOREV_LISTE.filter(x=>!once.gorevler[x.k]&&g.gorevler[x.k]);if(yeni.length&&typeof gorevYesil==="function")gorevYesil(yeni[0])}
     if(state.tab==="ben")render();if($("#gvIc"))gorevCiz();return g}).catch(()=>{gorevYukleniyor=null;return R.gorev});

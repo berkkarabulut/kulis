@@ -49,7 +49,7 @@ function askiyaAlOnay(){
       g.querySelector(".cf").innerHTML=`<h2>Hesabın askıda</h2><p class="muted" style="font-size:14px;margin:6px 0 16px">Kendine iyi bak. Döndüğünde aynı hesapla giriş yapman yeterli, her şey kaldığı yerde olacak.</p><button class="btn wide" id="askiTm">Tamam</button>`;
       const bit=async()=>{try{await KDB.signOut()}catch(e){}location.reload()};
       g.querySelector("#askiTm").onclick=bit;g.onclick=null;setTimeout(bit,8000)}
-    catch(e){y.disabled=false;y.textContent="Hesabımı askıya al";toast("Askıya alınamadı: "+(e.code||e.message)+". Tekrar dene ya da bize yaz.")}};
+    catch(e){y.disabled=false;y.textContent="Hesabımı askıya al";toast("Askıya alınamadı. "+hataNeden(e))}};
 }
 
 // Askıdaki hesapla giriş yapınca: geri dön ya da çık
@@ -64,5 +64,5 @@ function askiAcEkrani(){
   g.querySelector("#askiAcN").onclick=async()=>{try{await KDB.signOut()}catch(e){}location.reload()};
   y.onclick=async()=>{y.disabled=true;y.textContent="Açılıyor…";
     try{await KDB.hesapAc();try{track("hesap_acildi")}catch(e){}location.reload()}
-    catch(e){y.disabled=false;y.textContent="Hesabımı aç";toast("Açılamadı: "+(e.code||e.message)+". Tekrar dene ya da bize yaz.")}};
+    catch(e){y.disabled=false;y.textContent="Hesabımı aç";toast("Açılamadı. "+hataNeden(e))}};
 }

@@ -202,7 +202,7 @@ function fmsYonet(m){if(!m)return;
       if(i==="sil"){await KDB.fmSohbetSil({id:m.id});toast("Mesaj silindi")}
       else if(i==="kalici"){await KDB.fmSustur(m.u,525600);await KDB.fmSohbetSil({uid:m.u});toast(`${m.n} susturuldu, mesajları silindi`)}
       else{await KDB.fmSustur(m.u,+i);toast(`${m.n} ${i==="10"?"10 dakika":"24 saat"} yazamaz`)}
-    }catch(e){toast("Yapılamadı: "+((e&&(e.details||e.code||e.message))||""))}
+    }catch(e){toast("Yapılamadı. "+hataNeden(e))}
     const mm=document.querySelector(".fm-s-menu");if(mm)mm.remove();});
 }
 // pencere kapanınca dinlemeyi bırak

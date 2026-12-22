@@ -108,7 +108,7 @@ function confirmDeleteAccount(){
   g.onclick=e=>{if(e.target===g)g.remove()};g.querySelector("#delN").onclick=()=>g.remove();
   y.onclick=async()=>{y.disabled=true;y.textContent="Siliniyor…";
     try{await KDB.deleteEverything();track("hesap_silindi");try{["kulis_beta_local","kulis_seen","kulis_ob"].forEach(k=>localStorage.removeItem(k))}catch(e){}g.remove();toast("Hesabın silindi");setTimeout(()=>location.reload(),1200)}
-    catch(e){y.disabled=false;y.textContent="Hesabımı kalıcı olarak sil";toast("Silinemedi: "+(e.code||e.message)+". Tekrar dene ya da bize yaz.")}};
+    catch(e){y.disabled=false;y.textContent="Hesabımı kalıcı olarak sil";toast("Silinemedi. "+hataNeden(e))}};
   setTimeout(()=>tx.focus(),50);
 }
 function confirmLogout(){

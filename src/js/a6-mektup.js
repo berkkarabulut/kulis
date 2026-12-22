@@ -49,7 +49,7 @@ function showMektup(cevap){
     try{await KDB.mektupYaz(v,s,ac,renk,MK_SIMGE[renk],$("#mkSor").checked);try{track("mektup_yaz",{gun:gun||"ozel"})}catch(e){}
       if(cevap&&cevap.id)KDB.mektupIsaret(cevap.id,{okundu:true}).catch(()=>{});
       await mkYukle();closeSheet();toast(`Mektubun mühürlendi 💌 ${mkTarih(ac)} günü açılacak.`)}
-    catch(e){g.disabled=false;g.textContent="Mühürle";w.innerHTML=`<p class="warn">Mühürlenemedi: ${esc(e.code||e.message||"")}</p>`}};
+    catch(e){g.disabled=false;g.textContent="Mühürle";w.innerHTML=`<p class="warn">Mühürlenemedi. ${esc(hataNeden(e))}</p>`}};
   mkYukle().then(()=>mkListeCiz());
 }
 function mkListeCiz(){

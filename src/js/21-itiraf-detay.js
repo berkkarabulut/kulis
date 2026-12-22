@@ -69,7 +69,7 @@ function yorumSilSor(p,i){const c=p.cm[i];if(!cmSilebilir(p,c))return;
     const bitti=()=>{track("yorum_sil",{k:kendi?"kendi":p.u==="me"?"sahip":"mod"});toast(c.re?"Cevap silindi":"Yorum silindi");showPost(p.id)};
     if(!REMOTE){p.cm.splice(i,1);bitti();render();return}
     KDB.deleteComment(p.id,c.id).then(()=>{const l=R.cm[p.id];if(l){const k=l.findIndex(x=>x.id===c.id);if(k>-1)l.splice(k,1)}bitti()})
-      .catch(e=>{y.disabled=false;y.textContent="Sil";toast("Silinemedi: "+(e.code==="permission-denied"?"bu yorumu silme yetkin yok":(e.code||e.message)))})};
+      .catch(e=>{y.disabled=false;y.textContent="Sil";toast(e.code==="permission-denied"?"Bu yorumu silme yetkin yok.":"Silinemedi. "+hataNeden(e))})};
 }
 function showMore(id){
   const p=postBul(id); if(!p)return; const mine=p.u==="me";state.lastMore=id;
@@ -81,9 +81,9 @@ function showMore(id){
     ${mine?"":`<button id="m2">${IC.flag}İtirafı şikâyet et</button>${p.anon?"":`<button id="m3" class="danger">${IC.block}${esc(U[p.u].n)} kullanıcısını engelle</button>`}`}
     <button id="m4">${IC.close}Vazgeç</button></div>`);
   $("#m1").onclick=async()=>{closeSheet();try{await navigator.clipboard.writeText(location.href.split("#")[0]+"#"+p.id);toast("Bağlantı kopyalandı")}catch(e){toast("Kopyalanamadı")}};
-  const mf=$("#mF");if(mf)mf.onclick=()=>{const on=isBoosted(p);closeSheet();KDB.setFeature(p.id,on?null:Date.now()+864e5).then(()=>toast(on?"Öne çıkarma kaldırıldı":"İtiraf 24 saat akışın en üstünde")).catch(e=>toast("Olmadı: "+(e.code||e.message)))};
+  const mf=$("#mF");if(mf)mf.onclick=()=>{const on=isBoosted(p);closeSheet();KDB.setFeature(p.id,on?null:Date.now()+864e5).then(()=>toast(on?"Öne çıkarma kaldırıldı":"İtiraf 24 saat akışın en üstünde")).catch(e=>toast("Olmadı. "+hataNeden(e)))};
   const mdm=$("#mDm");if(mdm)mdm.onclick=()=>{openSheet(`<h2>Bu itiraf silinsin mi?</h2><p class="muted" style="margin:8px 0 16px">Başka bir üyenin itirafını yönetici olarak siliyorsun. Altındaki yorumlar ve tepkiler de gider, geri alınamaz.</p><div style="display:grid;gap:8px"><button class="btn wide" id="mDmY" style="background:var(--nar)">Sil</button><button class="btn line wide" id="mDmN">Vazgeç</button></div>`);
-    $("#mDmN").onclick=closeSheet;$("#mDmY").onclick=()=>{closeSheet();KDB.deletePost(p.id).then(()=>toast("İtiraf silindi")).catch(e=>toast("Silinemedi: "+(e.code||e.message)))}};
+    $("#mDmN").onclick=closeSheet;$("#mDmY").onclick=()=>{closeSheet();KDB.deletePost(p.id).then(()=>toast("İtiraf silindi")).catch(e=>toast("Silinemedi. "+hataNeden(e)))}};
   if(mine){
     if($("#mB"))$("#mB").onclick=()=>{if(isBoosted(p)){closeSheet();return}
       if(REMOTE){oneCikarAkisi(p);return}
@@ -114,6 +114,6 @@ function yorumOyBagla(p){
     const ciz=()=>{const kutu=b.closest(".cm-oy");if(!kutu)return;kutu.querySelectorAll("[data-oy]").forEach(x=>{const kk=x.dataset.oy.split(":")[1];x.setAttribute("aria-pressed",bilinen[c.id]===kk);x.querySelector("span").textContent=c[kk]||0})};
     if(eski)c[eski]=Math.max(0,(c[eski]||0)-1);if(yeni)c[yeni]=(c[yeni]||0)+1;bilinen[c.id]=yeni;ciz();
     const kb=b.closest(".cm-oy").querySelectorAll("button");kb.forEach(x=>x.disabled=true);YORUM_OY_YAZ.add(c.id);
-    KDB.yorumOy(p.id,c.id,yeni,eski).catch(e=>{if(yeni)c[yeni]=Math.max(0,(c[yeni]||0)-1);if(eski)c[eski]=(c[eski]||0)+1;bilinen[c.id]=eski;sorulanSil(p.id,c.id);ciz();toast("Oy kaydedilemedi: "+(e.code||e.message))}).finally(()=>{YORUM_OY_YAZ.delete(c.id);kb.forEach(x=>x.disabled=false)});
+    KDB.yorumOy(p.id,c.id,yeni,eski).catch(e=>{if(yeni)c[yeni]=Math.max(0,(c[yeni]||0)-1);if(eski)c[eski]=(c[eski]||0)+1;bilinen[c.id]=eski;sorulanSil(p.id,c.id);ciz();toast("Oy kaydedilemedi. "+hataNeden(e))}).finally(()=>{YORUM_OY_YAZ.delete(c.id);kb.forEach(x=>x.disabled=false)});
     if(yeni)track("yorum_oy",{k:yeni})});
 }

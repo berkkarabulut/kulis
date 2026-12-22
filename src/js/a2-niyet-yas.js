@@ -38,7 +38,7 @@ function niyetDuzenle(){
     $("#nySec").querySelectorAll("[data-ny]").forEach(x=>x.setAttribute("aria-pressed",sec.includes(x.dataset.ny)))});
   $("#nyKaydet").onclick=()=>{const b=$("#nyKaydet");b.disabled=true;
     KDB.updateProfile({niyet:sec}).then(()=>{state.me.niyet=sec;closeSheet();toast("Niyetin kaydedildi");try{track("niyet_kaydet",{n:sec.length})}catch(e){}render()})
-      .catch(e=>{b.disabled=false;toast("Kaydedilemedi: "+(e.code||e.message))})};
+      .catch(e=>{b.disabled=false;toast("Kaydedilemedi. "+hataNeden(e))})};
 }
 
 // ---- Yaş aralığı: Ayarlar ----
@@ -62,7 +62,7 @@ function yasAraKur(){
     const p=v=>(v-YAS_ALT)/(YAS_UST-YAS_ALT)*100;dolu.style.left=p(a)+"%";dolu.style.right=(100-p(b))+"%";yaz.textContent=yasAraYazi(a,b);
     mn.setAttribute("aria-valuetext",a+" yaş");mx.setAttribute("aria-valuetext",b>=YAS_UST?"60 ve üstü":b+" yaş")};
   const kaydet=()=>{clearTimeout(zam);zam=setTimeout(()=>{const d={yasMin:a,yasMax:b};R.settings=Object.assign({},R.settings||{},d);
-    KDB.saveSettings(d).then(()=>toast("Yaş aralığın kaydedildi: "+yasAraYazi(a,b))).catch(e=>toast("Kaydedilemedi: "+(e.code||e.message)))},500)};
+    KDB.saveSettings(d).then(()=>toast("Yaş aralığın kaydedildi: "+yasAraYazi(a,b))).catch(e=>toast("Kaydedilemedi. "+hataNeden(e)))},500)};
   [mn,mx].forEach(i=>{i.oninput=ciz;i.onchange=kaydet});
   $("#yasHerkes").onclick=()=>{mn.value=YAS_ALT;mx.value=YAS_UST;ciz();kaydet()};
   ciz();

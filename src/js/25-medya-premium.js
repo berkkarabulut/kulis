@@ -61,7 +61,7 @@ function sendPhotoRemote(c){
     if(!f.type.startsWith("image/")){toast("Lütfen bir fotoğraf seç");return}
     const tmp={me:true,kind:"img",src:URL.createObjectURL(f),sending:true};c.msgs.push(tmp);drawChat();toast("Fotoğraf gönderiliyor…");
     try{const blob=await shrinkImg(f);const url=await KDB.upload("m",blob,"jpg");try{fotoOranKaydet(tmp.src,blob._w,blob._h);fotoYerelBagla(url,tmp.src)}catch(x){}await KDB.sendMedia(c.id,{img:url});mediaSent(c)}
-    catch(e){c.msgs=c.msgs.filter(x=>x!==tmp);drawChat();toast("Fotoğraf gönderilemedi: "+(e.code||e.message))}};
+    catch(e){c.msgs=c.msgs.filter(x=>x!==tmp);drawChat();toast("Fotoğraf gönderilemedi. "+hataNeden(e))}};
   picker.click()}
 function recordVoiceRemote(c){
   if(!navigator.mediaDevices||!window.MediaRecorder){toast("Bu cihaz ses kaydını desteklemiyor");return}
@@ -81,7 +81,7 @@ function recordVoiceRemote(c){
       if(blob.size<800){toast("Kayıt çok kısa");return}
       const tmp={me:true,kind:"voice",dur,sending:true};c.msgs.push(tmp);drawChat();
       try{const url=await KDB.upload("m",blob,type.includes("mp4")?"m4a":type.includes("ogg")?"ogg":"webm");await KDB.sendMedia(c.id,{aud:url,dur});mediaSent(c)}
-      catch(e){c.msgs=c.msgs.filter(x=>x!==tmp);drawChat();toast("Sesli mesaj gönderilemedi: "+(e.code||e.message))}};
+      catch(e){c.msgs=c.msgs.filter(x=>x!==tmp);drawChat();toast("Sesli mesaj gönderilemedi. "+hataNeden(e))}};
     rec.start(1000);t0=Date.now();$("#recP").textContent="Kaydediliyor. En fazla 2 dakika.";$("#recS").disabled=false;
     iv=setInterval(()=>{sec=Math.round((Date.now()-t0)/1000);const e=$("#recT");if(!e){cancel=true;try{rec.stop()}catch(x){}stopAll();return}e.textContent=fmt(sec);if(sec>=120)$("#recS").click()},250);
     $("#recS").onclick=()=>{$("#recS").disabled=true;try{rec.stop()}catch(e){}};

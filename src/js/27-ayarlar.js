@@ -51,7 +51,7 @@ function showSettings(){
   {const gk=$("#girisKoduAl");if(gk)gk.onclick=girisKoduGoster}
   // aynı anda tek grup açık kalsın, hangisinin açık olduğu hatırlansın
   $("#sheet").querySelectorAll(".ayar-grup").forEach(d=>d.addEventListener("toggle",()=>{if(!d.open)return;$("#sheet").querySelectorAll(".ayar-grup").forEach(x=>{if(x!==d)x.open=false})}));
-  const save=d=>{R.settings=Object.assign({},R.settings||{},d);KDB.saveSettings(d).catch(e=>toast("Kaydedilemedi: "+(e.code||e.message)));if("songor" in d&&typeof durumGonder==="function")durumGonder()};
+  const save=d=>{R.settings=Object.assign({},R.settings||{},d);KDB.saveSettings(d).catch(e=>toast("Kaydedilemedi. "+hataNeden(e)));if("songor" in d&&typeof durumGonder==="function")durumGonder()};
   $("#sheet").querySelectorAll("[data-set]").forEach(b=>b.onclick=()=>{const on=b.getAttribute("aria-checked")!=="true";b.setAttribute("aria-checked",on);const k=b.dataset.set;
     if(k.startsWith("n.")){const nn=Object.assign({},(R.settings||{}).n||{});nn[k.slice(2)]=on;save({n:nn})}
     else{save({[k]:on});if(k==="quiet"){const q=$(".set-q");if(q)q.hidden=!on;if(on)save({qFrom:+$("#qF").value,qTo:+$("#qT").value})}}});
@@ -81,7 +81,7 @@ async function showBlocked(){
   box.querySelectorAll("[data-unb]").forEach(b=>b.onclick=()=>{const id=b.dataset.unb;b.disabled=true;
     KDB.unblock(id).then(()=>{state.hidden.delete("u:"+id);(R.mapped||[]).filter(p=>p.uid===id).forEach(p=>state.hidden.delete("p:"+p.id));saveData();
       b.closest(".eng-row").remove();toast("Engel kaldırıldı");if(!box.children.length)box.innerHTML=`<p class="hint">Engellediğin kimse kalmadı.</p>`})
-      .catch(e=>{b.disabled=false;toast("Olmadı: "+(e.code||e.message))})});
+      .catch(e=>{b.disabled=false;toast("Olmadı. "+hataNeden(e))})});
 }
 
 // Başka cihazda giriş kodu: 6 haneli, 1 dakika geçerli, tek kullanımlık

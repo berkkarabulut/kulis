@@ -54,7 +54,7 @@ function mesajSilOnay(ids){
   $("#silEvet").onclick=()=>{closeSheet();const son=c.msgs.length&&ids.includes(c.msgs[c.msgs.length-1].id);
     const eski=ids.map(id=>{const m=c.msgs.find(x=>x.id===id);const k=Object.assign({},m);Object.assign(m,{sil:true,t:"",kind:undefined,src:null,g:null,tp:null,re:null});return [m,k]});
     SECMOD=false;SECIM.clear();drawChat();track("mesaj_sil",{n:ids.length});
-    KDB.mesajSil(c.id,ids,son).then(()=>toast(ids.length>1?`${ids.length} mesaj silindi`:"Mesaj silindi")).catch(e=>{eski.forEach(([m,k])=>Object.assign(m,k));drawChat();toast("Silinemedi: "+(e.code||e.message))})};
+    KDB.mesajSil(c.id,ids,son).then(()=>toast(ids.length>1?`${ids.length} mesaj silindi`:"Mesaj silindi")).catch(e=>{eski.forEach(([m,k])=>Object.assign(m,k));drawChat();toast("Silinemedi. "+hataNeden(e))})};
 }
 function secimCubuk(){
   const b0=$("#secBar"),box=$("#msgs");
@@ -118,7 +118,7 @@ function sohbetSilOnay(cids){
   $("#ssEvet").onclick=()=>{const b=$("#ssEvet");b.disabled=true;cids.forEach(id=>SOHBET_SILIYORUM.add(id));
     const acik=openIdx>=0&&state.chats[openIdx]&&cids.includes(state.chats[openIdx].id);
     Promise.all([digerIds.length?KDB.sohbetSil(digerIds):null,esIds.length&&KDB.eslesmeBitir?KDB.eslesmeBitir(esIds):(esIds.length?KDB.sohbetSil(esIds):null)]).then(()=>{closeSheet();SSECMOD=false;SSEC.clear();if(acik)closeChat();else render();track("sohbet_sil",{n:cids.length});toast(cids.length>1?`${cids.length} sohbet silindi`:"Sohbet silindi")})
-    .catch(e=>{b.disabled=false;cids.forEach(id=>SOHBET_SILIYORUM.delete(id));toast("Silinemedi: "+(e.code||e.message))})};
+    .catch(e=>{b.disabled=false;cids.forEach(id=>SOHBET_SILIYORUM.delete(id));toast("Silinemedi. "+hataNeden(e))})};
 }
 function sohbetSecCubuk(){
   let b=$("#ssBar");

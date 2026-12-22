@@ -48,7 +48,7 @@ function ilgiDuzenle(){
     if(s){const mc=modCheck(s,"profil");if(mc){w.innerHTML=`<p class="warn">${mc}</p>`;return}const bad=contactBlock(s);if(bad){w.innerHTML=`<p class="warn">Şarkı alanında ${bad} paylaşılamaz.</p>`;return}}
     const b=$("#ilKaydet");b.disabled=true;
     KDB.updateProfile({ilgi:sec,sarki:s}).then(()=>{state.me.ilgi=sec;state.me.sarki=s;closeSheet();toast("Profilin güncellendi");track("ilgi_kaydet",{n:sec.length,sarki:!!s});render()})
-      .catch(e=>{b.disabled=false;toast("Kaydedilemedi: "+(e.code||e.message))});
+      .catch(e=>{b.disabled=false;toast("Kaydedilemedi. "+hataNeden(e))});
   };
 }
 // buz kırıcı: profil üzerinden açılan sohbette ortak ilgi alanı / şarkı

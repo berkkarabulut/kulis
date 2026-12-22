@@ -49,7 +49,7 @@ async function showBegenenler(){
       try{const cid=await KDB.like(k,null);
         if(cid){if(typeof anonTanYenile==="function")anonTanYenile();sw.matched.add(k);KDB.notify(k,"match","ile eşleştin",{chat:R.uid,kesfet:1});closeSheet();showMatch({u:k,t:null},true)}
         else{b.disabled=false;b.textContent="Geri beğen";toast("Olmadı, birazdan tekrar dene")}}
-      catch(e){b.disabled=false;b.textContent="Geri beğen";toast("Gönderilemedi: "+(e.code||e.message))}});
+      catch(e){b.disabled=false;b.textContent="Geri beğen";toast("Gönderilemedi. "+hataNeden(e))}});
   };
   ciz();
 }

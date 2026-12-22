@@ -2,6 +2,14 @@
 const $=s=>document.querySelector(s), view=$("#view");
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function toast(t){const e=$("#toast");e.textContent=t;e.classList.add("show");clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove("show"),2800)}
+// Hata sebebini üyeye Türkçe söyler ("permission-denied" gibi kodlar ekrana çıkmasın). Kodun kendisi konsola yazılır. (22 Aralık 2026)
+function hataNeden(e){try{console.warn("hata",e&&(e.code||e.message)||e)}catch(x){}
+  const c=String(e&&(e.code||e.message)||""),m=e&&!e.code&&typeof e.message==="string"?e.message:"";
+  if(m&&/[çğıöşüÇĞİÖŞÜ]/.test(m))return m.charAt(0).toLocaleUpperCase("tr")+m.slice(1)+(/[.!?]$/.test(m)?"":".");
+  if(navigator.onLine===false||/unavailable|offline|network|deadline|failed.to.fetch|load failed|retry-limit|^ag$|zaman|yavas/i.test(c))return "İnternetini kontrol edip tekrar dene.";
+  if(/exhausted|quota|too-many|cok|kota/.test(c))return "Çok sık denedin, biraz bekleyip tekrar dene.";
+  if(/unauthenticated|auth\//.test(c))return "Oturumun kapanmış olabilir, sayfayı yenileyip tekrar dene.";
+  return "Biraz sonra tekrar dene."}
 function openSheet(h,keepGuard){if(!keepGuard)sheetGuard=null;const sh=$("#sheet"),y=keepGuard&&$("#scrim").classList.contains("open")?sh.scrollTop:0;sh.innerHTML='<div class="sh-kb"><button type="button" class="sh-kapat" aria-label="Kapat" title="Kapat" onclick="tryCloseSheet()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="grab"></div>'+h;$("#scrim").classList.add("open");sh.scrollTop=y}
 let sheetGuard=null;
 function closeSheet(){sheetGuard=null;$("#scrim").classList.remove("open")}

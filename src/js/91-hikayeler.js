@@ -188,5 +188,5 @@ function hkOnizle(f,video){
     try{const dosya=video?f:await shrinkImg(f,1600);const url=await KDB.hikayeYukle(dosya,video?"video":"foto");
       await KDB.hikayeEkle({tur:video?"video":"foto",url,sure:video?Math.min(60,sure):5,metin});
       track("hikaye_paylas",{tur:video?"video":"foto"});kapat();toast("Hikâye paylaşıldı ✓");if($("#adm.open"))openAdminRemote()}
-    catch(e){b.disabled=false;toast("Paylaşılamadı: "+(e.code||e.message))}};
+    catch(e){b.disabled=false;toast("Paylaşılamadı. "+hataNeden(e))}};
 }

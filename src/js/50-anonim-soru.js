@@ -81,7 +81,7 @@ function showSorular(){
   $("#sqP").onclick=()=>{if(kapali){closeSheet();showSettings();return}soruPaylas()};
   $("#sheet").querySelectorAll("[data-sqc]").forEach(b=>b.onclick=()=>{const s=SORULAR.find(x=>x.id===b.dataset.sqc);if(!s)return;
     let q=s.t.slice(0,200);if(q.length<5)q="Soru: "+q;SORU_CVP={id:s.id,q};closeSheet();track("soru_cevapla");showConfess({q})});
-  $("#sheet").querySelectorAll("[data-sqs]").forEach(b=>b.onclick=()=>{KDB.soruSil(b.dataset.sqs).then(()=>toast("Soru silindi")).catch(e=>toast("Silinemedi: "+(e.code||e.message)))});
+  $("#sheet").querySelectorAll("[data-sqs]").forEach(b=>b.onclick=()=>{KDB.soruSil(b.dataset.sqs).then(()=>toast("Soru silindi")).catch(e=>toast("Silinemedi. "+hataNeden(e)))});
 }
 // cevap itiraf olarak yazılınca soruyu cevaplandı işaretle
 {const trSoru=track;track=function(ad,p){const r=trSoru(ad,p);

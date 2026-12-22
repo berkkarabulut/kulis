@@ -10,7 +10,7 @@ async function saveMyReal(av,bn){
   try{if(av!==(old.av||null))pa=av?await KDB.uploadReal(dataBlob(av)):null;
     if(bn!==(old.banner||null))pbn=bn?await KDB.uploadReal(dataBlob(bn)):null;
     await KDB.saveReal(pa,pbn);R.realPaths={av:pa,banner:pbn};toast("Perde arkası kaydedildi")}
-  catch(e){state.me.real=old;render();toast("Perde arkası kaydedilemedi: "+(e.code||e.message))}}
+  catch(e){state.me.real=old;render();toast("Perde arkası kaydedilemedi. "+hataNeden(e))}}
 const perdeOf=uid=>R.perde[uid]||null;
 function perdeState(uid){const p=perdeOf(uid);if(!p)return "yok";if(p.status==="acik")return "acik";return p.by===R.uid?"bende":"onda"}
 function setReal(uid,d){R.real[uid]=d;const u=U[uid];if(u){u.realAv=d?d.av||null:null;u.realBn=d?d.banner||null:null}}
@@ -176,7 +176,7 @@ function remoteSyncMe(){
   if(Object.keys(f).length)KDB.updateProfile(f,old.n).catch(e=>{
     // takma ad sınırı (15 günde 2) ya da alınmış ad: adı eski haline döndür
     if(f.n&&e&&e.code==="permission-denied"){state.me.n=old.n;const sm=JSON.parse(R.syncedMe);sm.n=old.n;R.syncedMe=JSON.stringify(sm);render();toast("Takma ad değiştirilemedi. Ya bu ad alınmış ya da 15 günde 2 değişiklik hakkını doldurdun.");return}
-    toast("Profil kaydedilemedi: "+(e.code||e.message))});
+    toast("Profil kaydedilemedi. "+hataNeden(e))});
 }
 function remoteLoading(on){
   let el=$("#remLoad");
@@ -277,7 +277,7 @@ function testLoginButton(){
   if(!window.KDB||!KDB.isTest||$("#tstBtn"))return;
   const b=document.createElement("button");b.id="tstBtn";b.className="btn line";b.textContent="TEST GİRİŞİ (sadece beta)";
   b.style.cssText="position:fixed;left:50%;transform:translateX(-50%);top:calc(10px + env(safe-area-inset-top));z-index:95;height:42px;background:var(--yuzey)";
-  b.onclick=()=>KDB.anon().then(u=>{b.remove();ob.provider="google";ob.ad="Test";ob.soyad="Kullanıcı";ob.email="test@kulistr.com";remoteAfterAuth(u,"google")}).catch(e=>toast("Test girişi olmadı: "+(e.code||e.message)));
+  b.onclick=()=>KDB.anon().then(u=>{b.remove();ob.provider="google";ob.ad="Test";ob.soyad="Kullanıcı";ob.email="test@kulistr.com";remoteAfterAuth(u,"google")}).catch(e=>toast("Test girişi olmadı. "+hataNeden(e)));
   document.body.appendChild(b);
 }
 /* ---- telefona bildirim ---- */
@@ -298,7 +298,7 @@ async function turnPushOn(btn){
   if(btn)btn.disabled=true;
   try{if(!IS_CAP){const p=await Notification.requestPermission();if(p!=="granted"){toast("Bildirim izni verilmedi");if(btn)btn.disabled=false;return}}
     await KDB.enablePush();LSset("kulis_push_on",true);toast("Bildirimler açık");track("bildirim_acik");render();if($("#scrim").classList.contains("open"))showNotifs()}
-  catch(e){if(btn)btn.disabled=false;toast("Bildirim açılamadı: "+(e.code||e.message))}
+  catch(e){if(btn)btn.disabled=false;toast("Bildirim açılamadı. "+hataNeden(e))}
 }
 async function turnPushOff(){await KDB.disablePush().catch(()=>{});LSset("kulis_push_on",false);toast("Telefon bildirimleri kapalı");render()}
 document.addEventListener("click",e=>{const b=e.target.closest("[data-push]");if(!b)return;const a=b.dataset.push;
@@ -391,7 +391,7 @@ function remoteInit(){
         const tekrar=await kutu(yanlis?"E-posta uyuşmadı":"Bu bağlantı artık çalışmıyor",
           yanlis?"Yazdığın adres, bağlantının gönderildiği adresle aynı değil. Yeni bir bağlantı isteyip tekrar dene.":`Giriş bağlantıları tek kullanımlık ve kısa süreli. Hotmail/Outlook bağlantıyı güvenlik için bazen önceden açıyor, bu yüzden sen basınca kullanılmış görünebilir. ${mail?`<b>${esc(mail)}</b> adresine yenisini gönderelim, en son gelen maile bas.`:"Yeni bir bağlantı iste."}`,
           mail&&!yanlis?"Yeni bağlantı gönder":"Girişe dön",false,mail&&!yanlis?"Vazgeç":null);
-        if(tekrar&&mail&&!yanlis){try{await KDB.sendLink(mail);toast("Yeni giriş bağlantısı gönderildi. Mailine bak (Gereksiz klasörüne de).")}catch(x){toast("Gönderilemedi: "+(x.code||x.message))}}
+        if(tekrar&&mail&&!yanlis){try{await KDB.sendLink(mail);toast("Yeni giriş bağlantısı gönderildi. Mailine bak (Gereksiz klasörüne de).")}catch(x){toast("Gönderilemedi. "+hataNeden(x))}}
         remoteLoading(true)}
     }
     // Google yönlendirmesinden dönüş: sonucu bekle, hata olduysa söyle ve giriş ekranını yeniden aç
