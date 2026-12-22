@@ -272,3 +272,24 @@ button.ym-sat:active{opacity:.7}
 /* Telefon: başlık + bu buton + üç ikon tek satıra sığmıyor (Kapat ekrandan taşıyordu, 21 Aralık 2026). Buton alt satıra iner. */
 @media(max-width:480px){.adm-top{flex-wrap:wrap;gap:8px}.adm-top .ym-bas{margin-right:auto}.adm-top .adm-tus{display:contents}.adm-top .ym-yeni{order:9;flex:1 0 100%;justify-content:center;height:40px}}
 #adm{overflow-x:hidden}
+
+/* Yeni görünüm açıkken üstünde açılanlar (22 Aralık 2026): çerçeve 300, tek bölüm 310, pencereler ve bildirim yazısı en üstte */
+#adm.ym-gom{z-index:310;animation:ymGom .2s ease}
+#adm.ym-gom .adm-in{padding-top:0}
+#adm.ym-gom{--as-alt:0px}
+@keyframes ymGom{from{transform:translateY(14px);opacity:.4}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){#adm.ym-gom{animation:none}}
+.ym-gomb{position:sticky;top:0;z-index:6;display:grid;grid-template-columns:minmax(76px,auto) minmax(0,1fr) minmax(76px,auto);align-items:center;gap:8px;margin:0 -18px 12px;padding:calc(10px + env(safe-area-inset-top)) 12px 10px;background:var(--murekkep);border-bottom:1px solid var(--cizgi)}
+.ym-gomb>b{text-align:center;font-size:16.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ym-gomb button{display:inline-flex;align-items:center;gap:4px;min-height:44px;padding:0 10px 0 4px;font-weight:700;font-size:15px;color:var(--nar);justify-self:start}
+.ym-gomb .ym-gomu{justify-self:end;padding:0 4px;font-size:13.5px;white-space:nowrap}
+.ym-gomb svg{width:22px;height:22px}
+#adm.ym-gom .cd-geri{display:none}
+.yp-acik #scrim.open{z-index:340}.yp-acik .hk-v{z-index:345}.yp-acik .cf-scrim{z-index:350}.yp-acik .ym-ort{z-index:360}.yp-acik .callscr{z-index:380}.yp-acik .toast{z-index:400}
+#adm .adm-acts{flex-wrap:wrap}#adm .adm-acts .btn{flex:1 1 auto;white-space:nowrap;height:auto;min-height:44px;padding:0 14px}
+#adm.ym-gom .ek-box{background:var(--yuzey);border:1px solid var(--cizgi)}
+.ym-gometk{margin:0 0 10px}.ym-gometk summary{cursor:pointer;font-size:13.5px;font-weight:600;color:var(--soluk);padding:8px 2px}
+[data-theme="light"] #adm .adm-conv{background:var(--murekkep);border:1px solid var(--cizgi)}[data-theme="light"] #adm .ac-m.ac-sag .ac-b{background:var(--yuzey);border:1px solid var(--cizgi)}
+[data-theme="light"] #adm .ek-box{background:var(--yuzey)}[data-theme="light"] #adm .ek-m:not(.ek-ekip) .ek-b{background:var(--yuzey2)}
+/* telefonda soru açıkken astrolog masasının kendi "‹ Liste" satırı var, ikinci başlık yer yemesin */
+#adm.ym-gom.as-odak .ym-gomb{display:none}#adm.ym-gom.as-odak .adm-in{padding-top:calc(12px + env(safe-area-inset-top))}

@@ -2,7 +2,7 @@
    Geri tuşu ve Esc sadece en üstte duran pencereyi kapatır. Eskiden geri tuşu büyütülmüş fotoğrafı, fotoğraf önizlemesini, hikâyeyi
    ve küçük soru pencerelerini tanımıyordu: sohbette alttaki sohbeti kapatıyor, akışta ise siteden çıkarıyordu.
    63-geri-tusu.js ve 04-yardimci.js buradaki ustKapat'ı çağırır. Yeni tam ekran pencere eklenince UST_SEC'e yazılmalı. */
-const UST_SEC="#callscr.open,#perdeOv,#ynk,#tekV,#hkV,#hkO,#mdOn,.cf-scrim,.ply-ekran,#oyEkran.acik,#scrim.open,#legal.open,#adm.open,#chat.open";
+const UST_SEC="#callscr.open,#perdeOv,#ynk,#tekV,#hkV,#hkO,#mdOn,.cf-scrim,.ply-ekran,#oyEkran.acik,.ym-ort,#admYeni,#scrim.open,#legal.open,#adm.open,#chat.open";
 const UST_VAZGEC="#pgN,#crN,#cfN";// dışına dokununca kapanmayan pencerelerin "vazgeç" butonu
 // cinsiyet sorusu, sözleşme onayı gibi kapatılamayan pencere
 const ustZorunlu=e=>e.classList.contains("cf-scrim")&&!e.onclick&&!e.querySelector(UST_VAZGEC);
@@ -22,6 +22,7 @@ function ustKapat(yol){
     case "oyEkran":oyEkranKapat();return true;
     case "scrim":tryCloseSheet();return true;
     case "legal":{const x=e.querySelector('[id="lgX"]');if(x)x.click();else e.classList.remove("open");return true}
+    case "admYeni":if(yol==="esc")return false;if(typeof ypGeriTusu==="function")ypGeriTusu();else e.remove();return true;
     case "adm":if(yol==="esc")return false;if(typeof closeAdmin==="function")closeAdmin();else e.classList.remove("open");return true;
     case "chat":
       if($("#emoPanel"))emojiKapat();
@@ -32,6 +33,7 @@ function ustKapat(yol){
       else closeChat();
       return true;
   }
+  if(e.classList.contains("ym-ort")){bas("[data-ympv]");return true}
   if(e.classList.contains("ply-ekran")){bas(".ply-web");return true}
   if(!ustZorunlu(e)){if(e.onclick)e.click();if(e.isConnected){const n=e.querySelector(UST_VAZGEC);if(n)n.click()}}
   return true}
