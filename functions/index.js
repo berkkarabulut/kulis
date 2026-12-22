@@ -74,7 +74,12 @@ async function sendPush(uid, data, ttlSec) {
     tokens, data,
     webpush: { headers: { Urgency: "high", TTL: String(ttlSec || 86400) } },
     // android.notification sadece Capacitor uygulamasının native anahtarlarında görünür; web (ve eski TWA) anahtarları webpush ile devam eder
-    android: { priority: "high", ttl: (ttlSec || 86400) * 1000, notification: { title: String(data.title || "Kulis"), body: String(data.body || ""), tag: String(data.tag || "kulis"), icon: "ic_notification", color: "#FF8A65" } }
+    android: { priority: "high", ttl: (ttlSec || 86400) * 1000, notification: { title: String(data.title || "Kulis"), body: String(data.body || ""), tag: String(data.tag || "kulis"), icon: "ic_notification", color: "#FF8A65" } },
+    // iPhone uygulaması (22 Aralık 2026): apns.alert yoksa iPhone ekranda HİÇBİR ŞEY göstermez. Tarayıcı ve Android anahtarları bunu görmezden gelir.
+    apns: {
+      headers: { "apns-push-type": "alert", "apns-priority": "10", "apns-expiration": String(Math.floor(Date.now() / 1000) + (ttlSec || 86400)), "apns-collapse-id": String(data.tag || "kulis").slice(0, 60) },
+      payload: { aps: { alert: { title: String(data.title || "Kulis"), body: String(data.body || "") }, sound: "default", "thread-id": String(data.tag || "kulis") } },
+    },
   });
   const dead = [];
   res.responses.forEach((r, i) => {
@@ -82,7 +87,7 @@ async function sendPush(uid, data, ttlSec) {
     if (c === "messaging/registration-token-not-registered" || c === "messaging/invalid-registration-token") dead.push(tokens[i]);
   });
   await Promise.all(dead.map(t => db.doc(`users/${uid}/push/${t}`).delete().catch(() => {})));
-  logger.info("push", { uid, tag: data.tag, sent: res.successCount, failed: res.failureCount });
+  logger.info("push", { uid, tag: data.tag, sent: res.successCount, failed: res.failureCount, ...(res.failureCount ? { hata: [...new Set(res.responses.filter(r => r.error).map(r => r.error.code))].slice(0, 4) } : {}) });
 }
 
 // ---------------- E-posta (20 Aralık 2026'dan beri Hostinger, Brevo yedek) ----------------
