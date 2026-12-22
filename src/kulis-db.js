@@ -941,7 +941,7 @@ const KDB = {
   // ekran onu "son mesaj" gibi göstermez, altta "yükleniyor" çıkar, bağlantı beklemeden tazelenir (21 Aralık 2026).
   listenMsgs(cid, cb, n, sonAt, _devam) {
     n = n || 50;
-    let son = [], dusen = [], bekci = null, tazelendi = false, hepsi, cache = true, sunucuGeldi = false, yerelId = new Set();
+    let son = [], taban = [], dusen = [], bekci = null, tazelendi = false, hepsi, cache = true, sunucuGeldi = false, yerelId = new Set();
     const eski = _devam ? unsubs.msgs : null, eskiLimit = MK.limit;
     if (!_devam) stop("msgs");
     const L = MK.limit = { cid, cb, n, sonAt, yukleniyor: !!_devam };
@@ -955,12 +955,13 @@ const KDB = {
       // gönderilen mesajın saati sunucu onaylayana kadar boş: yerel tahmini saat kullanılır ve sıraya göre dizilir
       // (yoksa yeni mesaj bir anlığına listenin başına düşüp görünmüyordu). bekl: sunucuya daha ulaşmadı (saat simgesi)
       s => {
-        const onceki = son, oncekiSunucu = !cache;
         son = s.docs.map(d => { const v = d.data({ serverTimestamps: "estimate" }); return { id: d.id, ...v, ts: ms(v.ts), _pw: d.metadata.hasPendingWrites }; }).sort((a, b) => (a.ts || 0) - (b.ts || 0));
         // sorgu "son n mesaj"dır: yeni mesaj gelince en eskisi sorgudan düşer. Ekrandan düşmesin, yukarıda okuyanın mesajı elinden
-        // gitmesin (22 Aralık 2026). Gerçekten silinen mesaj burada kalmaz: silinince sorgu daha eskiye uzanır.
-        if (oncekiSunucu && !s.metadata.fromCache && s.size >= n && son.length && onceki.length) { const ilk = son[0], v = new Set(son.map(x => x.id)); dusen = dusen.concat(onceki.filter(x => !x._pw && !v.has(x.id) && (x.ts || 0) <= (ilk.ts || 0))); }
-        if (dusen.length) { const v = new Set(son.map(x => x.id)); dusen = dusen.filter(x => !v.has(x.id)); if (dusen.length > 300) dusen = dusen.slice(-300); }
+        // gitmesin (22 Aralık 2026). taban: sunucudan gelen, arası eksiksiz son liste. Yeni pencereyle ortak mesaj varsa ikisi uç uca
+        // eklidir ve düşenler korunur; ortak yoksa (uzun kopukluk) arada eksik mesaj olabilir, eskiler bırakılır: konuşmada delik olmaz.
+        { const sunucudan = !s.metadata.fromCache; dusen = pencereDusen(taban, son, n, sunucudan);
+          if (sunucudan) taban = dusen.concat(son);
+          L.fazla = dusen.length; L.dusen = dusen; }
         cache = s.metadata.fromCache;
         yerelId = new Set(s.docs.filter(d => d.metadata.hasPendingWrites).map(d => d.id));
         // sohbet açılınca liste önce cihazdaki kopyadan gelir (son mesajlar eksik olabilir); sunucudan 3 sn'de cevap gelmezse
@@ -984,7 +985,9 @@ const KDB = {
   stopMsgs() { stop("msgs"); MK.limit = null; },
   // yukarı kaydırınca: 50 eski mesaj daha. Eski dinleyici, yenisi sunucudan cevap alana kadar açık kalır (arada cihaz kopyasına düşmez)
   mesajYukleniyor() { return !!(MK.limit && MK.limit.yukleniyor); },
-  mesajDahaYukle() { const L = MK.limit; if (!L || L.yukleniyor) return false; KDB.listenMsgs(L.cid, L.cb, L.n + Math.max(50, Math.round(L.n / 2)), L.sonAt, true); return true; },
+  mesajDahaYukle() { const L = MK.limit; if (!L || L.yukleniyor) return false; const g = L.n + (L.fazla || 0); KDB.listenMsgs(L.cid, L.cb, g + Math.max(50, Math.round(g / 2)), L.sonAt, true); return true; },
+  // ekranda duran ama sorgudan düşmüş eski mesaja tepki verildiyse / silindiyse / düzenlendiyse: sorgu onu da kapsayacak kadar büyür
+  _dusenTazele(ids) { const L = MK.limit; if (!L || L.yukleniyor || !(L.dusen || []).some(x => ids.includes(x.id))) return; KDB.listenMsgs(L.cid, L.cb, L.n + L.dusen.length, L.sonAt, true); },
   // Uygulamaya geri dönüş (17 Aralık 2026): iPhone arka planda bağlantıyı sessizce kesiyor, SDK bunu ancak bir süre sonra fark edip
   // yeniden bağlanıyordu; sohbet geç geliyordu. Dönüşte bağlantı beklenmeden kapatılıp açılır, bütün dinleyiciler hemen tazelenir.
   // Gönderilmeyi bekleyen mesajlar kaybolmaz (yerel kuyrukta durur, bağlantı açılınca gider).
@@ -1213,6 +1216,7 @@ const KDB = {
       if (sonMuydu && i + 100 >= mids.length) b.update(doc(db, "chats", cid), { last: "Mesaj silindi" });
       await b.commit();
     }
+    KDB._dusenTazele(mids);
   },
   // sohbet sil: iki taraftan da kalkar (mesajlar ve dosyaları sunucuda sohbetTemizle siler)
   // eşleşme sohbetlerini sil: eşleşme biter, 30 gün yeniden eşleşme/istek yok (sunucu yapar)
@@ -1244,12 +1248,12 @@ const KDB = {
     const b = writeBatch(db);
     b.update(doc(db, "chats", cid, "messages", mid), { t, ed: serverTimestamp() });
     if (sonMu) b.update(doc(db, "chats", cid), { last: t.slice(0, 120) });
-    await b.commit();
+    await b.commit(); KDB._dusenTazele([mid]);
   },
   // sohbet ayarları: sabitle (sb), arşivle (ar), sessize al (ss). Sadece kişinin kendisi görür.
   listenSohbetAyar(cb) { stop("sAyar"); unsubs.sAyar = onSnapshot(collection(db, "users", KDB.uid, "sohbetAyar"), s => { const o = {}; s.docs.forEach(d => o[d.id] = d.data()); cb(o); }, e => console.warn("sAyar", e)); },
   sohbetAyar(cid, v) { return setDoc(doc(db, "users", KDB.uid, "sohbetAyar", cid), { ...v, ts: serverTimestamp() }, { merge: true }); },
-  mesajTepki(cid, mid, e) { return updateDoc(doc(db, "chats", cid, "messages", mid), { ["tp." + KDB.uid]: e || deleteField() }); },
+  mesajTepki(cid, mid, e) { return updateDoc(doc(db, "chats", cid, "messages", mid), { ["tp." + KDB.uid]: e || deleteField() }).then(() => KDB._dusenTazele([mid])); },
   // Sohbet listesinde "… mesajına 😂 tepki verdin" önizlemesi: sohbet belgesine son tepki yazılır (ltp). Kaldırılınca silinir.
   // Tepkinin kendisinden ayrı yazılır: bu başarısız olsa bile tepki gitmiş olur.
   tepkiOnizleme(cid, mid, e, t) {
@@ -1314,5 +1318,14 @@ const KDB = {
     unsubs.likesOut = onSnapshot(query(collection(db, "likes"), where("from", "==", KDB.uid)), s => cb(s.docs.map(d => d.data())), e => console.warn("likesOut", e));
   }
 };
+// Sohbet penceresi (son n mesaj) kayınca sorgudan düşen ama ekranda kalması gereken eski mesajlar. Sonuç + son her zaman kesintisizdir.
+// Testi: tests/site/mesaj-pencere.mjs
+function pencereDusen(taban, son, n, sunucudan) {
+  if (!taban.length || !son.length || (sunucudan && son.length < n)) return [];
+  const v = new Set(son.map(x => x.id)), ilkTs = son[0].ts || 0;
+  if (!taban.some(x => v.has(x.id))) return [];
+  const d = taban.filter(x => !v.has(x.id) && (x.ts || 0) <= ilkTs);
+  return d.some(x => x._pw) ? [] : d.slice(-300);
+}
 window.KDB = KDB;
 window.dispatchEvent(new Event("kdb-ready"));

@@ -220,7 +220,7 @@ button.pl{border:0;color:inherit;cursor:pointer;padding:0}
 .rec .big{width:84px;height:84px;border-radius:50%;background:var(--nar);display:grid;place-items:center;color:var(--on-nar);animation:pulse 1.2s infinite}
 @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(var(--nar-rgb),.5)}100%{box-shadow:0 0 0 22px rgba(var(--nar-rgb),0)}}
 .rec .tm{font-size:28px;font-variant-numeric:tabular-nums;font-weight:700}
-.callscr{position:fixed;inset:0;z-index:58;display:none;flex-direction:column;align-items:center;justify-content:space-between;padding:60px 20px calc(36px + env(safe-area-inset-bottom));color:#fff;text-align:center}
+.callscr{position:fixed;inset:0;z-index:130;display:none;flex-direction:column;align-items:center;justify-content:space-between;padding:60px 20px calc(36px + env(safe-area-inset-bottom));color:#fff;text-align:center}
 .callscr.open{display:flex}
 .callscr h2{font-size:34px;margin-top:18px}
 .callscr .st{font-size:15px;opacity:.8;margin-top:6px;font-variant-numeric:tabular-nums}
@@ -329,7 +329,8 @@ span.city-search{display:grid}
 .pip[hidden],[hidden].pip{display:none}
 
 /* arama ekranı açıkken çıkan izin penceresi aramanın üstünde görünsün */
-body:has(.callscr.open) #scrim.open{z-index:60}
+body:has(.callscr.open) #scrim.open.ar-ust{z-index:132}
+body:has(.callscr.open) .toast{z-index:133}
 /* Kod ekranı: spam uyarısı belirgin (17 Aralık 2026) */
 .kod-spam{margin-top:12px;padding:12px 14px;border-radius:14px;border:1px solid rgba(var(--nar-rgb),.45);background:rgba(var(--nar-rgb),.12);color:var(--kagit);font-size:14px;line-height:1.45;text-align:left}
 .kod-spam>b:first-child{display:block;color:var(--nar-soft);margin-bottom:2px}

@@ -7,7 +7,8 @@ let sheetGuard=null;
 function closeSheet(){sheetGuard=null;$("#scrim").classList.remove("open")}
 function tryCloseSheet(){if(sheetGuard&&sheetGuard())return;closeSheet()}
 $("#scrim").addEventListener("click",e=>{if(e.target.id==="scrim")tryCloseSheet()});
-document.addEventListener("keydown",e=>{if(e.key!=="Escape")return;if(!$("#onb").hidden)return;if($("#chat").classList.contains("open"))closeChat();else tryCloseSheet()});
+// Esc: sadece en üstteki pencereyi kapatır (g1-ust-pencere.js). Tepki balonu ve sıralama menüsü kendi kendini kapatır.
+document.addEventListener("keydown",e=>{if(e.key!=="Escape"||e.defaultPrevented)return;if(!$("#onb").hidden&&!$(".cf-scrim"))return;if($(".r-balon")||$("#auMenu"))return;if(ustKapat("esc"))e.preventDefault()});
 // Yazı kutusunu içeriğe göre büyüt. Boyu görünmeyen bir kopyada ölçülür: eskiden kutu her tuşta önce "auto"ya küçülüp
 // yeniden büyüyordu, bu ara ölçüm sohbet listesinin kaydırmasını geri atıyor ve iPhone'da ekran titriyordu (12 Aralık 2026).
 let GROW_AYNA=null;

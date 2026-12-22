@@ -78,7 +78,7 @@ function araAc(){
   bar.innerHTML=`<input id="araIn" type="search" enterkeyhint="search" autocomplete="off" placeholder="Bu sohbette ara" aria-label="Bu sohbette ara"><span id="araSay" aria-live="polite"></span><button id="araYuk" aria-label="Önceki eşleşme">‹</button><button id="araAsa" aria-label="Sonraki eşleşme">›</button><button id="araX" aria-label="Aramayı kapat">${IC.close}</button>`;
   const inp=$("#araIn");inp.focus();
   inp.oninput=()=>{SOHARA.q=inp.value.trim();SOHARA.i=-1;araUygula(true)};
-  inp.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();araGit(e.shiftKey?-1:1)}else if(e.key==="Escape")araKapat()};
+  inp.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();araGit(e.shiftKey?-1:1)}else if(e.key==="Escape"){e.stopPropagation();araKapat()}};
   $("#araYuk").onclick=()=>araGit(-1);$("#araAsa").onclick=()=>araGit(1);$("#araX").onclick=araKapat;
   araUygula(false);track("sohbet_ara");
 }

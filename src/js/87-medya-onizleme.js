@@ -76,11 +76,15 @@ function sesKaydet(c){
   let rec,stream,chunks=[],iv,iptal=false,t0=0,an=null,actx=null,seviyeler=[];
   openSheet(`<div class="rec sk"><div class="big" id="skBig">${IC.mic}</div><div class="tm" id="recT">0:00</div><div class="sk-canli" id="skCanli" aria-hidden="true"></div><p class="muted" style="font-size:13px" id="recP">Mikrofon açılıyor…</p>
     <div class="sk-btn"><button class="btn line" id="recX">${IC.trash||""}Sil</button><button class="btn line" id="skDur" disabled>■ Durdur ve dinle</button><button class="btn" id="recS" disabled>Gönder</button></div></div>`);
-  const kapatAkis=()=>{clearInterval(iv);try{stream&&stream.getTracks().forEach(t=>t.stop())}catch(e){}try{actx&&actx.close()}catch(e){}};
+  const kapatAkis=()=>{clearInterval(iv);try{stream&&stream.getTracks().forEach(t=>t.stop())}catch(e){}try{actx&&actx.state!=="closed"&&actx.close().catch(()=>{})}catch(e){}};
+  // Kayıt penceresi kapanınca mikrofon da kapanır (22 Aralık 2026: eskiden pencere kapansa da kayıt 2 dakikaya kadar sürüyordu).
+  // Geri tuşu, çarpı ya da dışına dokunma kaydı çöpe atmaz: durdurur ve dinleme ekranını açar. Orada bir daha kapatınca silinir.
+  const sheette=()=>!!$("#recS")&&$("#scrim").classList.contains("open");
+  sheetGuard=()=>{if(!rec||rec.state==="inactive"||!sheette())return false;const b=$("#skDur");if(b&&!b.disabled)b.click();return true};
   $("#recX").onclick=()=>{iptal=true;try{rec&&rec.state!=="inactive"&&rec.stop()}catch(e){}kapatAkis();closeSheet()};
   let sonra="dinle";// kayıt bitince: "dinle" (önizleme) ya da "gonder" (direkt)
   navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}}).then(s=>{
-    stream=s;if(!$("#recS")){kapatAkis();return}
+    stream=s;if(iptal||!sheette()){kapatAkis();return}
     rec=new MediaRecorder(s,mt?{mimeType:mt,audioBitsPerSecond:32000}:undefined);
     rec.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
     // canlı seviye çubukları (kayıt sürerken)
@@ -93,7 +97,7 @@ function sesKaydet(c){
       sesOnizle(c,blob,type,dur,seviyeler)};
     rec.start(1000);t0=Date.now();$("#recP").textContent="Kaydediliyor. En fazla 2 dakika.";$("#recS").disabled=false;$("#skDur").disabled=false;
     const buf=an?new Uint8Array(an.frequencyBinCount):null;
-    iv=setInterval(()=>{const sec=Math.round((Date.now()-t0)/1000);const e=$("#recT");if(!e){iptal=true;try{rec.stop()}catch(x){}kapatAkis();return}
+    iv=setInterval(()=>{const sec=Math.round((Date.now()-t0)/1000);const e=$("#recT");if(!e||!sheette()){iptal=true;try{rec.stop()}catch(x){}kapatAkis();return}
       e.textContent=fmt(sec);
       if(an){an.getByteTimeDomainData(buf);let m=0;for(const v of buf)m=Math.max(m,Math.abs(v-128));seviyeler.push(m/128);
         const cl=$("#skCanli");if(cl){const son=seviyeler.slice(-SES_CUBUK);cl.innerHTML=son.map(v=>`<i style="height:${Math.round(4+Math.min(1,v*2.2)*26)}px"></i>`).join("")}}
@@ -124,6 +128,7 @@ function sesOnizle(c,blob,type,dur,seviyeler){
   a.onplay=()=>{pl.innerHTML=IC.pause||"❚❚";pl.setAttribute("aria-label","Durdur");dongu()};
   a.onpause=()=>{pl.innerHTML=IC.play;pl.setAttribute("aria-label","Oynat");cancelAnimationFrame(raf);ciz()};
   a.onended=()=>{a.currentTime=0;ciz()};
+  a.ontimeupdate=()=>{if(!pl.isConnected||!$("#scrim").classList.contains("open"))a.pause()};// pencere kapandıysa ses de sussun
   pl.onclick=()=>{if(a.paused)a.play().catch(()=>toast("Ses oynatılamadı"));else a.pause()};
   const dlg=$("#skDalga");
   const atla=x=>{const r=dlg.getBoundingClientRect();const p=Math.max(0,Math.min(1,(x-r.left)/r.width));try{a.currentTime=p*toplam}catch(e){}ciz()};

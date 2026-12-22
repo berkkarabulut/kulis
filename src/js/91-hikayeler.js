@@ -171,14 +171,15 @@ function hkSec(){
   i.click();
 }
 function hkOnizle(f,video){
-  const src=URL.createObjectURL(f);
+  let src=video?URL.createObjectURL(f):"";// fotoğraf: dev hâli ekrana konmaz, küçülünce gösterilir (22 Aralık 2026)
   const g=document.createElement("div");g.className="hk-v hk-onizle";g.id="hkO";g.setAttribute("role","dialog");g.setAttribute("aria-modal","true");
-  g.innerHTML=`<div class="hk-med">${video?`<video src="${src}" playsinline autoplay loop muted></video>`:`<img src="${src}" alt="">`}</div>
+  g.innerHTML=`<div class="hk-med">${video?`<video src="${src}" playsinline autoplay loop muted></video>`:`<img alt="">`}</div>
     <div class="hk-ust"><div class="hk-kim"><b>Yeni hikâye</b><small>24 saat görünür</small><button class="hk-btn" id="hkOX" aria-label="Vazgeç">${IC.close}</button></div></div>
     <div class="hk-o-alt"><p class="warn" id="hkOW" hidden></p><div class="md-satir"><textarea id="hkOT" rows="1" maxlength="120" placeholder="Yazı ekle (isteğe bağlı)"></textarea>
     <button class="md-gonder" id="hkOG" aria-label="Paylaş">${IC.send}</button></div></div>`;
   document.body.appendChild(g);
-  const kapat=()=>{g.remove();URL.revokeObjectURL(src)};$("#hkOX").onclick=kapat;
+  const kapat=()=>{g.remove();if(src)URL.revokeObjectURL(src)};$("#hkOX").onclick=kapat;
+  if(!video)shrinkImg(f).then(b=>{if(!g.isConnected)return;src=URL.createObjectURL(b);g.querySelector(".hk-med img").src=src}).catch(()=>{const w=g.querySelector("#hkOW");if(w){w.textContent="Bu fotoğraf açılamadı. Başka bir fotoğraf seç.";w.hidden=false}const b=g.querySelector("#hkOG");if(b)b.disabled=true});
   let sure=5;
   if(video){const v=g.querySelector("video");v.onloadedmetadata=()=>{sure=Math.round(v.duration||10);if(v.duration>61){$("#hkOW").textContent="Video en fazla 60 saniye olabilir. Daha kısa bir video seç.";$("#hkOW").hidden=false;$("#hkOG").disabled=true}}}
   $("#hkOG").onclick=async()=>{const b=$("#hkOG");b.disabled=true;const metin=$("#hkOT").value.trim();

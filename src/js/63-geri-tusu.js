@@ -5,7 +5,9 @@
   let sekmeYigin=[],sonSekme=null,donuyor=false;
   const by=i=>document.getElementById(i),acik=s=>{const e=by(s);return !!(e&&e.classList.contains("open"))};
   const msfAcik=()=>!!by("msfDuvar")||(!!by("msfGeri")&&by("onb")&&!by("onb").hidden);
-  const kokte=()=>!msfAcik()&&!acik("scrim")&&!acik("adm")&&!acik("legal")&&!acik("chat")&&!acik("callscr")&&!sekmeYigin.length&&state.tab==="akis";
+  // geri ile kapanabilen bir pencere var mı (büyütülmüş fotoğraf, hikâye, önizleme, soru penceresi…)
+  const ustAcik=()=>{const e=typeof ustEleman==="function"&&ustEleman();return !!(e&&!ustZorunlu(e))};
+  const kokte=()=>!msfAcik()&&!ustAcik()&&!acik("scrim")&&!acik("adm")&&!acik("legal")&&!acik("chat")&&!acik("callscr")&&!sekmeYigin.length&&state.tab==="akis";
   const bekciVar=()=>!!(history.state&&history.state.kg);
   const bekciKoy=()=>{try{if(!kokte()&&!bekciVar())history.pushState({kg:1},"",location.href)}catch(e){}};
   const sonra=()=>setTimeout(bekciKoy,0);
@@ -19,13 +21,8 @@
   // yönetim paneli / yasal metin gibi geç yüklenen pencereler için: her dokunuştan sonra bir kez bak
   document.addEventListener("click",()=>{setTimeout(bekciKoy,450)});
   function geriIsle(){
-    if(acik("callscr")){toast("Aramadayken geri gidilmez, kapatmak için kırmızı tuşa bas");return}
     // misafir: üyelik penceresi ya da misafirin açtığı kayıt ekranı geri ile kapanır, siteden atmaz
-    {const d=by("msfDuvar");if(d){d.remove();return}const g=by("msfGeri");if(g&&by("onb")&&!by("onb").hidden){g.click();return}}
-    if(acik("scrim")){tryCloseSheet();return}
-    if(acik("legal")){const x=by("lgX");if(x)x.click();else by("legal").classList.remove("open");return}
-    if(acik("adm")){if(typeof closeAdmin==="function")closeAdmin();else by("adm").classList.remove("open");return}
-    if(acik("chat")){closeChat();return}
+    {const d=by("msfDuvar");if(d&&!document.querySelector(".cf-scrim")){d.remove();return}if(ustKapat("geri"))return;const g=by("msfGeri");if(g&&by("onb")&&!by("onb").hidden){g.click();return}}
     if(sekmeYigin.length||state.tab!=="akis"){donuyor=true;try{state.tab=sekmeYigin.pop()||"akis";render();scrollTo(0,0)}finally{donuyor=false}return}
   }
   addEventListener("popstate",e=>{
