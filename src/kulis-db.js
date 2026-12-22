@@ -145,6 +145,7 @@ function stop(key) { if (unsubs[key]) { unsubs[key](); delete unsubs[key]; } }
 function stopAll() { Object.keys(unsubs).forEach(stop); }
 // Hız sınırı damgası: sunucu kuralları her itiraf/yorum/mesajla birlikte bu belgenin güncellenmesini ister
 const rlRef = () => doc(db, "users", auth.currentUser.uid, "meta", "rl");
+let notifSira = Promise.resolve(), notifSon = 0; // bildirim sırası (notify)
 const stamp = (b, ...keys) => b.set(rlRef(), Object.fromEntries(keys.map(k => [k, serverTimestamp()])), { merge: true });
 
 // ---------- Mesaj kuyruğu (20 Aralık 2026) ----------
@@ -533,10 +534,23 @@ const KDB = {
   // ---------- Bildirimler ----------
   notify(toUid, type, text, go) {
     if (!toUid || toUid === KDB.uid) return Promise.resolve();
-    const b = writeBatch(db);
-    b.set(doc(collection(db, "users", toUid, "notifs")), { from: KDB.uid, type, text: String(text).slice(0, 200), go: go || null, read: false, ts: serverTimestamp() });
-    stamp(b, "ntAt");
-    return b.commit().catch(e => console.warn("notif", e));
+    const ben = KDB.uid, yaz = () => {
+      const b = writeBatch(db);
+      b.set(doc(collection(db, "users", toUid, "notifs")), { from: ben, type, text: String(text).slice(0, 200), go: go || null, read: false, ts: serverTimestamp() });
+      stamp(b, "ntAt");
+      return b.commit();
+    }, bekle = n => new Promise(r => setTimeout(r, n));
+    // Sunucu iki bildirim arasında en az 2 sn ister (meta/rl ntAt). Tepkinin hemen ardından yorum yazınca ikincisi sessizce düşüyordu:
+    // bildirimler sıraya girer, arada 2,2 sn bırakılır, sınıra takılan bir kez daha denenir (22 Aralık 2026).
+    const is = notifSira.then(async () => {
+      const kalan = notifSon + 2200 - Date.now(); if (kalan > 0) await bekle(kalan);
+      if (KDB.uid !== ben) return;
+      try { notifSon = Date.now(); await yaz() }
+      catch (e) { if (e && e.code === "permission-denied") { await bekle(2400); if (KDB.uid !== ben) return; await yaz() } else throw e }
+      finally { notifSon = Date.now() }
+    }).catch(e => console.warn("notif", e));
+    notifSira = Promise.race([is, bekle(8000)]); // bağlantı kopuksa sıradakiler takılıp kalmasın
+    return is;
   },
   listenNotifs(cb) {
     stop("notifs");
