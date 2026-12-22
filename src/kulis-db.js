@@ -562,7 +562,7 @@ const KDB = {
   // ---------- Şikâyet, engel ----------
   report(key, reason, preview, extra) {
     const d = { by: KDB.uid, key, reason, preview: preview || null, status: "bekliyor", ts: serverTimestamp() };
-    if (extra) { if (extra.target) d.target = extra.target; if (extra.cid) d.cid = extra.cid; if (extra.mids && extra.mids.length) d.mids = extra.mids.slice(-20); if (extra.msgs && extra.msgs.length) d.msgs = extra.msgs.slice(-30); }
+    if (extra) { if (extra.target) d.target = extra.target; if (extra.detay) d.detay = String(extra.detay).trim().slice(0, 500); if (extra.cid) d.cid = extra.cid; if (extra.mids && extra.mids.length) d.mids = extra.mids.slice(-20); if (extra.msgs && extra.msgs.length) d.msgs = extra.msgs.slice(-30); }
     return addDoc(collection(db, "reports"), d);
   },
   listenReports(cb) {
@@ -570,7 +570,12 @@ const KDB = {
     unsubs.reports = onSnapshot(query(collection(db, "reports"), orderBy("ts", "desc"), limit(100)),
       s => cb(s.docs.map(d => ({ id: d.id, ...d.data(), ts: ms(d.data().ts) }))), e => cb(null));
   },
-  setReport(id, status) { return updateDoc(doc(db, "reports", id), { status, doneBy: KDB.uid, doneAt: serverTimestamp() }); },
+  // durum: "inceleniyor" (kim, ne zaman aldı) ya da kapanış sonucu (22 Aralık 2026)
+  setReport(id, status) { return updateDoc(doc(db, "reports", id), status === "inceleniyor" ? { status, incBy: KDB.uid, incAt: serverTimestamp() } : { status, doneBy: KDB.uid, doneAt: serverTimestamp() }); },
+  // şikâyet kartı: içerik gerçekten yok mu, yoksa okunamadı mı ayrılsın diye hata yutulmaz (getPost hatada da null döner)
+  async sikayetIcerik(pid, cid) { const al = async r => { const s = await getDoc(r); return s.exists() ? { id: s.id, ...s.data(), ts: ms(s.data().ts) } : null; };
+    const [p, c] = await Promise.all([al(doc(db, "posts", pid)), cid ? al(doc(db, "posts", pid, "comments", cid)) : null]); return { p, c }; },
+  async sikayetOzet(id) { return (await callFn("sikayetOzet", { id })).data; },
   // Moderatör: bildirilen mesajları sil (yerine "moderatör tarafından silindi" yazısı çıkar)
   async modDeleteMsgs(cid, mids) {
     const b = writeBatch(db);

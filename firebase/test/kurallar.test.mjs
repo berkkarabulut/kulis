@@ -190,6 +190,15 @@ await t("Kendini bandan çıkaramaz", () => deleteDoc(doc(BAN, "bans/uban")), fa
 await t("Banlı kişi kendi ban kaydını görür", () => getDoc(doc(BAN, "bans/uban")), true);
 await t("Banlı kişi profilleri okuyamaz", () => getDoc(doc(BAN, "users/ua")), false);
 await t("Banlı kişi ayar bile yazamaz", () => setDoc(doc(BAN, "users/uban/settings/main"), { quiet: true }, { merge: true }), false);
+const sikYaz = f => addDoc(collection(A, "reports"), { by: "ua", key: "u:ub", reason: "Diğer", status: "bekliyor", ts: serverTimestamp(), ...f });
+await t("Şikâyete açıklama eklenebilir", () => sikYaz({ detay: "Telegram'a çağırıyor" }), true);
+await t("500 karakterden uzun açıklama reddedilir", () => sikYaz({ detay: "x".repeat(501) }), false);
+await t("Şikâyet 'inceleniyor' olarak gönderilemez", () => sikYaz({ status: "inceleniyor" }), false);
+await t("Moderatör kapanan şikâyeti yeniden incelemeye alır", () => updateDoc(doc(MOD, "reports", rep.id), { status: "inceleniyor", incBy: "umod", incAt: serverTimestamp() }), true);
+await t("Başkasının adına incelemeye alınamaz", () => updateDoc(doc(MOD, "reports", rep.id), { status: "inceleniyor", incBy: "ua", incAt: serverTimestamp() }), false);
+await t("Sıradan üye şikâyeti incelemeye alamaz", () => updateDoc(doc(A, "reports", rep.id), { status: "inceleniyor", incBy: "ua", incAt: serverTimestamp() }), false);
+await t("Şikâyet 'gereken yapıldı' diye kapanır", () => updateDoc(doc(MOD, "reports", rep.id), { status: "kapandi", doneBy: "umod", doneAt: serverTimestamp() }), true);
+await t("Uydurma durum yazılamaz", () => updateDoc(doc(MOD, "reports", rep.id), { status: "bekliyor", doneBy: "umod", doneAt: serverTimestamp() }), false);
 await t("Banlı kişi şikâyet gönderemez", () => addDoc(collection(BAN, "reports"), { by: "uban", key: "u:ua", reason: "Diğer", status: "bekliyor", ts: serverTimestamp() }), false);
 await t("Moderatör ban listesini görür", () => getDocs(collection(MOD, "bans")), true);
 await t("Süreli ban sürerken hiçbir şey okunamaz", () => getDoc(doc(ctx("usure"), "users/ua")), false);

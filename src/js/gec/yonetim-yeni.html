@@ -111,7 +111,7 @@ details{margin-top:14px}summary{cursor:pointer;font-size:13px;font-weight:600;co
 
 <section class="view" id="v-gelen">
 <h1 class="h1">Bekleyen</h1><div class="chips scroll" id="gelenF"></div>
-<div class="list" id="gelenL"></div>
+<div class="list" id="gelenL"></div><div id="gelenK"></div>
 </section>
 
 <style>
@@ -286,7 +286,7 @@ let DGT=0;
 const kaydet=()=>{try{localStorage.setItem('kulisYeniPanel',JSON.stringify({v:S.v,ar:S.ar,uf:S.uf}))}catch(e){}};
 const ADMIN=()=>!!R.admin;
 // bekleyenler: eski paneldeki "Gelen" listesiyle aynı hesap (admBekleyenler), astrolog ayrı sekmede
-function acikIsler(){const reps=(R.reports||[]).map(r=>Object.assign({},r,{status:r.status||'bekliyor'})).filter(r=>r.status==='bekliyor');
+function acikIsler(){const reps=(R.reports||[]).map(r=>Object.assign({},r,{status:r.status||'bekliyor'})).filter(r=>!P.skKapali(r));
   return P.admBekleyenler(reps).filter(x=>x.tur!=='ASTROLOG').map(x=>({...x,t:x.tur==='ROZET'?'rozet':x.tur==='DESTEK'?'destek':'sikayet',acil:x.tur==='ACİL'}))}
 const asBek=()=>P.astroBekleyen();
 const TUR={sikayet:'Şikâyet',destek:'Canlı destek',rozet:'Rozet'};
@@ -349,11 +349,16 @@ $('sayiNot').innerHTML=[yk?`${h.yaklasik.map(gy).join(', ')} için kişi kişi s
 $('yenile').onclick=async()=>{for(const k in HUNI)delete HUNI[k];await basla(true)}}
 
 // Bekleyen
-function gelen(){const a=acikIsler();chips('gelenF',[['hepsi','Hepsi ('+a.length+')'],...Object.keys(TUR).map(t=>[t,TUR[t]+' ('+a.filter(x=>x.t===t).length+')'])],S.gf,'data-gf');
+function gelen(){const a=acikIsler(),kp=(R.reports||[]).filter(r=>P.skKapali(r));chips('gelenF',[['hepsi','Hepsi ('+a.length+')'],...Object.keys(TUR).map(t=>[t,TUR[t]+' ('+a.filter(x=>x.t===t).length+')'])],S.gf,'data-gf');
 $('gelenF').onclick=e=>{const c=e.target.closest('[data-gf]');if(c){S.gf=c.dataset.gf;gelen()}};
+const msT=v=>v&&v.toMillis?v.toMillis():+v||0;
 const l=a.filter(x=>S.gf==='hepsi'||x.t===S.gf).sort((x,y)=>x.o-y.o||y.ts-x.ts);
-$('gelenL').innerHTML=l.length?l.map((x,i)=>row(`${x.acil?'<span class="bad">Acil · </span>':''}${TUR[x.t]} · ${x.b}`,x.s,'','',`data-is="${i}"`)).join(''):'<p class="empty">Bu filtrede bekleyen yok.</p>';
-$('gelenL').onclick=e=>{const r=e.target.closest('[data-is]');if(r){const x=l[+r.dataset.is];x.git.startsWith('dm:')?isAc('destek',{dm:x.git.slice(3)}):x.git==='sikayet'&&x.id?isAc('sikayet',{rep:x.id}):isAc(x.git)}}}
+$('gelenL').innerHTML=l.length?l.map((x,i)=>row(`${x.acil?'<span class="bad">Acil · </span>':''}${x.t==='sikayet'?'Şikâyet, '+x.b.charAt(0).toLocaleLowerCase('tr')+x.b.slice(1):TUR[x.t]+' · '+x.b}`,x.s,'','',`data-is="${i}"`)).join(''):'<p class="empty">Bu filtrede bekleyen yok.</p>';
+$('gelenL').onclick=e=>{const r=e.target.closest('[data-is]');if(r){const x=l[+r.dataset.is];x.git.startsWith('dm:')?isAc('destek',{dm:x.git.slice(3)}):x.git==='sikayet'&&x.id?isAc('sikayet',{rep:x.id}):isAc(x.git)}};
+// kapanan şikâyetler listenin en altında, soluk (22 Aralık 2026)
+const kl=S.gf==='hepsi'||S.gf==='sikayet'?kp.sort((x,y)=>msT(y.doneAt)-msT(x.doneAt)):[],kn=S.kpAc?100:5;
+$('gelenK').innerHTML=kl.length?`<h2 class="kpB">Kapanan şikâyetler</h2><div class="list kpL">${kl.slice(0,kn).map(r=>{const s=P.skBaslik(r);return row(`${esc(s.tur)}: ${esc(r.reason||'')}`,`${esc(s.kim)} · ${P.skSonuc(r)}${msT(r.doneAt)?' · '+once(msT(r.doneAt)):''}`,'','',`data-kp="${r.id}"`)}).join('')}</div>${kl.length>kn?`<button class="lnk kpH" id="kpHep">Hepsini göster (${kl.length})</button>`:''}`:'';
+$('gelenK').onclick=e=>{const r=e.target.closest('[data-kp]');if(r)isAc('sikayet',{rep:r.dataset.kp});else if(e.target.id==='kpHep'){S.kpAc=1;gelen()}}}
 
 // Astrolog: liste burada, soruya dokununca masa o soruyla üstte açılır
 function astro(){const all=R.astroAdm||[],bek=asBek(),gec=bek.filter(x=>P.asBekleme(x)>=864e5).length;
@@ -388,7 +393,7 @@ document.addEventListener('click',e=>{const r=e.target.closest('[data-uye]');if(
 async function uyeKart(id){let u=UYE.find(x=>x.id===id);if(!u)return;
  const ciz2=pv=>{u=UYE.find(x=>x.id===id)||u;const ban=R.bans&&R.bans.has(id),z=(P.Z||{})[u.s];
   const kv=[['Ad soyad',pv===undefined?'Yükleniyor…':pv?(((pv.ad||'')+' '+(pv.soyad||'')).trim()||'—'):'Okunamadı'],['E-posta',pv?pv.email||'—':pv===undefined?'Yükleniyor…':'Okunamadı'],['Doğum tarihi',pv&&pv.b?`${pv.b.d} ${AYL[pv.b.m-1]} ${pv.b.y}`:pv===undefined?'Yükleniyor…':'—'],
-   ['Üye olduğu tarih',tarihYaz(u.createdAt)],['Siteye son girişi',Date.now()-son(u)<CANLI_MS?'Şu an sitede':once(son(u))],['Telefon bildirimi',!R.bdDurum?'Yükleniyor…':(R.bdDurum[id]&&R.bdDurum[id].acik)?'Açık ('+(R.bdDurum[id].cihaz||[]).join(', ')+')':'Kapalı'],['Nereden giriyor',P.cihazYazi?P.cihazYazi(id):'—'],['Hakkındaki şikâyet',(()=>{const l=(R.reports||[]).filter(r=>r.target===id),b=l.filter(r=>(r.status||'bekliyor')==='bekliyor').length;return l.length?l.length+(b?` (${b} bekliyor)`:''):'Yok'})()],['Cinsiyet',u.g||'—'],['Yaş aralığı',u.age||'—'],['Burç',z?z.n:'—'],
+   ['Üye olduğu tarih',tarihYaz(u.createdAt)],['Siteye son girişi',Date.now()-son(u)<CANLI_MS?'Şu an sitede':once(son(u))],['Telefon bildirimi',!R.bdDurum?'Yükleniyor…':(R.bdDurum[id]&&R.bdDurum[id].acik)?'Açık ('+(R.bdDurum[id].cihaz||[]).join(', ')+')':'Kapalı'],['Nereden giriyor',P.cihazYazi?P.cihazYazi(id):'—'],['Hakkındaki şikâyet',(()=>{const l=(R.reports||[]).filter(r=>r.target===id),b=l.filter(r=>!P.skKapali(r)).length;return l.length?l.length+(b?` (${b} açık)`:''):'Yok'})()],['Cinsiyet',u.g||'—'],['Yaş aralığı',u.age||'—'],['Burç',z?z.n:'—'],
    ['Nasıl giriş yapıyor',pv?({google:'Google',email:'E-posta bağlantısı',apple:'Apple'}[pv.provider]||'E-posta'):'…'],['Hangi reklamdan ya da linkten geldi',pv?(pv.k?(P.KAYNAK_AD&&P.KAYNAK_AD[pv.k]?P.KAYNAK_AD[pv.k]+' ('+pv.k+')':pv.k):'Doğrudan geldi ya da bilinmiyor'):'…'],
    ['Doğrulanmış rozet',u.dg?'Var':'Yok'],['Hesap durumu',ban?'Banlı'+(P.banKalan&&P.banKalan(id)?' ('+P.banKalan(id)+' kaldı)':''):ekipMi(id)?'Ekip üyesi':'Normal, banlı değil']];
   sheet(shh(esc(u.n||'?'))+kv.map(([a,v])=>`<div class="kv"><span>${a}</span><b>${esc(v)}</b></div>`).join('')+
@@ -607,7 +612,8 @@ textarea.in{padding:12px 14px;line-height:1.5}
 @media(min-width:900px){.toast{bottom:28px}}
 @media (prefers-reduced-motion:reduce){.sh,.toast{animation:none}.sh-kapat:hover{transform:none}}
 .beta{font:800 10px/1 Figtree,sans-serif;letter-spacing:.06em;text-transform:uppercase;padding:4px 7px;border-radius:99px;background:var(--ac);color:var(--onac);margin-left:2px}
-.lnk{color:var(--ac);font-weight:700;text-decoration:underline}.yk{color:var(--mu)}
+.lnk{color:var(--ac);font-weight:700;text-decoration:underline}
+.kpB{font-family:inherit;font-size:14.5px;font-weight:600;color:var(--mu);margin:24px 0 8px}.kpL{opacity:.68}.kpL .row:focus-visible,.kpL:hover{opacity:1}.kpH{display:block;min-height:44px;margin:4px auto 0}.yk{color:var(--mu)}
 </style>
 <script>
 /* Alttan açılan pencereyi aşağı çekip kapatma (Kulis'teki 80-alt-pencere-kaydir.js ile aynı davranış):

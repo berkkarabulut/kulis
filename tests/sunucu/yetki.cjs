@@ -26,6 +26,17 @@ const P="kulis-1647d"; const sorun=[]; const k=(ad,ok,not="")=>{console.log((ok?
   r=await fn("erisimKaydi",MOD,{act:"mesaj",cihaz:"ios_uyg"}); k("Giriş dışındaki kayıtlarda cihaz yazılmaz",!(await db.doc(`users/${MOD}/private/cihaz`).get()).exists);
   r=await fn("adminBildirimDurum",YON,{}); k("Yönetici üyenin cihazını en son girilenden başlayarak görür",r.result&&r.result.durum[A]&&JSON.stringify((r.result.durum[A].giris||[]).map(x=>x[0]))==='["bilgisayar","ios_uyg"]'&&!r.result.durum[YON].giris,JSON.stringify(r).slice(0,300));
   r=await fn("adminBildirimDurum",MOD,{}); k("Moderatör cihaz listesini alamaz",red(r),JSON.stringify(r).slice(0,200));
+  // şikâyet durumları ve sayıları (22 Aralık 2026)
+  { const T=n=>admin.firestore.Timestamp?admin.firestore.Timestamp.fromMillis(n):new Date(n), sohbet=(o,f)=>db.doc(`chats/${[MOD,o].sort().join("_")}`).set(Object.assign({members:[MOD,o].sort(),reqBy:MOD,status:"wait",match:false,lastAt:T(Date.now()-864e5)},f));
+    await sohbet("k1",{}); await sohbet("k2",{status:"open"}); await sohbet("k3",{status:"open",match:true}); await sohbet("k4",{reqBy:"k4"}); await sohbet("k5",{lastAt:T(Date.now()-40*864e5)});
+    const rr=db.doc("reports/sik1"); await rr.set({by:A,key:"u:"+MOD,target:MOD,reason:"Spam",status:"bekliyor",ts:new Date()});
+    r=await fn("sikayetOzet",MOD,{id:"sik1"}); k("Şikâyet kartı: son 30 günün istekleri doğru sayılıyor (eşleşme, eski ve gelen istek sayılmıyor)",r.result&&r.result.istek===2&&r.result.kabul===1&&Object.keys(r.result).length===2,JSON.stringify(r));
+    r=await fn("sikayetOzet",A,{id:"sik1"}); k("Sıradan üye şikâyet sayılarını alamaz",red(r),JSON.stringify(r));
+    const say=async()=>(await db.collection(`users/${A}/notifs`).where("type","==","rapor").get()).docs.map(d=>d.data().text), bek=ms=>new Promise(z=>setTimeout(z,ms)), olana=async n=>{for(let i=0;i<30&&(await say()).length<n;i++)await bek(400);return say()};
+    await rr.update({status:"inceleniyor"}); await bek(2500); k("İncelemeye alınınca şikâyet edene bildirim gitmez",(await say()).length===0);
+    await rr.update({status:"kapandi"}); let l=await olana(1); k("Kapanınca şikâyet edene sonuç gider",l.length===1&&/gerekeni yaptık/.test(l[0]),JSON.stringify(l));
+    await bek(1500); await rr.update({status:"inceleniyor"}); await rr.update({status:"kapandi"}); await bek(3000); k("Yeniden açılıp aynı sonuçla kapanınca ikinci bildirim gitmez",(await say()).length===1,JSON.stringify(await say()));
+    await rr.update({status:"inceleniyor"}); await bek(500); await rr.update({status:"banlandi"}); l=await olana(2); k("Sonuç değişirse yeni sonuç gider",l.length===2&&l.some(x=>/uzaklaştırıldı/.test(x)),JSON.stringify(l)); }
   r=await fn("banla",MOD,{uid:A,reason:"Spam / reklam",sure:"1g"}); k("Açıklamasız ban reddedilir",!!r.error&&/aciklama/.test(r.error.message),JSON.stringify(r));
   r=await fn("banla",MOD,{uid:A,reason:"Spam / reklam",aciklama:"kısa",sure:"1g"}); k("10 karakterden kısa açıklama reddedilir",!!r.error,JSON.stringify(r));
   r=await fn("banla",MOD,{uid:A,reason:"Spam / reklam",aciklama:"Sürekli reklam linki atıyor"}); k("Süresiz (seçilmemiş) ban reddedilir",!!r.error&&/sure/.test(r.error.message),JSON.stringify(r));

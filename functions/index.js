@@ -1234,14 +1234,34 @@ exports.anonimYorum = onCallK("anonimYorum", { enforceAppCheck: false, maxInstan
 // Yönetici/moderatör bir şikâyeti sonuçlandırınca şikâyet eden kişiye kısa bir bildirim gider (kimin ne yaptığı söylenmez).
 exports.sikayetSonucu = onDocumentUpdated("reports/{rid}", async (event) => {
   const a = event.data.before.data() || {}, b = event.data.after.data() || {};
-  if (a.status !== "bekliyor" || !b.status || b.status === "bekliyor" || !b.by) return;
+  // açık = bekliyor ya da inceleniyor. Haber sadece açıktan kapanışa geçince gider; yeniden açılıp aynı sonuçla kapanırsa ikinci kez gitmez.
+  const acik = s => !s || s === "bekliyor" || s === "inceleniyor";
+  if (!acik(a.status) || acik(b.status) || !b.by || b.haber === b.status) return;
   const text = {
     kaldirildi: "Şikâyetini inceledik, içerik kaldırıldı. Kulis'i güvenli tuttuğun için teşekkürler.",
     banlandi: "Şikâyetini inceledik, ilgili hesap uzaklaştırıldı. Teşekkürler.",
+    kapandi: "Şikâyetini inceledik ve gerekeni yaptık. Bildirdiğin için teşekkürler.",
     yoksayildi: "Şikâyetini inceledik, kurallara aykırı bir şey bulamadık. Yine de bildirdiğin için teşekkürler."
   }[b.status];
   if (!text) return;
   await db.collection(`users/${b.by}/notifs`).add({ type: "rapor", text, go: null, ts: admin.firestore.FieldValue.serverTimestamp(), read: false });
+  await event.data.after.ref.update({ haber: b.status }).catch(() => {});
+});
+// Şikâyet kartı: şikâyet edilen üyenin son 30 günde attığı mesaj isteği sayısı. Sadece sayı döner, sohbetlerin içeriği ve kiminle olduğu dönmez.
+exports.sikayetOzet = onCallK("sikayetOzet", { enforceAppCheck: false, maxInstances: 3 }, async (req) => {
+  const me = req.auth && req.auth.uid;
+  if (!me) throw new HttpsError("unauthenticated", "giris");
+  if (!(await rolesOf(me)).mod) throw new HttpsError("permission-denied", "yetki");
+  const id = String((req.data && req.data.id) || "");
+  if (!/^[A-Za-z0-9]{1,40}$/.test(id)) throw new HttpsError("invalid-argument", "id");
+  const r = await db.doc(`reports/${id}`).get();
+  const hedef = r.exists && r.get("target");
+  if (!hedef) return { istek: null };
+  const s = await db.collection("chats").where("members", "array-contains", hedef).select("reqBy", "status", "match", "lastAt").limit(1000).get();
+  const sinir = Date.now() - 30 * 864e5;
+  // eşleşmeyle açılan sohbet istek değildir
+  const l = s.docs.map(d => d.data()).filter(c => c.reqBy === hedef && c.match !== true && c.lastAt && c.lastAt.toMillis() >= sinir);
+  return { istek: l.length, kabul: l.filter(c => c.status === "open").length };
 });
 
 // Misafirin huni adımları: üyelik penceresini gördü (duvar), kayıt ekranını açtı (kayitAc). Sadece bu iki sayı artırılabilir.
@@ -2083,7 +2103,8 @@ const bekleyen = (q) => q.count().get().then(x => x.data().count).catch(() => nu
 exports.adminSikayet = onDocumentCreated("reports/{rid}", async (event) => {
   const r = event.data && event.data.data(); if (!r) return;
   const n = await bekleyen(db.collection("reports").where("status", "==", "bekliyor"));
-  await adminBildir("sikayet", `Yeni şikâyet: ${String(r.reason || "Sebep yok").slice(0, 60)}${n ? `. Bekleyen şikâyet: ${n}` : ""}`);
+  const tur = { p: "itiraf", c: "yorum", u: "profil", k: "konuşma" }[String(r.key || "").split(":")[0]];
+  await adminBildir("sikayet", `Yeni şikâyet: ${String(r.reason || "Sebep yok").slice(0, 60)}${tur ? ` (${tur})` : ""}${n ? `. Bekleyen şikâyet: ${n}` : ""}`);
 });
 exports.adminAstro = onDocumentWritten("astro/{id}", async (event) => {
   const b = event.data.before && event.data.before.exists ? event.data.before.data() : null, a = event.data.after && event.data.after.exists ? event.data.after.data() : null;

@@ -212,6 +212,7 @@
  "gec": {
   "admin": [
    "gec/admin.js",
+   "gec/sikayet-kart.js",
    "gec/yonetim-yeni.js",
    "gec/yonetim-yeni.html"
   ],

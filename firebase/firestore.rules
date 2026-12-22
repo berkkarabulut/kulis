@@ -657,14 +657,19 @@ service cloud.firestore {
     // Şikâyetler: herkes gönderebilir, sadece yönetici görür
     match /reports/{rid} {
       allow create: if signedIn() && request.resource.data.by == request.auth.uid
-        && request.resource.data.keys().hasOnly(['by','key','reason','preview','status','ts','target','cid','mids','msgs'])
+        && request.resource.data.keys().hasOnly(['by','key','reason','detay','preview','status','ts','target','cid','mids','msgs'])
+        && (!('detay' in request.resource.data) || str(request.resource.data.detay, 1, 500))
         && (!('msgs' in request.resource.data) || (request.resource.data.msgs is list && request.resource.data.msgs.size() <= 30))
         && str(request.resource.data.reason, 2, 60) && request.resource.data.ts == request.time
         && request.resource.data.status == 'bekliyor'
         && (!('mids' in request.resource.data) || (request.resource.data.mids is list && request.resource.data.mids.size() <= 20));
       allow read: if isMod();
-      allow update: if isMod() && changed().hasOnly(['status','doneBy','doneAt'])
-        && request.resource.data.status in ['kaldirildi','yoksayildi','banlandi'];
+      // durumlar: bekliyor (yeni) -> inceleniyor -> kapanış sonucu. Kapanan şikâyet yeniden "inceleniyor" olabilir, "bekliyor"a dönemez.
+      allow update: if isMod() && (
+        (changed().hasOnly(['status','doneBy','doneAt'])
+          && request.resource.data.status in ['kaldirildi','yoksayildi','banlandi','kapandi'])
+        || (changed().hasOnly(['status','incBy','incAt']) && request.resource.data.status == 'inceleniyor'
+          && request.resource.data.incBy == request.auth.uid && request.resource.data.incAt == request.time));
       allow delete: if isAdmin();
     }
 

@@ -297,3 +297,38 @@ button.ym-sat:active{opacity:.7}
 .yk{margin:0 0 14px}.yk>div{display:flex;justify-content:space-between;gap:16px;padding:10px 0;border-bottom:1px solid var(--cizgi);font-size:14.5px}.yk dt{color:var(--soluk);flex:none}.yk dd{margin:0;text-align:right;font-weight:600;overflow-wrap:anywhere}
 .yk-is{display:grid;grid-template-columns:1fr 1fr;gap:8px}.yk-is .btn{min-height:46px}.yk-ban{color:#E5484D!important;border-color:rgba(229,72,77,.55)!important}
 .yk-ac{margin:14px 0 2px}
+
+/* şikâyet kartı (22 Aralık 2026): durum adımları, başlıklı bölümler. Renk hep yazıyla birlikte, tek başına anlam taşımaz */
+.syk-cip{--d:var(--soluk);display:inline-block;flex:none;font-size:11.5px;font-weight:700;line-height:1.3;padding:3px 9px;border-radius:99px;white-space:nowrap;background:color-mix(in srgb,var(--d) 20%,transparent);color:color-mix(in srgb,var(--d) 55%,var(--kagit))}
+.syk-cip.syk-yeni{--d:#3E8BFF}.syk-cip.syk-ince{--d:#D9A21B}.syk-cip.syk-acil,.syk-cip.syk-ban{--d:#E5484D}
+#adm .adm-rep.syk-kart{padding:16px 15px}#adm .adm-rep.syk-kart.done{opacity:1}
+.syk-ad{list-style:none;display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:0 0 4px;padding:0}
+.syk-ad li{border-top:4px solid var(--cizgi);padding-top:8px;color:var(--soluk);min-width:0}
+.syk-ad li b{display:block;font-size:13.5px;font-weight:600}.syk-ad li small{display:block;font-size:11.5px;line-height:1.35;margin-top:2px;overflow-wrap:anywhere}
+.syk-ad li.gec{border-top-color:color-mix(in srgb,var(--kagit) 45%,transparent)}
+.syk-ad li.simdi{color:var(--kagit)}.syk-ad li.simdi b{font-weight:800}
+.syk-ad.syk-yeni li.simdi{border-top-color:#3E8BFF}.syk-ad.syk-ince li.simdi{border-top-color:#D9A21B}.syk-ad.syk-kapali li.simdi{border-top-color:#2FA36B}
+.syk-b{padding:14px 0 0;margin:14px 0 0;border-top:1px solid var(--cizgi)}
+#adm .syk-b h4{margin:0 0 6px;font-family:inherit;font-size:13px;font-weight:600;color:var(--soluk);letter-spacing:0;text-transform:none}
+#adm .syk-b p{font-family:inherit;margin:0 0 8px;overflow-wrap:anywhere}
+#adm .syk-b p.syk-kisi{display:flex;align-items:center;flex-wrap:wrap;gap:8px;font-size:16.5px}.syk-kisi .dice{margin-left:auto}
+#adm .syk-b p.syk-n{font-size:13.5px;line-height:1.45;color:var(--soluk)}#adm .syk-b p.syk-ip{color:var(--kagit)}
+#adm .syk-b p.ym-alinti{font-family:var(--display);white-space:pre-wrap}.syk-b .ym-alinti small{display:block;font-family:var(--body,inherit);font-style:normal;font-size:12px;color:var(--soluk);margin-top:4px}
+.syk-dl{margin:0;display:grid;gap:7px}.syk-dl div{display:grid;grid-template-columns:minmax(0,43%) minmax(0,1fr);gap:10px;font-size:13.5px;line-height:1.4}
+.syk-dl dt{color:var(--soluk)}.syk-dl dd{margin:0;font-weight:600;overflow-wrap:anywhere}.syk-dl small{display:block;font-weight:400;color:var(--soluk)}
+.syk-itr{margin-top:8px}.syk-itr summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-size:13.5px;font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.syk-yaz{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.syk-yaz .dice{min-height:44px}
+.syk-isler{display:grid;gap:8px;margin:0 0 10px}
+.syk-is{display:block;width:100%;min-height:52px;text-align:left;padding:10px 14px;border-radius:14px;border:1px solid var(--cizgi);background:var(--yuzey2);color:var(--kagit)}
+.syk-is b{display:block;font-size:15px}.syk-is small{display:block;font-size:12.5px;color:var(--soluk);margin-top:1px}
+.syk-is.sil b{color:color-mix(in srgb,#E5484D 75%,var(--kagit))}.syk-is.sil{border-color:rgba(229,72,77,.45)}.syk-is:disabled{opacity:.5}
+#adm .btn.syk-sil{background:#D93B40;color:#fff}
+#adm .syk-karar h4{margin:0 0 10px;color:var(--kagit);font-size:14.5px}
+.syk-ust{margin-top:14px}#adm .syk-ust p{font-family:inherit;font-size:13px;color:var(--soluk);margin:6px 0 0;text-align:center}#adm .syk-ust p.syk-sonuc{font-size:16px;color:var(--kagit);margin:0 0 10px;text-align:left}
+/* üyenin şikâyet penceresi: isteğe bağlı açıklama */
+.sik-yaz{display:block;margin:2px 0 14px}.sik-yaz span{display:block;font-size:14px;font-weight:600;margin-bottom:6px}
+.sik-yaz textarea{width:100%;padding:12px 14px;border-radius:14px;border:1px solid var(--cizgi);background:var(--yuzey2);color:var(--kagit);font:inherit;font-size:16px;line-height:1.4;resize:none}
+.adm-done .syk-sat{opacity:.65}
+#adm .syk-kart .ac-m.ac-sol .ac-b{background:var(--yuzey2);border:1px solid var(--cizgi)}
+/* eski panelde (moderatör) üye kartı panelin arkasında kalmasın */
+:root:not(.yp-acik) body:not(.yp-acik):has(#adm.open) #scrim.open{z-index:95}

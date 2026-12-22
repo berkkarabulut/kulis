@@ -22,7 +22,7 @@ function ypYonlendir(){
     ADM.tab="ana";yeniPanelAc();if(t&&!["ana","gelen"].includes(t))ypGomAc(t);return true}
   if(!g){ypHaber();return true}
   // iş bitince pencere kendiliğinden kapanır, yönetici kaldığı listeye döner
-  if((g.dm&&!ADM.dm)||(g.astro&&ADM.tab==="astro"&&!ADM.asId)||(g.rep&&ADM.tab==="sikayet"&&!ADM.dm&&(R.reports||[]).some(r=>r.id===g.rep&&r.status&&r.status!=="bekliyor"))||(g.uye&&ADM.tab==="uye"&&!ADM.dm&&!(R.usersRaw||[]).some(u=>u.id===g.uye))){ypGomKapat();return true}
+  if((g.dm&&!ADM.dm)||(g.astro&&ADM.tab==="astro"&&!ADM.asId)||(g.rep&&ADM.tab==="sikayet"&&!ADM.dm&&!g.repK&&(R.reports||[]).some(r=>r.id===g.rep&&skKapali(r)))||(g.uye&&ADM.tab==="uye"&&!ADM.dm&&!(R.usersRaw||[]).some(u=>u.id===g.uye))){ypGomKapat();return true}
   return false}
 // Eski panelin bir bölümünü yeni görünümün üstünde açar. o: {rep: şikâyet, dm: üyeyle yazışma, uye: tek üye, astro: tek soru, bildirim: üyeye bildirim}
 function ypGomAc(tab,o){o=o||{};if(!$("#admYeni"))return;
@@ -30,7 +30,7 @@ function ypGomAc(tab,o){o=o||{};if(!$("#admYeni"))return;
   ADM.gom={};ADM.tab=tab;ADM.open=o.uye||null;ADM.confirm=null;ADM.ban=null;ADM.msecMod=null;ADM.msecSet=null;ADM.conv=null;
   const el=$("#adm");if(el){el.classList.remove("open");el.scrollTop=0}
   if(o.uye){ADM.gom.uye=o.uye;ADM.gzAc=o.uye;if(!(o.uye in ADM.priv))KDB.adminPrivate(o.uye).then(p=>{ADM.priv[o.uye]=p}).catch(()=>{ADM.priv[o.uye]=null}).then(()=>{if(ADM.gom&&ADM.gom.uye===o.uye)openAdminRemote()})}
-  if(o.rep){ADM.gom.rep=o.rep;ADM.conv=o.rep}
+  ADM.skAc=null;if(o.rep){ADM.gom.rep=o.rep;ADM.conv=o.rep;ADM.gom.repK=skKapali((R.reports||[]).find(r=>r.id===o.rep))}// repK: kapanmış şikâyete bakılıyor, pencere kendiliğinden kapanmasın
   if(o.bildirim){ADM.kime="kisi";ADM.duyUid=o.bildirim}
   if(o.astro){ADM.asId=o.astro;ADM.gom.astro=o.astro;asAc(o.astro)}else{if(tab==="astro")ADM.asId=null;openAdminRemote()}
   if(o.dm&&ADM.dmAc){ADM.gom.dm=o.dm;ADM.dmAc(o.dm)}
@@ -45,7 +45,7 @@ function ypGomKapat(){const el=$("#adm");
   ypHaber()}
 function ypKopru(){if(window.YP_KOPRU)return;window.YP_KOPRU={
   get R(){return R},get ADM(){return ADM},get Z(){return Z},get KAYNAK_AD(){return KAYNAK_AD},
-  cihazYazi:(id)=>cihazYazi(id),admBekleyenler:(r)=>admBekleyenler(r),admName:(id)=>admName(id),banKalan:(id)=>banKalan(id),
+  cihazYazi:(id)=>cihazYazi(id),skKapali:(r)=>skKapali(r),skSonuc:(r)=>SK_SONUC[r.status],skBaslik:(r)=>skBaslik(r),admBekleyenler:(r)=>admBekleyenler(r),admName:(id)=>admName(id),banKalan:(id)=>banKalan(id),
   astroBekleyen:()=>astroBekleyen(),asBekleme:(x)=>asBekleme(x),asErken:(x)=>asErken(x),asKalanYaz:(x)=>asKalanYaz(x),asKilitli:(x)=>!!asKilitli(x),
   uyeVer:(l)=>{R.tumUyeIstendi=1;R.usersEk=l;R.usersRaw=uyeBirlestir(R.usersRaw||[]);l.forEach(u=>{if(!U[u.id])putUser(u.id,u)})},
   gomAc:(t,o)=>ypGomAc(t,o),eskiGorunum:()=>yeniPanelKapat(),kapat:()=>ypTamKapat(),
@@ -92,11 +92,11 @@ function yonetimKart(id){
   const u0=()=>(R.usersRaw||[]).find(x=>x.id===id)||{},ekip=()=>(R.owners||[]).includes(id)||(R.mods||[]).includes(id)||(R.moderators||[]).includes(id);
   let pv;const ac=()=>$("#yonKart")&&$("#scrim").classList.contains("open");
   const ciz=ilk=>{if(!ilk&&!ac())return;const u=u0(),ban=R.bans&&R.bans.has(id),ms=v=>v&&v.toMillis?v.toMillis():+v||0,son=ms(u.lastSeen),
-    sk=(R.reports||[]).filter(r=>r.target===id),bk=sk.filter(r=>(r.status||"bekliyor")==="bekliyor").length,
+    sk=(R.reports||[]).filter(r=>r.target===id),bk=sk.filter(r=>!skKapali(r)).length,
     gz=f=>pv===undefined?"Yükleniyor…":pv?f(pv)||"—":"Okunamadı";
     const sat=[["Üye olduğu tarih",ms(u.createdAt)?fmtDate(ms(u.createdAt)):"—"],["Siteye son girişi",son?(Date.now()-son<3e5?"Şu an sitede":fmtDate(son)):"—"],
       ...(R.admin?[["Nereden giriyor",cihazYazi(id)],["Ad soyad",gz(p=>`${p.ad||""} ${p.soyad||""}`.trim())],["E-posta",gz(p=>p.email)]]:[]),
-      ["Hakkındaki şikâyet",sk.length?`${sk.length}${bk?` (${bk} bekliyor)`:""}`:"Yok"],["Hesap durumu",ban?`Banlı${banKalan(id)?` (${banKalan(id)} kaldı)`:""}`:ekip()?"Ekip üyesi":"Normal, banlı değil"]];
+      ["Hakkındaki şikâyet",sk.length?`${sk.length}${bk?` (${bk} açık)`:""}`:"Yok"],["Hesap durumu",ban?`Banlı${banKalan(id)?` (${banKalan(id)} kaldı)`:""}`:ekip()?"Ekip üyesi":"Normal, banlı değil"]];
     const h=`<div class="sheet-head"><h2>${esc(u.n||admName(id))}</h2></div><p class="muted" style="font-size:13px;margin:-6px 0 10px">Yönetim kartı. Üyeler bunu görmez.</p>
       <dl class="yk" id="yonKart">${sat.map(([a,b])=>`<div><dt>${a}</dt><dd>${esc(b)}</dd></div>`).join("")}</dl>
       <div class="yk-is">${ekip()?`<button class="btn line" type="button" disabled>Ekip banlanamaz</button>`:ban?`<button class="btn line" type="button" data-yk="unban">Banı kaldır</button>`:`<button class="btn line yk-ban" type="button" data-yk="ban">Banla</button>`}
