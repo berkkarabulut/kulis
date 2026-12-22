@@ -14,7 +14,7 @@ function ypKopru(){if(window.YP_KOPRU)return;window.YP_KOPRU={
 function yeniPanelAc(){
   if(!R.admin){toast("Yeni görünüm şimdilik sadece yöneticilere açık");return}
   if(typeof YONETIM_YENI_HTML!=="string")return;
-  ypKopru();
+  ypKopru();R.ypDon=false;
   let f=$("#admYeni");
   if(!f){f=document.createElement("iframe");f.id="admYeni";f.title="Kulis yönetim, yeni görünüm";
     f.style.cssText="position:fixed;inset:0;width:100%;height:100%;border:0;z-index:300;background:"+(YP_KOPRU.tema()==="light"?"#F1F7F5":"#0B1220");
@@ -28,5 +28,6 @@ function yeniPanelKapat(tab,ek){
   if(tab){if(ADM.dm){ADM.dm=null;try{KDB.stopEkipMsgs()}catch(e){}}
     if(tab.startsWith("dm:"))tab="destek";// destek yazışması: Canlı destek listesinde en üstte bekler
     ADM.tab=tab;ADM.open=null;ADM.confirm=null;if(ek)try{ek()}catch(e){}}
+  R.ypDon=!!tab;// eski panele bir iş için atladıysa buton "Yeni görünüme dön" yazar
   openAdminRemote();
 }
