@@ -68,5 +68,5 @@ button.m.tek-ac{cursor:pointer;border:0}
    Saat de açıklamanın üstüne binmez, altına iner. */
 .m.media.capli{display:flex;flex-direction:column}
 .m.me.media.capli{background:var(--nar)}.m.them.media.capli{background:var(--yuzey2)}
-.m.media.capli .m-cap{padding:7px 9px 0}
+.m.media.capli .m-cap{padding:7px 9px 0;width:0;min-width:100%;box-sizing:border-box}
 .m.media.capli .m-st.ust{order:9;position:static;align-self:flex-end;background:none;color:inherit;opacity:.8;padding:1px 8px 4px;margin:0}
