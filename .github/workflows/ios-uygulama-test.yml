@@ -1,0 +1,56 @@
+name: iPhone uygulaması testi (simülatörde)
+# Yayındaki uygulamanın simülatör derlemesini açar, siteyi bu daldan yükler, ekran ekran gezip telefonun ekranını fotoğraflar.
+# Kaydırınca saatin arkasından sayfa görünüyorsa düşer. Görüntüler "ios-ekran" dalına konur.
+on:
+  workflow_dispatch: {}
+  push:
+    paths: ["src/css/**", "src/index.html", "src/js/02-veri.js", "tests/ios/**", ".github/workflows/ios-uygulama-test.yml"]
+permissions: { contents: write, actions: read }
+concurrency:
+  group: ios-uyg-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  test:
+    runs-on: macos-15
+    timeout-minutes: 40
+    env: { GH_TOKEN: "${{ github.token }}" }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Siteyi derle
+        run: |
+          npm i --no-save --no-audit --no-fund typescript@5.7.3
+          node build/derle.mjs --out dist
+          python3 -m pip install --break-system-packages -q pillow
+      - name: Uygulamanın son simülatör derlemesi
+        run: |
+          mkdir -p /tmp/uyg && cd /tmp/uyg
+          for id in $(gh run list -R ${{ github.repository }} --workflow capacitor-ios.yml -s success -L 10 --json databaseId -q '.[].databaseId'); do
+            gh run download $id -R ${{ github.repository }} -p 'kulis-ios-simulator-*' -D . 2>/dev/null && echo "derleme: $id" && break; done
+          unzip -q "$(find . -name 'Kulis-simulator.zip' | head -1)" && ls App.app | head -40
+          python3 - <<'PY'
+          import json; p="App.app/capacitor.config.json"; c=json.load(open(p)); print("contentInset:", c.get("ios",{}).get("contentInset"))
+          c["server"]["url"]="http://localhost:8765/?src=cap"; c["server"]["allowNavigation"]=["localhost"]+c["server"].get("allowNavigation",[]); json.dump(c,open(p,"w"))
+          PY
+          /usr/libexec/PlistBuddy -c "Delete :NSAppTransportSecurity" App.app/Info.plist 2>/dev/null || true
+          /usr/libexec/PlistBuddy -c "Add :NSAppTransportSecurity dict" -c "Add :NSAppTransportSecurity:NSAllowsArbitraryLoads bool true" App.app/Info.plist
+          codesign --force --deep -s - App.app
+      - name: Telefonlarda dene
+        run: |
+          mkdir -p /tmp/ios; xcrun simctl list devices available | grep iPhone | tail -12
+          sec() { xcrun simctl list devices available -j | python3 -c "import json,sys;d=json.load(sys.stdin)['devices'];l=[x for k in sorted(d) if 'iOS' in k for x in d[k] if x['name'].startswith('iPhone')];a=sys.argv[1];m=[x for x in l if a in x['name']];x=(m or [None])[-1] if a else l[-1];print((x or {}).get('udid','')+'|'+(x or {}).get('name',''))" "$1"; }
+          kod=0
+          for a in "" "iPhone SE" "iPhone 16e"; do
+            r=$(sec "$a"); U=${r%%|*}; N=$(echo "${r##*|}" | tr -d '() ' ); [ -z "$U" ] && continue
+            echo "===== $N"; xcrun simctl boot $U || true; xcrun simctl bootstatus $U -b >/dev/null; xcrun simctl install $U /tmp/uyg/App.app
+            if [ -z "$a" ]; then echo "--- düzeltmesiz (hata görülmeli)"; ESKI=1 UDID=$U AD=ESKI-$N EKRAN=/tmp/ios DIST=dist node tests/ios/surucu.mjs || true; xcrun simctl terminate $U com.kulistr.app || true; sleep 2; echo "--- düzeltmeli"; fi
+            UDID=$U AD=$N EKRAN=/tmp/ios DIST=dist node tests/ios/surucu.mjs || kod=1
+            xcrun simctl shutdown $U || true
+          done; exit $kod
+      - name: Görüntüleri dala koy
+        if: always()
+        run: |
+          mkdir -p /tmp/dal && cd /tmp/dal && git init -q && for f in /tmp/ios/*.png; do sips -Z 900 -s format jpeg -s formatOptions 75 "$f" --out "$(basename "${f%.png}").jpg" >/dev/null; done
+          git -c user.name=ci -c user.email=ci@kulistr.com add -A && git -c user.name=ci -c user.email=ci@kulistr.com commit -qm "ekranlar" || exit 0
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" HEAD:refs/heads/ios-ekran

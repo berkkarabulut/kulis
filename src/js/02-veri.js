@@ -1,6 +1,8 @@
 /* ============ VERİ ============ */
 // Capacitor uygulaması (Android/iPhone) içinde mi? ?src=cap ile açılır, oturum boyunca hatırlanır.
 const IS_CAP=(()=>{let nat=false,ss=false;try{nat=!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform())}catch(e){}try{if(new URLSearchParams(location.search).get("src")==="cap")sessionStorage.setItem("kulis_cap","1");ss=sessionStorage.getItem("kulis_cap")==="1"}catch(e){}return nat||ss})();
+// iPhone uygulaması: saatin ve pilin olduğu üst boşluk sitenin dışında kalır, kaydırınca sayfa oradan görünürdü (css/62-iphone-uygulama.css)
+if(IS_CAP&&(/iPhone|iPad|iPod/.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1)))document.documentElement.classList.add("ios-uyg");
 // iPhone uygulaması mı? (App Store kuralları: Apple ile giriş, Google Play'e yönlendirme yok, Meta Pikseli yok)
 const IOS_UYG=(()=>{try{const C=window.Capacitor;return !!(C&&C.isNativePlatform&&C.isNativePlatform()&&C.getPlatform&&C.getPlatform()==="ios")}catch(e){return false}})();
 const SIGNS=[["koc","Koç","♈",0],["boga","Boğa","♉",1],["ikizler","İkizler","♊",2],["yengec","Yengeç","♋",3],["aslan","Aslan","♌",0],["basak","Başak","♍",1],["terazi","Terazi","♎",2],["akrep","Akrep","♏",3],["yay","Yay","♐",0],["oglak","Oğlak","♑",1],["kova","Kova","♒",2],["balik","Balık","♓",3]].map(([k,n,g,e],i)=>({k,n,g:g+"︎",e,i}));

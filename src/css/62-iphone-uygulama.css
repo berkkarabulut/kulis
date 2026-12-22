@@ -1,0 +1,7 @@
+/* ============ iPhone uygulaması: saatin arkası (22 Aralık 2026) ============
+   Uygulama sayfayı çentiğin altından başlatır ama kaydırılan içerik saatin ve pilin arkasından görünmeye devam eder (Berk'in ekran görüntüsü).
+   Buraya ekranın üstüne taşan sabit bir örtü konur: akış, sohbet, pencere, yönetim paneli, hepsi için tek yerden.
+   Rengi telefonun kendi moduna bakar, çünkü saatin yazı rengini de telefon ona göre seçer (koyu modda beyaz, açık modda siyah).
+   Test: tests/ios (gerçek iPhone simülatöründe, uygulamanın kendisiyle). */
+html.ios-uyg::before{content:"";position:fixed;left:0;right:0;top:-120px;height:120px;z-index:2147483000;background:#F1F7F5;pointer-events:none}
+@media (prefers-color-scheme:dark){html.ios-uyg::before{background:#0B1220}}
