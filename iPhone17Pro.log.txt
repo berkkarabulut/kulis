@@ -1,0 +1,123 @@
+getpwuid_r did not find a match for uid 501
+Filtering the log data using "process == "App" AND (logType == 16 OR logType == 17 OR composedMessage CONTAINS "Loading" OR composedMessage CONTAINS "WebView" OR composedMessage CONTAINS "JS Eval")"
+Timestamp               Ty Process[PID:TID]
+2026-12-22 22:13:24.123 A  App[4239:4d33] (CoreFoundation) Loading Preferences From User Session CFPrefsD
+2026-12-22 22:13:24.249 F  App[4239:4ca5] [com.apple.runtime-issues:UIKit App Config] `UIScene` lifecycle will soon be required. Failure to adopt will result in an assert in the future.
+2026-12-22 22:13:24.522 E  App[4239:4d3a] [com.apple.containermanager:unspecified] _container_query_get_result_at_index: error = 2→(98) NOT_CODESIGNED;
+2026-12-22 22:13:24.522 E  App[4239:4d3a] [com.apple.containermanager:unspecified] container_system_group_path_for_identifier: error = ((container_error_t)98) NOT_CODESIGNED
+2026-12-22 22:13:24.522 E  App[4239:4d3a] [com.apple.ManagedConfiguration:MC] Error getting system group container for systemgroup.com.apple.configurationprofiles: 98
+2026-12-22 22:13:24.523 F  App[4239:4d3a] [com.apple.ManagedConfiguration:MC] Failed to get profile system group container path. Overriding with expected path: /Users/runner/Library/Developer/CoreSimulator/Devices/4F60AE27-106E-4044-91EA-CF82B8ACCBAB/data/Containers/Shared/SystemGroup/systemgroup.com.apple.configurationprofiles
+2026-12-22 22:13:24.553 E  App[4239:4d3a] [com.apple.extensionkit:default] Failed to resolve host network app id to config: bundleID: com.apple.WebKit.Networking instance ID: Optional([_EXExtensionInstanceIdentifier: 063B7E5E-325F-4605-B11C-4C8F919084C5])
+2026-12-22 22:13:24.975 A  App[4239:4d60] (CoreFoundation) Loading Preferences From User Session CFPrefsD
+2026-12-22 22:13:25.223 E  App[4239:4ca5] [com.apple.containermanager:unspecified] _container_query_get_result_at_index: error = 2→(98) NOT_CODESIGNED;
+2026-12-22 22:13:25.223 E  App[4239:4ca5] [com.apple.containermanager:unspecified] container_system_group_path_for_identifier: error = ((container_error_t)98) NOT_CODESIGNED
+2026-12-22 22:13:25.641 Df App[4239:4ca5] [com.apple.WebKit:ViewState] 0x10b835e00 (pageProxyID=7) -[WKWebView _endLiveResize]
+2026-12-22 22:13:27.191 F  App[4239:4ca5] [com.apple.WebKit:Process] Networking process (0x11907c100) took 2.663863 seconds to launch
+2026-12-22 22:13:27.206 E  App[4239:4ca5] [com.apple.WebKit:ResourceLoadStatistics] Failed to request storage access quirks from WebPrivacy.
+2026-12-22 22:13:27.228 E  App[4239:4ca5] [com.apple.WebKit:ResourceLoadStatistics] Failed to request storage access user agent string quirks from WebPrivacy.
+2026-12-22 22:13:27.230 E  App[4239:4ca5] [com.apple.WebKit:ResourceLoadStatistics] Failed to request known fingerprinting scripts from WebPrivacy: Error Domain=WebPrivacyErrorDomain Code=1001 "List data not found" UserInfo={NSLocalizedDescription=List data not found}
+2026-12-22 22:13:27.233 F  App[4239:4ca5] [com.apple.WebKit:Process] WebContent process (0x1190f00c0) took 2.528567 seconds to launch
+2026-12-22 22:13:27.302 F  App[4239:4ca5] [com.apple.WebKit:Process] GPU process (0x11911c1e0) took 2.516101 seconds to launch
+2026-12-22 22:13:29.753 A  App[4239:4d5e] (CoreFoundation) Loading Preferences From User Session CFPrefsD
+2026-12-22 22:13:29.796 E  App[4239:4ca5] [com.apple.WebKit:ResourceLoadStatistics] Failed to request query parameters from WebPrivacy.
+2026-12-22 22:13:31.927 Df App[4239:4ca5] [com.apple.WebKit:ViewState] 0x10b835e00 (pageProxyID=7) -[WKWebView _didCommitLayerTree:] - finally received commit 7.11s after visible content rect update request; transactionID 1
+2026-12-22 22:13:32.629 E  App[4239:4d5d] [com.apple.TextInputUI:CandidateGeneration] Result accumulator timeout: 0.250000, exceeded.
+2026-12-22 22:13:33.392 E  App[4239:4d5d] [com.apple.TextInputUI:CandidateGeneration] Attempted to update accumulator from source type: 0, after completion has already been called for token:[E0EF90E6]. This is an error and will be ignored.
+2026-12-22 22:13:33.595 Df App[4239:4d9d] [com.apple.WebKit:Network] WebContent[4316]: [pageID=8, frameID=8589934593, isMainFrame=1] DocumentLoader::stopLoading
+2026-12-22 22:13:33.599 Df App[4239:4d9d] [com.apple.WebKit:Network] WebContent[4316]: [pageID=8, frameID=8589934593, isMainFrame=1] DocumentLoader::startLoadingMainResource: Starting load
+2026-12-22 22:13:33.968 Df App[4239:4d9d] [com.apple.WebKit:Network] WebContent[4316]: [pageID=8, frameID=8589934593, isMainFrame=1] DocumentLoader::stopLoading
+2026-12-22 22:13:33.987 E  App[4239:4d9d] [com.apple.WebKit:ResourceLoadStatistics] WebContent[4316] Unable to hide query parameters from script (missing data)
+2026-12-22 22:13:34.171 E  App[4239:4ca5] [com.apple.RemoteTextInput:RTILog] -[RTIInputSystemClient remoteTextInputSessionWithID:textSuggestionsChanged:]  Can only set suggestions for an active session. sessionID = 257C6104-41FE-458A-B8AA-3A5C1692BD3A
+2026-12-22 22:13:34.182 E  App[4239:4ca5] [com.apple.WebKit:ResourceLoadStatistics] Failed to request allowed query parameters from WebPrivacy.
+2026-12-22 22:13:34.493 Df App[4239:4d9d] [com.apple.WebKit:ResourceLoading] WebContent[4316]: [pageID=8, frameID=8589934593, resourceID=18 SubResourceLoader::didFinishLoading
+2026-12-22 22:13:35.053 Df App[4239:4d9d] [com.apple.WebKit:ResourceLoading] WebContent[4316]: [pageID=8, frameID=8589934593, resourceID=26 SubResourceLoader::didFinishLoading
+2026-12-22 22:13:35.141 Df App[4239:4d9d] [com.apple.WebKit:ResourceLoading] WebContent[4316]: [pageID=8, frameID=8589934593, resourceID=32 SubResourceLoader::didFinishLoading
+2026-12-22 22:13:35.236 Df App[4239:4d9d] [com.apple.WebKit:ResourceLoading] WebContent[4316]: [pageID=8, frameID=8589934593, resourceID=33 SubResourceLoader::didFinishLoading
+2026-12-22 22:13:35.677 Df App[4239:4d9d] [com.apple.WebKit:ResourceLoading] WebContent[4316]: [pageID=8, frameID=8589934593, resourceID=31 SubResourceLoader::didFinishLoading
+2026-12-22 22:13:35.933 Df App[4239:4d9d] [com.apple.WebKit:ResourceLoading] WebContent[4316]: [pageID=8, frameID=8589934593, resourceID=72 SubResourceLoader::didFinishLoading
+2026-12-22 22:13:35.936 Df App[4239:4d9d] [com.apple.WebKit:Network] WebContent[4316]: [pageID=0, frameID=12884901889, isMainFrame=1] DocumentLoader::startLoadingMainResource: Returning empty document
+2026-12-22 22:13:36.146 E  App[4239:4d9d] [com.apple.imageio:com.apple.WebKit.WebContent] WebContent[4316] makeImagePlus:3798: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-22 22:13:36.159 Df App[4239:4d9d] [com.apple.WebKit:ResourceLoading] WebContent[4316]: [pageID=8, frameID=8589934593, resourceID=73 SubResourceLoader::didFinishLoading
+2026-12-22 22:13:36.198 Df App[4239:4d9d] [com.apple.WebKit:ResourceLoading] WebContent[4316]: [pageID=8, frameID=8589934593, resourceID=82 SubResourceLoader::didFinishLoading
+2026-12-22 22:13:36.254 Df App[4239:4d9d] [com.apple.WebKit:ResourceLoading] WebContent[4316]: [pageID=8, frameID=8589934593, resourceID=83 SubResourceLoader::didFinishLoading
+2026-12-22 22:13:36.277 Df App[4239:4d9d] [com.apple.WebKit:ResourceLoading] WebContent[4316]: [pageID=8, frameID=8589934593, resourceID=84 SubResourceLoader::didFinishLoading
+2026-12-22 22:13:36.402 E  App[4239:4ca5] [com.apple.WebKit:ResourceLoadStatistics] Failed to request restricted opener domains from WebPrivacy
+2026-12-22 22:13:38.273 Df App[4239:4d9d] [com.apple.WebKit:ResourceLoading] WebContent[4316]: [pageID=8, frameID=8589934593, resourceID=77 SubResourceLoader::didFinishLoading
+2026-12-22 22:13:38.328 Df App[4239:4d9d] [com.apple.WebKit:ResourceLoading] WebContent[4316]: [pageID=8, frameID=8589934593, resourceID=81 SubResourceLoader::didFinishLoading
+2026-12-22 22:13:38.345 Df App[4239:4d9d] [com.apple.WebKit:ResourceLoading] WebContent[4316]: [pageID=8, frameID=8589934593, resourceID=78 SubResourceLoader::didFinishLoading
+2026-12-22 22:13:38.597 Df App[4239:4d9d] [com.apple.WebKit:ResourceLoading] WebContent[4316]: [pageID=8, frameID=8589934593, resourceID=80 SubResourceLoader::didFinishLoading
+2026-12-22 22:13:38.969 Df App[4239:4d9d] [com.apple.WebKit:ResourceLoading] WebContent[4316]: [pageID=8, frameID=8589934593, resourceID=177 SubResourceLoader::didFinishLoading
+2026-12-22 22:13:38.971 Df App[4239:4d9d] [com.apple.WebKit:Network] WebContent[4316]: [pageID=0, frameID=12884901890, isMainFrame=1] DocumentLoader::startLoadingMainResource: Returning empty document
+2026-12-22 22:13:38.975 Df App[4239:4d9d] [com.apple.WebKit:ResourceLoading] WebContent[4316]: [pageID=8, frameID=8589934593, resourceID=180 SubResourceLoader::didFinishLoading
+2026-12-22 22:13:38.977 Df App[4239:4d9d] [com.apple.WebKit:Network] WebContent[4316]: [pageID=0, frameID=12884901891, isMainFrame=1] DocumentLoader::startLoadingMainResource: Returning empty document
+2026-12-22 22:13:38.979 Df App[4239:4d9d] [com.apple.WebKit:ResourceLoading] WebContent[4316]: [pageID=8, frameID=8589934593, resourceID=183 SubResourceLoader::didFinishLoading
+2026-12-22 22:13:38.980 Df App[4239:4d9d] [com.apple.WebKit:Network] WebContent[4316]: [pageID=0, frameID=12884901892, isMainFrame=1] DocumentLoader::startLoadingMainResource: Returning empty document
+2026-12-22 22:13:38.980 Df App[4239:4d9d] [com.apple.WebKit:ResourceLoading] WebContent[4316]: [pageID=8, frameID=8589934593, resourceID=186 SubResourceLoader::didFinishLoading
+2026-12-22 22:13:38.982 Df App[4239:4d9d] [com.apple.WebKit:Network] WebContent[4316]: [pageID=0, frameID=12884901893, isMainFrame=1] DocumentLoader::startLoadingMainResource: Returning empty document
+2026-12-22 22:13:39.032 Df App[4239:4d9d] [com.apple.WebKit:ResourceLoading] WebContent[4316]: [pageID=8, frameID=8589934593, resourceID=200 SubResourceLoader::didFinishLoading
+2026-12-22 22:13:39.034 Df App[4239:4d9d] [com.apple.WebKit:ResourceLoading] WebContent[4316]: [pageID=8, frameID=8589934593, resourceID=199 SubResourceLoader::didFinishLoading
+2026-12-22 22:13:40.903 Df App[4239:4d9d] [com.apple.WebKit:ResourceLoading] WebContent[4316]: [pageID=8, frameID=8589934593, resourceID=477 SubResourceLoader::didFinishLoading
+2026-12-22 22:13:40.950 Df App[4239:4d9d] [com.apple.WebKit:ResourceLoading] WebContent[4316]: [pageID=8, frameID=8589934593, resourceID=478 SubResourceLoader::didFinishLoading
+2026-12-22 22:13:40.957 Df App[4239:4d9d] [com.apple.WebKit:ResourceLoading] WebContent[4316]: [pageID=8, frameID=8589934593, resourceID=479 SubResourceLoader::didFinishLoading
+2026-12-22 22:13:40.981 Df App[4239:4d9d] [com.apple.WebKit:ResourceLoading] WebContent[4316]: [pageID=8, frameID=8589934593, resourceID=480 SubResourceLoader::didFinishLoading
+2026-12-22 22:13:40.987 Df App[4239:4d9d] [com.apple.WebKit:ResourceLoading] WebContent[4316]: [pageID=8, frameID=8589934593, resourceID=481 SubResourceLoader::didFinishLoading
+2026-12-22 22:13:41.090 Df App[4239:4d9d] [com.apple.WebKit:ResourceLoading] WebContent[4316]: [pageID=8, frameID=8589934593, resourceID=476 SubResourceLoader::didFinishLoading
+2026-12-22 22:13:41.362 Df App[4239:4d9d] [com.apple.WebKit:ResourceLoading] WebContent[4316]: [pageID=8, frameID=8589934593, resourceID=487 SubResourceLoader::didFinishLoading
+2026-12-22 22:13:41.824 Df App[4239:4d9d] [com.apple.WebKit:ResourceLoading] WebContent[4316]: [pageID=8, frameID=8589934593, resourceID=491 SubResourceLoader::didFinishLoading
+2026-12-22 22:13:42.133 E  App[4239:4d9d] [com.apple.WebKit:ResourceLoadStatistics] WebContent[4316] Unable to hide query parameters from script (missing data)
+2026-12-22 22:13:42.137 Df App[4239:4d9d] [com.apple.WebKit:Network] WebContent[4316]: [pageID=8, frameID=12884901894, isMainFrame=0] DocumentLoader::startLoadingMainResource: Returning empty document
+2026-12-22 22:13:42.165 Df App[4239:4d9d] [com.apple.WebKit:Network] WebContent[4316]: [pageID=8, frameID=12884901894, isMainFrame=0] DocumentLoader::stopLoading
+2026-12-22 22:13:42.166 Df App[4239:4d9d] [com.apple.WebKit:Network] WebContent[4316]: [pageID=8, frameID=12884901894, isMainFrame=0] DocumentLoader::startLoadingMainResource: Starting load
+2026-12-22 22:13:42.235 Df App[4239:4d9d] [com.apple.WebKit:Network] WebContent[4316]: [pageID=8, frameID=12884901894, isMainFrame=0] DocumentLoader::stopLoading
+2026-12-22 22:13:42.236 E  App[4239:4d9d] [com.apple.WebKit:ResourceLoadStatistics] WebContent[4316] Unable to hide query parameters from script (missing data)
+2026-12-22 22:13:42.254 Df App[4239:4d9d] [com.apple.WebKit:ResourceLoading] WebContent[4316]: [pageID=8, frameID=12884901894, resourceID=502 SubResourceLoader::didFinishLoading
+2026-12-22 22:13:42.265 Df App[4239:4d9d] [com.apple.WebKit:ResourceLoading] WebContent[4316]: [pageID=8, frameID=12884901894, resourceID=508 SubResourceLoader::didFinishLoading
+2026-12-22 22:13:42.272 Df App[4239:4d9d] [com.apple.WebKit:ResourceLoading] WebContent[4316]: [pageID=8, frameID=12884901894, resourceID=507 SubResourceLoader::didFinishLoading
+2026-12-22 22:13:43.224 Df App[4239:4d9d] [com.apple.WebKit:ResourceLoading] WebContent[4316]: [pageID=8, frameID=12884901894, resourceID=515 SubResourceLoader::didFinishLoading
+2026-12-22 22:13:43.228 Df App[4239:4d9d] [com.apple.WebKit:ResourceLoading] WebContent[4316]: [pageID=8, frameID=12884901894, resourceID=525 SubResourceLoader::didFinishLoading
+2026-12-22 22:13:43.263 E  App[4239:4d9d] [com.apple.WebKit:ResourceLoadStatistics] WebContent[4316] Unable to hide query parameters from script (missing data)
+2026-12-22 22:13:43.264 Df App[4239:4d9d] [com.apple.WebKit:Network] WebContent[4316]: [pageID=8, frameID=12884901895, isMainFrame=0] DocumentLoader::startLoadingMainResource: Returning empty document
+2026-12-22 22:13:43.272 Df App[4239:4d9d] [com.apple.WebKit:Network] WebContent[4316]: [pageID=8, frameID=12884901895, isMainFrame=0] DocumentLoader::stopLoading
+2026-12-22 22:13:43.276 Df App[4239:4d9d] [com.apple.WebKit:Network] WebContent[4316]: [pageID=8, frameID=12884901895, isMainFrame=0] DocumentLoader::stopLoading
+2026-12-22 22:13:43.277 E  App[4239:4d9d] [com.apple.WebKit:ResourceLoadStatistics] WebContent[4316] Unable to hide query parameters from script (missing data)
+2026-12-22 22:13:43.279 Df App[4239:4d9d] [com.apple.WebKit:Network] WebContent[4316]: [pageID=8, frameID=12884901895, isMainFrame=0] DocumentLoader::startLoadingMainResource: Returning empty document
+2026-12-22 22:13:43.281 Df App[4239:4d9d] [com.apple.WebKit:ResourceLoading] WebContent[4316]: [pageID=8, frameID=12884901894, resourceID=521 SubResourceLoader::didFinishLoading
+2026-12-22 22:13:43.318 Df App[4239:4d9d] [com.apple.WebKit:ResourceLoading] WebContent[4316]: [pageID=8, frameID=12884901894, resourceID=542 SubResourceLoader::didFinishLoading
+2026-12-22 22:13:43.616 Df App[4239:4d9d] [com.apple.WebKit:ResourceLoading] WebContent[4316]: [pageID=8, frameID=12884901894, resourceID=549 SubResourceLoader::didFinishLoading
+2026-12-22 22:13:43.619 Df App[4239:4d9d] [com.apple.WebKit:ResourceLoading] WebContent[4316]: [pageID=8, frameID=12884901894, resourceID=548 SubResourceLoader::didFinishLoading
+2026-12-22 22:13:43.631 Df App[4239:4d9d] [com.apple.WebKit:ResourceLoading] WebContent[4316]: [pageID=8, frameID=12884901894, resourceID=520 SubResourceLoader::didFinishLoading
+2026-12-22 22:13:43.909 Df App[4239:4d9d] [com.apple.WebKit:ResourceLoading] WebContent[4316]: [pageID=8, frameID=8589934593, resourceID=556 SubResourceLoader::didFinishLoading
+2026-12-22 22:13:44.011 Df App[4239:4d9d] [com.apple.WebKit:ResourceLoading] WebContent[4316]: [pageID=8, frameID=8589934593, resourceID=559 SubResourceLoader::didFinishLoading
+2026-12-22 22:13:44.118 E  App[4239:4d9d] [com.apple.WebKit:ResourceLoadStatistics] WebContent[4316] Unable to hide query parameters from script (missing data)
+2026-12-22 22:13:44.118 Df App[4239:4d9d] [com.apple.WebKit:Network] WebContent[4316]: [pageID=8, frameID=12884901896, isMainFrame=0] DocumentLoader::startLoadingMainResource: Returning empty document
+2026-12-22 22:13:44.129 Df App[4239:4d9d] [com.apple.WebKit:Network] WebContent[4316]: [pageID=8, frameID=12884901896, isMainFrame=0] DocumentLoader::stopLoading
+2026-12-22 22:13:44.131 Df App[4239:4d9d] [com.apple.WebKit:Network] WebContent[4316]: [pageID=8, frameID=12884901896, isMainFrame=0] DocumentLoader::startLoadingMainResource: Starting load
+2026-12-22 22:13:44.366 Df App[4239:4d9d] [com.apple.WebKit:Network] WebContent[4316]: [pageID=8, frameID=12884901896, isMainFrame=0] DocumentLoader::stopLoading
+2026-12-22 22:13:44.367 E  App[4239:4d9d] [com.apple.WebKit:ResourceLoadStatistics] WebContent[4316] Unable to hide query parameters from script (missing data)
+2026-12-22 22:13:44.372 Df App[4239:4d9d] [com.apple.WebKit:ResourceLoading] WebContent[4316]: [pageID=8, frameID=12884901896, resourceID=565 SubResourceLoader::didFinishLoading
+2026-12-22 22:13:44.498 Df App[4239:4d9d] [com.apple.WebKit:ResourceLoading] WebContent[4316]: [pageID=8, frameID=12884901896, resourceID=580 SubResourceLoader::didFinishLoading
+2026-12-22 22:13:49.466 Df App[4239:4d9d] [com.apple.WebKit:ResourceLoading] WebContent[4316]: [pageID=8, frameID=12884901896, resourceID=595 SubResourceLoader::didFinishLoading
+2026-12-22 22:14:03.650 E  App[4239:4d9d] [com.apple.WebKit:ResourceLoadStatistics] WebContent[4316] Unable to hide query parameters from script (missing data)
+2026-12-22 22:14:03.657 Df App[4239:4d9d] [com.apple.WebKit:Network] WebContent[4316]: [pageID=8, frameID=12884901897, isMainFrame=0] DocumentLoader::startLoadingMainResource: Returning empty document
+2026-12-22 22:14:03.701 Df App[4239:4d9d] [com.apple.WebKit:Network] WebContent[4316]: [pageID=8, frameID=12884901897, isMainFrame=0] DocumentLoader::stopLoading
+2026-12-22 22:14:03.711 Df App[4239:4d9d] [com.apple.WebKit:Network] WebContent[4316]: [pageID=8, frameID=12884901897, isMainFrame=0] DocumentLoader::stopLoading
+2026-12-22 22:14:03.713 E  App[4239:4d9d] [com.apple.WebKit:ResourceLoadStatistics] WebContent[4316] Unable to hide query parameters from script (missing data)
+2026-12-22 22:14:03.716 Df App[4239:4d9d] [com.apple.WebKit:Network] WebContent[4316]: [pageID=8, frameID=12884901897, isMainFrame=0] DocumentLoader::startLoadingMainResource: Returning empty document
+2026-12-22 22:14:04.158 E  App[4239:4d9d] [com.apple.WebKit:ResourceLoadStatistics] WebContent[4316] Unable to hide query parameters from script (missing data)
+2026-12-22 22:14:04.158 Df App[4239:4d9d] [com.apple.WebKit:Network] WebContent[4316]: [pageID=8, frameID=12884901898, isMainFrame=0] DocumentLoader::startLoadingMainResource: Returning empty document
+2026-12-22 22:14:04.166 Df App[4239:4d9d] [com.apple.WebKit:Network] WebContent[4316]: [pageID=8, frameID=12884901898, isMainFrame=0] DocumentLoader::stopLoading
+2026-12-22 22:14:04.172 Df App[4239:4d9d] [com.apple.WebKit:Network] WebContent[4316]: [pageID=8, frameID=12884901898, isMainFrame=0] DocumentLoader::stopLoading
+2026-12-22 22:14:04.172 E  App[4239:4d9d] [com.apple.WebKit:ResourceLoadStatistics] WebContent[4316] Unable to hide query parameters from script (missing data)
+2026-12-22 22:14:04.174 Df App[4239:4d9d] [com.apple.WebKit:Network] WebContent[4316]: [pageID=8, frameID=12884901898, isMainFrame=0] DocumentLoader::startLoadingMainResource: Returning empty document
+2026-12-22 22:14:04.178 Df App[4239:4d9d] [com.apple.WebKit:Network] WebContent[4316]: [pageID=8, frameID=12884901898, isMainFrame=0] DocumentLoader::stopLoading
+2026-12-22 22:14:04.180 Df App[4239:4d9d] [com.apple.WebKit:Network] WebContent[4316]: [pageID=8, frameID=12884901898, isMainFrame=0] DocumentLoader::stopLoading
+2026-12-22 22:14:04.182 Df App[4239:4d9d] [com.apple.WebKit:Network] WebContent[4316]: [pageID=8, frameID=12884901898, isMainFrame=0] DocumentLoader::stopLoading
+2026-12-22 22:14:13.476 Df App[4239:4d9d] [com.apple.WebKit:ResourceLoading] WebContent[4316]: [pageID=8, frameID=8589934593, resourceID=702 SubResourceLoader::didFinishLoading
+2026-12-22 22:14:44.544 Df App[4239:4d9d] [com.apple.WebKit:ResourceLoading] WebContent[4316]: [pageID=8, frameID=12884901894, resourceID=708 SubResourceLoader::didFinishLoading
+2026-12-22 22:14:52.941 Df App[4239:4d9d] [com.apple.WebKit:ResourceLoading] WebContent[4316]: [pageID=8, frameID=12884901894, resourceID=768 SubResourceLoader::didFinishLoading
+2026-12-22 22:14:53.458 Df App[4239:4d9d] [com.apple.WebKit:ResourceLoading] WebContent[4316]: [pageID=8, frameID=8589934593, resourceID=786 SubResourceLoader::didFinishLoading
+2026-12-22 22:14:56.682 Df App[4239:4d9d] [com.apple.WebKit:ResourceLoading] WebContent[4316]: [pageID=8, frameID=8589934593, resourceID=778 SubResourceLoader::didFinishLoading
+2026-12-22 22:22:49.240 E  App[4239:4d63] [com.google.firebase:[FirebaseCore]] 11.7.0 - [FirebaseCore][I-COR000003] The default Firebase app has not yet been configured. Add `FirebaseApp.configure()` to your application initialization. This can be done in in the App Delegate's application(_:didFinishLaunchingWithOptions:)` (or the `@main` struct's initializer in SwiftUI). Read more: https://firebase.google.com/docs/ios/setup#initialize_firebase_in_your_app
+2026-12-22 22:22:49.240 E  App[4239:4d63] [com.google.firebase:[FirebaseAuth]] 11.7.0 - [FirebaseAuth][I-AUT000001] Error loading saved user when starting up: Error Domain=FIRAuthErrorDomain Code=17995 "An error occurred when accessing the keychain. The NSLocalizedFailureReasonErrorKey field in the NSError.userInfo dictionary will contain more information about the error encountered" UserInfo={NSLocalizedDescription=An error occurred when accessing the keychain. The NSLocalizedFailureReasonErrorKey field in the NSError.userInfo dictionary will contain more information about the error encountered, FIRAuthErrorUserInfoNameKey=ERROR_KEYCHAIN_ERROR, NSLocalizedFailureReason=SecItemCopyMatching (-34018) A required entitlement isn't present.}
+2026-12-22 22:22:49.240 E  App[4239:4d63] [com.google.firebase:[FirebaseMessaging]] 11.7.0 - [FirebaseMessaging][I-FCM012002] Error in application:didFailToRegisterForRemoteNotificationsWithError: no valid “aps-environment” entitlement string found for application
+Child process terminated with signal 9: Killed
