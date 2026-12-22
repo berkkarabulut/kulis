@@ -14,3 +14,4 @@
 .ig-p .ig-etk{letter-spacing:.02em;font-size:14px}
 .pf-anaekran.pf-ig{text-decoration:none;margin-top:16px;color:var(--kagit);background:var(--yuzey);border:1px solid var(--cizgi);box-shadow:none}
 .pf-anaekran.pf-ig>span:first-child{background:rgba(var(--nar-rgb),.14);color:var(--nar)}
+a.set-row{text-decoration:none}
