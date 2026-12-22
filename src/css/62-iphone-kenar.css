@@ -6,7 +6,7 @@
 #altOrt{top:100%;height:70vh;display:none}
 /* akış pencerenin arkasından görünmesin */
 html.ios-uyg.onb-acik .shell,html.ios-uyg.onb-acik .nav,html.ios-uyg.klavye-acik .shell,html.ios-uyg.klavye-acik .nav{visibility:hidden}
-body:has(#scrim.open) #altOrt,body:has(#chat.open) #altOrt,body:has(#onb:not([hidden])) #altOrt,body:has(#legal.open) #altOrt,body:has(#adm.open) #altOrt{display:block}
+body:has(#scrim.open) #altOrt,body:has(#chat.open) #altOrt,body:has(#onb:not([hidden])) #altOrt,body:has(#legal.open) #altOrt,body:has(#remLoad:not([hidden])) #altOrt,body:has(#adm.open) #altOrt{display:block}
 /* yılbaşında kayıt ekranının kadife saçağı saate kadar uzasın (açık temada saat siyah yazılır, orada düz renk kalır) */
 :root:not([data-theme="light"]).yilbasi body:has(#onb:not([hidden])) #ustOrt{background:#5A1D2B}
 /* arkası karartan pencereler: şerit de aynı kararsın */

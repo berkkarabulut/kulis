@@ -23,3 +23,9 @@
 @keyframes auAc{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.au-menu{animation:none}}
 @media (max-width:359px){.au-burc-m small{display:none}.au-sira{padding:0 9px}.feed-head.au-head{gap:6px}}
+/* itiraflar yüklenirken kart taslağı */
+.ak-bk{display:grid;gap:12px;padding:18px 16px;margin-bottom:12px;border:1px solid var(--cizgi);border-radius:20px;background:var(--yuzey);animation:akBekle 1.4s ease-in-out infinite alternate}
+.ak-bk i{height:12px;border-radius:6px;background:rgba(var(--kagit-rgb),.10)}
+.ak-bk i:first-child{width:38%}.ak-bk i:last-child{width:72%}
+@keyframes akBekle{from{opacity:.55}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){.ak-bk{animation:none}}

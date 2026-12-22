@@ -29,6 +29,9 @@ const reactTotal=p=>Object.values(p.r).reduce((a,b)=>a+b,0);
 const AKC={PARCA:20,n:20,imza:"",kalan:[],kirli:false,hafif:false,son:new Map()};
 const akImza=()=>[state.cat,state.sort,typeof ARA==="string"?ARA:"",typeof MSF!=="undefined"&&MSF.on?1:0,state.me?1:0].join("|");
 function akYaz(p,opts){const h=postHTML(p,opts);AKC.son.set(p.id,h);return h}
+// Üye girdi ama itiraflar sunucudan daha gelmedi: "Burası henüz boş" yazmasın, boş kart taslağı dursun (22 Aralık 2026)
+const akisBekliyor=()=>REMOTE&&!!state.me&&!(typeof MSF!=="undefined"&&MSF.on)&&!R.postsHam&&state.cat==="hepsi";
+const AKIS_BEKLE=`<div class="ak-bekle" role="status" aria-label="İtiraflar yükleniyor">${'<div class="ak-bk"><i></i><i></i><i></i></div>'.repeat(3)}</div>`;
 function vAkis(){
   let list=allPosts().filter(p=>(state.cat==="hepsi"||p.cat===state.cat)&&!state.hidden.has("p:"+p.id));
   const boosted=list.filter(isBoosted);list=list.filter(p=>!isBoosted(p));
@@ -45,7 +48,7 @@ function vAkis(){
    <div class="feed-head"><div class="seg2" role="group" aria-label="Sıralama"><button data-sort="populer" aria-pressed="${state.sort==="populer"}">Popüler</button><button data-sort="yeni" aria-pressed="${state.sort==="yeni"}">Yeni</button><button data-sort="hafta" aria-pressed="${state.sort==="hafta"}">Haftanın</button></div></div>
    ${boosted.map(p=>`<div class="boost-wrap"><div class="boost-tag">${IC.spark}Öne çıkarıldı</div>${akYaz(p)}</div>`).join("")}${feat?`<div class="feat"><div class="it" style="padding-top:12px"><div class="feat-tag">${IC.spark}Bugün en çok sarılan</div>${akYaz(feat).replace('<article class="it">','<article class="it" style="background:none;border:0;padding:0;margin:0">')}</div></div>`:""}
    ${rank&&list.length?`<p class="hint" style="margin:0 0 10px">Son 7 günün en çok sarılan ve konuşulan itirafları. Paylaş'a dokunup hikâye görseli yapabilirsin.</p>`:""}
-   ${list.length?gor.map((p,i)=>rank?`<div class="wk"><span class="wk-n">${i+1}</span>${akYaz(p)}</div>`:akYaz(p)).join(""):(feat?"":bosHTML(IC.spark,rank?"Bu hafta sessiz geçti":"Burası henüz boş",rank?"Bu hafta henüz itiraf yok. İlk sen yaz, haftanın listesine gir.":"Bu kategoride henüz itiraf yok. İlk itirafı sen yaz.",'<button class="btn bos-b" id="bosYaz">İtiraf et</button>'))}<i id="akSon" hidden></i>`;
+   ${list.length?gor.map((p,i)=>rank?`<div class="wk"><span class="wk-n">${i+1}</span>${akYaz(p)}</div>`:akYaz(p)).join(""):(feat?"":akisBekliyor()?AKIS_BEKLE:bosHTML(IC.spark,rank?"Bu hafta sessiz geçti":"Burası henüz boş",rank?"Bu hafta henüz itiraf yok. İlk sen yaz, haftanın listesine gir.":"Bu kategoride henüz itiraf yok. İlk itirafı sen yaz.",'<button class="btn bos-b" id="bosYaz">İtiraf et</button>'))}<i id="akSon" hidden></i>`;
   bindInst();
   const dh=$("#dhCard");if(dh)dh.onclick=()=>showDaily();
   const qg=$("#qcGo");if(qg)qg.onclick=()=>showConfess({q:todayQ().t});

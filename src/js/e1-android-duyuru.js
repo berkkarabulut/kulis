@@ -10,7 +10,7 @@
    Sayaçlar (huni): playTanit (pencereyi gördü), playTik (indir'e bastı, d3 ile ortak). */
 const PLAY_TANIT="kulis_play_tanit",UYG_HG="kulis_uyg_hosgeldin";
 const playWebAndroid=()=>{try{return playAndroid()&&!playUygulamada()}catch(e){return false}};
-const ekranBos=()=>{try{const onb=$("#onb");return !(onb&&!onb.hidden)&&!$("#scrim").classList.contains("open")&&!document.querySelector(".uyg-ac,#ckb,#msfDuvar,#adm.open")&&!(typeof openIdx!=="undefined"&&openIdx>=0)}catch(e){return false}};
+const ekranBos=()=>{try{const onb=$("#onb");return !(onb&&!onb.hidden)&&!$("#scrim").classList.contains("open")&&!document.querySelector(".uyg-ac,#ckb,#msfDuvar,#adm.open,#ynk")&&!(typeof openIdx!=="undefined"&&openIdx>=0)}catch(e){return false}};
 
 // 1) Android web'deki üyeye tanıtım penceresi
 function playTanitPenceresi(yer){
