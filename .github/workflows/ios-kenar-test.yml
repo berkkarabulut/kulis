@@ -1,6 +1,6 @@
 name: iPhone uygulaması kenar testi (simülatör)
 # Uygulamanın aynı kabuğunu (Capacitor, contentInset always) gerçek iPhone simülatöründe açar, siteyi depodaki koddan verir.
-# Saat şeridinden ve klavyenin arkasından akış sızıyor mu diye bakar. Ekranlar "ios-kenar" dalına konur. App Store'a bir şey göndermez.
+# Saat şeridinden ve klavyenin arkasından akış sızıyor mu diye bakar. Ekranlar "ios-kenar-..." dallarına konur. App Store'a bir şey göndermez.
 on:
   push:
     branches: ["iphone-kenar**"]
@@ -10,7 +10,9 @@ permissions:
 concurrency: { group: ios-kenar, cancel-in-progress: true }
 jobs:
   test:
-    runs-on: macos-15
+    # GitHub'ın Mac'leri dolu olabiliyor: iki türde birden denenir, biri yeter
+    strategy: { fail-fast: false, matrix: { mac: [macos-15, macos-26] } }
+    runs-on: ${{ matrix.mac }}
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
@@ -56,4 +58,4 @@ jobs:
           mkdir -p /tmp/dal /tmp/ekran && cd /tmp/dal && git init -q; cp /tmp/sonuc.txt /tmp/sunucu.log . 2>/dev/null || true
           for f in /tmp/ekran/*.png; do [ -f "$f" ] && sips -Z 1100 -s format jpeg -s formatOptions 75 "$f" --out "/tmp/dal/$(basename "$f" .png).jpg" >/dev/null; done
           git -c user.name=ci -c user.email=ci@kulistr.com add -A && git -c user.name=ci -c user.email=ci@kulistr.com commit -qm "iphone kenar testi" || exit 0
-          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" HEAD:refs/heads/ios-kenar
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" HEAD:refs/heads/ios-kenar-${{ matrix.mac }}
