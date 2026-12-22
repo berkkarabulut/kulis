@@ -131,7 +131,12 @@ function oyDugme(){
   if(!gordu)b.classList.add("yeni");
   const gif=$("#gifB");(gif||t).before(b);
   // yazarken yan butonlar gizlenir, yazı alanı genişler (WhatsApp gibi)
-  const kutu=t.closest(".box");if(kutu&&!t._oyYz){t._oyYz=1;const g=()=>kutu.classList.toggle("yaziyor",!!t.value.trim());t.addEventListener("input",g);g()}
+  const kutu=t.closest(".box");if(kutu&&!t._oyYz){t._oyYz=1;const g=()=>{const k=t.closest(".box");if(k)k.classList.toggle("yaziyor",!!t.value.trim())};t.addEventListener("input",g);
+    // Kutu kodla da boşalıyor (mesaj gidince, düzenleme bitince): o zaman "input" olayı gelmez, simgeler gizli kalıyordu
+    // (22 Aralık 2026: telefonda ilk mesajdan sonra kamera, ses, oyun ve GIF kayboluyordu). Değer nereden değişirse değişsin bakılır.
+    try{const d=Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype,"value");
+      Object.defineProperty(t,"value",{configurable:true,get(){return d.get.call(this)},set(v){d.set.call(this,v);g()}})}catch(e){}
+    g()}
   b.onclick=()=>{try{localStorage.setItem("kulis_oyun_gordu","1")}catch(e){}b.classList.remove("yeni");oyMenu(c)};
 }
 
