@@ -1082,10 +1082,7 @@ exports.erisimKaydi = onCallK("erisimKaydi", { enforceAppCheck: false }, async (
   });
   if (act === "giris") {
     const c = cihazBul(r.headers["user-agent"], req.data && req.data.cihaz);
-    // hesap tam bu sırada silindiyse kayıt geri gelmesin (22 Aralık 2026, Android testinde silinen üyeden cihaz kaydı kalmıştı)
-    const ur = db.doc(`users/${a.uid}`);
-    if (c && (await ur.get()).exists) { await db.doc(`users/${a.uid}/private/cihaz`).set({ son: c, ts: now, l: { [c]: now } }, { merge: true }).catch(e => logger.warn("cihaz", String(e && e.message)));
-      if (!(await ur.get()).exists) await db.doc(`users/${a.uid}/private/cihaz`).delete().catch(() => {}); }
+    if (c) await db.doc(`users/${a.uid}/private/cihaz`).set({ son: c, ts: now, l: { [c]: now } }, { merge: true }).catch(e => logger.warn("cihaz", String(e && e.message)));
   }
   // süresi dolanları ara ara temizle (ayrı zamanlayıcıya gerek kalmasın)
   if (Math.random() < 0.02) {

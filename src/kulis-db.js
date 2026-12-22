@@ -970,6 +970,14 @@ const KDB = {
     const L = MK.limit = { cid, cb, n, sonAt, yukleniyor: !!_devam };
     // kendi gönderdiğimiz (sunucuyla daha eşitlenmemiş) mesajlar sayılmaz: onlar yeni ama aradaki mesajlar hâlâ eksik olabilir
     const eksikMi = () => { if (!cache || !sonAt) return false; const k = son.filter(x => !yerelId.has(x.id)); const l = k.length ? k[k.length - 1].ts || 0 : 0; return l + 1500 < sonAt; };
+    // (22 Aralık 2026) Sunucuya daha ulaşmamış mesajın saati telefonun saatinden tahmin edilir. Telefonun saati geriyse yeni mesaj, karşıdan
+    // az önce gelen mesajın (ya da kendi fotoğrafının) ÜSTÜNDE görünüp onaylanınca aşağı atlıyordu. Bekleyen mesaj, ilk görüldüğü anda
+    // onaylanmış son mesajdan sonraya konur ve onaylanana kadar yerini korur.
+    const bekSaat = new Map(), saatDuzelt = l => {
+      const sonOnay = l.reduce((m, x) => x._pw ? m : Math.max(m, x.ts || 0), 0);
+      l.filter(x => x._pw).sort((a, b) => (a.ts || 0) - (b.ts || 0)).forEach(x => { if (!bekSaat.has(x.id)) bekSaat.set(x.id, Math.max(x.ts || 0, sonOnay + 1, ...[...bekSaat.values()].map(v => v + 1))); x.ts = bekSaat.get(x.id); });
+      for (const x of l) if (!x._pw) bekSaat.delete(x.id);
+    };
     // bekl (saat simgesi) her yayında yeniden hesaplanır: sunucu onayı dinleyiciden önce gelirse saat hemen kalkar
     const yay = () => { if (_devam && !sunucuGeldi) return; cb(mkEkle(cid, dusen.concat(son).map(x => { const { _pw, ...y } = x; return _pw && !MK.onay.has(x.id) ? { ...y, bekl: true } : y; })), { hepsi, n, eksik: eksikMi(), cache }); };
     // eski mesajlar yüklenirken ekranı eski dinleyici tutar: o arada gönderilen mesaj ve tik değişikliği de ondan geçer (22 Aralık 2026)
@@ -978,7 +986,7 @@ const KDB = {
       // gönderilen mesajın saati sunucu onaylayana kadar boş: yerel tahmini saat kullanılır ve sıraya göre dizilir
       // (yoksa yeni mesaj bir anlığına listenin başına düşüp görünmüyordu). bekl: sunucuya daha ulaşmadı (saat simgesi)
       s => {
-        son = s.docs.map(d => { const v = d.data({ serverTimestamps: "estimate" }); return { id: d.id, ...v, ts: ms(v.ts), _pw: d.metadata.hasPendingWrites }; }).sort((a, b) => (a.ts || 0) - (b.ts || 0));
+        son = s.docs.map(d => { const v = d.data({ serverTimestamps: "estimate" }); return { id: d.id, ...v, ts: ms(v.ts), _pw: d.metadata.hasPendingWrites }; }); saatDuzelt(son); son.sort((a, b) => (a.ts || 0) - (b.ts || 0));
         // sorgu "son n mesaj"dır: yeni mesaj gelince en eskisi sorgudan düşer. Ekrandan düşmesin, yukarıda okuyanın mesajı elinden
         // gitmesin (22 Aralık 2026). taban: sunucudan gelen, arası eksiksiz son liste. Yeni pencereyle ortak mesaj varsa ikisi uç uca
         // eklidir ve düşenler korunur; ortak yoksa (uzun kopukluk) arada eksik mesaj olabilir, eskiler bırakılır: konuşmada delik olmaz.
