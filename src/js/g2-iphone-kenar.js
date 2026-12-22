@@ -32,6 +32,9 @@ if(IOS_UYG){try{
     addEventListener("focusin",()=>[600,1200].forEach(ms=>setTimeout(bak,ms)));addEventListener("focusout",()=>setTimeout(bak,60));
     if(vv)vv.addEventListener("resize",bak);addEventListener("orientationchange",()=>{tam=0});
   }else{
+    // Sayfa en üstteyken saatin arkasını uygulama boyuyor, rengi theme-color'dan alıyor: kapakla hep aynı olsun
+    const tm=$("#themeColor");let son="";const renk=()=>{if(document.hidden||!tm)return;const r=getComputedStyle(ustO).backgroundColor;if(r&&(r!==son||tm.content!==r)){son=r;tm.content=r}};
+    renk();setInterval(renk,300);
     // Çubuk gidince klavyeyi kapatan tik de gitti: boş yere ya da mesajlara dokununca, listeyi aşağı çekince klavye kapanır
     let y0=0,x0=0,dl=null;
     document.addEventListener("touchstart",e=>{const t=e.touches[0];x0=t.clientX;y0=t.clientY;dl=e.target},{passive:true});
