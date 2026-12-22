@@ -63,7 +63,7 @@ const sonuc = [];
 const kaydet = (ad, ok, not = "") => { sonuc.push({ ad, ok }); console.log(`${ok ? "✅" : "❌"} ${ad}${not ? " — " + not : ""}`); };
 async function ac(b, cihaz) {
   const ctx = await browser.newContext({ ...cihaz, locale: "tr-TR", serviceWorkers: "block" });
-  await ctx.addInitScript(() => { try { localStorage.setItem("kulis_cerez", "0"); localStorage.setItem("arcana_consent", "no") } catch (e) {} });
+  await ctx.addInitScript(() => { try { localStorage.setItem("kulis_cerez", "0"); localStorage.setItem("arcana_consent", "no"); localStorage.setItem("kulis_aps_tanit", "1") } catch (e) {} });
   const p = await ctx.newPage(); p._hata = [];
   p.on("pageerror", e => p._hata.push(String(e).slice(0, 240)));
   await p.goto(SITE + "?emu=1");
