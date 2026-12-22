@@ -1,0 +1,39 @@
+name: Gerçek uygulama açılış testi (simülatör)
+# capacitor-ios.yml'nin ürettiği simülatör uygulamasını (aynı kod, canlı site) iPhone ve iPad'de açar, 20 sn arayla ekran alır.
+on:
+  push:
+    branches: ["ipad-derle"]
+    paths: [".github/workflows/ios-acilis-test.yml"]
+  workflow_dispatch:
+    inputs:
+      kosu: { description: "capacitor-ios çalışma no (run id)", default: "51169993194" }
+permissions: { contents: write, actions: read }
+concurrency: { group: ios-acilis, cancel-in-progress: true }
+jobs:
+  test:
+    strategy: { fail-fast: false, matrix: { mac: [macos-15, macos-26, macos-15-intel] } }
+    runs-on: ${{ matrix.mac }}
+    timeout-minutes: 45
+    env: { GH_TOKEN: "${{ github.token }}", KOSU: "${{ github.event.inputs.kosu || '51169993194' }}" }
+    steps:
+      - name: Uygulamayı indir
+        run: |
+          mkdir -p /tmp/u /tmp/ekran && cd /tmp/u && gh run download "$KOSU" -R ${{ github.repository }} -p 'kulis-ios-simulator-*' && find . -name '*.zip' -exec unzip -q {} -d /tmp/u \;
+          A=$(find /tmp/u -name App.app -type d | head -1); echo "A=$A" >> $GITHUB_ENV; lipo -archs "$A/App"; /usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" -c "Print :UIDeviceFamily" "$A/Info.plist"; grep -o '"appendUserAgent[^,]*' "$A/capacitor.config.json"; grep -o '"url"[^,]*' "$A/capacitor.config.json"
+          X=$(ls -d /Applications/Xcode_26*.app | grep -viE "beta|rc" | sort -V | tail -1); sudo xcode-select -s "$X/Contents/Developer"
+          curl -s -o /dev/null -w "kulistr.com %{http_code} %{time_total}s\n" https://kulistr.com/
+      - name: iPhone ve iPad'de aç
+        run: |
+          for K in 'iPhone 17 Pro' 'iPad Pro 13'; do
+            U=$(xcrun simctl list devices available | grep "$K" | tail -1 | grep -oE '[0-9A-F-]{36}'); N=$(echo "$K" | tr -d ' '); echo "== $K $U"
+            xcrun simctl boot $U; xcrun simctl bootstatus $U -b | tail -1; xcrun simctl install $U "$A"
+            (xcrun simctl spawn $U log stream --style compact --predicate 'process == "App" AND (messageType == error OR messageType == fault OR eventMessage CONTAINS "Loading" OR eventMessage CONTAINS "WebView" OR eventMessage CONTAINS "JS Eval")' > /tmp/ekran/$N.log 2>&1 &)
+            xcrun simctl launch $U com.kulistr.app
+            for s in 1 2 3 4 5 6 7 8; do sleep 20; xcrun simctl io $U screenshot /tmp/ekran/$N-$((s*20)).png >/dev/null 2>&1; done
+            xcrun simctl spawn $U launchctl list | grep -i kulistr || echo "ÇÖKTÜ $K"; xcrun simctl shutdown $U
+          done
+      - name: Ekranları dala koy
+        if: always()
+        run: |
+          mkdir -p /tmp/dal && cd /tmp/dal && git init -q; for f in /tmp/ekran/*.png; do sips -Z 900 -s format jpeg -s formatOptions 70 "$f" --out "$(basename "$f" .png).jpg" >/dev/null; done; for f in /tmp/ekran/*.log; do head -c 60000 "$f" > "$(basename "$f").txt"; done
+          git -c user.name=ci -c user.email=ci@kulistr.com add -A && git -c user.name=ci -c user.email=ci@kulistr.com commit -qm "açılış" && git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" HEAD:refs/heads/ios-acilis-${{ matrix.mac }}
