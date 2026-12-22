@@ -13,8 +13,8 @@ const admin = require("firebase-admin");
 
 admin.initializeApp();
 const db = admin.firestore();
-const { Timestamp: FTS, FieldPath: FFP } = require("firebase-admin/firestore"); // emülatörde FTS/FieldPath olmayabiliyor
-const FV = require("firebase-admin/firestore").FieldValue; // yeni firebase-admin sürümlerinde admin.firestore.FieldValue olmayabiliyor
+const { Timestamp: FTS, FieldPath: FFP } = require("firebase-admin/firestore"); // emülatörde admin.firestore altında olmayabiliyor
+const FV = require("firebase-admin/firestore").FieldValue; // yeni firebase-admin sürümlerinde admin.firestore altında olmayabiliyor
 setGlobalOptions({ region: "europe-west1", maxInstances: 10 });
 
 // ---------------- App Check (bot ve spam koruması) ----------------
@@ -1244,7 +1244,7 @@ exports.sikayetSonucu = onDocumentUpdated("reports/{rid}", async (event) => {
     yoksayildi: "Şikâyetini inceledik, kurallara aykırı bir şey bulamadık. Yine de bildirdiğin için teşekkürler."
   }[b.status];
   if (!text) return;
-  await db.collection(`users/${b.by}/notifs`).add({ type: "rapor", text, go: null, ts: admin.firestore.FieldValue.serverTimestamp(), read: false });
+  await db.collection(`users/${b.by}/notifs`).add({ type: "rapor", text, go: null, ts: FV.serverTimestamp(), read: false });
   await event.data.after.ref.update({ haber: b.status }).catch(() => {});
 });
 // Şikâyet kartı: şikâyet edilen üyenin son 30 günde attığı mesaj isteği sayısı. Sadece sayı döner, sohbetlerin içeriği ve kiminle olduğu dönmez.

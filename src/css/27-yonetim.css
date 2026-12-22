@@ -331,4 +331,4 @@ button.ym-sat:active{opacity:.7}
 .adm-done .syk-sat{opacity:.65}
 #adm .syk-kart .ac-m.ac-sol .ac-b{background:var(--yuzey2);border:1px solid var(--cizgi)}
 /* eski panelde (moderatör) üye kartı panelin arkasında kalmasın */
-:root:not(.yp-acik) body:not(.yp-acik):has(#adm.open) #scrim.open{z-index:95}
+body:not(.yp-acik):has(#adm.open) #scrim.open:has(#yonKart){z-index:95}
