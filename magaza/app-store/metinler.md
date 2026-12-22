@@ -60,7 +60,10 @@ itiraf,anonim,sohbet,tanışma,arkadaş,burç,astroloji,eşleşme,mesaj,gizli,de
 
 ## Bu sürümdeki yenilikler (What's New)
 
-Kulis artık iPhone'da! Apple ile giriş, bildirimler ve tüm Kulis özellikleri cebinde.
+Kulis artık iPad'de de tam ekran, dik ya da yatay.
+Harici klavyeyle yazarken yazdığın her zaman görünüyor.
+Klavyenin üstündeki çubuk kalktı, sohbete daha çok yer kaldı.
+Saat ve pilin olduğu üst kısımdaki görüntü kayması düzeldi.
 
 ## Yaş sınırı (Age Rating) anketi cevapları
 
@@ -118,6 +121,8 @@ Kulis is a confession and chat app for adults (18+) in Turkey. Users sign in wit
 For review, please use the demo account above: on the welcome screen tap "E-posta ile giriş", enter the e-mail address, tap "Kod gönder", then type the 6-digit code given above instead of waiting for an e-mail. This review login works only for this single account.
 
 Moderation: every confession, comment, profile and message has a "Report" (Şikâyet et) action, users can block others (Engelle), there is a content filter, and our moderator team reviews reports from the admin panel. Users can delete their account in-app: Profilim → Ayarlar → Hesap → Hesabımı sil.
+
+This version adds native iPad support (all orientations) and hardware keyboard fixes.
 
 Premium subscriptions are not offered in the iOS app in this version.
 
