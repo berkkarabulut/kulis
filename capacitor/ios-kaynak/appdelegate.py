@@ -13,5 +13,36 @@ if "capacitorDidRegisterForRemoteNotifications" not in s:
 '''
     i = s.rstrip().rfind("}")
     s = s[:i] + ek + s[i:]
-    open(p, "w").write(s)
+# Klavyenin üstündeki ok ve tik çubuğu (Safari'nin form çubuğu) kalksın; iPad'deki kısayol çubuğu da boşalsın.
+# Web görünümü oluşmadan önce, uygulama açılırken bir kez çalışır.
+if "klavyeCubugunuKaldir" not in s:
+    s = s.replace("import Capacitor\n", "import Capacitor\nimport WebKit\nimport ObjectiveC\n", 1)
+    bas = "didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {\n"
+    assert bas in s and "import WebKit" in s, "AppDelegate şablonu değişmiş"
+    s = s.replace(bas, bas + "        klavyeCubugunuKaldir()\n", 1)
+    s = s.rstrip() + '''
+
+private func klavyeCubugunuKaldir() {
+    _ = WKWebView.self
+    guard let sinif = NSClassFromString(["WK", "Content", "View"].joined()) else { return }
+    let cubuk = #selector(getter: UIResponder.inputAccessoryView)
+    if let m = class_getInstanceMethod(sinif, cubuk) {
+        let bos: @convention(block) (AnyObject) -> UIView? = { _ in nil }
+        class_replaceMethod(sinif, cubuk, imp_implementationWithBlock(bos), method_getTypeEncoding(m))
+    }
+    let yardimci = #selector(getter: UIResponder.inputAssistantItem)
+    if let m = class_getInstanceMethod(sinif, yardimci) {
+        typealias Alici = @convention(c) (AnyObject, Selector) -> UITextInputAssistantItem
+        let eski = unsafeBitCast(method_getImplementation(m), to: Alici.self)
+        let yeni: @convention(block) (AnyObject) -> UITextInputAssistantItem = { nesne in
+            let o = eski(nesne, yardimci)
+            o.leadingBarButtonGroups = []
+            o.trailingBarButtonGroups = []
+            return o
+        }
+        class_replaceMethod(sinif, yardimci, imp_implementationWithBlock(yeni), method_getTypeEncoding(m))
+    }
+}
+'''
+open(p, "w").write(s)
 print("AppDelegate hazır")

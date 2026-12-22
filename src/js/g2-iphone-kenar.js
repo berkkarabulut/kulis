@@ -23,4 +23,22 @@ if(IOS_UYG){try{
     addEventListener("focusin",()=>[150,400,800,1400].forEach(ms=>setTimeout(otur,ms)));addEventListener("focusout",()=>[150,500].forEach(ms=>setTimeout(otur,ms)));
     try{new MutationObserver(otur).observe($("#onb"),{attributes:true,attributeFilter:["hidden"]})}catch(e){}
   }
+  // Uygulama 1.1'den itibaren klavyenin üstündeki ok ve tik çubuğu yok (AppDelegate). Sürümü tarayıcı kimliğindeki "KulisIOS/11" söyler
+  const uygS=+((navigator.userAgent.match(/KulisIOS\/(\d+)/)||[])[1]||10),kok=document.documentElement;
+  const yazi=e=>!!e&&(e.tagName==="TEXTAREA"||e.isContentEditable||(e.tagName==="INPUT"&&!/^(checkbox|radio|button|submit|file|range|color)$/.test(e.type)));
+  if(uygS<11){
+    // 1.0 + harici klavye: yazarken ekran küçülmüyorsa klavye dışarıda demektir, çubuk yazı kutusunun üstüne biner
+    let tam=0;const bak=()=>{const v=vv?vv.height:innerHeight;tam=Math.max(tam,innerHeight,v);kok.classList.toggle("cubuk-ustte",yazi(document.activeElement)&&v>tam*.85)};
+    addEventListener("focusin",()=>[600,1200].forEach(ms=>setTimeout(bak,ms)));addEventListener("focusout",()=>setTimeout(bak,60));
+    if(vv)vv.addEventListener("resize",bak);addEventListener("orientationchange",()=>{tam=0});
+  }else{
+    // Çubuk gidince klavyeyi kapatan tik de gitti: boş yere ya da mesajlara dokununca, listeyi aşağı çekince klavye kapanır
+    let y0=0,x0=0,dl=null;
+    document.addEventListener("touchstart",e=>{const t=e.touches[0];x0=t.clientX;y0=t.clientY;dl=e.target},{passive:true});
+    const kapat=e=>{const a=document.activeElement;if(!yazi(a)||!dl||!dl.closest)return;
+      if(dl.closest("input,textarea,select,button,a,label,[contenteditable],[role=button],[role=dialog] [data-basi],.composer,.emo-panel,#emoPanel"))return;
+      const t=e.changedTouches[0],dy=t.clientY-y0,dx=t.clientX-x0;
+      if((Math.abs(dy)<8&&Math.abs(dx)<8)||(dy>60&&Math.abs(dx)<60))a.blur()};
+    document.addEventListener("touchend",kapat,{passive:true});
+  }
 }catch(e){}}
