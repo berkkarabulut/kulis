@@ -17,7 +17,7 @@ if(IOS_UYG){try{
       ustO.style.transform=kay?`translateY(${kay}px)`:"";
       const dar=ky&&o&&!o.hidden&&innerHeight-vv.height>80;
       if(o){o.style.top=dar?kay+"px":"";o.style.bottom=dar?"auto":"";o.style.height=dar?vv.height+"px":""}
-      if(g)g.style.transform=dar&&kay?`translateY(${kay}px)`:""};
+      if(g){g.style.top="";if(dar&&kay)g.style.top=(parseFloat(getComputedStyle(g).top)||10)+kay+"px"}};
     vv.addEventListener("resize",otur);vv.addEventListener("scroll",otur);
     // iPhone klavye otururken alanı bazen haber vermeden kaydırıyor: kutuya girince birkaç kez daha bakılır
     addEventListener("focusin",()=>[150,400,800,1400].forEach(ms=>setTimeout(otur,ms)));addEventListener("focusout",()=>[150,500].forEach(ms=>setTimeout(otur,ms)));
