@@ -11,6 +11,10 @@ on:
     branches: [main, ios-hazirlik]
     paths: ["capacitor/**", ".github/workflows/capacitor-ios.yml"]
   workflow_dispatch:
+    inputs:
+      mac:
+        description: "Mac türü (GitHub'ın macos-15 makineleri doluysa macos-15-intel ya da macos-26)"
+        default: "macos-15"
 
 permissions:
   contents: read
@@ -65,8 +69,8 @@ jobs:
 
   derle:
     needs: firebase
-    runs-on: macos-15
-    timeout-minutes: 60
+    runs-on: ${{ github.event.inputs.mac || 'macos-15' }}
+    timeout-minutes: 110
     env:
       ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
       ASC_KEY_ID: ${{ secrets.ASC_KEY_ID || 'QRFK3X3MSW' }}
