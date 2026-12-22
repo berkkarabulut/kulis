@@ -56,3 +56,10 @@ button.m.tek-ac{cursor:pointer;border:0}
 .tek-gorsel img{position:absolute;inset:0;margin:auto;max-width:100%;max-height:100%;pointer-events:none;-webkit-user-drag:none}
 .tek-yuk{position:absolute;inset:0;display:grid;place-items:center;opacity:.7}
 .tek-not{text-align:center;font-size:13px;opacity:.65;padding:10px 16px calc(14px + env(safe-area-inset-bottom))}
+/* fotoğraf hazırlanırken (22 Aralık 2026) */
+.md-gorsel img[hidden]{display:none}
+.md-don{position:absolute;left:50%;top:50%;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;border:3px solid rgba(255,255,255,.28);border-top-color:#fff;animation:mdDon .8s linear infinite}
+.md-gonder.md-bekle svg{opacity:0}
+.md-gonder.md-bekle::after{content:"";position:absolute;width:20px;height:20px;border-radius:50%;border:2.5px solid currentColor;border-top-color:transparent;animation:mdDon .8s linear infinite}
+.md-gonder{position:relative}
+@keyframes mdDon{to{transform:rotate(1turn)}}

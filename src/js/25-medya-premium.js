@@ -8,7 +8,7 @@ function msgHTML(m,lk){
   if(m.sil)return `<div class="m ${m.me?"me":"them"} modded silindi">${m.me?"Bu mesajı sildin":"Bu mesaj silindi"}</div>`;
   const cls=`m ${m.me?"me":"them"} ${lk?"locked":""}`;
   if((m.kind==="img"||m.kind==="vid")&&!m.src)return `<div class="${cls}"><span style="opacity:.75">${m.kind==="vid"?"Video":"Fotoğraf"} gönderildi</span></div>`;
-  if(m.kind==="img")return `<div class="${cls} media"><img src="${esc(m.src)}" alt="Gönderilen fotoğraf" loading="lazy" data-zoom="${esc(m.src)}"></div>`;
+  if(m.kind==="img")return `<div class="${cls} media"><img src="${esc(m.src)}" alt="Gönderilen fotoğraf" loading="lazy" decoding="async" data-zoom="${esc(m.src)}"></div>`;
   if(m.kind==="vid")return `<div class="${cls} media"><video src="${m.src}" controls playsinline></video></div>`;
   if(m.kind==="voice"&&m.src&&!lk)return `<div class="${cls}"><div class="voice"><button class="pl" data-play="${esc(m.src)}" aria-label="Sesli mesajı oynat">${IC.play}</button><span class="wave">${waveHTML(m.dur||3)}</span><span style="font-size:12.5px;font-variant-numeric:tabular-nums">${fmt(m.dur||0)}</span></div></div>`;
   if(m.kind==="img"&&m.src&&lk)return `<div class="${cls}"><span style="opacity:.75">Fotoğraf gönderildi</span></div>`;
@@ -36,10 +36,23 @@ function media(kind,c){
   if(kind==="call"||kind==="video")startCall(kind,c);
 }
 /* ---- gerçek fotoğraf ve sesli mesaj ---- */
-function shrinkImg(file,max=1600){return new Promise((ok,no)=>{const u=URL.createObjectURL(file),im=new Image();
-  im.onload=()=>{const k=Math.min(1,max/Math.max(im.width,im.height)),cv=document.createElement("canvas");cv.width=Math.round(im.width*k);cv.height=Math.round(im.height*k);
-    cv.getContext("2d").drawImage(im,0,0,cv.width,cv.height);URL.revokeObjectURL(u);cv.toBlob(b=>{if(!b)return no(new Error("görsel işlenemedi"));b._w=cv.width;b._h=cv.height;ok(b)},"image/jpeg",.82)};
-  im.onerror=()=>{URL.revokeObjectURL(u);no(new Error("Bu fotoğraf açılamadı"))};im.src=u})}
+// Fotoğrafı küçültür (en uzun kenar max). Aynı dosya için bir kez yapılır. Açma işi ekranı bekletmeden arkada yapılır (decode),
+// yan duran fotoğraf düzeltilir, konum gibi gizli bilgiler dosyada kalmaz.
+const FOTO_KUCUK=new WeakMap();
+function shrinkImg(file,max=1600){
+  if(file._kucuk===max)return Promise.resolve(file);
+  const h=FOTO_KUCUK.get(file);if(h&&h.max===max)return h.is;
+  const is=(async()=>{const u=URL.createObjectURL(file),im=new Image();
+    try{
+      const yuk=new Promise((ok,no)=>{im.onload=ok;im.onerror=()=>no(new Error("Bu fotoğraf açılamadı"))});im.decoding="async";im.src=u;await yuk;
+      if(im.decode)try{await im.decode()}catch(e){}
+      if(!im.naturalWidth)throw new Error("Bu fotoğraf açılamadı");
+      const k=Math.min(1,max/Math.max(im.naturalWidth,im.naturalHeight)),cv=document.createElement("canvas");cv.width=Math.round(im.naturalWidth*k);cv.height=Math.round(im.naturalHeight*k);
+      cv.getContext("2d").drawImage(im,0,0,cv.width,cv.height);
+      const b=await new Promise(r=>cv.toBlob(r,"image/jpeg",.82));if(!b)throw new Error("görsel işlenemedi");
+      b._w=cv.width;b._h=cv.height;b._kucuk=max;cv.width=cv.height=0;return b;
+    }finally{URL.revokeObjectURL(u);im.src=""}})();
+  FOTO_KUCUK.set(file,{max,is});is.catch(()=>FOTO_KUCUK.delete(file));return is}
 function mediaSent(c){const wasMine=c.lastBy===R.uid;askPushOnce("mesaj");}
 function sendPhotoRemote(c){
   if(!picker){picker=document.createElement("input");picker.type="file";picker.hidden=true;document.body.appendChild(picker)}

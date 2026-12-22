@@ -126,6 +126,14 @@ for (const [cad, cihaz, tema] of CIHAZLAR) {
     r = await p.evaluate(async () => { kur(600); await olana(() => state.chats[0].hepsi === false); await uyu(300); M().scrollTop = 1600; await uyu(200); const c = capa(); for (let i = 0; i < 6; i++) { F.gelen("okurken geldi " + i); await uyu(120) } await uyu(300); return { kay: kay(c), var: M().textContent.includes("okurken geldi 5") } });
     kaydet(on + "Yukarıda okurken gelen 6 mesaj okunan yeri kaydırmıyor", r.var && Math.abs(r.kay) <= 2, r.kay + " px");
   });
+  await adim("7c", async () => {
+    // yeni mesaj gelir gelmez tek hamlede en başa çıkan kişi en alta atılmaz (kaydırma kilidi açılmıyordu)
+    r = await p.evaluate(async () => { const s = []; for (const d of [0, 8, 16, 30, 60, 120]) { kur(600); await olana(() => state.chats[0].hepsi === false); await uyu(250); F.gecikme = 150; F.gelen("yeni mesaj"); await uyu(d); M().scrollTop = 0; await uyu(40); const c = capa(), n = state.chats[0].limN; await olana(() => state.chats[0].limN > n, 3000); await uyu(500); s.push(kay(c)) } return s });
+    kaydet(on + "Yeni mesaj gelir gelmez en başa çıkan kişi en alta atılmıyor", r.every(x => Math.abs(x) <= 2), r.join(" / ") + " px");
+    // en baştayken yeni mesaj gelince en eski mesaj listeden düşmez
+    r = await p.evaluate(async () => { kur(600); await olana(() => state.chats[0].hepsi === false); await uyu(300); F.gecikme = 2500; M().scrollTop = 0; await uyu(60); const c = capa(), ilk = state.chats[0].msgs[0].id; for (let i = 0; i < 4; i++) { F.gelen("baştayken " + i); await uyu(150) } await uyu(200); const k1 = kay(c), dur = state.chats[0].msgs[0].id === ilk; await olana(() => state.chats[0].limN > 50, 4000); await uyu(400); const l = state.chats[0].msgs.map(m => m.id); return { k1, dur, k2: kay(c), tek: new Set(l).size === l.length, sira: state.chats[0].msgs.every((m, i, a) => !i || m.ts >= a[i - 1].ts) } });
+    kaydet(on + "En baştayken 4 mesaj gelince ekran oynamıyor, okunan mesaj listeden düşmüyor", r.dur && r.tek && r.sira && Math.abs(r.k1) <= 2 && Math.abs(r.k2) <= 2, JSON.stringify(r));
+  });
   await adim("7b", async () => {
     // son mesaj benimken: eski mesajlar gelince ya da tik değişince yukarıda okuyan kişi en alta atılmaz
     r = await p.evaluate(async () => { kur(600); F.sunucu[599].uid = "u_ben"; await olana(() => state.chats[0].hepsi === false && state.chats[0].msgs[49].me); await uyu(300);

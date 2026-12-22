@@ -941,21 +941,26 @@ const KDB = {
   // ekran onu "son mesaj" gibi göstermez, altta "yükleniyor" çıkar, bağlantı beklemeden tazelenir (21 Aralık 2026).
   listenMsgs(cid, cb, n, sonAt, _devam) {
     n = n || 50;
-    let son = [], bekci = null, tazelendi = false, hepsi, cache = true, sunucuGeldi = false, yerelId = new Set();
+    let son = [], dusen = [], bekci = null, tazelendi = false, hepsi, cache = true, sunucuGeldi = false, yerelId = new Set();
     const eski = _devam ? unsubs.msgs : null, eskiLimit = MK.limit;
     if (!_devam) stop("msgs");
     const L = MK.limit = { cid, cb, n, sonAt, yukleniyor: !!_devam };
     // kendi gönderdiğimiz (sunucuyla daha eşitlenmemiş) mesajlar sayılmaz: onlar yeni ama aradaki mesajlar hâlâ eksik olabilir
     const eksikMi = () => { if (!cache || !sonAt) return false; const k = son.filter(x => !yerelId.has(x.id)); const l = k.length ? k[k.length - 1].ts || 0 : 0; return l + 1500 < sonAt; };
     // bekl (saat simgesi) her yayında yeniden hesaplanır: sunucu onayı dinleyiciden önce gelirse saat hemen kalkar
-    const yay = () => { if (_devam && !sunucuGeldi) return; cb(mkEkle(cid, son.map(x => { const { _pw, ...y } = x; return _pw && !MK.onay.has(x.id) ? { ...y, bekl: true } : y; })), { hepsi, n, eksik: eksikMi(), cache }); };
+    const yay = () => { if (_devam && !sunucuGeldi) return; cb(mkEkle(cid, dusen.concat(son).map(x => { const { _pw, ...y } = x; return _pw && !MK.onay.has(x.id) ? { ...y, bekl: true } : y; })), { hepsi, n, eksik: eksikMi(), cache }); };
     // eski mesajlar yüklenirken ekranı eski dinleyici tutar: o arada gönderilen mesaj ve tik değişikliği de ondan geçer (22 Aralık 2026)
     if (!_devam) MK.dinle = { cid, yeniden: yay };
     const un = onSnapshot(query(collection(db, "chats", cid, "messages"), orderBy("ts", "asc"), limitToLast(n)), { includeMetadataChanges: true },
       // gönderilen mesajın saati sunucu onaylayana kadar boş: yerel tahmini saat kullanılır ve sıraya göre dizilir
       // (yoksa yeni mesaj bir anlığına listenin başına düşüp görünmüyordu). bekl: sunucuya daha ulaşmadı (saat simgesi)
       s => {
+        const onceki = son, oncekiSunucu = !cache;
         son = s.docs.map(d => { const v = d.data({ serverTimestamps: "estimate" }); return { id: d.id, ...v, ts: ms(v.ts), _pw: d.metadata.hasPendingWrites }; }).sort((a, b) => (a.ts || 0) - (b.ts || 0));
+        // sorgu "son n mesaj"dır: yeni mesaj gelince en eskisi sorgudan düşer. Ekrandan düşmesin, yukarıda okuyanın mesajı elinden
+        // gitmesin (22 Aralık 2026). Gerçekten silinen mesaj burada kalmaz: silinince sorgu daha eskiye uzanır.
+        if (oncekiSunucu && !s.metadata.fromCache && s.size >= n && son.length && onceki.length) { const ilk = son[0], v = new Set(son.map(x => x.id)); dusen = dusen.concat(onceki.filter(x => !x._pw && !v.has(x.id) && (x.ts || 0) <= (ilk.ts || 0))); }
+        if (dusen.length) { const v = new Set(son.map(x => x.id)); dusen = dusen.filter(x => !v.has(x.id)); if (dusen.length > 300) dusen = dusen.slice(-300); }
         cache = s.metadata.fromCache;
         yerelId = new Set(s.docs.filter(d => d.metadata.hasPendingWrites).map(d => d.id));
         // sohbet açılınca liste önce cihazdaki kopyadan gelir (son mesajlar eksik olabilir); sunucudan 3 sn'de cevap gelmezse

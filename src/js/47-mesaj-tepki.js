@@ -163,7 +163,7 @@ function altaKilitBagla(){
     if(typeof ResizeObserver==="function"){const ro=new ResizeObserver(alta);[...box.children].forEach(x=>ro.observe(x));box._ro=ro;
       new MutationObserver(l=>l.forEach(r=>r.addedNodes.forEach(n=>{if(n.nodeType===1)ro.observe(n)}))).observe(box,{childList:true})}
   }
-  if(typeof SOHBET_SON_ALTA!=="undefined"&&SOHBET_SON_ALTA){box._kilit=true;box._prog=true;box.scrollTop=box.scrollHeight;requestAnimationFrame(()=>box._prog=false)}
+  if(typeof SOHBET_SON_ALTA!=="undefined"&&SOHBET_SON_ALTA){box._kilit=true;box._prog=true;box.scrollTop=box.scrollHeight;box._sonY=box.scrollTop;requestAnimationFrame(()=>box._prog=false)}
 }
 {const dcAlt=drawChat;drawChat=function(){dcAlt.apply(this,arguments);try{altaKilitBagla()}catch(e){}}}
 

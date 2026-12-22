@@ -25,16 +25,20 @@ sendPhotoRemote=function(c){
 };
 function fotoOnizle(c,f){
   const eski=$("#mdOn");if(eski)eski.remove();
-  const src=URL.createObjectURL(f),u=U[c.u]||{};
+  // (22 Aralık 2026, "fotoğraf gönderince donuyor") Telefon fotoğrafı 12 megapiksel: önizlemede ve sohbet balonunda asıl dosya duruyordu,
+  // her biri ~48 MB hafıza yiyip telefonu donduruyordu. Artık seçilince bir kez küçültülür; önizleme, balon ve yükleme küçük hâli kullanır.
+  const u=U[c.u]||{};let src=null,kucuk=null,git=null,kapandi=false;
   const g=document.createElement("div");g.id="mdOn";g.className="md-on";g.setAttribute("role","dialog");g.setAttribute("aria-modal","true");g.setAttribute("aria-label","Fotoğraf önizleme");
   g.innerHTML=`<div class="md-ust"><button class="md-x" id="mdX" aria-label="Kapat">${IC.close}</button><span class="md-kime">${esc(u.n||"")}</span></div>
-    <div class="md-gorsel"><img src="${src}" alt="Gönderilecek fotoğraf"></div>
+    <div class="md-gorsel md-hazirlik"><span class="md-don" role="status" aria-label="Fotoğraf hazırlanıyor"></span><img alt="Gönderilecek fotoğraf" hidden></div>
     <div class="md-alt"><p class="warn md-uyari" id="mdW" hidden></p><div class="md-satir"><button class="md-tek" id="mdTek" aria-pressed="false" aria-label="Tek görünümlük gönder" title="Tek görünümlük">${typeof TEK_IC!=="undefined"?TEK_IC:"1"}</button><textarea id="mdT" rows="1" maxlength="1000" placeholder="Açıklama ekle…" aria-label="Açıklama"></textarea>
       <button class="md-gonder" id="mdG" aria-label="Gönder">${IC.send||'<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M3 20.5V14l9-2-9-2V3.5L22 12z"/></svg>'}</button></div></div>`;
   document.body.appendChild(g);
   // önizlemedeki fotoğrafın oranı: sohbete düşen geçici balon baştan doğru boyda açılsın (e4-sohbet-sabit.js)
-  {const oi=g.querySelector(".md-gorsel img");const ol=()=>{try{fotoOranKaydet(src,oi.naturalWidth,oi.naturalHeight)}catch(e){}};if(oi.complete&&oi.naturalWidth)ol();else oi.addEventListener("load",ol,{once:true})}
-  const kapat=()=>{g.remove();URL.revokeObjectURL(src);removeEventListener("keydown",esk,true)};
+  shrinkImg(f).then(b=>{if(kapandi&&!git)return;kucuk=b;src=URL.createObjectURL(b);try{fotoOranKaydet(src,b._w,b._h)}catch(e){}
+    const oi=g.querySelector(".md-gorsel img"),ku=g.querySelector(".md-gorsel");oi.src=src;oi.hidden=false;ku.classList.remove("md-hazirlik");const d=ku.querySelector(".md-don");if(d)d.remove();if(git)git()})
+  .catch(()=>{git=null;const ku=g.querySelector(".md-gorsel");if(ku){ku.classList.remove("md-hazirlik");ku.innerHTML=""}const w=g.querySelector("#mdW"),b=g.querySelector("#mdG");if(w){w.textContent="Bu fotoğraf açılamadı. Başka bir fotoğraf seç.";w.hidden=false}if(b){b.disabled=true;b.classList.remove("md-bekle")}if(!g.isConnected)toast("Fotoğraf açılamadı, gönderilmedi")});
+  const kapat=()=>{kapandi=true;git=null;g.remove();if(src)URL.revokeObjectURL(src);removeEventListener("keydown",esk,true)};
   const esk=e=>{if(e.key==="Escape"){e.stopPropagation();kapat()}};addEventListener("keydown",esk,true);
   $("#mdX").onclick=kapat;
   let tek=false;const tb=$("#mdTek");
@@ -43,18 +47,20 @@ function fotoOnizle(c,f){
     toast(tek?"Tek görünümlük: karşı taraf fotoğrafı sadece bir kez açabilir":"Tek görünümlük kapandı")};
   const t=$("#mdT");t.oninput=()=>{t.style.height="auto";t.style.height=Math.min(120,t.scrollHeight)+"px";$("#mdW").hidden=true};
   t.onkeydown=e=>{if(e.key==="Enter"&&!e.shiftKey&&!matchMedia("(pointer:coarse)").matches){e.preventDefault();$("#mdG").click()}};
-  $("#mdG").onclick=async()=>{
+  $("#mdG").onclick=()=>{
     const v=tek?"":t.value.trim(),w=$("#mdW");
     if(v){const mc=modCheck(v,"mesaj");if(mc){w.textContent=mc.replace(/<[^>]+>/g,"");w.hidden=false;return}
       const bad=contactBlock(v);if(bad){w.textContent=`Açıklamada ${bad} paylaşılamaz.`;w.hidden=false;return}}
-    g.remove();removeEventListener("keydown",esk,true);
+    // küçültme bitmediyse (büyük fotoğraf, ~1 sn) biter bitmez kendiliğinden gider
+    const gonder=()=>{git=null;kapandi=true;g.remove();removeEventListener("keydown",esk,true);
     const tmp=tek?{me:true,kind:"tek",src:null,t:"",sending:true}:{me:true,kind:"img",src,t:v,sending:true};
     // (21 Aralık 2026) yüklenirken gelen mesajlar fotoğrafı ekrandan silmesin; gidemezse "Tekrar dene" ile kalsın (e8-mesaj-kuyrugu.js)
     medyaGidenEkle(c,tmp);c.msgs.push(tmp);drawChat();if(typeof sohbetEnAlta==="function")sohbetEnAlta();
     // (21 Aralık 2026) mesaj kimliği baştan alınır, fotoğraf cihaza kaydedilir: yüklenirken uygulama kapanırsa açılınca kaldığı yerden gider (e10)
     try{tmp.kid=KDB.yeniMesajId?KDB.yeniMesajId(c.id):null}catch(x){}
-    try{if(typeof medyaKaliciKaydet==="function")medyaKaliciKaydet({k:tmp.mk,uid:R.uid,cid:c.id,kid:tmp.kid,f,v,tek,at:Date.now()})}catch(x){}
-    medyaGonderCalis(c,tmp,f,v,tek,null,src)};
+    try{if(typeof medyaKaliciKaydet==="function")medyaKaliciKaydet({k:tmp.mk,uid:R.uid,cid:c.id,kid:tmp.kid,f:kucuk,v,tek,at:Date.now()})}catch(x){}
+    medyaGonderCalis(c,tmp,kucuk,v,tek,null,src)};
+    if(kucuk)gonder();else{git=gonder;const b=$("#mdG");b.disabled=true;b.classList.add("md-bekle")}};
   setTimeout(()=>{if(!matchMedia("(pointer:coarse)").matches)t.focus()},50);
 }
 
