@@ -1,0 +1,53 @@
+{"ios":true,"sinif":"yilbasi ios-uyg","ih":812,"vv":812,"ust":true}
+/Users/runner/work/kulis/kulis/tests/ios/kenar.py:12: DeprecationWarning: Image.Image.getdata is deprecated and will be removed in Pillow 14 (2027-10-15). Use get_flattened_data instead.
+  return sum(1 for r, g, b in c.getdata() if r > g + 70 and b > g + 60 and r > 120)
+❌ 01-oncesi-akis {'saat': 0}
+/Users/runner/work/kulis/kulis/tests/ios/kenar.py:12: DeprecationWarning: Image.Image.getdata is deprecated and will be removed in Pillow 14 (2027-10-15). Use get_flattened_data instead.
+  return sum(1 for r, g, b in c.getdata() if r > g + 70 and b > g + 60 and r > 120)
+✅ 02-akis {'saat': 0}
+/Users/runner/work/kulis/kulis/tests/ios/kenar.py:12: DeprecationWarning: Image.Image.getdata is deprecated and will be removed in Pillow 14 (2027-10-15). Use get_flattened_data instead.
+  return sum(1 for r, g, b in c.getdata() if r > g + 70 and b > g + 60 and r > 120)
+✅ 03-kaydir-0 {'saat': 0}
+/Users/runner/work/kulis/kulis/tests/ios/kenar.py:12: DeprecationWarning: Image.Image.getdata is deprecated and will be removed in Pillow 14 (2027-10-15). Use get_flattened_data instead.
+  return sum(1 for r, g, b in c.getdata() if r > g + 70 and b > g + 60 and r > 120)
+✅ 03-kaydir-1500 {'saat': 0}
+/Users/runner/work/kulis/kulis/tests/ios/kenar.py:12: DeprecationWarning: Image.Image.getdata is deprecated and will be removed in Pillow 14 (2027-10-15). Use get_flattened_data instead.
+  return sum(1 for r, g, b in c.getdata() if r > g + 70 and b > g + 60 and r > 120)
+✅ 03-kaydir-2600 {'saat': 0}
+/Users/runner/work/kulis/kulis/tests/ios/kenar.py:12: DeprecationWarning: Image.Image.getdata is deprecated and will be removed in Pillow 14 (2027-10-15). Use get_flattened_data instead.
+  return sum(1 for r, g, b in c.getdata() if r > g + 70 and b > g + 60 and r > 120)
+✅ 03-kaydir-300 {'saat': 0}
+/Users/runner/work/kulis/kulis/tests/ios/kenar.py:12: DeprecationWarning: Image.Image.getdata is deprecated and will be removed in Pillow 14 (2027-10-15). Use get_flattened_data instead.
+  return sum(1 for r, g, b in c.getdata() if r > g + 70 and b > g + 60 and r > 120)
+✅ 04-pencere {'saat': 0}
+/Users/runner/work/kulis/kulis/tests/ios/kenar.py:12: DeprecationWarning: Image.Image.getdata is deprecated and will be removed in Pillow 14 (2027-10-15). Use get_flattened_data instead.
+  return sum(1 for r, g, b in c.getdata() if r > g + 70 and b > g + 60 and r > 120)
+✅ 05-pencere-klavye {'saat': 0}
+/Users/runner/work/kulis/kulis/tests/ios/kenar.py:12: DeprecationWarning: Image.Image.getdata is deprecated and will be removed in Pillow 14 (2027-10-15). Use get_flattened_data instead.
+  return sum(1 for r, g, b in c.getdata() if r > g + 70 and b > g + 60 and r > 120)
+✅ 06-kayit {'saat': 0, 'geri kalan': 0}
+/Users/runner/work/kulis/kulis/tests/ios/kenar.py:12: DeprecationWarning: Image.Image.getdata is deprecated and will be removed in Pillow 14 (2027-10-15). Use get_flattened_data instead.
+  return sum(1 for r, g, b in c.getdata() if r > g + 70 and b > g + 60 and r > 120)
+✅ 07-kayit-klavye {'saat': 0, 'geri kalan': 0}
+klavye: {"ih":812,"vv":436,"off":103,"onb":812,"odak":"kim"}
+/Users/runner/work/kulis/kulis/tests/ios/kenar.py:12: DeprecationWarning: Image.Image.getdata is deprecated and will be removed in Pillow 14 (2027-10-15). Use get_flattened_data instead.
+  return sum(1 for r, g, b in c.getdata() if r > g + 70 and b > g + 60 and r > 120)
+❌ 08-oncesi-kayit-klavye {'saat': 0}
+/Users/runner/work/kulis/kulis/tests/ios/kenar.py:12: DeprecationWarning: Image.Image.getdata is deprecated and will be removed in Pillow 14 (2027-10-15). Use get_flattened_data instead.
+  return sum(1 for r, g, b in c.getdata() if r > g + 70 and b > g + 60 and r > 120)
+✅ 09-kayit-klavye-kapandi {'saat': 0, 'geri kalan': 0}
+kapandı: true akış görünür: visible
+/Users/runner/work/kulis/kulis/tests/ios/kenar.py:12: DeprecationWarning: Image.Image.getdata is deprecated and will be removed in Pillow 14 (2027-10-15). Use get_flattened_data instead.
+  return sum(1 for r, g, b in c.getdata() if r > g + 70 and b > g + 60 and r > 120)
+✅ 10-kayittan-donus {'saat': 0}
+/Users/runner/work/kulis/kulis/tests/ios/kenar.py:12: DeprecationWarning: Image.Image.getdata is deprecated and will be removed in Pillow 14 (2027-10-15). Use get_flattened_data instead.
+  return sum(1 for r, g, b in c.getdata() if r > g + 70 and b > g + 60 and r > 120)
+✅ 11-sohbet {'saat': 0, 'geri kalan': 0}
+/Users/runner/work/kulis/kulis/tests/ios/kenar.py:12: DeprecationWarning: Image.Image.getdata is deprecated and will be removed in Pillow 14 (2027-10-15). Use get_flattened_data instead.
+  return sum(1 for r, g, b in c.getdata() if r > g + 70 and b > g + 60 and r > 120)
+✅ 12-sohbet-klavye {'saat': 0, 'geri kalan': 0}
+/Users/runner/work/kulis/kulis/tests/ios/kenar.py:12: DeprecationWarning: Image.Image.getdata is deprecated and will be removed in Pillow 14 (2027-10-15). Use get_flattened_data instead.
+  return sum(1 for r, g, b in c.getdata() if r > g + 70 and b > g + 60 and r > 120)
+✅ 13-acik-tema {'saat': 0}
+sayfa hataları: []
+14/16 geçti KALAN: 01-oncesi-akis, 08-oncesi-kayit-klavye
