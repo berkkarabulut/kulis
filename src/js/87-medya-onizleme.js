@@ -8,7 +8,7 @@
 /* ---------- açıklamalı fotoğrafın baloncuğu ---------- */
 {const mhO=msgHTML;msgHTML=function(m,lk){
   let h=mhO(m,lk);
-  try{if(m&&m.kind==="img"&&m.src&&!lk&&!m.mod&&!m.sil&&m.t){const i=h.lastIndexOf("</div>");if(i>0)h=h.slice(0,i)+`<div class="m-cap">${esc(m.t)}</div>`+h.slice(i)}}catch(e){}
+  try{if(m&&m.kind==="img"&&m.src&&!lk&&!m.mod&&!m.sil&&m.t){const i=h.lastIndexOf("</div>");if(i>0){h=h.slice(0,i)+`<div class="m-cap">${esc(m.t)}</div>`+h.slice(i);h=h.replace(/class="m(?= )/,'class="m capli')}}}catch(e){}
   return h}}
 
 /* ---------- 1) Fotoğraf önizleme ---------- */
