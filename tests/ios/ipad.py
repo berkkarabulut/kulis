@@ -40,7 +40,7 @@ def ac(U, app, bid):
     time.sleep(2)
     js("""document.querySelectorAll('#ckb').forEach(e=>e.remove());state.me={n:'testci',c:COLORS[1],s:signOf(5,12),g:'Erkek',age:'25-34',bio:'',b:{d:12,m:5,y:1996},ad:'Test',soyad:'Kişi',email:'t@ornek.com',provider:'email'};save();$('#onb').hidden=true;render();seedDemo();render()"""); time.sleep(1.5)
     print(js("return JSON.stringify({ua:navigator.userAgent.slice(-60),en:innerWidth,boy:innerHeight,sinif:document.documentElement.className})"), flush=True); return True
-OLC = """const v=visualViewport,b=document.querySelector('.composer .box').getBoundingClientRect();return JSON.stringify({odak:document.activeElement.id,ih:innerHeight,ekran:(innerWidth>innerHeight&&screen.height>screen.width?screen.width:screen.height),vv:Math.round(v.height),off:Math.round(v.offsetTop),kutuUst:Math.round(b.top),kutuAlt:Math.round(b.bottom),cubuk:document.documentElement.classList.contains('cubuk-ustte')})"""
+OLC = """const v=visualViewport,b=document.querySelector('.composer .box').getBoundingClientRect();return JSON.stringify({odak:document.activeElement.id,ih:innerHeight,ekran:(innerWidth>innerHeight*1.2&&screen.height>screen.width?screen.width:screen.height),vv:Math.round(v.height),off:Math.round(v.offsetTop),kutuUst:Math.round(b.top),kutuAlt:Math.round(b.bottom),cubuk:document.documentElement.classList.contains('cubuk-ustte')})"""
 def sohbet(U, ad, harici):
     js("state.tab='mesajlar';render();openChat(0)"); time.sleep(1.5); cek(U, ad + "-sohbet")
     js("document.querySelector('#mIn').focus()"); time.sleep(3)

@@ -10,6 +10,7 @@
 function ustUsteGuncelle(){try{
   const h=document.documentElement,o=$("#onb"),deste=!!document.querySelector("#view #swYes");
   h.classList.toggle("onb-acik",!!o&&!o.hidden);
+  h.classList.toggle("kesfet-acik",state.tab==="kesfet");
   if(h.classList.contains("deste-acik")!==deste){h.classList.toggle("deste-acik",deste);if(typeof dsBalonGuncelle==="function")dsBalonGuncelle()}
   const p=$("#premPill");if(p&&p.hidden!==!state.me)p.hidden=!state.me;
 }catch(e){}}
