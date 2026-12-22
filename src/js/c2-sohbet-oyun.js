@@ -86,6 +86,8 @@ function oySureli(p,ms){return Promise.race([p,new Promise((_,red)=>setTimeout((
 async function oyYaz(o,fn){
   if(SOY.mesgul)return null;SOY.mesgul=true;
   try{const y=await oySureli(KDB.oyunYaz(SOY.cid,o.id,fn));
+    // sunucu kabul etti: hamle, dinleyicinin dönmesini beklemeden kendi ekranımızda da görünür
+    if(y){const l=oyBul(o.id);if(l&&(l.v||0)<=(o.v||0))Object.assign(l,y)}
     if(y&&y.du==="bitti"){const son={...o,...y,st:y.st||o.st};KDB.oyunSonucKarti(SOY.cid,o.id,o.k,oySonucMetni(son)).catch(()=>{});track("oyun_bitti_"+o.k)}
     return y}
   catch(e){toast(oyHata(e));return null}

@@ -193,7 +193,7 @@ for (const [cad, cihaz] of CIHAZLAR) {
   const oyna = async (p, i, sonraki) => { await p.click(`#oyEkran [data-xox="${i}"]`); await bekle(sonraki, ii => !document.querySelector(`#oyEkran [data-xox="${ii}"]`) || document.querySelector(`#oyEkran [data-xox="${ii}"] svg`), 8000, i); };
   await oyna(pa, 0, pb); await oyna(pb, 3, pa); await oyna(pa, 1, pb);
   // sıra Mert'te değilken Ayşe tıklayamıyor
-  kaydet(on + "XOX: sıra karşıdayken kareler kapalı", await pa.evaluate(() => [...document.querySelectorAll("#oyEkran [data-xox]")].every(b => b.disabled)));
+  kaydet(on + "XOX: hamleden sonra kareler en geç 1 sn içinde kapanıyor", await bekle(pa, () => { const l = [...document.querySelectorAll("#oyEkran [data-xox]")]; return l.length === 9 && l.every(b => b.disabled) }, 1000));
   await foto(pa, cad + "-07-xox-oyun-ortasi");
   await oyna(pb, 4, pa); await oyna(pa, 2, pb);
   ok = await bekle(pa, () => /Kazandın!/.test((document.querySelector("#oyEkran .oy-hap") || {}).textContent || "") && document.querySelectorAll("#oyEkran .oy-kare.kazan").length === 3, 8000);
