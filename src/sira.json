@@ -61,7 +61,8 @@
   "59-sohbet-sabit.css",
   "60-mesaj-kuyrugu.css",
   "61-ust-uste.css",
-  "62-iphone-kenar.css"
+  "62-iphone-kenar.css",
+  "63-ipad.css"
  ],
  "js": [
   "00-uyg-ilk.js",

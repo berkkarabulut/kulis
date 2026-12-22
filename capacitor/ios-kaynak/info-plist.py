@@ -13,9 +13,10 @@ d["ITSAppUsesNonExemptEncryption"] = False
 # Bildirimler arka planda gelsin; Kulis FM uygulamadan çıkınca da çalsın
 bg = set(d.get("UIBackgroundModes", [])) | {"remote-notification", "audio"}
 d["UIBackgroundModes"] = sorted(bg)
-# Sadece dikey
+# iPhone sadece dikey; iPad (sürüm 1.1) dört yön: klavyeli iPad yatay kullanılıyor, bölünmüş ekran da dört yönü istiyor
 d["UISupportedInterfaceOrientations"] = ["UIInterfaceOrientationPortrait"]
-d.pop("UISupportedInterfaceOrientations~ipad", None)
+d["UISupportedInterfaceOrientations~ipad"] = ["UIInterfaceOrientationPortrait", "UIInterfaceOrientationPortraitUpsideDown",
+                                              "UIInterfaceOrientationLandscapeLeft", "UIInterfaceOrientationLandscapeRight"]
 # Google girişi dönüş adresi
 rev = os.environ.get("REV", "").strip()
 if rev:

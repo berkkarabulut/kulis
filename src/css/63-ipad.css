@@ -1,0 +1,25 @@
+/* ============ iPAD (22 Aralık 2026) ============
+   iPhone uygulaması iPad'i de destekliyor (sürüm 1.1). Telefon sütunu geniş ekranda dar kalıyordu: akış, sohbet, pencereler ve alt menü genişler,
+   üst bar ekranı boydan boya kaplar. Sadece uygulamada (html.ios-uyg); web'deki bilgisayar görünümü değişmez. */
+@media (min-width:700px){
+  html.ios-uyg .shell{max-width:700px}
+  html.ios-uyg .top{margin:0 calc(50% - 50vw);padding-left:calc(50vw - 50%);padding-right:calc(50vw - 50%)}
+  html.ios-uyg .nav-in{max-width:620px}
+  html.ios-uyg .sheet{max-width:640px}
+  html.ios-uyg .chat-in{max-width:860px}
+  html.ios-uyg .chat .m{max-width:min(78%,560px)}
+  html.ios-uyg .deck{max-width:520px}
+  html.ios-uyg .ds-balon,html.ios-uyg .ds-karsila{right:max(14px,calc(50% - 350px + 14px))}
+  html.ios-uyg .gip{max-width:620px}
+  html.ios-uyg .msf-kart{max-width:560px}
+}
+/* yılbaşı: geniş ekranda perde saçağı sayfa başlığının üstüne biniyordu (web'de de) */
+@media (min-width:900px){html.yilbasi #view{padding-top:54px}}
+/* alçak geniş ekran (yatay iPad, küçük dizüstü): saçak kısalır ki Eşleş butonları alt menüye değmesin */
+@media (min-width:900px) and (max-height:860px){html.yilbasi body::after{height:56px}html.yilbasi #view{padding-top:34px}html.yilbasi.deste-acik body::after{height:26px}html.yilbasi.deste-acik #view{padding-top:0}}
+
+/* Eski uygulama sürümü (1.0) + harici klavye: ok ve tik çubuğu ekranın en altında, yazı kutusunun tam üstünde duruyor.
+   Kutu çubuğun üstüne kalkar. 1.1'de çubuk hiç yok (js/g2-iphone-kenar.js) */
+html.cubuk-ustte .chat .composer{padding-bottom:70px}
+html.cubuk-ustte .sheet{padding-bottom:90px}
+html.cubuk-ustte .ob-foot{padding-bottom:78px}
