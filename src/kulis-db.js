@@ -181,7 +181,9 @@ function mkGonder(is, kayit, varYol) {
   const calis = async () => {
     for (let deneme = 0; ; deneme++) {
       // sunucu iki mesaj arasında 0,25 sn ister; onaydan 0,3 sn sonra sıradaki gider. Reddedilirse (eski kural 1 sn) 1,1 sn beklenir.
-      const bekle = MK.sonOk + (deneme ? 1100 : 300) - Date.now(); if (bekle > 0) await uyku(bekle);
+      const bekle = MK.sonOk + (deneme ? 900 + Math.random() * 700 : 300) - Date.now(); if (bekle > 0) await uyku(bekle);
+      // Aynı hesap iki cihazda aynı anda yazıyorsa ikisi de aynı hız sınırına takılabilir: bekleme rastgele, deneme 5 kez (22 Aralık 2026,
+      // 3 denemede arada bir mesaj "gönderilemedi" kalıyordu)
       let zam = null;
       try {
         const p = is();
@@ -205,7 +207,7 @@ function mkGonder(is, kayit, varYol) {
         if (!kayit && varYol && e && e.code === "permission-denied") {
           try { const d = await getDocFromServer(doc(db, "chats", varYol[0], "messages", varYol[1])); if (d.exists() && d.data().uid === KDB.uid) { MK.sonOk = Date.now(); MK.onay.add(varYol[1]); try { MK.dinle && MK.dinle.yeniden(); } catch (x) {} return; } } catch (x) {}
         }
-        if (e && e.code === "permission-denied" && deneme < 2) { MK.sonOk = Date.now(); continue; }
+        if (e && e.code === "permission-denied" && deneme < 4) { MK.sonOk = Date.now(); continue; }
         console.warn("mesaj gidemedi", e && e.code, e && String(e.message || "").slice(0, 160));
         if (kayit) { kayit.hata = true; mkKaydet(); mkTazele(kayit.cid); if (e && typeof e === "object") e.yerel = kayit.k; }
         throw e;
