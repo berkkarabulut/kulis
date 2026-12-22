@@ -2777,6 +2777,29 @@ exports.yeniUyeSeri = onSchedule({ schedule: "30 18 * * *", timeZone: "Europe/Is
   }
   logger.info("yeniUyeSeri", gitti);
 });
+// Tek seferlik (24 Aralık 2026 Perşembe 22:40): "Dört kere sildin" Reels'i için seriden önce üye olan herkese bir bildirim.
+// Reels 22:30'da elle paylaşılıyor, 10 dakika pay bırakıldı. Yeni üyeler (TANITIM_BAS sonrası) almaz, onların serisi var.
+// Durdurmak için: config/genel.reelsDuyuru = false. Bir kez gidince tanitim/_reels20261224 yazılır, tekrar gitmez. Sonra silinebilir.
+const REELS_GUN = process.env.REELS_GUN_TEST || "2026-12-24";
+exports.reelsDuyuru = onSchedule({ schedule: "40 22 24 12 *", timeZone: "Europe/Istanbul", region: "europe-west1", timeoutSeconds: 540 }, async () => {
+  if (gunId() !== REELS_GUN) return;
+  if ((await db.doc("config/genel").get().catch(() => null))?.data()?.reelsDuyuru === false) return;
+  try { await db.doc("tanitim/_reels20261224").create({ ts: Date.now() }); } catch (e) { logger.info("reelsDuyuru", { zaten: true }); return; }
+  const us = await db.collection("users").where("createdAt", "<", FTS.fromMillis(TANITIM_BAS)).get();
+  let gitti = 0;
+  for (let i = 0; i < us.docs.length; i += 25) {
+    await Promise.all(us.docs.slice(i, i + 25).map(async u => {
+      try {
+        const v = u.data();
+        if (v.guest || v.askida || v.resmi || await banli(u.id)) return;
+        await db.collection(`users/${u.id}/notifs`).add({ type: "ig", text: "“Dört kere sildin” yayında. Gece ikide yazıp silenler için. Dokun, Instagram'da izle.", go: null, ts: FV.serverTimestamp(), read: false });
+        gitti++;
+      } catch (e) { logger.warn("reelsDuyuru", { uid: u.id, err: String(e && e.message) }); }
+    }));
+  }
+  await db.doc("tanitim/_reels20261224").set({ gitti }, { merge: true });
+  logger.info("reelsDuyuru", { gitti });
+});
 // Üye Instagram'a geçti: ikinci Instagram bildirimi gitmesin
 exports.tanitimTik = onCallK("tanitimTik", { enforceAppCheck: false, maxInstances: 5 }, async (req) => {
   const uid = req.auth && req.auth.uid;

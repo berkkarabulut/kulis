@@ -4,6 +4,7 @@ process.env.FIRESTORE_EMULATOR_HOST="127.0.0.1:8080"; process.env.FIREBASE_AUTH_
 process.env.GCLOUD_PROJECT="kulis-1647d"; process.env.FIREBASE_CONFIG=JSON.stringify({projectId:"kulis-1647d"});
 const G=864e5, simdi=Date.now(), TR=t=>Math.floor((t+3*36e5)/G);
 process.env.TANITIM_BAS_TEST=String(simdi-7.5*G);
+process.env.REELS_GUN_TEST=new Date(simdi+3*36e5).toISOString().slice(0,10);
 const path=require("path"), F=require(path.join(__dirname,"../../functions/index.js"));
 const admin=require(path.join(__dirname,"../../functions/node_modules/firebase-admin")); const db=admin.firestore();
 const sorun=[]; const k=(ad,ok,not="")=>{console.log((ok?"✅ ":"❌ ")+ad+(not&&!ok?" — "+not:""));if(!ok)sorun.push(ad)};
@@ -36,5 +37,11 @@ const al=async uid=>(await db.collection(`users/${uid}/notifs`).get()).docs.map(
   const y=u("yol");await mk(y,1,AND);await F.yeniUyeSeri.run({});await db.doc(`users/${y}`).update({createdAt:gunOnce(3)});await F.yeniUyeSeri.run({});
   await db.doc(`users/${y}`).update({createdAt:gunOnce(5)});await F.yeniUyeSeri.run({});await db.doc(`users/${y}`).update({createdAt:gunOnce(6)});await F.yeniUyeSeri.run({});
   const yl=(await al(y)).map(x=>x.type).sort().join();k("Bir üye toplam 3 bildirim alıyor: 2 Instagram, 1 puanlama",yl==="ig,ig,puan",yl);
+  // tek seferlik Reels duyurusu: sadece seriden önceki üyeler, bir kez
+  await db.doc("config/genel").set({reelsDuyuru:false});await F.reelsDuyuru.run({});k("Reels duyurusu kapatılabiliyor",(await al(u("eski"))).length===0);
+  await db.doc("config/genel").set({});const once=(await al(u("gun1"))).length;await mk(u("eskiban"),9,AND);await db.doc(`bans/${u("eskiban")}`).set({by:"x",reason:"x"});
+  await F.reelsDuyuru.run({});await F.reelsDuyuru.run({});const e=await al(u("eski"));
+  k("Eski üyeye bir kez gitti, iki kez çalışsa da",e.length===1&&e[0].type==="ig",JSON.stringify(e.map(x=>x.type)));
+  k("Yeni üyeye ve banlıya gitmedi",(await al(u("gun1"))).length===once&&(await al(u("eskiban"))).length===0);
   console.log(sorun.length?`\n❌ ${sorun.length} sorun`:"\n✅ Hepsi geçti");process.exit(sorun.length?1:0);
 })().catch(e=>{console.error(e);process.exit(1)});
