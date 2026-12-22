@@ -93,3 +93,17 @@ try{if(apsIphoneWeb()&&typeof pushCard==="function"){const eskiKart=pushCard;
     return eskiKart(where)};
   document.addEventListener("click",e=>{const a=e.target.closest&&e.target.closest("[data-aps]");if(a)apsTiklandi(a.dataset.aps)},true);
 }}catch(e){}
+
+// 5) Duyuru bildirimi: metninde "App Store" geçen duyuruya dokununca indirme penceresi açılır (22 Aralık 2026)
+//    iPhone tarayıcı → App Store, Android tarayıcı → Google Play, bilgisayar → iki mağaza. Uygulamanın içinde eskisi gibi metin görünür.
+{const apsEskiGit=bildirimeGit;bildirimeGit=function(n){
+  try{
+    if(n&&n.type==="duyuru"&&/App Store/i.test(n.text||"")&&!Object.keys(n.go||{}).length&&appStoreAcik()&&!playUygulamada()){
+      if(!n.read){n.read=true;if(REMOTE&&window.KDB&&KDB.markNotifsRead)KDB.markNotifsRead([n.id]).catch(()=>{})}
+      if(n.did&&REMOTE&&window.KDB&&KDB.duyuruAcildi&&!n._say){n._say=1;KDB.duyuruAcildi(n.did,"bildirim")}
+      closeSheet();popupKullan();
+      setTimeout(()=>{if(apsIphoneWeb())apsTanitPenceresi("duyuru");else if(playWebAndroid())playTanitPenceresi("duyuru");else openSheet(uygHTML())},350);
+      return;
+    }
+  }catch(e){}
+  return apsEskiGit.apply(this,arguments)}}
