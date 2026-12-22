@@ -246,9 +246,14 @@ try {
       const p = P_(k.ad), ka = k.b === x ? y : x;
       await sohbetAc(p, ka);
       const ok = await bekle(p, n => state.chats[openIdx].msgs.filter(m => m.id).length >= Math.min(n, 50) && !document.querySelector("#msgs .m-bk,#msgs .m-hatali,.msj-yuk"), 25000, s.length);
-      const ekran = await p.evaluate(() => state.chats[openIdx].msgs.filter(m => m.id).map(m => m.id));
-      const beklenenSon = s.map(m => m.id).slice(-ekran.length);
-      const ayni = ekran.length >= Math.min(s.length, 45) && ekran.every((id, i) => id === beklenenSon[i]);
+      // Sohbet önce cihazdaki kopyayla açılır, sunucunun son hâli bir an sonra gelir. En geç 5 sn içinde birebir olmalı (22 Aralık 2026: tek bakış 0,2 sn'de karar verip yanlış alarm veriyordu)
+      let ekran, beklenenSon, ayni; const t0 = Date.now();
+      do { ekran = await p.evaluate(() => state.chats[openIdx].msgs.filter(m => m.id).map(m => m.id));
+        beklenenSon = s.map(m => m.id).slice(-ekran.length);
+        ayni = ekran.length >= Math.min(s.length, 45) && ekran.every((id, i) => id === beklenenSon[i]);
+        if (!ayni) await new Promise(r => setTimeout(r, 100));
+      } while (!ayni && Date.now() - t0 < 5000);
+      if (Date.now() - t0 > 400) console.log(`   sunucuyla eşitlenme süresi [${k.ad}]: ${Date.now() - t0} ms`);
       kaydet(`${ad} [${k.ad}]: ekrandaki mesajlar sunucuyla birebir (son ${ekran.length}, sıra dahil), saat/hata işareti kalmadı`, ok && ayni, `ekran ${ekran.length} / sunucu ${s.length}`);
       if (!(ok && ayni)) {
         // neden tutmadı: bekleme mi doldu (saat/hata işareti), eksik/fazla mesaj mı, sıra mı
