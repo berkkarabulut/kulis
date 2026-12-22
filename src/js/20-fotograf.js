@@ -109,7 +109,7 @@ function showEditProfile(focus){
     if(REMOTE&&KDB.nickHak)KDB.nickHak().then(h=>{const e=$("#nkHak");if(!e)return;const tr=ms=>new Date(ms).toLocaleDateString("tr-TR",{day:"numeric",month:"long"});
       e.textContent=h.kalan>=2?"Takma adını 15 gün içinde en fazla 2 kez değiştirebilirsin.":h.kalan===1?`Takma adını 15 gün içinde 1 kez daha değiştirebilirsin.`:`Takma adını değiştirme hakkın ${tr(h.acilis)} tarihinde açılacak.`;
       if(h.kalan<=0){const i=$("#nkIn");if(i){i.disabled=true;i.title="15 günde en fazla 2 değişiklik"}}}).catch(()=>{});
-    const nk=$("#nkIn");nk.oninput=()=>{const v=nk.value.replace(/\s/g,"").toLocaleLowerCase("tr");if(nk.value!==v)nk.value=v;draft.n=v;upd()};
+    const nk=$("#nkIn");nk.oninput=()=>{const v=nickTemiz(nk.value);if(nk.value!==v)nk.value=v;draft.n=v;upd()};
     $("#ex").onclick=tryCloseSheet;$("#cn").onclick=tryCloseSheet;
     const ru=(k)=>{const tmp={};pickPhoto(()=>{if(k==="photo")draft.rAv=tmp.photo;else draft.rBn=tmp.banner;draw()},tmp,k)};
     const ra=$("#rAvUp");if(ra)ra.onclick=()=>ru("photo");const rb=$("#rBnUp");if(rb)rb.onclick=()=>ru("banner");

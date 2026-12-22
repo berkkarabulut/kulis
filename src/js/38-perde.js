@@ -227,14 +227,14 @@ async function remoteAfterAuth(user,provider){
 }
 async function remoteFinishOnb(){
   const n=ob.n.trim();
-  try{if(!(await KDB.nickFree(n))){toast("Bu takma ad alınmış, başka bir tane seç");ob.step=1;drawOnb();return}}catch(e){}
+  try{if(!(await KDB.nickFree(n))){ob.step=1;drawOnb();nickAlinmis();return}}catch(e){}
   const pub={n,c:ob.c,s:signOf(ob.m,ob.d),g:ob.g,age:ageBand(ageOf(ob.y,ob.m,ob.d)),bio:"",av:null,banner:null,guest:ob.provider==="guest"};
   const priv={ad:ob.ad.trim(),soyad:ob.soyad.trim(),email:ob.email.trim(),b:{d:ob.d,m:ob.m,y:ob.y},provider:ob.provider,dogum:{saat:ob.saatYok?null:ob.saat,il:ob.il}};
   try{const rf=localStorage.getItem("kulis_ref");if(rf&&rf!==KDB.uid)priv.ref=rf}catch(e){}
   try{const k=kaynakAl();if(k)priv.k=k}catch(e){}
   remoteLoading(true);
   try{await KDB.createProfile(pub,priv,YASAL_SURUM);yasalOnayKaydet();track("kayit",{yontem:ob.provider});try{msfSay("obBitti")}catch(e){}ilkBasla();remoteEnterApp(pub,priv);toast(`Hoş geldin ${n}`)}
-  catch(e){try{msfSay("obHata")}catch(x){}remoteLoading(false);toast("Kayıt tamamlanamadı: "+(e.code||e.message))}
+  catch(e){try{msfSay("obHata")}catch(x){}remoteLoading(false);console.warn("kayit",e);toast("Kayıt tamamlanamadı. İnternetini kontrol edip tekrar dene.")}
 }
 // iPhone'da bazı uygulama içi tarayıcılar kendini tanıtmaz: "Safari/" imzası olmayan WebKit (ana ekrana eklenmiş Kulis hariç) de uygulama içi sayılır
 const IN_WEBVIEW=!IS_CAP&&(/Instagram|FBAN|FBAV|FB_IAB|WhatsApp|TikTok|musical_ly|BytedanceWebview|Snapchat|Line\/|Twitter|; wv\)/i.test(navigator.userAgent)

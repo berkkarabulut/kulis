@@ -79,6 +79,16 @@ async function kodIleGir(){
   catch(e){delete b.dataset.gid;const c=String(e&&(e.message||e.code)||"");toast(kodHata(e,false));
     if(/yandi|sure|gecersiz/.test(c)){kodSil();ob.kod="";ob.kodRef=null;ob.kodBitis=0;ob.kodGon=0;clearInterval(kodSaat);drawOnb()}
     else{ob.kod="";const i=$("#epIn");if(i){i.value="";i.focus()}b.disabled=true}}}
+// Takma ad kutusu: boşluk, "/" ve "@" yazılamaz ("/" sunucuda kaydı en son adımda patlatıyordu, "@" olan adla girilemiyordu)
+const nickTemiz=v=>String(v||"").replace(/[\s\/\\@]/g,"").toLocaleLowerCase("tr");
+const nickUygun=v=>{v=String(v||"").trim();return v.length>=3&&!/^\.+$|^__/.test(v)};
+// Alınmış takma ad hemen bu adımda söylenir; eskiden bütün kayıt bitince söyleyip kişiyi geri atıyordu (22 Aralık 2026)
+async function nickKontrol(){const b=$("#obN"),n=ob.n.trim();if(!b||b.dataset.gid)return;b.disabled=true;b.dataset.gid=1;
+  let bos=true;try{bos=await Promise.race([KDB.nickFree(n),new Promise(r=>setTimeout(()=>r(true),4000))])}catch(e){}
+  if(ob.step!==1||!$("#nk"))return;delete b.dataset.gid;b.disabled=!nickUygun(ob.n);if(ob.n.trim()!==n)return;
+  if(bos===false){nickAlinmis();return}
+  ob.step=2;drawOnb();$("#onb").scrollTop=0}
+function nickAlinmis(){const h=$("#nkBilgi"),i=$("#nk");if(h){h.textContent="Bu takma ad alınmış. Sonuna bir şey ekle ya da başka bir ad dene.";h.classList.add("nk-dolu")}if(i){i.setAttribute("aria-invalid","true");i.focus()}}
 const range=(a,b,f=x=>x)=>Array.from({length:b-a+1},(_,i)=>[a+i,f(a+i)]);
 function wheel(id,items,sel){return `<div class="wheel" id="${id}" tabindex="0" aria-label="${id}"><div class="pad"></div>${items.map(([v,l])=>`<button data-v="${v}" class="${v==sel?"sel":""}" tabindex="-1">${l}</button>`).join("")}<div class="pad"></div></div>`}
 function bindWheel(id,cb){const w=document.getElementById(id);if(!w)return;const bs=[...w.querySelectorAll("button")];w.scrollTop=Math.max(0,bs.findIndex(b=>b.classList.contains("sel")))*40;let tm;
@@ -176,9 +186,9 @@ function drawOnb(){
       else {cta="Devam";ok=nameOk&&emOk}
     }}
   if(s===1){body=`<h1>Söyleyemediklerin burada.</h1><p class="lead">Takma adınla itiraf et, başkalarının itiraflarını oku, seni anlayanla özelden yazış. Gerçek adın hiçbir yerde görünmez.</p>
-    <label class="lbl" for="nk">Takma adın</label><div class="nick"><input id="nk" maxlength="16" placeholder="Takma adını yaz" value="${esc(ob.n)}" autocomplete="off"></div><p class="hint" style="margin-top:6px">En az 3 karakter, boşluksuz. Herkes seni bu adla görür.</p>
+    <label class="lbl" for="nk">Takma adın</label><div class="nick"><input id="nk" maxlength="16" placeholder="Takma adını yaz" value="${esc(ob.n)}" autocomplete="off"></div><p class="hint" id="nkBilgi" style="margin-top:6px" aria-live="polite">En az 3 karakter, boşluksuz. Herkes seni bu adla görür.</p>
     <label class="lbl">Profil rengin</label><div class="swatches">${COLORS.map(c=>`<button class="sw" style="background:${c}" data-c="${c}" aria-pressed="${ob.c===c}" aria-label="Renk"></button>`).join("")}</div>
-    <p class="hint" style="margin-top:16px">Profil fotoğrafını ve kapak görselini kayıttan sonra Profilim'den seçebilirsin.</p>`;ok=ob.n.trim().length>=3;}
+    <p class="hint" style="margin-top:16px">Profil fotoğrafını ve kapak görselini kayıttan sonra Profilim'den seçebilirsin.</p>`;ok=nickUygun(ob.n);}
   if(s===2){const days=new Date(ob.y,ob.m,0).getDate();if(ob.d>days)ob.d=days;const sign=Z[signOf(ob.m,ob.d)];
     body=`<h1>Doğum tarihin</h1><p class="lead">Burcun profilinde görünür. Doğum tarihin ve yaşın kimseye gösterilmez.</p>
     <div class="wheels" style="grid-template-columns:1fr 2fr 1.3fr">${wheel("gun",range(1,days),ob.d)}${wheel("ay",range(1,12,i=>AYLAR[i-1]),ob.m)}${wheel("yil",range(1950,new Date().getFullYear()-18),ob.y)}</div>
@@ -221,7 +231,7 @@ function drawOnb(){
       $("#chg").onclick=()=>{ob.provider=null;drawOnb()};
       const gg=$("#girisGec");if(gg)gg.onclick=()=>{ob.provider="girisMail";drawOnb()};
       if(!ob.ad)setTimeout(()=>{const a=$("#ad");a&&a.focus()},120)}}
-  if(s===1){const n=$("#nk");n.oninput=()=>{ob.n=n.value.replace(/\s/g,"").toLocaleLowerCase("tr");if(n.value!==ob.n)n.value=ob.n;$("#obN").disabled=ob.n.length<3};
+  if(s===1){const n=$("#nk");n.oninput=()=>{ob.n=nickTemiz(n.value);if(n.value!==ob.n)n.value=ob.n;$("#obN").disabled=!nickUygun(ob.n);const h=$("#nkBilgi");if(h&&h.classList.contains("nk-dolu")){h.classList.remove("nk-dolu");h.textContent="En az 3 karakter, boşluksuz. Herkes seni bu adla görür.";n.removeAttribute("aria-invalid")}};
     document.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>{ob.c=b.dataset.c;drawOnb()});if(!ob.n)setTimeout(()=>n.focus(),120)}
   if(s===2){const ds=$("#dgSaat"),di=$("#dgIl"),dy=$("#dgYok");
     const dgUpd=()=>{const nb=$("#obN");if(nb)nb.disabled=!(ageOf(ob.y,ob.m,ob.d)>=18)};
@@ -270,6 +280,7 @@ function obNext(){
     KDB.sendLink(em).then(()=>{if(!giris)LSset("kulis_ob",{ad:ob.ad,soyad:ob.soyad,email:em});mailBakEkrani(em,giris)})
     .catch(e=>{$("#obN").disabled=false;toast(e&&e.code==="auth/invalid-email"?"Bu e-posta adresi geçersiz görünüyor, kontrol et.":e&&e.code==="auth/quota-exceeded"?"Şu an çok fazla giriş isteği var, birkaç dakika sonra tekrar dene.":"Bağlantı gönderilemedi: "+(e.code||e.message))});return}
   if(ob.step===0&&ob.provider==="email"&&!ob.codeSent){ob.codeSent=true;drawOnb();toast("Doğrulama kodu e-postana gönderildi");setTimeout(()=>{const k=$("#kod");k&&k.focus()},150);return}
+  if(REMOTE&&ob.step===1&&!ob.editing&&window.KDB&&KDB.uid){nickKontrol();return}
   if(ob.step<STEPS-1){ob.step++;drawOnb();$("#onb").scrollTop=0;return}
   const bio=state.me?state.me.bio:"";
   if(ageOf(ob.y,ob.m,ob.d)<18){try{msfSay("obGenc")}catch(e){}ob.step=2;drawOnb();toast("18 yaşından küçükler kayıt olamaz");return}

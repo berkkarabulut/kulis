@@ -144,7 +144,12 @@ try {
       const d = await page.evaluate(() => ({ adim: ob.step, prov: ob.provider, metin: $("#onb").innerText.slice(0, 200), dugme: $("#obN") && { dis: $("#obN").disabled, t: $("#obN").textContent }, ust: (() => { const b = $("#obN"); if (!b) return ""; const r = b.getBoundingClientRect(); const e = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2); return e ? e.tagName + "." + e.className + "#" + e.id : "yok" })() }));
       throw new Error(`${ad} adımında takıldı: ${JSON.stringify(d)} ${String(e.message).slice(0, 200)}`) } };
     await ad("bilgiler", async () => { await page.fill("#ad", "Yeni"); await page.fill("#soyad", "Üye"); await page.click("#obN"); });
-    await ad("takma ad", async () => { await page.fill("#nk", "yeniuye"); await page.click("#obN"); });
+    await ad("takma ad", async () => { 
+      await page.fill("#nk", "eskiuye"); await page.click("#obN"); await page.waitForTimeout(2500);
+      kaydet("Alınmış takma ad hemen o adımda söyleniyor, kayıt ilerlemiyor", await page.evaluate(() => ob.step === 1 && /alınmış/.test($("#nkBilgi").textContent)));
+      await page.fill("#nk", "yeni/ uy@e");
+      kaydet("Takma ada boşluk, / ve @ yazılamıyor, uyarı kayboluyor", await page.evaluate(() => $("#nk").value === "yeniuye" && !/alınmış/.test($("#nkBilgi").textContent)));
+      await page.click("#obN"); await page.waitForFunction(() => ob.step === 2, null, { timeout: 8000 }); });
     await ad("doğum tarihi", async () => {
       kaydet("Doğum adımında saat ve il sorulmuyor, sadece tarihle ilerlenebiliyor", await page.evaluate(() => !$("#dgIl") && !$("#dgSaat") && !$("#obN").disabled));
       await page.click("#obN"); });

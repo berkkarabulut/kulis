@@ -322,7 +322,13 @@ html,body{overscroll-behavior-y:contain}
 .check{display:flex;gap:12px;align-items:flex-start;text-align:left;margin-top:22px;padding:14px;border:1px solid var(--cizgi);border-radius:16px;width:100%}
 .check .bx{width:22px;height:22px;border-radius:7px;border:1.5px solid var(--soluk);flex:0 0 auto;display:grid;place-items:center;margin-top:1px}
 .check[aria-checked="true"] .bx{background:var(--nar);border-color:var(--nar)}
-.ob-foot{padding-top:22px}
+/* ana buton hep ekranda: içerik uzunsa altta sabit durur (22 Aralık 2026: küçük telefonda "Giriş yap" ve "İtiraflara gir" ekranın altında kalıyordu) */
+.onb-in{padding-bottom:0}
+.ob-foot{position:sticky;bottom:0;z-index:2;margin:0 -22px;padding:18px 22px calc(18px + env(safe-area-inset-bottom));background:linear-gradient(180deg,rgba(var(--zemin-rgb),0),rgba(var(--zemin-rgb),.94) 20px)}
+.ob-foot:has(>button[hidden]:only-child){display:none}
+#onbIn.wel{padding-bottom:26px}
+.nk-dolu{color:var(--nar);font-weight:600}:root[data-theme="light"] .nk-dolu{color:#B3261E}
+.hint .lnk{display:inline;height:auto}
 .city-search{display:block;width:100%;height:50px;border-radius:14px;border:1px solid var(--cizgi);background:var(--yuzey);color:var(--kagit);padding:0 14px;font:inherit;font-size:16px;outline:none}
 .city-search:focus{border-color:var(--nar)}
 span.city-search{display:grid}

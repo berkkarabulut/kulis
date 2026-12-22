@@ -49,6 +49,9 @@ function ipbMesgul(){
   return false;
 }
 let IPB_ACIK=null;// {k,el,tus,t}
+// baloncuk açıkken üste pencere gelirse baloncuk hemen çekilir (yeni üyede "Kulis'i ekle" penceresinin üstünde kalıyordu)
+const ipbOrtuk=()=>{const s=$("#scrim"),o=$("#onb");return !!(s&&s.classList.contains("open"))||!!(o&&!o.hidden)||!!document.querySelector(".cf-scrim,.wv-yardim,#msfDuvar,.uyg-ac,#perdeOv,#hkO,#admYeni")};
+try{const g=new MutationObserver(()=>{if(IPB_ACIK&&ipbOrtuk())ipbKapat()}),s=$("#scrim");if(s)g.observe(s,{attributes:true,attributeFilter:["class"]});g.observe(document.body,{childList:true})}catch(e){}
 function ipbKapat(){if(!IPB_ACIK)return;const {el,tus,t}=IPB_ACIK;IPB_ACIK=null;clearTimeout(t);
   if(tus)tus.classList.remove("ipb-parla");el.classList.remove("acik");setTimeout(()=>el.remove(),220)}
 function ipbYerlestir(){
@@ -75,7 +78,7 @@ function ipbGoster(ip,tus){
   tus.addEventListener("pointerdown",()=>ipbKullandi(ip.k),{once:true});
 }
 function ipbBak(){
-  if(IPB_ACIK){ipbYerlestir();return}
+  if(IPB_ACIK){if(ipbOrtuk())ipbKapat();else ipbYerlestir();return}
   if(Date.now()-IPB_ACILIS<15e3||ipbMesgul())return;
   const x=ipbKayit();if(x._son&&Date.now()-x._son<IPB_ARA)return;if(x._g&&x._g.d===ipbGun()&&x._g.n>=IPB_GUNLUK)return;
   for(const ip of IPB){const o=x[ip.k]||{};if(o.u||(o.n||0)>=IPB_EN_FAZLA||o.g===ipbGun())continue;
