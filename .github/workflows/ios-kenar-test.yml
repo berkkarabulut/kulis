@@ -1,0 +1,59 @@
+name: iPhone uygulaması kenar testi (simülatör)
+# Uygulamanın aynı kabuğunu (Capacitor, contentInset always) gerçek iPhone simülatöründe açar, siteyi depodaki koddan verir.
+# Saat şeridinden ve klavyenin arkasından akış sızıyor mu diye bakar. Ekranlar "ios-kenar" dalına konur. App Store'a bir şey göndermez.
+on:
+  push:
+    branches: ["iphone-kenar**"]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: { group: ios-kenar, cancel-in-progress: true }
+jobs:
+  test:
+    runs-on: macos-15
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Siteyi derle
+        run: |
+          npm i --no-save --no-audit --no-fund esbuild@0.24.2 typescript@5.7.3
+          node build/derle.mjs --out dist --min
+          python3 -m venv /tmp/av && /tmp/av/bin/pip install -q pillow
+      - name: Simülatörü seç ve aç
+        run: |
+          X=$(ls -d /Applications/Xcode_26*.app | grep -viE "beta|rc" | sort -V | tail -1); sudo xcode-select -s "$X/Contents/Developer"; xcodebuild -version
+          defaults write com.apple.iphonesimulator ConnectHardwareKeyboard -bool false
+          xcrun simctl list devices available | grep -E "^--|iPhone" 
+          UDID=$(xcrun simctl list devices available -j | python3 -c "
+          import json,sys,re
+          d=json.load(sys.stdin)['devices'];s=lambda k:[int(x) for x in re.findall(r'\d+',k.split('iOS')[-1])]
+          l=[(s(k),bool(re.fullmatch(r'iPhone 1[5-7]( Pro)?',x['name'])),x['name'],x['udid']) for k in d if 'iOS' in k for x in d[k] if x['name'].startswith('iPhone')]
+          m=max(l);print(m,file=sys.stderr);print(m[3])")
+          echo "UDID=$UDID" >> $GITHUB_ENV; xcrun simctl boot "$UDID"
+      - name: Uygulama kabuğunu derle
+        run: |
+          mkdir -p /tmp/kabuk/www && cd /tmp/kabuk && echo "<p>kabuk</p>" > www/index.html
+          echo '{"name":"kabuk","private":true}' > package.json
+          npm i --no-audit --no-fund @capacitor/core@^7 @capacitor/cli@^7 @capacitor/ios@^7
+          # capacitor-ios.yml ile aynı iOS ayarları
+          echo '{"appId":"com.kulistr.kenartest","appName":"KulisTest","webDir":"www","server":{"url":"http://localhost:8765/?src=cap"},"ios":{"backgroundColor":"#0B1220","contentInset":"always","scrollEnabled":true,"limitsNavigationsToAppBoundDomains":false}}' > capacitor.config.json
+          npx cap add ios
+          /usr/libexec/PlistBuddy -c "Add :NSAppTransportSecurity dict" -c "Add :NSAppTransportSecurity:NSAllowsArbitraryLoads bool true" ios/App/App/Info.plist
+          cd ios/App && xcodebuild -workspace App.xcworkspace -scheme App -configuration Debug -sdk iphonesimulator -destination "id=$UDID" -derivedDataPath /tmp/dd CODE_SIGNING_ALLOWED=NO build | tail -5
+      - name: Aç ve test et
+        run: |
+          (node tests/ios/sunucu.mjs > /tmp/sunucu.log 2>&1 &) ; sleep 2
+          xcrun simctl bootstatus "$UDID" -b | tail -1
+          xcrun simctl ui "$UDID" appearance dark
+          xcrun simctl install "$UDID" /tmp/dd/Build/Products/Debug-iphonesimulator/App.app
+          xcrun simctl launch "$UDID" com.kulistr.kenartest
+          /tmp/av/bin/python -u tests/ios/kenar.py "$UDID" /tmp/ekran 2>&1 | tee /tmp/sonuc.txt; exit ${PIPESTATUS[0]}
+      - name: Ekranları ios-kenar dalına koy
+        if: always()
+        run: |
+          mkdir -p /tmp/dal /tmp/ekran && cd /tmp/dal && git init -q; cp /tmp/sonuc.txt /tmp/sunucu.log . 2>/dev/null || true
+          for f in /tmp/ekran/*.png; do [ -f "$f" ] && sips -Z 1100 -s format jpeg -s formatOptions 75 "$f" --out "/tmp/dal/$(basename "$f" .png).jpg" >/dev/null; done
+          git -c user.name=ci -c user.email=ci@kulistr.com add -A && git -c user.name=ci -c user.email=ci@kulistr.com commit -qm "iphone kenar testi" || exit 0
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" HEAD:refs/heads/ios-kenar

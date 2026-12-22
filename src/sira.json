@@ -60,7 +60,8 @@
   "58-kural-karti.css",
   "59-sohbet-sabit.css",
   "60-mesaj-kuyrugu.css",
-  "61-ust-uste.css"
+  "61-ust-uste.css",
+  "62-iphone-kenar.css"
  ],
  "js": [
   "00-uyg-ilk.js",
@@ -207,7 +208,8 @@
   "e11-app-store.js",
   "f1-hizli-acilis.js",
   "f2-ust-uste.js", "f3-canli-ekran.js", "f4-senkron.js",
-  "g1-ust-pencere.js"
+  "g1-ust-pencere.js",
+  "g2-iphone-kenar.js"
  ],
  "gec": {
   "admin": [

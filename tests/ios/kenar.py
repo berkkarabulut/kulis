@@ -1,0 +1,57 @@
+# iPhone simülatöründe saat şeridi ve klavye arkası testi (22 Aralık 2026).
+# Sayfanın içine pembe işaret koyar: işaret saat şeridinde ya da klavyenin çevresinde görünürse sızıntı var demektir.
+import subprocess, sys, time, json, urllib.request, os
+from PIL import Image
+U, CIK = sys.argv[1], sys.argv[2]; os.makedirs(CIK, exist_ok=True)
+def js(k): return json.loads(urllib.request.urlopen(urllib.request.Request("http://127.0.0.1:8765/__calistir", k.encode()), timeout=30).read())
+def cek(ad):
+    p = f"{CIK}/{ad}.png"; subprocess.run(["xcrun", "simctl", "io", U, "screenshot", p], check=True, capture_output=True); return Image.open(p).convert("RGB")
+kalan = []; n = 0
+def pembe(im, y0, y1):
+    w, h = im.size; c = im.crop((0, int(h*y0), w, int(h*y1))).resize((200, 200), Image.NEAREST)
+    return sum(1 for r, g, b in c.getdata() if r > g + 70 and b > g + 60 and r > 120)
+def bak(ad, bolgeler, bekle_sizma=False, sure=1.2):
+    global n; time.sleep(sure); im = cek(ad); s = {k: pembe(im, *v) for k, v in bolgeler.items()}; n += 1
+    ok = (max(s.values()) > 200) if bekle_sizma else (max(s.values()) == 0)
+    print(("✅" if ok else "❌"), ad, s, flush=True)
+    if not ok: kalan.append(ad)
+for i in range(60):
+    try:
+        if js("return typeof misafirKayit==='function'&&typeof state!=='undefined'&&document.readyState==='complete'") is True: break
+    except Exception: pass
+    time.sleep(2)
+else: print("SAYFA AÇILMADI"); cek("acilmadi"); sys.exit(1)
+time.sleep(4)
+print(js("return JSON.stringify({ios:IOS_UYG,sinif:document.documentElement.className,ih:innerHeight,vv:visualViewport.height,ust:!!document.querySelector('#ustOrt')})"))
+UST = {"saat": (0, .055)}
+cek("00-acilis")
+# pembe işaret: bütün akış kartları
+js("const s=document.createElement('style');s.id='isaret';s.textContent='#view{min-height:4000px;background:#FF00FF!important}';document.head.append(s);const c=document.querySelector('#ckb');if(c)c.remove();window.scrollTo(0,600)")
+KAPAT = "const s=document.createElement('style');s.id='oncesi';s.textContent='#ustOrt,#altOrt{display:none!important}.shell,.nav{visibility:visible!important}';document.head.append(s)"
+AC = "document.querySelector('#oncesi').remove()"
+js(KAPAT); bak("01-oncesi-akis", UST, True); js(AC)
+bak("02-akis", UST)
+for y in (0, 1500, 2600, 300): js(f"window.scrollTo(0,{y})"); bak(f"03-kaydir-{y}", UST, sure=.5)
+js("window.scrollTo(0,600);openSheet('<h2>Deneme</h2><p>Pencere</p><textarea id=\"dnm\" style=\"width:100%;height:90px\"></textarea><p>son</p>')")
+bak("04-pencere", UST)
+js("document.querySelector('#dnm').focus()"); bak("05-pencere-klavye", UST, sure=2.5)
+js("document.activeElement.blur();closeSheet()"); time.sleep(1.5)
+js("window.scrollTo(0,600);misafirKayit()"); bak("06-kayit", {**UST, "geri kalan": (.055, 1)}, sure=2)
+js("const k=document.querySelector('#kim');if(k)k.focus();return !!k"); bak("07-kayit-klavye", {**UST, "geri kalan": (.055, 1)}, sure=2.5)
+print("klavye:", js("return JSON.stringify({ih:innerHeight,vv:visualViewport.height,off:visualViewport.offsetTop,onb:document.querySelector('#onb').getBoundingClientRect().height,odak:document.activeElement.id})"))
+js(KAPAT); bak("08-oncesi-kayit-klavye", UST, True); js(AC)
+js("document.activeElement.blur()"); time.sleep(1.5); bak("09-kayit-klavye-kapandi", {**UST, "geri kalan": (.055, 1)})
+js("const x=document.querySelector('#msfGeri');if(x)x.click();return !!x"); time.sleep(1.5)
+print("kapandı:", js("return document.querySelector('#onb').hidden+' akış görünür: '+getComputedStyle(document.querySelector('.shell')).visibility"))
+if js("return getComputedStyle(document.querySelector('.shell')).visibility") != "visible": kalan.append("kayıttan dönünce akış gizli kaldı")
+js("window.scrollTo(0,900)"); bak("10-kayittan-donus", UST)
+# sohbet ekranı: gerçek pencere, içine yazı kutusu
+js("const c=document.querySelector('#chat');c.classList.add('open');document.documentElement.classList.add('sohbet-acik');document.querySelector('#chatIn').innerHTML='<div class=\"chat-h\"><b>Deneme</b></div><div id=\"msgs\" class=\"msgs\" style=\"flex:1\"></div><div class=\"composer\"><textarea id=\"dm2\" rows=\"1\" style=\"width:100%\"></textarea></div>'")
+bak("11-sohbet", {**UST, "geri kalan": (.055, 1)})
+js("document.querySelector('#dm2').focus()"); bak("12-sohbet-klavye", {**UST, "geri kalan": (.055, 1)}, sure=2.5)
+js("document.activeElement.blur();document.querySelector('#chat').classList.remove('open');document.documentElement.classList.remove('sohbet-acik','klavye-acik');document.querySelector('#chatIn').innerHTML=''"); time.sleep(1)
+js("document.documentElement.setAttribute('data-theme','light');window.scrollTo(0,900)"); bak("13-acik-tema", UST)
+js("document.querySelector('#isaret').remove();document.documentElement.removeAttribute('data-theme');window.scrollTo(0,350)"); time.sleep(1); cek("14-gercek-akis")
+js("misafirKayit()"); time.sleep(2); cek("15-gercek-kayit"); js("const k=document.querySelector('#kim');k&&k.focus()"); time.sleep(2.5); cek("16-gercek-kayit-klavye")
+print("sayfa hataları:", js("return JSON.stringify(window.__hata.slice(0,8))"))
+print(f"{n-len(kalan)}/{n} geçti", "KALAN: " + ", ".join(kalan) if kalan else ""); sys.exit(1 if kalan else 0)
