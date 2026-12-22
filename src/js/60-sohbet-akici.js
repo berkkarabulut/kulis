@@ -25,6 +25,8 @@ function sohbetYerlestir(c,html){
   // başka özelliklerin sonradan eklediği kutuları (uyarı vb.) karşılaştırmaya katma: kaldır, onlar kendini yeniden ekler
   [...eM.children].forEach(x=>{if(!x._sb)x.remove()});
   const eski=[...eM.children],yeni=[...yM.children];yeni.forEach(x=>x._sb=1);
+  const bekleyen=l=>l.filter(x=>x.classList.contains("me")&&!x.dataset.mid).length;
+  const eskiMid=new Set(eski.map(x=>x.dataset.mid)),bekSay=bekleyen(eski),sonE=eski[eski.length-1],sonBekleyen=!!sonE&&sonE.classList.contains("me")&&!sonE.dataset.mid;
   // değişen ya da kalkan eski mesajlardaki yüklü fotoğraflar yeni çizime taşınır (baştan yüklenip ekranı oynatmasın, e4-sohbet-sabit.js)
   const ayni=eski.map((e,i)=>!!yeni[i]&&e.outerHTML===yeni[i].outerHTML);
   const havuz=typeof medyaHavuz==="function"?medyaHavuz(eski.filter((e,i)=>!ayni[i])):[];
@@ -37,7 +39,10 @@ function sohbetYerlestir(c,html){
   // yazı kutusu: türü aynıysa (aynı düğmeler, aynı durum) olduğu gibi kalsın → odak ve klavye korunur
   const imza=imzaAl(yC);
   if(eC.dataset.imza!==imza){yC.dataset.imza=imza;eC.replaceWith(yC)}
-  const yeniSon=eM.lastElementChild,benimYeni=yeniSon&&yeniSon!==eskiSon&&yeniSon.classList&&yeniSon.classList.contains("me");
+  // son sıradaki kendi mesajım gerçekten yeni mi: kimliği listede yoktu ya da bekleyen mesaj sayısı arttı. Eskiden öğenin değişmesine
+  // bakılıyordu; eski mesajlar yüklenince ya da tik değişince de "yeni" sayılıp yukarıda okuyan kişi en alta atılıyordu (22 Aralık 2026)
+  const yeniSon=eM.lastElementChild,benimYeni=!!yeniSon&&yeniSon!==eskiSon&&yeniSon.classList.contains("me")&&(
+    yeniSon.dataset.mid?!eskiMid.has(yeniSon.dataset.mid)&&!(sonBekleyen&&bekleyen(yeni)<bekSay):bekleyen(yeni)>bekSay);
   const alta=SOHBET_ZORLA_ALTA||altta||benimYeni;SOHBET_ZORLA_ALTA=false;SOHBET_SON_ALTA=alta;
   return alta;
 }

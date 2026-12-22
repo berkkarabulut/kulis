@@ -937,14 +937,15 @@ const KDB = {
   listenMsgs(cid, cb, n, sonAt, _devam) {
     n = n || 50;
     let son = [], bekci = null, tazelendi = false, hepsi, cache = true, sunucuGeldi = false, yerelId = new Set();
-    const eski = _devam ? unsubs.msgs : null;
+    const eski = _devam ? unsubs.msgs : null, eskiLimit = MK.limit;
     if (!_devam) stop("msgs");
-    MK.limit = { cid, cb, n, sonAt };
+    const L = MK.limit = { cid, cb, n, sonAt, yukleniyor: !!_devam };
     // kendi gönderdiğimiz (sunucuyla daha eşitlenmemiş) mesajlar sayılmaz: onlar yeni ama aradaki mesajlar hâlâ eksik olabilir
     const eksikMi = () => { if (!cache || !sonAt) return false; const k = son.filter(x => !yerelId.has(x.id)); const l = k.length ? k[k.length - 1].ts || 0 : 0; return l + 1500 < sonAt; };
     // bekl (saat simgesi) her yayında yeniden hesaplanır: sunucu onayı dinleyiciden önce gelirse saat hemen kalkar
     const yay = () => { if (_devam && !sunucuGeldi) return; cb(mkEkle(cid, son.map(x => { const { _pw, ...y } = x; return _pw && !MK.onay.has(x.id) ? { ...y, bekl: true } : y; })), { hepsi, n, eksik: eksikMi(), cache }); };
-    MK.dinle = { cid, yeniden: yay };
+    // eski mesajlar yüklenirken ekranı eski dinleyici tutar: o arada gönderilen mesaj ve tik değişikliği de ondan geçer (22 Aralık 2026)
+    if (!_devam) MK.dinle = { cid, yeniden: yay };
     const un = onSnapshot(query(collection(db, "chats", cid, "messages"), orderBy("ts", "asc"), limitToLast(n)), { includeMetadataChanges: true },
       // gönderilen mesajın saati sunucu onaylayana kadar boş: yerel tahmini saat kullanılır ve sıraya göre dizilir
       // (yoksa yeni mesaj bir anlığına listenin başına düşüp görünmüyordu). bekl: sunucuya daha ulaşmadı (saat simgesi)
@@ -961,16 +962,19 @@ const KDB = {
         if (!s.metadata.fromCache) {
           hepsi = s.size < n;
           // daha fazla yüklerken eski dinleyici, yenisi sunucudan cevap alana kadar ekranı tutar (arada eksik kopya görünmez)
-          if (_devam && !sunucuGeldi) { sunucuGeldi = true; try { eski && eski(); } catch (e) {} }
+          if (_devam && !sunucuGeldi) { sunucuGeldi = true; L.yukleniyor = false; try { eski && eski(); } catch (e) {} MK.dinle = { cid, yeniden: yay }; }
           sunucuGeldi = true;
         }
         yay();
-      }, e => console.warn("msgs", e));
+      }, e => { console.warn("msgs", e);
+        // eski mesajlar gelirken hata: eski dinleyici hâlâ açık, ona dönülür (yeni mesajlar gelmeye devam eder, yükleme yeniden denenir)
+        if (_devam && !sunucuGeldi && MK.limit === L) { clearTimeout(bekci); unsubs.msgs = eski; MK.limit = eskiLimit; } });
     unsubs.msgs = () => { clearTimeout(bekci); if (MK.dinle && MK.dinle.yeniden === yay) MK.dinle = null; un(); if (_devam && !sunucuGeldi) try { eski && eski(); } catch (e) {} };
   },
   stopMsgs() { stop("msgs"); MK.limit = null; },
   // yukarı kaydırınca: 50 eski mesaj daha. Eski dinleyici, yenisi sunucudan cevap alana kadar açık kalır (arada cihaz kopyasına düşmez)
-  mesajDahaYukle() { const L = MK.limit; if (!L || L.yukleniyor) return false; L.yukleniyor = true; KDB.listenMsgs(L.cid, L.cb, L.n + Math.max(50, Math.round(L.n / 2)), L.sonAt, true); return true; },
+  mesajYukleniyor() { return !!(MK.limit && MK.limit.yukleniyor); },
+  mesajDahaYukle() { const L = MK.limit; if (!L || L.yukleniyor) return false; KDB.listenMsgs(L.cid, L.cb, L.n + Math.max(50, Math.round(L.n / 2)), L.sonAt, true); return true; },
   // Uygulamaya geri dönüş (17 Aralık 2026): iPhone arka planda bağlantıyı sessizce kesiyor, SDK bunu ancak bir süre sonra fark edip
   // yeniden bağlanıyordu; sohbet geç geliyordu. Dönüşte bağlantı beklenmeden kapatılıp açılır, bütün dinleyiciler hemen tazelenir.
   // Gönderilmeyi bekleyen mesajlar kaybolmaz (yerel kuyrukta durur, bağlantı açılınca gider).

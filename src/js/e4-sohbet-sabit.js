@@ -80,11 +80,16 @@ function kilitGecerli(b){if(!b._kilit)return false;
 // Çapa: ekranın en üstünde görünen mesaj ve onun içerikteki yeri (kaydırmadan bağımsız). Çapanın üstünde bir şey büyüyüp
 // küçülünce (fotoğraf/GIF yüklendi, mesaj değişti) çapa içerikte kayar; kaydırma o kadar düzeltilir, ekranda hiçbir şey oynamaz.
 // Kişinin kendi kaydırması içerikteki yeri değiştirmez, o yüzden düzeltmeyle çakışmaz.
-const SBT={el:null,mid:null,idx:-1,y:0,kutu:null};
+// Çapa hep kimliği olan bir mesajdır (gün ayracı değil): eski mesajlar yüklenince ayraç listenin başında kalıp çapayı şaşırtıyordu.
+// mid2: çapa listeden düşerse (yeni mesaj gelince en eski mesaj düşer) bir sonraki mesaj (22 Aralık 2026).
+const SBT={el:null,mid:null,idx:-1,y:0,mid2:null,y2:0,kutu:null};
 const sbtY=(b,el)=>el.getBoundingClientRect().top-b.getBoundingClientRect().top+b.scrollTop;
 function sbtSec(b){// görünen ilk mesajı çapa yap
   const bt=b.getBoundingClientRect().top,ch=b.children;let sec=null,i=0;
   for(;i<ch.length;i++){const x=ch[i];if(!x.offsetHeight)continue;if(x.getBoundingClientRect().bottom>bt+1){sec=x;break}}
+  const kimlikli=j=>{for(;j<ch.length;j++)if(ch[j].dataset&&ch[j].dataset.mid&&ch[j].offsetHeight)return j;return -1};
+  if(sec&&!sec.dataset.mid){const j=kimlikli(i);if(j>=0){i=j;sec=ch[j]}}
+  const j2=sec?kimlikli(i+1):-1;SBT.mid2=j2>=0?ch[j2].dataset.mid:null;SBT.y2=j2>=0?sbtY(b,ch[j2]):0;
   SBT.kutu=b;SBT.el=sec;SBT.mid=sec&&sec.dataset?(sec.dataset.mid||null):null;SBT.idx=sec?i:-1;SBT.y=sec?sbtY(b,sec):0}
 function sbtDuzelt(b,kaydirma){b=b||$("#msgs");if(!b)return;
   if(SBT.kutu!==b){sbtSec(b);return}
@@ -92,8 +97,10 @@ function sbtDuzelt(b,kaydirma){b=b||$("#msgs");if(!b)return;
   if(!kaydirma&&kilitGecerli(b)){if(b.scrollHeight-b.scrollTop-b.clientHeight>1){b._prog=true;b.scrollTop=b.scrollHeight;b._sonY=b.scrollTop;requestAnimationFrame(()=>b._prog=false)}sbtSec(b);return}
   let el=SBT.el&&SBT.el.isConnected&&SBT.el.parentNode===b?SBT.el:null;
   if(!el&&SBT.mid)el=b.querySelector(`:scope>[data-mid="${CSS.escape(SBT.mid)}"]`);
+  let y0=SBT.y;
+  if(!el&&SBT.mid2){el=b.querySelector(`:scope>[data-mid="${CSS.escape(SBT.mid2)}"]`);if(el)y0=SBT.y2}
   if(!el&&SBT.idx>=0)el=b.children[SBT.idx]||null;
-  if(el){const fark=sbtY(b,el)-SBT.y;
+  if(el){const fark=sbtY(b,el)-y0;
     if(Math.abs(fark)>=.5){b._prog=true;b.scrollTop+=fark;requestAnimationFrame(()=>b._prog=false)}}
   sbtSec(b)}
 function sbtBagla(){

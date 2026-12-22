@@ -91,3 +91,8 @@ Sohbete dokunan her değişiklik en az şu testlerden geçer (hepsi gerçek güv
 - `tests/site/sohbet-ekleri.mjs`, `sohbet-oyun.mjs`, `mesaj-istekleri.mjs`: ekler, oyunlar, istekler.
 
 Yeni bir sohbet özelliği eklenince bu listeye testi de eklenir.
+14. **Yükleme tam o anda denk gelen hareketle denenir (22 Aralık 2026 dersi).** "Eski mesajların devamı gelmiyor" emülatör testinde
+   ara sıra kırmızı yanıyordu, tekrar çalıştırınca geçtiği için geç bulundu. Üç ayrı sebep çıktı: yükleme biter bitmez başa varanın
+   isteği yutuluyordu, yüklenirken kaydıran kişi geri atılıyordu, son mesaj kendisininse (ya da karşı taraf mesajını görünce) en alta
+   atılıyordu. `sohbet-eski.mjs` bu anları her seferinde aynen dener, sonda rastgele kullanım var. Ara sıra kırmızı yanan test
+   "şansa" sayılmaz, sebebi bulunana kadar peşi bırakılmaz.
