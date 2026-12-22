@@ -86,7 +86,7 @@ async function showBlocked(){
 
 // Başka cihazda giriş kodu: 6 haneli, 1 dakika geçerli, tek kullanımlık
 async function girisKoduGoster(){
-  let r;try{r=await KDB.girisKoduAl()}catch(e){toast(/resource-exhausted|cok/.test(String(e.code||e.message))?"Çok fazla kod istedin, biraz sonra tekrar dene.":"Kod alınamadı: "+(e.code||e.message));return}
+  let r;try{r=await KDB.girisKoduAl()}catch(e){toast(/resource-exhausted|cok/.test(String(e.code||e.message))?"Çok fazla kod istedin, biraz sonra tekrar dene.":"Kod alınamadı. İnternetini kontrol edip tekrar dene.");return}
   const bitis=Date.now()+r.sure*1000;
   const sure=()=>{const k=Math.max(0,Math.round((bitis-Date.now())/1000));return [k,k?`${Math.floor(k/60)}:${String(k%60).padStart(2,"0")} sonra geçersiz olur`:"Kodun süresi doldu."]};
   openSheet(`<h2 style="font-size:24px">Giriş kodun</h2>

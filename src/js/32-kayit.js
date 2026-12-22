@@ -21,7 +21,20 @@ const kimOk=v=>{v=String(v||"").trim();return v.includes("@")?/^[^\s@]+@[^\s@]+\
 // 16 Aralık 2026: yeni gelenler "takma adın" sorusunu "takma ad seç" sanıp hata alıyordu. Önce e-posta sorulur, takma adla giriş ayrı bir linkle açılır.
 const kimGecerli=v=>ob.kimMod==="takma"?kimOk(v):(String(v||"").includes("@")&&kimOk(v));
 const kimUyariMetni=v=>{v=String(v||"").trim();return ob.kimMod!=="takma"&&v.length>=3&&!v.includes("@")?"E-posta adresini tam yaz (örnek: ad@gmail.com). Daha önce üye olduysan takma adınla da girebilirsin, aşağıdaki linke dokun.":""};
+// Yapıştırılan metinden ("123 456" ya da "Kulis giriş kodun: 123456") 6 haneli kodu alır. Kutuda maxlength 6 olunca boşluklu kodun son rakamı düşüyordu.
+const kodAl=v=>{v=String(v||"");const m=v.match(/(?:^|\D)(\d{3})[\s-]?(\d{3})(?!\d)/);return m?m[1]+m[2]:v.replace(/\D/g,"").slice(0,6)};
+// Sık yapılan yazım hataları (gmail.con, gmial.com…): kod yanlış adrese gidince kişi boşuna bekliyor. Sadece öneri, engel değil.
+const POSTA_ALAN=["gmail.com","hotmail.com","outlook.com","icloud.com","yahoo.com","yandex.com","windowslive.com"];
+const POSTA_DOGRU=/^(gmail\.com|googlemail\.com|ymail\.com|mail\.com|email\.com|gmx\.(com|net|de|at|ch)|hotmail\.(com(\.tr)?|co\.uk|fr|de|it|es|nl|be|se)|outlook\.(com(\.tr)?|fr|de|es|it|at|dk|be)|yahoo\.(com(\.tr)?|co\.uk|fr|de|it|es)|yandex\.(com(\.tr)?|ru)|icloud\.com|windowslive\.com|live\.(com|nl|fr|de|com\.tr)|msn\.com|me\.com|proton\.me)$/;
+function harfFarki(a,b){if(a===b)return 0;if(Math.abs(a.length-b.length)>1)return 2;let i=0;while(i<a.length&&a[i]===b[i])i++;const x=a.slice(i),y=b.slice(i);
+  if(x.slice(1)===y.slice(1)||x.slice(1)===y||x===y.slice(1))return 1;if(x.length===y.length&&x[0]===y[1]&&x[1]===y[0]&&x.slice(2)===y.slice(2))return 1;return 2}
+function epostaOneri(v){v=String(v||"").trim().toLowerCase();const m=v.match(/^([^\s@]+)@([^\s@]+\.[^\s@]{2,})$/);if(!m||POSTA_DOGRU.test(m[2]))return "";
+  const d=m[2].replace(/\.(com?|con|cmo|ocm|vom|xom|cm|om|comm)$/,".com");
+  const al=POSTA_DOGRU.test(d)?d:/^gmail\.com\.tr$/.test(d)?"gmail.com":POSTA_ALAN.find(x=>harfFarki(d,x)===1);return al&&al!==m[2]?m[1]+"@"+al:""}
 const kodYeniKalan=()=>Math.max(0,Math.ceil(((ob.kodGon||0)+60e3-Date.now())/1000));
+function kimUyariCiz(u){const on=ob.kimMod==="takma"?"":epostaOneri(ob.kim),m=on?"":kimUyariMetni(ob.kim);u.hidden=!m&&!on;
+  if(!on){u.textContent=m;return}u.innerHTML=`<span>Adresin <b>${esc(on)}</b> olabilir mi?</span> <button class="lnk" type="button" id="kimOneri">Evet, düzelt</button>`;
+  $("#kimOneri").onclick=()=>{ob.kim=on;const k=$("#kim");if(k)k.value=on;kimUyariCiz(u);const b=$("#obN");if(b)b.disabled=!kimGecerli(ob.kim)}}
 function kodSureMetni(){const k=Math.max(0,Math.ceil(((ob.kodBitis||0)-Date.now())/1000));return k>0?`Kod ${Math.floor(k/60)}:${String(k%60).padStart(2,"0")} dakika daha geçerli.`:"Kodun süresi doldu. Tekrar gönder'e basıp yenisini iste."}
 let kodSaat=null;
 function kodSaatKur(){clearInterval(kodSaat);kodSaat=setInterval(()=>{const s=$("#kodSure"),y=$("#kodYeni");if(!s){clearInterval(kodSaat);return}
@@ -52,6 +65,12 @@ async function kodIste(yeniden){
     drawOnb();if(yeniden)toast("Yeni kod gönderildi. En son gelen kodu yaz.")}
   catch(e){if(b){b.disabled=false;delete b.dataset.gid}try{if(typeof msfSay==="function")msfSay(/zaman|ag$/.test(String(e&&e.message))?"kodAg":"kodHata")}catch(x){}toast(kodHata(e,true));
     if(!yeniden&&/takma/.test(String(e&&(e.message||e.code)||""))&&!kim.includes("@")){ob.kimMod="eposta";ob.kim="";drawOnb()}}}
+// "Giriş kodum var" kutusuna maile gelen kod yazılırsa da girsin: bu cihazda bekleyen mail kodu varsa o da denenir (22 Aralık 2026: uygulamada buraya yazılan kodların çoğu "yanlış" çıkıyordu)
+async function girisKoduDene(kod){
+  try{return await KDB.girisKoduIleGir(kod)}
+  catch(e){const b=kodBekleyen();if(!b||!/not-found|gecersiz/.test(String(e&&(e.code||"")+" "+(e.message||""))))throw e;
+    let r;try{r=await KDB.kodIleGir(b.kodRef,kod)}catch(x){if(/yandi|sure|gecersiz/.test(String(x&&x.message)))kodSil();throw e}
+    kodSil();try{if(typeof msfSay==="function")msfSay("kodGirdi")}catch(x){}return r.user}}
 async function kodIleGir(){
   const b=$("#obN");if(!b||b.dataset.gid)return;b.disabled=true;b.dataset.gid=1;
   try{const r=await KDB.kodIleGir(ob.kodRef,ob.kod);clearInterval(kodSaat);kodSil();Object.assign(ob,{kodRef:null,kod:"",kim:""});
@@ -112,7 +131,7 @@ function drawOnb(){
     } else if(ob.provider==="eposta"){
       const ms=MS_MAIL.test(ob.kodHedef||"");
       body=`<h1>Kodu yaz</h1><p class="lead"><b>${esc(ob.kodHedef||"")}</b> adresine 6 haneli bir giriş kodu gönderdik.</p>
-      <input class="city-search" style="margin-top:10px;letter-spacing:.4em;font-size:24px;text-align:center" id="epIn" inputmode="numeric" autocomplete="one-time-code" maxlength="6" aria-label="Giriş kodu" value="${esc(ob.kod||"")}">
+      <input class="city-search" style="margin-top:10px;letter-spacing:.4em;font-size:24px;text-align:center" id="epIn" inputmode="numeric" autocomplete="one-time-code" maxlength="60" aria-label="Giriş kodu" value="${esc(ob.kod||"")}">
       <p class="hint" id="kodSure" style="margin-top:8px;text-align:center">${kodSureMetni()}</p>
       <div class="kod-spam" role="note"><b>Kod gelmedi mi?</b> ${ms?`Hotmail/Outlook kullanıyorsun, mail çoğu zaman <b>Gereksiz E-posta</b> klasörüne düşüyor. Gelen kutunda yoksa mutlaka oraya bak.`:`Mail bazen <b>Spam</b> ya da <b>Gereksiz</b> klasörüne düşüyor. Gelen kutunda yoksa mutlaka oraya bak.`}<small>Maile bakıp geri döndüğünde bu ekran seni bekliyor olacak.</small></div>
       <div style="display:grid;gap:4px;margin-top:8px;justify-items:center"><button class="dice" id="kodYeni" ${kodYeniKalan()>0?"disabled":""}>${kodYeniKalan()>0?`Tekrar gönder (${kodYeniKalan()})`:"Tekrar gönder"}</button>
@@ -134,7 +153,8 @@ function drawOnb(){
       cta="";ok=false;
     } else if(ob.provider==="kod"){
       body=`<h1>Giriş kodu</h1><p class="lead">Kulis'e girişli olduğun başka bir telefonda ya da tarayıcıda <b>Profilim → Ayarlar → Başka cihazda giriş kodu</b>'na bas, çıkan 6 haneli kodu 1 dakika içinde buraya yaz.</p>
-      <input class="city-search" style="margin-top:10px;letter-spacing:.4em;font-size:24px;text-align:center" id="gkIn" inputmode="numeric" autocomplete="one-time-code" maxlength="6" value="${esc(ob.kod||"")}">
+      <input class="city-search" style="margin-top:10px;letter-spacing:.4em;font-size:24px;text-align:center" id="gkIn" inputmode="numeric" autocomplete="one-time-code" maxlength="60" aria-label="Giriş kodu" value="${esc(ob.kod||"")}">
+      <p class="hint" style="margin-top:12px">Kod maile geldiyse burası değil, <button class="lnk" type="button" id="gkMail">E-posta ile giriş</button> ekranı.</p>
       <button class="dice" id="chg" style="margin-top:10px">Başka yöntemle giriş yap</button>`;
       cta="Giriş yap";ok=/^\d{6}$/.test(ob.kod||"");
     } else if(ob.provider==="girisMail"){
@@ -184,13 +204,14 @@ function drawOnb(){
       <div class="ob-foot" style="display:grid;gap:8px"><button class="btn wide" id="oq1">Düzenlemeye dön</button><button class="btn line wide" id="oq2">Kaydetmeden çık</button></div>`;
     $("#oq1").onclick=drawOnb;$("#oq2").onclick=()=>{ob.editing=false;$("#onb").hidden=true;toast("Değişiklikler kaydedilmedi")}};$("#obN").onclick=obNext;
   if(s===0){document.querySelectorAll("[data-prov]").forEach(b=>b.onclick=()=>{ob.provider=b.dataset.prov;ob.kimMod="eposta";ob.codeSent=false;ob.kod="";ob.kodRef=null;drawOnb()});
-    if(ob.provider==="eposta"&&!ob.kodRef){const k=$("#kim");k.oninput=()=>{ob.kim=k.value;$("#obN").disabled=!kimGecerli(ob.kim);const u=$("#kimUyari");if(u){const m=kimUyariMetni(ob.kim);u.textContent=m;u.hidden=!m}};
+    if(ob.provider==="eposta"&&!ob.kodRef){const k=$("#kim");k.oninput=()=>{ob.kim=k.value;$("#obN").disabled=!kimGecerli(ob.kim);const u=$("#kimUyari");if(u){kimUyariCiz(u)}};
+      {const u=$("#kimUyari");if(u&&ob.kim)kimUyariCiz(u)}
       $("#kimMod").onclick=()=>{ob.kimMod=ob.kimMod==="takma"?"eposta":"takma";ob.kim="";drawOnb()};
       k.onkeydown=x=>{if(x.key==="Enter"&&!$("#obN").disabled)$("#obN").click()};$("#chg").onclick=()=>{ob.provider=null;drawOnb()};setTimeout(()=>k.focus(),120)}
-    else if(ob.provider==="eposta"){const k=$("#epIn");k.oninput=()=>{ob.kod=k.value.replace(/\D/g,"").slice(0,6);k.value=ob.kod;const n=$("#obN");if(!n.dataset.gid)n.disabled=ob.kod.length!==6;if(ob.kod.length===6)n.click()};
+    else if(ob.provider==="eposta"){const k=$("#epIn");k.oninput=()=>{ob.kod=kodAl(k.value);k.value=ob.kod;const n=$("#obN");if(!n.dataset.gid)n.disabled=ob.kod.length!==6;if(ob.kod.length===6)n.click()};
       $("#kodYeni").onclick=()=>kodIste(true);$("#kodDegis").onclick=()=>{ob.kodRef=null;ob.kod="";clearInterval(kodSaat);drawOnb()};
       $("#chg").onclick=()=>{ob.provider=null;ob.kodRef=null;ob.kod="";clearInterval(kodSaat);drawOnb()};kodSaatKur();setTimeout(()=>k.focus(),120)}
-    else if(ob.provider==="kod"){const k=$("#gkIn");k.oninput=()=>{ob.kod=k.value.replace(/\D/g,"").slice(0,6);k.value=ob.kod;$("#obN").disabled=ob.kod.length!==6;if(ob.kod.length===6)$("#obN").click()};$("#chg").onclick=()=>{ob.provider=null;ob.kod="";drawOnb()};setTimeout(()=>k.focus(),120)}
+    else if(ob.provider==="kod"){const k=$("#gkIn");k.oninput=()=>{ob.kod=kodAl(k.value);k.value=ob.kod;$("#obN").disabled=ob.kod.length!==6;if(ob.kod.length===6)$("#obN").click()};$("#gkMail").onclick=()=>{const b=kodBekleyen();ob.kod="";ob.kimMod="eposta";ob.kodRef=null;ob.provider="eposta";if(b)Object.assign(ob,b);drawOnb()};$("#chg").onclick=()=>{ob.provider=null;ob.kod="";drawOnb()};setTimeout(()=>k.focus(),120)}
     else     if(ob.provider==="girisMail"){const e=$("#email");e.oninput=()=>{ob.email=e.value;$("#obN").disabled=!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(ob.email.trim())};
       e.onkeydown=x=>{if(x.key==="Enter"&&!$("#obN").disabled)$("#obN").click()};$("#chg").onclick=()=>{ob.provider=null;drawOnb()};setTimeout(()=>e.focus(),120)}
     else if(ob.provider){const upd=()=>{const emOk=/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(ob.email.trim()),nameOk=adSoyadOk();$("#obN").disabled=!(nameOk&&emOk&&(ob.provider!=="email"||!ob.codeSent||/^\d{6}$/.test(ob.kod)))};
@@ -242,8 +263,9 @@ function obNext(){
   if(ob.step===STEPS-1&&!ob.editing&&!ob.confirmed){confirmIdentity();return}
   if(REMOTE&&ob.step===0&&ob.provider==="eposta"){if(ob.kodRef)kodIleGir();else kodIste(false);return}
   if(REMOTE&&ob.step===0&&ob.provider==="kod"){const b=$("#obN");if(b.disabled&&b.dataset.gk)return;b.disabled=true;b.dataset.gk=1;
-    KDB.girisKoduIleGir(ob.kod).then(u=>{ob.kod="";$("#onb").hidden=true;const g=$("#msfGeri");g&&g.remove();remoteAfterAuth(u,"google")})
-    .catch(e=>{b.disabled=false;delete b.dataset.gk;const c=String(e&&(e.code||e.message)||"");toast(/not-found|gecersiz/.test(c)?"Kod yanlış ya da süresi dolmuş. Diğer cihazdan yeni kod al.":/resource-exhausted|cok/.test(c)?"Çok fazla deneme oldu, biraz sonra tekrar dene.":/ban/.test(c)?"Bu hesap kapatılmış.":"Giriş olmadı: "+c.slice(0,80))});return}
+    girisKoduDene(ob.kod).then(u=>{ob.kod="";$("#onb").hidden=true;const g=$("#msfGeri");g&&g.remove();remoteAfterAuth(u,"google")})
+    .catch(e=>{b.disabled=false;delete b.dataset.gk;const c=String(e&&(e.code||"")+" "+(e.message||"")||""),i=$("#gkIn");ob.kod="";b.disabled=true;if(i){i.value="";i.focus()}
+      toast(/not-found|gecersiz/.test(c)?"Kod yanlış ya da süresi dolmuş. Diğer cihazdan yeni kod al.":/resource-exhausted|cok/.test(c)?"Çok fazla deneme oldu, biraz sonra tekrar dene.":/ban/.test(c)?"Bu hesap kapatılmış.":"Giriş olmadı. İnternetini kontrol edip tekrar dene.")});return}
   if(REMOTE&&ob.step===0&&(ob.provider==="email"||ob.provider==="girisMail")&&!(window.KDB&&KDB.uid)){const em=ob.email.trim(),giris=ob.provider==="girisMail";$("#obN").disabled=true;
     KDB.sendLink(em).then(()=>{if(!giris)LSset("kulis_ob",{ad:ob.ad,soyad:ob.soyad,email:em});mailBakEkrani(em,giris)})
     .catch(e=>{$("#obN").disabled=false;toast(e&&e.code==="auth/invalid-email"?"Bu e-posta adresi geçersiz görünüyor, kontrol et.":e&&e.code==="auth/quota-exceeded"?"Şu an çok fazla giriş isteği var, birkaç dakika sonra tekrar dene.":"Bağlantı gönderilemedi: "+(e.code||e.message))});return}

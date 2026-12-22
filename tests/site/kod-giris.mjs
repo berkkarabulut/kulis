@@ -203,7 +203,8 @@ try {
     await ikinci.page.click('#onb [data-prov="kod"]');
     kaydet("Giriş kodum var ekranında Profilim → Ayarlar bilgisi var", await ikinci.page.evaluate(() => /Profilim → Ayarlar → Başka cihazda giriş kodu/.test($("#onb").innerText) && /1 dakika/.test($("#onb").innerText)));
     await ikinci.page.screenshot({ path: `${EKRAN}/7-giris-kodum-var.png`, fullPage: true });
-    await ikinci.page.type("#gkIn", cihazKod, { delay: 30 });
+    // ekranda "123 456" diye duran kod kopyalanıp yapıştırılırsa son rakam düşmemeli (22 Aralık 2026)
+    await ikinci.page.evaluate(k => { const i = $("#gkIn"); i.focus(); document.execCommand("insertText", false, k.slice(0, 3) + " " + k.slice(3)) }, cihazKod);
     kaydet("İkinci cihaz giriş koduyla aynı hesaba girdi", await icerde(ikinci.page) && await ikinci.page.evaluate(u => KDB.uid === u, GUID));
     await ikinci.ctx.close();
     // süresi dolan cihaz kodu
@@ -219,7 +220,30 @@ try {
     await ucuncu.page.type("#gkIn", eskiKod, { delay: 30 });
     await ucuncu.page.waitForTimeout(3000);
     kaydet("Süresi dolan giriş koduyla girilemiyor", await ucuncu.page.evaluate(() => !KDB.uid && /süresi dolmuş/.test(document.querySelector("#toast").textContent)), await toast(ucuncu.page));
+    kaydet("Yanlış koddan sonra kutu boşalıyor, kişi yeniden yazabiliyor", await ucuncu.page.evaluate(() => $("#gkIn").value === "" && $("#obN").disabled));
     await ucuncu.ctx.close();
+    await ctx.close();
+  }
+
+  // 5b) Maile gelen kodu "Giriş kodum var" kutusuna yazan da içeri girer (22 Aralık 2026: uygulamada sık yapılan yanlış)
+  {
+    const { ctx, page } = await sayfa(devices["Pixel 5"]);
+    await girisAc(page); await kodSil();
+    await page.click('#onb [data-prov="eposta"]');
+    await page.fill("#kim", "karistiran@test.con");
+    await page.fill("#kim", "karistiran@gmial.com");
+    kaydet("Yazım hatasında doğru adres öneriliyor", await page.evaluate(() => !$("#kimUyari").hidden && /karistiran@gmail\.com/.test($("#kimUyari").textContent) && !$("#obN").disabled));
+    await page.screenshot({ path: `${EKRAN}/7b-adres-onerisi.png`, fullPage: true });
+    await page.click("#kimOneri");
+    kaydet("Öneriye dokununca adres düzeliyor, uyarı gidiyor", await page.evaluate(() => $("#kim").value === "karistiran@gmail.com" && $("#kimUyari").hidden && !$("#obN").disabled));
+    await page.click("#obN"); await page.waitForSelector("#epIn", { timeout: 15000 });
+    const k = await sonKod();
+    kaydet("Kod düzeltilen adrese gitti", k && k.email === "karistiran@gmail.com", JSON.stringify(k));
+    await page.click("#chg"); await page.click('#onb [data-prov="kod"]');
+    await page.type("#gkIn", k.kod === "111111" ? "222222" : "111111", { delay: 20 }); await page.waitForTimeout(3500);
+    kaydet("Yanlış kod yazınca girmiyor", await page.evaluate(() => !KDB.uid && !!$("#gkIn")), await toast(page));
+    await page.type("#gkIn", k.kod, { delay: 20 });
+    kaydet("Mail kodunu 'Giriş kodum var' kutusuna yazan kayda geçiyor", await page.waitForFunction(() => KDB.uid && $("#soyad"), null, { timeout: 15000 }).then(() => true).catch(() => false), await toast(page));
     await ctx.close();
   }
 
