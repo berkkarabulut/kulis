@@ -12,3 +12,9 @@ try{if(typeof IS_CAP!=="undefined"&&IS_CAP){
   if(!isaret){try{localStorage.setItem("kulis_uyg_kurulum",String(Date.now()))}catch(e){}if(KULIS_ILK_ACILIS)uygSay("uygKurulum")}
   uygSay("uygActi");
 }}catch(e){}
+
+// Üye nereden giriyor: yönetim panelindeki üye kartında yazar (functions: erisimKaydi). Uygulama ile tarayıcıyı sadece site ayırt edebilir.
+function cihazAnahtar(){
+  try{if(IOS_UYG)return "ios_uyg";if(ANDROID_UYG())return "android_uyg";
+    const t=/Android/i.test(navigator.userAgent)?"android":/iPhone|iPad|iPod/i.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1)?"ios":"";
+    if(!t)return "bilgisayar";if(isStandalone())return t+"_ana";if(IN_WEBVIEW)return t+"_sosyal";return t}catch(e){return null}}

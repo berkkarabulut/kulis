@@ -293,3 +293,7 @@ button.ym-sat:active{opacity:.7}
 [data-theme="light"] #adm .ek-box{background:var(--yuzey)}[data-theme="light"] #adm .ek-m:not(.ek-ekip) .ek-b{background:var(--yuzey2)}
 /* telefonda soru açıkken astrolog masasının kendi "‹ Liste" satırı var, ikinci başlık yer yemesin */
 #adm.ym-gom.as-odak .ym-gomb{display:none}#adm.ym-gom.as-odak .adm-in{padding-top:calc(12px + env(safe-area-inset-top))}
+/* sitede gezerken üyenin yönetim kartı (22 Aralık 2026) */
+.yk{margin:0 0 14px}.yk>div{display:flex;justify-content:space-between;gap:16px;padding:10px 0;border-bottom:1px solid var(--cizgi);font-size:14.5px}.yk dt{color:var(--soluk);flex:none}.yk dd{margin:0;text-align:right;font-weight:600;overflow-wrap:anywhere}
+.yk-is{display:grid;grid-template-columns:1fr 1fr;gap:8px}.yk-is .btn{min-height:46px}.yk-ban{color:#E5484D!important;border-color:rgba(229,72,77,.55)!important}
+.yk-ac{margin:14px 0 2px}

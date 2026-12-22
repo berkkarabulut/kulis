@@ -1057,6 +1057,16 @@ exports.aramaBildirimi = onDocumentCreated("calls/{id}", async (event) => {
 // Giriş ve paylaşımlarda IP adresi + zaman sunucuda tutulur; kimse okuyamaz (kurallar kapalı), 2 yıl sonra silinir.
 const KAYIT_GUN = 730;
 const ACTS = ["giris", "itiraf", "yorum", "mesaj", "arama"];
+// Üye Kulis'e nereden giriyor (22 Aralık 2026): uygulama mı, tarayıcı mı, hangi cihaz. Site kendi bildirir, bildirmezse tarayıcı bilgisinden bulunur.
+// users/{uid}/private/cihaz: { son, ts, l: { <anahtar>: son giriş zamanı } }. Sadece sunucu yazar; üyenin kendisi ve yönetim okur.
+const CIHAZ_AD = ["android_uyg", "ios_uyg", "android_ana", "ios_ana", "android_sosyal", "ios_sosyal", "android", "ios", "bilgisayar"];
+function cihazBul(ua, c) {
+  if (CIHAZ_AD.includes(c)) return c;
+  ua = String(ua || "");
+  const t = /Android/i.test(ua) ? "android" : /iPhone|iPad|iPod/i.test(ua) ? "ios" : "";
+  if (!t) return ua ? "bilgisayar" : null;
+  return /Instagram|FBAN|FBAV|FB_IAB|TikTok|musical_ly|BytedanceWebview|WhatsApp|Snapchat|Twitter/i.test(ua) ? t + "_sosyal" : t;
+}
 exports.erisimKaydi = onCallK("erisimKaydi", { enforceAppCheck: false }, async (req) => {
   const a = req.auth;
   if (!a) throw new HttpsError("unauthenticated", "giris");
@@ -1070,6 +1080,10 @@ exports.erisimKaydi = onCallK("erisimKaydi", { enforceAppCheck: false }, async (
     uid: a.uid, act, ip, port, ua: String(r.headers["user-agent"] || "").slice(0, 300),
     ts: FV.serverTimestamp(), del: admin.firestore.Timestamp.fromMillis(now + KAYIT_GUN * 864e5)
   });
+  if (act === "giris") {
+    const c = cihazBul(r.headers["user-agent"], req.data && req.data.cihaz);
+    if (c) await db.doc(`users/${a.uid}/private/cihaz`).set({ son: c, ts: now, l: { [c]: now } }, { merge: true }).catch(e => logger.warn("cihaz", String(e && e.message)));
+  }
   // süresi dolanları ara ara temizle (ayrı zamanlayıcıya gerek kalmasın)
   if (Math.random() < 0.02) {
     const old = await db.collection("accessLogs").where("del", "<", admin.firestore.Timestamp.now()).limit(300).get();
@@ -2170,7 +2184,7 @@ exports.hesapDosyaTemizle = onDocumentDeleted("users/{uid}", async (event) => {
     try { await bucket.deleteFiles({ prefix: `${dir}/${uid}/`, force: true }); } catch (e) { logger.warn("hesapDosyaTemizle", { uid, dir, err: String(e && e.message) }); }
   }
   // yasal metin onay kayıtları hesapla birlikte silinir (gizlilik metninde yazdığı gibi)
-  try { const ds = await db.collection(`users/${uid}/private`).listDocuments(); await Promise.all(ds.filter(d => d.id.startsWith("onay_")).map(d => d.delete())); } catch (e) { logger.warn("hesapDosyaTemizle-onay", { uid, err: String(e && e.message) }); }
+  try { const ds = await db.collection(`users/${uid}/private`).listDocuments(); await Promise.all(ds.filter(d => d.id.startsWith("onay_") || d.id === "cihaz").map(d => d.delete())); } catch (e) { logger.warn("hesapDosyaTemizle-onay", { uid, err: String(e && e.message) }); }
   // sohbet ayarları (sabitle/arşiv/sessiz) da hesapla birlikte gider
   try { const ds = await db.collection(`users/${uid}/sohbetAyar`).listDocuments(); await Promise.all(ds.map(d => d.delete())); } catch (e) { logger.warn("hesapDosyaTemizle-sohbetAyar", { uid, err: String(e && e.message) }); }
   logger.info("hesapDosyaTemizle", { uid });
@@ -2616,6 +2630,11 @@ exports.adminBildirimDurum = onCallK("adminBildirimDurum", { enforceAppCheck: fa
     const cihaz = [...new Set(p.docs.map(d => { const ua = String(d.data().ua || ""); return /Android/.test(ua) ? "Android" : /iPhone|iPad/.test(ua) ? "iPhone" : ua ? "Bilgisayar" : "?"; }))];
     durum[u.id] = { acik: !p.empty, cihaz };
   }));
+  // nereden giriyor: en son girilenden başlayarak [[anahtar, zaman], …]
+  for (let i = 0; i < us.docs.length; i += 300) {
+    const l = await db.getAll(...us.docs.slice(i, i + 300).map(u => db.doc(`users/${u.id}/private/cihaz`)));
+    l.forEach((d, j) => { if (d.exists) durum[us.docs[i + j].id].giris = Object.entries(d.data().l || {}).sort((x, y) => y[1] - x[1]).slice(0, 5); });
+  }
   return { durum };
 });
 

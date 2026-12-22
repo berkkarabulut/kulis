@@ -1123,7 +1123,7 @@ const KDB = {
   },
 
   // ---------- 5651 erişim kaydı (IP sunucuda tutulur) ----------
-  logAccess(act) { if (IS_TEST || !auth.currentUser) return Promise.resolve(); return callFn("erisimKaydi", { act }).catch(() => {}); },
+  logAccess(act, cihaz) { if (IS_TEST || !auth.currentUser) return Promise.resolve(); return callFn("erisimKaydi", cihaz ? { act, cihaz } : { act }).catch(() => {}); },
 
   adminBildirimAyar(d) { return callFn("adminBildirimAyar", d || {}).then(r => r.data); },
   adminAppCheck(zorla) { return callFn("adminAppCheck", typeof zorla === "boolean" ? { zorla } : {}).then(r => r.data); },

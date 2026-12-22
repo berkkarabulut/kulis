@@ -153,7 +153,7 @@ function remoteEnterApp(pub,priv){
   try{if(typeof hizliYaz==="function")hizliYaz(pub,priv)}catch(e){}
   $("#onb").hidden=true;$("#remLoad")&&$("#remLoad").remove();
   remoteStartListeners();render();askGender();yasalOnayKontrol();iosInstallNudge();loadTurn();loadMyReal();
-  if(KDB.logAccess)KDB.logAccess("giris");
+  if(KDB.logAccess)KDB.logAccess("giris",cihazAnahtar());
   try{const cq=new URLSearchParams(location.search).get("call");if(cq&&KDB.getCall){history.replaceState(null,"",location.pathname);KDB.getCall(cq).then(d=>{if(d&&d.status==="ring"&&d.to===R.uid)showIncoming(d)}).catch(()=>{})}}catch(e){}
   if(KDB.pushSupported)KDB.pushSupported().then(ok=>{R.pushOk=ok;if(ok&&LS("kulis_push_on",false))KDB.refreshPush();if(state.tab==="ben")render()});
   // uygulamaya geri dönünce de (en fazla 20 dakikada bir) bildirim kaydını tazele: telefon kaydı düşürdüyse yenisi alınır

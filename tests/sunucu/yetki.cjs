@@ -20,6 +20,12 @@ const P="kulis-1647d"; const sorun=[]; const k=(ad,ok,not="")=>{console.log((ok?
   r=await fn("adminAppCheck",YON,{zorla:true}); k("Yönetici bot korumasını değiştirebilir",!red(r),JSON.stringify(r));
   r=await fn("adminAppCheck",YON,{}); k("Yönetici bot koruması durumunu okuyabilir",!red(r),JSON.stringify(r));
   r=await fn("adminAppCheck",SAHIP,{zorla:false}); k("Sahip bot korumasını değiştirebilir",!red(r),JSON.stringify(r));
+  // üyenin nereden girdiği (22 Aralık 2026)
+  r=await fn("erisimKaydi",A,{act:"giris",cihaz:"ios_uyg"}); let ch=(await db.doc(`users/${A}/private/cihaz`).get()).data()||{}; k("Girişte cihaz yazılır",ch.son==="ios_uyg"&&ch.l&&ch.l.ios_uyg>0,JSON.stringify([r,ch]));
+  r=await fn("erisimKaydi",A,{act:"giris",cihaz:"uydurma<b>"}); ch=(await db.doc(`users/${A}/private/cihaz`).get()).data()||{}; k("Uydurma cihaz adı yazılmaz, tarayıcı bilgisinden bulunur",ch.son==="bilgisayar"&&Object.keys(ch.l).sort().join()==="bilgisayar,ios_uyg",JSON.stringify(ch));
+  r=await fn("erisimKaydi",MOD,{act:"mesaj",cihaz:"ios_uyg"}); k("Giriş dışındaki kayıtlarda cihaz yazılmaz",!(await db.doc(`users/${MOD}/private/cihaz`).get()).exists);
+  r=await fn("adminBildirimDurum",YON,{}); k("Yönetici üyenin cihazını en son girilenden başlayarak görür",r.result&&r.result.durum[A]&&JSON.stringify((r.result.durum[A].giris||[]).map(x=>x[0]))==='["bilgisayar","ios_uyg"]'&&!r.result.durum[YON].giris,JSON.stringify(r).slice(0,300));
+  r=await fn("adminBildirimDurum",MOD,{}); k("Moderatör cihaz listesini alamaz",red(r),JSON.stringify(r).slice(0,200));
   r=await fn("banla",MOD,{uid:A,reason:"Spam / reklam",sure:"1g"}); k("Açıklamasız ban reddedilir",!!r.error&&/aciklama/.test(r.error.message),JSON.stringify(r));
   r=await fn("banla",MOD,{uid:A,reason:"Spam / reklam",aciklama:"kısa",sure:"1g"}); k("10 karakterden kısa açıklama reddedilir",!!r.error,JSON.stringify(r));
   r=await fn("banla",MOD,{uid:A,reason:"Spam / reklam",aciklama:"Sürekli reklam linki atıyor"}); k("Süresiz (seçilmemiş) ban reddedilir",!!r.error&&/sure/.test(r.error.message),JSON.stringify(r));

@@ -89,6 +89,7 @@ await t("Bilinmeyen bildirim türü reddedilir", () => {
   return b.commit();
 }, false);
 await t("5651 erişim kayıtları okunamaz", () => getDoc(doc(A, "accessLogs/x")), false);
+await t("Üye kendi cihaz kaydını elle yazamaz", () => setDoc(doc(A, "users/ua/private/cihaz"), { son: "ios_uyg" }), false);
 await t("5651 erişim kaydı elle yazılamaz", () => setDoc(doc(A, "accessLogs/y"), { uid: "ua" }), false);
 await t("Premium kendine verilemez", () => setDoc(doc(A, "users/ua/private/premium"), { active: true, until: 9e15 }), false);
 await t("Öne çıkarma sıradan üyede reddedilir", async () => {

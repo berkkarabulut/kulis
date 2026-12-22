@@ -113,6 +113,7 @@ function openAdminRemote(){
           ${pv===undefined?`<div><dt>Gizli bilgiler</dt><dd class="muted">Yükleniyor…</dd></div>`:pv===null?`<div><dt>Gizli bilgiler</dt><dd class="muted">Görülemedi</dd></div>`:
           `<div><dt>Ad soyad</dt><dd>${esc((pv.ad||"")+" "+(pv.soyad||""))||"—"}</dd></div><div><dt>E-posta</dt><dd>${esc(pv.email||"—")}</dd></div><div><dt>Doğum tarihi</dt><dd>${pv.b?`${pv.b.d} ${AYLAR[pv.b.m-1]} ${pv.b.y}`:"—"}</dd></div><div><dt>Giriş</dt><dd>${{google:"Google",email:"E-posta bağlantısı",apple:"Apple"}[pv.provider]||esc(pv.provider||"—")}</dd></div>`}
           <div><dt>Telefon bildirimi</dt><dd>${!R.bdDurum?"Yükleniyor…":bd[u.uid]&&bd[u.uid].acik?"Açık ("+esc(bd[u.uid].cihaz.join(", "))+")":"Kapalı"}</dd></div>
+          <div><dt>Nereden giriyor</dt><dd>${esc(cihazYazi(u.uid))}</dd></div>
           <div><dt>Hakkındaki şikâyet</dt><dd>${(()=>{const l=(R.reports||[]).filter(r=>(r.target||"")===u.uid);const b=l.filter(r=>(r.status||"bekliyor")==="bekliyor").length;return l.length?`${l.length}${b?` (${b} bekliyor)`:""}`:"Yok"})()}</dd></div>
           <div><dt>Kullanıcı kimliği</dt><dd class="au-id">${u.uid}</dd></div></dl>
           ${u.me?"":`<p class="ym-kilit">${ADM.gzAc===u.uid?"🔓 Gizli bilgiler açık":"🔒 Gizli bilgiler bulanık"} · <button class="ym-lnk" data-ymgz="${u.uid}">${ADM.gzAc===u.uid?"Gizle":"Göster"}</button></p>`}
@@ -1180,7 +1181,7 @@ function dahaHTML(sahip){
 function admPencere(html){return new Promise(res=>{
   const o=document.createElement("div");o.className="ym-ort";o.innerHTML=`<div class="ym-pen" role="dialog" aria-modal="true">${html}</div>`;document.body.appendChild(o);
   const kapa=v=>{o.remove();document.removeEventListener("keydown",esc_);res(v)};const esc_=e=>{if(e.key==="Escape"){e.stopPropagation();kapa(null)}};document.addEventListener("keydown",esc_);
-  o.onclick=e=>{if(e.target===o)kapa(null)};o._kapa=kapa;setTimeout(()=>{const f=o.querySelector("input,button.ym-p-ana");f&&f.focus()},30);
+  o.onclick=e=>{if(e.target===o)kapa(null)};o._kapa=kapa;setTimeout(()=>{const f=o.querySelector("input,button.ym-p-ana");f&&f.focus({preventScroll:true})},30);
   o.querySelectorAll("[data-ympv]").forEach(b=>b.onclick=()=>kapa(null));o._res=kapa;o.dataset.acik=1;res.o=o;admPencere.son=o})}
 function admOnay(baslik,metin,onay,tehlike){const p=admPencere(`<h3>${esc(baslik)}</h3><p>${esc(metin)}</p><button class="btn wide ym-p-ana ${tehlike===false?"":"tehlike"}" data-ympok>${esc(onay)}</button><button class="ym-p-vaz" data-ympv>Vazgeç</button>`);
   const o=admPencere.son;o.querySelector("[data-ympok]").onclick=()=>o._kapa(true);return p.then(v=>v===true)}
@@ -1210,11 +1211,11 @@ async function admBanPencere(id,hazir){const u=(R.usersRaw||[]).find(x=>x.id===i
     ok.disabled=!sure||n<BAN_ACIKLAMA_MIN;ok.textContent=!sure?"Süre seç":n<BAN_ACIKLAMA_MIN?"Açıklama yaz":`${BAN_SURE.find(x=>x[0]===sure)[1]} banla`};
   o.querySelectorAll("[data-bsure]").forEach(b=>b.onclick=()=>{sure=b.dataset.bsure;o.querySelectorAll("[data-bsure]").forEach(x=>x.setAttribute("aria-checked",x===b));guncel()});
   o.querySelectorAll("[data-bseb]").forEach(b=>b.onclick=()=>{seb=seb===b.dataset.bseb?null:b.dataset.bseb;o.querySelectorAll("[data-bseb]").forEach(x=>x.setAttribute("aria-pressed",x.dataset.bseb===seb))});
-  t.oninput=guncel;setTimeout(()=>t.focus(),60);guncel();
+  t.oninput=guncel;/* telefonda klavye açılıp süre seçenekleri yukarı kaçmasın */if(matchMedia("(pointer:fine)").matches)setTimeout(()=>t.focus({preventScroll:true}),60);guncel();
   ok.onclick=async()=>{ok.disabled=true;ok.textContent="Banlanıyor…";
     try{await KDB.ban(id,seb||"Kural ihlali",t.value.replace(/\s+/g," ").trim(),sure);if(R.bans&&R.bans.add)R.bans.add(id);toast(`${ad} banlandı (${BAN_SURE.find(x=>x[0]===sure)[1]})`);o._kapa(true)}
     catch(e){toast("Olmadı: "+(e.message||e.code));guncel()}};
-  const v=await p;if(v===true)openAdminRemote();return v===true}
+  const v=await p;if(v===true&&($("#adm.open")||$("#admYeni")))openAdminRemote();return v===true}
 
 // ---- Kulis Astroloğu (13 Aralık 2026): soru kuyruğu, doğum haritası, yapay zekâya hazır metin, gönder ve sıradakine geç ----
 // Yüzlerce soru için: en uzun bekleyen önce, filtre ve arama, "şu an bakıyor" kilidi (10 dk), taslaklar bu cihazda saklanır.

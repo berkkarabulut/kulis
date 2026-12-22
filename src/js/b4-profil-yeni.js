@@ -108,6 +108,7 @@ showProfile=function(k){
     ${ilgi?`<div class="pf-ilgi">${ilgi}</div>`:""}
     <div class="eylem">${chatIdx>=0?`<button class="btn" data-chat="${chatIdx}">${PK_MSJ}Sohbete git</button>`:`<button class="btn" data-dm="${k}" data-from="">${PK_MSJ}Özelden yaz</button>`}${REMOTE?`<button type="button" class="kpr-ikon ${ps==="acik"?"acik":"nar"}" id="pkPerde" aria-label="${perdeAd}" title="${perdeAd}">${PK_PERDE_IC}</button>`:""}<button type="button" class="kpr-ikon" data-block="${k}" aria-label="Engelle ya da şikâyet et">${PK_DAHA}</button></div>
     ${p!=null?`<div class="uyum2"><div class="cift"><div class="burc"><span class="g">${zB.g}</span><span><small>Sen</small><b>${zB.n}</b></span></div><div class="hat"><em>%${p}</em></div><div class="burc sag"><span class="g">${zU.g}</span><span><small>${esc(u.n)}</small><b>${zU.n}</b></span></div></div><div class="bar"><i style="width:${p}%"></i></div><p><b>Burç uyumunuz.</b> ${uyumText(me.s,u.s,p)}</p></div>`:""}
+    ${REMOTE&&(R.admin||R.isMod)?`<button type="button" class="btn line wide yk-ac" id="ykAc">Yönetim: üyelik bilgisi ve ban</button>`:""}
     <div id="pkListe">${pkItirafBolum(k,yukleniyor)}</div>
     <div class="son">${REMOTE&&(u.realAv||u.realBn)?`<button class="dice" id="rpPhoto" type="button">Fotoğrafı şikâyet et</button>`:""}<button class="dice" data-block="${k}" type="button">Engelle ya da şikâyet et</button></div>
   </div>`);
@@ -119,6 +120,7 @@ showProfile=function(k){
     sh.querySelectorAll('[data-pks="sira"]').forEach(b=>b.onclick=()=>alkisSiralama(()=>showProfile(k)));
   };
   bagla();
+  const yk=$("#ykAc");if(yk)yk.onclick=()=>{yk.disabled=true;yonetimKart(k)};
   const pb2=$("#pkPerde");if(pb2)pb2.onclick=()=>{const i=state.chats.findIndex(c=>c.u===k);
     if(ps==="acik"){PK.sekme="perde";const L=$("#pkListe");if(L){L.innerHTML=pkItirafBolum(k,false);bagla();L.scrollIntoView({block:"start",behavior:"smooth"})}return}
     if(ps==="bende"){toast("Perde isteğin gitti, cevabını bekliyoruz");return}

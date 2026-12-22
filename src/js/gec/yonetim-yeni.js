@@ -45,7 +45,7 @@ function ypGomKapat(){const el=$("#adm");
   ypHaber()}
 function ypKopru(){if(window.YP_KOPRU)return;window.YP_KOPRU={
   get R(){return R},get ADM(){return ADM},get Z(){return Z},get KAYNAK_AD(){return KAYNAK_AD},
-  admBekleyenler:(r)=>admBekleyenler(r),admName:(id)=>admName(id),banKalan:(id)=>banKalan(id),
+  cihazYazi:(id)=>cihazYazi(id),admBekleyenler:(r)=>admBekleyenler(r),admName:(id)=>admName(id),banKalan:(id)=>banKalan(id),
   astroBekleyen:()=>astroBekleyen(),asBekleme:(x)=>asBekleme(x),asErken:(x)=>asErken(x),asKalanYaz:(x)=>asKalanYaz(x),asKilitli:(x)=>!!asKilitli(x),
   uyeVer:(l)=>{R.tumUyeIstendi=1;R.usersEk=l;R.usersRaw=uyeBirlestir(R.usersRaw||[]);l.forEach(u=>{if(!U[u.id])putUser(u.id,u)})},
   gomAc:(t,o)=>ypGomAc(t,o),eskiGorunum:()=>yeniPanelKapat(),kapat:()=>ypTamKapat(),
@@ -79,3 +79,38 @@ function yeniPanelKapat(){
 function ypTamKapat(){if(ADM.gom)ypGomKapat();const f=$("#admYeni");if(f)f.remove();document.body.classList.remove("yp-acik");closeAdmin()}
 // Geri tuşu: açık kart → bölümden özete → panelden çıkış
 function ypGeriTusu(){try{const w=ypPencere();if(w&&w.geriTusu&&w.geriTusu())return}catch(e){}ypTamKapat()}
+
+/* ---------- Üyenin nereden girdiği ---------- */
+const CIHAZ_YAZI={android_uyg:"Android uygulaması",ios_uyg:"iPhone uygulaması",android_ana:"Android, ana ekrana eklenmiş",ios_ana:"iPhone, ana ekrana eklenmiş",android_sosyal:"Android, Instagram gibi bir uygulamanın içi",ios_sosyal:"iPhone, Instagram gibi bir uygulamanın içi",android:"Android tarayıcı",ios:"iPhone tarayıcı",bilgisayar:"Bilgisayar"};
+function cihazYazi(id){const d=(R.bdDurum||{})[id];if(!R.bdDurum)return "Yükleniyor…";const g=d&&d.giris;
+  return g&&g.length?g.map(([k])=>CIHAZ_YAZI[k]||k).join(" · "):"Henüz bilinmiyor, bir sonraki girişinde yazılacak"}
+/* ---------- Sitede gezerken üyenin yönetim kartı (22 Aralık 2026) ----------
+   Yönetici ya da moderatör Akış'ta, yorumda, sohbette birinin profilini açınca altta "Yönetim" butonu görür. Kart sitenin içinde açılır,
+   banladıktan sonra kaldığı yerde kalır. Ad, e-posta ve cihaz sadece yöneticiye görünür. */
+function yonetimKart(id){
+  if(!(R.admin||R.isMod)||!id)return;
+  const u0=()=>(R.usersRaw||[]).find(x=>x.id===id)||{},ekip=()=>(R.owners||[]).includes(id)||(R.mods||[]).includes(id)||(R.moderators||[]).includes(id);
+  let pv;const ac=()=>$("#yonKart")&&$("#scrim").classList.contains("open");
+  const ciz=ilk=>{if(!ilk&&!ac())return;const u=u0(),ban=R.bans&&R.bans.has(id),ms=v=>v&&v.toMillis?v.toMillis():+v||0,son=ms(u.lastSeen),
+    sk=(R.reports||[]).filter(r=>r.target===id),bk=sk.filter(r=>(r.status||"bekliyor")==="bekliyor").length,
+    gz=f=>pv===undefined?"Yükleniyor…":pv?f(pv)||"—":"Okunamadı";
+    const sat=[["Üye olduğu tarih",ms(u.createdAt)?fmtDate(ms(u.createdAt)):"—"],["Siteye son girişi",son?(Date.now()-son<3e5?"Şu an sitede":fmtDate(son)):"—"],
+      ...(R.admin?[["Nereden giriyor",cihazYazi(id)],["Ad soyad",gz(p=>`${p.ad||""} ${p.soyad||""}`.trim())],["E-posta",gz(p=>p.email)]]:[]),
+      ["Hakkındaki şikâyet",sk.length?`${sk.length}${bk?` (${bk} bekliyor)`:""}`:"Yok"],["Hesap durumu",ban?`Banlı${banKalan(id)?` (${banKalan(id)} kaldı)`:""}`:ekip()?"Ekip üyesi":"Normal, banlı değil"]];
+    const h=`<div class="sheet-head"><h2>${esc(u.n||admName(id))}</h2></div><p class="muted" style="font-size:13px;margin:-6px 0 10px">Yönetim kartı. Üyeler bunu görmez.</p>
+      <dl class="yk" id="yonKart">${sat.map(([a,b])=>`<div><dt>${a}</dt><dd>${esc(b)}</dd></div>`).join("")}</dl>
+      <div class="yk-is">${ekip()?`<button class="btn line" type="button" disabled>Ekip banlanamaz</button>`:ban?`<button class="btn line" type="button" data-yk="unban">Banı kaldır</button>`:`<button class="btn line yk-ban" type="button" data-yk="ban">Banla</button>`}
+      <button class="btn line" type="button" data-yk="mesaj">Mesaj yaz</button><button class="btn line" type="button" data-yk="panel">Panelde aç</button><button class="btn line" type="button" data-yk="profil">Profile dön</button></div>`;
+    if(ilk)openSheet(h);else{const s=$("#sheet"),y=s.scrollTop,k=s.querySelector(".sh-kb")||s.querySelector(".sh-kapat");$("#yonKart").outerHTML=h.slice(h.indexOf('<dl class="yk"'),h.indexOf("</dl>")+5);s.querySelector(".yk-is").outerHTML=h.slice(h.indexOf('<div class="yk-is">'));s.scrollTop=y}
+    $("#sheet").querySelectorAll("[data-yk]").forEach(b=>b.onclick=()=>IS[b.dataset.yk]())};
+  const panel=f=>{closeSheet();const eski=ADM.tab;ADM.tab="uye";
+    if(R.admin&&ypTercih()){yeniPanelAc();f(true)}else{ADM.gom=null;f(false)}};
+  const IS={ban:async()=>{await admBanPencere(id);ciz()},
+    unban:async()=>{if(!(await admOnay(`${admName(id)} üyesinin banı kaldırılsın mı?`,"Hesabı yeniden açılır, giriş yapabilir.","Banı kaldır",false)))return;try{await KDB.unban(id);if(R.bans)R.bans.delete(id);toast("Ban kaldırıldı")}catch(e){toast("Olmadı. "+hataNeden(e))}ciz()},
+    mesaj:()=>panel(y=>{if(y)ypGomAc("destek",{dm:id});else{ADM.tab="destek";openAdminRemote();if(ADM.dmAc)ADM.dmAc(id)}}),
+    panel:()=>panel(y=>{if(y)ypGomAc("uye",{uye:id});else{ADM.f="hepsi";ADM.q=u0().n||"";ADM.open=id;openAdminRemote()}}),
+    profil:()=>showProfile(id)};
+  ciz(true);track("yonetim_kart");
+  if(R.admin){KDB.adminPrivate(id).then(p=>{pv=p||null}).catch(()=>{pv=null}).then(()=>ciz());
+    if(!R.bdDurum&&!R.bdYuk){R.bdYuk=true;KDB.adminBildirimDurum().then(d=>{R.bdDurum=d||{}}).catch(()=>{R.bdDurum={}}).then(()=>{R.bdYuk=false;ciz()})}}
+}
