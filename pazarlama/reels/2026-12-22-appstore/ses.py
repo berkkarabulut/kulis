@@ -7,7 +7,7 @@ def add(x,t,g=1.):
   if i<N:mix[i:j]+=x[:j-i]*g
 rms=lambda x:float(np.sqrt((x**2).mean()))
 jt=J["jingle"];M=J["muzik"];m=load(f"/tmp/b3/{M['f']}",M["off"]);m*=.16/rms(m[:int(SR*40)]);t=np.arange(len(m))/SR
-son=np.interp(t,[jt-1.4,jt+.5],[1,0])*np.clip(t/.35 if M["off"] else t/.05,0,1);add(m*son[:,None],0,{"v1":.95,"v2":1.05,"v3":.9}[V])
+son=np.interp(t,[jt-1.4,jt+.5],[1,0])*np.clip(t/.35 if M["off"] else t/.05,0,1);add(m*son[:,None],0,{"v1":.95,"v2":1.05,"v3":.9}[V[:2]])
 S={"mesaj":("/home/claude/kulis/src/ses/mesaj.mp3",.56),"perde":("/tmp/b3/perde.wav",.8),"isilti":("/tmp/b3/isilti.wav",.6),"parilti":("/tmp/b3/parilti.mp3",.9)}
 for k,tt,g in J["sfx"]:
   if k not in S:continue
