@@ -13,7 +13,7 @@ const admin = require("firebase-admin");
 
 admin.initializeApp();
 const db = admin.firestore();
-const { Timestamp: FTS, FieldPath: FFP } = require("firebase-admin/firestore"); // emülatörde admin.firestore.Timestamp/FieldPath olmayabiliyor
+const { Timestamp: FTS, FieldPath: FFP } = require("firebase-admin/firestore"); // emülatörde FTS/FieldPath olmayabiliyor
 const FV = require("firebase-admin/firestore").FieldValue; // yeni firebase-admin sürümlerinde admin.firestore.FieldValue olmayabiliyor
 setGlobalOptions({ region: "europe-west1", maxInstances: 10 });
 
@@ -861,8 +861,8 @@ async function otoCalistir(tur, m) {
   const simdi = Date.now(), G = 864e5, gun = Math.floor(simdi / G), o = OTO[tur];
   const bugunBas = new Date(mailGun() + "T00:00:00+03:00").getTime();
   let aday = 0, gitti = 0, son = null;
-  const us = await db.collection("users").where("lastSeen", "<=", admin.firestore.Timestamp.fromMillis(bugunBas))
-    .where("lastSeen", ">=", admin.firestore.Timestamp.fromMillis(simdi - 90 * G)).limit(1000).get();
+  const us = await db.collection("users").where("lastSeen", "<=", FTS.fromMillis(bugunBas))
+    .where("lastSeen", ">=", FTS.fromMillis(simdi - 90 * G)).limit(1000).get();
   for (const u of us.docs) {
     if (gitti >= o.tavan) { son = "tavan"; break; }
     const uid = u.id;
@@ -1078,7 +1078,7 @@ exports.erisimKaydi = onCallK("erisimKaydi", { enforceAppCheck: false }, async (
   const now = Date.now();
   await db.collection("accessLogs").add({
     uid: a.uid, act, ip, port, ua: String(r.headers["user-agent"] || "").slice(0, 300),
-    ts: FV.serverTimestamp(), del: admin.firestore.Timestamp.fromMillis(now + KAYIT_GUN * 864e5)
+    ts: FV.serverTimestamp(), del: FTS.fromMillis(now + KAYIT_GUN * 864e5)
   });
   if (act === "giris") {
     const c = cihazBul(r.headers["user-agent"], req.data && req.data.cihaz);
@@ -1086,7 +1086,7 @@ exports.erisimKaydi = onCallK("erisimKaydi", { enforceAppCheck: false }, async (
   }
   // süresi dolanları ara ara temizle (ayrı zamanlayıcıya gerek kalmasın)
   if (Math.random() < 0.02) {
-    const old = await db.collection("accessLogs").where("del", "<", admin.firestore.Timestamp.now()).limit(300).get();
+    const old = await db.collection("accessLogs").where("del", "<", FTS.now()).limit(300).get();
     if (!old.empty) { const b = db.batch(); old.docs.forEach(d => b.delete(d.ref)); await b.commit(); }
   }
   return { ok: true };
@@ -1299,9 +1299,9 @@ exports.anonimYorumBildirimi = onDocumentCreated("posts/{pid}/comments/{cid}", a
 exports.senYokken = onSchedule({ schedule: "40 19 * * *", timeZone: "Europe/Istanbul", region: "europe-west1", timeoutSeconds: 300 }, async () => {
   const simdi = Date.now(), G = 864e5;
   const us = await db.collection("users")
-    .where("lastSeen", "<=", admin.firestore.Timestamp.fromMillis(simdi - 2 * G))
-    .where("lastSeen", ">=", admin.firestore.Timestamp.fromMillis(simdi - 6 * G)).limit(500).get();
-  const yeniItiraf = (await db.collection("posts").where("ts", ">=", admin.firestore.Timestamp.fromMillis(simdi - 2 * G)).count().get()).data().count;
+    .where("lastSeen", "<=", FTS.fromMillis(simdi - 2 * G))
+    .where("lastSeen", ">=", FTS.fromMillis(simdi - 6 * G)).limit(500).get();
+  const yeniItiraf = (await db.collection("posts").where("ts", ">=", FTS.fromMillis(simdi - 2 * G)).count().get()).data().count;
   let gitti = 0;
   for (const u of us.docs) {
     const uid = u.id;
@@ -1344,7 +1344,7 @@ exports.senYokken = onSchedule({ schedule: "40 19 * * *", timeZone: "Europe/Ista
   try {
     if (await acilisAcik()) {
       const bugun = trGun(simdi), dun = trGun(simdi - G), evvel = trGun(simdi - 2 * G);
-      const ps = await db.collection("posts").where("ts", ">=", admin.firestore.Timestamp.fromMillis(simdi - 3 * G)).limit(1000).get();
+      const ps = await db.collection("posts").where("ts", ">=", FTS.fromMillis(simdi - 3 * G)).limit(1000).get();
       const gunler = {};
       for (const p of ps.docs) {
         const v = p.data(); if (!v.ts || String(v.t || "").trim().length < GOREV_ITIRAF_MIN) continue;
@@ -2032,7 +2032,7 @@ exports.alkisSirasi = onCallK("alkisSirasi", { enforceAppCheck: false, maxInstan
 // mektupSaati/{uid_mid}: açılış zamanı gelen mektuplar için sahibine bildirim gider, takvim kaydı silinir.
 exports.mektupAc = onSchedule({ schedule: "every 30 minutes", timeZone: "Europe/Istanbul", region: "europe-west1", timeoutSeconds: 120 }, async () => {
   await banSuresiBitenler(); // süreli banların süresi dolanlar (ayrı zamanlayıcı açmamak için burada)
-  const s = await db.collection("mektupSaati").where("ac", "<=", admin.firestore.Timestamp.now()).limit(300).get();
+  const s = await db.collection("mektupSaati").where("ac", "<=", FTS.now()).limit(300).get();
   for (const d of s.docs) {
     const { uid } = d.data() || {};
     try {
@@ -2349,8 +2349,8 @@ exports.anonimSoru = onCallK("anonimSoru", { enforceAppCheck: false, maxInstance
     const [a, b] = await Promise.all([tx.get(rl), tx.get(hedef)]);
     if ((a.exists ? a.data().n : 0) >= 8) throw new HttpsError("resource-exhausted", "hiz");
     if ((b.exists ? b.data().n : 0) >= 200) throw new HttpsError("resource-exhausted", "hedef");
-    tx.set(rl, { n: FV.increment(1), sil: admin.firestore.Timestamp.fromMillis(Date.now() + 2 * 864e5) }, { merge: true });
-    tx.set(hedef, { n: FV.increment(1), sil: admin.firestore.Timestamp.fromMillis(Date.now() + 2 * 864e5) }, { merge: true });
+    tx.set(rl, { n: FV.increment(1), sil: FTS.fromMillis(Date.now() + 2 * 864e5) }, { merge: true });
+    tx.set(hedef, { n: FV.increment(1), sil: FTS.fromMillis(Date.now() + 2 * 864e5) }, { merge: true });
     tx.set(db.collection(`users/${uid}/sorular`).doc(), { t: (onEk + t).slice(0, 380), ts: FV.serverTimestamp() });
     tx.set(db.collection(`users/${uid}/notifs`).doc(), { type: "soru", text: "Biri sana anonim bir soru sordu. Cevapla, istersen hikâyende paylaş.", go: { tab: "ben", soru: 1 }, ts: FV.serverTimestamp(), read: false });
   });
@@ -2494,7 +2494,7 @@ exports.gifAra = onCallK("gifAra", { enforceAppCheck: false, maxInstances: 5 }, 
   await db.runTransaction(async tx => {
     const s = await tx.get(rl), v = s.exists ? s.data().n : 0;
     if (v >= 60) throw new HttpsError("resource-exhausted", "hiz");
-    tx.set(rl, { n: FV.increment(1), sil: admin.firestore.Timestamp.fromMillis(Date.now() + 864e5) }, { merge: true });
+    tx.set(rl, { n: FV.increment(1), sil: FTS.fromMillis(Date.now() + 864e5) }, { merge: true });
   });
   const anahtar = q ? "q_" + require("crypto").createHash("sha1").update(q).digest("hex").slice(0, 24) : "populer";
   const ref = db.doc(`gifOnbellek/${anahtar}`), omur = q ? 6 * 36e5 : 36e5;
@@ -2656,7 +2656,7 @@ exports.itirafOzet = onCallK("itirafOzet", { enforceAppCheck: false, maxInstance
 // Haftanın itirafı: her pazartesi 10:00'da son 7 günün en çok tepki alan itirafı seçilir.
 // Yazarı Kadın ise "İtiraf Kraliçesi", Erkek ise "İtiraf Kralı" unvanı alır; config/haftanin'e yazılır, yazara haber gider.
 exports.haftaninItirafi = onSchedule({ schedule: "0 10 * * 1", timeZone: "Europe/Istanbul", region: "europe-west1", timeoutSeconds: 120 }, async () => {
-  const bas = admin.firestore.Timestamp.fromMillis(Date.now() - 7 * 864e5);
+  const bas = FTS.fromMillis(Date.now() - 7 * 864e5);
   const s = await db.collection("posts").where("ts", ">=", bas).limit(1000).get();
   const top = r => Object.values(r || {}).reduce((x, y) => x + (+y || 0), 0);
   let en = null;
