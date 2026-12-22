@@ -8,9 +8,10 @@ import fs from "node:fs";
 const { chromium, devices } = pw;
 const SITE = process.env.SITE || "http://localhost:8765/";
 const kaynak = fs.readFileSync(process.env.KDB_KAYNAK || new URL("../../src/kulis-db.js", import.meta.url), "utf8");
+const pd = kaynak.indexOf("function pencereDusen("), yardimci = kaynak.slice(pd, kaynak.indexOf("\n}\n", pd) + 2);// listenMsgs'in kullandığı işlev
 const bas = kaynak.indexOf("  listenMsgs(cid, cb,"), sonIm = kaynak.indexOf("  // Uygulamaya geri dönüş (17 Aralık 2026)");
 if (bas < 0 || sonIm < bas) throw new Error("listenMsgs bölümü kulis-db.js'te bulunamadı");
-const PARCA = kaynak.slice(bas, sonIm);
+const PARCA = [yardimci, kaynak.slice(bas, sonIm)];
 const browser = await chromium.launch(process.env.CHROME ? { executablePath: process.env.CHROME } : {});
 const sonuc = [];
 const kaydet = (ad, ok, not = "") => { sonuc.push({ ad, ok }); console.log(`${ok ? "✅" : "❌"} ${ad}${not !== "" ? " — " + not : ""}`); };
@@ -31,7 +32,7 @@ async function ac(cihaz, tema) {
   await p.goto(SITE, { waitUntil: "load" });
   await p.waitForFunction(() => typeof drawChat === "function" && typeof REMOTE !== "undefined" && REMOTE, null, { timeout: 20000 });
   await p.waitForTimeout(500);
-  await p.evaluate(parca => {
+  await p.evaluate(([yardimci, parca]) => {
     // ---- sahte Firestore: tek sohbet, sıralı mesajlar ----
     const F = window.F = { sunucu: [], cihaz: null, gecikme: 60, kopuk: false, hataVer: 0, dinleyici: new Set(), istek: 0 };
     const belge = (x, bek) => ({ id: x.id, data: () => ({ uid: x.uid, t: x.t, ts: x.ts }), metadata: { hasPendingWrites: !!bek } });
@@ -49,7 +50,7 @@ async function ac(cihaz, tema) {
     const ms = v => v, collection = () => 0, orderBy = () => 0, limitToLast = n => n, query = (a, b, n) => ({ n }), db = 0, mkEkle = (cid, l) => l;
     const gercek = { uid: "u_ben", baglantiTazele() { F.tazele = (F.tazele || 0) + 1 } };
     const KDB = window.KDB = new Proxy(gercek, { get: (o, k) => k in o ? o[k] : typeof k === "string" && k !== "then" ? () => { const s = Promise.resolve(null), f = () => {}; f.then = s.then.bind(s); f.catch = s.catch.bind(s); f.finally = s.finally.bind(s); return f } : undefined });
-    Object.assign(gercek, eval("({" + parca + "})"));
+    Object.assign(gercek, eval(yardimci + "; ({" + parca + "})"));
     const ob = document.querySelector("#onb"); if (ob) ob.hidden = true;
     document.querySelectorAll("#ckb,.ply-bant,#dsKarsila").forEach(x => x.remove());
     state.me = { n: "ben", s: "koc", g: "Erkek", c: "#f80", b: { d: 1, m: 1, y: 1990 }, age: "25-34", bio: "" }; state.premium = true; R.uid = "u_ben";
