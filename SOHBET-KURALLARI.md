@@ -96,3 +96,10 @@ Yeni bir sohbet özelliği eklenince bu listeye testi de eklenir.
    isteği yutuluyordu, yüklenirken kaydıran kişi geri atılıyordu, son mesaj kendisininse (ya da karşı taraf mesajını görünce) en alta
    atılıyordu. `sohbet-eski.mjs` bu anları her seferinde aynen dener, sonda rastgele kullanım var. Ara sıra kırmızı yanan test
    "şansa" sayılmaz, sebebi bulunana kadar peşi bırakılmaz.
+15. **Konuşmada delik olmaz (22 Aralık 2026 dersi).** Sorgu son 50 mesajı tutar, yeni mesaj gelince en eskisi düşer. Düşenler ekranda
+   kalır ama sadece yeni listeyle ortak mesaj varsa (`pencereDusen`). Ortak mesaj yoksa eskiler bırakılır. İlk hâlinde bağlantı kopup
+   gelince ortadan bir mesaj eksik kalıyordu, dayanıklılık testi yakaladı. Testi: `mesaj-pencere.mjs`.
+16. **Telefon fotoğrafı ekrana asıl boyuyla konmaz.** Önizleme, balon ve yükleme `shrinkImg`'in küçük hâlini kullanır (`sohbet-medya.mjs`).
+17. **Yeni tam ekran pencere `g1-ust-pencere.js`'teki `UST_SEC` listesine yazılır.** Yoksa geri tuşu onu tanımaz, arkadaki sohbeti
+   kapatır ya da siteden çıkarır. Arama ekranı her pencerenin üstünde kalır. Mikrofon açan pencere kapanınca mikrofon da kapanır
+   (`sohbet-butonlar.mjs`).
