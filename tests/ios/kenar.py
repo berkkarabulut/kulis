@@ -62,7 +62,24 @@ bak("11-sohbet", {**UST, "geri kalan": (.055, 1)})
 js("document.querySelector('#dm2').focus()"); bak("12-sohbet-klavye", {**UST, "geri kalan": (.055, 1)}, sure=2.5)
 js("document.activeElement.blur();document.querySelector('#chat').classList.remove('open');document.documentElement.classList.remove('sohbet-acik','klavye-acik');document.querySelector('#chatIn').innerHTML=''"); time.sleep(1)
 js("document.documentElement.setAttribute('data-theme','light');window.scrollTo(0,900)"); bak("13-acik-tema", UST)
-js("document.querySelector('#isaret').remove();document.documentElement.removeAttribute('data-theme');window.scrollTo(0,350)"); time.sleep(1); cek("14-gercek-akis")
+js("document.querySelector('#isaret').remove()")
+# saat okunuyor mu: telefonun modu x Kulis teması x ekran (22 Aralık 2026, Berk sordu)
+def saat(ad):
+    global n; time.sleep(1.8); im = cek(ad); w, h = im.size; c = im.crop((int(w*.12), int(h*.024), int(w*.29), int(h*.052))); px = list(zip(*[iter(c.tobytes())]*3)); n += 1
+    par = lambda p: sum(k*((v/12.92) if v <= .03928 else ((v+.055)/1.055)**2.4) for k, v in zip((.2126, .7152, .0722), (x/255 for x in p)))
+    from collections import Counter
+    zemin = Counter(px).most_common(1)[0][0]; L = par(zemin); oran = max((max(L, par(p))+.05)/(min(L, par(p))+.05) for p in set(px))
+    ok = oran >= 4.5; print("✅" if ok else "❌", ad, "zemin", zemin, "karşıtlık %.1f" % oran, flush=True)
+    if not ok: kalan.append(ad)
+for tel in ("dark", "light"):
+    subprocess.run(["xcrun", "simctl", "ui", U, "appearance", tel], check=True); time.sleep(2)
+    for tema in ("acik", "koyu", "sistem"):
+        k = f"saat-telefon_{'koyu' if tel == 'dark' else 'acik'}-kulis_{tema}"
+        js(f"setTheme('{tema}');window.scrollTo(0,900)"); saat(k + "-akis")
+        js("openSheet('<h2>Deneme</h2><p>Pencere</p>')"); saat(k + "-pencere"); js("closeSheet()"); time.sleep(.6)
+        js("misafirKayit()"); saat(k + "-kayit"); js("document.activeElement&&document.activeElement.blur();const x=document.querySelector('#msfGeri');if(x)x.click()"); time.sleep(1.2)
+subprocess.run(["xcrun", "simctl", "ui", U, "appearance", "dark"], check=True); js("setTheme('sistem')"); time.sleep(2)
+js("document.documentElement.removeAttribute('data-theme');window.scrollTo(0,350)"); time.sleep(1); cek("14-gercek-akis")
 js("misafirKayit()"); time.sleep(2); cek("15-gercek-kayit"); js("const k=document.querySelector('#kim');k&&k.focus()"); time.sleep(2.5); cek("16-gercek-kayit-klavye")
 js("document.activeElement.blur()"); time.sleep(1)
 # kod yazma adımı

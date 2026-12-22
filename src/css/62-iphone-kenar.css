@@ -20,3 +20,6 @@ body:has(#oyEkran.acik) #altOrt{display:block;background:#120C35}
 body:has(.md-on) #ustOrt,body:has(.tek-v) #ustOrt,body:has(.hk-v) #ustOrt{background:#000}
 body:has(.md-on) #altOrt,body:has(.tek-v) #altOrt,body:has(.hk-v) #altOrt{display:block;background:#000}
 body:has(#perdeOv) #ustOrt{background:#2A1A10}
+/* iOS 16 ve öncesi: saatin rengi telefonun moduna göre, kapak da ona uyar ki saat hep okunsun */
+html.ios-eski #ustOrt{background:#0B1220!important}
+@media (prefers-color-scheme:light){html.ios-eski #ustOrt{background:#F1F7F5!important}}

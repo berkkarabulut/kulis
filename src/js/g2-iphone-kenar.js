@@ -5,6 +5,8 @@
    Test: gerçek iPhone simülatörü, .github/workflows/ios-kenar-test.yml */
 if(IOS_UYG){try{
   document.documentElement.classList.add("ios-uyg");
+  // iOS 17'den beri saat, arkasındaki renge göre siyah ya da beyaz yazılıyor. Daha eskisinde telefonun kendi moduna bakıyor: orada kapak da telefona uyar
+  if(/iPhone OS 1[0-6]_/.test(navigator.userAgent))document.documentElement.classList.add("ios-eski");
   const ustO=document.createElement("div"),altO=document.createElement("div");ustO.id="ustOrt";altO.id="altOrt";
   for(const o of [ustO,altO]){o.setAttribute("aria-hidden","true");document.body.appendChild(o)}
   // klavye açılınca iPhone görünen alanı aşağı kaydırıyor, sayfanın boyu ise aynı kalıyor: kapak onunla gitsin; kayıt ekranı da klavyenin
