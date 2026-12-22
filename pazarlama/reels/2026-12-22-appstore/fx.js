@@ -108,12 +108,12 @@ if(EX.metro)EX.metro.forEach(m=>FX.push((c,t)=>{if(t<m.a||t>m.b)return;
 /* ---------- HAVALANAN HARFLER ---------- */
 if(EX.harf){const h=EX.harf;let H=null;
  const kur=c=>{const src=[...h.kaynak.replace(/ /g,"")],F='italic 600 88px CT';c.font=F;const hed=[];h.hedef.forEach((s,r)=>{const w=c.measureText(s).width;let x=540-w/2;[...s].forEach((ch,i)=>{const q=c.measureText(s.slice(0,i)).width,cw=c.measureText(ch).width;if(ch!==" ")hed.push([ch,x+q+cw/2,860+r*116])})});
-   H=src.map((ch,i)=>{const j=i<hed.length?i:-1;return{ch,sx:210+(i*83)%660,sy:1240+rnd(i)*60,h:j>=0?hed[(i*7)%hed.length]:null,i}});const kul=new Set(H.filter(q=>q.h).map(q=>q.h));hed.filter(q=>!kul.has(q)).forEach((q,k)=>H.push({ch:h.kaynak.replace(/ /g,"")[k*3%src.length],sx:200+rnd(k+60)*680,sy:1260,h:q,i:90+k}))};
+   H=src.map((ch,i)=>{const j=i<hed.length?i:-1;return{ch,sx:h.kx?h.kx-170+(i*83)%340:210+(i*83)%660,sy:(h.ky||1240)+rnd(i)*60,h:j>=0?hed[(i*7)%hed.length]:null,i}});const kul=new Set(H.filter(q=>q.h).map(q=>q.h));hed.filter(q=>!kul.has(q)).forEach((q,k)=>H.push({ch:h.kaynak.replace(/ /g,"")[k*3%src.length],sx:h.kx?h.kx-170+rnd(k+60)*340:200+rnd(k+60)*680,sy:h.ky||1260,h:q,i:90+k}))};
  FX.push((c,t)=>{if(t<h.a-.2||t>h.b)return;if(!H)kur(c);const al=Math.min(eio(O(t,h.a-.2,h.a+.5)),1-eio(O(t,h.b-.7,h.b)));
   c.save();c.globalAlpha=al;let g=c.createRadialGradient(540,920,60,540,920,1100);g.addColorStop(0,"#1E1A34");g.addColorStop(1,"#070A14");c.fillStyle=g;if(!h.seffaf)c.fillRect(0,0,1080,1920);
   const M=eio(O(t,h.topla,h.topla+2.2));g=c.createRadialGradient(540,920,0,540,920,560);g.addColorStop(0,`rgba(255,138,101,${.22*M})`);g.addColorStop(1,"rgba(255,138,101,0)");c.fillStyle=g;c.fillRect(0,300,1080,1200);
   c.textAlign="center";c.textBaseline="alphabetic";
-  H.forEach(q=>{const d=rnd(q.i+.3)*.9,u=t-h.a-d;if(u<0)return;const up=eo(C(u/3.2)),fx=q.sx+Math.sin(u*1.1+q.i)*46+Math.sin(u*.5+q.i*2)*40,fy=q.sy-up*(230+rnd(q.i+.6)*520)-u*10,k=eio(O(t,h.topla+rnd(q.i+.8)*.7,h.topla+1.6+rnd(q.i+.8)*.7));
+  H.forEach(q=>{const d=rnd(q.i+.3)*.9,u=t-h.a-d;if(u<0)return;const up=eo(C(u/3.2)),fx=q.sx+Math.sin(u*1.1+q.i)*46+Math.sin(u*.5+q.i*2)*40,fy=q.sy-up*((h.ky?430:230)+rnd(q.i+.6)*520)-u*10,k=eio(O(t,h.topla+rnd(q.i+.8)*.7,h.topla+1.6+rnd(q.i+.8)*.7));
    const x=q.h?L(fx,q.h[1],k):fx,y=q.h?L(fy,q.h[2],k):fy-k*160,rot=Math.sin(u*.9+q.i*3)*.5*(1-k),sz=L(54,88,q.h?k:0),op=C(u/.5)*(q.h?1:1-k);
    c.save();c.translate(x,y);c.rotate(rot);c.shadowColor=`rgba(255,158,126,${.75})`;c.shadowBlur=L(18,26,k);
    if(k<1){c.globalAlpha=al*op*(1-k);c.font=`500 ${sz}px DS`;c.fillStyle="#C9D6F5";c.fillText(q.ch,0,0)}

@@ -39,7 +39,7 @@ function sky(t){
 function curtain(c,a,o,t){
   if(a<=0)return;c.save();c.globalAlpha=a;
   const sp=c.createRadialGradient(540,1000,0,540,1000,760);sp.addColorStop(0,"rgba(255,214,170,.28)");sp.addColorStop(1,"rgba(255,214,170,0)");c.fillStyle=sp;c.fillRect(0,0,1080,1920);
-  const top=170,bot=1760,sway=Math.sin(t*1.3)*6;
+  const top=170,bot=window.PERDE_ALT||1760,sway=Math.sin(t*1.3)*6;
   const side=dir=>{const wH=lerp(560,150,o);const folds=9;
     for(let f=folds-1;f>=0;f--){const x0=f/folds,x1=(f+1)/folds;const px=u=>dir<0?u*wH:1080-u*wH;
       c.beginPath();const S=26;
@@ -47,7 +47,7 @@ function curtain(c,a,o,t){
       for(let s=S;s>=0;s--){const y=lerp(top,bot,s/S);const g=(o*Math.sin(Math.PI*s/S*.9)*70+sway*s/S)*x1;c.lineTo(px(x1)+(dir<0?-1:1)*g,y)}
       c.closePath();const gr=c.createLinearGradient(px(x0),0,px(x1),0);
       gr.addColorStop(0,"#3A0A14");gr.addColorStop(.45,"#8E1E2C");gr.addColorStop(.6,"#AE2E3C");gr.addColorStop(1,"#3A0A14");c.fillStyle=gr;c.fill()}
-    const sh=c.createLinearGradient(0,bot-280,0,bot);sh.addColorStop(0,"rgba(0,0,0,0)");sh.addColorStop(1,"rgba(0,0,0,.5)");c.fillStyle=sh;const w2=lerp(560,220,o);c.fillRect(dir<0?0:1080-w2,bot-280,w2,280)};
+    const sh=c.createLinearGradient(0,bot-280,0,bot);sh.addColorStop(0,"rgba(0,0,0,0)");sh.addColorStop(1,"rgba(0,0,0,.5)");c.fillStyle=sh;const w2=window.PERDE_ALT?lerp(545,140,o):lerp(560,220,o);c.fillRect(dir<0?0:1080-w2,bot-280,w2,280)};
   side(-1);side(1);
   const vg=c.createLinearGradient(0,top-40,0,top+90);vg.addColorStop(0,"#2A0610");vg.addColorStop(1,"#7A1824");c.fillStyle=vg;
   c.beginPath();c.moveTo(0,0);c.lineTo(1080,0);c.lineTo(1080,top+60);for(let i=12;i>=0;i--){const x=i*90;c.quadraticCurveTo(x+45,top+115,x,top+60)}c.closePath();c.fill();
