@@ -14,6 +14,7 @@ import jwt
 
 APP_ID = "6850059772"
 BUNDLE = "com.kulistr.app"
+SURUM = "1.1"  # Xcode ayarındaki MARKETING_VERSION ile aynı olmalı (xcode-ayar.rb)
 DIL = "tr"
 KOK = Path(__file__).resolve().parents[2]
 KEY_ID = os.environ["ASC_KEY_ID"].strip()
@@ -72,6 +73,8 @@ def bolum(baslik):
 ACIKLAMA = bolum("Açıklama")
 TANITIM = bolum("Tanıtım metni")
 ANAHTAR = bolum("Anahtar kelimeler")
+YENILIK = bolum("Bu sürümdeki yenilikler")
+assert YENILIK, "yenilikler metni okunamadı"
 NOT = re.search(r"\*\*Notes.*?\*\*\s*\n(.*?)\n\*\*Contact", md, re.S).group(1).strip()
 assert ACIKLAMA.startswith("Herkesin bir kulisi var") and len(ACIKLAMA) < 4000, "açıklama okunamadı"
 assert len(TANITIM) <= 170 and len(ANAHTAR) <= 100, (len(TANITIM), len(ANAHTAR))
@@ -140,12 +143,21 @@ def yas_anketi(iid):
 
 
 def surum():
-    print("\n== Sürüm 1.0 ==")
+    print(f"\n== Sürüm {SURUM} ==")
     vs = api("GET", f"apps/{APP_ID}/appStoreVersions?filter[platform]=IOS&limit=10")["data"]
     v = next((x for x in vs if x["attributes"]["appStoreState"] in ("PREPARE_FOR_SUBMISSION", "DEVELOPER_REJECTED", "REJECTED", "METADATA_REJECTED")), None)
+    print("Sürümler:", [(x["attributes"]["versionString"], x["attributes"]["appStoreState"]) for x in vs])
     if not v:
-        print("Düzenlenebilir sürüm yok:", [(x["attributes"]["versionString"], x["attributes"]["appStoreState"]) for x in vs])
-        raise SystemExit(1)
+        bekleyen = [x for x in vs if x["attributes"]["versionString"] == SURUM]
+        if bekleyen:
+            print(f"{SURUM} zaten Apple'da:", bekleyen[0]["attributes"]["appStoreState"]); raise SystemExit(0)
+        r = api("POST", "appStoreVersions", {"data": {"type": "appStoreVersions", "attributes": {"platform": "IOS", "versionString": SURUM},
+                "relationships": {"app": {"data": {"type": "apps", "id": APP_ID}}}}}, sessiz=True)
+        if "_hata" in r:
+            print("Yeni sürüm açılamadı:", hata_ozeti(r)); raise SystemExit(1)
+        v = r["data"]; print("Yeni sürüm açıldı:", SURUM)
+    elif v["attributes"]["versionString"] != SURUM:
+        api("PATCH", f"appStoreVersions/{v['id']}", {"data": {"type": "appStoreVersions", "id": v["id"], "attributes": {"versionString": SURUM}}})
     vid = v["id"]
     print("Sürüm:", v["attributes"]["versionString"], v["attributes"]["appStoreState"])
     api("PATCH", f"appStoreVersions/{vid}", {"data": {"type": "appStoreVersions", "id": vid,
@@ -154,6 +166,8 @@ def surum():
     loc = next((l for l in locs if l["attributes"]["locale"].startswith(DIL)), None)
     at = {"description": ACIKLAMA, "keywords": ANAHTAR, "promotionalText": TANITIM,
           "supportUrl": "https://kulistr.com/", "marketingUrl": "https://kulistr.com/"}
+    if len(vs) > 1 or SURUM != "1.0":  # ilk sürümde Apple bu alanı kabul etmiyor
+        at["whatsNew"] = YENILIK
     if loc:
         r = api("PATCH", f"appStoreVersionLocalizations/{loc['id']}", {"data": {"type": "appStoreVersionLocalizations", "id": loc["id"], "attributes": at}}, sessiz=True)
         lid = loc["id"]
@@ -168,12 +182,18 @@ def surum():
 
 
 def ekran_goruntuleri(lid):
-    print("\n== Ekran görüntüleri ==")
-    dosyalar = sorted((KOK / "magaza/app-store").glob("appstore-*.png"))
+    ekran_seti(lid, "APP_IPHONE_67", "appstore-*.png")
+    ekran_seti(lid, "APP_IPAD_PRO_3GEN_129", "ipad-*.png")
+
+
+def ekran_seti(lid, tur, kalip):
+    print(f"\n== Ekran görüntüleri ({tur}) ==")
+    dosyalar = sorted((KOK / "magaza/app-store").glob(kalip))
+    assert dosyalar, kalip
     sets = api("GET", f"appStoreVersionLocalizations/{lid}/appScreenshotSets")["data"]
-    s = next((x for x in sets if x["attributes"]["screenshotDisplayType"] == "APP_IPHONE_67"), None)
+    s = next((x for x in sets if x["attributes"]["screenshotDisplayType"] == tur), None)
     if not s:
-        s = api("POST", "appScreenshotSets", {"data": {"type": "appScreenshotSets", "attributes": {"screenshotDisplayType": "APP_IPHONE_67"},
+        s = api("POST", "appScreenshotSets", {"data": {"type": "appScreenshotSets", "attributes": {"screenshotDisplayType": tur},
                 "relationships": {"appStoreVersionLocalization": {"data": {"type": "appStoreVersionLocalizations", "id": lid}}}}})["data"]
     var = api("GET", f"appScreenshotSets/{s['id']}/appScreenshots?limit=20")["data"]
     tamam = {x["attributes"]["fileName"] for x in var if (x["attributes"].get("assetDeliveryState") or {}).get("state") in ("COMPLETE", "UPLOAD_COMPLETE")}
@@ -295,10 +315,17 @@ def inceleme_bilgisi(vid):
 
 def derleme_bagla(vid):
     print("\n== Derleme ==")
-    bs = api("GET", f"builds?filter[app]={APP_ID}&filter[processingState]=VALID&sort=-uploadedDate&limit=5")["data"]
-    if not bs:
-        print("İşlenmiş derleme yok"); EKSIK.append("derleme"); return
-    b = bs[0]
+    # sadece bu sürümün derlemesi bağlanır (1.0'ınki değil); Apple işlemesi 10-30 dk sürebilir
+    for i in range(1 if os.environ.get("GONDER") != "evet" else 40):
+        bs = api("GET", f"builds?filter[app]={APP_ID}&filter[preReleaseVersion.version]={SURUM}&sort=-uploadedDate&limit=5")["data"]
+        print("Derlemeler:", [(x["attributes"]["version"], x["attributes"]["processingState"]) for x in bs], flush=True)
+        hazir = [x for x in bs if x["attributes"]["processingState"] == "VALID"]
+        if hazir and bs[0]["id"] == hazir[0]["id"]:
+            break
+        time.sleep(45 if i < 39 and os.environ.get("GONDER") == "evet" else 0)
+    if not hazir:
+        print(f"{SURUM} için işlenmiş derleme yok"); EKSIK.append("derleme"); return
+    b = hazir[0]
     api("PATCH", f"appStoreVersions/{vid}/relationships/build", {"data": {"type": "builds", "id": b["id"]}})
     print("Sürüme bağlanan derleme:", b["attributes"]["version"], "| şifreleme beyanı:", b["attributes"].get("usesNonExemptEncryption"))
 
@@ -337,9 +364,9 @@ def gonder(vid):
 
 
 if __name__ == "__main__":
+    vid, lid = surum()  # önce sürüm: yeni sürüm açılınca Apple düzenlenebilir uygulama bilgisini de açıyor
     iid = uygulama_bilgisi()
     yas_anketi(iid)
-    vid, lid = surum()
     if lid:
         ekran_goruntuleri(lid)
     fiyat_ulke()

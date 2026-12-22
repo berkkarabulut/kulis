@@ -2,7 +2,7 @@ name: App Store mağaza sayfası
 
 # Kulis'in App Store sayfasını App Store Connect API ile doldurur (capacitor/ios-kaynak/magaza.py),
 # Firebase'de Apple ile girişi açar, Apple incelemecisi için sabit kodlu giriş hesabını kurar.
-# GONDER "evet" yapılıp main'e gönderilirse ve eksik yoksa sürüm Apple incelemesine gönderilir.
+# Elle çalıştırılıp gonder=evet seçilirse ve eksik yoksa sürüm Apple incelemesine gönderilir.
 on:
   push:
     branches: [main]
@@ -12,6 +12,10 @@ on:
       - "build/teshis/apple-inceleme.mjs"
       - "magaza/app-store/**"
   workflow_dispatch:
+    inputs:
+      gonder:
+        description: "Eksik yoksa Apple incelemesine gönderilsin mi (evet/hayir)"
+        default: "hayir"
 
 permissions:
   contents: read
@@ -22,13 +26,13 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  GONDER: "hayir"
+  GONDER: ${{ github.event.inputs.gonder || 'hayir' }}
   ILETISIM_TEL: ${{ secrets.ILETISIM_TEL }}
 
 jobs:
   magaza:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 55
     env:
       ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
       ASC_KEY_ID: ${{ secrets.ASC_KEY_ID || 'QRFK3X3MSW' }}
