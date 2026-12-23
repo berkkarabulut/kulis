@@ -100,6 +100,7 @@ if(REMOTE){
       <h1 id="msfHeroB">Herkesin bir <em>kulisi</em> var.</h1>
       <p>Kimseye anlatamadığını takma adınla yaz. Seni anlayan biri mutlaka çıkar.</p>
       <button class="btn wide msf-hero-btn" data-msf-hero>Ücretsiz katıl</button>
+      <button class="btn line wide msf-uye" data-msf-uye>Zaten üyeyim</button>
       <ul class="msf-guven"><li>Adın görünmez</li><li>Şifre yok</li><li>30 saniye</li></ul>
     </section>
     <div class="msf-ust"><b>Bugün en çok konuşulanlar</b><span>İlk 5 itiraf herkese açık. Kaydır, oku.</span></div>`);
