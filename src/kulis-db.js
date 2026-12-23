@@ -275,11 +275,8 @@ const KDB = {
     }
     return (await signInWithCredential(auth, cred)).user;
   },
-  // Sitede Apple ile giriş: pencereyi g4-kapi.js açar, buraya Apple'ın verdiği kimlik jetonu ve ham nonce gelir
-  async appleWeb(idToken, rawNonce) {
-    const cred = new OAuthProvider("apple.com").credential({ idToken, rawNonce });
-    return (await signInWithCredential(auth, cred)).user;
-  },
+  // Sitede Apple ile giriş: pencereyi g4-kapi.js açar. Jetonu kendi sunucumuz doğrular (functions: appleSiteGir), Firebase sitenin Apple kaydını kabul etmiyor
+  async appleWeb(jeton, nonce) { const r = await dogrudanFn("appleSiteGir", { jeton, nonce }); const u = (await signInWithCustomToken(auth, r.data.token)).user; try { await u.reload(); } catch (e) {} return auth.currentUser || u; },
   googleDonus() { return redirectSonuc; },
   async anon() { return (await signInAnonymously(auth)).user; },
   get email() { return (auth.currentUser && auth.currentUser.email) || ""; },

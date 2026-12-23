@@ -335,18 +335,22 @@ function remoteInit(){
       googleGiris();return}
     if(pv&&pv.dataset.prov==="apple"){e.stopImmediatePropagation();e.preventDefault();
       try{if(typeof msfSay==="function")msfSay("aTik")}catch(x){}
-      if(APPLE_SITE()){appleGiris(appleWebGir());return}
+      if(APPLE_SITE()){appleGiris(appleWebGir(),true);return}
       if(!(window.KDB&&KDB.appleVar&&KDB.appleVar())){toast("Apple ile giriş sadece iPhone uygulamasında var. Google ya da e-postayla devam et.");return}
       appleGiris();return}
 
   },true);
-  function appleGiris(is){
+  function appleGiris(is,site){
       (is||KDB.apple()).then(u=>{try{if(typeof msfSay==="function")msfSay("aOk")}catch(x){}remoteAfterAuth(u,"apple")}).catch(err=>{const c=err&&err.code;if(c==="auth/popup-closed-by-user")return;
         if(c==="apple/hazirlaniyor"){toast("Apple penceresi hazırlanıyor, bir saniye sonra tekrar dokun.");return}
         try{if(typeof msfSay==="function")msfSay("aHata")}catch(x){}
         if(c==="auth/popup-blocked"){toast("Apple penceresi engellendi. Tarayıcıda açılır pencerelere izin verip tekrar dene.");return}
         if(c==="auth/user-disabled"){showBanned(null);return}
-        if(c==="auth/account-exists-with-different-credential"){toast("Bu e-postayla zaten üyesin. Önceki yöntemle (Google ya da e-posta) gir.");return}
+        if(site){const m=c+" "+(err&&err.message||"");if(/permission-denied|\bban\b/.test(m)){showBanned(null);return}
+          if(/unavailable/.test(m)&&/\b(ag|zaman)\b/.test(m)){toast("İnternet bağlantın koptu. Tekrar dene.");return}
+          if(!/already-exists/.test(m)&&!/resource-exhausted/.test(m)){console.warn("apple-site",err);appleSiteVazgec();return}
+          if(/resource-exhausted/.test(m)){toast("Çok fazla deneme oldu. Biraz sonra tekrar dene ya da e-postayla gir.");return}}
+        if(c==="auth/account-exists-with-different-credential"||/already-exists/.test(c)){toast("Bu e-postayla zaten üyesin. Önceki yöntemle (Google ya da e-posta) gir.");return}
         toast("Apple ile giriş olmadı: "+(c||err.message))});
   }
   function googleGiris(){

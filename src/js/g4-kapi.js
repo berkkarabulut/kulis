@@ -23,14 +23,17 @@ function kapiGovde(mod){
       <p class="kp-yasal">Devam edersen <a href="kosullar.html" data-legal="kosullar">kullanım koşullarını</a> kabul etmiş olursun. Verilerin için <a href="gizlilik.html" data-legal="kvkk">KVKK aydınlatma metnine</a> bakabilirsin.</p></div>`;
 }
 /* ---- Sitede Apple (23 Aralık 2026) ----
-   Apple'ın kendi giriş penceresi açılır, kimlik jetonu bu sayfaya döner ve Firebase'e verilir (kulis-db.js appleWeb). Google'daki gibi
+   Apple'ın kendi giriş penceresi açılır, kimlik jetonu bu sayfaya döner, doğrulamayı kendi sunucumuz yapar (functions: appleSiteGir). Google'daki gibi
    /__/auth/handler kullanılmaz: Apple oraya POST atıyor, GitHub Pages POST kabul etmiyor. Bu yolda Apple gizli anahtarı da gerekmiyor.
-   Apple paneli: Services ID com.kulistr.web, dönüş adresi https://kulistr.com/. Firebase: apple.com > bundleIds içinde com.kulistr.web olmalı.
+   Apple paneli: Services ID com.kulistr.web, dönüş adresi https://kulistr.com/.
+   Beklenmeyen bir hatada kişi ortada kalmaz: e-posta ekranına geçer, Apple butonu o cihazda 1 gün gizlenir.
    Pencere ancak dokunuş anında açılabildiği için dosya ve tek kullanımlık sayı (nonce) ekran çizilince önceden hazırlanır. */
-const APPLE_SITE_ACIK=false; // false: sadece kulistr.com/?apple=1 linkini açan cihazda görünür (deneme)
+const APPLE_SITE_ACIK=true; // false: sadece kulistr.com/?apple=1 linkini açan cihazda görünür (deneme)
 try{const q=new URLSearchParams(location.search);if(q.get("apple")==="1"){localStorage.setItem("kulis_apple","1");q.delete("apple");history.replaceState(null,"",location.pathname+(q.toString()?"?"+q:"")+location.hash)}}catch(e){}
-function APPLE_SITE(){try{return !IS_CAP&&!IN_WEBVIEW&&!!window.crypto&&!!crypto.subtle&&(localStorage.getItem("kulis_apple")==="1"||(APPLE_SITE_ACIK&&location.hostname==="kulistr.com"&&!/^\/beta/.test(location.pathname)))}catch(e){return false}}
-const AW={yuk:null,nonce:"",durum:""};
+function APPLE_SITE(){try{if(Date.now()-(+localStorage.getItem("kulis_apple_kapali")||0)<864e5)return false;return !IS_CAP&&!IN_WEBVIEW&&!!window.crypto&&!!crypto.subtle&&(localStorage.getItem("kulis_apple")==="1"||(APPLE_SITE_ACIK&&location.hostname==="kulistr.com"&&!/^\/beta/.test(location.pathname)))}catch(e){return false}}
+const AW={yuk:null,nonce:"",durum:"",bekle:0};
+function appleSiteVazgec(){try{localStorage.setItem("kulis_apple_kapali",String(Date.now()))}catch(e){}
+  Object.assign(ob,{provider:"eposta",codeSent:false,kod:"",kodRef:null,step:0});drawOnb();$("#onb").scrollTop=0;toast("Apple girişi şu an açılmadı. E-postanı yaz, kod gönderelim, hemen girersin.")}
 const awRast=()=>[...crypto.getRandomValues(new Uint8Array(24))].map(x=>x.toString(16).padStart(2,"0")).join("");
 async function awYenile(){
   const n=awRast(),d=awRast(),h=[...new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(n)))].map(x=>x.toString(16).padStart(2,"0")).join("");
@@ -39,8 +42,8 @@ function appleWebHazirla(){
   return AW.yuk||(AW.yuk=(window.AppleID?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement("script");s.src="https://appleid.cdn-apple.com/appleauth/static/jsapi/appleid/1/tr_TR/appleid.auth.js";s.async=true;s.onload=ok;s.onerror=()=>{s.remove();no(Object.assign(new Error("yuklenemedi"),{code:"apple/yuklenemedi"}))};document.head.appendChild(s)})).then(awYenile).catch(e=>{AW.yuk=null;throw e}))}
 // Dokunuşun içinde, hiç beklemeden çağrılmalı: yoksa tarayıcı pencereyi engeller
 function appleWebGir(){
-  if(!AW.nonce){appleWebHazirla().catch(()=>{});return Promise.reject(Object.assign(new Error("hazirlaniyor"),{code:"apple/hazirlaniyor"}))}
-  const nonce=AW.nonce,durum=AW.durum;AW.nonce="";let p;try{p=AppleID.auth.signIn()}catch(e){p=Promise.reject(e)}
+  if(!AW.nonce){appleWebHazirla().catch(()=>{});return Promise.reject(Object.assign(new Error("hazirlaniyor"),{code:++AW.bekle>2?"apple/yuklenemedi":"apple/hazirlaniyor"}))}
+  const nonce=AW.nonce,durum=AW.durum;AW.nonce="";AW.bekle=0;let p;try{p=AppleID.auth.signIn()}catch(e){p=Promise.reject(e)}
   return Promise.resolve(p).then(async r=>{const a=r&&r.authorization;if(!a||!a.id_token)throw Object.assign(new Error("bos"),{code:"apple/bos"});
       if(a.state!==durum)throw Object.assign(new Error("durum"),{code:"apple/durum"});
       const ad=r.user&&r.user.name;if(ad){if(!ob.ad)ob.ad=String(ad.firstName||"").trim().slice(0,30);if(!ob.soyad)ob.soyad=String(ad.lastName||"").trim().slice(0,30)}
