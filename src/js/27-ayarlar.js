@@ -79,7 +79,7 @@ async function showBlocked(){
   const box=$("#engIc");if(!box)return;
   box.innerHTML=rows.map(r=>`<div class="eng-row"><span>${U[r.id]?av(r.id,40,true):""}<b>${esc(r.n)}</b></span><button class="btn line" data-unb="${r.id}">Engeli kaldır</button></div>`).join("");
   box.querySelectorAll("[data-unb]").forEach(b=>b.onclick=()=>{const id=b.dataset.unb;b.disabled=true;
-    KDB.unblock(id).then(()=>{state.hidden.delete("u:"+id);(R.mapped||[]).filter(p=>p.uid===id).forEach(p=>state.hidden.delete("p:"+p.id));saveData();
+    KDB.unblock(id).then(()=>{state.hidden.delete("u:"+id);(R.postsHam||R.mapped||[]).filter(p=>p.uid===id).forEach(p=>state.hidden.delete("p:"+p.id));saveData();akisSuz();
       b.closest(".eng-row").remove();toast("Engel kaldırıldı");if(!box.children.length)box.innerHTML=`<p class="hint">Engellediğin kimse kalmadı.</p>`})
       .catch(e=>{b.disabled=false;toast("Olmadı. "+hataNeden(e))})});
 }

@@ -83,7 +83,7 @@ function pkSayilar2(k){
 }
 showProfile=function(k){
   if(k==="me"){closeSheet();state.tab="ben";render();scrollTo(0,0);return}
-  const u=U[k];if(!u){toast("Bu profil şu an açılamıyor");return}
+  const u=U[k];if(!u||(typeof beniEngelledi==="function"&&beniEngelledi(k))){toast("Bu profil şu an açılamıyor");return}
   try{ziyaretBirak(k)}catch(e){}
   const me=state.me||{},zU=Z[u.s],zB=Z[me.s];
   const chatIdx=state.chats.findIndex(c=>c.u===k);

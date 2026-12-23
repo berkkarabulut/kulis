@@ -4,7 +4,7 @@
    Telefon bildirimi siteyi ?nf=<bildirim kimliği> ile açar (ya da açık sayfaya mesaj yollar), site bildirimi bulup buraya verir. */
 async function itirafiAc(id){
   if(allPosts().some(x=>x.id===id)){showPost(id);return}
-  if(REMOTE&&window.KDB&&KDB.getPost){try{const x=await KDB.getPost(id);if(x){const p=mapPost(x);if(R.mapped&&!R.mapped.some(y=>y.id===id))R.mapped.push(p);showPost(id);return}}catch(e){}}
+  if(REMOTE&&window.KDB&&KDB.getPost){try{const x=await KDB.getPost(id);if(x&&!askidaMi(x)){const p=mapPost(x);if(R.mapped&&!R.mapped.some(y=>y.id===id))R.mapped.push(p);showPost(id);return}}catch(e){}}
   toast("Bu itiraf artık yok");
 }
 function sohbeteGit(k,n){

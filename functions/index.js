@@ -1298,6 +1298,8 @@ exports.anonimYorum = onCallK("anonimYorum", { enforceAppCheck: false, maxInstan
     const [p, rl] = await Promise.all([tx.get(postRef), tx.get(rlRef)]);
     if (!p.exists) throw new HttpsError("not-found", "itiraf");
     post = p.data();
+    // adıyla yazılmış itirafın sahibi bu kişiyi engellediyse yorum yazamaz (anonim itirafta hata verilmez: yazarı ele verir)
+    if (!post.anon && post.uid && (await tx.get(db.doc(`users/${post.uid}/blocks/${uid}`))).exists) throw new HttpsError("permission-denied", "engel");
     const last = rl.exists && rl.data().cmAt ? rl.data().cmAt.toMillis() : 0;
     if (Date.now() - last < 5000) throw new HttpsError("resource-exhausted", "hiz");
     const c = { uid: "anon", anon: true, t, ts: FV.serverTimestamp(), a: { n: "Anonim" } };
@@ -1322,6 +1324,16 @@ exports.anonimYorum = onCallK("anonimYorum", { enforceAppCheck: false, maxInstan
   return { id: cmRef.id };
 });
 
+// ---------------- Engel (23 Aralık 2026) ----------------
+// users/{engelleyen}/blocks/{engellenen} belgesinin aynası: users/{engellenen}/engelleyen/{engelleyen}. Site bununla, engelleyenin itiraf ve
+// yorumlarını engellenene göstermez. Olaylar sırasız gelebilir: karar olaydaki değil, o anki belgeye göre verilir.
+exports.engelAynasi = onDocumentWritten("users/{uid}/blocks/{other}", async (event) => {
+  const { uid, other } = event.params;
+  if (uid === other) return;
+  const ayna = db.doc(`users/${other}/engelleyen/${uid}`);
+  if ((await db.doc(`users/${uid}/blocks/${other}`).get()).exists) await ayna.set({ ts: FV.serverTimestamp() });
+  else await ayna.delete();
+});
 // ---------------- Şikâyet sonucu ----------------
 // Yönetici/moderatör bir şikâyeti sonuçlandırınca şikâyet eden kişiye kısa bir bildirim gider (kimin ne yaptığı söylenmez).
 exports.sikayetSonucu = onDocumentUpdated("reports/{rid}", async (event) => {
@@ -1866,6 +1878,7 @@ exports.perdeFoto = onCallK("perdeFoto", { enforceAppCheck: false, memory: "256M
     const pid = me < other ? me + "_" + other : other + "_" + me;
     const p = await db.doc(`perde/${pid}`).get();
     if (!p.exists || p.data().status !== "acik") throw new HttpsError("permission-denied", "perde kapali");
+    if ((await db.doc(`users/${other}/blocks/${me}`).get()).exists) throw new HttpsError("permission-denied", "perde kapali"); // engellenen, gerçek fotoğrafı göremez
   }
   const g = await db.doc(`users/${other}/gizli/foto`).get();
   if (!g.exists) return {};
@@ -2382,6 +2395,8 @@ exports.hesapDosyaTemizle = onDocumentDeleted({ document: "users/{uid}", timeout
   // silinmiş sohbetlerinin saklanan kopyaları da hesapla birlikte gider
   try { const sa = await db.collection("sohbetArsiv").where("members", "array-contains", uid).get(); for (const d of sa.docs) await arsivYokEt(d.ref); } catch (e) { logger.warn("hesapDosyaTemizle-arsiv", { uid, err: String(e && e.message) }); }
   await db.doc(`tanitim/${uid}`).delete().catch(() => {});  // yeni üye tanıtım serisi kaydı
+  // engel kayıtları iki yönde de gider (blocks silinince aynası engelAynasi ile kalkar)
+  try { for (const ad of ["blocks", "engelleyen"]) { const ds = await db.collection(`users/${uid}/${ad}`).listDocuments(); await Promise.all(ds.map(d => d.delete())); } } catch (e) { logger.warn("hesapDosyaTemizle-engel", { uid, err: String(e && e.message) }); }
   // sohbet ayarları (sabitle/arşiv/sessiz) da hesapla birlikte gider
   try { const ds = await db.collection(`users/${uid}/sohbetAyar`).listDocuments(); await Promise.all(ds.map(d => d.delete())); } catch (e) { logger.warn("hesapDosyaTemizle-sohbetAyar", { uid, err: String(e && e.message) }); }
   logger.info("hesapDosyaTemizle", { uid });

@@ -86,7 +86,7 @@ function remoteStartListeners(){
   if(KDB.listenIncoming)KDB.listenIncoming(list=>{const d=list.sort((a,b)=>b.ts-a.ts)[0];if(d)showIncoming(d)});
   if(KDB.listenSettings)KDB.listenSettings(st=>{R.settings=st;R.settingsOk=true});
   KDB.listenNotifs(list=>{state.notifs=list.map(n=>({id:n.id,type:n.type,u:n.from,text:n.text,go:n.go,ts:n.ts,read:!!n.read,did:n.did,n:n.n||0}));hafifCiz();bildirimCanli()});
-  KDB.listenBlocks(ids=>{R.blocks=ids;ids.forEach(id=>{(R.mapped||[]).filter(p=>p.uid===id).forEach(p=>state.hidden.add("p:"+p.id));state.hidden.add("u:"+id)});rerender()});
+  KDB.listenBlocks(ids=>{R.blocks=ids;ids.forEach(id=>{(R.mapped||[]).filter(p=>p.uid===id).forEach(p=>state.hidden.add("p:"+p.id));state.hidden.add("u:"+id)});akisSuz()});
   {let lkIn=[],lkAnon=[];const tsMs=x=>x&&x.toMillis?x.toMillis():(+x||0);
    const birlestir=()=>{const hepsi=[...lkIn,...lkAnon];LIKED_ME.clear();hepsi.forEach(l=>LIKED_ME.add(l.from));BEGENENLER=hepsi.map(l=>({from:l.from,pid:l.pid||null,ts:tsMs(l.ts)}));
      const eksik=hepsi.filter(l=>!U[l.from]);if(eksik.length&&typeof begenenYukle==="function")begenenYukle(eksik).then(()=>{if(state.tab==="kesfet"&&sw.mode==="eslesme")vEsles()});
@@ -128,7 +128,7 @@ function remoteStartListeners(){
   const onReps=r=>{R.reports=r;if($("#adm.open")&&ADM.tab==="sikayet")openAdminRemote()};
   const onEkL=l=>{R.ekipList=l;if($("#adm.open")&&ADM.tab==="destek"&&!ADM.dm)openAdminRemote()};
   const onBans=l=>{const sim=Date.now();l=(l||[]).filter(x=>!(x.until&&x.until.toMillis&&x.until.toMillis()<=sim));R.bans=new Set(l.map(x=>x.id));R.banList=l;if($("#adm.open"))openAdminRemote()};
-  if(KDB.isMod)KDB.isMod().then(m=>{R.isMod=m;setPremiumFrom(R.lastPrem);if(m&&!R.admin){KDB.listenReports(onReps);if(KDB.listenBans)KDB.listenBans(onBans);if(KDB.listenEkipThreads)KDB.listenEkipThreads(onEkL)}});
+  if(KDB.isMod)KDB.isMod().then(m=>{R.isMod=m;if(m)akisSuz();setPremiumFrom(R.lastPrem);if(m&&!R.admin){KDB.listenReports(onReps);if(KDB.listenBans)KDB.listenBans(onBans);if(KDB.listenEkipThreads)KDB.listenEkipThreads(onEkL)}});
   KDB.isAdmin().then(a=>{R.admin=a;R.owners=KDB.owners||[];R.owner=R.owners.includes(KDB.uid);setPremiumFrom(R.lastPrem);if(a&&KDB.listenMods)KDB.listenMods(l=>{R.mods=l;if($("#adm.open")&&ADM.tab==="mod")openAdminRemote()});if(a&&KDB.listenModerators)KDB.listenModerators(l=>{R.moderators=l;if($("#adm.open")&&ADM.tab==="mod")openAdminRemote()});if(a){KDB.listenReports(onReps);if(KDB.listenBans)KDB.listenBans(onBans);if(KDB.listenEkipThreads)KDB.listenEkipThreads(onEkL);if(R.owner&&KDB.listenErrors)KDB.listenErrors(l=>{R.errors=l;if($("#adm.open")&&ADM.tab==="hata")openAdminRemote()})}});
 }
 function askGender(){

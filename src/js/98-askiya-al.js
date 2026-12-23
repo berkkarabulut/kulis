@@ -6,19 +6,33 @@
    Hiçbir şey silinmez. Tekrar giriş yapınca "Hesabımı aç" der, her şey olduğu gibi geri gelir.
    Sunucu: hesapAskiya / hesapAc fonksiyonları, askida/{uid} listesi. */
 R.askida=R.askida||new Set();
-function askidaMi(x){if(!x)return false;if(x.askida===true)return true;const u=x.uid;return !!(u&&u!==R.uid&&R.askida&&R.askida.has(u))}
+// ENGEL (23 Aralık 2026): engellenen üye, engelleyenin itiraflarını görüp beğenebiliyordu. Artık engel iki yönlü gizler: beni engelleyenin
+// (R.engelleyen, sunucu yazar) ve benim engellediğimin itirafı, yorumu ve kartı hiçbir listeye girmez. Beğeni ve yorumu sunucu kuralı da reddeder.
+// Ekip bundan muaf: biri moderatörü engelleyince itirafları denetimden kaçmasın. Anonim itirafta yazar bilinmez; gizlemek yazarı ele verirdi.
+const engelEkip=()=>!!(R.admin||R.isMod);
+const beniEngelledi=u=>!!(u&&!engelEkip()&&R.engelleyen&&R.engelleyen.has(u));
+const engelMi=u=>!!(u&&!engelEkip()&&(beniEngelledi(u)||(R.blocks||[]).includes(u)));
+function askidaMi(x){if(!x)return false;if(x.askida===true)return true;const u=x.uid;return !!(u&&u!==R.uid&&((R.askida&&R.askida.has(u))||engelMi(u)))}
+// akışı ham listeden yeniden süz (askıdan ya da engelden çıkan geri gelir, giren kaybolur)
+function akisSuz(){
+  if(R.postsHam){const list=R.postsHam.filter(p=>!askidaMi(p));R.posts=list;const mapped=list.map(mapPost);R.mapped=mapped;state.myPosts=benimBirlestir(mapped);try{refreshStats()}catch(e){}}
+  try{rerender()}catch(e){}
+}
+function engelDinle(){
+  if(!KDB.listenEngelleyen||R.engelDinliyor)return;R.engelDinliyor=true;
+  KDB.listenEngelleyen(ids=>{const yeni=new Set(ids||[]),eski=R.engelleyen||new Set();R.engelleyen=yeni;
+    if(yeni.size!==eski.size||[...yeni].some(x=>!eski.has(x)))akisSuz()});
+}
 function askidaDinle(){
   if(!KDB.listenAskida||R.askidaDinliyor)return;R.askidaDinliyor=true;
   KDB.listenAskida(ids=>{
     const yeni=new Set(ids||[]),eski=R.askida||new Set();
     const ayni=yeni.size===eski.size&&[...yeni].every(x=>eski.has(x));R.askida=yeni;if(ayni)return;
-    // akışı ham listeden yeniden süz (askıdan çıkan geri gelir, askıya alınan kaybolur)
-    if(R.postsHam){const list=R.postsHam.filter(p=>!askidaMi(p));R.posts=list;const mapped=list.map(mapPost);R.mapped=mapped;state.myPosts=benimBirlestir(mapped);try{refreshStats()}catch(e){}}
-    try{rerender()}catch(e){}
+    akisSuz();
     if(typeof openIdx!=="undefined"&&openIdx>=0)try{drawChat()}catch(e){}
   });
 }
-{const rsAski=remoteStartListeners;remoteStartListeners=function(){rsAski.apply(this,arguments);try{askidaDinle()}catch(e){}}}
+{const rsAski=remoteStartListeners;remoteStartListeners=function(){rsAski.apply(this,arguments);try{askidaDinle()}catch(e){}try{engelDinle()}catch(e){}}}
 
 // Sohbette karşı taraf askıdaysa yazma kutusu yerine kısa bilgi
 {const dcAski=drawChat;drawChat=function(){dcAski.apply(this,arguments);try{

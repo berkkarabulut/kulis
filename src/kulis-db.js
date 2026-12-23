@@ -614,6 +614,8 @@ const KDB = {
   async hesapAc() { return (await callFn("hesapAc", {})).data; },
   listenAskida(cb) { stop("askida"); unsubs.askida = onSnapshot(collection(db, "askida"), s => cb(s.docs.map(d => d.id)), e => cb([])); },
   listenBlocks(cb) { stop("blocks"); unsubs.blocks = onSnapshot(collection(db, "users", KDB.uid, "blocks"), s => cb(s.docs.map(d => d.id)), e => console.warn("blocks", e)); },
+  // beni engelleyenler (sunucu yazar: engelAynasi). Onların itiraf ve yorumlarını göstermemek için; ekranda asla liste olarak gösterilmez
+  listenEngelleyen(cb) { stop("engelleyen"); unsubs.engelleyen = onSnapshot(collection(db, "users", KDB.uid, "engelleyen"), s => cb(s.docs.map(d => d.id)), e => console.warn("engelleyen", e && e.code)); },
   // yönetici: toplu bildirim (duyuru) gönder, geçmişini oku
   async duyuru(metin, hedef, uid, kanal, konu, play) { return (await callFn("duyuruGonder", { metin, hedef, uid, kanal: kanal || "bildirim", konu: konu || "", play: play === true })).data; },
   // yönetici: mail durumu / otomatik mail anahtarı / örnek mail ({islem:"oto",tur,acik} | {islem:"ornek",tur} | {})
