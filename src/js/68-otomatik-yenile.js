@@ -17,7 +17,7 @@ function oyMesgul(){
   // kayıt ekranı açıkken yenilenmez: yazdığı ad, takma ad ve seçtikleri silinip başa dönüyordu (22 Aralık 2026)
   {const o=$("#onb");if(o&&!o.hidden&&(o.querySelector("#epIn,#gkIn,#kim")||ob.step>0||(window.KDB&&KDB.uid)))return true}
   // ses kaydı ya da gönderilmeyi bekleyen fotoğraf önizlemesi açıkken
-  if($("#mdOn")||($("#scrim")&&$("#scrim").classList.contains("open")&&document.querySelector("#sheet .rec")))return true;
+  if($("#mdOn")||$("#kmOn")||($("#scrim")&&$("#scrim").classList.contains("open")&&document.querySelector("#sheet .rec")))return true;
   // panelde yazılan cevap, ban açıklaması
   if([...document.querySelectorAll("#adm textarea,#adm input[type=text],.ym-ort textarea,.ym-ort input[type=text],.cf-scrim textarea")].some(dolu))return true;
   const a=document.activeElement;

@@ -39,14 +39,15 @@ function openCropper(img,kind,onDone,onCancel){
 let photoInput=null;
 function pickPhoto(done,target,kind){
   if(!photoInput){photoInput=document.createElement("input");photoInput.type="file";photoInput.accept="image/*";photoInput.hidden=true;document.body.appendChild(photoInput)}
-  photoInput.onchange=()=>{const f=photoInput.files[0];photoInput.value="";if(!f)return;
+  const isle=f=>{
     if(!f.type.startsWith("image/")){toast("Lütfen bir fotoğraf seç");return}
     const url=URL.createObjectURL(f),img=new Image();
     img.onload=()=>openCropper(img,kind==="banner"?"banner":"photo",data=>{URL.revokeObjectURL(url);
       (target||state.me)[kind==="banner"?"banner":"photo"]=data;if(!target)save();toast(target?"Görsel hazır. Kaydetmeyi unutma.":"Profil fotoğrafın güncellendi");done&&done()},()=>URL.revokeObjectURL(url));
     img.onerror=()=>toast("Bu fotoğraf açılamadı, başka bir tane dene");
     img.src=url};
-  photoInput.click();
+  photoInput.onchange=()=>{const f=photoInput.files[0];photoInput.value="";if(f)isle(f)};
+  fotoKaynak(()=>photoInput.click(),isle,{yon:kind==="banner"?"environment":"user"});// g5-kamera.js
 }
 function showEditProfile(focus){
   const me=state.me;
