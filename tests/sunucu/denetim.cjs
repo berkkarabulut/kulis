@@ -60,6 +60,15 @@ const kim=u=>u?db.doc("_testKim/kim").set({u}):db.doc("_testKim/kim").delete(),d
   await fn("hesapAskiya",A,{});x=await K("aski");await bek(2500);l=(await kay()).concat(await akis());k("Askıya alma yazılır, anonimlerinin kalktığı yazılmaz",x&&x.by===A&&l.every(z=>z.k==="aski"),JSON.stringify(l));
   await fn("hesapAc",A,{});x=await K("askiAc");await bek(2500);l=(await kay()).concat(await akis());k("Hesap açılınca anonimlerinin geri geldiği yazılmaz",x&&l.every(z=>/^aski/.test(z.k)),JSON.stringify(l));
 
+  // --- ekip "içerik kaldır" ile sildi (sunucu siler): sebep kayda girer, iki satır oluşmaz ---
+  await kim(null);await db.doc("posts/k1").set({uid:A,t:"kaldırılacak itiraf metni",cat:"ask",r:{},cm:1,ts:ts(),a:{n:"ali"}});await db.doc("posts/k1/comments/ky").set({uid:B,t:"kaldırılacak yorum",ts:ts(),a:{n:"buket"}});await db.doc("posts/k2").set({uid:"anon",anon:true,t:"kaldırılacak anonim",cat:"kimse",r:{},cm:0,ts:ts()});await db.doc("anonOwners/k2").set({uid:A});await db.doc("posts/k3").set({uid:"anon",anon:true,t:"moderatörün anonimi",cat:"kimse",r:{},cm:0,ts:ts()});await db.doc("anonOwners/k3").set({uid:MOD});
+  await db.doc(`chats/${A}_${B}/messages/km`).set({uid:A,t:"kaldırılacak gizli mesaj",ts:ts()});await bek(1500);await temiz();
+  await fn("icerikKaldir",MOD,{tur:"yorum",pid:"k1",cid:"ky",sebep:"hakaret"});x=await K("yorumSil");k("Kaldırılan yorum: silen, yazan, sebep",x&&x.by===MOD&&x.he===B&&/Hakaret/.test(det(x,"Sebep"))&&det(x,"Metin")==="kaldırılacak yorum",JSON.stringify(x));
+  await fn("icerikKaldir",MOD,{tur:"itiraf",pid:"k1",sebep:"ifsa",not:"Arkadaşının adını yazmış"});x=await K("itirafSil");await bek(2500);k("Kaldırılan itiraf bir kez, sebep ve notla yazılır",x&&x.by===MOD&&x.he===A&&/kişisel bilgi/.test(det(x,"Sebep"))&&/adını yazmış/.test(det(x,"Not"))&&(await kay()).filter(z=>z.k==="itirafSil").length===1,JSON.stringify(await kay()));
+  await temiz();await fn("icerikKaldir",MOD,{tur:"itiraf",pid:"k2",sebep:"cinsel"});x=await K("itirafSil");await bek(1500);l=JSON.stringify([await kay(),await akis()]);k("Kaldırılan anonim itirafın yazarı yazılmaz",x&&!x.he&&!l.includes(A)&&!l.includes('"ali"')&&det(x,"Yazan")==="Anonim",l);
+  await temiz();await fn("icerikKaldir",MOD,{tur:"itiraf",pid:"k3",sebep:"cinsel"});await bek(3000);k("Ekip üyesi kendi anonimini kaldırınca satır açılmaz",(await kay()).length===0,JSON.stringify(await kay()));
+  await fn("icerikKaldir",MOD,{tur:"mesaj",cid:`${A}_${B}`,mids:["km"],sebep:"taciz"});x=await K("mesajSil");await bek(2500);l=JSON.stringify([await kay(),await akis()]);k("Kaldırılan mesaj bir kez, içeriksiz ve karşı taraf yazılmadan",x&&x.he===A&&x.by===MOD&&(await kay()).length===1&&!/gizli/.test(l)&&!l.includes(B),l);
+
   // --- ekip işleri ---
   await temiz();await kim(BERK);await db.doc("config/moderators").set({uids:[MOD,C]});x=await K("yetkiVer");k("Yetki verme: kim, kime, ne",x&&x.by===BERK&&x.he===C&&det(x,"Yetki")==="Moderatör",JSON.stringify(x));
   await db.doc("config/moderators").set({uids:[MOD]});x=await K("yetkiAl");k("Yetki alma",x&&x.by===BERK&&x.he===C);

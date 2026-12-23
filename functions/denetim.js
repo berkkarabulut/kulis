@@ -96,7 +96,7 @@ module.exports = ({ db, FV, FTS, logger, RTDB_URL }) => {
   // ---- Ekibin sildiği sohbet mesajı: içeriği ve kiminle konuşulduğu yazılmaz ----
   ex.dnMesajSil = onDocumentUpdatedWithAuthContext("chats/{cid}/messages/{mid}", async ev => {
     const b = ev.data.before.data() || {}, a = ev.data.after.data() || {}; if (b.mod === true || a.mod !== true) return;
-    const kim = await kimOf(ev);
+    const kim = await kimOf(ev); if (!kim) return; // sunucu üstünden (icerikKaldir) silinen orada, sebebiyle kaydedilir
     await kayit("mesajSil", { by: kim, he: a.uid, id: eid(ev), d: [["Nerede", "Şikâyet edilen sohbet"]] });
     await canli("denetim", "mesajSil", kim);
   });

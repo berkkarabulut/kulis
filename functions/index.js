@@ -1396,12 +1396,16 @@ exports.icerikKaldir = onCallK("icerikKaldir", { enforceAppCheck: false, maxInst
       kal: { tur, ne, sebep: KALDIR_SEBEP[sebep], ...(not ? { not } : {}), ...(metin && sebep !== "cocuk" ? { metin: kisa(metin) } : {}) }, go: null, ts: FV.serverTimestamp(), read: false };
     return () => tx.set(uref.collection("notifs").doc(), n);
   };
+  let dn = []; // denetim kaydı satırları: [işlem, yazan, ayrıntı]. Anonimde yazan hep boş; ekip üyesi kendi anonimini kaldırdıysa satır açılmaz.
   const var_ = await db.runTransaction(async tx => {
+    dn = []; // işlem yeniden denenirse baştan
+    const dnAn = (x, o, k) => { const sahip = x.anon ? (o.exists ? o.data().uid : null) : x.uid; if (!x.anon || (sahip && sahip !== me)) dn.push([k, x.anon ? null : x.uid, [["Yazan", x.anon ? "Anonim" : ""], ["Metin", x.t], ["Yazıldığı an", DN.tarih(x.ts)]]]); };
     if (tur === "itiraf") {
       const ref = db.doc(`posts/${kimlik(d.pid, "itiraf")}`), p = await tx.get(ref);
       if (!p.exists) return false;
       const x = p.data(), o = x.anon ? await tx.get(db.doc(`anonOwners/${ref.id}`)) : null;
       const yaz = await haber(tx, x.anon ? (o.exists ? o.data().uid : null) : x.uid, x.cat === "soru" ? "Günün sorusuna cevabın" : x.anon ? "Anonim itirafın" : "İtirafın", x.t);
+      dnAn(x, o, "itirafSil");
       tx.delete(ref); if (yaz) yaz();
       return true;
     }
@@ -1411,6 +1415,7 @@ exports.icerikKaldir = onCallK("icerikKaldir", { enforceAppCheck: false, maxInst
       if (!c.exists) return false;
       const x = c.data(), o = x.anon ? await tx.get(db.doc(`anonCmOwners/${ref.id}`)) : null;
       const yaz = await haber(tx, x.anon ? (o.exists ? o.data().uid : null) : x.uid, x.anon ? "Anonim yorumun" : "Yorumun", x.t);
+      dnAn(x, o, "yorumSil");
       tx.delete(ref); if (p.exists && (p.data().cm || 0) > 0) tx.update(pref, { cm: FV.increment(-1) }); if (yaz) yaz();
       return true;
     }
@@ -1424,6 +1429,7 @@ exports.icerikKaldir = onCallK("icerikKaldir", { enforceAppCheck: false, maxInst
       for (const [u, ms] of Object.entries(kisi)) yazlar.push(await haber(tx, u, ms.length > 1 ? `${ms.length} mesajın` : "Bir mesajın", ms.map(m => m.t).filter(Boolean).join(" / ")));
       l.forEach(m => tx.update(m.ref, { t: "", mod: true, img: FV.delete(), aud: FV.delete(), dur: FV.delete() }));
       yazlar.forEach(y => y && y());
+      Object.entries(kisi).forEach(([u, ms]) => dn.push(["mesajSil", u, [["Kaç mesaj", String(ms.length)], ["Nerede", "Şikâyet edilen sohbet"]]])); // içerik yazılmaz
       return true;
     }
     if (tur === "foto") {
@@ -1431,6 +1437,7 @@ exports.icerikKaldir = onCallK("icerikKaldir", { enforceAppCheck: false, maxInst
       if (!rol.admin || (!rol.owner && (await rolesOf(uid)).owner)) throw new HttpsError("permission-denied", "yetki");
       if (!(await tx.get(ref)).exists) return false;
       const yaz = await haber(tx, uid, "Gerçek fotoğrafın", null);
+      dn.push(["fotoSil", uid, []]);
       tx.delete(ref); if (yaz) yaz();
       return true;
     }
@@ -1438,12 +1445,14 @@ exports.icerikKaldir = onCallK("icerikKaldir", { enforceAppCheck: false, maxInst
       const ref = db.doc(`astro/${kimlik(d.id, "soru")}`), a = await tx.get(ref);
       if (!a.exists) return false;
       const yaz = await haber(tx, a.data().uid, "Astroloğa sorduğun soru", a.data().metin);
+      dn.push(["astroSil", a.data().uid, []]);
       tx.delete(ref); if (yaz) yaz();
       return true;
     }
     throw new HttpsError("invalid-argument", "tur");
   });
   logger.info("icerikKaldir", { tur, by: me, sebep, var: var_ });
+  for (const [k, he, ay] of var_ ? dn : []) { await DN.kayit(k, { by: me, he, d: [["Sebep", KALDIR_SEBEP[sebep]], ["Not", not], ...ay] }); await DN.canli("denetim", k, me); }
   return { ok: true, yok: !var_ };
 });
 // Şikâyet kartı: şikâyet edilen üyenin son 30 günde attığı mesaj isteği sayısı. Sadece sayı döner, sohbetlerin içeriği ve kiminle olduğu dönmez.
