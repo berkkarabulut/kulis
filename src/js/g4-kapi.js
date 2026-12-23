@@ -5,22 +5,50 @@
    - Giriş kapısından giren ama üyeliği olmayan kişiye bunu ANCAK hesabın kendisinin olduğu kanıtlanınca (kod ya da Google/Apple)
      söyleriz. Kod istenirken söylenmez: başkasının mailini yazıp "Kulis'te üye mi" diye bakılamasın.
    - Instagram/TikTok içinde Google çalışmıyor: e-posta öne geçer.
-   - Apple sadece iPhone uygulamasında çalışıyor, sadece orada görünür.
+   - Apple: iPhone uygulamasında her zaman; sitede kaydolurken iPhone/iPad'de, girişte her cihazda (uygulamada Apple ile üye olan bilgisayardan da girebilsin).
+     Sosyal medya uygulamalarının içinde ve Android uygulamasında açılır pencere çalışmadığı için görünmez. Kod: aşağıda "Sitede Apple".
    - "E-posta ile giriş yap" yazısı ve "Kod gönder" App Store inceleme notunda geçiyor (magaza/app-store/metinler.md), değişirse not da değişmeli. */
 const EPOSTA_SVG=`<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3.5 7l8.5 6 8.5-6"/></svg>`;
 function kapiGovde(mod){
   const k=mod!=="giris",son=k?"kaydol":"giriş yap",b=(y,svg,yazi,dolu)=>`<button class="kp-b${dolu?" kp-dolu":""}" data-prov="${y}">${svg}<span>${yazi}</span></button>`;
-  const ap=IOS_APP()?b("apple",APPLE_SVG,"Apple ile "+son,1):"";
+  const ios=typeof isIOS==="function"&&isIOS(),ap=IOS_APP()||(APPLE_SITE()&&(!k||ios))?b("apple",APPLE_SVG,"Apple ile "+son,ios||IOS_APP()):"";
   const go=IN_WEBVIEW?b("google",GOOGLE_SVG,`Google için ${IS_IPHONE?"Safari'de":"Chrome'da"} aç`,0):b("google",GOOGLE_SVG,"Google ile "+son,1);
   const ep=b("eposta",EPOSTA_SVG,"E-posta ile "+son,IN_WEBVIEW);
   return `<div class="kp-ust"><img class="kp-logo" src="icons/icon-192.png" width="68" height="68" alt="Kulis">
       <h1>${k?"Kulis'e katıl":"Tekrar hoş geldin"}</h1>
       <p>${k?"Adın görünmez, herkes takma adını görür.":"Üye olurken hangisini kullandıysan onunla gir."}</p></div>
-    <div class="kp-yol">${IN_WEBVIEW?ep+go:ap+go+ep}</div>
+    <div class="kp-yol">${IN_WEBVIEW?ep+go:ios||IOS_APP()?ap+go+ep:go+ap+ep}</div>
     ${k?"":`<button class="kp-lnk" data-prov="kod">Başka telefonumdan aldığım kodla gir</button>`}
     <div class="kp-alt"><p class="kp-gec">${k?"Zaten üye misin?":"Hesabın yok mu?"} <button data-kapi="${k?"giris":"kaydol"}">${k?"Giriş yap":"Kaydol"}</button></p>
       <p class="kp-yasal">Devam edersen <a href="kosullar.html" data-legal="kosullar">kullanım koşullarını</a> kabul etmiş olursun. Verilerin için <a href="gizlilik.html" data-legal="kvkk">KVKK aydınlatma metnine</a> bakabilirsin.</p></div>`;
 }
+/* ---- Sitede Apple (23 Aralık 2026) ----
+   Apple'ın kendi giriş penceresi açılır, kimlik jetonu bu sayfaya döner ve Firebase'e verilir (kulis-db.js appleWeb). Google'daki gibi
+   /__/auth/handler kullanılmaz: Apple oraya POST atıyor, GitHub Pages POST kabul etmiyor. Bu yolda Apple gizli anahtarı da gerekmiyor.
+   Apple paneli: Services ID com.kulistr.web, dönüş adresi https://kulistr.com/. Firebase: apple.com > bundleIds içinde com.kulistr.web olmalı.
+   Pencere ancak dokunuş anında açılabildiği için dosya ve tek kullanımlık sayı (nonce) ekran çizilince önceden hazırlanır. */
+const APPLE_SITE_ACIK=false; // false: sadece kulistr.com/?apple=1 linkini açan cihazda görünür (deneme)
+try{const q=new URLSearchParams(location.search);if(q.get("apple")==="1"){localStorage.setItem("kulis_apple","1");q.delete("apple");history.replaceState(null,"",location.pathname+(q.toString()?"?"+q:"")+location.hash)}}catch(e){}
+function APPLE_SITE(){try{return !IS_CAP&&!IN_WEBVIEW&&!!window.crypto&&!!crypto.subtle&&(localStorage.getItem("kulis_apple")==="1"||(APPLE_SITE_ACIK&&location.hostname==="kulistr.com"&&!/^\/beta/.test(location.pathname)))}catch(e){return false}}
+const AW={yuk:null,nonce:"",durum:""};
+const awRast=()=>[...crypto.getRandomValues(new Uint8Array(24))].map(x=>x.toString(16).padStart(2,"0")).join("");
+async function awYenile(){
+  const n=awRast(),d=awRast(),h=[...new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(n)))].map(x=>x.toString(16).padStart(2,"0")).join("");
+  AppleID.auth.init({clientId:"com.kulistr.web",scope:"name email",redirectURI:location.origin+"/",state:d,nonce:h,usePopup:true});AW.nonce=n;AW.durum=d}
+function appleWebHazirla(){
+  return AW.yuk||(AW.yuk=(window.AppleID?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement("script");s.src="https://appleid.cdn-apple.com/appleauth/static/jsapi/appleid/1/tr_TR/appleid.auth.js";s.async=true;s.onload=ok;s.onerror=()=>{s.remove();no(Object.assign(new Error("yuklenemedi"),{code:"apple/yuklenemedi"}))};document.head.appendChild(s)})).then(awYenile).catch(e=>{AW.yuk=null;throw e}))}
+// Dokunuşun içinde, hiç beklemeden çağrılmalı: yoksa tarayıcı pencereyi engeller
+function appleWebGir(){
+  if(!AW.nonce){appleWebHazirla().catch(()=>{});return Promise.reject(Object.assign(new Error("hazirlaniyor"),{code:"apple/hazirlaniyor"}))}
+  const nonce=AW.nonce,durum=AW.durum;AW.nonce="";let p;try{p=AppleID.auth.signIn()}catch(e){p=Promise.reject(e)}
+  return Promise.resolve(p).then(async r=>{const a=r&&r.authorization;if(!a||!a.id_token)throw Object.assign(new Error("bos"),{code:"apple/bos"});
+      if(a.state!==durum)throw Object.assign(new Error("durum"),{code:"apple/durum"});
+      const ad=r.user&&r.user.name;if(ad){if(!ob.ad)ob.ad=String(ad.firstName||"").trim().slice(0,30);if(!ob.soyad)ob.soyad=String(ad.lastName||"").trim().slice(0,30)}
+      remoteLoading(true);if(!window.KDB)await new Promise(ok=>addEventListener("kdb-ready",ok,{once:true}));
+      try{return await KDB.appleWeb(a.id_token,nonce)}catch(e){remoteLoading(false);throw e}})
+    .catch(e=>{const c=e&&(e.code||e.error)||"";if(/popup_closed_by_user|user_cancelled|user_trigger_new_signin_flow/.test(c))throw Object.assign(new Error("iptal"),{code:"auth/popup-closed-by-user"});
+      if(/popup_blocked/.test(c))throw Object.assign(new Error("engel"),{code:"auth/popup-blocked"});throw e&&e.code?e:Object.assign(new Error(String(c||(e&&e.message)||"hata")),{code:String(c||(e&&e.message)||"apple/hata")})})
+    .finally(()=>{awYenile().catch(()=>{AW.yuk=null})})}
 const KAPI_CTA="<!--kapi-cta-->";
 function kapiEposta(mod){
   const k=mod!=="giris",et=k?"E-posta adresin":"E-postan ya da takma adın";
@@ -32,6 +60,7 @@ function kapiEposta(mod){
 }
 // Ekranı çerçeveye oturtur: ana buton ekranın dibinde değil, kutunun hemen altında (klavye arkasında kalmasın)
 function kapiSar(govde,cta,ok){
+  if(govde.includes('data-prov="apple"')&&APPLE_SITE())appleWebHazirla().catch(()=>{});
   const ic=!!ob.provider,btn=cta?`<button class="btn wide" id="obN" ${ok?"":"disabled"}>${cta}</button>`:`<button id="obN" hidden></button>`;
   return `<div class="kp-bar"><button class="ob-back ${ic?"show":""}" id="obB">${IC.back}Geri</button></div><div class="step kp${ic?" kp-form":""}">${govde.includes(KAPI_CTA)?govde.replace(KAPI_CTA,()=>btn):govde+btn}</div>`;
 }

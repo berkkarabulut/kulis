@@ -334,12 +334,17 @@ function remoteInit(){
       if(!window.KDB){remoteLoading(true);addEventListener("kdb-ready",()=>{remoteLoading(false);googleGiris()},{once:true});return}
       googleGiris();return}
     if(pv&&pv.dataset.prov==="apple"){e.stopImmediatePropagation();e.preventDefault();
+      try{if(typeof msfSay==="function")msfSay("aTik")}catch(x){}
+      if(APPLE_SITE()){appleGiris(appleWebGir());return}
       if(!(window.KDB&&KDB.appleVar&&KDB.appleVar())){toast("Apple ile giriş sadece iPhone uygulamasında var. Google ya da e-postayla devam et.");return}
       appleGiris();return}
 
   },true);
-  function appleGiris(){
-      KDB.apple().then(u=>{try{if(typeof msfSay==="function")msfSay("aOk")}catch(x){}remoteAfterAuth(u,"apple")}).catch(err=>{const c=err&&err.code;if(c==="auth/popup-closed-by-user")return;
+  function appleGiris(is){
+      (is||KDB.apple()).then(u=>{try{if(typeof msfSay==="function")msfSay("aOk")}catch(x){}remoteAfterAuth(u,"apple")}).catch(err=>{const c=err&&err.code;if(c==="auth/popup-closed-by-user")return;
+        if(c==="apple/hazirlaniyor"){toast("Apple penceresi hazırlanıyor, bir saniye sonra tekrar dokun.");return}
+        try{if(typeof msfSay==="function")msfSay("aHata")}catch(x){}
+        if(c==="auth/popup-blocked"){toast("Apple penceresi engellendi. Tarayıcıda açılır pencerelere izin verip tekrar dene.");return}
         if(c==="auth/user-disabled"){showBanned(null);return}
         if(c==="auth/account-exists-with-different-credential"){toast("Bu e-postayla zaten üyesin. Önceki yöntemle (Google ya da e-posta) gir.");return}
         toast("Apple ile giriş olmadı: "+(c||err.message))});
