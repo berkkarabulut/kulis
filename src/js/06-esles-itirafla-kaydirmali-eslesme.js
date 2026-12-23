@@ -41,7 +41,7 @@ function vUyumlu(){
 }
 function swCard(c,back){
   const u=U[c.u],p=uyum(state.me.s,u.s);
-  return `<div class="swc ${karoRenk(c.id)}${back?" under":""}" ${back?'aria-hidden="true"':`id="swTop" tabindex="0" aria-label="${c.anon?"Anonim":esc(u.n)} itiraf. Sağ ok: bana dokundu, sol ok: geç."`} style="--acc:${u.c}">
+  return `<div class="swc ${karoRenk(c.id,c.anon?"":u.s)}${back?" under":""}" ${back?'aria-hidden="true"':`id="swTop" tabindex="0" aria-label="${c.anon?"Anonim":esc(u.n)} itiraf. Sağ ok: bana dokundu, sol ok: geç."`} style="--acc:${u.c}">
     <span class="stamp yes">Dokundu</span><span class="stamp no">Geç</span>
     <div class="swc-top"><span class="swz" style="background:${u.c}">${c.anon?"?":Z[u.s].g}</span><span class="swn"><b>${esc(u.n)}${c.anon?"":pb(c.u)}</b><small>${c.anon?"Yazarı gizli":Z[u.s].n+(u.g?", "+u.g:"")}</small></span>${CATN[c.cat]?`<span class="it-cat">${CATN[c.cat]}</span>`:""}</div>
     <blockquote class="swq${c.t.length>330?" cuz":c.t.length>190?" uz":""}">${esc(c.t)}</blockquote>
