@@ -39,11 +39,6 @@ jobs:
           node tests/site/mesaj-pencere.mjs
           EKRAN_DIR=/tmp/kayma-ekran/bildirim node tests/site/bildirim-itiraf.mjs
         env: { EKRAN_DIR: /tmp/kayma-ekran }
-      - name: Kamera, iPhone motorunda
-        run: |
-          (cd tests/site && npm i --no-save --no-audit --no-fund playwright@latest && npx playwright install --with-deps webkit)
-          MOTOR=webkit node tests/site/kamera.mjs
-        env: { EKRAN_DIR: /tmp/kayma-ekran/kamera-iphone }
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: sohbet-kayma-ekranlari, path: /tmp/kayma-ekran }

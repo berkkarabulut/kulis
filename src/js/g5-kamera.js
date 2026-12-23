@@ -42,9 +42,10 @@ function kameraAc(galeri,bitti,yon){
     KM.akis=s;const iz=s.getVideoTracks()[0];let y="";try{y=iz.getSettings().facingMode||""}catch(e){}
     // istenen kamera telefonda yoksa başka kamera açılır: aynalamaya istenen değil, gerçekten açılan kamera karar verir
     if(y==="user"||y==="environment")KM.yon=y;ayna=KM.yon==="user";
-    v.classList.toggle("km-ayna",ayna);v.srcObject=s;try{await v.play()}catch(e){}
-    if(no!==KM.no||!acikMi)return;
-    q(".md-don").hidden=true;cek.disabled=false;
+    v.classList.toggle("km-ayna",ayna);v.srcObject=s;
+    // görüntü gelince çekilebilir. play() beklenmez: bazı iPhone'larda görüntü gelse de cevap vermeyebiliyor, buton kapalı kalırdı
+    const hazir=()=>{if(no===KM.no&&acikMi&&!cekiyor&&v.videoWidth&&v.readyState>=2){q(".md-don").hidden=true;cek.disabled=false}};
+    v.onloadeddata=v.onplaying=v.ontimeupdate=v.onresize=hazir;const oyn=v.play();if(oyn&&oyn.catch)oyn.catch(()=>{});
     iz.onended=()=>{if(KM.akis===s&&acikMi&&!document.hidden)baslat()};
     try{const l=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==="videoinput");if(no===KM.no&&acikMi)cevir.hidden=l.length<2}catch(e){}
   };
