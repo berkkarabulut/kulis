@@ -187,6 +187,8 @@ function openAdminRemote(){
     body=astroAdmHTML();
   } else if(ADM.tab==="dogru"){
     body=dogrulamaHTML();
+  } else if(ADM.tab==="rekorlar"){
+    body=rekorHTML(uyeS,online.length);
   } else if(ADM.tab.startsWith("rk_")||ADM.tab.startsWith("ist_")){
     body=istHTML(all,errs);
   } else if(ADM.tab==="hata"){
@@ -512,7 +514,7 @@ const ADM_GRUP=[
   {k:"uyeler",n:"Topluluk",alt:[["uye","Üyeler"],["mod","Ekip"],["gorev","Kurucu görevleri"],["kelime","Kelimeler"],["silinen","Silinenler"]]},
   {k:"gelen",n:"Gelen",alt:[["gelen","Hepsi"],["sikayet","Şikâyet"],["destek","Canlı destek"],["astro","Astrolog"],["dogru","Rozet"]]},
   {k:"duyuru",n:"Yayın",alt:[["duyuru","Duyuru"],["kural","Kural kartı"],["hikaye","Hikâyeler"],["fm","Kulis FM"],["oto","Otomatik"],["gecmis","Gönderilenler"]]},
-  {k:"rakam",n:"Rakamlar",alt:[["rk_buyume","Büyüme"],["ist_etk","Etkileşim"],["rk_reklam","Reklam"],["harcama","Harcamalar"],["servis","Abonelikler"]]},
+  {k:"rakam",n:"Rakamlar",alt:[["rk_buyume","Büyüme"],["rekorlar","Rekorlar"],["ist_etk","Etkileşim"],["rk_reklam","Reklam"],["harcama","Harcamalar"],["servis","Abonelikler"]]},
   {k:"sistem",n:"Sistem",alt:[["durum","Durum"],["ayar","Ayarlar"],["abildirim","Bildirimler"],["bot","Güvenlik"],["eposta","E-posta"],["hata","Hatalar"],["hiz","Açılış hızı"],["gunluk","Geliştirme"],["istek","İstekler"]]}];
 // 13 Aralık 2026: panelin her yeri bütün yöneticilere açık (sahibe özel bölüm kalmadı). Sistem alt menüde değil, üstteki dişliden açılır.
 const ADM_SAHIP=new Set();
@@ -1100,6 +1102,47 @@ function admUstHTML(g,sayi,sahip){
   return g.alt.length>1?cip(g.alt):`<div class="adm-alt-bos"></div>`;
 }
 const admFark=(a,b)=>{if(b==null)return "";if(!b)return a?`<i class="ym-up">▲ yeni</i>`:`<i class="ym-eq">dün bu saatte 0</i>`;const d=Math.round((a-b)*100/b);return d?`<i class="${d>0?"ym-up":"ym-dn"}">${d>0?"▲":"▼"} %${Math.abs(d)} dün bu saatten</i>`:`<i class="ym-eq">dün bu saatle aynı</i>`};
+// Rekorlar, eski görünüm (24 Aralık 2026): yeni görünümdekiyle (yonetim-yeni.html > rekorlar) aynı kurallar ve aynı kaynak.
+// Türkiye günü; aynı sayıya iki gün ulaşıldıysa rekor ilk ulaşanındır. Biten günlerin itiraf sayısı bu cihazda saklanır.
+const REKOR_IC={taht:'<path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 5.5H4V7a3.5 3.5 0 0 0 3.4 3.5M17 5.5h3V7a3.5 3.5 0 0 1-3.4 3.5M12 14v3.5M8.5 20.5h7"/>',uye:'<circle cx="10" cy="8" r="3.5"/><path d="M3.5 20a6.5 6.5 0 0 1 13 0M19 8v6M16 11h6"/>',msj:'<path d="M4 5h16v11H9l-5 4z"/>',iki:'<path d="M3 4h12v8H8l-5 4zM18 9h3v11l-4-3h-7v-2"/>',kalp:'<path d="M12 20S4 15 4 9.5A4 4 0 0 1 12 8a4 4 0 0 1 8 1.5C20 15 12 20 12 20z"/>',perde:'<path d="M3 4h18M5 4c0 7-1 12-1 16 4-2 6-8 6-16M19 4c0 7 1 12 1 16-4-2-6-8-6-16"/>',tel:'<path d="M6 3h3l2 5-2.5 1.5a11 11 0 0 0 6 6L16 13l5 2v3a3 3 0 0 1-3 3A15 15 0 0 1 3 6a3 3 0 0 1 3-3z"/>',kalem:'<path d="M4 20l1-5L16 4l4 4L9 19zM14 6l4 4"/>',yildiz:'<path d="M12 3l2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5z"/>'};
+async function rekorVeri(){
+  if(R.rkYuk||!window.KDB||!KDB.istatistik||(R.rkV&&Date.now()-R.rkV.at<3e5))return;R.rkYuk=true;
+  try{
+    const [l,as]=await Promise.all([KDB.istatistik(5000),KDB.astroArsivListe?KDB.astroArsivListe().catch(()=>[]):[]]),V={at:Date.now(),D:{},as:{},it:null,rekor:null},bg=istGunKey(Date.now());
+    (l||[]).forEach(x=>{if(x.gun==="rekor")V.rekor=x;else if(/^\d{4}-\d\d-\d\d$/.test(x.gun))V.D[x.gun]=x});
+    (as||[]).forEach(x=>[x.ts,x.ek].forEach(t=>{if(t){const g=istGunKey(t);V.as[g]=(V.as[g]||0)+1}}));
+    if(KDB.itirafSay)try{
+      let s={};try{s=JSON.parse(localStorage.getItem("kulis_itiraf_gun"))||{}}catch(e){}
+      const gl=[];for(let t=Date.parse((Object.keys(V.D).sort()[0]||bg)+"T00:00:00+03:00");istGunKey(t)<=bg;t+=864e5)gl.push(istGunKey(t));
+      const ek=gl.filter(g=>g===bg||!(s[g]>=0));
+      for(let i=0;i<ek.length;i+=8)await Promise.all(ek.slice(i,i+8).map(async g=>{const b=Date.parse(g+"T00:00:00+03:00"),n=await KDB.itirafSay(b,b+864e5);if(typeof n==="number")s[g]=n}));
+      V.it=Object.assign({},s);delete s[bg];try{localStorage.setItem("kulis_itiraf_gun",JSON.stringify(s))}catch(e){}
+    }catch(e){}
+    R.rkV=V;if(V.rekor)R.rekor=V.rekor;
+  }catch(e){R.rkHata=true}
+  R.rkYuk=false;if($("#adm.open")&&ADM.tab==="rekorlar")openAdminRemote()}
+function rekorHTML(uyeler,o){
+  if(!R.rkHata)rekorVeri();const V=R.rkV;
+  if(!V)return `<p class="hint ym-not">${R.rkHata?"Rekorlar okunamadı. Paneli yenileyip tekrar aç.":"Rekorlar yükleniyor…"}</p>`;
+  const bg=istGunKey(Date.now()),f=n=>Number(n).toLocaleString("tr-TR"),tar=(g,u)=>new Date(g+"T12:00:00+03:00").toLocaleDateString("tr-TR",Object.assign({timeZone:TRZ,day:"numeric",month:"long"},u?{year:"numeric",weekday:"long"}:{}));
+  const top=(...a)=>{const s={};Object.keys(V.D).forEach(g=>{const n=a.reduce((t,k)=>t+(+V.D[g]["e_"+k]||0)+(+V.D[g]["g_"+k]||0),0);if(n)s[g]=n});return s};
+  const enI=(s,yok)=>{let g="",n=0;Object.keys(s).sort().forEach(k=>{if(k!==yok&&k<=bg&&s[k]>n){n=s[k];g=k}});return{g,n}};
+  const kart=(ic,ad,n,br,alt,not,oran,yz,al)=>`<div class="ym-rk ${al?"al":""}"><div class="ust">${admSvg(REKOR_IC[ic])}<span><small>${ad}</small><b>${f(n)} <em>${br}</em></b><small>${alt}</small></span>${not?`<i>${not}</i>`:""}</div>${yz?`<div class="cub"><u style="width:${Math.min(100,Math.round(oran*100))}%"></u></div><p>${yz}</p>`:""}</div>`;
+  const gun=(ic,ad,br,s)=>{const r=enI(s);if(!r.g)return "";const b=s[bg]||0;
+    if(r.g===bg){const x=enI(s,bg);return kart(ic,ad,r.n,br,tar(r.g,1),"Bugün kırıldı",1,x.g?`Önceki rekor ${f(x.n)}, ${tar(x.g)}`:"",1)}
+    return kart(ic,ad,r.n,br,tar(r.g,1),"",b/r.n,`Bugün ${f(b)}, kırmaya ${f(r.n+1-b)} kaldı`)};
+  const uye={};uyeler.forEach(u=>{const g=istGunKey(u.created);uye[g]=(uye[g]||0)+1});
+  const a=V.rekor,yn=a&&o>a.n;
+  return `<p class="ym-ara">Kulis'in en iyi günleri. Yeni rekor gelince kendiliğinden değişir.</p><div class="ym-rkl">${[
+    a&&a.n?kart("taht","Aynı anda sitede en çok üye",yn?o:a.n,"üye",yn?"Şu anda kırılıyor":fmtDate(a.ts),!yn&&istGunKey(a.ts)===bg?"Bugün kırıldı":"",yn?1:o/a.n,yn?`Önceki rekor ${f(a.n)}`:`Şu an ${f(o)} üye sitede, kırmaya ${f(a.n+1-o)} kaldı`,1):"",
+    gun("msj","En çok mesajlaşılan gün","mesaj",top("mesaj")),
+    gun("kalp","En çok eşleşilen gün","eşleşme",top("esles")),
+    gun("uye","En çok üye gelen gün","yeni üye",uye),
+    gun("iki","En çok üyenin mesajlaştığı gün","üye",top("mk")),
+    V.it?gun("kalem","En çok itiraf edilen gün","itiraf",V.it):"",
+    gun("perde","En çok perde açılan gün","perde",top("perde")),
+    gun("tel","En çok sesli ve görüntülü konuşulan gün","arama",top("sesOk","vidOk")),
+    gun("yildiz","Astroloğa en çok soru gelen gün","soru",V.as)].join("")}</div>`}
 function anaHTML(c){
   const istY=()=>{if(!R.ist&&!R.istYuk&&R.admin&&window.KDB&&KDB.istatistik){R.istYuk=true;KDB.istatistik(400).then(l=>{R.etkDurum=(l||[]).find(x=>x.gun==="etk_durum")||null;R.ist=(l||[]).filter(x=>/^\d{4}-\d\d-\d\d$/.test(x.gun));R.istYuk=false;if($("#adm.open")&&ADM.tab==="ana")openAdminRemote()}).catch(()=>{R.istYuk=false;R.ist=[]})}};istY();
   if(R.admin&&!R.dgBek&&!R.dgYuk&&window.KDB&&KDB.dogrulamaBekleyen){R.dgYuk=true;KDB.dogrulamaBekleyen().then(l=>{R.dgBek=l;R.dgYuk=false;if($("#adm.open")&&ADM.tab==="ana")openAdminRemote()}).catch(()=>{R.dgYuk=false;R.dgBek=[]})}
@@ -1136,6 +1179,7 @@ function anaHTML(c){
       ${kart("Reklam linkinden üye",rUye(hB)==null?"…":rUye(hB),rUye(hB)!=null&&rUye(hD)!=null?admFark(rUye(hB),rUye(hD)):"")}
       ${kart("Eşleşme",R.ist?v(bg,"esles"):"…",R.ist?admFark(v(bg,"esles"),dunSaat(["esles"])):"")}
       ${kart("Mesajlaşan",R.ist?v(bg,"mk"):"…",R.ist?admFark(v(bg,"mk"),dunSaat(["mk"])):"")}</div>
+    ${R.rekor?`<button class="ym-rk ym-rkb" data-admgit="rekorlar">${admSvg(REKOR_IC.taht)}<span><b>Rekor: aynı anda ${Math.max(R.rekor.n,c.online.length)} üye</b><small>${c.online.length>R.rekor.n?"Şu anda kırılıyor":fmtDate(R.rekor.ts)} · bütün rekorlar</small></span><i>›</i></button>`:""}
     <h3 class="ym-h">Son 7 gün · yeni üye</h3>
     <div class="ym-kart ym-graf"><div class="ym-bars">${gun7.map(g=>`<div title="${g.u} yeni üye"><i class="u" style="height:${Math.max(g.u?6:2,g.u*100/en)}%"></i></div>`).join("")}</div>
       <div class="ym-bl">${gun7.map((g,i)=>`<span>${i===6?"Bugün":new Date(g.t).toLocaleDateString("tr-TR",{timeZone:TRZ,weekday:"short"})}</span>`).join("")}</div></div>
