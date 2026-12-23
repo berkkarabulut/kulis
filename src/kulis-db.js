@@ -13,7 +13,7 @@ import {
   initializeFirestore, persistentLocalCache, persistentMultipleTabManager,
   doc, getDoc, setDoc, addDoc, updateDoc, deleteDoc, collection, query, where, orderBy, limit, limitToLast,
   onSnapshot, serverTimestamp, arrayUnion, increment, writeBatch, getDocs, deleteField, connectFirestoreEmulator, documentId, Timestamp, runTransaction,
-  enableNetwork, disableNetwork, getDocFromServer, getCountFromServer
+  enableNetwork, disableNetwork, getDocFromServer, getDocsFromServer, getCountFromServer
 } from "https://www.gstatic.com/firebasejs/12.8.0/firebase-firestore.js";
 // Açılışta gerekmeyen Firebase parçaları (bildirim, sunucu fonksiyonları, dosya yükleme) ilk kullanıldıklarında indirilir
 const gecYukle = u => { let p; return () => p || (p = import(u)); };
@@ -438,7 +438,7 @@ const KDB = {
     stop("posts");
     unsubs.posts = onSnapshot(query(collection(db, "posts"), orderBy("ts", "desc"), limit(150)),
       // bağlantı yokken Firestore "boş liste" verir: akış boş sanılıp "Burası henüz boş" yazmasın, bekçi de durmasın (23 Aralık 2026)
-      s => { _d = 0; if (s.empty && s.metadata.fromCache) return; cb(s.docs.map(d => ({ id: d.id, ...d.data(), ts: ms(d.data().ts) }))); }, e => { console.warn("posts", e); yenidenDinle(() => KDB.listenPosts(cb, _d + 1), _d); });
+      s => { _d = 0; if (s.empty && s.metadata.fromCache) { getDocsFromServer(query(collection(db, "posts"), limit(1))).then(x => { if (x.empty) cb([]); }).catch(() => {}); return; } cb(s.docs.map(d => ({ id: d.id, ...d.data(), ts: ms(d.data().ts) }))); }, e => { console.warn("posts", e); yenidenDinle(() => KDB.listenPosts(cb, _d + 1), _d); });
   },
   // (19 Aralık 2026) Profilim için kişinin bütün itirafları: akış sadece son 150 itirafı dinliyor, eskiler oradan düşüyordu.
   // Adıyla yazılanlar uid ile, anonimler users/{uid}/anon listesindeki id'lerle (30'arlı gruplar) getirilir.
