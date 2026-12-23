@@ -1,0 +1,17 @@
+/* İçerik kaldırma: ekibin sebep penceresi ve üyenin gördüğü bildirim ayrıntısı (e12-kaldirma-sebebi.js) */
+.kal-cips{gap:7px;margin-bottom:16px}
+.kal-cips .sik-cip{font-size:14px;padding:8px 12px}
+.kal-pen .ym-p-vaz{min-height:44px}
+.kal-sat small{display:block;font-size:13px;font-weight:600;color:var(--soluk);margin-bottom:3px}
+.kal-sat p{margin:0;font-size:16px;line-height:1.45;overflow-wrap:anywhere}
+.kal-sat p.kal-seb{font-size:18px;font-weight:700}
+.kal-sat p.kal-metin{padding:10px 13px;border-radius:12px;background:var(--yuzey2);font-family:var(--display);font-size:15px}
+.kal-ip{margin:0;font-size:14px;line-height:1.45}
+.kal-iki{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.kal-iki .btn{padding-left:8px;padding-right:8px}
+.kal-iki .btn.line{color:var(--kagit)}
+/* karar butonları hep görünür: küçük telefonda da aşağı kaydırmadan basılır */
+.kal-pen{padding-bottom:0}
+.kal-pen .ym-ban-t{min-height:64px}
+.kal-alt{position:sticky;bottom:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:8px;align-items:center;margin:0 -18px;padding:10px 18px calc(14px + env(safe-area-inset-bottom));background:var(--sheet,#0F1729);border-top:1px solid var(--cizgi)}
+.kal-alt .ym-p-vaz{margin:0}

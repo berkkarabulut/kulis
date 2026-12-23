@@ -590,6 +590,9 @@ const KDB = {
   async sikayetIcerik(pid, cid) { const al = async r => { const s = await getDoc(r); return s.exists() ? { id: s.id, ...s.data(), ts: ms(s.data().ts) } : null; };
     const [p, c] = await Promise.all([al(doc(db, "posts", pid)), cid ? al(doc(db, "posts", pid, "comments", cid)) : null]); return { p, c }; },
   async sikayetOzet(id) { return (await callFn("sikayetOzet", { id })).data; },
+  // Ekip içerik kaldırır: siler ve yazan üyeye sebebiyle bildirim bırakır, ikisini de sunucu yapar (23 Aralık 2026).
+  // o: {tur:"itiraf",pid} | {tur:"yorum",pid,cid} | {tur:"mesaj",cid,mids} | {tur:"foto",uid} | {tur:"astro",id}; s: {sebep, not}
+  async icerikKaldir(o, s) { return (await callFn("icerikKaldir", { ...o, sebep: s.sebep, not: s.not || "" })).data; },
   // Moderatör: bildirilen mesajları sil (yerine "moderatör tarafından silindi" yazısı çıkar)
   async modDeleteMsgs(cid, mids) {
     const b = writeBatch(db);

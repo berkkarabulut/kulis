@@ -1,0 +1,23 @@
+name: İçerik kaldırma testi (emülatörde)
+# Ekip içerik kaldırınca yazana sebebiyle haber gidiyor mu, anonim yazar sızıyor mu, yetkisiz kaldırabiliyor mu. Canlı veriye dokunmaz.
+on:
+  workflow_dispatch: {}
+  push:
+    paths: ["functions/index.js", "src/js/e12-kaldirma-sebebi.js", "tests/sunucu/kaldirma.cjs", ".github/workflows/kaldirma-test.yml"]
+permissions: { contents: read }
+concurrency:
+  group: kaldirma-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 25 }
+      - run: npm install --prefix functions --no-audit --no-fund
+      - name: Senaryolar
+        run: npx -y firebase-tools@latest emulators:exec --only auth,firestore,functions --project kulis-1647d "node tests/sunucu/kaldirma.cjs"

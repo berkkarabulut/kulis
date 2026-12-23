@@ -62,12 +62,15 @@ const CM_SIL_IC='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stro
 function cmSilebilir(p,c){if(!c)return false;if(REMOTE&&!c.id)return false;
   return c.u==="me"||!!c.benim||p.u==="me"||(REMOTE&&!!(R.admin||R.isMod))}
 function yorumSilSor(p,i){const c=p.cm[i];if(!cmSilebilir(p,c))return;
+  const ekipten=REMOTE&&c.u!=="me"&&!c.benim&&p.u!=="me";// başkasının itirafındaki başkasının yorumu: ekip kaldırıyor, sebep sorulur
+  if(ekipten){kaldirSor({tur:"yorum"}).then(s=>{if(!s)return;return KDB.icerikKaldir({tur:"yorum",pid:p.id,cid:c.id},s).then(r=>{const l=R.cm[p.id];if(l){const k=l.findIndex(x=>x.id===c.id);if(k>-1)l.splice(k,1)}
+      track("yorum_sil",{k:"mod"});toast(r&&r.yok?"Bu yorum zaten silinmiş":"Yorum kaldırıldı, üyeye haber gitti");showPost(p.id)})}).catch(e=>toast("Kaldırılamadı. "+hataNeden(e)));return}
   const kendi=c.u==="me"||c.benim,cevapVar=!!c.id&&p.cm.some(x=>x.re&&String(x.re.id)===String(c.id)),tur=c.re?"cevap":"yorum";
-  const kim=kendi?"":(p.u==="me"?" İtirafın sahibi olarak başkasının "+tur+"unu siliyorsun.":" Yönetici olarak başkasının "+tur+"unu siliyorsun.");
+  const kim=kendi?"":" İtirafın sahibi olarak başkasının "+tur+"unu siliyorsun.";
   openSheet(`<h2>${c.re?"Cevap":"Yorum"} silinsin mi?</h2><p class="muted" style="margin:8px 0 16px">Bu ${tur} herkesten kalıcı olarak silinir, geri alınamaz.${kim}${cevapVar?" Altına yazılan cevaplar yerinde kalır.":""}</p><div style="display:grid;gap:8px"><button class="btn wide" id="cmSilY" style="background:var(--nar)">Sil</button><button class="btn line wide" id="cmSilN">Vazgeç</button></div>`);
   $("#cmSilN").onclick=()=>showPost(p.id);
   $("#cmSilY").onclick=()=>{const y=$("#cmSilY");y.disabled=true;y.textContent="Siliniyor…";
-    const bitti=()=>{track("yorum_sil",{k:kendi?"kendi":p.u==="me"?"sahip":"mod"});toast(c.re?"Cevap silindi":"Yorum silindi");showPost(p.id)};
+    const bitti=()=>{track("yorum_sil",{k:kendi?"kendi":"sahip"});toast(c.re?"Cevap silindi":"Yorum silindi");showPost(p.id)};
     if(!REMOTE){p.cm.splice(i,1);bitti();render();return}
     KDB.deleteComment(p.id,c.id).then(()=>{const l=R.cm[p.id];if(l){const k=l.findIndex(x=>x.id===c.id);if(k>-1)l.splice(k,1)}bitti()})
       .catch(e=>{y.disabled=false;y.textContent="Sil";toast(e.code==="permission-denied"?"Bu yorumu silme yetkin yok.":"Silinemedi. "+hataNeden(e))})};
@@ -83,8 +86,7 @@ function showMore(id){
     <button id="m4">${IC.close}Vazgeç</button></div>`);
   $("#m1").onclick=async()=>{closeSheet();try{await navigator.clipboard.writeText(location.href.split("#")[0]+"#"+p.id);toast("Bağlantı kopyalandı")}catch(e){toast("Kopyalanamadı")}};
   const mf=$("#mF");if(mf)mf.onclick=()=>{const on=isBoosted(p);closeSheet();KDB.setFeature(p.id,on?null:Date.now()+864e5).then(()=>toast(on?"Öne çıkarma kaldırıldı":"İtiraf 24 saat akışın en üstünde")).catch(e=>toast("Olmadı. "+hataNeden(e)))};
-  const mdm=$("#mDm");if(mdm)mdm.onclick=()=>{openSheet(`<h2>Bu itiraf silinsin mi?</h2><p class="muted" style="margin:8px 0 16px">Başka bir üyenin itirafını yönetici olarak siliyorsun. Altındaki yorumlar ve tepkiler de gider, geri alınamaz.</p><div style="display:grid;gap:8px"><button class="btn wide" id="mDmY" style="background:var(--nar)">Sil</button><button class="btn line wide" id="mDmN">Vazgeç</button></div>`);
-    $("#mDmN").onclick=closeSheet;$("#mDmY").onclick=()=>{closeSheet();KDB.deletePost(p.id).then(()=>toast("İtiraf silindi")).catch(e=>toast("Silinemedi. "+hataNeden(e)))}};
+  const mdm=$("#mDm");if(mdm)mdm.onclick=()=>{closeSheet();kaldirSor({tur:"itiraf"}).then(s=>{if(!s)return;return KDB.icerikKaldir({tur:"itiraf",pid:p.id},s).then(r=>toast(r&&r.yok?"Bu itiraf zaten silinmiş":"İtiraf kaldırıldı, üyeye haber gitti"))}).catch(e=>toast("Kaldırılamadı. "+hataNeden(e)))};
   if(mine){
     if($("#mB"))$("#mB").onclick=()=>{if(isBoosted(p)){closeSheet();return}
       if(REMOTE){oneCikarAkisi(p);return}

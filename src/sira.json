@@ -66,7 +66,8 @@
   "64-kapi.css",
   "65-kamera.css",
   "66-yorum-buton.css",
-  "67-pc.css"
+  "67-pc.css",
+  "68-kaldirma.css"
  ],
  "js": [
   "00-uyg-ilk.js",
@@ -211,6 +212,7 @@
   "e9-sohbet-hiz.js",
   "e10-medya-kalici.js",
   "e11-app-store.js",
+  "e12-kaldirma-sebebi.js",
   "f1-hizli-acilis.js",
   "f2-ust-uste.js", "f3-canli-ekran.js", "f4-senkron.js",
   "g1-ust-pencere.js",
