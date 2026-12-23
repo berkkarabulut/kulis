@@ -60,5 +60,6 @@ function kapiUst(){try{
   if(m&&!b&&r){b=document.createElement("button");b.id="topGir";b.type="button";b.className="top-gir";b.textContent="Giriş yap";b.onclick=()=>misafirKayit("giris");r.appendChild(b)}
   else if(!m&&b)b.remove()}catch(e){}}
 {const rKp=render;render=function(){const r=rKp.apply(this,arguments);kapiUst();return r}}
+{const bKp=misafirBitir;misafirBitir=function(){const r=bKp.apply(this,arguments);kapiUst();return r}} // giriş olur olmaz kalksın, çizimi beklemesin
 addEventListener("scroll",()=>{if(scrollY>320)document.documentElement.classList.add("msf-kaydi")},{passive:true});
 kapiUst();
