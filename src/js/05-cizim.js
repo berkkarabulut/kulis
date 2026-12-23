@@ -21,7 +21,7 @@ const ZARF_IC='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke
 // sayılar uzayınca (284, 640, 1,1B…) telefonda satır sığsın diye önce "Ben de" yazısı gider, simgesi ve sayısı kalır
 function hisSatiri(p,my){
   const h=tepkiSatiri(p,my)+(typeof alkisButon==="function"?alkisButon(p):""),u=[...h.matchAll(/class="n">([^<]*)</g)].reduce((t,m)=>t+m[1].length,0);
-  return `<div class="reacts${u>9?" uzun":""}">${h}</div>`}
+  return `<div class="reacts${u>9?" uzun":u>5?" orta":""}">${h}</div>`}
 function sozSatiri(p,full){
   const n=cmN(p),mine=p.u==="me",yaz=!n&&!mine;
   const y=full?"":`<button class="soz soz-y${n?" var":""}" data-open="${p.id}"${yaz?" data-cmyaz":""}>${IC.cm}<span>${n||mine?"Yorum":"Sen ne dersin?"}</span>${n?`<b aria-label="${n} yorum">${n}</b>`:""}</button>`;
