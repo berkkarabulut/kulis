@@ -168,7 +168,7 @@ function hkSec(){
     if(!video&&!foto){toast("Fotoğraf ya da video seç");return}
     if(f.size>40*1024*1024){toast("Dosya çok büyük (en fazla 40 MB). Daha kısa bir video dene.");return}
     hkOnizle(f,video)};
-  i.click();
+  fotoKaynak(()=>i.click(),b=>{i.remove();hkOnizle(b,false)},{video:true});// g5-kamera.js
 }
 function hkOnizle(f,video){
   let src=video?URL.createObjectURL(f):"";// fotoğraf: dev hâli ekrana konmaz, küçülünce gösterilir (22 Aralık 2026)

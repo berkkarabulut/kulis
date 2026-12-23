@@ -4,7 +4,7 @@ name: Sohbet kayma, bildirim ve itiraf düzenleme testi
 on:
   workflow_dispatch: {}
   push:
-    paths: ["src/**", "tests/site/sohbet-kayma.mjs", "tests/site/sohbet-eski.mjs", "tests/site/canli-ekran.mjs", "tests/site/sohbet-medya.mjs", "tests/site/sohbet-butonlar.mjs", "tests/site/mesaj-pencere.mjs", "tests/site/bildirim-itiraf.mjs", ".github/workflows/sohbet-kayma-test.yml"]
+    paths: ["src/**", "tests/site/sohbet-kayma.mjs", "tests/site/sohbet-eski.mjs", "tests/site/canli-ekran.mjs", "tests/site/sohbet-medya.mjs", "tests/site/sohbet-butonlar.mjs", "tests/site/kamera.mjs", "tests/site/mesaj-pencere.mjs", "tests/site/bildirim-itiraf.mjs", ".github/workflows/sohbet-kayma-test.yml"]
 permissions: { contents: read }
 concurrency:
   group: sohbet-kayma-${{ github.ref }}
@@ -25,7 +25,7 @@ jobs:
         working-directory: tests/site
         run: |
           npm i --no-save --no-audit --no-fund playwright@1.49.1
-          npx playwright install --with-deps chromium
+          npx playwright install --with-deps chromium webkit
       - name: Senaryolar
         run: |
           (cd dist && python3 -m http.server 8765 >/dev/null 2>&1 &)
@@ -35,6 +35,8 @@ jobs:
           node tests/site/canli-ekran.mjs
           SINIR=700 node tests/site/sohbet-medya.mjs
           node tests/site/sohbet-butonlar.mjs
+          node tests/site/kamera.mjs
+          MOTOR=webkit node tests/site/kamera.mjs
           node tests/site/mesaj-pencere.mjs
           EKRAN_DIR=/tmp/kayma-ekran/bildirim node tests/site/bildirim-itiraf.mjs
         env: { EKRAN_DIR: /tmp/kayma-ekran }

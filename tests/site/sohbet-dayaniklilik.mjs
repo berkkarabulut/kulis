@@ -95,7 +95,7 @@ const gonder = async (p, t) => { await p.evaluate(() => { try { closeSheet() } c
 let FOTO_N = 0;
 const fotoGonder = async (p, buf, aciklama) => {
   await p.evaluate(() => { try { closeSheet() } catch (e) {} });
-  const [fc] = await Promise.all([p.waitForEvent("filechooser", { timeout: 8000 }), p.evaluate(() => { const c = state.chats[openIdx]; sendPhotoRemote(c) })]);
+  const [fc] = await Promise.all([p.waitForEvent("filechooser", { timeout: 8000 }), p.evaluate(() => { const c = state.chats[openIdx]; sendPhotoRemote(c); const g = document.querySelector("#kmGalSec"); if (g) g.click() })]);
   await fc.setFiles({ name: `foto${FOTO_N++}.jpg`, mimeType: "image/jpeg", buffer: buf || Buffer.from(FOTO[FOTO_N % FOTO.length], "base64") });
   await p.waitForSelector("#mdG", { timeout: 8000 });
   if (aciklama) await p.fill("#mdT", aciklama);

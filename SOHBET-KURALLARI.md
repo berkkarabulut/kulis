@@ -34,6 +34,8 @@ Bir kural bozuluyorsa değişiklik canlıya çıkmaz. Yeni bir şey eklerken "Wh
 12. Yukarıda eski mesaj okurken yeni mesaj ya da fotoğraf gelince ekran kaymaz; altta "aşağı in" butonu ve yeni mesaj sayısı çıkar.
 13. Fotoğraf, GIF, ses yüklenirken yer önceden ayrılır, balon zıplamaz.
 
+13b. Anlık çekilen fotoğraf ekranda nasıl görünüyorsa öyle gider: ön kamera aynalı, arka kamera düz. Galeriden seçilen fotoğraf hiç çevrilmez (`src/js/g5-kamera.js`, test: `tests/site/kamera.mjs`).
+
 ## 4. Sohbeti açınca eksik yok
 
 14. Sohbet açılınca son mesajlar eksiksiz görünür. Liste önce cihazdaki kopyadan gelir, sunucu 3 sn'de cevap vermezse bağlantı kendiliğinden tazelenir.

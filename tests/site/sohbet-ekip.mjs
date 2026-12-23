@@ -88,7 +88,7 @@ const sohbetAc = async (p, u) => { await p.evaluate(u => { try { closeSheet() } 
 const gonder = async (p, t) => { await p.evaluate(() => { try { closeSheet() } catch (e) {} }); await p.fill("#mIn", t); await p.evaluate(() => document.querySelector("#mIn").dispatchEvent(new Event("input", { bubbles: true }))); await p.click("#mGo"); };
 const fotoGonder = async (p, i, aciklama) => {
   await p.evaluate(() => { try { closeSheet() } catch (e) {} });
-  const [fc] = await Promise.all([p.waitForEvent("filechooser", { timeout: 8000 }), p.evaluate(() => { const c = state.chats[openIdx]; sendPhotoRemote(c) })]);
+  const [fc] = await Promise.all([p.waitForEvent("filechooser", { timeout: 8000 }), p.evaluate(() => { const c = state.chats[openIdx]; sendPhotoRemote(c); const g = document.querySelector("#kmGalSec"); if (g) g.click() })]);
   await fc.setFiles({ name: `foto${i}.jpg`, mimeType: "image/jpeg", buffer: Buffer.from(FOTO[i % FOTO.length], "base64") });
   await p.waitForSelector("#mdG", { timeout: 8000 });
   if (aciklama) await p.fill("#mdT", aciklama);
