@@ -47,7 +47,8 @@ html.msf-kapi #topBell{display:none}
 .kp-yasal a,.kp-yasal a:visited{color:inherit!important;text-decoration-color:currentColor}
 @media (max-height:730px){.kp-ust{padding:0 0 22px}.kp-logo{width:60px;height:60px;border-radius:17px}.kp-b{height:51px}.kp-yol{gap:10px}}
 @media (max-height:660px){.kp-bar{height:40px}.kp-ust{padding:0 0 18px}.kp-logo{width:52px;height:52px;border-radius:15px}.step.kp:not(.kp-form) h1{margin-top:12px;font-size:28px}.kp-ust p{margin-top:6px;font-size:14.5px}.kp-yol{gap:9px}.kp-b{height:49px}.kp-lnk{margin-top:4px}.kp-alt{padding-top:6px}.kp-yasal{margin-top:0;font-size:12px;line-height:1.4}.onb.kapi .onb-in{padding-bottom:calc(12px + env(safe-area-inset-bottom))}}
-@media (max-width:359px){.kp-b{padding:0 12px 0 46px;font-size:15px;white-space:nowrap}.kp-b>svg{left:15px}}
+.kp-b{white-space:nowrap}
+@media (max-width:380px){.kp-b{padding:0 14px 0 46px;font-size:15.5px}.kp-b>svg{left:15px}}
 /* Misafir ilk ekranı sade görsün: indirme bandı ve destek balonu biraz kaydırınca çıkar */
 html.msf-kapi:not(.msf-kaydi) .ply-bant,html.msf-kapi:not(.msf-kaydi) #dsBalon{display:none}
 @media (min-width:700px){.step.kp:not(.kp-form){flex:none;margin:auto 0}.kp-alt{margin-top:30px;padding-top:0}}

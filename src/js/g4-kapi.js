@@ -11,7 +11,7 @@ const EPOSTA_SVG=`<svg width="20" height="20" viewBox="0 0 24 24" fill="none" st
 function kapiGovde(mod){
   const k=mod!=="giris",son=k?"kaydol":"giriş yap",b=(y,svg,yazi,dolu)=>`<button class="kp-b${dolu?" kp-dolu":""}" data-prov="${y}">${svg}<span>${yazi}</span></button>`;
   const ap=IOS_APP()?b("apple",APPLE_SVG,"Apple ile "+son,1):"";
-  const go=IN_WEBVIEW?b("google",GOOGLE_SVG,`Google için ${IS_IPHONE?"Safari":"Chrome"}'da aç`,0):b("google",GOOGLE_SVG,"Google ile "+son,1);
+  const go=IN_WEBVIEW?b("google",GOOGLE_SVG,`Google için ${IS_IPHONE?"Safari'de":"Chrome'da"} aç`,0):b("google",GOOGLE_SVG,"Google ile "+son,1);
   const ep=b("eposta",EPOSTA_SVG,"E-posta ile "+son,IN_WEBVIEW);
   return `<div class="kp-ust"><img class="kp-logo" src="icons/icon-192.png" width="68" height="68" alt="Kulis">
       <h1>${k?"Kulis'e katıl":"Tekrar hoş geldin"}</h1>
