@@ -8,23 +8,22 @@
 .it-top>.it-cat,.it-top>.it-ed{margin-right:4px}
 .it-top .it-pay svg,.it-top .it-bildir svg{width:16.5px;height:16.5px}
 .it-top .it-nokta{margin-right:-8px}
-.it-foot .reacts{flex:1;min-width:0;justify-content:flex-start;gap:18px;flex-wrap:nowrap}
-.it-foot .r{height:32px;padding:0 3px;gap:5px;background:none;border-color:transparent;box-shadow:none}
-.it-foot .r[aria-pressed="true"]{background:none;border-color:transparent;box-shadow:none;color:var(--nar)}
-.r-yz{font-weight:600}/* adı "r-ad" idi: reklam engelleyiciler (EasyList ##.r-ad) reklam sanıp gizliyordu */
-.r .n{font-weight:800}
-.it-soz{display:flex;gap:8px;margin:2px 0 4px}
-.soz{position:relative;height:36px;min-width:0;display:flex;align-items:center;justify-content:center;gap:7px;padding:0 12px;border-radius:12px;font-size:13px;font-weight:700;white-space:nowrap}
+/* his satırı: kaç tepki varsa satır o kadar eşit parçaya bölünür */
+.it-foot .reacts{flex:1;min-width:0;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:0}
+.it-foot .r-daha-k{display:grid;min-width:0}
+.it-foot .reacts .r,.it-foot .reacts .r.r-alkis{height:48px;padding:0;gap:3px 0;min-width:0;display:grid;width:100%;grid-template:". i n ." auto "y y y y" auto/minmax(0,1fr) auto auto minmax(0,1fr);align-content:center;justify-items:center;align-items:center;border-radius:12px;background:none;border-color:transparent;box-shadow:none}
+.it-foot .reacts .r svg,.it-foot .reacts .r.r-alkis svg{grid-area:i;width:21px;height:21px}
+.it-foot .reacts .r .n{grid-area:n;margin-left:6px;font-size:14px;font-weight:800}
+.it-foot .reacts .r[aria-pressed="true"]{color:var(--nar)}
+.r-yz{grid-area:y;font-size:12.5px;line-height:1.15;font-weight:600}/* adı "r-ad" idi: reklam engelleyiciler (EasyList ##.r-ad) reklam sanıp gizliyordu */
+.it-soz{display:flex;gap:8px;margin:4px 0 6px}
+.soz{position:relative;height:42px;min-width:0;display:flex;align-items:center;justify-content:center;gap:8px;padding:0 12px;border-radius:13px;font-size:14px;font-weight:700;white-space:nowrap}
 .soz span{min-width:0;overflow:hidden;text-overflow:ellipsis}
-.soz svg{width:16px;height:16px;flex:none}
-.soz::after{content:"";position:absolute;inset:-4px 0}/* görünen boy 36, basılan alan 44 */
+.soz svg{width:18px;height:18px;flex:none}
 .soz-y{flex:1 1 0;border:1px solid rgba(var(--kagit-rgb),.15);color:var(--soluk);font-weight:500}
 .soz-y.var{color:var(--kagit);font-weight:700;background:rgba(var(--kagit-rgb),.05);border-color:transparent}
-.soz-y b{min-width:20px;height:20px;padding:0 6px;border-radius:10px;display:grid;place-items:center;font-size:11.5px;background:rgba(var(--kagit-rgb),.1)}
+.soz-y b{min-width:22px;height:22px;padding:0 6px;border-radius:11px;display:grid;place-items:center;font-size:12.5px;background:rgba(var(--kagit-rgb),.1)}
 .soz.soz-d{flex:1 1 0;background:rgba(var(--nar-rgb),.14);color:var(--nar)}
-.it-soz .soz:only-child{flex:0 1 calc(50% - 4px)}
 .soz:active{opacity:.7}
-@media (max-width:430px){.it-foot .reacts{gap:10px}.it-foot .reacts.orta{gap:4px}.reacts.uzun .r-bende .r-yz{display:none}.it-foot .reacts.uzun{gap:2px}.it-foot .reacts.uzun .r{padding:0 1px;gap:4px}}
-@media (max-width:374px){.it-foot .reacts .r,.it-foot .reacts .r.r-alkis{font-size:12px;padding:0 1px;gap:3px}.it-foot .reacts .r svg,.it-foot .reacts .r.r-alkis svg{width:15px;height:15px}.it-foot .reacts{gap:8px}.reacts.orta .r-bende .r-yz{display:none}.soz{padding:0 9px;gap:6px;font-size:12.5px}}
-@media (max-width:345px){.it-foot .r-yz{display:none}.it-foot .reacts,.it-foot .reacts.orta,.it-foot .reacts.uzun{gap:16px}}
+@media (max-width:345px){.r-yz{font-size:11.5px}.soz{padding:0 9px;gap:6px;font-size:13px}}
 body.misafir .soz-d{display:none}

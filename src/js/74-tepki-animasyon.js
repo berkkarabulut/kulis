@@ -5,7 +5,7 @@ function tepkiSatiri(p,my){
   const ana=REACTS.slice(0,REACT_ANA).map(([k,l,,ic])=>{const n=say(k);
     return `<button class="r r-${k}" data-react="${p.id}:${k}" aria-pressed="${my===k}" title="${l}" aria-label="${l}${n?", "+n:""}">${IC[ic]}<span class="r-yz">${l}</span>${n?`<span class="n">${tepkiSayi(n)}</span>`:""}</button>`}).join("");
   const diger=REACTS.slice(REACT_ANA),secili=diger.find(x=>x[0]===my),top=diger.reduce((a,[k])=>a+say(k),0);
-  return ana+`<span class="r-daha-k"><button class="r r-daha" data-rdaha="${p.id}" aria-pressed="${!!secili}" aria-haspopup="true" aria-expanded="false" title="Tepki ver" aria-label="Diğer tepkiler${top?", "+top:""}">${secili?(secili[3]==="hug"?IC.sarilma:IC[secili[3]]):IC.tepkiEkle}${top?`<span class="n">${tepkiSayi(top)}</span>`:""}</button></span>`;
+  return ana+`<span class="r-daha-k"><button class="r r-daha" data-rdaha="${p.id}" aria-pressed="${!!secili}" aria-haspopup="true" aria-expanded="false" title="Tepki ver" aria-label="Diğer tepkiler${top?", "+top:""}">${secili?(secili[3]==="hug"?IC.sarilma:IC[secili[3]]):IC.tepkiEkle}<span class="r-yz">${secili?secili[1]:"Tepki ver"}</span>${top?`<span class="n">${tepkiSayi(top)}</span>`:""}</button></span>`;
 }
 function tepkiBalonKapat(){document.querySelectorAll(".r-balon").forEach(b=>{const k=b.parentElement&&b.parentElement.querySelector(".r-daha");if(k)k.setAttribute("aria-expanded","false");b.remove()})}
 function tepkiBalonAc(btn){
@@ -15,7 +15,9 @@ function tepkiBalonAc(btn){
   b.innerHTML=REACTS.slice(REACT_ANA).map(([k,l,,ic])=>{const n=(p.r&&p.r[k])||0;return `<button role="menuitem" data-react="${id}:${k}" aria-pressed="${my===k}" aria-label="${l}${n?", "+n:""}">${ic==="hug"?IC.sarilma:IC[ic]}<small>${l}</small><span class="bn">${n?tepkiSayi(n):""}</span></button>`}).join("");
   btn.parentElement.appendChild(b);btn.setAttribute("aria-expanded","true");
   // ekrandan taşmasın
-  const r=b.getBoundingClientRect();if(r.right>innerWidth-8)b.style.transform=`translateX(${innerWidth-8-r.right}px)`;if(r.left<8)b.style.transform=`translateX(${8-r.left}px)`;
+  // (açılış animasyonu küçükten büyüttüğü için ölçü offsetWidth ile alınır, yoksa dar ekranda birkaç piksel taşıyordu)
+  const en=b.offsetWidth,yer=btn.parentElement.getBoundingClientRect().left,ek=document.documentElement.clientWidth,sol=Math.max(8,Math.min(yer+(btn.parentElement.offsetWidth-en)/2,ek-8-en));
+  b.style.marginLeft="0";b.style.left=sol-yer+"px";
 }
 document.addEventListener("click",e=>{
   const d=e.target.closest&&e.target.closest("[data-rdaha]");

@@ -61,15 +61,17 @@ html.pc article.it blockquote.long{font-size:25px!important}
 html.pc article.it blockquote.cok{font-size:20px!important;line-height:1.45!important;padding:40px 46px}
 html.pc article.it blockquote,html.pc .swc[class*=karo],html.pc .pf-it{color:#fff;background:radial-gradient(95% 75% at 50% -12%,rgba(255,240,225,.26),transparent 70%),linear-gradient(158deg,var(--k1,#C2503F),var(--k2,#5B1F4A) 92%)!important}
 html.pc article.it blockquote a,html.pc article.it blockquote [data-etiket],html.pc article.it blockquote .etk{color:#fff;text-decoration:underline;text-decoration-color:rgba(255,255,255,.5);text-underline-offset:3px}
-html.pc .it-foot{border:0;padding:12px 0 0;margin:0}
-html.pc .it-foot .reacts{gap:22px;justify-content:flex-start}
-html.pc .it-foot .r{height:40px;padding:0!important;background:none!important;border:0!important;box-shadow:none!important;font-size:15px;font-weight:700;color:var(--kagit);gap:7px}
-html.pc .it-foot .r[aria-pressed="true"]{color:var(--nar)}
-html.pc .it-foot .r svg{width:23px!important;height:23px!important}
-html.pc .it-foot .r:hover,html.pc .soz:hover{opacity:.75}
-html.pc .it-soz{margin:8px 0 0;gap:10px}
+html.pc .it-foot{border:0;padding:8px 0 0;margin:0}
+html.pc .it-foot .reacts .r,html.pc .it-foot .reacts .r.r-alkis{height:44px;display:flex;align-items:center;justify-content:center;gap:8px;color:var(--kagit)}
+html.pc .it-foot .reacts .r[aria-pressed="true"]{color:var(--nar)}
+html.pc .it-foot .reacts .r svg,html.pc .it-foot .reacts .r.r-alkis svg{width:22px;height:22px}
+html.pc .it-foot .reacts .r .n{margin:0;font-size:14.5px}
+html.pc .r-yz{font-size:14.5px}
+html.pc .it-foot .reacts .r:hover{background:rgba(var(--kagit-rgb),.06)}
+html.pc .soz:hover{filter:brightness(1.12)}
+html.pc .it-soz{margin:6px 0 0;gap:10px}
 html.pc #msfGeri{position:fixed!important;top:26px!important;right:30px!important;left:auto!important;margin:0!important}
-html.pc .soz{height:40px;font-size:14px;padding:0 16px;border-radius:12px}
+html.pc .soz{height:44px;font-size:14.5px;padding:0 16px;border-radius:12px}
 html.pc .soz svg{width:18px;height:18px}
 html.pc .it-top .ib{width:38px;min-width:38px;height:38px;color:var(--soluk)}
 html.pc .it-top .ib:hover{color:var(--kagit)}
@@ -109,7 +111,7 @@ html.pc .pc-as b{display:block;font-size:15px}
 html.pc .pc-as small{color:var(--soluk);font-size:13.5px}
 html.pc .pc-son{margin-top:26px;display:flex;flex-wrap:wrap;gap:2px 14px;font-size:12.5px;line-height:1.8;color:var(--soluk)}
 html.pc .pc-son[hidden]{display:none}
-html.pc .pc-son a{color:inherit;text-decoration:none}
+html.pc .pc-son a{color:inherit!important;text-decoration:none}
 html.pc .pc-son a:hover{text-decoration:underline}
 html.pc .ks-head{margin:0 0 18px}
 html.pc .h2s{font-size:28px;margin:0!important}
