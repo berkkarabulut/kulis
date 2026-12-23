@@ -1,11 +1,20 @@
-/* ============ YORUM SATIRI (23 Aralık 2026) ============
-   İtirafın altında: yorum yoksa yazı kutusu gibi ("Ona bir şey söyle…"), varsa sade satır ("3 yorumu oku"). */
-.it-foot:has(>.cm-b){flex-wrap:wrap}
-.cm-b{flex:1 0 100%;min-width:0;display:flex;align-items:center;gap:9px;height:40px;margin:4px 0 2px;padding:0 4px 0 6px;color:var(--kagit);font-size:14px;font-weight:700;text-align:left}
-.cm-b>svg:first-child{width:19px;height:19px;flex:none;color:var(--soluk)}
-.cm-b>span:not(.av){flex:1;min-width:0}
-.cm-ok{width:17px;height:17px;flex:none;color:var(--soluk)}
-.cm-b.cm-yaz{height:42px;margin:6px 0 4px;padding:0 12px 0 8px;border:1px solid rgba(var(--kagit-rgb),.14);border-radius:21px;color:var(--soluk);font-weight:500}
-.cm-b.cm-yaz .av{flex:none}
-.cm-b.cm-yaz .av .z{display:none}
-.cm-b:active{opacity:.7}
+/* ============ İTİRAFIN ALTI (23 Aralık 2026) ============
+   1. satır his (kalp, Ben de, tepkiler, alkış, paylaş), 2. satır söz (yorum kutusu, Özelden yaz). Üç nokta ismin hizasında. js: 05-cizim.js */
+.it-top{align-items:center}
+.it-nokta{flex:none;margin:-4px -8px -4px 0}
+.it-top .it-cat:empty{display:none}
+.it-top .it-nokta{margin-left:auto}
+.it-top .it-cat:not(:empty)+.it-nokta{margin-left:0}
+.it-foot .it-pay{flex:none;margin-right:-6px}
+.r-ad{font-weight:600}
+.it-soz{display:flex;gap:8px;margin:8px 0 6px}
+.soz{height:44px;min-width:0;display:flex;align-items:center;justify-content:center;gap:8px;padding:0 14px;border-radius:14px;font-size:14px;font-weight:700;white-space:nowrap}
+.soz span{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.soz svg{width:18px;height:18px;flex:none}
+.soz-y{flex:1 1 auto;justify-content:flex-start;border:1px solid rgba(var(--kagit-rgb),.15);color:var(--soluk);font-weight:500}
+.soz-y.var{color:var(--kagit);font-weight:700;background:rgba(var(--kagit-rgb),.05);border-color:transparent}
+.soz.soz-d{flex:0 0 auto;padding:0 18px;background:rgba(var(--nar-rgb),.14);color:var(--nar)}
+.soz:active{opacity:.7}
+.it-soz>.soz:only-child{flex:1}
+@media (max-width:374px){.r-ad{display:none}.soz{padding:0 10px;gap:6px;font-size:13px}.soz.soz-d{padding:0 11px}}
+body.misafir .soz-d{display:none}
