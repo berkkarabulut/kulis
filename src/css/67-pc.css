@@ -71,7 +71,6 @@ html.pc .it-soz{margin:8px 0 0;gap:10px}
 html.pc #msfGeri{position:fixed!important;top:26px!important;right:30px!important;left:auto!important;margin:0!important}
 html.pc .soz{height:40px;font-size:14px;padding:0 16px;border-radius:12px}
 html.pc .soz svg{width:18px;height:18px}
-html.pc .soz.soz-d{flex:0 0 170px}
 html.pc .it-top .ib{width:38px;min-width:38px;height:38px;color:var(--soluk)}
 html.pc .it-top .ib:hover{color:var(--kagit)}
 html.pc .it-top .ib svg{width:20px!important;height:20px!important}

@@ -53,6 +53,10 @@ for (const sel of css.replace(/\/\*[\s\S]*?\*\//g, "").match(/[^{}]+(?=\{)/g) ||
   for (const comp of part.match(/(?:\.[A-Za-z0-9_-]+){2,}/g) || []) { const cl = comp.slice(1).split("."); cl.slice(1).forEach(c => (modifier[c] = modifier[c] || new Set()).add(cl[0])); }
 }
 Object.entries(modifier).filter(([c]) => standalone.has(c) && c.length <= 4 && !izin.sinif.includes(c)).forEach(([c, v]) => hatalar.push(`Stil çakışması riski: ".${c}" hem genel kural hem de şunlarla ek sınıf: ${[...v].join(", ")}. Daha özgün bir ad kullan.`));
+// 2c2) reklam engelleyicilerin gizlediği adlar (23 Aralık 2026: ".r-ad" yüzünden Beğen, Ben de, Alkışla yazıları Opera'da görünmedi)
+{ const kotu = new Set(readFileSync(new URL("./engellenen-adlar.txt", import.meta.url), "utf8").split("\n").filter(l => !l.startsWith("# ")).join(" ").split(/\s+/).filter(Boolean));
+  const secici = css.replace(/\/\*[\s\S]*?\*\//g, "").replace(/\{[^{}]*\}/g, "{}");
+  new Set(secici.match(/[.#][A-Za-z_][\w-]*/g) || []).forEach(x => { if (kotu.has(x)) hatalar.push(`Reklam engelleyiciler "${x}" adını gizliyor. Başka bir ad kullan.`) }); }
 // 2d) kodda aranan ama sayfada hiç olmayan id
 const all = rd(`${S}/index.html`) + js;
 const used = new Set([...js.matchAll(/\$\("#([A-Za-z0-9_-]+)"\)/g), ...js.matchAll(/getElementById\("([A-Za-z0-9_-]+)"\)/g)].map(m => m[1]));
