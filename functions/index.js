@@ -1160,9 +1160,12 @@ function cihazBul(ua, c) {
   if (!t) return ua ? "bilgisayar" : null;
   return /Instagram|FBAN|FBAV|FB_IAB|TikTok|musical_ly|BytedanceWebview|WhatsApp|Snapchat|Twitter/i.test(ua) ? t + "_sosyal" : t;
 }
+// aynı anda en çok kaç üye sitedeydi: her erişim kaydında ölçülür, ayrı fonksiyon ya da zamanlayıcı yok (functions/rekor.js)
+const { olc: rekorOlc } = require("./rekor.js")({ db, FTS, logger });
 exports.erisimKaydi = onCallK("erisimKaydi", { enforceAppCheck: false }, async (req) => {
   const a = req.auth;
   if (!a) throw new HttpsError("unauthenticated", "giris");
+  if (req.data && req.data.act === "rekor") { await rekorOlc(); return { ok: true }; } // panel ister: sadece ölçüm, erişim kaydı yazılmaz
   const act = ACTS.includes(req.data && req.data.act) ? req.data.act : "giris";
   const r = req.rawRequest;
   const ip = ipOf(req); // ilk değeri istemci uydurabilir; Google'ın eklediği son değer gerçek adrestir (23 Aralık 2026)
@@ -1176,6 +1179,7 @@ exports.erisimKaydi = onCallK("erisimKaydi", { enforceAppCheck: false }, async (
     const c = cihazBul(r.headers["user-agent"], req.data && req.data.cihaz);
     if (c) await db.doc(`users/${a.uid}/private/cihaz`).set({ son: c, ts: now, l: { [c]: now } }, { merge: true }).catch(e => logger.warn("cihaz", String(e && e.message)));
   }
+  await rekorOlc();
   // süresi dolanları ara ara temizle (ayrı zamanlayıcıya gerek kalmasın)
   if (Math.random() < 0.02) {
     const old = await db.collection("accessLogs").where("del", "<", FTS.now()).limit(300).get();
