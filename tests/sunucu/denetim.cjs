@@ -1,7 +1,7 @@
 // Denetim merkezi (emülatörde): hangi iş denetim kaydına ve canlı akışa düşüyor, anonim yazan hiçbir yoldan belli oluyor mu, mesaj içeriği sızıyor mu.
 // Emülatör silenin kimliğini gerçek vermez (hep aynı sahte adres): silmeden önce _testKim/kim yazılır, denetim.js bunu sadece emülatörde okur.
 process.env.FIRESTORE_EMULATOR_HOST="127.0.0.1:8080";process.env.FIREBASE_AUTH_EMULATOR_HOST="127.0.0.1:9099";process.env.FIREBASE_DATABASE_EMULATOR_HOST="127.0.0.1:9000";
-const path=require("path"),M=m=>require(path.join(__dirname,"../../functions/node_modules/"+m)),admin=M("firebase-admin"),{Timestamp,FieldValue}=M("firebase-admin/firestore");
+const path=require("path"),M=require("module").createRequire(path.join(__dirname,"../../functions/index.js")),admin=M("firebase-admin"),{Timestamp,FieldValue}=M("firebase-admin/firestore");
 const P="kulis-1647d",RT="https://kulis-1647d-default-rtdb.europe-west1.firebasedatabase.app";admin.initializeApp({projectId:P,databaseURL:RT});const db=admin.firestore(),rt=admin.database();
 const sorun=[],k=(ad,ok,not="")=>{console.log((ok?"✅ ":"❌ ")+ad+(not&&!ok?" — "+not:""));if(!ok)sorun.push(ad)},bek=ms=>new Promise(r=>setTimeout(r,ms));
 const BERK="yoneticiUid0000000000001",MOD="moderatorUid000000000001",A="aliUid0000000000000000001",B="buketUid00000000000000001",C="canerUid00000000000000001";
