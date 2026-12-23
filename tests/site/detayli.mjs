@@ -70,7 +70,7 @@ for (const cihaz of CIHAZLAR) {
     await duvar("Mesajlar sekmesi", () => page.locator('.nb[data-tab="mesajlar"]').click());
     await duvar("Profilim sekmesi", () => page.locator('.nb[data-tab="ben"]').click());
     await duvar("İtiraf et", () => page.click("#confessBtn"), "İtiraf");
-    kaydet(cihaz.ad, "Misafir: sağ üstte zil yerine 'Giriş yap' var", await page.evaluate(() => !document.querySelector("#topBell").offsetWidth && !!document.querySelector("#topGir").offsetWidth));
+    kaydet(cihaz.ad, "Misafir: zil yerine 'Giriş yap' var (telefonda sağ üstte, PC'de sol menüde)", await page.evaluate(() => { const g = s => { const e = document.querySelector(s); return !!e && e.offsetWidth > 0 }; return !g("#topBell") && !g("#pcZil") && (document.documentElement.classList.contains("pc") ? g("#pcGir") : g("#topGir")) }));
     await adim(page, cihaz, "Misafir: sekmeye basınca ekran değişmedi", () => page.waitForTimeout(50), () => state.tab === "akis" || "sekme değişti: " + state.tab);
     kaydet(cihaz.ad, "Misafir: sayfa açılınca pencere kendiliğinden fırlamıyor", !(await page.evaluate(() => !!document.querySelector("#msfDuvar"))));
     const kayar = await page.evaluate(() => document.documentElement.scrollHeight - innerHeight > 120);
@@ -80,7 +80,7 @@ for (const cihaz of CIHAZLAR) {
     // geri tuşu sağlayıcı seçimine (Google / e-posta) döner
     await adim(page, cihaz, "Misafir: e-posta formundan geri dönünce Google seçeneği var", () => page.evaluate(() => document.querySelector("#obB").click()), () => (!document.querySelector("#onb").hidden && [...document.querySelectorAll("#onb button")].some(b => /Google/.test(b.innerText))) || "seçim ekranı gelmedi");
     await adim(page, cihaz, "Misafir: kayıt ekranından çarpıyla geri dönme", () => page.click("#msfGeri"), () => (document.querySelector("#onb").hidden && !!document.querySelector("#msfSon")) || "akışa dönülmedi");
-    await adim(page, cihaz, "Misafir: sağ üstteki 'Giriş yap' giriş ekranını açıyor", () => page.click("#topGir"), () => (!document.querySelector("#onb").hidden && /Tekrar hoş geldin/.test(document.querySelector("#onb").innerText) && !document.querySelector("#msfDuvar")) || "giriş ekranı açılmadı");
+    await adim(page, cihaz, "Misafir: sağ üstteki 'Giriş yap' giriş ekranını açıyor", async () => page.click(await page.evaluate(() => document.documentElement.classList.contains("pc")) ? "#pcGir" : "#topGir"), () => (!document.querySelector("#onb").hidden && /Tekrar hoş geldin/.test(document.querySelector("#onb").innerText) && !document.querySelector("#msfDuvar")) || "giriş ekranı açılmadı");
     await adim(page, cihaz, "Misafir: giriş ekranı çarpıyla kapanıyor", () => page.click("#msfGeri"), () => document.querySelector("#onb").hidden || "kapanmadı");
     for (const id of ["kosullar", "kvkk", "kurallar"])
       await adim(page, cihaz, `Yasal metin (sonradan yüklenen): ${id}`, async () => { await page.evaluate(i => showLegal(i), id); await page.waitForTimeout(1200) },
@@ -279,7 +279,7 @@ for (const cihaz of CIHAZLAR) {
 
     await adim(page, cihaz, "Zil butonu güncel bildirim ekranını açıyor (okundu sunucuya yazılsın)", async () => {
       await page.evaluate(() => { const o = showNotifs; window.__nf = 0; showNotifs = function () { window.__nf++; return o() }; window.__nfo = o });
-      await page.click("#topBell"); await page.evaluate(() => { showNotifs = window.__nfo });
+      await page.click(await page.evaluate(() => document.documentElement.classList.contains("pc")) ? "#pcZil" : "#topBell"); await page.evaluate(() => { showNotifs = window.__nfo });
     }, () => window.__nf === 1 || "zil eski fonksiyonu çağırıyor");
     await adim(page, cihaz, "Bildirimler: tümünü okundu işaretle", async () => {
       await page.evaluate(() => { closeSheet(); state.notifs.forEach(n => n.read = false); showNotifs(); state.notifs.forEach(n => n.read = false); closeSheet(); showNotifs() });

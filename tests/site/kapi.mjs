@@ -45,7 +45,7 @@ for (const [ort, w, h] of [["web", 320, 568], ["web", 360, 640], ["web", 375, 66
   for (const tema of ["dark", "light"]) await deneme(`[${ort} ${w}×${h} ${tema}] yerleşim`, async () => {
     const p = await ac(ort, w, h, tema), ek = `[${ort} ${w}×${h} ${tema}]`;
     const ana = await p.evaluate(() => { const gor = s => { const e = document.querySelector(s); if (!e || !e.offsetWidth) return 0; const r = e.getBoundingClientRect(), u = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return r.bottom <= innerHeight && r.right <= innerWidth && (u === e || e.contains(u)) };
-      return { kat: gor("[data-msf-hero]"), uye: gor("[data-msf-uye]"), ust: gor("#topGir"), zil: !!document.querySelector("#topBell").offsetWidth, bant: [...document.querySelectorAll(".ply-bant,#dsBalon")].some(e => e.offsetWidth), kay: document.documentElement.scrollWidth - innerWidth } });
+      return { kat: gor("[data-msf-hero]"), uye: gor("[data-msf-uye]"), ust: gor(document.documentElement.classList.contains("pc") ? "#pcGir" : "#topGir"), zil: ["#topBell", "#pcZil"].some(s => { const e = document.querySelector(s); return e && e.offsetWidth }), bant: [...document.querySelectorAll(".ply-bant,#dsBalon")].some(e => e.offsetWidth), kay: document.documentElement.scrollWidth - innerWidth } });
     kaydet(`${ek} ana sayfa: Ücretsiz katıl, Zaten üyeyim, Giriş yap ekranda; zil, bant ve balon yok`, ana.kat && ana.uye && ana.ust && !ana.zil && !ana.bant && ana.kay <= 0, JSON.stringify(ana));
     await foto(p, `${ort}-${w}x${h}-${tema}-1ana`);
     for (const [k, ac_] of [["kaydol", "[data-msf-hero]"], ["giris", "[data-msf-uye]"]]) {
