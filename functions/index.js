@@ -409,6 +409,7 @@ exports.epostaKoduGir = onCallK("epostaKoduGir", { enforceAppCheck: false, maxIn
     tx.delete(dref);
     return { email: v.email };
   });
+  if (s.hata === "yanlis" || s.hata === "yandi") await Promise.race([DN.canli("sorun", "m_kodYanlis"), new Promise(r => setTimeout(r, 800))]); // cevabı bekletmesin
   if (s.hata) throw new HttpsError(s.hata === "yanlis" ? "invalid-argument" : "not-found", s.hata, s.kalan ? { kalan: s.kalan } : undefined);
   let au = await admin.auth().getUserByEmail(s.email).catch(e => { if (e && e.code === "auth/user-not-found") return null; throw e; });
   let yeni = false;
@@ -1083,6 +1084,9 @@ exports.bildirimTelefona = onDocumentCreated("users/{uid}/notifs/{nid}", async (
 // Alıcı şu an bu sohbetin içindeyse (sohbet ekranda açık) bildirim gitmez: sitenin yazdığı bakiyor/{uid}/{oturum} kaydına bakılır.
 // Kayıt dakikada bir tazelenir; 150 saniyeden eskisi sayılmaz. Okunamazsa eskisi gibi bildirim gider (bildirim kaçmasın).
 const RTDB_URL = "https://kulis-1647d-default-rtdb.europe-west1.firebasedatabase.app";
+// Denetim merkezi (23 Aralık 2026): DN.canli = panelde akan satır, DN.kayit = denetim kaydı. Kurallar functions/denetim.js'in başında.
+const DN = require("./denetim.js")({ db, FV, FTS, logger, RTDB_URL });
+Object.assign(exports, DN.ex);
 async function sohbeteBakiyor(uid, cid) {
   try {
     const { getDatabaseWithUrl } = require("firebase-admin/database");
@@ -1340,6 +1344,12 @@ exports.sikayetSonucu = onDocumentUpdated("reports/{rid}", async (event) => {
   const a = event.data.before.data() || {}, b = event.data.after.data() || {};
   // açık = bekliyor ya da inceleniyor. Haber sadece açıktan kapanışa geçince gider; yeniden açılıp aynı sonuçla kapanırsa ikinci kez gitmez.
   const acik = s => !s || s === "bekliyor" || s === "inceleniyor";
+  if (a.status !== b.status && b.status) { // denetim kaydı: incelemeye alma, sonuç, yeniden açma
+    const inc = b.status === "inceleniyor", kim = inc ? b.incBy : b.doneBy;
+    const SON = { kaldirildi: "İçerik kaldırıldı", banlandi: "Üye banlandı", kapandi: "Gereken yapıldı", yoksayildi: "Kural ihlali bulunmadı" };
+    await DN.kayit(inc ? (acik(a.status) ? "sikInc" : "sikAc") : "sikSonuc", { by: kim, he: b.target, id: "e_" + event.id, d: [["Sonuç", inc ? "" : SON[b.status] || b.status], ["Sebep", b.reason], ["Şikâyet eden", await db.doc(`users/${b.by || "yok"}`).get().then(x => x.exists ? x.data().n : "").catch(() => "")]] });
+    await DN.canli("denetim", inc ? "sikInc" : "sikSonuc", kim);
+  }
   if (!acik(a.status) || acik(b.status) || !b.by || b.haber === b.status) return;
   const text = {
     kaldirildi: "Şikâyetini inceledik, içerik kaldırıldı. Kulis'i güvenli tuttuğun için teşekkürler.",
@@ -1369,11 +1379,22 @@ exports.sikayetOzet = onCallK("sikayetOzet", { enforceAppCheck: false, maxInstan
 });
 
 // Misafirin huni adımları: üyelik penceresini gördü (duvar), kayıt ekranını açtı (kayitAc). Sadece bu iki sayı artırılabilir.
+// Canlı akışta misafirin kayıt yolu. Herkese açık uç nokta: akışı doldurmasınlar diye dakikada en fazla 40 satır, aynı cihazdan aynı adım 1 dakikada bir.
+const MSF_CANLI = new Set(["kayitAc", "kodGitti", "kodHata", "gHata", "aHata", "obHata", "obGenc", "uygKurulum", "iosKurulum"]);
+let MSF_PEN = { t: 0, n: 0, son: new Map() };
+async function misafirCanli(o, cid) {
+  if (!MSF_CANLI.has(o)) return;
+  const s = Date.now(), a = o + ":" + String(cid || "").slice(0, 40);
+  if (s - MSF_PEN.t > 60e3) MSF_PEN = { t: s, n: 0, son: new Map() };
+  if (MSF_PEN.n >= 40 || MSF_PEN.son.has(a)) return;
+  MSF_PEN.n++; MSF_PEN.son.set(a, 1);
+  await DN.canli(/Hata$|Genc$/.test(o) ? "sorun" : "uyelik", "m_" + o);
+}
 const ACILIS_RE = /^ac_(tel|tab|pc)_(h|n|m)_(1|2|3|5|8|15|99)$/;
 exports.misafirOlay = onCallK("misafirOlay", { enforceAppCheck: false, maxInstances: 5 }, async (req) => {
   const o = req.data && req.data.olay;
   if (["duvar", "kayitAc", "ilkTepki", "ilkItiraf", "ilkBegeni", "ilkBitti", "webview", "tarayiciAc", "tgGeldi", "uyumSayfa", "uyumKatil", "cevapSayfa", "gTik", "gOk", "gHata", "aTik", "aOk", "aHata", "kodIste", "kodGitti", "kodHata", "kodAg", "kodGirdi", "obAdim0", "obAdim1", "obAdim2", "obAdim3", "obAdim4", "obGenc", "obBitti", "obHata", "playEkran", "playBant", "playTik", "playWeb", "playTanit", "apsBant", "apsTanit", "apsTik", "uygKurulum", "uygActi", "iosKurulum", "iosActi", "igPop", "igTik", "puanPop", "puanTik"].includes(o)
-    || (typeof o === "string" && o.startsWith("k_") && KAYNAK_RE.test(o.slice(2)))) await Promise.all([say(o), sayTekil(o, req.data.cid)]);
+    || (typeof o === "string" && o.startsWith("k_") && KAYNAK_RE.test(o.slice(2)))) await Promise.all([say(o), sayTekil(o, req.data.cid), misafirCanli(o, req.data.cid)]);
   // açılış süresi (20 Aralık 2026): cihaz türü + açılış şekli + saniye kovası, sadece sayı (tekil sayılmaz)
   else if (typeof o === "string" && ACILIS_RE.test(o)) await say(o);
   return { ok: true };
@@ -1384,6 +1405,7 @@ exports.misafirOlay = onCallK("misafirOlay", { enforceAppCheck: false, maxInstan
 const ESIKLER = [5, 10, 25, 50, 100, 250];
 exports.tepkiRekoru = onDocumentUpdated("posts/{pid}", async (event) => {
   const a = event.data.before.data() || {}, b = event.data.after.data() || {};
+  if (a.t !== b.t && b.ed) await DN.canli("itiraf", b.anon ? "anonDuzen" : "duzen", b.anon ? null : b.uid);
   const top = r => Object.values(r || {}).reduce((x, y) => x + (+y || 0), 0);
   const once = top(a.r), simdi = top(b.r);
   const esik = ESIKLER.filter(e => once < e && simdi >= e).pop();
@@ -1398,6 +1420,7 @@ exports.tepkiRekoru = onDocumentUpdated("posts/{pid}", async (event) => {
 // bu bildirimi sunucu bırakır; sahibin kim olduğu yorumu yazana hiçbir şekilde dönmez.
 exports.anonimYorumBildirimi = onDocumentCreated("posts/{pid}/comments/{cid}", async (event) => {
   const c = event.data && event.data.data();
+  if (c && (c.uid || c.anon) && Date.now() - (zamanMs(c.ts) || Date.now()) < 5 * 60e3) await DN.canli("itiraf", c.anon ? "anonYorum" : "yorum", c.anon ? null : c.uid);
   if (!c || !c.uid || c.anon) return;                      // anonim yorumun bildirimini anonimYorum fonksiyonu gönderir
   // anonim bir yoruma takma adla cevap gelince: anonim yorumun sahibine haber (sahibin kim olduğu cevap yazana dönmez)
   if (c.re && c.re.id) {
@@ -1623,6 +1646,7 @@ exports.etkSohbet = onDocumentCreated("chats/{cid}", async (event) => {
   const c = event.data && event.data.data();
   if (!c) return;
   await etkSay([c.match === true ? "esles" : "istek"], olayMs(event));
+  await DN.canli(c.match === true ? "esles" : "sohbet", c.match === true ? "eslesti" : "istek", c.reqBy);
 });
 exports.etkPerde = onDocumentWritten("perde/{id}", async (event) => {
   const once = event.data.before.exists ? event.data.before.data() : null, sonra = event.data.after.exists ? event.data.after.data() : null;
@@ -1631,6 +1655,7 @@ exports.etkPerde = onDocumentWritten("perde/{id}", async (event) => {
   if (!once) al.push("perdeIstek");
   if (sonra.status === "acik" && (!once || once.status !== "acik")) al.push("perde");
   if (al.length) await etkSay(al, olayMs(event));
+  if (al.length) await DN.canli("sohbet", al.includes("perde") ? "perdeAcik" : "perdeIstek", sonra.by);
 });
 exports.etkArama = onDocumentUpdated("calls/{id}", async (event) => {
   const once = event.data.before.data() || {}, sonra = event.data.after.data() || {};
@@ -1780,6 +1805,7 @@ const KAYNAK_RE = /^(b([1-9]|1[0-2])|tt[1-6]|fb[1-3]|ig|r([1-9]|1[0-9]|20))$/;
 exports.davetOdulu = onDocumentCreated("users/{uid}/private/info", async (event) => {
   const d = event.data && event.data.data();
   const uid = event.params.uid;
+  await DN.canli("uyelik", "uye", uid, d && typeof d.k === "string" && KAYNAK_RE.test(d.k) ? d.k : "");
   if (d && typeof d.k === "string" && KAYNAK_RE.test(d.k)) await say("uye_k_" + d.k); // hangi kaynaktan üye geldi (sadece sayı)
   const ref = d && typeof d.ref === "string" ? d.ref.trim() : "";
   if (!ref || ref === uid || !/^[A-Za-z0-9]{10,40}$/.test(ref)) return;
@@ -1927,6 +1953,8 @@ exports.banla = onCallK("banla", { enforceAppCheck: false }, async (req) => {
   const toks = await db.collection(`users/${uid}/push`).get();
   await Promise.all(toks.docs.map(x => x.ref.delete().catch(() => {})));
   logger.info("banla", { uid, by: me, reason, sure });
+  await DN.kayit("ban", { by: me, he: uid, heN: u.exists ? u.data().n : "", d: [["Süre", { "1s": "1 saat", "12s": "12 saat", "1g": "1 gün", "3g": "3 gün", "1h": "1 hafta", "1a": "1 ay", "1y": "1 yıl", sinirsiz: "Süresiz" }[sure]], ["Sebep", reason], ["Açıklama", aciklama]] });
+  await DN.canli("denetim", "ban", me);
   return { ok: true, until: ms ? Date.now() + ms : null };
 });
 // süresi dolan banlar: kayıt silinir, hesap açık kalır (mektupAc her 30 dakikada çağırır)
@@ -1936,6 +1964,8 @@ async function banSuresiBitenler() {
     for (const d of q.docs) {
       await d.ref.delete().catch(() => {});
       try { await admin.auth().updateUser(d.id, { disabled: false }); } catch (e) { /* hesap silinmiş olabilir */ }
+      const bd = d.data() || {};
+      await DN.kayit("banBitti", { he: d.id, heN: bd.n, id: "banb_" + d.id + "_" + zamanMs(bd.until), d: [["Sebep", bd.reason], ["Banı veren", await db.doc(`users/${bd.by || "yok"}`).get().then(x => x.exists ? x.data().n : "").catch(() => "")]] });
     }
     if (q.size) logger.info("banSuresiBitti", { n: q.size });
   } catch (e) { logger.warn("banSuresiBitenler", String(e && e.message)); }
@@ -1946,8 +1976,13 @@ exports.banKaldir = onCallK("banKaldir", { enforceAppCheck: false }, async (req)
   if (!(await rolesOf(me)).admin) throw new HttpsError("permission-denied", "yetki");
   const uid = String((req.data && req.data.uid) || "");
   if (!/^[A-Za-z0-9]{10,40}$/.test(uid)) throw new HttpsError("invalid-argument", "uid");
+  const eskiBan = await db.doc(`bans/${uid}`).get().catch(() => null);
   await db.doc(`bans/${uid}`).delete();
   try { await admin.auth().updateUser(uid, { disabled: false }); } catch (e) { logger.warn("banKaldir auth", { uid, err: String(e && e.message) }); }
+  if (eskiBan && eskiBan.exists) {
+    await DN.kayit("banKaldir", { by: me, he: uid, heN: eskiBan.data().n, d: [["Ban sebebi", eskiBan.data().reason], ["Açıklaması", eskiBan.data().aciklama]] });
+    await DN.canli("denetim", "banKaldir", me);
+  }
   return { ok: true };
 });
 
@@ -2007,6 +2042,7 @@ exports.hesapAskiya = onCallK("hesapAskiya", { enforceAppCheck: false, maxInstan
   const toks = await db.collection(`users/${me}/push`).get();
   await Promise.all(toks.docs.map(d => d.ref.delete().catch(() => {})));
   logger.info("hesapAskiya", { uid: me, n });
+  await DN.kayit("aski", { by: me, heN: "" }); await DN.canli("uyelik", "aski", me);
   return { ok: true, n };
 });
 exports.hesapAc = onCallK("hesapAc", { enforceAppCheck: false, maxInstances: 3, timeoutSeconds: 120 }, async (req) => {
@@ -2016,6 +2052,7 @@ exports.hesapAc = onCallK("hesapAc", { enforceAppCheck: false, maxInstances: 3, 
   await db.doc(`askida/${me}`).delete();
   const n = await askiIsaretle(me, false);
   logger.info("hesapAc", { uid: me, n });
+  await DN.kayit("askiAc", { by: me }); await DN.canli("uyelik", "askiAc", me);
   return { ok: true, n };
 });
 
@@ -2189,6 +2226,7 @@ exports.alkisSirasi = onCallK("alkisSirasi", { enforceAppCheck: false, maxInstan
 // ---------------- Geleceğe mektup: açılış bildirimi (13 Aralık 2026) ----------------
 // mektupSaati/{uid_mid}: açılış zamanı gelen mektuplar için sahibine bildirim gider, takvim kaydı silinir.
 exports.mektupAc = onSchedule({ schedule: "every 30 minutes", timeZone: "Europe/Istanbul", region: "europe-west1", timeoutSeconds: 120 }, async () => {
+  await DN.temizle(); // denetim kaydı 90 gün, canlı akış 7 gün
   await banSuresiBitenler(); // süreli banların süresi dolanlar (ayrı zamanlayıcı açmamak için burada)
   const s = await db.collection("mektupSaati").where("ac", "<=", FTS.now()).limit(300).get();
   for (const d of s.docs) {
@@ -2243,6 +2281,8 @@ exports.adminSikayet = onDocumentCreated("reports/{rid}", async (event) => {
   const n = await bekleyen(db.collection("reports").where("status", "==", "bekliyor"));
   const tur = { p: "itiraf", c: "yorum", u: "profil", k: "konuşma" }[String(r.key || "").split(":")[0]];
   const det = String(r.detay || "").replace(/\s+/g, " ").trim();
+  await DN.kayit("sikayet", { by: r.by, he: r.target, id: "e_" + event.id, d: [["Neyi", r.konu || (tur ? tur[0].toLocaleUpperCase("tr") + tur.slice(1) : "")], ["Sebep", r.reason], ["Anlatımı", det]] });
+  await DN.canli("sorun", "sikayet", r.by, r.reason);
   await adminBildir("sikayet", `Yeni şikâyet: ${String(r.reason || "Sebep yok").slice(0, 60)}${tur ? ` (${tur})` : ""}${det ? `. “${det.length > 90 ? det.slice(0, 88).trim() + "…" : det}”` : ""}${n ? `. Bekleyen şikâyet: ${n}` : ""}`);
 });
 exports.adminAstro = onDocumentWritten("astro/{id}", async (event) => {
@@ -2250,6 +2290,7 @@ exports.adminAstro = onDocumentWritten("astro/{id}", async (event) => {
   if (!a) return;
   const yeni = !b, ek = b && a.ek && (!b.ek || String(b.ek.t) !== String(a.ek.t));
   if (!yeni && !ek) return;
+  await DN.canli("astro", yeni ? "soru" : "ekSoru", a.uid);
   const n = await bekleyen(db.collection("astro").where("durum", "==", "bekl"));
   const konu = { ask: "aşk", is: "iş", aile: "aile", genel: "genel", tarot: "tarot" }[a.konu] || "";
   await adminBildir("astro", `${yeni ? "Astroloğa yeni soru geldi" : "Bir soruya ek mesaj yazıldı"}${konu ? ` (${konu})` : ""}${n ? `. Cevap bekleyen: ${n}` : ""}`);
@@ -2257,10 +2298,12 @@ exports.adminAstro = onDocumentWritten("astro/{id}", async (event) => {
 exports.adminEkipMesaji = onDocumentCreated("ekip/{uid}/m/{mid}", async (event) => {
   const m = event.data && event.data.data(); if (!m || m.staff) return;
   const u = await db.doc(`users/${event.params.uid}`).get().catch(() => null), ad = u && u.exists && u.data().n ? u.data().n : "Bir üye";
+  await DN.canli("sorun", "destek", event.params.uid);
   await adminBildir("ekip", `${ad}: ${String(m.t || "fotoğraf").slice(0, 120)}`);
 });
 exports.adminSatinAlma = onDocumentCreated("purchases/{id}", async (event) => {
   const p = event.data && event.data.data(); if (!p) return;
+  await DN.canli("uyelik", "satin", p.uid, p.productId);
   await adminBildir("satin", `Yeni satın alma: ${String(p.productId || "ürün")}`);
 });
 exports.adminBan = onDocumentCreated("bans/{uid}", async (event) => {
@@ -2381,6 +2424,9 @@ exports.hesapDosyaTemizle = onDocumentDeleted({ document: "users/{uid}", timeout
     await ref.set({ n: u.n || "", g: u.g || "", s: u.s || "", uye: uye || null, son: son || null,
       gun: uye ? Math.max(0, Math.floor((Date.now() - uye) / 864e5)) : null,
       kim: on.exists && on.get("by") ? "yonetici" : "kendisi", ts: FV.serverTimestamp() }, { merge: true });
+    const yon = on.exists && on.get("by"), gunN = uye ? Math.max(0, Math.floor((Date.now() - uye) / 864e5)) : null;
+    if (!u.guest) await DN.kayit(yon ? "hesapSilY" : "hesapSil", { ...(yon ? { by: yon, he: uid, heN: u.n } : { by: uid, byN: u.n }), id: "e_" + event.id, d: [["Üyelik süresi", gunN == null ? "" : gunN < 1 ? "1 günden az" : gunN + " gün"]] });
+    await DN.akistanSil(uid);
     const eski = await db.collection("silinenler").where("ts", "<", new Date(Date.now() - 30 * 864e5)).limit(100).get();
     await Promise.all(eski.docs.filter(d => d.get("n")).map(d => d.ref.update({ n: "" }).catch(() => {})));
   } catch (e) { logger.warn("silinenler", { uid, err: String(e && e.message) }); }
@@ -2524,6 +2570,9 @@ exports.kelimeYakala = onCallK("kelimeYakala", { enforceAppCheck: false, maxInst
   const g = gunId();
   try { await db.doc(`istatistik/${g}/tekil/kw${i}_${me}`).create({ ts: Date.now() }); } catch (e) { return { ok: true }; }
   await db.doc(`istatistik/${g}`).set({ kelime: { [w]: FV.increment(1) } }, { merge: true });
+  const an = req.data.an !== false; // eski sürüm bu bilgiyi göndermez: emin değilsek adsız yaz
+  await DN.kayit("kelime", { by: an ? null : me, d: [["Yazan", an ? "Anonim yazıyordu, adı kaydedilmedi" : ""], ["Kelime", w], ["Sonuç", "Gönderilmedi, engellendi"]] });
+  await DN.canli("sorun", "kelime", an ? null : me);
   return { ok: true };
 });
 
@@ -3216,6 +3265,8 @@ exports.astroCevap = onCallK("astroCevap", { enforceAppCheck: false, maxInstance
     if (eski && !eski.empty) { const b = db.batch(); eski.docs.forEach(x => b.delete(x.ref)); await b.commit().catch(() => {}); }
   }
   logger.info("astroCevap", { id, by: me, ilk: sonuc.ilk });
+  await DN.kayit("astroCevap", { by: me, he: sonuc.uid, d: [["Ne", sonuc.ilk ? "İlk soru" : "Ek soru"]] });
+  await DN.canli("astro", "astroCevap", me);
   return { ok: true };
 });
 
@@ -3251,6 +3302,7 @@ function seriKurtarilir(s, bugun, evvel) {
 exports.sohbetSeri = onDocumentCreated("chats/{cid}/messages/{mid}", async (event) => {
   const m = event.data && event.data.data();
   if (!m || !m.uid || m.mod || m.sil || m.kind === "call") return;
+  await DN.canli("sohbet", m.oy && m.oy.tip === "davet" ? "oyun" : "mesaj", m.uid); // içerik ve kiminle yazıştığı yazılmaz
   const ms = zamanMs(m.ts) || olayMs(event) || Date.now(), G = 864e5;
   const bugun = trGun(ms), dun = trGun(ms - G), evvel = trGun(ms - 2 * G);
   const ref = db.doc(`chats/${event.params.cid}`);
