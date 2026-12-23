@@ -7,7 +7,7 @@ Sohbetler birbirine mesaj atamıyor, ortak yerimiz bu dosya. Ana dala geçmeden 
 
 | # | İş | Dal | Durum | Neden bu sırada |
 |---|---|---|---|---|
-| 1 | Aynı anda en çok üye rekoru + PC itiraf kartı görselleri | rekor, pc-tasarim | ana dalda, yayın bekliyor | İkisi de zaten ana dalda. Buradan yapılan her derleme ikisini de götürür |
+| 1 | Aynı anda en çok üye rekoru + PC itiraf kartı görselleri | rekor, pc-tasarim | SIRA BENDE (PC sohbeti, 23:37). İkisini birlikte ben canlıya alıyorum, rekor sohbeti ayrıca canlı başlatmasın | İkisi de zaten ana dalda. Buradan yapılan her derleme ikisini de götürür |
 | 2 | İçerik kaldırılınca üyeye sebepli bildirim | kaldirma-bildirimi | dalda, testte | Berk "al canlıya" dedi, üyeyi doğrudan etkiliyor |
 | 3 | Denetim merkezi (panel + gizlilik metni) | denetim-merkezi | dalda, testte | 2 ile aynı panel dosyalarına dokunuyor, onun üstüne birleşecek |
 | 4 | Gökyüzü kartları | gokyuzu-kart | dalda, testte | En yeni iş, kural ve sunucuya da dokunuyor |
