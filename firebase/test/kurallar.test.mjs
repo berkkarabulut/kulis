@@ -727,6 +727,8 @@ await t("Profil düzenleme hâlâ çalışır", () => updateDoc(doc(A, "users/ua
   await t("Üye sonradan alınmış ada geçemez", () => updateDoc(doc(NK2, "users/unk2"), { n: "çiğdem", nA: null, nB: serverTimestamp() }), false);
   await t("Kullanmadığı adı ayıramaz", () => setDoc(doc(NK2, "nicks/bosad"), { uid: "unk2" }), false);
   await t("Alkış kesesi üyeye kapalı", () => getDoc(doc(NK2, "alkisKese/unk2")), false);
+  await env.withSecurityRulesDisabled(async c => { const d = c.firestore(); await setDoc(doc(d, "sohbetArsiv/ua_ub_1"), { members: ["ua", "ub"] }); await setDoc(doc(d, "sohbetArsiv/ua_ub_1/m/m1"), { uid: "ua", t: "eski mesaj" }); });
+  for (const [ad, u] of [["sohbetin üyesi", "ua"], ["başka üye", "uc"], ["moderatör", "umdr"], ["yönetici", "umod"]]) { await t("Silinen sohbetin kopyasını okuyamaz: " + ad, () => getDoc(doc(ctx(u), "sohbetArsiv/ua_ub_1")), false); await t("Kopyadaki mesajı okuyamaz: " + ad, () => getDoc(doc(ctx(u), "sohbetArsiv/ua_ub_1/m/m1")), false); }
   await t("Askıdaki anonim yazılar üyeye kapalı", () => getDoc(doc(NK2, "askidaAnon/p_x")), false);
 }
 

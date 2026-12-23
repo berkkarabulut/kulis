@@ -476,7 +476,7 @@ exports.bitenEslesmeler = onCallK("bitenEslesmeler", { enforceAppCheck: false, m
   return { kapandi };
 });
 // Sohbet silme (eşleşme sohbetleri): bekleme kaydı + aradaki bütün beğeniler (anonim dahil) silinir, sonra sohbet belgesi silinir.
-// Mesajlar eskisi gibi yerinde kalır (sohbet geçmişi Firebase'den silinmez). Karşı tarafa bildirim gitmez.
+// Mesajları sohbetTemizle sohbetArsiv'e taşır (sohbet geçmişi Firebase'den silinmez). Karşı tarafa bildirim gitmez.
 exports.eslesmeBitir = onCallK("eslesmeBitir", { enforceAppCheck: false, maxInstances: 5 }, async (req) => {
   const a = req.auth;
   if (!a || !a.token.email_verified) throw new HttpsError("unauthenticated", "giris");
@@ -2236,15 +2236,60 @@ exports.mesajDosyaTemizle = onDocumentUpdated("chats/{cid}/messages/{mid}", asyn
   if (!a.mod && !a.sil) return;                          // moderatör ya da sahibi sildiyse dosya da gider
   await Promise.all([b.img, b.aud].filter(Boolean).map(u => delPath(pathOfUrl(u))));
 });
-// Sohbet silinince (iki taraftan): mesajlar, fotoğraf/ses dosyaları ve perde kaydı da silinir
-exports.sohbetTemizle = onDocumentDeleted("chats/{cid}", async (event) => {
-  const cid = event.params.cid, ref = db.collection(`chats/${cid}/messages`);
-  const s = await ref.get().catch(() => null);
-  if (s) await Promise.all(s.docs.flatMap(d => [d.get("img"), d.get("aud")]).filter(Boolean).map(u => delPath(pathOfUrl(u)).catch(() => {})));
-  await db.recursiveDelete(ref).catch(e => logger.warn("sohbetTemizle", String(e && e.message)));
+// ---------------- Silinen sohbetler (23 Aralık 2026) ----------------
+// Sohbet silinince iki tarafın ekranından kalkar ama mesajlar YOK OLMAZ: sohbetArsiv/{arsiv}/m/{mesaj} altına taşınır (şikâyette kanıt).
+// Kurallarda kapalı: hiçbir üye, yönetici panelinden de kimse okuyamaz. Fotoğraf ve sesler arsiv/{arsiv}/ klasörüne gider, eski linkleri ölür.
+// Saklanmayanlar: kabul edilmemiş istekler (reddedilen isteğin mesajı hemen silinir), açılmamış tek görünümlük fotoğraf, oyunlar, perde.
+// Kopya, iki tarafın da hesabı açık olduğu sürece durur. Biri hesabını silerse gider (mağaza kuralı ve gizlilik metni).
+const ARSIV_PARCA = 200;
+async function dosyaArsivle(url, uid, aid) {
+  const p = pathOfUrl(url);
+  if (!p || !p.startsWith(`m/${uid}/`) || !/^m\/[A-Za-z0-9]+\/[A-Za-z0-9._-]+$/.test(p)) return null;
+  const yeni = `arsiv/${aid}/${uid}_${p.split("/")[2]}`, kova = admin.storage().bucket(BUCKET);
+  try {
+    await kova.file(p).copy(kova.file(yeni));
+    await kova.file(yeni).setMetadata({ metadata: { firebaseStorageDownloadTokens: null } }).catch(() => {});
+    await kova.file(p).delete({ ignoreNotFound: true });
+    return yeni;
+  } catch (e) { logger.warn("dosyaArsivle", { err: String(e && e.message).slice(0, 160) }); return null; }
+}
+async function arsivYokEt(ref) {
+  try { await admin.storage().bucket(BUCKET).deleteFiles({ prefix: `arsiv/${ref.id}/`, force: true }); } catch (e) { logger.warn("arsivYokEt", String(e && e.message).slice(0, 160)); }
+  await db.recursiveDelete(ref);
+}
+exports.sohbetTemizle = onDocumentDeleted({ document: "chats/{cid}", timeoutSeconds: 540, memory: "512MiB" }, async (event) => {
+  const cid = event.params.cid, ref = db.collection(`chats/${cid}/messages`), c = (event.data && event.data.data()) || {};
+  const uyeler = (Array.isArray(c.members) ? c.members : []).filter(u => typeof u === "string" && u);
+  const an = Date.parse(event.time) || Date.now(), sakla = c.status === "open" && uyeler.length === 2;
+  const aref = db.doc(`sohbetArsiv/${cid}_${an}`);
+  let say = 0;
+  if (sakla) {
+    await aref.set({ members: uyeler, cid, match: c.match === true, reqBy: c.reqBy || null, n: c.n || 0, sonMesaj: c.lastAt || null, silindi: FTS.fromMillis(an) });
+    // aynı iki kişi hemen yeniden yazışırsa yeni mesajlar taşınmaz: sadece silme anına kadar yazılanlar
+    for (;;) {
+      const s = await ref.where("ts", "<=", FTS.fromMillis(an)).orderBy("ts").limit(ARSIV_PARCA).get();
+      if (s.empty) break;
+      const veri = [];
+      for (let i = 0; i < s.docs.length; i += 10) veri.push(...await Promise.all(s.docs.slice(i, i + 10).map(async d => {
+        const v = { ...d.data() };
+        if (v.tek && v.img) { await delPath(pathOfUrl(v.img)); delete v.img; }
+        for (const k of ["img", "aud"]) if (v[k]) { const y = await dosyaArsivle(v[k], v.uid, aref.id); delete v[k]; if (y) v[k + "Yol"] = y; }
+        return [d, v];
+      })));
+      const b = db.batch();
+      veri.forEach(([d, v]) => { b.set(aref.collection("m").doc(d.id), v); b.delete(d.ref); });
+      await b.commit(); say += veri.length;
+    }
+    await aref.update({ mesaj: say });
+  } else {
+    const s = await ref.where("ts", "<=", FTS.fromMillis(an)).get().catch(() => null);
+    if (s) for (const d of s.docs) { await Promise.all([d.get("img"), d.get("aud")].filter(Boolean).map(u => delPath(pathOfUrl(u)).catch(() => {}))); await d.ref.delete().catch(() => {}); say++; }
+  }
   await db.recursiveDelete(db.collection(`chats/${cid}/oyunlar`)).catch(e => logger.warn("sohbetTemizle-oyun", String(e && e.message)));
   await Promise.all([db.doc(`perde/${cid}`).delete(), db.doc(`perdeDurt/${cid}`).delete()].map(p => p.catch(() => {})));
-  logger.info("sohbetTemizle", { mesaj: s ? s.size : 0 });
+  // hesabını silen kişinin sohbetleri de silinir: kopya kalmaz. (Hesap bu işten sonra silinirse hesapDosyaTemizle yok eder.)
+  if (sakla) { const us = await Promise.all(uyeler.map(u => db.doc(`users/${u}`).get())); if (us.some(u => !u.exists)) { await arsivYokEt(aref); logger.info("sohbetTemizle", { hesapYok: true }); return; } }
+  logger.info("sohbetTemizle", { mesaj: say, sakla });
 });
 // perde fotoğrafı değişince ya da kaldırılınca eskisi silinir
 exports.perdeDosyaTemizle = onDocumentWritten("users/{uid}/gizli/foto", async (event) => {
@@ -2253,7 +2298,7 @@ exports.perdeDosyaTemizle = onDocumentWritten("users/{uid}/gizli/foto", async (e
   await Promise.all([b.av, b.banner].filter(p => p && !keep.has(p)).map(delPath));
 });
 // hesap silinince kullanıcının bütün dosyaları silinir
-exports.hesapDosyaTemizle = onDocumentDeleted("users/{uid}", async (event) => {
+exports.hesapDosyaTemizle = onDocumentDeleted({ document: "users/{uid}", timeoutSeconds: 540 }, async (event) => {
   const uid = event.params.uid;
   if (!/^[A-Za-z0-9]{10,40}$/.test(uid)) return;
   // Silinen hesaplar listesi (yönetici paneli): kimin, ne zaman, kaç gün üye kalıp gittiği. Gerçek ad/e-posta tutulmaz.
@@ -2277,6 +2322,8 @@ exports.hesapDosyaTemizle = onDocumentDeleted("users/{uid}", async (event) => {
   // askıdayken hesabını sildiyse bekletilen anonim yazıları da gider; alkış sayaçları kalmaz (23 Aralık 2026)
   try { const ab = await db.collection("askidaAnon").where("uid", "==", uid).get(); await Promise.all(ab.docs.map(d => d.ref.delete())); } catch (e) { logger.warn("hesapDosyaTemizle-askida", { uid, err: String(e && e.message) }); }
   await db.doc(`alkisKese/${uid}`).delete().catch(() => {});
+  // silinmiş sohbetlerinin saklanan kopyaları da hesapla birlikte gider
+  try { const sa = await db.collection("sohbetArsiv").where("members", "array-contains", uid).get(); for (const d of sa.docs) await arsivYokEt(d.ref); } catch (e) { logger.warn("hesapDosyaTemizle-arsiv", { uid, err: String(e && e.message) }); }
   await db.doc(`tanitim/${uid}`).delete().catch(() => {});  // yeni üye tanıtım serisi kaydı
   // sohbet ayarları (sabitle/arşiv/sessiz) da hesapla birlikte gider
   try { const ds = await db.collection(`users/${uid}/sohbetAyar`).listDocuments(); await Promise.all(ds.map(d => d.delete())); } catch (e) { logger.warn("hesapDosyaTemizle-sohbetAyar", { uid, err: String(e && e.message) }); }

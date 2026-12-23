@@ -1257,7 +1257,7 @@ const KDB = {
     }
     KDB._dusenTazele(mids);
   },
-  // sohbet sil: iki taraftan da kalkar (mesajlar ve dosyaları sunucuda sohbetTemizle siler)
+  // sohbet sil: iki taraftan da kalkar (mesajları sunucuda sohbetTemizle kapalı arşive taşır)
   // eşleşme sohbetlerini sil: eşleşme biter, 30 gün yeniden eşleşme/istek yok (sunucu yapar)
   // Kulis Astroloğu: soru/ek soru/cevap sunucudan; liste canlı dinlenir (sadece kendi soruların; yönetim ekibi hepsini)
   // doğum saati ve ili (kayıtta ya da sonradan Astrolog ekranında)

@@ -21,4 +21,6 @@ await t("Başkası perde arkası fotoğrafı okuyamaz", () => getBytes(ref(B, "r
 await t("Selfie yüklenir", koy(U, "v/ua/a.jpg", foto), true);
 await t("Selfie okunamaz", () => getBytes(ref(U, "v/ua/a.jpg")), false);
 await t("Bilinmeyen klasöre yazılamaz", koy(Y, "x/uy/a.jpg", foto), false);
+await env.withSecurityRulesDisabled(async c => { await uploadBytes(ref(c.storage(), "arsiv/ua_ub_1/ua_a.jpg"), v, foto); });
+for (const [ad, s] of [["üye", U], ["yönetici", Y]]) await t("Silinen sohbetin fotoğrafını okuyamaz: " + ad, () => getBytes(ref(s, "arsiv/ua_ub_1/ua_a.jpg")), false);
 await env.cleanup(); console.log(fail ? `\n${fail} senaryo TUTMADI` : "\nDosya kuralları tamam."); process.exit(fail ? 1 : 0);
