@@ -34,7 +34,7 @@ function pcKur(){
 function pcMenu(){if(!pcMi()||!PCD.kuruldu)return;try{
   const r=PCD.rail,p=$("#bellPip"),q=r.zil.querySelector(".pip"),v=p&&!p.hidden?p.textContent:"";if(q.textContent!==v)q.textContent=v;q.hidden=!v;r.zil.setAttribute("aria-label",$("#topBell").getAttribute("aria-label")||"Bildirimler");
   const uye=!!state.me,pp=$("#premPill"),y=r.prem.querySelector("span"),t=(pp.textContent||"").trim()||"Premium";if(y.textContent!==t)y.textContent=t;
-  r.prem.hidden=!uye||pp.hidden;r.zil.hidden=r.ayar.hidden=!uye;r.gir.hidden=uye||!$("#topGir");
+  r.prem.hidden=!uye||pp.hidden;r.zil.hidden=r.ayar.hidden=!uye;r.gir.hidden=uye||!$("#topGir");r.yen.hidden=!uye;
 }catch(e){}}
 // sağ sütun: görünen kutular üstten alta dizilir, altına Astroloğa sor ve bağlantılar gelir
 function pcYer(){

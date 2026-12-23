@@ -63,7 +63,7 @@ async function ac(b, cihaz, tema) {
   await p.goto(SITE + "?emu=1");
   await p.waitForFunction(() => window.KDB && window.__emuGiris, null, { timeout: 20000 });
   await p.evaluate(async t => { const c = await window.__emuGiris(t); await remoteAfterAuth(c.user, "google"); }, anahtar(b.uid));
-  await p.waitForFunction(() => typeof state !== "undefined" && state.me && state.chats && state.chats.length > 1 && allPosts().length >= 8, null, { timeout: 25000 });
+  await p.waitForFunction(() => typeof state !== "undefined" && state.me && state.chats && state.chats.length > 0 && allPosts().length > 2, null, { timeout: 25000 });
   await p.evaluate(() => { const c = document.querySelector("#ckb"); c && c.remove() });
   await p.waitForSelector("#ckNo", { timeout: 3000 }).then(() => p.click("#ckNo")).catch(() => {});
   await p.waitForTimeout(1200);

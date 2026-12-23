@@ -129,7 +129,7 @@ if(REMOTE){
   document.addEventListener("click",e=>{
     if(!MSF.on||!$("#onb").hidden)return;
     const t=e.target;
-    if(t.closest("#msfDuvar,.top-gir,.msf-hero,.as-akis,#ckb,#msfSon,#toast,.toast,#tstBtn,#remLoad,.msf-tg,.wv-yardim"))return;
+    if(t.closest("#msfDuvar,.top-gir,.top-gir-pc,.msf-hero,.as-akis,#ckb,#msfSon,#toast,.toast,#tstBtn,#remLoad,.msf-tg,.wv-yardim"))return;
     if($("#scrim")&&$("#scrim").classList.contains("open")&&t.closest("#scrim"))return; // açık yasal metin vb.
     const el=t.closest("button,a,input,textarea,select,label,[data-open],[data-u],[role=button]");
     if(!el)return;
