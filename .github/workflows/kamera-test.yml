@@ -26,6 +26,6 @@ jobs:
           (cd tests/site && npm i --no-save --no-audit --no-fund playwright@latest && npx playwright install --with-deps webkit)
       - name: Senaryolar
         run: |
-          (cd dist && python3 -m http.server 8765 >/dev/null 2>&1 &)
-          sleep 2
-          MOTOR=webkit node tests/site/kamera.mjs
+          (cd dist && python3 -m http.server 8765 --bind 127.0.0.1 >/dev/null 2>&1 &)
+          for i in $(seq 1 30); do curl -sf -o /dev/null http://127.0.0.1:8765/ && break; sleep 1; done
+          SITE=http://127.0.0.1:8765/ MOTOR=webkit node tests/site/kamera.mjs

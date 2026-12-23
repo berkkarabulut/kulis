@@ -28,7 +28,7 @@ for (const [cad, cihaz0] of CIHAZLAR) for (const tema of cad === "iphone" ? ["da
     md.enumerateDevices = async () => Array.from({ length: S.kamera }, () => ({ kind: "videoinput" }));
   }, tema);
   const p = await ctx.newPage(); p._hata = []; p.on("pageerror", e => p._hata.push(String(e).slice(0, 300)));
-  await p.goto(SITE, { waitUntil: "load" }); await p.waitForFunction(() => typeof fotoKaynak === "function" && REMOTE); await p.waitForTimeout(600);
+  await p.goto(SITE, { waitUntil: "commit", timeout: 90000 }); await p.waitForFunction(() => typeof fotoKaynak === "function" && REMOTE, null, { timeout: 90000 }); await p.waitForTimeout(600);
   await p.evaluate(tema => {
     document.documentElement.dataset.theme = tema;
     const bos = () => { const s = Promise.resolve(null), f = () => {}; f.then = s.then.bind(s); f.catch = s.catch.bind(s); f.finally = s.finally.bind(s); return f };
