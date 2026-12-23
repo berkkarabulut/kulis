@@ -1106,6 +1106,7 @@ const admFark=(a,b)=>{if(b==null)return "";if(!b)return a?`<i class="ym-up">▲ 
 function anaHTML(c){
   const istY=()=>{if(!R.ist&&!R.istYuk&&R.admin&&window.KDB&&KDB.istatistik){R.istYuk=true;KDB.istatistik(400).then(l=>{R.etkDurum=(l||[]).find(x=>x.gun==="etk_durum")||null;R.ist=(l||[]).filter(x=>/^\d{4}-\d\d-\d\d$/.test(x.gun));R.istYuk=false;if($("#adm.open")&&ADM.tab==="ana")openAdminRemote()}).catch(()=>{R.istYuk=false;R.ist=[]})}};istY();
   if(R.admin&&!R.dgBek&&!R.dgYuk&&window.KDB&&KDB.dogrulamaBekleyen){R.dgYuk=true;KDB.dogrulamaBekleyen().then(l=>{R.dgBek=l;R.dgYuk=false;if($("#adm.open")&&ADM.tab==="ana")openAdminRemote()}).catch(()=>{R.dgYuk=false;R.dgBek=[]})}
+  if(R.admin&&R.rekor===undefined&&window.KDB&&KDB.rekorOku){R.rekor=null;KDB.rekorOku().then(r=>{R.rekor=r&&r.n?r:null;if(R.rekor&&$("#adm.open")&&ADM.tab==="ana")openAdminRemote()}).catch(()=>{})}
   const now=Date.now(),bugunK=istGunKey(now),dunK=istGunKey(now-864e5),bg=(R.ist||[]).find(x=>x.gun===bugunK)||{},dn=(R.ist||[]).find(x=>x.gun===dunK)||{};
   const v=(x,a)=>(+x["e_"+a]||0)+(+x["g_"+a]||0);
   const d0=dayStart(),dunU=c.all.filter(u=>u.created>=d0-864e5&&u.created<now-864e5).length;
@@ -1133,7 +1134,7 @@ function anaHTML(c){
     ${R.uid==="yKz7mewPvJYXTVJqbdIlcrvaqTT2"&&admUsers().length>=1000?`<div class="ym-bek ym-nox"><b>🎉 1000 üye olduk</b><small>nox, 1000 üye olunca sana şahsi bir itirafta bulunacağını söylemişti. Sözünü hatırlat. Hatırlamadıysan: ithafed</small></div>`:""}
     ${R.admin?`<div class="ym-kpi ym-ana6">
       ${kart("Yeni üye",c.newToday.length,admFark(c.newToday.length,dunU))}
-      ${kart("Şu an sitede",c.online.length,"")}
+      ${kart("Şu an sitede",c.online.length,R.rekor?`<i class="ym-eq">rekor ${Math.max(R.rekor.n,c.online.length)}${c.online.length>R.rekor.n?", şu an":" · "+new Date(R.rekor.ts).toLocaleString("tr-TR",{timeZone:TRZ,day:"numeric",month:"long",hour:"2-digit",minute:"2-digit"})}</i>`:"")}
       ${kart("Bugün giren",c.activeToday.length,"")}
       ${kart("Reklam linkinden üye",rUye(hB)==null?"…":rUye(hB),rUye(hB)!=null&&rUye(hD)!=null?admFark(rUye(hB),rUye(hD)):"")}
       ${kart("Eşleşme",R.ist?v(bg,"esles"):"…",R.ist?admFark(v(bg,"esles"),dunSaat(["esles"])):"")}
