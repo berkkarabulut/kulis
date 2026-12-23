@@ -18,7 +18,8 @@ for (const [cad, cihaz0] of CIHAZLAR) for (const tema of cad === "iphone" ? ["da
   await ctx.addInitScript(tema => {
     try { localStorage.setItem("kulis_cerez", "0"); localStorage.setItem("arcana_consent", "no"); localStorage.setItem("kulis_push_asked", "true"); localStorage.setItem("kulis_ds_karsila", "1"); localStorage.setItem("kulis_tema", tema === "light" ? "acik" : "koyu") } catch (e) {}
     const S = window.S = { akis: [], hata: null, bekle: 0, kamera: 2, zorla: null, istek: [] };
-    const md = navigator.mediaDevices || {}; if (!navigator.mediaDevices) Object.defineProperty(navigator, "mediaDevices", { value: md, configurable: true });
+    // Safari motoru navigator.mediaDevices'a sonradan yazılan işlevi tutmuyor: nesnenin tamamı değiştirilir
+    const md = window.__md = { addEventListener() {}, removeEventListener() {} }; Object.defineProperty(Navigator.prototype, "mediaDevices", { get: () => md, configurable: true });
     md.getUserMedia = async k => {
       S.istek.push(k.video.facingMode.ideal); if (S.bekle) await new Promise(r => setTimeout(r, S.bekle));
       if (S.hata) throw new DOMException("x", S.hata);
@@ -42,7 +43,7 @@ for (const [cad, cihaz0] of CIHAZLAR) for (const tema of cad === "iphone" ? ["da
     U.u_o = { n: "karsi", s: "akrep", c: "#7CC4FF", g: "Kadın", age: "25-29", bio: "", stat: [0, 0, 0], since: "" };
     state.chats = [{ id: "c1", u: "u_o", status: "open", msgs: [], lastAt: Date.now(), srvN: 0 }]; openChat(0);
     // sonuçtaki resmin solu/sağı
-    window.renkler = async src => { const i = new Image(); i.src = src; await i.decode(); const c = document.createElement("canvas"); c.width = i.naturalWidth; c.height = i.naturalHeight; const x = c.getContext("2d"); x.drawImage(i, 0, 0); const r = a => { const q = x.getImageData(c.width * a | 0, c.height * .6 | 0, 1, 1).data; return q[0] > 180 && q[2] < 80 ? "kirmizi" : q[2] > 180 && q[0] < 80 ? "mavi" : [...q].join() }; return { sol: r(.15), sag: r(.85), w: c.width, h: c.height } };
+    window.renkler = async src => { const i = new Image(); i.src = src; await i.decode(); const c = document.createElement("canvas"); c.width = i.naturalWidth; c.height = i.naturalHeight; const x = c.getContext("2d"); for (let n = 0; n < 40; n++) { x.drawImage(i, 0, 0); if (x.getImageData(5, 5, 1, 1).data[3]) break; await new Promise(r => setTimeout(r, 50)) } const r = a => { const q = x.getImageData(c.width * a | 0, c.height * .6 | 0, 1, 1).data; return q[0] > 180 && q[2] < 80 ? "kirmizi" : q[2] > 180 && q[0] < 80 ? "mavi" : [...q].join() }; return { sol: r(.15), sag: r(.85), w: c.width, h: c.height } };
     window.canli = () => S.akis.filter(t => t.readyState === "live").length;
   }, tema);
   await p.waitForTimeout(500);
