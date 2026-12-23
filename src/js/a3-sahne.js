@@ -74,7 +74,7 @@ function alkisButon(p){
   if(!REMOTE||!p||!p.id||typeof KDB==="undefined"||!KDB.itirafAlkis)return "";
   const n=(p.al||0)+(ALK.bekle[p.id]||0),ben=(alkVerdim()[p.id]||0)+(ALK.bekle[p.id]||0);
   if(p.u==="me")return n?`<span class="r r-alkis benim" title="İtirafına gelen alkış" aria-label="İtirafına ${n} alkış geldi">${IC.alkis}<span class="n">${tepkiSayi(n)}</span></span>`:"";
-  return `<button class="r r-alkis" type="button" data-alkis="${p.id}" aria-pressed="${ben>0}" title="Alkışla" aria-label="Alkışla${n?", "+n+" alkış":""}">${IC.alkis}${n?`<span class="n">${tepkiSayi(n)}</span>`:""}</button>`;
+  return `<button class="r r-alkis" type="button" data-alkis="${p.id}" aria-pressed="${ben>0}" title="Alkışla" aria-label="Alkışla${n?", "+n+" alkış":""}">${IC.alkis}<span class="r-ad">Alkışla</span>${n?`<span class="n">${tepkiSayi(n)}</span>`:""}</button>`;
 }
 function alkPost(id){return (R.mapped||[]).find(x=>x.id===id)||(typeof allPosts==="function"?allPosts().find(x=>x.id===id):null)}
 function alkCiz(id){const p=alkPost(id);if(!p)return;document.querySelectorAll(`[data-alkis="${CSS.escape(id)}"]`).forEach(b=>{const t=document.createElement("span");t.innerHTML=alkisButon(p);const y=t.firstElementChild;if(y)b.replaceWith(y)})}

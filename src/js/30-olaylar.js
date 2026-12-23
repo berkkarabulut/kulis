@@ -15,7 +15,7 @@ document.addEventListener("click",e=>{
   else if(d.react){const[id,k]=d.react.split(":");if(REMOTE)tepkiSec(id,k);else state.react[id]=state.react[id]===k?null:k;
     if(state.react[id]&&typeof tepkiUcur==="function")tepkiUcur(t,k);if(typeof tepkiBalonKapat==="function")tepkiBalonKapat();
     if($("#scrim").classList.contains("open"))showPost(id);render()}
-  else if(d.open){showPost(d.open)}
+  else if(d.open){showPost(d.open);if("cmyaz" in d){const t=$("#cmIn");if(t)t.focus({preventScroll:true})}}
   else if(d.prof){showProfile(d.prof)}
   else if(d.dm){startDM(d.dm,d.from)}
   else if(d.chat){if(typeof pcSohbetGec==="function")pcSohbetGec(+d.chat);else openChat(+d.chat)}

@@ -1,0 +1,27 @@
+/* ============ İTİRAFIN ALTI (23 Aralık 2026) ============
+   1. satır his: Beğen, Ben de, tepkiler, Alkışla. 2. satır söz: yorum kutusu, Özelden yaz. Paylaş, Bildir ve üç nokta ismin hizasında. js: 05-cizim.js */
+.it-top{align-items:center}
+.it-top>.who{min-width:0;flex:1}
+.it-top .ib{flex:none;width:34px;min-width:34px;height:36px;padding:0}
+.it-top{gap:0}
+.it-top>.who{margin-right:8px}
+.it-top>.it-cat,.it-top>.it-ed{margin-right:4px}
+.it-top .it-pay svg,.it-top .it-bildir svg{width:16.5px;height:16.5px}
+.it-top .it-nokta{margin-right:-8px}
+.it-foot .reacts{flex:1;min-width:0;justify-content:space-between;gap:4px;flex-wrap:nowrap}
+.it-foot .r{height:36px;padding:0 3px;gap:5px;background:none;border-color:transparent;box-shadow:none}
+.it-foot .r[aria-pressed="true"]{background:none;border-color:transparent;box-shadow:none;color:var(--nar)}
+.r-ad{font-weight:600}
+.r .n{font-weight:800}
+.it-soz{display:flex;gap:8px;margin:4px 0 4px}
+.soz{position:relative;height:36px;min-width:0;display:flex;align-items:center;justify-content:center;gap:7px;padding:0 12px;border-radius:12px;font-size:13px;font-weight:700;white-space:nowrap}
+.soz span{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.soz svg{width:16px;height:16px;flex:none}
+.soz::after{content:"";position:absolute;inset:-4px 0}/* görünen boy 36, basılan alan 44 */
+.soz-y{flex:1 1 0;justify-content:flex-start;border:1px solid rgba(var(--kagit-rgb),.15);color:var(--soluk);font-weight:500}
+.soz-y.var{color:var(--kagit);font-weight:700;background:rgba(var(--kagit-rgb),.05);border-color:transparent}
+.soz-y b{margin-left:auto;min-width:20px;height:20px;padding:0 6px;border-radius:10px;display:grid;place-items:center;font-size:11.5px;background:rgba(var(--kagit-rgb),.1)}
+.soz.soz-d{flex:0 0 auto;background:rgba(var(--nar-rgb),.14);color:var(--nar)}
+.soz:active{opacity:.7}
+@media (max-width:374px){.it-foot .r-ad{display:none}.it-foot .r{padding:0 8px}.soz{padding:0 9px;gap:6px;font-size:12.5px}}
+body.misafir .soz-d{display:none}
