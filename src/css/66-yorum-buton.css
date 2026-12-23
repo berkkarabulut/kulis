@@ -22,5 +22,5 @@
 .soz-y b{margin-left:auto;min-width:22px;height:22px;padding:0 6px;border-radius:11px;display:grid;place-items:center;font-size:12.5px;background:rgba(var(--kagit-rgb),.1)}
 .soz.soz-d{flex:0 0 auto;background:rgba(var(--nar-rgb),.14);color:var(--nar)}
 .soz:active{opacity:.7}
-@media (max-width:374px){.it-foot .r-ad{display:none}.it-foot .r{padding:0 8px}.soz{padding:0 10px;gap:6px;font-size:13px}.soz-y.var svg{display:none}}
+@media (max-width:374px){.it-foot .r-ad{display:none}.it-foot .r{padding:0 8px}.soz{padding:0 10px;gap:6px;font-size:13px}}
 body.misafir .soz-d{display:none}
