@@ -32,6 +32,7 @@ const skKisa=(t,n)=>{t=String(t||"").replace(/\s+/g," ").trim();return t.length>
 const skListe=r=>({b:`${skAnon(r)?"Anonim yazar":skBaslik(r).kim} hakkında: ${r.reason||"Sebep yazılmamış"}`,s:`${r.by?skIsim(r.by)+" şikâyet etti · ":""}${skKonu(r)}${r.detay?` · “${skKisa(r.detay,70)}”`:" · Açıklama yok"}`});
 // Nereye bakmalı: sebebe göre tek cümlelik yol gösterme
 function skIpucu(r){const s=r.reason||"";
+  if(skAnon(r))return `Kurallara aykırıysa ${skTur(r)==="c"?"yorumu":"itirafı"} kaldır, değilse kapat. Anonim yazıldığı için yazarını buradan uyaramaz ya da banlayamazsın.`;
   if(/spam|reklam|dolandır|para|sahte/i.test(s))return "Çok kişiye istek atıp atmadığına, link, para ya da telefon numarası isteyip istemediğine bak.";
   if(/18 yaş|reşit|çocuk/i.test(s))return "Yaşını ya da okulunu yazmış mı, ona bak. Şüphen varsa beklemeden banla.";
   if(/taciz|zorbalık|tehdit|şantaj|nefret|hakaret/i.test(s))return "Hakaret, tehdit ya da ısrar var mı, ona bak. Tehdit varsa banla. Tek seferlik kabalıksa üyeyi uyar.";
@@ -72,6 +73,7 @@ function skIcerik(r,b){const t=skTur(r),o=skOnizleme(r),h=skHedef(r),alinti=x=>`
   if(t==="u"){const u=(R.usersRaw||[]).find(x=>x.id===h),m=(u&&u.bio)||o.text,k=r.konu||"";
     if(k===SIK_K.mesaj||k===SIK_K.medya||k===SIK_K.arama)return "";// kanıt mesajlarda
     if(/foto/i.test(r.reason||"")||k===SIK_K.foto)return `<section class="syk-b"><h4>Kanıt: gerçek fotoğrafı</h4><p class="syk-n">Üyenin, perdesini açtığı kişilere görünen gerçek fotoğrafı şikâyet edildi. Aşağıdan silebilirsin.</p></section>`;
+    if(k===SIK_K.diger||k===SIK_K.itiraf)return (r.msgs||[]).length?"":`<section class="syk-b"><h4>Kanıt</h4><p class="syk-n syk-yok">Bu şikâyetin kanıtı burada yok, elindeki tek bilgi yukarıdaki anlatım. Emin olmadan banlama: şikâyet edene ${k===SIK_K.itiraf?"hangi itiraf ya da yorum olduğunu":"nerede ve ne zaman olduğunu"} sor.</p></section>`;
     return `<section class="syk-b"><h4>Kanıt: profilinde yazanlar</h4><dl class="syk-dl">${skSat("Takma adı",esc((u&&u.n)||o.who||"?"))}${skSat("Hakkında yazısı",m?esc(m):"Boş")}</dl></section>`}
   return ""}
 function skKonusma(r){const t=skTur(r);if(t!=="k"&&t!=="u")return "";const sec=ADM.msecMod===r.id,n=(r.msgs||[]).length;
@@ -87,13 +89,13 @@ function skKart(r){
   const is=(a,ad,alt,cls)=>`<button type="button" class="syk-is ${cls||""}" data-adm="${a}:${r.id}"><b>${ad}</b><small>${alt}</small></button>`;
   const ban=h&&!ekipten&&!banli,sorB=r.by&&r.by!==R.uid,eksik=!r.detay&&!kap;
   const sor=(cls)=>`<button type="button" class="${cls}" data-sksor="${esc(r.by)}">Şikâyet edene ne olduğunu sor</button>`;
-  const karar=sec?`<div class="adm-acts"><button class="btn syk-sil" data-adm="msil:${r.id}" id="msilGo" ${(ADM.msecSet&&ADM.msecSet.size)?"":"disabled"}>${(ADM.msecSet&&ADM.msecSet.size)?`Seçilen ${ADM.msecSet.size} mesajı sil`:"Mesaj seç"}</button><button class="btn line" data-adm="msecvaz:${r.id}">Vazgeç</button></div>`
+  const karar=sec?`<div class="adm-acts"><button class="btn syk-sil" data-adm="msil:${r.id}" id="msilGo" ${(ADM.msecSet&&ADM.msecSet.size)?"":"disabled"}>${(ADM.msecSet&&ADM.msecSet.size)?`Seçilen ${ADM.msecSet.size} mesajı sil`:"Mesaj seç"}</button>${ban?`<button class="btn line syk-silban" data-adm="msilban:${r.id}" id="msilBan" ${(ADM.msecSet&&ADM.msecSet.size)?"":"disabled"}>Sil ve üyeyi banla</button>`:""}<button class="btn line" data-adm="msecvaz:${r.id}">Vazgeç</button></div>`
     :kap?""
     :`<h4>Kararın ne?</h4><p class="syk-n">${skIpucu(r)}</p><div class="syk-isler">
-      ${icSil?is("kaldir",t==="c"?"Yorumu kaldır":"İtirafı kaldır","Siteden silinir, şikâyet kapanır","sil"):""}${icSil&&ban?is("kaldirban",(t==="c"?"Yorumu":"İtirafı")+" kaldır ve üyeyi banla","Ban süresini sonraki ekranda seçersin","sil"):""}${msjSil?is("msec","Mesajlardan seçip sil","Seçtiklerin silinir, şikâyet kapanır","sil"):""}${fotoSil?is("foto","Gerçek fotoğrafını sil","Üye isterse yenisini yükler, şikâyet kapanır","sil"):""}
-      ${ban?is("ban","Üyeyi banla","Süreyi ve sebebi sonraki ekranda seçersin, şikâyet kapanır","sil"):""}
+      ${icSil?is("kaldir",t==="c"?"Yorumu kaldır":"İtirafı kaldır","Siteden silinir, şikâyet kapanır","sil"):""}${icSil&&ban?is("kaldirban",(t==="c"?"Yorumu":"İtirafı")+" kaldır ve üyeyi banla","Ban süresini sonraki ekranda seçersin","sil"):""}${msjSil?is("msec","Mesajlardan seçip sil","Seçince istersen üyeyi de banlayabilirsin","sil"):""}${fotoSil?is("foto","Gerçek fotoğrafını sil","Üye isterse yenisini yükler, şikâyet kapanır","sil"):""}
+      ${ban?is("ban","Üyeyi banla",`${icSil?(t==="c"?"Yorum yayında kalır":"İtiraf yayında kalır"):msjSil?"Mesajlar silinmez":"Süreyi sonraki ekranda seçersin"}, şikâyet kapanır`,"sil"):""}
       ${h&&!ekipten?`<button type="button" class="syk-is" data-skuyar="${esc(h)}"><b>Üyeyi uyar</b><small>Hazır mesaj açılır. Şikâyet açık kalır, sonra kapatırsın</small></button>`:""}
-      ${is("bitir","Gerekeni yaptım, kapat","Uyardıysan ya da başka türlü çözdüysen")}${is("yoksay","Sorun yok, kapat","Kural ihlali bulmadıysan")}</div>
+      ${is("bitir","Gerekeni yaptım, kapat",h&&!ekipten?"Uyardıysan ya da başka türlü çözdüysen":"Başka türlü çözdüysen")}${is("yoksay","Sorun yok, kapat","Kural ihlali bulmadıysan")}</div>
       <p class="syk-n">Kapanınca şikâyet edene sonuç bildirimi gider. Kimin şikâyet ettiği karşı tarafa söylenmez.</p>`;
   const uyeOzet=(id,rol)=>{const u=(R.usersRaw||[]).find(x=>x.id===id),l=(R.reports||[]).filter(x=>x.id!==r.id&&(rol==="hedef"?skHedef(x)===id:x.by===id)).length,g=u&&tms0(u.createdAt)?Math.max(0,Math.floor((Date.now()-tms0(u.createdAt))/864e5)):null;
     return [rol==="hedef"?(l?`hakkında ${l} şikâyet daha var`:"hakkındaki ilk şikâyet"):(l?`${l} şikâyet daha göndermiş`:"ilk şikâyeti"),g===null?"":g?`${g} gündür üye`:"bugün üye oldu"].filter(Boolean).join(", ")};

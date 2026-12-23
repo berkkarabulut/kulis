@@ -278,7 +278,7 @@ function openAdminRemote(){
     dg.onclick=async()=>{dg.disabled=true;dg.textContent="Siliniyor…";try{await KDB.adminDeleteUser(u.uid,u.n);R.usersRaw=(R.usersRaw||[]).filter(x=>x.id!==u.uid);delete U[u.uid];ADM.open=null;ADM.confirm=null;toast(`${u.n} silindi`);openAdminRemote()}
       catch(e){dg.disabled=false;dg.textContent="Kalıcı sil";toast("Silinemedi: "+(e.code||e.message))}}}
   el.querySelectorAll("[data-msec]").forEach(c=>c.onchange=()=>{if(!ADM.msecSet)ADM.msecSet=new Set();c.checked?ADM.msecSet.add(c.dataset.msec):ADM.msecSet.delete(c.dataset.msec);
-    const m=c.closest(".ac-m");if(m)m.classList.toggle("ac-secili",c.checked);const g=$("#msilGo");if(g){const n=ADM.msecSet.size;g.disabled=!n;g.textContent=n?`Seçilen ${n} mesajı sil`:"Mesaj seç"}});
+    const m=c.closest(".ac-m");if(m)m.classList.toggle("ac-secili",c.checked);const g=$("#msilGo");if(g){const n=ADM.msecSet.size;g.disabled=!n;g.textContent=n?`Seçilen ${n} mesajı sil`:"Mesaj seç"}const gb=$("#msilBan");if(gb)gb.disabled=!ADM.msecSet.size});
   el.querySelectorAll("[data-adm]").forEach(b=>b.onclick=()=>{const[a,id]=b.dataset.adm.split(":");
     if(a==="sil"){const l=[...bannedList()];l.splice(+id,1);saveBanned(l).then(openAdminRemote);return}
     const r=reps.find(x=>x.id===id);if(!r)return;
@@ -292,6 +292,11 @@ function openAdminRemote(){
     if(a==="konus"){ADM.conv=ADM.conv===id?null:id;openAdminRemote();return}
     if(a==="msec"){ADM.msecMod=id;ADM.msecSet=new Set();ADM.conv=id;openAdminRemote();return}
     if(a==="msecvaz"){ADM.msecMod=null;ADM.msecSet=null;openAdminRemote();return}
+    // seçilen mesajları sil ve üyeyi banla: önce ban penceresi, onaylanınca mesajlar silinir
+    if(a==="msilban"){const ids=[...(ADM.msecSet||[])],tg2=skHedef(r);if(!ids.length||!r.cid||!tg2)return;b.disabled=true;
+      admBanPencere(tg2,r.reason).then(ok=>{if(!ok){b.disabled=false;return}
+        return KDB.modDeleteMsgs(r.cid,ids).then(()=>{(r.msgs||[]).forEach(m=>{if(ids.includes(m.id))m.mod=true})}).catch(e=>toast("Üye banlandı ama mesajlar silinemedi: "+(e.message||e.code)))
+          .then(()=>{ADM.msecMod=null;ADM.msecSet=null;return KDB.setReport(id,"banlandi")}).then(()=>setTimeout(openAdminRemote,300))}).catch(e=>{b.disabled=false;toast("Olmadı: "+(e.message||e.code))});return}
     if(a==="msil"){const ids=[...(ADM.msecSet||[])];if(!ids.length||!r.cid)return;b.disabled=true;b.textContent="Siliniyor…";
       KDB.modDeleteMsgs(r.cid,ids).then(()=>{(r.msgs||[]).forEach(m=>{if(ids.includes(m.id))m.mod=true});ADM.msecMod=null;ADM.msecSet=null;return KDB.setReport(id,"kaldirildi")})
         .then(()=>{toast(`${ids.length} mesaj silindi`);setTimeout(openAdminRemote,300)}).catch(e=>{b.disabled=false;b.textContent=`Seçilen ${ids.length} mesajı sil`;toast("Olmadı: "+(e.message||e.code))});return}

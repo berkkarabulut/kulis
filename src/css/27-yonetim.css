@@ -322,7 +322,7 @@ button.ym-sat:active{opacity:.7}
 .syk-is{display:block;width:100%;min-height:52px;text-align:left;padding:10px 14px;border-radius:14px;border:1px solid var(--cizgi);background:var(--yuzey2);color:var(--kagit)}
 .syk-is b{display:block;font-size:15px}.syk-is small{display:block;font-size:12.5px;color:var(--soluk);margin-top:1px}
 .syk-is.sil b{color:color-mix(in srgb,#E5484D 75%,var(--kagit))}.syk-is.sil{border-color:rgba(229,72,77,.45)}.syk-is:disabled{opacity:.5}
-#adm .btn.syk-sil{background:#D93B40;color:#fff}
+#adm .btn.syk-sil{background:#D93B40;color:#fff}#adm .btn.syk-silban{color:color-mix(in srgb,#E5484D 75%,var(--kagit));border-color:rgba(229,72,77,.55)}
 #adm .syk-karar h4{margin:0 0 10px;color:var(--kagit);font-size:14.5px}
 .syk-ust{margin-top:14px}#adm .syk-ust p{font-family:inherit;font-size:13px;color:var(--soluk);margin:6px 0 0;text-align:center}#adm .syk-ust p.syk-sonuc{font-size:16px;color:var(--kagit);margin:0 0 10px;text-align:left}
 /* üyenin şikâyet penceresi (23 Aralık 2026): neyi, sebebi, ne oldu */

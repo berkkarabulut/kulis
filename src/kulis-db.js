@@ -437,7 +437,8 @@ const KDB = {
   listenPosts(cb, _d = 0) {
     stop("posts");
     unsubs.posts = onSnapshot(query(collection(db, "posts"), orderBy("ts", "desc"), limit(150)),
-      s => { _d = 0; cb(s.docs.map(d => ({ id: d.id, ...d.data(), ts: ms(d.data().ts) }))); }, e => { console.warn("posts", e); yenidenDinle(() => KDB.listenPosts(cb, _d + 1), _d); });
+      // bağlantı yokken Firestore "boş liste" verir: akış boş sanılıp "Burası henüz boş" yazmasın, bekçi de durmasın (23 Aralık 2026)
+      s => { _d = 0; if (s.empty && s.metadata.fromCache) return; cb(s.docs.map(d => ({ id: d.id, ...d.data(), ts: ms(d.data().ts) }))); }, e => { console.warn("posts", e); yenidenDinle(() => KDB.listenPosts(cb, _d + 1), _d); });
   },
   // (19 Aralık 2026) Profilim için kişinin bütün itirafları: akış sadece son 150 itirafı dinliyor, eskiler oradan düşüyordu.
   // Adıyla yazılanlar uid ile, anonimler users/{uid}/anon listesindeki id'lerle (30'arlı gruplar) getirilir.
