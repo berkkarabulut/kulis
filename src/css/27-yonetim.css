@@ -354,3 +354,12 @@ button.ym-sat:active{opacity:.7}
 #adm .syk-kart .ac-m.ac-sol .ac-b{background:var(--yuzey2);border:1px solid var(--cizgi)}
 /* eski panelde (moderatör) üye kartı panelin arkasında kalmasın */
 body:not(.yp-acik):has(#adm.open) #scrim.open:has(#yonKart){z-index:95}
+/* Rekorlar (24 Aralık 2026) */
+.ym-rkl{display:grid;gap:8px}@media (min-width:900px){.ym-rkl{grid-template-columns:repeat(2,minmax(0,1fr))}.ym-rkl>:first-child{grid-column:1/-1}}
+.ym-rk{background:var(--yuzey);border:1px solid var(--cizgi);border-radius:16px;padding:13px 14px;color:var(--kagit)}
+.ym-rk.al,.ym-rkb{border-color:rgba(214,160,40,.5);background:linear-gradient(rgba(214,160,40,.1),rgba(214,160,40,.1)),var(--yuzey)}
+.ym-rk .ust,.ym-rkb{display:flex;align-items:flex-start;gap:12px}.ym-rk svg{width:24px;height:24px;flex:none;color:#D6A028;margin-top:2px}
+.ym-rk span{flex:1;min-width:0}.ym-rk small{display:block;font-size:13px;color:var(--soluk)}.ym-rk b{display:block;font-size:22px;line-height:1.3}.ym-rk b em{font-style:normal;font-size:14px;font-weight:600}
+.ym-rk i{font-style:normal;font-size:12.5px;font-weight:700;color:#D6A028;flex:none}.ym-rk p{margin:0;font-size:13px;color:var(--soluk)}
+.ym-rk .cub{height:6px;border-radius:3px;background:rgba(var(--kagit-rgb),.1);margin:10px 0 6px;overflow:hidden}.ym-rk .cub u{display:block;height:100%;border-radius:3px;background:#D6A028}
+.ym-rkb{width:100%;text-align:left;align-items:center;margin-top:8px}.ym-rkb b{font-size:15.5px}.ym-rkb svg{margin-top:0}.ym-rkb i{font-size:18px}
