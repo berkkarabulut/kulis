@@ -1,8 +1,8 @@
 // Arama aktarma sunucusu çalışıyor mu: iki uç SADECE aktarma üzerinden bağlanır, veri gidip gelir. Bilgi (kullanıcı, şifre, IP) yazdırmaz.
 import { execSync } from "node:child_process";
 import admin from "firebase-admin";
-execSync("npm i --no-save --no-audit --no-fund playwright-core@1.49.1", { stdio: "ignore" });
-const { chromium } = await import("playwright-core");
+execSync("npm i --prefix /tmp/pw --no-audit --no-fund playwright-core@1.49.1", { stdio: "ignore" });
+const { chromium } = (await import("/tmp/pw/node_modules/playwright-core/index.js")).default;
 admin.initializeApp({ projectId: "kulis-1647d" });
 const d = (await admin.firestore().doc("config/turn").get()).data() || {};
 console.log("bilgi var:", !!(Array.isArray(d.urls) && d.u && d.p), "| adres sayısı:", (d.urls || []).length);
