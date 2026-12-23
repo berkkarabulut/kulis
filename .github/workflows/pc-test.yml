@@ -1,0 +1,40 @@
+name: PC düzeni testi (emülatörde)
+# Menü solda, akış ortada, kutular sağda, Mesajlar yan yana. Telefon ve tablette kapalı olduğuna da bakar.
+# Firebase emülatörlerinde (gerçek güvenlik kurallarıyla) ve 3 ekran boyutunda gerçek tarayıcıyla; canlı veriye dokunmaz.
+on:
+  workflow_dispatch: {}
+  push:
+    paths: ["src/**", "firebase/firestore.rules", "tests/site/pc.mjs", ".github/workflows/pc-test.yml"]
+permissions: { contents: read }
+concurrency:
+  group: pc-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 25 }
+      - name: Siteyi derle
+        run: |
+          npm i --no-save --no-audit --no-fund typescript@5.7.3
+          node build/derle.mjs --out dist
+      - name: Araçları kur
+        working-directory: tests/site
+        run: |
+          npm i --no-save --no-audit --no-fund playwright@1.49.1
+          npx playwright install --with-deps chromium
+      - name: Senaryolar
+        run: |
+          (cd dist && python3 -m http.server 8765 >/dev/null 2>&1 &)
+          sleep 1
+          cp tests/site/pc.mjs tests/site/_pc.mjs
+          npx -y firebase-tools@latest emulators:exec --only auth,firestore,database --project kulis-1647d "node tests/site/_pc.mjs"
+        env: { EKRAN_DIR: /tmp/pc-ekran }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: pc-ekranlari, path: /tmp/pc-ekran }
