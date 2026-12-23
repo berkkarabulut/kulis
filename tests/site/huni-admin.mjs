@@ -37,7 +37,7 @@ for (const [a, c, t] of [["misafir", "cihaza1", now - 20 * H], ["misafir", "ciha
   ["webview", "cihaza1", now - 0.5 * H], ["webview", "cihazc1", now - 2 * H], ["tarayiciAc", "cihazc1", now - 2 * H], ["tgGeldi", "cihazc1", now - 1.9 * H],
   ["duvar", "cihaza1", now - 0.5 * H], ["duvar", "cihazc1", now - 1.9 * H], ["kayitAc", "cihaza1", now - 0.5 * H], ["kayitAc", "cihazc1", now - 1.9 * H],
   ["gTik", "cihazc1", now - 1.9 * H], ["gOk", "cihazc1", now - 1.9 * H], ["kodIste", "cihaza1", now - 0.5 * H], ["kodGitti", "cihaza1", now - 0.5 * H], ["kodGirdi", "cihaza1", now - 0.4 * H],
-  ["apsBant", "cihaza1", now - 0.5 * H], ["apsBant", "cihazc1", now - 2 * H], ["apsTik", "cihazc1", now - 2 * H],
+  ["iosKurulum", "cihaza1", now - 0.5 * H], ["iosActi", "cihaza1", now - 0.5 * H], ["uygKurulum", "cihazc1", now - 2 * H], ["uygKurulum", "cihazd1", now - 5 * H], ["apsBant", "cihaza1", now - 0.5 * H], ["apsBant", "cihazc1", now - 2 * H], ["apsTik", "cihazc1", now - 2 * H],
   ["k_r5", "cihaza1", now - 20 * H], ["k_r5", "cihaza1", now - 0.5 * H], ["k_r6", "cihazc1", now - 2 * H]]) await koy(a, c, t);
 await koy("sehir", "cihaza1", now - 0.5 * H, { il: "Ankara" }); await koy("sehir", "cihazc1", now - 2 * H, { il: "İstanbul" });
 // günlük belgeler (Etkileşim sekmesi ve 30+ gün başlangıcı bunlara bakar)
@@ -109,6 +109,7 @@ for (const [cad, cihaz] of CIHAZLAR) {
   kaydet(on + "Reklam: kayıt yolu geldi", await bekle(p, () => document.querySelectorAll("#adm .hn-s").length >= 12, 30000));
   kaydet(on + "Kayıt yolu: Kod maili gitti ve Kodu girdi adımları var", (await huniSat(p, "Kod maili gitti")) === "1" && (await huniSat(p, "Kodu girdi")) === "1", `${await huniSat(p, "Kod maili gitti")}/${await huniSat(p, "Kodu girdi")}`);
   kaydet(on + "Kayıt yolu: App Store bandı 2, App Store'a gitti 1", (await huniSat(p, "iPhone: App Store bandını gördü")) === "2" && (await huniSat(p, "App Store'a gitti")) === "1", `${await huniSat(p, "iPhone: App Store bandını gördü")}/${await huniSat(p, "App Store'a gitti")}`);
+  kaydet(on + "Kayıt yolu: Android kurulum 2, iPhone kurulum 1, iPhone açan 1", (await huniSat(p, "Android uygulaması: yeni kurulum")) === "2" && (await huniSat(p, "iPhone uygulaması: yeni kurulum")) === "1" && (await huniSat(p, "iPhone uygulamasını açan")) === "1");
   kaydet(on + "Kayıt yolu: Chrome/Safari'de açıldı 1", (await huniSat(p, "Chrome/Safari'de açıldı")) === "1");
   kaydet(on + "Kayıt yolu: yüzde 100'ü aşan saçma oran yok", await p.evaluate(() => [...document.querySelectorAll("#adm .hn-n small")].every(x => { const m = x.textContent.match(/(\d+)%/); return !m || +m[1] <= 100 })), await p.evaluate(() => [...document.querySelectorAll("#adm .hn-n small")].map(x => x.textContent).join(" | ")));
   kaydet(on + "Üye oldu satırında Google/e-posta ayrımı", await p.evaluate(() => [...document.querySelectorAll("#adm .hn-s")].some(s => /Üye oldu/.test(s.textContent) && /Google, \d+ e-posta/.test(s.textContent))));
