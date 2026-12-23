@@ -58,7 +58,7 @@ jobs:
               except urllib.error.HTTPError as e: return {"_hata": e.code, "_metin": e.read().decode()[:800]}
           var = api("GET", B + "/apple.com")
           print("Şu an:", {k: v for k, v in var.items() if k != "clientSecret"})
-          govde = {"enabled": True, "clientId": "com.kulistr.app", "appleSignInConfig": {"bundleIds": ["com.kulistr.app", "com.kulistr.web"]}}
+          govde = {"enabled": True, "clientId": "com.kulistr.app", "appleSignInConfig": {"bundleIds": ["com.kulistr.app"]}}
           if var.get("_hata") == 404:
               r = api("POST", B + "?idpId=apple.com", govde)
           else:

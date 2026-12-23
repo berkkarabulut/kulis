@@ -433,6 +433,63 @@ exports.epostaKoduGir = onCallK("epostaKoduGir", { enforceAppCheck: false, maxIn
   logger.info("kod-giris", { yeni });
   return { token, yeni };
 });
+// ---------------- Sitede Apple ile giriş (23 Aralık 2026) ----------------
+// iPhone uygulaması Firebase'in kendi Apple girişini kullanıyor (com.kulistr.app). Firebase tek kayıt adı kabul ettiği için sitenin kaydını
+// (com.kulistr.web) reddediyor; ayarı değiştirmek uygulamadaki girişi bozardı. O yüzden Apple'ın verdiği kimlik jetonunu burada biz doğrularız.
+// Apple kişiye aynı geliştiricinin uygulamasında ve sitesinde aynı numarayı (sub) verir: uygulamada Apple ile üye olan sitede aynı hesaba girer.
+// Aynı e-posta başka yöntemle kayıtlıysa kendiliğinden bağlanmaz ("var"): uygulamadaki davranışın aynısı.
+const APPLE_SITE_ID = "com.kulistr.web";
+let appleAnahtar = { t: 0, l: [] };
+async function appleAnahtarBul(kid) {
+  if (EMU_FN) { const d = await db.doc("_test/appleAnahtar").get(); return d.exists && d.data().kid === kid ? JSON.parse(d.data().jwk) : null; }
+  const bul = () => appleAnahtar.l.find(k => k.kid === kid && k.kty === "RSA");
+  if ((!bul() && Date.now() - appleAnahtar.t > 60e3) || Date.now() - appleAnahtar.t > 6 * 36e5) {
+    const r = await fetch("https://appleid.apple.com/auth/keys", { signal: AbortSignal.timeout(8000) });
+    if (!r.ok) throw new Error("apple anahtar " + r.status);
+    appleAnahtar = { t: Date.now(), l: (await r.json()).keys || [] };
+  }
+  return bul() || null;
+}
+async function appleJetonDogrula(jeton, nonce) {
+  const p = jeton.split(".");
+  if (p.length !== 3) return null;
+  let h, v; try { h = JSON.parse(Buffer.from(p[0], "base64url").toString()); v = JSON.parse(Buffer.from(p[1], "base64url").toString()); } catch (e) { return null; }
+  if (!h || !v || h.alg !== "RS256" || typeof h.kid !== "string") return null;
+  const jwk = await appleAnahtarBul(h.kid);
+  if (!jwk) return null;
+  if (!crypto.verify("RSA-SHA256", Buffer.from(p[0] + "." + p[1]), crypto.createPublicKey({ key: jwk, format: "jwk" }), Buffer.from(p[2], "base64url"))) return null;
+  const sn = Date.now() / 1000;
+  if (v.iss !== "https://appleid.apple.com" || v.aud !== APPLE_SITE_ID || !(v.exp > sn) || !(v.iat > sn - 900) || !(v.iat < sn + 120)) return null;
+  if (v.nonce !== ozet(nonce) || typeof v.sub !== "string" || v.sub.length < 5 || v.sub.length > 128) return null;
+  return v;
+}
+exports.appleSiteGir = onCallK("appleSiteGir", { enforceAppCheck: false, maxInstances: 5 }, async (req) => {
+  const jeton = req.data && req.data.jeton, nonce = req.data && req.data.nonce;
+  if (typeof jeton !== "string" || jeton.length < 100 || jeton.length > 5000 || typeof nonce !== "string" || !/^[a-f0-9]{32,128}$/.test(nonce)) throw new HttpsError("invalid-argument", "jeton");
+  if (!(await saatSayac("a" + ozet(ipOf(req) || "yok").slice(0, 32), 30))) throw new HttpsError("resource-exhausted", "cok");
+  let v; try { v = await appleJetonDogrula(jeton, nonce); } catch (e) { logger.error("apple-site-anahtar", { hata: String(e.message || e).slice(0, 200) }); throw new HttpsError("unavailable", "apple"); }
+  if (!v) { logger.warn("apple-site-gecersiz"); throw new HttpsError("invalid-argument", "gecersiz"); }
+  // aynı jeton ikinci kez kullanılamaz
+  if (!(await saatSayac("aj" + ozet(jeton).slice(0, 40), 1))) throw new HttpsError("invalid-argument", "gecersiz");
+  const yok = e => { if (e && e.code === "auth/user-not-found") return null; throw e; };
+  const email = typeof v.email === "string" ? v.email.toLowerCase() : "", dogru = v.email_verified === true || v.email_verified === "true";
+  let au = await admin.auth().getUserByProviderUid("apple.com", v.sub).catch(yok), yeni = false;
+  if (!au) {
+    if (!email || !dogru) throw new HttpsError("failed-precondition", "mailsiz");
+    if (await admin.auth().getUserByEmail(email).catch(yok)) throw new HttpsError("already-exists", "var");
+    au = await admin.auth().createUser({ email, emailVerified: true });
+    try { au = await admin.auth().updateUser(au.uid, { providerToLink: { providerId: "apple.com", uid: v.sub, email } }); }
+    catch (e) { await admin.auth().deleteUser(au.uid).catch(() => {}); logger.error("apple-site-bagla", { hata: String(e.message || e).slice(0, 200) }); throw new HttpsError("internal", "bagla"); }
+    yeni = true;
+  }
+  if (au.disabled || await banli(au.uid)) throw new HttpsError("permission-denied", "ban");
+  if (!au.emailVerified && dogru && au.email && au.email.toLowerCase() === email) await admin.auth().updateUser(au.uid, { emailVerified: true });
+  let token;
+  try { token = await admin.auth().createCustomToken(au.uid); }
+  catch (e) { logger.error("apple-site-token", { hata: String(e.message || e).slice(0, 300) }); throw new HttpsError("internal", "token"); }
+  logger.info("apple-site-giris", { yeni });
+  return { token, yeni };
+});
 // Silinen eşleşme (13 Aralık 2026): eşleşmeden gelen sohbet silinince iki kişi 30 gün boyunca yeniden eşleşemez,
 // birbirine istek atamaz. Kayıt eslesBitis/{cid} (until: bitiş zamanı). Süre dolunca kendiliğinden geçer.
 const ESLES_BEKLE_GUN = 30;
