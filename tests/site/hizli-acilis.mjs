@@ -182,6 +182,9 @@ try {
     await page.waitForTimeout(1500); const gri = await page.evaluate(() => !!document.querySelector(".ak-bekle")); await page.screenshot({ path: `${EKRAN}/bildirim-2-takildi.png` });
     const dolu = await itirafVar(), sn = Math.round((Date.now() - t0) / 1000), yc = await yuk(); kaydet("[takılma] depo donunca gri kutular çıkıyor, bekçi kendiliğinden düzeltiyor", gri && dolu && yc === 2, JSON.stringify({ gri, dolu, sn, yc }));
     kaydet("[takılma] düzelince bildirimin gösterdiği itiraf da açılıyor", await pencere("Yorumlar")); await page.screenshot({ path: `${EKRAN}/bildirim-3-duzeldi.png` });
+    // sohbet açıkken bekçi sayfayı yenilemez (23 Aralık 2026: dayanıklılık testinde sohbetten atıyordu)
+    await page.evaluate(() => closeSheet()); const ys = await yuk(); await page.evaluate(() => { window._ph = R.postsHam; window._oi = openIdx; R.postsHam = null; openIdx = 0; akBekciBasla() }); await page.waitForTimeout(23000);
+    kaydet("[takılma] sohbet açıkken sayfa yenilenmiyor", await yuk() === ys); await page.evaluate(() => { R.postsHam = window._ph; openIdx = window._oi });
     // d) hiçbir şekilde gelmezse sonsuza kadar gri kalmasın, sonsuz yenilenmesin
     await page.evaluate(() => { localStorage.removeItem("t_donuk"); sessionStorage.setItem("t_yuk", "0"); sessionStorage.removeItem("kulis_akb"); sessionStorage.setItem("kulis_bellek", "1") });
     await ctx.route(/127\.0\.0\.1:8080.*(Listen|channel)/, r => { }); await page.goto(SITE, { waitUntil: "commit" });
