@@ -11,8 +11,9 @@ function render(){
 function allPosts(){return DEMO?[...state.myPosts,...POSTS]:[...state.myPosts]}
 const isBoosted=p=>REMOTE?(!!p.feat&&Date.now()<p.feat):(!!p.boost&&Date.now()-p.boost<864e5);
 function boostLeft(p){const end=REMOTE?p.feat:p.boost+864e5;const h=Math.max(1,Math.ceil((end-Date.now())/36e5));return h+" saat"}
-// yorumlara giden buton: yorum yoksa davet eder, varsa sayısını yazar
-const yorumButon=p=>{const n=cmN(p);return `<button class="cm-b${n?"":" cm-ilk"}" data-open="${p.id}">${IC.cm}<span>${n?n+" yorum":"İlk yorumu sen yap"}</span></button>`};
+// Yorumlara giden satır (23 Aralık 2026, ekip kararı): yorum yoksa yazı kutusu gibi durur ve basınca yorum kutusu açılır, varsa kaç yorum olduğunu
+// yazar. Kendi itirafında yorum yokken "Ona bir şey söyle" anlamsız kalır, sadece "Yorumlar" yazar.
+const yorumSatiri=p=>{const n=cmN(p),yaz=!n&&p.u!=="me";return `<button class="cm-b${yaz?" cm-yaz":""}" data-open="${p.id}"${yaz?" data-cmyaz":""}>${yaz?(state.me?av("me",26,true):IC.cm):IC.cm}<span>${n?n+" yorumu oku":yaz?"Ona bir şey söyle…":"Yorumlar"}</span>${yaz?"":'<svg class="cm-ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>'}</button>`};
 function postHTML(p,opts={}){
   const mine=p.u==="me", my=state.react[p.id];
   const long=p.t.length>150;
@@ -23,7 +24,7 @@ function postHTML(p,opts={}){
    <div class="acts2">
    ${mine||p.anon?"":`<button class="ib dm" data-dm="${p.u}" data-from="${p.id}" aria-label="Özelden yaz">${IC.dm}</button>`}
    <button class="ib" data-share="${p.id}" aria-label="Hikâyede paylaş">${IC.share}</button>
-   <button class="ib" data-more="${p.id}" aria-label="Diğer seçenekler">${IC.more}</button></div>${opts.full?"":yorumButon(p)}</div></article>`;
+   <button class="ib" data-more="${p.id}" aria-label="Diğer seçenekler">${IC.more}</button></div>${opts.full?"":yorumSatiri(p)}</div></article>`;
 }
 const reactTotal=p=>Object.values(p.r).reduce((a,b)=>a+b,0);
 // Akış parça parça çizilir (22 Aralık 2026): 150 itirafın hepsi her değişiklikte baştan kuruluyordu, telefonda her seferinde

@@ -1,7 +1,11 @@
-/* ============ YORUM BUTONU (23 Aralık 2026) ============
-   İtirafın altında kendi satırında: yorum yoksa "İlk yorumu sen yap", varsa "3 yorum". */
+/* ============ YORUM SATIRI (23 Aralık 2026) ============
+   İtirafın altında: yorum yoksa yazı kutusu gibi ("Ona bir şey söyle…"), varsa sade satır ("3 yorumu oku"). */
 .it-foot:has(>.cm-b){flex-wrap:wrap}
-.cm-b{flex:1 0 100%;display:flex;align-items:center;justify-content:center;gap:8px;height:42px;margin:6px 0 4px;border-radius:13px;background:rgba(var(--kagit-rgb),.055);color:var(--kagit);font-size:14px;font-weight:700}
-.cm-b svg{width:18px;height:18px;flex:none}
-.cm-b.cm-ilk{background:rgba(var(--nar-rgb),.13);color:var(--nar)}
-.cm-b:active{transform:scale(.99)}
+.cm-b{flex:1 0 100%;min-width:0;display:flex;align-items:center;gap:9px;height:40px;margin:4px 0 2px;padding:0 4px 0 6px;color:var(--kagit);font-size:14px;font-weight:700;text-align:left}
+.cm-b>svg:first-child{width:19px;height:19px;flex:none;color:var(--soluk)}
+.cm-b>span:not(.av){flex:1;min-width:0}
+.cm-ok{width:17px;height:17px;flex:none;color:var(--soluk)}
+.cm-b.cm-yaz{height:42px;margin:6px 0 4px;padding:0 12px 0 8px;border:1px solid rgba(var(--kagit-rgb),.14);border-radius:21px;color:var(--soluk);font-weight:500}
+.cm-b.cm-yaz .av{flex:none}
+.cm-b.cm-yaz .av .z{display:none}
+.cm-b:active{opacity:.7}
