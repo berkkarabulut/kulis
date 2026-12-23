@@ -18,8 +18,8 @@ const bekle=ms=>new Promise(r=>setTimeout(r,ms));
   r=await fn("adminBildirimAyar",M,{kaydet:1,uids:[M]}); k("Moderatör ayarı değiştiremez",!!r.error);
   r=await fn("adminBildirimAyar",S,{}); k("Sahip görür, varsayılan ek alıcı yok",r.result&&r.result.sahip===true&&r.result.uids.length===0&&r.result.turler.sikayet,JSON.stringify(r));
 
-  await db.collection("reports").add({by:U,reason:"Taciz",status:"bekliyor",ts:admin.firestore.FieldValue.serverTimestamp()});
-  let l=await son("sikayet"); k("Şikâyet gelince sadece sahibe gider",l.length===1&&JSON.stringify(l[0].alici)===JSON.stringify([S])&&/Taciz/.test(l[0].metin)&&/Bekleyen şikâyet: 1/.test(l[0].metin),JSON.stringify(l));
+  await db.collection("reports").add({by:U,reason:"Taciz",detay:"Bana üç gündür yazıyor",status:"bekliyor",ts:admin.firestore.FieldValue.serverTimestamp()});
+  let l=await son("sikayet"); k("Şikâyet gelince sadece sahibe gider",l.length===1&&JSON.stringify(l[0].alici)===JSON.stringify([S])&&/Taciz/.test(l[0].metin)&&/üç gündür yazıyor/.test(l[0].metin)&&/Bekleyen şikâyet: 1/.test(l[0].metin),JSON.stringify(l));
 
   r=await fn("adminBildirimAyar",S,{kaydet:1,uids:[M,U,"uydurmaUid00000000"],kapali:{satin:true,uydurma:true}});
   k("Sahip moderatörü ekler, ekipte olmayan eklenemez",r.result&&JSON.stringify(r.result.uids)===JSON.stringify([M])&&r.result.kapali.satin===true&&!r.result.kapali.uydurma,JSON.stringify(r));

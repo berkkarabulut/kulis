@@ -127,7 +127,7 @@ showProfile=function(k){
     if(i>=0){openChat(i);return}
     toast("Perde sohbetten açılır. Önce özelden yaz.")};
   const sb=$("#pkSahne");if(sb)sb.onclick=()=>alkisSiralama(()=>showProfile(k));
-  const rpp=$("#rpPhoto");if(rpp)rpp.onclick=()=>{rpp.disabled=true;logReport("u:"+k,"Uygunsuz perde fotoğrafı").then(()=>toast("Şikâyetin alındı. Fotoğraf incelenecek.")).catch(()=>{rpp.disabled=false})};
+  const rpp=$("#rpPhoto");if(rpp)rpp.onclick=()=>showReport("u:"+k,SIK_K.foto);
   pkYukle(k,()=>{const L=$("#pkListe");if(!L||!sh.querySelector(".kpr")||!$("#scrim").classList.contains("open"))return;
     L.innerHTML=pkItirafBolum(k,false);const S=$("#pkSayi");if(S)S.outerHTML=sayiHTML();bagla()});
 };

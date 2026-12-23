@@ -53,7 +53,7 @@ function convHTML(r,nameOf){const bn=nameOf(r.by),kn=nameOf(r.target);const del=
   return `<div class="adm-conv">${r.msgs.map(m=>{const me=m.w==="b";const who=me?bn+" (şikâyet eden)":kn+" (şikâyet edilen)";
     const body=m.mod?`<i>Moderatör tarafından silinmiş</i>`:m.img?`<a href="${esc(m.img)}" target="_blank" rel="noopener"><img src="${esc(m.img)}" alt="Gönderilen fotoğraf"></a>${m.t?`<div>${esc(m.t)}</div>`:""}`:m.aud?`<audio controls preload="none" src="${esc(m.aud)}"></audio>`:esc(m.t);
     const sec=ADM.msecMod===r.id&&m.id&&!m.mod,isa=sec&&ADM.msecSet&&ADM.msecSet.has(m.id);
-    return `<div class="ac-m ${me?"ac-sag":"ac-sol"}${sec?" ac-secilir":""}${isa?" ac-secili":""}"><small>${esc(who)}${m.ts?" · "+new Date(m.ts).toLocaleString("tr-TR",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}):""}</small>${sec?`<label class="ac-sec"><input type="checkbox" data-msec="${esc(m.id)}" ${isa?"checked":""} aria-label="Bu mesajı silmek için seç"><div class="ac-b">${body}</div></label>`:`<div class="ac-b">${body}</div>`}</div>`}).join("")}</div>`}
+    return `<div class="ac-m ${me?"ac-sag":"ac-sol"}${sec?" ac-secilir":""}${isa?" ac-secili":""}${!sec&&m.id&&(r.sec||[]).includes(m.id)?" ac-isaret":""}"><small>${esc(who)}${m.ts?" · "+new Date(m.ts).toLocaleString("tr-TR",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}):""}</small>${sec?`<label class="ac-sec"><input type="checkbox" data-msec="${esc(m.id)}" ${isa?"checked":""} aria-label="Bu mesajı silmek için seç"><div class="ac-b">${body}</div></label>`:`<div class="ac-b">${body}</div>`}</div>`}).join("")}</div>`}
 const ONLINE_MS=5*60e3;
 // panel her cihazda Türkiye saatiyle çalışır (yurt dışındaki/UTC ayarlı cihazda gün 3 saat kaymasın)
 const TRZ="Europe/Istanbul",trGunBas=t=>{const x=t+3*36e5;return x-x%864e5-3*36e5};
@@ -278,16 +278,25 @@ function openAdminRemote(){
     dg.onclick=async()=>{dg.disabled=true;dg.textContent="Siliniyor…";try{await KDB.adminDeleteUser(u.uid,u.n);R.usersRaw=(R.usersRaw||[]).filter(x=>x.id!==u.uid);delete U[u.uid];ADM.open=null;ADM.confirm=null;toast(`${u.n} silindi`);openAdminRemote()}
       catch(e){dg.disabled=false;dg.textContent="Kalıcı sil";toast("Silinemedi: "+(e.code||e.message))}}}
   el.querySelectorAll("[data-msec]").forEach(c=>c.onchange=()=>{if(!ADM.msecSet)ADM.msecSet=new Set();c.checked?ADM.msecSet.add(c.dataset.msec):ADM.msecSet.delete(c.dataset.msec);
-    const m=c.closest(".ac-m");if(m)m.classList.toggle("ac-secili",c.checked);const g=$("#msilGo");if(g){const n=ADM.msecSet.size;g.disabled=!n;g.textContent=n?`Seçilen ${n} mesajı sil`:"Mesaj seç"}});
+    const m=c.closest(".ac-m");if(m)m.classList.toggle("ac-secili",c.checked);const g=$("#msilGo");if(g){const n=ADM.msecSet.size;g.disabled=!n;g.textContent=n?`Seçilen ${n} mesajı sil`:"Mesaj seç"}const gb=$("#msilBan");if(gb)gb.disabled=!ADM.msecSet.size});
   el.querySelectorAll("[data-adm]").forEach(b=>b.onclick=()=>{const[a,id]=b.dataset.adm.split(":");
     if(a==="sil"){const l=[...bannedList()];l.splice(+id,1);saveBanned(l).then(openAdminRemote);return}
     const r=reps.find(x=>x.id===id);if(!r)return;
     if(a==="ban"){const[t0,p0]=r.key.split(":"),tgB=r.target||((t0==="u"||t0==="k")?p0:null);if(!tgB)return;b.disabled=true;admBanPencere(tgB,r.reason).then(ok=>{b.disabled=false;if(ok)KDB.setReport(id,"banlandi").then(()=>setTimeout(openAdminRemote,300)).catch(()=>{})});return}
+    // içeriği kaldır ve üyeyi banla: önce ban penceresi, onaylanınca içerik silinir, şikâyet "üye banlandı" diye kapanır
+    if(a==="kaldirban"){const[t1,p1]=r.key.split(":");if(!r.target)return;b.disabled=true;admBanPencere(r.target,r.reason).then(ok=>{b.disabled=false;if(!ok)return;
+      const sil=t1==="c"?(r.cid?KDB.deleteComment(p1,r.cid):Promise.reject(new Error("yorum bulunamadı"))):KDB.deletePost(p1);
+      return sil.catch(e=>toast("Üye banlandı ama içerik silinemedi: "+(e.message||e.code))).then(()=>KDB.setReport(id,"banlandi")).then(()=>setTimeout(openAdminRemote,300))}).catch(e=>{b.disabled=false;toast("Olmadı: "+(e.message||e.code))});return}
     if(a==="al"||a==="ac"){b.disabled=true;if(a==="ac"&&ADM.gom)ADM.gom.repK=false;// yeniden açılan şikâyet kapanınca pencere yine kendiliğinden kapansın
       KDB.setReport(id,"inceleniyor").then(()=>{toast(a==="al"?"İncelemeye alındı":"Şikâyet yeniden açıldı");setTimeout(openAdminRemote,300)}).catch(e=>{b.disabled=false;toast("Olmadı: "+(e.message||e.code))});return}
     if(a==="konus"){ADM.conv=ADM.conv===id?null:id;openAdminRemote();return}
     if(a==="msec"){ADM.msecMod=id;ADM.msecSet=new Set();ADM.conv=id;openAdminRemote();return}
     if(a==="msecvaz"){ADM.msecMod=null;ADM.msecSet=null;openAdminRemote();return}
+    // seçilen mesajları sil ve üyeyi banla: önce ban penceresi, onaylanınca mesajlar silinir
+    if(a==="msilban"){const ids=[...(ADM.msecSet||[])],tg2=skHedef(r);if(!ids.length||!r.cid||!tg2)return;b.disabled=true;
+      admBanPencere(tg2,r.reason).then(ok=>{if(!ok){b.disabled=false;return}
+        return KDB.modDeleteMsgs(r.cid,ids).then(()=>{(r.msgs||[]).forEach(m=>{if(ids.includes(m.id))m.mod=true})}).catch(e=>toast("Üye banlandı ama mesajlar silinemedi: "+(e.message||e.code)))
+          .then(()=>{ADM.msecMod=null;ADM.msecSet=null;return KDB.setReport(id,"banlandi")}).then(()=>setTimeout(openAdminRemote,300))}).catch(e=>{b.disabled=false;toast("Olmadı: "+(e.message||e.code))});return}
     if(a==="msil"){const ids=[...(ADM.msecSet||[])];if(!ids.length||!r.cid)return;b.disabled=true;b.textContent="Siliniyor…";
       KDB.modDeleteMsgs(r.cid,ids).then(()=>{(r.msgs||[]).forEach(m=>{if(ids.includes(m.id))m.mod=true});ADM.msecMod=null;ADM.msecSet=null;return KDB.setReport(id,"kaldirildi")})
         .then(()=>{toast(`${ids.length} mesaj silindi`);setTimeout(openAdminRemote,300)}).catch(e=>{b.disabled=false;b.textContent=`Seçilen ${ids.length} mesajı sil`;toast("Olmadı: "+(e.message||e.code))});return}
@@ -1139,8 +1148,8 @@ function anaHTML(c){
 // Gelen kutusunda bekleyen her iş: "Hepsi" listesi ve bütün sayaçlar buradan beslenir
 function admBekleyenler(openReps){
   const isler=[];
-  (openReps||[]).forEach(r=>{const bs=skBaslik(r),in_=skDurum(r)==="ince",ac=skAcil(r)&&!in_;// incelemeye alınan şikâyet açık kalır ama yeni gelenlerin altına iner
-    isler.push({o:ac?0:in_?1.5:1,ts:r.ts||0,tur:ac?"ACİL":"ŞİKÂYET",cls:ac?"kir":"tur",dr:SK_DURUM[skDurum(r)],b:esc(bs.tur+": "+(r.reason||"Şikâyet")),s:`${esc(bs.kim)} · ${in_?`İnceleniyor${r.incBy?" ("+esc(skIsim(r.incBy))+")":""} · `:""}${relTime(tms0(r.ts))}`,git:"sikayet",id:r.id})});
+  (openReps||[]).forEach(r=>{const in_=skDurum(r)==="ince",ac=skAcil(r)&&!in_;// incelemeye alınan şikâyet açık kalır ama yeni gelenlerin altına iner
+    isler.push({o:ac?0:in_?1.5:1,ts:r.ts||0,tur:ac?"ACİL":"ŞİKÂYET",cls:ac?"kir":"tur",dr:SK_DURUM[skDurum(r)],b:esc(skListe(r).b),s:`${esc(skListe(r).s)} · ${in_?`İnceleniyor${r.incBy?" ("+esc(skIsim(r.incBy))+")":""} · `:""}${relTime(tms0(r.ts))}`,git:"sikayet",id:r.id})});
   (R.ekipList||[]).filter(x=>cdDurum(x)==="bekl").forEach(x=>{const roz=R.admin&&/rozet/i.test(x.last||"");// moderatör rozet onaylayamaz ama talep Canlı destek'te durur, burada da destek olarak görünür
     isler.push({o:roz?4:2,ts:tms0(x.lastAt)||0,tur:roz?"ROZET":"DESTEK",cls:roz?"yes":"mav",b:esc(admName(x.id)),s:`“${esc(String(x.last||"").slice(0,60))}”`,git:"dm:"+x.id})});
   astroBekleyen().forEach(x=>isler.push({o:3,ts:x.son||x.ts||0,tur:"ASTROLOG",cls:"mor",b:esc(x.n||admName(x.uid)||"Üye"),s:`${x.ek?"Ek soru · ":""}“${esc(String((x.ek&&x.ek.t)||x.metin||"").slice(0,60))}” · ${asErken(x)?asKalanYaz(x)+" sonra açılır":relTime(x.son||x.ts)}`,git:"astro"}));
