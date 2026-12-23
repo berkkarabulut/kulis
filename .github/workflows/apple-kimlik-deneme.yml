@@ -1,0 +1,22 @@
+name: Apple kimlik denemesi
+# Tek seferlik: Firebase com.kulistr.web için verilmiş jetonu tanıyor mu? İmzasız sahte jetonla hata metinleri karşılaştırılır, hesap açılmaz.
+on: { push: { branches: [apple-kimlik-deneme] } }
+permissions: { contents: read }
+jobs:
+  dene:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          cat > d.mjs <<'JS'
+          import fs from "fs"; import crypto from "crypto";
+          const s = fs.readFileSync("src/kulis-db.js", "utf8"); const i = s.indexOf("kulis-1647d.firebaseapp.com"); const key = [...s.matchAll(/apiKey:\s*"([^"]+)"/g)].map(m => [Math.abs(m.index - i), m[1]]).sort((a, b) => a[0] - b[0])[0][1];
+          const { keys } = await (await fetch("https://appleid.apple.com/auth/keys")).json();
+          const b = o => Buffer.from(JSON.stringify(o)).toString("base64url"), n = crypto.randomBytes(12).toString("hex"), t = Math.floor(Date.now() / 1000);
+          for (const aud of ["com.kulistr.app", "com.kulistr.web", "com.kulistr.yokboyle"]) {
+            const j = b({ kid: keys[0].kid, alg: "RS256" }) + "." + b({ iss: "https://appleid.apple.com", aud, exp: t + 3600, iat: t, sub: "000000.deneme", nonce: crypto.createHash("sha256").update(n).digest("hex"), email: "deneme@example.com", email_verified: "true" }) + "." + crypto.randomBytes(256).toString("base64url");
+            const r = await fetch("https://identitytoolkit.googleapis.com/v1/accounts:signInWithIdp?key=" + key, { method: "POST", headers: { "Content-Type": "application/json", Referer: "https://kulistr.com/" }, body: JSON.stringify({ postBody: "id_token=" + j + "&providerId=apple.com&nonce=" + n, requestUri: "https://kulistr.com/", returnSecureToken: false }) });
+            const c = await r.json(); console.log("CEVAP", aud, r.status, String((c.error && c.error.message) || Object.keys(c)).replace(/[A-Za-z0-9_-]{60,}/g, "…").slice(0, 300));
+          }
+          JS
+          node d.mjs
