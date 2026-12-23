@@ -675,8 +675,11 @@ service cloud.firestore {
     // Şikâyetler: herkes gönderebilir, sadece yönetici görür
     match /reports/{rid} {
       allow create: if signedIn() && request.resource.data.by == request.auth.uid
-        && request.resource.data.keys().hasOnly(['by','key','reason','detay','preview','status','ts','target','cid','mids','msgs'])
+        && request.resource.data.keys().hasOnly(['by','key','reason','detay','konu','sec','preview','status','ts','target','cid','mids','msgs'])
         && (!('detay' in request.resource.data) || str(request.resource.data.detay, 1, 500))
+        // konu: neyi şikâyet ettiği; sec: rahatsız olduğu mesajların kimlikleri (23 Aralık 2026)
+        && (!('konu' in request.resource.data) || str(request.resource.data.konu, 2, 60))
+        && (!('sec' in request.resource.data) || (request.resource.data.sec is list && request.resource.data.sec.size() <= 10))
         && (!('msgs' in request.resource.data) || (request.resource.data.msgs is list && request.resource.data.msgs.size() <= 30))
         && str(request.resource.data.reason, 2, 60) && request.resource.data.ts == request.time
         && request.resource.data.status == 'bekliyor'

@@ -2242,7 +2242,8 @@ exports.adminSikayet = onDocumentCreated("reports/{rid}", async (event) => {
   const r = event.data && event.data.data(); if (!r) return;
   const n = await bekleyen(db.collection("reports").where("status", "==", "bekliyor"));
   const tur = { p: "itiraf", c: "yorum", u: "profil", k: "konuşma" }[String(r.key || "").split(":")[0]];
-  await adminBildir("sikayet", `Yeni şikâyet: ${String(r.reason || "Sebep yok").slice(0, 60)}${tur ? ` (${tur})` : ""}${n ? `. Bekleyen şikâyet: ${n}` : ""}`);
+  const det = String(r.detay || "").replace(/\s+/g, " ").trim();
+  await adminBildir("sikayet", `Yeni şikâyet: ${String(r.reason || "Sebep yok").slice(0, 60)}${tur ? ` (${tur})` : ""}${det ? `. “${det.length > 90 ? det.slice(0, 88).trim() + "…" : det}”` : ""}${n ? `. Bekleyen şikâyet: ${n}` : ""}`);
 });
 exports.adminAstro = onDocumentWritten("astro/{id}", async (event) => {
   const b = event.data.before && event.data.before.exists ? event.data.before.data() : null, a = event.data.after && event.data.after.exists ? event.data.after.data() : null;

@@ -224,6 +224,9 @@ const sikYaz = f => addDoc(collection(A, "reports"), { by: "ua", key: "u:ub", re
 await t("Şikâyete açıklama eklenebilir", () => sikYaz({ detay: "Telegram'a çağırıyor" }), true);
 await t("500 karakterden uzun açıklama reddedilir", () => sikYaz({ detay: "x".repeat(501) }), false);
 await t("Şikâyet 'inceleniyor' olarak gönderilemez", () => sikYaz({ status: "inceleniyor" }), false);
+await t("Şikâyetin konusu ve işaretlenen mesajlar kaydedilir", () => sikYaz({ konu: "Yazdığı mesajlar", sec: ["m1", "m2"], detay: "ne olduğunu burada anlattım" }), true);
+await t("Çok uzun şikâyet konusu reddedilir", () => sikYaz({ konu: "x".repeat(61) }), false);
+await t("10'dan fazla işaretli mesaj reddedilir", () => sikYaz({ konu: "Yazdığı mesajlar", sec: Array.from({ length: 11 }, (_, i) => "m" + i) }), false);
 await t("Moderatör kapanan şikâyeti yeniden incelemeye alır", () => updateDoc(doc(MOD, "reports", rep.id), { status: "inceleniyor", incBy: "umod", incAt: serverTimestamp() }), true);
 await t("Başkasının adına incelemeye alınamaz", () => updateDoc(doc(MOD, "reports", rep.id), { status: "inceleniyor", incBy: "ua", incAt: serverTimestamp() }), false);
 await t("Sıradan üye şikâyeti incelemeye alamaz", () => updateDoc(doc(A, "reports", rep.id), { status: "inceleniyor", incBy: "ua", incAt: serverTimestamp() }), false);

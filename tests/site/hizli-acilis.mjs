@@ -156,7 +156,7 @@ try {
     await hesaplar(8); const { ctx, page } = await yeniBaglam(devices["iPhone 13"]);
     // iPhone uygulaması gibi: Capacitor köprüsü. window.test_donuk varsa telefondaki veri deposu cevap vermez (iPhone'daki takılma)
     await ctx.addInitScript(() => {
-      window.__yukle = 1; try { sessionStorage.setItem("t_yuk", String((+sessionStorage.getItem("t_yuk") || 0) + 1)) } catch (e) {}
+      if (window === top) try { sessionStorage.setItem("t_yuk", String((+sessionStorage.getItem("t_yuk") || 0) + 1)) } catch (e) {}
       const o = IDBFactory.prototype.open; IDBFactory.prototype.open = function (ad) { let d = null; try { d = localStorage.getItem("t_donuk") } catch (e) {} if (d && /^firestore/.test(String(ad))) return new EventTarget(); return o.apply(this, arguments) };
       window.__dinle = {}; const bos = new Proxy({}, { get: (t, k) => k === "then" ? undefined : k === "addListener" ? (n, f) => { window.__dinle[n] = f; return Promise.resolve({ remove() {} }) } : () => Promise.resolve({}) });
       try { if (localStorage.getItem("t_cap")) window.Capacitor = { isNativePlatform: () => true, getPlatform: () => "ios", Plugins: { FirebaseMessaging: bos, App: bos } } } catch (e) {}
@@ -178,7 +178,7 @@ try {
     await page.evaluate(() => closeSheet()); await dokun("https://kulistr.com/"); await page.waitForTimeout(700); kaydet("[bildirim] gidecek yeri olmayan bildirim sayfayı yenilemiyor", await yuk() === 1);
     await dokun("https://kotu.example/"); await page.waitForTimeout(500); kaydet("[bildirim] yabancı adrese gidilmiyor", page.url().startsWith(SITE.split("?")[0]) && await yuk() === 1);
     // c) telefondaki veri deposu takılırsa: bekçi kendiliğinden açar, bildirimin gösterdiği yere yine gider
-    await sifirla(); await page.evaluate(() => localStorage.setItem("t_donuk", "1")); const t0 = Date.now(); await page.goto(yerel + "&emu", { waitUntil: "commit" }); await icerde(page);
+    await sifirla(); await page.evaluate(() => localStorage.setItem("t_donuk", "1")); const t0 = Date.now(); await page.evaluate(l => sessionStorage.setItem("kulis_blink", JSON.stringify({ l, t: Date.now() })), yerel); await page.goto(SITE, { waitUntil: "commit" }); await icerde(page);
     await page.waitForTimeout(1500); const gri = await page.evaluate(() => !!document.querySelector(".ak-bekle")); await page.screenshot({ path: `${EKRAN}/bildirim-2-takildi.png` });
     const dolu = await itirafVar(), sn = Math.round((Date.now() - t0) / 1000), yc = await yuk(); kaydet("[takılma] depo donunca gri kutular çıkıyor, bekçi kendiliğinden düzeltiyor", gri && dolu && yc === 2, JSON.stringify({ gri, dolu, sn, yc }));
     kaydet("[takılma] düzelince bildirimin gösterdiği itiraf da açılıyor", await pencere("Yorumlar")); await page.screenshot({ path: `${EKRAN}/bildirim-3-duzeldi.png` });

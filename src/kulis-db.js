@@ -575,7 +575,7 @@ const KDB = {
   // ---------- Şikâyet, engel ----------
   report(key, reason, preview, extra) {
     const d = { by: KDB.uid, key, reason, preview: preview || null, status: "bekliyor", ts: serverTimestamp() };
-    if (extra) { if (extra.target) d.target = extra.target; if (extra.detay) d.detay = String(extra.detay).trim().slice(0, 500); if (extra.cid) d.cid = extra.cid; if (extra.mids && extra.mids.length) d.mids = extra.mids.slice(-20); if (extra.msgs && extra.msgs.length) d.msgs = extra.msgs.slice(-30); }
+    if (extra) { if (extra.target) d.target = extra.target; if (extra.detay) d.detay = String(extra.detay).trim().slice(0, 500); if (extra.konu) d.konu = String(extra.konu).slice(0, 60); if (extra.sec && extra.sec.length) d.sec = extra.sec.slice(0, 10).map(String); if (extra.cid) d.cid = extra.cid; if (extra.mids && extra.mids.length) d.mids = extra.mids.slice(-20); if (extra.msgs && extra.msgs.length) d.msgs = extra.msgs.slice(-30); }
     return addDoc(collection(db, "reports"), d);
   },
   listenReports(cb) {
