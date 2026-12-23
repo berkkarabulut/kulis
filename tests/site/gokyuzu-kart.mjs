@@ -23,7 +23,7 @@ for (const b of [A, B]) {
 }
 for (const [i, b, t] of [[0, B, "Eski sevgilimin çalma listesini hâlâ takip ediyorum."], [1, A, "Annemlere iş gezisi dedim, tek başıma Mardin'e gittim."]]) await yaz("posts/gkp" + i, { uid: b.uid, t, cat: "kimse", r: { bende: 1, saril: 0, yok: 0 }, cm: 0, ts: once(60 + i * 9), a: { n: b.n, c: b.c, s: b.s, g: b.g, age: "25-29", av: null } });
 const browser = await chromium.launch(process.env.CHROME ? { executablePath: process.env.CHROME } : {}), sonuc = [];
-const kaydet = (ad, ok, not = "") => { sonuc.push(!!ok); console.log(`${ok ? "✅" : "❌"} ${ad}${not !== "" && !ok ? " — " + String(not).slice(0, 400) : ""}`) };
+const kaydet = (ad, ok, not = "") => { sonuc.push(!!ok); console.log(`${ok ? "✅" : "❌"} ${ad}${not !== "" && !ok ? " — " + String(not).slice(0, 900) : ""}`) };
 const bekle = async (p, f, ms = 10000, a) => { try { await p.waitForFunction(f, a, { timeout: ms, polling: 100 }); return true } catch (e) { return false } };
 const tel = (w, h = 780) => ({ viewport: { width: w, height: h }, isMobile: true, hasTouch: true, deviceScaleFactor: 2, userAgent: "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Mobile Safari/537.36" }), pc = { viewport: { width: 1440, height: 900 } };
 async function ac(b, cihaz, tema = "koyu", ek = {}) {
@@ -37,7 +37,10 @@ async function ac(b, cihaz, tema = "koyu", ek = {}) {
 const temiz = p => p.evaluate(() => { try { closeSheet() } catch (e) {} document.querySelectorAll("#ckb,.cf-scrim,.ynk,#dsKarsila,.gip,.ipb,.uyg-ac").forEach(x => x.remove()) });
 const foto = (p, ad) => p.screenshot({ path: `${EKRAN}/${ad}.png` }).catch(() => {});
 const akis = p => p.evaluate(() => { closeSheet(); state.tab = "akis"; state.cat = "hepsi"; state.sort = "yeni"; render(); scrollTo(0, 0) });
-const adim = async (ad, f) => { try { await f() } catch (e) { kaydet(ad + ": yarıda kaldı", false, e.message) } };
+// butonun üstünü kapatan ne var: yoksa "", varsa kim olduğu ve ilk yazısı
+const ustunde = (p, sel) => p.evaluate(q => { const b = document.querySelector(q); if (!b) return "buton yok"; const r = b.getBoundingClientRect(), e = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); if (e && b.contains(e)) return ""; let k = e; while (k && k.parentElement && k.parentElement !== document.body) k = k.parentElement;
+  const o = document.querySelector("#sheet"); return JSON.stringify({ eleman: e && (e.id || e.className || e.tagName), kok: k && (k.id || k.className), scrim: document.querySelector("#scrim").className, yazi: (o ? o.innerText : "").replace(/\s+/g, " ").slice(0, 160), y: Math.round(r.top) }) }, sel);
+const adim = async (ad, f) => { try { await f() } catch (e) { kaydet(ad + ": yarıda kaldı", false, String(e.message).replace(/\s+/g, " ").slice(0, 900)) } };
 
 await adim("Buton", async () => {
   for (const [ad, c, tema] of [["320", tel(320), "koyu"], ["344", tel(344), "koyu"], ["360", tel(360), "acik"], ["375", tel(375), "koyu"], ["390", tel(390), "acik"], ["430", tel(430), "koyu"], ["tablet", tel(820, 1180), "koyu"], ["pc", pc, "koyu"], ["pc-dar", { viewport: { width: 1000, height: 760 } }, "acik"]]) {
@@ -63,6 +66,7 @@ await adim("Çevirme", async () => {
   const t1 = Date.now(); for (const i of [0, 1, 2]) { await p.click(`[data-uc="${i}"]`); await p.waitForTimeout(120) } await p.waitForTimeout(700); await foto(p, "uc-kart-donerken");
   kaydet("Dün, Bugün, Yarın art arda basılınca üçü de açılıyor", await bekle(p, () => /Üç kartın da açık/.test(document.querySelector("#gkUc").textContent), 6000)); const s1 = Date.now() - t1; kaydet("Üye 9 saniye beklemiyor", s1 < 6500, s1); await foto(p, "uc-kart-acik");
   await p.evaluate(() => { closeSheet() }); await p.waitForTimeout(400); kaydet("Akış'taki butonun yazısı değişti", await p.evaluate(() => /Kart ve ay/.test(document.querySelector("#akGok").textContent)));
+  const engel = await ustunde(p, "#akGok"); if (engel) { console.log("ENGEL:", engel); await foto(p, "engel"); await temiz(p); await p.waitForTimeout(600); kaydet("Butonun üstü kapanınca pencere kapatılıp devam edilebiliyor", (await ustunde(p, "#akGok")) === "", await ustunde(p, "#akGok")) }
   await p.click("#akGok"); await p.waitForTimeout(500); kaydet("Tekrar girince kartlar açık duruyor", await p.evaluate(() => document.querySelectorAll(".kt.don").length === 4 && !!document.querySelector(".gk-acik")));
   await p.evaluate(() => { LSset("kulis_gk_acik", 0); LSset("kulis_gk_uc", { g: 0, n: 0 }); closeSheet(); showGokyuzu() }); await p.waitForTimeout(500); await p.click("#gkKart"); await p.waitForTimeout(500); await p.evaluate(() => { closeSheet() }); await p.evaluate(() => { closeSheet(); showConfess() }); await p.waitForTimeout(3300);
   kaydet("Dönerken pencere kapanıp başkası açılınca bozulmuyor", !p._hata.length && await p.evaluate(() => !document.querySelector(".gk-acik")), p._hata.join(" | ")); await ctx.close();
