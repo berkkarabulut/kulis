@@ -11,6 +11,8 @@ function render(){
 function allPosts(){return DEMO?[...state.myPosts,...POSTS]:[...state.myPosts]}
 const isBoosted=p=>REMOTE?(!!p.feat&&Date.now()<p.feat):(!!p.boost&&Date.now()-p.boost<864e5);
 function boostLeft(p){const end=REMOTE?p.feat:p.boost+864e5;const h=Math.max(1,Math.ceil((end-Date.now())/36e5));return h+" saat"}
+// yorumlara giden buton: yorum yoksa davet eder, varsa sayısını yazar
+const yorumButon=p=>{const n=cmN(p);return `<button class="cm-b${n?"":" cm-ilk"}" data-open="${p.id}">${IC.cm}<span>${n?n+" yorum":"İlk yorumu sen yap"}</span></button>`};
 function postHTML(p,opts={}){
   const mine=p.u==="me", my=state.react[p.id];
   const long=p.t.length>150;
@@ -18,10 +20,10 @@ function postHTML(p,opts={}){
    <div class="it-top">${p.anon?`<span class="who anon-who"><span class="av anon-av" style="width:36px;height:36px">?</span><span><b>Anonim${p.u==="me"?" <em class=\"me-tag\">sen</em>":""}</b><small>${p.ago}</small></span></span>`:who(p.u,p.ago)}<span class="it-cat">${CATN[p.cat]||""}</span></div>
    ${p.q?`<p class="it-q">${esc(p.q)}</p>`:""}<blockquote class="${long?"long":""}" ${opts.full?"":`data-open="${p.id}"`}>${esc(p.t)}</blockquote>
    <div class="it-foot"><div class="reacts">${tepkiSatiri(p,my)}${typeof alkisButon==="function"?alkisButon(p):""}</div>
-   <div class="acts2">${opts.full?"":`<button class="ib" data-open="${p.id}" aria-label="Yorumlar">${IC.cm}${cmN(p)}</button>`}
+   <div class="acts2">
    ${mine||p.anon?"":`<button class="ib dm" data-dm="${p.u}" data-from="${p.id}" aria-label="Özelden yaz">${IC.dm}</button>`}
    <button class="ib" data-share="${p.id}" aria-label="Hikâyede paylaş">${IC.share}</button>
-   <button class="ib" data-more="${p.id}" aria-label="Diğer seçenekler">${IC.more}</button></div></div></article>`;
+   <button class="ib" data-more="${p.id}" aria-label="Diğer seçenekler">${IC.more}</button></div>${opts.full?"":yorumButon(p)}</div></article>`;
 }
 const reactTotal=p=>Object.values(p.r).reduce((a,b)=>a+b,0);
 // Akış parça parça çizilir (22 Aralık 2026): 150 itirafın hepsi her değişiklikte baştan kuruluyordu, telefonda her seferinde

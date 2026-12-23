@@ -64,7 +64,8 @@
   "62-iphone-kenar.css",
   "63-ipad.css",
   "64-kapi.css",
-  "65-kamera.css"
+  "65-kamera.css",
+  "66-yorum-buton.css"
  ],
  "js": [
   "00-uyg-ilk.js",
