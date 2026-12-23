@@ -365,6 +365,8 @@ const KDB = {
   async onayVer(surum) { await setDoc(doc(db, "users", KDB.uid, "private", "onay_" + surum), { surum, ts: serverTimestamp(), yol: "guncelleme" }); },
   async getPrivate() { const s = await Promise.race([getDoc(doc(db, "users", KDB.uid, "private", "info")), new Promise((_, rej) => setTimeout(() => rej(Object.assign(new Error("zaman aşımı"), { code: "timeout" })), 8000))]); return s.exists() ? s.data() : null; },
   // Gerçek üye sayısı (21 Ara 2026): listenUsers en yeni 200 kişiyi getiriyor, panelin "Toplam üye"si 200'de takılıyordu
+  // yönetici: iki an arasında paylaşılan itiraf sayısı (Rekorlar ekranı; belgeleri indirmez, sadece sayar)
+  async itirafSay(bas, bit) { const r = await getCountFromServer(query(collection(db, "posts"), where("ts", ">=", new Date(bas)), where("ts", "<", new Date(bit)))); return r.data().count; },
   async uyeSayisi() { const r = await getCountFromServer(collection(db, "users")); return r.data().count; },
   listenUsers(cb) {
     stop("users");

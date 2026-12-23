@@ -22,7 +22,7 @@ jobs:
       - name: Siteyi derle
         run: |
           npm i --no-save --no-audit --no-fund typescript@5.7.3
-          node build/derle.mjs --out dist
+          node build/derle.mjs --out dist && cp -r icons dist/
       - name: Araçları kur
         working-directory: tests/site
         run: |
