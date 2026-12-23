@@ -318,7 +318,7 @@ const KDB = {
     if (!r.ok) throw Object.assign(new Error("rest " + r.status), { code: "rest-" + r.status });
     return true;
   },
-  async nickFree(n) { const s = await getDoc(doc(db, "nicks", n.toLocaleLowerCase("tr"))); return !s.exists() || s.data().uid === KDB.uid; },
+  async nickFree(n) { if (/kul[iı]s|moderat|y[öo]netici|y[öo]netim|destek ekib|^admin$/.test(n.toLocaleLowerCase("tr"))) return false; const s = await getDoc(doc(db, "nicks", n.toLocaleLowerCase("tr"))); return !s.exists() || s.data().uid === KDB.uid; },
   async createProfile(pub, priv, surum) {
     const uid = KDB.uid, b = writeBatch(db);
     b.set(doc(db, "users", uid), { ...pub, createdAt: serverTimestamp(), lastSeen: serverTimestamp() });
@@ -859,6 +859,7 @@ const KDB = {
       s => cb(s.docs.map(d => ({ id: d.id, ...d.data(), ts: ms(d.data().ts), bitis: ms(d.data().bitis) }))), e => { console.warn("hk", e); cb([]); });
   },
   async hikayeYukle(file, tur) {
+    await auth.currentUser.getIdToken(true).catch(() => {});// yönetici damgası jetona gelsin (dosya kuralı buna bakar)
     const { getStorage, ref: sRef, uploadBytes, getDownloadURL } = await fbSt(); const st = getStorage(app);
     const ext = tur === "video" ? ((file.type.split("/")[1] || "mp4").replace("quicktime", "mov")) : "jpg";
     const r = sRef(st, `h/${KDB.uid}/${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}.${ext}`);

@@ -35,6 +35,15 @@ service cloud.firestore {
       return isAdmin() || (signedIn() && exists(/databases/$(database)/documents/config/moderators)
         && request.auth.uid in get(/databases/$(database)/documents/config/moderators).data.uids);
     }
+    // TAKMA AD (23 Aralık 2026): ad ancak aynı pakette nicks/{küçük harfli ad} kaydı kişinin kendisine aitse alınır; başkasının adı alınamaz.
+    // Küçük harfe çevirme sitedeki toLocaleLowerCase("tr") ile aynı. Bilinmeyen harf (emoji, başka alfabe) varsa bu kontrol atlanır, üyelik takılmaz.
+    function nickId(n) { return n.replace('İ','i').replace('I','ı').replace('Ç','ç').replace('Ğ','ğ').replace('Ö','ö').replace('Ş','ş').replace('Ü','ü').lower(); }
+    function adBizden(n) { return !nickId(n).matches('(?s).*(kul[iı]s|moderat|yönetici|yonetici|yönetim|yonetim|destek ekib).*|admin') || isMod(); }
+    function adBenim(n) {
+      return !n.matches('^[A-Za-z0-9çğıöşüÇĞİÖŞÜ._ -]+$')
+        || (existsAfter(/databases/$(database)/documents/nicks/$(nickId(n)))
+            && getAfter(/databases/$(database)/documents/nicks/$(nickId(n))).data.uid == request.auth.uid);
+    }
     function changed() { return request.resource.data.diff(resource.data).affectedKeys(); }
     // Premium: satın alma doğrulamasının yazdığı users/{uid}/private/premium belgesi (sunucu yazar, kullanıcı yazamaz).
     // Yönetici/moderatör ve Google Play inceleme hesabında her şey açık.
@@ -135,7 +144,7 @@ service cloud.firestore {
       allow read: if signedIn();
       allow create: if isMe(uid)
         && request.resource.data.keys().hasOnly(['n','c','s','g','age','bio','av','banner','guest','createdAt','lastSeen'])
-        && str(request.resource.data.n, 3, 20) && clean(request.resource.data.n)
+        && str(request.resource.data.n, 3, 20) && clean(request.resource.data.n) && adBizden(request.resource.data.n) && adBenim(request.resource.data.n)
         && request.resource.data.g in ['Kadın','Erkek']
         && (!('c' in request.resource.data) || hexC(request.resource.data.c))
         && img(request.resource.data.get('av', null)) && img(request.resource.data.get('banner', null))
@@ -164,7 +173,7 @@ service cloud.firestore {
               && (request.resource.data.niyet.size() < 2 || request.resource.data.niyet[1] in ['sirdas','gonul','muhabbet','pusula','kulak'])))
         && (!('sarki' in changed()) || (str(request.resource.data.sarki, 0, 60) && clean(request.resource.data.sarki)))
         && (!('g' in changed()) || (resource.data.g == 'Belirtmeyeyim' && request.resource.data.g in ['Kadın','Erkek']))
-        && (!('n' in changed()) || (str(request.resource.data.n, 3, 20) && clean(request.resource.data.n)))
+        && (!('n' in changed()) || (str(request.resource.data.n, 3, 20) && clean(request.resource.data.n) && adBizden(request.resource.data.n) && adBenim(request.resource.data.n)))
         && (!('c' in changed()) || hexC(request.resource.data.c))
         && (!('bio' in changed()) || (str(request.resource.data.bio, 0, 120) && clean(request.resource.data.bio)))
         && (!('av' in changed()) || img(request.resource.data.av))
@@ -538,7 +547,9 @@ service cloud.firestore {
     // Takma adlar benzersiz olsun
     match /nicks/{nick} {
       allow read: if signedIn();
-      allow create: if signedIn() && request.resource.data.uid == request.auth.uid;
+      // ad sadece kendi profiline yazdığın adla ayrılabilir (başka adlar toplanıp kapatılamaz)
+      allow create: if signedIn() && request.resource.data.keys().hasOnly(['uid']) && request.resource.data.uid == request.auth.uid
+        && (!nick.matches('^[a-z0-9çğıöşü._ -]+$') || nick == nickId(getAfter(/databases/$(database)/documents/users/$(request.auth.uid)).data.n));
       allow delete: if (signedIn() && resource.data.uid == request.auth.uid) || isAdmin();
       allow update: if false;
     }

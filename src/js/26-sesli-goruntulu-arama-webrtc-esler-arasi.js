@@ -1,9 +1,11 @@
 /* ============ SESLİ / GÖRÜNTÜLÜ ARAMA (WebRTC, eşler arası) ============ */
-// Ses ve görüntü iki telefon arasında doğrudan akar; sunucu sadece bağlantı bilgisini taşır.
+// Ses ve görüntü şifreli olarak aktarma sunucusundan (TURN) geçer: iki taraf birbirinin IP adresini görmez (23 Aralık 2026).
+// Aktarma bilgisi gelmezse arama başlamaz; doğrudan bağlantıya sadece bilgisayardaki yerel testte izin var.
+const ARAMA_YEREL=/^(localhost|127\.)/.test(location.hostname);
 const ICE={iceServers:[{urls:["stun:stun.l.google.com:19302","stun:stun1.l.google.com:19302","stun:stun2.l.google.com:19302"]}]};
 // TURN (aktarma sunucusu): bilgiler arama anında sunucudan gelir (sadece açık sohbeti olan iki kişiye)
 function loadTurn(peer){if(!peer||R.turnOk||!KDB.getTurn)return Promise.resolve();return KDB.getTurn(peer).then(t=>{if(t&&Array.isArray(t.urls)&&t.u&&t.p&&!R.turnOk){R.turnOk=1;ICE.iceServers.push({urls:t.urls,username:t.u,credential:t.p})}}).catch(()=>{})}
-const turnBekle=peer=>Promise.race([loadTurn(peer),new Promise(r=>setTimeout(r,3500))]);
+const turnBekle=peer=>Promise.race([loadTurn(peer),new Promise(r=>setTimeout(r,9000))]).then(()=>{if(R.turnOk)ICE.iceTransportPolicy="relay";else if(!ARAMA_YEREL)throw new Error("aktarma yok")});
 const CALL={id:null};
 const RING_MS=40000;
 // paket kilidi: Sohbet paketinde arama yok, Sohbet + Ses'te sadece sesli, Kulis Tam'da hepsi

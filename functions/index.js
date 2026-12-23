@@ -413,7 +413,19 @@ exports.epostaKoduGir = onCallK("epostaKoduGir", { enforceAppCheck: false, maxIn
   let au = await admin.auth().getUserByEmail(s.email).catch(e => { if (e && e.code === "auth/user-not-found") return null; throw e; });
   let yeni = false;
   if (!au) { au = await admin.auth().createUser({ email: s.email, emailVerified: true }); yeni = true; }
-  else if (!au.emailVerified) { au = await admin.auth().updateUser(au.uid, { emailVerified: true }); }
+  else if (!au.emailVerified) {
+    // 23 Aralık 2026: bu adresle daha önce doğrulanmadan açılmış hesap başkasının (şifresiyle) olabilir. Profili yoksa silinip temiz
+    // hesap açılır; profili varsa şifresi değişir, bağlı girişleri ve açık oturumları düşer. Yani eski sahibi içeri giremez.
+    if (au.disabled || await banli(au.uid)) throw new HttpsError("permission-denied", "ban");
+    if (!(await db.doc(`users/${au.uid}`).get()).exists) {
+      await admin.auth().deleteUser(au.uid);
+      au = await admin.auth().createUser({ email: s.email, emailVerified: true }); yeni = true;
+    } else {
+      const bagli = (au.providerData || []).map(x => x.providerId).filter(x => x && x !== "password");
+      au = await admin.auth().updateUser(au.uid, { emailVerified: true, password: crypto.randomBytes(32).toString("base64url"), ...(bagli.length ? { providersToUnlink: bagli } : {}) });
+      await admin.auth().revokeRefreshTokens(au.uid);
+    }
+  }
   if (au.disabled || await banli(au.uid)) throw new HttpsError("permission-denied", "ban");
   let token;
   try { token = await admin.auth().createCustomToken(au.uid); }
@@ -499,8 +511,8 @@ exports.anonBegen = onCallK("anonBegen", { enforceAppCheck: false, maxInstances:
   if (await eslesBekliyor(sahip, a.uid)) return { ok: true }; // yakın zamanda biten eşleşme: beğeni kaydedilmez
   // zaten eşleşmiş ya da sohbeti olan ikili: başka itirafını beğenmesi yeni bildirim/eşleşme doğurmaz
   const cid0 = sahip < a.uid ? sahip + "_" + a.uid : a.uid + "_" + sahip;
-  if ((await db.doc(`chats/${cid0}`).get()).exists) return { ok: true, tanidik: true };
-  if (!(await yasUyumlu(a.uid, sahip))) return { ok: true }; // yaş aralıkları uymuyor: beğeni kaydedilmez, bildirim gitmez
+  if ((await db.doc(`chats/${cid0}`).get()).exists) return { ok: true }; // cevap her durumda aynı: fark, yazarı ele verir
+  if (!(await yasUyumlu(a.uid, sahip, null, YAS_DILIM_ANON))) return { ok: true }; // yaş aralıkları uymuyor: beğeni kaydedilmez, bildirim gitmez
   const ref = db.doc(`anonBegeni/${pid}_${a.uid}`);
   const ilk = await db.runTransaction(async tx => { const d = await tx.get(ref); if (d.exists) return false; tx.set(ref, { ts: FV.serverTimestamp() }); return true; });
   if (!ilk) return { ok: true };
@@ -514,18 +526,12 @@ exports.anonBegen = onCallK("anonBegen", { enforceAppCheck: false, maxInstances:
   await db.doc(`users/${sahip}/anonBegenen/${a.uid}`).set({ from: a.uid, pid, ts: FV.serverTimestamp() });
   return { ok: true };
 });
-// Eşleştiğin ya da sohbetin olan kişilerin anonim itiraflarının numaraları: Eşleş'te bu kartlar hiç çıkmaz (yazarın kim olduğu dönmez, sadece itiraf numarası)
+// 23 Aralık 2026: eskiden sohbetin olan kişilerin anonim itiraf numaraları dönüyordu; tek bir mesaj isteği atmak yazarı bulmaya yetiyordu.
+// Artık hep boş döner (eski sürümler çağırmaya devam ettiği için duruyor). Tanıdığın anonim kartı çıkabilir ama beğeni ona iletilmez (anonBegen).
 exports.anonTanidik = onCallK("anonTanidik", { enforceAppCheck: false, maxInstances: 5 }, async (req) => {
   const a = req.auth;
   if (!a || !a.token.email_verified) throw new HttpsError("unauthenticated", "giris");
-  const ch = await db.collection("chats").where("members", "array-contains", a.uid).limit(300).get();
-  const es = [...new Set(ch.docs.map(d => (d.get("members") || []).find(x => x !== a.uid)).filter(Boolean))];
-  const pids = [];
-  for (let i = 0; i < es.length; i += 30) {
-    const q = await db.collection("anonOwners").where("uid", "in", es.slice(i, i + 30)).limit(500).get();
-    q.docs.forEach(d => pids.push(d.id));
-  }
-  return { pids };
+  return { pids: [] };
 });
 // ---- Eşleş'te yaş aralığı (17 Aralık 2026) ----
 // Ayarlar > Kimler bana yazabilir > Yaş aralığı (settings/main yasMin/yasMax, 18–60; 60 = "60+") artık Eşleş'i de etkiler.
@@ -541,6 +547,16 @@ function yasHesap(b) {
   return Number.isFinite(a) ? a : null;
 }
 function aralikAcik(st) { const a = Number(st.yasMin) || YAS_ALT, b = Number(st.yasMax) || YAS_UST; return a <= YAS_ALT && b >= YAS_UST; }
+// Aralığı birer birer kaydıran biri kimsenin tam yaşını bulamasın (23 Aralık 2026): karşı tarafın yaşı tek tek değil dilim dilim
+// karşılaştırılır. Üyede 3, anonim itiraf yazarında 5 yıllık dilim; aralık dilime değiyorsa uygun sayılır (uçlarda 1-2 yaş pay).
+const YAS_DILIM = 3, YAS_DILIM_ANON = 5;
+function araliktaDilim(st, yas, dilim) {
+  if (aralikAcik(st)) return true;
+  if (yas == null) return false;
+  const a = Number(st.yasMin) || YAS_ALT, b = Number(st.yasMax) || YAS_UST;
+  const tas = dilim === YAS_DILIM_ANON ? 0 : YAS_ALT, alt = tas + Math.floor((yas - tas) / dilim) * dilim, ust = alt + dilim - 1;
+  return ust >= a && (b >= YAS_UST || alt <= b);
+}
 function aralikta(st, yas) {
   if (aralikAcik(st)) return true;
   if (yas == null) return false;
@@ -554,9 +570,10 @@ async function yasBilgi(uid, cache) {
   if (cache) cache.set(uid, v);
   return v;
 }
-async function yasUyumlu(x, y, cache) {
+// x: soran, y: karşı taraf (yaşı saklanan)
+async function yasUyumlu(x, y, cache, dilim) {
   const [a, b] = await Promise.all([yasBilgi(x, cache), yasBilgi(y, cache)]);
-  return aralikta(a.st, b.yas) && aralikta(b.st, a.yas);
+  return araliktaDilim(a.st, b.yas, dilim || YAS_DILIM) && aralikta(b.st, a.yas);
 }
 // Eşleş kartları ve "Seni beğenenler" için toplu kontrol: kişiler (uids) ve anonim itiraflar (pids). Anonim itirafın sahibi asla dönmez.
 exports.eslesYas = onCallK("eslesYas", { enforceAppCheck: false, maxInstances: 5 }, async (req) => {
@@ -573,7 +590,7 @@ exports.eslesYas = onCallK("eslesYas", { enforceAppCheck: false, maxInstances: 5
     const q = await db.getAll(...pids.slice(i, i + 30).map(x => db.doc(`anonOwners/${x}`)));
     q.forEach(d => { if (d.exists && d.get("uid")) sahip[d.id] = d.get("uid"); });
   }
-  for (let i = 0; i < pids.length; i += 40) await Promise.all(pids.slice(i, i + 40).map(async x => { const s = sahip[x]; p[x] = !s || s === me ? false : await yasUyumlu(me, s, cache); }));
+  for (let i = 0; i < pids.length; i += 40) await Promise.all(pids.slice(i, i + 40).map(async x => { const s = sahip[x]; p[x] = !s || s === me ? false : await yasUyumlu(me, s, cache, YAS_DILIM_ANON); }));
   return { u, p, acik: aralikAcik(ben.st) };
 });
 // Eski anonim beğenileri "Seni beğenenler"e taşır (uygulama açılışında, günde bir). Eşleşme açmaz: yazar isterse geri beğenir.
@@ -655,8 +672,21 @@ async function fmYetkiYenile() {
   const yaz = require("firebase-admin/database").getDatabaseWithUrl(RTDB_URL).ref("fmYetki").set(Object.keys(harita).length ? harita : null);
   await Promise.race([yaz, new Promise(r => setTimeout(r, 8000))]).catch(() => {});
 }
-exports.fmYetkiSahip = onDocumentWritten({ document: "config/admins", timeoutSeconds: 20 }, async () => { await fmYetkiYenile(); });
-exports.fmYetkiYonetici = onDocumentWritten({ document: "config/mods", timeoutSeconds: 20 }, async () => { await fmYetkiYenile(); });
+// Dosya kuralları Firestore'daki rolleri okuyamaz: yöneticinin giriş jetonuna yon:true damgası konur, büyük hikâye dosyasını sadece o yükler.
+// Rol listesi değişince eklenen ve çıkarılan kişilerin damgası güncellenir (23 Aralık 2026).
+async function yonDamga(event) {
+  const al = x => (x && x.exists && Array.isArray(x.data().uids) ? x.data().uids : []).filter(u => typeof u === "string" && u);
+  for (const u of new Set([...al(event && event.data && event.data.before), ...al(event && event.data && event.data.after)])) {
+    try {
+      const olmali = (await rolesOf(u)).admin, c = { ...((await admin.auth().getUser(u)).customClaims || {}) };
+      if (!!c.yon === olmali) continue;
+      if (olmali) c.yon = true; else delete c.yon;
+      await admin.auth().setCustomUserClaims(u, c);
+    } catch (e) { logger.warn("yonDamga", { err: String(e && e.message).slice(0, 120) }); }
+  }
+}
+exports.fmYetkiSahip = onDocumentWritten({ document: "config/admins", timeoutSeconds: 60 }, async (event) => { await yonDamga(event); await fmYetkiYenile(); });
+exports.fmYetkiYonetici = onDocumentWritten({ document: "config/mods", timeoutSeconds: 60 }, async (event) => { await yonDamga(event); await fmYetkiYenile(); });
 
 // ---------------- Kulis FM canlı yayın: konu + herkese bildirim (15 Aralık 2026) ----------------
 // Yönetici "benim yayınım"ı açarken konuyu yazar. Konu config/genel.fmKonu'ya, yayının açıldığı an fmBas'a yazılır
@@ -1077,8 +1107,7 @@ exports.erisimKaydi = onCallK("erisimKaydi", { enforceAppCheck: false }, async (
   if (!a) throw new HttpsError("unauthenticated", "giris");
   const act = ACTS.includes(req.data && req.data.act) ? req.data.act : "giris";
   const r = req.rawRequest;
-  const fwd = String(r.headers["x-forwarded-for"] || "").split(",")[0].trim();
-  const ip = fwd || r.ip || "";
+  const ip = ipOf(req); // ilk değeri istemci uydurabilir; Google'ın eklediği son değer gerçek adrestir (23 Aralık 2026)
   const port = String(r.headers["x-forwarded-port"] || "");
   const now = Date.now();
   await db.collection("accessLogs").add({
@@ -1154,6 +1183,7 @@ exports.anonimItiraf = onCallK("anonimItiraf", { enforceAppCheck: false }, async
   const uid = a.uid;
   const t = String((req.data && req.data.t) || "").trim();
   const cat = String((req.data && req.data.cat) || "kimse");
+  if (await banli(uid)) throw new HttpsError("permission-denied", "ban");
   if (t.length < 15 || t.length > 500) throw new HttpsError("invalid-argument", "uzunluk");
   if (!CATS.includes(cat)) throw new HttpsError("invalid-argument", "kategori");
   const me = await db.doc(`users/${uid}`).get();
@@ -1607,8 +1637,7 @@ exports.sehirSay = onCallK("sehirSay", { enforceAppCheck: false, maxInstances: 3
   try { await db.doc(`istatistik/${g}/tekil/sehir_${cid}`).create({ ts: Date.now() }); } catch (e) { return { ok: true }; }
   let il = "Bilinmiyor";
   try {
-    const h = req.rawRequest && req.rawRequest.headers || {};
-    const ip = String(h["x-forwarded-for"] || "").split(",")[0].trim() || (req.rawRequest && req.rawRequest.ip) || "";
+    const ip = ipOf(req);
     if (!GEOIP) GEOIP = require("geoip-lite");
     const l = ip ? GEOIP.lookup(ip) : null;
     // bölge kodu plaka numarasıdır (TR-35 = İzmir); ilçe adı yerine il adı yazılır
@@ -1775,6 +1804,7 @@ exports.perdeFoto = onCallK("perdeFoto", { enforceAppCheck: false, memory: "256M
   if (!me || !(req.auth.token && req.auth.token.email_verified)) throw new HttpsError("unauthenticated", "giris");
   const other = String((req.data && req.data.uid) || "");
   if (!/^[A-Za-z0-9]{10,40}$/.test(other)) throw new HttpsError("invalid-argument", "uid");
+  if (await banli(me)) throw new HttpsError("permission-denied", "ban");
   if (other !== me) {
     const pid = me < other ? me + "_" + other : other + "_" + me;
     const p = await db.doc(`perde/${pid}`).get();
@@ -1855,24 +1885,45 @@ exports.banKaldir = onCallK("banKaldir", { enforceAppCheck: false }, async (req)
 // Kişi hesabını silmeden geçici olarak kapatır: profili, itirafları (anonimler dahil) ve yorumları başkalarına görünmez,
 // Keşfet ve Eşleş'te çıkmaz, kimse ona yeni mesaj atamaz. Hiçbir şey silinmez. Tekrar giriş yapıp "Hesabımı aç" deyince her şey geri gelir.
 // İşaretler: users/{uid}.askida (profil), askida/{uid} (herkesin dinlediği küçük liste), posts/{pid}.askida ve anonim yorumlarda comments/{cid}.askida.
+// 23 Aralık 2026: anonim itiraf ve yorumlara işaret KONMAZ (askıdakinin anonimleri belli oluyordu). Askıda kaldıkları sürece
+// askidaAnon/{id} belgesinde (kurallarda kapalı) beklerler, hesap açılınca aynen yerlerine döner. Taşıma tek işlemde: yarıda kalmaz, kaybolmaz.
+async function anonSakla(uid) {
+  const [an, acm] = await Promise.all([db.collection(`users/${uid}/anon`).get(), db.collection(`users/${uid}/anonCm`).get()]);
+  const l = an.docs.map(d => ({ id: "p_" + d.id, yol: `posts/${d.id}` }));
+  acm.docs.forEach(d => { const x = d.data() || {}; if (x.pid) l.push({ id: "c_" + d.id, yol: `posts/${x.pid}/comments/${d.id}` }); });
+  let n = 0;
+  for (const x of l) n += await db.runTransaction(async tx => {
+    const ref = db.doc(x.yol), d = await tx.get(ref);
+    if (!d.exists) return 0;
+    const veri = d.data(); delete veri.askida;
+    tx.set(db.doc(`askidaAnon/${x.id}`), { uid, yol: x.yol, veri, ts: FV.serverTimestamp() });
+    tx.delete(ref);
+    return 1;
+  });
+  return n;
+}
+async function anonGeriKoy(uid) {
+  const s = await db.collection("askidaAnon").where("uid", "==", uid).get();
+  let n = 0;
+  for (const k of s.docs) n += await db.runTransaction(async tx => {
+    const y = await tx.get(k.ref); if (!y.exists) return 0;
+    const ref = db.doc(y.data().yol), d = await tx.get(ref);
+    if (!d.exists) tx.set(ref, y.data().veri);
+    tx.delete(k.ref);
+    return 1;
+  });
+  return n;
+}
 async function askiIsaretle(uid, deger) {
   const isaret = deger ? true : FV.delete();
-  const refs = [];
-  // adıyla yazdıkları (uid görünür) istemcide askida/ listesinden süzülür; anonimler sadece bu işaretle gizlenebilir
-  const [ps, an, acm] = await Promise.all([
-    db.collection("posts").where("uid", "==", uid).get(),
-    db.collection(`users/${uid}/anon`).get(),
-    db.collection(`users/${uid}/anonCm`).get().catch(() => ({ docs: [] }))
-  ]);
-  ps.docs.forEach(d => refs.push(d.ref));
-  an.docs.forEach(d => refs.push(db.doc(`posts/${d.id}`)));
-  acm.docs.forEach(d => { const x = d.data() || {}; if (x.pid) refs.push(db.doc(`posts/${x.pid}/comments/${d.id}`)); });
+  // adıyla yazdıkları (uid görünür)
+  const ps = await db.collection("posts").where("uid", "==", uid).get(), refs = ps.docs.map(d => d.ref);
   for (let i = 0; i < refs.length; i += 400) {
     const b = db.batch();
-    refs.slice(i, i + 400).forEach(r => b.set(r, { askida: isaret }, { merge: true }));
-    await b.commit().catch(async () => { for (const r of refs.slice(i, i + 400)) await r.set({ askida: isaret }, { merge: true }).catch(() => {}); });
+    refs.slice(i, i + 400).forEach(r => b.update(r, { askida: isaret }));
+    await b.commit().catch(async () => { for (const r of refs.slice(i, i + 400)) await r.update({ askida: isaret }).catch(() => {}); });
   }
-  return refs.length;
+  return refs.length + (deger ? await anonSakla(uid) : await anonGeriKoy(uid));
 }
 exports.hesapAskiya = onCallK("hesapAskiya", { enforceAppCheck: false, maxInstances: 3, timeoutSeconds: 120 }, async (req) => {
   const me = req.auth && req.auth.uid;
@@ -2001,10 +2052,15 @@ exports.itirafAlkis = onCallK("itirafAlkis", { enforceAppCheck: false, maxInstan
   if (to === uid) throw new HttpsError("invalid-argument", "kendine");
   const vRef = db.doc(`users/${uid}/private/sahne`), aRef = db.doc(`users/${to}/private/sahne`), kRef = db.doc(`posts/${pid}/alkis/${uid}`);
   const [tu, e1, e2, vs0] = await Promise.all([db.doc(`users/${to}`).get(), db.doc(`users/${to}/blocks/${uid}`).get(), db.doc(`users/${uid}/blocks/${to}`).get(), vRef.get()]);
-  if (!tu.exists || tu.data().askida || tu.data().guest) throw new HttpsError("not-found", "yok");
-  if (e1.exists || e2.exists) throw new HttpsError("permission-denied", "engel");
   if (await banli(uid)) throw new HttpsError("permission-denied", "ban");
-  if (await banli(to)) throw new HttpsError("not-found", "yok");
+  // 23 Aralık 2026: anonim itirafta engel, askı, ban ve kişi sınırı HATA VERMEZ (hata, yazarın kim olduğunu ele verir).
+  // Alkış verene her zamanki gibi görünür, sadece yazara yazılmaz ve bildirim gitmez.
+  const kapali = !tu.exists || !!tu.data().askida || !!tu.data().guest || e1.exists || e2.exists || await banli(to);
+  if (!anon) {
+    if (!tu.exists || tu.data().askida || tu.data().guest) throw new HttpsError("not-found", "yok");
+    if (e1.exists || e2.exists) throw new HttpsError("permission-denied", "engel");
+    if (kapali) throw new HttpsError("not-found", "yok");
+  }
   // itirafı olmayan alkış veremez (bir kez doğrulanınca işaretlenir, tekrar okunmaz)
   if (!(vs0.exists && vs0.data().itirafVar)) {
     const [p1, p2] = await Promise.all([db.collection("posts").where("uid", "==", uid).limit(1).get(), db.collection(`users/${uid}/anon`).limit(1).get()]);
@@ -2012,24 +2068,31 @@ exports.itirafAlkis = onCallK("itirafAlkis", { enforceAppCheck: false, maxInstan
     await vRef.set({ itirafVar: true }, { merge: true });
   }
   const hafta = sahneHafta(Date.now());
+  // Kime kaç alkış verildiği (kisi/kisiA) SADECE sunucuda: alkisKese/{uid} kurallarda kapalı. Üyenin okuyabildiği private/sahne'ye
+  // alıcı kimliği asla yazılmaz (anonim itirafın yazarını ele verir). Anonim alkışlar ayrı sayılır (kisiA), adlı itirafın sınırını etkilemez.
+  const gRef = db.doc(`alkisKese/${uid}`);
   const sonuc = await db.runTransaction(async tx => {
-    const [vs, as, ks] = await Promise.all([tx.get(vRef), tx.get(aRef), tx.get(kRef)]);
+    const [vs, as, ks, gs] = await Promise.all([tx.get(vRef), tx.get(aRef), tx.get(kRef), tx.get(gRef)]);
     const v = vs.exists ? vs.data() : {}, a = as.exists ? as.data() : {}, kn = ks.exists ? (ks.data().n || 0) : 0;
-    const kese = v.kese && v.kese.hafta === hafta ? v.kese : { hafta, n: 0, kisi: {} };
-    const alinan = a.alinan && a.alinan.hafta === hafta ? a.alinan : { hafta, n: 0 };
+    const kese = v.kese && v.kese.hafta === hafta ? v.kese : { hafta, n: 0 };
+    const g = gs.exists && gs.data().hafta === hafta ? gs.data() : { hafta, kisi: {}, kisiA: {} };
+    const alinan = a.alinan && a.alinan.hafta === hafta ? a.alinan : { hafta, n: 0, a: 0 };
+    const alan = anon ? "kisiA" : "kisi", verdim = (g[alan] || {})[to] || 0;
     if (kn + 1 > ALKIS_ITIRAF_SINIR) throw new HttpsError("resource-exhausted", "itiraf");
     if ((kese.n || 0) + 1 > SAHNE_KESE) throw new HttpsError("resource-exhausted", "kese");
-    if (((kese.kisi || {})[to] || 0) + 1 > SAHNE_KISI_SINIR) throw new HttpsError("resource-exhausted", "kisi");
-    if ((alinan.n || 0) + 1 > SAHNE_ALMA_SINIR) throw new HttpsError("resource-exhausted", "dolu");
-    tx.set(vRef, { kese: { hafta, n: (kese.n || 0) + 1, kisi: { ...(kese.kisi || {}), [to]: ((kese.kisi || {})[to] || 0) + 1 } } }, { merge: true });
-    tx.set(aRef, { alinan: { hafta, n: (alinan.n || 0) + 1 }, hediye: FV.increment(1) }, { merge: true });
+    if (!anon && verdim + 1 > SAHNE_KISI_SINIR) throw new HttpsError("resource-exhausted", "kisi");
+    if (!anon && (alinan.n || 0) + 1 > SAHNE_ALMA_SINIR) throw new HttpsError("resource-exhausted", "dolu");
+    const yazara = !anon || (!kapali && verdim < SAHNE_KISI_SINIR && (alinan.n || 0) + (alinan.a || 0) < SAHNE_ALMA_SINIR);
+    tx.set(vRef, { kese: { hafta, n: (kese.n || 0) + 1, kisi: FV.delete() } }, { merge: true });
+    tx.set(gRef, { hafta, kisi: g.kisi || {}, kisiA: g.kisiA || {}, [alan]: { ...(g[alan] || {}), [to]: verdim + 1 } });
+    if (yazara) tx.set(aRef, { alinan: { hafta, n: (alinan.n || 0) + (anon ? 0 : 1), a: (alinan.a || 0) + (anon ? 1 : 0) }, hediye: FV.increment(1) }, { merge: true });
     tx.set(kRef, { n: kn + 1, ts: FV.serverTimestamp() });
     tx.set(pRef, { al: FV.increment(1) }, { merge: true });
     if (!anon) tx.set(db.doc(`users/${to}`), { alkis: FV.increment(1) }, { merge: true });
     return { n: kn + 1, kalan: SAHNE_KESE - (kese.n || 0) - 1, al: (pd.al || 0) + 1 };
   });
   // bildirim: aynı kişiden aynı itiraf için sadece ilk alkışta (dokunuş başına bildirim yağmasın)
-  if (sonuc.n === 1) await db.collection(`users/${to}/notifs`).add({ from: uid, type: "alkis", text: anon ? "anonim itirafını alkışladı 👏" : "itirafını alkışladı 👏", go: { post: pid }, ts: FV.serverTimestamp(), read: false }).catch(() => {});
+  if (sonuc.n === 1 && !(anon && kapali)) await db.collection(`users/${to}/notifs`).add({ from: uid, type: "alkis", text: anon ? "anonim itirafını alkışladı 👏" : "itirafını alkışladı 👏", go: { post: pid }, ts: FV.serverTimestamp(), read: false }).catch(() => {});
   if (!anon) ALKIS_SIRA.ts = 0;
   return { ok: true, n: sonuc.n, kalan: sonuc.kalan, al: sonuc.al };
 });
@@ -2211,6 +2274,9 @@ exports.hesapDosyaTemizle = onDocumentDeleted("users/{uid}", async (event) => {
   }
   // yasal metin onay kayıtları hesapla birlikte silinir (gizlilik metninde yazdığı gibi)
   try { const ds = await db.collection(`users/${uid}/private`).listDocuments(); await Promise.all(ds.filter(d => d.id.startsWith("onay_") || d.id === "cihaz").map(d => d.delete())); } catch (e) { logger.warn("hesapDosyaTemizle-onay", { uid, err: String(e && e.message) }); }
+  // askıdayken hesabını sildiyse bekletilen anonim yazıları da gider; alkış sayaçları kalmaz (23 Aralık 2026)
+  try { const ab = await db.collection("askidaAnon").where("uid", "==", uid).get(); await Promise.all(ab.docs.map(d => d.ref.delete())); } catch (e) { logger.warn("hesapDosyaTemizle-askida", { uid, err: String(e && e.message) }); }
+  await db.doc(`alkisKese/${uid}`).delete().catch(() => {});
   await db.doc(`tanitim/${uid}`).delete().catch(() => {});  // yeni üye tanıtım serisi kaydı
   // sohbet ayarları (sabitle/arşiv/sessiz) da hesapla birlikte gider
   try { const ds = await db.collection(`users/${uid}/sohbetAyar`).listDocuments(); await Promise.all(ds.map(d => d.delete())); } catch (e) { logger.warn("hesapDosyaTemizle-sohbetAyar", { uid, err: String(e && e.message) }); }
@@ -2413,6 +2479,7 @@ exports.oneCikar = onCallK("oneCikar", { enforceAppCheck: false }, async (req) =
   if (!me || !req.auth.token.email_verified) throw new HttpsError("unauthenticated", "giris");
   const pid = String((req.data && req.data.pid) || "");
   if (!/^[A-Za-z0-9]{10,40}$/.test(pid)) throw new HttpsError("invalid-argument", "pid");
+  if (await banli(me)) throw new HttpsError("permission-denied", "ban");
   const p = await db.doc(`posts/${pid}`).get();
   if (!p.exists) throw new HttpsError("not-found", "itiraf");
   let sahip = p.data().uid === me;
@@ -2430,6 +2497,7 @@ exports.superBegen = onCallK("superBegen", { enforceAppCheck: false }, async (re
   if (!me || !req.auth.token.email_verified) throw new HttpsError("unauthenticated", "giris");
   const to = String((req.data && req.data.to) || ""), pid = req.data && req.data.pid ? String(req.data.pid).slice(0, 40) : null;
   if (!/^[A-Za-z0-9]{10,40}$/.test(to) || to === me) throw new HttpsError("invalid-argument", "kisi");
+  if (await banli(me)) throw new HttpsError("permission-denied", "ban");
   if (await db.doc(`users/${to}/blocks/${me}`).get().then(x => x.exists)) throw new HttpsError("permission-denied", "engel");
   const kaynak = await krediHarca(me, "superBegeni", "sonSuper");
   await db.doc(`likes/${me}_${to}`).set({ from: me, to, pid, super: true, ts: FV.serverTimestamp() });

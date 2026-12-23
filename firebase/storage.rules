@@ -35,11 +35,10 @@ service firebase.storage {
       allow delete: if ok() && request.auth.uid == uid;
     }
 
-    // h/{uid}/... : Kulis Hikâyeleri (foto/video). Yükleyen kendi klasörüne yazar; hikâye belgesini sadece yönetici açabildiği için
-    // yönetici olmayanın yüklediği dosya hiçbir yerde görünmez. Giriş yapan okur.
+    // h/{uid}/... : Kulis Hikâyeleri (foto/video). Sadece yönetici yükler (giriş jetonunda yon:true, sunucu koyar; 23 Aralık 2026). Giriş yapan okur.
     match /h/{uid}/{file} {
       allow read: if ok();
-      allow create: if ok() && request.auth.uid == uid
+      allow create: if ok() && request.auth.uid == uid && request.auth.token.yon == true
         && request.resource.size < 40 * 1024 * 1024
         && (request.resource.contentType.matches('image/(jpeg|png|webp)') || request.resource.contentType.matches('video/(mp4|quicktime|webm)'));
       allow delete: if ok() && request.auth.uid == uid;

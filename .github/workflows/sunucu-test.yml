@@ -32,4 +32,4 @@ jobs:
       - name: Güvenlik kurallarını test et (emülatörde)
         run: |
           npm install --prefix firebase/test --no-audit --no-fund --legacy-peer-deps
-          npx -y firebase-tools@latest emulators:exec --only firestore,database --project demo-kulis "node firebase/test/kurallar.test.mjs && node firebase/test/durum.test.mjs"
+          npx -y firebase-tools@latest emulators:exec --only firestore,database,storage --project demo-kulis "node firebase/test/kurallar.test.mjs && node firebase/test/durum.test.mjs && node firebase/test/dosya.test.mjs"

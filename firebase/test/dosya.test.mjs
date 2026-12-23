@@ -1,0 +1,24 @@
+// Kulis dosya (Storage) kuralları testi, emülatörde
+import { initializeTestEnvironment, assertSucceeds, assertFails } from "@firebase/rules-unit-testing";
+import { readFileSync } from "node:fs";
+import { ref, uploadBytes, getBytes } from "firebase/storage";
+const env = await initializeTestEnvironment({ projectId: "demo-kulis", storage: { rules: readFileSync("firebase/storage.rules", "utf8") } });
+let fail = 0; const t = async (ad, f, ok) => { try { await (ok ? assertSucceeds(f()) : assertFails(f())); console.log("ok  ", ad); } catch (e) { fail++; console.log("HATA", ad, String(e && e.message).slice(0, 160)); } };
+const U = env.authenticatedContext("ua", { email_verified: true }).storage(), Y = env.authenticatedContext("uy", { email_verified: true, yon: true }).storage(), B = env.authenticatedContext("ub", { email_verified: true }).storage();
+const v = new Uint8Array(2000), foto = { contentType: "image/jpeg" }, vid = { contentType: "video/mp4" };
+const koy = (s, y, m) => () => uploadBytes(ref(s, y), v, m);
+await t("Yönetici hikâye yükler", koy(Y, "h/uy/a.jpg", foto), true);
+await t("Yönetici hikâye videosu yükler", koy(Y, "h/uy/a.mp4", vid), true);
+await t("Yönetici başkasının klasörüne yükleyemez", koy(Y, "h/ua/a.jpg", foto), false);
+await t("Üye hikâye klasörüne yükleyemez", koy(U, "h/ua/a.jpg", foto), false);
+await t("Üye büyük video yükleyemez", koy(U, "h/ua/a.mp4", vid), false);
+await t("Üye hikâyeyi görür", () => getBytes(ref(U, "h/uy/a.jpg")), true);
+await t("Üye sohbet fotoğrafı yükler", koy(U, "m/ua/a.jpg", foto), true);
+await t("Üye sohbet sesi yükler", koy(U, "m/ua/a.webm", { contentType: "audio/webm;codecs=opus" }), true);
+await t("Başkası sohbet dosyasını kuralla okuyamaz", () => getBytes(ref(B, "m/ua/a.jpg")), false);
+await t("Üye perde arkası fotoğrafını yükler", koy(U, "r/ua/a.jpg", foto), true);
+await t("Başkası perde arkası fotoğrafı okuyamaz", () => getBytes(ref(B, "r/ua/a.jpg")), false);
+await t("Selfie yüklenir", koy(U, "v/ua/a.jpg", foto), true);
+await t("Selfie okunamaz", () => getBytes(ref(U, "v/ua/a.jpg")), false);
+await t("Bilinmeyen klasöre yazılamaz", koy(Y, "x/uy/a.jpg", foto), false);
+await env.cleanup(); console.log(fail ? `\n${fail} senaryo TUTMADI` : "\nDosya kuralları tamam."); process.exit(fail ? 1 : 0);

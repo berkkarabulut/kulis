@@ -518,7 +518,7 @@ await env.withSecurityRulesDisabled(async c => { const d = c.firestore();
   await setDoc(doc(d, "users/upc"), { n: "testupc", g: "Erkek", c: "#FF8A65" });
   await setDoc(doc(d, "premiumBanka/upa"), { gun: 7 });
 });
-const yeniProfil = (d, uid, extra = {}) => setDoc(doc(d, "users", uid), { n: "test" + uid, c: "#FF8A65", s: "koc", g: "Erkek", age: "25-29", bio: "", av: null, banner: null, guest: false, createdAt: serverTimestamp(), lastSeen: serverTimestamp(), ...extra });
+const yeniProfil = (d, uid, extra = {}) => { const v = { n: "test" + uid, c: "#FF8A65", s: "koc", g: "Erkek", age: "25-29", bio: "", av: null, banner: null, guest: false, createdAt: serverTimestamp(), lastSeen: serverTimestamp(), ...extra }, b = writeBatch(d); b.set(doc(d, "users", uid), v); b.set(doc(d, "nicks/" + v.n.toLocaleLowerCase("tr")), { uid }); return b.commit(); };
 await t("Profil rengine kod yazılamaz (açılışta)", () => yeniProfil(P, "upa", { c: "red;background:url(x)" }), false);
 await t("Profil görseline adres yazılamaz (açılışta)", () => yeniProfil(P, "upa", { av: "x\" onerror=\"alert(1)" }), false);
 await t("Normal profil açılır", () => yeniProfil(P, "upa"), true);
@@ -698,7 +698,7 @@ await t("Profil düzenleme hâlâ çalışır", () => updateDoc(doc(A, "users/ua
 {
   await env.withSecurityRulesDisabled(async c => { await setDoc(doc(c.firestore(), "users/unk"), { n: "ilkad", g: "Kadın", createdAt: 1 }); });
   const NK = ctx("unk");
-  const adDegis = async (n, sahteA) => { const d = (await getDoc(doc(NK, "users/unk"))).data(); return updateDoc(doc(NK, "users/unk"), { n, nA: sahteA !== undefined ? sahteA : (d.nB || null), nB: serverTimestamp() }); };
+  const adDegis = async (n, sahteA) => { const d = (await getDoc(doc(NK, "users/unk"))).data(), b = writeBatch(NK); b.update(doc(NK, "users/unk"), { n, nA: sahteA !== undefined ? sahteA : (d.nB || null), nB: serverTimestamp() }); b.set(doc(NK, "nicks/" + n.toLocaleLowerCase("tr")), { uid: "unk" }); return b.commit(); };
   await t("Takma ad sayaçsız değiştirilemez", () => updateDoc(doc(NK, "users/unk"), { n: "sayacsiz" }), false);
   await t("Takma ad 1. değişiklik", () => adDegis("ikinciad"), true);
   await t("Sayaç geriye çekilemez (nA uydurma)", () => adDegis("hileli", null), false);
@@ -715,6 +715,19 @@ await t("Profil düzenleme hâlâ çalışır", () => updateDoc(doc(A, "users/ua
     await setDoc(doc(d, "config/moderation"), { re: "(^|[^a-zçğıöşü0-9])(küfür)", words: ["küfür"] }); });
   const NK2 = ctx("unk2");
   await t("Gerçek akış: ad + nicks paketi geçer", () => { const b = writeBatch(NK2); b.update(doc(NK2, "users/unk2"), { n: "yeniad", nA: null, nB: serverTimestamp() }); b.set(doc(NK2, "nicks/yeniad"), { uid: "unk2" }); b.delete(doc(NK2, "nicks/eskiad")); return b.commit(); }, true);
+  // 23 Aralık 2026: başkasının adı ve ekip adları alınamaz (siteyi atlayıp doğrudan yazsa bile)
+  await env.withSecurityRulesDisabled(async c => { const d = c.firestore(); await setDoc(doc(d, "nicks/çiğdem"), { uid: "ub" }); await setDoc(doc(d, "nicks/ışık"), { uid: "ub" }); });
+  const uye = (uid, n, ayir = n.toLocaleLowerCase("tr")) => { const f = ctx(uid), b = writeBatch(f); b.set(doc(f, "users/" + uid), { n, g: "Kadın", s: "koc", c: "#FF8A65", createdAt: serverTimestamp(), lastSeen: serverTimestamp() }); b.set(doc(f, "users/" + uid + "/private/info"), { ad: "x" }); if (ayir) b.set(doc(f, "nicks/" + ayir), { uid }); return b.commit(); };
+  let nu = 0; for (const n of ["yenikisi", "ŞULE İpek", "IŞIL_Çağ", "Ömer.Ünal-1", "ğüneş🌞", "Âsude", "Мария"]) await t("Üyelik geçer: " + n, () => uye("nku" + nu++, n), true);
+  await t("Alınmış adla (Çiğdem) üye olunamaz", () => uye("nkx1", "Çiğdem"), false);
+  await t("Ad ayırmadan üye olunamaz", () => uye("nkx2", "Çiğdem", null), false);
+  await t("Büyük harfle kopya (IŞIK) alınamaz", () => uye("nkx3", "IŞIK", null), false);
+  await t("Başka ad ayırıp alınmış ad yazılamaz", () => uye("nkx4", "Çiğdem", "baskabirad"), false);
+  for (const n of ["Kulis Ekibi", "KULİS", "Kulıs Destek", "Moderatör", "yönetici1", "Admin"]) await t("Ekip adı alınamaz: " + n, () => uye("nkx5", n), false);
+  await t("Üye sonradan alınmış ada geçemez", () => updateDoc(doc(NK2, "users/unk2"), { n: "çiğdem", nA: null, nB: serverTimestamp() }), false);
+  await t("Kullanmadığı adı ayıramaz", () => setDoc(doc(NK2, "nicks/bosad"), { uid: "unk2" }), false);
+  await t("Alkış kesesi üyeye kapalı", () => getDoc(doc(NK2, "alkisKese/unk2")), false);
+  await t("Askıdaki anonim yazılar üyeye kapalı", () => getDoc(doc(NK2, "askidaAnon/p_x")), false);
 }
 
 // ---------- Kulis Hikâyeleri ----------

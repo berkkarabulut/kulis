@@ -22,21 +22,16 @@ const bekle=ms=>new Promise(r=>setTimeout(r,ms));
   await db.doc(`posts/${PY}`).set({anon:true,t:"Y'nin anonim itirafı",ts:TS}); await db.doc(`anonOwners/${PY}`).set({uid:Y});
 
   // 1) Eşleş'te gizlenecek itiraflar
-  let r=await fn("anonTanidik",A,{}); const sA=new Set((r.result&&r.result.pids)||[]);
-  k("A, eşleştiği B'nin bütün anonim itiraflarını gizli listede alıyor",PB.every(p=>sA.has(p)),JSON.stringify(r));
-  k("A'nın gizli listesinde eşleşmediği Y'nin itirafı yok",!sA.has(PY)&&!sA.has(PA));
-  r=await fn("anonTanidik",B,{}); const sB=new Set((r.result&&r.result.pids)||[]);
-  k("B de A'nın anonim itirafını gizli listede alıyor (karşılıklı)",sB.has(PA)&&!PB.some(p=>sB.has(p)),JSON.stringify(r));
-  r=await fn("anonTanidik",X,{}); k("Kimseyle eşleşmemiş X için liste boş",r.result&&r.result.pids.length===0,JSON.stringify(r));
-  r=await fn("anonTanidik",null,{}); k("Giriş yapmamış listeyi alamaz",!!(r&&r.error));
-  r=await fn("anonTanidik",A,{}); k("Listede itirafın sahibi dönmüyor, sadece numaralar",r.result&&Object.keys(r.result).join()==="pids"&&r.result.pids.every(p=>typeof p==="string"));
+  // 23 Aralık 2026: tanıdığın kişinin anonim itiraf numaraları artık dönmez (yazarı ele veriyordu)
+  let r=await fn("anonTanidik",A,{}); k("Eşleşmiş A'ya B'nin anonim itirafları söylenmiyor",r.result&&Object.keys(r.result).join()==="pids"&&r.result.pids.length===0,JSON.stringify(r));
+  r=await fn("anonTanidik",null,{}); k("Giriş yapmamış çağıramaz",!!(r&&r.error));
 
   // 2) Eşleşmiş A, B'nin başka itiraflarını beğenirse: bildirim yok, yeni kayıt yok
   for(const p of PB){r=await fn("anonBegen",A,{pid:p});}
   await bekle(4000);
   k("Eşleşmiş A'nın beğenileri B'ye 'beğendi' bildirimi göndermiyor",await notifs(B,A,"like")===0);
   k("Eşleşmiş A'nın beğenileri B'ye 'eşleştiniz' bildirimi göndermiyor",await notifs(B,A,"match")===0);
-  k("Beğeni kaydı da yazılmadı",!(await db.doc(`anonBegeni/${PB[0]}_${A}`).get()).exists&&r.result&&r.result.tanidik===true,JSON.stringify(r));
+  k("Beğeni kaydı da yazılmadı",!(await db.doc(`anonBegeni/${PB[0]}_${A}`).get()).exists&&JSON.stringify(r.result)==='{"ok":true}',JSON.stringify(r));
 
   // 3) Eşleşmemiş X, B'nin 3 itirafını art arda beğenirse: tek beğeni bildirimi
   for(const p of PB){r=await fn("anonBegen",X,{pid:p});}

@@ -3,7 +3,7 @@ name: Güvenlik kuralları testi (emülatörde, yüklemeden)
 on:
   workflow_dispatch: {}
   push:
-    paths: ["firebase/firestore.rules", "firebase/database.rules.json", "firebase/test/**", ".github/workflows/kurallar-test.yml"]
+    paths: ["firebase/firestore.rules", "firebase/storage.rules", "firebase/database.rules.json", "firebase/test/**", ".github/workflows/kurallar-test.yml"]
 permissions: { contents: read }
 concurrency:
   group: kurallar-test-${{ github.ref }}
@@ -19,4 +19,4 @@ jobs:
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: 25 }
       - run: npm install --prefix firebase/test --no-audit --no-fund --legacy-peer-deps
-      - run: npx -y firebase-tools@latest emulators:exec --only firestore,database --project demo-kulis "node firebase/test/kurallar.test.mjs && node firebase/test/durum.test.mjs"
+      - run: npx -y firebase-tools@latest emulators:exec --only firestore,database,storage --project demo-kulis "node firebase/test/kurallar.test.mjs && node firebase/test/durum.test.mjs && node firebase/test/dosya.test.mjs"

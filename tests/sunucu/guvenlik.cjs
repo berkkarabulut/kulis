@@ -1,0 +1,77 @@
+// Güvenlik (emülatörde, 23 Aralık 2026): anonim yazar hiçbir cevaptan, hiçbir okunabilir kayıttan bulunamasın; ban, IP kaydı, önceden açılmış hesap.
+// Yeni bir sunucu fonksiyonu anonim itirafa dokunuyorsa buraya da senaryosu eklenir.
+process.env.FIRESTORE_EMULATOR_HOST="127.0.0.1:8080"; process.env.FIREBASE_AUTH_EMULATOR_HOST="127.0.0.1:9099"; process.env.FIREBASE_DATABASE_EMULATOR_HOST="127.0.0.1:9000";
+const path=require("path"), crypto=require("crypto"), admin=require(path.join(__dirname,"../../functions/node_modules/firebase-admin"));
+admin.initializeApp({projectId:"kulis-1647d",databaseURL:"https://kulis-1647d-default-rtdb.europe-west1.firebasedatabase.app"}); const db=admin.firestore();
+const P="kulis-1647d"; const sorun=[]; const k=(ad,ok,not="")=>{console.log((ok?"✅ ":"❌ ")+ad+(not&&!ok?" — "+not:""));if(!ok)sorun.push(ad)};
+const J=JSON.stringify;
+(async()=>{
+  const S="gvSoran0000000000000000000s", Y="gvYazar0000000000000000000y", B="gvBaska0000000000000000000b", yil=new Date().getFullYear();
+  for(const [u,g,yas] of [[S,"Erkek",30],[Y,"Kadın",29],[B,"Kadın",33]]){await admin.auth().createUser({uid:u,email:u.slice(0,7).toLowerCase()+"@ornek.com",emailVerified:true}).catch(()=>{});await db.doc(`users/${u}`).set({n:u.slice(0,7),g});await db.doc(`users/${u}/private/info`).set({b:{d:1,m:1,y:yil-yas}})}
+  const post=async(id,uid)=>{await db.doc(`posts/${id}`).set({uid:"anon",anon:true,t:"kimse bilmesin diye yazıyorum",cat:"kimse",r:{},cm:0,ts:admin.firestore.Timestamp.now(),a:{n:"Anonim",g:"Kadın"}});await db.doc(`anonOwners/${id}`).set({uid});await db.doc(`users/${uid}/anon/${id}`).set({ts:1})};
+  const PY=[..."123"].map(i=>"gvAnonY00000000"+i), PB="gvAnonB000000001"; for(const p of PY)await post(p,Y); await post(PB,B);
+  for(let i=0;i<3;i++)await db.doc("posts/gvAdli0000000"+i).set({uid:Y,t:"adıyla yazılmış itiraf metni",cat:"kimse",r:{},cm:0,ts:admin.firestore.Timestamp.now()});
+  await db.doc("posts/gvSoranItiraf01").set({uid:S,t:"soranın kendi itirafı burada",cat:"kimse",r:{},cm:0,ts:admin.firestore.Timestamp.now()});
+  const tok=async uid=>{const r=await fetch(`http://127.0.0.1:9099/identitytoolkit.googleapis.com/v1/accounts:signInWithCustomToken?key=x`,{method:"POST",headers:{"Content-Type":"application/json"},body:J({token:await admin.auth().createCustomToken(uid),returnSecureToken:true})});return (await r.json()).idToken};
+  const fn=async(ad,uid,data,ek)=>{const h={"Content-Type":"application/json",...(ek||{})};if(uid)h.Authorization="Bearer "+await tok(uid);const r=await fetch(`http://127.0.0.1:5001/${P}/europe-west1/${ad}`,{method:"POST",headers:h,body:J({data:data||{}})});return r.json()};
+  const okunan=async()=>{const o=[];for(const c of await db.doc(`users/${S}`).listCollections())(await c.get()).docs.forEach(d=>o.push([d.ref.path,d.data()]));(await db.collection("posts").where("anon","==",true).get()).docs.forEach(d=>o.push([d.ref.path,d.data()]));return J(o)};
+  const sil=async p=>db.doc(p).delete();
+
+  // --- alkış
+  let r=await fn("itirafAlkis",S,{pid:PY[0]}); const norm=J(r.result);
+  k("Anonim itirafa alkış verilir",r.result&&r.result.n===1,J(r));
+  k("Soranın okuyabildiği hiçbir kayıtta yazar yok",!(await okunan()).includes(Y));
+  await db.doc(`users/${S}/private/sahne`).set({kese:{kisi:{[Y]:3}}},{merge:true});
+  await fn("itirafAlkis",S,{pid:PB}); k("Eski birikmiş alıcı listesi ilk alkışta siliniyor",!(await okunan()).includes(Y)&&!(await okunan()).includes(B));
+  await db.doc(`users/${S}/blocks/${Y}`).set({ts:1});
+  const n0=(await db.collection(`users/${Y}/notifs`).get()).size;
+  r=await fn("itirafAlkis",S,{pid:PY[1]}); const r2=await fn("itirafAlkis",S,{pid:PB});
+  k("Yazarı engellemişken cevap başkasınınkiyle aynı biçimde (hata yok)",r.result&&r2.result&&r.result.n===1&&r.result.al===1&&J(Object.keys(r.result))===J(Object.keys(r2.result)),J([r,r2]));
+  k("Engelliyken yazara bildirim gitmez",(await db.collection(`users/${Y}/notifs`).get()).size===n0);
+  await sil(`users/${S}/blocks/${Y}`); await db.doc(`users/${Y}/blocks/${S}`).set({ts:1});
+  r=await fn("itirafAlkis",S,{pid:PY[1]}); k("Yazar soranı engellemişken de hata yok",r.result&&r.result.n===2,J(r));
+  await sil(`users/${Y}/blocks/${S}`);
+  await db.doc(`users/${S}/private/sahne`).set({kese:{n:0}},{merge:true});
+  for(let i=0;i<5;i++)await fn("itirafAlkis",S,{pid:"gvAdli00000000"}); for(let i=0;i<5;i++)r=await fn("itirafAlkis",S,{pid:"gvAdli00000001"});
+  k("Adlı itiraflarda kişiye 10 sınırı sürüyor, anonim alkışlar ona sayılmıyor",r.result&&r.result.n===5,J(r));
+  r=await fn("itirafAlkis",S,{pid:"gvAdli00000002"}); k("11. alkış adlı itirafta reddedilir",r.error&&/kisi/.test(r.error.message),J(r));
+  r=await fn("itirafAlkis",S,{pid:PY[2]}); k("Kişi sınırı dolmuşken aynı kişinin anoniminde hata çıkmaz",r.result&&r.result.n===1,J(r));
+
+  // --- mesaj isteği / tanıdık
+  await db.doc(`chats/${[S,Y].sort().join("_")}`).set({members:[S,Y].sort(),reqBy:S,status:"wait"});
+  r=await fn("anonTanidik",S); k("Mesaj isteği atınca anonim itiraflar söylenmez",r.result&&r.result.pids.length===0,J(r));
+  const a1=await fn("anonBegen",S,{pid:PY[0]}), a2=await fn("anonBegen",S,{pid:PB}); k("Beğeni cevabı tanıdıkta da yabancıda da aynı",J(a1)===J(a2),J([a1,a2]));
+
+  // --- yaş
+  const bul=async o=>{const l=[];for(let a=18;a<=45;a++){await db.doc(`users/${S}/settings/main`).set({yasMin:a,yasMax:a});const x=(await fn("eslesYas",S,{uids:[Y],pids:[PY[0]]})).result;if(o==="u"?x.u[Y]:x.p[PY[0]])l.push(a)}return l};
+  let l=await bul("u"); k("Üyenin tam yaşı bulunamaz (en az 3 yıllık dilim)",l.length===3&&l.includes(29),J(l));
+  l=await bul("p"); k("Anonim yazarın tam yaşı bulunamaz (5 yıllık dilim)",l.length===5&&l.includes(29),J(l));
+  await sil(`users/${S}/settings/main`);
+
+  // --- ban
+  await db.doc("config/genel").set({acilis:true}); await db.doc(`bans/${S}`).set({until:admin.firestore.Timestamp.fromMillis(Date.now()+36e5)});
+  for(const [f,d] of [["anonimItiraf",{t:"banlıyken yazılan itiraf metni",cat:"kimse"}],["anonimYorum",{pid:PB,t:"banlı yorum"}],["superBegen",{to:B}],["oneCikar",{pid:"gvSoranItiraf01"}],["perdeFoto",{uid:S}],["itirafAlkis",{pid:PB}],["anonBegen",{pid:PB}],["astroSor",{konu:"ask",metin:"banlıyken sorulan bir soru"}]]){r=await fn(f,S,d);k(`Süreli banlı ${f} kullanamaz`,r.error&&/ban/.test(r.error.message),J(r))}
+  await sil(`bans/${S}`);
+
+  // --- yasal giriş kaydı
+  await fn("erisimKaydi",S,{act:"giris"},{"X-Forwarded-For":"9.9.9.9, 85.100.1.1"});
+  l=(await db.collection("accessLogs").where("uid","==",S).get()).docs.map(d=>d.data().ip); k("Yasal kayda uydurma IP yazılamaz",l.length===1&&!l[0].includes("9.9.9.9"),J(l));
+
+  // --- kurbanın mailiyle önceden açılmış hesap
+  const oz=s=>crypto.createHash("sha256").update(s).digest("hex"), mail="gv.kurban@ornek.com", ref=oz("kod:"+mail).slice(0,40);
+  const gir=async()=>{await db.doc(`epostaKod/${ref}`).set({email:mail,h:oz(ref+":123456"),exp:Date.now()+3e5,deneme:0});return fn("epostaKoduGir",null,{ref,kod:"123456"})};
+  const sifreyle=async()=>(await (await fetch(`http://127.0.0.1:9099/identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=x`,{method:"POST",headers:{"Content-Type":"application/json"},body:J({email:mail,password:"saldirgan123",returnSecureToken:true})})).json());
+  const eski=(await admin.auth().createUser({email:mail,password:"saldirgan123",emailVerified:false})).uid;
+  k("Hazırlık: saldırgan şifresiyle giriyor",!!(await sifreyle()).idToken);
+  r=await gir(); k("Kurban kodla girer",r.result&&!!r.result.token,J(r)); k("Saldırganın şifresi artık çalışmaz",!(await sifreyle()).idToken);
+  k("Kurban temiz hesapta",(await admin.auth().getUserByEmail(mail)).uid!==eski);
+  const u2=await admin.auth().getUserByEmail(mail); await admin.auth().updateUser(u2.uid,{emailVerified:false,password:"saldirgan123"}); await db.doc(`users/${u2.uid}`).set({n:"kurban",g:"Kadın"});
+  r=await gir(); k("Profili olan doğrulanmamış hesap korunur ama şifresi düşer",r.result&&(await admin.auth().getUserByEmail(mail)).uid===u2.uid&&!(await sifreyle()).idToken,J(r));
+  r=await gir(); k("Normal üye kodla girmeye devam eder",r.result&&!!r.result.token&&r.result.yeni===false,J(r));
+
+  // --- yönetici damgası
+  const bekle=async(f)=>{for(let i=0;i<40;i++){if(await f())return true;await new Promise(z=>setTimeout(z,500))}return false}, dam=async u=>!!((await admin.auth().getUser(u)).customClaims||{}).yon;
+  await db.doc("config/mods").set({uids:[B]}); k("Yönetici yapılana damga konur",await bekle(()=>dam(B))); k("Üyede damga yok",!(await dam(S)));
+  await db.doc("config/mods").set({uids:[]}); k("Yöneticilikten çıkınca damga kalkar",await bekle(async()=>!(await dam(B))));
+  console.log(sorun.length?"SORUN: "+sorun.length:"HEPSİ TEMİZ"); process.exit(sorun.length?1:0);
+})().catch(e=>{console.error(e);process.exit(2)});
