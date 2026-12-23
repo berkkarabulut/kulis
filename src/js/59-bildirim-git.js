@@ -54,6 +54,6 @@ function bildirimLinki(link){
 // soğuk açılış: kulistr.com/?nf=… ya da ?git=…
 {const q=new URLSearchParams(location.search);
   if(q.get("nf")||q.get("git")){const link=location.href;try{history.replaceState(null,"",location.pathname)}catch(e){}
-    const t=setInterval(()=>{if(!state.me||(REMOTE&&!R.uid))return;clearInterval(t);setTimeout(()=>bildirimLinki(link),600)},400);setTimeout(()=>clearInterval(t),20000)}}
+    setTimeout(()=>bildirimAc(link),0)}}
 // sayfa zaten açıkken bildirime dokunulursa
 if("serviceWorker" in navigator)navigator.serviceWorker.addEventListener("message",e=>{const d=e.data||{};if(d.tip==="bildirim-git"&&d.link)bildirimLinki(d.link)});

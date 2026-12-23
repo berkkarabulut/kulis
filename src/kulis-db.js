@@ -86,8 +86,10 @@ const IS_CAP_DB = () => { try { return !!(window.Capacitor && window.Capacitor.i
 const capPush = () => { try { return !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform() && window.Capacitor.Plugins && window.Capacitor.Plugins.FirebaseMessaging); } catch (e) { return false; } };
 // Sadece https://kulistr.com adresine git (javascript: vb. şemaları ve başka alan adlarını reddet)
 const guvenliKulisUrl = u => { try { const x = new URL(u); return x.origin === "https://kulistr.com" ? x.href : ""; } catch (e) { return ""; } };
-// Uygulamada bildirime dokununca ilgili sayfaya git
-try { if (capPush()) window.Capacitor.Plugins.FirebaseMessaging.addListener("notificationActionPerformed", e => { try { const l = guvenliKulisUrl(e && e.notification && e.notification.data && e.notification.data.link); if (l) location.href = l; } catch (x) {} }); } catch (e) {}
+// Uygulamada bildirime dokununca ilgili yere git. Sayfa YENİDEN YÜKLENMEZ (23 Aralık 2026): açılırken yeniden yüklenince iPhone'da veri deposu
+// takılıp akış boş kalıyordu. Site kodu daha yüklenmediyse bağlantı saklanır, h1-akis-bekcisi.js açılınca devam eder.
+const bildirimdenAc = l => { try { sessionStorage.setItem("kulis_blink", JSON.stringify({ l, t: Date.now() })); } catch (x) {} if (typeof window.bildirimAc === "function") window.bildirimAc(l); };
+try { if (capPush()) window.Capacitor.Plugins.FirebaseMessaging.addListener("notificationActionPerformed", e => { try { const l = guvenliKulisUrl(e && e.notification && e.notification.data && e.notification.data.link); if (l) bildirimdenAc(l); } catch (x) {} }); } catch (e) {}
 // Uygulamada kulistr.com linkleri (ör. e-postadaki giriş linki) uygulamanın içinde açılsın
 try { if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App) {
   const CA = window.Capacitor.Plugins.App;
@@ -130,7 +132,9 @@ let db;
 // Reklam engelleyici, antivirüs ya da kurumsal ağ normal bağlantıyı bozarsa site "uzun sorgu" moduna geçer (kulis_lp)
 const LP = (() => { try { return localStorage.getItem("kulis_lp") === "1"; } catch (e) { return false; } })();
 const fsOpts = LP ? { experimentalForceLongPolling: true } : {};
-try { db = initializeFirestore(app, { ...fsOpts, localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() }) }); }
+// akış bekçisi (h1): telefondaki veri deposu takıldıysa bu oturumda depo kullanılmaz, her şey doğrudan sunucudan gelir. Uygulama kapanıp açılınca normale döner.
+const BELLEK = (() => { try { return sessionStorage.getItem("kulis_bellek") === "1"; } catch (e) { return false; } })();
+try { db = BELLEK ? initializeFirestore(app, fsOpts) : initializeFirestore(app, { ...fsOpts, localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() }) }); }
 catch (e) { db = initializeFirestore(app, fsOpts); }
 // Otomatik bot testi: sadece kendi bilgisayarda (localhost) ve ?emu ile açılınca Firebase'in yerel test ortamına bağlanır.
 // Canlı sitede (kulistr.com) bu satırlar hiçbir şey yapmaz.
@@ -238,6 +242,12 @@ async function mesajYaz(cid, t, re, g, id) {
 }
 
 const uyeSatir = d => { const x = d.data(); return { id: d.id, ...x, createdAt: x.createdAt ? ms(x.createdAt) : 0, lastSeen: x.lastSeen ? ms(x.lastSeen) : 0 }; };
+// Dinleyici hata alınca Firestore onu bir daha açmaz. Telefon uykudan yeni kalkmışken giriş anahtarı yenilenemezse sunucu "yetki yok" der ve akış,
+// sohbetler, bildirimler o oturumda bir daha gelmezdi (23 Aralık 2026). Anahtar yenilenip en fazla 5 kez, araları açılarak yeniden denenir.
+function yenidenDinle(ac, d) {
+  const u = auth.currentUser; if (!u || d >= 5) return;
+  setTimeout(async () => { try { await auth.currentUser.getIdToken(true); } catch (e) {} if (auth.currentUser && auth.currentUser.uid === u.uid) ac(); }, [1000, 3000, 8000, 20000, 60000][d]);
+}
 const KDB = {
   ready: true,
   isTest: IS_TEST,
@@ -424,10 +434,10 @@ const KDB = {
   },
 
   // ---------- İtiraflar ----------
-  listenPosts(cb) {
+  listenPosts(cb, _d = 0) {
     stop("posts");
     unsubs.posts = onSnapshot(query(collection(db, "posts"), orderBy("ts", "desc"), limit(150)),
-      s => cb(s.docs.map(d => ({ id: d.id, ...d.data(), ts: ms(d.data().ts) }))), e => console.warn("posts", e));
+      s => { _d = 0; cb(s.docs.map(d => ({ id: d.id, ...d.data(), ts: ms(d.data().ts) }))); }, e => { console.warn("posts", e); yenidenDinle(() => KDB.listenPosts(cb, _d + 1), _d); });
   },
   // (19 Aralık 2026) Profilim için kişinin bütün itirafları: akış sadece son 150 itirafı dinliyor, eskiler oradan düşüyordu.
   // Adıyla yazılanlar uid ile, anonimler users/{uid}/anon listesindeki id'lerle (30'arlı gruplar) getirilir.
@@ -555,10 +565,10 @@ const KDB = {
     notifSira = Promise.race([is, bekle(8000)]); // bağlantı kopuksa sıradakiler takılıp kalmasın
     return is;
   },
-  listenNotifs(cb) {
+  listenNotifs(cb, _d = 0) {
     stop("notifs");
     unsubs.notifs = onSnapshot(query(collection(db, "users", KDB.uid, "notifs"), orderBy("ts", "desc"), limit(60)),
-      s => cb(s.docs.map(d => ({ id: d.id, ...d.data(), ts: ms(d.data().ts) }))), e => console.warn("notifs", e));
+      s => cb(s.docs.map(d => ({ id: d.id, ...d.data(), ts: ms(d.data().ts) }))), e => { console.warn("notifs", e); yenidenDinle(() => KDB.listenNotifs(cb, _d + 1), _d); });
   },
   async markNotifsRead(ids) { const b = writeBatch(db); ids.forEach(id => b.update(doc(db, "users", KDB.uid, "notifs", id), { read: true })); if (ids.length) await b.commit(); },
 
@@ -764,11 +774,11 @@ const KDB = {
 
   // ---------- Sohbet ----------
   chatId,
-  listenChats(cb) {
+  listenChats(cb, _d = 0) {
     stop("chats");
     try { mkYenidenGonder(); } catch (e) {}
     unsubs.chats = onSnapshot(query(collection(db, "chats"), where("members", "array-contains", KDB.uid)),
-      s => cb(s.docs.map(d => ({ id: d.id, ...d.data(), lastAt: ms(d.data().lastAt) }))), e => console.warn("chats", e));
+      s => cb(s.docs.map(d => ({ id: d.id, ...d.data(), lastAt: ms(d.data().lastAt) }))), e => { console.warn("chats", e); yenidenDinle(() => KDB.listenChats(cb, _d + 1), _d); });
   },
   async startChat(toUid, fromText, first) {
     const cid = chatId(KDB.uid, toUid), ref = doc(db, "chats", cid);

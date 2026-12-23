@@ -151,6 +151,45 @@ try {
     await page.evaluate(() => KDB.signOut()).catch(() => {});
     await ctx.close();
   }
+  // 12) Bildirimden açılış (23 Aralık 2026): kilit ekranındaki bildirime dokununca akış gri kutularda kalıyordu
+  {
+    await hesaplar(8); const { ctx, page } = await yeniBaglam(devices["iPhone 13"]);
+    // iPhone uygulaması gibi: Capacitor köprüsü. window.test_donuk varsa telefondaki veri deposu cevap vermez (iPhone'daki takılma)
+    await ctx.addInitScript(() => {
+      window.__yukle = 1; try { sessionStorage.setItem("t_yuk", String((+sessionStorage.getItem("t_yuk") || 0) + 1)) } catch (e) {}
+      const o = IDBFactory.prototype.open; IDBFactory.prototype.open = function (ad) { let d = null; try { d = localStorage.getItem("t_donuk") } catch (e) {} if (d && /^firestore/.test(String(ad))) return new EventTarget(); return o.apply(this, arguments) };
+      window.__dinle = {}; const bos = new Proxy({}, { get: (t, k) => k === "then" ? undefined : k === "addListener" ? (n, f) => { window.__dinle[n] = f; return Promise.resolve({ remove() {} }) } : () => Promise.resolve({}) });
+      try { if (localStorage.getItem("t_cap")) window.Capacitor = { isNativePlatform: () => true, getPlatform: () => "ios", Plugins: { FirebaseMessaging: bos, App: bos } } } catch (e) {}
+    });
+    const yuk = () => page.evaluate(() => +sessionStorage.getItem("t_yuk") || 0), sifirla = () => page.evaluate(() => { sessionStorage.setItem("t_yuk", "0"); sessionStorage.removeItem("kulis_akb"); sessionStorage.removeItem("kulis_bellek"); localStorage.removeItem("kulis_lp") });
+    const itirafVar = (ms = 40000) => page.waitForFunction(() => document.querySelectorAll("#view article.it").length > 0 && !document.querySelector(".ak-bekle"), null, { timeout: ms }).then(() => true).catch(() => false);
+    const pencere = (re, ms = 20000) => page.waitForFunction(r => document.querySelector("#scrim.open") && new RegExp(r).test(document.querySelector("#sheet").textContent), re, { timeout: ms }).then(() => true).catch(() => false);
+    await page.goto(SITE, { waitUntil: "load" }); await page.waitForFunction(() => window.KDB && typeof startOnb === "function", null, { timeout: 20000 }); await page.waitForTimeout(800); await girisYap(page, A);
+    await yaz(`users/${A.uid}/notifs/nt1`, { from: B.uid, type: "cm", text: "itirafına yorum yaptı", go: { post: `p_${A.uid}` }, ts: new Date(), read: false });
+    const LINK = "https://kulistr.com/?nf=nt1", dokun = l => page.evaluate(l => { const f = window.__dinle.notificationActionPerformed; if (!f) return false; f({ notification: { data: { link: l } } }); return true }, l), yerel = LINK.replace("https://kulistr.com/", SITE.split("?")[0]);
+    await page.evaluate(() => localStorage.setItem("t_cap", "1"));
+    // a) uygulama kapalıyken: sayfa daha yüklenirken bildirim gelir
+    await sifirla(); await page.goto(SITE, { waitUntil: "commit" }); await page.waitForFunction(() => window.__dinle && window.__dinle.notificationActionPerformed, null, { timeout: 20000 });
+    await page.evaluate(() => { const b = window.bildirimAc; window.bildirimAc = l => b(l.replace("https://kulistr.com", location.origin)) }); const dk = await dokun(LINK);
+    const pa = await pencere("Yorumlar"), ya = await yuk(); kaydet("[bildirim] kapalıyken dokununca ilgili itiraf açılıyor, sayfa ikinci kez yüklenmiyor", dk && pa && ya === 1, JSON.stringify({ dk, pa, ya }));
+    kaydet("[bildirim] arkada akış dolu, gri kutu yok", await itirafVar(8000)); await page.screenshot({ path: `${EKRAN}/bildirim-1-acilis.png` });
+    // b) uygulama açıkken
+    await page.evaluate(() => closeSheet()); await dokun(LINK); kaydet("[bildirim] uygulama açıkken de sayfa yenilenmeden açılıyor", await pencere("Yorumlar") && await yuk() === 1);
+    await page.evaluate(() => closeSheet()); await dokun("https://kulistr.com/"); await page.waitForTimeout(700); kaydet("[bildirim] gidecek yeri olmayan bildirim sayfayı yenilemiyor", await yuk() === 1);
+    await dokun("https://kotu.example/"); await page.waitForTimeout(500); kaydet("[bildirim] yabancı adrese gidilmiyor", page.url().startsWith(SITE.split("?")[0]) && await yuk() === 1);
+    // c) telefondaki veri deposu takılırsa: bekçi kendiliğinden açar, bildirimin gösterdiği yere yine gider
+    await sifirla(); await page.evaluate(() => localStorage.setItem("t_donuk", "1")); const t0 = Date.now(); await page.goto(yerel + "&emu", { waitUntil: "commit" }); await icerde(page);
+    await page.waitForTimeout(1500); const gri = await page.evaluate(() => !!document.querySelector(".ak-bekle")); await page.screenshot({ path: `${EKRAN}/bildirim-2-takildi.png` });
+    const dolu = await itirafVar(), sn = Math.round((Date.now() - t0) / 1000), yc = await yuk(); kaydet("[takılma] depo donunca gri kutular çıkıyor, bekçi kendiliğinden düzeltiyor", gri && dolu && yc === 2, JSON.stringify({ gri, dolu, sn, yc }));
+    kaydet("[takılma] düzelince bildirimin gösterdiği itiraf da açılıyor", await pencere("Yorumlar")); await page.screenshot({ path: `${EKRAN}/bildirim-3-duzeldi.png` });
+    // d) hiçbir şekilde gelmezse sonsuza kadar gri kalmasın, sonsuz yenilenmesin
+    await page.evaluate(() => { localStorage.removeItem("t_donuk"); sessionStorage.setItem("t_yuk", "0"); sessionStorage.removeItem("kulis_akb"); sessionStorage.setItem("kulis_bellek", "1") });
+    await ctx.route(/127\.0\.0\.1:8080.*(Listen|channel)/, r => { }); await page.goto(SITE, { waitUntil: "commit" });
+    const dn = await page.waitForFunction(() => /İtiraflar yüklenemedi/.test((document.querySelector("#view") || {}).textContent || ""), null, { timeout: 60000 }).then(() => true).catch(() => false); await page.screenshot({ path: `${EKRAN}/bildirim-4-tekrar-dene.png` });
+    const yd = await yuk(); await page.waitForTimeout(12000); kaydet("[takılma] sunucuya hiç ulaşılamazsa 2 denemeden sonra 'Tekrar dene' çıkıyor, durmadan yenilenmiyor", dn && yd === 3 && await yuk() === 3, JSON.stringify({ dn, yd }));
+    await ctx.unroute(/127\.0\.0\.1:8080.*(Listen|channel)/); await page.evaluate(() => { const b = document.querySelector("#view .bos-b"); b && b.click() }); kaydet("[takılma] bağlantı gelince 'Tekrar dene' akışı getiriyor", await itirafVar());
+    kaydet("[bildirim] sayfa hatası yok", !page._hata.length, page._hata.join(" | ")); await ctx.close();
+  }
 } catch (e) { kaydet("test akışı yarıda kaldı", false, String(e && e.stack || e).slice(0, 800)); }
 await browser.close();
 const bas = sonuc.filter(x => x.ok).length;
