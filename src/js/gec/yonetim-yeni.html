@@ -479,11 +479,13 @@ const dSaat=t=>new Date(t).toLocaleTimeString('tr-TR',{timeZone:'Europe/Istanbul
 const dGun=t=>{const g=TRG(t),b=BUGUN();return g===b?'Bugün':g===TRG(Date.now()-864e5)?'Dün':gy(g)};
 const dOnce=t=>{const s=Math.max(0,Math.round((Date.now()-t)/1000));return s<5?'şimdi':s<60?s+' sn':sureYaz(s*1000)};
 const dIk=(i,r)=>`<span class="dnI ${r}">${DIK(i)}</span>`;
-function denetDur(){DN.off.forEach(f=>{try{f()}catch(e){}});DN.off=[];DN.akis=DN.yer=DN.gor=null}
+function denetDur(){if(DN.akOff){try{DN.akOff()}catch(e){}DN.akOff=null}DN.off.forEach(f=>{try{f()}catch(e){}});DN.off=[];DN.akis=DN.yer=DN.gor=null}
 window.denetDur=()=>denetDur();addEventListener('pagehide',()=>denetDur());
 let dTm=null;const dCiz=()=>{if(dTm||S.v!=='denet')return;dTm=setTimeout(()=>{dTm=null;if(S.v==='denet'&&AKTIF)denetIc()},120)};// ard arda gelen hareketler tek çizimde
-function denetBag(){if(DN.off.length)return;const f=(ad,k)=>{const o=KDB[ad]&&KDB[ad](v=>{DN[k]=v===null?false:v;if(k==='akis'&&DN.dur)DN.bek=v;dCiz()});DN.off.push(typeof o==='function'?o:()=>{})};
- f('denetimAkis','akis');f('denetimNerede','yer');f('denetimKayit','kayit')}
+// canlı akış ayrı bağlanır: süzgeç değişince sadece o türün geçmişi istenir
+function akisBag(){if(DN.akOff){try{DN.akOff()}catch(e){}}DN.akis=DN.gor=null;const tur=DN.cg,o=KDB.denetimAkis&&KDB.denetimAkis(v=>{if(DN.cg!==tur)return;DN.akis=v===null?false:v;dCiz()},tur);DN.akOff=typeof o==='function'?o:()=>{}}
+function denetBag(){if(DN.off.length)return;akisBag();const f=(ad,k)=>{const o=KDB[ad]&&KDB[ad](v=>{DN[k]=v===null?false:v;dCiz()});DN.off.push(typeof o==='function'?o:()=>{})};
+ f('denetimNerede','yer');f('denetimKayit','kayit')}
 function denet(){denetBag();$('dnS').innerHTML=[['kayit','Denetim kaydı'],['canli','Canlı']].map(([k,a])=>`<button data-dns="${k}" aria-pressed="${DN.sek===k}">${a}</button>`).join('');
  $('dnS').onclick=e=>{const b=e.target.closest('[data-dns]');if(b&&b.dataset.dns!==DN.sek){DN.sek=b.dataset.dns;$('dnK').innerHTML='';denet()}};denetIc()}
 const denetIc=()=>DN.sek==='kayit'?dKayit():dCanli();
@@ -514,7 +516,7 @@ function dcSat(x,yeni){const t=DCT[x.k]||['ayar','','bir işlem yaptı'],mis=/^m
 const yerler=()=>{const o={},s=Date.now()-3*36e5;Object.entries(DN.yer||{}).forEach(([u,c])=>{if(ekipMi(u))return;const l=Object.values(c||{}).filter(x=>x&&x.ts>s).sort((a,b)=>b.ts-a.ts);if(l[0]&&YERAD[l[0].e])(o[l[0].e]=o[l[0].e]||[]).push(u)});return o};
 function dCanli(){
  if(!$('dnY')){$('dnK').innerHTML='<div class="dnY" id="dnY"></div><div class="chips scroll" id="dnCF"></div><button class="btn" id="dnD" style="width:100%;margin-bottom:10px;min-height:42px"></button>';
-  $('dnCF').onclick=e=>{const b=e.target.closest('[data-dcg]');if(b){DN.cg=b.dataset.dcg;DN.gor=null;dCanli()}};
+  $('dnCF').onclick=e=>{const b=e.target.closest('[data-dcg]');if(b&&b.dataset.dcg!==DN.cg){DN.cg=b.dataset.dcg;DN.dur=false;DN.don=null;akisBag();dCanli()}};
   $('dnD').onclick=()=>{DN.dur=!DN.dur;DN.don=DN.dur?DN.akis:null;DN.gor=null;dCanli()};
   $('dnY').onclick=e=>{const b=e.target.closest('[data-yer]');if(b)yerKart(b.dataset.yer)}}
  const Y=yerler();$('dnY').innerHTML=Object.entries(YERAD).map(([k,a])=>`<button data-yer="${k}" aria-label="${a}: ${(Y[k]||[]).length} üye"><b>${DN.yer?(Y[k]||[]).length:'…'}</b><small>${a}</small></button>`).join('');

@@ -736,13 +736,14 @@ const KDB = {
   },
   // Yönetici: canlı akış ve kim nerede. cb(veri) ya da izin yoksa cb(null). Dönen fonksiyon dinlemeyi bırakır.
   // İzin listesi sunucuda (fmYetki): ilk seferde yazılmamışsa adminFmDinleyen onu yazar, sonra bir kez daha denenir.
-  _denDinle(yol, cb) {
+  _denDinle(yol, cb, tur) {
     let off = null, dur = false, n = 0;
-    const bas = () => rt().then(x => { if (dur) return; if (!x) { cb(null); return; } const { m, d } = x, q = yol === "nerede" ? m.ref(d, "nerede") : m.query(m.ref(d, "denetim/akis"), m.limitToLast(300));
+    const bas = () => rt().then(x => { if (dur) return; if (!x) { cb(null); return; } const { m, d } = x, q = yol === "nerede" ? m.ref(d, "nerede") : tur ? m.query(m.ref(d, "denetim/akis"), m.orderByChild("t"), m.equalTo(tur), m.limitToLast(200)) : m.query(m.ref(d, "denetim/akis"), m.limitToLast(300));
       off = m.onValue(q, s => { const l = []; if (yol === "nerede") { cb(s.val() || {}); return; } s.forEach(c => { l.push({ id: c.key, ...c.val() }); }); cb(l); }, () => { off = null; if (dur) return; if (n++) { cb(null); return; } KDB.adminFmDinleyen().catch(() => {}).then(bas); }); }).catch(() => cb(null));
     bas(); return () => { dur = true; if (off) off(); };
   },
-  denetimAkis(cb) { return KDB._denDinle("akis", cb); },
+  // tur boşsa bütün hareketlerin sonu; doluysa sadece o türün son 200 satırı (mesajlar çok olduğu için diğerleri 300 satırda kayboluyordu)
+  denetimAkis(cb, tur) { return KDB._denDinle("akis", cb, tur); },
   denetimNerede(cb) { return KDB._denDinle("nerede", cb); },
   // bir üyenin son 7 gündeki hareketleri, en yeni üstte
   async denetimKisi(uid) { const x = await rt(); if (!x) return []; const { m, d } = x, s = await m.get(m.query(m.ref(d, "denetim/akis"), m.orderByChild("u"), m.equalTo(uid), m.limitToLast(200))), l = []; s.forEach(c => { l.push({ id: c.key, ...c.val() }); }); return l.reverse(); },

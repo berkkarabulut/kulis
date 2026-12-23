@@ -1,7 +1,7 @@
 // Anlık durum (çevrimiçi / yazıyor) kuralları testi: Realtime Database emülatöründe çalışır; tutmazsa yükleme durur.
 import { initializeTestEnvironment, assertSucceeds, assertFails } from "@firebase/rules-unit-testing";
 import { readFileSync } from "node:fs";
-import { ref, set, get, remove, serverTimestamp } from "firebase/database";
+import { ref, set, get, remove, serverTimestamp, query, orderByChild, equalTo, limitToLast } from "firebase/database";
 
 const env = await initializeTestEnvironment({ projectId: "demo-kulis", database: { rules: readFileSync("firebase/database.rules.json", "utf8") } });
 const db = (uid, ver = true) => env.authenticatedContext(uid, { email_verified: ver }).database();
@@ -51,6 +51,8 @@ await t("Üye başka birinin ekranını okuyamaz", () => get(ref(B, "nerede/ua")
 await t("Yönetici kimin nerede olduğunu okur", () => get(ref(Y, "nerede")), true);
 await t("Yönetici canlı akışı okur", () => get(ref(Y, "denetim/akis")), true);
 await t("Doğrulanmamış yönetici canlı akışı okuyamaz", () => get(ref(Y2, "denetim/akis")), false);
+await t("Yönetici canlı akışı türe göre süzer", () => get(query(ref(Y, "denetim/akis"), orderByChild("t"), equalTo("itiraf"), limitToLast(5))), true);
+await t("Üye canlı akışı süzerek de okuyamaz", () => get(query(ref(A, "denetim/akis"), orderByChild("t"), equalTo("itiraf"), limitToLast(5))), false);
 await t("Üye canlı akışı okuyamaz", () => get(ref(A, "denetim/akis")), false);
 await t("Üye canlı akıştaki kendi satırını da okuyamaz", () => get(ref(A, "denetim/akis/x1")), false);
 await t("Giriş yapmamış kimse canlı akışı okuyamaz", () => get(ref(Z, "denetim/akis")), false);
