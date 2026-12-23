@@ -29,7 +29,7 @@ for (const d of durumlar) {
       const g = document.querySelector('#onb [data-prov="google"]'); if (!g) return { yok: "google butonu yok", cap: typeof IS_CAP !== "undefined" && IS_CAP };
       g.click(); await new Promise(r => setTimeout(r, 800));
       const onbT = document.querySelector("#onb").innerText;
-      return { cap: IS_CAP, prov: ob.provider, eposta: /E-posta ile giriş/.test(onbT), kutu: !!document.querySelector("#kim"), toast: t };
+      return { cap: IS_CAP, prov: ob.provider, eposta: /E-posta adresin/.test(onbT), kutu: !!document.querySelector("#kim"), toast: t };
     }, d);
     let ok;
     if (r.yok) ok = false;

@@ -1,5 +1,4 @@
-// "Ücretsiz katıl" testi (21 Aralık 2026): Android uygulamasında önce Google/e-posta seçimi açılır,
-// Google dolu (ana) buton olur. Web ve iPhone uygulamasında eskisi gibi direkt e-posta ekranı açılır.
+// "Ücretsiz katıl" testi: her yerde Kaydol ekranı açılır, Google e-postanın üstünde ve dolu (23 Aralık 2026).
 import { chromium, devices } from "playwright";
 const URL = process.env.HEDEF_URL || "http://localhost:8765/";
 const CIKTI = process.env.CIKTI || ".";
@@ -31,29 +30,24 @@ for (const tema of ["dark", "light"]) for (const [ort, cihazAd] of ortamlar) {
     const onb = document.querySelector("#onb"), g = onb.querySelector('[data-prov="google"]'), e = onb.querySelector('[data-prov="eposta"]'), em = onb.querySelector("#kim,#email");
     const ekranda = x => { if (!x) return false; const r = x.getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight };
     const vis = x => !!(x && x.getBoundingClientRect().height > 0);
-    return { acik: !onb.hidden, google: vis(g), eposta: vis(e), gAna: !!(g && !g.classList.contains("line")), eAna: !!(e && !e.classList.contains("line")), emailKutu: vis(em), prov: ob.provider,
+    return { acik: !onb.hidden, google: vis(g), eposta: vis(e), gAna: !!(g && g.classList.contains("kp-dolu")), eAna: !!(e && e.classList.contains("kp-dolu")), emailKutu: vis(em), prov: ob.provider,
       tasma: [g, e].some(x => x && (x.getBoundingClientRect().left < 0 || x.getBoundingClientRect().right > innerWidth)), kapat: !!document.querySelector("#msfGeri"), gEkranda: ekranda(g), gUstte: !!(g && e && g.getBoundingClientRect().top < e.getBoundingClientRect().top) };
   });
   if (!d.acik) sorun.push(`${ad}: kayıt ekranı açılmadı`);
   if (!d.kapat) sorun.push(`${ad}: kapat butonu yok`);
-  if (ort === "android") {
+  {
     if (!d.google || !d.eposta) sorun.push(`${ad}: seçim ekranı yok (google ${d.google}, eposta ${d.eposta}, prov ${d.prov})`);
     if (!d.gAna || d.eAna) sorun.push(`${ad}: Google ana buton değil`);
     if (d.tasma) sorun.push(`${ad}: buton ekrandan taşıyor`);
     if (!d.gEkranda) sorun.push(`${ad}: Google butonu kaydırmadan görünmüyor`);
     if (!d.gUstte) sorun.push(`${ad}: Google butonu e-postanın üstünde değil`);
-    await page.screenshot({ path: `${CIKTI}/${tema}-${ort}-${cihazAd.replace(/\W/g, "")}.png` });
+    await page.screenshot({ path: `${CIKTI}/${tema}-${ort}-${(cihazAd || "masa").replace(/\W/g, "")}.png` });
     await page.click('#onb [data-prov="google"]'); await page.waitForTimeout(500);
     if ((await page.evaluate(() => window.__g || 0)) < 1) sorun.push(`${ad}: Google butonu girişi başlatmadı`);
     // e-posta yolu da açılıyor mu
     await page.evaluate(() => { ob.provider = null; ob.step = 0; drawOnb() }); await page.waitForTimeout(300);
     await page.click('#onb [data-prov="eposta"]'); await page.waitForTimeout(400);
     if (!(await page.evaluate(() => !!document.querySelector("#onb #email, #onb #kim")))) sorun.push(`${ad}: seçimden e-posta ekranına geçilmedi`);
-  } else {
-    if (d.prov !== "eposta" || !d.emailKutu) sorun.push(`${ad}: web/iPhone'da direkt e-posta ekranı açılmadı (prov ${d.prov})`);
-    const w = await page.evaluate(() => { ob.provider = null; ob.step = 0; drawOnb(); const g = document.querySelector('#onb [data-prov="google"]'), e = document.querySelector('#onb [data-prov="eposta"]');
-      return { eAna: !!(e && !e.classList.contains("line")), eUstte: !!(g && e && e.getBoundingClientRect().top < g.getBoundingClientRect().top) } });
-    if (!w.eAna || !w.eUstte) sorun.push(`${ad}: web/iPhone seçim ekranı değişmiş (e-posta ana ve üstte olmalı)`);
   }
   if (pe.length) sorun.push(`${ad}: sayfa hatası ${pe.join(" | ")}`);
   await ctx.close();

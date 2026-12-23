@@ -17,7 +17,7 @@ for (const [ad, o, tema] of S) {
   const p = await ctx.newPage(), he = []; p.on("pageerror", e => he.push(String(e.stack || e).replace(/\s+/g, " ").slice(0, 260)));
   const bak = async (adim, basilir) => { await p.waitForTimeout(350);
     const s = await p.evaluate(() => { const ust = e => { if (!e) return null; const r = e.getBoundingClientRect(), u = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return r.top >= 0 && r.bottom <= innerHeight + 1 && r.right <= innerWidth + 1 && (u === e || e.contains(u)) };
-      return { kay: Math.max(document.documentElement.scrollWidth, document.querySelector("#onb").scrollWidth) - innerWidth, b: ust(document.querySelector("#obN:not([hidden])")), dis: (document.querySelector("#obN") || {}).disabled, x: document.querySelector("#msfGeri") ? ust(document.querySelector("#msfGeri")) : "yok" } });
+      return { kay: Math.max(document.documentElement.scrollWidth, document.querySelector("#onb").scrollWidth) - innerWidth, b: ust(document.querySelector("#obN:not([hidden])")), dis: (document.querySelector("#obN") || {}).disabled, x: document.querySelector("#msfGeri") && document.querySelector("#msfGeri").offsetWidth ? ust(document.querySelector("#msfGeri")) : "yok" } });
     kaydet(`[${ad}] ${adim}: ana buton ekranda, üstü açık`, s.b === true, JSON.stringify(s)); kaydet(`[${ad}] ${adim}: yana kayma yok`, s.kay <= 0, String(s.kay));
     kaydet(`[${ad}] ${adim}: kapatma işareti görünür`, s.x === true || s.x === "yok"); if (basilir !== undefined) kaydet(`[${ad}] ${adim}: buton ${basilir ? "açık" : "kapalı"}`, !s.dis === basilir);
     if (process.env.EKRAN_DIR) await p.screenshot({ path: `${process.env.EKRAN_DIR}/kayit-${ad}-${adim}.png`.replace(/ /g, "_") }) };
@@ -28,12 +28,12 @@ for (const [ad, o, tema] of S) {
         kodIleGir: async (r, k) => { if (k !== "123456") { const e = new Error("yanlis"); e.details = { kalan: 4 }; throw e } g.uid = "u_yeni"; return { yeni: true, user: { uid: "u_yeni", emailVerified: true, email: "ayse@gmail.com", providerData: [] } } },
         girisKoduIleGir: async () => { const e = new Error("gecersiz"); e.code = "functions/not-found"; throw e }, getProfile: async () => null, nickFree: async x => x !== "alinmis", createProfile: async (a, b) => { C.push(["profil", a, b]) }, getPrivate: async () => null, myBan: async () => null };
       window.KDB = new Proxy(g, { get: (o, k) => k in o ? o[k] : typeof k === "string" && k !== "then" ? bos : undefined, set: (o, k, v) => (o[k] = v, true) }) });
-    await p.locator("button", { hasText: "Ücretsiz katıl" }).first().click(); await bak("e-posta", false);
+    await p.locator("button", { hasText: "Ücretsiz katıl" }).first().click(); await p.waitForTimeout(350); if (process.env.EKRAN_DIR) await p.screenshot({ path: `${process.env.EKRAN_DIR}/kayit-${ad}-kapi.png`.replace(/ /g, "_") }); await p.click('#onb [data-prov="eposta"]'); await bak("e-posta", false);
     await p.fill("#kim", "ayse@gmail.con"); await bak("adres önerisi", true); await p.click("#kimOneri"); kaydet(`[${ad}] öneri adresi düzeltiyor`, await p.inputValue("#kim") === "ayse@gmail.com");
     await p.click("#obN"); await p.waitForSelector("#epIn"); await bak("mail kodu", false);
     await p.type("#epIn", "111111", { delay: 5 }); await p.waitForTimeout(300); kaydet(`[${ad}] yanlış kodda kutu boşalıyor`, await p.inputValue("#epIn") === "");
     await p.click("#chg"); await p.waitForTimeout(400); kaydet(`[${ad}] giriş seçenekleri açılıyor`, await p.locator('#onb [data-prov="google"]').isVisible());
-    await p.click('#onb [data-prov="kod"]'); await bak("giriş kodu", false); await p.click("#gkMail"); await p.waitForSelector("#epIn"); await bak("mail koduna dönüş", false);
+    await p.click('#onb [data-kapi="giris"]'); await p.click('#onb [data-prov="kod"]'); await bak("giriş kodu", false); await p.click("#gkMail"); await p.waitForSelector("#epIn"); await bak("mail koduna dönüş", false);
     await p.evaluate(() => { const i = document.querySelector("#epIn"); i.focus(); document.execCommand("insertText", false, "Kulis giriş kodun: 123 456") }); await p.waitForSelector("#soyad", { timeout: 8000 }); await bak("bilgiler", false);
     await p.fill("#ad", "Ayşe"); await p.fill("#soyad", "Yılmaz"); await p.click("#obN"); await p.waitForSelector("#nk"); await bak("takma ad", false);
     await p.fill("#nk", "alinmis"); await p.click("#obN"); await p.waitForTimeout(400); kaydet(`[${ad}] alınmış ad o adımda söyleniyor`, /alınmış/.test(await p.innerText("#nkBilgi")));

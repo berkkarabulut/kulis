@@ -18,6 +18,8 @@ for (const [ad, ua] of Object.entries(UA)) {
   for (const t of ["Şimdilik hayır"]) { const x = p.getByRole("button", { name: t }); if (await x.count()) await x.first().click().catch(() => {}); }
   await p.getByRole("button", { name: "Ücretsiz katıl" }).first().click();
   await p.waitForTimeout(1500);
+  await p.getByRole("button", { name: "E-posta ile kaydol" }).click();
+  await p.waitForTimeout(600);
   const giris = p.getByRole("textbox", { name: /E-posta adresin/ });
   await giris.fill(`mberkarabulut+ig${ad}${Date.now() % 100000}@gmail.com`);
   const t0 = Date.now();

@@ -80,10 +80,10 @@ for tel in ("dark", "light"):
         k = f"saat-telefon_{'koyu' if tel == 'dark' else 'acik'}-kulis_{tema}"
         js(f"setTheme('{tema}');window.scrollTo(0,900)"); saat(k + "-akis")
         js("window.openSheet('<h2>Deneme</h2><p>Pencere</p>')"); saat(k + "-pencere"); js("closeSheet()"); time.sleep(.6)
-        js("misafirKayit()"); saat(k + "-kayit"); js("document.activeElement&&document.activeElement.blur();const x=document.querySelector('#msfGeri');if(x)x.click()"); time.sleep(1.2)
+        js("misafirKayit(false)"); saat(k + "-kayit"); js("document.activeElement&&document.activeElement.blur();const x=document.querySelector('#msfGeri');if(x)x.click()"); time.sleep(1.2)
 subprocess.run(["xcrun", "simctl", "ui", U, "appearance", "dark"], check=True); js("setTheme('sistem')"); time.sleep(2)
 js("document.documentElement.removeAttribute('data-theme');window.scrollTo(0,350)"); time.sleep(1); cek("14-gercek-akis")
-js("misafirKayit()"); time.sleep(2); cek("15-gercek-kayit"); js("const k=document.querySelector('#kim');k&&k.focus()"); time.sleep(2.5); cek("16-gercek-kayit-klavye")
+js("misafirKayit(false)"); time.sleep(2); cek("15-gercek-kayit"); js("const k=document.querySelector('#kim');k&&k.focus()"); time.sleep(2.5); cek("16-gercek-kayit-klavye")
 js("document.activeElement.blur()"); time.sleep(1)
 # kod yazma adımı
 js("ob.kim='deneme@ornek.com';ob.step=0;document.querySelector('#kim').value='deneme@ornek.com';document.querySelector('#kim').dispatchEvent(new Event('input',{bubbles:true}));window.KDB=Object.assign(window.KDB||{},{kodGonder:async()=>({ref:'a'.repeat(40),hedef:'deneme@ornek.com',sure:600})});document.querySelector('#obN').click()"); time.sleep(3)

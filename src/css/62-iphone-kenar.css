@@ -9,7 +9,7 @@
 html.ios-uyg.onb-acik .shell,html.ios-uyg.onb-acik .nav,html.ios-uyg.klavye-acik .shell,html.ios-uyg.klavye-acik .nav{visibility:hidden}
 body:has(#scrim.open) #altOrt,body:has(#chat.open) #altOrt,body:has(#onb:not([hidden])) #altOrt,body:has(#legal.open) #altOrt,body:has(#remLoad:not([hidden])) #altOrt,body:has(#adm.open) #altOrt{display:block}
 /* yılbaşında kayıt ekranının kadife saçağı saate kadar uzasın (açık temada saat siyah yazılır, orada düz renk kalır) */
-:root:not([data-theme="light"]).yilbasi body:has(#onb:not([hidden])) #ustOrt{background:#5A1D2B}
+:root:not([data-theme="light"]).yilbasi body:has(#onb:not([hidden]):not(.duz)) #ustOrt{background:#5A1D2B}
 /* arkası karartan pencereler: şerit de aynı kararsın. SADECE DÜZ RENK: iPhone ekran dışındaki parçada geçişli rengi ya da resmi çizmiyor,
    kapak kayboluyor (simülatörde yakalandı). Renkler, karartmanın sayfa rengi üstündeki sonucu; koyu temada pencere karartması zaten aynı renk */
 :root[data-theme="light"] body:has(#scrim.open) #ustOrt{background:#A2ABA9}

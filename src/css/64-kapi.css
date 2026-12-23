@@ -1,15 +1,23 @@
-/* Kaydol / Giriş yap ekranları (23 Ara 2026) */
-html .onb.kapi,html.yilbasi .onb.kapi,:root[data-theme="light"].yilbasi .onb.kapi{background:radial-gradient(90% 46% at 50% 0,rgba(var(--nar-rgb),.13),transparent 70%),var(--murekkep)}
-html.yilbasi .onb.kapi>*:first-child{padding-top:calc(10px + env(safe-area-inset-top))}
-.onb.kapi .onb-in{max-width:420px;padding:10px 24px calc(22px + env(safe-area-inset-bottom))}
-body:has(#onb.kapi:not([hidden])) .yb-kar,body:has(#onb.kapi:not([hidden])) #ybKar{display:none}
-.kp-bar{height:44px;display:flex;justify-content:flex-start;margin-left:-8px;flex:none}
-.kp-bar .ib{width:44px;height:44px;display:grid;place-items:center;background:none;border:0;color:var(--soluk)}
-.kp-bar .ib svg{width:24px;height:24px}
-.kp{flex:1;display:flex;flex-direction:column}
+/* ============ Kaydol / Giriş yap ekranları (23 Aralık 2026, açıklama: js/g4-kapi.js) ============ */
+/* Kayıt boyunca zemin düz: kar, saçak ve orman yok. En üst satır düz renk kalır ki iPhone'da saat şeridiyle aynı dursun */
+.onb.duz,html.yilbasi .onb.duz,:root[data-theme="light"].yilbasi .onb.duz{background:radial-gradient(74% 230px at 50% 172px,rgba(var(--nar-rgb),.13),transparent 100%) no-repeat,var(--murekkep)}
+.onb.duz:not(.kapi),html.yilbasi .onb.duz:not(.kapi),:root[data-theme="light"].yilbasi .onb.duz:not(.kapi){background:var(--murekkep)}
+html.yilbasi .onb.duz>.onb-in:first-child{padding-top:18px}
+html.yilbasi .onb.duz>.onb-as:first-child{padding-top:10px}
+html.yilbasi .onb.duz #msfGeri{top:calc(10px + env(safe-area-inset-top));background:none;border-color:transparent}
+.onb.duz.kapi .onb-in,html.yilbasi .onb.duz.kapi>.onb-in:first-child{max-width:420px;padding:calc(10px + env(safe-area-inset-top)) 24px calc(22px + env(safe-area-inset-bottom))}
+html.onb-acik body::after,html.onb-acik #karTuval{display:none!important}
+/* kapatma işareti: seçim ekranında solda; içerideki ekranlarda yerini Geri alır */
+.onb.kapi #msfGeri{left:max(12px,calc(50% - 198px));right:auto;width:44px;height:44px;display:grid;place-items:center}
+.onb.kapi .onb-as~#msfGeri{left:auto;right:12px}
+.onb.kapi-ic #msfGeri{display:none}
+.kp-bar{height:44px;display:flex;align-items:center;flex:none}
+.kp-bar .ob-back{height:44px;font-size:15px;padding-right:12px}
+.kp-bar .ob-back:not(.show){display:none}
+.step.kp{flex:1;display:flex;flex-direction:column}
 .kp-ust{text-align:center;padding:clamp(8px,6vh,56px) 0 clamp(22px,4.6vh,40px)}
 .kp-logo{width:68px;height:68px;border-radius:19px;box-shadow:0 0 0 1px rgba(var(--kagit-rgb),.10),0 14px 34px rgba(0,0,0,.35)}
-.kp h1{margin:18px 0 0;font-family:var(--display);font-weight:400;font-size:33px;line-height:1.12;letter-spacing:-.01em;text-wrap:balance}
+.step.kp h1{margin:18px 0 0;font-family:var(--display);font-weight:400;font-size:33px;line-height:1.12;letter-spacing:-.01em;text-wrap:balance}
 .kp-ust p{margin:8px auto 0;max-width:32ch;font-size:15.5px;line-height:1.45;color:rgba(var(--kagit-rgb),.74);text-wrap:balance}
 .kp-yol{display:grid;gap:12px}
 .kp-b{position:relative;width:100%;height:54px;padding:0 52px;border-radius:15px;border:1px solid rgba(var(--kagit-rgb),.20);background:rgba(var(--kagit-rgb),.04);color:var(--kagit);font-size:16px;font-weight:600;display:flex;align-items:center;justify-content:center}
@@ -25,19 +33,21 @@ body:has(#onb.kapi:not([hidden])) .yb-kar,body:has(#onb.kapi:not([hidden])) #ybK
 .kp-yasal{margin:8px auto 0;max-width:38ch;font-size:12.5px;line-height:1.5;color:var(--soluk)}
 .kp-yasal a{color:inherit;text-decoration:underline;text-underline-offset:2px}
 .kp-form{padding-top:clamp(6px,2.4vh,24px)}
-.kp-form h1{margin:0;font-size:30px}.kp-form>p{margin:10px 0 20px;font-size:15.5px;line-height:1.45;color:rgba(var(--kagit-rgb),.74)}
+.step.kp-form h1{margin:0;font-size:30px}.kp-form>.lead{margin:10px 0 20px;font-size:15.5px;line-height:1.45;color:rgba(var(--kagit-rgb),.74)}
 .kp-form .city-search{height:54px;margin:0;font-size:17px;border-radius:15px}
 .kp-form .btn{height:54px;margin-top:12px;font-size:16px;border-radius:15px;flex:none}
+.kp-form .kp-kod{letter-spacing:.4em;font-size:24px;text-align:center}
+.kp-form .warn{margin:10px 0 0}
 .kp-form .kp-not{margin:14px 0 0;font-size:13.5px;color:var(--soluk);text-align:center}
 /* Ana sayfa: Zaten üyeyim + sağ üstte Giriş yap */
 .msf-hero .msf-uye{height:50px;border-color:rgba(var(--kagit-rgb),.24);font-size:15.5px}
 .top-gir{height:38px;padding:0 15px;border-radius:12px;border:1px solid rgba(var(--kagit-rgb),.24);font-size:14px;font-weight:700;color:var(--kagit);white-space:nowrap}
 html.msf-kapi #topBell{display:none}
 @media (max-width:359px){.top-gir{height:34px;padding:0 10px;font-size:13px}}
-html:has(#onb.kapi:not([hidden])) body::after,html:has(#onb.kapi:not([hidden])) #karTuval,html:has(#onb.kapi:not([hidden])) .kar{display:none!important}
 .kp-yasal a,.kp-yasal a:visited{color:inherit!important;text-decoration-color:currentColor}
-@media (max-height:660px){.kp-bar{height:40px}.kp-ust{padding:0 0 18px}.kp-logo{width:52px;height:52px;border-radius:15px}.kp h1{margin-top:12px;font-size:28px}.kp-ust p{margin-top:6px;font-size:14.5px}.kp-yol{gap:9px}.kp-b{height:49px}.kp-lnk{margin-top:4px}.kp-alt{padding-top:6px}.kp-yasal{margin-top:0;font-size:12px;line-height:1.4}.onb.kapi .onb-in{padding-bottom:calc(12px + env(safe-area-inset-bottom))}}
+@media (max-height:730px){.kp-ust{padding:0 0 22px}.kp-logo{width:60px;height:60px;border-radius:17px}.kp-b{height:51px}.kp-yol{gap:10px}}
+@media (max-height:660px){.kp-bar{height:40px}.kp-ust{padding:0 0 18px}.kp-logo{width:52px;height:52px;border-radius:15px}.step.kp:not(.kp-form) h1{margin-top:12px;font-size:28px}.kp-ust p{margin-top:6px;font-size:14.5px}.kp-yol{gap:9px}.kp-b{height:49px}.kp-lnk{margin-top:4px}.kp-alt{padding-top:6px}.kp-yasal{margin-top:0;font-size:12px;line-height:1.4}.onb.kapi .onb-in{padding-bottom:calc(12px + env(safe-area-inset-bottom))}}
 @media (max-width:359px){.kp-b{padding:0 12px 0 46px;font-size:15px;white-space:nowrap}.kp-b>svg{left:15px}}
 /* Misafir ilk ekranı sade görsün: indirme bandı ve destek balonu biraz kaydırınca çıkar */
 html.msf-kapi:not(.msf-kaydi) .ply-bant,html.msf-kapi:not(.msf-kaydi) #dsBalon{display:none}
-@media (min-width:700px){.kp:not(.kp-form){flex:none;margin:auto 0}.kp-alt{margin-top:30px;padding-top:0}}
+@media (min-width:700px){.step.kp:not(.kp-form){flex:none;margin:auto 0}.kp-alt{margin-top:30px;padding-top:0}}

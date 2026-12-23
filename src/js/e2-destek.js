@@ -17,7 +17,7 @@ const DS_IC={kulaklik:'<path d="M4 13v-1a8 8 0 0 1 16 0v1"/><rect x="3" y="13" w
 const dsIc=(k,w=20,ek="")=>`<svg viewBox="0 0 24 24" width="${w}" height="${w}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"${ek}>${DS_IC[k]}</svg>`;
 // Sunucuya ulaşılamazsa bile pencere boş kalmasın: sık sorulanların ilk altısı (functions/destek-bilgi.js ile aynı)
 const DESTEK_VITRIN=[
-  {id: "giris-kodu", git: "ayarlar", s: "Giriş yapamıyorum, kod gelmiyor", c: "Kulis'te şifre yok, kodla giriyorsun:\n1. Giriş ekranında E-posta ile giriş'i seç, e-postana 6 haneli kod gelir. Gelen kutunda yoksa Spam/Gereksiz klasörüne de bak.\n2. Ya da açık olan cihazında Ayarlar > Başka cihazda giriş kodu'ndan kod al, yeni cihazda Giriş kodum var'a yaz.\nE-postadaki kod 10 dakika, cihaz kodu 1 dakika geçerlidir."},
+  {id: "giris-kodu", git: "ayarlar", s: "Giriş yapamıyorum, kod gelmiyor", c: "Kulis'te şifre yok, kodla giriyorsun:\n1. Giriş ekranında E-posta ile giriş'i seç, e-postana 6 haneli kod gelir. Gelen kutunda yoksa Spam/Gereksiz klasörüne de bak.\n2. Ya da açık olan cihazında Ayarlar > Başka cihazda giriş kodu'ndan kod al, yeni cihazda Zaten üyeyim'e, sonra Başka telefonumdan aldığım kodla gir'e basıp yaz.\nE-postadaki kod 10 dakika, cihaz kodu 1 dakika geçerlidir."},
   {id: "etkilesim-siniri", git: "itiraf", s: "Neden mesaj atamıyorum ya da tepki veremiyorum?", c: "Kulis'te etkileşim için önce en az bir itiraf yazman gerekiyor. İlk itirafını paylaştıktan sonra tepki verebilir, yorum yazabilir ve yeni mesaj gönderebilirsin."},
   {id: "perde", git: "mesajlar", s: "Perdeyi aç ne işe yarıyor?", c: "Kulis'te herkes önce hazır avatarını görür, gerçek fotoğrafın perde arkasında durur.\n1. Bir sohbete gir.\n2. Üstteki Perdeyi aç'a dokun, karşı tarafa istek gider.\n3. O da kabul edince ikiniz de birbirinizin gerçek fotoğrafını ve kapağını görürsünüz. Ücretsizdir, istediğin an kapatabilirsin."},
   {id: "foto-kaldir", git: "duzenle", s: "Fotoğrafımı nasıl kaldırırım?", c: "Kolay, şöyle yapıyorsun:\n1. Alttaki menüden Profilim'e gir.\n2. Düzenle'ye dokun.\n3. Avatarının ya da gerçek fotoğrafının yanındaki Kaldır'a bas, sonra Kaydet."},
@@ -186,7 +186,7 @@ function dsCevapHTML(c){
   return h;
 }
 // bilinen ekran adlarını kalın yaz (cevap metni sunucudan gelir, önce kaçışlanır)
-function dsKalin(t){return esc(t).replace(/(Profilim|Düzenle|Kaldır|Kaydet|Ayarlar|Görünüm|Hesap|Hesabımı sil|Hesabımı askıya al|Mesajlar|Mesaj istekleri|Keşfet|Eşleş|Akış|İtiraf et|Anonim paylaş|Perdeyi aç|Bildirimler|Gizlilik ve mesajlar|Aramalar|Kabul et|Reddet|Engelle|Şikâyet et|Başka cihazda giriş kodu|Giriş kodum var|E-posta ile giriş|Ana ekrana ekle|Cevapla|Astrolog|Kulis FM)(?=[^a-zçğıöşüA-ZÇĞİÖŞÜ]|$)/g,"<b>$1</b>")}
+function dsKalin(t){return esc(t).replace(/(Zaten üyeyim|Başka telefonumdan aldığım kodla gir|Profilim|Düzenle|Kaldır|Kaydet|Ayarlar|Görünüm|Hesap|Hesabımı sil|Hesabımı askıya al|Mesajlar|Mesaj istekleri|Keşfet|Eşleş|Akış|İtiraf et|Anonim paylaş|Perdeyi aç|Bildirimler|Gizlilik ve mesajlar|Aramalar|Kabul et|Reddet|Engelle|Şikâyet et|Başka cihazda giriş kodu|Giriş kodum var|E-posta ile giriş|Ana ekrana ekle|Cevapla|Astrolog|Kulis FM)(?=[^a-zçğıöşüA-ZÇĞİÖŞÜ]|$)/g,"<b>$1</b>")}
 const dsCevapSay=()=>Math.max(DS.sunucuN||0,DS.gecmis.filter(m=>m.k==="a"&&!m.yerel&&["hazir","ai","bilmiyor"].includes(m.tur)).length);
 function dsMesajHTML(m,i,son){
   if(m.k==="u")return `<div class="ds-m ds-ben">${esc(m.t)}</div>`;

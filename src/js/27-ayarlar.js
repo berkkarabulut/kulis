@@ -90,7 +90,7 @@ async function girisKoduGoster(){
   const bitis=Date.now()+r.sure*1000;
   const sure=()=>{const k=Math.max(0,Math.round((bitis-Date.now())/1000));return [k,k?`${Math.floor(k/60)}:${String(k%60).padStart(2,"0")} sonra geçersiz olur`:"Kodun süresi doldu."]};
   openSheet(`<h2 style="font-size:24px">Giriş kodun</h2>
-    <p class="muted" style="font-size:14px;margin:6px 0 16px">Diğer cihazda Kulis'i aç, <b>Giriş kodum var</b>'a bas ve bu kodu <b>1 dakika içinde</b> yaz. Kodu kimseyle paylaşma: bu kodla hesabına girilir. Kulis Ekibi kodunu asla istemez.</p>
+    <p class="muted" style="font-size:14px;margin:6px 0 16px">Diğer cihazda Kulis'i aç, <b>Zaten üyeyim</b>'e, sonra <b>Başka telefonumdan aldığım kodla gir</b>'e bas ve bu kodu <b>1 dakika içinde</b> yaz. Kodu kimseyle paylaşma: bu kodla hesabına girilir. Kulis Ekibi kodunu asla istemez.</p>
     <div class="gk-kod" aria-label="Giriş kodu">${r.kod.slice(0,3)} ${r.kod.slice(3)}</div>
     <p class="hint" style="text-align:center" id="gkSure">${sure()[1]}</p>
     <button class="btn line wide" style="margin-top:10px" id="gkYeni" hidden>Yeni kod al</button>

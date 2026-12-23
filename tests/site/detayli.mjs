@@ -70,7 +70,7 @@ for (const cihaz of CIHAZLAR) {
     await duvar("Mesajlar sekmesi", () => page.locator('.nb[data-tab="mesajlar"]').click());
     await duvar("Profilim sekmesi", () => page.locator('.nb[data-tab="ben"]').click());
     await duvar("İtiraf et", () => page.click("#confessBtn"), "İtiraf");
-    await duvar("bildirim zili", () => page.click("#topBell"));
+    kaydet(cihaz.ad, "Misafir: sağ üstte zil yerine 'Giriş yap' var", await page.evaluate(() => !document.querySelector("#topBell").offsetWidth && !!document.querySelector("#topGir").offsetWidth));
     await adim(page, cihaz, "Misafir: sekmeye basınca ekran değişmedi", () => page.waitForTimeout(50), () => state.tab === "akis" || "sekme değişti: " + state.tab);
     kaydet(cihaz.ad, "Misafir: sayfa açılınca pencere kendiliğinden fırlamıyor", !(await page.evaluate(() => !!document.querySelector("#msfDuvar"))));
     const kayar = await page.evaluate(() => document.documentElement.scrollHeight - innerHeight > 120);
@@ -80,6 +80,8 @@ for (const cihaz of CIHAZLAR) {
     // geri tuşu sağlayıcı seçimine (Google / e-posta) döner
     await adim(page, cihaz, "Misafir: e-posta formundan geri dönünce Google seçeneği var", () => page.evaluate(() => document.querySelector("#obB").click()), () => (!document.querySelector("#onb").hidden && [...document.querySelectorAll("#onb button")].some(b => /Google/.test(b.innerText))) || "seçim ekranı gelmedi");
     await adim(page, cihaz, "Misafir: kayıt ekranından çarpıyla geri dönme", () => page.click("#msfGeri"), () => (document.querySelector("#onb").hidden && !!document.querySelector("#msfSon")) || "akışa dönülmedi");
+    await adim(page, cihaz, "Misafir: sağ üstteki 'Giriş yap' giriş ekranını açıyor", () => page.click("#topGir"), () => (!document.querySelector("#onb").hidden && /Tekrar hoş geldin/.test(document.querySelector("#onb").innerText) && !document.querySelector("#msfDuvar")) || "giriş ekranı açılmadı");
+    await adim(page, cihaz, "Misafir: giriş ekranı çarpıyla kapanıyor", () => page.click("#msfGeri"), () => document.querySelector("#onb").hidden || "kapanmadı");
     for (const id of ["kosullar", "kvkk", "kurallar"])
       await adim(page, cihaz, `Yasal metin (sonradan yüklenen): ${id}`, async () => { await page.evaluate(i => showLegal(i), id); await page.waitForTimeout(1200) },
         () => { const t = document.body.innerText; return (t.length > 1500 && /KVKK|Kulis/.test(t)) || "metin görünmedi" });
@@ -98,7 +100,7 @@ for (const cihaz of CIHAZLAR) {
     await page.goto(URL + "?_=" + Date.now(), { waitUntil: "domcontentloaded" });
     await page.waitForSelector("#msfSon", { timeout: 15000 }).catch(() => {});
     await page.click("#ckNo", { timeout: 5000 }).catch(() => {});
-    for (const [ad, sec] of [["E-posta ile devam et", '#msfSon [data-msf-ac="kayit"]'], ["Giriş kodum var", '#msfSon [data-msf-ac="kod"]']]) {
+    for (const [ad, sec] of [["E-posta ile devam et", '#msfSon [data-msf-ac="kayit"]'], ["Zaten üyeyim", '#msfSon [data-msf-ac="giris"]']]) {
       await adim(page, cihaz, `Misafir: akışın sonunda '${ad}' (pencere üstüne binmiyor)`, async () => {
         await page.evaluate(() => { const d = document.querySelector("#msfDuvar"); d && d.remove(); MSF.gozuktu = false; const o = document.querySelector("#onb"); if (!o.hidden) { const g = document.querySelector("#msfGeri"); g ? g.click() : (o.hidden = true) } scrollTo(0, 0) });
         await page.waitForTimeout(300);
@@ -108,7 +110,7 @@ for (const cihaz of CIHAZLAR) {
         const o = document.querySelector("#onb");
         if (o.hidden) return "giriş ekranı açılmadı";
         if (document.querySelector("#msfDuvar")) return "üyelik penceresi giriş ekranının üstüne bindi";
-        const k = [...o.querySelectorAll("input")].find(i => i.offsetParent);
+        const k = [...o.querySelectorAll("input")].find(i => i.offsetParent) || o.querySelector('[data-prov="eposta"]');
         if (!k) return "giriş ekranında yazı kutusu yok";
         const r = k.getBoundingClientRect(), e = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2);
         return e === k || k.contains(e) || (e ? "kutunun üstünü kapatan: " + e.tagName + "#" + e.id + "." + e.className : "kutu ekranda değil");
@@ -133,7 +135,8 @@ for (const cihaz of CIHAZLAR) {
       // basılabilir mi: öğenin ortasında gerçekten kendisi var mı
       await page.evaluate(() => { window.basilir = s => { const b = typeof s === "string" ? document.querySelector(s) : s; if (!b || !b.offsetWidth) return "yok: " + s; const r = b.getBoundingClientRect(), y = r.top + r.height / 2; if (y < 0 || y > innerHeight) return "ekranın dışında: " + (b.innerText || b.id).trim() + " (" + Math.round(y) + "/" + innerHeight + ")"; const e = document.elementFromPoint(r.left + r.width / 2, y); return e === b || b.contains(e) || "üstünü kapatan: #" + (((e && e.closest("[id]")) || {}).id || e) } });
       await adim(page, cihaz, "Üye olmayana Premium yazısı görünmüyor" + ek, () => page.waitForTimeout(50), () => { const p = document.querySelector("#premPill"); return !p || !p.offsetWidth || "görünüyor: " + p.innerText });
-      await adim(page, cihaz, "Çerez açıkken Ücretsiz katıl: Kod gönder basılabiliyor" + ek, () => page.locator(".msf-hero-btn").first().click({ timeout: 4000 }), () => document.querySelector("#onb").hidden ? "kayıt ekranı açılmadı" : basilir("#kim") === true ? basilir("#obN") : basilir("#kim"));
+      await adim(page, cihaz, "Çerez açıkken Ücretsiz katıl: Google ve e-posta basılabiliyor" + ek, () => page.locator(".msf-hero-btn").first().click({ timeout: 4000 }), () => { const a = basilir('#onb [data-prov="google"]'), b = basilir('#onb [data-prov="eposta"]'); return a === true ? b : a });
+      await adim(page, cihaz, "Çerez açıkken e-postayla kaydol: Kod gönder basılabiliyor" + ek, () => page.click('#onb [data-prov="eposta"]', { timeout: 4000 }), () => document.querySelector("#onb").hidden ? "kayıt ekranı açılmadı" : basilir("#kim") === true ? basilir("#obN") : basilir("#kim"));
       await adim(page, cihaz, "Çerez açıkken kod ekranı: Giriş yap basılabiliyor" + ek, () => page.evaluate(() => { ob.kim = "deneme@ornek.com"; ob.kodRef = "a".repeat(40); ob.kodHedef = ob.kim; ob.kodBitis = Date.now() + 6e5; ob.kodGon = Date.now(); drawOnb(); const n = document.querySelector("#obN"); n.scrollIntoView({ block: "nearest" }) }), () => basilir("#obN"));
       await adim(page, cihaz, "Başka yöntemle giriş: Google ve e-posta butonu ekranda" + ek, () => page.click("#chg", { timeout: 4000 }), () => { const a = basilir('#onb [data-prov="google"]'), b = basilir('#onb [data-prov="eposta"]'); return a === true ? b : a });
       await adim(page, cihaz, "Geri ile de giriş butonları ekranda" + ek, async () => { await page.click('#onb [data-prov="eposta"]', { timeout: 4000 }); await page.waitForTimeout(250); await page.click("#obB", { timeout: 4000 }) }, () => { const a = basilir('#onb [data-prov="google"]'), b = basilir('#onb [data-prov="eposta"]'); return a === true ? b : a });

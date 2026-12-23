@@ -29,7 +29,7 @@ for (const tema of ["dark", "light"]) for (const [ort, cihazAd] of ortamlar) {
   if (ort === "ios" && !d.apple) sorun.push(`${ad}: iPhone uygulamasında Apple butonu yok`);
   if (ort !== "ios" && d.apple) sorun.push(`${ad}: Apple butonu görünmemesi gereken yerde görünüyor`);
   if (d.apple && d.w !== d.gw) sorun.push(`${ad}: Apple butonu Google'la aynı genişlikte değil (${d.w}/${d.gw})`);
-  if (d.apple && d.yazi !== "Apple ile giriş") sorun.push(`${ad}: buton yazısı ${d.yazi}`);
+  if (d.apple && d.yazi !== "Apple ile kaydol") sorun.push(`${ad}: buton yazısı ${d.yazi}`);
   if (d.tasma) sorun.push(`${ad}: Apple butonu ekrandan taşıyor`);
   if (d.apple) {
     await page.click('#onb [data-prov="apple"]'); await page.waitForTimeout(600);
