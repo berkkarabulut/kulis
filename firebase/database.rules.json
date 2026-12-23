@@ -82,7 +82,8 @@
         ".read": "auth != null && auth.token.email_verified == true && root.child('fmYetki').child(auth.uid).val() === true",
         ".indexOn": [
           "u",
-          "ts"
+          "ts",
+          "t"
         ]
       }
     }
