@@ -17,9 +17,9 @@ function kaldirSor(o){o=o||{};return new Promise(res=>{
     <p>Üyeye bildirim gider, seçtiğin sebebi ve yazdığın notu okur. Kimin kaldırdığı ve kimin şikâyet ettiği yazmaz. ${o.tur==="mesaj"?"Mesajlar":ad} geri getirilemez.</p>
     <div class="ym-ban-k" id="kalS">Sebep</div><div class="sik-cips kal-cips" role="radiogroup" aria-labelledby="kalS">${KAL_SEBEP.map(([k,n])=>`<button type="button" class="sik-cip" role="radio" data-kal="${k}" aria-checked="${k===sebep}" aria-pressed="${k===sebep}">${k==="diger"?"Diğer":esc(n)}</button>`).join("")}</div>
     <label class="ym-ban-k" for="kalNot">Üyeye not <small id="kalZor"></small></label>
-    <textarea id="kalNot" class="ym-ban-t" maxlength="300" rows="3" placeholder="Örn: İtirafında bir okulun adı geçiyordu. Okulun adını yazmadan yeniden paylaşabilirsin."></textarea>
+    <textarea id="kalNot" class="ym-ban-t" maxlength="300" rows="2" placeholder="Örn: İtirafında bir okulun adı geçiyordu. Okulun adını yazmadan yeniden paylaşabilirsin."></textarea>
     <div class="ym-ban-say" id="kalSay"></div>
-    <button type="button" class="btn wide ym-p-ana tehlike" id="kalOk">Kaldır ve haber ver</button><button type="button" class="ym-p-vaz" id="kalVaz">Vazgeç</button></div>`;
+    <div class="kal-alt"><button type="button" class="ym-p-vaz" id="kalVaz">Vazgeç</button><button type="button" class="btn ym-p-ana tehlike" id="kalOk">Kaldır ve haber ver</button></div></div>`;
   document.body.appendChild(w);const q=x=>w.querySelector(x),ta=q("#kalNot"),ok=q("#kalOk"),temiz=()=>ta.value.replace(/\s+/g," ").trim();
   const kapa=v=>{w.remove();document.removeEventListener("keydown",tus,true);res(v)},tus=e=>{if(e.key==="Escape"){e.stopPropagation();e.preventDefault();kapa(null)}};document.addEventListener("keydown",tus,true);
   const guncel=()=>{const zor=sebep==="diger",n=temiz().length;q("#kalZor").textContent=zor?`(zorunlu, en az ${KAL_NOT_MIN} karakter)`:"(istersen)";

@@ -16,6 +16,7 @@ for(const [ad,vp,tema] of [["390",{width:390,height:844},""],["320",{width:320,h
  // itiraf
  await p.evaluate(()=>showMore("p1"));await bek(350);await p.click("#mDm");await bek(350);let x=await p.evaluate(()=>{const o=document.querySelector("#kalOk"),r=document.querySelector(".kal-pen").getBoundingClientRect(),e=document.elementFromPoint(r.x+r.width/2,r.y+20);return{d:o.disabled,t:o.textContent,ust:!!e.closest(".kal-ort"),n:document.querySelectorAll("[data-kal]").length}});
  k(on+"Sebep seçmeden kaldırılamıyor, pencere en üstte",x.d&&x.t==="Sebep seç"&&x.ust&&x.n===10,JSON.stringify(x));k(on+"Sebep penceresi ekrana sığıyor",await sigar(".kal-pen"));
+ k(on+"Kaldır ve Vazgeç kaydırmadan basılabiliyor",await p.evaluate(()=>["#kalOk","#kalVaz"].every(q=>{const e=document.querySelector(q),r=e.getBoundingClientRect();return r.height>=44&&document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)===e})));
  k(on+"Sebep butonları parmakla basılacak boyda",await p.evaluate(()=>[...document.querySelectorAll("[data-kal]")].every(e=>e.getBoundingClientRect().height>=44)));
  await p.click('[data-kal="diger"]');await p.fill("#kalNot","kısa");k(on+"Diğer seçilince not zorunlu",await p.evaluate(()=>document.querySelector("#kalOk").disabled&&/zorunlu/.test(document.querySelector("#kalZor").textContent)));
  await p.click("#kalVaz");await bek(200);k(on+"Vazgeçince hiçbir şey silinmiyor",!(await pen())&&!(await G()).length);
