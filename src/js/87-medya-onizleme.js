@@ -20,7 +20,7 @@ sendPhotoRemote=function(c){
     picker.onchange=()=>{const f=picker.files[0];picker.value="";if(!f)return;
       if(!f.type.startsWith("image/")){toast("Lütfen bir fotoğraf seç");return}
       fotoOnizle(c,f)};
-    picker.click();
+    fotoKaynak(()=>picker.click(),b=>fotoOnizle(c,b));// g5-kamera.js
   }catch(e){sendPhotoRemoteEski(c)}
 };
 function fotoOnizle(c,f){

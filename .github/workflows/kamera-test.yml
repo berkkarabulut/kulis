@@ -1,0 +1,28 @@
+name: Kamera testi (iPhone motoru)
+# Kulis kamerası Safari'nin motorunda: ön kamera ekranda göründüğü gibi, arka kamera düz, galeriye dokunulmuyor.
+on:
+  workflow_dispatch: {}
+  push:
+    paths: ["src/js/g5-kamera.js", "src/js/20-fotograf.js", "src/js/87-medya-onizleme.js", "src/js/91-hikayeler.js", "tests/site/kamera.mjs", ".github/workflows/kamera-test.yml"]
+permissions: { contents: read }
+concurrency:
+  group: kamera-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  iphone:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Derle ve araçları kur
+        run: |
+          npm i --no-save --no-audit --no-fund typescript@5.7.3
+          node build/derle.mjs --out dist
+          (cd tests/site && npm i --no-save --no-audit --no-fund playwright@latest && npx playwright install --with-deps webkit)
+      - name: Senaryolar
+        run: |
+          (cd dist && python3 -m http.server 8765 --bind 127.0.0.1 >/dev/null 2>&1 &)
+          for i in $(seq 1 30); do curl -sf -o /dev/null http://127.0.0.1:8765/ && break; sleep 1; done
+          SITE=http://127.0.0.1:8765/ MOTOR=webkit node tests/site/kamera.mjs
