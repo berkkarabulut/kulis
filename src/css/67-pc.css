@@ -88,6 +88,7 @@ html.pc.pc-sagli .qc b{display:block;font:400 21px/1.35 var(--display);white-spa
 html.pc.pc-sagli .qc #qcGo{width:auto;height:auto;min-height:0;padding:0;background:none;box-shadow:none;color:var(--nar);font-size:14px;font-weight:700}
 html.pc.pc-sagli #view #auBurc,html.pc.pc-sagli #view #gkBant,html.pc.pc-sagli #view #fmSerit,html.pc.pc-sagli #view #likers{display:flex;align-items:center;justify-content:flex-start;gap:14px;padding:10px 0;text-align:left;color:var(--kagit)}
 html.pc.pc-sagli #view #auBurc::before,html.pc.pc-sagli #view #fmSerit::before,html.pc.pc-sagli #view #fmSerit::after{display:none}
+html.pc.pc-sagli #view #auBurc::after{left:34px;right:auto;top:8px}
 html.pc.pc-sagli .au-burc-g{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-size:21px;background:rgba(var(--kagit-rgb),.07);margin:0;flex:none}
 html.pc.pc-sagli .au-burc b{font-size:15px}
 html.pc.pc-sagli .au-burc small{font-size:13.5px}
@@ -111,7 +112,7 @@ html.pc #ksBody:has(#swYes){display:grid;grid-template-columns:510px 70px;column
 html.pc #ksBody:has(#swYes)>*{grid-column:1/-1}
 html.pc #ksBody:has(#swYes)>.deck{grid-column:1;margin:0;width:510px;max-width:none}
 html.pc #ksBody .deck{height:clamp(320px,calc(100vh - 128px),690px)!important;max-width:none}
-html.pc #ksBody>.sw-acts{grid-column:2;flex-direction:column-reverse;gap:18px;margin:0;padding-bottom:8px}
+html.pc #ksBody:has(#swYes)>.sw-acts{grid-column:2;flex-direction:column-reverse;gap:18px;margin:0;padding-bottom:8px}
 html.pc #ksBody:has(#swYes) .hint,html.pc #ksBody #swNudge{display:none}
 html.pc .swc{padding:30px 34px 26px;border-radius:18px}
 html.pc .swc[class*=karo]{--soluk:rgba(255,255,255,.78);--kagit:#fff;--cizgi:rgba(255,255,255,.2);--yuzey2:rgba(255,255,255,.2);--acc:#fff!important;border:0}
@@ -186,8 +187,8 @@ html.pc .pc-bos b{display:block;font:400 30px/1.2 var(--display);color:var(--kag
 html.pc .scrim{align-items:center}
 html.pc .sheet{max-width:600px;max-height:88%;border-radius:18px;border-bottom:1px solid var(--cizgi)}
 html.pc .sheet>.grab{display:none}
-html.pc #sheet:has(>#cmListe){position:relative;max-width:none;width:min(1080px,calc(100vw - 80px));height:min(700px,calc(100vh - 60px));max-height:none;padding:0 0 0 calc(100% - 430px);display:flex;flex-direction:column;overflow:hidden}
-html.pc #sheet:has(>#cmListe)>article.it{position:absolute;left:0;top:0;bottom:0;width:calc(100% - 430px);margin:0!important;padding:22px 24px 14px!important;border-radius:0;border:0;border-right:1px solid var(--cizgi);background:none!important;box-shadow:none!important;display:flex;flex-direction:column}
+html.pc #sheet:has(>#cmListe){--w:min(1080px,calc(100vw - 80px));--yan:430px;position:relative;max-width:none;width:var(--w);height:min(700px,calc(100vh - 60px));max-height:none;padding:0 0 0 calc(var(--w) - var(--yan));display:flex;flex-direction:column;overflow:hidden}
+html.pc #sheet:has(>#cmListe)>article.it{position:absolute;left:0;top:0;bottom:0;width:calc(var(--w) - var(--yan));margin:0!important;padding:22px 24px 14px!important;border-radius:0;border:0;border-right:1px solid var(--cizgi);background:none!important;box-shadow:none!important;display:flex;flex-direction:column}
 html.pc #sheet:has(>#cmListe)>article.it blockquote{flex:1;min-height:0;overflow:auto;padding:36px 44px}
 html.pc #sheet:has(>#cmListe)>.sheet-head{flex:none;margin:0;padding:24px 60px 16px 22px;border-bottom:1px solid var(--cizgi);position:static;background:none}
 html.pc #sheet:has(>#cmListe)>#cmListe{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;padding:8px 22px}
@@ -216,8 +217,7 @@ html.pc .toast{bottom:40px}
   html.pc.pc-mesaj .shell{--ak:330px;width:330px}
   html.pc .chat,html.pc.pc-mesaj:not(.sohbet-acik) .pc-bos{left:calc(var(--R) + 330px)}
   html.pc.pc-mesaj .ss-bar{left:calc(var(--R) + 165px);width:306px}
-  html.pc #sheet:has(>#cmListe){padding-left:calc(100% - 370px)}
-  html.pc #sheet:has(>#cmListe)>article.it{width:calc(100% - 370px)}
+  html.pc #sheet:has(>#cmListe){--yan:370px}
   html.pc #sheet:has(>#cmListe)>article.it blockquote{padding:28px 30px;font-size:24px!important}
 }
 @media (min-width:1700px){
