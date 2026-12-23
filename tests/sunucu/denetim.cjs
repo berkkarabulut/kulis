@@ -88,3 +88,4 @@ const kim=u=>u?db.doc("_testKim/kim").set({u}):db.doc("_testKim/kim").delete(),d
   k("7 günden eski akış ve süresi dolan kayıt silinir, yenisi kalır",!(await db.doc("denetim/eskiKayit").get()).exists&&!(await rt.ref("denetim/akis/eskiSatir").get()).exists()&&(await rt.ref("denetim/akis/yeniSatir").get()).exists());
   console.log(sorun.length?"SORUN: "+sorun.length+"\n"+sorun.join("\n"):"HEPSİ TEMİZ");process.exit(sorun.length?1:0);
 })().catch(e=>{console.error(e);process.exit(2)});
+// 24 Aralık 2026: içerik kaldırma ile birlikte
