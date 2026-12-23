@@ -1,0 +1,49 @@
+name: İncelemeci giriş kodunu onar
+# 23 Aralık 2026: App Store sayfasında yazan kod neyse Kulis'te de o geçerli olsun. Apple tarafında hiçbir şey değiştirmez. Kod kayda yazılmaz.
+on:
+  push:
+    branches: ["inceleme-kod-onar"]
+permissions: { contents: read, id-token: write }
+jobs:
+  onar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+      ASC_KEY_ID: ${{ secrets.ASC_KEY_ID || 'QRFK3X3MSW' }}
+      ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID || 'de021394-f556-435c-9a89-e1e1833dbfeb' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: projects/165708007413/locations/global/workloadIdentityPools/github/providers/github
+          service_account: github-deploy@kulis-1647d.iam.gserviceaccount.com
+      - name: Kodu Apple'daki sayfadan oku
+        run: |
+          python3 -m pip install -q pyjwt cryptography
+          cd capacitor/ios-kaynak && python3 -B - <<'PY'
+          import os, re, magaza as m
+          vs = m.api("GET", f"apps/{m.APP_ID}/appStoreVersions?filter[platform]=IOS&limit=10")["data"]
+          v = next(x for x in vs if x["attributes"]["versionString"] == "1.1"); print("1.1:", v["attributes"]["appStoreState"])
+          a = m.api("GET", f"appStoreVersions/{v['id']}/appStoreReviewDetail")["data"]["attributes"]
+          k = a.get("demoAccountPassword") or ""
+          print("hesap:", a.get("demoAccountName"), "| kod okundu:", bool(re.fullmatch(r"\d{6}", k)))
+          if not re.fullmatch(r"\d{6}", k): raise SystemExit("kod okunamadı, bir şey değiştirilmedi")
+          f = os.open("/tmp/kod", os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600); os.write(f, k.encode()); os.close(f)
+          PY
+      - name: Kulis tarafına aynı kodu koy
+        run: |
+          npm i --no-save --no-audit --no-fund firebase-admin@13 >/dev/null
+          cat > onar.mjs <<'JS'
+          import admin from "firebase-admin"; import crypto from "crypto"; import fs from "fs";
+          admin.initializeApp({ projectId: "kulis-1647d" }); const r = admin.firestore().doc("incelemeGiris/ayar");
+          const ozet = s => crypto.createHash("sha256").update(String(s)).digest("hex"), kod = fs.readFileSync("/tmp/kod", "utf8");
+          const d = (await r.get()).data(); console.log("önce uyuyor mu:", ozet(d.tuz + ":" + kod) === d.h, "| açık:", d.acik, "| için:", d.icin, "| girişSay:", d.girisSay, "| kuruldu:", new Date(d.kuruldu).toISOString());
+          if (ozet(d.tuz + ":" + kod) !== d.h) { const tuz = crypto.randomBytes(16).toString("hex"); await r.update({ h: ozet(tuz + ":" + kod), tuz, yanlis: 0 }) }
+          const s = (await r.get()).data(); console.log("sonra uyuyor mu:", ozet(s.tuz + ":" + kod) === s.h, "| açık:", s.acik, "| hesap:", s.email, "| bitiş:", new Date(s.bitis).toISOString().slice(0, 10));
+          JS
+          node onar.mjs; rm -f /tmp/kod
+      - if: always()
+        run: rm -f /tmp/kod
