@@ -61,7 +61,6 @@ function gkSaat(t){t=t||Date.now();let g=gkGunes(t);if(t<g.dogus){const o=gkGune
   else{const u=(g.sonraki-g.batis)/12;sira=12+Math.floor((t-g.batis)/u);bas=g.batis+(sira-12)*u;son=bas+u}
   const gz=GEZ[(gunGezegeni+sira)%7];const hh=x=>{const d=new Date(x+3*36e5);return String(d.getUTCHours()).padStart(2,"0")+":"+String(d.getUTCMinutes()).padStart(2,"0")};
   const bg=gkGunes(t);return {ad:gz[0],not:gz[1],bitis:hh(son),dogus:hh(bg.dogus),batis:hh(bg.batis),oran:Math.max(0,Math.min(1,(t-bg.dogus)/(bg.batis-bg.dogus)))}}
-function gkKartHTML(k,acik,kucuk){return acik?`<span class="gk-kart on${kucuk?" kucuk":""}"><b>${k[1]}</b><i>${esc(k[0])}</i></span>`:`<span class="gk-kart arka${kucuk?" kucuk":""}" aria-hidden="true"></span>`}
 function showGokyuzu(){
   const d=new Date(),ay=bsAyEvresi(),yy=gkYasamYolu(),gs=gkSaat(),k=gkKart(0),acti=LS("kulis_gk_acik",0)===gkGun(),seri=gkSeri();
   openSheet(`<div class="sheet-head"><h2 class="gk-bas">Gökyüzü</h2><button class="x" id="gkX" aria-label="Kapat">${IC.close}</button></div>
@@ -70,12 +69,12 @@ function showGokyuzu(){
       <button class="gk-t gk-kartt" id="gkKart" type="button"><small>Günün kartı</small>${gkKartHTML(k,acti)}<b>${acti?esc(k[0]):"Kartını çevir"}</b><span>${acti?esc(k[2]):"Dokun, bugünün sözünü oku."}</span></button>
       <button class="gk-t" type="button" data-gk="ay"><small>Ay</small><span class="gk-ay">${bsAySvg(ay.yas,34)}<b>${ay.ad}</b></span><span>%${ay.ill} aydınlık · dolunaya ${ay.dolunay} gün</span></button>
       <button class="gk-t" type="button" data-gk="sayi"><small>Sayın</small><b class="gk-sayi">${yy||"?"}</b><span>${yy?esc(SAYI[yy][0])+" · yaşam yolu":"Doğum tarihinden hesaplanır"}</span></button>
+      <div id="gkKartAlan">${acti?gkAcikHTML(k):""}</div>
       <button class="gk-t" type="button" data-gk="saat"><small>Gezegen saati</small><b>${gs.ad} saati</b><span>${gs.bitis}'e kadar · Ankara</span></button>
       <button class="gk-t" type="button" data-gk="nefes"><small>Nefes</small><b>4 · 7 · 8</b><span>Uyumadan önce 1 dakika</span></button>
       <button class="gk-t" type="button" data-gk="sessiz"><small>Sessizlik</small><b>Meditasyon</b><span>5, 10 ya da 15 dakika</span></button>
       <button class="gk-t" type="button" data-gk="okul"><small>Gökyüzü okulu</small><b>${OKUL.length} kısa ders</b><span>Yükselen nedir, ev nedir…</span></button>
     </div>
-    <div id="gkKartAlan">${acti?gkAcikHTML(k):""}</div>
     <div class="gk-kutu gk-seri"><div><b>${seri} gündür kart çekiyorsun</b><small>${seri>=7?"Gizli kartın açıldı: üç kart açılımı her gün senin.":"7. günde üç kart açılımı her gün açık olur."}</small></div><span aria-label="7 günden ${Math.min(7,seri)}">${[1,2,3,4,5,6,7].map(i=>`<i class="${i<=seri?"dolu":""}"></i>`).join("")}</span></div>
     <h4 class="bs-h">Üç kart açılımı</h4>
     <div class="gk-kutu" id="gkUc">${gkUcHTML()}</div>
@@ -84,18 +83,11 @@ function showGokyuzu(){
       <div class="gk-satir"><span>Şu anki gezegen saati</span><b>${gs.ad} · ${gs.bitis}'e kadar</b></div><p class="gk-not">${esc(gs.not)}</p></div>
     <p class="hint" style="text-align:center;margin-top:14px">Ay, gün doğumu ve gezegen saati hesaplanır. Kart ve sayı yorumları eğlence amaçlıdır.</p>`);
   $("#gkX").onclick=closeSheet;
-  $("#gkKart").onclick=()=>{if(LS("kulis_gk_acik",0)!==gkGun()){LSset("kulis_gk_acik",gkGun());try{track("gk_kart")}catch(e){}}showGokyuzu();setTimeout(()=>{const a=$("#gkKartAlan");a&&a.scrollIntoView({behavior:"smooth",block:"start"})},80)};
+  $("#gkKart").onclick=()=>gkGunCevir(k);
   $("#sheet").querySelectorAll("[data-gk]").forEach(b=>b.onclick=()=>gkDetay(b.dataset.gk));
   gkUcBagla();
-  const ek=$("#gkItiraf");if(ek)ek.onclick=()=>{closeSheet();setTimeout(()=>{showConfess();setTimeout(()=>{const t=document.querySelector("#sheet textarea");if(t&&!t.value){t.value=`Bugünün kartı: ${k[0]}. `;t.dispatchEvent(new Event("input",{bubbles:true}));t.focus()}},250)},250)};
+  gkPaylasBagla(k);
 }
-function gkAcikHTML(k){return `<div class="gk-kutu gk-acik"><div class="gk-acik-ust">${gkKartHTML(k,true)}<div><b>${esc(k[0])}</b><small>${k[1]} · Büyük Arkana</small><p>${esc(k[2])}</p></div></div>
-  <ul><li><b class="nar">Gönülde</b> · ${esc(k[3])}</li><li><b class="nar">İşte</b> · ${esc(k[4])}</li><li><b class="alt">Kartın sorusu</b> · ${esc(k[5])}</li></ul>
-  ${REMOTE?`<button class="btn wide sm" id="gkItiraf" type="button">İtirafıma ekle</button>`:""}</div>`}
-function gkUcHTML(){const ac=LS("kulis_gk_uc",{g:0,n:0}),g=gkGun(),n=ac.g===g?ac.n:0;
-  return `<div class="gk-uc">${["Dün","Bugün","Yarın"].map((t,i)=>{const k=gkKart(i+1);return `<button type="button" class="gk-uc-k" data-uc="${i}" ${i<n?"disabled":""} aria-label="${t}: ${i<n?k[0]:"kapalı kart, çevirmek için dokun"}">${gkKartHTML(k,i<n,true)}<small>${t}</small>${i<n?`<b>${esc(k[0])}</b>`:""}</button>`}).join("")}</div>
-  <p class="gk-not" style="text-align:center">${n>=3?"Üç kartın da açık. Yarın yenileri gelir.":"Aklındaki soruyu düşün, kartları sırayla çevir. Günde bir kez."}</p>`}
-function gkUcBagla(){$("#gkUc").querySelectorAll("[data-uc]").forEach(b=>b.onclick=()=>{const g=gkGun(),ac=LS("kulis_gk_uc",{g:0,n:0}),n=ac.g===g?ac.n:0;if(+b.dataset.uc!==n)return;LSset("kulis_gk_uc",{g,n:n+1});$("#gkUc").innerHTML=gkUcHTML();gkUcBagla()})}
 function gkDetay(ne){
   const geri=`<button class="dice" id="gkGeri" type="button" style="margin-top:14px">Gökyüzü'ne dön</button>`;
   if(ne==="ay"){const a=bsAyEvresi();openSheet(`<div class="sheet-head"><h2>Ay</h2><button class="x" id="gkX" aria-label="Kapat">${IC.close}</button></div>

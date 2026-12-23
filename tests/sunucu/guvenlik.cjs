@@ -53,6 +53,12 @@ const J=JSON.stringify;
   for(const [f,d] of [["anonimItiraf",{t:"banlıyken yazılan itiraf metni",cat:"kimse"}],["anonimYorum",{pid:PB,t:"banlı yorum"}],["superBegen",{to:B}],["oneCikar",{pid:"gvSoranItiraf01"}],["perdeFoto",{uid:S}],["itirafAlkis",{pid:PB}],["anonBegen",{pid:PB}],["astroSor",{konu:"ask",metin:"banlıyken sorulan bir soru"}]]){r=await fn(f,S,d);k(`Süreli banlı ${f} kullanamaz`,r.error&&/ban/.test(r.error.message),J(r))}
   await sil(`bans/${S}`);
 
+  // --- anonim kart paylaşımı
+  for(const x of [22,-1,1.5,"3",{}]){r=await fn("anonimItiraf",B,{t:"geçersiz kart denemesi metni",cat:"kimse",kart:x});k("Geçersiz kart anonim gitmez: "+J(x),r.error&&/kart/.test(r.error.message),J(r))}
+  r=await fn("anonimItiraf",B,{t:"",cat:"kimse",kart:4}); k("Boş metinli kart gitmez",r.error&&/uzunluk/.test(r.error.message),J(r));
+  r=await fn("anonimItiraf",B,{t:"Of",cat:"kimse",kart:21}); k("Kısa yazılı anonim kart gider",!!(r.result&&r.result.id),J(r));
+  if(r.result){const x=(await db.doc("posts/"+r.result.id).get()).data(); k("Anonim kartta yazarın kimliği yok",x.kart===21&&x.uid==="anon"&&!J(x).includes(B),J(x))}
+
   // --- yasal giriş kaydı
   await fn("erisimKaydi",S,{act:"giris"},{"X-Forwarded-For":"9.9.9.9, 85.100.1.1"});
   l=(await db.collection("accessLogs").where("uid","==",S).get()).docs.map(d=>d.data().ip); k("Yasal kayda uydurma IP yazılamaz",l.length===1&&!l[0].includes("9.9.9.9"),J(l));

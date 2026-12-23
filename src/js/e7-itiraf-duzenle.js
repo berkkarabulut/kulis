@@ -10,19 +10,19 @@
   return h}}
 function itirafDuzenle(id){
   const p=allPosts().find(x=>x.id===id);if(!p||p.u!=="me"){toast("Bu itiraf düzenlenemez");return}
-  const MIN=p.cat==="soru"?3:15;
+  const kartli=p.kart!=null,MIN=kartli?0:p.cat==="soru"?3:15,ilk=kartli&&kartOtoMu(p.kart,p.t)?"":p.t.trim();// kart paylaşımında yazı isteğe bağlı
   openSheet(`<h2>İtirafı düzenle</h2>${p.q?`<p style="font-family:var(--display);font-style:italic;font-size:18px;margin:8px 0 6px">“${esc(p.q)}”</p>`:""}
    <p class="muted" style="font-size:14px;margin:6px 0 12px">Tepkiler ve yorumlar yerinde kalır. İtirafının üstünde "düzenlendi" yazar.</p>
    <div class="box big"><textarea id="edIn" maxlength="500"></textarea></div>
    <div class="row" style="border:0;padding:6px 2px 0"><span class="hint" style="margin:0" id="edCnt"></span></div>
    <div id="edWarn"></div>
    <div style="display:grid;gap:8px;margin-top:12px"><button class="btn wide" id="edGo" disabled>Kaydet</button><button class="btn line wide" id="edNo">Vazgeç</button></div>`);
-  const t=$("#edIn"),g=$("#edGo");t.value=p.t;
-  const guncelle=()=>{$("#edCnt").textContent=`${t.value.length} / 500`;const v=t.value.trim();g.disabled=v.length<MIN||v===p.t.trim();$("#edWarn").innerHTML=""};
+  const t=$("#edIn"),g=$("#edGo");t.value=ilk;
+  const guncelle=()=>{$("#edCnt").textContent=`${t.value.length} / 500`;const v=t.value.trim();g.disabled=v.length<MIN||v===ilk;$("#edWarn").innerHTML=""};
   t.oninput=guncelle;guncelle();
   setTimeout(()=>{t.focus();try{t.setSelectionRange(t.value.length,t.value.length)}catch(e){}},250);
   $("#edNo").onclick=closeSheet;
-  g.onclick=()=>{const v=t.value.trim(),bad=contactBlock(v);if(bad){$("#edWarn").innerHTML=`<p class="warn">İtiraflarda ${bad} paylaşılamaz.</p>`;return}
+  g.onclick=()=>{const v=t.value.trim()||(kartli?kartMetin(p.kart):""),bad=contactBlock(v);if(bad){$("#edWarn").innerHTML=`<p class="warn">İtiraflarda ${bad} paylaşılamaz.</p>`;return}
     const mc=modCheck(v,"itiraf");if(mc){$("#edWarn").innerHTML=`<p class="warn">${mc}</p>`;return}
     const bitti=()=>{p.t=v;p.ed=Date.now();closeSheet();render();toast("İtirafın düzenlendi");try{track("itiraf_duzenle")}catch(e){}};
     if(!REMOTE){bitti();return}

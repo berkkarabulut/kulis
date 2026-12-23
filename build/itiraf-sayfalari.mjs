@@ -76,7 +76,7 @@ ${govde}
 }
 
 const liste = await veriAl();
-const yay = liste.filter(p => typeof p.t === "string" && p.t.trim().length >= EN_AZ_HARF && puan(p) >= ESIK)
+const yay = liste.filter(p => typeof p.t === "string" && p.t.trim().length >= EN_AZ_HARF && !/^Günün kartım: /.test(p.t) && puan(p) >= ESIK)
   .sort((a, b) => puan(b) - puan(a) || b.ts - a.ts).slice(0, EN_FAZLA)
   .map(p => ({ ...p, s: slug(p), b: baslik(p), n: top(p) }));
 

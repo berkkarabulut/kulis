@@ -1244,8 +1244,11 @@ exports.anonimItiraf = onCallK("anonimItiraf", { enforceAppCheck: false }, async
   const uid = a.uid;
   const t = String((req.data && req.data.t) || "").trim();
   const cat = String((req.data && req.data.cat) || "kimse");
+  // günün kartı paylaşımı (23 Aralık 2026): kart = 0-21, yazı kısa olabilir
+  const kart = req.data && req.data.kart != null ? req.data.kart : null;
+  if (kart !== null && !(Number.isInteger(kart) && kart >= 0 && kart <= 21)) throw new HttpsError("invalid-argument", "kart");
   if (await banli(uid)) throw new HttpsError("permission-denied", "ban");
-  if (t.length < 15 || t.length > 500) throw new HttpsError("invalid-argument", "uzunluk");
+  if (t.length < (kart === null ? 15 : 1) || t.length > 500) throw new HttpsError("invalid-argument", "uzunluk");
   if (!CATS.includes(cat)) throw new HttpsError("invalid-argument", "kategori");
   const me = await db.doc(`users/${uid}`).get();
   if (!me.exists) throw new HttpsError("failed-precondition", "profil");
@@ -1260,7 +1263,7 @@ exports.anonimItiraf = onCallK("anonimItiraf", { enforceAppCheck: false }, async
     if (Date.now() - last < 15 * 60e3) throw new HttpsError("resource-exhausted", "hiz");
     tx.set(rlRef, { postAt: FV.serverTimestamp() }, { merge: true });
     tx.set(postRef, {
-      uid: "anon", anon: true, t, cat, r: { bende: 0, saril: 0, yok: 0 }, cm: 0, ts: FV.serverTimestamp(),
+      uid: "anon", anon: true, t, cat, ...(kart === null ? {} : { kart }), r: { bende: 0, saril: 0, yok: 0 }, cm: 0, ts: FV.serverTimestamp(),
       a: { n: "Anonim", g: me.data().g || null } // cinsiyet sadece akış filtresi için
     });
     tx.set(db.doc(`anonOwners/${postRef.id}`), { uid, ts: FV.serverTimestamp() });

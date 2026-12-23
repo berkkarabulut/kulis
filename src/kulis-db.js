@@ -467,7 +467,7 @@ const KDB = {
   async addPost(p, author) {
     const b = writeBatch(db), ref = doc(collection(db, "posts"));
     b.set(ref, {
-      uid: KDB.uid, t: p.t, cat: p.cat, ...(p.q ? { q: String(p.q).slice(0, 200) } : {}), r: { bende: 0, saril: 0, yok: 0 }, cm: 0, ts: serverTimestamp(),
+      uid: KDB.uid, t: p.t, cat: p.cat, ...(p.q ? { q: String(p.q).slice(0, 200) } : {}), ...(Number.isInteger(p.kart) ? { kart: p.kart } : {}), r: { bende: 0, saril: 0, yok: 0 }, cm: 0, ts: serverTimestamp(),
       a: author // yazarın o anki herkese açık bilgileri (takma ad, burç, renk…)
     });
     stamp(b, "postAt");
@@ -1085,7 +1085,7 @@ const KDB = {
   },
 
   // ---------- Anonim itiraf (sunucu yazar) ----------
-  async anonPost(t, cat) { const r = await callFn("anonimItiraf", { t, cat }); return r.data.id; },
+  async anonPost(t, cat, kart) { const r = await callFn("anonimItiraf", { t, cat, ...(Number.isInteger(kart) ? { kart } : {}) }); return r.data.id; },
   listenMyAnon(cb) { stop("anon"); unsubs.anon = onSnapshot(collection(db, "users", KDB.uid, "anon"), s => cb(s.docs.map(d => d.id)), e => cb([])); },
 
   // ---------- Davet ----------

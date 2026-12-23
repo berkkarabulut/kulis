@@ -5,7 +5,7 @@
    ekrana sabitlenir, burada sadece kaçıncı pikselde duracakları hesaplanır. Üst bardaki zil, ayar, yenile ve Premium gizli durur,
    sol menüdeki satırlar onlara basar. Görünüm css/67-pc.css'te. Test: tests/site/pc.mjs */
 const PCD={kuruldu:false,sag:null,rail:{},t:0};
-const PC_SAG={akis:["#view .qc","#view #auBurc"],kesfet:["#view #likers","#view #gkBant","#view #fmSerit"]};
+const PC_SAG={akis:["#view .qc","#view #auBurc","#view #akGok"],kesfet:["#view #likers","#view #gkBant","#view #fmSerit"]};
 const PC_AS='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="10" r="6.5"/><path d="M7.5 20.5h9M9 16l-1.5 4.5M15 16l1.5 4.5"/></svg>';
 const PC_GIR='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4M10 16l4-4-4-4M14 12H4"/></svg>';
 function pcSatir(id,svg,yazi,is){const b=document.createElement("button");b.type="button";b.className="pc-link";b.id=id;b.innerHTML=`${svg}<span>${yazi}</span><i class="pip" hidden></i>`;b.onclick=is;return b}
@@ -50,7 +50,7 @@ function pcGuncelle(){try{
   const h=document.documentElement,on=KULIS_PC(),eski=h.classList.contains("pc");
   if(on)pcKur();
   if(on!==eski||on!==!!PCD.on){PCD.on=on;h.classList.toggle("pc",on);const m=$(".brand");if(on)$(".nav").prepend(m);else $(".top").prepend(m);
-    document.querySelectorAll("#view .qc,#view #auBurc,#view #likers,#view #gkBant,#view #fmSerit").forEach(e=>e.style.top="");kenarCiz()}
+    document.querySelectorAll("#view .qc,#view #auBurc,#view #akGok,#view #likers,#view #gkBant,#view #fmSerit").forEach(e=>e.style.top="");kenarCiz()}
   const uye=!!state.me,mes=on&&uye&&state.tab==="mesajlar";
   h.classList.toggle("pc-mesaj",mes);h.classList.toggle("pc-profil",on&&uye&&state.tab==="ben");
   h.classList.toggle("pc-sagli",on&&uye&&innerWidth>=1160&&(state.tab==="akis"||state.tab==="kesfet"));

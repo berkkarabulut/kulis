@@ -597,9 +597,11 @@ service cloud.firestore {
       function yazanEngelledi() { return blockedBy(get(/databases/$(database)/documents/posts/$(pid)).data.get('uid', 'anon')); }
       allow read: if signedIn();
       allow create: if signedIn()
-        && request.resource.data.keys().hasOnly(['uid','t','cat','q','r','cm','ts','a'])
+        && request.resource.data.keys().hasOnly(['uid','t','cat','q','r','cm','ts','a','kart'])
+        // günün kartı paylaşımı: kart 0-21, yazı kısa olabilir
+        && (!('kart' in request.resource.data) || (request.resource.data.kart is int && request.resource.data.kart >= 0 && request.resource.data.kart <= 21 && request.resource.data.cat == 'kimse'))
         && request.resource.data.uid == request.auth.uid
-        && str(request.resource.data.t, request.resource.data.cat == 'soru' ? 3 : 15, 500) && clean(request.resource.data.t)
+        && str(request.resource.data.t, 'kart' in request.resource.data ? 1 : request.resource.data.cat == 'soru' ? 3 : 15, 500) && clean(request.resource.data.t)
         && request.resource.data.cat in ['ask','aile','arkadas','is','okul','kimse','soru']
         && (!('q' in request.resource.data) || (request.resource.data.cat == 'soru' && str(request.resource.data.q, 5, 200)))
         && request.resource.data.r == {'bende': 0, 'saril': 0, 'yok': 0}
@@ -621,7 +623,7 @@ service cloud.firestore {
         && (resource.data.uid == request.auth.uid
             || (resource.data.get('anon', false) == true && exists(/databases/$(database)/documents/anonOwners/$(pid))
                 && get(/databases/$(database)/documents/anonOwners/$(pid)).data.uid == request.auth.uid))
-        && str(request.resource.data.t, resource.data.cat == 'soru' ? 3 : 15, 500) && clean(request.resource.data.t)
+        && str(request.resource.data.t, 'kart' in resource.data ? 1 : resource.data.cat == 'soru' ? 3 : 15, 500) && clean(request.resource.data.t)
         && request.resource.data.ed == request.time;
       allow delete: if signedIn() && (resource.data.uid == request.auth.uid || isMod()
         || (resource.data.get('anon', false) == true
