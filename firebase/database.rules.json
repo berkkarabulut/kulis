@@ -58,6 +58,33 @@
       ".indexOn": [
         "u"
       ]
+    },
+    "nerede": {
+      ".read": "auth != null && auth.token.email_verified == true && root.child('fmYetki').child(auth.uid).val() === true",
+      "$uid": {
+        "$oturum": {
+          ".write": "auth != null && auth.token.email_verified == true && auth.uid === $uid",
+          ".validate": "newData.hasChildren(['e', 'ts']) && $oturum.length <= 20",
+          "e": {
+            ".validate": "newData.isString() && newData.val().matches(/^(akis|kesfet|mesajlar|ben|sohbet|arama|fm|astro|panel)$/)"
+          },
+          "ts": {
+            ".validate": "newData.isNumber() && newData.val() <= now + 5000"
+          },
+          "$diger": {
+            ".validate": false
+          }
+        }
+      }
+    },
+    "denetim": {
+      "akis": {
+        ".read": "auth != null && auth.token.email_verified == true && root.child('fmYetki').child(auth.uid).val() === true",
+        ".indexOn": [
+          "u",
+          "ts"
+        ]
+      }
     }
   }
 }

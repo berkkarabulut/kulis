@@ -502,6 +502,12 @@ service cloud.firestore {
       allow update, delete: if false;
     }
 
+    // Denetim kaydı (23 Aralık 2026): kim, kime, ne yaptı. Sadece yöneticiler okur (moderatör okuyamaz), sadece sunucu yazar; kimse silemez, değiştiremez.
+    match /denetim/{id} {
+      allow read: if isAdmin();
+      allow write: if false;
+    }
+
     // Kulis Hikâyeleri: yönetici atar (24 saat), giriş yapan herkes görür
     match /hikayeler/{hid} {
       allow read: if signedIn();

@@ -71,12 +71,14 @@ function yeniPanelAc(){
 }
 // "Eski görünüm": tercih değişir, eski panel açılır
 function yeniPanelKapat(){
-  ADM.gom=null;const f=$("#admYeni");if(f)f.remove();document.body.classList.remove("yp-acik");
+  ypDenDur();ADM.gom=null;const f=$("#admYeni");if(f)f.remove();document.body.classList.remove("yp-acik");
   try{localStorage.setItem("kulis_yeni_gorunum","0")}catch(e){}
   openAdminRemote();
 }
 // Çarpı ya da geri tuşu: panel kapanır, siteye dönülür
-function ypTamKapat(){if(ADM.gom)ypGomKapat();const f=$("#admYeni");if(f)f.remove();document.body.classList.remove("yp-acik");closeAdmin()}
+// denetim merkezinin canlı dinlemeleri panel kapanınca dursun
+function ypDenDur(){try{const w=ypPencere();if(w&&w.denetDur)w.denetDur()}catch(e){}}
+function ypTamKapat(){ypDenDur();if(ADM.gom)ypGomKapat();const f=$("#admYeni");if(f)f.remove();document.body.classList.remove("yp-acik");closeAdmin()}
 // Geri tuşu: açık kart → bölümden özete → panelden çıkış
 function ypGeriTusu(){try{const w=ypPencere();if(w&&w.geriTusu&&w.geriTusu())return}catch(e){}ypTamKapat()}
 

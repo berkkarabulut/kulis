@@ -38,6 +38,26 @@ await t("Kimse başkasının baktığı sohbeti okuyamaz", () => get(ref(B, "bak
 await t("Kendi kaydını da okuyamaz (sadece sunucu)", () => get(ref(A, "bakiyor/ua")), false);
 await t("Sohbetten çıkınca kaydı siler", () => remove(ref(A, "bakiyor/ua/oturum1")), true);
 await t("Yazıyor işareti kaldırılır", () => remove(ref(A, "yaz/ua_ub/ua")), true);
+// denetim merkezi: hangi ekranda + canlı akış (sadece yönetici okur; fmYetki listesini sunucu yazar)
+await env.withSecurityRulesDisabled(async c => { await set(ref(c.database(), "fmYetki/uy"), true); await set(ref(c.database(), "denetim/akis/x1"), { t: "itiraf", k: "itiraf", u: "ua", ts: 1 }); });
+const Y = db("uy"), Y2 = db("uy", false);
+await t("Bulunduğu ekranı yazar", () => set(ref(A, "nerede/ua/o1"), { e: "akis", ts: serverTimestamp() }), true);
+await t("Başkası adına ekran yazılamaz", () => set(ref(B, "nerede/ua/o2"), { e: "akis", ts: serverTimestamp() }), false);
+await t("Bilinmeyen ekran adı reddedilir", () => set(ref(A, "nerede/ua/o1"), { e: "x<b>", ts: serverTimestamp() }), false);
+await t("Ekran kaydına fazladan alan konamaz", () => set(ref(A, "nerede/ua/o1"), { e: "akis", ts: serverTimestamp(), c: "ub" }), false);
+await t("Doğrulanmamış hesap ekran yazamaz", () => set(ref(X, "nerede/ux/o1"), { e: "akis", ts: serverTimestamp() }), false);
+await t("Üye kimin nerede olduğunu okuyamaz", () => get(ref(B, "nerede")), false);
+await t("Üye başka birinin ekranını okuyamaz", () => get(ref(B, "nerede/ua")), false);
+await t("Yönetici kimin nerede olduğunu okur", () => get(ref(Y, "nerede")), true);
+await t("Yönetici canlı akışı okur", () => get(ref(Y, "denetim/akis")), true);
+await t("Doğrulanmamış yönetici canlı akışı okuyamaz", () => get(ref(Y2, "denetim/akis")), false);
+await t("Üye canlı akışı okuyamaz", () => get(ref(A, "denetim/akis")), false);
+await t("Üye canlı akıştaki kendi satırını da okuyamaz", () => get(ref(A, "denetim/akis/x1")), false);
+await t("Giriş yapmamış kimse canlı akışı okuyamaz", () => get(ref(Z, "denetim/akis")), false);
+await t("Üye canlı akışa yazamaz", () => set(ref(A, "denetim/akis/x2"), { t: "a", k: "b", ts: 1 }), false);
+await t("Yönetici canlı akışa yazamaz, silemez", () => remove(ref(Y, "denetim/akis/x1")), false);
+await t("Üye kendini yönetici listesine yazamaz", () => set(ref(A, "fmYetki/ua"), true), false);
+await t("Ekrandan çıkınca kaydı siler", () => remove(ref(A, "nerede/ua/o1")), true);
 await t("Kök okunamaz", () => get(ref(A, "/")), false);
 
 await env.cleanup();

@@ -269,6 +269,16 @@ await t("Moderatör silinenler kaydı açamaz", () => setDoc(doc(ctx("umdr"), "s
 await t("Sahip silinenler kaydı açar", () => setDoc(doc(ADM_, "silinenler/usil"), { by: "uadmin", ts: serverTimestamp() }), true);
 await t("Sahip üyenin gizli bilgisini siler", () => deleteDoc(doc(ADM_, "users/usil/private/info")), true);
 await t("Sahip üye hesabını siler", () => deleteDoc(doc(ADM_, "users/usil")), true);
+// denetim kaydı (23 Aralık 2026)
+await env.withSecurityRulesDisabled(async c => { await setDoc(doc(c.firestore(), "denetim/d1"), { k: "ban", by: "umod", he: "ua", ts: 1 }); });
+await t("Yönetici denetim kaydını okur", () => getDocs(collection(MOD, "denetim")), true);
+await t("Sahip denetim kaydını okur", () => getDoc(doc(ADM_, "denetim/d1")), true);
+await t("Moderatör denetim kaydını okuyamaz", () => getDocs(collection(ctx("umdr"), "denetim")), false);
+await t("Üye denetim kaydını okuyamaz", () => getDocs(collection(A, "denetim")), false);
+await t("Üye kendisiyle ilgili satırı da okuyamaz", () => getDoc(doc(A, "denetim/d1")), false);
+await t("Yönetici denetim kaydı yazamaz", () => setDoc(doc(MOD, "denetim/d2"), { k: "ban", ts: 1 }), false);
+await t("Yönetici denetim kaydını değiştiremez", () => updateDoc(doc(MOD, "denetim/d1"), { k: "x" }), false);
+await t("Sahip denetim kaydını silemez", () => deleteDoc(doc(ADM_, "denetim/d1")), false);
 await t("Yönetici silinenleri görür", () => getDocs(collection(MOD, "silinenler")), true);
 await t("Yönetici hata kayıtlarını görür", () => getDocs(collection(MOD, "errors")), true);
 await t("Sahip hata kayıtlarını görür", () => getDocs(collection(ADM_, "errors")), true);

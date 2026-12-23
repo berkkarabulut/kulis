@@ -365,6 +365,8 @@ const KDB = {
   async onayVer(surum) { await setDoc(doc(db, "users", KDB.uid, "private", "onay_" + surum), { surum, ts: serverTimestamp(), yol: "guncelleme" }); },
   async getPrivate() { const s = await Promise.race([getDoc(doc(db, "users", KDB.uid, "private", "info")), new Promise((_, rej) => setTimeout(() => rej(Object.assign(new Error("zaman aşımı"), { code: "timeout" })), 8000))]); return s.exists() ? s.data() : null; },
   // Gerçek üye sayısı (21 Ara 2026): listenUsers en yeni 200 kişiyi getiriyor, panelin "Toplam üye"si 200'de takılıyordu
+  // yönetici: iki an arasında paylaşılan itiraf sayısı (Rekorlar ekranı; belgeleri indirmez, sadece sayar)
+  async itirafSay(bas, bit) { const r = await getCountFromServer(query(collection(db, "posts"), where("ts", ">=", new Date(bas)), where("ts", "<", new Date(bit)))); return r.data().count; },
   async uyeSayisi() { const r = await getCountFromServer(collection(db, "users")); return r.data().count; },
   listenUsers(cb) {
     stop("users");
@@ -590,6 +592,9 @@ const KDB = {
   async sikayetIcerik(pid, cid) { const al = async r => { const s = await getDoc(r); return s.exists() ? { id: s.id, ...s.data(), ts: ms(s.data().ts) } : null; };
     const [p, c] = await Promise.all([al(doc(db, "posts", pid)), cid ? al(doc(db, "posts", pid, "comments", cid)) : null]); return { p, c }; },
   async sikayetOzet(id) { return (await callFn("sikayetOzet", { id })).data; },
+  // Ekip içerik kaldırır: siler ve yazan üyeye sebebiyle bildirim bırakır, ikisini de sunucu yapar (23 Aralık 2026).
+  // o: {tur:"itiraf",pid} | {tur:"yorum",pid,cid} | {tur:"mesaj",cid,mids} | {tur:"foto",uid} | {tur:"astro",id}; s: {sebep, not}
+  async icerikKaldir(o, s) { return (await callFn("icerikKaldir", { ...o, sebep: s.sebep, not: s.not || "" })).data; },
   // Moderatör: bildirilen mesajları sil (yerine "moderatör tarafından silindi" yazısı çıkar)
   async modDeleteMsgs(cid, mids) {
     const b = writeBatch(db);
@@ -663,7 +668,7 @@ const KDB = {
   async huniHesap(bas, bit) { return (await callFn("huniHesap", { bas, bit })).data; },
   duyuruAcildi(did, kanal, cid) { return callFn("duyuruAcildi", { did, kanal, cid }).catch(() => {}); },
   tanitimTik() { return callFn("tanitimTik", {}).catch(() => {}); },
-  kelimeYakala(i) { return callFn("kelimeYakala", { i }).catch(() => {}); },
+  kelimeYakala(i, an) { return callFn("kelimeYakala", { i, an: an !== false }).catch(() => {}); },
   async hazirCevap() { const s = await getDoc(doc(db, "config", "hazirCevap")); return s.exists() && Array.isArray(s.data().l) ? s.data().l : []; },
   setHazirCevap(l) { return setDoc(doc(db, "config", "hazirCevap"), { l, updatedAt: serverTimestamp() }); },
   async istatistik(n = 60) { const s = await getDocs(collection(db, "istatistik")); return s.docs.map(d => ({ gun: d.id, ...d.data() })).sort((a, b) => b.gun.localeCompare(a.gun)).slice(0, n); }, // günde 1 belge: dizin gerektirmesin diye sıralama burada
@@ -714,6 +719,37 @@ const KDB = {
       else { await m.onDisconnect(r).cancel().catch(() => {}); await m.remove(r); }
     } catch (e) {}
   },
+  // Denetim merkezi (23 Aralık 2026): açık ekranın adı (akış, mesajlar...). Sadece yönetici okur; kiminle konuştuğu yazılmaz. Boşsa kayıt silinir.
+  async nerede(e) {
+    try {
+      const x = await rt(); if (!x) return; const { m, d } = x;
+      if (!KDB._nrId) KDB._nrId = Math.random().toString(36).slice(2, 12);
+      const r = m.ref(d, "nerede/" + KDB.uid + "/" + KDB._nrId); KDB._nrE = e || "";
+      if (e) { await m.onDisconnect(r).remove(); await m.set(r, { e, ts: m.serverTimestamp() }); }
+      else { await m.onDisconnect(r).cancel().catch(() => {}); await m.remove(r); }
+      if (!KDB._nrBag) { // bağlantı kopup gelince sunucu kaydı silmiş olur: açık ekranı yeniden yaz
+        KDB._nrBag = true; let ilk = true;
+        m.onValue(m.ref(d, ".info/connected"), async s => { if (s.val() !== true) return; if (ilk) { ilk = false; return; }
+          if (!KDB._nrE || !KDB.uid) return; try { const r2 = m.ref(d, "nerede/" + KDB.uid + "/" + KDB._nrId); await m.onDisconnect(r2).remove(); await m.set(r2, { e: KDB._nrE, ts: m.serverTimestamp() }); } catch (h) {} });
+      }
+    } catch (h) {}
+  },
+  // Yönetici: canlı akış ve kim nerede. cb(veri) ya da izin yoksa cb(null). Dönen fonksiyon dinlemeyi bırakır.
+  // İzin listesi sunucuda (fmYetki): ilk seferde yazılmamışsa adminFmDinleyen onu yazar, sonra bir kez daha denenir.
+  _denDinle(yol, cb) {
+    let off = null, dur = false, n = 0;
+    const bas = () => rt().then(x => { if (dur) return; if (!x) { cb(null); return; } const { m, d } = x, q = yol === "nerede" ? m.ref(d, "nerede") : m.query(m.ref(d, "denetim/akis"), m.limitToLast(300));
+      off = m.onValue(q, s => { const l = []; if (yol === "nerede") { cb(s.val() || {}); return; } s.forEach(c => { l.push({ id: c.key, ...c.val() }); }); cb(l); }, () => { off = null; if (dur) return; if (n++) { cb(null); return; } KDB.adminFmDinleyen().catch(() => {}).then(bas); }); }).catch(() => cb(null));
+    bas(); return () => { dur = true; if (off) off(); };
+  },
+  denetimAkis(cb) { return KDB._denDinle("akis", cb); },
+  denetimNerede(cb) { return KDB._denDinle("nerede", cb); },
+  // bir üyenin son 7 gündeki hareketleri, en yeni üstte
+  async denetimKisi(uid) { const x = await rt(); if (!x) return []; const { m, d } = x, s = await m.get(m.query(m.ref(d, "denetim/akis"), m.orderByChild("u"), m.equalTo(uid), m.limitToLast(200))), l = []; s.forEach(c => { l.push({ id: c.key, ...c.val() }); }); return l.reverse(); },
+  // Denetim kaydı: son 100 satır canlı, eskisi sayfa sayfa
+  denetimKayit(cb) { return onSnapshot(query(collection(db, "denetim"), orderBy("ts", "desc"), limit(100)), s => cb(s.docs.map(d => ({ id: d.id, ...d.data(), ts: ms(d.data().ts) }))), e => { console.warn("denetim", e && e.code); cb(null); }); },
+  async denetimEski(once, n = 200) { const s = await getDocs(query(collection(db, "denetim"), where("ts", "<", Timestamp.fromMillis(once)), orderBy("ts", "desc"), limit(n))); return s.docs.map(d => ({ id: d.id, ...d.data(), ts: ms(d.data().ts) })); },
+  async denetimKayitKisi(uid) { const [a, b] = await Promise.all(["by", "he"].map(k => getDocs(query(collection(db, "denetim"), where(k, "==", uid), limit(300))))), o = {}; [...a.docs, ...b.docs].forEach(d => { o[d.id] = { id: d.id, ...d.data(), ts: ms(d.data().ts) }; }); return Object.values(o).sort((x, y) => y.ts - x.ts); },
   // Kulis FM: şu an dinliyorum kaydı (cihaz başına). Sadece sunucu okur; yöneticiye kaç kişi dinlediğini adminFmDinleyen söyler.
   async fmDinliyor(on) {
     try {

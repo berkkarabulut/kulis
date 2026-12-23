@@ -67,7 +67,8 @@
   "65-kamera.css",
   "66-yorum-buton.css",
   "67-pc.css",
-  "68-gokyuzu-kart.css"
+  "68-kaldirma.css",
+  "69-gokyuzu-kart.css"
  ],
  "js": [
   "00-uyg-ilk.js",
@@ -212,6 +213,7 @@
   "e9-sohbet-hiz.js",
   "e10-medya-kalici.js",
   "e11-app-store.js",
+  "e12-kaldirma-sebebi.js",
   "f1-hizli-acilis.js",
   "f2-ust-uste.js", "f3-canli-ekran.js", "f4-senkron.js",
   "g1-ust-pencere.js",
@@ -220,8 +222,9 @@
   "g4-kapi.js",
   "g5-kamera.js",
   "h1-akis-bekcisi.js",
-  "h2-gokyuzu-kart.js",
-  "g6-pc.js"
+  "g6-pc.js",
+  "h2-nerede.js",
+  "h3-gokyuzu-kart.js"
  ],
  "gec": {
   "admin": [

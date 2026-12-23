@@ -5,6 +5,7 @@
    - Duyuru, şikâyet sonucu ve yeri olmayan diğerleri → bildirimin tamamını gösteren küçük pencere.
    - Sohbet bildirimi (mesaj, arama, perde, seri, eşleşme) gelip sohbet listesi henüz yüklenmemişse birkaç saniye beklenip sohbet açılır. */
 function bildirimDetay(n){
+  if(n.type==="kaldirildi"){kaldirmaDetay(n);return}// kaldırılan içerik: sebebi ve notuyla (e12-kaldirma-sebebi.js)
   const ic=(typeof NIC!=="undefined"&&IC[NIC[n.type]])||IC.spark;
   const bas={duyuru:"Kulis'ten duyuru",rapor:"Şikâyetin hakkında",kulissaati:"Kulis Saati"}[n.type]||"Bildirim";
   openSheet(`<div class="nf-detay"><div class="nf-detay-ust"><span class="nf-sys">${ic}</span><div><h2>${bas}</h2><small class="muted">${typeof agoOf==="function"?agoOf(n.ts):""}</small></div></div>
