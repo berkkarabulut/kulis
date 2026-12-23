@@ -7,7 +7,7 @@
 
 const BILGI = [
   { id: "giris-kodu", vitrin: true, git: "ayarlar", s: "Giriş yapamıyorum, kod gelmiyor",
-    c: "Kulis'te şifre yok, kodla giriyorsun:\n1. Giriş ekranında E-posta ile giriş'i seç, e-postana 6 haneli kod gelir. Gelen kutunda yoksa Spam/Gereksiz klasörüne de bak.\n2. Ya da açık olan cihazında Ayarlar > Başka cihazda giriş kodu'ndan kod al, yeni cihazda Giriş kodum var'a yaz.\nE-postadaki kod 10 dakika, cihaz kodu 1 dakika geçerlidir.",
+    c: "Kulis'te şifre yok, kodla giriyorsun:\n1. Giriş ekranında E-posta ile giriş'i seç, e-postana 6 haneli kod gelir. Gelen kutunda yoksa Spam/Gereksiz klasörüne de bak.\n2. Ya da açık olan cihazında Ayarlar > Başka cihazda giriş kodu'ndan kod al, yeni cihazda Zaten üyeyim'e, sonra Başka telefonumdan aldığım kodla gir'e basıp yaz.\nE-postadaki kod 10 dakika, cihaz kodu 1 dakika geçerlidir.",
     k: ["giris", "giris yap", "kod", "sifre", "parola", "baska telefon", "baska cihaz", "giremiyorum", "oturum"] },
   { id: "etkilesim-siniri", vitrin: true, git: "itiraf", s: "Neden mesaj atamıyorum ya da tepki veremiyorum?",
     c: "Kulis'te etkileşim için önce en az bir itiraf yazman gerekiyor. İlk itirafını paylaştıktan sonra tepki verebilir, yorum yazabilir ve yeni mesaj gönderebilirsin.",
