@@ -11,12 +11,14 @@ function render(){
 function allPosts(){return DEMO?[...state.myPosts,...POSTS]:[...state.myPosts]}
 const isBoosted=p=>REMOTE?(!!p.feat&&Date.now()<p.feat):(!!p.boost&&Date.now()-p.boost<864e5);
 function boostLeft(p){const end=REMOTE?p.feat:p.boost+864e5;const h=Math.max(1,Math.ceil((end-Date.now())/36e5));return h+" saat"}
+// PC'de itiraf renkli karo olur (css/67-pc.css). Renk ilk görülme sırasına göre: alt alta iki aynı renk gelmez, itirafın rengi oturum boyunca değişmez
+const KARO=new Map();function karoRenk(id){if(!KARO.has(id))KARO.set(id,KARO.size%6);return "karo"+KARO.get(id)}
 function postHTML(p,opts={}){
   const mine=p.u==="me", my=state.react[p.id];
   const long=p.t.length>150;
   return `<article class="it">
    <div class="it-top">${p.anon?`<span class="who anon-who"><span class="av anon-av" style="width:36px;height:36px">?</span><span><b>Anonim${p.u==="me"?" <em class=\"me-tag\">sen</em>":""}</b><small>${p.ago}</small></span></span>`:who(p.u,p.ago)}<span class="it-cat">${CATN[p.cat]||""}</span></div>
-   ${p.q?`<p class="it-q">${esc(p.q)}</p>`:""}<blockquote class="${long?"long":""}" ${opts.full?"":`data-open="${p.id}"`}>${esc(p.t)}</blockquote>
+   ${p.q?`<p class="it-q">${esc(p.q)}</p>`:""}<blockquote class="${long?"long ":""}${p.t.length>330?"cok ":""}${karoRenk(p.id)}" ${opts.full?"":`data-open="${p.id}"`}>${esc(p.t)}</blockquote>
    <div class="it-foot"><div class="reacts">${tepkiSatiri(p,my)}${typeof alkisButon==="function"?alkisButon(p):""}</div>
    <div class="acts2">${opts.full?"":`<button class="ib" data-open="${p.id}" aria-label="Yorumlar">${IC.cm}${cmN(p)}</button>`}
    ${mine||p.anon?"":`<button class="ib dm" data-dm="${p.u}" data-from="${p.id}" aria-label="Özelden yaz">${IC.dm}</button>`}

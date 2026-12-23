@@ -64,7 +64,8 @@
   "62-iphone-kenar.css",
   "63-ipad.css",
   "64-kapi.css",
-  "65-kamera.css"
+  "65-kamera.css",
+  "67-pc.css"
  ],
  "js": [
   "00-uyg-ilk.js",
@@ -216,7 +217,8 @@
   "g3-tanitim.js",
   "g4-kapi.js",
   "g5-kamera.js",
-  "h1-akis-bekcisi.js"
+  "h1-akis-bekcisi.js",
+  "g6-pc.js"
  ],
  "gec": {
   "admin": [

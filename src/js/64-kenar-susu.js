@@ -57,7 +57,7 @@ function sohbetDuvarCiz(){const ch=document.getElementById("chat");if(!ch)return
 function kenarCiz(){
   sohbetDuvarCiz();
   let el=document.getElementById("kenarSus");const k=kenarPref();
-  if(k==="yok"||innerWidth<900){if(el)el.remove();return}
+  if(k==="yok"||innerWidth<900||pcMi()){if(el)el.remove();return}
   if(!el){el=document.createElement("div");el.id="kenarSus";el.setAttribute("aria-hidden","true");document.body.prepend(el)}
   const imza=k+(kenarAcikMi()?"-a":"-k");if(el._imza===imza)return;el._imza=imza;el.innerHTML=kenarSVG(k,kenarAcikMi());
 }
@@ -67,7 +67,7 @@ const PALET='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-w
 const tp0=themePicker;
 function gorunumHTML(){const k=kenarPref(),ac=kenarAcikMi();
   return `<div class="sheet-head" id="gorSheet"><h2>Görünüm</h2></div>${tp0().replace('<div class="ayar-h">Görünüm</div>','')}${typeof ybArkaSecici==="function"?ybArkaSecici():""}
-  <div class="kenar-pick"><div class="kp-b">Arka plan süsü <small>Sohbetlerin arka planında, bilgisayarda sitenin iki yanında da görünür</small></div><div class="kp-l" role="group" aria-label="Arka plan süsü">${KENAR_LISTE.map(([id,ad])=>`<button data-kenar="${id}" aria-pressed="${k===id}" title="${ad}"><span class="kp-o">${id==="yok"?"":kenarSVG(id,ac,true).replace(/width="640" height="930" /,'width="100%" height="100%" ').replace(/<g opacity="[.0-9]+">/,'<g>')}</span><span class="kp-a">${ad}</span></button>`).join("")}</div></div>`}
+  <div class="kenar-pick"><div class="kp-b">Arka plan süsü <small>${pcMi()?"Sohbetlerin arka planında görünür":"Sohbetlerin arka planında, geniş ekranda sitenin iki yanında da görünür"}</small></div><div class="kp-l" role="group" aria-label="Arka plan süsü">${KENAR_LISTE.map(([id,ad])=>`<button data-kenar="${id}" aria-pressed="${k===id}" title="${ad}"><span class="kp-o">${id==="yok"?"":kenarSVG(id,ac,true).replace(/width="640" height="930" /,'width="100%" height="100%" ').replace(/<g opacity="[.0-9]+">/,'<g>')}</span><span class="kp-a">${ad}</span></button>`).join("")}</div></div>`}
 function openGorunum(){openSheet(gorunumHTML())}
 const gorAcikMi=()=>!!document.getElementById("gorSheet")&&$("#scrim").classList.contains("open");
 /* Profilim'de uzun bölüm yerine tek satır */

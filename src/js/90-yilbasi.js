@@ -25,7 +25,7 @@ function ybArkaUygula(){try{
   ybArkaUygula.t=setTimeout(ybArkaUygula,Math.min(gece-s+1000,2147e6));
 }catch(e){}}
 function ybArkaSecici(){
-  if(!document.documentElement.classList.contains("yilbasi"))return "";
+  if(!document.documentElement.classList.contains("yilbasi")||pcMi())return "";
   const sec=ybArkaSecim(),k=n=>`url(icons/yilbasi/k-${n}.jpg)`;
   const ops=[["oto","Her gün",`${k("siluet")} 0 0/50% 50% no-repeat,${k("zirveler")} 100% 0/50% 50% no-repeat,${k("kulube")} 0 100%/50% 50% no-repeat,${k("ankara")} 100% 100%/50% 50% no-repeat`],
     ["1","Ankara",k("siluet")+" center/cover"],["2","Zirveler",k("zirveler")+" center/cover"],["3","Kulübe",k("kulube")+" center/cover"],["4","Anıtkabir",k("ankara")+" center/cover"]];

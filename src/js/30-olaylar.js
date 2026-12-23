@@ -18,7 +18,7 @@ document.addEventListener("click",e=>{
   else if(d.open){showPost(d.open)}
   else if(d.prof){showProfile(d.prof)}
   else if(d.dm){startDM(d.dm,d.from)}
-  else if(d.chat){openChat(+d.chat)}
+  else if(d.chat){if(typeof pcSohbetGec==="function")pcSohbetGec(+d.chat);else openChat(+d.chat)}
   else if(d.rq&&REMOTE){const[i,a]=d.rq.split(":");const r=state.requests[+i];if(!r)return;
     if(a==="ok"){if(!state.premium&&state.chats.length>=FREE_CHATS){showPremium("sohbet");return}KDB.acceptChat(r.cid).then(()=>{KDB.notify(r.u,"dm","mesaj isteğini kabul etti",{chat:R.uid});toast("Sohbet açıldı")}).catch(e=>toast("Olmadı. "+hataNeden(e)))}
     else KDB.declineChat(r.cid).then(()=>toast("İstek silindi")).catch(e=>toast("Olmadı. "+hataNeden(e)))}

@@ -1,8 +1,9 @@
 /* ============ SOHBET ============ */
 let openIdx=-1;
+const pcMi=()=>document.documentElement.classList.contains("pc");
 // c.ofs: sohbet son 50 mesajla açılır, yüklenmemiş eski mesaj sayısı (ücretsiz sınır sohbetin başından sayılır)
 function isLockedIdx(c,i){return !state.premium&&i+(c&&c.ofs||0)>=FREE_LIMIT}
-function openChat(i){openIdx=i;state.chats[i].unread=false;closeSheet();$("#chat").classList.add("open");drawChat();render()}
+function openChat(i){openIdx=i;if(pcMi())state.tab="mesajlar";/* PC'de sohbet listenin yanında durur, g6-pc.js */state.chats[i].unread=false;closeSheet();$("#chat").classList.add("open");drawChat();render()}
 function closeChat(){openIdx=-1;$("#chat").classList.remove("open");render()}
 function drawChat(){
   const c=state.chats[openIdx]; if(!c)return; const u=U[c.u];

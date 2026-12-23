@@ -13,7 +13,7 @@ const PF={itFiltre:"hepsi",kay:false};
 function pfSayilar(){const mine=state.myPosts||[];let seri=0,ziy=0;try{seri=seriSimdi()}catch(e){}try{ziy=ziyaretSon7().length}catch(e){}
   return [[mine.length,"itiraf","itiraf"],[mine.reduce((a,p)=>a+reactTotal(p),0),"tepki","tepki"],[seri,"günlük seri","seri"],[ziy,"profil bakışı",REMOTE?"ziyaret":""]]}
 function pfItKart(p){const anon=!!(R.myAnon&&R.myAnon.has(p.id))||p.anon;const tur=p.cat==="soru"?"Günün sorusu":anon?"Anonim":"Adınla";
-  return `<div class="pf-it"><small class="${tur==="Adınla"?"":"mavi"}">${tur}</small><button type="button" class="pf-it-m" data-open="${p.id}">“${esc(p.t.length>140?p.t.slice(0,138)+"…":p.t)}”</button>
+  return `<div class="pf-it ${karoRenk(p.id)}"><small class="${tur==="Adınla"?"":"mavi"}">${tur}</small><button type="button" class="pf-it-m" data-open="${p.id}">“${esc(p.t.length>140?p.t.slice(0,138)+"…":p.t)}”</button>
     <span class="pf-it-a"><span>${reactTotal(p)} tepki · ${p.ago||""}</span><button type="button" data-share="${p.id}">Paylaş</button></span></div>`}
 function pfDuzen(){
   const w=$("#view .pro-wrap");if(!w||!state.me||w.dataset.pf)return;w.dataset.pf="1";w.classList.add("pf");
@@ -48,7 +48,7 @@ function pfDuzen(){
       ${REMOTE?kutu("pfSoru","soru","Anonim sorular",soruN?`${soruN} cevapsız soru`:"Linkini paylaş, sorsunlar",soruN||""):""}
     </div>
     <div class="pf-baslik"><h3>İtiraflarım</h3><span class="pf-sec"><button type="button" aria-pressed="true" id="pfBenim">Benim ${mine.length}</button><button type="button" aria-pressed="false" id="pfKay">Kaydettiklerim</button></span></div>
-    ${mine.length?`<div class="pf-kaydir">${mine.slice(0,8).map(pfItKart).join("")}</div><button type="button" class="btn line wide pf-hepsi" id="pfHepsi">Bütün itiraflarım (${mine.length})</button>`
+    ${mine.length?`<div class="pf-kaydir">${mine.slice(0,9).map(pfItKart).join("")}</div><button type="button" class="btn line wide pf-hepsi" id="pfHepsi">Bütün itiraflarım (${mine.length})</button>`
       :bosHTML(IC.edit,"","Henüz itirafın yok. İlk itirafını yazınca burada durur.",'<button class="btn bos-b" id="pfIlk">İlk itirafını yaz</button>')}`;
   // eski içerik: kapak kalır, gerisi gizlenir (işlevleri Ayarlar'da)
   [...w.children].forEach(c=>{if(c!==cov)c.classList.add("pf-eski")});

@@ -8,6 +8,7 @@ function anonKim(c){return `<span class="who anon-cm"><span class="anon-cm-av">$
 function cmKimHTML(){return `<div class="cm-kim" role="radiogroup" aria-label="Yorumu nasıl göndereceksin"><button type="button" data-cmkim="ad" aria-pressed="${!CM_ANON}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>Takma adımla</button><button type="button" data-cmkim="anon" aria-pressed="${CM_ANON}">${MASKE_IC}Anonim</button></div><p class="cm-kim-not" id="cmKimNot" ${CM_ANON?"":"hidden"}>Yorumun “Anonim” olarak görünür. Takma adın, burcun ve profilin kimseye gösterilmez.</p>`}
 // Açık yorum penceresi (22 Aralık 2026). Canlı yorum/oy gelince pencerenin tamamı değil sadece liste yenilenir (cmYenile):
 // okunan yer, yazılan yazı, klavye ve "Yanıtla" ile seçilen kişi yerinde kalır. Eskiden her oyda pencere başa atıyordu.
+const cmKutu=()=>pcMi()&&$("#sheet #cmListe")||$("#sheet");// PC'de solda itiraf durur, sağda sadece yorumlar kayar
 let CM_DUR=null;// {id, re, v}
 const cmListe=p=>p.cm.map((c,i)=>({c,i})).filter(({c,i})=>c.id&&REMOTE?!state.hidden.has("ci:"+c.id):!state.hidden.has("c:"+p.id+":"+i));
 function cmListeHTML(p){const cms=cmListe(p);
@@ -22,7 +23,7 @@ function cmListeBagla(p){
 function cmYenile(id){
   const l=$("#sheet #cmListe"),p=postBul(id);if(!l||!p||!CM_DUR||CM_DUR.id!==id||!$("#scrim").classList.contains("open"))return;
   if(typeof zamanTazele==="function")zamanTazele();
-  const geri=typeof ekranCapa==="function"?ekranCapa("#cmListe .cm",e=>e.dataset.cid,$("#sheet")):null;
+  const geri=typeof ekranCapa==="function"?ekranCapa("#cmListe .cm",e=>e.dataset.cid,cmKutu()):null;
   l.innerHTML=cmListeHTML(p);const s=$("#cmSay");if(s)s.textContent=cmListe(p).length;
   cmListeBagla(p);if(typeof yorumAgaci==="function")try{yorumAgaci(id)}catch(e){}
   if(geri)geri();
@@ -30,7 +31,7 @@ function cmYenile(id){
 function showPost(id){
   const p=postBul(id); if(!p)return;
   // aynı itiraf zaten açıksa (tepki verince, yorum silme sorusundan dönünce) yazdığın ve kaldığın yer korunur
-  const eski=CM_DUR&&CM_DUR.id===id&&$("#scrim").classList.contains("open")?CM_DUR:null,eIn=eski&&$("#cmIn"),odak=eIn&&document.activeElement===eIn,yer=eIn?$("#sheet").scrollTop:0;
+  const eski=CM_DUR&&CM_DUR.id===id&&$("#scrim").classList.contains("open")?CM_DUR:null,eIn=eski&&$("#cmIn"),odak=eIn&&document.activeElement===eIn,yer=eIn?cmKutu().scrollTop:0;
   CM_DUR={id,re:eski?eski.re:null,v:eski?eski.v:""};
   openSheet(`<div class="sheet-head"><h2>Yorumlar <span class="muted" style="font-family:var(--body);font-size:15px" id="cmSay">${cmListe(p).length}</span></h2><button class="x" id="ex" aria-label="Kapat">${IC.close}</button></div>
    ${postHTML(p,{full:true}).replace('<article class="it">','<article class="it" style="margin-bottom:6px">')}
@@ -46,7 +47,7 @@ function showPost(id){
   cmReCiz();cmListeBagla(p);
   t.oninput=()=>{if(CM_DUR&&CM_DUR.id===id)CM_DUR.v=t.value;grow(t);g.disabled=t.value.trim().length<2};
   if(CM_DUR.v){t.value=CM_DUR.v;t.oninput();if(odak)t.focus({preventScroll:true})}
-  if(yer)$("#sheet").scrollTop=yer;
+  if(yer)cmKutu().scrollTop=yer;
   const bitti=()=>{t.value="";if(CM_DUR&&CM_DUR.id===id){CM_DUR.v="";CM_DUR.re=null}};
   g.onclick=()=>{const v=t.value.trim();const mc=modCheck(v,"yorum");if(mc){$("#cmWarn").innerHTML=`<p class="warn">${mc}</p>`;return}const bad=contactBlock(v);if(bad){$("#cmWarn").innerHTML=`<p class="warn">Yorumlarda ${bad} paylaşılamaz. Tanışmak istersen “Özelden yaz”ı kullan.</p>`;return}
     if(!state.premium&&p.u!=="me"&&!state.replied.has(p.u)&&state.replied.size>=3){premiumGate("Bugün daha fazla kişiye cevap yazamazsın","Ücretsiz planda günde sınırlı sayıda kişinin itirafına cevap yazabilirsin. Herkese sınırsız cevap yazmak için Premium'a geç.",()=>g.click());return}
