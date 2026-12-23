@@ -62,7 +62,8 @@
   "60-mesaj-kuyrugu.css",
   "61-ust-uste.css",
   "62-iphone-kenar.css",
-  "63-ipad.css"
+  "63-ipad.css",
+  "64-kapi.css"
  ],
  "js": [
   "00-uyg-ilk.js",
@@ -211,7 +212,8 @@
   "f2-ust-uste.js", "f3-canli-ekran.js", "f4-senkron.js",
   "g1-ust-pencere.js",
   "g2-iphone-kenar.js",
-  "g3-tanitim.js"
+  "g3-tanitim.js",
+  "g4-kapi.js"
  ],
  "gec": {
   "admin": [
