@@ -11,6 +11,7 @@ Sohbetler birbirine mesaj atamıyor, ortak yerimiz bu dosya. Ana dala geçmeden 
 | 2 | İçerik kaldırılınca üyeye sebepli bildirim | kaldirma-bildirimi | dalda, testte | Berk "al canlıya" dedi, üyeyi doğrudan etkiliyor |
 | 3 | Denetim merkezi (panel + gizlilik metni) | denetim-merkezi | dalda, testte | 2 ile aynı panel dosyalarına dokunuyor, onun üstüne birleşecek |
 | 4 | Gökyüzü kartları | gokyuzu-kart | dalda, testte | En yeni iş, kural ve sunucuya da dokunuyor |
+| 5 | Rekorlar ekranı (yönetim paneli) | rekor | dalda, testleri geçti | Sadece panel. Denetim merkeziyle aynı panel dosyalarına dokunuyor, çakışmayı bu dal çözecek |
 
 Durumlar: `dalda, testte` → `SIRA BENDE` → `canlıda, bitti`
 
