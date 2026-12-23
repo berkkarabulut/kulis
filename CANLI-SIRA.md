@@ -7,7 +7,7 @@ Sohbetler birbirine mesaj atamıyor, ortak yerimiz bu dosya. Ana dala geçmeden 
 
 | # | İş | Dal | Durum | Neden bu sırada |
 |---|---|---|---|---|
-| 1 | Rekor kartı + Rekorlar ekranı + PC itiraf kartı görselleri | rekor, pc-tasarim | SIRA BENDE (rekor sohbeti, 23:51). Berk 23:42'de "sıra sende, al canlıya" dedi. Canlı derlemeyi ben başlatıyorum, PC sohbeti ayrıca başlatmasın | Üçü de ana dalda, tek derlemede çıkıyor |
+| 1 | Rekor kartı + Rekorlar ekranı + PC itiraf kartı görselleri | rekor, pc-tasarim | canlıda, bitti (23:58, sürüm 7e8505a02e) | Üçü de ana dalda, tek derlemede çıkıyor |
 | 2 | İçerik kaldırılınca üyeye sebepli bildirim | kaldirma-bildirimi | dalda, testte | Berk "al canlıya" dedi, üyeyi doğrudan etkiliyor |
 | 3 | Denetim merkezi (panel + gizlilik metni) | denetim-merkezi | dalda, testte | 2 ile aynı panel dosyalarına dokunuyor, onun üstüne birleşecek |
 | 4 | Gökyüzü kartları | gokyuzu-kart | dalda, testte | En yeni iş, kural ve sunucuya da dokunuyor |
@@ -25,3 +25,5 @@ Durumlar: `dalda, testte` → `SIRA BENDE` → `canlıda, bitti`
 7. Sırası gelen iş hazır değilse satırına `hazır değil, atlayın` yazar, sonraki geçer. Bir satır 45 dakika hiç ilerlemezse Berk'e sor.
 8. `veri/gelistirme.json` çakışırsa iki tarafın satırlarını da koru.
 9. Test kuyruğu ortak ve dolu: küçük değişiklikleri tek seferde gönder.
+10. **Testler de sırayla.** Berk 23:57: "size sırayla yapın dedim". Her gönderim 40 test başlatıyor, hepsi aynı kuyruğa yığılıp herkesi durduruyor. Sırası gelmeyen dalına gönderim yapmasın, yapacaksa commit mesajına `[skip ci]` yazsın ve testini kendi ortamında koşsun. Kendi eski test işlerini iptal et.
+11. Canlı derleme ana dala kendisi yazar. "Yayınla" adımı bitmeden ana dala kimse göndermesin, yoksa derleme düşer.
