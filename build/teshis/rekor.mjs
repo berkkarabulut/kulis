@@ -9,7 +9,8 @@ const ol = new Map(), say = {}, ms = v => v && v.toMillis ? v.toMillis() : +v ||
 const ekle = (k, u, t) => { if (!u || !t || ekip.has(u)) return; say[k] = (say[k] || 0) + 1; if (!ol.has(u)) ol.set(u, []); ol.get(u).push(t); };
 const hepsi = async (k, q, f) => { try { (await q.get()).docs.forEach(f); } catch (e) { console.log("REKOR okunamadı", k, String(e.message).slice(0, 160)); } };
 await hepsi("giris", db.collection("accessLogs").select("uid", "ts"), d => ekle("giris", d.get("uid"), ms(d.get("ts"))));
-await hepsi("mesaj", db.collectionGroup("messages").select("from", "ts"), d => ekle("mesaj", d.get("from"), ms(d.get("ts"))));
+await hepsi("mesaj", db.collectionGroup("messages").select("uid", "ts", "mod"), d => d.get("mod") || ekle("mesaj", d.get("uid"), ms(d.get("ts"))));
+await hepsi("arsiv", db.collectionGroup("m").select("uid", "ts", "mod"), d => { if (d.ref.path.startsWith("sohbetArsiv/") && !d.get("mod")) ekle("arsiv", d.get("uid"), ms(d.get("ts"))); });
 await hepsi("itiraf", db.collection("posts").select("uid", "ts"), d => ekle("itiraf", d.get("uid"), ms(d.get("ts"))));
 await hepsi("yorum", db.collectionGroup("comments").select("uid", "ts"), d => ekle("yorum", d.get("uid"), ms(d.get("ts"))));
 await hepsi("uye", db.collection("users").select("createdAt", "lastSeen", "guest", "resmi"), d => { if (d.get("guest") || d.get("resmi")) return; ekle("kayit", d.id, ms(d.get("createdAt"))); ekle("songor", d.id, ms(d.get("lastSeen"))); });
