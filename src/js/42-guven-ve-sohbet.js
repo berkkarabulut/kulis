@@ -142,7 +142,7 @@ async function showSaved(){
   if(!ids.length)return;
   const hepsi=allPosts();
   const list=(await Promise.all(ids.map(async id=>{let p=hepsi.find(x=>x.id===id);if(p)return p;
-    if(!REMOTE)return null;const x=await KDB.getPost(id);if(!x)return {id,gone:true};p=mapPost(x);if(R.mapped&&!R.mapped.some(y=>y.id===id))R.mapped.push(p);return p}))).filter(Boolean);
+    if(!REMOTE)return null;const x=await KDB.getPost(id);if(!x||askidaMi(x))return {id,gone:true};p=mapPost(x);if(R.mapped&&!R.mapped.some(y=>y.id===id))R.mapped.push(p);return p}))).filter(Boolean);
   const box=$("#kyIc");if(!box)return;
   box.innerHTML=list.map(p=>p.gone?`<div class="mini"><q>Bu itiraf silinmiş.</q><div class="on"><button class="mini-sh" data-kyx="${p.id}">Listeden çıkar</button></div></div>`
     :`<div class="mini"><q data-kyo="${p.id}" style="cursor:pointer">“${esc(p.t)}”</q><div class="on">${CATN[p.cat]||""}, ${reactTotal(p)} tepki<button class="mini-sh" data-kyx="${p.id}">Kaydı kaldır</button></div></div>`).join("");

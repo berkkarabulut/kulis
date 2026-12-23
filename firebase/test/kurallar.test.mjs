@@ -190,6 +190,36 @@ await t("Kendini bandan çıkaramaz", () => deleteDoc(doc(BAN, "bans/uban")), fa
 await t("Banlı kişi kendi ban kaydını görür", () => getDoc(doc(BAN, "bans/uban")), true);
 await t("Banlı kişi profilleri okuyamaz", () => getDoc(doc(BAN, "users/ua")), false);
 await t("Banlı kişi ayar bile yazamaz", () => setDoc(doc(BAN, "users/uban/settings/main"), { quiet: true }, { merge: true }), false);
+// ---- Engel (23 Aralık 2026): engellenen kişi, engelleyenin itirafına tepki veremez, yorum yazamaz ----
+{
+  const { deleteDoc } = await import("firebase/firestore");
+  await env.withSecurityRulesDisabled(async c => { const d = c.firestore();
+    const r = { begen: 0, bende: 0, saril: 0, yok: 0 };
+    await setDoc(doc(d, "posts/eng1"), { uid: "ud", t: "engelleyenin itirafı burada", cat: "ask", r, cm: 0, ts: 1 });
+    await setDoc(doc(d, "posts/engAnon"), { uid: "anon", anon: true, t: "anonim itiraf metni burada", cat: "ask", r, cm: 0, ts: 1 });
+    await setDoc(doc(d, "posts/engAnon2"), { anon: true, t: "uid alanı olmayan anonim itiraf", cat: "ask", r, cm: 0, ts: 1 });
+    await setDoc(doc(d, "posts/eng2"), { uid: "ud", t: "önceden tepki verilmiş itiraf", cat: "ask", r: { ...r, begen: 1 }, cm: 0, ts: 1 });
+    await setDoc(doc(d, "posts/eng2/reactions/ua"), { k: "begen", uid: "ua" });
+    await setDoc(doc(d, "anonOwners/engAnon"), { uid: "ud" });
+    await setDoc(doc(d, "users/ua/engelleyen/ud"), { ts: 1 });
+    await setDoc(doc(d, "users/ua/meta/rl"), { cmAt: Timestamp.fromMillis(Date.now() - 6e5) }, { merge: true });
+    await setDoc(doc(d, "users/ub/meta/rl"), { cmAt: Timestamp.fromMillis(Date.now() - 6e5) }, { merge: true });
+  });
+  const tepki = (d, uid, pid) => { const b = writeBatch(d); b.update(doc(d, "posts", pid), { "r.begen": increment(1) }); b.set(doc(d, "posts", pid, "reactions", uid), { k: "begen", uid }); return b.commit(); };
+  const yorum = (d, uid, pid) => { const b = writeBatch(d); b.set(doc(collection(d, "posts", pid, "comments")), { uid, t: "yorum metni", ts: serverTimestamp(), a: { n: "test" } }); b.update(doc(d, "posts", pid), { cm: increment(1) }); b.set(rl(d, uid), { cmAt: serverTimestamp() }, { merge: true }); return b.commit(); };
+  await t("Engellenen, engelleyenin itirafına tepki veremez", () => tepki(A, "ua", "eng1"), false);
+  await t("Engellenen, engelleyenin itirafına yorum yazamaz", () => yorum(A, "ua", "eng1"), false);
+  await t("Engellenmeyen aynı itirafa tepki verir", () => tepki(B, "ub", "eng1"), true);
+  await t("Engellenmeyen aynı itirafa yorum yazar", () => yorum(B, "ub", "eng1"), true);
+  await t("Anonim itirafta engel hata vermez (yazar ele verilmez)", () => tepki(A, "ua", "engAnon"), true);
+  await t("uid alanı olmayan anonim itirafa tepki verilir", () => tepki(A, "ua", "engAnon2"), true);
+  await t("Engellenen, eskiden verdiği tepkiyi geri alabilir", () => { const b = writeBatch(A); b.update(doc(A, "posts/eng2"), { "r.begen": increment(-1) }); b.delete(doc(A, "posts/eng2/reactions/ua")); return b.commit(); }, true);
+  await t("Kişi kendini engelleyenleri okur", () => getDocs(collection(A, "users/ua/engelleyen")), true);
+  await t("Başkasını engelleyenler okunamaz", () => getDocs(collection(B, "users/ua/engelleyen")), false);
+  await t("Kişi engelleyen kaydını silemez", () => deleteDoc(doc(A, "users/ua/engelleyen/ud")), false);
+  await t("Kişi engelleyen kaydı uyduramaz", () => setDoc(doc(A, "users/ub/engelleyen/ua"), { ts: serverTimestamp() }), false);
+}
+
 const sikYaz = f => addDoc(collection(A, "reports"), { by: "ua", key: "u:ub", reason: "Diğer", status: "bekliyor", ts: serverTimestamp(), ...f });
 await t("Şikâyete açıklama eklenebilir", () => sikYaz({ detay: "Telegram'a çağırıyor" }), true);
 await t("500 karakterden uzun açıklama reddedilir", () => sikYaz({ detay: "x".repeat(501) }), false);
