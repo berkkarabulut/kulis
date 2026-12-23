@@ -45,7 +45,7 @@ function onCallK(ad, opts, fn) {
 }
 
 const SITE = "https://kulistr.com/";
-const TITLES = { ig: "Kulis Instagram'da 🎬", puan: "Kulis'i puanla ⭐", alkis: "Alkış 👏", astro: "Kulis Astroloğu 🔮", astromasa: "Kulis Astroloğu 🔮", mektup: "Geçmişten bir mektup 💌", kulissaati: "Kulis Saati 🔴", haftanin: "Haftanın itirafı 👑", soru: "Yeni anonim soru", super: "Süper beğeni", dogrula: "Profil doğrulama", seri: "Seri bozulmasın 🔥", cm: "Yeni yorum", react: "İtirafına tepki", req: "Mesaj isteği", dm: "Yeni mesaj", match: "Eşleştiniz", like: "Biri seni beğendi", call: "Cevapsız arama", perde: "Perde", rapor: "Şikâyetin sonuçlandı", kilometre: "İtirafın ilgi görüyor", duyuru: "Kulis", fm: "🔴 Kulis FM canlı", hatirla: "Kulis'te seni bekleyenler var" };
+const TITLES = { ig: "Kulis Instagram'da 🎬", puan: "Kulis'i puanla ⭐", alkis: "Alkış 👏", astro: "Kulis Astroloğu 🔮", astromasa: "Kulis Astroloğu 🔮", mektup: "Geçmişten bir mektup 💌", kulissaati: "Kulis Saati 🔴", haftanin: "Haftanın itirafı 👑", soru: "Yeni anonim soru", super: "Süper beğeni", dogrula: "Profil doğrulama", seri: "Seri bozulmasın 🔥", cm: "Yeni yorum", react: "İtirafına tepki", req: "Mesaj isteği", dm: "Yeni mesaj", match: "Eşleştiniz", like: "Biri seni beğendi", call: "Cevapsız arama", perde: "Perde", rapor: "Şikâyetin sonuçlandı", kaldirildi: "Kulis Ekibi", kilometre: "İtirafın ilgi görüyor", duyuru: "Kulis", fm: "🔴 Kulis FM canlı", hatirla: "Kulis'te seni bekleyenler var" };
 // bazı bildirim türleri ayarlarda başka bir anahtarla açılıp kapanır
 const TUR_AYAR = { ig: "duyuru", puan: "duyuru", astromasa: "hatirla", alkis: "react", mektup: "hatirla", kilometre: "react", super: "like", seri: "hatirla", kulissaati: "hatirla", haftanin: "react" };
 
@@ -1064,7 +1064,8 @@ exports.bildirimTelefona = onDocumentCreated("users/{uid}/notifs/{nid}", async (
   // sistem bildirimleri (kimden geldiği olmayan): metin olduğu gibi gider
   // dokununca bu bildirimin gösterdiği yere gitsin: site ?nf=<bildirim> ile açılır, bildirimin "go" bilgisine göre yönlenir
   const link = SITE + "?nf=" + encodeURIComponent(event.params.nid);
-  if (!n.from) { await sendPush(uid, { title: TITLES[n.type] || "Kulis", body: String(n.text || "").slice(0, 180), link, tag: n.type || "kulis" }, n.type === "fm" ? 3 * 3600 : undefined); return; }
+  // tel: kilit ekranında görünecek metin uygulamadakinden farklıysa (ör. içerik kaldırma sebebi kilit ekranına yazılmaz)
+  if (!n.from) { await sendPush(uid, { title: TITLES[n.type] || "Kulis", body: String(n.tel || n.text || "").slice(0, 180), link, tag: n.type || "kulis" }, n.type === "fm" ? 3 * 3600 : undefined); return; }
   let who = "Biri";
   if (n.from) {
     const f = await db.doc(`users/${n.from}`).get().catch(() => null);
@@ -1350,6 +1351,86 @@ exports.sikayetSonucu = onDocumentUpdated("reports/{rid}", async (event) => {
   if (!text) return;
   await db.collection(`users/${b.by}/notifs`).add({ type: "rapor", text, go: null, ts: FV.serverTimestamp(), read: false });
   await event.data.after.ref.update({ haber: b.status }).catch(() => {});
+});
+// ---------------- Ekip içerik kaldırınca üyeye sebebiyle haber (23 Aralık 2026) ----------------
+// İtiraf, yorum, mesaj, gerçek fotoğraf ve astrolog sorusu ekipten biri tarafından buradan kaldırılır. Silme ve bildirim aynı işlemde yazılır:
+// silinip habersiz kalma ya da silinmeden haber gitme olmaz. Anonim yazının sahibini sunucu bulur, kaldıran kişiye söylenmez (cevapta da kayıtta da yok).
+// Üyeye kimin kaldırdığı ve kimin şikâyet ettiği söylenmez. Kilit ekranına sebep yazılmaz, sebep uygulamanın içinde okunur.
+// Sebep listesi sitedekiyle aynı olmalı: src/js/e12-kaldirma-sebebi.js (tests/sunucu/kaldirma.cjs karşılaştırır).
+const KALDIR_SEBEP = {
+  taciz: "Taciz, tehdit ya da zorbalık", hakaret: "Hakaret ya da nefret söylemi", cinsel: "Cinsel içerik", ifsa: "Başkasının kişisel bilgilerini paylaşma",
+  iletisim: "İletişim bilgisi paylaşma", para: "Para ya da kişisel bilgi isteme", sahte: "Sahte hesap ya da dolandırıcılık", reklam: "Spam ya da reklam",
+  cocuk: "Çocuk güvenliğine aykırı içerik", diger: "Topluluk Kuralları'na uymuyor"
+};
+const KALDIR_NOT_MIN = 10;
+exports.icerikKaldir = onCallK("icerikKaldir", { enforceAppCheck: false, maxInstances: 5 }, async (req) => {
+  const me = req.auth && req.auth.uid;
+  if (!me) throw new HttpsError("unauthenticated", "giris");
+  const rol = await rolesOf(me);
+  if (!rol.mod || await banli(me)) throw new HttpsError("permission-denied", "yetki");
+  const d = req.data || {}, tur = String(d.tur || ""), sebep = String(d.sebep || ""), not = String(d.not || "").replace(/\s+/g, " ").trim().slice(0, 300);
+  const kimlik = (v, ad) => { const x = String(v || ""); if (!/^[A-Za-z0-9_-]{1,100}$/.test(x)) throw new HttpsError("invalid-argument", ad); return x; };
+  if (!Object.prototype.hasOwnProperty.call(KALDIR_SEBEP, sebep)) throw new HttpsError("invalid-argument", "sebep");
+  if (sebep === "diger" && not.length < KALDIR_NOT_MIN) throw new HttpsError("invalid-argument", "aciklama");
+  const kisa = t => { const x = String(t || "").replace(/\s+/g, " ").trim(), h = [...x]; return h.length > 160 ? h.slice(0, 159).join("").trim() + "…" : x; };
+  // üyeye giden bildirim. ne: "İtirafın" gibi, cümlenin başı. Kendi içeriğini kaldıran ekip üyesine bildirim gitmez; hesabı silinmiş kişiye kayıt açılmaz.
+  const haber = async (tx, uid, ne, metin) => {
+    if (!uid || uid === "anon" || uid === me) return null;
+    const uref = db.doc(`users/${uid}`);
+    if (!(await tx.get(uref)).exists) return null;
+    const n = { type: "kaldirildi", text: `${ne} kaldırıldı. Sebebi: ${KALDIR_SEBEP[sebep]}.`, tel: `${ne} kaldırıldı. Sebebini görmek için dokun.`,
+      kal: { tur, ne, sebep: KALDIR_SEBEP[sebep], ...(not ? { not } : {}), ...(metin && sebep !== "cocuk" ? { metin: kisa(metin) } : {}) }, go: null, ts: FV.serverTimestamp(), read: false };
+    return () => tx.set(uref.collection("notifs").doc(), n);
+  };
+  const var_ = await db.runTransaction(async tx => {
+    if (tur === "itiraf") {
+      const ref = db.doc(`posts/${kimlik(d.pid, "itiraf")}`), p = await tx.get(ref);
+      if (!p.exists) return false;
+      const x = p.data(), o = x.anon ? await tx.get(db.doc(`anonOwners/${ref.id}`)) : null;
+      const yaz = await haber(tx, x.anon ? (o.exists ? o.data().uid : null) : x.uid, x.cat === "soru" ? "Günün sorusuna cevabın" : x.anon ? "Anonim itirafın" : "İtirafın", x.t);
+      tx.delete(ref); if (yaz) yaz();
+      return true;
+    }
+    if (tur === "yorum") {
+      const pref = db.doc(`posts/${kimlik(d.pid, "itiraf")}`), ref = pref.collection("comments").doc(kimlik(d.cid, "yorum"));
+      const [p, c] = await Promise.all([tx.get(pref), tx.get(ref)]);
+      if (!c.exists) return false;
+      const x = c.data(), o = x.anon ? await tx.get(db.doc(`anonCmOwners/${ref.id}`)) : null;
+      const yaz = await haber(tx, x.anon ? (o.exists ? o.data().uid : null) : x.uid, x.anon ? "Anonim yorumun" : "Yorumun", x.t);
+      tx.delete(ref); if (p.exists && (p.data().cm || 0) > 0) tx.update(pref, { cm: FV.increment(-1) }); if (yaz) yaz();
+      return true;
+    }
+    if (tur === "mesaj") {
+      const cid = kimlik(d.cid, "sohbet"), mids = [...new Set((Array.isArray(d.mids) ? d.mids : []).slice(0, 30).map(x => kimlik(x, "mesaj")))];
+      if (!mids.length) throw new HttpsError("invalid-argument", "mesaj");
+      const l = (await tx.getAll(...mids.map(x => db.doc(`chats/${cid}/messages/${x}`)))).filter(m => m.exists && m.data().mod !== true);
+      if (!l.length) return false;
+      const kisi = {}; l.forEach(m => { const u = m.data().uid; if (typeof u === "string" && u) (kisi[u] = kisi[u] || []).push(m.data()); });
+      const yazlar = [];
+      for (const [u, ms] of Object.entries(kisi)) yazlar.push(await haber(tx, u, ms.length > 1 ? `${ms.length} mesajın` : "Bir mesajın", ms.map(m => m.t).filter(Boolean).join(" / ")));
+      l.forEach(m => tx.update(m.ref, { t: "", mod: true, img: FV.delete(), aud: FV.delete(), dur: FV.delete() }));
+      yazlar.forEach(y => y && y());
+      return true;
+    }
+    if (tur === "foto") {
+      const uid = kimlik(d.uid, "uye"), ref = db.doc(`users/${uid}/gizli/foto`);
+      if (!rol.admin || (!rol.owner && (await rolesOf(uid)).owner)) throw new HttpsError("permission-denied", "yetki");
+      if (!(await tx.get(ref)).exists) return false;
+      const yaz = await haber(tx, uid, "Gerçek fotoğrafın", null);
+      tx.delete(ref); if (yaz) yaz();
+      return true;
+    }
+    if (tur === "astro") {
+      const ref = db.doc(`astro/${kimlik(d.id, "soru")}`), a = await tx.get(ref);
+      if (!a.exists) return false;
+      const yaz = await haber(tx, a.data().uid, "Astroloğa sorduğun soru", a.data().metin);
+      tx.delete(ref); if (yaz) yaz();
+      return true;
+    }
+    throw new HttpsError("invalid-argument", "tur");
+  });
+  logger.info("icerikKaldir", { tur, by: me, sebep, var: var_ });
+  return { ok: true, yok: !var_ };
 });
 // Şikâyet kartı: şikâyet edilen üyenin son 30 günde attığı mesaj isteği sayısı. Sadece sayı döner, sohbetlerin içeriği ve kiminle olduğu dönmez.
 exports.sikayetOzet = onCallK("sikayetOzet", { enforceAppCheck: false, maxInstances: 3 }, async (req) => {
@@ -1911,6 +1992,7 @@ async function rolesOf(uid) {
 // Sınırsız banda hesap kapatılır (giriş yapamaz). Süresi dolan kayıtlar mektupAc zamanlayıcısında temizlenir (ek zamanlayıcı yok).
 const BAN_SURE = { "1s": 36e5, "12s": 12 * 36e5, "1g": 864e5, "3g": 3 * 864e5, "1h": 7 * 864e5, "1a": 30 * 864e5, "1y": 365 * 864e5, "sinirsiz": null };
 const BAN_ACIKLAMA_MIN = 10;
+const BAN_SURE_AD = { "1s": "1 saat", "12s": "12 saat", "1g": "1 gün", "3g": "3 gün", "1h": "1 hafta", "1a": "1 ay", "1y": "1 yıl" };
 exports.banla = onCallK("banla", { enforceAppCheck: false }, async (req) => {
   const me = req.auth && req.auth.uid;
   if (!me) throw new HttpsError("unauthenticated", "giris");
@@ -1924,6 +2006,9 @@ exports.banla = onCallK("banla", { enforceAppCheck: false }, async (req) => {
   const u = await db.doc(`users/${uid}`).get(), ms = BAN_SURE[sure];
   await db.doc(`bans/${uid}`).set({ by: me, reason, aciklama, sure, until: ms ? FTS.fromMillis(Date.now() + ms) : null, n: u.exists ? (u.data().n || "") : "", ts: FV.serverTimestamp() });
   try { await admin.auth().updateUser(uid, { disabled: !ms }); await admin.auth().revokeRefreshTokens(uid); } catch (e) { logger.warn("banla auth", { uid, err: String(e && e.message) }); }
+  // telefon kayıtları silinmeden önce son haber (23 Aralık 2026). Süreli banda sebep giriş ekranında yazar; kapatılan hesap giremediği için itiraz adresi verilir.
+  const banHaber = ms ? `Hesabın ${BAN_SURE_AD[sure]} süreyle askıya alındı. Sebebini görmek için dokun.` : "Hesabın Topluluk Kuralları'na uymadığı için kapatıldı. İtiraz etmek istersen info@kulistr.com adresine yazabilirsin.";
+  await sendPush(uid, { title: "Kulis Ekibi", body: banHaber, link: SITE, tag: "ban" }).catch(e => logger.warn("banla push", { uid, err: String(e && e.message) }));
   const toks = await db.collection(`users/${uid}/push`).get();
   await Promise.all(toks.docs.map(x => x.ref.delete().catch(() => {})));
   logger.info("banla", { uid, by: me, reason, sure });
