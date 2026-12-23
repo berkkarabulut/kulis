@@ -15,7 +15,9 @@ function tepkiBalonAc(btn){
   b.innerHTML=REACTS.slice(REACT_ANA).map(([k,l,,ic])=>{const n=(p.r&&p.r[k])||0;return `<button role="menuitem" data-react="${id}:${k}" aria-pressed="${my===k}" aria-label="${l}${n?", "+n:""}">${ic==="hug"?IC.sarilma:IC[ic]}<small>${l}</small><span class="bn">${n?tepkiSayi(n):""}</span></button>`}).join("");
   btn.parentElement.appendChild(b);btn.setAttribute("aria-expanded","true");
   // ekrandan taşmasın
-  const r=b.getBoundingClientRect();if(r.right>innerWidth-8)b.style.transform=`translateX(${innerWidth-8-r.right}px)`;if(r.left<8)b.style.transform=`translateX(${8-r.left}px)`;
+  // (açılış animasyonu küçükten büyüttüğü için ölçü offsetWidth ile alınır, yoksa dar ekranda birkaç piksel taşıyordu)
+  const en=b.offsetWidth,yer=btn.parentElement.getBoundingClientRect().left,ek=document.documentElement.clientWidth,sol=Math.max(8,Math.min(yer+(btn.parentElement.offsetWidth-en)/2,ek-8-en));
+  b.style.marginLeft="0";b.style.left=sol-yer+"px";
 }
 document.addEventListener("click",e=>{
   const d=e.target.closest&&e.target.closest("[data-rdaha]");
