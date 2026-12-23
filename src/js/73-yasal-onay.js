@@ -12,6 +12,9 @@ function yasalOnayEkrani(){
   if($("#yoAsk"))return;
   // "Kulis'te neler yeni" açıksa kaldır (görüldü sayılmaz, sonraki açılışta çıkar): iki pencere üst üste binmesin (21 Ara 2026)
   {const y=$("#ynk");if(y)y.remove()}
+  // kendiliğinden açılmış tanıtım penceresi altta kalmasın; onay o günün tek penceresi sayılır (23 Ara 2026)
+  if($("#scrim.open")&&$("#sheet .ad-p"))closeSheet();
+  popupKullan();
   let ok=false;
   const g=document.createElement("div");g.className="cf-scrim";g.id="yoAsk";g.setAttribute("role","dialog");g.setAttribute("aria-modal","true");g.setAttribute("aria-labelledby","yoBas");
   const ciz=()=>{g.innerHTML=`<div class="cf yo-cf"><h2 id="yoBas">Sözleşmelerimizi güncelledik</h2>

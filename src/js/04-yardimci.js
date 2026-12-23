@@ -42,7 +42,7 @@ function whoChat(k,sub){const u=userOf(k);return `<button class="who who-ch" dat
 const KULIS_HESAP="kulismoderator";
 /* Kendiliğinden açılan pencereler: günde en fazla bir tane (kişiyi bunaltmamak için) */
 const yerelGun=()=>{const d=new Date();return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate()};
-function popupHakki(){return LS("kulis_popup_gun","")!==yerelGun()}
+function popupHakki(){if(document.querySelector(".cf-scrim"))return false;/* sözleşme onayı gibi sorular açıkken tanıtım penceresi çıkmaz */return LS("kulis_popup_gun","")!==yerelGun()}
 function popupKullan(){LSset("kulis_popup_gun",yerelGun())}
 /* Uygulamalar: Android 19 Aralık 2026'dan beri Google Play'de. iPhone uygulaması 22 Aralık 2026'da App Store'da yayına girdi.
    APPSTORE_CANLI: iPhone'dan web'e girenleri App Store'a yönlendirir (e11-app-store.js). Uygulama mağazadan kalkarsa false yap. */

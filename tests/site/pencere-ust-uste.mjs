@@ -12,9 +12,13 @@ for (const vp of [{width:360,height:640},{width:412,height:915},{width:1280,heig
     yasalOnayEkrani(); await new Promise(r=>setTimeout(r,300));
     const sonra={ynk:!!document.querySelector("#ynk"),yo:!!document.querySelector("#yoAsk")};
     showYenilikler(true); await new Promise(r=>setTimeout(r,300));
-    return {once,sonra,yeniden:!!document.querySelector("#ynk"),gordu:localStorage.getItem("kulis_yenilik_gordu")};
+    // sözleşme onayı ile tanıtım pencereleri (App Store, Instagram) üst üste binmesin
+    document.querySelectorAll("#yoAsk,#ynk").forEach(x=>x.remove());localStorage.removeItem("kulis_popup_gun");
+    const hakOnce=popupHakki();apsTanitPenceresi("test");await new Promise(r=>setTimeout(r,300));yasalOnayEkrani();await new Promise(r=>setTimeout(r,500));
+    const onay={hakOnce,tanitim:$("#scrim").classList.contains("open"),yo:!!document.querySelector("#yoAsk"),acikkenHak:popupHakki()};document.querySelector("#yoAsk").remove();onay.sonraHak=popupHakki();
+    return {onay,once,sonra,yeniden:!!document.querySelector("#ynk"),gordu:localStorage.getItem("kulis_yenilik_gordu")};
   });
-  const ok = r.once && !r.sonra.ynk && r.sonra.yo && !r.yeniden && r.gordu!=="2026-12-13";
+  const ok = r.once && !r.sonra.ynk && r.sonra.yo && !r.yeniden && r.onay.hakOnce && !r.onay.tanitim && r.onay.yo && !r.onay.acikkenHak && !r.onay.sonraHak && r.gordu!=="2026-12-13";
   if(!ok)hata++; console.log(ok?"✅":"❌", vp.width, JSON.stringify(r));
 }
 await b.close(); console.log(hata?"❌":"✅ hepsi geçti"); process.exit(hata?1:0);
