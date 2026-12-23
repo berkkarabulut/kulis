@@ -59,6 +59,14 @@ const cagir=async(uid,data)=>{const r=await fetch(`http://127.0.0.1:5001/${P}/eu
   // bugün tekil sayım açıkken kimse gelmemiş bir gün (sadece _t alanı var) günlük sayaçtan eklenmez
   const bos=gunOf(now-6*24*H); await db.doc(`istatistik/${bos}`).set({misafir:7,misafir_t:7});
   r=await cagir(ADM,{bas:now-10*24*H,bit:now}); k("Tekil sayımın olduğu günde günlük sayaca dönülmez",r.result&&r.result.say.misafir===3+50&&!r.result.yaklasik.includes(bos),JSON.stringify(r.result&&{m:r.result.say.misafir,y:r.result.yaklasik}));
+  // App Store sayaçları (23 Aralık 2026): site gönderiyor, sunucu kabul edip tekil sayıyor mu; tanınmayan olay sayılmıyor mu
+  const olay=(o,cid)=>fetch(`http://127.0.0.1:5001/${P}/europe-west1/misafirOlay`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({data:{olay:o,cid}})}).then(r=>r.json());
+  for(const o of ["apsBant","apsTanit","apsTik"]){await olay(o,"iphonecihaz1");await olay(o,"iphonecihaz1")}
+  await olay("apsBant","iphonecihaz2"); await olay("uydurmaOlay","iphonecihaz1");
+  r=await cagir(ADM,{bas:now-H,bit:Date.now()+1000}); const sy=(r.result&&r.result.say)||{};
+  k("App Store bandını gören tekil sayılıyor (2 telefon)",sy.apsBant===2,JSON.stringify(sy));
+  k("App Store penceresi ve App Store'a gitti sayılıyor (aynı telefon bir kez)",sy.apsTanit===1&&sy.apsTik===1,JSON.stringify(sy));
+  k("Tanınmayan olay sayılmıyor",sy.uydurmaOlay===undefined,JSON.stringify(sy));
   console.log(sorun.length?`\n❌ ${sorun.length} sorun`:"\n✅ Hepsi geçti");
   process.exit(sorun.length?1:0);
 })().catch(e=>{console.error(e);process.exit(1)});

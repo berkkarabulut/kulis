@@ -59,6 +59,15 @@ const used = new Set([...js.matchAll(/\$\("#([A-Za-z0-9_-]+)"\)/g), ...js.matchA
 const defd = new Set([...all.matchAll(/id="([A-Za-z0-9_-]+)"/g), ...js.matchAll(/\.id\s*=\s*["']([A-Za-z0-9_-]+)["']/g)].map(m => m[1]));
 [...used].filter(x => !defd.has(x) && !izin.id.includes(x)).forEach(x => hatalar.push(`Kodda aranan ama hiçbir yerde olmayan id: #${x}`));
 
+// 2e) sitenin gönderdiği her sayaç sunucuda tanımlı mı (23 Aralık 2026: App Store sayaçları sunucu listesinde yoktu, sessizce kayboluyordu)
+if (existsSync("functions/index.js")) {
+  const blok = rd("functions/index.js").match(/exports\.misafirOlay[\s\S]*?\[([^\]]*)\]\.includes\(o\)/);
+  const taninan = new Set(blok ? [...blok[1].matchAll(/"([A-Za-z0-9]+)"/g)].map(m => m[1]) : []);
+  if (!taninan.size) hatalar.push("Sunucudaki sayaç listesi (functions/index.js misafirOlay) okunamadı");
+  else for (const o of new Set([...js.matchAll(/\b(?:msfSay|playSay|apsSay|uygSay|tnSay)\("([A-Za-z0-9]+)"\)/g)].map(m => m[1])))
+    if (!taninan.has(o)) hatalar.push(`Site "${o}" sayacını gönderiyor ama sunucu tanımıyor (functions/index.js misafirOlay listesine ekle)`);
+}
+
 if (hatalar.length) { console.error("\n❌ DERLEME DURDU:\n - " + hatalar.join("\n - ")); process.exit(1); }
 
 // 3) sıkıştır
