@@ -3,7 +3,7 @@ function tepkiSayi(n){return n>=1e4?Math.round(n/1e3)+"B":n>=1e3?(n/1e3).toFixed
 function tepkiSatiri(p,my){
   const say=k=>(p.r[k]||0)+(!REMOTE&&my===k?1:0);
   const ana=REACTS.slice(0,REACT_ANA).map(([k,l,,ic])=>{const n=say(k);
-    return `<button class="r r-${k}" data-react="${p.id}:${k}" aria-pressed="${my===k}" title="${l}" aria-label="${l}${n?", "+n:""}">${IC[ic]}${k==="bende"?'<span class="r-ad">Ben de</span>':""}${n?`<span class="n">${tepkiSayi(n)}</span>`:""}</button>`}).join("");
+    return `<button class="r r-${k}" data-react="${p.id}:${k}" aria-pressed="${my===k}" title="${l}" aria-label="${l}${n?", "+n:""}">${IC[ic]}<span class="r-ad">${l}</span>${n?`<span class="n">${tepkiSayi(n)}</span>`:""}</button>`}).join("");
   const diger=REACTS.slice(REACT_ANA),secili=diger.find(x=>x[0]===my),top=diger.reduce((a,[k])=>a+say(k),0);
   return ana+`<span class="r-daha-k"><button class="r r-daha" data-rdaha="${p.id}" aria-pressed="${!!secili}" aria-haspopup="true" aria-expanded="false" title="Tepki ver" aria-label="Diğer tepkiler${top?", "+top:""}">${secili?(secili[3]==="hug"?IC.sarilma:IC[secili[3]]):IC.tepkiEkle}${top?`<span class="n">${tepkiSayi(top)}</span>`:""}</button></span>`;
 }

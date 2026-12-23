@@ -11,23 +11,23 @@ function render(){
 function allPosts(){return DEMO?[...state.myPosts,...POSTS]:[...state.myPosts]}
 const isBoosted=p=>REMOTE?(!!p.feat&&Date.now()<p.feat):(!!p.boost&&Date.now()-p.boost<864e5);
 function boostLeft(p){const end=REMOTE?p.feat:p.boost+864e5;const h=Math.max(1,Math.ceil((end-Date.now())/36e5));return h+" saat"}
-// İtirafın altı (23 Aralık 2026, ekip kararı). Eskiden 8 küçük simge tek satırdaydı, iki konuşma balonu birbirine karışıyordu.
-//   1. satır his: kalp, Ben de, diğer tepkiler, alkış; sağda paylaş.  2. satır söz: yorum kutusu + yazıyla "Özelden yaz".
-//   Üç nokta ismin hizasına çıktı. Yorum yoksa kutu "Sen ne dersin?" der ve basınca yorum yazma alanı açılır, varsa "3 yorumu oku" yazar.
+// İtirafın altı (23 Aralık 2026, ekip kararı + Berk). Eskiden 8 küçük simge tek satırdaydı, iki konuşma balonu birbirine karışıyordu.
+//   1. satır his: Beğen, Ben de, diğer tepkiler, Alkışla (yazısı ve sayısıyla).
+//   2. satır söz: yorum kutusu ve "Özelden yaz". Paylaş, Bildir bayrağı ve üç nokta ismin hizasında.
+//   Yorum yoksa kutu "Sen ne dersin?" der ve basınca yazma alanı açılır, varsa "Ne demişler?" ve yanında yorum sayısı.
 const ZARF_IC='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 3L10.5 13.5M21 3l-6.8 18-3.7-7.5L3 9.8z"/></svg>';
 function sozSatiri(p,full){
   const n=cmN(p),mine=p.u==="me",yaz=!n&&!mine;
-  const y=full?"":`<button class="soz soz-y${n?" var":""}" data-open="${p.id}"${yaz?" data-cmyaz":""}>${IC.cm}<span>${n?n+" yorumu oku":mine?"Yorumlar":"Sen ne dersin?"}</span></button>`;
+  const y=full?"":`<button class="soz soz-y${n?" var":""}" data-open="${p.id}"${yaz?" data-cmyaz":""}>${IC.cm}<span>${n?"Ne demişler?":mine?"Yorumlar":"Sen ne dersin?"}</span>${n?`<b aria-label="${n} yorum">${n}</b>`:""}</button>`;
   const d=mine||p.anon?"":`<button class="soz soz-d dm" data-dm="${p.u}" data-from="${p.id}">${ZARF_IC}<span>Özelden yaz</span></button>`;
   return y||d?`<div class="it-soz">${y}${d}</div>`:""}
 function postHTML(p,opts={}){
   const my=state.react[p.id];
   const long=p.t.length>150;
   return `<article class="it">
-   <div class="it-top">${p.anon?`<span class="who anon-who"><span class="av anon-av" style="width:36px;height:36px">?</span><span><b>Anonim${p.u==="me"?" <em class=\"me-tag\">sen</em>":""}</b><small>${p.ago}</small></span></span>`:who(p.u,p.ago)}<span class="it-cat">${CATN[p.cat]||""}</span><button class="ib it-nokta" data-more="${p.id}" aria-label="Diğer seçenekler">${IC.more}</button></div>
+   <div class="it-top">${p.anon?`<span class="who anon-who"><span class="av anon-av" style="width:36px;height:36px">?</span><span><b>Anonim${p.u==="me"?" <em class=\"me-tag\">sen</em>":""}</b><small>${p.ago}</small></span></span>`:who(p.u,p.ago)}<span class="it-cat">${CATN[p.cat]||""}</span><button class="ib it-pay" data-share="${p.id}" aria-label="Hikâyede paylaş" title="Hikâyede paylaş">${IC.share}</button>${p.u==="me"?"":`<button class="ib it-bildir" data-report="p:${p.id}" aria-label="Bildir" title="Bildir">${IC.flag}</button>`}<button class="ib it-nokta" data-more="${p.id}" aria-label="Diğer seçenekler">${IC.more}</button></div>
    ${p.q?`<p class="it-q">${esc(p.q)}</p>`:""}<blockquote class="${long?"long":""}" ${opts.full?"":`data-open="${p.id}"`}>${esc(p.t)}</blockquote>
-   <div class="it-foot"><div class="reacts">${tepkiSatiri(p,my)}${typeof alkisButon==="function"?alkisButon(p):""}</div>
-   <button class="ib it-pay" data-share="${p.id}" aria-label="Hikâyede paylaş">${IC.share}</button></div>${sozSatiri(p,opts.full)}</article>`;
+   <div class="it-foot"><div class="reacts">${tepkiSatiri(p,my)}${typeof alkisButon==="function"?alkisButon(p):""}</div></div>${sozSatiri(p,opts.full)}</article>`;
 }
 const reactTotal=p=>Object.values(p.r).reduce((a,b)=>a+b,0);
 // Akış parça parça çizilir (22 Aralık 2026): 150 itirafın hepsi her değişiklikte baştan kuruluyordu, telefonda her seferinde
