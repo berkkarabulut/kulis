@@ -34,7 +34,7 @@ const AKB={sn:0,taze:false,t:null};
 function akBekciBasla(){
   if(AKB.t||!REMOTE)return;AKB.sn=0;AKB.taze=false;
   AKB.t=setInterval(()=>{
-    if(R.postsHam){clearInterval(AKB.t);AKB.t=null;try{sessionStorage.removeItem("kulis_akb")}catch(e){}return}
+    if(R.postsHam){clearInterval(AKB.t);AKB.t=null;try{const d=+sessionStorage.getItem("kulis_akb")||0;sessionStorage.removeItem("kulis_akb");if(d)setTimeout(()=>reportError("Akış takılmıştı, bekçi "+d+". denemede düzeltti","bekci"),3000)}catch(e){}return}// panelde Hatalar'da görünür
     if(!state.me||document.visibilityState!=="visible"||navigator.onLine===false)return;
     AKB.sn++;const yavas=(R.usersRaw||[]).length>0;
     if(AKB.sn>=4&&!AKB.taze&&!yavas){AKB.taze=true;try{KDB.baglantiTazele()}catch(e){}}
