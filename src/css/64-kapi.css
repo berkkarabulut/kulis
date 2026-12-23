@@ -6,7 +6,7 @@ html.yilbasi .onb.duz>.onb-in:first-child{padding-top:18px}
 html.yilbasi .onb.duz>.onb-as:first-child{padding-top:10px}
 html.yilbasi .onb.duz #msfGeri{top:calc(10px + env(safe-area-inset-top));background:none;border-color:transparent}
 .onb.duz.kapi .onb-in,html.yilbasi .onb.duz.kapi>.onb-in:first-child{max-width:420px;padding:calc(10px + env(safe-area-inset-top)) 24px calc(22px + env(safe-area-inset-bottom))}
-html.onb-acik body::after,html.onb-acik #karTuval{display:none!important}
+html.onb-acik body::before,html.onb-acik body::after,html.onb-acik #karTuval{display:none!important}
 /* kapatma işareti: seçim ekranında solda; içerideki ekranlarda yerini Geri alır */
 .onb.kapi #msfGeri{left:max(12px,calc(50% - 198px));right:auto;width:44px;height:44px;display:grid;place-items:center}
 .onb.kapi .onb-as~#msfGeri{left:auto;right:12px}

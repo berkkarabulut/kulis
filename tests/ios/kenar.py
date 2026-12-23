@@ -48,8 +48,8 @@ for sec, ad in (("cf-scrim", "soru"), ("md-on", "foto"), ("hk-v", "hikaye")):
 js("window.scrollTo(0,600);misafirKayit()"); bak("06-kayit", {**UST, "geri kalan": (.055, 1)}, sure=2)
 js("const k=document.querySelector('#kim');if(k)k.focus();return !!k"); bak("07-kayit-klavye", {**UST, "geri kalan": (.055, 1)}, sure=2.5)
 print("klavye:", js("return JSON.stringify({ih:innerHeight,vv:visualViewport.height,off:visualViewport.offsetTop,onb:document.querySelector('#onb').getBoundingClientRect().height,odak:document.activeElement.id})"))
-YER = """const v=visualViewport,ic=s=>{const e=document.querySelector(s);if(!e)return s+' yok';const r=e.getBoundingClientRect(),ust=v.offsetTop,alt=ust+v.height;return r.top>=ust-1&&r.bottom<=alt+1?true:s+' '+Math.round(r.top)+'-'+Math.round(r.bottom)+' / '+Math.round(ust)+'-'+Math.round(alt)};return ['#msfGeri','#obN','#%s'].map(ic)"""
-y = js(YER % "kim"); print("klavye açıkken kapat, Kod gönder, kutu ekranda:", y)
+YER = """const v=visualViewport,ic=s=>{const e=document.querySelector(s);if(!e)return s+' yok';const r=e.getBoundingClientRect(),ust=v.offsetTop,alt=ust+v.height;return r.top>=ust-1&&r.bottom<=alt+1?true:s+' '+Math.round(r.top)+'-'+Math.round(r.bottom)+' / '+Math.round(ust)+'-'+Math.round(alt)};return ['#obB','#obN','#%s'].map(ic)"""
+y = js(YER % "kim"); print("klavye açıkken Geri, Kod gönder, kutu ekranda:", y)
 if y != [True, True, True]: kalan.append("kayıtta klavye açıkken buton ekran dışı")
 js(KAPAT); bak("08-oncesi-kayit-klavye", UST, True); js(AC)
 js("document.activeElement.blur()"); time.sleep(1.5)
