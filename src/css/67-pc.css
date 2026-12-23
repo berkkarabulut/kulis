@@ -114,6 +114,12 @@ html.pc #ksBody:has(#swYes)>.deck{grid-column:1;margin:0;width:510px;max-width:n
 html.pc #ksBody .deck{height:clamp(320px,calc(100vh - 128px),690px)!important;max-width:none}
 html.pc #ksBody:has(#swYes)>.sw-acts{grid-column:2;flex-direction:column-reverse;gap:18px;margin:0;padding-bottom:8px}
 html.pc #ksBody:has(#swYes) .hint,html.pc #ksBody #swNudge{display:none}
+html.pc:not(.pc-sagli) #view:has(#ksBody){display:flex;flex-direction:column}
+html.pc:not(.pc-sagli) #view:has(#ksBody)>.ks-head{order:-2}
+html.pc:not(.pc-sagli) #view:has(#ksBody)>#ksBody{order:-1}
+html.pc:not(.pc-sagli) #ksBody:has(#swYes)>#likers{order:3;margin:22px 0 0;width:auto}
+html.pc:not(.pc-sagli) #view:has(#ksBody)>#gkBant{margin:14px 0 0}
+html.pc:not(.pc-sagli) #view:has(#ksBody)>#fmSerit{margin:14px 0 24px}
 html.pc .swc{padding:30px 34px 26px;border-radius:18px}
 html.pc .swc[class*=karo]{--soluk:rgba(255,255,255,.78);--kagit:#fff;--cizgi:rgba(255,255,255,.2);--yuzey2:rgba(255,255,255,.2);--acc:#fff!important;border:0}
 html.pc .swc.under{opacity:.35}
