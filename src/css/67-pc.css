@@ -47,7 +47,8 @@ html.pc .feat::before,html.pc .feat::after{display:none}
 html.pc #view .feat>div.it{padding:0!important;margin:0!important;background:none!important;border:0!important;box-shadow:none!important}
 html.pc .feat .feat-tag,html.pc .boost-tag{margin:0;height:38px;display:flex;align-items:center;font-size:14px;background:none}
 html.pc .boost-wrap{padding:0;margin:0;border:0;background:none;box-shadow:none}
-html.pc .feed-head+article.it,html.pc .feed-head+.hint{margin-top:44px!important}
+html.pc .feed-head:not(:has(+.feat)){height:auto;margin-bottom:12px}
+html.pc .it-top .it-ed{align-self:center}
 html.pc #view article.it{padding:0 0 26px!important;margin:0 0 28px!important;background:none!important;border:0!important;border-bottom:1px solid var(--cizgi)!important;border-radius:0;box-shadow:none!important}
 html.pc article.it .it-top{margin-bottom:12px;align-items:center}
 html.pc article.it .it-top .who{gap:12px}
