@@ -3,14 +3,9 @@ name: App Store mağaza sayfası
 # Kulis'in App Store sayfasını App Store Connect API ile doldurur (capacitor/ios-kaynak/magaza.py),
 # Firebase'de Apple ile girişi açar, Apple incelemecisi için sabit kodlu giriş hesabını kurar.
 # Elle çalıştırılıp gonder=evet seçilirse ve eksik yoksa sürüm Apple incelemesine gönderilir.
+# 23 Aralık 2026: kendiliğinden (push ile) ÇALIŞMAZ. Her çalışmada incelemeciye yeni kod üretiyor; sürüm Apple'da incelemedeyken
+# mağaza sayfası güncellenemediği için oradaki kod eski kalıyor ve incelemeci giremiyordu. Kod adımı sadece gonder=evet iken çalışır.
 on:
-  push:
-    branches: [main]
-    paths:
-      - ".github/workflows/appstore-magaza.yml"
-      - "capacitor/ios-kaynak/magaza.py"
-      - "build/teshis/apple-inceleme.mjs"
-      - "magaza/app-store/**"
   workflow_dispatch:
     inputs:
       gonder:
@@ -73,6 +68,7 @@ jobs:
           PY
       - name: Apple incelemecisi için giriş kodu
         id: inceleme
+        if: github.event.inputs.gonder == 'evet'
         continue-on-error: true
         run: |
           npm i --no-save --no-audit --no-fund firebase-admin@13 >/dev/null
