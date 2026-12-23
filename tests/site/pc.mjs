@@ -107,9 +107,10 @@ for (const [ad, c, olmali] of [["iPhone", devices["iPhone 13"], false], ["iPad y
   ["Android tablet yatay", { ...devices["Galaxy Tab S4 landscape"] }, false], ["Android tablet 'masaüstü sitesi'", { viewport: { width: 1280, height: 800 }, userAgent: "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36", hasTouch: true, isMobile: true }, false],
   ["iPhone uygulaması iPad'de", { viewport: { width: 1194, height: 834 }, userAgent: MAC + " KulisIOS/11", hasTouch: true, isMobile: true }, false],
   ["PC dar pencere", PC(800, 700), false], ["PC", PC(1280, 800), true]]) {
-  const ctx = await browser.newContext({ ...c, serviceWorkers: "block" }), p = await ctx.newPage();
+  const ctx = await browser.newContext({ ...c, serviceWorkers: "block" }), p = await ctx.newPage(); const kart = []; p.on("request", r => /icons\/kart\//.test(r.url()) && kart.push(r.url()));
   if (/masaüstü sitesi|uygulaması/.test(ad)) await ctx.addInitScript(() => { try { Object.defineProperty(navigator, "maxTouchPoints", { get: () => 5 }) } catch (e) {} });
   await p.goto(SITE + "?emu=1", { waitUntil: "domcontentloaded" }); await p.waitForTimeout(500);
+  if (!olmali) { await p.evaluate(() => { document.querySelector("#view").innerHTML = '<article class="it"><blockquote class="karo0">a</blockquote></article><article class="it"><blockquote class="karo5 burc-koc">b</blockquote></article>' }).catch(() => {}); await p.waitForTimeout(250); kaydet(`Cihaz: ${ad} → kart görselleri yok, hiç indirilmiyor`, !kart.length, kart.join(" ")); }
   const v = await pcMi(p); kaydet(`Cihaz: ${ad} → PC düzeni ${olmali ? "açık" : "kapalı"}`, v === olmali, String(v)); await ctx.close();
 }
 
@@ -141,6 +142,16 @@ await p.evaluate(() => [...document.querySelectorAll("#view article.it .r-daha")
 kaydet("Tepki baloncuğu ekranın içinde", await p.evaluate(() => { const b = document.querySelector(".r-balon"); if (!b) return false; const r = b.getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth && r.top >= 0 })); await foto(p, "tepki-baloncuk"); await p.keyboard.press("Escape"); await p.evaluate(() => scrollTo(0, 0)); await p.waitForTimeout(200);
 // sıralama yazısı altındaki kutunun üstüne binmiyor (sabit duyuru, FM kutusu, düz itiraf)
 kaydet("Sıralama yazısı duyurunun üstüne binmiyor", await p.evaluate(() => { const f = document.querySelector("#view .feed-head"); f.insertAdjacentHTML("afterend", '<div class="krl" id="dny" style="height:120px">x</div>'); const o = document.querySelector("#auSira").getBoundingClientRect().bottom <= document.querySelector("#dny").getBoundingClientRect().top; document.querySelector("#dny").remove(); return o }));
+// itiraf kartının görselleri: rastgele ama alt alta aynısı yok, dosyalar geliyor, takımyıldız yazanın burcu, anonimde hiç yok
+{ const g = await p.evaluate(async () => { const q = [...document.querySelectorAll("#view article.it blockquote")], no = q.map(e => +(e.className.match(/karo(\d)/) || [])[1]);
+    const urls = new Set(); for (const s of [...document.styleSheets]) for (const m of [...(s.ownerNode?.textContent || "").matchAll(/icons\/kart\/[\w-]+\.(webp|svg)/g)]) urls.add(m[0]);
+    const kotu = []; for (const u of urls) { const r = await fetch(u); if (!r.ok) kotu.push(u) }
+    const say = {}; for (let i = 0; i < 800; i++) { const n = karoNo("deneme-" + i); say[n] = (say[n] || 0) + 1 }
+    const d = document.createElement("div"), b = p => { KARO.set("brc", 5); d.innerHTML = postHTML(p); return d.querySelector("blockquote").className }, o = allPosts().find(p => p.u !== "me" && !p.anon), burc = U[o.u].s;
+    return { ardisik: no.some((n, i) => i && n === no[i - 1]), gecersiz: no.some(n => !(n >= 0 && n < 8)), adet: urls.size, kotu, say, resim: /icons\/kart\//.test(getComputedStyle(q[0]).backgroundImage), dogru: b({ ...o, id: "brc" }).includes("burc-" + burc), anon: /burc-/.test(b({ ...o, id: "brc", anon: true, u: "anon" })) || /burc-/.test(b({ ...allPosts()[0], id: "brc", anon: true, u: "me" })) } });
+  kaydet("Kart görselleri: alt alta aynı görsel yok, 20 dosyanın hepsi geliyor", !g.ardisik && !g.gecersiz && g.adet === 20 && !g.kotu.length && g.resim, JSON.stringify({ ...g, say: 0 }));
+  kaydet("Kart görselleri: sekizi de dengeli dağılıyor", Object.keys(g.say).length === 8 && Object.values(g.say).every(n => n > 60 && n < 145), JSON.stringify(g.say));
+  kaydet("Kart görselleri: takımyıldız yazanın burcu, anonim itirafta ÇIKMIYOR", g.dogru && !g.anon, JSON.stringify([g.dogru, g.anon])); }
 await p.click("#pcZil"); await p.waitForTimeout(500); kaydet("Menü: Bildirimler açılıyor", await p.evaluate(() => /Bildirim/.test(document.querySelector("#scrim.open #sheet")?.innerText || ""))); await foto(p, "bildirimler"); await p.evaluate(() => closeSheet()); await p.waitForTimeout(300);
 await p.click("#pcAyar"); await p.waitForTimeout(500); kaydet("Menü: Ayarlar açılıyor", await p.evaluate(() => /Ayarlar/.test(document.querySelector("#scrim.open #sheet")?.innerText || ""))); await foto(p, "ayarlar"); await p.evaluate(() => closeSheet()); await p.waitForTimeout(300);
 await p.click(".nav .confess"); await p.waitForTimeout(500); kaydet("Menü: İtiraf et açılıyor", await p.evaluate(() => !!document.querySelector("#scrim.open #cfIn"))); await foto(p, "itiraf-yaz"); await p.evaluate(() => closeSheet()); await p.waitForTimeout(300);
