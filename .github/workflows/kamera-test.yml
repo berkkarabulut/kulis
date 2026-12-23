@@ -11,7 +11,9 @@ concurrency:
   cancel-in-progress: true
 jobs:
   iphone:
-    runs-on: macos-15
+    # GitHub'ın Mac'leri sık sık dolu: hangisi boşsa o çalışır. ubuntu satırı motorun sahte kamerayı oynatıp oynatamadığını gösterir
+    strategy: { fail-fast: false, matrix: { mac: [macos-15-intel, macos-26, ubuntu-latest] } }
+    runs-on: ${{ matrix.mac }}
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
@@ -21,7 +23,7 @@ jobs:
         run: |
           npm i --no-save --no-audit --no-fund typescript@5.7.3
           node build/derle.mjs --out dist
-          (cd tests/site && npm i --no-save --no-audit --no-fund playwright@latest && npx playwright install webkit)
+          (cd tests/site && npm i --no-save --no-audit --no-fund playwright@latest && npx playwright install --with-deps webkit)
       - name: Senaryolar
         run: |
           (cd dist && python3 -m http.server 8765 >/dev/null 2>&1 &)
