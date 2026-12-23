@@ -1,0 +1,59 @@
+{"ios":true,"sinif":"yukl yilbasi ios-uyg msf-kapi","ih":812,"vv":812,"ust":true}
+✅ 01-oncesi-akis {'saat': 27948}
+✅ 02-akis {'saat': 0}
+✅ 03-kaydir-0 {'saat': 0}
+✅ 03-kaydir-1500 {'saat': 0}
+✅ 03-kaydir-2600 {'saat': 0}
+✅ 03-kaydir-300 {'saat': 0}
+✅ 04-pencere {'saat': 0}
+✅ 05-pencere-klavye {'saat': 0}
+✅ zor-00-pencere {'saat': 0}
+✅ zor-01-kayarken {'saat': 0}
+✅ zor-02-kaydi {'saat': 0}
+✅ zor-03-pencere {'saat': 0}
+✅ zor-04-kayarken {'saat': 0}
+✅ zor-05-kaydi {'saat': 0}
+✅ zor-06-pencere {'saat': 0}
+✅ zor-07-kayarken {'saat': 0}
+✅ zor-08-kaydi {'saat': 0}
+✅ zor-09-pencere {'saat': 0}
+✅ zor-10-kayarken {'saat': 0}
+✅ zor-11-kaydi {'saat': 0}
+✅ zor-12-pencere {'saat': 0}
+✅ zor-13-kayarken {'saat': 0}
+✅ neler-yeni {'saat': 0}
+✅ kat-soru {'saat': 0}
+✅ kat-foto {'saat': 0}
+✅ kat-hikaye {'saat': 0}
+✅ 06-kayit {'saat': 0, 'geri kalan': 0}
+✅ 07-kayit-klavye {'saat': 0, 'geri kalan': 0}
+klavye: {"ih":812,"vv":812,"off":0,"onb":812,"odak":""}
+klavye açıkken kapat, Kod gönder, kutu ekranda: [True, True, '#kim yok']
+✅ 08-oncesi-kayit-klavye {'saat': 27957}
+✅ 09-kayit-klavye-kapandi {'saat': 0, 'geri kalan': 0}
+kapandı: true akış görünür: visible
+✅ 10-kayittan-donus {'saat': 0}
+✅ 11-sohbet {'saat': 0, 'geri kalan': 0}
+✅ 12-sohbet-klavye {'saat': 0, 'geri kalan': 0}
+✅ 13-acik-tema {'saat': 0}
+✅ saat-telefon_koyu-kulis_acik-akis zemin (241, 247, 245) karşıtlık 19.4
+✅ saat-telefon_koyu-kulis_acik-pencere zemin (162, 171, 169) karşıtlık 8.9
+✅ saat-telefon_koyu-kulis_acik-kayit zemin (241, 247, 245) karşıtlık 19.4
+✅ saat-telefon_koyu-kulis_koyu-akis zemin (11, 18, 32) karşıtlık 18.7
+✅ saat-telefon_koyu-kulis_koyu-pencere zemin (11, 18, 32) karşıtlık 18.7
+✅ saat-telefon_koyu-kulis_koyu-kayit zemin (11, 18, 32) karşıtlık 18.7
+✅ saat-telefon_koyu-kulis_sistem-akis zemin (11, 18, 32) karşıtlık 18.7
+✅ saat-telefon_koyu-kulis_sistem-pencere zemin (11, 18, 32) karşıtlık 18.7
+✅ saat-telefon_koyu-kulis_sistem-kayit zemin (11, 18, 32) karşıtlık 18.7
+✅ saat-telefon_acik-kulis_acik-akis zemin (241, 247, 245) karşıtlık 19.4
+✅ saat-telefon_acik-kulis_acik-pencere zemin (162, 171, 169) karşıtlık 8.9
+✅ saat-telefon_acik-kulis_acik-kayit zemin (241, 247, 245) karşıtlık 19.4
+✅ saat-telefon_acik-kulis_koyu-akis zemin (11, 18, 32) karşıtlık 18.7
+✅ saat-telefon_acik-kulis_koyu-pencere zemin (11, 18, 32) karşıtlık 18.7
+✅ saat-telefon_acik-kulis_koyu-kayit zemin (11, 18, 32) karşıtlık 18.7
+✅ saat-telefon_acik-kulis_sistem-akis zemin (241, 247, 245) karşıtlık 19.4
+✅ saat-telefon_acik-kulis_sistem-pencere zemin (162, 171, 169) karşıtlık 8.9
+✅ saat-telefon_acik-kulis_sistem-kayit zemin (241, 247, 245) karşıtlık 19.4
+kod adımı: ['#msfGeri 0-0 / 22-458', True, True] {"vv":436,"off":22,"ih":812,"sy":394,"top":"22px","boy":"436px"}
+sayfa hataları: []
+50/52 geçti KALAN: kayıtta klavye açıkken buton ekran dışı, kod adımında klavye açıkken buton ekran dışı
