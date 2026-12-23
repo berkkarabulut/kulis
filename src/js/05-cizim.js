@@ -14,11 +14,11 @@ function boostLeft(p){const end=REMOTE?p.feat:p.boost+864e5;const h=Math.max(1,M
 // İtirafın altı (23 Aralık 2026, ekip kararı + Berk). Eskiden 8 küçük simge tek satırdaydı, iki konuşma balonu birbirine karışıyordu.
 //   1. satır his: Beğen, Ben de, diğer tepkiler, Alkışla (yazısı ve sayısıyla).
 //   2. satır söz: yorum kutusu ve "Özelden yaz". Paylaş, Bildir bayrağı ve üç nokta ismin hizasında.
-//   Yorum yoksa kutu "Sen ne dersin?" der ve basınca yazma alanı açılır, varsa "Ne demişler?" ve yanında yorum sayısı.
+//   Yorum yoksa kutu "Sen ne dersin?" der ve basınca yazma alanı açılır, varsa "Yorum" ve yanında yorum sayısı.
 const ZARF_IC='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 3L10.5 13.5M21 3l-6.8 18-3.7-7.5L3 9.8z"/></svg>';
 function sozSatiri(p,full){
   const n=cmN(p),mine=p.u==="me",yaz=!n&&!mine;
-  const y=full?"":`<button class="soz soz-y${n?" var":""}" data-open="${p.id}"${yaz?" data-cmyaz":""}>${IC.cm}<span>${n?"Ne demişler?":mine?"Yorumlar":"Sen ne dersin?"}</span>${n?`<b aria-label="${n} yorum">${n}</b>`:""}</button>`;
+  const y=full?"":`<button class="soz soz-y${n?" var":""}" data-open="${p.id}"${yaz?" data-cmyaz":""}>${IC.cm}<span>${n||mine?"Yorum":"Sen ne dersin?"}</span>${n?`<b aria-label="${n} yorum">${n}</b>`:""}</button>`;
   const d=mine||p.anon?"":`<button class="soz soz-d dm" data-dm="${p.u}" data-from="${p.id}">${ZARF_IC}<span>Özelden yaz</span></button>`;
   return y||d?`<div class="it-soz">${y}${d}</div>`:""}
 function postHTML(p,opts={}){
