@@ -644,6 +644,9 @@ const KDB = {
   async mailAyarla(key, gonderen) { await setDoc(doc(db, "config", "mail"), { key, gonderen, updatedAt: Date.now() }, { merge: true }); },
   async mailDeneme() { return (await callFn("mailDeneme", {})).data; },
   async duyuruGecmis() { const s = await getDocs(query(collection(db, "duyurular"), orderBy("ts", "desc"), limit(20))); return s.docs.map(d => ({ id: d.id, ...d.data(), ts: ms(d.data().ts) })); },
+  // yönetici: aynı anda en çok kaç üye sitedeydi ({n, ts}). rekorOlc sunucuya hemen saydırır, sonra kaydı okur.
+  async rekorOku() { const s = await getDoc(doc(db, "istatistik", "rekor")); return s.exists() ? s.data() : null; },
+  async rekorOlc() { await callFn("erisimKaydi", { act: "rekor" }); return KDB.rekorOku(); },
   // yönetici: son N günün huni sayaçları (istatistik/YYYY-AA-GG)
   // yönetici: tam son 24 saat. Tekil sayım kayıtları (bugün ve dün) zamanına göre süzülür; şehir kaydında il de var
   async istatistik24() {

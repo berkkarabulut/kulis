@@ -2,12 +2,6 @@
    Sadece bilgisayar tarayıcısı (html.pc, karar index.html'deki KULIS_PC'de). Telefon, tablet ve uygulamalar etkilenmez.
    Nasıl çalıştığı js/g6-pc.js başında yazıyor. Test: tests/site/pc.mjs */
 .pc-sag,.pc-alt,.pc-bos,.pc-link{display:none}
-.karo0{--k1:#C2503F;--k2:#5B1F4A}
-.karo1{--k1:#2F6FB8;--k2:#1D2A63}
-.karo2{--k1:#8B4FC0;--k2:#35205F}
-.karo3{--k1:#1E8A78;--k2:#123B5C}
-.karo4{--k1:#C23F6B;--k2:#4E1B53}
-.karo5{--k1:#B5702B;--k2:#6A2440}
 html.pc{--R:244px;--ak:620px;--blok:var(--ak);--sol:calc(var(--R) + (100% - var(--R) - var(--blok))/2)}
 html.pc.pc-sagli{--blok:calc(var(--ak) + 384px)}
 html.pc.pc-profil{--ak:935px}
@@ -60,7 +54,34 @@ html.pc .it-q{font-size:15px;margin:0 0 12px}
 html.pc article.it blockquote{display:grid;align-content:safe center;min-height:400px;margin:0!important;padding:52px 56px;border-radius:14px;font-size:31px!important;font-style:normal;line-height:1.32!important;letter-spacing:-.01em;text-wrap:pretty;overflow-wrap:anywhere;white-space:pre-line}
 html.pc article.it blockquote.long{font-size:25px!important}
 html.pc article.it blockquote.cok{font-size:20px!important;line-height:1.45!important;padding:40px 46px}
-html.pc article.it blockquote,html.pc .swc[class*=karo],html.pc .pf-it{color:#fff;background:radial-gradient(95% 75% at 50% -12%,rgba(255,240,225,.26),transparent 70%),linear-gradient(158deg,var(--k1,#C2503F),var(--k2,#5B1F4A) 92%)!important}
+html.pc .karo0{--g:url(icons/kart/kadife-1.webp);--gx:50%}
+html.pc .karo1{--g:url(icons/kart/isik-1.webp);--gx:50%}
+html.pc .karo2{--g:url(icons/kart/spot-1.webp);--gx:78%}
+html.pc .karo3{--g:url(icons/kart/yagmur-1.webp);--gx:70%}
+html.pc .karo4{--g:url(icons/kart/deniz-1.webp);--gx:100%}
+html.pc .karo5{--g:url(icons/kart/gok-1.webp);--gx:60%}
+html.pc .karo6{--g:url(icons/kart/aksam-1.webp);--gx:70%}
+html.pc .karo7{--g:url(icons/kart/sizinti-1.webp);--gx:100%}
+html.pc .karo5.burc-koc{--b:url(icons/kart/burc-koc.svg)}
+html.pc .karo5.burc-boga{--b:url(icons/kart/burc-boga.svg)}
+html.pc .karo5.burc-ikizler{--b:url(icons/kart/burc-ikizler.svg)}
+html.pc .karo5.burc-yengec{--b:url(icons/kart/burc-yengec.svg)}
+html.pc .karo5.burc-aslan{--b:url(icons/kart/burc-aslan.svg)}
+html.pc .karo5.burc-basak{--b:url(icons/kart/burc-basak.svg)}
+html.pc .karo5.burc-terazi{--b:url(icons/kart/burc-terazi.svg)}
+html.pc .karo5.burc-akrep{--b:url(icons/kart/burc-akrep.svg)}
+html.pc .karo5.burc-yay{--b:url(icons/kart/burc-yay.svg)}
+html.pc .karo5.burc-oglak{--b:url(icons/kart/burc-oglak.svg)}
+html.pc .karo5.burc-kova{--b:url(icons/kart/burc-kova.svg)}
+html.pc .karo5.burc-balik{--b:url(icons/kart/burc-balik.svg)}
+html.pc article.it blockquote,html.pc .swc[class*=karo],html.pc .pf-it{--koyu:.16;color:#fff;text-shadow:0 1px 14px rgba(5,5,14,.6);background:linear-gradient(90deg,rgba(6,6,16,var(--koyu)) 45%,rgba(6,6,16,calc(var(--koyu)*.45))),var(--b,none) var(--byer,right 26px top 20px)/var(--bboy,232px auto) no-repeat,var(--g) var(--gx,50%) 50%/cover no-repeat,#121425!important}
+html.pc article.it blockquote.long{--koyu:.24}
+html.pc article.it blockquote.cok{--koyu:.42;--b:none!important}
+html.pc article.it blockquote.karo5{align-content:safe end}
+html.pc .swc[class*=karo]{--koyu:.2;--byer:right 22px top 96px;--bboy:210px auto}
+html.pc .pf-it{--koyu:.34;--byer:right 12px top 12px;--bboy:46% auto}
+html.pc .swc.karo7{--gx:50%}
+html.pc .pf-it.karo7{--gx:40%}
 html.pc article.it blockquote a,html.pc article.it blockquote [data-etiket],html.pc article.it blockquote .etk{color:#fff;text-decoration:underline;text-decoration-color:rgba(255,255,255,.5);text-underline-offset:3px}
 html.pc .it-foot{border:0;padding:8px 0 0;margin:0}
 html.pc .it-foot .reacts .r,html.pc .it-foot .reacts .r.r-alkis{height:44px;display:flex;align-items:center;justify-content:center;gap:8px;color:var(--kagit)}

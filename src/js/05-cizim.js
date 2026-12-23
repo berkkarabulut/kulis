@@ -11,8 +11,13 @@ function render(){
 function allPosts(){return DEMO?[...state.myPosts,...POSTS]:[...state.myPosts]}
 const isBoosted=p=>REMOTE?(!!p.feat&&Date.now()<p.feat):(!!p.boost&&Date.now()-p.boost<864e5);
 function boostLeft(p){const end=REMOTE?p.feat:p.boost+864e5;const h=Math.max(1,Math.ceil((end-Date.now())/36e5));return h+" saat"}
-// PC'de itiraf renkli karo olur (css/67-pc.css). Renk ilk görülme sırasına göre: alt alta iki aynı renk gelmez, itirafın rengi oturum boyunca değişmez
-const KARO=new Map();function karoRenk(id){if(!KARO.has(id))KARO.set(id,KARO.size%6);return "karo"+KARO.get(id)}
+// PC'de itiraf görselli kart olur (css/67-pc.css, görseller icons/kart). Görsel itirafın kimliğinden rastgele çıkar, yani sayfa yenilenince değişmez.
+// karoDagit: akışta alt alta iki aynı görsel gelirse alttakini kaydırır. 5 numara gece göğüdür, yazanın burcunun takımyıldızı çıkar (anonimde ASLA: burcu belli olmasın)
+const KARO=new Map(),KARO_N=8;
+function karoNo(id){let n=KARO.get(id);if(n===undefined){let h=2166136261;for(const c of String(id))h=Math.imul(h^c.charCodeAt(0),16777619);h^=h>>>15;h=Math.imul(h,2246822507);h^=h>>>13;n=(h>>>0)%KARO_N;KARO.set(id,n)}return n}
+function karoDagit(l){let o=-1;for(const p of l){let n=karoNo(p.id);if(n===o){n=(n+1+String(p.id).charCodeAt(0)%(KARO_N-1))%KARO_N;KARO.set(p.id,n)}o=n}}
+function karoRenk(id,burc){const n=karoNo(id);return "karo"+n+(n===5&&burc&&Z[burc]?" burc-"+burc:"")}
+const karoBurc=p=>{if(p.anon)return "";const u=p.u==="me"?state.me:U[p.u];return u&&u.s||""};
 // İtirafın altı (23 Aralık 2026, ekip kararı + Berk). Eskiden 8 küçük simge tek satırdaydı, iki konuşma balonu birbirine karışıyordu.
 //   1. satır his: Beğen, Ben de, Tepki ver, Alkışla. Hepsi eşit genişlikte: üstte simge ve sayı, altta yazısı.
 //   2. satır söz: yorum kutusu ve "Özelden yaz". Paylaş, Bildir bayrağı ve üç nokta ismin hizasında.
@@ -28,7 +33,7 @@ function postHTML(p,opts={}){
   const long=p.t.length>150;
   return `<article class="it">
    <div class="it-top">${p.anon?`<span class="who anon-who"><span class="av anon-av" style="width:36px;height:36px">?</span><span><b>Anonim${p.u==="me"?" <em class=\"me-tag\">sen</em>":""}</b><small>${p.ago}</small></span></span>`:who(p.u,p.ago)}<span class="it-cat">${CATN[p.cat]||""}</span><button class="ib it-pay" data-share="${p.id}" aria-label="Hikâyede paylaş" title="Hikâyede paylaş">${IC.share}</button>${p.u==="me"?"":`<button class="ib it-bildir" data-report="p:${p.id}" aria-label="Bildir" title="Bildir">${IC.flag}</button>`}<button class="ib it-nokta" data-more="${p.id}" aria-label="Diğer seçenekler">${IC.more}</button></div>
-   ${p.q?`<p class="it-q">${esc(p.q)}</p>`:""}<blockquote class="${long?"long ":""}${p.t.length>330?"cok ":""}${karoRenk(p.id)}" ${opts.full?"":`data-open="${p.id}"`}>${esc(p.t)}</blockquote>
+   ${p.q?`<p class="it-q">${esc(p.q)}</p>`:""}<blockquote class="${long?"long ":""}${p.t.length>330?"cok ":""}${karoRenk(p.id,karoBurc(p))}" ${opts.full?"":`data-open="${p.id}"`}>${esc(p.t)}</blockquote>
    <div class="it-foot"><div class="reacts">${tepkiSatiri(p,my)}${typeof alkisButon==="function"?alkisButon(p):""}</div></div>${sozSatiri(p,opts.full)}</article>`;
 }
 const reactTotal=p=>Object.values(p.r).reduce((a,b)=>a+b,0);
@@ -51,7 +56,7 @@ function vAkis(){
   if(state.sort==="populer"){list=[...list].sort((a,b)=>(b.u==="me")-(a.u==="me")||pop(b)-pop(a));
     if(state.cat==="hepsi"&&list.length>2){let i=-1;list.forEach((p,j)=>{if(p.u!=="me"&&(i<0||reactTotal(p)>reactTotal(list[i])))i=j});if(i>=0&&reactTotal(list[i])>0)feat=list.splice(i,1)[0]}}
   {const im=akImza();if(im!==AKC.imza){AKC.imza=im;AKC.n=AKC.PARCA}}
-  AKC.son.clear();AKC.kirli=false;AKC.kalan=rank?[]:list.slice(AKC.n);const gor=rank?list:list.slice(0,AKC.n);
+  karoDagit([...boosted,...(feat?[feat]:[]),...list]);AKC.son.clear();AKC.kirli=false;AKC.kalan=rank?[]:list.slice(AKC.n);const gor=rank?list:list.slice(0,AKC.n);
   view.innerHTML=`${instBanner()}${qCard()}${dailyCard()}<div class="cats" role="toolbar" aria-label="Kategori">${CATS.map(([k,l])=>`<button class="c" data-cat="${k}" aria-pressed="${state.cat===k}">${l}</button>`).join("")}</div>
    <div class="feed-head"><div class="seg2" role="group" aria-label="Sıralama"><button data-sort="populer" aria-pressed="${state.sort==="populer"}">Popüler</button><button data-sort="yeni" aria-pressed="${state.sort==="yeni"}">Yeni</button><button data-sort="hafta" aria-pressed="${state.sort==="hafta"}">Haftanın</button></div></div>
    ${boosted.map(p=>`<div class="boost-wrap"><div class="boost-tag">${IC.spark}Öne çıkarıldı</div>${akYaz(p)}</div>`).join("")}${feat?`<div class="feat"><div class="it" style="padding-top:12px"><div class="feat-tag">${IC.spark}Bugün en çok sarılan</div>${akYaz(feat).replace('<article class="it">','<article class="it" style="background:none;border:0;padding:0;margin:0">')}</div></div>`:""}
