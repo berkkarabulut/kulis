@@ -13,6 +13,7 @@ Sohbetler birbirine mesaj atamıyor, ortak yerimiz bu dosya. Ana dala geçmeden 
 | 3 | Denetim merkezi (panel + gizlilik metni) | denetim-merkezi | canlıda, bitti (02:03, sürüm d5098b0dfc). Sıra 4'te | 2 ile aynı panel dosyalarına dokunuyor, onun üstüne birleşecek |
 | 4 | Gökyüzü kartları | gokyuzu-kart | canlıda, bitti (03:03, sürüm 8bae6a48eb) | En yeni iş, kural ve sunucuya da dokunuyor |
 | 5 | Kart paylaşımı düzeltmesi ("Bugünkü kartım", kart her ekranda görsel) | kart-adi | SIRA BENDE (Gökyüzü sohbeti, 06:35) | Berk 06:27 bildirdi, canlıdaki hata |
+| 6 | Süresiz banlanana sebep maili | ban-maili | hazır, 5 bitince giriyor (itiraf silme bildirimi sohbeti, 07:20) | Berk 07:09: "ok at". Sadece sunucu, site derlemesi yok |
 
 Durumlar: `dalda, testte` → `SIRA BENDE` → `canlıda, bitti`
 
