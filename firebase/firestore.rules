@@ -102,8 +102,13 @@ service cloud.firestore {
     function blockedBy(other) { return exists(/databases/$(database)/documents/users/$(other)/blocks/$(request.auth.uid)); }
     // hesabını askıya almış kişiye yeni sohbet açılamaz, mesaj atılamaz (askida/{uid} sadece sunucu yazar)
     // silinen eşleşmenin 30 günlük beklemesi (eslesBitis/{cid}); belge yoksa tek okuma, varsa bitiş zamanına bakılır
+    // "kim" alanı varsa kayıt reddedilen mesaj isteğidir: beğeni ve eşleşme serbest, sadece o kişi yeniden istek atamaz (kadin.js)
     function eslesSerbest(c) { return !exists(/databases/$(database)/documents/eslesBitis/$(c))
-      || get(/databases/$(database)/documents/eslesBitis/$(c)).data.until <= request.time; }
+      || get(/databases/$(database)/documents/eslesBitis/$(c)).data.until <= request.time
+      || 'kim' in get(/databases/$(database)/documents/eslesBitis/$(c)).data; }
+    function istekSerbest(c) { return !exists(/databases/$(database)/documents/eslesBitis/$(c))
+      || get(/databases/$(database)/documents/eslesBitis/$(c)).data.until <= request.time
+      || get(/databases/$(database)/documents/eslesBitis/$(c)).data.get('kim', request.auth.uid) != request.auth.uid; }
     function askida(u) { return exists(/databases/$(database)/documents/askida/$(u)); }
 
     // Ayarlar: yönetici listesi sadece Firebase panelinden; yasaklı kelimeler yönetici panelinden
@@ -871,7 +876,7 @@ service cloud.firestore {
         && !blockedBy(other(request.resource.data.members))
         && !askida(other(request.resource.data.members))
         && eslesSerbest(cid)
-        && ((request.resource.data.status == 'wait' && stamped('chAt') && dmMode(other(request.resource.data.members)) == 'herkes' && yasUygun(other(request.resource.data.members)))
+        && ((request.resource.data.status == 'wait' && istekSerbest(cid) && stamped('chAt') && dmMode(other(request.resource.data.members)) == 'herkes' && yasUygun(other(request.resource.data.members)))
             // eşleşme: iki taraf da birbirini beğendiyse sohbet direkt açık başlar
             || (request.resource.data.status == 'open' && request.resource.data.match == true
                 && dmMode(other(request.resource.data.members)) != 'kimse'

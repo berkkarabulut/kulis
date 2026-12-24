@@ -528,6 +528,7 @@ const ESLES_BEKLE_GUN = 30;
 async function eslesBekliyor(x, y) {
   const cid = x < y ? x + "_" + y : y + "_" + x;
   const d = await db.doc(`eslesBitis/${cid}`).get().catch(() => null);
+  if (d && d.exists && d.get("kim")) return false; // reddedilen mesaj isteği: sadece istek atamaz, beğeni ve eşleşme serbest (kadin.js)
   const u = d && d.exists ? d.get("until") : null;
   return !!(u && u.toMillis && u.toMillis() > Date.now());
 }
@@ -1378,6 +1379,7 @@ exports.engelAynasi = onDocumentWritten("users/{uid}/blocks/{other}", async (eve
   const ayna = db.doc(`users/${other}/engelleyen/${uid}`);
   if ((await db.doc(`users/${uid}/blocks/${other}`).get()).exists) await ayna.set({ ts: FV.serverTimestamp() });
   else await ayna.delete();
+  await KADIN.dikkat(other).catch(e => logger.warn("dikkat", { err: String(e && e.message) })); // 2 farklı kadın engellediyse ekibe düşer (kadin.js)
 });
 // ---------------- Şikâyet sonucu ----------------
 // Yönetici/moderatör bir şikâyeti sonuçlandırınca şikâyet eden kişiye kısa bir bildirim gider (kimin ne yaptığı söylenmez).
@@ -2441,11 +2443,15 @@ async function adminBildir(tur, metin, haric) {
 // Site bozulunca haber (24 Aralık 2026): alarm.js
 const ALARM = require("./alarm.js")({ db, logger, adminBildir, SITE });
 Object.assign(exports, ALARM.ex);
+// Kadın üyeleri koruyan işler (24 Aralık 2026): kadin.js
+const KADIN = require("./kadin.js")({ db, FV, FTS, logger, adminBildir, ekipListesi });
+Object.assign(exports, KADIN.ex);
 const bekleyen = (q) => q.count().get().then(x => x.data().count).catch(() => null);
 exports.adminSikayet = onDocumentCreated("reports/{rid}", async (event) => {
   const r = event.data && event.data.data(); if (!r) return;
+  if (r.dikkat) return; // haberini kadin.js veriyor
   const n = await bekleyen(db.collection("reports").where("status", "==", "bekliyor"));
-  const tur = { p: "itiraf", c: "yorum", u: "profil", k: "konuşma" }[String(r.key || "").split(":")[0]];
+  const tur = { p: "itiraf", c: "yorum", u: "profil", k: "konuşma", b: "bize anlat" }[String(r.key || "").split(":")[0]];
   const det = String(r.detay || "").replace(/\s+/g, " ").trim();
   await DN.kayit("sikayet", { by: r.by, he: r.target, id: "e_" + event.id, d: [["Neyi", r.konu || (tur ? tur[0].toLocaleUpperCase("tr") + tur.slice(1) : "")], ["Sebep", r.reason], ["Anlatımı", det]] });
   await DN.canli("sorun", "sikayet", r.by, r.reason);
@@ -2653,6 +2659,7 @@ exports.duyuruGonder = onCallK("duyuruGonder", { enforceAppCheck: false, timeout
   const mailAt = async (uid, havuz) => { try { return await mailDogrudan(uid, metin, konu, havuz, dRef.id); } catch (e) { logger.warn("mail-hata", { hata: String(e.message || e).slice(0, 200) }); return "hata"; } };
   if (hedef === "deneme") {
     delete kayit.did;
+    if (d.pencere === true) kayit.go = { anlat: 1 };
     if (d.play === true) kayit.go = { play: 1 };   // "Android web'dekiler" duyurusunu yönetici önce kendine dener
     if (bildirim) await db.collection(`users/${me}/notifs`).add(kayit);
     const mail = mailIste ? await mailAt(me) : null;
@@ -2690,8 +2697,10 @@ exports.duyuruGonder = onCallK("duyuruGonder", { enforceAppCheck: false, timeout
     logger.info("duyuru-android", { kisi: top });
     return { gitti: top };
   }
-  if (hedef !== "herkes") throw new HttpsError("invalid-argument", "hedef");
-  const us = await db.collection("users").select().get();
+  // "kadin": bütün kadın üyeler. pencere:true ise bildirime dokununca Mesajlar'da "Tek başına uğraşma" penceresi açılır (24 Aralık 2026)
+  if (hedef !== "herkes" && hedef !== "kadin") throw new HttpsError("invalid-argument", "hedef");
+  if (hedef === "kadin" && d.pencere === true) kayit.go = { anlat: 1 };
+  const us = hedef === "kadin" ? await db.collection("users").where("g", "==", "Kadın").select().get() : await db.collection("users").select().get();
   let b = db.batch(), n = 0, top = 0, mailGitti = 0, mailKota = false;
   const HERKES_MAIL_TAVAN = 250;   // toplu mail 1 sn arayla akar: 250 kişi ~5 dakika (fonksiyon sınırı 9 dakika)
   for (const u of us.docs) {
@@ -2704,7 +2713,7 @@ exports.duyuruGonder = onCallK("duyuruGonder", { enforceAppCheck: false, timeout
     }
   }
   if (n) await b.commit();
-  await dRef.set({ metin, kanal, ...(mailIste ? { konu, mailGitti } : {}), by: me, kisi: top, ts: FV.serverTimestamp() });
+  await dRef.set({ metin, kanal, ...(mailIste ? { konu, mailGitti } : {}), by: me, kisi: top, ...(hedef === "kadin" ? { hedef: "kadin", hedefN: `Kadın üyeler (${top})` } : {}), ts: FV.serverTimestamp() });
   logger.info("duyuru", { kanal, kisi: top, mailGitti });
   return { gitti: bildirim ? top : 0, mailGitti: mailIste ? mailGitti : null, mailDoldu: mailKota || mailGitti >= HERKES_MAIL_TAVAN };
 });

@@ -923,6 +923,16 @@ await t("Profil düzenleme hâlâ çalışır", () => updateDoc(doc(A, "users/ua
   await t("30 gün dolmadan öbür taraf da mesaj isteği atamaz", () => sohbetAc(EA, "uesa", "uesb"), false);
   await t("30 gün dolunca yeniden beğenebilir", () => setDoc(doc(EA, "likes/uesa_uesc"), { from: "uesa", to: "uesc", pid: null, ts: serverTimestamp() }), true);
   await t("30 gün dolunca karşılıklı beğeniyle yeniden eşleşir", () => esMatch(EA, "uesa", "uesc"), true);
+  // Reddedilen mesaj isteği (24 Aralık 2026): kim = reddedilen; sadece o istek atamaz
+  { const RA = ctx("ureda"), RB = ctx("uredb");
+    const yaz = until => env.withSecurityRulesDisabled(c => setDoc(doc(c.firestore(), "eslesBitis/ureda_uredb"), { members: ["ureda", "uredb"], by: "ureda", kim: "uredb", ts: 1, until: Timestamp.fromMillis(until) }));
+    await yaz(Date.now() + 30 * 864e5);
+    await t("Reddedilen kişi 30 gün dolmadan yeniden istek atamaz", () => sohbetAc(RB, "uredb", "ureda"), false);
+    await t("Reddedilen kişi yine de beğenebilir", () => setDoc(doc(RB, "likes/uredb_ureda"), { from: "uredb", to: "ureda", pid: null, ts: serverTimestamp() }), true);
+    await t("Reddeden kişi kendisi istek atabilir", () => sohbetAc(RA, "ureda", "uredb"), true);
+    await env.withSecurityRulesDisabled(c => deleteDoc(doc(c.firestore(), "chats/ureda_uredb")));
+    await yaz(Date.now() - 1000);
+    await t("Red süresi dolunca yeniden istek atabilir", () => sohbetAc(RB, "uredb", "ureda"), true); }
   await t("Bekleme kaydı olmayan biriyle normal mesaj isteği açılır", () => sohbetAc(EC, "uesc", "uesb"), true);
 }
 
