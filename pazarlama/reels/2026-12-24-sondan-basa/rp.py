@@ -4,9 +4,9 @@ I,N=int(sys.argv[1]),int(sys.argv[2]);FPS=30;D=json.load(open('p.json'))['dur'];
 async def main():
   async with async_playwright() as p:
     br=await p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--no-sandbox','--allow-file-access-from-files'])
-    pg=await br.new_page(viewport={'width':1080,'height':1920});await pg.goto('file:///tmp/r/reel.html');await pg.wait_for_timeout(2000)
-    ff=subprocess.Popen(f'ffmpeg -y -loglevel error -f image2pipe -framerate {FPS} -c:v mjpeg -i - -c:v libx264 -preset veryfast -crf 16 -pix_fmt yuv420p p{I}.mp4'.split(),stdin=subprocess.PIPE)
+    pg=await br.new_page(viewport={'width':1080,'height':1920},device_scale_factor=2);await pg.goto('file:///tmp/r/reel.html');await pg.wait_for_timeout(2000)
+    ff=subprocess.Popen(f'ffmpeg -y -loglevel error -f image2pipe -framerate {FPS} -c:v mjpeg -i - -vf scale=1080:1920:flags=lanczos:in_range=full:out_range=tv:out_color_matrix=bt709,noise=alls=2:allf=t,format=yuv420p -c:v libx264 -preset medium -crf 11 -colorspace bt709 -color_primaries bt709 -color_trc bt709 -color_range tv p{I}.mp4'.split(),stdin=subprocess.PIPE)
     for k in range(a,b):
-      await pg.evaluate(f'frame({k/FPS:.5f})');ff.stdin.write(await pg.screenshot(type='jpeg',quality=93))
+      await pg.evaluate(f'frame({k/FPS:.5f})');ff.stdin.write(await pg.screenshot(type='jpeg',quality=96))
     ff.stdin.close();ff.wait();await br.close()
 asyncio.run(main())
