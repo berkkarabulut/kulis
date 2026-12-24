@@ -1,5 +1,6 @@
 package com.kulistr.app;
 
+import android.os.Build;
 import android.os.Bundle;
 import android.view.ViewGroup;
 import android.webkit.WebView;
@@ -14,6 +15,9 @@ import com.getcapacitor.BridgeActivity;
  * (adjustMarginsForEdgeToEdge) sadece durum/gezinme çubuklarını hesaba katıyor, KLAVYEYİ katmıyor;
  * bu yüzden klavye açılınca site küçülmüyor, klavye sohbetin altını kapatıyordu.
  * Burada aynı işi klavyeyi de sayarak yapıyoruz: klavye açıkken alt boşluk = klavye yüksekliği.
+ * SADECE Android 15+ (24 Aralık 2026): daha eski sürümlerde ekranı telefon zaten kendisi küçültüyor (adjustResize).
+ * Android 10 ve öncesinde klavye boyu burada ikinci kez görünüyor, site iki kat küçülüyor, klavyenin üstünde koyu boş
+ * bir alan kalıp yazı kutusunu kapatıyordu (Galaxy A31). Test: .github/workflows/cap-klavye-test.yml
  * Site küçülünce sohbet ekranı (60-sohbet-akici.js, 83-klavye-sabit.js) mesajları kendisi yukarı kaydırıyor.
  */
 public class MainActivity extends BridgeActivity {
@@ -25,7 +29,7 @@ public class MainActivity extends BridgeActivity {
         if (wv == null) return;
         ViewCompat.setOnApplyWindowInsetsListener(wv, (v, ins) -> {
             Insets bars = ins.getInsets(WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout());
-            Insets ime = ins.getInsets(WindowInsetsCompat.Type.ime());
+            Insets ime = Build.VERSION.SDK_INT >= 35 ? ins.getInsets(WindowInsetsCompat.Type.ime()) : Insets.NONE;
             ViewGroup.MarginLayoutParams mlp = (ViewGroup.MarginLayoutParams) v.getLayoutParams();
             int alt = Math.max(bars.bottom, ime.bottom);
             if (mlp.leftMargin != bars.left || mlp.topMargin != bars.top || mlp.rightMargin != bars.right || mlp.bottomMargin != alt) {
