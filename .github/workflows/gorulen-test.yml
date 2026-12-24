@@ -1,0 +1,42 @@
+name: Gördüğüm görülmüş kalsın testi (emülatörde)
+# Okunan eşleşme, bildirim, izlenen perde ve eşleşme ekranı bütün cihazlarda aynı mı.
+# Firebase emülatörlerinde (gerçek güvenlik kurallarıyla) gerçek tarayıcıyla; canlı veriye dokunmaz.
+on:
+  workflow_dispatch:
+    inputs:
+      kaynak:
+        description: "Boşsa bu dalın kodu; bir sürüm yazılırsa site o sürümden derlenir (testin eski kodda kırmızı yandığını görmek için)"
+        default: ""
+  push:
+    paths: ["src/**", "firebase/firestore.rules", "tests/site/gorulen.mjs", ".github/workflows/gorulen-test.yml"]
+permissions: { contents: read }
+concurrency:
+  group: gorulen-${{ github.ref }}-${{ github.event.inputs.kaynak }}
+  cancel-in-progress: true
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 50 }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 25 }
+      - name: Siteyi derle
+        env: { KAYNAK: "${{ github.event.inputs.kaynak }}" }
+        run: |
+          npm i --no-save --no-audit --no-fund typescript@5.7.3
+          if [ -n "$KAYNAK" ]; then rm -rf src; git checkout "$KAYNAK" -- src; fi
+          node build/derle.mjs --out dist
+      - name: Araçları kur
+        working-directory: tests/site
+        run: |
+          npm i --no-save --no-audit --no-fund playwright@1.49.1
+          npx playwright install --with-deps chromium
+      - name: Senaryolar
+        run: |
+          (cd dist && python3 -m http.server 8765 >/dev/null 2>&1 &)
+          sleep 1
+          npx -y firebase-tools@latest emulators:exec --only auth,firestore,database --project kulis-1647d "node tests/site/gorulen.mjs"
