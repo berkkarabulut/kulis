@@ -23,7 +23,7 @@ Sohbetler birbirine mesaj atamıyor, ortak yerimiz bu dosya. Ana dala geçmeden 
 | 12 | Uyumlu kişiler: yüzde kişiye özel (Ay, Venüs, Mars, ilgi, niyet) | uyum | canlıda, bitti (14:29, sürüm 97e14ed84b) | Berk 13:33 istedi. eslesYas fonksiyonuna, Keşfet ve profile dokunuyor |
 | 13 | Okunan eşleşme ve bildirimin yeniden okunmamış görünmesi, eski perde ve eşleşme animasyonunun birden çıkması | goruldu | canlıda, bitti (16:03, sürüm 02d79357eb) | Berk 15:01: "al canlıya". Sohbet sayısı, perde, eşleşme ekranı ve veritabanı kuralına dokunuyor |
 | 14 | Uygulama simgesinin üstünde okunmamış sayısı | simge-sayi | canlıda, bitti (17:14, sürüm 89b3c41365) | Berk 16:11 istedi. sendPush'a, kurallara ve service worker'a dokunuyor |
-| 15 | İki cihazdan peş peşe tepki verip geri alınca birinin ekranında basılı kalması | tepki-duzelt | SIRA BENDE (17:19) | Berk 17:15: "ok". Sadece f4-senkron.js, sunucuya dokunmuyor |
+| 15 | İki cihazdan peş peşe tepki verip geri alınca birinin ekranında basılı kalması | tepki-duzelt | canlıda, bitti (18:11, sürüm 33f90f04fe) | Berk 17:15: "ok". Sadece f4-senkron.js, sunucuya dokunmuyor |
 
 Durumlar: `dalda, testte` → `SIRA BENDE` → `canlıda, bitti`
 
