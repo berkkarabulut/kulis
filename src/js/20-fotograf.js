@@ -87,7 +87,7 @@ function showEditProfile(focus){
 
     <div class="ed-sec" id="secPhoto"><div class="ed-h"><b>${REMOTE?"Herkese görünen avatar":"Profil fotoğrafı"}</b>${draft.photo?`<button class="lnk" id="phx" style="height:28px">Kaldır</button>`:""}</div>
     <div class="seg2" role="group" aria-label="Avatar türü" style="margin-bottom:10px">${tabs.map(k=>`<button data-avt="${k}" aria-pressed="${avTab===k}">${k}</button>`).join("")}</div>
-    <div class="picker">
+    <div class="picker av-izgara">
       ${REMOTE?"":`<button class="pk up round" id="phUp" aria-label="Kendi fotoğrafını yükle">${IC.camera}<span>Yükle</span>${state.premium?"":`<i class="pk-lock">${IC.lock}</i>`}</button>`}
       ${AVATARS.filter(a=>(a.g||"Simge")===avTab).map(a=>`<button class="pk round" data-av="preset:${a.id}" aria-pressed="${draft.photo==="preset:"+a.id}" aria-label="Hazır görsel"><img src="${presetURI("preset:"+a.id)}" alt=""></button>`).join("")}
     </div></div>
