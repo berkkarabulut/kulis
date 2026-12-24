@@ -69,7 +69,7 @@ function showEditProfile(focus){
       <div style="display:grid;gap:8px"><button class="btn wide" id="lv1">Kaydet ve çık</button><button class="btn line wide" id="lv2">Kaydetmeden çık</button><button class="btn line wide" id="lv3">Düzenlemeye dön</button></div>`,true);
     $("#lv1").onclick=commit;$("#lv2").onclick=()=>{closeSheet();toast("Değişiklikler kaydedilmedi")};$("#lv3").onclick=draw;};
   const draw=()=>{
-    const prevAv=`<span class="av" style="width:76px;height:76px;background:${draft.photo?"var(--yuzey2)":draft.c};font-size:30px;box-shadow:0 0 0 3px var(--sheet),0 0 0 6px ${draft.c}">${draft.photo?`<img src="${presetURI(draft.photo)}" alt="">`:esc(me.n.charAt(0).toLocaleUpperCase("tr"))}</span>`;
+    const prevAv=`<span class="av${harfSinif(draft.photo,76)}" style="width:76px;height:76px;${draft.photo?"background:var(--yuzey2)":"--c:"+draft.c};font-size:30px;box-shadow:0 0 0 3px var(--sheet),0 0 0 6px ${draft.c}">${draft.photo?`<img src="${presetURI(draft.photo)}" alt="">`:harfYaz(me.n)}</span>`;
     openSheet(`<div class="sheet-head"><h2>Profili düzenle</h2><button class="x" id="ex" aria-label="Kapat">${IC.close}</button></div>
     <div class="ed-prev pro-wrap" style="--acc:${draft.c}"><div class="ed-cover" style="${coverCSS(draft)}"></div><div class="ed-av">${prevAv}</div></div>
 

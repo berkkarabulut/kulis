@@ -68,7 +68,8 @@
   "66-yorum-buton.css",
   "67-pc.css",
   "68-kaldirma.css",
-  "69-gokyuzu-kart.css"
+  "69-gokyuzu-kart.css",
+  "70-harf-avatar.css"
  ],
  "js": [
   "00-uyg-ilk.js",
