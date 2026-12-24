@@ -307,9 +307,9 @@ const kaydet=()=>{try{localStorage.setItem('kulisYeniPanel',JSON.stringify({v:S.
 const ADMIN=()=>!!R.admin;
 // bekleyenler: eski paneldeki "Gelen" listesiyle aynı hesap (admBekleyenler), astrolog ayrı sekmede
 function acikIsler(){const reps=(R.reports||[]).map(r=>Object.assign({},r,{status:r.status||'bekliyor'})).filter(r=>!P.skKapali(r));
-  return P.admBekleyenler(reps).filter(x=>x.tur!=='ASTROLOG').map(x=>({...x,t:x.tur==='ROZET'?'rozet':x.tur==='DESTEK'?'destek':'sikayet',acil:x.tur==='ACİL'}))}
+  return P.admBekleyenler(reps).filter(x=>x.tur!=='ASTROLOG').map(x=>({...x,t:x.tur==='ROZET'?'rozet':x.tur==='DESTEK'?'destek':x.tur==='DİKKAT'?'dikkat':'sikayet',acil:x.tur==='ACİL'}))}
 const asBek=()=>P.astroBekleyen();
-const TUR={sikayet:'Şikâyet',destek:'Canlı destek',rozet:'Rozet'};
+const TUR={sikayet:'Şikâyet',dikkat:'Dikkat',destek:'Canlı destek',rozet:'Rozet'};
 const sureYaz=ms=>{const m=Math.floor(ms/6e4);return m<60?Math.max(1,m)+' dk':m<1440?Math.floor(m/60)+' sa':Math.floor(m/1440)+' gün'};
 const once=t=>t?(Date.now()-t<6e4?'az önce':sureYaz(Date.now()-t)+' önce'):'—';
 const tarihYaz=t=>t?new Date(t).toLocaleString('tr-TR',{timeZone:'Europe/Istanbul',day:'numeric',month:'long',year:'numeric',hour:'2-digit',minute:'2-digit'}):'—';
@@ -339,7 +339,7 @@ const o=online();
 $('onl').innerHTML=`<button class="onl ${o.length?'':'bos'}" data-git="uyeler:online"><i></i><span class="t"><b>${o.length?`${fmt(o.length)} üye şu an sitede`:'Şu an sitede üye yok'}</b><small>${o.length?cins(o):'Son 5 dakikada giren olmadı'}</small></span>${o.length?`<span class="avs" aria-hidden="true">${o.slice(0,4).map(u=>`<span style="background:${renk(u)}">${harf(u)}</span>`).join('')}</span>`:''}<span class="ok" aria-hidden="true">›</span></button>`;
 rekorCiz(o.length);
 const a=acikIsler(),n=t=>a.filter(x=>x.t===t).length,ab=asBek().length;
-const KB={sikayet:'şikâyet',destek:'canlı destek',rozet:'rozet'};
+const KB={sikayet:'şikâyet',dikkat:'dikkat edilecek üye',destek:'canlı destek',rozet:'rozet'};
 const dnk=`<button data-git="denet" class="dnk">${DIK('goz')}<span>denetim merkezi</span></button>`;
 $('bekleyen').innerHTML=(a.length||ab)?`<div class="bk">${Object.keys(KB).filter(n).map(t=>(t==='rozet'?'<div class="dnC2">':'')+`<button data-git="gelen:${t}" class="${a.some(x=>x.t===t&&x.acil)?'acil':''}"><b>${n(t)}${(z=>z?` <small>${z} acil</small>`:'')(a.filter(x=>x.t===t&&x.acil).length)}</b><span>${KB[t]}</span></button>`+(t==='rozet'?dnk+'</div>':'')).join('')}${n('rozet')?'':dnk}${ab?`<button data-git="astro"><b>${ab}</b><span>astrolog</span></button>`:''}</div>`:`<div class="bkS"><p class="bkY">Bekleyen iş yok ✓</p><div class="bk">${dnk}</div></div>`;
 const A=S.ar,t=k=>top(A,k),h=huni(A,()=>{if(S.v==='ozet'&&S.ar===A)ozet()}),var_=h&&h.say,hs=k=>var_?fmt(h.say[k]||0):h&&h.hata?'?':yuk;

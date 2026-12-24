@@ -1100,7 +1100,7 @@ exports.bildirimTelefona = onDocumentCreated("users/{uid}/notifs/{nid}", async (
   // dokununca bu bildirimin gösterdiği yere gitsin: site ?nf=<bildirim> ile açılır, bildirimin "go" bilgisine göre yönlenir
   const link = SITE + "?nf=" + encodeURIComponent(event.params.nid);
   // tel: kilit ekranında görünecek metin uygulamadakinden farklıysa (ör. içerik kaldırma sebebi kilit ekranına yazılmaz)
-  if (!n.from) { await sendPush(uid, { title: TITLES[n.type] || "Kulis", body: String(n.tel || n.text || "").slice(0, 180), link, tag: n.type || "kulis" }, n.type === "fm" ? 3 * 3600 : undefined, { art: 1 }); return; }
+  if (!n.from) { await sendPush(uid, { title: String(n.bas || "").slice(0, 60) || TITLES[n.type] || "Kulis", body: String(n.tel || n.text || "").slice(0, 180), link, tag: n.type || "kulis" }, n.type === "fm" ? 3 * 3600 : undefined, { art: 1 }); return; }
   let who = "Biri";
   if (n.from) {
     const f = await db.doc(`users/${n.from}`).get().catch(() => null);
@@ -2641,6 +2641,7 @@ exports.hikayeTemizle = onDocumentDeleted("hikayeler/{hid}", async (event) => {
 // ---------------- Yöneticiden duyuru (toplu bildirim) ----------------
 // Sadece yönetici. "deneme": yalnızca gönderene; "herkes": bütün üyelere. Her kişiye bir bildirim kaydı yazılır,
 // telefona gönderimi bildirimTelefona yapar (kişinin "Kulis duyuruları" ayarına ve sessiz saatlerine uyar).
+const KADIN_BASLIK = "Kulis | Kadınları önemsiyoruz 💜";// Berk'in metni (24 Aralık 2026)
 exports.duyuruGonder = onCallK("duyuruGonder", { enforceAppCheck: false, timeoutSeconds: 540 }, async (req) => {
   const me = req.auth && req.auth.uid;
   if (!me) throw new HttpsError("unauthenticated", "giris");
@@ -2659,7 +2660,7 @@ exports.duyuruGonder = onCallK("duyuruGonder", { enforceAppCheck: false, timeout
   const mailAt = async (uid, havuz) => { try { return await mailDogrudan(uid, metin, konu, havuz, dRef.id); } catch (e) { logger.warn("mail-hata", { hata: String(e.message || e).slice(0, 200) }); return "hata"; } };
   if (hedef === "deneme") {
     delete kayit.did;
-    if (d.pencere === true) kayit.go = { anlat: 1 };
+    if (d.pencere === true) { kayit.go = { anlat: 1 }; kayit.bas = KADIN_BASLIK; }
     if (d.play === true) kayit.go = { play: 1 };   // "Android web'dekiler" duyurusunu yönetici önce kendine dener
     if (bildirim) await db.collection(`users/${me}/notifs`).add(kayit);
     const mail = mailIste ? await mailAt(me) : null;
@@ -2699,7 +2700,7 @@ exports.duyuruGonder = onCallK("duyuruGonder", { enforceAppCheck: false, timeout
   }
   // "kadin": bütün kadın üyeler. pencere:true ise bildirime dokununca Mesajlar'da "Tek başına uğraşma" penceresi açılır (24 Aralık 2026)
   if (hedef !== "herkes" && hedef !== "kadin") throw new HttpsError("invalid-argument", "hedef");
-  if (hedef === "kadin" && d.pencere === true) kayit.go = { anlat: 1 };
+  if (hedef === "kadin" && d.pencere === true) { kayit.go = { anlat: 1 }; kayit.bas = KADIN_BASLIK; }
   const us = hedef === "kadin" ? await db.collection("users").where("g", "==", "Kadın").select().get() : await db.collection("users").select().get();
   let b = db.batch(), n = 0, top = 0, mailGitti = 0, mailKota = false;
   const HERKES_MAIL_TAVAN = 250;   // toplu mail 1 sn arayla akar: 250 kişi ~5 dakika (fonksiyon sınırı 9 dakika)

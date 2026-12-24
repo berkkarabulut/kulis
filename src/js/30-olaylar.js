@@ -21,7 +21,7 @@ document.addEventListener("click",e=>{
   else if(d.chat){if(typeof pcSohbetGec==="function")pcSohbetGec(+d.chat);else openChat(+d.chat)}
   else if(d.rq&&REMOTE){const[i,a]=d.rq.split(":");const r=state.requests[+i];if(!r)return;
     if(a==="ok"){if(!state.premium&&state.chats.length>=FREE_CHATS){showPremium("sohbet");return}KDB.acceptChat(r.cid).then(()=>{KDB.notify(r.u,"dm","mesaj isteğini kabul etti",{chat:R.uid});toast("Sohbet açıldı")}).catch(e=>toast("Olmadı. "+hataNeden(e)))}
-    else KDB.declineChat(r.cid).then(()=>toast("İstek silindi")).catch(e=>toast("Olmadı. "+hataNeden(e)))}
+    else KDB.declineChat(r.cid).then(()=>toast("İstek silindi. 30 gün sana yeniden yazamaz.")).catch(e=>toast("Olmadı. "+hataNeden(e)))}
   else if(d.rq){const[i,a]=d.rq.split(":");const r=state.requests.splice(+i,1)[0];
     if(a==="ok"){if(!state.premium&&state.chats.length>=FREE_CHATS){state.requests.splice(+i,0,r);showPremium("sohbet");return}
       state.chats.unshift({u:r.u,from:r.from,msgs:[{me:false,t:r.first}],status:"open",unread:false});render();openChat(0)}else{render();toast("İstek silindi")}}

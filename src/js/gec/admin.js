@@ -134,11 +134,11 @@ function openAdminRemote(){
     const done=reps.filter(skKapali).slice(0,30),tf=ADM.skf||"hepsi",cozulen=reps.filter(r=>skKapali(r)&&tms0(r.doneAt)),hafta=cozulen.filter(r=>Date.now()-tms0(r.doneAt)<7*864e5).length;
     const sure=cozulen.filter(r=>Date.now()-tms0(r.doneAt)<30*864e5&&r.ts).map(r=>tms0(r.doneAt)-tms0(r.ts)).filter(x=>x>0);
     const ort=sure.length?sure.reduce((a,x)=>a+x,0)/sure.length:0,ortY=!ort?"—":ort<36e5?Math.max(1,Math.round(ort/6e4))+" dk":ort<864e5?Math.round(ort/36e5)+" sa":Math.round(ort/864e5)+" gün";
-    const goster=openReps.filter(r=>tf==="hepsi"||skTur(r)===tf).sort((a,b)=>(skDurum(a)==="ince")-(skDurum(b)==="ince")||skAcil(b)-skAcil(a)||tms0(a.ts)-tms0(b.ts));
+    const goster=openReps.filter(r=>tf==="hepsi"||(tf==="dikkat"?skDikkat(r):skTur(r)===tf&&!skDikkat(r))).sort((a,b)=>(skDurum(a)==="ince")-(skDurum(b)==="ince")||skAcil(b)-skAcil(a)||tms0(a.ts)-tms0(b.ts));
     setTimeout(()=>document.querySelectorAll("[data-ymskf]").forEach(b=>b.onclick=()=>{ADM.skf=b.dataset.ymskf;openAdminRemote()}),0);
     const tekId=gom&&gom.rep||ADM.skAc,tekRep=tekId&&reps.find(r=>r.id===tekId);
     body=tekId?`${gom&&gom.rep?"":`<button type="button" class="adm-geri" data-skgeri>‹ Bütün şikâyetler</button>`}${tekRep?skKart(tekRep):`<p class="muted" style="padding:18px 4px">Bu şikâyet artık listede yok.</p>`}`:`<div class="ym-kpi ym-3"><div class="ym-k"><small>Açık</small><b class="${openReps.length?"ym-krm":""}">${openReps.length}</b></div><div class="ym-k"><small>Bu hafta kapanan</small><b>${hafta}</b></div><div class="ym-k"><small>Ortalama süre</small><b>${ortY}</b></div></div>
-      ${openReps.length?`<div class="au-chips ym-chips">${[["hepsi","Hepsi",openReps.length],...Object.entries(SK_TUR).map(([k,n])=>[k,n,openReps.filter(r=>skTur(r)===k).length]).filter(x=>x[2])].map(([k,n,c])=>`<button class="c" data-ymskf="${k}" aria-pressed="${tf===k}">${n} <span>${c}</span></button>`).join("")}</div>`:""}
+      ${openReps.length?`<div class="au-chips ym-chips">${[["hepsi","Hepsi",openReps.length],["dikkat","Dikkat edilecek üye",openReps.filter(skDikkat).length],...Object.entries(SK_TUR).map(([k,n])=>[k,n,openReps.filter(r=>skTur(r)===k&&!skDikkat(r)).length])].filter(x=>x[2]).map(([k,n,c])=>`<button class="c" data-ymskf="${k}" aria-pressed="${tf===k}">${n} <span>${c}</span></button>`).join("")}</div>`:""}
       ${goster.length?goster.map(skSatir).join(""):`<p class="muted" style="font-size:14px;padding:18px 4px">Açık şikâyet yok.</p>`}
       ${done.length?`<details class="adm-done"><summary>Kapananlar (${done.length})</summary>${done.map(skSatir).join("")}</details>`:""}`;
     setTimeout(skBagla,0);
@@ -612,23 +612,26 @@ function ayarBagla(){
 
 // ---- İletişim > Gönder: kime (kendime / bir kişiye / herkese), kanal (bildirim / mail / ikisi), konu, metin, önizleme ----
 const MAIL_SONUC={gitti:"Mail de gitti.",kapali:"Mail gitmedi: bu kişi e-posta bildirimlerini kapatmış.","eposta-yok":"Mail gitmedi: doğrulanmış e-postası yok.",ayarsiz:"Mail gitmedi: mail ayarı yok (Sistem → E-posta).",banli:"Mail gitmedi: kişi banlı.",kota:"Mail gitmedi: bugünkü mail sınırı doldu.",hata:"Mail gönderilemedi, sonra tekrar dene."};
+const duyPencere=()=>ADM.kime==="kadin"&&(ADM.kanal||"bildirim")!=="mail"&&ADM.duyPen!==false;
+const duyBaslik=()=>duyPencere()?"Kulis | Kadınları önemsiyoruz 💜":"Kulis";// sunucudaki KADIN_BASLIK ile aynı
 function duyuruHTML(){
   setTimeout(duyuruBagla,0);
   
   const kime=ADM.kime||"kisi",kanal=kime==="android"?"bildirim":(ADM.kanal||"bildirim"),mailVar=kanal!=="bildirim",bildVar=kanal!=="mail",max=bildVar?180:600;
   const seg=(ad,sec,l)=>`<div class="seg3 duy-seg" role="radiogroup" aria-label="${ad}">${l.map(([k,n])=>`<button role="radio" data-${ad==="Kime"?"kime":"kanal"}="${k}" aria-checked="${sec===k}" class="${sec===k?"on":""}">${n}</button>`).join("")}</div>`;
   return `<div class="duy-form">
-    <label class="duy-l">Kime</label>${seg("Kime",kime,[["deneme","Kendime dene"],["kisi","Bir kişiye"],...(R.admin?[["herkes","Herkese"],["android","Android web"]]:[])])}
+    <label class="duy-l">Kime</label>${seg("Kime",kime,[["deneme","Kendime dene"],["kisi","Bir kişiye"],...(R.admin?[["herkes","Herkese"],["kadin","Kadınlara"],["android","Android web"]]:[])])}
     <div id="duyKisiAlan" ${kime==="kisi"?"":"hidden"}><div id="duySecili"></div>
       <input id="duyAra" class="city-search" type="search" placeholder="Takma adla ara" autocomplete="off" style="width:100%;padding:11px 12px;margin-top:8px">
       <div id="duyListe" class="duy-liste"></div></div>
     ${kime==="android"?`<p class="hint duy-acik">Android telefondan tarayıcıyla bildirime kayıtlı olup Kulis uygulamasını henüz kurmamış üyelere gider. Bildirime dokunan kişide "Google Play'den indir" penceresi açılır. iPhone, bilgisayar ve uygulamayı kuranlar almaz. Sadece bildirim olarak gider.</p>
     <label class="duy-play"><input type="checkbox" id="duyPlayDene"> Önce kendime dene (bildirime dokununca indirme penceresi açılsın)</label>`:`<label class="duy-l">Nasıl gitsin?</label>${seg("Kanal",kanal,[["bildirim","Bildirim"],["mail","Mail"],["ikisi","İkisi de"]])}`}
+    ${kime==="kadin"&&bildVar?`<label class="duy-play"><input type="checkbox" id="duyPen" ${ADM.duyPen===false?"":"checked"}> Dokununca “Kadınları önemsiyoruz” penceresi açılsın</label><button type="button" class="btn line wide" id="duyPenDene" style="margin:8px 0">Önce bana gönder</button>`:""}
     <p class="hint duy-acik" ${kime==="android"?"hidden":""}>${kanal==="bildirim"?"Uygulamadaki bildirimlere düşer, bildirime izin verenlerin telefonuna da gider."+(kime==="herkes"&&R.bdDurum?` Şu an ${Object.values(R.bdDurum).filter(x=>x&&x.acik).length} üyenin telefon bildirimi açık.`:""):kanal==="mail"?"Sadece mail gider. Doğrulanmış e-postası olan ve mailleri kapatmamış üyelere.":"Hem bildirim hem mail gider."}${kime==="herkes"&&mailVar?" Herkese mail tek seferde en fazla 250 kişiye gider, mailler yavaş yavaş (saniyede bir) çıkar; spam'e düşmemek için.":""}</p>
     ${mailVar?`<label class="duy-l" for="duyKonu">Mail konusu</label><input id="duyKonu" class="city-search" maxlength="80" placeholder="Örnek: Kulis'e yeni özellik geldi" value="${esc(ADM.duyKonu||"")}" style="width:100%;padding:11px 12px">`:""}
     <label class="duy-l" for="duyMetin">Metin</label>
     <textarea id="duyMetin" class="city-search" rows="${bildVar?3:6}" maxlength="${max}" placeholder="Örnek: Bu akşamın sorusu geldi: En son ne zaman ağladın? Gel cevapla 👀" style="width:100%;resize:vertical;padding:12px;font:inherit">${esc((ADM.duyMetin||"").slice(0,max))}</textarea>
-    <div class="duy-say"><span>${bildVar?"Bildirim başlığı: \"Kulis\"":"Mailde satır atlayabilirsin"}</span><span id="duySay">0/${max}</span></div>
+    <div class="duy-say"><span>${bildVar?`Bildirim başlığı: "${duyBaslik()}"`:"Mailde satır atlayabilirsin"}</span><span id="duySay">0/${max}</span></div>
     <label class="duy-l">${kanal==="mail"?"Önizleme":"Telefonda böyle görünecek"}</label><div id="duyOniz" class="duy-oniz"></div>
     <button class="btn wide" id="duyGo" style="margin-top:14px">Gönder</button></div>`;
 }
@@ -636,7 +639,7 @@ function duyuruOniz(){
   const o=$("#duyOniz");if(!o)return;const kanal=ADM.kanal||"bildirim",m=ADM.duyMetin||"",k=ADM.duyKonu||"Kulis'ten haber var";
   const bos=`<i class="muted">Metni yazınca burada görünecek</i>`;
   const sa=new Date().toLocaleTimeString("tr-TR",{timeZone:TRZ,hour:"2-digit",minute:"2-digit"});
-  o.innerHTML=(kanal!=="mail"?`<div class="ym-tel"><div class="ym-saat">${sa}</div><div class="oz-bild"><span class="oz-ik">K<i>.</i></span><span><b>Kulis</b><small>${m?esc(m.slice(0,180)):bos}</small></span><em>şimdi</em></div></div>`:"")+
+  o.innerHTML=(kanal!=="mail"?`<div class="ym-tel"><div class="ym-saat">${sa}</div><div class="oz-bild"><span class="oz-ik">K<i>.</i></span><span><b>${duyBaslik()}</b><small>${m?esc(m.slice(0,180)):bos}</small></span><em>şimdi</em></div></div>`:"")+
     (kanal!=="bildirim"?`<div class="oz-mail"><small>Kimden: Kulis &lt;${esc((R.mailP&&R.mailP.gonderen)||"bildirim@kulistr.com")}&gt;</small><b>${esc(k)}</b><div class="oz-kart"><i>Kulis<span>.</span></i><strong>${esc(k)}</strong><p>${m?esc(m).replace(/\n/g,"<br>"):bos}</p><span class="oz-btn">Kulis'i aç</span></div></div>`:"");
 }
 function duyuruBagla(){
@@ -646,8 +649,11 @@ function duyuruBagla(){
   const kime=ADM.kime||"kisi",kanal=kime==="android"?"bildirim":(ADM.kanal||"bildirim");
   const pd=()=>kime==="android"&&$("#duyPlayDene")&&$("#duyPlayDene").checked;
   const dugme=()=>{const b=$("#duyGo");if(!b)return;const s=admUsers().find(u=>u.uid===ADM.duyUid);
-    const n=admUsers().length;b.textContent=kime==="android"?(pd()?"Bana dene":"Android web'dekilere gönder"):kime==="deneme"?"Bana gönder":kime==="kisi"?(s?`${s.n} kişisine gönder`:"Önce kişiyi seç"):`Herkese gönder (${n} üye)`;b.disabled=kime==="kisi"&&!s};
+    const n=admUsers().length;b.textContent=kime==="android"?(pd()?"Bana dene":"Android web'dekilere gönder"):kime==="deneme"?"Bana gönder":kime==="kisi"?(s?`${s.n} kişisine gönder`:"Önce kişiyi seç"):kime==="kadin"?`Kadınlara gönder (${admUsers().filter(u=>u.g==="Kadın").length} üye)`:`Herkese gönder (${n} üye)`;b.disabled=kime==="kisi"&&!s};
   if($("#duyPlayDene"))$("#duyPlayDene").onchange=dugme;
+  if($("#duyPen"))$("#duyPen").onchange=e=>{ADM.duyPen=e.target.checked;openAdminRemote()};
+  if($("#duyPenDene"))$("#duyPenDene").onclick=async e=>{const b=e.currentTarget,m=t.value.trim();if(m.length<3){toast("Önce metni yaz");return}b.disabled=true;
+    try{await KDB.duyuru(m,"deneme",null,"bildirim","",false,duyPencere());toast("Sana gönderildi, bildirimlerine bak.")}catch(x){toast("Gönderilemedi: "+(x.code||x.message))}finally{b.disabled=false}};
   t.oninput=()=>{ADM.duyMetin=t.value;sayac();duyuruOniz()};sayac();duyuruOniz();
   const kn=$("#duyKonu");if(kn)kn.oninput=()=>{ADM.duyKonu=kn.value;duyuruOniz()};
   document.querySelectorAll("[data-kime]").forEach(b=>b.onclick=()=>{ADM.kime=b.dataset.kime;openAdminRemote()});
@@ -660,11 +666,12 @@ function duyuruBagla(){
     const nasil={bildirim:"bildirim olarak",mail:"mail olarak",ikisi:"hem bildirim hem mail olarak"}[kanal];
     if(kime==="herkes"){if(!R.admin){toast("Herkese duyuruyu yöneticiler gönderebilir");return}
       const n=admUsers().length;if(!(await admYazOnay(`${n} kişiye gidecek`,`Bu metin bütün üyelere ${nasil} gidecek, geri alınamaz:\n\n“${m}”\n\nEmin olmak için aşağıya GÖNDER yaz.`,"GÖNDER",`${n} kişiye gönder`)))return}
+    if(kime==="kadin"){const n=admUsers().filter(u=>u.g==="Kadın").length;if(!(await admYazOnay(`${n} kadın üyeye gidecek`,`Bu metin sadece kadın üyelere ${nasil} gidecek, geri alınamaz:\n\n“${m}”\n\nEmin olmak için aşağıya GÖNDER yaz.`,"GÖNDER",`${n} kişiye gönder`)))return}
     if(kime==="android"&&pd()){btn.disabled=true;try{await KDB.duyuru(m,"deneme",null,"bildirim","",true);toast("Sana gönderildi. Bildirime dokununca indirme penceresi açılır (Android tarayıcıda).")}catch(e){toast("Gönderilemedi: "+(e.code||e.message))}finally{btn.disabled=false;dugme()}return}
     if(kime==="android"&&!(await admYazOnay("Android web'dekilere gidecek",`Bu bildirim, Android telefondan tarayıcıyla bildirime kayıtlı olup uygulamayı kurmamış üyelere gidecek, geri alınamaz:\n\n“${m}”\n\nEmin olmak için aşağıya GÖNDER yaz.`,"GÖNDER","Gönder")))return;
     if(kime==="kisi"&&!confirm(`Bu metin sadece ${kisi.n} adlı üyeye ${nasil} gidecek:\n\n"${m}"\n\nGönderilsin mi?`))return;
     btn.disabled=true;btn.textContent="Gönderiliyor…";
-    try{const r=await KDB.duyuru(m,kime,kisi&&kisi.uid,kanal,konu);const mt=r&&r.mail?" "+(MAIL_SONUC[r.mail]||""):"";
+    try{const r=await KDB.duyuru(m,kime,kisi&&kisi.uid,kanal,konu,false,duyPencere());const mt=r&&r.mail?" "+(MAIL_SONUC[r.mail]||""):"";
       let msg;
       if(kime==="deneme")msg=(kanal==="mail"?"Mail sana gönderildi.":"Sana gönderildi, bildirimlerine bak.")+(kanal==="ikisi"?mt:kanal==="mail"&&r.mail!=="gitti"?" "+(MAIL_SONUC[r.mail]||""):"");
       else if(kime==="kisi")msg=(kanal==="mail"?`${kisi.n}: `+(MAIL_SONUC[r.mail]||"").replace("Mail de gitti.","mail gitti."):(r.telefon?`${kisi.n} kişisine gönderildi, telefonuna da gitti.`:`${kisi.n} kişisine gönderildi. Telefonu bildirime kayıtlı değil, uygulamayı açınca görecek.`)+(kanal==="ikisi"?mt:""));
@@ -1194,8 +1201,8 @@ function anaHTML(c){
 // Gelen kutusunda bekleyen her iş: "Hepsi" listesi ve bütün sayaçlar buradan beslenir
 function admBekleyenler(openReps){
   const isler=[];
-  (openReps||[]).forEach(r=>{const in_=skDurum(r)==="ince",ac=skAcil(r)&&!in_;// incelemeye alınan şikâyet açık kalır ama yeni gelenlerin altına iner
-    isler.push({o:ac?0:in_?1.5:1,ts:r.ts||0,tur:ac?"ACİL":"ŞİKÂYET",cls:ac?"kir":"tur",dr:SK_DURUM[skDurum(r)],b:esc(skListe(r).b),s:`${esc(skListe(r).s)} · ${in_?`İnceleniyor${r.incBy?" ("+esc(skIsim(r.incBy))+")":""} · `:""}${relTime(tms0(r.ts))}`,git:"sikayet",id:r.id})});
+  (openReps||[]).forEach(r=>{const in_=skDurum(r)==="ince",ac=skAcil(r)&&!in_,dk=skDikkat(r);// incelemeye alınan şikâyet açık kalır ama yeni gelenlerin altına iner
+    isler.push({o:ac?0:in_?1.5:1,ts:r.ts||0,tur:dk?"DİKKAT":ac?"ACİL":"ŞİKÂYET",dk,cls:ac||dk?"kir":"tur",dr:SK_DURUM[skDurum(r)],b:esc(skListe(r).b),s:`${esc(skListe(r).s)} · ${in_?`İnceleniyor${r.incBy?" ("+esc(skIsim(r.incBy))+")":""} · `:""}${relTime(tms0(r.ts))}`,git:"sikayet",id:r.id})});
   (R.ekipList||[]).filter(x=>cdDurum(x)==="bekl").forEach(x=>{const roz=R.admin&&/rozet/i.test(x.last||"");// moderatör rozet onaylayamaz ama talep Canlı destek'te durur, burada da destek olarak görünür
     isler.push({o:roz?4:2,ts:tms0(x.lastAt)||0,tur:roz?"ROZET":"DESTEK",cls:roz?"yes":"mav",b:esc(admName(x.id)),s:`“${esc(String(x.last||"").slice(0,60))}”`,git:"dm:"+x.id})});
   astroBekleyen().forEach(x=>isler.push({o:3,ts:x.son||x.ts||0,tur:"ASTROLOG",cls:"mor",b:esc(x.n||admName(x.uid)||"Üye"),s:`${x.ek?"Ek soru · ":""}“${esc(String((x.ek&&x.ek.t)||x.metin||"").slice(0,60))}” · ${asErken(x)?asKalanYaz(x)+" sonra açılır":relTime(x.son||x.ts)}`,git:"astro"}));

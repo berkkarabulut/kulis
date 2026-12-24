@@ -1,0 +1,22 @@
+/* Kadınları önemsiyoruz penceresi, "Bize anlat" formu ve satırı (24 Aralık 2026) */
+.kd{text-align:center;padding-top:6px}
+.kd-ic{width:58px;height:58px;margin:0 auto 12px;border-radius:50%;display:grid;place-items:center;background:rgba(var(--nar-rgb),.14);color:var(--nar)}
+.kd-ic svg{width:28px;height:28px}
+.kd h2{margin-bottom:14px}
+.kd p{margin:0 0 12px;font-size:15.5px;line-height:1.55;text-align:left}
+.kd-bitti p{text-align:center;color:var(--soluk)}
+.kd .btn{margin-top:8px}
+.kd-row{width:100%;margin-top:8px}
+.kd-row .istek-ic{color:var(--nar)}
+.kd-alt{margin:6px 0 0;font-size:15px;line-height:1.45}
+.kd-et{display:block;margin:16px 0 8px;font-size:14.5px;font-weight:700}
+.kd-et .muted{font-weight:500}
+.kd-form textarea{width:100%;box-sizing:border-box;min-height:104px;padding:12px 14px;border:1px solid var(--cizgi);border-radius:16px;background:var(--yuzey);color:var(--kagit);font:inherit;font-size:16px;line-height:1.45;resize:vertical}
+.kd-cips{display:flex;flex-wrap:wrap;gap:8px}
+.kd-cip{display:inline-flex;align-items:center;gap:7px;min-height:44px;max-width:100%;padding:5px 14px 5px 7px;border:1px solid var(--cizgi);border-radius:99px;background:none;color:var(--kagit);font:600 14px/1.2 var(--body);cursor:pointer}
+.kd-cip>span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.kd-cip.kd-cok{padding-left:14px}
+.kd-cip[aria-pressed="true"]{border-color:var(--nar);background:rgba(var(--nar-rgb),.14)}
+.kd-form .set-row{margin-top:10px}
+.kd-form #kdGo{margin-top:16px}
+.kd-son{text-align:center;margin-top:12px}

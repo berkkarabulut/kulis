@@ -35,7 +35,7 @@ function istekAc(r){
       <button class="istek-kim" data-prof="${esc(r.u)}" aria-label="${esc(u.n)} profilini aç">${av(r.u,52)}<span class="t"><b>${esc(u.n)}${pb(r.u)}</b><small class="muted">${Z[u.s]?Z[u.s].n:""} · Profili gör</small></span><span class="istek-ok">${IC.chev}</span></button>
       ${r.from?`<div class="origin istek-origin"><small>Bu itirafın üzerinden yazdı</small><q>“${esc(r.from)}”</q></div>`:`<div class="origin istek-origin"><small>Profilin üzerinden yazdı</small></div>`}
       <div class="msgs istek-msgs" id="istekMsgs">${ic}</div>
-      <p class="muted istek-not">${esc(u.n)} bu mesajı okuduğunu görmez. Kabul edersen sohbet açılır, reddedersen istek silinir.</p>
+      <p class="muted istek-not">${esc(u.n)} bu mesajı okuduğunu görmez. Kabul edersen sohbet açılır. Reddedersen istek silinir ve 30 gün sana yeniden yazamaz.</p>
       <div class="istek-btn"><button class="btn line" id="istekRed">Reddet</button><button class="btn" id="istekKabul">Kabul et</button></div>
       <button class="lnk istek-engel" data-block="${esc(r.u)}">Engelle ya da şikâyet et</button>`);
     $("#istekGeri").onclick=()=>showIstekler();
@@ -59,7 +59,7 @@ function istekKarar(r,ok,red,kabul){
     if(ok){state.chats.unshift({u:r.u,from:r.from,msgs:[{me:false,t:r.first}],status:"open",unread:false});state.tab="mesajlar";render();openChat(0)}
     else{render();toast("İstek silindi")}
     return}
-  if(!ok){KDB.declineChat(r.cid).then(()=>{bitir();toast("İstek silindi");istekListesi().length?showIstekler():closeSheet()}).catch(hata);return}
+  if(!ok){KDB.declineChat(r.cid).then(()=>{bitir();toast("İstek silindi. 30 gün sana yeniden yazamaz.");istekListesi().length?showIstekler():closeSheet()}).catch(hata);return}
   KDB.acceptChat(r.cid).then(()=>{
     try{KDB.notify(r.u,"dm","mesaj isteğini kabul etti",{chat:R.uid})}catch(e){}
     bitir();closeSheet();state.tab="mesajlar";render();

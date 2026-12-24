@@ -13,14 +13,14 @@ module.exports = ({ db, admin, FV, FTS, logger, BUCKET, arsivYokEt, onDocumentDe
   YS.sikayetli = async uid => {
     const R = db.collection("reports");
     const [h, e, a, b] = await Promise.all([R.where("target", "==", uid).get(), R.where("by", "==", uid).limit(1).get(), R.where("key", "==", "u:" + uid).get(), db.doc(`bans/${uid}`).get()]);
-    return b.exists || !e.empty || [...h.docs, ...a.docs].some(d => !(d.get("ekip") && d.get("status") === "yoksayildi"));
+    return b.exists || !e.empty || [...h.docs, ...a.docs].some(d => !(d.get("ekip") && (d.get("status") === "yoksayildi" || d.get("dikkat"))));// "dikkat": engellenme sayısı, şikâyet değildir (kadin.js)
   };
   const YAS = /reşit|18 yaş/i;
   YS.yasKucuk = async uid => {
     const b = await db.doc(`bans/${uid}`).get();
     if (!b.exists || !YAS.test(String(b.get("reason") || ""))) return false;
     const R = db.collection("reports"), [h, e, a] = await Promise.all([R.where("target", "==", uid).get(), R.where("by", "==", uid).limit(1).get(), R.where("key", "==", "u:" + uid).get()]);
-    return e.empty && ![...h.docs, ...a.docs].some(d => !YAS.test(String(d.get("reason") || "")) && !(d.get("ekip") && d.get("status") === "yoksayildi"));
+    return e.empty && ![...h.docs, ...a.docs].some(d => !YAS.test(String(d.get("reason") || "")) && !(d.get("ekip") && (d.get("status") === "yoksayildi" || d.get("dikkat"))));
   };
   // arşivin silineceği gün: ilk silinen hesaptan 2 yıl sonra. Sonraki silme süreyi uzatmaz.
   YS.arsivSure = async ref => {

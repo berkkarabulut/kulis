@@ -686,7 +686,7 @@ const KDB = {
   // beni engelleyenler (sunucu yazar: engelAynasi). Onların itiraf ve yorumlarını göstermemek için; ekranda asla liste olarak gösterilmez
   listenEngelleyen(cb) { stop("engelleyen"); unsubs.engelleyen = onSnapshot(collection(db, "users", KDB.uid, "engelleyen"), s => cb(s.docs.map(d => d.id)), e => console.warn("engelleyen", e && e.code)); },
   // yönetici: toplu bildirim (duyuru) gönder, geçmişini oku
-  async duyuru(metin, hedef, uid, kanal, konu, play) { return (await callFn("duyuruGonder", { metin, hedef, uid, kanal: kanal || "bildirim", konu: konu || "", play: play === true })).data; },
+  async duyuru(metin, hedef, uid, kanal, konu, play, pencere) { return (await callFn("duyuruGonder", { metin, hedef, uid, kanal: kanal || "bildirim", konu: konu || "", play: play === true, pencere: pencere === true })).data; },
   // yönetici: mail durumu / otomatik mail anahtarı / örnek mail ({islem:"oto",tur,acik} | {islem:"ornek",tur} | {})
   // giriş kodu: girişli cihazda kod al, diğer cihazda kodla gir
   async girisKoduAl() { return (await callFn("girisKoduAl", {})).data; },
@@ -1388,8 +1388,8 @@ const KDB = {
   astroAdminDinle(cb) { stop("astroAdm"); const ms = v => (v && v.toMillis ? v.toMillis() : 0); unsubs.astroAdm = onSnapshot(query(collection(db, "astro"), orderBy("son", "desc"), limit(600)), s => cb(s.docs.map(d => { const x = d.data(); return { ...x, id: d.id, ts: ms(x.ts), son: ms(x.son), bakan: x.bakan ? { ...x.bakan, ts: ms(x.bakan.ts) || Date.now() } : null, cevap: x.cevap ? { ...x.cevap, ts: ms(x.cevap.ts) } : null, ek: x.ek ? { ...x.ek, ts: ms(x.ek.ts) } : null, ekCevap: x.ekCevap ? { ...x.ekCevap, ts: ms(x.ekCevap.ts) } : null }; })), e => console.warn("astroAdm", e)); },
   async eslesmeBitir(cids) { if (!cids.length) return; await callFn("eslesmeBitir", { cids }); },
   // biten eşleşmelerin bekleme kayıtları: { karşı uid: bitiş ms }
-  listenEslesBitis(cb) { stop("esBitis"); unsubs.esBitis = onSnapshot(query(collection(db, "eslesBitis"), where("members", "array-contains", KDB.uid)), s => { const o = {}; s.docs.forEach(d => { const x = d.data(), u = (x.members || []).find(m => m !== KDB.uid), t = x.until && x.until.toMillis ? x.until.toMillis() : 0; if (u && t > Date.now()) o[u] = t; }); cb(o); }, e => console.warn("esBitis", e)); },
-  async eslesBekliyor(toUid) { const d = await getDoc(doc(db, "eslesBitis", chatId(KDB.uid, toUid))).catch(() => null); const u = d && d.exists() ? d.data().until : null; return !!(u && u.toMillis && u.toMillis() > Date.now()); },
+  listenEslesBitis(cb) { stop("esBitis"); unsubs.esBitis = onSnapshot(query(collection(db, "eslesBitis"), where("members", "array-contains", KDB.uid)), s => { const o = {}, red = {}; /* red: isteğimi reddedenler, sadece yeni istek atamam (kadin.js) */ s.docs.forEach(d => { const x = d.data(), u = (x.members || []).find(m => m !== KDB.uid), t = x.until && x.until.toMillis ? x.until.toMillis() : 0; if (u && t > Date.now()) { if (!x.kim) o[u] = t; else if (x.kim === KDB.uid) red[u] = t; } }); cb(o, red); }, e => console.warn("esBitis", e)); },
+  async eslesBekliyor(toUid) { const d = await getDoc(doc(db, "eslesBitis", chatId(KDB.uid, toUid))).catch(() => null); const u = d && d.exists() && !d.data().kim ? d.data().until : null; return !!(u && u.toMillis && u.toMillis() > Date.now()); },
   async sohbetSil(cids) { for (let i = 0; i < cids.length; i += 400) { const b = writeBatch(db); cids.slice(i, i + 400).forEach(id => b.delete(doc(db, "chats", id))); await b.commit(); } },
   // kendi yazı mesajını düzenle (15 dakika içinde); son mesajsa sohbet listesindeki önizleme de güncellenir
   async mesajDuzenle(cid, mid, t, sonMu) {
