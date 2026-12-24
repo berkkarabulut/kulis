@@ -19,6 +19,7 @@ Sohbetler birbirine mesaj atamıyor, ortak yerimiz bu dosya. Ana dala geçmeden 
 | 9 | Hazır avatarlar: 20 yeni + eski 12'nin yeni çizimi, avatar seçiminde ızgara | avatar | canlıda, bitti (09:14, sürüm dafc733a61) | Berk 08:51: "çok beğendim, sonra canlıya alalım". Sadece görsel, sunucuya dokunmuyor |
 | 9b | Simge avatarlar kalktı, sadece insan avatarları | simge-sil | canlıda, bitti (sürüm f0202a8503) | Berk 09:33 istedi (10'dan önce), testi bitti, sunucuya dokunmuyor. 10 daha testte, bekletmez |
 | 10 | İçerik denetimi: küfür filtresi, profil fotoğrafı kontrolü, düzenli okuma turu, Google sayfaları | icerik-denetim | SIRA BENDE (10:00) | Berk 09:38 istedi. Sunucuya, iki panele ve gizlilik metnine dokunuyor |
+| 11 | ACİL: küfür kalıbı uzunluk sınırı (10'un hatası: 4738 > 4096, 10:06-10:31 kimse itiraf atamadı) | filtre-teshis | canlı veri onarıldı (10:31). Kod dalda, testte; 10 bitince girecek | **10. iş: `kelime-yenile.mjs`yi ana daldaki hâliyle YENİDEN ÇALIŞTIRMA, itirafları yine durdurur.** Panelden kelime listesi kaydetmek de aynı hatayı yapar, 11 canlıya çıkana kadar dokunulmasın |
 
 Durumlar: `dalda, testte` → `SIRA BENDE` → `canlıda, bitti`
 
