@@ -24,7 +24,7 @@ Sohbetler birbirine mesaj atamıyor, ortak yerimiz bu dosya. Ana dala geçmeden 
 | 13 | Okunan eşleşme ve bildirimin yeniden okunmamış görünmesi, eski perde ve eşleşme animasyonunun birden çıkması | goruldu | canlıda, bitti (16:03, sürüm 02d79357eb) | Berk 15:01: "al canlıya". Sohbet sayısı, perde, eşleşme ekranı ve veritabanı kuralına dokunuyor |
 | 14 | Uygulama simgesinin üstünde okunmamış sayısı | simge-sayi | canlıda, bitti (17:14, sürüm 89b3c41365) | Berk 16:11 istedi. sendPush'a, kurallara ve service worker'a dokunuyor |
 | 15 | İki cihazdan peş peşe tepki verip geri alınca birinin ekranında basılı kalması | tepki-duzelt | canlıda, bitti (18:11, sürüm 33f90f04fe) | Berk 17:15: "ok". Sadece f4-senkron.js, sunucuya dokunmuyor |
-| 16 | Akış "Senin için" sırası, "3 yeni itiraf" butonu, kaydırdıkça eskiler; site alarmı | akis-twitter | SIRA BENDE (18:13) | Berk 17:38 istedi. Akış, kulis-db ve sunucuya (alarmHata, mektupAc, adminBildirimAyar) dokunuyor |
+| 16 | Akış "Senin için" sırası, "3 yeni itiraf" butonu, kaydırdıkça eskiler; site alarmı | akis-twitter | canlıda, bitti (19:09, sürüm c548f0b92a) | Berk 17:38 istedi. Akış, kulis-db ve sunucuya (alarmHata, mektupAc, adminBildirimAyar) dokunuyor |
 
 Durumlar: `dalda, testte` → `SIRA BENDE` → `canlıda, bitti`
 
