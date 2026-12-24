@@ -1,0 +1,21 @@
+/* ============ Yönetim paneli V2 (25 Aralık 2026) ============
+   V2'den açılan eski panel bölümleri V2'nin ekranları gibi dursun: solda "Ana sayfa", altında başlık ve açıklama, çerçeveli kartlar. V1'e ve eski panele dokunmaz. */
+#adm.ypv .ym-gomb{display:flex;border-bottom:0;padding:calc(8px + env(safe-area-inset-top)) 18px 8px;margin-bottom:0}
+#adm.ypv #ypGeri{gap:6px;padding:0 16px 0 9px;border-radius:99px;background:var(--yuzey2);color:var(--kagit);font-size:14.5px;flex:none}
+#adm.ypv #ypGeri svg{width:20px;height:20px}
+#adm.ypv .ym-gomb>b{flex:1;font-size:15px}#adm.ypv .ym-gomb>i{display:none}
+#adm.ypv:has(.ypv-b) .ym-gomb>b{display:none}
+.ypv-b{font-family:var(--display);font-style:italic;font-weight:400;font-size:32px;line-height:1.1;letter-spacing:-.01em;margin:12px 0 5px}
+.ypv-a{color:var(--soluk);font-size:15px;line-height:1.5;margin:0 0 16px}
+/* bölümün kendi açıklaması varsa bizimki gizlenir, iki kez okunmasın */
+.ypv-a:has(+ .hint),#adm.ypv .cd-acik{display:none}.ypv-a+.hint{font-size:15px!important;line-height:1.5;margin:0 0 16px!important}
+#adm.ypv .ym-h,#adm.ypv .ayar-h,#adm.ypv .hk-adm-h{font-family:inherit;font-style:normal;font-weight:700;font-size:15px;margin:24px 2px 9px}
+#adm.ypv div.ym-k,#adm.ypv .ym-kart,#adm.ypv .adm-rep{border:1px solid var(--cizgi);border-radius:18px}
+#adm.ypv div.ym-k b{font-family:inherit;font-weight:700}
+#adm.ypv .cd-bas>h3{display:none}#adm.ypv .cd-bas{justify-content:flex-end}
+/* görünüm seçme penceresi */
+.yp-gor{display:grid;gap:8px;margin:4px 0 6px}
+.yp-gor button{display:flex;flex-direction:column;gap:2px;min-height:62px;justify-content:center;padding:10px 16px;border-radius:16px;border:1px solid var(--cizgi);background:var(--yuzey);color:var(--kagit);text-align:left}
+.yp-gor b{font-size:17px}.yp-gor small{font-size:13px;color:var(--soluk)}
+.yp-gor [aria-current]{border-color:var(--nar);background:rgba(var(--nar-rgb),.1)}
+.ym-yeni i+i{margin-left:-2px}

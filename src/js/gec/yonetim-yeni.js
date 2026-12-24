@@ -6,9 +6,24 @@
    "‹ Geri" başlığıyla çizilir. Kod tek yerde kaldığı için iki görünüm hep aynı işi yapar.
    Sadece yöneticiler (R.admin) açabilir. Son kullanılan görünüm hatırlanır (kulis_yeni_gorunum). */
 const YP_AD={tahmin:"Bu hızla gidersek",ana:"Bugün",gelen:"Bekleyen",sikayet:"Şikâyetler",dogru:"Rozet istekleri",destek:"Canlı destek",astro:"Astrolog masası",uye:"Üye",mod:"Ekip",kelime:"Yasaklı kelimeler",silinen:"Silinen üyeler",duyuru:"Duyuru gönder",oto:"Otomatik bildirimler",gecmis:"Gönderilenler",rk_buyume:"Büyüme",ist_etk:"Etkileşim",rk_reklam:"Reklam ve kayıt",servis:"Abonelikler",durum:"Servis durumu",ayar:"Site ayarları",abildirim:"Bana gelen bildirimler",bot:"Güvenlik",gunluk:"Geliştirme günlüğü",istek:"İstekler"};
-function ypBaslik(){const g=ADM.gom||{};if(ADM.hzDuz)return "Hazır cevaplar";if(ADM.dm)return admName(ADM.dm);if(g.rep)return "Şikâyet";if(g.uye)return admName(g.uye);if(YP_AD[ADM.tab])return YP_AD[ADM.tab];
+function ypBaslik(){const g=ADM.gom||{};if(ADM.hzDuz)return "Hazır cevaplar";if(ADM.cdEkran==="egit"&&ADM.tab==="destek"&&!ADM.dm)return "Asistanı eğit";if(ADM.dm)return admName(ADM.dm);if(g.rep)return "Şikâyet";if(g.uye)return admName(g.uye);if(YP_AD[ADM.tab])return YP_AD[ADM.tab];
   for(const x of ADM_GRUP){const y=x.alt.find(([k])=>k===ADM.tab);if(y)return y[1]}return "Yönetim"}
-const ypTercih=()=>{try{return localStorage.getItem("kulis_yeni_gorunum")==="1"}catch(e){return false}};
+// "1": V1 (yeni görünüm), "2": V2 (her ekran ayrı, 25 Aralık 2026), "0": eski panel
+const ypSurum=()=>{try{return localStorage.getItem("kulis_yeni_gorunum")||"0"}catch(e){return "0"}};
+const ypTercih=()=>["1","2"].includes(ypSurum());
+// V2 aynı çerçevenin içinde V1'in koduyla çalışır; kabuğu (yonetim-v2.html) burada içine eklenir
+function ypHTML(v){if(v!=="2"||typeof YONETIM_V2_HTML!=="string")return YONETIM_YENI_HTML;
+  const st=/<style>[\s\S]*?<\/style>/.exec(YONETIM_V2_HTML)[0],kod=YONETIM_V2_HTML.split("<script>")[1].split("<\/script>")[0];
+  return YONETIM_YENI_HTML.replace("</head>",()=>st+"</head>").replace("/*V2-KOD*/",()=>kod)}
+// Görünüm seçme penceresi: üç panelde de aynı pencere açılır
+function gorunumSec(){const f=$("#admYeni"),su=f?f.dataset.v:"0",sec=[["1","V1","Yeni panel: altta 5 sekme"],["2","V2","Ana sayfada her ekranın kendi butonu"],["0","Eski panel","İlk panel"]];
+  const p=admPencere(`<h3>Hangi panel açılsın?</h3><div class="yp-gor">${sec.map(([k,a,b])=>`<button type="button" data-ypg="${k}" ${su===k?'aria-current="true"':""}><b>${a}</b><small>${b}${su===k?". Şu an bu açık":""}</small></button>`).join("")}</div><button class="ym-p-vaz" data-ympv>Vazgeç</button>`),o=admPencere.son;
+  o.querySelectorAll("[data-ypg]").forEach(b=>b.onclick=()=>o._kapa(b.dataset.ypg));
+  return p.then(v=>{if(!v||v===su)return;if(v==="0")yeniPanelKapat();else{if(f){ypDenDur();f.remove()}yeniPanelAc(v)}})}
+// V2'den açılan bölümün başlığı ve açıklaması (dm, tek şikâyet gibi alt ekranlarda yok)
+const ypV2=()=>{const f=$("#admYeni");return !!(f&&f.dataset.v==="2")};
+const ypV2Alt=()=>!!(ADM.gom&&(ADM.dm&&!ADM.gom.dm&&ADM.tab==="destek"||ADM.cdEkran==="egit"&&!ADM.gom.egit));
+const ypV2Bas=()=>{const v=ADM.gom&&ADM.gom.v2;return v&&!ADM.dm&&!(ADM.hzDuz&&ADM.hzF)&&!ypV2Alt()?`<h1 class="ypv-b">${esc(v.b)}</h1><p class="ypv-a">${esc(v.a)}</p>`:""};
 const ypPencere=()=>{const f=$("#admYeni");return f&&f.contentWindow};
 function ypHaber(){try{const w=ypPencere();if(w&&w.dondu)w.dondu()}catch(e){}}
 // openAdminRemote'un başında çağrılır. true dönerse eski panel çizilmez.
@@ -22,24 +37,27 @@ function ypYonlendir(){
     ADM.tab="ana";yeniPanelAc();if(t&&!["ana","gelen"].includes(t))ypGomAc(t);return true}
   if(!g){ypHaber();return true}
   // iş bitince pencere kendiliğinden kapanır, yönetici kaldığı listeye döner
-  if((g.dm&&!ADM.dm)||(g.astro&&ADM.tab==="astro"&&!ADM.asId)||(g.rep&&ADM.tab==="sikayet"&&!ADM.dm&&!g.repK&&(R.reports||[]).some(r=>r.id===g.rep&&skKapali(r)))||(g.uye&&ADM.tab==="uye"&&!ADM.dm&&!(R.usersRaw||[]).some(u=>u.id===g.uye))){ypGomKapat();return true}
+  if((g.dm&&!ADM.dm)||(g.astro&&ADM.tab==="astro"&&!ADM.asId)||(g.rep&&ADM.tab==="sikayet"&&!ADM.dm&&!g.repK&&(R.reports||[]).some(r=>r.id===g.rep&&skKapali(r)))||(g.hz&&!ADM.hzDuz)||(g.uye&&ADM.tab==="uye"&&!ADM.dm&&!(R.usersRaw||[]).some(u=>u.id===g.uye))){ypGomKapat();return true}
   return false}
 // Eski panelin bir bölümünü yeni görünümün üstünde açar. o: {rep: şikâyet, dm: üyeyle yazışma, uye: tek üye, astro: tek soru, bildirim: üyeye bildirim}
 function ypGomAc(tab,o){o=o||{};if(!$("#admYeni"))return;
   if(ADM.dm){ADM.dm=null;try{KDB.stopEkipMsgs()}catch(e){}}
-  ADM.hzDuz=false;ADM.gom={};ADM.tab=tab;ADM.open=o.uye||null;ADM.confirm=null;ADM.ban=null;ADM.msecMod=null;ADM.msecSet=null;ADM.conv=null;
+  ADM.hzDuz=false;ADM.gom={};if(o.v2)ADM.gom.v2=o.v2;ADM.cdEkran=null;if(o.egit){ADM.gom.egit=1;ADM.cdEkran="egit";ADM.cdForm=null}ADM.tab=tab;ADM.open=o.uye||null;ADM.confirm=null;ADM.ban=null;ADM.msecMod=null;ADM.msecSet=null;ADM.conv=null;
   const el=$("#adm");if(el){el.classList.remove("open");el.scrollTop=0}
   if(o.uye){ADM.gom.uye=o.uye;ADM.gzAc=o.uye;if(!(o.uye in ADM.priv))KDB.adminPrivate(o.uye).then(p=>{ADM.priv[o.uye]=p}).catch(()=>{ADM.priv[o.uye]=null}).then(()=>{if(ADM.gom&&ADM.gom.uye===o.uye)openAdminRemote()})}
   ADM.skAc=null;if(o.rep){ADM.gom.rep=o.rep;ADM.conv=o.rep;ADM.gom.repK=skKapali((R.reports||[]).find(r=>r.id===o.rep))}// repK: kapanmış şikâyete bakılıyor, pencere kendiliğinden kapanmasın
   if(o.bildirim){ADM.kime="kisi";ADM.duyUid=o.bildirim}
   if(o.astro){ADM.asId=o.astro;ADM.gom.astro=o.astro;asAc(o.astro)}else{if(tab==="astro")ADM.asId=null;openAdminRemote()}
+  if(o.hz){hzDuzenle();ADM.gom.hz=1}
   if(o.dm&&ADM.dmAc){ADM.gom.dm=o.dm;ADM.dmAc(o.dm)}
   if(typeof track==="function")try{track("yeni_panel_is",{b:tab})}catch(e){}}
 function ypGomKapat(){const el=$("#adm");if(ADM.hzDuz&&ADM.gom){hzDuzGeri();return}
+  // V2: destek listesinden girilen yazışmadan ve eğitim ekranından geri, listeye döner
+  if(ypV2Alt()){if(ADM.dm){ADM.dm=null;try{KDB.stopEkipMsgs()}catch(e){}}else ADM.cdEkran=null;openAdminRemote();if(el)el.scrollTop=0;return}
   if(ADM.dm){ADM.dm=null;try{KDB.stopEkipMsgs()}catch(e){}}
   if(ADM.asId){try{if(KDB.astroBirak)KDB.astroBirak(ADM.asId)}catch(e){}ADM.asId=null;ADM.asYzAcik=null}
-  ADM.gom=null;ADM.tab="ana";ADM.open=null;ADM.confirm=null;ADM.gzAc=null;ADM.msecMod=null;ADM.msecSet=null;ADM.conv=null;
-  if(el){el.classList.remove("open","ym-gom","hzc-genis","as-odak","as-genis","as-yaziyor","as-yarim");el.innerHTML=""}
+  ADM.gom=null;ADM.cdEkran=null;ADM.tab="ana";ADM.open=null;ADM.confirm=null;ADM.gzAc=null;ADM.msecMod=null;ADM.msecSet=null;ADM.conv=null;
+  if(el){el.classList.remove("open","ym-gom","hzc-genis","as-odak","as-genis","as-yaziyor","as-yarim","ypv");el.innerHTML=""}
   document.documentElement.classList.remove("as-yz-tam");
   const f=$("#admYeni");if(f)try{f.contentWindow.focus()}catch(e){}
   ypHaber()}
@@ -54,21 +72,27 @@ function ypKopru(){if(window.YP_KOPRU)return;window.YP_KOPRU={
   unban:async(id)=>{if(!(await admOnay(`${admName(id)} üyesinin banı kaldırılsın mı?`,"Hesabı yeniden açılır, giriş yapabilir.","Banı kaldır")))return false;
     try{await KDB.unban(id);if(R.bans)R.bans.delete(id);toast("Ban kaldırıldı")}catch(e){toast("Olmadı: "+(e.message||e.code))}ypHaber();return true},
   dgYukle:()=>{if(R.dgYuk||!KDB.dogrulamaBekleyen)return;R.dgYuk=true;KDB.dogrulamaBekleyen().then(l=>{R.dgBek=l}).catch(()=>{}).then(()=>{R.dgYuk=false;ypHaber()})},
+  gorunumSec:()=>gorunumSec(),fmAd:()=>R.fm?(typeof FM_KANAL!=="undefined"&&FM_KANAL[R.fm]||{}).ad||R.fm:"",
+  // itiraf sayısı: açık itiraflar + anonimler (anonim sayısını sunucu verir, kimin yazdığını değil kaç tane yazdığını)
+  itirafSay:(id)=>{const an=(R.anonSay||{})[id]||0;return{n:R.anonSay?(R.posts||[]).filter(p=>p.uid===id).length+an:null,an}},
+  anonYukle:(bitti)=>{if(R.anonSay||R.anonYuk||!KDB.adminAnonSayilari)return;R.anonYuk=true;KDB.adminAnonSayilari().then(d=>{R.anonSay=d||{}}).catch(()=>{R.anonSay={}}).then(()=>{R.anonYuk=false;bitti()})},
   tema:()=>document.documentElement.getAttribute("data-theme")||"dark"
 }}
-function yeniPanelAc(){
+// v: "1" ya da "2"; verilmezse en son kullanılan (hiç kullanılmamışsa V1)
+function yeniPanelAc(v){
   if(!R.admin){toast("Yeni görünüm sadece yöneticilere açık");return}
   if(typeof YONETIM_YENI_HTML!=="string")return;
+  v=v==="1"||v==="2"?v:ypTercih()?ypSurum():"1";
   ypKopru();ADM.gom=null;ADM.hzDuz=false;
   if(ADM.dm){ADM.dm=null;try{KDB.stopEkipMsgs()}catch(e){}}
   const a=$("#adm");if(a){a.classList.remove("open","hzc-genis","as-odak","as-genis");a.innerHTML=""}
   let f=$("#admYeni");
-  if(!f){f=document.createElement("iframe");f.id="admYeni";f.title="Kulis yönetim, yeni görünüm";
+  if(!f){f=document.createElement("iframe");f.id="admYeni";f.title="Kulis yönetim, V"+v;f.dataset.v=v;
     f.style.cssText="position:fixed;inset:0;width:100%;height:100%;border:0;z-index:300;background:"+(YP_KOPRU.tema()==="light"?"#F1F7F5":"#0B1220");
-    f.srcdoc=YONETIM_YENI_HTML;document.body.appendChild(f)}
+    f.srcdoc=ypHTML(v);document.body.appendChild(f)}
   document.body.classList.add("yp-acik");document.body.style.overflow="hidden";
   try{astroAdmBasla()}catch(e){}
-  try{localStorage.setItem("kulis_yeni_gorunum","1");track("yeni_panel_ac")}catch(e){}
+  try{localStorage.setItem("kulis_yeni_gorunum",f.dataset.v);track("yeni_panel_ac",{v:f.dataset.v})}catch(e){}
 }
 // "Eski görünüm": tercih değişir, eski panel açılır
 function yeniPanelKapat(){

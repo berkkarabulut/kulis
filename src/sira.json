@@ -73,7 +73,8 @@
   "71-uyum-kisi.css",
   "72-akis-sira.css",
   "73-bize-anlat.css",
-  "74-hazir-cevap.css"
+  "74-hazir-cevap.css",
+  "75-yonetim-v2.css"
  ],
  "js": [
   "00-uyg-ilk.js",
@@ -248,7 +249,8 @@
    "gec/hazir-excel.js",
    "gec/sikayet-kart.js",
    "gec/yonetim-yeni.js",
-   "gec/yonetim-yeni.html"
+   "gec/yonetim-yeni.html",
+   "gec/yonetim-v2.html"
   ],
   "yasal": [
    "gec/yasal.js"
