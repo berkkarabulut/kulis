@@ -11,7 +11,7 @@ function pkListe(k,sekme){
   const posts=POSTS.filter(x=>x.u===k);
   if(sekme==="itiraf"){
     if(!posts.length)return `<p class="kp-bos">Henüz adıyla paylaştığı bir itiraf yok.</p>`;
-    return posts.map(x=>`<button type="button" class="kp-it" data-open="${x.id}"><q>“${esc(x.t.length>220?x.t.slice(0,218)+"…":x.t)}”</q>
+    return posts.map(x=>`<button type="button" class="kp-it" data-open="${x.id}"><q>${alinti(x,220)}</q>
       <span class="kp-it-a">${x.cat==="soru"?"<span>Günün sorusu</span>":""}<span>${x.ago||""}</span><span>${reactTotal(x)} tepki</span><span>${x.cm.length||x.cmCount||0} yorum</span></span></button>`).join("");
   }
   const cms=[...POSTS.flatMap(x=>x.cm.filter(c=>c.u===k&&!c.anon).map(c=>({id:x.id,on:x.t,t:c.t}))),...(EXTRA_COMMENTS[k]||[])];
@@ -53,7 +53,7 @@ const PKR_IC={it:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" str
   al:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 13V6.5a1.5 1.5 0 0 1 3 0V12M11 11V5a1.5 1.5 0 0 1 3 0v6M14 11V6.5a1.5 1.5 0 0 1 3 0V14c0 4-2.5 7-6 7-2.5 0-4-1.2-5.5-3.5L4 15a1.6 1.6 0 0 1 2.6-1.8L8 15"/><path d="M19 3l1-1M21 6h1.5M17 2V.5"/></svg>',
   gun:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>',
   kilit:'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>'};
-function pkKart(x,i){return `<button type="button" class="kart" data-kpo="${esc(x.id)}"><span class="no">#${i+1}</span><q>“${esc(x.t.length>240?x.t.slice(0,238)+"…":x.t)}”</q>
+function pkKart(x,i){return `<button type="button" class="kart" data-kpo="${esc(x.id)}"><span class="no">#${i+1}</span><q>${alinti(x,240)}</q>
   <span class="a">${x.cat==="soru"?"<span>Günün sorusu</span>":""}<span><b>${pkSayi(reactTotal(x))}</b> tepki</span><span><b>${pkSayi(x.cmCount||x.cm.length||0)}</b> yorum</span><span>${x.ago||""}</span></span></button>`}
 // PK.sekme: "en" (en çok konuşulanlar) | "perde" (perde arkası)
 function pkItirafBolum(k,yukleniyor){

@@ -19,7 +19,7 @@ const FREE_SWIPES=12;
 const sw={done:new Set(),zaman:{},hist:[],used:0,mode:"eslesme",matched:new Set(),front:null,busy:false};
 function swipePool(){
   if(!DEMO)return [];
-  const all=[];const a=POSTS.map(p=>({id:p.id,u:p.u,cat:p.cat,t:p.t})),b=SWIPE_EXTRA.map((p,i)=>({id:"s"+i,...p}));
+  const all=[];const a=POSTS.map(p=>({id:p.id,u:p.u,cat:p.cat,t:p.t,kart:p.kart})),b=SWIPE_EXTRA.map((p,i)=>({id:"s"+i,...p}));
   for(let i=0;i<Math.max(a.length,b.length);i++){if(a[i])all.push(a[i]);if(b[i])all.push(b[i])}
   const tg=swTarget();let l=all.filter(c=>!sw.done.has(c.id)&&U[c.u].g===tg&&!eslesBekle(c.uid||c.u));
   if(sw.front){const i=l.findIndex(c=>c.u===sw.front);if(i>0)l.unshift(l.splice(i,1)[0]);else if(i<0)sw.front=null}
@@ -44,7 +44,7 @@ function swCard(c,back){
   return `<div class="swc ${karoRenk(c.id,c.anon?"":u.s)}${back?" under":""}" ${back?'aria-hidden="true"':`id="swTop" tabindex="0" aria-label="${c.anon?"Anonim":esc(u.n)} itiraf. Sağ ok: bana dokundu, sol ok: geç."`} style="--acc:${u.c}">
     <span class="stamp yes">Dokundu</span><span class="stamp no">Geç</span>
     <div class="swc-top"><span class="swz" style="background:${u.c}">${c.anon?"?":Z[u.s].g}</span><span class="swn"><b>${esc(u.n)}${c.anon?"":pb(c.u)}</b><small>${c.anon?"Yazarı gizli":Z[u.s].n+(u.g?", "+u.g:"")}</small></span>${CATN[c.cat]?`<span class="it-cat">${CATN[c.cat]}</span>`:""}</div>
-    <blockquote class="swq${c.t.length>330?" cuz":c.t.length>190?" uz":""}">${esc(c.t)}</blockquote>
+    ${c.kart!=null?`<div class="swq sw-kart">${kartGorsel(c.kart,c.t)}</div>`:`<blockquote class="swq${c.t.length>330?" cuz":c.t.length>190?" uz":""}">${esc(c.t)}</blockquote>`}
     ${c.anon?`<div class="swc-foot"><span><b>Anonim itiraf</b><small>Beğenirsen yazarına iletilir; o isterse sana yazar</small></span></div>`:`<div class="swc-foot">${ringSVG(p)}<span><b>Burç uyumunuz</b><small>${Z[state.me.s].n} ve ${Z[u.s].n}</small></span></div>`}
   </div>`;
 }
@@ -130,7 +130,7 @@ function showMatch(c,geri){
   const kalp=HEART.replace('width="30" height="30"','');let kl="";for(let i=0;i<14;i++){const x=(i*37+11)%100,sz=14+(i*7)%22;kl+=`<i style="left:${x}%;width:${sz}px;height:${sz}px;--o:${(.18+(i%4)*.07).toFixed(2)};--r:${(i%2?1:-1)*(10+i*3)}deg;animation-duration:${6+(i%5)*1.3}s;animation-delay:${(i*.45).toFixed(2)}s">${kalp}</i>`}
   g.innerHTML=`<div class="m-kalpler" aria-hidden="true">${kl}</div><div class="match"><div class="m-ust">KULİS</div><h2>Eşleştiniz!</h2><div class="m-avs"><span class="m-halka"></span><span class="m-a">${av("me",128,true)}</span><span class="m-h">${HEART}</span><span class="m-a">${av(c.u,128,true)}</span></div>
     <p>${geri?`${esc(u.n)} seni beğenmişti, sen de onu beğendin.`:`Sen ${esc(u.n)} adlı kişinin itirafını beğendin, o da seni beğenmişti.`} Burç uyumunuz %${p}.</p>
-    ${c.t?`<q>“${esc(c.t.length>140?c.t.slice(0,140)+"…":c.t)}”</q>`:""}
+    ${c.t?`<q>${alinti(c,140)}</q>`:""}
     <div class="m-btn"><button class="m-yaz" id="mGo1">Mesaj gönder</button><button class="m-devam" id="mGo2">Kaydırmaya devam et</button></div></div>`;
   document.body.appendChild(g);
   g.onclick=e=>{if(e.target===g)g.remove()};

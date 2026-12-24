@@ -13,7 +13,7 @@ const PF={itFiltre:"hepsi",kay:false};
 function pfSayilar(){const mine=state.myPosts||[];let seri=0,ziy=0;try{seri=seriSimdi()}catch(e){}try{ziy=ziyaretSon7().length}catch(e){}
   return [[mine.length,"itiraf","itiraf"],[mine.reduce((a,p)=>a+reactTotal(p),0),"tepki","tepki"],[seri,"günlük seri","seri"],[ziy,"profil bakışı",REMOTE?"ziyaret":""]]}
 function pfItKart(p){const anon=!!(R.myAnon&&R.myAnon.has(p.id))||p.anon;const tur=p.cat==="soru"?"Günün sorusu":anon?"Anonim":"Adınla";
-  return `<div class="pf-it ${karoRenk(p.id,anon?"":(state.me||{}).s)}"><small class="${tur==="Adınla"?"":"mavi"}">${tur}</small><button type="button" class="pf-it-m" data-open="${p.id}">“${esc(p.t.length>140?p.t.slice(0,138)+"…":p.t)}”</button>
+  return `<div class="pf-it ${karoRenk(p.id,anon?"":(state.me||{}).s)}"><small class="${tur==="Adınla"?"":"mavi"}">${tur}</small><button type="button" class="pf-it-m" data-open="${p.id}">${alinti(p,140)}</button>
     <span class="pf-it-a"><span>${reactTotal(p)} tepki · ${p.ago||""}</span><button type="button" data-share="${p.id}">Paylaş</button></span></div>`}
 function pfDuzen(){
   const w=$("#view .pro-wrap");if(!w||!state.me||w.dataset.pf)return;w.dataset.pf="1";w.classList.add("pf");
@@ -81,7 +81,7 @@ function pfHepsi(){
   openSheet(`<div class="sheet-head"><h2>İtiraflarım</h2></div><p class="muted" style="font-size:13px;margin:-6px 0 12px">${mine.length} itiraf · toplam ${mine.reduce((a,p)=>a+reactTotal(p),0)} tepki</p>
     <div class="pf-filtre">${[["hepsi","Hepsi"],["adiyla","Adınla"],["anonim","Anonim"],["soru","Günün sorusu"]].map(([k,a])=>`<button type="button" data-pff="${k}" aria-pressed="${f===k}">${a} ${say[k]}</button>`).join("")}</div>
     <ul class="pf-liste">${l.map(p=>`<li><div class="pf-l-ust"><span class="${tur(p)==="adiyla"?"":"mavi"}">${{adiyla:"Adınla",anonim:"Anonim",soru:"Günün sorusu"}[tur(p)]}</span><span>${p.ago||""}</span></div>
-      <button type="button" class="pf-l-m" data-pfo="${p.id}">“${esc(p.t)}”</button><div class="pf-l-alt"><span>${reactTotal(p)} tepki</span><span>${p.cm.length||p.cmCount||0} yorum</span><button type="button" data-share="${p.id}">Hikâyede paylaş</button></div></li>`).join("")||`<li class="muted">Bu süzgeçte itiraf yok.</li>`}</ul>`);
+      <button type="button" class="pf-l-m" data-pfo="${p.id}">${alinti(p)}</button><div class="pf-l-alt"><span>${reactTotal(p)} tepki</span><span>${p.cm.length||p.cmCount||0} yorum</span><button type="button" data-share="${p.id}">Hikâyede paylaş</button></div></li>`).join("")||`<li class="muted">Bu süzgeçte itiraf yok.</li>`}</ul>`);
   $("#sheet").querySelectorAll("[data-pff]").forEach(b=>b.onclick=()=>{PF.itFiltre=b.dataset.pff;pfHepsi()});
   $("#sheet").querySelectorAll("[data-pfo]").forEach(b=>b.onclick=()=>{closeSheet();setTimeout(()=>showPost(b.dataset.pfo),220)});
 }

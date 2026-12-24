@@ -63,3 +63,13 @@ html.pc.pc-sagli #akGok .au-burc-m small,html.pc.pc-sagli #auBurc .au-burc-m sma
 @media (max-width:344px){.ak-ay{width:19px}.ak-ay svg{width:19px;height:19px}.au-head .au-burc{padding:0 6px;gap:5px}.au-head .au-burc-m b{font-size:12px}}
 .gk-kartt{overflow:visible}.kg-yazi{overflow-wrap:anywhere}
 @media (min-height:760px){html.pc #sheet:has(>#cmListe)>article.it .kg-kt{width:150px;height:235px}}
+/* küçük alıntılardaki kart: profil, kaydedilenler, özelden yazma */
+.kg-kucuk{display:flex;align-items:center;gap:12px;text-align:left;font-style:normal;white-space:normal}
+.kt.ktk{width:40px;height:62px}.kt.ktk .kt-y{border-radius:6px;padding:0;justify-content:center;box-shadow:0 2px 8px rgba(0,0,0,.25)}.kt.ktk .kt-y::after{inset:2.5px;border-radius:4px}
+.kt.ktk em,.kt.ktk i{display:none}.kt.ktk svg{width:66%}
+.kg-ky{min-width:0;flex:1}.kg-ky b{display:block;font-family:var(--display);font-weight:600;font-size:1.06em;line-height:1.2}
+.kg-ky>span{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;font-size:.92em;line-height:1.35;margin-top:2px;overflow-wrap:anywhere}
+.bg-m .kg-ky>span{-webkit-line-clamp:1;white-space:normal}
+.sw-kart{flex-direction:column;justify-content:center;align-items:stretch}.sw-kart .kg{flex:none}.sw-kart .kg-yazi{color:inherit;max-height:40%;overflow:hidden}
+.sw-kart .kg p{font-family:inherit}
+q:has(>.kg-kucuk){quotes:none}q:has(>.kg-kucuk)::before,q:has(>.kg-kucuk)::after{content:none}

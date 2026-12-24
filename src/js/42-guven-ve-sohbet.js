@@ -145,7 +145,7 @@ async function showSaved(){
     if(!REMOTE)return null;const x=await KDB.getPost(id);if(!x||askidaMi(x))return {id,gone:true};p=mapPost(x);if(R.mapped&&!R.mapped.some(y=>y.id===id))R.mapped.push(p);return p}))).filter(Boolean);
   const box=$("#kyIc");if(!box)return;
   box.innerHTML=list.map(p=>p.gone?`<div class="mini"><q>Bu itiraf silinmiş.</q><div class="on"><button class="mini-sh" data-kyx="${p.id}">Listeden çıkar</button></div></div>`
-    :`<div class="mini"><q data-kyo="${p.id}" style="cursor:pointer">“${esc(p.t)}”</q><div class="on">${CATN[p.cat]||""}, ${reactTotal(p)} tepki<button class="mini-sh" data-kyx="${p.id}">Kaydı kaldır</button></div></div>`).join("");
+    :`<div class="mini"><q data-kyo="${p.id}" style="cursor:pointer">${alinti(p)}</q><div class="on">${CATN[p.cat]||""}, ${reactTotal(p)} tepki<button class="mini-sh" data-kyx="${p.id}">Kaydı kaldır</button></div></div>`).join("");
   box.querySelectorAll("[data-kyo]").forEach(b=>b.onclick=()=>showPost(b.dataset.kyo));
   box.querySelectorAll("[data-kyx]").forEach(b=>b.onclick=()=>{const id=b.dataset.kyx;if(R.kayit.has(id))kaydetDegis(id);b.closest(".mini").remove();if(!box.children.length)box.innerHTML=`<p class="empty">Kaydettiğin itiraf kalmadı.</p>`});
 }

@@ -6,7 +6,7 @@ function startDM(k,fromId){
   if(!state.premium&&state.chats.length>=FREE_CHATS){showPremium("sohbet");return}
   const p=fromId?allPosts().find(x=>x.id===fromId):null;
   openSheet(`<div style="display:flex;align-items:center;gap:12px;margin-bottom:12px">${av(k,46)}<div><h2 style="font-size:24px">${esc(U[k].n)}'e yaz</h2><p class="muted" style="font-size:13px">İlk mesajın istek olarak gider. Kabul ederse sohbet açılır.</p></div></div>
-   ${p?`<p class="muted" style="font-size:13px">Bu itiraf üzerinden yazıyorsun:</p><p style="font-family:var(--display);font-style:italic;font-size:17px;margin:4px 0 14px">“${esc(p.t)}”</p>`:""}
+   ${p?`<p class="muted" style="font-size:13px">Bu itiraf üzerinden yazıyorsun:</p><div style="font-family:var(--display);font-style:italic;font-size:17px;margin:4px 0 14px">${alinti(p)}</div>`:""}
    <div class="box"><textarea id="dmIn" rows="2" maxlength="300" placeholder="Kendini kısaca anlat, neden yazdığını söyle"></textarea></div>
    <div id="dmWarn"></div>
    <button class="btn wide" id="dmGo" disabled style="margin-top:10px">İsteği gönder</button>
