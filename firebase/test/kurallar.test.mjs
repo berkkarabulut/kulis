@@ -1016,6 +1016,14 @@ await t("Profil düzenleme hâlâ çalışır", () => updateDoc(doc(A, "users/ua
     await gun(OB, "g12", { du: "aktif", v: 1 });
     await gun(OA, "g12", { st: "{\"y\":\"kufurkelime\"}", v: 2 });
   }, false);
+  // 24 Aralık 2026: gizlenmiş küfür kalıbı (src/js/14-icerik-filtresi.js) kurallarda da çalışır; "amk" serbest, normal kelimeler takılmaz
+  { const kaynak = (await import("node:fs")).readFileSync(new URL("../../src/js/14-icerik-filtresi.js", import.meta.url), "utf8").split("async function saveBanned")[0];
+    const { bannedRegex, DEFAULT_BANNED } = new Function("REMOTE", "localStorage", kaynak + ";return {bannedRegex,DEFAULT_BANNED}")(false, { getItem: () => null });
+    await env.withSecurityRulesDisabled(async c => { const d = c.firestore(); await setDoc(doc(d, "config/moderation"), { re: bannedRegex(DEFAULT_BANNED), words: DEFAULT_BANNED });
+      await setDoc(doc(d, "users/kfkfkf"), { n: "kelimeci", g: "Kadın", s: "koc", c: "#FF8A65", av: null, banner: null, bio: "", createdAt: Timestamp.now(), lastSeen: Timestamp.now() }); });
+    const KF = ctx("kfkfkf"), yaz = t => updateDoc(doc(KF, "users/kfkfkf"), { bio: t });
+    for (const m of ["of amk ya", "amına koyayım böyle işin", "SIKIŞIK trafikte sıkıldım", "o..... neyse boşver", "klasik işler, osmanlı, yarın", "k**** gibi"]) await t("Kelime serbest: " + m, () => yaz(m), true);
+    for (const m of ["orospu", "OROSPU çocuğu", "oro*pluk", "o.r.o.s.p.u", "0r0spu", "or**pu", "orosspu"]) await t("Kelime yasak: " + m, () => yaz(m), false); }
   await env.withSecurityRulesDisabled(async c => setDoc(doc(c.firestore(), "config/moderation"), { re: "" }));
   // oyun kartı mesajı
   await wait(1200);
