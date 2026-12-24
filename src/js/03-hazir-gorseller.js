@@ -9,20 +9,10 @@ const BANNERS=[
  {id:"b7",n:"Çizgiler",svg:()=>{let l="";for(let i=-6;i<20;i++)l+=`<rect x="${i*70}" y="-50" width="34" height="420" fill="${["#E8505B","#E9B96E","#2A2233"][(i+30)%3]}" transform="rotate(25 ${i*70} 150)"/>`;return `<rect width="900" height="300" fill="#1F1926"/>${l}`}},
  {id:"b8",n:"Orman",svg:()=>{let t="";for(let i=0;i<14;i++){const x=i*70+20,h=90+((i*37)%60);t+=`<path d="M${x} ${300-h} L${x-28} 300 L${x+28} 300Z" fill="#1F4D3A"/>`}return `<defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#CFE8D5"/><stop offset="1" stop-color="#7DB59A"/></linearGradient></defs><rect width="900" height="300" fill="url(#g)"/><path d="M0 220 Q225 170 450 210 T900 200 V300 H0Z" fill="#3E7D5E"/>${t}`}},
 ];
-const AVATARS=[
- {id:"a1",svg:()=>`<rect width="200" height="200" fill="#1B2350"/><circle cx="100" cy="100" r="52" fill="#F4E6C8"/><circle cx="122" cy="86" r="50" fill="#1B2350"/><circle cx="50" cy="50" r="3" fill="#fff"/><circle cx="150" cy="150" r="2.5" fill="#fff"/><circle cx="160" cy="45" r="2" fill="#fff"/>`},
- {id:"a2",svg:()=>`<rect width="200" height="200" fill="#F6B26B"/><circle cx="100" cy="100" r="44" fill="#FFE3A3"/>${Array.from({length:12},(_,i)=>`<rect x="96" y="22" width="8" height="24" rx="4" fill="#FFE3A3" transform="rotate(${i*30} 100 100)"/>`).join("")}`},
- {id:"a3",svg:()=>`<rect width="200" height="200" fill="#5B3B8C"/><path d="M100 38 L117 82 L164 84 L127 113 L140 158 L100 132 L60 158 L73 113 L36 84 L83 82Z" fill="#F2C6E0"/>`},
- {id:"a4",svg:()=>`<rect width="200" height="200" fill="#7CC6A4"/><path d="M52 150 V80 L70 50 L88 78 H112 L130 50 L148 80 V150Z" fill="#1F3B30"/><circle cx="82" cy="108" r="7" fill="#7CC6A4"/><circle cx="118" cy="108" r="7" fill="#7CC6A4"/><path d="M94 124 h12 l-6 6z" fill="#F29A7C"/>`},
- {id:"a5",svg:()=>`<rect width="200" height="200" fill="#F7D6E0"/>${Array.from({length:6},(_,i)=>`<ellipse cx="100" cy="62" rx="22" ry="38" fill="#E8505B" opacity=".9" transform="rotate(${i*60} 100 100)"/>`).join("")}<circle cx="100" cy="100" r="18" fill="#E9B96E"/>`},
- {id:"a6",svg:()=>`<rect width="200" height="200" fill="#0E3A5B"/><path d="M0 110 Q25 90 50 110 T100 110 T150 110 T200 110 V200 H0Z" fill="#1C72A3"/><path d="M0 145 Q25 125 50 145 T100 145 T150 145 T200 145 V200 H0Z" fill="#9FD3E8"/>`},
- {id:"a7",svg:()=>`<rect width="200" height="200" fill="#F2C6B4"/><path d="M0 160 L60 70 L100 130 L140 60 L200 150 V200 H0Z" fill="#7A4E7E"/><path d="M128 78 L140 60 L152 78Z" fill="#fff"/>`},
- {id:"a8",svg:()=>`<rect width="200" height="200" fill="#2A2233"/><path d="M100 160s-55-34-55-78a30 30 0 0 1 55-17a30 30 0 0 1 55 17c0 44-55 78-55 78z" fill="#E8505B"/>`},
- {id:"a9",svg:()=>`<rect width="200" height="200" fill="#E9B96E"/><path d="M50 90 h86 v34 a40 40 0 0 1 -40 40 h-6 a40 40 0 0 1 -40 -40z" fill="#4B2E22"/><path d="M136 100 h12 a14 14 0 0 1 0 28 h-12" fill="none" stroke="#4B2E22" stroke-width="9"/><path d="M75 55 q8 -10 0 -20 M95 55 q8 -10 0 -20 M115 55 q8 -10 0 -20" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round"/>`},
- {id:"a10",svg:()=>`<rect width="200" height="200" fill="#86A8F0"/><circle cx="70" cy="80" r="34" fill="#fff" opacity=".85"/><circle cx="110" cy="70" r="40" fill="#fff" opacity=".95"/><circle cx="140" cy="95" r="30" fill="#fff" opacity=".85"/><rect x="40" y="92" width="130" height="30" rx="15" fill="#fff"/>`},
-];
-
-// insan avatarları: 04-avatarlar.js
+const AVATARS=[];// insan avatarları 04-avatarlar.js'ten gelir
+/* Simge avatarlar (ay, güneş, kedi…) 24 Aralık 2026'da kaldırıldı, sadece insan avatarları var.
+   Kaydında hâlâ simge duran üye baş harf kutusuyla görünür; kaydına dokunulmaz. */
+const avTemiz=v=>/^preset:a\d+$/.test(v||"")?null:v;
 
 const _pc={};
 function presetURI(ref){if(!ref||!ref.startsWith("preset:"))return ref;if(_pc[ref])return _pc[ref];const id=ref.slice(7);

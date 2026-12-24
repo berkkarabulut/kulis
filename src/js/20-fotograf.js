@@ -54,8 +54,8 @@ function showEditProfile(focus){
   const real0=me.real||{};
   const draft={photo:me.photo,banner:me.banner,bio:me.bio||"",c:me.c,n:me.n,rAv:real0.av||null,rBn:real0.banner||null};
   const curAv=AVATARS.find(a=>"preset:"+a.id===me.photo);
-  const tabs=me.g==="Kadın"?["Kadın","Simge"]:me.g==="Erkek"?["Erkek","Simge"]:["Kadın","Erkek","Simge"];
-  let avTab=curAv&&tabs.includes(curAv.g||"Simge")?(curAv.g||"Simge"):tabs[0];
+  const tabs=["Kadın","Erkek"].includes(me.g)?[me.g]:["Kadın","Erkek"];
+  let avTab=curAv&&tabs.includes(curAv.g)?curAv.g:tabs[0];
   const nickOk=()=>/^[a-zçğıöşü0-9._]{3,16}$/.test(draft.n);
   const realDirty=()=>draft.rAv!==(real0.av||null)||draft.rBn!==(real0.banner||null);
   const dirty=()=>draft.photo!==me.photo||draft.banner!==me.banner||draft.bio.trim()!==(me.bio||"")||draft.c!==me.c||draft.n!==me.n||realDirty();
@@ -86,10 +86,10 @@ function showEditProfile(focus){
     </div></div>
 
     <div class="ed-sec" id="secPhoto"><div class="ed-h"><b>${REMOTE?"Herkese görünen avatar":"Profil fotoğrafı"}</b>${draft.photo?`<button class="lnk" id="phx" style="height:28px">Kaldır</button>`:""}</div>
-    <div class="seg2" role="group" aria-label="Avatar türü" style="margin-bottom:10px">${tabs.map(k=>`<button data-avt="${k}" aria-pressed="${avTab===k}">${k}</button>`).join("")}</div>
+    ${tabs.length>1?`<div class="seg2" role="group" aria-label="Avatar türü" style="margin-bottom:10px">${tabs.map(k=>`<button data-avt="${k}" aria-pressed="${avTab===k}">${k}</button>`).join("")}</div>`:""}
     <div class="picker av-izgara">
       ${REMOTE?"":`<button class="pk up round" id="phUp" aria-label="Kendi fotoğrafını yükle">${IC.camera}<span>Yükle</span>${state.premium?"":`<i class="pk-lock">${IC.lock}</i>`}</button>`}
-      ${AVATARS.filter(a=>(a.g||"Simge")===avTab).map(a=>`<button class="pk round" data-av="preset:${a.id}" aria-pressed="${draft.photo==="preset:"+a.id}" aria-label="Hazır görsel"><img src="${presetURI("preset:"+a.id)}" alt=""></button>`).join("")}
+      ${AVATARS.filter(a=>a.g===avTab).map(a=>`<button class="pk round" data-av="preset:${a.id}" aria-pressed="${draft.photo==="preset:"+a.id}" aria-label="Hazır görsel"><img src="${presetURI("preset:"+a.id)}" alt=""></button>`).join("")}
     </div></div>
 
     <div class="ed-sec"><div class="ed-h"><b>Takma ad</b><span class="muted" style="font-size:12px">3-16 karakter</span></div>

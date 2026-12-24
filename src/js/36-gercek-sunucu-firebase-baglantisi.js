@@ -5,7 +5,7 @@ const cmN=p=>p.cmCount!=null?p.cmCount:p.cm.length;
 function authorSnap(){const m=state.me;return {n:m.n,c:m.c,s:m.s,g:m.g,age:m.age,av:(m.photo&&String(m.photo).startsWith("preset:"))?m.photo:null}}
 function monthTR(ts){const d=new Date(ts);return AYLAR[d.getMonth()]+" "+d.getFullYear()}
 // Güvenlik: sunucudan gelen profil alanları HTML'e basılmadan önce süzülür (renk sadece #RRGGBB, görsel sadece hazır görsel)
-const okRenk=v=>typeof v==="string"&&/^#[0-9A-Fa-f]{6}$/.test(v)?v:null,okGorsel=v=>typeof v==="string"&&/^preset:[a-z0-9]{1,8}$/.test(v)?v:null;
+const okRenk=v=>typeof v==="string"&&/^#[0-9A-Fa-f]{6}$/.test(v)?v:null,okGorsel=v=>typeof v==="string"&&/^preset:[a-z0-9]{1,8}$/.test(v)?avTemiz(v):null;
 function temizProfil(d){d=d&&typeof d==="object"?d:{};const o={...d};o.c=okRenk(d.c);o.av=okGorsel(d.av);o.banner=okGorsel(d.banner);o.s=(typeof d.s==="string"&&Z[d.s])?d.s:null;o.g=["Kadın","Erkek","Belirtmeyeyim"].includes(d.g)?d.g:null;o.age=typeof d.age==="string"?d.age.slice(0,8):null;o.n=typeof d.n==="string"?d.n.slice(0,20):null;o.bio=typeof d.bio==="string"?d.bio.slice(0,120):null;return o}
 /* kopya=true: itiraf/yorum içine yazıldığı anda kopyalanan yazar bilgisi (ad, avatar). Kişi sonradan adını değiştirmiş olabilir,
    o yüzden üyenin kendi kaydı (users) bir kez geldiyse kopya onun üstüne yazmaz; sadece henüz hiç bilgi yokken boşluğu doldurur. */

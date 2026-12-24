@@ -141,5 +141,6 @@ function alkisSiralama(geri){
   KDB.alkisSirasi().then(v=>{SIRA_ON={ts:Date.now(),v};if(siraAcik())ciz(v)}).catch(()=>{if(siraAcik())ciz(null,true)});
 }
 function sahneSiraAv(x){
-  return x.av?`<span class="sr-av"><img src="${esc(presetURI(x.av))}" alt="" loading="lazy"></span>`:`<span class="sr-av harfli" style="${harfZemin(x.c,x.s,38)}">${harfYaz(x.n)}</span>`;
+  const g=okGorsel(x.av);
+  return g?`<span class="sr-av"><img src="${esc(presetURI(g))}" alt="" loading="lazy"></span>`:`<span class="sr-av harfli" style="${harfZemin(x.c,x.s,38)}">${harfYaz(x.n)}</span>`;
 }
