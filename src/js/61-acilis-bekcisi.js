@@ -2,8 +2,9 @@
    "Kulis açılıyor…" ekranı takılı kalmasın. (iPhone/iPad ana ekran uygulamasında sitenin yerel önbelleği ya da bağlantısı
    bazen askıda kalabiliyor.) 12 sn içinde açılmazsa bir kez otomatik olarak yedek bağlantı moduyla yeniden açar;
    yine olmazsa ekranda "Tekrar dene" ve "Önbelleği temizle" çıkar. */
+// firebaseLocalStorageDb önbellek değil, giriş oturumunun kendisi: silinince üye her seferinde yeniden kod istemek zorunda kalıyordu (24 Aralık 2026)
 async function kulisOnbellekTemizle(){
-  try{if(indexedDB.databases){const l=await indexedDB.databases();await Promise.all(l.filter(d=>d.name&&/firestore|firebase/i.test(d.name)).map(d=>new Promise(r=>{const q=indexedDB.deleteDatabase(d.name);q.onsuccess=q.onerror=q.onblocked=()=>r()})))}}catch(e){}
+  try{if(indexedDB.databases){const l=await indexedDB.databases();await Promise.all(l.filter(d=>d.name&&d.name!=="firebaseLocalStorageDb"&&/firestore|firebase/i.test(d.name)).map(d=>new Promise(r=>{const q=indexedDB.deleteDatabase(d.name);q.onsuccess=q.onerror=q.onblocked=()=>r()})))}}catch(e){}
   try{if(window.caches){const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}}catch(e){}
   try{const r=await navigator.serviceWorker.getRegistrations();await Promise.all(r.map(x=>x.update().catch(()=>{})))}catch(e){}
 }
