@@ -278,6 +278,8 @@ function showWebviewHelp(){
 // sitede oluşan hataları (aynısını tekrar tekrar değil) yönetici paneline bildir
 const ERR_SEEN=new Set();let errLast=0;
 function reportError(msg,where){try{if(!REMOTE||!window.KDB||!KDB.uid||!KDB.logError)return;const k=String(msg).slice(0,120);if(ERR_SEEN.has(k)||Date.now()-errLast<25e3)return;ERR_SEEN.add(k);errLast=Date.now();KDB.logError(msg,where)}catch(e){}}
+// sunucu yazıyı geri çevirdi: panelde Hatalar'a düşer, birkaç kişide olursa alarm çalar (functions/alarm.js). Yazının kendisi kaydedilmez.
+function sunucuRet(ne,e){const k=String(e&&e.code||"");if(/permission-denied|invalid-argument|internal|not-found|failed-precondition|resource-exhausted/.test(k))reportError(ne+" reddedildi: "+k,ne)}
 addEventListener("error",e=>{if(!e.message)return;reportError(`${e.message} @ ${(e.filename||"").split("/").pop()}:${e.lineno}`,"js")});
 addEventListener("unhandledrejection",e=>{const r=e.reason;reportError((r&&(r.code||r.message))||String(r),"promise")});
 function testLoginButton(){

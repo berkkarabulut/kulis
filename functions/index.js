@@ -2386,6 +2386,7 @@ exports.alkisSirasi = onCallK("alkisSirasi", { enforceAppCheck: false, maxInstan
 // ---------------- Geleceğe mektup: açılış bildirimi (13 Aralık 2026) ----------------
 // mektupSaati/{uid_mid}: açılış zamanı gelen mektuplar için sahibine bildirim gider, takvim kaydı silinir.
 exports.mektupAc = onSchedule({ schedule: "every 30 minutes", timeZone: "Europe/Istanbul", region: "europe-west1", timeoutSeconds: 120 }, async () => {
+  if (!EMU_FN) await ALARM.nabiz().catch(e => logger.warn("nabiz", { err: String(e && e.message) })); // site açılıyor mu (en fazla ~50 sn)
   await DN.temizle(); // denetim kaydı 90 gün, canlı akış 7 gün
   await banSuresiBitenler(); // süreli banların süresi dolanlar (ayrı zamanlayıcı açmamak için burada)
   const s = await db.collection("mektupSaati").where("ac", "<=", FTS.now()).limit(300).get();
@@ -2415,8 +2416,8 @@ exports.ekipMesaji = onDocumentCreated("ekip/{uid}/m/{mid}", async (event) => {
 // kendisi dışında ekipten kimlere gideceğini seçer: config/adminBildirim { kapali: {tur:true}, uids: [ekipten uid] }.
 // Ekipten çıkarılan kişiye bildirim gitmez (her gönderimde ekip listesiyle süzülür). Aynı türden üst üste gelenler telefonda
 // tek bildirimde toplanır (aynı etiket), metinde bekleyen sayısı yazar.
-const ADMIN_TUR = { sikayet: "Şikâyet", astro: "Astroloğa soru", ekip: "Canlı destek", satin: "Satın alma", ban: "Ban" };
-const ADMIN_SEKME = { sikayet: "sikayet", astro: "astro", ekip: "destek", satin: "ana", ban: "uye" };
+const ADMIN_TUR = { sikayet: "Şikâyet", astro: "Astroloğa soru", ekip: "Canlı destek", satin: "Satın alma", ban: "Ban", alarm: "Site alarmı" };
+const ADMIN_SEKME = { sikayet: "sikayet", astro: "astro", ekip: "destek", satin: "ana", ban: "uye", alarm: "hata" };
 async function ekipListesi() {
   const [a, m, md] = await Promise.all([db.doc("config/admins").get(), db.doc("config/mods").get(), db.doc("config/moderators").get()]);
   const l = x => (x.exists && Array.isArray(x.data().uids) ? x.data().uids : []).filter(u => typeof u === "string");
@@ -2436,6 +2437,9 @@ async function adminBildir(tur, metin, haric) {
     return alici.size;
   } catch (err) { logger.warn("adminBildir", { tur, err: String(err && err.message) }); return 0; }
 }
+// Site bozulunca haber (24 Aralık 2026): alarm.js
+const ALARM = require("./alarm.js")({ db, logger, adminBildir, SITE });
+Object.assign(exports, ALARM.ex);
 const bekleyen = (q) => q.count().get().then(x => x.data().count).catch(() => null);
 exports.adminSikayet = onDocumentCreated("reports/{rid}", async (event) => {
   const r = event.data && event.data.data(); if (!r) return;

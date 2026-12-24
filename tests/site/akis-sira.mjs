@@ -1,0 +1,114 @@
+// Akış seni tanısın (24 Aralık 2026): "Senin için" sırası, görülenler, "3 yeni itiraf" butonu, sona gelince eskiler.
+// Sunucu gerekmez, kurulum canli-ekran.mjs ile aynı (sahte KDB). Kullanım: (cd dist && python3 -m http.server 8765 &) ; node tests/site/akis-sira.mjs
+import pw from "playwright";
+const { chromium, devices } = pw;
+const SITE = process.env.SITE || "http://localhost:8765/", BOL = (process.env.BOLUM || "").split(",").filter(Boolean);
+const browser = await chromium.launch(process.env.CHROME ? { executablePath: process.env.CHROME } : {});
+const sonuc = [];
+const kaydet = (ad, ok, not = "") => { sonuc.push({ ad, ok }); console.log(`${ok ? "✅" : "❌"} ${ad}${not !== "" ? " — " + not : ""}`); };
+const CIHAZLAR = [["iphone", devices["iPhone 13"]], ["dar360", { viewport: { width: 360, height: 640 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true }], ["bilgisayar", { viewport: { width: 1280, height: 800 } }]].filter(c => !process.env.CIHAZ || process.env.CIHAZ.split(",").includes(c[0]));
+async function ac(cihaz) {
+  const ctx = await browser.newContext({ ...cihaz, locale: "tr-TR", serviceWorkers: "block" });
+  await ctx.route(/gstatic|googleapis|cloudfunctions|google|facebook|run\.app/, r => r.abort());
+  await ctx.route(/assets\/kulis-db|kulis-db\.js/, r => r.fulfill({ status: 200, contentType: "text/javascript", body: "" }));
+  await ctx.addInitScript(() => { try { for (const [k, v] of Object.entries({ kulis_cerez: "0", arcana_consent: "no", kulis_push_asked: "true", kulis_ds_karsila: "1", kulis_popup_gun: String(Date.now()) })) localStorage.setItem(k, v) } catch (e) {} });
+  const p = await ctx.newPage(); p._hata = []; p.on("pageerror", e => p._hata.push(String(e.stack || e).replace(/\s+/g, " ").slice(0, 300)));
+  await p.goto(SITE, { waitUntil: "load" }); await p.waitForFunction(() => typeof remoteEnterApp === "function" && typeof REMOTE !== "undefined" && REMOTE);
+  await p.evaluate(() => {
+    const S = window.S = { eskiN: 0, eskiSon: false, eski: [],  dinle: {}, cagri: [], tepki: {}, hata: {}, gecikme: 20 };
+    const bos = () => { const s = Promise.resolve(null), f = () => {}; f.then = s.then.bind(s); f.catch = s.catch.bind(s); f.finally = s.finally.bind(s); return f };
+    const bekle = t => new Promise(r => setTimeout(r, t));
+    const g = { uid: "u_ben", owners: [], isTest: true, pushSupported: async () => false, isAdmin: async () => false, isMod: async () => false,
+      userPub: async u => S.uye.find(x => x.id === u) || null, getSettings: async () => ({}), kaydirdiklarim: async () => new Set(), anonTanidik: async () => new Set(), getReal: async () => ({}), seriOku: async () => null, eslesYas: async (u, p) => ({ u: Object.fromEntries(u.map(x => [x, true])), p: Object.fromEntries(p.map(x => [x, true])) }),
+      benimTepkim: async id => { S.cagri.push("benimTepkim:" + id); await bekle(S.gecikme); if (S.hata.oku > 0) { S.hata.oku--; throw Object.assign(new Error("offline"), { code: "unavailable" }) } return S.tepki[id] || null },
+      react: async (id, yeni, eski) => { S.cagri.push(`react:${id}:${eski || "-"}>${yeni || "-"}`); await bekle(S.gecikme); if (S.hata.yaz > 0) { S.hata.yaz--; throw Object.assign(new Error("x"), { code: "unavailable" }) }
+        if ((S.tepki[id] || null) !== (eski || null)) throw Object.assign(new Error("kural"), { code: "permission-denied" });
+        const p = [...S.itiraf, ...S.eski].find(x => x.id === id); p.r = { ...p.r }; if (eski) p.r[eski]--; if (yeni) p.r[yeni] = (p.r[yeni] || 0) + 1; if (yeni) S.tepki[id] = yeni; else delete S.tepki[id]; yay("listenPosts") },
+      benimAlkisim: async id => { S.cagri.push("benimAlkisim:" + id); return (S.alkis || {})[id] || 0 }, senkronYaz: async d => { S.yazilan = S.yazilan || []; S.yazilan.push(d); const s = S.senkron = S.senkron || {}; if (d.zil) s.zil = d.zil; for (const k of ["gizli", "hk"]) if (d[k]) s[k] = [...new Set([...(s[k] || []), ...d[k]])] },
+      benimOylarim: async (pid, ids) => { S.cagri.push("benimOylarim:" + ids.length); await bekle(S.gecikme); return Object.fromEntries(ids.map(i => [i, (S.oy || {})[i] || null])) } };
+    window.KDB = new Proxy(g, { get: (o, k) => { if (k in o) return o[k]; if (typeof k !== "string" || k === "then") return undefined; if (/^listen/.test(k)) return (...a) => { const cb = a.find(x => typeof x === "function"); S.dinle[k] = cb; setTimeout(() => yay(k), 5); return () => {} }; return (...a) => { S.cagri.push(k); return bos() } }, set: (o, k, v) => (o[k] = v, true) });
+    const D = 6e4, t = Date.now();
+    S.arsiv = Array.from({ length: 70 }, (_, i) => ({ id: "e" + String(i).padStart(3, "0"), uid: "u" + (i * 2 + 1) % 200, t: `eski itiraf ${i} arşivden`, cat: "ask", r: { bende: 1, saril: 0, yok: 0 }, cm: 0, ts: t - 2e9 - i * 1e6, a: null }));
+    g.akisEskiMi = id => S.eski.some(p => p.id === id);
+    g.eskiItiraflar = async (n = 30) => { S.eskiN++; await bekle(60); if (S.hata.eski) { S.hata.eski--; throw Object.assign(new Error("yok"), { code: "unavailable" }) } const l = S.arsiv.slice(S.eski.length, S.eski.length + n); S.eski.push(...l); yay("listenPosts"); return { idler: l.map(p => p.id), bitti: S.eski.length >= S.arsiv.length } };
+    g.eskiTazele = async id => { if (g.akisEskiMi(id)) { S.cagri.push("eskiTazele:" + id); yay("listenPosts") } };
+    S.uye = Array.from({ length: 200 }, (_, i) => ({ id: "u" + i, n: "uye" + i, c: "#7CC4FF", s: ["koc", "boga", "ikizler", "yengec"][i % 4], g: i % 2 ? "Kadın" : "Erkek", age: "25-29", bio: "merhaba " + i, createdAt: t - i * 1e7, lastSeen: t - i * D }));
+    S.itiraf = Array.from({ length: 150 }, (_, i) => ({ id: "p" + String(i).padStart(3, "0"), uid: "u" + (i * 2 + 1) % 200, t: `itiraf ${i} ` + "bugün içimde tuttuğum bir şeyi buraya bırakmak istedim ".repeat(1 + i % 4), cat: ["ask", "aile", "is", "okul"][i % 4], r: { bende: i % 7, saril: i % 5, yok: i % 3 }, cm: i % 6, ts: t - (i + 1) * 40 * D, a: null }));
+    S.itiraf.push({ id: "benim1", uid: "u_ben", t: "kendi itirafım, uzun zaman önce yazmıştım", cat: "ask", r: { bende: 1, saril: 0, yok: 0 }, cm: 0, ts: t - 9e8, a: null });
+    S.bildirim = Array.from({ length: 60 }, (_, i) => ({ id: "n" + i, type: ["cm", "react", "match"][i % 3], from: "u" + i, text: "itirafına yorum yaptı " + i, go: { post: "p000" }, ts: t - i * 9 * D, read: i > 4 }));
+    S.sohbet = Array.from({ length: 40 }, (_, i) => ({ id: "c" + i, members: ["u_ben", "u" + (i * 2 + 1)], reqBy: "u_ben", status: "open", last: "son mesaj " + i, lastBy: i % 2 ? "u_ben" : "u" + (i * 2 + 1), lastAt: t - i * 30 * D, n: 5, seen: {}, ty: {} }));
+    S.yorum = Array.from({ length: 40 }, (_, i) => ({ id: "y" + i, uid: "u" + i, t: `yorum ${i} ` + "buna çok katılıyorum gerçekten ".repeat(1 + i % 3), ts: t - (50 - i) * D, up: i % 4, down: 0 }));
+    const kaynak = { listenUsers: () => S.uye, listenPosts: () => [...S.itiraf, ...S.eski], listenNotifs: () => S.bildirim, listenChats: () => S.sohbet, listenComments: () => S.yorum, listenSettings: () => ({}), listenMyAnon: () => [], listenBlocks: () => [], listenLikesToMe: () => [], listenPerde: () => [], listenPremium: () => null, listenEkipThread: () => null, listenSenkron: () => S.senkron || {} };
+    window.yay = k => { if (S.dinle[k] && kaynak[k]) S.dinle[k](JSON.parse(JSON.stringify(kaynak[k]()))) };
+    window.uyu = bekle; window.olana = async (f, ms = 3000) => { const b = performance.now(); while (performance.now() - b < ms) { if (f()) return true; await bekle(20) } return false };
+    document.querySelectorAll("#ckb,.ply-bant").forEach(x => x.remove());
+    remoteEnterApp({ n: "ben_test", c: "#f80", s: "koc", g: "Erkek", age: "25-34", bio: "", ilgi: [] }, { ad: "T", soyad: "K", email: "t@ornek.com", b: { d: 1, m: 4, y: 1995 }, provider: "google" });
+    // ekranda duran öğe ve yeri: kap = kaydırılan kutu (yoksa sayfa)
+    window.sec = (s, kap) => { const u = kap ? document.querySelector(kap).getBoundingClientRect().top : 90; const e = [...document.querySelectorAll(s)].find(x => x.getBoundingClientRect().top >= u); return e ? { m: e.textContent.trim().slice(0, 60), y: e.getBoundingClientRect().top } : null };
+    window.kay = (s, c) => { const e = [...document.querySelectorAll(s)].find(x => x.textContent.trim().slice(0, 60) === c.m); return e ? Math.round(e.getBoundingClientRect().top - c.y) : 99999 };
+  });
+  await p.waitForTimeout(1800);
+  await p.evaluate(() => { document.querySelectorAll("#dsKarsila,.ynk,.cf-scrim,.gip,.ipb").forEach(x => x.remove()); closeSheet() });
+  return { ctx, p };
+}
+for (const [cad, cihaz] of CIHAZLAR) {
+  const { ctx, p } = await ac(cihaz), on = `[${cad}] `; let r;
+  const adim = async (ad, fn) => { if (BOL.length && !BOL.includes(ad)) return; try { await fn() } catch (e) { kaydet(on + ad + ": yarıda kesildi", false, String(e.message || e).replace(/\s+/g, " ").slice(0, 400)) } };
+  await p.evaluate(() => { window.idler = () => [...document.querySelectorAll("#view article.it")].map(akKimlik); window.yas = (i, saat) => S.itiraf[i].ts = Date.now() - saat * 36e5 });
+  await adim("sira", async () => {
+    r = await p.evaluate(async () => { const o = {}; state.tab = "akis"; state.sort = "populer"; GOR.m = {}; state.react = {}; scrollTo(0, 0);
+      S.itiraf.forEach((x, i) => { x.r = { bende: 2, saril: 0, yok: 0 }; x.cm = 0; x.ts = Date.now() - (i + 1) * 36e5 });
+      const k = (i, saat, tep, cm = 0) => { const x = S.itiraf[i]; x.ts = Date.now() - saat * 36e5; x.r = { bende: tep, saril: 0, yok: 0 }; x.cm = cm; return x.id };
+      const eskiCok = k(10, 24 * 9, 80), taze = k(11, .3, 0), konusulan = k(12, 5, 14, 6), gorulen = k(13, 5, 14, 6), tepkili = k(14, 5, 14, 6), tekrar = k(15, 6, 14, 9);
+      GOR.m[gorulen] = [1, 6]; GOR.m[tekrar] = [1, 1]; GOR.t = 1; GOR.u = R.uid; state.react[tepkili] = "bende"; yay("listenPosts"); await uyu(150); akSiraSifirla(); AKC.n = 200; render(); await uyu(100);
+      const l = idler(), y = x => l.indexOf(x); Object.assign(o, { konusulan: y(konusulan), taze: y(taze), eskiCok: y(eskiCok), gorulen: y(gorulen), tepkili: y(tepkili), tekrar: y(tekrar), ad: document.querySelector("#auSira").textContent.trim() });
+      let ust = 0; for (let i = 3; i < 60; i++) { const u = id => { const q = allPosts().find(z => z.id === id); return q && !q.anon ? q.u : null }; if (u(l[i]) && u(l[i]) === u(l[i - 1])) ust++ } o.ust = ust; o.feat = (document.querySelector("#view .feat [data-more]") || { dataset: {} }).dataset.more || null; o.eskiCokId = eskiCok; return o });
+    kaydet(on + "Sıra: konuşulan ve taze itiraf en üstlerde", r.konusulan >= 0 && r.konusulan < 3 && r.taze < 6, JSON.stringify(r));
+    kaydet(on + "Sıra: 9 günlük çok tepkili itiraf artık üstte durmuyor", r.eskiCok > r.konusulan && r.eskiCok > r.taze && r.eskiCok > 2, String(r.eskiCok));
+    kaydet(on + "Sıra: gördüğüm ve tepki verdiğim geride", r.gorulen > r.konusulan + 5 && r.tepkili > r.konusulan + 5, `${r.gorulen} / ${r.tepkili}`);
+    kaydet(on + "Sıra: gördüğüm itirafa yeni yorumlar gelince geri yükseliyor", r.tekrar < r.gorulen, `${r.tekrar} < ${r.gorulen}`);
+    kaydet(on + "Sıra: aynı kişi üst üste gelmiyor", r.ust === 0, String(r.ust)); kaydet(on + "Sıra: butonda Senin için yazıyor", r.ad === "Senin için", r.ad);
+    kaydet(on + "\"Bugün en çok sarılan\" son 24 saatten", r.feat && r.feat !== r.eskiCokId, String(r.feat));
+  });
+  await adim("sabit", async () => {
+    r = await p.evaluate(async () => { const o = {}; scrollTo(0, 0); AKC.n = 20; render(); await uyu(100); SIRA.ilk = 1; const once = idler().slice(0, 12), id = once[1]; document.querySelector(`#view [data-react="${id}:bende"]`).click(); await uyu(900); o.ayni = idler().slice(0, 12).join() === once.join();
+      S.itiraf[40].r = { bende: 99, saril: 0, yok: 0 }; yay("listenPosts"); await uyu(150); o.ayni2 = idler().slice(0, 12).join() === once.join();
+      S.itiraf.unshift({ ...S.itiraf[5], id: "yy_1", t: "sıra kurulduktan sonra gelen", ts: Date.now() }); yay("listenPosts"); await uyu(150); o.yeniUst = idler().filter(x => x !== SIRA.feat)[0] === "yy_1"; akSiraSifirla(); render(); o.yenilenince = idler().slice(0, 12).join() !== once.join(); return o });
+    kaydet(on + "Sıra: beğenince ya da başkası beğenince kartlar yer değiştirmiyor", r.ayni && r.ayni2, JSON.stringify(r)); kaydet(on + "Sıra: yeni gelen en üste giriyor", r.yeniUst); kaydet(on + "Sıra: yenileyince baştan kuruluyor", r.yenilenince);
+  });
+  await adim("goruldu", async () => {
+    r = await p.evaluate(async () => { const o = {}; GOR.m = {}; GOR.once.clear(); akSiraSifirla(); scrollTo(0, 0); render(); scrollTo(0, 900); await uyu(2600); o.n = Object.keys(GOR.m).length; o.kayit = Object.keys(JSON.parse(localStorage.getItem("kulis_gor") || "{}").m || {}).length;
+      const e = [...document.querySelectorAll("#view article.it")].filter(x => { const b = x.getBoundingClientRect(); return b.top > 70 && b.bottom < innerHeight - 90 }).map(akKimlik); o.tam = e.every(x => GOR.m[x]); GOR.m = {}; GOR.once.clear();
+      for (let y = 900; y < 9000; y += 900) { scrollTo(0, y); await uyu(130) } o.hizli = Object.keys(GOR.m).length; return o });
+    kaydet(on + "Görüldü: durup okunan itiraf işaretleniyor, cihaza kaydediliyor", r.n > 0 && r.kayit === r.n && r.tam, JSON.stringify(r)); kaydet(on + "Görüldü: hızlı kaydırıp geçilen işaretlenmiyor", r.hizli === 0, String(r.hizli));
+  });
+  await adim("yenibuton", async () => {
+    r = await p.evaluate(async () => { const o = {}; state.sort = "populer"; render(); scrollTo(0, 3000); await uyu(200); const c = sec("#view article.it blockquote"); for (let i = 0; i < 3; i++) S.itiraf.unshift({ ...S.itiraf[9], id: "yb" + i, uid: "u" + (i * 2 + 1), t: "yeni buton denemesi " + i, ts: Date.now() + i }); yay("listenPosts"); await uyu(200);
+      const b = document.querySelector("#akYeni"), k = b && b.getBoundingClientRect(); o.yazi = b && b.textContent; o.kay = kay("#view article.it blockquote", c); o.icinde = k && k.left >= 0 && k.right <= innerWidth && k.top >= 0 && k.height >= 44; o.ustte = k && document.elementFromPoint(k.left + k.width / 2, k.top + k.height / 2) === b; return o });
+    if (process.env.EKRAN) await p.screenshot({ path: `${process.env.EKRAN}/${cad}-yeni.png` });
+    Object.assign(r, await p.evaluate(async () => { const o = {}; document.querySelector("#akYeni").click(); await uyu(300); o.basta = scrollY < 50; o.var = idler().filter(x => x !== SIRA.feat).slice(0, 3).every(x => /^yb/.test(x)); o.gitti = !document.querySelector("#akYeni"); return o }));
+    kaydet(on + "Yeni itiraf butonu: sayı doğru, okunan yer kaymıyor", r.yazi === "3 yeni itiraf" && Math.abs(r.kay) <= 2, JSON.stringify(r)); kaydet(on + "Yeni itiraf butonu: ekrana sığıyor, üstü kapanmıyor", r.icinde && r.ustte);
+    kaydet(on + "Yeni itiraf butonu: basınca başa çıkıp yenileri gösteriyor", r.basta && r.var && r.gitti);
+  });
+  await adim("eski", async () => {
+    r = await p.evaluate(async () => { const o = {}; S.eskiN = 0; scrollTo(0, 0); render(); await uyu(300); o.acilista = S.eskiN; for (let i = 0; i < 90 && !(ESK.bitti && !AKC.kalan.length); i++) { scrollTo(0, document.documentElement.scrollHeight); await uyu(90) } await uyu(200);
+      const l = idler(); o.tek = new Set(l).size === l.length; o.hepsi = l.length === akListe().length; o.eski = l.filter(x => /^e\d/.test(x)).length; o.cagri = S.eskiN; o.son = (document.querySelector("#akEski") || {}).textContent; o.deste = !swipePool().some(c => /^e\d/.test(c.id));
+      const c = sec("#view article.it blockquote"); yay("listenPosts"); await uyu(200); o.kay = c ? kay("#view article.it blockquote", c) : 0;
+      const id = "e069", b = () => document.querySelector(`#view [data-react="${id}:bende"]`); b().click(); await uyu(700); o.tepki = b().getAttribute("aria-pressed") === "true" && /2/.test(b().textContent) && S.cagri.includes("eskiTazele:" + id);
+      scrollTo(0, 0); await uyu(400); o.basaDon = idler().length > 0 && !/^e\d/.test(idler()[1]); return o });
+    if (process.env.EKRAN) { await p.evaluate(() => scrollTo(0, 0)); await p.waitForTimeout(200); await p.screenshot({ path: `${process.env.EKRAN}/${cad}-bas.png` }) }
+    kaydet(on + "Eskiler: açılışta hiç okunmuyor", r.acilista === 0, String(r.acilista)); kaydet(on + "Eskiler: kaydırdıkça en başa kadar geliyor, tekrar yok", r.tek && r.hepsi && r.eski === 70 && r.cagri <= 4, JSON.stringify(r));
+    kaydet(on + "Eskiler: bitince yazıyor", /En başa geldin/.test(r.son || ""), r.son); kaydet(on + "Eskiler: Eşleş kartlarına karışmıyor", r.deste); kaydet(on + "Eskiler: canlı veri gelince okunan yer kaymıyor", Math.abs(r.kay) <= 2, r.kay + " px");
+    kaydet(on + "Eskiler: tepki verince sayı güncelleniyor", r.tepki); kaydet(on + "Eskiler: başa dönünce sıra bozulmuyor", r.basaDon);
+    r = await p.evaluate(async () => { const o = {}; S.eski = []; ESK.bitti = false; yay("listenPosts"); await uyu(100); S.hata.eski = 1; scrollTo(0, 0); render(); while (AKC.kalan.length) { scrollTo(0, document.documentElement.scrollHeight); await uyu(60) } scrollTo(0, document.documentElement.scrollHeight); await uyu(300); const k = () => document.querySelector("#akEski"); o.hata = /yüklenemedi/.test(k().textContent) && !!k().querySelector("button"); k().querySelector("button").click(); await uyu(400); o.sonra = idler().some(x => /^e\d/.test(x));
+      ARA = "arşivden"; S.eski = []; yay("listenPosts"); ESK.bitti = false; state.tab = "akis"; scrollTo(0, 0); AKC.imza = ""; vAkis(); await uyu(200); o.araBos = idler().length; o.araBtn = k() && k().textContent.trim(); const n0 = S.eskiN; dispatchEvent(new Event("scroll")); await uyu(200); o.kendi = S.eskiN === n0; k().querySelector("button").click(); await uyu(500); o.araSonra = idler().length; ARA = ""; AKC.imza = ""; vAkis(); return o });
+    kaydet(on + "Eskiler: yüklenemezse Tekrar dene çıkıyor ve çalışıyor", r.hata && r.sonra, JSON.stringify(r)); kaydet(on + "Arama: eskilerde de ara butonu çalışıyor, kendiliğinden bütün geçmişi okumuyor", r.araBos === 0 && r.araBtn === "Daha eskilerde de ara" && r.kendi && r.araSonra > 10, JSON.stringify(r));
+  });
+  kaydet(on + "Sayfada hata yok", !p._hata.length, [...new Set(p._hata)].join(" | ").slice(0, 700));
+  await ctx.close();
+}
+await browser.close();
+const kotu = sonuc.filter(x => !x.ok);
+console.log(`\n${sonuc.length - kotu.length}/${sonuc.length} kontrol geçti`);
+if (kotu.length) console.log("TUTMAYANLAR:\n" + kotu.map(x => "- " + x.ad).join("\n"));
+process.exit(kotu.length ? 1 : 0);
