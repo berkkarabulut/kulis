@@ -46,7 +46,7 @@ const mk=(x,g,ek={})=>db.doc(`users/${u(x)}`).set({n:x,g,...ek});
   await db.doc("config/genel").set({kadinDuyuru:false}); await F.kadinDuyuru.run({}); k("Duyuru kapatılabiliyor",Object.values(await say()).every(x=>!x));
   await db.doc("config/genel").set({kadinDuyuru:true}); await F.kadinDuyuru.run({}); await F.kadinDuyuru.run({}); const s=await say();
   k("Duyuru sadece kadın üyelere, bir kez gidiyor",s.ayse===1&&s.elif===1&&s.derya===1&&!s.mert&&!s.can,JSON.stringify(s)); k("Banlı, askıdaki ve misafir almıyor",!s.ban&&!s.askida&&!s.misafir,JSON.stringify(s));
-  n=(await al("ayse")).find(z=>z.type==="duyuru"); k("Başlık, metin ve pencere doğru",n.bas==="Kulis | Kadınları önemsiyoruz 💜"&&n.text.startsWith("Birisi sizi huzursuz ediyor")&&n.text.length<=180&&n.go.anlat===1,JSON.stringify(n));
+  n=(await al("ayse")).find(z=>z.type==="duyuru"); k("Başlık, metin ve pencere doğru",n.bas==="Herkes için özgür, kadınlar için güvenli 💜"&&n.text.startsWith("Sınırlarını aşan")&&n.text.endsWith("buradayız. 💜")&&n.text.length<=180&&n.go.anlat===1,JSON.stringify(n));
   d=await v("duyurular/"+n.did); k("Duyuru geçmişine sayısıyla yazılıyor",d&&d.kisi===3&&d.hedef==="kadin",JSON.stringify(d));
   // ---- 5) panelden "Kadınlara" ----
   const gonder=(x,data)=>F.duyuruGonder.run({auth:{uid:u(x),token:{email_verified:true}},data});

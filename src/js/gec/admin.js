@@ -613,7 +613,7 @@ function ayarBagla(){
 // ---- İletişim > Gönder: kime (kendime / bir kişiye / herkese), kanal (bildirim / mail / ikisi), konu, metin, önizleme ----
 const MAIL_SONUC={gitti:"Mail de gitti.",kapali:"Mail gitmedi: bu kişi e-posta bildirimlerini kapatmış.","eposta-yok":"Mail gitmedi: doğrulanmış e-postası yok.",ayarsiz:"Mail gitmedi: mail ayarı yok (Sistem → E-posta).",banli:"Mail gitmedi: kişi banlı.",kota:"Mail gitmedi: bugünkü mail sınırı doldu.",hata:"Mail gönderilemedi, sonra tekrar dene."};
 const duyPencere=()=>ADM.kime==="kadin"&&(ADM.kanal||"bildirim")!=="mail"&&ADM.duyPen!==false;
-const duyBaslik=()=>duyPencere()?"Kulis | Kadınları önemsiyoruz 💜":"Kulis";// sunucudaki KADIN_BASLIK ile aynı
+const duyBaslik=()=>duyPencere()?"Herkes için özgür, kadınlar için güvenli 💜":"Kulis";// sunucudaki KADIN_BASLIK ile aynı
 function duyuruHTML(){
   setTimeout(duyuruBagla,0);
   
@@ -626,7 +626,7 @@ function duyuruHTML(){
       <div id="duyListe" class="duy-liste"></div></div>
     ${kime==="android"?`<p class="hint duy-acik">Android telefondan tarayıcıyla bildirime kayıtlı olup Kulis uygulamasını henüz kurmamış üyelere gider. Bildirime dokunan kişide "Google Play'den indir" penceresi açılır. iPhone, bilgisayar ve uygulamayı kuranlar almaz. Sadece bildirim olarak gider.</p>
     <label class="duy-play"><input type="checkbox" id="duyPlayDene"> Önce kendime dene (bildirime dokununca indirme penceresi açılsın)</label>`:`<label class="duy-l">Nasıl gitsin?</label>${seg("Kanal",kanal,[["bildirim","Bildirim"],["mail","Mail"],["ikisi","İkisi de"]])}`}
-    ${kime==="kadin"&&bildVar?`<label class="duy-play"><input type="checkbox" id="duyPen" ${ADM.duyPen===false?"":"checked"}> Dokununca “Kadınları önemsiyoruz” penceresi açılsın</label><button type="button" class="btn line wide" id="duyPenDene" style="margin:8px 0">Önce bana gönder</button>`:""}
+    ${kime==="kadin"&&bildVar?`<label class="duy-play"><input type="checkbox" id="duyPen" ${ADM.duyPen===false?"":"checked"}> Dokununca “Herkes için özgür, kadınlar için güvenli” penceresi açılsın</label><button type="button" class="btn line wide" id="duyPenDene" style="margin:8px 0">Önce bana gönder</button>`:""}
     <p class="hint duy-acik" ${kime==="android"?"hidden":""}>${kanal==="bildirim"?"Uygulamadaki bildirimlere düşer, bildirime izin verenlerin telefonuna da gider."+(kime==="herkes"&&R.bdDurum?` Şu an ${Object.values(R.bdDurum).filter(x=>x&&x.acik).length} üyenin telefon bildirimi açık.`:""):kanal==="mail"?"Sadece mail gider. Doğrulanmış e-postası olan ve mailleri kapatmamış üyelere.":"Hem bildirim hem mail gider."}${kime==="herkes"&&mailVar?" Herkese mail tek seferde en fazla 250 kişiye gider, mailler yavaş yavaş (saniyede bir) çıkar; spam'e düşmemek için.":""}</p>
     ${mailVar?`<label class="duy-l" for="duyKonu">Mail konusu</label><input id="duyKonu" class="city-search" maxlength="80" placeholder="Örnek: Kulis'e yeni özellik geldi" value="${esc(ADM.duyKonu||"")}" style="width:100%;padding:11px 12px">`:""}
     <label class="duy-l" for="duyMetin">Metin</label>

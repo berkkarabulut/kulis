@@ -8,8 +8,8 @@ const { onDocumentDeletedWithAuthContext } = require("firebase-functions/v2/fire
 const { onSchedule } = require("firebase-functions/v2/scheduler");
 const RED_GUN = 30, DIKKAT_ESIK = 2, SOR_GUN = 3, G = 864e5;
 // Berk'in metni (24 Aralık 2026). Bildirime bu cümle, dokununca açılan pencereye metnin tamamı (src/js/h7-bize-anlat.js).
-const BASLIK = "Kulis | Kadınları önemsiyoruz 💜";
-const METIN = "Birisi sizi huzursuz ediyor, sınırlarınızı aşıyor ya da kendinizi güvende hissetmediğiniz bir durum yaşatıyorsa bize ulaşabilirsiniz.";
+const BASLIK = "Herkes için özgür, kadınlar için güvenli 💜";
+const METIN = "Sınırlarını aşan, seni rahatsız eden ya da kendini güvende hissetmediğin bir durumla karşılaşırsan bize ulaşabilirsin. Seni dinlemek ve destek olmak için buradayız. 💜";
 module.exports = ({ db, FV, FTS, logger, adminBildir, ekipListesi, banli }) => {
   const EMU = process.env.FUNCTIONS_EMULATOR === "true";
   const uidMi = u => typeof u === "string" && /^[A-Za-z0-9]{10,64}$/.test(u);

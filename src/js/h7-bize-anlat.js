@@ -1,17 +1,18 @@
-/* ============ KADINLARI ÖNEMSİYORUZ / BİZE ANLAT (24 Aralık 2026) ============
+/* ============ HERKES İÇİN ÖZGÜR, KADINLAR İÇİN GÜVENLİ / BİZE ANLAT (24 Aralık 2026) ============
    Sadece kadın üyelerde görünür. Üç giriş: kadınlara giden bildirim (go.anlat), Mesajlar'da "Mesaj istekleri"nin altındaki satır, Ayarlar > Gizlilik ve mesajlar > Güvenlik.
    "Bize anlat" ekibe şikâyet olarak düşer (reports): kişi seçilirse k:/u: anahtarıyla, seçilmezse "b:anlat". Robota uğramaz.
    Konu kapandıktan 3 gün sonra sunucu bir kez "Hâlâ devam ediyor mu?" diye sorar (go.sor3, functions/kadin.js).
    Pencerenin metni Berk'in, değiştirme. */
-const KD_METIN=["Kulis olarak kadınların kendilerini güvende, rahat ve özgür hissedebilecekleri bir ortamda bulunmalarını önemsiyoruz. İtiraflarını paylaşırken, yeni insanlarla tanışırken veya platformumuzun özelliklerini kullanırken herhangi bir rahatsızlık hissetmenizi istemiyoruz.",
-  "Birisi sizi huzursuz ediyor, sınırlarınızı aşıyor ya da kendinizi güvende hissetmediğiniz bir durum yaşatıyorsa bize ulaşabilirsiniz. Sizi dinlemek ve destek olmak için buradayız.",
-  "Kulis'te kendinizi rahat hissetmeniz bizim için önemli. 💜"];
+const KD_METIN=["Kulis'te herkesin kendini özgürce ifade edebildiği, yeni insanlarla tanışabildiği ve keyifle vakit geçirebildiği bir ortam oluşturmak istiyoruz.",
+  "Özellikle kadınların itiraflarını paylaşırken, sohbet ederken veya platformumuzun özelliklerini kullanırken kendilerini rahat ve güvende hissetmeleri bizim için çok önemli.",
+  "Sınırlarını aşan, seni rahatsız eden ya da kendini güvende hissetmediğin bir durumla karşılaşırsan bize ulaşabilirsin. Seni dinlemek ve destek olmak için buradayız. 💜",
+  "Kulis'te özgürlük, karşılıklı saygıyla güzel."];
 const KD_IC='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7.500 3v5.500c0 4.600-3.200 8-7.500 9.500-4.300-1.500-7.500-4.900-7.500-9.500V6z"/></svg>';
 const KD_KONU="Bize anlat",KD_EN_AZ=3;
 const kadinMi=()=>!!(state.me&&state.me.g==="Kadın");
 function kdMesajlar(){if(openIdx>=0)closeChat();state.tab="mesajlar";render();scrollTo(0,0)}
 function showKadinPencere(){
-  openSheet(`<div class="kd"><div class="kd-ic">${KD_IC}</div><h2>Kadınları önemsiyoruz 💜</h2>${KD_METIN.map(p=>`<p>${esc(p)}</p>`).join("")}
+  openSheet(`<div class="kd"><div class="kd-ic">${KD_IC}</div><h2>Herkes için özgür,<br>kadınlar için güvenli 💜</h2>${KD_METIN.map(p=>`<p>${esc(p)}</p>`).join("")}
     <button class="btn wide" id="kdAnlat" type="button">Bize anlat</button><button class="btn line wide" id="kdAyar" type="button">Kimler bana yazabilir, ayarla</button></div>`);
   $("#kdAnlat").onclick=()=>showBizeAnlat();
   $("#kdAyar").onclick=()=>{R.ayarAc="gizlilik";showSettings()};
