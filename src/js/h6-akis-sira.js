@@ -79,32 +79,32 @@ addEventListener("scroll",()=>{if($("#akYeni")&&(scrollY<600||state.tab!=="akis"
 {const rnH=render;render=function(){const r=rnH.apply(this,arguments);if(state.tab!=="akis")akYeniKapat();return r}}
 
 /* ---- sona gelince daha eskiler ---- */
-const ESK={is:false,bitti:false,hata:false};
+const AKESK={is:false,bitti:false,hata:false};
 const eskAcik=()=>REMOTE&&!!state.me&&!akMisafir()&&!!R.postsHam&&!!window.KDB&&!!KDB.eskiItiraflar&&state.tab==="akis"&&state.sort!=="hafta";
 function eskCiz(){
   const son=$("#view #akSon");if(!son)return;let k=$("#akEski");
-  if(!eskAcik()||AKC.kalan.length||(!akListe().length&&ESK.bitti)){if(k)k.remove();return}
+  if(!eskAcik()||AKC.kalan.length||(!akListe().length&&AKESK.bitti)){if(k)k.remove();return}
   if(!k){k=document.createElement("div");k.id="akEski";k.className="ak-eski";son.after(k)}
   const ara=typeof ARA==="string"&&ARA;
-  k.innerHTML=ESK.bitti?`<p>${ara?"Bütün itiraflara bakıldı.":"En başa geldin, bütün itiraflar bu kadar."}</p>`
-    :ESK.is?'<span class="ak-don" aria-hidden="true"></span><p role="status">Daha eski itiraflar geliyor</p>'
-    :`${ESK.hata?"<p>Eski itiraflar yüklenemedi, internetine bak.</p>":""}<button type="button" class="btn line">${ESK.hata?"Tekrar dene":ara?"Daha eskilerde de ara":"Daha eski itiraflar"}</button>`;
+  k.innerHTML=AKESK.bitti?`<p>${ara?"Bütün itiraflara bakıldı.":"En başa geldin, bütün itiraflar bu kadar."}</p>`
+    :AKESK.is?'<span class="ak-don" aria-hidden="true"></span><p role="status">Daha eski itiraflar geliyor</p>'
+    :`${AKESK.hata?"<p>Eski itiraflar yüklenemedi, internetine bak.</p>":""}<button type="button" class="btn line">${AKESK.hata?"Tekrar dene":ara?"Daha eskilerde de ara":"Daha eski itiraflar"}</button>`;
   const b=k.querySelector("button");if(b)b.onclick=()=>eskiGetir(true)}
 async function eskiGetir(elle){
-  if(ESK.is||ESK.bitti||!eskAcik()||(ESK.hata&&!elle))return;
+  if(AKESK.is||AKESK.bitti||!eskAcik()||(AKESK.hata&&!elle))return;
   const ara=typeof ARA==="string"&&ARA;if(ara&&!elle)return;// aramada kendiliğinden bütün geçmişi okumasın
-  ESK.is=true;ESK.hata=false;eskCiz();
+  AKESK.is=true;AKESK.hata=false;eskCiz();
   try{let eklenen=0;
     for(let i=0;i<4&&!eklenen;i++){const r=await KDB.eskiItiraflar(ara?90:30);
-      if(!r||!Array.isArray(r.idler)){ESK.bitti=true;break}
-      ESK.bitti=!!r.bitti;const v=new Set([...document.querySelectorAll("#view article.it")].map(akKimlik).concat(AKC.kalan.map(p=>p.id))),ids=new Set(r.idler);
+      if(!r||!Array.isArray(r.idler)){AKESK.bitti=true;break}
+      AKESK.bitti=!!r.bitti;const v=new Set([...document.querySelectorAll("#view article.it")].map(akKimlik).concat(AKC.kalan.map(p=>p.id))),ids=new Set(r.idler);
       const l=akListe().filter(p=>ids.has(p.id));eklenen=l.length;const ek=l.filter(p=>!v.has(p.id));
       if(ek.length&&state.tab==="akis"){if(state.sort==="populer"&&SIRA.yer)ek.forEach(p=>{if(!SIRA.yer.has(p.id))SIRA.yer.set(p.id,SIRA.alt++)});ek.forEach(p=>SIRA.bilinen.add(p.id));AKC.kalan.push(...ek)}
-      if(ESK.bitti)break}
-  }catch(e){ESK.hata=true;console.warn("eskiItiraflar",e&&e.code)}
-  finally{ESK.is=false}
+      if(AKESK.bitti)break}
+  }catch(e){AKESK.hata=true;console.warn("eskiItiraflar",e&&e.code)}
+  finally{AKESK.is=false}
   if(state.tab==="akis"){akYetis();eskCiz()}}
-addEventListener("scroll",()=>{if(state.tab!=="akis"||AKC.kalan.length||ESK.is||ESK.bitti)return;
+addEventListener("scroll",()=>{if(state.tab!=="akis"||AKC.kalan.length||AKESK.is||AKESK.bitti)return;
   if(scrollY>300&&document.documentElement.scrollHeight-scrollY-innerHeight<1800)eskiGetir()},{passive:true});
 {const adH=akDevamEkle;akDevamEkle=function(){const r=adH.apply(this,arguments);if(r&&!AKC.kalan.length)eskCiz();return r}}
 {const vaH=vAkis;vAkis=function(){const r=vaH.apply(this,arguments);try{if(!AKC.kirli)SIRA.bilinen=new Set(akListe().map(p=>p.id));eskCiz();if(scrollY<600)akYeniKapat()}catch(e){}return r}}

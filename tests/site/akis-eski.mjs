@@ -64,7 +64,7 @@ async function ac(b, cihaz, tema) {
 }
 
 const { ctx, p } = await ac(A, devices["iPhone 13"], "koyu");
-await p.evaluate(() => { window.idler = () => [...document.querySelectorAll("#view article.it")].map(akKimlik); window.uyu = t => new Promise(r => setTimeout(r, t)); window.sona = async (dur) => { for (let i = 0; i < 160 && !(dur ? dur() : ESK.bitti && !AKC.kalan.length); i++) { scrollTo(0, document.documentElement.scrollHeight); await uyu(110) } }; closeSheet(); state.tab = "akis"; state.sort = "yeni"; render() });
+await p.evaluate(() => { window.idler = () => [...document.querySelectorAll("#view article.it")].map(akKimlik); window.uyu = t => new Promise(r => setTimeout(r, t)); window.sona = async (dur) => { for (let i = 0; i < 160 && !(dur ? dur() : AKESK.bitti && !AKC.kalan.length); i++) { scrollTo(0, document.documentElement.scrollHeight); await uyu(110) } }; closeSheet(); state.tab = "akis"; state.sort = "yeni"; render() });
 await p.waitForFunction(() => R.postsHam && R.postsHam.length === 150, null, { timeout: 15000 });
 kaydet("Açılışta son 150 itiraf geliyor", true);
 let r = await p.evaluate(async () => { await sona(() => KDB.akisEskiMi("akp155")); return { n: R.postsHam.length } });
