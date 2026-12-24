@@ -56,3 +56,4 @@ const mk=(x,g,ek={})=>db.doc(`users/${u(x)}`).set({n:x,g,...ek});
   await gonder("patron",{hedef:"deneme",metin:"bana dene",pencere:true}); n=(await al("patron")).find(z=>z.text==="bana dene"); k("Önce bana gönder: pencereli geliyor",n&&n.go.anlat===1&&!!n.bas&&!n.did);
   console.log(sorun.length?"SORUN: "+sorun.length+"\n"+sorun.join("\n"):"HEPSİ TEMİZ"); process.exit(sorun.length?1:0);
 })().catch(e=>{console.error(e);process.exit(2)});
+// son: 24 Aralık 2026
