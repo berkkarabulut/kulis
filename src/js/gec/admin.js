@@ -1129,20 +1129,20 @@ function rekorHTML(uyeler,o){
   const enI=(s,yok)=>{let g="",n=0;Object.keys(s).sort().forEach(k=>{if(k!==yok&&k<=bg&&s[k]>n){n=s[k];g=k}});return{g,n}};
   const kart=(ic,ad,n,br,alt,not,oran,yz,al)=>`<div class="ym-rk ${al?"al":""}"><div class="ust">${admSvg(REKOR_IC[ic])}<span><small>${ad}</small><b>${f(n)} <em>${br}</em></b><small>${alt}</small></span>${not?`<i>${not}</i>`:""}</div>${yz?`<div class="cub"><u style="width:${Math.min(100,Math.round(oran*100))}%"></u></div><p>${yz}</p>`:""}</div>`;
   const gun=(ic,ad,br,s)=>{const r=enI(s);if(!r.g)return "";const b=s[bg]||0;
-    if(r.g===bg){const x=enI(s,bg);return kart(ic,ad,r.n,br,tar(r.g,1),"Bugün kırıldı",1,x.g?`Önceki rekor ${f(x.n)}, ${tar(x.g)}`:"",1)}
-    return kart(ic,ad,r.n,br,tar(r.g,1),"",b/r.n,`Bugün ${f(b)}, kırmaya ${f(r.n+1-b)} kaldı`)};
+    if(r.g===bg){const x=enI(s,bg);return kart(ic,ad,r.n,br,tar(r.g,1),"Yeni rekor",1,x.g?`Önceki rekor: ${tar(x.g)}, ${f(x.n)} ${br}`:"",1)}
+    return kart(ic,ad,r.n,br,tar(r.g,1),"",b/r.n,`${b?`Bugün ${f(b)} ${br}.`:"Bugün henüz yok."} Rekoru geçmek için ${f(r.n+1-b)} ${br} daha lazım.`)};
   const uye={};uyeler.forEach(u=>{const g=istGunKey(u.created);uye[g]=(uye[g]||0)+1});
   const a=V.rekor,yn=a&&o>a.n;
-  return `<p class="ym-ara">Kulis'in en iyi günleri. Yeni rekor gelince kendiliğinden değişir.</p><div class="ym-rkl">${[
-    a&&a.n?kart("taht","Aynı anda sitede en çok üye",yn?o:a.n,"üye",yn?"Şu anda kırılıyor":fmtDate(a.ts),!yn&&istGunKey(a.ts)===bg?"Bugün kırıldı":"",yn?1:o/a.n,yn?`Önceki rekor ${f(a.n)}`:`Şu an ${f(o)} üye sitede, kırmaya ${f(a.n+1-o)} kaldı`,1):"",
-    gun("msj","En çok mesajlaşılan gün","mesaj",top("mesaj")),
-    gun("kalp","En çok eşleşilen gün","eşleşme",top("esles")),
-    gun("uye","En çok üye gelen gün","yeni üye",uye),
-    gun("iki","En çok üyenin mesajlaştığı gün","üye",top("mk")),
-    V.it?gun("kalem","En çok itiraf edilen gün","itiraf",V.it):"",
+  return `<p class="ym-ara">Kulis'te bugüne kadarki en yüksek sayılar ve hangi gün olduğu. Rekor kırılınca burası kendiliğinden yenilenir.</p><div class="ym-rkl">${[
+    a&&a.n?kart("taht","Sitenin en kalabalık anı",yn?o:a.n,"üye",yn?"Şu an sitede olan üye":fmtDate(a.ts),yn||istGunKey(a.ts)===bg?"Yeni rekor":"",yn?1:o/a.n,yn?`Önceki rekor: ${f(a.n)} üye`:`Şu an sitede ${f(o)} üye var. Rekoru geçmek için ${f(a.n+1-o)} üye daha lazım.`,1):"",
+    gun("msj","En çok mesaj yazılan gün","mesaj",top("mesaj")),
+    gun("kalp","En çok eşleşme olan gün","eşleşme",top("esles")),
+    gun("uye","En çok yeni üye gelen gün","yeni üye",uye),
+    gun("iki","En çok kişinin mesaj yazdığı gün","üye",top("mk")),
+    V.it?gun("kalem","En çok itiraf yazılan gün","itiraf",V.it):"",
     gun("perde","En çok perde açılan gün","perde",top("perde")),
-    gun("tel","En çok sesli ve görüntülü konuşulan gün","arama",top("sesOk","vidOk")),
-    gun("yildiz","Astroloğa en çok soru gelen gün","soru",V.as)].join("")}</div>`}
+    gun("tel","En çok arama yapılan gün","arama",top("sesOk","vidOk")),
+    gun("yildiz","Astroloğa en çok soru sorulan gün","soru",V.as)].join("")}</div>`}
 function anaHTML(c){
   const istY=()=>{if(!R.ist&&!R.istYuk&&R.admin&&window.KDB&&KDB.istatistik){R.istYuk=true;KDB.istatistik(400).then(l=>{R.etkDurum=(l||[]).find(x=>x.gun==="etk_durum")||null;R.ist=(l||[]).filter(x=>/^\d{4}-\d\d-\d\d$/.test(x.gun));R.istYuk=false;if($("#adm.open")&&ADM.tab==="ana")openAdminRemote()}).catch(()=>{R.istYuk=false;R.ist=[]})}};istY();
   if(R.admin&&!R.dgBek&&!R.dgYuk&&window.KDB&&KDB.dogrulamaBekleyen){R.dgYuk=true;KDB.dogrulamaBekleyen().then(l=>{R.dgBek=l;R.dgYuk=false;if($("#adm.open")&&ADM.tab==="ana")openAdminRemote()}).catch(()=>{R.dgYuk=false;R.dgBek=[]})}
@@ -1174,12 +1174,12 @@ function anaHTML(c){
     ${R.uid==="yKz7mewPvJYXTVJqbdIlcrvaqTT2"&&admUsers().length>=1000?`<div class="ym-bek ym-nox"><b>🎉 1000 üye olduk</b><small>nox, 1000 üye olunca sana şahsi bir itirafta bulunacağını söylemişti. Sözünü hatırlat. Hatırlamadıysan: ithafed</small></div>`:""}
     ${R.admin?`<div class="ym-kpi ym-ana6">
       ${kart("Yeni üye",c.newToday.length,admFark(c.newToday.length,dunU))}
-      ${kart("Şu an sitede",c.online.length,R.rekor?`<i class="ym-eq">rekor ${Math.max(R.rekor.n,c.online.length)}${c.online.length>R.rekor.n?", şu an":" · "+new Date(R.rekor.ts).toLocaleString("tr-TR",{timeZone:TRZ,day:"numeric",month:"long",hour:"2-digit",minute:"2-digit"})}</i>`:"")}
+      ${kart("Şu an sitede",c.online.length,R.rekor?`<i class="ym-eq">rekor ${Math.max(R.rekor.n,c.online.length)} üye, ${c.online.length>R.rekor.n?"şu an":""+new Date(R.rekor.ts).toLocaleString("tr-TR",{timeZone:TRZ,day:"numeric",month:"long",hour:"2-digit",minute:"2-digit"})}</i>`:"")}
       ${kart("Bugün giren",c.activeToday.length,"")}
       ${kart("Reklam linkinden üye",rUye(hB)==null?"…":rUye(hB),rUye(hB)!=null&&rUye(hD)!=null?admFark(rUye(hB),rUye(hD)):"")}
       ${kart("Eşleşme",R.ist?v(bg,"esles"):"…",R.ist?admFark(v(bg,"esles"),dunSaat(["esles"])):"")}
       ${kart("Mesajlaşan",R.ist?v(bg,"mk"):"…",R.ist?admFark(v(bg,"mk"),dunSaat(["mk"])):"")}</div>
-    ${R.rekor?`<button class="ym-rk ym-rkb" data-admgit="rekorlar">${admSvg(REKOR_IC.taht)}<span><b>Rekor: aynı anda ${Math.max(R.rekor.n,c.online.length)} üye</b><small>${c.online.length>R.rekor.n?"Şu anda kırılıyor":fmtDate(R.rekor.ts)} · bütün rekorlar</small></span><i>›</i></button>`:""}
+    ${R.rekor?`<button class="ym-rk ym-rkb" data-admgit="rekorlar">${admSvg(REKOR_IC.taht)}<span><b>${c.online.length>R.rekor.n?`Yeni rekor: Şu an sitede ${c.online.length} üye var`:`Rekor: Sitede aynı anda ${R.rekor.n} üye vardı`}</b><small>${c.online.length>R.rekor.n?`Önceki rekor ${R.rekor.n} üyeydi`:fmtDate(R.rekor.ts)}. Bütün rekorları gör</small></span><i>›</i></button>`:""}
     <h3 class="ym-h">Son 7 gün · yeni üye</h3>
     <div class="ym-kart ym-graf"><div class="ym-bars">${gun7.map(g=>`<div title="${g.u} yeni üye"><i class="u" style="height:${Math.max(g.u?6:2,g.u*100/en)}%"></i></div>`).join("")}</div>
       <div class="ym-bl">${gun7.map((g,i)=>`<span>${i===6?"Bugün":new Date(g.t).toLocaleDateString("tr-TR",{timeZone:TRZ,weekday:"short"})}</span>`).join("")}</div></div>

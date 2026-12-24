@@ -122,7 +122,7 @@ function pushIzinSor(){
   const yeni=(state.notifs||[]).find(n=>!n.read&&n.ts>PI_ACILIS-5*60e3&&["react","cm","like","super","match","req","dm","soru","perde","kilometre"].includes(n.type));
   if(!yeni)return;
   R.pushSoruldu=true;LSset("kulis_push_sor",Date.now()+3*864e5);track("push_an_sor",{tur:yeni.type});
-  const ne={react:"itirafına tepki geldi",cm:"itirafına yorum geldi",like:"biri seni beğendi",super:"süper beğeni aldın",match:"yeni eşleşmen var",req:"mesaj isteğin var",dm:"yeni mesajın var",soru:"anonim sorun var",perde:"perde haberi var",kilometre:"itirafın rekor kırdı"}[yeni.type]||"yeni bildirimin var";
+  const ne={react:"itirafına tepki geldi",cm:"itirafına yorum geldi",like:"biri seni beğendi",super:"süper beğeni aldın",match:"yeni eşleşmen var",req:"mesaj isteğin var",dm:"yeni mesajın var",soru:"anonim sorun var",perde:"perde haberi var",kilometre:"itirafın çok tepki aldı"}[yeni.type]||"yeni bildirimin var";
   openSheet(`<div style="text-align:center;padding:6px 4px"><div style="font-size:44px">🔔</div><h2 style="margin:8px 0 6px">Az önce ${esc(ne)}!</h2>
     <p class="muted" style="font-size:14.5px;margin-bottom:16px">Bundan sonra site kapalıyken de telefonuna haber vereyim mi? Gecenin bir yarısı rahatsız etmem, sessiz saatleri Ayarlar'dan seçebilirsin.</p>
     <div style="display:grid;gap:8px"><button class="btn wide" id="piEv">Evet, haber ver</button><button class="btn line wide" id="piHy">Şimdilik hayır</button></div></div>`);
