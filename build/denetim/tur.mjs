@@ -1,6 +1,6 @@
 // Okuyan taraf: anahtar üretir, iş kaydından şifreli paketi çözer, işaretleri şifreler. Anahtar ve çözülmüş metin sadece bu bilgisayarda, /tmp altında kalır.
 // node build/denetim/tur.mjs anahtar | coz <kayit.txt> | paketle <isaret.json>   (isaret.json: [{i: satır no, s: sebep, not}])
-import fs from "node:fs"; import { anahtarUret, coz, sifrele } from "./okuma.mjs";
+import fs from "node:fs"; import { anahtarUret, coz, sifrele } from "./sifre.mjs";
 const D = "/tmp/okuma"; fs.mkdirSync(D, { recursive: true, mode: 0o700 }); const [, , is, f] = process.argv, yaz = (n, v) => fs.writeFileSync(`${D}/${n}`, v, { mode: 0o600 }), al = n => fs.readFileSync(`${D}/${n}`, "utf8");
 if (is === "anahtar") { const a = anahtarUret(); yaz("ozel", a.ozel); process.stdout.write(a.acik); }
 else if (is === "coz") { const k = fs.readFileSync(f, "utf8"), p = {}; for (const m of k.matchAll(/KDT_P(\d{4}) ([A-Za-z0-9+/=]+)/g)) p[m[1]] = m[2];

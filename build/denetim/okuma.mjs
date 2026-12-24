@@ -3,20 +3,11 @@
 // - ÖZEL MESAJ VE SOHBET FOTOĞRAFI OKUNMAZ. Kimin yazdığı da verilmez (itiraf ve yorumda sadece metin; anonimin yazarı hiçbir yerde geçmez).
 // - Depo ve iş kayıtları herkese açık: metinler kayda ASLA açık yazılmaz. Okuyan tarafın tek kullanımlık anahtarıyla şifrelenir; işaretler de sunucunun anahtarıyla şifreli gelir.
 // Kullanım: MOD=oku ANAHTAR=<base64 SPKI>  |  MOD=isaretle PAKET=<base64>
-import crypto from "node:crypto"; import admin from "firebase-admin"; import { pathToFileURL } from "node:url";
+import crypto from "node:crypto"; import admin from "firebase-admin"; import { pathToFileURL } from "node:url"; import { sifrele, coz, anahtarUret } from "./sifre.mjs";
 const EN_COK = 400;
 export const SEBEP = { cinsel: "Cinsel içerik", hakaret: "Hakaret veya nefret söylemi", taciz: "Taciz veya rahatsız etme", tehdit: "Tehdit veya şantaj", ifsa: "Başkasını ifşa ediyor", iletisim: "İletişim bilgisi paylaşıyor",
   reklam: "Spam veya reklam", para: "Para veya kişisel bilgi istiyor", yas: "18 yaşından küçük olabilir", zarar: "Kendine zarar verme riski", diger: "Topluluk Kuralları'na uymuyor olabilir" };
-const OAEP = { padding: crypto.constants.RSA_PKCS1_OAEP_PADDING, oaepHash: "sha256" };
-export function sifrele(acikB64, o) {
-  const k = crypto.randomBytes(32), iv = crypto.randomBytes(12), c = crypto.createCipheriv("aes-256-gcm", k, iv), v = Buffer.concat([c.update(JSON.stringify(o), "utf8"), c.final()]);
-  const pub = crypto.createPublicKey({ key: Buffer.from(acikB64, "base64"), format: "der", type: "spki" });
-  return Buffer.from(JSON.stringify({ k: crypto.publicEncrypt({ key: pub, ...OAEP }, k).toString("base64"), i: iv.toString("base64"), g: c.getAuthTag().toString("base64"), v: v.toString("base64") })).toString("base64"); }
-export function coz(ozelB64, paket) {
-  const p = JSON.parse(Buffer.from(paket, "base64").toString()), b = x => Buffer.from(x, "base64"), oz = crypto.createPrivateKey({ key: b(ozelB64), format: "der", type: "pkcs8" });
-  const d = crypto.createDecipheriv("aes-256-gcm", crypto.privateDecrypt({ key: oz, ...OAEP }, b(p.k)), b(p.i)); d.setAuthTag(b(p.g));
-  return JSON.parse(Buffer.concat([d.update(b(p.v)), d.final()]).toString("utf8")); }
-export const anahtarUret = () => { const a = crypto.generateKeyPairSync("rsa", { modulusLength: 3072 }); return { acik: a.publicKey.export({ format: "der", type: "spki" }).toString("base64"), ozel: a.privateKey.export({ format: "der", type: "pkcs8" }).toString("base64") }; };
+export { sifrele, coz, anahtarUret } from "./sifre.mjs";
 const iz = s => crypto.createHash("sha256").update(s).digest("hex").slice(0, 16), ms = v => v && v.toMillis ? v.toMillis() : +v || 0;
 
 export async function oku(db, acik) {
