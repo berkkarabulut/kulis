@@ -69,7 +69,8 @@
   "67-pc.css",
   "68-kaldirma.css",
   "69-gokyuzu-kart.css",
-  "70-harf-avatar.css"
+  "70-harf-avatar.css",
+  "71-uyum-kisi.css"
  ],
  "js": [
   "00-uyg-ilk.js",
@@ -78,6 +79,7 @@
   "03-hazir-gorseller.js",
   "04-avatarlar.js",
   "04a-harf-gokyuzu.js",
+  "04b-uyum-kisi.js",
   "04-yardimci.js",
   "05-cizim.js",
   "06-esles-itirafla-kaydirmali-eslesme.js",

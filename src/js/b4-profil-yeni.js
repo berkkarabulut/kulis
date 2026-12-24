@@ -92,7 +92,7 @@ showProfile=function(k){
   const rol=REMOTE&&u.rol&&typeof sahneRol==="function"?sahneRol(u.rol):null;
   const niy=REMOTE&&typeof niyetTemiz==="function"?niyetTemiz(u.niyet):[];
   const ilgi=REMOTE&&typeof ilgiBlok==="function"?ilgiBlok(u,false):"";
-  const p=zU&&zB?uyum(me.s,u.s):null;
+  const p=zU&&zB?uyumKisi(k):null;
   const ps=pkPerde(k),cevrimici=durum==="çevrimiçi";
   const gun=u.katilis?Math.max(1,Math.floor((Date.now()-u.katilis)/864e5)):0;
   const alt=[cevrimici?"Şu an çevrimiçi":durum?durum.charAt(0).toLocaleUpperCase("tr")+durum.slice(1):"",gun?`${gun} gündür Kulis'te`:u.since?`Üyelik: ${u.since}`:""].filter(Boolean).join(" · ")||"Kulis üyesi";
@@ -107,11 +107,12 @@ showProfile=function(k){
     <div class="cips">${zU?`<span>${zU.g} ${zU.n}</span>`:""}${u.g&&u.g!=="Belirtmeyeyim"?`<span>${esc(u.g)}</span>`:""}${sahne?`<span class="nar" id="pkSahne" role="button" tabindex="0">${sahne}</span>`:""}${rol?`<span>${rol[2]} ${esc(rol[1])}</span>`:""}${niy.map(n=>`<span>${esc(NIYET_AD[n][3])}</span>`).join("")}</div>
     ${ilgi?`<div class="pf-ilgi">${ilgi}</div>`:""}
     <div class="eylem">${chatIdx>=0?`<button class="btn" data-chat="${chatIdx}">${PK_MSJ}Sohbete git</button>`:`<button class="btn" data-dm="${k}" data-from="">${PK_MSJ}Özelden yaz</button>`}${REMOTE?`<button type="button" class="kpr-ikon ${ps==="acik"?"acik":"nar"}" id="pkPerde" aria-label="${perdeAd}" title="${perdeAd}">${PK_PERDE_IC}</button>`:""}<button type="button" class="kpr-ikon" data-block="${k}" aria-label="Engelle ya da şikâyet et">${PK_DAHA}</button></div>
-    ${p!=null?`<div class="uyum2"><div class="cift"><div class="burc"><span class="g">${zB.g}</span><span><small>Sen</small><b>${zB.n}</b></span></div><div class="hat"><em>%${p}</em></div><div class="burc sag"><span class="g">${zU.g}</span><span><small>${esc(u.n)}</small><b>${zU.n}</b></span></div></div><div class="bar"><i style="width:${p}%"></i></div><p><b>Burç uyumunuz.</b> ${uyumText(me.s,u.s,p)}</p></div>`:""}
+    ${p!=null?uyumKart(k):""}
     ${REMOTE&&(R.admin||R.isMod)?`<button type="button" class="btn line wide yk-ac" id="ykAc">Yönetim: üyelik bilgisi ve ban</button>`:""}
     <div id="pkListe">${pkItirafBolum(k,yukleniyor)}</div>
     <div class="son">${REMOTE&&(u.realAv||u.realBn)?`<button class="dice" id="rpPhoto" type="button">Fotoğrafı şikâyet et</button>`:""}<button class="dice" data-block="${k}" type="button">Engelle ya da şikâyet et</button></div>
   </div>`);
+  uyumSor(k,()=>{const e=document.querySelector("#sheet .kpr #uyumKart");if(e&&PK.uyumK===k)e.outerHTML=uyumKart(k)});PK.uyumK=k;
   const sh=$("#sheet");
   const bagla=()=>{
     sh.querySelectorAll("[data-kpo]").forEach(b=>b.onclick=e=>{e.stopPropagation();const id=b.dataset.kpo;

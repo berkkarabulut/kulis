@@ -26,7 +26,7 @@ if(REMOTE){
     if(!KDB.uid||!KDB.eslesYas)return;
     YZ.bekle=true;const a=YZ.anahtar;
     KDB.eslesYas(uids,pids).then(r=>{if(YZ.anahtar!==a)return;
-      const u=(r&&r.u)||{},p=(r&&r.p)||{};uids.forEach(k=>YZ.u.set(k,u[k]===true));pids.forEach(id=>YZ.p.set(id,p[id]===true));YZ.hata=0})
+      const u=(r&&r.u)||{},p=(r&&r.p)||{};uyumGokYaz(r&&r.g);uids.forEach(k=>YZ.u.set(k,u[k]===true));pids.forEach(id=>YZ.p.set(id,p[id]===true));YZ.hata=0})
     .catch(e=>{YZ.hata=Date.now();console.warn("eslesYas",e&&e.code)})
     .finally(()=>{YZ.bekle=false;YZ.sonra=0;if(sonra)sonra()});
   }

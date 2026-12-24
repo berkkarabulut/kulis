@@ -32,20 +32,20 @@ function vKesfet(){
 }
 function vUyumlu(){
   const me=state.me;
-  const people=(DEMO||REMOTE)?Object.keys(U).filter(k=>(DEMO||genderOk(k))&&yasOk(k)&&!askidaMi({uid:k})).map(k=>({k,p:uyum(me.s,U[k].s)})).sort((a,b)=>b.p-a.p):[];
+  const people=(DEMO||REMOTE)?Object.keys(U).filter(k=>(DEMO||genderOk(k))&&yasOk(k)&&!askidaMi({uid:k})).map(k=>({k,d:uyumDetay(k)})).map(x=>({...x,p:x.d?x.d.p:uyum(me.s,U[x.k].s)})).sort((a,b)=>b.p-a.p||(U[b.k].ls||0)-(U[a.k].ls||0)):[];
   if(!people.length){$("#ksBody").innerHTML=`<p class="empty">Henüz başka üye yok. Arkadaşlarını davet et, burcuna en uyumlu kişiler burada sıralansın.</p><button class="btn wide" id="invK" style="margin-top:12px">${IC.share}Arkadaşını davet et</button>`;$("#invK").onclick=()=>showInvite();return}
   const sameSign=Object.keys(U).filter(k=>U[k].s===me.s&&(DEMO||genderOk(k))&&yasOk(k)&&!askidaMi({uid:k}));
-  $("#ksBody").innerHTML=`<p class="muted" style="font-size:14px;margin-bottom:14px">Burcuna göre en uyumlu itirafçılar. Profiline girip itiraflarını okuyabilir, özelden yazabilirsin.</p>
-   ${people.map(({k,p})=>{const u=U[k];return `<button class="row" data-prof="${k}">${av(k,46)}<span class="t"><b>${esc(u.n)}${pb(k)}${dgb(k)}</b><div>${Z[u.s].n}${u.bio?", "+esc(u.bio):""}</div></span><span class="meta"><b style="color:var(--kagit);font-size:15px">%${p}</b><br>uyum</span></button>`}).join("")}
+  $("#ksBody").innerHTML=`<p class="muted" style="font-size:14px;margin-bottom:14px">Burcuna, gökyüzüne ve ortak yanlarınıza göre sana en uyumlu kişiler. Profiline girip itiraflarını okuyabilir, özelden yazabilirsin.</p>
+   ${people.map(({k,p,d})=>{const u=U[k];return `<button class="row uy-satir" data-prof="${k}">${av(k,46)}<span class="t"><b>${esc(u.n)}${pb(k)}${dgb(k)}</b><div>${Z[u.s].n}${u.bio?", "+esc(u.bio):""}</div>${d?`<small class="uy-neden">${esc(d.neden[0])}</small>`:""}</span><span class="meta"><b>%${p}</b><span>uyum</span></span></button>`}).join("")}
    <p class="hint" style="margin-top:14px">${sameSign.length?`${Z[me.s].n} burcundan ${sameSign.length} kişi aktif.`:`Şu an ${Z[me.s].n} burcundan aktif kimse yok.`}</p>`;
 }
 function swCard(c,back){
-  const u=U[c.u],p=uyum(state.me.s,u.s);
+  const u=U[c.u],p=c.anon?0:uyumKisi(c.u);
   return `<div class="swc ${karoRenk(c.id,c.anon?"":u.s)}${back?" under":""}" ${back?'aria-hidden="true"':`id="swTop" tabindex="0" aria-label="${c.anon?"Anonim":esc(u.n)} itiraf. Sağ ok: bana dokundu, sol ok: geç."`} style="--acc:${u.c}">
     <span class="stamp yes">Dokundu</span><span class="stamp no">Geç</span>
     <div class="swc-top"><span class="swz" style="background:${u.c}">${c.anon?"?":Z[u.s].g}</span><span class="swn"><b>${esc(u.n)}${c.anon?"":pb(c.u)}</b><small>${c.anon?"Yazarı gizli":Z[u.s].n+(u.g?", "+u.g:"")}</small></span>${CATN[c.cat]?`<span class="it-cat">${CATN[c.cat]}</span>`:""}</div>
     ${c.kart!=null?`<div class="swq sw-kart">${kartGorsel(c.kart,c.t)}</div>`:`<blockquote class="swq${c.t.length>330?" cuz":c.t.length>190?" uz":""}">${esc(c.t)}</blockquote>`}
-    ${c.anon?`<div class="swc-foot"><span><b>Anonim itiraf</b><small>Beğenirsen yazarına iletilir; o isterse sana yazar</small></span></div>`:`<div class="swc-foot">${ringSVG(p)}<span><b>Burç uyumunuz</b><small>${Z[state.me.s].n} ve ${Z[u.s].n}</small></span></div>`}
+    ${c.anon?`<div class="swc-foot"><span><b>Anonim itiraf</b><small>Beğenirsen yazarına iletilir; o isterse sana yazar</small></span></div>`:`<div class="swc-foot">${ringSVG(p)}<span><b>Uyumunuz</b><small>${esc((uyumDetay(c.u)||{neden:[Z[state.me.s].n+" ve "+Z[u.s].n]}).neden[0])}</small></span></div>`}
   </div>`;
 }
 function vEsles(){
@@ -125,11 +125,11 @@ function undoSwipe(){
   sw.hist.pop();sw.done.delete(h.id);if(sw.zaman)delete sw.zaman[h.id];if(REMOTE&&KDB.kaydirGeriAl){KDB.kaydirGeriAl(h.id);if(R.hafta)R.hafta.delete(h.id)}sw.used=Math.max(0,sw.used-1);sw.front=h.u;vEsles();
 }
 function showMatch(c,geri){
-  const u=U[c.u],p=uyum(state.me.s,u.s);document.querySelectorAll(".match-scrim").forEach(x=>x.remove());
+  const u=U[c.u],p=uyumKisi(c.u);document.querySelectorAll(".match-scrim").forEach(x=>x.remove());
   const g=document.createElement("div");g.className="cf-scrim match-scrim";g.setAttribute("role","dialog");g.setAttribute("aria-modal","true");g.setAttribute("aria-label","Eşleştiniz");
   const kalp=HEART.replace('width="30" height="30"','');let kl="";for(let i=0;i<14;i++){const x=(i*37+11)%100,sz=14+(i*7)%22;kl+=`<i style="left:${x}%;width:${sz}px;height:${sz}px;--o:${(.18+(i%4)*.07).toFixed(2)};--r:${(i%2?1:-1)*(10+i*3)}deg;animation-duration:${6+(i%5)*1.3}s;animation-delay:${(i*.45).toFixed(2)}s">${kalp}</i>`}
   g.innerHTML=`<div class="m-kalpler" aria-hidden="true">${kl}</div><div class="match"><div class="m-ust">KULİS</div><h2>Eşleştiniz!</h2><div class="m-avs"><span class="m-halka"></span><span class="m-a">${av("me",128,true)}</span><span class="m-h">${HEART}</span><span class="m-a">${av(c.u,128,true)}</span></div>
-    <p>${geri?`${esc(u.n)} seni beğenmişti, sen de onu beğendin.`:`Sen ${esc(u.n)} adlı kişinin itirafını beğendin, o da seni beğenmişti.`} Burç uyumunuz %${p}.</p>
+    <p>${geri?`${esc(u.n)} seni beğenmişti, sen de onu beğendin.`:`Sen ${esc(u.n)} adlı kişinin itirafını beğendin, o da seni beğenmişti.`} Uyumunuz %${p}.</p>
     ${c.t?`<q>${alinti(c,140)}</q>`:""}
     <div class="m-btn"><button class="m-yaz" id="mGo1">Mesaj gönder</button><button class="m-devam" id="mGo2">Kaydırmaya devam et</button></div></div>`;
   document.body.appendChild(g);

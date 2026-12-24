@@ -1,7 +1,7 @@
 /* ============ PROFİL ============ */
 function showProfile(k){
   if(k==="me"){closeSheet();state.tab="ben";render();scrollTo(0,0);return}
-  const u=U[k],me=state.me,p=uyum(me.s,u.s);
+  const u=U[k],me=state.me,p=uyumKisi(k);
   const posts=POSTS.filter(x=>x.u===k);
   const comments=[...POSTS.flatMap(x=>x.cm.filter(c=>c.u===k).map(c=>({on:x.t,t:c.t}))),...(EXTRA_COMMENTS[k]||[])];
   let tab="itiraf";
@@ -10,7 +10,7 @@ function showProfile(k){
     <div class="badges"><span class="bd"><span class="glyph">${Z[u.s].g}</span>${Z[u.s].n}</span><span class="bd">${u.g}</span><span class="bd">${u.since}'den beri</span></div>
     <p class="bio">${esc(u.bio)}</p></div>
     <div class="stats"><div><b>${u.stat[0]}</b><span>itiraf</span></div><div><b>${u.stat[1]}</b><span>yorum</span></div><div><b>${u.stat[2]}</b><span>tepki aldı</span></div></div>
-    <div class="uyum">${ringSVG(p)}<div><b>Seninle burç uyumu</b><p>${Z[me.s].n} ve ${Z[u.s].n}. ${uyumText(me.s,u.s,p)}</p></div></div>
+    <div class="uyum">${ringSVG(p)}<div><b>Seninle uyumu</b><p>${Z[me.s].n} ve ${Z[u.s].n}. ${uyumText(me.s,u.s,p)}</p></div></div>
     <div class="tabs"><button data-pt="itiraf" aria-pressed="${tab==="itiraf"}">İtirafları</button><button data-pt="yorum" aria-pressed="${tab==="yorum"}">Yorumları</button></div>
     ${tab==="itiraf"?(posts.length?posts.map(x=>`<div class="mini"><q data-open="${x.id}" style="cursor:pointer">${alinti(x)}</q><div class="on">${x.cat==="soru"?"Günün sorusu, ":""}${x.ago}, ${x.cm.length} yorum</div></div>`).join(""):`<p class="empty">Herkese açık itirafı yok.</p>`)
      :(comments.length?comments.map(c=>`<div class="mini"><div class="on" style="margin:0 0 4px">Şu itirafa yorum yaptı: “${esc(c.on.slice(0,60))}…”</div><div style="font-size:15px">${esc(c.t)}</div></div>`).join(""):`<p class="empty">Henüz yorumu yok.</p>`)}

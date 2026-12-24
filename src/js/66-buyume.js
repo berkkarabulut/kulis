@@ -106,7 +106,7 @@ function cevapLinki(p){return `https://kulistr.com/?soru=${encodeURIComponent(st
   const t=$("#dmIn");if(!t||$("#dmOn"))return r;
   const u=U[k]||{},me=state.me||{},p=fromId?allPosts().find(x=>x.id===fromId):null,on=[];
   if(p&&p.t){const ilk=p.t.split(/[.!?…]/)[0].trim(),kisa=ilk.length>38?ilk.slice(0,36).trim()+"…":ilk;on.push(`“${kisa}” kısmını okuyunca yazmadan duramadım.`)}
-  if(Z[u.s]&&Z[me.s]){const yz=uyum(me.s,u.s);on.push(yz>=60?`Burçlarımız %${yz} uyumlu çıktı, sence doğru mu? 😄`:`Burçlarımız sadece %${yz} uyumlu çıktı ama ben yine de yazayım dedim 😄`)}
+  if(Z[u.s]&&Z[me.s]){const yz=uyumKisi(k);on.push(yz>=60?`Seninle %${yz} uyumlu çıktık, sence doğru mu? 😄`:`Seninle sadece %${yz} uyumlu çıktık ama ben yine de yazayım dedim 😄`)}
   on.push(p?"Bunu yazmak cesaret ister. Biraz konuşalım mı?":"Selam! İtiraflarını okudum, seninle konuşmak istedim.");
   const el=document.createElement("div");el.className="buz";el.id="dmOn";el.setAttribute("aria-label","İlk mesaj önerileri");
   el.innerHTML=on.slice(0,3).map(o=>`<button class="buz-c" type="button">${esc(o)}</button>`).join("");

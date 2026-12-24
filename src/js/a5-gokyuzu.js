@@ -40,7 +40,7 @@ const OKUL=[["Burç nedir?","Doğduğun anda Güneş'in gökyüzünde önünden 
  ["Retro ne demek?","Bir gezegen Dünya'dan bakınca geri gidiyormuş gibi göründüğünde retro olur. Gerçekte geri gitmez, ama astrolojide o gezegenin konularının yeniden gözden geçirildiği bir dönem sayılır. En bilineni Merkür retrosudur."],
  ["Tutulmalar","Güneş, Ay ve Dünya aynı hizaya gelince tutulma olur. Yılda birkaç kez yaşanır ve astrolojide hızlanan değişimlerin, ani kapanış ve açılışların işareti sayılır."],
  ["Ay evreleri","Yeni ay başlangıç, ilk dördün harekete geçiş, dolunay doruk ve farkındalık, son dördün bırakma zamanı olarak görülür. Ay döngüsü yaklaşık 29,5 gün sürer."],
- ["Uyum nasıl hesaplanır?","Kulis'teki uyum, iki burcun elementine, temposuna ve gökyüzünde aralarındaki açıya bakar. Aynı element ya da birbirini tamamlayan elementler yüksek çıkar. Gerçek uyum için iki kişinin bütün haritasına bakmak gerekir."],
+ ["Uyum nasıl hesaplanır?","Kulis dört şeye bakar: ikinizin burcu, doğum tarihinize göre Ay, Venüs ve Mars'ın yeri, ortak ilgi alanlarınız ve Kulis'e geliş nedeniniz. İlgi alanlarını ve niyetini profiline eklersen yüzde daha doğru çıkar. Burç uyum linkinde ve oyunda sadece burçlara bakılır. Eğlence amaçlıdır."],
  ["Gezegen saatleri","Eski bir gelenekte günün her saati bir gezegene ayrılır. Gün doğumundan batımına kadar olan süre 12'ye bölünür, gece de öyle. Her saatin gezegeni o saatte hangi işin daha kolay olacağını anlatır."],
  ["Numeroloji","Doğum tarihindeki rakamlar toplanıp tek haneye indirilir. Çıkan sayıya yaşam yolu sayısı denir. 11, 22 ve 33 indirgenmez, usta sayı kabul edilir."]];
 const gkGun=()=>Math.floor((Date.now()+3*36e5)/864e5);

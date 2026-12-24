@@ -1,0 +1,11 @@
+/* Kişiye özel uyum: Uyumlu kişiler satırı ve profildeki kart */
+.uy-satir .meta{justify-content:center;gap:1px;min-width:52px}
+.uy-satir .meta b{color:var(--kagit);font-size:17px;line-height:1.15;font-variant-numeric:tabular-nums}
+.uy-satir .meta span{line-height:1.2}
+.uy-satir .t{min-width:0}
+.uy-satir .uy-neden{display:block;font-size:13px;line-height:1.35;color:var(--nar);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kpr .uyum2 .uyk{display:grid;gap:8px;margin-top:12px}
+.kpr .uyum2 .uyk>div{display:grid;grid-template-columns:92px 1fr 40px;align-items:center;gap:10px;font-size:13px;color:var(--soluk)}
+.kpr .uyum2 .uyk i{height:6px;border-radius:9px;background:rgba(var(--kagit-rgb),.08);overflow:hidden;display:block}
+.kpr .uyum2 .uyk s{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,#8d6be0,#d9a6f2);text-decoration:none}
+.kpr .uyum2 .uyk b{text-align:right;color:var(--kagit);font-weight:600;font-variant-numeric:tabular-nums}
