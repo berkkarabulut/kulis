@@ -1,9 +1,9 @@
 name: Silinen sohbetler testi (emülatörde)
-# Silinen sohbetin saklanmasını, hesap silinince kopyanın gitmesini Firebase emülatörlerinde dener. Canlı veriye dokunmaz.
+# Silinen sohbetin saklanmasını, hesap silinince kopyanın 2 yıl durmasını Firebase emülatörlerinde dener. Canlı veriye dokunmaz.
 on:
   workflow_dispatch: {}
   push:
-    paths: ["functions/index.js", "tests/sunucu/sohbet-arsiv.cjs", ".github/workflows/sohbet-arsiv-test.yml"]
+    paths: ["functions/index.js", "functions/yasal-sakla.js", "tests/sunucu/sohbet-arsiv.cjs", ".github/workflows/sohbet-arsiv-test.yml"]
 permissions: { contents: read }
 concurrency:
   group: sohbet-arsiv-${{ github.ref }}
