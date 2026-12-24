@@ -31,7 +31,7 @@ for arg in sys.argv[2:]:
     # uygulamanın zemin rengi (#0B1220) klavyenin üstünde kaç piksel görünüyor
     W, H = im.size; koyu = [y for y in range(int(H * .08), int(H * .97)) if all(abs(a - b) < 8 for a, b in zip(im.getpixel((W // 2, y)), (11, 18, 32)))]
     im2 = [y for y in range(H) if all(abs(a - b) < 40 for a, b in zip(im.getpixel((W // 2, y)), (255, 127, 92)))]
-    bos = len(koyu); gorunen = bool(im2); sonuc = "GECTI" if acik and bos < 25 and gorunen else "KALDI"
+    bos = len(koyu); gorunen = bool(im2); alt = max(im2) if im2 else 0; sonuc = "GECTI" if acik and bos < 25 and alt > H * .55 else "KALDI"  # iki kez küçülünce kutu üst yarıya çıkıyor (Android 10: %28), doğrusu klavyenin hemen üstü (%64)
     if ad == "yeni" and sonuc != "GECTI": kaldi = True
     b = io.BytesIO(); im.resize((W // 4, H // 4)).save(b, "JPEG", quality=60); print(f"RESIM api{API}-{ad} " + base64.b64encode(b.getvalue()).decode())
     print(f"SONUC api{API} {ad}: {sonuc} | klavye acik={acik} | ekran={W}x{H} | site {w0} -> {w1} | kutu {k0} -> {k1} | koyu bosluk={bos}px | kutu gorunuyor={gorunen} | {yazilar(x)}")
