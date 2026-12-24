@@ -113,6 +113,6 @@ addEventListener("scroll",()=>{if(state.tab!=="akis"||AKC.kalan.length||AKESK.is
 // eski itirafta tepki, yorum, alkış, düzenleme ve silmeden sonra kart yeniden okunur
 {const rsH=remoteStartListeners;remoteStartListeners=function(){const ilk=!R.started,r=rsH.apply(this,arguments);
   if(ilk&&KDB.eskiTazele)["react","addComment","anonYorum","deleteComment","itirafAlkis","editPost","deletePost","icerikKaldir"].forEach(ad=>{const f=KDB[ad];if(typeof f!=="function")return;
-    KDB[ad]=function(a){const s=f.apply(KDB,arguments),id=typeof a==="string"?a:a&&a.pid;if(id){if(ad==="react"||ad==="addComment")setTimeout(()=>KDB.eskiTazele(id),60);// sunucuya gitmekte olan da okunur: sayı beklemeden artar
+    KDB[ad]=function(a){const s=f.apply(KDB,arguments),id=typeof a==="string"?a:a&&a.pid;if(id){if(ad==="react"&&KDB.eskiTepki)KDB.eskiTepki(id,arguments[1],arguments[2]);// sayı sunucuyu beklemeden değişir
       Promise.resolve(s).then(()=>KDB.eskiTazele(id),()=>KDB.eskiTazele(id)).catch(()=>{})}return s}});
   return r}}

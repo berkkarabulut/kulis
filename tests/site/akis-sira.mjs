@@ -31,6 +31,7 @@ async function ac(cihaz) {
     S.arsiv = Array.from({ length: 70 }, (_, i) => ({ id: "e" + String(i).padStart(3, "0"), uid: "u" + (i * 2 + 1) % 200, t: `eski itiraf ${i} arşivden`, cat: "ask", r: { bende: 1, saril: 0, yok: 0 }, cm: 0, ts: t - 2e9 - i * 1e6, a: null }));
     g.akisEskiMi = id => S.eski.some(p => p.id === id);
     g.eskiItiraflar = async (n = 30) => { S.eskiN++; await bekle(60); if (S.hata.eski) { S.hata.eski--; throw Object.assign(new Error("yok"), { code: "unavailable" }) } const l = S.arsiv.slice(S.eski.length, S.eski.length + n); S.eski.push(...l); yay("listenPosts"); return { idler: l.map(p => p.id), bitti: S.eski.length >= S.arsiv.length } };
+    g.eskiTepki = id => { if (g.akisEskiMi(id)) S.cagri.push("eskiTepki:" + id) };
     g.eskiTazele = async id => { if (g.akisEskiMi(id)) { S.cagri.push("eskiTazele:" + id); yay("listenPosts") } };
     S.uye = Array.from({ length: 200 }, (_, i) => ({ id: "u" + i, n: "uye" + i, c: "#7CC4FF", s: ["koc", "boga", "ikizler", "yengec"][i % 4], g: i % 2 ? "Kadın" : "Erkek", age: "25-29", bio: "merhaba " + i, createdAt: t - i * 1e7, lastSeen: t - i * D }));
     S.itiraf = Array.from({ length: 150 }, (_, i) => ({ id: "p" + String(i).padStart(3, "0"), uid: "u" + (i * 2 + 1) % 200, t: `itiraf ${i} ` + "bugün içimde tuttuğum bir şeyi buraya bırakmak istedim ".repeat(1 + i % 4), cat: ["ask", "aile", "is", "okul"][i % 4], r: { bende: i % 7, saril: i % 5, yok: i % 3 }, cm: i % 6, ts: t - (i + 1) * 40 * D, a: null }));

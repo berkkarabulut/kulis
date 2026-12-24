@@ -465,6 +465,12 @@ const KDB = {
     return { idler: l.map(p => p.id), bitti: AKE.bitti };
   },
   akisEskiMi(pid) { return AKE.eski.some(p => p.id === pid); },
+  // eski itirafta tepki sayısı sunucuyu beklemeden artar/azalır; gerçek sayı yazma bitince eskiTazele ile gelir
+  eskiTepki(pid, yeni, eski) {
+    const p = AKE.eski.find(x => x.id === pid); if (!p) return;
+    p.r = { ...(p.r || {}) }; if (eski) p.r[eski] = Math.max(0, (p.r[eski] || 0) - 1); if (yeni) p.r[yeni] = (p.r[yeni] || 0) + 1;
+    AKE.yay();
+  },
   // eski itiraf canlı dinlenmediği için tepki, yorum, düzenleme ve silmeden sonra bir kez yeniden okunur
   async eskiTazele(pid) {
     if (!KDB.akisEskiMi(pid)) return;
