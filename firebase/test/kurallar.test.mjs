@@ -694,6 +694,14 @@ await t("Gördüğüm an sayı olmalı", () => sa(A, "ua", "ua_ub", { g: "simdi"
 await t("Başkası adına gördüm yazılamaz", () => sa(B, "ua", "ua_ub", { g: 1766570000000 }), false);
 await t("İzlediğim son perdeyi yazarım", () => setDoc(doc(A, "users/ua/senkron/ana"), { pz: 1766570000000, ts: serverTimestamp() }, { merge: true }), true);
 await t("İzlenen perde sayı olmalı", () => setDoc(doc(A, "users/ua/senkron/ana"), { pz: true, ts: serverTimestamp() }, { merge: true }), false);
+const rz = (d, v) => setDoc(doc(d, "users/ua/senkron/rozet"), { ts: serverTimestamp(), ...v });
+await t("Simgedeki sayı: kendi sayımı yazarım", () => rz(A, { n: 3, k: "site" }), true);
+await t("Simgedeki sayı: sıfırlarım", () => rz(A, { n: 0, k: "site" }), true);
+await t("Simgedeki sayı: eksi ya da çok büyük olmaz", () => rz(A, { n: -1, k: "site" }), false);
+await t("Simgedeki sayı: 1000 olmaz", () => rz(A, { n: 1000, k: "site" }), false);
+await t("Simgedeki sayı: sunucu gibi yazamam", () => rz(A, { n: 3, k: "sunucu" }), false);
+await t("Simgedeki sayı: fazladan alan olmaz", () => rz(A, { n: 3, k: "site", x: 1 }), false);
+await t("Simgedeki sayı: başkası yazamaz", () => rz(B, { n: 3, k: "site" }), false);
 await t("Başkasının izlediği perde okunamaz", () => getDoc(doc(B, "users/ua/senkron/ana")), false);
 await t("Başkasının izlediği perde yazılamaz", () => setDoc(doc(B, "users/ua/senkron/ana"), { pz: 1, ts: serverTimestamp() }, { merge: true }), false);
 await t("Başkası ayarı okuyamaz", () => getDoc(doc(B, "users/ua/sohbetAyar/ua_ub")), false);

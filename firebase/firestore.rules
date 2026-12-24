@@ -308,6 +308,11 @@ service cloud.firestore {
       match /senkron/{d} {
         function liste(k, n) { return !(k in request.resource.data) || (request.resource.data[k] is list && request.resource.data[k].size() <= n); }
         allow read, delete: if isMe(uid);
+        // simgedeki sayı: uygulama açılınca site gerçek okunmamış sayısını yazar (artırmayı sunucu yapar)
+        allow create, update: if isMe(uid) && d == 'rozet'
+          && request.resource.data.keys().hasOnly(['n','k','ts'])
+          && request.resource.data.n is int && request.resource.data.n >= 0 && request.resource.data.n <= 999
+          && request.resource.data.k == 'site' && request.resource.data.ts == request.time;
         allow create, update: if isMe(uid) && d == 'ana'
           && request.resource.data.keys().hasOnly(['zil','pz','gizli','hk','ts'])
           && (!('zil' in request.resource.data) || request.resource.data.zil is int)

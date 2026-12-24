@@ -1,0 +1,39 @@
+name: Simgedeki sayı testi (emülatörde)
+# Uygulama simgesinin üstündeki sayı: sunucu artırıyor mu, okuyunca düşüyor mu, iPhone/Android/web'e doğru gidiyor mu.
+# Firebase emülatörlerinde (gerçek güvenlik kurallarıyla) gerçek tarayıcıyla; canlı veriye dokunmaz.
+on:
+  workflow_dispatch: {}
+  push:
+    paths: ["src/**", "functions/index.js", "firebase/firestore.rules", "tests/sunucu/rozet.cjs", "tests/site/rozet.mjs", ".github/workflows/rozet-test.yml"]
+permissions: { contents: read }
+concurrency:
+  group: rozet-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 25 }
+      - name: Siteyi derle
+        run: |
+          npm i --no-save --no-audit --no-fund typescript@5.7.3
+          node build/derle.mjs --out dist
+      - name: Araçları kur
+        working-directory: tests/site
+        run: |
+          npm i --no-save --no-audit --no-fund playwright@1.49.1
+          npx playwright install --with-deps chromium
+      - name: Senaryolar
+        run: |
+          (cd dist && python3 -m http.server 8765 >/dev/null 2>&1 &)
+          sleep 1
+          npx -y firebase-tools@latest emulators:exec --only auth,firestore,database --project kulis-1647d "node tests/site/rozet.mjs"
+      - run: npm install --prefix functions --no-audit --no-fund
+      - name: Sunucu
+        if: always()
+        run: npx -y firebase-tools@latest emulators:exec --only auth,firestore,database --project kulis-1647d "node tests/sunucu/rozet.cjs"

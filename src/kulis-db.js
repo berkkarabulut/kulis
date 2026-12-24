@@ -514,6 +514,17 @@ const KDB = {
   listenSenkron(cb) { stop("senkron"); unsubs.senkron = onSnapshot(doc(db, "users", KDB.uid, "senkron", "ana"), s => { if (s.exists()) cb(s.data()); }, e => console.warn("senkron", e.code)); },
   senkronYaz(d) { const v = { ts: serverTimestamp() }; if (d.zil) v.zil = Math.round(d.zil); if (d.pz) v.pz = Math.round(d.pz); if (d.gizli && d.gizli.length) v.gizli = arrayUnion(...d.gizli); if (d.hk && d.hk.length) v.hk = arrayUnion(...d.hk);
     return setDoc(doc(db, "users", KDB.uid, "senkron", "ana"), v, { merge: true }); },
+  // simgedeki sayı (h5-rozet.js)
+  listenRozet(cb) { stop("rozet"); unsubs.rozet = onSnapshot(doc(db, "users", KDB.uid, "senkron", "rozet"), s => cb(s.exists() ? s.data() : null), e => console.warn("rozet", e.code)); },
+  rozetYaz(n) { return setDoc(doc(db, "users", KDB.uid, "senkron", "rozet"), { n: Math.max(0, Math.min(999, Math.round(n))), k: "site", ts: serverTimestamp() }); },
+  // okunan sohbetin (etiket) ya da hepsinin bekleyen telefon bildirimini kaldırır: Android'de simgedeki sayı/nokta bunlardan gelir
+  async bildirimKaldir(etiket) {
+    if (!capPush()) { try { const r = await navigator.serviceWorker.getRegistration(); (await r.getNotifications(etiket ? { tag: etiket } : {})).forEach(n => n.close()); } catch (e) {} return; }
+    const M = window.Capacitor.Plugins.FirebaseMessaging;
+    if (!etiket) return M.removeAllDeliveredNotifications();
+    const { notifications } = await M.getDeliveredNotifications(), l = (notifications || []).filter(n => n.tag === etiket || n.id === etiket);
+    if (l.length) await M.removeDeliveredNotifications({ notifications: l });
+  },
   async react(pid, newK, oldK) {
     const b = writeBatch(db), pref = doc(db, "posts", pid), rref = doc(db, "posts", pid, "reactions", KDB.uid);
     const upd = {};
