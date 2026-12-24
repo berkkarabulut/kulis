@@ -3,7 +3,7 @@ name: Eşleş yaş aralığı testi (emülatörde)
 on:
   workflow_dispatch: {}
   push:
-    paths: ["src/js/d1-esles-yas.js", "src/js/06-esles-itirafla-kaydirmali-eslesme.js", "src/js/a2-niyet-yas.js", "functions/index.js", "tests/site/esles-yas.mjs", ".github/workflows/esles-yas-test.yml"]
+    paths: ["src/js/d1-esles-yas.js", "src/js/06-esles-itirafla-kaydirmali-eslesme.js", "src/js/a2-niyet-yas.js", "functions/index.js", "functions/uyum.js", "src/js/04b-uyum-kisi.js", "tests/site/esles-yas.mjs", ".github/workflows/esles-yas-test.yml"]
 permissions: { contents: read }
 concurrency:
   group: esles-yas-${{ github.ref }}
