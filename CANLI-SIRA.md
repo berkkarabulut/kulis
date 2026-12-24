@@ -28,6 +28,7 @@ Sohbetler birbirine mesaj atamıyor, ortak yerimiz bu dosya. Ana dala geçmeden 
 | 17 | Hesap silinince mesajlar 2 yıl saklanır + sözleşme metinleri ve onay ekranı | yasal-saklama | canlıda, bitti (20:06, sürüm b3aa8626a0). Not: bütün fonksiyonlar birden yüklenince Google dakikalık sınırı doluyor, `sadece` ile yükleyin | Berk 18:48: "metni onaylıyorum". Sunucuya (sohbetTemizle, hesapDosyaTemizle, yeni kimlikSakla) ve yasal metinlere dokunuyor |
 | 18 | Açılışta 150 itirafın tepkisini sormak yerine sadece ekrandakiler sorulsun (masraf) | tepki-tasarruf | canlıda, bitti (20:25, sürüm 1915337fad) | Berk 19:21: "ok yap". f4-senkron.js, h6-akis-sira.js, kulis-db.js; sunucuya dokunmuyor |
 | 19 | Reels bildirimi (Dört kere sildin) 24 Aralık 22:40 yerine 25 Aralık 09:00 | main | canlıda, bitti (22:12, sadece sunucu) | Berk 22:09: "bugün atma, yarın sabah 9'da at". Tek fonksiyon (reelsDuyuru), site derlemesi yok, 22:40'tan önce yüklenmeli |
+| 20 | Kadın üyeleri koruma: 'Bize anlat', red sonrası 30 gün, dikkat edilecek üye, 'Kadınlara' duyuru | kadin-koruma | dalda, testte | Berk 22:34: "canlıya al hepsini". Kurallara, engelAynasi, duyuruGonder, sendPush başlığına, iki panele ve Mesajlar'a dokunuyor. Bildirim 25 Aralık 19:30 |
 
 Durumlar: `dalda, testte` → `SIRA BENDE` → `canlıda, bitti`
 
