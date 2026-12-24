@@ -12,6 +12,7 @@ const U = { sahip: "sahipsahip01", yon: "yoneticiyon1", mod: "moderatorr01", a: 
 const cid = (x, y) => [x, y].sort().join("_"); let sira = 0;
 const yaz = async (kol, uid, n, ek = {}) => { for (let i = 0; i < n; i++) await kol.doc("m" + ++sira).set({ uid, t: "gizli yazı", ts: FTS.now(), ...ek }); };
 const sohbet = async (x, y, nx, ny, ek = {}) => { const r = db.doc("chats/" + cid(x, y)); await r.set({ members: [x, y].sort(), status: "open", n: nx + ny, lastAt: FTS.now(), ...ek }); await yaz(r.collection("messages"), x, nx); await yaz(r.collection("messages"), y, ny); return r; };
+const ayni = (x, y) => { const f = r => JSON.stringify(Object.entries((r.result || {}).say || {}).sort()); return f(x).length > 4 && f(x) === f(y); }; // anahtar sırası önemsiz
 const eskit = () => db.doc("onbellek/uyeMesaj").update({ ts: Date.now() - 11 * 60e3 });
 (async () => {
   await db.doc("config/admins").set({ uids: [U.sahip] }); await db.doc("config/mods").set({ uids: [U.yon] }); await db.doc("config/moderators").set({ uids: [U.mod] });
@@ -33,8 +34,8 @@ const eskit = () => db.doc("onbellek/uyeMesaj").update({ ts: Date.now() - 11 * 6
   await eskit(); r = await cagir("adminMesajSayilari", {}, U.sahip); k("Süre dolunca yeni mesajlar sayılıyor", JSON.stringify(r.result.say[U.b]) === "[6,3,1]" && r.result.say[U.a][1] === 8, r);
   await yarim.update({ mesaj: 5 }); await db.recursiveDelete(ab); await new Promise(z => setTimeout(z, 6000)); await eskit();
   const [r1, r2] = await Promise.all([cagir("adminMesajSayilari", {}, U.sahip), cagir("adminMesajSayilari", {}, U.yon)]);
-  k("Silinen sohbet arşivden sayılıyor, iki yönetici aynı anda aynı sonucu alıyor", JSON.stringify(r1) === JSON.stringify(r2) && r1.result.say[U.d][1] === 6, [r1, r2]);
-  await db.doc("onbellek/mesajSay_0").set({ s: 1, j: "{bozuk" }); await eskit(); r = await cagir("adminMesajSayilari", {}, U.sahip); k("Önbellek bozulursa baştan sayılıyor", JSON.stringify(r.result && r.result.say) === JSON.stringify(r1.result.say), r);
+  k("Silinen sohbet arşivden sayılıyor, iki yönetici aynı anda aynı sonucu alıyor", ayni(r1, r2) && r1.result.say[U.d][1] === 6, [r1, r2]);
+  await db.doc("onbellek/mesajSay_0").set({ s: 1, j: "{bozuk" }); await eskit(); r = await cagir("adminMesajSayilari", {}, U.sahip); k("Önbellek bozulursa baştan sayılıyor", ayni(r, r1), r);
   // fotoğraf
   const png = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==", "base64"), kova = admin.storage().bucket(BUCKET);
   await kova.file(`r/${U.a}/foto.png`).save(png, { contentType: "image/png" }); await db.doc(`users/${U.a}/gizli/foto`).set({ av: `r/${U.a}/foto.png`, banner: null, ts: FTS.now() });
