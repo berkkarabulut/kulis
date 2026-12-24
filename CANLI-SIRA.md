@@ -21,7 +21,7 @@ Sohbetler birbirine mesaj atamıyor, ortak yerimiz bu dosya. Ana dala geçmeden 
 | 10 | İçerik denetimi: küfür filtresi, profil fotoğrafı kontrolü, düzenli okuma turu, Google sayfaları | icerik-denetim | canlıda, bitti (10:35, sürüm cecf72cbc6). Sıra 11'de | Berk 09:38 istedi. Sunucuya, iki panele ve gizlilik metnine dokunuyor |
 | 11 | ACİL: küfür kalıbı uzunluk sınırı (10'un hatası: 4738 > 4096, 10:06-10:31 kimse itiraf atamadı) | filtre-teshis | canlıda, bitti (11:24, sürüm e8c71883bf) | Bundan sonra kalıp her zaman `sunucuKalip()` ile üretilir (en fazla 3900 karakter), emülatör bu sınırı yakalamaz. Canlı motorda denemek için: `teshis.yml -f konu=filtre-kontrol` |
 | 12 | Uyumlu kişiler: yüzde kişiye özel (Ay, Venüs, Mars, ilgi, niyet) | uyum | canlıda, bitti (14:29, sürüm 97e14ed84b) | Berk 13:33 istedi. eslesYas fonksiyonuna, Keşfet ve profile dokunuyor |
-| 13 | Okunan eşleşme ve bildirimin yeniden okunmamış görünmesi, eski perde ve eşleşme animasyonunun birden çıkması | goruldu | SIRA BENDE (15:03) | Berk 15:01: "al canlıya". Sohbet sayısı, perde, eşleşme ekranı ve veritabanı kuralına dokunuyor |
+| 13 | Okunan eşleşme ve bildirimin yeniden okunmamış görünmesi, eski perde ve eşleşme animasyonunun birden çıkması | goruldu | canlıda, bitti (16:03, sürüm 02d79357eb) | Berk 15:01: "al canlıya". Sohbet sayısı, perde, eşleşme ekranı ve veritabanı kuralına dokunuyor |
 
 Durumlar: `dalda, testte` → `SIRA BENDE` → `canlıda, bitti`
 

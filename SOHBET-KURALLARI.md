@@ -105,6 +105,9 @@ Yeni bir sohbet özelliği eklenince bu listeye testi de eklenir.
 17. **Yeni tam ekran pencere `g1-ust-pencere.js`'teki `UST_SEC` listesine yazılır.** Yoksa geri tuşu onu tanımaz, arkadaki sohbeti
    kapatır ya da siteden çıkarır. Arama ekranı her pencerenin üstünde kalır. Mikrofon açan pencere kapanınca mikrofon da kapanır
    (`sohbet-butonlar.mjs`).
+18. **"Gördüm" bilgisi cihazda kalmaz (24 Aralık 2026 dersi).** Mesajı olmayan eşleşmeye bakınca kayıt sadece o cihazda duruyordu, öbür
+   cihazlarda hep 1 görünüyordu. Görülen an hesaba yazılır (`sohbetAyar/{sohbet}.g`, `h4-gorulen.js`). Bir kez oynayan her animasyon da
+   hesaba yazılır ve cihazdaki eski kopyadan sonra gelen kayıt "yeni" sayılmaz (perde: `senkron/ana.pz`). Test: `tests/site/gorulen.mjs`.
 
 ## Silinen sohbetler (23 Aralık 2026)
 - Sohbet silinince iki ekrandan da kalkar, mesajlar `sohbetArsiv`'e taşınır. Kimse (üye, moderatör, yönetici paneli) okuyamaz.
