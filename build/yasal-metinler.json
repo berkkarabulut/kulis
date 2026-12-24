@@ -30,7 +30,7 @@
         ],
         [
           "5. Takma ad, gizlilik ve Perdeyi aç",
-          "Adın, soyadın, e-postan ve doğum tarihin diğer kullanıcılara gösterilmez. Herkes seni takma adın, burcun ve seçtiğin profil görselleriyle görür. Takma adın başka birini taklit edemez, hakaret ya da cinsel içerik barındıramaz. Gerçek fotoğrafını ve kapak görselini yalnızca bir sohbette Perdeyi aç ile karşılıklı olarak açabilirsin. Perde açıldığında karşı taraf görsellerini görür. Ekran görüntüsü almayı teknik olarak engelleyemeyiz, bu yüzden perdeyi güvendiğin kişilerle aç."
+          "Adın, soyadın, e-postan ve doğum tarihin diğer kullanıcılara gösterilmez. Herkes seni takma adın, burcun ve seçtiğin profil görselleriyle görür. Takma adın başka birini taklit edemez, hakaret ya da cinsel içerik barındıramaz. Gerçek fotoğrafını ve kapak görselini yalnızca bir sohbette Perdeyi aç ile karşılıklı olarak açabilirsin. Perde açıldığında karşı taraf görsellerini görür. Sahte hesap, çalıntı fotoğraf ve müstehcen görsel olmasın diye Kulis yönetim ekibi gerçek fotoğrafına ve kapağına denetim için bakabilir, bu bakışlar kayda geçer. Ekran görüntüsü almayı teknik olarak engelleyemeyiz, bu yüzden perdeyi güvendiğin kişilerle aç."
         ],
         [
           "6. Paylaştığın içerik",
@@ -125,7 +125,7 @@
         ],
         [
           "Kimlerle paylaşılır?",
-          "Takma adın, burcun, cinsiyetin, seçtiğin görseller ve paylaştığın içerikler diğer kullanıcılara görünür. Adın, soyadın, e-postan, doğum tarihin, doğum saatin, doğum ilin ve yaşın hiçbir kullanıcıya gösterilmez; Kulis Astroloğu sorularını ve cevaplarını yalnızca sen ve yorumu yazan yetkili ekip görür. Veriler hizmetin işletilmesi için şu tedarikçilerle paylaşılır: barındırma, veritabanı, dosya depolama, kimlik doğrulama ve bildirimler için Google (Firebase ve Google Cloud); e-posta ve giriş kodu gönderimi için Hostinger, yedek olarak Brevo (Sendinblue SAS, Fransa), bunun için yalnızca e-posta adresin iletilir; aramalarda şifreli görüşmeyi ve IP adresini aktaran bağlantı (TURN) sunucusu ExpressTURN, görüşme içeriği burada da kaydedilmez; çerez onayı vermen halinde Google Analytics; ödemeler için Google Play ve App Store. Kanunen yetkili kamu kurum ve kuruluşlarıyla, yalnızca yasal bir talep olduğunda paylaşılır. Verilerin hiçbir zaman satılmaz ve reklam amacıyla kullanılmaz."
+          "Takma adın, burcun, cinsiyetin, seçtiğin görseller ve paylaştığın içerikler diğer kullanıcılara görünür. Adın, soyadın, e-postan, doğum tarihin, doğum saatin, doğum ilin ve yaşın hiçbir kullanıcıya gösterilmez; Kulis Astroloğu sorularını ve cevaplarını yalnızca sen ve yorumu yazan yetkili ekip görür. Perde arkasındaki gerçek fotoğrafını ve kapağını, perdeyi birlikte açtığın kişiler dışında yalnızca denetim için Kulis yöneticileri görebilir. Veriler hizmetin işletilmesi için şu tedarikçilerle paylaşılır: barındırma, veritabanı, dosya depolama, kimlik doğrulama ve bildirimler için Google (Firebase ve Google Cloud); e-posta ve giriş kodu gönderimi için Hostinger, yedek olarak Brevo (Sendinblue SAS, Fransa), bunun için yalnızca e-posta adresin iletilir; aramalarda şifreli görüşmeyi ve IP adresini aktaran bağlantı (TURN) sunucusu ExpressTURN, görüşme içeriği burada da kaydedilmez; çerez onayı vermen halinde Google Analytics; ödemeler için Google Play ve App Store. Kanunen yetkili kamu kurum ve kuruluşlarıyla, yalnızca yasal bir talep olduğunda paylaşılır. Verilerin hiçbir zaman satılmaz ve reklam amacıyla kullanılmaz."
         ],
         [
           "Yurt dışına aktarım",

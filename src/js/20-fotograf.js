@@ -74,7 +74,7 @@ function showEditProfile(focus){
     <div class="ed-prev pro-wrap" style="--acc:${draft.c}"><div class="ed-cover" style="${coverCSS(draft)}"></div><div class="ed-av">${prevAv}</div></div>
 
     ${REMOTE?`<div class="ed-sec perde-sec" id="secPerde"><div class="ed-h"><b>Perde arkası</b><span class="muted" style="font-size:12px">ücretsiz</span></div>
-    <p class="hint" style="margin:0 0 10px">Gerçek fotoğrafını ve kapağını buraya koy. Herkes aşağıda seçtiğin hazır görünümü görür. Bunları sadece perdeyi birlikte açtığın kişiler görür.</p>
+    <p class="hint" style="margin:0 0 10px">Gerçek fotoğrafını ve kapağını buraya koy. Herkes aşağıda seçtiğin hazır görünümü görür. Üyelerden sadece perdeyi birlikte açtıkların görür. Kulis yönetimi de kurallara uygun mu diye bakabilir.</p>
     <div class="perde-up"><button class="pk up round" id="rAvUp" aria-label="Gerçek fotoğrafını yükle">${draft.rAv?`<img src="${draft.rAv}" alt="">`:`${IC.camera}<span>Fotoğraf</span>`}</button>
     <button class="pk up wide-pk" id="rBnUp" aria-label="Gerçek kapağını yükle">${draft.rBn?`<img src="${draft.rBn}" alt="">`:`${IC.camera}<span>Kapak</span>`}</button></div>
     ${draft.rAv||draft.rBn?`<div style="display:flex;gap:14px;margin-top:8px">${draft.rAv?`<button class="lnk" id="rAvX">Fotoğrafı kaldır</button>`:""}${draft.rBn?`<button class="lnk" id="rBnX">Kapağı kaldır</button>`:""}</div>`:""}</div>`:""}

@@ -1991,6 +1991,22 @@ exports.turnAl = onCallK("turnAl", { enforceAppCheck: false, maxInstances: 10 },
 // Perde arkasındaki gerçek fotoğraf ve kapağı sadece perdesi açık olan kişiye (ya da sahibine) verir.
 // Dosyalar herkese açık bağlantıyla değil, buradan veri olarak gönderilir; böylece bağlantı sızsa bile açılamaz.
 const BUCKET = "kulis-1647d.firebasestorage.app";
+async function gercekFotoOku(uid) {
+  const g = await db.doc(`users/${uid}/gizli/foto`).get();
+  if (!g.exists) return {};
+  const bucket = admin.storage().bucket(BUCKET), out = {};
+  for (const k of ["av", "banner"]) {
+    const path = g.data()[k];
+    if (typeof path !== "string" || !path.startsWith(`r/${uid}/`)) continue;
+    try {
+      const f = bucket.file(path);
+      const [[buf], [md]] = await Promise.all([f.download(), f.getMetadata()]);
+      if (buf.length > 2 * 1024 * 1024) continue;
+      out[k] = `data:${md.contentType || "image/jpeg"};base64,${buf.toString("base64")}`;
+    } catch (e) { logger.warn("perdeFoto", { other: uid, k, err: String(e && e.message) }); }
+  }
+  return out;
+}
 exports.perdeFoto = onCallK("perdeFoto", { enforceAppCheck: false, memory: "256MiB" }, async (req) => {
   const me = req.auth && req.auth.uid;
   if (!me || !(req.auth.token && req.auth.token.email_verified)) throw new HttpsError("unauthenticated", "giris");
@@ -2003,20 +2019,7 @@ exports.perdeFoto = onCallK("perdeFoto", { enforceAppCheck: false, memory: "256M
     if (!p.exists || p.data().status !== "acik") throw new HttpsError("permission-denied", "perde kapali");
     if ((await db.doc(`users/${other}/blocks/${me}`).get()).exists) throw new HttpsError("permission-denied", "perde kapali"); // engellenen, gerçek fotoğrafı göremez
   }
-  const g = await db.doc(`users/${other}/gizli/foto`).get();
-  if (!g.exists) return {};
-  const bucket = admin.storage().bucket(BUCKET), out = {};
-  for (const k of ["av", "banner"]) {
-    const path = g.data()[k];
-    if (typeof path !== "string" || !path.startsWith(`r/${other}/`)) continue;
-    try {
-      const f = bucket.file(path);
-      const [[buf], [md]] = await Promise.all([f.download(), f.getMetadata()]);
-      if (buf.length > 2 * 1024 * 1024) continue;
-      out[k] = `data:${md.contentType || "image/jpeg"};base64,${buf.toString("base64")}`;
-    } catch (e) { logger.warn("perdeFoto", { other, k, err: String(e && e.message) }); }
-  }
-  return out;
+  return gercekFotoOku(other);
 });
 
 // ---------------- Ban ----------------
@@ -3699,4 +3702,6 @@ exports.geriDonenler = onSchedule({ schedule: "every 60 minutes", timeZone: "Eur
 // ---------------- Kulis Destek Ekibi (19 Aralık 2026): asistan + ekibe aktarma, bkz. destek.js ----------------
 Object.assign(exports, require("./destek.js")({ db, FV, FTS, admin, onCallK, onDocumentCreated, onDocumentUpdated, HttpsError, logger, sendPush, gunId, banAktif, SITE }));
 // iPhone widget'ı: herkese açık toplam sayılar (kişisel bilgi yok)
+// Panel > Üyeler: mesaj sayıları ve gerçek fotoğraf denetimi (sadece yönetici)
+Object.assign(exports, require("./uye-denetim.js")({ db, FTS, onCallK, HttpsError, logger, rolesOf, fotoOku: gercekFotoOku, DN }));
 Object.assign(exports, require("./widget.js")({ db, FTS, onRequest, logger }));
