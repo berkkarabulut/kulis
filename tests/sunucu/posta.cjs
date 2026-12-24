@@ -112,6 +112,20 @@ sunucu.listen(2525, "127.0.0.1", async () => {
       assert.equal(await P.postaGonder(m, { to: "e@gmail.com", konu: "Kulis giriş kodun: 654321", tur: "giris-kod", html: "<p>k</p>", text: "k" }, log), "brevo");
       reddet = false; assert.equal(brevo.pop().subject, "Kulis giriş kodun: 654321");
     });
+    await dene("süresiz ban maili: sebep içeride, konu sade, çıkış linki yok, Hostinger'dan", async () => {
+      assert.equal(await P.postaGonder(m, { to: "a@gmail.com", ...P.banMaili("Taciz / tehdit", 'Üç kişiye "tehdit" <b>mesajı</b> attı') }, log), "hostinger");
+      const g = gelen.pop(), t = g.m.text;
+      assert.equal(g.m.subject, "Kulis hesabın hakkında"); assert.equal(g.m.replyTo.value[0].address, "info@kulistr.com");
+      assert.ok(t.includes("Taciz / tehdit") && t.includes('"tehdit" <b>mesajı</b>')); assert.ok(!/<b>mesajı/.test(g.m.html) && /&lt;b&gt;mesajı/.test(g.m.html));
+      assert.ok(!g.m.headerLines.some(l => l.key === "list-unsubscribe")); assert.equal(g.m.headers.get("auto-submitted"), "auto-generated");
+      assert.ok(!/undefined|düğme/.test(g.m.html + t)); const on = g.m.html.match(/display:none[^>]*>([^&]*)/)[1]; assert.ok(!/tehdit|ban|kapat/i.test(on), on);
+    });
+    await dene("süresiz ban maili: Hostinger reddederse Brevo'ya kaçmaz, ölü adrese gitmez", async () => {
+      reddet = true; const once = brevo.length;
+      await assert.rejects(P.postaGonder(m, { to: "a@gmail.com", ...P.banMaili("Sahte hesap", "Başkasının fotoğrafını kullandı") }, log)); reddet = false; assert.equal(brevo.length, once);
+      P.kur({ doc: () => ({ get: async () => ({ exists: true, data: () => ({ sert: true }) }) }) });
+      await assert.rejects(P.postaGonder(m, { to: "olu@gmail.com", ...P.banMaili("Sahte hesap", "Başkasının fotoğrafını kullandı") }, log), /gecersiz/); P.kur(null);
+    });
     // 3) Kurallar
     const kotu = async (ad, p, re) => dene(ad, async () => { await assert.rejects(P.postaGonder(m, { to: "a@gmail.com", tur: "mesaj", kapat, html: html("x"), text: "x", konu: "Kulis'te yeni mesaj", ...p }, log), re); });
     await kotu("düz yazısı olmayan mail gitmez", { text: "" }, /düz yazı/);

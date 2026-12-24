@@ -2035,6 +2035,22 @@ async function rolesOf(uid) {
 const BAN_SURE = { "1s": 36e5, "12s": 12 * 36e5, "1g": 864e5, "3g": 3 * 864e5, "1h": 7 * 864e5, "1a": 30 * 864e5, "1y": 365 * 864e5, "sinirsiz": null };
 const BAN_ACIKLAMA_MIN = 10;
 const BAN_SURE_AD = { "1s": "1 saat", "12s": "12 saat", "1g": "1 gün", "3g": "3 gün", "1h": "1 hafta", "1a": "1 ay", "1y": "1 yıl" };
+// Süresiz banda hesap kapanır, kişi sebebi giriş ekranında göremez: sebebi kayıtlı mailine bir kez yazılır (24 Aralık 2026).
+// Konu ve önizleme sade (kilit ekranında, ortak bilgisayarda bir şey anlaşılmasın), sebep mailin içinde. Kimin banladığı ve kimin şikâyet ettiği yazmaz.
+// Dönen: "gitti" ya da neden gitmediği. Mail gitmese de ban geçerlidir.
+async function banMail(uid, reason, aciklama) {
+  try {
+    const m = await mailAyari();
+    if (!m) return "mail ayarlı değil";
+    const au = await admin.auth().getUser(uid).catch(() => null);
+    if (!au || !au.email || !au.emailVerified) return "doğrulanmış mail adresi yok";
+    if (!(await mailKota("islem"))) return "günlük mail sınırı doldu";
+    // mail sunucusu yavaşsa banlayan kişi beklemesin
+    let z; const sure = new Promise((_, ret) => { z = setTimeout(() => ret(new Error("zaman aşımı")), 20000); });
+    try { await Promise.race([posta.postaGonder(m, { to: au.email, ...posta.banMaili(reason, aciklama) }, logger), sure]); } finally { clearTimeout(z); }
+    return "gitti";
+  } catch (e) { logger.warn("ban-mail", { uid, hata: String(e && e.message).slice(0, 200) }); return e && e.gecersiz ? "mail adresi geçersiz" : "gönderilemedi"; }
+}
 exports.banla = onCallK("banla", { enforceAppCheck: false }, async (req) => {
   const me = req.auth && req.auth.uid;
   if (!me) throw new HttpsError("unauthenticated", "giris");
@@ -2045,16 +2061,20 @@ exports.banla = onCallK("banla", { enforceAppCheck: false }, async (req) => {
   if (!Object.prototype.hasOwnProperty.call(BAN_SURE, sure)) throw new HttpsError("invalid-argument", "sure");
   if (aciklama.length < BAN_ACIKLAMA_MIN) throw new HttpsError("invalid-argument", "aciklama");
   if ((await rolesOf(uid)).mod) throw new HttpsError("failed-precondition", "yonetici banlanamaz");
-  const u = await db.doc(`users/${uid}`).get(), ms = BAN_SURE[sure];
+  const [u, onceki] = await Promise.all([db.doc(`users/${uid}`).get(), db.doc(`bans/${uid}`).get()]), ms = BAN_SURE[sure];
   await db.doc(`bans/${uid}`).set({ by: me, reason, aciklama, sure, until: ms ? FTS.fromMillis(Date.now() + ms) : null, n: u.exists ? (u.data().n || "") : "", ts: FV.serverTimestamp() });
   try { await admin.auth().updateUser(uid, { disabled: !ms }); await admin.auth().revokeRefreshTokens(uid); } catch (e) { logger.warn("banla auth", { uid, err: String(e && e.message) }); }
-  // telefon kayıtları silinmeden önce son haber (23 Aralık 2026). Süreli banda sebep giriş ekranında yazar; kapatılan hesap giremediği için itiraz adresi verilir.
-  const banHaber = ms ? `Hesabın ${BAN_SURE_AD[sure]} süreyle askıya alındı. Sebebini görmek için dokun.` : "Hesabın Topluluk Kuralları'na uymadığı için kapatıldı. İtiraz etmek istersen info@kulistr.com adresine yazabilirsin.";
+  // aynı karar ikinci kez basılırsa mail tekrarlanmaz; ilkinde gidememişse yeniden denenir
+  const ayniBan = onceki.exists && onceki.data().mail === true && onceki.data().sure === "sinirsiz" && onceki.data().reason === reason && onceki.data().aciklama === aciklama;
+  const mail = ms ? null : ayniBan ? "daha önce gitti" : await banMail(uid, reason, aciklama);
+  if (mail === "gitti" || ayniBan) await db.doc(`bans/${uid}`).update({ mail: true }).catch(() => {});
+  // telefon kayıtları silinmeden önce son haber (23 Aralık 2026). Süreli banda sebep giriş ekranında yazar; kapatılan hesaba sebep mail atılır, mail gitmediyse itiraz adresi verilir.
+  const banHaber = ms ? `Hesabın ${BAN_SURE_AD[sure]} süreyle askıya alındı. Sebebini görmek için dokun.` : mail === "gitti" ? "Hesabın Topluluk Kuralları'na uymadığı için kapatıldı. Sebebini mail adresine gönderdik." : "Hesabın Topluluk Kuralları'na uymadığı için kapatıldı. İtiraz etmek istersen info@kulistr.com adresine yazabilirsin.";
   await sendPush(uid, { title: "Kulis Ekibi", body: banHaber, link: SITE, tag: "ban" }).catch(e => logger.warn("banla push", { uid, err: String(e && e.message) }));
   const toks = await db.collection(`users/${uid}/push`).get();
   await Promise.all(toks.docs.map(x => x.ref.delete().catch(() => {})));
   logger.info("banla", { uid, by: me, reason, sure });
-  await DN.kayit("ban", { by: me, he: uid, heN: u.exists ? u.data().n : "", d: [["Süre", { "1s": "1 saat", "12s": "12 saat", "1g": "1 gün", "3g": "3 gün", "1h": "1 hafta", "1a": "1 ay", "1y": "1 yıl", sinirsiz: "Süresiz" }[sure]], ["Sebep", reason], ["Açıklama", aciklama]] });
+  await DN.kayit("ban", { by: me, he: uid, heN: u.exists ? u.data().n : "", d: [["Süre", { "1s": "1 saat", "12s": "12 saat", "1g": "1 gün", "3g": "3 gün", "1h": "1 hafta", "1a": "1 ay", "1y": "1 yıl", sinirsiz: "Süresiz" }[sure]], ["Sebep", reason], ["Açıklama", aciklama], ...(mail ? [["Sebep maili", mail === "gitti" ? "Gitti" : mail === "daha önce gitti" ? "Aynı ban için tekrar atılmadı" : "Gitmedi, " + mail]] : [])] });
   await DN.canli("denetim", "ban", me);
   return { ok: true, until: ms ? Date.now() + ms : null };
 });
