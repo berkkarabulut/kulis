@@ -72,6 +72,8 @@ await bas(pc, "skp01", K); kaydet("Bilgisayarda geri aldım: telefonda da kalkt�
 { const kalan = [], AR = [600, 1500, 2300, 2700, 3100, 3500, 3900, 4600];
   for (const [i, ms] of AR.entries()) { const id = "skp" + String(i + 8).padStart(2, "0"); await tel.evaluate(([id, k]) => { tepkiSec(id, k); render() }, [id, K]);
     await bekle(tel, ([id]) => TEPKI_YAZ[id] && !TEPKI_YAZ[id].is && TEPKI_YAZ[id].bitti, 10000, [id]); const t0 = await tel.evaluate(id => TEPKI_YAZ[id].bitti, id);
+    // o sırada akışta başka biri başka itirafa tepki veriyor: sorma saati öne çekiliyordu, hatanın çıkması için gereken buydu
+    await fetch(`${FS}/v1/projects/${P}/databases/(default)/documents:commit`, { method: "POST", headers: OWNER, body: JSON.stringify({ writes: [{ transform: { document: `projects/${P}/databases/(default)/documents/posts/skp20`, fieldTransforms: [{ fieldPath: "r.saril", increment: { integerValue: "1" } }] } }] }) });
     await new Promise(r => setTimeout(r, Math.max(0, t0 + ms - Date.now())));
     await fetch(`${FS}/v1/projects/${P}/databases/(default)/documents:commit`, { method: "POST", headers: OWNER, body: JSON.stringify({ writes: [{ delete: `projects/${P}/databases/(default)/documents/posts/${id}/reactions/${A.uid}` }, { transform: { document: `projects/${P}/databases/(default)/documents/posts/${id}`, fieldTransforms: [{ fieldPath: "r." + K, increment: { integerValue: "-1" } }] } }] }) });
     if (!await bekle(tel, id => !state.react[id], 12000, id)) kalan.push(ms) }
