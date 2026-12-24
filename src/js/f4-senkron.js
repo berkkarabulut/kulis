@@ -32,8 +32,20 @@ function tepkiCiz(id){try{if($("#scrim").classList.contains("open")){if(CM_DUR&&
 /* ---- tepkilerimi oku: itirafın tepki sayısı her değiştiğinde (öbür cihazda basmış olabilirim) o itiraf için yeniden sorulur ---- */
 const TEPKI_SORULDU=new Map();// itiraf -> sorulduğu andaki sayılar
 const TS={bekleyen:new Set(),t:0,ara:0,is:false};
+// Sadece ekrana çizilmiş itiraflar sorulur (24 Aralık 2026): her açılışta 150 itirafın hepsi tek tek soruluyordu, her soru para yazıyor.
+// Kaydırdıkça, itiraf ya da profil açılınca yeni çizilenler de sorulur. Çizilmemiş itirafın sayısı değişirse çizildiği an sorulur.
 function tepkilerimiYukle(list){
-  if(!REMOTE||!KDB.benimTepkim||!R.uid)return;let ilk=false;
+  if(!REMOTE||!KDB.benimTepkim||!R.uid)return;
+  TS.liste=new Map();list.forEach(p=>{if(p&&p.id)TS.liste.set(p.id,p)});tepkiGorunen()}
+function tepkiGorunen(){
+  if(!TS.liste||!REMOTE||!window.KDB||!KDB.benimTepkim||!R.uid)return;
+  const ids=new Set();document.querySelectorAll("#view [data-react],#view [data-alkis],#sheet [data-react],#sheet [data-alkis]").forEach(e=>ids.add((e.dataset.react||e.dataset.alkis).split(":")[0]));
+  const l=[];ids.forEach(id=>{const p=TS.liste.get(id)||(R.mapped||[]).find(x=>x.id===id);if(p)l.push(p)});
+  if(l.length)tepkiSorListe(l)}
+{let t=0;const g=new MutationObserver(()=>{if(TS.liste&&!t)t=setTimeout(()=>{t=0;try{tepkiGorunen()}catch(e){console.warn("tepkiGorunen",e)}},150)});
+  [$("#view"),$("#sheet")].forEach(e=>{if(e)g.observe(e,{childList:true,subtree:true})})}
+function tepkiSorListe(list){
+  let ilk=false;
   list.forEach(p=>{if(!p||!p.id)return;const s=JSON.stringify(p.r||{});if(TEPKI_SORULDU.get(p.id)===s)return;
     const T=TEPKI_YAZ[p.id];if(T&&(T.is||Date.now()-(T.bitti||0)<4000)){TEPKI_SORULDU.set(p.id,s);tepkiSonraSor(p.id);return}// büyük ihtimalle bu cihazdaki tepkim; öbür cihaz da olabilir, biraz sonra yine de sorulur
     if(!TEPKI_SORULDU.has(p.id))ilk=true;TEPKI_SORULDU.set(p.id,s);TS.bekleyen.add(p.id)});
@@ -54,9 +66,14 @@ async function tepkiSor(){
     sonuc.forEach(([id,k])=>{if(k===undefined){TS.bekleyen.add(id);olmadi=true;return}
       if(TEPKI_YAZ[id]&&TEPKI_YAZ[id].is)return;if((state.react[id]||null)!==k){state.react[id]=k;degisti=true}});
   }}finally{TS.is=false}
-  if(degisti){try{saveData()}catch(e){}if(!$("#scrim").classList.contains("open")||!R.cmPid)rerender()}
+  if(degisti){try{saveData()}catch(e){}if(!$("#scrim").classList.contains("open")||!R.cmPid)rerender();else tepkiPencere()}
   if(olmadi){TS.ara=Math.min(120e3,(TS.ara||4000)*2);tepkiSorPlan(TS.ara)}else TS.ara=0;
 }
+// açık itiraf penceresi baştan çizilmez (yorum yazılıyor olabilir), sadece tepki satırı yenilenir; akıştaki kart pencere kapanınca
+function tepkiPencere(){
+  TS.ciz=true;const k=$("#sheet .it .reacts"),b=k&&k.querySelector("[data-react]");if(!b||k.querySelector(".r-balon"))return;
+  const id=b.dataset.react.split(":")[0],p=typeof postBul==="function"?postBul(id):null;if(p)k.innerHTML=tepkiSatiri(p,state.react[id])+(typeof alkisButon==="function"?alkisButon(p):"")}
+{const csT=closeSheet;closeSheet=function(){const r=csT.apply(this,arguments);if(TS.ciz){TS.ciz=false;setTimeout(()=>{if(state.me)rerender()},0)}return r}}
 addEventListener("online",()=>{if(TS.bekleyen.size)tepkiSorPlan(500)});
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&TS.bekleyen.size)tepkiSorPlan(800)});
 
