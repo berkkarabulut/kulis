@@ -5,7 +5,7 @@ process.env.FIRESTORE_EMULATOR_HOST="127.0.0.1:8080"; process.env.FIREBASE_AUTH_
 process.env.GCLOUD_PROJECT="kulis-1647d"; process.env.FIREBASE_CONFIG=JSON.stringify({projectId:"kulis-1647d"});
 const G=864e5, simdi=Date.now(); process.env.KADIN_GUN_TEST=new Date(simdi+3*36e5).toISOString().slice(0,10);
 const path=require("path"), F=require(path.join(__dirname,"../../functions/index.js"));
-const admin=require(path.join(__dirname,"../../functions/node_modules/firebase-admin")), db=admin.firestore(), {Timestamp:TS}=require(path.join(__dirname,"../../functions/node_modules/firebase-admin/firestore"));
+const admin=require(path.join(__dirname,"../../functions/node_modules/firebase-admin")), db=admin.firestore(), TS=admin.firestore.Timestamp;
 const sorun=[]; const k=(ad,ok,not="")=>{console.log((ok?"✅ ":"❌ ")+ad+(not&&!ok?" — "+not:""));if(!ok)sorun.push(ad)};
 const u=x=>("kd"+x).padEnd(24,"0"), al=async x=>(await db.collection(`users/${u(x)}/notifs`).get()).docs.map(d=>d.data()), v=async p=>(await db.doc(p).get()).data();
 const mk=(x,g,ek={})=>db.doc(`users/${u(x)}`).set({n:x,g,...ek});
