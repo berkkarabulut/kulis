@@ -1,10 +1,10 @@
 // Kulis service worker: sayfa her zaman ağdan taze gelir, internet yoksa son kopya açılır.
 // Ayrıca telefona/tarayıcıya gelen anlık bildirimleri (Firebase Cloud Messaging) gösterir.
-const CACHE = "kulis-02d79357eb";
+const CACHE = "kulis-89b3c41365";
 // Hız: adı içeriğinden gelen dosyalar (assets/) ve yazı tipleri güncellemede silinmez, ayrı kutularda kalır.
 // Böylece bir güncellemede sadece gerçekten değişen dosya yeniden iner.
 const VARLIK_KUTU = "kulis-varlik", FONT_KUTU = "kulis-font";
-const VARLIK = ["assets/app.20d9932b73.js","assets/kulis-db.b2b884a8fe.js","assets/gec-admin.f6031d371b.js","assets/gec-yasal.e8ec331c53.js"];
+const VARLIK = ["assets/app.7a9d120970.js","assets/kulis-db.8796097e57.js","assets/gec-admin.f6031d371b.js","assets/gec-yasal.e8ec331c53.js"];
 const KALICI = [VARLIK_KUTU, FONT_KUTU];
 const CORE = ["./", "./index.html", "./manifest.webmanifest", "./icons/icon-192.png", "./icons/icon-512.png", "./icons/apple-touch-icon.png"];
 self.addEventListener("install", e => {
@@ -51,6 +51,9 @@ self.addEventListener("push", e => {
   let p = {};
   try { p = e.data ? e.data.json() : {}; } catch (err) { p = { data: { body: e.data && e.data.text() } }; }
   const d = p.data || p.notification || {};
+  // ana ekrana eklenen Kulis: simgenin üstündeki sayı (destekleyen telefon ve bilgisayarda)
+  const sayi = parseInt(d.rozet, 10);
+  if (sayi >= 0 && self.navigator && self.navigator.setAppBadge) e.waitUntil(self.navigator.setAppBadge(sayi).catch(() => {}));
   e.waitUntil((async () => {
     // Site açık ve ekrandaysa site kendi içinde gösteriyor. Ama bildirimi HİÇ göstermemek olmaz: iPhone (ve Chrome)
     // gösterilmeyen her bildirimi "sessiz" sayar, birkaç kez olunca o telefonun bildirim kaydını sessizce iptal eder
