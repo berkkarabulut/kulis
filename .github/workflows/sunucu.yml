@@ -46,6 +46,8 @@ jobs:
         with:
           workload_identity_provider: projects/165708007413/locations/global/workloadIdentityPools/github/providers/github
           service_account: github-deploy@kulis-1647d.iam.gserviceaccount.com
+      - name: Profil fotoğrafı kontrolü için Vision servisini aç (ayda 900 taramada durur, ücretsiz sınır 1000)
+        run: gcloud services list --enabled --project kulis-1647d --format='value(config.name)' 2>/dev/null | grep -qx vision.googleapis.com && echo "Vision zaten açık" || gcloud services enable vision.googleapis.com --project kulis-1647d
       - name: Fonksiyon paketlerini kur
         run: npm install --prefix functions --no-audit --no-fund
       - name: Fonksiyon ortam değişkenleri (GIF ve destek asistanı anahtarları)

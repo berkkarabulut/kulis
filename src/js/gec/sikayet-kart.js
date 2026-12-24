@@ -33,6 +33,7 @@ const skKisa=(t,n)=>{t=String(t||"").replace(/\s+/g," ").trim();return t.length>
 const skListe=r=>({b:`${skAnon(r)?"Anonim yazar":skBaslik(r).kim} hakkında: ${r.reason||"Sebep yazılmamış"}`,s:`${r.ekip?"Düzenli kontrol · ":r.by?skIsim(r.by)+" şikâyet etti · ":""}${skKonu(r)}${r.detay?` · “${skKisa(r.detay,70)}”`:" · Açıklama yok"}`});
 // Nereye bakmalı: sebebe göre tek cümlelik yol gösterme
 function skIpucu(r){const s=r.reason||"";
+  if(r.ekip&&r.fk)return "Fotoğraf kurallara aykırıysa sil, normal bir fotoğrafsa “Sorun yok” deyip kapat. O zamana kadar diğer üyeler göremez.";
   if(/zarar verme/i.test(s))return `Silip geçme, bu kişi zor durumda olabilir. ${skAnon(r)?"Anonim yazdığı için altına yorum yaz":"Kulis Ekibi olarak ona yaz"}: iyi olup olmadığını sor, tehlikedeyse 112'yi aramasını ve yanına güvendiği birini çağırmasını söyle.`;
   if(skAnon(r))return `Kurallara aykırıysa ${skTur(r)==="c"?"yorumu":"itirafı"} kaldır, değilse kapat. Anonim yazıldığı için yazarını buradan uyaramaz ya da banlayamazsın, ama kaldırırsan sebebi ona bildirim olarak gider.`;
   if(/spam|reklam|dolandır|para|sahte/i.test(s))return "Çok kişiye istek atıp atmadığına, link, para ya da telefon numarası isteyip istemediğine bak.";
