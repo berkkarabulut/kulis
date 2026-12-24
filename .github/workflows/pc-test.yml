@@ -1,10 +1,10 @@
-name: PC düzeni testi (emülatörde)
+name: PC düzeni ve akış testi (emülatörde)
 # Menü solda, akış ortada, kutular sağda, Mesajlar yan yana. Telefon ve tablette kapalı olduğuna da bakar.
 # Firebase emülatörlerinde (gerçek güvenlik kurallarıyla) ve 3 ekran boyutunda gerçek tarayıcıyla; canlı veriye dokunmaz.
 on:
   workflow_dispatch: {}
   push:
-    paths: ["src/**", "firebase/firestore.rules", "tests/site/pc.mjs", ".github/workflows/pc-test.yml"]
+    paths: ["src/**", "firebase/firestore.rules", "tests/site/pc.mjs", "tests/site/akis-sira.mjs", "tests/site/akis-eski.mjs", ".github/workflows/pc-test.yml"]
 permissions: { contents: read }
 concurrency:
   group: pc-${{ github.ref }}
@@ -12,7 +12,7 @@ concurrency:
 jobs:
   test:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 35
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -34,6 +34,8 @@ jobs:
           sleep 1
           cp tests/site/pc.mjs tests/site/_pc.mjs
           npx -y firebase-tools@latest emulators:exec --only auth,firestore,database --project kulis-1647d "node tests/site/_pc.mjs"
+          node tests/site/akis-sira.mjs
+          npx -y firebase-tools@latest emulators:exec --only auth,firestore,database --project kulis-1647d "node tests/site/akis-eski.mjs"
         env: { EKRAN_DIR: /tmp/pc-ekran }
       - uses: actions/upload-artifact@v4
         if: always()

@@ -3,7 +3,7 @@ name: Admin bildirimi testi (emülatörde)
 on:
   workflow_dispatch: {}
   push:
-    paths: ["functions/index.js", "tests/sunucu/admin-bildirim.cjs", ".github/workflows/admin-bildirim-test.yml"]
+    paths: ["functions/index.js", "functions/alarm.js", "tests/sunucu/admin-bildirim.cjs", "tests/sunucu/alarm.cjs", ".github/workflows/admin-bildirim-test.yml"]
 permissions: { contents: read }
 concurrency:
   group: admin-bildirim-${{ github.ref }}
@@ -19,5 +19,7 @@ jobs:
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: 25 }
       - run: npm install --prefix functions --no-audit --no-fund
+      - name: Site alarmı
+        run: node tests/sunucu/alarm.cjs
       - name: Senaryolar
         run: npx -y firebase-tools@latest emulators:exec --only auth,firestore,database,functions --project kulis-1647d "node tests/sunucu/admin-bildirim.cjs"

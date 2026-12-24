@@ -24,7 +24,7 @@ const IPB=[
   {k:"bildir",t:"Rahatsız mı oldun?",d:"Bu bayrakla konuşmayı ekibe bildir. Kimin bildirdiği görünmez.",
     h:()=>{const c=ipbSohbet();return c&&ipbMsj(c)>=10?$("#cRep"):null}},
   {k:"burc",t:"Burcun her gün yeni",d:"Günlük, haftalık ve aylık yorumun burada.",h:()=>state.tab==="akis"?$("#auBurc"):null},
-  {k:"sira",t:"Sıralamayı değiştir",d:"Popüler, en yeni ya da haftanın en iyileri.",h:()=>state.tab==="akis"?$("#auSira"):null},
+  {k:"sira",t:"Sıralamayı değiştir",d:"Senin için seçilenler, en yeniler ya da haftanın en iyileri.",h:()=>state.tab==="akis"?$("#auSira"):null},
   {k:"fm",t:"Kulis FM",d:"Dokun, herkesle aynı anda aynı şarkıyı dinle.",h:()=>state.tab==="akis"?$("#fmAkis"):null},
   {k:"bende",t:"“Ben de” de",d:"Sana tanıdık gelen itirafa dokun, yazan yalnız olmadığını görsün.",
     h:()=>state.tab==="akis"&&!Object.values(state.react||{}).some(Boolean)?document.querySelector('#view article.it [data-react$=":bende"]'):null},

@@ -11,7 +11,7 @@ import {
 } from "https://www.gstatic.com/firebasejs/12.8.0/firebase-auth.js";
 import {
   initializeFirestore, persistentLocalCache, persistentMultipleTabManager,
-  doc, getDoc, setDoc, addDoc, updateDoc, deleteDoc, collection, query, where, orderBy, limit, limitToLast,
+  doc, getDoc, setDoc, addDoc, updateDoc, deleteDoc, collection, query, where, orderBy, limit, limitToLast, startAfter,
   onSnapshot, serverTimestamp, arrayUnion, increment, writeBatch, getDocs, deleteField, connectFirestoreEmulator, documentId, Timestamp, runTransaction,
   enableNetwork, disableNetwork, getDocFromServer, getDocsFromServer, getCountFromServer
 } from "https://www.gstatic.com/firebasejs/12.8.0/firebase-firestore.js";
@@ -248,6 +248,9 @@ function yenidenDinle(ac, d) {
   const u = auth.currentUser; if (!u || d >= 5) return;
   setTimeout(async () => { try { await auth.currentUser.getIdToken(true); } catch (e) {} if (auth.currentUser && auth.currentUser.uid === u.uid) ac(); }, [1000, 3000, 8000, 20000, 60000][d]);
 }
+// ---------- Akış: canlı dinlenen son itiraflar + kaydırdıkça gelen eskiler (24 Aralık 2026) ----------
+const AK_CANLI = 150, AKE = { uid: null, canli: [], eski: [], son: null, bitti: false, yay() {} };
+const itSatir = d => ({ id: d.id, ...d.data(), ts: ms(d.data().ts) });
 const KDB = {
   ready: true,
   isTest: IS_TEST,
@@ -438,9 +441,37 @@ const KDB = {
   // ---------- İtiraflar ----------
   listenPosts(cb, _d = 0) {
     stop("posts");
-    unsubs.posts = onSnapshot(query(collection(db, "posts"), orderBy("ts", "desc"), limit(150)),
+    if (AKE.uid !== KDB.uid) { AKE.uid = KDB.uid; AKE.canli = []; AKE.eski = []; AKE.son = null; AKE.bitti = false; }
+    AKE.yay = () => cb([...AKE.canli, ...AKE.eski]);
+    unsubs.posts = onSnapshot(query(collection(db, "posts"), orderBy("ts", "desc"), limit(AK_CANLI)),
       // bağlantı yokken Firestore "boş liste" verir: akış boş sanılıp "Burası henüz boş" yazmasın, bekçi de durmasın (23 Aralık 2026)
-      s => { _d = 0; if (s.empty && s.metadata.fromCache) { getDocsFromServer(query(collection(db, "posts"), limit(1))).then(x => { if (x.empty) cb([]); }).catch(() => {}); return; } cb(s.docs.map(d => ({ id: d.id, ...d.data(), ts: ms(d.data().ts) }))); }, e => { console.warn("posts", e); yenidenDinle(() => KDB.listenPosts(cb, _d + 1), _d); });
+      s => { _d = 0; if (s.empty && s.metadata.fromCache) { getDocsFromServer(query(collection(db, "posts"), limit(1))).then(x => { if (x.empty) cb([]); }).catch(() => {}); return; }
+        const l = s.docs.map(itSatir), v = new Set(l.map(p => p.id)), alt = l.length ? l[l.length - 1].ts : 0;
+        // eskiler yüklenmişken yeni itiraf gelince canlı listenin sonundaki dışarıda kalır: kaybolmasın, eskilere geçer. Silinen geçmez (o, listenin sonundan daha yeni olur).
+        if (AKE.eski.length && l.length >= AK_CANLI) AKE.canli.forEach(p => { if (!v.has(p.id) && p.ts && p.ts <= alt) AKE.eski.unshift(p); });
+        const g = new Set(); AKE.eski = AKE.eski.filter(p => !v.has(p.id) && !g.has(p.id) && g.add(p.id));
+        AKE.canli = l; if (!AKE.eski.length) { AKE.son = s.docs[s.docs.length - 1] || null; if (!s.metadata.fromCache) AKE.bitti = l.length < AK_CANLI; }
+        AKE.yay(); }, e => { console.warn("posts", e); yenidenDinle(() => KDB.listenPosts(cb, _d + 1), _d); });
+  },
+  // Akışın sonuna gelince daha eski itiraflar (24 Aralık 2026): canlı dinlenmez, bir kez okunur. Dönen: { idler, bitti }
+  async eskiItiraflar(n = 30) {
+    if (!KDB.uid || !AKE.son) return { idler: [], bitti: AKE.bitti };
+    if (AKE.bitti) return { idler: [], bitti: true };
+    const u = KDB.uid, s = await getDocsFromServer(query(collection(db, "posts"), orderBy("ts", "desc"), startAfter(AKE.son), limit(n)));
+    if (KDB.uid !== u) return { idler: [], bitti: false };
+    const v = new Set([...AKE.canli, ...AKE.eski].map(p => p.id)), l = s.docs.map(itSatir).filter(p => !v.has(p.id));
+    AKE.eski.push(...l); if (s.docs.length) AKE.son = s.docs[s.docs.length - 1]; AKE.bitti = s.docs.length < n;
+    if (l.length) AKE.yay();
+    return { idler: l.map(p => p.id), bitti: AKE.bitti };
+  },
+  akisEskiMi(pid) { return AKE.eski.some(p => p.id === pid); },
+  // eski itiraf canlı dinlenmediği için tepki, yorum, düzenleme ve silmeden sonra bir kez yeniden okunur
+  async eskiTazele(pid) {
+    if (!KDB.akisEskiMi(pid)) return;
+    let s; try { s = await getDoc(doc(db, "posts", pid)); } catch (e) { if (e && e.code !== "unavailable") console.warn("eskiTazele", e && e.code); return; }
+    const i = AKE.eski.findIndex(p => p.id === pid); if (i < 0) return;
+    if (s.exists()) AKE.eski[i] = itSatir(s); else AKE.eski.splice(i, 1);
+    AKE.yay();
   },
   // (19 Aralık 2026) Profilim için kişinin bütün itirafları: akış sadece son 150 itirafı dinliyor, eskiler oradan düşüyordu.
   // Adıyla yazılanlar uid ile, anonimler users/{uid}/anon listesindeki id'lerle (30'arlı gruplar) getirilir.

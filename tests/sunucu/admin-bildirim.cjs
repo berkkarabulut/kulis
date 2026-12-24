@@ -34,6 +34,11 @@ const bekle=ms=>new Promise(r=>setTimeout(r,ms));
   l=(await db.collection("_testAdminBildir").where("tur","==","ekip").get()).docs; k("Ekibin kendi cevabı bildirim olmaz",l.length===1);
   await db.doc(`bans/${U}`).set({by:M,reason:"Spam",n:"x"});
   l=await son("ban"); k("Moderatör banlayınca sahibe gider, banlayana gitmez",l.length===1&&JSON.stringify(l[0].alici)===JSON.stringify([S])&&/Spam/.test(l[0].metin),JSON.stringify(l));
+  // site alarmı: tek kişinin hatası haber olmaz, iki ayrı kişi itiraf atamayınca bir kez gider, kimin olduğu yazmaz
+  const hata=u=>db.collection("errors").add({uid:u,msg:"itiraf reddedildi: permission-denied",where:"itiraf",ts:admin.firestore.FieldValue.serverTimestamp()});
+  await hata(U);await hata(U);await bekle(2500); l=(await db.collection("_testAdminBildir").where("tur","==","alarm").get()).docs; k("Alarm: tek kişinin hatasında çalmıyor",l.length===0);
+  await hata(Y); l=await son("alarm"); await hata(M);await bekle(2000); l=(await db.collection("_testAdminBildir").where("tur","==","alarm").get()).docs.map(d=>d.data());
+  k("Alarm: iki kişi itiraf atamayınca bir kez çalıyor, isim yazmıyor",l.length===1&&/2 kişi itiraf gönderemedi/.test(l[0].metin)&&!l[0].metin.includes(U.slice(10,15))&&l[0].alici.includes(S),JSON.stringify(l));
   await db.doc("config/moderators").set({uids:[]});await temizle();
   await db.collection("reports").add({by:U,reason:"Sahte hesap",status:"bekliyor",ts:admin.firestore.FieldValue.serverTimestamp()});
   l=await son("sikayet"); k("Ekipten çıkarılan kişiye artık gitmez",l.length===1&&JSON.stringify(l[0].alici)===JSON.stringify([S]),JSON.stringify(l));

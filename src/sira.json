@@ -70,7 +70,8 @@
   "68-kaldirma.css",
   "69-gokyuzu-kart.css",
   "70-harf-avatar.css",
-  "71-uyum-kisi.css"
+  "71-uyum-kisi.css",
+  "72-akis-sira.css"
  ],
  "js": [
   "00-uyg-ilk.js",
@@ -231,7 +232,8 @@
   "h2-nerede.js",
   "h3-gokyuzu-kart.js",
   "h4-gorulen.js",
-  "h5-rozet.js"
+  "h5-rozet.js",
+  "h6-akis-sira.js"
  ],
  "gec": {
   "admin": [
