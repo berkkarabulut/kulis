@@ -110,8 +110,9 @@ addEventListener("scroll",()=>{if(state.tab!=="akis"||AKC.kalan.length||ESK.is||
 {const vaH=vAkis;vAkis=function(){const r=vaH.apply(this,arguments);try{if(!AKC.kirli)SIRA.bilinen=new Set(akListe().map(p=>p.id));eskCiz();if(scrollY<600)akYeniKapat()}catch(e){}return r}}
 // eskiler Eşleş kartlarına karışmaz: deste eskisi gibi son itiraflardan kurulur
 {const spH=swipePool;swipePool=function(){const l=spH.apply(this,arguments);return REMOTE&&window.KDB&&KDB.akisEskiMi?l.filter(c=>KDB.akisEskiMi(c.id)!==true):l}}
-// eski itirafta tepki, yorum, alkış, düzenleme ve silmeden sonra kart bir kez sunucudan okunur
+// eski itirafta tepki, yorum, alkış, düzenleme ve silmeden sonra kart yeniden okunur
 {const rsH=remoteStartListeners;remoteStartListeners=function(){const ilk=!R.started,r=rsH.apply(this,arguments);
   if(ilk&&KDB.eskiTazele)["react","addComment","anonYorum","deleteComment","itirafAlkis","editPost","deletePost","icerikKaldir"].forEach(ad=>{const f=KDB[ad];if(typeof f!=="function")return;
-    KDB[ad]=function(a){const s=f.apply(KDB,arguments),id=typeof a==="string"?a:a&&a.pid;if(id)Promise.resolve(s).then(()=>KDB.eskiTazele(id)).catch(()=>{});return s}});
+    KDB[ad]=function(a){const s=f.apply(KDB,arguments),id=typeof a==="string"?a:a&&a.pid;if(id){if(ad==="react"||ad==="addComment")setTimeout(()=>KDB.eskiTazele(id),60);// sunucuya gitmekte olan da okunur: sayı beklemeden artar
+      Promise.resolve(s).then(()=>KDB.eskiTazele(id),()=>KDB.eskiTazele(id)).catch(()=>{})}return s}});
   return r}}
