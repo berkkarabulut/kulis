@@ -1,0 +1,6 @@
+// İçerik denetiminin durumu: kaç fotoğraf tarandı, kaçı şüpheli, tur ne zaman yapıldı. Sadece sayı yazar.
+import admin from "firebase-admin"; admin.initializeApp({ projectId: "kulis-1647d" }); const db = admin.firestore();
+const ay = new Date(Date.now() + 3 * 36e5).toISOString().slice(0, 7), [g, t, s, r, o] = await Promise.all([db.collectionGroup("gizli").get(), db.collection("fotoTarama").get(), db.doc("onbellek/fotoTarama_" + ay).get(), db.collection("reports").where("ekip", "==", true).get(), db.doc("onbellek/okumaTuru").get()]);
+const f = g.docs.filter(d => d.id === "foto"), v = {}; t.docs.forEach(d => { v[d.id] = d.data(); }); let top = 0, ok = 0; f.forEach(d => ["av", "banner"].forEach(k => { const p = d.get(k); if (p) { top++; if ((v[d.ref.parent.parent.id] || {})[k] === p) ok++; } }));
+const say = {}; r.docs.forEach(d => { const k = (d.get("fk") ? "foto" : "yazi") + " / " + d.get("status"); say[k] = (say[k] || 0) + 1; });
+console.log("DENETIM foto toplam", top, "| taranan", ok, "| bu ay kullanılan hak", (s.exists && s.get("n")) || 0, "/ 900"); console.log("DENETIM kayıt", JSON.stringify(say)); console.log("DENETIM son tur", o.exists ? new Date(o.get("bitti")).toISOString() : "yok");
