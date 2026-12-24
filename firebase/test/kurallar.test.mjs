@@ -688,6 +688,14 @@ const sa = (d, uid, cid, v) => setDoc(doc(d, "users", uid, "sohbetAyar", cid), {
 await t("Sohbeti sabitler", () => sa(A, "ua", "ua_ub", { sb: true }), true);
 await t("Sohbeti arşivler ve sessize alır", () => sa(A, "ua", "ua_ub", { ar: true, ss: true }), true);
 await t("Kendi ayarını okur", () => getDoc(doc(A, "users/ua/sohbetAyar/ua_ub")), true);
+// 24 Aralık 2026: en son gördüğüm an (g) ve izlediğim son perde (senkron/ana.pz) hesapta durur, sadece sahibi yazar ve okur
+await t("Gördüğüm anı kendi ayarıma yazarım", () => sa(A, "ua", "ua_ub", { g: 1766570000000 }), true);
+await t("Gördüğüm an sayı olmalı", () => sa(A, "ua", "ua_ub", { g: "simdi" }), false);
+await t("Başkası adına gördüm yazılamaz", () => sa(B, "ua", "ua_ub", { g: 1766570000000 }), false);
+await t("İzlediğim son perdeyi yazarım", () => setDoc(doc(A, "users/ua/senkron/ana"), { pz: 1766570000000, ts: serverTimestamp() }, { merge: true }), true);
+await t("İzlenen perde sayı olmalı", () => setDoc(doc(A, "users/ua/senkron/ana"), { pz: true, ts: serverTimestamp() }, { merge: true }), false);
+await t("Başkasının izlediği perde okunamaz", () => getDoc(doc(B, "users/ua/senkron/ana")), false);
+await t("Başkasının izlediği perde yazılamaz", () => setDoc(doc(B, "users/ua/senkron/ana"), { pz: 1, ts: serverTimestamp() }, { merge: true }), false);
 await t("Başkası ayarı okuyamaz", () => getDoc(doc(B, "users/ua/sohbetAyar/ua_ub")), false);
 await t("Başkası adına ayar yazılamaz", () => sa(B, "ua", "ua_ub", { sb: false }), false);
 await t("Ayarda bilinmeyen alan reddedilir", () => sa(A, "ua", "ua_ub", { hack: 1 }), false);

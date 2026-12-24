@@ -44,10 +44,10 @@ async function showBegenenler(){
         :bosHTML(PK_IC.begenen,"","Şu an bekleyen beğeni yok. Yeni biri seni beğenince burada görünecek.")}`,true);
     $("#sheet").querySelectorAll("[data-bgp]").forEach(b=>b.onclick=()=>showProfile(b.dataset.bgp));
     $("#sheet").querySelectorAll("[data-bgy]").forEach(b=>b.onclick=async()=>{
-      const k=b.dataset.bgy;b.disabled=true;b.textContent="…";track("begenen_geri");
+      const k=b.dataset.bgy,t0=Date.now();b.disabled=true;b.textContent="…";track("begenen_geri");
       if(!REMOTE){sw.matched.add(k);closeSheet();showMatch({u:k,t:null},true);return}
       try{const cid=await KDB.like(k,null);
-        if(cid){if(typeof anonTanYenile==="function")anonTanYenile();sw.matched.add(k);KDB.notify(k,"match","ile eşleştin",{chat:R.uid,kesfet:1});closeSheet();showMatch({u:k,t:null},true)}
+        if(cid){if(typeof anonTanYenile==="function")anonTanYenile();sw.matched.add(k);KDB.notify(k,"match","ile eşleştin",{chat:R.uid,kesfet:1});closeSheet();eslesmeGoster({u:k,t:null},t0,true)}
         else{b.disabled=false;b.textContent="Geri beğen";toast("Olmadı, birazdan tekrar dene")}}
       catch(e){b.disabled=false;b.textContent="Geri beğen";toast("Gönderilemedi. "+hataNeden(e))}});
   };
