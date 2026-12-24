@@ -1,5 +1,5 @@
 {
-  "surum": "2026-12-24",
+  "surum": "2026-12-25",
   "guncelleme": "24 Aralık 2026",
   "sorumlu": "Veri sorumlusu ve hizmet sağlayıcı: KulisTR",
   "docs": [
@@ -46,7 +46,7 @@
         ],
         [
           "9. Eşleşme, mesajlaşma ve aramalar",
-          "Eşleş, iki kullanıcının birbirinin itirafını beğenmesiyle sohbet başlatır. Sesli ve görüntülü aramalar şifreli olarak bir aktarma sunucusundan geçer, Kulis tarafından kaydedilmez. Bir sohbeti sildiğinde sohbet iki tarafın ekranından da kalkar ve geri getirilemez. Şikâyet ve hukuki taleplerde kanıt olabilmesi için mesajların bir kopyası, iki tarafın da hesabı açık olduğu sürece saklanır. Reddedilen mesaj istekleri saklanmaz. Aramaları ve mesaj isteklerini ayarlarından kapatabilir, istemediğin kişiyi engelleyip şikâyet edebilirsin. Tanıştığın kişilerle ilgili kararlarının ve yüz yüze görüşmelerinin sorumluluğu sana aittir. Kişisel bilgilerini paylaşırken dikkatli ol."
+          "Eşleş, iki kullanıcının birbirinin itirafını beğenmesiyle sohbet başlatır. Sesli ve görüntülü aramalar şifreli olarak bir aktarma sunucusundan geçer, Kulis tarafından kaydedilmez. Bir sohbeti sildiğinde sohbet iki tarafın ekranından da kalkar ve geri getirilemez. Şikâyet ve hukuki taleplerde kanıt olabilmesi için mesajların bir kopyası saklanır. İki taraftan biri hesabını silerse bu kopya 2 yıl sonra silinir. Reddedilen mesaj istekleri saklanmaz. Aramaları ve mesaj isteklerini ayarlarından kapatabilir, istemediğin kişiyi engelleyip şikâyet edebilirsin. Tanıştığın kişilerle ilgili kararlarının ve yüz yüze görüşmelerinin sorumluluğu sana aittir. Kişisel bilgilerini paylaşırken dikkatli ol."
         ],
         [
           "10. Açılış dönemi, Kurucu üyelik ve davet ödülleri",
@@ -78,7 +78,7 @@
         ],
         [
           "17. Hesabını kapatma ve sözleşmenin sona ermesi",
-          "Hesabını istediğin zaman uygulamanın içinden ya da kulistr.com/hesap-silme.html sayfasından silebilirsin. Hesabın silindiğinde profilin, itirafların, yorumların ve mesajların silinir. Yasal zorunluluk nedeniyle saklanması gereken kayıtlar ve 14. maddedeki Kulis Astroloğu kayıtları ilgili süre boyunca saklanır ve sonra silinir. Kulis, bu sözleşmeye aykırılık halinde hesabını kapatarak sözleşmeyi sona erdirebilir."
+          "Hesabını istediğin zaman uygulamanın içinden ya da kulistr.com/hesap-silme.html sayfasından silebilirsin. Hesabın silindiğinde profilin, itirafların ve yorumların silinir, sohbetlerin ekranlardan kalkar. Mesajların, fotoğrafların ve ses kayıtların, olası hukuki taleplerde kanıt olarak kullanılabilmesi için 2 yıl daha saklanır, sonra silinir. Yasal zorunluluk nedeniyle saklanması gereken kayıtlar ve 14. maddedeki Kulis Astroloğu kayıtları ilgili süre boyunca saklanır ve sonra silinir. Kulis, bu sözleşmeye aykırılık halinde hesabını kapatarak sözleşmeyi sona erdirebilir."
         ],
         [
           "18. Değişiklikler",
@@ -101,7 +101,7 @@
       "sections": [
         [
           "Kısaca",
-          "Topladıklarımız: hesabını açmak için adın, soyadın, e-postan, doğum tarihin ve cinsiyetin; Kulis Astroloğu'nu kullanırsan doğum saatin ve ilin; Kulis'te paylaştıkların; güvenlik için giriş ve cihaz kayıtların. Diğer kullanıcılar yalnızca takma adını, burcunu, cinsiyetini, seçtiğin görselleri ve paylaştıklarını görür. Verilerini satmayız, reklam için kullanmayız, reklam çerezi kullanmayız. Aramaların kaydedilmez. Sildiğin sohbetlerin bir kopyası, şikâyet olursa bakılabilsin diye hesabın açık olduğu sürece saklanır. Hesabını silince verilerin silinir, yalnızca kanunen tutmak zorunda olduğumuz kayıtlar süresi dolana kadar saklanır."
+          "Topladıklarımız: hesabını açmak için adın, soyadın, e-postan, doğum tarihin ve cinsiyetin; Kulis Astroloğu'nu kullanırsan doğum saatin ve ilin; Kulis'te paylaştıkların; güvenlik için giriş ve cihaz kayıtların. Diğer kullanıcılar yalnızca takma adını, burcunu, cinsiyetini, seçtiğin görselleri ve paylaştıklarını görür. Verilerini satmayız, reklam için kullanmayız, reklam çerezi kullanmayız. Aramaların kaydedilmez. Sildiğin sohbetlerin bir kopyası, şikâyet olursa bakılabilsin diye saklanır. Hesabını silince profilin, itirafların ve yorumların silinir. Mesajların 2 yıl daha saklanır, sonra silinir. Kanunen tutmak zorunda olduğumuz kayıtlar da süresi dolana kadar saklanır."
         ],
         [
           "Veri sorumlusu",
@@ -137,7 +137,7 @@
         ],
         [
           "Ne kadar süre saklanır?",
-          "Hesap verileri hesabın açık olduğu sürece saklanır. Bir sohbet silindiğinde iki tarafın ekranından da kalkar; mesajların, fotoğrafların ve ses kayıtlarının bir kopyası, olası şikâyet ve hukuki taleplerde kanıt olarak kullanılabilmesi için iki tarafın da hesabı açık olduğu sürece saklanır. Bu kopyayı hiçbir üye göremez. Hesabını sildiğinde profilin, itirafların, yorumların, mesajların ve silinen sohbetlerinin kopyaları silinir. 5651 sayılı Kanun ve ilgili mevzuat gereği tutulması zorunlu erişim kayıtları (IP adresi, port, tarih ve saat) 2 yıl saklanır ve bu sürenin sonunda otomatik olarak silinir. Bu kayıtlara yalnızca yasal bir talep olduğunda erişilir. Kulis Astroloğu'na sorduğun sorular ve sana yazılan cevaplar, olası şikâyet ve hukuki taleplerde kanıt olarak kullanılabilmesi için soruyu ya da hesabını silsen de 2 yıl saklanır; bu kayıtları yalnızca yönetim ekibi görebilir. Şikâyet ve yaptırım kayıtları, kötüye kullanımın tekrarını önlemek için en fazla 2 yıl saklanır. İşlem kayıtların 7 gün saklanır. Ban, şikâyet, içerik silme ve hesap değişikliği gibi denetim kayıtları, hesabını silsen de 90 gün saklanır; Kulis ekibi bir itirafını ya da yorumunu kaldırırsa metni de bu sürede durur. Açık olan ekranın kaydı Kulis'ten çıkınca silinir, \"Son görülmemi göster\" ayarını kapatırsan hiç tutulmaz. Bu kayıtları yalnızca yöneticiler görebilir. Yasal metin onay kayıtların hesabın açık olduğu sürece saklanır. Giriş kodları 10 dakika içinde geçersiz olur. Süresi dolan veriler silinir, yok edilir ya da anonim hale getirilir."
+          "Hesap verileri hesabın açık olduğu sürece saklanır. Bir sohbet silindiğinde iki tarafın ekranından da kalkar; mesajların, fotoğrafların ve ses kayıtlarının bir kopyası, olası şikâyet ve hukuki taleplerde kanıt olarak kullanılabilmesi için saklanır. Bu kopyayı hiçbir üye göremez. Hesabını sildiğinde profilin, itirafların ve yorumların silinir. Sohbetlerin ekranlardan kalkar. Mesajların, fotoğrafların ve ses kayıtların, olası hukuki taleplerde kanıt olarak kullanılabilmesi için 2 yıl daha saklanır, sonra silinir. Bir şikâyete karıştıysan ya da hesabın kapatıldıysa adın, soyadın, e-postan ve doğum tarihin de aynı süre saklanır. Bu kayıtlara yalnızca hukuki bir talep ya da şikâyet incelemesi olduğunda bakılır. 5651 sayılı Kanun ve ilgili mevzuat gereği tutulması zorunlu erişim kayıtları (IP adresi, port, tarih ve saat) 2 yıl saklanır ve bu sürenin sonunda otomatik olarak silinir. Bu kayıtlara yalnızca yasal bir talep olduğunda erişilir. Kulis Astroloğu'na sorduğun sorular ve sana yazılan cevaplar, olası şikâyet ve hukuki taleplerde kanıt olarak kullanılabilmesi için soruyu ya da hesabını silsen de 2 yıl saklanır; bu kayıtları yalnızca yönetim ekibi görebilir. Şikâyet ve yaptırım kayıtları, kötüye kullanımın tekrarını önlemek için en fazla 2 yıl saklanır. İşlem kayıtların 7 gün saklanır. Ban, şikâyet, içerik silme ve hesap değişikliği gibi denetim kayıtları, hesabını silsen de 90 gün saklanır; Kulis ekibi bir itirafını ya da yorumunu kaldırırsa metni de bu sürede durur. Açık olan ekranın kaydı Kulis'ten çıkınca silinir, \"Son görülmemi göster\" ayarını kapatırsan hiç tutulmaz. Bu kayıtları yalnızca yöneticiler görebilir. Yasal metin onay kayıtların hesabın açık olduğu sürece saklanır. Giriş kodları 10 dakika içinde geçersiz olur. Süresi dolan veriler silinir, yok edilir ya da anonim hale getirilir."
         ],
         [
           "Çerezler ve istatistik",

@@ -1574,6 +1574,7 @@ exports.anonimYorumBildirimi = onDocumentCreated("posts/{pid}/comments/{cid}", a
 // Her akşam 19:40 (Türkiye): 2-6 gündür girmeyen ve okumadığı bildirimi olan ya da akışta yeni itiraf birikmiş kişilere
 // tek bir hatırlatma gider. Aynı kişiye en fazla 5 günde bir. Ayarlardan "Hatırlatmalar" kapatılabilir; sessiz saatlere uyar.
 exports.senYokken = onSchedule({ schedule: "40 19 * * *", timeZone: "Europe/Istanbul", region: "europe-west1", timeoutSeconds: 300 }, async () => {
+  if (!EMU_FN) await YS.temizle().then(x => logger.info("yasal-temizle", x)).catch(e => logger.error("yasal-temizle", { err: String(e && e.message) })); // saklama süresi dolanlar
   const simdi = Date.now(), G = 864e5;
   const us = await db.collection("users")
     .where("lastSeen", "<=", FTS.fromMillis(simdi - 2 * G))
@@ -2519,7 +2520,7 @@ exports.mesajDosyaTemizle = onDocumentUpdated("chats/{cid}/messages/{mid}", asyn
 // Sohbet silinince iki tarafın ekranından kalkar ama mesajlar YOK OLMAZ: sohbetArsiv/{arsiv}/m/{mesaj} altına taşınır (şikâyette kanıt).
 // Kurallarda kapalı: hiçbir üye, yönetici panelinden de kimse okuyamaz. Fotoğraf ve sesler arsiv/{arsiv}/ klasörüne gider, eski linkleri ölür.
 // Saklanmayanlar: kabul edilmemiş istekler (reddedilen isteğin mesajı hemen silinir), açılmamış tek görünümlük fotoğraf, oyunlar, perde.
-// Kopya, iki tarafın da hesabı açık olduğu sürece durur. Biri hesabını silerse gider (mağaza kuralı ve gizlilik metni).
+// Kopya, iki tarafın hesabı açıkken durur. Biri hesabını silerse o günden 2 yıl sonra gider (24 Aralık 2026, bkz. yasal-sakla.js).
 const ARSIV_PARCA = 200;
 async function dosyaArsivle(url, uid, aid) {
   const p = pathOfUrl(url);
@@ -2536,6 +2537,8 @@ async function arsivYokEt(ref) {
   try { await admin.storage().bucket(BUCKET).deleteFiles({ prefix: `arsiv/${ref.id}/`, force: true }); } catch (e) { logger.warn("arsivYokEt", String(e && e.message).slice(0, 160)); }
   await db.recursiveDelete(ref);
 }
+const YS = require("./yasal-sakla.js")({ db, admin, FV, FTS, logger, BUCKET, arsivYokEt, onDocumentDeleted });
+Object.assign(exports, YS.ex);
 exports.sohbetTemizle = onDocumentDeleted({ document: "chats/{cid}", timeoutSeconds: 540, memory: "512MiB" }, async (event) => {
   const cid = event.params.cid, ref = db.collection(`chats/${cid}/messages`), c = (event.data && event.data.data()) || {};
   const uyeler = (Array.isArray(c.members) ? c.members : []).filter(u => typeof u === "string" && u);
@@ -2566,8 +2569,8 @@ exports.sohbetTemizle = onDocumentDeleted({ document: "chats/{cid}", timeoutSeco
   }
   await db.recursiveDelete(db.collection(`chats/${cid}/oyunlar`)).catch(e => logger.warn("sohbetTemizle-oyun", String(e && e.message)));
   await Promise.all([db.doc(`perde/${cid}`).delete(), db.doc(`perdeDurt/${cid}`).delete()].map(p => p.catch(() => {})));
-  // hesabını silen kişinin sohbetleri de silinir: kopya kalmaz. (Hesap bu işten sonra silinirse hesapDosyaTemizle yok eder.)
-  if (sakla) { const us = await Promise.all(uyeler.map(u => db.doc(`users/${u}`).get())); if (us.some(u => !u.exists)) { await arsivYokEt(aref); logger.info("sohbetTemizle", { hesapYok: true }); return; } }
+  // hesap silinmişse kopyanın 2 yıllık süresi başlar. (Hesap bu işten sonra silinirse süreyi hesapDosyaTemizle yazar.)
+  if (sakla) await YS.arsivSure(aref);
   logger.info("sohbetTemizle", { mesaj: say, sakla });
 });
 // perde fotoğrafı değişince ya da kaldırılınca eskisi silinir
@@ -2597,7 +2600,7 @@ exports.hesapDosyaTemizle = onDocumentDeleted({ document: "users/{uid}", timeout
   } catch (e) { logger.warn("silinenler", { uid, err: String(e && e.message) }); }
   await ICD.hesapSil(uid);
   const bucket = admin.storage().bucket(BUCKET);
-  for (const dir of ["m", "p", "r"]) {
+  for (const dir of ["p", "r"]) { // m/ (mesaj dosyaları) yasal-sakla.js: arşivleme bitince silinir
     try { await bucket.deleteFiles({ prefix: `${dir}/${uid}/`, force: true }); } catch (e) { logger.warn("hesapDosyaTemizle", { uid, dir, err: String(e && e.message) }); }
   }
   // yasal metin onay kayıtları hesapla birlikte silinir (gizlilik metninde yazdığı gibi)
@@ -2605,8 +2608,8 @@ exports.hesapDosyaTemizle = onDocumentDeleted({ document: "users/{uid}", timeout
   // askıdayken hesabını sildiyse bekletilen anonim yazıları da gider; alkış sayaçları kalmaz (23 Aralık 2026)
   try { const ab = await db.collection("askidaAnon").where("uid", "==", uid).get(); await Promise.all(ab.docs.map(d => d.ref.delete())); } catch (e) { logger.warn("hesapDosyaTemizle-askida", { uid, err: String(e && e.message) }); }
   await db.doc(`alkisKese/${uid}`).delete().catch(() => {});
-  // silinmiş sohbetlerinin saklanan kopyaları da hesapla birlikte gider
-  try { const sa = await db.collection("sohbetArsiv").where("members", "array-contains", uid).get(); for (const d of sa.docs) await arsivYokEt(d.ref); } catch (e) { logger.warn("hesapDosyaTemizle-arsiv", { uid, err: String(e && e.message) }); }
+  // sohbetlerinin kopyası 2 yıl daha durur; şikâyete karıştıysa takma adı da saklanır
+  try { await YS.hesapSilindi(uid, (event.data && event.data.data()) || {}); } catch (e) { logger.error("hesapDosyaTemizle-sakla", { uid, err: String(e && e.message) }); }
   await db.doc(`tanitim/${uid}`).delete().catch(() => {});  // yeni üye tanıtım serisi kaydı
   // engel kayıtları iki yönde de gider (blocks silinince aynası engelAynasi ile kalkar)
   try { for (const ad of ["blocks", "engelleyen"]) { const ds = await db.collection(`users/${uid}/${ad}`).listDocuments(); await Promise.all(ds.map(d => d.delete())); } } catch (e) { logger.warn("hesapDosyaTemizle-engel", { uid, err: String(e && e.message) }); }

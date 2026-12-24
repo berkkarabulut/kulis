@@ -116,7 +116,7 @@ function vBen(){
 const LOGOUT='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg>';
 function confirmDeleteAccount(){
   const g=document.createElement("div");g.className="cf-scrim";g.setAttribute("role","dialog");g.setAttribute("aria-modal","true");
-  g.innerHTML=`<div class="cf"><h2>Hesabın silinsin mi?</h2><p class="muted" style="font-size:14px;margin:6px 0 12px">Profilin, itirafların, sohbetlerin, beğenilerin ve bildirimlerin kalıcı olarak silinir. Bu işlem geri alınamaz.</p>
+  g.innerHTML=`<div class="cf"><h2>Hesabın silinsin mi?</h2><p class="muted" style="font-size:14px;margin:6px 0 12px">Profilin, itirafların, beğenilerin ve bildirimlerin kalıcı olarak silinir, sohbetlerin ekranlardan kalkar. Mesajların olası hukuki talepler için 2 yıl daha saklanır, sonra silinir. Bu işlem geri alınamaz.</p>
     ${state.premUntil?`<p class="warn" style="margin:0 0 12px">Premium aboneliğin hesabı silince durmaz. Önce Google Play > Ödemeler ve abonelikler'den iptal et.</p>`:""}
     <label class="lbl" for="delTx">Onaylamak için <b>SİL</b> yaz</label><input class="city-search" id="delTx" style="margin:6px 0 14px" autocomplete="off" maxlength="5">
     <div style="display:grid;gap:8px"><button class="btn wide" id="delY" disabled style="background:var(--nar);color:var(--on-nar)">Hesabımı kalıcı olarak sil</button><button class="btn line wide" id="delN">Vazgeç</button></div></div>`;

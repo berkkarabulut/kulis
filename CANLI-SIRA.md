@@ -26,6 +26,7 @@ Sohbetler birbirine mesaj atamıyor, ortak yerimiz bu dosya. Ana dala geçmeden 
 | 15 | İki cihazdan peş peşe tepki verip geri alınca birinin ekranında basılı kalması | tepki-duzelt | canlıda, bitti (18:11, sürüm 33f90f04fe) | Berk 17:15: "ok". Sadece f4-senkron.js, sunucuya dokunmuyor |
 | 16 | Akış "Senin için" sırası, "3 yeni itiraf" butonu, kaydırdıkça eskiler; site alarmı | akis-twitter | canlıda, bitti (19:09, sürüm c548f0b92a) | Berk 17:38 istedi. Akış, kulis-db ve sunucuya (alarmHata, mektupAc, adminBildirimAyar) dokunuyor |
 | 17 | Hesap silinince mesajlar 2 yıl saklanır + sözleşme metinleri ve onay ekranı | yasal-saklama | SIRA BENDE (19:11) | Berk 18:48: "metni onaylıyorum". Sunucuya (sohbetTemizle, hesapDosyaTemizle, yeni kimlikSakla) ve yasal metinlere dokunuyor |
+| 18 | Açılışta 150 itirafın tepkisini sormak yerine sadece ekrandakiler sorulsun (masraf) | tepki-tasarruf | dalda, testte (17'yi bekliyor) | Berk 19:21: "ok yap". Sadece f4-senkron.js, sunucuya dokunmuyor |
 
 Durumlar: `dalda, testte` → `SIRA BENDE` → `canlıda, bitti`
 
