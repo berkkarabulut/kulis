@@ -20,6 +20,7 @@ Sohbetler birbirine mesaj atamıyor, ortak yerimiz bu dosya. Ana dala geçmeden 
 | 9b | Simge avatarlar kalktı, sadece insan avatarları | simge-sil | canlıda, bitti (sürüm f0202a8503) | Berk 09:33 istedi (10'dan önce), testi bitti, sunucuya dokunmuyor. 10 daha testte, bekletmez |
 | 10 | İçerik denetimi: küfür filtresi, profil fotoğrafı kontrolü, düzenli okuma turu, Google sayfaları | icerik-denetim | canlıda, bitti (10:35, sürüm cecf72cbc6). Sıra 11'de | Berk 09:38 istedi. Sunucuya, iki panele ve gizlilik metnine dokunuyor |
 | 11 | ACİL: küfür kalıbı uzunluk sınırı (10'un hatası: 4738 > 4096, 10:06-10:31 kimse itiraf atamadı) | filtre-teshis | canlıda, bitti (11:24, sürüm e8c71883bf) | Bundan sonra kalıp her zaman `sunucuKalip()` ile üretilir (en fazla 3900 karakter), emülatör bu sınırı yakalamaz. Canlı motorda denemek için: `teshis.yml -f konu=filtre-kontrol` |
+| 12 | Uyumlu kişiler: yüzde kişiye özel (Ay, Venüs, Mars, ilgi, niyet) | uyum | dalda, testte | Berk 13:33 istedi. eslesYas fonksiyonuna, Keşfet ve profile dokunuyor |
 
 Durumlar: `dalda, testte` → `SIRA BENDE` → `canlıda, bitti`
 
