@@ -20,7 +20,13 @@ function kelimeKalip(k){
   const kapali=[];for(let i=1;i<h.length;i++)for(const n of [1,2])if(i+n<=h.length&&h.length-n>=3)kapali.push([...h.slice(0,i).map(x=>hs(x)+"+"),"[*#]{"+n+"}",...h.slice(i+n).map(x=>hs(x)+"+")].join(""));
   return [acik,...kapali].join("|")}
 function bannedRegex(words){const ks=[...new Set(words.map(w=>lowTR(w).trim()).filter(Boolean))].map(kelimeKalip);return ks.length?"(^|[^a-zçğıöşü0-9])("+ks.join("|")+")":""}
-async function saveBanned(list){if(!REMOTE){LSset("arcana_banned",list);return}try{await KDB.setModeration(list,bannedRegex(list));toast("Kelime listesi herkese uygulandı")}catch(e){toast("Kaydedilemedi. "+hataNeden(e))}}
+// Firestore kuralları 4096 karakterden uzun kalıbı çalıştırmaz ve BÜTÜN yazmaları reddeder (24 Aralık 2026 10:06-10:31 kimse itiraf atamadı; emülatörde bu sınır yok).
+// Uzun kalıp sınıra sığmazsa sunucuya düz kelime listesi gider; gizlenmiş yazımları site (bannedHit) yine yakalar.
+const KALIP_SINIR=3900;
+function sunucuKalip(words){const u=bannedRegex(words);if(u.length<=KALIP_SINIR)return u;
+  const ks=[...new Set(words.map(w=>lowTR(w).trim()).filter(Boolean))].map(k=>k.replace(/[.*+?^${}()|[\]\\]/g,"\\$&"));
+  const d="(^|[^a-zçğıöşü0-9])("+ks.join("|")+")";if(d.length>KALIP_SINIR)throw new Error("Kelime listesi çok uzun, birkaç kelime çıkar.");return d}
+async function saveBanned(list){if(!REMOTE){LSset("arcana_banned",list);return}try{await KDB.setModeration(list,sunucuKalip(list));toast("Kelime listesi herkese uygulandı")}catch(e){toast("Kaydedilemedi. "+hataNeden(e))}}
 // sunucunun reddettiği yazmalar için anlaşılır mesaj
 function writeErr(e,kind){const c=e&&e.code||"";if(c==="permission-denied")return {itiraf:"İki itiraf arasında en az 15 dakika olmalı. Biraz sonra tekrar dene.",yorum:"Biraz yavaş ol, iki yorum arasında birkaç saniye bekle.",mesaj:"Mesajın gitmedi. Biraz yavaş yaz ya da karşı taraf seni engellemiş olabilir.",istek:"İstek gönderilemedi. Bu kişi seni engellemiş ya da mesaj isteklerini kapatmış olabilir.",perde:"Perde isteği gönderilemedi. Sohbet henüz kabul edilmemiş ya da zaten bir istek var."}[kind]||"Bu işlem şu an yapılamadı.";return "Olmadı: "+(c||e&&e.message||"bilinmeyen hata")}
 function bannedHit(t){

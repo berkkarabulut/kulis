@@ -1024,6 +1024,12 @@ await t("Profil düzenleme hâlâ çalışır", () => updateDoc(doc(A, "users/ua
     const KF = ctx("kfkfkf"), yaz = t => updateDoc(doc(KF, "users/kfkfkf"), { bio: t });
     for (const m of ["of amk ya", "amına koyayım böyle işin", "SIKIŞIK trafikte sıkıldım", "o..... neyse boşver", "klasik işler, osmanlı, yarın", "k**** gibi"]) await t("Kelime serbest: " + m, () => yaz(m), true);
     for (const m of ["orospu", "OROSPU çocuğu", "oro*pluk", "o.r.o.s.p.u", "0r0spu", "or**pu", "orosspu"]) await t("Kelime yasak: " + m, () => yaz(m), false); }
+  // 24 Aralık 2026 kazası: canlıdaki kural motoru 4096 karakterden uzun kalıbı reddeder, emülatör etmez. Uzunluğu burada biz ararız.
+  { const kaynak = (await import("node:fs")).readFileSync(new URL("../../src/js/14-icerik-filtresi.js", import.meta.url), "utf8").split("async function saveBanned")[0];
+    const { sunucuKalip, DEFAULT_BANNED } = new Function("REMOTE", "localStorage", kaynak + ";return {sunucuKalip,DEFAULT_BANNED}")(false, { getItem: () => null });
+    for (const w of [DEFAULT_BANNED, [...DEFAULT_BANNED, "uzunkelimebir", "uzunkelimeiki", "uzunkelimeuc", "uzunkelimedort", "uzunkelimebes"]]) if (("(?s).*" + sunucuKalip(w) + ".*").length > 4096 || !new RegExp(sunucuKalip(w), "s").test("orospu")) throw new Error("küfür kalıbı canlı kuralların sınırını aşıyor");
+    const uzunluk = (n, ok) => t("Yönetici " + n + " karakterlik kalıp " + (ok ? "kaydeder" : "kaydedemez"), () => setDoc(doc(ctx("uadmin"), "config/moderation"), { re: "a".repeat(n), words: [], updatedAt: 1 }), ok);
+    await uzunluk(4001, false); await uzunluk(4000, true); }
   await env.withSecurityRulesDisabled(async c => setDoc(doc(c.firestore(), "config/moderation"), { re: "" }));
   // oyun kartı mesajı
   await wait(1200);

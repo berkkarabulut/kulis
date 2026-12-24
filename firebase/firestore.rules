@@ -131,7 +131,7 @@ service cloud.firestore {
           && request.resource.data.gonderen is string && request.resource.data.gonderen.matches('^[^@ ]+@kulistr[.]com$'))
         || (doc == 'moderation' && isAdmin()
         && request.resource.data.keys().hasOnly(['re','words','updatedAt'])
-        && request.resource.data.re is string && request.resource.data.re.size() < 20000)
+        && request.resource.data.re is string && request.resource.data.re.size() <= 4000) // kural motorunun sınırı 4096; aşılırsa bütün yazmalar reddedilir
         || (doc == 'hazirCevap' && isAdmin() && request.resource.data.keys().hasOnly(['l','updatedAt'])
             && request.resource.data.l is list && request.resource.data.l.size() <= 30)
         // yönetici ve moderatör listelerini sadece sahip değiştirir (sahip config/admins'te, oraya kimse dokunamaz)
