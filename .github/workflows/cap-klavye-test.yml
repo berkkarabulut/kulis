@@ -70,4 +70,7 @@ jobs:
           script: python3 tests/android/klavye-bosluk.py /tmp/klavye $(for v in eski yeni; do [ -f /tmp/apk/$v.apk ] && echo $v=/tmp/apk/$v.apk; done)
       - uses: actions/upload-artifact@v4
         if: always()
-        with: { name: ekran-${{ matrix.api }}, path: /tmp/klavye, retention-days: 7 }
+        with:
+          name: ekran-${{ matrix.api }}
+          path: /tmp/klavye
+          retention-days: 7
