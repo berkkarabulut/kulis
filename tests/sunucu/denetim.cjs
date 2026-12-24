@@ -74,6 +74,7 @@ const kim=u=>u?db.doc("_testKim/kim").set({u}):db.doc("_testKim/kim").delete(),d
   await db.doc("config/moderators").set({uids:[MOD]});x=await K("yetkiAl");k("Yetki alma",x&&x.by===BERK&&x.he===C);
   await db.doc("config/moderation").set({words:["kotukelime","yenikelime"],re:""});x=await K("ayar");k("Yasaklı kelime ekleme",x&&det(x,"Eklenen")==="yenikelime"&&!det(x,"Çıkarılan"),JSON.stringify(x));
   await temiz();await db.doc("config/mail").set({key:"COK-GIZLI-ANAHTAR",gonderen:"bildirim@kulistr.com"});x=await K("ayar");k("Mail ayarı yazılır, anahtar asla yazılmaz",x&&!/GIZLI/.test(JSON.stringify(await kay())),JSON.stringify(x));
+  await db.doc("config/mail").delete();await bek(1500);// sahte anahtar kalırsa sıradaki mesaj gerçek Brevo'ya bağlanmaya çalışır, Brevo yavaşken test takılır (24 Aralık 2026)
   await db.doc(`chats/${A}_${B}/messages/ms`).set({uid:A,t:"silinecek gizli mesaj",ts:ts()});await bek(1200);await temiz();await kim(MOD);await db.doc(`chats/${A}_${B}/messages/ms`).update({t:"",mod:true});x=await K("mesajSil");l=JSON.stringify([await kay(),await akis()]);k("Ekip mesaj sildi: içerik ve karşı taraf yazılmaz",x&&x.by===MOD&&x.he===A&&!/silinecek/.test(l)&&!l.includes(B),l);
   await db.doc("nicks/yeniali").set({uid:A});x=await K("takmaAd");k("Takma ad değişikliği yazılır",x&&x.by===A);
 

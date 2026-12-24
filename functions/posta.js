@@ -15,6 +15,9 @@ const SMTP_KULLANICI = "info@kulistr.com";
 const TAVAN = 900, OTO_TAVAN = 400;
 // İşlem mailleri (kişinin kendi isteğiyle giden: giriş kodu, giriş bağlantısı). Bunlarda abonelikten çıkma linki olmaz.
 const ISLEM = new Set(["giris", "giris-kod", "deneme-giris"]);
+// Hesap kararı mailleri (24 Aralık 2026): süresiz kapatılan hesabın sebebi. Kişi başına bir karar için bir kez gider, kapatılacak bir abonelik
+// olmadığı için çıkış linki olmaz. İşlem mailinden farkı: Brevo yedeğine kaçmaz, ölü adrese gitmez.
+const HESAP = new Set(["ban"]);
 // Konu satırında spam filtrelerinin sevmediği kelimeler (büyük/küçük harf fark etmez)
 const YASAK_KELIME = /\b(bedava|ücretsiz|ucretsiz|kazan(dın|din)?|acele|son şans|son sans|tıkla|tikla|hemen al|indirim|kampanya|para kazan|garanti)\b/i;
 // Mailde sadece bu adreslere link verilebilir (kısaltılmış link, başka site yok)
@@ -59,7 +62,7 @@ function kuralKontrol(p) {
   konu = konu.replace(/[\p{Extended_Pictographic}\u{FE0F}\u{200D}]/gu, "").replace(/\s+/g, " ").trim();   // konuda emoji yok
   if (konu.length < 3) throw new Error("kural: konu boş");
   const islem = ISLEM.has(p.tur);
-  if (!islem && !p.kapat) throw new Error("kural: bildirim/duyuru/hatırlatma maillerinde 'bir daha gönderme' linki şart");
+  if (!islem && !HESAP.has(p.tur) && !p.kapat) throw new Error("kural: bildirim/duyuru/hatırlatma maillerinde 'bir daha gönderme' linki şart");
   const linkler = (String(p.html).match(/href="([^"]*)"/g) || []).map(h => h.slice(6, -1)).filter(Boolean);
   if (p.kapat && !/^mailto:info@kulistr\.com/.test(p.kapat) && !IZINLI_LINK.test(p.kapat)) throw new Error("kural: izinsiz kapatma linki");
   for (const l of linkler) if (!IZINLI_LINK.test(l)) throw new Error("kural: izinsiz link " + l.slice(0, 60));
@@ -141,7 +144,7 @@ async function postaGonder(m, p, logger) {
         messageId: undefined,             // nodemailer kendisi <...@kulistr.com> üretir (gönderen domaini)
         headers: {
           "X-Kulis-Tur": p.tur,
-          ...(islem ? { "Auto-Submitted": "auto-generated" } : {
+          ...(islem || HESAP.has(p.tur) ? { "Auto-Submitted": "auto-generated" } : {
             ...cikisBasliklari(p.kapat),
             "List-Id": `Kulis ${p.tur} <${p.tur}.kulistr.com>`,
             ...(p.toplu ? { "Precedence": "bulk" } : {})
@@ -191,4 +194,15 @@ const satir = (html, stil) => `<tr><td style="${stil || ""}">${html}</td></tr>`;
 const baslikSatir = t => satir(kac(t), "font-size:21px;font-weight:bold;line-height:1.35;color:#F4EEE6;padding-bottom:12px");
 const metinSatir = t => satir(kac(t).replace(/\n/g, "<br><br>"), "font-size:16px;line-height:1.6;color:#C9C3BA;padding-bottom:26px");
 
-module.exports = { kalip, buton, kac, satir, baslikSatir, metinSatir, kur, adresOzet, postaGonder, kuralKontrol, kotaKur, smtpVar, GONDEREN, GONDEREN_AD, CEVAP, TAVAN, OTO_TAVAN };
+// Süresiz kapatılan hesabın sebebi (24 Aralık 2026). Konu ve önizleme sade, sebep mailin içinde. Cevap info@'ya düşer.
+function banMaili(sebep, aciklama) {
+  const metin = `Kulis hesabını Topluluk Kuralları'na uymadığı için kapattık.\nSebebi: ${sebep}\nAçıklama: ${aciklama}\nBir yanlışlık olduğunu düşünüyorsan bu maili yanıtla, kararı yeniden inceleyelim.`;
+  const alt = "Bu maili hesabınla ilgili bir karar verildiği için gönderdik.", link = "https://kulistr.com/kurallar.html";
+  return {
+    konu: "Kulis hesabın hakkında", tur: "ban",
+    html: kalip({ on: "Hesabınla ilgili bir bilgi var.", govde: baslikSatir("Hesabın kapatıldı") + metinSatir(metin) + satir(buton(link, "Kuralları oku"), "padding-bottom:4px"), alt }),
+    text: `Hesabın kapatıldı\n\n${metin.replace(/\n/g, "\n\n")}\n\nKuralları oku: ${link}\n\n${alt}\n\nKulis · kulistr.com`
+  };
+}
+
+module.exports = { banMaili, kalip, buton, kac, satir, baslikSatir, metinSatir, kur, adresOzet, postaGonder, kuralKontrol, kotaKur, smtpVar, GONDEREN, GONDEREN_AD, CEVAP, TAVAN, OTO_TAVAN };

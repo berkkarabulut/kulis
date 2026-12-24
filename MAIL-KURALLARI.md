@@ -30,6 +30,7 @@ Testler: `tests/sunucu/posta.cjs` ("Mail kuralları testi"), `tests/sunucu/hatir
 ## Mail türleri
 
 15. **İşlem mailleri** (giriş kodu, giriş bağlantısı): kişinin kendi isteğiyle gider. Çıkış linki olmaz, "Auto-Submitted" başlığı olur. Ölü adrese de gider (kişi kendisi istedi).
+    **Hesap kararı maili** (24 Aralık 2026, Berk'in onayıyla): hesabı süresiz kapatılana sebebi bir kez gider. Çıkış linki yoktur (kapatılacak abonelik yok), "Auto-Submitted" başlığı olur; Brevo'ya kaçmaz, ölü adrese gitmez. Konusu ve önizlemesi sade: "Kulis hesabın hakkında". Kimin banladığı ve kimin şikâyet ettiği yazmaz. Süreli banda mail gitmez, sebep giriş ekranında yazar.
 16. **Diğer bütün mailler**: tek tıkla çıkış linki ve List-Unsubscribe başlığı olur. Link tıklanınca önce "Emin misin?" sayfası açılır, kapatma POST ile olur (Outlook'un link tarayıcısı mailleri kendi kendine kapatamaz). Gmail/Yahoo'nun tek tık çıkışı doğrudan çalışır. mailto ile gelen çıkış istekleri de işlenir.
 17. Bildirim maili: kişi başı günde en fazla 1, o an sitedeyse gitmez.
 18. Kulis Saati daveti: **haftada 3 gün** (pazartesi, çarşamba, cuma 20:30). Üst üste 8 davete gelmeyene 2 hafta gitmez.
@@ -38,7 +39,7 @@ Testler: `tests/sunucu/posta.cjs` ("Mail kuralları testi"), `tests/sunucu/hatir
 21. Android uygulaması maili: telefonundan tarayıcıyla girip uygulamayı kurmayana tek seferlik.
 22. Kayıt hatırlatma kişi başı bir kez. Kod isteyip hiç girmeyene (adres doğrulanmamış) sadece büyük sağlayıcılara (Gmail, Hotmail, Outlook, Live, iCloud, Yahoo, Yandex) gider.
 23. "Haber" mailleri (Kulis Saati, hoş geldin, geri çağırma, Android) birlikte kapatılır; mesaj ve eşleşme mailleri ayrı kapatılır.
-24. Banlıya, doğrulanmamış adrese, ekip ve inceleme hesaplarına otomatik mail gitmez.
+24. Banlıya, doğrulanmamış adrese, ekip ve inceleme hesaplarına otomatik mail gitmez. Tek istisna hesap kararı maili (15. madde).
 
 ## Geri dönen mailler
 
