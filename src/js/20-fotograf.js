@@ -69,12 +69,12 @@ function showEditProfile(focus){
       <div style="display:grid;gap:8px"><button class="btn wide" id="lv1">Kaydet ve çık</button><button class="btn line wide" id="lv2">Kaydetmeden çık</button><button class="btn line wide" id="lv3">Düzenlemeye dön</button></div>`,true);
     $("#lv1").onclick=commit;$("#lv2").onclick=()=>{closeSheet();toast("Değişiklikler kaydedilmedi")};$("#lv3").onclick=draw;};
   const draw=()=>{
-    const prevAv=`<span class="av" style="width:76px;height:76px;background:${draft.photo?"var(--yuzey2)":draft.c};font-size:30px;box-shadow:0 0 0 3px var(--sheet),0 0 0 6px ${draft.c}">${draft.photo?`<img src="${presetURI(draft.photo)}" alt="">`:esc(me.n.charAt(0).toLocaleUpperCase("tr"))}</span>`;
+    const prevAv=`<span class="av${harfSinif(draft.photo,76)}" style="width:76px;height:76px;${draft.photo?"background:var(--yuzey2)":harfZemin(draft.c,me.s,76)};font-size:30px;box-shadow:0 0 0 3px var(--sheet),0 0 0 6px ${draft.c}">${draft.photo?`<img src="${presetURI(draft.photo)}" alt="">`:harfYaz(me.n)}</span>`;
     openSheet(`<div class="sheet-head"><h2>Profili düzenle</h2><button class="x" id="ex" aria-label="Kapat">${IC.close}</button></div>
     <div class="ed-prev pro-wrap" style="--acc:${draft.c}"><div class="ed-cover" style="${coverCSS(draft)}"></div><div class="ed-av">${prevAv}</div></div>
 
     ${REMOTE?`<div class="ed-sec perde-sec" id="secPerde"><div class="ed-h"><b>Perde arkası</b><span class="muted" style="font-size:12px">ücretsiz</span></div>
-    <p class="hint" style="margin:0 0 10px">Gerçek fotoğrafını ve kapağını buraya koy. Herkes aşağıda seçtiğin hazır görünümü görür. Bunları sadece perdeyi birlikte açtığın kişiler görür.</p>
+    <p class="hint" style="margin:0 0 10px">Gerçek fotoğrafını ve kapağını buraya koy. Herkes aşağıda seçtiğin hazır görünümü görür. Üyelerden sadece perdeyi birlikte açtıkların görür. Kulis yönetimi de kurallara uygun mu diye bakabilir.</p>
     <div class="perde-up"><button class="pk up round" id="rAvUp" aria-label="Gerçek fotoğrafını yükle">${draft.rAv?`<img src="${draft.rAv}" alt="">`:`${IC.camera}<span>Fotoğraf</span>`}</button>
     <button class="pk up wide-pk" id="rBnUp" aria-label="Gerçek kapağını yükle">${draft.rBn?`<img src="${draft.rBn}" alt="">`:`${IC.camera}<span>Kapak</span>`}</button></div>
     ${draft.rAv||draft.rBn?`<div style="display:flex;gap:14px;margin-top:8px">${draft.rAv?`<button class="lnk" id="rAvX">Fotoğrafı kaldır</button>`:""}${draft.rBn?`<button class="lnk" id="rBnX">Kapağı kaldır</button>`:""}</div>`:""}</div>`:""}

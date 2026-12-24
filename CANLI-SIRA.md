@@ -15,7 +15,7 @@ Sohbetler birbirine mesaj atamıyor, ortak yerimiz bu dosya. Ana dala geçmeden 
 | 5 | Kart paylaşımı düzeltmesi ("Bugünkü kartım", kart her ekranda görsel) | kart-adi | canlıda, bitti (07:05, sürüm 88da2e2543; Rekorlar metinleri de içinde) | Berk 06:27 bildirdi, canlıdaki hata |
 | 6 | Süresiz banlanana sebep maili | ban-maili | canlıda, bitti (07:32, sadece sunucu) | Berk 07:09: "ok at". Sadece sunucu, site derlemesi yok |
 | 7 | Yönetim paneli gün gün tablo: Google ve Apple sütunları | gun-tablo | canlıda, bitti (08:07, sürüm 4e48b2c043) | Berk 07:04: "ok". Sadece yönetim paneli, sunucuya dokunmuyor |
-| 8 | Üyeler: fotoğraf ve profil butonu, mesaj ve kişi sayıları, sıralama (iki panel) | uye-denetim | görseli hazır, Berk'in onayı bekleniyor. Bu iş hazır olana kadar beklemeyin, atlayın | Berk 08:25 istedi: "beğenirsem canlıya alırız". Sunucuya ve gizlilik metnine de dokunacak |
+| 8 | Üyeler: fotoğraf ve profil butonu, mesaj ve kişi sayıları, sıralama (iki panel) + baş harf kutusunun yeni tasarımı | uye-denetim | SIRA BENDE (08:56) | Berk 08:25 istedi: "beğenirsem canlıya alırız". Sunucuya ve gizlilik metnine de dokunacak |
 | 9 | Yeni hazır avatarlar (10 kadın, 10 erkek) + avatar seçiminde ızgara | avatar | görseli hazır, Berk'in onayı bekleniyor. Beklemeyin, atlayın | Berk 08:39: "direkt alma, ben bi bakayım önce". Sadece görsel, sunucuya dokunmuyor |
 
 Durumlar: `dalda, testte` → `SIRA BENDE` → `canlıda, bitti`
