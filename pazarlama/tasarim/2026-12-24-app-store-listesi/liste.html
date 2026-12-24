@@ -1,0 +1,20 @@
+<!DOCTYPE html><html lang="tr"><meta charset="utf-8"><style>
+@font-face{font-family:C;src:url(fontsource-caveat-5.3.1/package/files/caveat-latin-ext-700-normal.woff2);unicode-range:U+0100-02BA}
+@font-face{font-family:C;src:url(fontsource-caveat-5.3.1/package/files/caveat-latin-700-normal.woff2);unicode-range:U+0000-00FF,U+0131,U+2000-206F}
+*{margin:0;box-sizing:border-box}body{width:1000px;height:1260px;position:relative;overflow:hidden;background:#F7EFE0;font-family:C;color:#22305c}
+.c{position:absolute;inset:0;background:repeating-linear-gradient(180deg,transparent 0 127px,#9db4d066 127px 130px);background-position:0 58px}
+.k{position:absolute;left:128px;top:0;bottom:0;width:3px;background:#e2857a88}
+h1{position:absolute;left:168px;top:62px;font-size:122px;line-height:1;transform:rotate(-1.4deg)}
+.s{position:absolute;left:168px;font-size:96px;line-height:1;white-space:nowrap}
+svg{position:absolute;inset:0}
+</style><body><div class="c"></div><div class="k"></div><svg viewBox="0 0 1000 1260" id="v" fill="none" stroke-linecap="round" stroke-linejoin="round"></svg><h1>Yapılacaklar</h1><div id="l"></div><script>
+const L=['uygulamayı bitir','Apple’a gönder','onay bekle, tırnak ye','onay geldi, bağır!!','halay çek','kutlamayı kutla','millete söyle'];
+const r=i=>{const v=Math.sin(i*91.7+13.1)*43758.5;return v-Math.floor(v)};let h='',s='';
+s+=`<path d="M170 176C300 168 480 182 640 170M190 186C330 180 470 190 600 183" stroke="#22305c" stroke-width="5"/>`;
+s+=`<g stroke="#8a5a2c" opacity=".20"><circle cx="905" cy="215" r="118" stroke-width="15"/><circle cx="909" cy="211" r="112" stroke-width="4"/></g>`;
+L.forEach((t,i)=>{const y=222+i*130+(i==6?14:0),k=(r(i)-.5)*2.4;h+=`<div class="s" style="top:${y}px;left:${262+r(i+9)*12}px;transform:rotate(${k}deg);${i==6?'font-size:122px;top:'+(y-14)+'px':''}">${t}</div>`;
+ const x=172,Y=y+20;s+=`<path d="M${x} ${Y+4}L${x+58} ${Y}L${x+61} ${Y+58}L${x+3} ${Y+62}Z" stroke="#22305c" stroke-width="6"/>`;
+ if(i<6)s+=`<path d="M${x+8} ${Y+26}C${x+18} ${Y+36} ${x+22} ${Y+46} ${x+27} ${Y+54}C${x+40} ${Y+20} ${x+62} ${Y-8} ${x+88} ${Y-26}" stroke="#F0633C" stroke-width="13"/>`});
+const y=222+6*130+14;
+s+=`<path d="M850 ${y+18}C800 ${y-52} 300 ${y-60} 190 ${y-10}C90 ${y+40} 130 ${y+128} 420 ${y+134}C720 ${y+140} 930 ${y+110} 905 ${y+30}C880 ${y-36} 640 ${y-56} 430 ${y-44}" stroke="#F0633C" stroke-width="10"/>`;
+v.innerHTML=s;l.innerHTML=h</script></body></html>
