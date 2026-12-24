@@ -17,7 +17,7 @@ Sohbetler birbirine mesaj atamıyor, ortak yerimiz bu dosya. Ana dala geçmeden 
 | 7 | Yönetim paneli gün gün tablo: Google ve Apple sütunları | gun-tablo | canlıda, bitti (08:07, sürüm 4e48b2c043) | Berk 07:04: "ok". Sadece yönetim paneli, sunucuya dokunmuyor |
 | 8 | Üyeler: fotoğraf ve profil butonu, mesaj ve kişi sayıları, sıralama (iki panel) + baş harf kutusunun yeni tasarımı | uye-denetim | canlıda, bitti (08:58, sürüm 1643de1aec; sunucu ve metinler dahil) | Berk 08:25 istedi: "beğenirsem canlıya alırız". Sunucuya ve gizlilik metnine de dokunacak |
 | 9 | Hazır avatarlar: 20 yeni + eski 12'nin yeni çizimi, avatar seçiminde ızgara | avatar | canlıda, bitti (09:14, sürüm dafc733a61) | Berk 08:51: "çok beğendim, sonra canlıya alalım". Sadece görsel, sunucuya dokunmuyor |
-| 9b | Simge avatarlar kalktı, sadece insan avatarları | simge-sil | SIRA BENDE (09:40) | Berk 09:33 istedi (10'dan önce), testi bitti, sunucuya dokunmuyor. 10 daha testte, bekletmez |
+| 9b | Simge avatarlar kalktı, sadece insan avatarları | simge-sil | canlıda, bitti (sürüm f0202a8503) | Berk 09:33 istedi (10'dan önce), testi bitti, sunucuya dokunmuyor. 10 daha testte, bekletmez |
 | 10 | İçerik denetimi: küfür filtresi, profil fotoğrafı kontrolü, düzenli okuma turu, Google sayfaları | icerik-denetim | dalda, testte | Berk 09:38 istedi. Sunucuya, iki panele ve gizlilik metnine dokunuyor |
 
 Durumlar: `dalda, testte` → `SIRA BENDE` → `canlıda, bitti`
