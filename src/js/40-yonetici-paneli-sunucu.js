@@ -57,4 +57,4 @@ if(REMOTE){
 }
 
 if(REMOTE)remoteInit();else
-try{const s=JSON.parse(localStorage.getItem("itiraf_me")||"null");if(s&&s.n&&s.s){state.me=s;loadData();render();seedDemo()}else startOnb()}catch(e){startOnb()}
+try{const s=JSON.parse(localStorage.getItem("itiraf_me")||"null");if(s&&s.n&&s.s){if(!avTemiz(s.photo))delete s.photo;state.me=s;loadData();render();seedDemo()}else startOnb()}catch(e){startOnb()}
