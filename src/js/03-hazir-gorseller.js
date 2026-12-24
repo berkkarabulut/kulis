@@ -22,56 +22,14 @@ const AVATARS=[
  {id:"a10",svg:()=>`<rect width="200" height="200" fill="#86A8F0"/><circle cx="70" cy="80" r="34" fill="#fff" opacity=".85"/><circle cx="110" cy="70" r="40" fill="#fff" opacity=".95"/><circle cx="140" cy="95" r="30" fill="#fff" opacity=".85"/><rect x="40" y="92" width="130" height="30" rx="15" fill="#fff"/>`},
 ];
 
-// çizim insan avatarları
-function personSVG(o){
-  const sk=o.skin, sd=o.skinD, hc=o.hair, sh=o.shirt, bg=o.bg;
-  let back="",front="",extra="",face="";
-  const head=`<ellipse cx="66" cy="98" rx="7" ry="9" fill="${sk}"/><ellipse cx="134" cy="98" rx="7" ry="9" fill="${sk}"/><ellipse cx="100" cy="94" rx="34" ry="40" fill="${sk}"/>`;
-  const eyes=o.f?`<ellipse cx="87" cy="96" rx="3.2" ry="3.8" fill="#2A1C18"/><ellipse cx="113" cy="96" rx="3.2" ry="3.8" fill="#2A1C18"/><path d="M82 92 l-3 -2 M118 92 l3 -2" stroke="#2A1C18" stroke-width="1.6" stroke-linecap="round"/>`:`<ellipse cx="87" cy="96" rx="3" ry="3.4" fill="#2A1C18"/><ellipse cx="113" cy="96" rx="3" ry="3.4" fill="#2A1C18"/>`;
-  const brows=`<path d="M80 ${o.f?86:85} q7 -${o.f?4:3} 14 0 M106 ${o.f?86:85} q7 -${o.f?4:3} 14 0" stroke="${o.brow||hc}" stroke-width="${o.f?2.4:3.2}" fill="none" stroke-linecap="round"/>`;
-  const nose=`<path d="M100 100 q-4 9 1 10" stroke="${sd}" stroke-width="2" fill="none" stroke-linecap="round"/>`;
-  const mouth=o.f?`<path d="M91 116 q9 7 18 0 q-9 3 -18 0z" fill="#C4535E"/>`:`<path d="M91 115 q9 6 18 0" stroke="#7A3A33" stroke-width="2.6" fill="none" stroke-linecap="round"/>`;
-  const blush=o.f?`<circle cx="80" cy="108" r="6" fill="#E8505B" opacity=".14"/><circle cx="120" cy="108" r="6" fill="#E8505B" opacity=".14"/>`:"";
-  const body=`<path d="M34 200 Q38 150 100 142 Q162 150 166 200Z" fill="${sh}"/><path d="M88 120 h24 v22 q-12 9 -24 0z" fill="${sd}"/>`;
-  switch(o.style){
-    case "long": back=`<path d="M60 96 Q54 42 100 40 Q146 42 140 96 L152 172 Q100 186 48 172Z" fill="${hc}"/>`;front=`<path d="M66 96 Q64 50 100 50 Q136 50 134 96 Q128 70 108 66 Q96 78 66 96Z" fill="${hc}"/>`;break;
-    case "bob": back=`<path d="M58 100 Q54 44 100 42 Q146 44 142 100 Q144 124 134 132 L66 132 Q56 124 58 100Z" fill="${hc}"/>`;front=`<path d="M64 98 Q62 50 100 48 Q138 50 136 98 Q132 72 100 68 Q72 70 64 98Z" fill="${hc}"/>`;break;
-    case "curlyF": back=`<g fill="${hc}">${[[62,70],[74,52],[94,44],[116,46],[134,58],[142,80],[60,96],[144,104],[58,120],[146,126],[64,142],[140,146]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="17"/>`).join("")}</g>`;front=`<g fill="${hc}">${[[76,62],[96,56],[118,60],[132,74],[68,78]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="12"/>`).join("")}</g>`;break;
-    case "bun": back=`<circle cx="100" cy="40" r="18" fill="${hc}"/>`;front=`<path d="M64 96 Q62 52 100 52 Q138 52 136 96 Q130 64 100 62 Q70 64 64 96Z" fill="${hc}"/>`;break;
-    case "hijab": back=`<path d="M50 130 Q44 40 100 38 Q156 40 150 130 L166 200 H34Z" fill="${hc}"/>`;extra=`<path d="M64 100 Q62 56 100 54 Q138 56 136 100 Q136 132 100 138 Q64 132 64 100Z" fill="none" stroke="${o.hijab2||"#00000022"}" stroke-width="5"/>`;break;
-    case "short": front=`<path d="M66 90 Q62 50 100 50 Q140 50 134 90 Q130 70 112 66 Q96 72 78 68 Q70 74 66 90Z" fill="${hc}"/>`;break;
-    case "side": front=`<path d="M66 92 Q60 48 102 48 Q142 50 134 90 Q128 66 96 64 Q76 66 66 92Z" fill="${hc}"/><path d="M96 50 q-6 10 -2 18" stroke="${sd}" stroke-width="1.5" fill="none" opacity=".4"/>`;break;
-    case "curlyM": front=`<g fill="${hc}">${[[70,72],[82,58],[98,52],[114,54],[128,62],[134,78],[66,86]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="13"/>`).join("")}</g>`;break;
-    case "buzz": front=`<path d="M67 86 Q66 54 100 54 Q134 54 133 86 Q118 74 100 74 Q82 74 67 86Z" fill="${hc}" opacity=".85"/>`;break;
-    case "mid": back=`<path d="M62 100 Q58 46 100 44 Q142 46 138 100 L140 130 L60 130Z" fill="${hc}"/>`;front=`<path d="M66 94 Q64 50 100 50 Q136 50 134 94 Q124 68 100 66 Q76 68 66 94Z" fill="${hc}"/>`;break;
-  }
-  if(o.beard)extra+=`<path d="M68 102 Q70 142 100 142 Q130 142 132 102 Q128 124 100 126 Q72 124 68 102Z" fill="${hc}"/><path d="M88 112 q12 -6 24 0" stroke="${hc}" stroke-width="5" fill="none" stroke-linecap="round"/>`;
-  if(o.mustache)extra+=`<path d="M87 111 q13 -7 26 0" stroke="${hc}" stroke-width="5" fill="none" stroke-linecap="round"/>`;
-  if(o.glasses)extra+=`<g fill="none" stroke="#1E1A22" stroke-width="2.6"><rect x="75" y="87" width="22" height="17" rx="7"/><rect x="103" y="87" width="22" height="17" rx="7"/><path d="M97 94 h6"/></g>`;
-  face=eyes+brows+nose+(o.beard?"":mouth)+(o.beard?`<path d="M93 120 q7 4 14 0" stroke="#7A3A33" stroke-width="2.4" fill="none" stroke-linecap="round"/>`:"")+blush;
-  return `<rect width="200" height="200" fill="${bg}"/><g transform="translate(-28 -8) scale(1.28)">${back}${body}${head}${front}${face}${extra}</g>`;
-}
-const PEOPLE=[
- {id:"k1",g:"Kadın",o:{f:1,style:"long",skin:"#F3D2BC",skinD:"#D9AC92",hair:"#2B1D17",shirt:"#E8505B",bg:"#F7D6E0"}},
- {id:"k2",g:"Kadın",o:{f:1,style:"bob",skin:"#E2B48F",skinD:"#C08E6B",hair:"#6B3E26",shirt:"#7CC6A4",bg:"#FCE9C8"}},
- {id:"k3",g:"Kadın",o:{f:1,style:"curlyF",skin:"#9C6644",skinD:"#7A4C31",hair:"#21150F",shirt:"#E9B96E",bg:"#C9B6F2"}},
- {id:"k4",g:"Kadın",o:{f:1,style:"bun",skin:"#F6DDCB",skinD:"#DDB59B",hair:"#D9A65B",brow:"#A9773C",shirt:"#86A8F0",bg:"#D9EEF2"}},
- {id:"k5",g:"Kadın",o:{f:1,style:"hijab",skin:"#E8BE9C",skinD:"#C9967A",hair:"#B97A8E",hijab2:"#00000018",brow:"#3B2A22",shirt:"#B97A8E",bg:"#F3E3D3"}},
- {id:"k6",g:"Kadın",o:{f:1,style:"long",skin:"#F4D5C2",skinD:"#DBAE97",hair:"#A3401F",shirt:"#2A2233",bg:"#F2C6B4",glasses:1}},
- {id:"e1",g:"Erkek",o:{style:"short",skin:"#F0CDB4",skinD:"#D4A78C",hair:"#2B1D17",shirt:"#2F4A6B",bg:"#CFE3F7"}},
- {id:"e2",g:"Erkek",o:{style:"side",skin:"#D7A57E",skinD:"#B5835F",hair:"#241812",shirt:"#7A4E7E",bg:"#F2D7B8",beard:1}},
- {id:"e3",g:"Erkek",o:{style:"curlyM",skin:"#8A5A3C",skinD:"#6C442C",hair:"#18100B",shirt:"#E8505B",bg:"#BFE3CF"}},
- {id:"e4",g:"Erkek",o:{style:"side",skin:"#F2D3BE",skinD:"#D7AC94",hair:"#6B3E26",shirt:"#E9B96E",bg:"#D8D2F2",glasses:1}},
- {id:"e5",g:"Erkek",o:{style:"buzz",skin:"#E0B08C",skinD:"#BE8D6A",hair:"#3A2A22",shirt:"#1F4D3A",bg:"#F7E3B0",mustache:1}},
- {id:"e6",g:"Erkek",o:{style:"mid",skin:"#F5D9C6",skinD:"#DCB39C",hair:"#C9954F",brow:"#9A6A33",shirt:"#86A8F0",bg:"#F7D6E0",beard:1}},
-];
-PEOPLE.forEach(p=>AVATARS.push({id:p.id,g:p.g,svg:()=>personSVG(p.o)}));
+// insan avatarları: 04-avatarlar.js
 
 const _pc={};
 function presetURI(ref){if(!ref||!ref.startsWith("preset:"))return ref;if(_pc[ref])return _pc[ref];const id=ref.slice(7);
   const b=BANNERS.find(x=>x.id===id),a=AVATARS.find(x=>x.id===id);
   const svg=b?`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 300" preserveAspectRatio="xMidYMid slice">${b.svg()}</svg>`:a?`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">${a.svg()}</svg>`:"";
-  return _pc[ref]="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg)}
+  // avatarlar akışta çok tekrarlanır: sadece adreste sorun çıkaran işaretler kodlanır, adres üçte bir kısalır (hep src="..." içinde kullanılır)
+  return _pc[ref]="data:image/svg+xml;charset=utf-8,"+(a?svg.replace(/"/g,"'").replace(/[%#<>&{}\n]/g,encodeURIComponent):encodeURIComponent(svg))}
 const isUpload=v=>!!v&&!String(v).startsWith("preset:");
 const CONST={
  koc:[[[10,30],[38,20],[60,18],[78,26]],[[0,1],[1,2],[2,3]]],
