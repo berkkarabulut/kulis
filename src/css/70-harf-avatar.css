@@ -1,8 +1,10 @@
-/* Hazır görsel seçmeyen üyenin baş harfi (24 Aralık 2026). Gökyüzü çizimi: js/04a-harf-gokyuzu.js
+/* Hazır görsel seçmeyen üyenin baş harfi (24 Aralık 2026). Gece ve dağ çizimi: js/04a-harf-gokyuzu.js
    .av taşmayı gizlemez: burç rozeti köşeden dışarı çıkar. */
-.harfli.harfli{color:#FFFDF6;font-family:var(--display);font-style:italic}
-.harfli.harfli>.harf{font-size:1.36em;font-weight:500;line-height:1;transform:translate(-.02em,.075em);text-shadow:0 .03em .1em rgba(8,12,30,.7),0 0 .42em color-mix(in srgb,var(--c) 75%,transparent)}
-.harfli.harf-b.harf-b>.harf{font-size:1.32em}
+.harfli.harfli{color:#FFFDF6;font-family:var(--display);font-style:italic;box-shadow:inset 0 1px 0 rgba(255,255,255,.4),inset 0 -.14em .28em rgba(5,8,26,.4),0 1px 4px rgba(3,6,18,.4)}
+.harfli.harfli>.harf{font-size:1.38em;font-weight:500;line-height:1;transform:translate(-.02em,.04em);text-shadow:0 .03em 0 var(--k0),0 .07em .14em rgba(4,6,22,.8)}
 .harfli.harfli>.z{font-family:Figtree,system-ui,sans-serif;font-style:normal}
+/* büyük hali: ışık alan kabartma harf, tombul kutu, altında kendi renginde ışık */
+.harfli.harf-b.harf-b{box-shadow:inset 0 .015em .016em rgba(255,255,255,.5),inset 0 0 0 .012em rgba(255,255,255,.14),inset 0 -.08em .16em rgba(5,8,26,.38),0 .07em .12em rgba(3,6,18,.45),0 .2em .38em -.08em color-mix(in srgb,var(--k2) 60%,transparent)}
+.harfli.harf-b.harf-b>.harf{padding:.34em .2em;margin:-.34em -.2em;background:linear-gradient(180deg,#FFFFFF 30%,#FFF6E4 48%,var(--k3) 70%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;text-shadow:none;filter:drop-shadow(0 .02em .008em var(--k0)) drop-shadow(0 .03em .01em var(--k0)) drop-shadow(0 .08em .07em rgba(4,6,22,.65))}
 .kpr .av>.av.harfli{display:grid;place-items:center}
 .kpr .av.harfli>.harf{overflow:visible;border-radius:0!important}
