@@ -61,7 +61,20 @@ function inQuiet(st) {
   const h = (new Date().getUTCHours() + 3) % 24; // Türkiye UTC+3
   return f === t ? false : f < t ? (h >= f && h < t) : (h >= f || h < t);
 }
-async function sendPush(uid, data, ttlSec) {
+// ---- Uygulama simgesindeki sayı (24 Aralık 2026) ----
+// users/{uid}/senkron/rozet { n, k, ts }: okunmamış sayısı. Bildirim gidince sunucu artırır; uygulama açılınca site gerçek sayıyı
+// (Mesajlar + zil, src/js/h5-rozet.js) yazar. Yani sayı hiçbir zaman birikip kalmaz: her girişte doğrusuna döner.
+async function rozetSay(uid, art) {
+  const ref = db.doc(`users/${uid}/senkron/rozet`);
+  if (!art) { const d = await ref.get(); return d.exists ? Number(d.get("n")) || 0 : null; }
+  return db.runTransaction(async tx => {
+    const d = await tx.get(ref), n = Math.min(999, (d.exists ? Number(d.get("n")) || 0 : 0) + art);
+    tx.set(ref, { n, k: "sunucu", ts: FV.serverTimestamp() });
+    return n;
+  });
+}
+// ek: { art: simgedeki sayı kaç artsın (uygulama içinde okunmamış bir şey bırakan bildirimlerde 1), adet: Android'de bu bildirimin temsil ettiği adet }
+async function sendPush(uid, data, ttlSec, ek) {
   const toks = await db.collection(`users/${uid}/push`).get();
   if (toks.empty) return;
   // Kişi Android uygulamasını kurduysa aynı telefondaki Android tarayıcı (web) kaydına ayrıca gönderilmez: aynı bildirim iki kez gelmesin.
@@ -70,15 +83,18 @@ async function sendPush(uid, data, ttlSec) {
   const uygVar = toks.docs.some(d => uaOf(d).startsWith("kulis-app"));
   const tokens = toks.docs.filter(d => !(uygVar && /Android/i.test(uaOf(d)) && !uaOf(d).startsWith("kulis-app"))).map(d => d.id);
   if (!tokens.length) return;
+  const rozet = await rozetSay(uid, (ek && ek.art) || 0).catch(e => { logger.warn("rozet", { uid, err: String(e && e.message) }); return null; });
+  if (rozet != null) data = { ...data, rozet: String(rozet) };   // ana ekrana eklenen site: sayıyı service worker yazar
+  const adet = Math.max(1, Math.min(999, Number(ek && ek.adet) || 1));
   const res = await admin.messaging().sendEachForMulticast({
     tokens, data,
     webpush: { headers: { Urgency: "high", TTL: String(ttlSec || 86400) } },
     // android.notification sadece Capacitor uygulamasının native anahtarlarında görünür; web (ve eski TWA) anahtarları webpush ile devam eder
-    android: { priority: "high", ttl: (ttlSec || 86400) * 1000, notification: { title: String(data.title || "Kulis"), body: String(data.body || ""), tag: String(data.tag || "kulis"), icon: "ic_notification", color: "#FF8A65" } },
+    android: { priority: "high", ttl: (ttlSec || 86400) * 1000, notification: { title: String(data.title || "Kulis"), body: String(data.body || ""), tag: String(data.tag || "kulis"), icon: "ic_notification", color: "#FF8A65", notificationCount: adet } },
     // iPhone uygulaması (22 Aralık 2026): apns.alert yoksa iPhone ekranda HİÇBİR ŞEY göstermez. Tarayıcı ve Android anahtarları bunu görmezden gelir.
     apns: {
       headers: { "apns-push-type": "alert", "apns-priority": "10", "apns-expiration": String(Math.floor(Date.now() / 1000) + (ttlSec || 86400)), "apns-collapse-id": String(data.tag || "kulis").slice(0, 60) },
-      payload: { aps: { alert: { title: String(data.title || "Kulis"), body: String(data.body || "") }, sound: "default", "thread-id": String(data.tag || "kulis") } },
+      payload: { aps: { alert: { title: String(data.title || "Kulis"), body: String(data.body || "") }, sound: "default", "thread-id": String(data.tag || "kulis"), ...(rozet != null ? { badge: rozet } : {}) } },
     },
   });
   const dead = [];
@@ -89,6 +105,21 @@ async function sendPush(uid, data, ttlSec) {
   await Promise.all(dead.map(t => db.doc(`users/${uid}/push/${t}`).delete().catch(() => {})));
   logger.info("push", { uid, tag: data.tag, sent: res.successCount, failed: res.failureCount, ...(res.failureCount ? { hata: [...new Set(res.responses.filter(r => r.error).map(r => r.error.code))].slice(0, 4) } : {}) });
 }
+
+// Site sayıyı değiştirdi (üye okudu): iPhone uygulamasının simgesindeki sayı sessizce düzelir. Yazısı olmadığı için ekranda bildirim çıkmaz.
+// Android'de sayı bekleyen bildirimlerden gelir (site okununca kaldırır), web'de site kendi yazar; onlara gönderilmez.
+exports.rozetDuzelt = onDocumentWritten("users/{uid}/senkron/rozet", async (event) => {
+  const y = event.data && event.data.after && event.data.after.exists ? event.data.after.data() : null;
+  const o = event.data && event.data.before && event.data.before.exists ? event.data.before.data() : null;
+  if (!y || y.k !== "site" || (o && o.n === y.n)) return;
+  const uid = event.params.uid, toks = await db.collection(`users/${uid}/push`).get();
+  const tokens = toks.docs.filter(d => { const ua = String(d.get("ua") || ""); return ua.startsWith("kulis-app") && !/Android/i.test(ua); }).map(d => d.id);
+  if (!tokens.length) return;
+  const res = await admin.messaging().sendEachForMulticast({
+    tokens, apns: { headers: { "apns-push-type": "alert", "apns-priority": "5", "apns-collapse-id": "rozet", "apns-expiration": String(Math.floor(Date.now() / 1000) + 86400) }, payload: { aps: { badge: Math.max(0, Math.min(999, Number(y.n) || 0)) } } },
+  });
+  logger.info("rozet", { uid, n: y.n, sent: res.successCount, failed: res.failureCount, ...(res.failureCount ? { hata: [...new Set(res.responses.filter(r => r.error).map(r => r.error.code))].slice(0, 4) } : {}) });
+});
 
 // ---------------- E-posta (20 Aralık 2026'dan beri Hostinger, Brevo yedek) ----------------
 // Bütün mailler functions/posta.js'teki postaGonder'den geçer; kurallar MAIL-KURALLARI.md. Başka yoldan mail atma.
@@ -1068,7 +1099,7 @@ exports.bildirimTelefona = onDocumentCreated("users/{uid}/notifs/{nid}", async (
   // dokununca bu bildirimin gösterdiği yere gitsin: site ?nf=<bildirim> ile açılır, bildirimin "go" bilgisine göre yönlenir
   const link = SITE + "?nf=" + encodeURIComponent(event.params.nid);
   // tel: kilit ekranında görünecek metin uygulamadakinden farklıysa (ör. içerik kaldırma sebebi kilit ekranına yazılmaz)
-  if (!n.from) { await sendPush(uid, { title: TITLES[n.type] || "Kulis", body: String(n.tel || n.text || "").slice(0, 180), link, tag: n.type || "kulis" }, n.type === "fm" ? 3 * 3600 : undefined); return; }
+  if (!n.from) { await sendPush(uid, { title: TITLES[n.type] || "Kulis", body: String(n.tel || n.text || "").slice(0, 180), link, tag: n.type || "kulis" }, n.type === "fm" ? 3 * 3600 : undefined, { art: 1 }); return; }
   let who = "Biri";
   if (n.from) {
     const f = await db.doc(`users/${n.from}`).get().catch(() => null);
@@ -1077,7 +1108,7 @@ exports.bildirimTelefona = onDocumentCreated("users/{uid}/notifs/{nid}", async (
   // "Bildirimde mesaj içeriğini gizle" açıksa telefona sadece "sana mesaj gönderdi" gider (uygulama içinde içerik görünür)
   let metin = String(n.text || "");
   if (st.onizlemeGizle === true && (n.type === "dm" || n.type === "req")) metin = n.type === "req" ? "sana mesaj isteği gönderdi" : "sana yeni mesaj gönderdi";
-  await sendPush(uid, { title: TITLES[n.type] || "Kulis", body: `${who} ${metin}`.slice(0, 180), link, tag: n.type || "kulis" });
+  await sendPush(uid, { title: TITLES[n.type] || "Kulis", body: `${who} ${metin}`.slice(0, 180), link, tag: n.type || "kulis" }, undefined, { art: 1 });
 });
 
 // ---------------- Mesaj bildirimi (WhatsApp gibi) ----------------
@@ -1133,7 +1164,7 @@ exports.mesajBildirimi = onDocumentCreated("chats/{cid}/messages/{mid}", async (
   if (st.n && st.n.dm === false) return;       // mesaj bildirimlerini kapatmış
   if (inQuiet(st)) return;
   const body = st.onizlemeGizle === true ? (sayi > 1 ? `${sayi} yeni mesaj` : "Yeni mesaj") : (sayi > 1 ? `${icerik}  (${sayi} yeni mesaj)` : icerik);
-  await sendPush(to, { title: who, body: body.slice(0, 180), link: SITE + "?nf=" + encodeURIComponent(`dm_${cid}`), tag: `dm-${cid}` });
+  await sendPush(to, { title: who, body: body.slice(0, 180), link: SITE + "?nf=" + encodeURIComponent(`dm_${cid}`), tag: `dm-${cid}` }, undefined, { art: sayi > 1 ? 0 : 1, adet: sayi }); // sohbet başına 1: alttaki Mesajlar sayısıyla aynı
 });
 
 // ---------------- Gelen arama bildirimi ----------------
@@ -2375,7 +2406,7 @@ exports.ekipMesaji = onDocumentCreated("ekip/{uid}/m/{mid}", async (event) => {
   const m = event.data && event.data.data();
   if (!m || !m.staff) return;
   const uid = event.params.uid;
-  await sendPush(uid, { title: "Kulis Destek Ekibi", body: String(m.t || "").slice(0, 160), link: SITE + "?ekip=1", tag: "ekip" });
+  await sendPush(uid, { title: "Kulis Destek Ekibi", body: String(m.t || "").slice(0, 160), link: SITE + "?ekip=1", tag: "ekip" }, undefined, { art: 1 });
 });
 
 // ---------------- Admin bildirimi (13 Aralık 2026) ----------------
@@ -2575,8 +2606,8 @@ exports.hesapDosyaTemizle = onDocumentDeleted({ document: "users/{uid}", timeout
   await db.doc(`tanitim/${uid}`).delete().catch(() => {});  // yeni üye tanıtım serisi kaydı
   // engel kayıtları iki yönde de gider (blocks silinince aynası engelAynasi ile kalkar)
   try { for (const ad of ["blocks", "engelleyen"]) { const ds = await db.collection(`users/${uid}/${ad}`).listDocuments(); await Promise.all(ds.map(d => d.delete())); } } catch (e) { logger.warn("hesapDosyaTemizle-engel", { uid, err: String(e && e.message) }); }
-  // sohbet ayarları (sabitle/arşiv/sessiz) da hesapla birlikte gider
-  try { const ds = await db.collection(`users/${uid}/sohbetAyar`).listDocuments(); await Promise.all(ds.map(d => d.delete())); } catch (e) { logger.warn("hesapDosyaTemizle-sohbetAyar", { uid, err: String(e && e.message) }); }
+  // sohbet ayarları (sabitle/arşiv/sessiz) ve cihazlar arası kayıtlar (görülenler, simgedeki sayı) da hesapla birlikte gider
+  try { for (const ad of ["sohbetAyar", "senkron"]) { const ds = await db.collection(`users/${uid}/${ad}`).listDocuments(); await Promise.all(ds.map(d => d.delete())); } } catch (e) { logger.warn("hesapDosyaTemizle-sohbetAyar", { uid, err: String(e && e.message) }); }
   logger.info("hesapDosyaTemizle", { uid });
 });
 

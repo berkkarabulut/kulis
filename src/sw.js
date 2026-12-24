@@ -51,6 +51,9 @@ self.addEventListener("push", e => {
   let p = {};
   try { p = e.data ? e.data.json() : {}; } catch (err) { p = { data: { body: e.data && e.data.text() } }; }
   const d = p.data || p.notification || {};
+  // ana ekrana eklenen Kulis: simgenin üstündeki sayı (destekleyen telefon ve bilgisayarda)
+  const sayi = parseInt(d.rozet, 10);
+  if (sayi >= 0 && self.navigator && self.navigator.setAppBadge) e.waitUntil(self.navigator.setAppBadge(sayi).catch(() => {}));
   e.waitUntil((async () => {
     // Site açık ve ekrandaysa site kendi içinde gösteriyor. Ama bildirimi HİÇ göstermemek olmaz: iPhone (ve Chrome)
     // gösterilmeyen her bildirimi "sessiz" sayar, birkaç kez olunca o telefonun bildirim kaydını sessizce iptal eder
