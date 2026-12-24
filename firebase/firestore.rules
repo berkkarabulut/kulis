@@ -293,14 +293,15 @@ service cloud.firestore {
       match /anonBegenen/{from} {
         allow read, delete: if isMe(uid);
       }
-      // Sohbet ayarları: sabitle (sb), arşivle (ar), sessize al (ss). Belge kimliği = sohbet. Sadece sahibi görür.
+      // Sohbet ayarları: sabitle (sb), arşivle (ar), sessize al (ss), en son gördüğüm an (g). Belge kimliği = sohbet. Sadece sahibi görür.
       match /sohbetAyar/{cid} {
         allow read, delete: if isMe(uid);
         allow create, update: if isMe(uid) && cid.size() <= 80
-          && request.resource.data.keys().hasOnly(['sb','ar','ss','ts'])
+          && request.resource.data.keys().hasOnly(['sb','ar','ss','g','ts'])
           && (!('sb' in request.resource.data) || request.resource.data.sb is bool)
           && (!('ar' in request.resource.data) || request.resource.data.ar is bool)
           && (!('ss' in request.resource.data) || request.resource.data.ss is bool)
+          && (!('g' in request.resource.data) || request.resource.data.g is int)
           && request.resource.data.ts == request.time;
       }
       // Cihazlar arası aynı kalsın diye (22 Aralık 2026): zilde görülen son an, gizlenen (şikâyet edilen) içerikler, izlenen hikâyeler
@@ -308,8 +309,9 @@ service cloud.firestore {
         function liste(k, n) { return !(k in request.resource.data) || (request.resource.data[k] is list && request.resource.data[k].size() <= n); }
         allow read, delete: if isMe(uid);
         allow create, update: if isMe(uid) && d == 'ana'
-          && request.resource.data.keys().hasOnly(['zil','gizli','hk','ts'])
+          && request.resource.data.keys().hasOnly(['zil','pz','gizli','hk','ts'])
           && (!('zil' in request.resource.data) || request.resource.data.zil is int)
+          && (!('pz' in request.resource.data) || request.resource.data.pz is int)
           && liste('gizli', 500) && liste('hk', 300)
           && request.resource.data.ts == request.time;
       }

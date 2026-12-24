@@ -14,7 +14,8 @@ async function saveMyReal(av,bn){
 const perdeOf=uid=>R.perde[uid]||null;
 function perdeState(uid){const p=perdeOf(uid);if(!p)return "yok";if(p.status==="acik")return "acik";return p.by===R.uid?"bende":"onda"}
 function setReal(uid,d){R.real[uid]=d;const u=U[uid];if(u){u.realAv=d?d.av||null:null;u.realBn=d?d.banner||null:null}}
-function loadReal(uid,anim){KDB.perdeFoto(uid).then(d=>{setReal(uid,d);if(anim)playPerde(uid);else{render();if(openIdx>=0)drawChat()}}).catch(()=>{if(anim)playPerde(uid)})}
+function loadReal(uid,anim){const oyna=anim?perdeOynasinMi(anim):Promise.resolve(false);
+  KDB.perdeFoto(uid).then(d=>setReal(uid,d)).catch(()=>{}).then(()=>oyna).then(ok=>{if(ok&&perdeState(uid)==="acik")playPerde(uid);else{render();if(openIdx>=0)drawChat()}})}
 function onPerde(list){
   // görülen perde açılışları: {perdeId: açılış zamanı}. Zaman birebir eşleşmez (kabul eden telefonda önce kendi saati,
   // sonra sunucu saati gelir), o yüzden 10 dakikalık farka kadar "aynı açılış" sayılır: siteye tekrar girince animasyon oynamaz.
@@ -22,12 +23,13 @@ function onPerde(list){
   const now={},first=!R.perdeReady;R.perdeReady=true;
   list.forEach(p=>{const o=p.members.find(x=>x!==R.uid);if(!o)return;now[o]=p;const prev=R.perde[o];
     if(p.status==="acik"&&(!prev||prev.status!=="acik")){const gor=seen[p.id]!=null&&Math.abs(seen[p.id]-p.ts)<6e5;
-      const anim=!gor&&(!first||Date.now()-p.ts<36e5);
+      // eski kopyadan sonra sunucudan gelen (haftalar önceki) açılış "yeni" sanılmasın: 24 saatten eskisi oynamaz, yenisi hesaba da sorulur (h4-gorulen.js)
+      const anim=!gor&&(p.bk||Date.now()-p.ts<864e5)?p:null;
       if(!gor){seen[p.id]=p.ts;const ks=Object.keys(seen);if(ks.length>200)ks.sort((a,b)=>seen[a]-seen[b]).slice(0,ks.length-200).forEach(k=>delete seen[k]);LSset("kulis_perde_seen",seen)}
       loadReal(o,anim)}
-    if(p.status==="istek"&&p.by!==R.uid&&!first&&(!prev||prev.status!==p.status))toast(`${(U[o]&&U[o].n)||"Biri"} seninle perdeyi açmak istiyor 🎭`)});
+    if(p.status==="istek"&&p.by!==R.uid&&!first&&Date.now()-p.ts<6e5&&(!prev||prev.status!==p.status))toast(`${(U[o]&&U[o].n)||"Biri"} seninle perdeyi açmak istiyor 🎭`)});
   Object.keys(R.perde).forEach(o=>{if(!now[o]&&R.perde[o].status==="acik"){setReal(o,null)}});
-  R.perde=now;render();if(openIdx>=0)drawChat();
+  R.perde=now;render();if(openIdx>=0)drawChat();perdeZamanPlan();
 }
 function perdeAction(c){
   const st=perdeState(c.u),u=U[c.u]||{n:"Bu kişi"};

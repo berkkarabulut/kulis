@@ -512,7 +512,7 @@ const KDB = {
   // (22 Aralık 2026) cihazlar arası aynı: alkışladıklarım, zilde görülen son an, gizlediklerim, izlediğim hikâyeler
   async benimAlkisim(pid) { const s = await getDoc(doc(db, "posts", pid, "alkis", KDB.uid)); return s.exists() ? s.data().n || 0 : 0; },
   listenSenkron(cb) { stop("senkron"); unsubs.senkron = onSnapshot(doc(db, "users", KDB.uid, "senkron", "ana"), s => { if (s.exists()) cb(s.data()); }, e => console.warn("senkron", e.code)); },
-  senkronYaz(d) { const v = { ts: serverTimestamp() }; if (d.zil) v.zil = Math.round(d.zil); if (d.gizli && d.gizli.length) v.gizli = arrayUnion(...d.gizli); if (d.hk && d.hk.length) v.hk = arrayUnion(...d.hk);
+  senkronYaz(d) { const v = { ts: serverTimestamp() }; if (d.zil) v.zil = Math.round(d.zil); if (d.pz) v.pz = Math.round(d.pz); if (d.gizli && d.gizli.length) v.gizli = arrayUnion(...d.gizli); if (d.hk && d.hk.length) v.hk = arrayUnion(...d.hk);
     return setDoc(doc(db, "users", KDB.uid, "senkron", "ana"), v, { merge: true }); },
   async react(pid, newK, oldK) {
     const b = writeBatch(db), pref = doc(db, "posts", pid), rref = doc(db, "posts", pid, "reactions", KDB.uid);
@@ -573,7 +573,12 @@ const KDB = {
     unsubs.notifs = onSnapshot(query(collection(db, "users", KDB.uid, "notifs"), orderBy("ts", "desc"), limit(60)),
       s => cb(s.docs.map(d => ({ id: d.id, ...d.data(), ts: ms(d.data().ts) }))), e => { console.warn("notifs", e); yenidenDinle(() => KDB.listenNotifs(cb, _d + 1), _d); });
   },
-  async markNotifsRead(ids) { const b = writeBatch(db); ids.forEach(id => b.update(doc(db, "users", KDB.uid, "notifs", id), { read: true })); if (ids.length) await b.commit(); },
+  // Silinmiş tek bir bildirim bütün paketi düşürüyordu, hiçbiri okundu olmuyordu: paket olmazsa tek tek yazılır (24 Aralık 2026)
+  async markNotifsRead(ids) {
+    if (!ids.length) return;
+    const r = id => doc(db, "users", KDB.uid, "notifs", id), b = writeBatch(db); ids.forEach(id => b.update(r(id), { read: true }));
+    try { await b.commit(); } catch (e) { if (ids.length < 2) throw e; await Promise.all(ids.map(id => updateDoc(r(id), { read: true }).catch(() => {}))); }
+  },
 
   // ---------- Şikâyet, engel ----------
   report(key, reason, preview, extra) {
@@ -879,8 +884,10 @@ const KDB = {
   listenPerde(cb) {
     stop("perde");
     unsubs.perde = onSnapshot(query(collection(db, "perde"), where("members", "array-contains", KDB.uid)),
-      s => cb(s.docs.map(d => ({ id: d.id, ...d.data(), ts: d.data().ts ? ms(d.data().ts) : Date.now() }))), e => console.warn("perde", e));
+      s => cb(s.docs.map(d => ({ id: d.id, ...d.data(), bk: d.metadata.hasPendingWrites, ts: d.data().ts ? ms(d.data().ts) : Date.now() }))), e => console.warn("perde", e));
   },
+  // en son izlediğim perde açılışının zamanı (hesapta, bütün cihazlarda ortak). Önbellekten değil sunucudan okunur; kayıt yoksa null
+  async perdeSon() { const s = await getDocFromServer(doc(db, "users", KDB.uid, "senkron", "ana")); const v = s.exists() ? s.data().pz : null; return typeof v === "number" ? v : null; },
   perdeIste(other) {
     const m = [KDB.uid, other].sort(), b = writeBatch(db);
     b.set(doc(db, "perde", m.join("_")), { members: m, by: KDB.uid, status: "istek", ts: serverTimestamp() });

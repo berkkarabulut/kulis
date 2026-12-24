@@ -107,13 +107,13 @@ function fling(el,c,like,dx=0,dy=0){
   setTimeout(()=>{sw.busy=false;decide(c,like)},300);
 }
 function decide(c,like){
-  if(like)track("begen");
+  const t0=Date.now();if(like)track("begen");
   sw.done.add(c.id);(sw.zaman||(sw.zaman={}))[c.id]=Date.now();sw.used++;sw.hist.push({id:c.id,u:c.u,like});
   if(REMOTE&&KDB.kaydir){KDB.kaydir(c.id);if(R.hafta)R.hafta.add(c.id)}
   if(sw.front===c.u)sw.front=null;
   let m=false;
-  if(REMOTE&&c.anon){vEsles();if(like&&KDB.anonBegen)KDB.anonBegen(c.id).then(async r=>{if(r&&r.cid&&r.uid){if(!U[r.uid]){const d=await KDB.userPub(r.uid);if(d)putUser(r.uid,d)}if(typeof anonTanYenile==="function")anonTanYenile();if(U[r.uid]){sw.matched.add(r.uid);track("eslesme");showMatch({u:r.uid,t:c.t})}}}).catch(e=>toast("Beğeni iletilemedi. "+hataNeden(e)));return}
-  if(REMOTE){vEsles();if(like)KDB.like(c.u,c.id).then(cid=>{if(cid){if(typeof anonTanYenile==="function")anonTanYenile();sw.matched.add(c.u);sw.hist[sw.hist.length-1].match=true;track("eslesme");KDB.notify(c.u,"match","ile eşleştin",{chat:R.uid,kesfet:1});showMatch(c)}}).catch(e=>toast("Beğeni kaydedilemedi. "+hataNeden(e)));return}
+  if(REMOTE&&c.anon){vEsles();if(like&&KDB.anonBegen)KDB.anonBegen(c.id).then(async r=>{if(r&&r.cid&&r.uid){if(!U[r.uid]){const d=await KDB.userPub(r.uid);if(d)putUser(r.uid,d)}if(typeof anonTanYenile==="function")anonTanYenile();if(U[r.uid]){sw.matched.add(r.uid);track("eslesme");eslesmeGoster({u:r.uid,t:c.t},t0)}}}).catch(e=>toast("Beğeni iletilemedi. "+hataNeden(e)));return}
+  if(REMOTE){vEsles();if(like)KDB.like(c.u,c.id).then(cid=>{if(cid){if(typeof anonTanYenile==="function")anonTanYenile();sw.matched.add(c.u);sw.hist[sw.hist.length-1].match=true;track("eslesme");KDB.notify(c.u,"match","ile eşleştin",{chat:R.uid,kesfet:1});eslesmeGoster(c,t0)}}).catch(e=>toast("Beğeni kaydedilemedi. "+hataNeden(e)));return}
   if(like&&LIKED_ME.has(c.u)&&!sw.matched.has(c.u)){sw.matched.add(c.u);sw.hist[sw.hist.length-1].match=true;m=true;track("eslesme");notify("match",c.u,"ile eşleştin",{chat:c.u,kesfet:1},Date.now(),true)}
   vEsles();
   if(m)showMatch(c);

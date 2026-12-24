@@ -6,7 +6,7 @@
    Her parça kendi try/catch'i içinde: biri hata verirse sadece o özellik susar, sohbet çalışmaya devam eder. */
 const DUZ_SURE=15*60e3;
 let DUZ=null;// {id,cid}
-let SAYAR={};// sohbet kimliği -> {sb,ar,ss}
+let SAYAR={},SAYAR_GELDI=false;// sohbet kimliği -> {sb,ar,ss,g} (g: en son gördüğüm mesajın/eşleşmenin zamanı, h4-gorulen.js)
 let ARSIV_AC=false;
 const SES_HIZLAR=[1,1.5,2];
 let SES_HIZ=(()=>{try{const v=+localStorage.getItem("kulis_ses_hiz");return SES_HIZLAR.includes(v)?v:1}catch(e){return 1}})();
@@ -181,4 +181,4 @@ document.addEventListener("pointerdown",e=>{try{const r=e.target.closest&&e.targ
 {const msK=mesajSesiKontrol;mesajSesiKontrol=function(list,me,acikId){try{list=(list||[]).filter(c=>!sAyar(c&&c.id).ss)}catch(e){}return msK.call(this,list,me,acikId)}}
 // ayarları dinle (giriş yapıldıktan sonra bir kez)
 {let basladi=false;const t=setInterval(()=>{try{if(basladi)return;if(REMOTE&&window.KDB&&KDB.listenSohbetAyar&&R.uid){basladi=true;clearInterval(t);
-  KDB.listenSohbetAyar(o=>{SAYAR=o||{};if(state.tab==="mesajlar")render()})}}catch(e){basladi=true;clearInterval(t)}},1500)}
+  KDB.listenSohbetAyar(o=>{SAYAR=o||{};SAYAR_GELDI=true;if(state.tab==="mesajlar")render();else hafifCiz()})}}catch(e){basladi=true;clearInterval(t)}},1500)}
