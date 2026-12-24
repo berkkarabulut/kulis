@@ -35,11 +35,15 @@ const TS={bekleyen:new Set(),t:0,ara:0,is:false};
 function tepkilerimiYukle(list){
   if(!REMOTE||!KDB.benimTepkim||!R.uid)return;let ilk=false;
   list.forEach(p=>{if(!p||!p.id)return;const s=JSON.stringify(p.r||{});if(TEPKI_SORULDU.get(p.id)===s)return;
-    const T=TEPKI_YAZ[p.id];if(T&&(T.is||Date.now()-(T.bitti||0)<4000)){TEPKI_SORULDU.set(p.id,s);return}// büyük ihtimalle bu cihazdaki tepkim; yazma bitince biraz sonra yine de sorulur (tepkiYazCalis)
+    const T=TEPKI_YAZ[p.id];if(T&&(T.is||Date.now()-(T.bitti||0)<4000)){TEPKI_SORULDU.set(p.id,s);tepkiSonraSor(p.id);return}// büyük ihtimalle bu cihazdaki tepkim; öbür cihaz da olabilir, biraz sonra yine de sorulur
     if(!TEPKI_SORULDU.has(p.id))ilk=true;TEPKI_SORULDU.set(p.id,s);TS.bekleyen.add(p.id)});
   if(TS.bekleyen.size)tepkiSorPlan(ilk?0:2000);
   alkisSor(list);
 }
+// Tepkimden sonraki 4 saniyede gelen değişiklik benimki sanılıp geçiliyordu; öbür cihaz tam o arada geri aldıysa tepki burada basılı
+// kalıyordu (24 Aralık 2026). Son değişiklikten 4,5 saniye sonra o itiraf bir kez daha sorulur.
+const TEPKI_SONRA={};
+function tepkiSonraSor(id){clearTimeout(TEPKI_SONRA[id]);TEPKI_SONRA[id]=setTimeout(()=>{delete TEPKI_SONRA[id];TS.bekleyen.add(id);tepkiSorPlan(100)},4500)}
 function tepkiSorPlan(ms){clearTimeout(TS.t);TS.t=setTimeout(tepkiSor,ms)}
 async function tepkiSor(){
   if(TS.is||document.hidden||!TS.bekleyen.size||!R.uid)return;TS.is=true;const uid=R.uid;let degisti=false,olmadi=false;
