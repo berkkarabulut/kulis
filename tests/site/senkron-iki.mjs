@@ -68,6 +68,16 @@ const say = async (id, k) => { const x = await oku("posts/" + id); return +(x.r.
 const K = await pc.evaluate(() => document.querySelector('#view [data-react$=":begen"]') ? "begen" : "bende");
 await bas(tel, "skp01", K); kaydet("Telefonda beğendim: telefonda basılı", await basili(tel, "skp01", K, true)); kaydet("Telefonda beğendim: açık duran bilgisayarda da görünüyor", await basili(pc, "skp01", K, true)); kaydet("Sunucuda kayıtlı", await sunucu("skp01") === K);
 await bas(pc, "skp01", K); kaydet("Bilgisayarda geri aldım: telefonda da kalktı", await basili(tel, "skp01", K, false)); kaydet("Sunucudan silindi, sayı doğru", await sunucu("skp01") === null && await say("skp01", K) === (K === "bende" ? 2 : 0));
+// Geri alma, telefondaki tepkinin hemen ardına her anda denk gelebilir (24 Aralık 2026: 2-4 sn arasına denk gelince telefonda basılı kalıyordu)
+{ const kalan = [], AR = [600, 1500, 2300, 2700, 3100, 3500, 3900, 4600];
+  for (const [i, ms] of AR.entries()) { const id = "skp" + String(i + 8).padStart(2, "0"); await tel.evaluate(([id, k]) => { tepkiSec(id, k); render() }, [id, K]);
+    await bekle(tel, ([id]) => TEPKI_YAZ[id] && !TEPKI_YAZ[id].is && TEPKI_YAZ[id].bitti, 10000, [id]); const t0 = await tel.evaluate(id => TEPKI_YAZ[id].bitti, id);
+    // o sırada akışta başka biri başka itirafa tepki veriyor: sorma saati öne çekiliyordu, hatanın çıkması için gereken buydu
+    await fetch(`${FS}/v1/projects/${P}/databases/(default)/documents:commit`, { method: "POST", headers: OWNER, body: JSON.stringify({ writes: [{ transform: { document: `projects/${P}/databases/(default)/documents/posts/skp20`, fieldTransforms: [{ fieldPath: "r.saril", increment: { integerValue: "1" } }] } }] }) });
+    await new Promise(r => setTimeout(r, Math.max(0, t0 + ms - Date.now())));
+    await fetch(`${FS}/v1/projects/${P}/databases/(default)/documents:commit`, { method: "POST", headers: OWNER, body: JSON.stringify({ writes: [{ delete: `projects/${P}/databases/(default)/documents/posts/${id}/reactions/${A.uid}` }, { transform: { document: `projects/${P}/databases/(default)/documents/posts/${id}`, fieldTransforms: [{ fieldPath: "r." + K, increment: { integerValue: "-1" } }] } }] }) });
+    if (!await bekle(tel, id => !state.react[id], 12000, id)) kalan.push(ms) }
+  kaydet("Tepkimin hemen ardından öbür cihazdan geri alınca (0,6–4,6 sn, 8 ayrı an) telefonda da kalktı", !kalan.length, kalan.length ? "basılı kalan anlar: " + kalan.join(", ") + " ms" : ""); }
 // iki cihaz aynı anda basıyor
 await Promise.all([bas(tel, "skp02", K), bas(pc, "skp02", "bende" === K ? "saril" : "bende")]); await tel.waitForTimeout(9000);
 { const s = await sunucu("skp02"), oku2 = p => p.evaluate(() => state.react.skp02 || null), a = await oku2(tel), b = await oku2(pc); kaydet("İki cihazdan aynı anda farklı tepki: ikisi de sunucuyla aynı", a === s && b === s, `sunucu ${s}, telefon ${a}, bilgisayar ${b}`); }

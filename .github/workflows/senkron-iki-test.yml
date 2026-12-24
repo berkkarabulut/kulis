@@ -2,12 +2,16 @@ name: Aynı hesap iki cihazda testi (emülatörde)
 # Tepki, alkış, yorum oyu, gizleme, zil, hikâye, profil ve okundu bilgisi iki cihazda aynı mı.
 # Firebase emülatörlerinde (gerçek güvenlik kurallarıyla) gerçek tarayıcıyla; canlı veriye dokunmaz.
 on:
-  workflow_dispatch: {}
+  workflow_dispatch:
+    inputs:
+      kaynak:
+        description: "Boşsa bu dalın kodu; bir sürüm yazılırsa site o sürümden derlenir (testin eski kodda kırmızı yandığını görmek için)"
+        default: ""
   push:
     paths: ["src/**", "firebase/firestore.rules", "tests/site/senkron-iki.mjs", ".github/workflows/senkron-iki-test.yml"]
 permissions: { contents: read }
 concurrency:
-  group: senkron-iki-${{ github.ref }}
+  group: senkron-iki-${{ github.ref }}-${{ github.event.inputs.kaynak }}
   cancel-in-progress: true
 jobs:
   test:
@@ -15,13 +19,16 @@ jobs:
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
+        with: { fetch-depth: 50 }
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: 25 }
       - name: Siteyi derle
+        env: { KAYNAK: "${{ github.event.inputs.kaynak }}" }
         run: |
           npm i --no-save --no-audit --no-fund typescript@5.7.3
+          if [ -n "$KAYNAK" ]; then rm -rf src; git checkout "$KAYNAK" -- src; fi
           node build/derle.mjs --out dist
       - name: Araçları kur
         working-directory: tests/site
