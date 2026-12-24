@@ -48,6 +48,7 @@ function ypKopru(){if(window.YP_KOPRU)return;window.YP_KOPRU={
   cihazYazi:(id)=>cihazYazi(id),skKapali:(r)=>skKapali(r),skSonuc:(r)=>SK_SONUC[r.status],skBaslik:(r)=>skBaslik(r),skListe:(r)=>skListe(r),admBekleyenler:(r)=>admBekleyenler(r),admName:(id)=>admName(id),banKalan:(id)=>banKalan(id),
   astroBekleyen:()=>astroBekleyen(),asBekleme:(x)=>asBekleme(x),asErken:(x)=>asErken(x),asKalanYaz:(x)=>asKalanYaz(x),asKilitli:(x)=>!!asKilitli(x),
   uyeVer:(l)=>{R.tumUyeIstendi=1;R.usersEk=l;R.usersRaw=uyeBirlestir(R.usersRaw||[]);l.forEach(u=>{if(!U[u.id])putUser(u.id,u)})},
+  udIc:UD_IC,msjSay:(id)=>msjSay(id),msjYukle:()=>msjYukle(ypHaber),fotoAc:(id)=>uyeFotoAc(id),profilAc:(id)=>uyeProfilAc(id),
   gomAc:(t,o)=>ypGomAc(t,o),eskiGorunum:()=>yeniPanelKapat(),kapat:()=>ypTamKapat(),
   ban:async(id,s)=>{const v=await admBanPencere(id,s);ypHaber();return v},
   unban:async(id)=>{if(!(await admOnay(`${admName(id)} üyesinin banı kaldırılsın mı?`,"Hesabı yeniden açılır, giriş yapabilir.","Banı kaldır")))return false;
@@ -81,6 +82,40 @@ function ypDenDur(){try{const w=ypPencere();if(w&&w.denetDur)w.denetDur()}catch(
 function ypTamKapat(){ypDenDur();if(ADM.gom)ypGomKapat();const f=$("#admYeni");if(f)f.remove();document.body.classList.remove("yp-acik");closeAdmin()}
 // Geri tuşu: açık kart → bölümden özete → panelden çıkış
 function ypGeriTusu(){try{const w=ypPencere();if(w&&w.geriTusu&&w.geriTusu())return}catch(e){}ypTamKapat()}
+
+/* ---------- Üye denetimi (24 Aralık 2026): fotoğraf, profil, mesaj sayıları. İki panel de buradan kullanır ---------- */
+const UD_IC={foto:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4.500" width="18" height="15" rx="3"/><circle cx="8.500" cy="10" r="1.800"/><path d="M21 15.500l-4.500-4.500L7 19.500"/></svg>',
+  profil:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.800"/><path d="M4.500 20.500a7.500 7.500 0 0 1 15 0"/></svg>'};
+// [attığı, gelen, konuştuğu kişi]. Sayılar gelene kadar R.msjSay boş kalır, ekranda "…" yazar.
+const msjSay=id=>(R.msjSay||{})[id]||[0,0,0];
+const udN=n=>Number(n||0).toLocaleString("tr-TR");
+function msjYukle(bitti){
+  if(R.msjYuk||!KDB.adminMesajSayilari||(R.msjAt&&Date.now()-R.msjAt<10*60e3))return;
+  R.msjYuk=true;R.msjAt=Date.now();
+  KDB.adminMesajSayilari().then(d=>{R.msjSay=d||{};R.msjHata=false}).catch(()=>{R.msjHata=!R.msjSay;R.msjAt=Date.now()-9*60e3}).then(()=>{R.msjYuk=false;bitti()})}
+function msjSatir(id,sira){if(!R.msjSay)return "";const [a,,k]=msjSay(id);
+  return `<small class="ud-sat">${sira==="mesaj"?`<b>${udN(a)} mesaj</b>`:`${udN(a)} mesaj`} · ${sira==="kisi"?`<b>${udN(k)} kişi</b>`:`${udN(k)} kişi`}</small>`}
+function uyeDenetHTML(id,ben){const s=msjSay(id),y=x=>R.msjSay?udN(x):R.msjHata?"—":"…";
+  return `<div class="ud-ks">${[["Attığı mesaj",s[0]],["Gelen mesaj",s[1]],["Konuştuğu kişi",s[2]]].map(([a,n])=>`<div><b>${y(n)}</b><small>${a}</small></div>`).join("")}</div>${ben?"":`<div class="ud-iki"><button type="button" class="ud-ana" data-udf="${esc(id)}">${UD_IC.foto}Fotoğrafını gör</button><button type="button" data-udp="${esc(id)}">${UD_IC.profil}Profilini gör</button></div>`}`}
+// Üyenin profili, üyelerin gördüğü haliyle panelin üstünde açılır. Üyeye "profiline baktı" izi bırakmaz, kapatınca panel yerinde durur.
+function uyeProfilAc(id){
+  if(!U[id]){const u=(R.usersRaw||[]).find(x=>x.id===id);if(u)putUser(id,u)}
+  ZIY_SON[id]=new Date().toDateString();
+  showProfile(id);const k=$("#sheet .kpr");if(k)k.classList.add("ud-bak")}
+// Gerçek fotoğraf ve kapak. Dosya sunucudan gelir, cihazda saklanmaz; açan yönetici denetim kaydına yazılır.
+function uyeFotoAc(id){
+  const ad=admName(id),w=document.createElement("div");w.className="ym-ort ud-ort";
+  w.innerHTML=`<div class="ym-pen ud-pen" role="dialog" aria-modal="true" aria-labelledby="udB"><div class="ud-bas"><h3 id="udB">${esc(ad)}</h3><button type="button" class="ud-x" data-ympv aria-label="Kapat">${'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>'}</button></div><div id="udG"><div class="ud-bos" aria-busy="true">Fotoğraf yükleniyor…</div></div></div>`;
+  document.body.appendChild(w);const g=w.querySelector("#udG");
+  const kapa=()=>{w.remove();document.removeEventListener("keydown",tus,true)},tus=e=>{if(e.key==="Escape"&&!$(".kal-ort")){e.stopPropagation();e.preventDefault();kapa()}};document.addEventListener("keydown",tus,true);
+  w.onclick=e=>{if(e.target===w)kapa()};w.querySelector("[data-ympv]").onclick=kapa;
+  const gorsel=x=>typeof x==="string"&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(x)?x:null;
+  const yukle=()=>KDB.adminUyeFoto(id).then(d=>{const av=gorsel(d&&d.av),bn=gorsel(d&&d.banner);
+    if(!av&&!bn){g.innerHTML=`<div class="ud-bos"><b>Gerçek fotoğraf yüklememiş</b>Üyeler onu hazır görseliyle görüyor.</div>`;return}
+    g.innerHTML=`${av?`<img class="ud-av" src="${av}" alt="${esc(ad)}, profil fotoğrafı">`:`<div class="ud-bos kisa">Profil fotoğrafı yok, sadece kapak yüklemiş.</div>`}${bn?`<small class="ud-et">Kapak</small><img class="ud-kp" src="${bn}" alt="${esc(ad)}, kapak">`:""}<p class="ud-not">Bu fotoğrafı üyeler sadece perdeyi birlikte açınca görür. Baktığın denetim kaydına yazılır, üyeye haber gitmez.</p><button type="button" class="ud-sil" id="udSil">Fotoğrafı kaldır</button>`;
+    const s=g.querySelector("#udSil");s.onclick=()=>kaldirSor({tur:"foto"}).then(x=>{if(!x)return;s.disabled=true;return KDB.icerikKaldir({tur:"foto",uid:id},x).then(r=>{kapa();toast(r&&r.yok?"Silinecek fotoğraf yok":"Fotoğraf kaldırıldı, üyeye haber gitti")})}).catch(e=>{s.disabled=false;toast("Kaldırılamadı. "+hataNeden(e))})})
+   .catch(e=>{g.innerHTML=`<div class="ud-bos"><b>Fotoğraf açılamadı</b>${esc(hataNeden(e))}<button type="button" class="ud-sil ud-tek" id="udTek">Tekrar dene</button></div>`;g.querySelector("#udTek").onclick=()=>{g.innerHTML='<div class="ud-bos" aria-busy="true">Fotoğraf yükleniyor…</div>';yukle()}});
+  yukle()}
 
 /* ---------- Üyenin nereden girdiği ---------- */
 const CIHAZ_YAZI={android_uyg:"Android uygulaması",ios_uyg:"iPhone uygulaması",android_ana:"Android, ana ekrana eklenmiş",ios_ana:"iPhone, ana ekrana eklenmiş",android_sosyal:"Android, Instagram gibi bir uygulamanın içi",ios_sosyal:"iPhone, Instagram gibi bir uygulamanın içi",android:"Android tarayıcı",ios:"iPhone tarayıcı",bilgisayar:"Bilgisayar"};

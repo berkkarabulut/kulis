@@ -643,6 +643,10 @@ const KDB = {
   // 22 Aralık 2026: bu çağrı da mail kodu gibi doğrudan sunucuya gider (kütüphane yolu bazı tarayıcılarda istek çıkmadan "functions/internal" veriyordu)
   async girisKoduIleGir(kod) { const r = await dogrudanFn("girisKoduKullan", { kod }); const u = (await signInWithCustomToken(auth, r.data.token)).user; try { await u.reload(); } catch (e) {} return auth.currentUser || u; },
   async etkGecmis() { return (await callFn("etkGecmis", {}, { timeout: 540000 })).data; }, // yönetici: etkileşim sayaçlarının bir kerelik geçmiş sayımı
+  // üye başına mesaj sayıları: {uid: [attığı, gelen, karşılıklı yazıştığı kişi]}. Sadece sayı; kiminle yazıştığı ve mesajlar dönmez.
+  async adminMesajSayilari() { return ((await callFn("adminMesajSayilari", {})).data || {}).say || {}; },
+  // yönetici denetimi: perde arkasındaki gerçek fotoğraf ve kapak. Her açılış denetim kaydına yazılır.
+  async adminUyeFoto(uid) { return (await callFn("adminUyeFoto", { uid })).data || {}; },
   async adminAnonSayilari() { return (await callFn("adminAnonSayilari", {})).data || {}; },
   async mailPanel(d) { return (await callFn("mailPanel", d || {})).data; },
   // yönetici: Brevo anahtarını kaydet (config/mail istemciye okumaya kapalı), kendine deneme maili at
