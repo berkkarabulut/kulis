@@ -72,7 +72,8 @@
   "70-harf-avatar.css",
   "71-uyum-kisi.css",
   "72-akis-sira.css",
-  "73-bize-anlat.css"
+  "73-bize-anlat.css",
+  "74-hazir-cevap.css"
  ],
  "js": [
   "00-uyg-ilk.js",
@@ -222,7 +223,9 @@
   "e11-app-store.js",
   "e12-kaldirma-sebebi.js",
   "f1-hizli-acilis.js",
-  "f2-ust-uste.js", "f3-canli-ekran.js", "f4-senkron.js",
+  "f2-ust-uste.js",
+  "f3-canli-ekran.js",
+  "f4-senkron.js",
   "g1-ust-pencere.js",
   "g2-iphone-kenar.js",
   "g3-tanitim.js",
@@ -240,6 +243,9 @@
  "gec": {
   "admin": [
    "gec/admin.js",
+   "gec/hazir-liste.js",
+   "gec/hazir-cevap.js",
+   "gec/hazir-excel.js",
    "gec/sikayet-kart.js",
    "gec/yonetim-yeni.js",
    "gec/yonetim-yeni.html"

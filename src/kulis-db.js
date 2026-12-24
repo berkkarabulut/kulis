@@ -727,7 +727,17 @@ const KDB = {
   tanitimTik() { return callFn("tanitimTik", {}).catch(() => {}); },
   kelimeYakala(i, an) { return callFn("kelimeYakala", { i, an: an !== false }).catch(() => {}); },
   async hazirCevap() { const s = await getDoc(doc(db, "config", "hazirCevap")); return s.exists() && Array.isArray(s.data().l) ? s.data().l : []; },
-  setHazirCevap(l) { return setDoc(doc(db, "config", "hazirCevap"), { l, updatedAt: serverTimestamp() }); },
+  // Kayıt en son listenin üstüne yapılır: iki yönetici aynı anda düzenlerse biri ötekininkini silmesin
+  hazirCevapDegis(fn) { const r = doc(db, "config", "hazirCevap"); return runTransaction(db, async tx => { const s = await tx.get(r), l = fn(s.exists() && Array.isArray(s.data().l) ? s.data().l : []); tx.set(r, { l, updatedAt: serverTimestamp() }); }); },
+  // Destek adı (24 Aralık 2026): üyeye sırayla İpek, Vera, Aylin. Bir üyeye verilen ad bir daha değişmez.
+  async destekIsim(uid) {
+    const r = doc(db, "destekIsim", uid), s = await getDoc(r); if (s.exists()) return s.data().i;
+    return runTransaction(db, async tx => {
+      const sr = doc(db, "destekIsim", "_sira"), [a, b] = [await tx.get(r), await tx.get(sr)]; if (a.exists()) return a.data().i;
+      const n = b.exists() ? b.data().n : 0, i = ["İpek", "Vera", "Aylin"][n % 3];
+      tx.set(r, { i, by: KDB.uid, ts: serverTimestamp() }); tx.set(sr, { n: n + 1, ts: serverTimestamp() }); return i;
+    });
+  },
   async istatistik(n = 60) { const s = await getDocs(collection(db, "istatistik")); return s.docs.map(d => ({ gun: d.id, ...d.data() })).sort((a, b) => b.gun.localeCompare(a.gun)).slice(0, n); }, // günde 1 belge: dizin gerektirmesin diye sıralama burada
   unblock(uid) { return deleteDoc(doc(db, "users", KDB.uid, "blocks", uid)); },
   async userPub(uid) { try { const s = await getDoc(doc(db, "users", uid)); return s.exists() ? { id: s.id, ...s.data() } : null; } catch (e) { return undefined; } },

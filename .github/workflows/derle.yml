@@ -5,7 +5,7 @@ name: Derle ve yayınla
 on:
   push:
     branches: [main]
-    paths: ["src/**", "build/**", ".github/workflows/derle.yml", "tests/site/detayli.mjs", "tests/site/admin-tasma.mjs", "tests/site/yeni-panel.mjs", "tests/site/kayit-ekran.mjs", "tests/site/kapi.mjs", "tests/site/surum-yenileme.mjs", "tests/site/yonetim-kart.mjs", "tests/site/uyg-sayac.mjs", "tests/site/sikayet-pencere.mjs", "tests/site/kaldirma.mjs"]
+    paths: ["src/**", "build/**", ".github/workflows/derle.yml", "tests/site/detayli.mjs", "tests/site/admin-tasma.mjs", "tests/site/yeni-panel.mjs", "tests/site/kayit-ekran.mjs", "tests/site/kapi.mjs", "tests/site/surum-yenileme.mjs", "tests/site/yonetim-kart.mjs", "tests/site/uyg-sayac.mjs", "tests/site/sikayet-pencere.mjs", "tests/site/kaldirma.mjs", "tests/site/hazir-cevap.mjs"]
   workflow_dispatch:
     inputs:
       hedef:
@@ -110,3 +110,4 @@ jobs:
           node sikayet-pencere.mjs
           node bize-anlat.mjs
           node kaldirma.mjs
+          node hazir-cevap.mjs
