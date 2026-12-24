@@ -57,6 +57,12 @@ const url=p=>`https://firebasestorage.googleapis.com/v0/b/${KOVA}/o/${encodeURIC
   await sil(C); k("Şikâyet edenin bilgisi de saklanıyor",await olana(async()=>((await db.doc(`yasalSakla/${C}`).get()).data()||{}).email==="c@ornek.com"));
   await db.doc(`bans/${E}`).set({by:"x",reason:"Taciz",ts:T.now()}); await sil(E); k("Banlının bilgisi de saklanıyor",await olana(async()=>((await db.doc(`yasalSakla/${E}`).get()).data()||{}).email==="e@ornek.com"));
   await sil(F); await new Promise(r=>setTimeout(r,6000)); k("Otomatik kontrolde sorun çıkmayanın bilgisi saklanmıyor",!(await db.doc(`yasalSakla/${F}`).get()).exists);
+  // reşit olmadığı için kapatılan hesap: saklanmaz; başka şikâyete karıştıysa durur
+  const [G1,H1,K1]=["g","h","k"].map(x=>"arsivUye0000000000000000000"+x);for(const u of [G1,H1,K1]){await db.doc(`users/${u}`).set({n:"u",g:"Erkek"});await db.doc(`users/${u}/private/info`).set({ad:"Yas",email:"y@ornek.com"})}
+  await db.doc(`bans/${G1}`).set({by:"x",reason:"Reşit olmayan kullanıcı",ts:T.now()});await db.doc(`bans/${H1}`).set({by:"x",reason:"Reşit olmayan kullanıcı",ts:T.now()});await db.collection("reports").doc("s3").set({by:K1,target:H1,key:"k:"+H1,reason:"Taciz veya rahatsız etme",status:"kapandi",ts:T.now()});
+  const GK=await kur(G1,K1,"open",3),HK=await kur(H1,K1,"open",3);await db.doc(`chats/${GK}`).delete();await db.doc(`chats/${HK}`).delete();await olana(async()=>await bitti(GK)&&await bitti(HK));await sil(G1);await sil(H1);
+  k("Reşit olmayanın mesaj kopyası siliniyor",await olana(async()=>(await arsiv(GK)).length===0));await new Promise(r=>setTimeout(r,5000));k("Reşit olmayanın kimliği saklanmıyor",!(await db.doc(`yasalSakla/${G1}`).get()).exists);
+  k("Tacizden şikâyet edildiyse kanıt duruyor",await olana(async()=>{const l=await arsiv(HK);return l.length===1&&!!l[0].get("sil")&&(await db.doc(`yasalSakla/${H1}`).get()).exists}));
   // süresi dolanlar
   await kova.file(`m/${A}/artik.jpg`).save(Buffer.from("x"),{resumable:false}); await db.doc("chats/duran").set({members:[E,"baskaUye000000000000000001"],status:"open"}); await kova.file(`m/${E}/duran.jpg`).save(Buffer.from("x"),{resumable:false});
   await YS.temizle(Date.now()); k("Süresi dolmadan hiçbir şey silinmiyor",(await arsiv(AB)).length===2&&(await db.doc(`yasalSakla/${D}`).get()).exists&&await dosyaVar(`m/${A}/artik.jpg`));
