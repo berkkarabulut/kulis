@@ -1,6 +1,6 @@
 // Uygulama simgesindeki sayı, sunucu tarafı (emülatörde): hangi bildirim kaç artırır, telefona hangi sayı gider, site düzeltince iPhone'a sessiz düzeltme gider mi.
-// Gerçek bildirim gitmez: gönderme işlevi yakalanır. Kullanım (CI): firebase emulators:exec --only auth,firestore --project kulis-1647d "node tests/sunucu/rozet.cjs"
-process.env.FIRESTORE_EMULATOR_HOST="127.0.0.1:8080"; process.env.FIREBASE_AUTH_EMULATOR_HOST="127.0.0.1:9099";
+// Gerçek bildirim gitmez: gönderme işlevi yakalanır. Kullanım (CI): firebase emulators:exec --only auth,firestore,database --project kulis-1647d "node tests/sunucu/rozet.cjs"
+process.env.FIRESTORE_EMULATOR_HOST="127.0.0.1:8080"; process.env.FIREBASE_AUTH_EMULATOR_HOST="127.0.0.1:9099"; process.env.FIREBASE_DATABASE_EMULATOR_HOST="127.0.0.1:9000";
 process.env.GCLOUD_PROJECT="kulis-1647d"; process.env.FIREBASE_CONFIG=JSON.stringify({projectId:"kulis-1647d"});
 const path=require("path"),admin=require(path.join(__dirname,"../../functions/node_modules/firebase-admin"));
 const F=require(path.join(__dirname,"../../functions/index.js")),db=admin.firestore();
@@ -9,6 +9,7 @@ const sorun=[];const k=(ad,ok,not="")=>{console.log((ok?"✅ ":"❌ ")+ad+(!ok&&
 const TS=admin.firestore.FieldValue.serverTimestamp(),A="rzA0000000000000000000000001",B="rzB0000000000000000000000002",C="rzC0000000000000000000000003",cid=[A,B].sort().join("_");
 const R=db.doc(`users/${A}/senkron/rozet`),say=async()=>{const d=await R.get();return d.exists?d.get("n"):null};
 const son=()=>giden[giden.length-1]||{},aps=m=>((m.apns||{}).payload||{}).aps||{};
+setTimeout(()=>{console.error("❌ 3 dakikada bitmedi");process.exit(1)},180e3);
 (async()=>{
   for(const [u,n] of [[A,"ayse"],[B,"mert"],[C,"can"]])await db.doc(`users/${u}`).set({n,g:"Kadın",createdAt:TS,lastSeen:TS});
   await db.doc(`users/${A}/push/iph`).set({ua:"kulis-app Mozilla/5.0 (iPhone; CPU iPhone OS 26_4 like Mac OS X)",ts:TS});

@@ -36,4 +36,4 @@ jobs:
       - run: npm install --prefix functions --no-audit --no-fund
       - name: Sunucu
         if: always()
-        run: npx -y firebase-tools@latest emulators:exec --only auth,firestore --project kulis-1647d "node tests/sunucu/rozet.cjs"
+        run: npx -y firebase-tools@latest emulators:exec --only auth,firestore,database --project kulis-1647d "node tests/sunucu/rozet.cjs"
