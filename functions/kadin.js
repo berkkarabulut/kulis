@@ -7,7 +7,10 @@
 const { onDocumentDeletedWithAuthContext } = require("firebase-functions/v2/firestore");
 const { onSchedule } = require("firebase-functions/v2/scheduler");
 const RED_GUN = 30, DIKKAT_ESIK = 2, SOR_GUN = 3, G = 864e5;
-module.exports = ({ db, FV, FTS, logger, adminBildir, ekipListesi }) => {
+// Berk'in metni (24 Aralık 2026). Bildirime bu cümle, dokununca açılan pencereye metnin tamamı (src/js/h7-bize-anlat.js).
+const BASLIK = "Kulis | Kadınları önemsiyoruz 💜";
+const METIN = "Birisi sizi huzursuz ediyor, sınırlarınızı aşıyor ya da kendinizi güvende hissetmediğiniz bir durum yaşatıyorsa bize ulaşabilirsiniz.";
+module.exports = ({ db, FV, FTS, logger, adminBildir, ekipListesi, banli }) => {
   const EMU = process.env.FUNCTIONS_EMULATOR === "true";
   const uidMi = u => typeof u === "string" && /^[A-Za-z0-9]{10,64}$/.test(u);
   const ms = v => v && v.toMillis ? v.toMillis() : (typeof v === "number" ? v : 0);
@@ -71,5 +74,29 @@ module.exports = ({ db, FV, FTS, logger, adminBildir, ekipListesi }) => {
     }
     logger.info("kadinSor", { gitti });
   });
-  return { ex, dikkat };
+
+  // Tek seferlik: 25 Aralık 2026 Cuma 19:30, bütün kadın üyelere. Durdurmak için config/genel.kadinDuyuru = false.
+  // Bir kez gidince tanitim/_kadin20261225 yazılır, tekrar gitmez. Panelde duyuru geçmişinde görünür, açan sayısı tutulur. Sonra silinebilir.
+  const GUN = process.env.KADIN_GUN_TEST || "2026-12-25";
+  ex.kadinDuyuru = onSchedule({ schedule: "30 19 25 12 *", timeZone: "Europe/Istanbul", region: "europe-west1", timeoutSeconds: 540 }, async () => {
+    if (new Date(Date.now() + 3 * 36e5).toISOString().slice(0, 10) !== GUN) return;
+    const c = await db.doc("config/genel").get().catch(() => null);
+    if (c && c.exists && c.get("kadinDuyuru") === false) return;
+    try { await db.doc("tanitim/_kadin20261225").create({ ts: Date.now() }); } catch (e) { logger.info("kadinDuyuru", { zaten: true }); return; }
+    const dRef = db.collection("duyurular").doc(), us = await db.collection("users").where("g", "==", "Kadın").get();
+    let gitti = 0;
+    // kayıt önce: bildirime hemen dokunan da sayılsın
+    await dRef.set({ metin: METIN, kanal: "bildirim", by: "sistem", kisi: 0, hedef: "kadin", hedefN: "Kadın üyeler", ts: FV.serverTimestamp() });
+    for (let i = 0; i < us.docs.length; i += 25) await Promise.all(us.docs.slice(i, i + 25).map(async u => {
+      try {
+        const v = u.data(); if (v.guest || v.askida || v.resmi || await banli(u.id)) return;
+        await db.collection(`users/${u.id}/notifs`).add({ type: "duyuru", bas: BASLIK, text: METIN, go: { anlat: 1 }, did: dRef.id, ts: FV.serverTimestamp(), read: false });
+        gitti++;
+      } catch (e) { logger.warn("kadinDuyuru", { uid: u.id, err: String(e && e.message) }); }
+    }));
+    await dRef.update({ kisi: gitti, hedefN: `Kadın üyeler (${gitti})` });
+    await db.doc("tanitim/_kadin20261225").set({ gitti }, { merge: true });
+    logger.info("kadinDuyuru", { gitti });
+  });
+  return { ex, dikkat, BASLIK };
 };
