@@ -108,4 +108,5 @@ jobs:
           node yonetim-kart.mjs
           node uyg-sayac.mjs
           node sikayet-pencere.mjs
+          node bize-anlat.mjs
           node kaldirma.mjs
