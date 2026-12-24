@@ -468,8 +468,10 @@ const KDB = {
   // eski itiraf canlı dinlenmediği için tepki, yorum, düzenleme ve silmeden sonra bir kez yeniden okunur
   async eskiTazele(pid) {
     if (!KDB.akisEskiMi(pid)) return;
-    try { const s = await getDoc(doc(db, "posts", pid)), i = AKE.eski.findIndex(p => p.id === pid); if (i < 0) return;
-      if (s.exists()) AKE.eski[i] = itSatir(s); else AKE.eski.splice(i, 1); AKE.yay(); } catch (e) { if (e && e.code !== "unavailable") console.warn("eskiTazele", e && e.code); }
+    let s; try { s = await getDoc(doc(db, "posts", pid)); } catch (e) { if (e && e.code !== "unavailable") console.warn("eskiTazele", e && e.code); return; }
+    const i = AKE.eski.findIndex(p => p.id === pid); if (i < 0) return;
+    if (s.exists()) AKE.eski[i] = itSatir(s); else AKE.eski.splice(i, 1);
+    AKE.yay();
   },
   // (19 Aralık 2026) Profilim için kişinin bütün itirafları: akış sadece son 150 itirafı dinliyor, eskiler oradan düşüyordu.
   // Adıyla yazılanlar uid ile, anonimler users/{uid}/anon listesindeki id'lerle (30'arlı gruplar) getirilir.
