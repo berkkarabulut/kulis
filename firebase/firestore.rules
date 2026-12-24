@@ -114,7 +114,7 @@ service cloud.firestore {
     // Ayarlar: yönetici listesi sadece Firebase panelinden; yasaklı kelimeler yönetici panelinden
     match /config/{doc} {
       // TURN bilgisi (config/turn) istemciye kapalı: sadece turnAl sunucu fonksiyonu okur
-      allow read: if (signedIn() && doc != 'turn' && doc != 'mail' && doc != 'hazirCevap') || (doc == 'hazirCevap' && isAdmin());
+      allow read: if (signedIn() && doc != 'turn' && doc != 'mail' && doc != 'hazirCevap') || (doc == 'hazirCevap' && isMod()); // hazır cevapları moderatör de kullanır (24 Aralık 2026), sadece yönetici değiştirir
       // 13 Aralık 2026: panelin her yeri bütün yöneticilere açık (site ayarları, mail, ekip listeleri dahil)
       allow write: if (doc == 'genel' && isAdmin()
           && request.resource.data.keys().hasOnly(['acilis','acilisBas','updatedAt','herkesGorsun','fm','fmKonu','fmBas'])
@@ -138,7 +138,7 @@ service cloud.firestore {
         && request.resource.data.keys().hasOnly(['re','words','updatedAt'])
         && request.resource.data.re is string && request.resource.data.re.size() <= 4000) // kural motorunun sınırı 4096; aşılırsa bütün yazmalar reddedilir
         || (doc == 'hazirCevap' && isAdmin() && request.resource.data.keys().hasOnly(['l','updatedAt'])
-            && request.resource.data.l is list && request.resource.data.l.size() <= 30)
+            && request.resource.data.l is list && request.resource.data.l.size() <= 300)
         // yönetici ve moderatör listelerini sadece sahip değiştirir (sahip config/admins'te, oraya kimse dokunamaz)
         || ((doc == 'mods' || doc == 'moderators') && isAdmin() && request.resource.data.keys().hasOnly(['uids','updatedAt'])
             && request.resource.data.uids is list && request.resource.data.uids.size() <= 50);
@@ -460,6 +460,14 @@ service cloud.firestore {
     }
     // ekip çevrimiçi: panelde "Çevrimiçisin" açık olan ekip üyesi birkaç dakikada bir zaman damgası bırakır. Herkes okur (sadece sayı/zaman, isim yok).
     // (19 Aralık 2026) Canlı destek talep etiketleri: sadece ekip görür ve değiştirir, üye hiç okuyamaz
+    // Destek adı (24 Aralık 2026): üyeye sırayla İpek, Vera, Aylin düşer. Verilen ad değişmez; _sira kaçıncı üyede kaldığımızı tutar.
+    match /destekIsim/{uid} {
+      allow read: if isMod();
+      allow create: if isMod() && uid != '_sira' && request.resource.data.keys().hasOnly(['i','by','ts'])
+        && request.resource.data.i in ['İpek','Vera','Aylin'] && request.resource.data.by == request.auth.uid && request.resource.data.ts == request.time;
+      allow write: if isMod() && uid == '_sira' && request.resource != null && request.resource.data.keys().hasOnly(['n','ts'])
+        && request.resource.data.n == (resource == null ? 0 : resource.data.n) + 1 && request.resource.data.ts == request.time;
+    }
     match /destekEtiket/{uid} {
       allow read: if isMod();
       allow create, update: if isMod() && request.resource.data.keys().hasOnly(['e','by','ts'])

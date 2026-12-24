@@ -6,7 +6,7 @@
    "‹ Geri" başlığıyla çizilir. Kod tek yerde kaldığı için iki görünüm hep aynı işi yapar.
    Sadece yöneticiler (R.admin) açabilir. Son kullanılan görünüm hatırlanır (kulis_yeni_gorunum). */
 const YP_AD={tahmin:"Bu hızla gidersek",ana:"Bugün",gelen:"Bekleyen",sikayet:"Şikâyetler",dogru:"Rozet istekleri",destek:"Canlı destek",astro:"Astrolog masası",uye:"Üye",mod:"Ekip",kelime:"Yasaklı kelimeler",silinen:"Silinen üyeler",duyuru:"Duyuru gönder",oto:"Otomatik bildirimler",gecmis:"Gönderilenler",rk_buyume:"Büyüme",ist_etk:"Etkileşim",rk_reklam:"Reklam ve kayıt",servis:"Abonelikler",durum:"Servis durumu",ayar:"Site ayarları",abildirim:"Bana gelen bildirimler",bot:"Güvenlik",gunluk:"Geliştirme günlüğü",istek:"İstekler"};
-function ypBaslik(){const g=ADM.gom||{};if(ADM.dm)return admName(ADM.dm);if(g.rep)return "Şikâyet";if(g.uye)return admName(g.uye);if(YP_AD[ADM.tab])return YP_AD[ADM.tab];
+function ypBaslik(){const g=ADM.gom||{};if(ADM.hzDuz)return "Hazır cevaplar";if(ADM.dm)return admName(ADM.dm);if(g.rep)return "Şikâyet";if(g.uye)return admName(g.uye);if(YP_AD[ADM.tab])return YP_AD[ADM.tab];
   for(const x of ADM_GRUP){const y=x.alt.find(([k])=>k===ADM.tab);if(y)return y[1]}return "Yönetim"}
 const ypTercih=()=>{try{return localStorage.getItem("kulis_yeni_gorunum")==="1"}catch(e){return false}};
 const ypPencere=()=>{const f=$("#admYeni");return f&&f.contentWindow};
@@ -27,7 +27,7 @@ function ypYonlendir(){
 // Eski panelin bir bölümünü yeni görünümün üstünde açar. o: {rep: şikâyet, dm: üyeyle yazışma, uye: tek üye, astro: tek soru, bildirim: üyeye bildirim}
 function ypGomAc(tab,o){o=o||{};if(!$("#admYeni"))return;
   if(ADM.dm){ADM.dm=null;try{KDB.stopEkipMsgs()}catch(e){}}
-  ADM.gom={};ADM.tab=tab;ADM.open=o.uye||null;ADM.confirm=null;ADM.ban=null;ADM.msecMod=null;ADM.msecSet=null;ADM.conv=null;
+  ADM.hzDuz=false;ADM.gom={};ADM.tab=tab;ADM.open=o.uye||null;ADM.confirm=null;ADM.ban=null;ADM.msecMod=null;ADM.msecSet=null;ADM.conv=null;
   const el=$("#adm");if(el){el.classList.remove("open");el.scrollTop=0}
   if(o.uye){ADM.gom.uye=o.uye;ADM.gzAc=o.uye;if(!(o.uye in ADM.priv))KDB.adminPrivate(o.uye).then(p=>{ADM.priv[o.uye]=p}).catch(()=>{ADM.priv[o.uye]=null}).then(()=>{if(ADM.gom&&ADM.gom.uye===o.uye)openAdminRemote()})}
   ADM.skAc=null;if(o.rep){ADM.gom.rep=o.rep;ADM.conv=o.rep;ADM.gom.repK=skKapali((R.reports||[]).find(r=>r.id===o.rep))}// repK: kapanmış şikâyete bakılıyor, pencere kendiliğinden kapanmasın
@@ -35,11 +35,11 @@ function ypGomAc(tab,o){o=o||{};if(!$("#admYeni"))return;
   if(o.astro){ADM.asId=o.astro;ADM.gom.astro=o.astro;asAc(o.astro)}else{if(tab==="astro")ADM.asId=null;openAdminRemote()}
   if(o.dm&&ADM.dmAc){ADM.gom.dm=o.dm;ADM.dmAc(o.dm)}
   if(typeof track==="function")try{track("yeni_panel_is",{b:tab})}catch(e){}}
-function ypGomKapat(){const el=$("#adm");
+function ypGomKapat(){const el=$("#adm");if(ADM.hzDuz&&ADM.gom){hzDuzGeri();return}
   if(ADM.dm){ADM.dm=null;try{KDB.stopEkipMsgs()}catch(e){}}
   if(ADM.asId){try{if(KDB.astroBirak)KDB.astroBirak(ADM.asId)}catch(e){}ADM.asId=null;ADM.asYzAcik=null}
   ADM.gom=null;ADM.tab="ana";ADM.open=null;ADM.confirm=null;ADM.gzAc=null;ADM.msecMod=null;ADM.msecSet=null;ADM.conv=null;
-  if(el){el.classList.remove("open","ym-gom","as-odak","as-genis","as-yaziyor","as-yarim");el.innerHTML=""}
+  if(el){el.classList.remove("open","ym-gom","hzc-genis","as-odak","as-genis","as-yaziyor","as-yarim");el.innerHTML=""}
   document.documentElement.classList.remove("as-yz-tam");
   const f=$("#admYeni");if(f)try{f.contentWindow.focus()}catch(e){}
   ypHaber()}
@@ -59,9 +59,9 @@ function ypKopru(){if(window.YP_KOPRU)return;window.YP_KOPRU={
 function yeniPanelAc(){
   if(!R.admin){toast("Yeni görünüm sadece yöneticilere açık");return}
   if(typeof YONETIM_YENI_HTML!=="string")return;
-  ypKopru();ADM.gom=null;
+  ypKopru();ADM.gom=null;ADM.hzDuz=false;
   if(ADM.dm){ADM.dm=null;try{KDB.stopEkipMsgs()}catch(e){}}
-  const a=$("#adm");if(a){a.classList.remove("open","as-odak","as-genis");a.innerHTML=""}
+  const a=$("#adm");if(a){a.classList.remove("open","hzc-genis","as-odak","as-genis");a.innerHTML=""}
   let f=$("#admYeni");
   if(!f){f=document.createElement("iframe");f.id="admYeni";f.title="Kulis yönetim, yeni görünüm";
     f.style.cssText="position:fixed;inset:0;width:100%;height:100%;border:0;z-index:300;background:"+(YP_KOPRU.tema()==="light"?"#F1F7F5":"#0B1220");

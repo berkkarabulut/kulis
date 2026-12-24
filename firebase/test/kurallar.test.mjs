@@ -346,6 +346,24 @@ await t("Destek etiketi: moderatör de koyar", () => setDoc(doc(ctx("umdr"), "de
 await t("Destek etiketi: üye kendi talebinin etiketini göremez", () => getDoc(doc(A, "destekEtiket/ua")), false);
 await t("Destek etiketi: üye etiket koyamaz", () => setDoc(doc(A, "destekEtiket/ua"), { e: ["x"], by: "ua", ts: serverTimestamp() }), false);
 await t("Destek etiketi: en fazla 6 etiket", () => setDoc(doc(MOD, "destekEtiket/ua"), { e: ["a","b","c","d","e","f","g"], by: "umod", ts: serverTimestamp() }), false);
+// Destek adı ve hazır cevaplar (24 Aralık 2026)
+{ const MDR = ctx("umdr"), ad = (c, u, o = {}) => setDoc(doc(c, "destekIsim/" + u), { i: "İpek", by: u === "x" ? "umod" : o.kim || "umdr", ts: serverTimestamp(), ...o.ek }), sira = (c, n) => setDoc(doc(c, "destekIsim/_sira"), { n, ts: serverTimestamp() });
+await t("Destek adı: moderatör üyeye ad verir", () => ad(MDR, "ua"), true);
+await t("Destek adı: verilen ad değiştirilemez", () => ad(MDR, "ua", { ek: { i: "Vera" } }), false);
+await t("Destek adı: verilen ad silinemez", () => deleteDoc(doc(MDR, "destekIsim/ua")), false);
+await t("Destek adı: listede olmayan ad verilemez", () => ad(MDR, "ub", { ek: { i: "Deniz" } }), false);
+await t("Destek adı: başkası adına verilemez", () => ad(MDR, "ub", { kim: "umod" }), false);
+await t("Destek adı: üye kendi adını göremez", () => getDoc(doc(A, "destekIsim/ua")), false);
+await t("Destek adı: üye ad yazamaz", () => ad(A, "ub", { kim: "ua" }), false);
+await t("Destek sırası: 1'den başlar", () => sira(MDR, 1), true);
+await t("Destek sırası: birer birer artar", () => sira(MDR, 2), true);
+await t("Destek sırası: atlanamaz", () => sira(MDR, 5), false);
+await t("Destek sırası: geri alınamaz", () => sira(MDR, 1), false);
+await t("Destek sırası: silinemez", () => deleteDoc(doc(MDR, "destekIsim/_sira")), false);
+await t("Destek sırası: üye dokunamaz", () => sira(A, 3), false);
+await t("Hazır cevap: moderatör okur", () => getDoc(doc(MDR, "config/hazirCevap")), true);
+await t("Hazır cevap: moderatör değiştiremez", () => setDoc(doc(MDR, "config/hazirCevap"), { l: [] }), false);
+await t("Hazır cevap: üye okuyamaz", () => getDoc(doc(A, "config/hazirCevap")), false); }
 await t("Kural kartı: yönetici yazar", () => setDoc(doc(MOD, "config/kural"), { acik: true, b: "Burası hepimizin", t: "Kimseyi ifşa etme, hakaret yok.", v: 2, updatedAt: 1, by: "umod" }), true);
 await t("Kural kartı: başkası adına yazılamaz", () => setDoc(doc(MOD, "config/kural"), { acik: true, b: "Başlık", t: "Kimseyi ifşa etme, hakaret yok.", v: 3, updatedAt: 1, by: "uadmin" }), false);
 await t("Kural kartı: üye okur", () => getDoc(doc(B, "config/kural")), true);
@@ -468,6 +486,8 @@ await t("Üye hazır cevapları okuyamaz", () => getDoc(doc(G, "config/hazirCeva
 await t("Üye hazır cevap yazamaz", () => setDoc(doc(G, "config/hazirCevap"), { l: [] }), false);
 await t("Yönetici hazır cevap kaydeder", () => setDoc(doc(YON, "config/hazirCevap"), { l: [{ b: "Selam", t: "Merhaba" }], updatedAt: Date.now() }), true);
 await t("Yönetici hazır cevapları okur", () => getDoc(doc(YON, "config/hazirCevap")), true);
+await t("Hazır cevap: 123 kayıt sığıyor", () => setDoc(doc(YON, "config/hazirCevap"), { l: Array.from({ length: 123 }, (_, i) => ({ k: "k" + i, g: "Konu", b: "Başlık", t: "x".repeat(280), n: "not", i: "", p: 0 })), updatedAt: serverTimestamp() }), true);
+await t("Hazır cevap: 300'den fazlası yazılamaz", () => setDoc(doc(YON, "config/hazirCevap"), { l: Array.from({ length: 301 }, () => ({ k: "a", t: "b" })) }), false);
 await t("Hazır cevaba başka alan yazılamaz", () => setDoc(doc(YON, "config/hazirCevap"), { l: [], hile: 1 }), false);
 await t("Kullanıcı kendine doğrulama rozeti veremez", () => updateDoc(doc(G, "users/ug"), { dg: true }), false);
 await t("Moderatör doğrulama rozeti verir", () => updateDoc(doc(ctx("umod"), "users/ug"), { dg: true }), true);
