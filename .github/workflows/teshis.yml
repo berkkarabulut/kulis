@@ -19,7 +19,7 @@ jobs:
           workload_identity_provider: projects/165708007413/locations/global/workloadIdentityPools/github/providers/github
           service_account: github-deploy@kulis-1647d.iam.gserviceaccount.com
       - uses: google-github-actions/setup-gcloud@v2
-      - run: npm i --no-save --no-audit --no-fund firebase-admin@13
+      - run: npm i --no-save --no-audit --no-fund firebase-admin@13 astronomy-engine@2
       - name: Firestore durumu
         run: node build/teshis/${{ inputs.konu }}.mjs
       - name: Son 12 saatin bildirim kayıtları

@@ -1,0 +1,6 @@
+// Salt okunur: gerçek üyelerde uyum gökyüzü puanı nasıl dağılıyor. Ad, kimlik ve doğum tarihi yazmaz, sadece sayı.
+import admin from "firebase-admin"; import { createRequire } from "node:module"; admin.initializeApp({ projectId: "kulis-1647d" }); const db = admin.firestore(), req = createRequire(import.meta.url);
+const gok = req("../../functions/uyum.js")({ astroUtc: (y, m, d, h, k) => new Date(Date.UTC(y, m - 1, d, h - 3, k)), logger: console });
+const us = (await db.collection("users").select("s", "ilgi", "niyet").get()).docs, l = await Promise.all(us.map(async u => ({ s: u.get("s"), i: (u.get("ilgi") || []).length, n: (u.get("niyet") || []).length, b: (await u.ref.collection("private").doc("info").get()).get("b") })));
+console.log("UYUM üye", l.length, "| doğum tarihi olan", l.filter(x => gok(x.b, x.b)).length, "| ilgi alanı seçen", l.filter(x => x.i).length, "| niyet seçen", l.filter(x => x.n).length);
+const bir = l.filter(x => gok(x.b, x.b)), B = bir.filter(x => x.s === "boga"), f = bir.slice(0, 60).map(x => new Set(B.filter(y => y !== x).map(y => gok(x.b, y.b)[0])).size); console.log("UYUM Boğa sayısı", B.length, "| bir üyenin Boğalarla aldığı farklı gökyüzü puanı, en az", Math.min(...f), "en çok", Math.max(...f));
