@@ -16,6 +16,10 @@ async function dene(ad, re, t, exp) {
 const T = "bugün kendimi çok yalnız hissediyorum", K = "sen orospu musun";
 await dene("canlı kalıp, temiz yazı", d.re, T, "ALLOW"); await dene("canlı kalıp, küfür", d.re, K, "DENY");
 await dene("eski kalıp, temiz yazı", eski, T, "ALLOW"); await dene("eski kalıp, küfür", eski, K, "DENY");
+// sitenin sunucuya göndereceği kalıp: varsayılan liste (sınıra yakın uzun kalıp) ve canlı liste
+const { sunucuKalip, DEFAULT_BANNED } = new Function("REMOTE", "localStorage", fs.readFileSync("src/js/14-icerik-filtresi.js", "utf8").split("async function saveBanned")[0] + ";return {sunucuKalip,DEFAULT_BANNED}")(false, { getItem: () => null });
+for (const [ad, w] of [["varsayılan liste", DEFAULT_BANNED], ["canlı liste", d.words]]) { const r = sunucuKalip(w);
+  await dene(`site kalıbı ${ad} ${r.length}, temiz yazı`, r, T, "ALLOW"); await dene(`site kalıbı ${ad}, 500 harf temiz`, r, "canım sıkıldı, trafik sıkışık. ".repeat(17).slice(0, 500), "ALLOW"); await dene(`site kalıbı ${ad}, küfür`, r, K, "DENY"); }
 const bas = new Date(Date.now() - 4 * 36e5), dl = t => { const x = new Date(t.toMillis() + 3 * 36e5).toISOString(); return x.slice(11, 15) + "0"; };
 const say = async (ad, q) => { try { const s = await q.get(), c = {}; s.docs.forEach(x => { const a = x.data(); if (a.ts && a.ts.toDate) { const k = dl(a.ts) + (ad === "itiraf" ? (a.anon ? " anonim" : " adla") : ad === "hata" ? " " + String(a.where).slice(0, 14) : ""); c[k] = (c[k] || 0) + 1; } }); for (const k of Object.keys(c).sort()) console.log("SAY", ad, k, c[k]); } catch (e) { console.log("SAY", ad, "okunamadı", String(e.message).slice(0, 90)); } };
 await say("itiraf", db.collection("posts").where("ts", ">", bas)); await say("hata", db.collection("errors").where("ts", ">", bas));
