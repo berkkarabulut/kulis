@@ -18,7 +18,7 @@ body{width:1080px;height:1920px;overflow:hidden;background:#05070c;position:rela
 .m.s{opacity:.9}
 .tar{position:absolute;left:0;width:1064px;text-align:center;font-size:30px;font-weight:600;color:#ffffffa8}
 .sis{position:absolute;left:50%;transform:translateX(-52%);padding:22px 38px;border-radius:30px;background:rgba(255,92,92,.13);border:2px solid rgba(255,120,110,.34);font-size:40px;font-weight:600;color:#FFB4AA;white-space:nowrap}
-.fo{position:absolute;left:76px;width:560px;height:420px;border-radius:44px;border-bottom-left-radius:12px;overflow:hidden;background-size:cover;background-position:center}
+.fo{position:absolute;left:76px;width:600px;height:288px;border-radius:44px;border-bottom-left-radius:12px;overflow:hidden;background-size:cover;background-position:center}
 #hd{position:absolute;left:0;top:0;width:1080px;height:560px;background:linear-gradient(180deg,var(--h) 0,var(--h) 74%,transparent);}
 #av{position:absolute;left:78px;top:328px;width:92px;height:92px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:44px;background:linear-gradient(160deg,var(--a1),var(--a2))}
 .ad{position:absolute;left:196px;top:330px;font-size:46px;font-weight:700;white-space:nowrap;letter-spacing:-.3px}
@@ -41,7 +41,7 @@ const B=[
  {g:'21 Ekim 2026',ad:'Deniz',m:[['o','tamam','23:52'],['b','tamam ne','23:52'],['o','yok bi şey','00:20']]},
  {g:'2 Ekim 2026',ad:'Deniz',m:[['b','bugün hiç konuşmadık','23:10'],['o','yorgunum yarın konuşalım','00:47'],['b','dün de öyle dedin','00:48']]},
  {g:'16 Ağustos 2026',ad:'Deniz 🧡',m:[['o','eve varınca yaz','22:31'],['b','vardım','22:58'],['o','özledim bile','22:58'],['b','daha köşeyi dönmedin 😄','22:59']]},
- {g:'30 Mayıs 2026',ad:'Denizim 🧡',m:[['fo','cay.jpg','19:42'],['o','bunu hiç silme olur mu','19:42'],['b','silmem','19:43']]},
+ {g:'30 Mayıs 2026',ad:'Denizim 🧡',m:[['o','uyudun mu','02:11'],['b','yok noldu','02:11'],['fo','harita','02:12'],['o','aşağı in','02:12']]},
  {g:'14 Mart 2026',ad:'Deniz 🙈',m:[['o','yanlış anlama ama','00:36'],['o','gülüşün çok güzel','00:36'],['b','yanlış anladım bile 🙈','00:37']]},
  {g:'6 Mart 2026',ad:'Deniz kitapçı',m:[['o','selam, dün kitabı soran bendim 🙂','20:15']]},
 ];
@@ -54,6 +54,7 @@ const A=[
  ['o:üşüdün mü','b:azıcık','o:montumu geri isterim ama 😄','b:vermem','o:biliyodum','b:eve vardım','o:çok güldüm bugün','b:ben de ya','o:bi daha yapalım','b:yarın?','o:yarın 😊','b:çay benden','o:kaçta','b:7'],
  ['b:selamm','o:sen ne okuyosun','b:söylersem gülersin','o:gülmem söz','b:çocuk kitabı 😅','o:güldüm','b:biliyodum 😂','o:hangisi','b:küçük prens','o:ben de severim','b:cidden mi','o:cidden','b:o zaman kahve?'],
 ];
+const HARITA=`<svg width="600" height="288" viewBox="0 0 600 288"><rect width="600" height="288" fill="#3a2430"/><g fill="#4b2f3b"><path d="M-10-10H150V78H-10zM176-10H352V60L176 74zM380-10H620V44L380 58zM-10 104L150 96V200H-10zM178 98L350 84V150L178 168zM382 82L620 64V146L382 150zM178 192L350 176V300H178zM382 176L620 170V300H382zM-10 226H150V300H-10z"/></g><path d="M402 188h120v70H402z" fill="#5a4a3a"/><g stroke="#7a5560" stroke-width="3" stroke-dasharray="14 12" fill="none" opacity=".7"><path d="M-10 90L366 66L620 52"/><path d="M164-10V300M366-10V300"/></g><path d="M164 300V182L366 163V110" stroke="#FFB37E" stroke-width="9" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="366" cy="108" r="62" fill="#FF8A65" opacity=".20"/><circle cx="366" cy="108" r="36" fill="#fff"/><circle cx="366" cy="108" r="30" fill="#F0744F"/><text x="366" y="121" text-anchor="middle" font-family="FG" font-weight="700" font-size="36" fill="#fff">D</text><rect y="216" width="600" height="72" fill="#1d1017" opacity=".86"/><circle cx="42" cy="252" r="9" fill="#6BE39A"/><text x="66" y="263" font-family="FG" font-weight="600" font-size="31" fill="#fff">Canlı konum</text><text x="566" y="263" text-anchor="end" font-family="FG" font-weight="500" font-size="29" fill="#ffffffb8">kapının önünde</text></svg>`;
 const T0=2.2; // kanca biter
 // her bölümde durma süresi
 const DUR=[2.3,3.9,4.7,5.0,4.9,4.4,3.6],GEC=[1.25,1.25,1.3,1.35,1.3,1.25];
@@ -62,7 +63,7 @@ const E=s=>document.getElementById(s),ko=E('ko');let y=0;const st=[];
 let ic=[];
 for(let i=B.length-1;i>=0;i--){const bas=y;ic.push(`<div class="tar" style="top:${y}px">${B[i].g}</div>`);y+=74;
  B[i].m.forEach((q,k)=>{const[w,t,s]=q;if(w=='sis'){y+=22;ic.push(`<div class="sis" style="top:${y}px">${t}</div>`);y+=100}
-  else if(w=='fo'){ic.push(`<div class="fo" style="top:${y}px;background-image:url(${t})"></div>`);y+=434}
+  else if(w=='fo'){ic.push(`<div class="fo" style="top:${y}px">${HARITA}</div>`);y+=302}
   else{ic.push(`<div class="m ${w} b${i}" style="top:${y}px">${t}<small>${s}</small></div>`);y+=(B[i].m[k+1]&&B[i].m[k+1][0]==w)?104:116}});
  st[i]={a:bas,b:y,h:y-bas};
  if(i>0){y+=70;A[i-1].forEach((t,k)=>{ic.push(`<div class="m ${t[0]} s b${i-.5}" style="top:${y}px">${t.slice(2)}</div>`);y+=112});y+=60}}
