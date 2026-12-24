@@ -29,7 +29,7 @@ Sohbetler birbirine mesaj atamıyor, ortak yerimiz bu dosya. Ana dala geçmeden 
 | 18 | Açılışta 150 itirafın tepkisini sormak yerine sadece ekrandakiler sorulsun (masraf) | tepki-tasarruf | canlıda, bitti (20:25, sürüm 1915337fad) | Berk 19:21: "ok yap". f4-senkron.js, h6-akis-sira.js, kulis-db.js; sunucuya dokunmuyor |
 | 19 | Reels bildirimi (Dört kere sildin) 24 Aralık 22:40 yerine 25 Aralık 09:00 | main | canlıda, bitti (22:12, sadece sunucu) | Berk 22:09: "bugün atma, yarın sabah 9'da at". Tek fonksiyon (reelsDuyuru), site derlemesi yok, 22:40'tan önce yüklenmeli |
 | 20 | Kadın üyeleri koruma: 'Bize anlat', red sonrası 30 gün, dikkat edilecek üye, 'Kadınlara' duyuru | kadin-koruma | canlıda, bitti (23:22, sürüm a81f424539) | Berk 22:34: "canlıya al hepsini". Kurallara, engelAynasi, duyuruGonder, sendPush başlığına, iki panele ve Mesajlar'a dokunuyor. Bildirim 25 Aralık 19:30 |
-| 21 | Android 10'da klavye açılınca sohbetin iki kat küçülmesi + 'Önbelleği temizle ve aç' oturumu silmesin | a31-klavye-oturum | dalda, testi geçti, sırasını bekliyor | Üye 'ten' 24 Aralık 23:18 bildirdi. Site tarafı tek satır (61-acilis-bekcisi.js), sunucuya dokunmuyor. Klavye kısmı yeni Android sürümüyle çıkacak |
+| 21 | Android 10'da klavye açılınca sohbetin iki kat küçülmesi + 'Önbelleği temizle ve aç' oturumu silmesin | a31-klavye-oturum | SIRA BENDE | Üye 'ten' 24 Aralık 23:18 bildirdi. Site tarafı tek satır (61-acilis-bekcisi.js), sunucuya dokunmuyor. Klavye kısmı yeni Android sürümüyle çıkacak |
 
 Durumlar: `dalda, testte` → `SIRA BENDE` → `canlıda, bitti`
 

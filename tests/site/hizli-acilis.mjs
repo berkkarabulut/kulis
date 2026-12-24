@@ -193,6 +193,17 @@ try {
     await ctx.unroute(/127\.0\.0\.1:8080.*(Listen|channel)/); await page.evaluate(() => { const b = document.querySelector("#view .bos-b"); b && b.click() }); kaydet("[takılma] bağlantı gelince 'Tekrar dene' akışı getiriyor", await itirafVar());
     kaydet("[bildirim] sayfa hatası yok", !page._hata.length, page._hata.join(" | ")); await ctx.close();
   }
+  // 13) Yavaş telefon (24 Aralık 2026): "Önbelleği temizle ve aç" oturumu siliyordu, üye her seferinde yeniden kod istiyordu (Galaxy A31)
+  {
+    await hesaplar(9); const { ctx, page } = await yeniBaglam(devices["Galaxy S9+"]);
+    await page.goto(SITE, { waitUntil: "load" }); await page.waitForFunction(() => window.KDB && typeof startOnb === "function", null, { timeout: 20000 }); await page.waitForTimeout(800);
+    kaydet("[temizle] kodla giriş", await girisYap(page, A));
+    await page.evaluate(() => { sessionStorage.setItem("kulis_bekci", "1"); remoteLoading(true) });
+    await page.click("#rlTemiz", { timeout: 20000 }); await page.waitForTimeout(3000);
+    kaydet("[temizle] 'Önbelleği temizle ve aç' sonrası üye hâlâ içeride, kod istenmiyor", await icerde(page) && await page.evaluate(u => KDB.uid === u, A.uid));
+    await page.goto(SITE, { waitUntil: "load" }); kaydet("[temizle] sonraki açılışta da içeride", await icerde(page));
+    kaydet("[temizle] sayfa hatası yok", !page._hata.length, page._hata.join(" | ")); await ctx.close();
+  }
 } catch (e) { kaydet("test akışı yarıda kaldı", false, String(e && e.stack || e).slice(0, 800)); }
 await browser.close();
 const bas = sonuc.filter(x => x.ok).length;
