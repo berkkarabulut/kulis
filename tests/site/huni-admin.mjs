@@ -36,7 +36,7 @@ const koy = (alan, cid, ts, ek) => yaz(`istatistik/${trGun(ts)}/tekil/${alan}_${
 for (const [a, c, t] of [["misafir", "cihaza1", now - 20 * H], ["misafir", "cihaza1", now - 0.5 * H], ["misafir", "cihazb1", now - 30 * H], ["misafir", "cihazc1", now - 2 * H], ["misafir", "cihazd1", now - 5 * H],
   ["webview", "cihaza1", now - 0.5 * H], ["webview", "cihazc1", now - 2 * H], ["tarayiciAc", "cihazc1", now - 2 * H], ["tgGeldi", "cihazc1", now - 1.9 * H],
   ["duvar", "cihaza1", now - 0.5 * H], ["duvar", "cihazc1", now - 1.9 * H], ["kayitAc", "cihaza1", now - 0.5 * H], ["kayitAc", "cihazc1", now - 1.9 * H],
-  ["gTik", "cihazc1", now - 1.9 * H], ["gOk", "cihazc1", now - 1.9 * H], ["kodIste", "cihaza1", now - 0.5 * H], ["kodGitti", "cihaza1", now - 0.5 * H], ["kodGirdi", "cihaza1", now - 0.4 * H],
+  ["gTik", "cihazc1", now - 1.9 * H], ["gOk", "cihazc1", now - 1.9 * H], ["aOk", "cihazd1", now - 1.8 * H], ["kodIste", "cihaza1", now - 0.5 * H], ["kodGitti", "cihaza1", now - 0.5 * H], ["kodGirdi", "cihaza1", now - 0.4 * H],
   ["iosKurulum", "cihaza1", now - 0.5 * H], ["iosActi", "cihaza1", now - 0.5 * H], ["uygKurulum", "cihazc1", now - 2 * H], ["uygKurulum", "cihazd1", now - 5 * H], ["apsBant", "cihaza1", now - 0.5 * H], ["apsBant", "cihazc1", now - 2 * H], ["apsTik", "cihazc1", now - 2 * H],
   ["k_r5", "cihaza1", now - 20 * H], ["k_r5", "cihaza1", now - 0.5 * H], ["k_r6", "cihazc1", now - 2 * H]]) await koy(a, c, t);
 await koy("sehir", "cihaza1", now - 0.5 * H, { il: "Ankara" }); await koy("sehir", "cihazc1", now - 2 * H, { il: "İstanbul" });
@@ -97,7 +97,11 @@ for (const [cad, cihaz] of CIHAZLAR) {
   // Büyüme, 7 gün
   await p.evaluate(() => { ADM.per = 7; openAdminRemote() });
   kaydet(on + "7 gün: 4 tekil ziyaretçi (gün gün toplamı değil)", await bekle(p, () => { const k = [...document.querySelectorAll("#adm .ym-k")].find(x => /Tekil ziyaretçi/.test(x.textContent)); return k && k.querySelector("b").textContent.trim() === "4" }, 30000), await kartDeger(p, "Tekil ziyaretçi"));
-  kaydet(on + "Gün gün tablosunda 7 sütun ve açıklama var", await p.evaluate(() => { const t = document.querySelector("#adm .ym-tab-kay table"); return !!t && t.querySelectorAll("thead th").length === 7 && /satırların toplamı/.test(document.querySelector("#adm").textContent) }));
+  kaydet(on + "Gün gün tablosunda 9 sütun ve açıklama var", await p.evaluate(() => { const t = document.querySelector("#adm .ym-tab-kay table"); return !!t && t.querySelectorAll("thead th").length === 9 && /satırların toplamı/.test(document.querySelector("#adm").textContent) }));
+  { const t = await p.evaluate(() => ({ bas: [...document.querySelectorAll("#adm .hn-gun thead th")].map(x => x.textContent), sat: [...document.querySelectorAll("#adm .hn-gun tbody tr")].map(r => [...r.children].map(x => x.textContent)) }));
+    const gb = t.bas.indexOf("Google'la giren"), ab = t.bas.indexOf("Apple'la giren"), top = i => t.sat.reduce((a, r) => a + (+r[i] || 0), 0);
+    kaydet(on + "Gün gün: e-posta kodu, Google ve Apple sütunları doğru sayıyor (1/1/1)", gb > 0 && ab > 0 && top(t.bas.indexOf("E-posta kodu istedi")) === 1 && top(gb) === 1 && top(ab) === 1, JSON.stringify(t.sat[0]));
+    kaydet(on + "Gün gün: sayaç başlamadan önceki günlerde çizgi, sonrasında sayı", t.sat.every((r, i) => { const g = trGun(now - i * 24 * H); return (r[gb] === "—") === (g < "2026-12-09") && (r[ab] === "—") === (g < "2026-12-23") }), t.sat.map(r => r[gb] + "/" + r[ab]).join(" ")); }
   kaydet(on + "7 günde tabloda tam 7 gün var", await p.evaluate(() => document.querySelectorAll("#adm .ym-tab-kay tbody tr").length === 7));
   kaydet(on + "Adım adlarında çift tırnak yok", await p.evaluate(() => !/[“"]{2}|””/.test(document.querySelector("#adm").textContent)));
   kaydet(on + "Gün gün tablosu kendi kutusunda kayıyor, sayfayı taşırmıyor", (await tasma(p)) <= 2, (await tasma(p)) + "px");

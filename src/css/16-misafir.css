@@ -135,3 +135,4 @@ html.yilbasi #msfGeri{top:calc(48px + env(safe-area-inset-top));color:var(--kagi
 /* üyelik penceresi açıkken çerez bandı düğmelerin üstüne binmesin; pencere kapanınca band geri gelir */
 body:has(#msfDuvar) #ckb{display:none}
 .ym-tab-kay{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:0 -2px}.ym-tab-kay .hn-tab{min-width:460px}.ym-tab-kay .hn-tab th,.ym-tab-kay .hn-tab td{white-space:nowrap}
+.ym-tab-kay .hn-gun th{white-space:normal;vertical-align:bottom;line-height:1.25}.ym-tab-kay .hn-gun th span{white-space:nowrap}

@@ -388,7 +388,7 @@ function istHTML(all,errs){
   // gün gün: her gün kendi içinde tekil (aynı kişi iki gün geldiyse iki satırda da var; dönem toplamında bir kez)
   const gunler=[];{const n=Math.min(per===1?2:per>0?per:gunSay+1,120);for(let i=n-1;i>=0;i--){const t=now-i*864e5,k=istGunKey(t),x=(hd&&hd.gun&&hd.gun[k])||{},d0=new Date(k+"T00:00:00+03:00").getTime();
     const tk=a=>+x[a]||0,a0=Math.max(d0,basT),a1=Math.min(d0+864e5,bitT);
-    gunler.push({k,t,m:tk("misafir"),d:tk("duvar"),ka:tk("kayitAc"),ki:tk("kodIste"),kg:tk("kodGirdi"),r:Object.keys(x).filter(z=>z.startsWith("k_")).reduce((s2,z)=>s2+(+x[z]||0),0),
+    gunler.push({k,t,m:tk("misafir"),d:tk("duvar"),ka:tk("kayitAc"),ki:tk("kodIste"),kg:tk("kodGirdi"),go:k<"2026-12-09"?"—":tk("gOk"),ao:k<"2026-12-23"?"—":tk("aOk"),r:Object.keys(x).filter(z=>z.startsWith("k_")).reduce((s2,z)=>s2+(+x[z]||0),0),
       u:all.filter(u=>u.created>=a0&&u.created<a1).length,ru:(hd&&hd.uye&&hd.uye.kaynakGun&&hd.uye.kaynakGun[k])||0})}}
   const grafik=()=>{const enM=Math.max(1,...gunler.map(g=>g.m)),enU=Math.max(1,...gunler.map(g=>g.u)),ad=gunler.length>10?Math.ceil(gunler.length/7):1;
     return `<div class="ym-kart ym-graf"><div class="ym-bars">${gunler.map(g=>`<div title="${fmtG(g.t)}: ${g.m} ziyaretçi, ${g.u} üye"><i style="height:${Math.max(2,g.m*100/enM)}%"></i><i class="u" style="height:${Math.max(g.u?6:0,g.u*38/enU)}%"></i></div>`).join("")}</div>
@@ -478,8 +478,9 @@ function istHTML(all,errs){
     const ilkEn=Math.max(1,...ilkA.map(a=>a[1]));
     ic=`<div class="hn">${ilkA.map((a,i)=>`<div class="hn-s"><div class="hn-t"><b>${a[0]}</b><small>${a[2]}</small></div><div class="hn-bar"><i style="width:${Math.max(2,a[1]*100/ilkEn)}%"></i></div><div class="hn-n"><b>${a[1]}</b>${i?`<small>${yuz(a[1],ilkA[0][1])} üyelerin</small>`:""}</div></div>`).join("")}</div><p class="hint ym-not">İlk adım sayaçları 25 Kasım 2026'dan sonra üye olanlar için tutuluyor.</p>`;
   } else {
-    ic=`${t==="ist_gun_tablo"?"":grafik()}<div class="ym-tab-kay"><table class="hn-tab"><thead><tr><th>Gün</th><th>Misafir</th><th>Reklam</th><th>Kayıt ekranı</th><th>Kod istedi</th><th>Üye</th><th>Reklamdan üye</th></tr></thead><tbody>${gunler.slice().reverse().map(g=>`<tr><td>${new Date(g.k+"T12:00:00").toLocaleDateString("tr-TR",{timeZone:TRZ,day:"numeric",month:"short"})}</td><td>${g.m}</td><td>${g.r}</td><td>${g.ka}</td><td>${g.ki}</td><td>${g.u}</td><td>${g.ru}</td></tr>`).join("")}</tbody></table></div>
-      <p class="hint ym-not">Her gün kendi içinde tekil sayılır. Aynı kişi iki gün geldiyse iki satırda da görünür, dönem toplamında ise bir kez sayılır. Bu yüzden satırların toplamı üstteki toplamdan büyük olabilir.</p>`;
+    ic=`${t==="ist_gun_tablo"?"":grafik()}<div class="ym-tab-kay"><table class="hn-tab hn-gun"><thead><tr><th>Gün</th><th>Misafir</th><th>Reklam</th><th>Kayıt ekranı</th><th><span>E-posta</span> kodu istedi</th><th>Google'la giren</th><th>Apple'la giren</th><th>Üye</th><th>Reklamdan üye</th></tr></thead><tbody>${gunler.slice().reverse().map(g=>`<tr><td>${new Date(g.k+"T12:00:00").toLocaleDateString("tr-TR",{timeZone:TRZ,day:"numeric",month:"short"})}</td><td>${g.m}</td><td>${g.r}</td><td>${g.ka}</td><td>${g.ki}</td><td>${g.go}</td><td>${g.ao}</td><td>${g.u}</td><td>${g.ru}</td></tr>`).join("")}</tbody></table></div>
+      <p class="hint ym-not">Her gün kendi içinde tekil sayılır. Aynı kişi iki gün geldiyse iki satırda da görünür, dönem toplamında ise bir kez sayılır. Bu yüzden satırların toplamı üstteki toplamdan büyük olabilir.</p>
+      <p class="hint ym-not">Üye, o gün açılan bütün hesaplardır: e-posta, Google ve Apple birlikte. Kod isteyen, Google'la ve Apple'la giren sayılarının içinde tekrar giriş yapan eski üyeler de var. Google girişi 9 Aralık'tan, Apple girişi 23 Aralık'tan beri sayılıyor; önceki günlerde çizgi görünür.</p>`;
   }
   return ic};
   const T=ADM.tab,h=b=>`<h3 class="ym-h">${b}</h3>`;
