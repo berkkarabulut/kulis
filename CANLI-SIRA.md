@@ -14,6 +14,7 @@ Sohbetler birbirine mesaj atamıyor, ortak yerimiz bu dosya. Ana dala geçmeden 
 | 4 | Gökyüzü kartları | gokyuzu-kart | canlıda, bitti (03:03, sürüm 8bae6a48eb) | En yeni iş, kural ve sunucuya da dokunuyor |
 | 5 | Kart paylaşımı düzeltmesi ("Bugünkü kartım", kart her ekranda görsel) | kart-adi | SIRA BENDE (Gökyüzü sohbeti, 06:35) | Berk 06:27 bildirdi, canlıdaki hata |
 | 6 | Süresiz banlanana sebep maili | ban-maili | hazır, 5 bitince giriyor (itiraf silme bildirimi sohbeti, 07:20) | Berk 07:09: "ok at". Sadece sunucu, site derlemesi yok |
+| 7 | Yönetim paneli gün gün tablo: Google ve Apple sütunları | gun-tablo | dalda, testte (tablo sohbeti, 07:17) | Berk 07:04: "ok". Sadece yönetim paneli, sunucuya dokunmuyor |
 
 Durumlar: `dalda, testte` → `SIRA BENDE` → `canlıda, bitti`
 
