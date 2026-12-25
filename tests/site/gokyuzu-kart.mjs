@@ -51,7 +51,13 @@ await adim("Buton", async () => {
       return JSON.stringify({ kesik: [...new Set(o)], tasma: document.documentElement.scrollWidth - innerWidth, ust, dar: r.width < 60 || r.right > innerWidth || r.height < 40 }) });
     kaydet(`${ad}: buton burcun yanında, yazı kesilmiyor, taşma yok`, d === JSON.stringify({ kesik: [], tasma: 0, ust: false, dar: false }), d);
     const g = await p.evaluate(() => { const o = [], v = document.createElement("div"); document.querySelector("#view").append(v); for (let i = 0; i < 22; i++) { v.innerHTML = kartGorsel(i); const kg = v.firstChild.getBoundingClientRect(); v.querySelectorAll(".kg-m *,.kt-on *").forEach(e => { const r = e.getBoundingClientRect(); if (r.right > kg.right || r.left < kg.left || r.bottom > kg.bottom) o.push(TAROT[i][0]) }) } v.remove(); return [...new Set(o)].join() });
-    kaydet(`${ad}: 22 kartın görseli kutuya sığıyor`, g === "", g); await foto(p, "akis-" + ad); kaydet(`${ad}: sayfa hatası yok`, !p._hata.length, p._hata.join(" | ")); await ctx.close();
+    kaydet(`${ad}: 22 kartın görseli kutuya sığıyor`, g === "", g);
+    const u = await p.evaluate(async () => { const o = [], es = LS("kulis_gk_uc", { g: 0, n: 0 }); LSset("kulis_gk_uc", { g: gkGun(), n: 3 }); showGokyuzu(); await new Promise(r => setTimeout(r, 700)); const S = document.querySelector("#sheet"), K = document.querySelector("#gkUc").getBoundingClientRect(), x = document.createElement("canvas").getContext("2d"), B = [...document.querySelectorAll("#gkUc .gk-uc-k")];
+      TAROT.forEach(k => { B.forEach((b, i) => { b.querySelector(".gk-uc-s").textContent = gkUcSoz(k, i) }); const Q = B.map(b => b.querySelector(".gk-uc-s").getBoundingClientRect()), N = document.querySelector("#gkUc .gk-not").getBoundingClientRect(), U = document.querySelector("#gkUc").getBoundingClientRect();
+        B.forEach((b, i) => { const e = b.querySelector(".gk-uc-s"), q = Q[i]; x.font = getComputedStyle(e).font; const uzun = Math.max(...e.textContent.split(" ").map(w => x.measureText(w).width));
+          if (uzun > q.width + .5 || q.left < K.left || q.right > K.right || q.bottom > N.top + 1 || N.bottom > U.bottom || (i && q.left < Q[i - 1].right - .5) || (i !== 1 && /ugün/.test(e.textContent))) o.push(k[0] + i) }) });
+      if (S.scrollWidth > S.clientWidth) o.push("pencere"); closeSheet(); LSset("kulis_gk_uc", es); return o.join() });
+    kaydet(`${ad}: üç kartın açıklaması sığıyor, taşmıyor (22 kart)`, u === "", u); await p.waitForTimeout(300); await foto(p, "akis-" + ad); kaydet(`${ad}: sayfa hatası yok`, !p._hata.length, p._hata.join(" | ")); await ctx.close();
   } });
 
 await adim("Çevirme", async () => {
