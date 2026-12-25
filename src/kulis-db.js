@@ -13,7 +13,7 @@ import {
   initializeFirestore, persistentLocalCache, persistentMultipleTabManager,
   doc, getDoc, setDoc, addDoc, updateDoc, deleteDoc, collection, query, where, orderBy, limit, limitToLast, startAfter,
   onSnapshot, serverTimestamp, arrayUnion, increment, writeBatch, getDocs, deleteField, connectFirestoreEmulator, documentId, Timestamp, runTransaction,
-  enableNetwork, disableNetwork, getDocFromServer, getDocsFromServer, getCountFromServer
+  enableNetwork, disableNetwork, getDocFromServer, getDocsFromServer, getDocsFromCache, getCountFromServer
 } from "https://www.gstatic.com/firebasejs/12.8.0/firebase-firestore.js";
 // Açılışta gerekmeyen Firebase parçaları (bildirim, sunucu fonksiyonları, dosya yükleme) ilk kullanıldıklarında indirilir
 const gecYukle = u => { let p; return () => p || (p = import(u)); };
@@ -133,7 +133,10 @@ let db;
 const LP = (() => { try { return localStorage.getItem("kulis_lp") === "1"; } catch (e) { return false; } })();
 const fsOpts = LP ? { experimentalForceLongPolling: true } : {};
 // akış bekçisi (h1): telefondaki veri deposu takıldıysa bu oturumda depo kullanılmaz, her şey doğrudan sunucudan gelir. Uygulama kapanıp açılınca normale döner.
-const BELLEK = (() => { try { return sessionStorage.getItem("kulis_bellek") === "1"; } catch (e) { return false; } })();
+// (25 Aralık 2026) Deposu takılan telefonda sorun aynı gün tekrar ediyordu: takılan telefon 24 saat depoyu hiç beklemeden açılır (kulis_depo: {t: son takılma, n: kaç kez}).
+const DEPO_K = "kulis_depo";
+const depoOku = () => { try { const d = JSON.parse(localStorage.getItem(DEPO_K) || "null"); return d && d.t > 0 && d.t <= Date.now() && d.n > 0 ? d : null; } catch (e) { return null; } };
+const BELLEK = (() => { try { if (sessionStorage.getItem("kulis_bellek") === "1") return true; } catch (e) {} const d = depoOku(); return !!d && Date.now() - d.t < 864e5; })();
 try { db = BELLEK ? initializeFirestore(app, fsOpts) : initializeFirestore(app, { ...fsOpts, localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() }) }); }
 catch (e) { db = initializeFirestore(app, fsOpts); }
 // Otomatik bot testi: sadece kendi bilgisayarda (localhost) ve ?emu ile açılınca Firebase'in yerel test ortamına bağlanır.
@@ -1156,6 +1159,10 @@ const KDB = {
   // Uygulamaya geri dönüş (17 Aralık 2026): iPhone arka planda bağlantıyı sessizce kesiyor, SDK bunu ancak bir süre sonra fark edip
   // yeniden bağlanıyordu; sohbet geç geliyordu. Dönüşte bağlantı beklenmeden kapatılıp açılır, bütün dinleyiciler hemen tazelenir.
   // Gönderilmeyi bekleyen mesajlar kaybolmaz (yerel kuyrukta durur, bağlantı açılınca gider).
+  // Telefondaki depo cevap veriyor mu? İnternete çıkmaz, sadece cihazdaki kopyaya sorar. Dönen söz depo cevap verince biter, takılıysa hiç bitmez.
+  depoCevap: () => BELLEK ? Promise.resolve() : getDocsFromCache(query(collection(db, "posts"), limit(1))).then(() => {}, () => {}),
+  // Depo takıldı: sonraki açılışlar 24 saat depoyu beklemez. Bir hafta içindeki takılmalar sayılır.
+  depoTakildi() { const d = depoOku(); try { localStorage.setItem(DEPO_K, JSON.stringify({ t: Date.now(), n: d && Date.now() - d.t < 7 * 864e5 ? d.n + 1 : 1 })); } catch (e) {} },
   async baglantiTazele() { if (KDB._tazeleniyor) return; KDB._tazeleniyor = true; KDB._tazeSay = (KDB._tazeSay || 0) + 1;
     try { await disableNetwork(db); } catch (e) {} finally { try { await enableNetwork(db); } catch (e) { console.warn("enableNetwork", e); } KDB._tazeleniyor = false; } },
   // teşhis: mesaj kuyruğunun durumu (sadece sayılar)
