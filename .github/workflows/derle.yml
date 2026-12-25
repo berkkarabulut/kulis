@@ -158,4 +158,5 @@ jobs:
           dene node hazir-cevap.mjs
           dene node ekran-goruntusu.mjs
           dene node fare.mjs
+          dene env FARESIZ=1 BOLUM=site,akis node fare.mjs
           dene env CIHAZ=iphone,safari node geri-kaydir.mjs

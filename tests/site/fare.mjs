@@ -12,7 +12,11 @@ const SITE = process.env.HEDEF_URL || "https://kulistr.com/beta/", kaynak = new 
 const BOL = (process.env.BOLUM || "site,akis,misafir,eski,v1,v2").split(",");
 if (EKRAN) fs.mkdirSync(EKRAN, { recursive: true });
 // Kaydırma çubukları gerçek bilgisayardaki gibi görünsün (Playwright normalde gizler)
-const browser = await chromium.launch({ ...(process.env.CHROME ? { executablePath: process.env.CHROME } : {}), ignoreDefaultArgs: ["--hide-scrollbars"] });
+// Eski ekransız Chromium "farem var" demiyor (26 Aralık'ta canlı testi bu yüzden kırmızı yandı): fare burada açıkça tanıtılır.
+// FARESIZ=1: tarayıcı fareyi tanıtmasa da (fareli iPad, dokunmatik laptop) şeritler fareyle kaymalı.
+const FARESIZ = !!process.env.FARESIZ;
+const browser = await chromium.launch({ ...(process.env.CHROME ? { executablePath: process.env.CHROME } : {}), ignoreDefaultArgs: ["--hide-scrollbars"],
+  args: ["--blink-settings=" + (FARESIZ ? "primaryHoverType=1,availableHoverTypes=1,primaryPointerType=2,availablePointerTypes=2" : "primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4")] });
 const oku = f => fs.readFileSync(new URL("./" + f, import.meta.url), "utf8");
 const kes = (s, bas, son, f) => { const i = s.indexOf(bas), j = s.indexOf(son, i); if (i < 0 || j < 0) throw new Error(f + " içindeki kurulum bulunamadı: " + bas); return s.slice(i, j) };
 const siteAc = new Function("browser", "SITE", kes(oku("akis-sira.mjs"), "async function ac(cihaz)", "for (const [cad, cihaz]", "akis-sira.mjs") + ";return ac")(browser, SITE);
@@ -46,7 +50,7 @@ async function seritTesti(p, f, ekran) {
   const cer = f === p.mainFrame() ? { x: 0, y: 0 } : await (await f.frameElement()).boundingBox();
   for (const [n, k, fazla, cubuk] of l) { const ad = k.slice(0, 60); let s = "";
     const al = () => f.evaluate(n => { const e = document.querySelector(`[data-fare-s="${n}"]`); if (!e) return null; const r = e.getBoundingClientRect(), x = r.left + Math.min(r.width, innerWidth - r.left) / 2, y = r.top + r.height / 2, u = document.elementFromPoint(x, y); return { sol: e.scrollLeft, max: e.scrollWidth - e.clientWidth, x, y, l: Math.max(0, r.left), sag: Math.min(innerWidth, r.right), ust: !!u && (e === u || e.contains(u) || !!u.closest(".fk-ok,.hs-btn")) } }, n);
-    const ok = () => f.evaluate(n => { const e = document.querySelector(`[data-fare-s="${n}"]`), h = e.closest(".hs-wrap"); const b = h ? h.querySelector(".hs-r") : document.querySelector(".fk-ok.fk-r"); if (!b || getComputedStyle(b).opacity < .5 || getComputedStyle(b).visibility === "hidden" || (h && !h.classList.contains("can-r"))) return null; const r = b.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2, u = document.elementFromPoint(x, y); return { x, y, ust: u === b || b.contains(u), w: r.width } }, n);
+    const ok = () => f.evaluate(n => { const e = document.querySelector(`[data-fare-s="${n}"]`), h0 = e.closest(".hs-wrap"), h = h0 && getComputedStyle(h0.querySelector(".hs-r")).display !== "none" ? h0 : null; const b = h ? h.querySelector(".hs-r") : document.querySelector(".fk-ok.fk-r"); if (!b || getComputedStyle(b).opacity < .5 || getComputedStyle(b).visibility === "hidden" || (h && !h.classList.contains("can-r"))) return null; const r = b.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2, u = document.elementFromPoint(x, y); return { x, y, ust: u === b || b.contains(u), w: r.width } }, n);
     await f.evaluate(n => { const e = document.querySelector(`[data-fare-s="${n}"]`); e.scrollIntoView({ block: "center", behavior: "instant" }); e.scrollLeft = 0 }, n); await bek(120);
     let a = await al(); if (!a) continue; if (!a.ust) { await f.evaluate(k => window.__fareS.delete(k), k); continue }// başka pencerenin altında: görünür olduğunda denenir
     if (cubuk) { serit.set(ad, "çubuğu görünüyor"); continue }
@@ -56,8 +60,8 @@ async function seritTesti(p, f, ekran) {
       for (let i = 0; i < 40; i++) { const o = await ok(); if (!o) break; await p.mouse.click(cer.x + o.x, cer.y + o.y); await bek(420) }
       a = await al(); if (!a) s = "ok'a basınca şerit kayboldu"; else if (a.sol < a.max - 3) s = `sona gitmiyor (${Math.round(a.sol)}/${a.max})`; }
     if (!s) { await f.evaluate(n => { const e = document.querySelector(`[data-fare-s="${n}"]`); window.__tik = 0; e.addEventListener("click", () => window.__tik++) }, n); await p.mouse.move(cer.x + a.l + 60, cer.y + a.y); await p.mouse.down(); await p.mouse.move(cer.x + a.l + 90, cer.y + a.y, { steps: 3 }); await p.mouse.move(cer.x + Math.min(a.sag - 20, a.l + 60 + Math.min(200, a.max + 20)), cer.y + a.y, { steps: 6 }); const o = await al(); await p.mouse.up(); await bek(500);
-      const c = await al(); if (!o || !c) s = "tutup çekince ekran değişti"; else if (o.sol > a.sol - 10) s = "tutup çekince kaymıyor"; else if (await f.evaluate(() => window.__tik)) s = "çekip bırakınca altındaki butona basılmış sayılıyor" }
-    if (!s) { const a0 = await f.evaluate(n => { const e = document.querySelector(`[data-fare-s="${n}"]`); e.scrollLeft = 0; return e.clientHeight }, n); await bek(400); await p.mouse.move(cer.x + a.x, cer.y + a.y); await bek(60); await p.mouse.wheel(0, 90); await bek(300); const c = await al(); if (a0 <= 80 && (!c || c.sol < 20)) s = "tekerlekle kaymıyor"; else if (a0 > 80 && c && c.sol > 20) s = "yüksek şerit sayfanın kaymasını engelliyor" }
+      const c = await al(); if (!o || !c) s = "tutup çekince ekran değişti"; else if (o.sol > a.sol - Math.min(10, a.max - 3)) s = "tutup çekince kaymıyor"; else if (await f.evaluate(() => window.__tik)) s = "çekip bırakınca altındaki butona basılmış sayılıyor" }
+    if (!s) { const a0 = await f.evaluate(n => { const e = document.querySelector(`[data-fare-s="${n}"]`); e.scrollLeft = 0; return e.clientHeight }, n); await bek(400); await p.mouse.move(cer.x + a.x, cer.y + a.y); await bek(60); await p.mouse.wheel(0, 90); await bek(300); const c = await al(); if (a0 <= 80 && (!c || c.sol < Math.min(20, c.max - 3))) s = `tekerlekle kaymıyor (${c && Math.round(c.sol)}/${c && c.max})`; else if (a0 > 80 && c && c.sol > 20) s = "yüksek şerit sayfanın kaymasını engelliyor" }
     await p.mouse.move(2, 2); await bek(60);
     if (s) kilitli.set(ad, `${ekran}: ${s}`); serit.set(ad, s || "oldu") }
 }

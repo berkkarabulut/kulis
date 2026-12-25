@@ -32,7 +32,7 @@ function fareKaydir(D){
       b.innerHTML=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="${yol}"/></svg>`;
       for(const o of ["pointerdown","mousedown"])b.addEventListener(o,e=>{e.stopPropagation();e.preventDefault()});
       b.onclick=e=>{e.stopPropagation();if(el&&el.isConnected)el.scrollBy({left:yon*Math.max(160,el.clientWidth*.7),behavior:"smooth"});else birak()};D.body.appendChild(b);return b})};
-  const ciz=()=>{if(!el)return;if(!el.isConnected)return birak();if(el.dataset.hs)return;/* kendi oku var */const r=el.getBoundingClientRect(),max=el.scrollWidth-el.clientWidth,x=el.scrollLeft,y=r.top+r.height/2-17+"px";
+  const ciz=()=>{if(!el)return;if(!el.isConnected)return birak();if(el.dataset.hs&&W.matchMedia("(hover:hover) and (pointer:fine)").matches)return;/* kendi oku görünüyor; fareli iPad ve dokunmatik laptopta gizli kalır, o zaman buradaki ok çıkar */const r=el.getBoundingClientRect(),max=el.scrollWidth-el.clientWidth,x=el.scrollLeft,y=r.top+r.height/2-17+"px";
     ok[0].style.top=ok[1].style.top=y;ok[0].style.left=Math.max(0,r.left)+3+"px";ok[1].style.left=Math.min(D.documentElement.clientWidth,r.right)-37+"px";
     ok[0].classList.toggle("var",x>16);ok[1].classList.toggle("var",x<max-2)};
   const teker=e=>{const n=Date.now(),e0=e.currentTarget;if(n-son>300)izin=true;son=n;// sayfa kayarken şerit farenin altına denk gelirse sayfayı durdurmasın; kartlı yüksek şerit (Instagram, hikâyeler) tekerleği hiç tutmaz, akış orada takılıyordu
