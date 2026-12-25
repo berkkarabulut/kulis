@@ -1,6 +1,6 @@
 /* ============ AKIŞTA INSTAGRAM ŞERİDİ (26 Aralık 2026) ============
    Berk: "Akışa Instagram hesabımızı koyalım", "metinler Instagram'dan gelsin, Reels metinlerinin özeti olsun, 3 Reels yan yana, kaydırılabilir olsun."
-   - Sadece üyeye, "Senin için" ve "Yeni"de, 6. itirafın altında, akışta bir tane. Misafire çıkmaz (onun işi üye olmak), aramada ve kategoride çıkmaz.
+   - Sadece üyeye, "Senin için" ve "Yeni"de, 3. itirafın altında, akışta bir tane. Misafire çıkmaz (onun işi üye olmak), aramada ve kategoride çıkmaz.
    - Üç Reels: ilki hep en yenisi, diğer ikisi her gün değişir. Dokununca o Reels açılır, "Takip et" profile gider.
    - Üye olduğu gün çıkmaz. Kapatan 14 gün, "Takip et"e basan 30 gün görmez. Yönetici her zaman görür, kapatırsa sayfayı yenileyene kadar gider.
    - YENİ REELS PAYLAŞILINCA: RK_REELS'in en başına satırı eklenir (Instagram kodu, kapak, açıklamanın en fazla 85 harflik özeti);
@@ -20,7 +20,7 @@ const RK_ETIKET="Kulis'ten",RK_REELS=[
   ["DhIYFX0xl-_","sarki","Her gece aynı şarkıyla uyuyordu. Bir yabancı “söyleme, tahmin edicem” dedi."],
   ["Dg-m7B4xZAA","olu-sohbet","“Selam”, “iyi sen”, “hmm”, “aynen”… Sohbet ölmeden araya bir oyun giriyor."],
   ["Dg-nEUDA9Fm","nokta","Saat 23:58, seri bitti bitecek. Tek bir nokta atıp kurtarıyor."]];
-const RK={SIRA:6,el:null,gun:-1,kapali:false,t:0};
+const RK={SIRA:3,el:null,gun:-1,kapali:false,t:0};
 const RK_KAPAT="kulis_rk_kapat",RK_TAKIP="kulis_rk_takip",RK_GOR="kulis_rk_gor";
 // en yeni Reels + sıradaki iki tanesi; gün değişince ikili de değişir
 function rkUclu(gun){const [ilk,...d]=RK_REELS,n=d.length;if(n<3)return RK_REELS.slice(0,3);const i=gun*2%n;return [ilk,d[i],d[(i+1)%n]]}
