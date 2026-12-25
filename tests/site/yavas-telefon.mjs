@@ -15,7 +15,7 @@ const ben = "olcumBen00000000000000000001", ad = i => `olcumUye${String(i).padSt
 const M = "Bugün yine aynı şeyi düşündüm, kimseye anlatamadım. ".repeat(4);
 yaz("users/" + ben, { n: "olcum", c: "#FF8A65", s: "yengec", g: "Kadın", age: "25-29", bio: "merhaba", createdAt: once(9e3), lastSeen: new Date() });
 yaz(`users/${ben}/private/info`, { ad: "Ad", soyad: "Soyad", email: "olcum@test.kulis", b: { d: 1, m: 7, y: 1998 }, provider: "email" }); yaz(`users/${ben}/private/onay_${YASAL}`, { surum: YASAL, ts: new Date(), yol: "kayit" }); yaz("nicks/olcum", { uid: ben });
-for (let i = 0; i < 370; i++) yaz("users/" + ad(i), { n: i ? "uye" + i : "gunceladim", c: "#7CC4FF", s: "koc", g: i % 2 ? "Kadın" : "Erkek", age: "25-29", bio: "Kendi halinde biri", createdAt: once(9e3 + i), lastSeen: once(i * 7), av: "preset:a1" });
+for (let i = 0; i < 370; i++) yaz("users/" + ad(i), { n: "guncel" + i, c: "#7CC4FF", s: "koc", g: i % 2 ? "Kadın" : "Erkek", age: "25-29", bio: "Kendi halinde biri", createdAt: once(9e3 + i), lastSeen: once(i * 7), av: "preset:a1" });
 for (let i = 0; i < 734; i++) yaz("posts/op" + i, { uid: ad(i % 370), t: M, cat: "genel", r: { bende: i % 9, saril: 0, yok: 0 }, cm: i % 4, ts: once(i * 40), a: { n: "uye" + (i % 370), c: "#7CC4FF", s: "koc", g: "Erkek" } });
 for (let i = 0; i < 25; i++) yaz(`chats/${[ben, ad(i)].sort().join("_")}`, { members: [ben, ad(i)].sort(), reqBy: ben, status: "open", match: true, from: null, last: "selam", lastBy: ad(i), lastAt: once(i * 30), n: 1 });
 for (let i = 0; i < 80; i++) yaz(`users/${ben}/notifs/n${i}`, { type: "like", from: ad(i), text: "itirafını beğendi", ts: once(i * 20), read: i > 3 });
@@ -55,6 +55,6 @@ for (const [h, ag, gec] of [[1, 0], [6, 0], [10, 0], [10, 0], [10, 300], [1, 0, 
   kaydet(ad2 + " depo sorusu en başta cevaplandı", o.isD <= 14, o.isD + " iş");
   kaydet(ad2 + " listedeki üyeler tek tek sorulmadı", o.pub <= 5, o.pub + " okuma");
 }
-kaydet("adını değiştiren üyenin itirafında güncel adı yazıyor", await page.evaluate(() => { const t = document.querySelector("#view").innerText; return t.includes("gunceladim") && !/\buye0\b/.test(t); }), await page.evaluate(() => document.querySelector("#view").innerText.slice(0, 160).replace(/\n+/g, " / ")));
+kaydet("adını değiştiren üyenin itirafında güncel adı yazıyor", await page.evaluate(() => { const t = document.querySelector("#view").innerText; return /guncel\d+/.test(t) && !/\buye\d+/.test(t) && !document.documentElement.classList.contains("aciliyor"); }), await page.evaluate(() => document.querySelector("#view").innerText.slice(0, 160).replace(/\n+/g, " / ")));
 kaydet("sayfa hatası yok", !hataYok.length, hataYok.join(" | "));
 await br.close(); console.log(`\n${n - sorun.length}/${n} geçti`); if (sorun.length) { console.log("SORUNLAR:\n" + sorun.join("\n")); process.exit(1); } process.exit(0);

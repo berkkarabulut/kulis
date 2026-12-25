@@ -19,7 +19,7 @@ function karBaslat(){
       const n=Math.max(30,Math.min(170,Math.round(G*Y/12000)));BUYUK=G>=900?1.35:1;while(taneler.length<n)taneler.push(yeni(true));taneler.length=n};
     const yeni=ilk=>{const u=Math.random(),k=u<KAT[0].p?0:u<KAT[0].p+KAT[1].p?1:2,L=KAT[k];
       return {k,x:Math.random()*G,y:ilk?Math.random()*Y:-10,r:ara(L.r)*BUYUK,h:ara(L.v),s:Math.random()*Math.PI*2,w:.4+Math.random()*.8,a:ara(L.a)}};
-    const durmali=()=>document.hidden||document.documentElement.classList.contains("pc")||(document.getElementById("chat")||{}).classList?.contains("open")||(document.getElementById("scrim")||{}).classList?.contains("open")||(typeof CALL!=="undefined"&&CALL&&CALL.id);
+    const durmali=()=>document.hidden||document.documentElement.classList.contains("aciliyor")||document.documentElement.classList.contains("pc")||(document.getElementById("chat")||{}).classList?.contains("open")||(document.getElementById("scrim")||{}).classList?.contains("open")||(typeof CALL!=="undefined"&&CALL&&CALL.id);
     // (22 Aralık 2026) telefonu yormasın: iri tanelerin yumuşak kenarı bir kez çizilip kopyalanır (eskiden her tane için her karede
     // yeniden hesaplanıyordu), kar dururken (sohbet, pencere, arka plan) ekran döngüsü de durur, yarım saniyede bir bakılır.
     const DAMGA={};const damga=renk=>DAMGA[renk]||(DAMGA[renk]=(()=>{const s=document.createElement("canvas");s.width=s.height=32;const c=s.getContext("2d"),g=c.createRadialGradient(16,16,0,16,16,16);
