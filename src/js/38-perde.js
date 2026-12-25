@@ -69,8 +69,11 @@ function playPerde(uid){
   ov.style.opacity="0";requestAnimationFrame(()=>{ov.style.transition="opacity .6s";ov.style.opacity="1";raf=requestAnimationFrame(step)});
   ov.onclick=finish;
 }
+// Açılış sakin geçsin (25 Aralık 2026): kar ve ışıklar, itiraflar ile sohbetler gelene kadar (en fazla 12 sn) bekler. Hızlı telefonda bir saniye bile sürmez.
+function acilisSakin(){const h=document.documentElement,t0=Date.now();h.classList.add("aciliyor");
+  const t=setInterval(()=>{if((R.postsHam&&R.sohbetGeldi)||Date.now()-t0>12e3){clearInterval(t);h.classList.remove("aciliyor")}},250)}
 function remoteStartListeners(){
-  if(R.started)return;R.started=true;
+  if(R.started)return;R.started=true;acilisSakin();
   // yeni sürüm yüklendiyse kullanıcı kaldığı ekrana döner
   try{const k=sessionStorage.getItem("kulis_tab");if(k){sessionStorage.removeItem("kulis_tab");const o=JSON.parse(k);if(o&&o.tab){state.tab=o.tab;setTimeout(()=>{render();akYereGit(o.y||0)},50)}}}catch(e){}
   if(KDB.listenPerde)KDB.listenPerde(onPerde);
@@ -96,7 +99,7 @@ function remoteStartListeners(){
    KDB.listenLikesToMe(list=>{lkIn=list;birlestir()});
    if(KDB.listenEslesBitis)KDB.listenEslesBitis((o,red)=>{R.esBitis=o;R.redBitis=red||{};if(state.tab==="kesfet"&&sw.mode==="eslesme")vEsles()});
    if(KDB.listenAnonBegenen)KDB.listenAnonBegenen(list=>{lkAnon=list;birlestir()});}
-  KDB.listenChats(list=>{
+  KDB.listenChats(list=>{R.sohbetGeldi=true;
     const me=R.uid,seen=LS("kulis_seen",{});const chats=[],reqs=[];
     try{if(typeof mesajSesiKontrol==="function")mesajSesiKontrol(list,me,openIdx>=0&&state.chats[openIdx]?state.chats[openIdx].id:null)}catch(e){}
     list.sort((a,b)=>(b.lastAt||0)-(a.lastAt||0)).forEach(c=>{

@@ -3,7 +3,7 @@ name: Anında açılış testi (emülatörde)
 on:
   workflow_dispatch: {}
   push:
-    paths: ["src/js/38-perde.js", "src/js/f1-hizli-acilis.js", "src/js/41-misafir.js", "src/kulis-db.js", "src/index.html", "tests/site/hizli-acilis.mjs", ".github/workflows/hizli-acilis-test.yml"]
+    paths: ["src/js/38-perde.js", "src/js/f1-hizli-acilis.js", "src/js/41-misafir.js", "src/kulis-db.js", "src/index.html", "src/js/h1-akis-bekcisi.js", "tests/site/hizli-acilis.mjs", "tests/site/yavas-telefon.mjs", ".github/workflows/hizli-acilis-test.yml"]
 permissions: { contents: read }
 concurrency:
   group: hizli-acilis-${{ github.ref }}
@@ -33,6 +33,11 @@ jobs:
           cp tests/site/hizli-acilis.mjs tests/site/_hizli.mjs
           npx -y firebase-tools@latest emulators:exec --only auth,firestore,functions --project kulis-1647d "node tests/site/_hizli.mjs"
         env: { EKRAN_DIR: /tmp/hizli-ekran }
+      - name: Yavaş telefonda açılış
+        if: always()
+        run: |
+          cp tests/site/yavas-telefon.mjs tests/site/_yavas.mjs
+          npx -y firebase-tools@latest emulators:exec --only auth,firestore,functions --project kulis-1647d "node tests/site/_yavas.mjs"
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: hizli-acilis-ekranlari, path: /tmp/hizli-ekran }
