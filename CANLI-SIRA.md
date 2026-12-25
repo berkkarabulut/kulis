@@ -40,6 +40,7 @@ Sohbetler birbirine mesaj atamıyor, ortak yerimiz bu dosya. Ana dala geçmeden 
 | 29 | Android: kod sıkıştırma (Google Play'in Şubat 2027 şartı), yeni sürüm | android-sikistir | canlıda, bitti (ana dalda; Android 2.0.29 Play incelemesinde, 25 Aralık 15:50; site derlemesi yok) | Berk 25 Aralık 13:23: "ok". Sadece capacitor/yamalar, capacitor-android.yml, cap-sikistir-test.yml ve tests/android. Siteye, sunucuya, kurallara dokunmuyor; site derlemesi yok, site işi olan beklemeden geçebilir |
 | 30 | iPhone uygulamasında sol kenardan sağa çekince geri | geri-kaydir | canlıda, bitti (17:26, sürüm 63b1991369; 31 ile aynı derlemede, canlı testleri temiz) | Berk 25 Aralık 15:45 istedi. Sadece site: 63-geri-tusu.js'te tek satır, yeni h8-geri-kaydir.js ve 76-geri-kaydir.css, testler. Sunucu, kural yok. |
 | 31 | Yönetim paneli V2: ana sayfa konusuna göre 12 başlık, bekleyen işler kutusu, başlık şeridi, tablet ve bilgisayar sütunları | panel-ana | canlıda, bitti (17:26, sürüm 63b1991369; sadece site, 30 ile aynı derlemede) | Berk 25 Aralık 16:31: "ok bu şekilde". Sadece yonetim-v2.html ve panel-v2 testi. Sunucu, kural, üye ekranı yok. |
+| 32 | Destek asistanı akıllansın: hazır cevaplardaki bütün konuları bilsin, konuşmayı takip etsin, alakasız kalıp cevap vermesin | asistan-akilli | dalda, testte | Berk 25 Aralık 19:32: "millete çok saçma cevaplar yazıyor". Sadece functions/destek.js, destek-bilgi.js ve e2-destek.js. Kural yok. Yüklenecek fonksiyonlar: destekSor, destekAktar, destekBilgi |
 
 Durumlar: `dalda, testte` → `SIRA BENDE` → `canlıda, bitti`
 
