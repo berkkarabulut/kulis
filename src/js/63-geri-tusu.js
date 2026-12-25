@@ -26,12 +26,13 @@
     if(sekmeYigin.length||state.tab!=="akis"){donuyor=true;try{state.tab=sekmeYigin.pop()||"akis";render();scrollTo(0,0)}finally{donuyor=false}return}
   }
   addEventListener("popstate",e=>{
+    if(window.kulisGeri&&performance.now()-kulisGeri.son<800){bekciKoy();return}// aynı çekişi az önce h8-geri-kaydir.js işledi
     if(kokte()){try{history.back()}catch(x){}return}// kökteyiz: kalan bekçi kaydını da geç, siteden çık
     geriIsle();bekciKoy();
   });
   sonSekme=state.tab;sonra();
   // iPhone'da sol kenardan sağa çekme de aynı yolu kullanır (h8-geri-kaydir.js)
-  window.kulisGeri={kokte,git(){geriIsle();bekciKoy()}};
+  window.kulisGeri={kokte,son:-1e9,git(){geriIsle();bekciKoy()}};
   // Android uygulaması (Capacitor): donanım geri tuşu. Önce açık olan kapanır / bir önceki sekmeye dönülür;
   // Akış ana ekranında hiçbir şey açık değilken "Kulis'ten çıkmak istiyor musun?" diye sorulur (12 Aralık 2026).
   try{const C=window.Capacitor,A=C&&C.isNativePlatform&&C.isNativePlatform()&&C.Plugins&&C.Plugins.App;

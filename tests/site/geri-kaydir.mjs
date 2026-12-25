@@ -1,6 +1,6 @@
 // iPhone uygulamasında sol kenardan sağa çekince geri gitme (h8-geri-kaydir.js, 25 Aralık 2026, Berk istedi).
 // Gerçek dokunma olaylarıyla (CDP), iPhone uygulaması taklidiyle: sohbet, bütün pencereler, sekmeler, Eşleş kartı, mesaj cevaplama, vazgeçme.
-// Android'de ve tarayıcıda hiç çalışmadığına da bakar. Gerçek iPhone tarafı: .github/workflows/ios-geri-test.yml
+// Android'de hiç çalışmadığına, Safari'de tarayıcının kendi geri hareketiyle birlikte iki adım geri atmadığına da bakar. Gerçek iPhone tarafı: .github/workflows/ios-geri-test.yml
 // Kullanım: (cd dist && python3 -m http.server 8765 &) ; node tests/site/geri-kaydir.mjs
 import pw from "playwright";
 const { chromium, devices } = pw;
@@ -55,7 +55,7 @@ for (const [cad, cihaz, kabuk] of CIHAZLAR) {
   const d = () => p.evaluate(() => ({ sohbet: sohbette(), pencere: sheetAcik(), sekme: state.tab, kay: document.querySelector("#chat").style.translate, ok: (document.querySelector("#gkOk") || { style: {} }).style.opacity || "", cek: document.documentElement.classList.contains("gk-cek"), cevap: !!document.querySelector("#cvBar") }));
   const bek = ms => p.waitForTimeout(ms), adim = async (ad, fn) => { try { await fn() } catch (e) { kaydet(on + ad + ": yarıda kesildi", false, String(e.message || e).replace(/\s+/g, " ").slice(0, 300)) } };
   let r; const Y = Math.round(H * .5);
-  if (kabuk !== "ios") {
+  if (cad === "android") {
     await p.evaluate(() => temizle()); await cek(6, Y, W * .7, 0, { birak: false }); r = await d();
     kaydet(on + "Telefonun kendi geri hareketi olan yerde bizimki çalışmıyor", r.sohbet && !r.kay && !r.ok && !r.cek, r); await ctx.close(); continue;
   }
@@ -103,6 +103,14 @@ for (const [cad, cihaz, kabuk] of CIHAZLAR) {
     kaydet(on + `${ad}: çekince sadece o kapanıyor, sohbet açık kalıyor`, a && !s && r.sohbet && !r.kay && (r.ok === "" || r.ok === "0"), { a, s, ...r });
   });
   await adim("arama", async () => { await p.evaluate(() => temizle()); await p.evaluate(() => { if (!document.querySelector("#callscr")) document.body.insertAdjacentHTML("beforeend", '<div id="callscr" class="callscr"></div>'); document.querySelector("#callscr").classList.add("open") }); await cek(5, Y, W * .6); await bek(400); r = await d(); const a = await p.evaluate(() => { const c = document.querySelector("#callscr"), o = c.classList.contains("open"); c.classList.remove("open"); return o }); kaydet(on + "Aramadayken çekince hiçbir şey olmuyor", a && r.sohbet && !r.kay && !r.ok, r) });
+  if (!kabuk) await adim("safari", async () => {
+    const say = async (ad, fn, sohbetKalsin) => { await p.evaluate(async () => { state.tab = "akis"; render(); state.tab = "ben"; render(); state.tab = "mesajlar"; render(); await temizle(); await uyu(900) }); await fn(); await bek(900); r = await d(); kaydet(on + ad, r.sohbet === !!sohbetKalsin && r.sekme === "mesajlar" && !r.kay && !r.cek, r) };
+    await say("Bizimki geri götürdükten hemen sonra tarayıcınınki de gelirse tek adım geri", async () => { await cek(6, Y, W * .5); await bek(330); await p.evaluate(() => history.back()) });
+    await say("Tarayıcınınki parmak kalkmadan geri götürürse bizimki karışmıyor", async () => { await cek(6, Y, W * .5, 0, { birak: false }); await p.evaluate(() => history.back()); await bek(120); await gonder("touchEnd", []) });
+    await say("Tarayıcınınki tam kapanırken gelirse tek adım geri", async () => { await cek(6, Y, W * .5); await p.evaluate(() => history.back()) });
+    await say("Tarayıcı dokunmayı kesip kendi geri götürürse tek adım geri", async () => { await cek(6, Y, W * .5, 0, { iptal: true }); await p.evaluate(() => history.back()) });
+    await say("Çekince geri gittikten sonra geri tuşu yine çalışıyor", async () => { await cek(6, Y, W * .5); await bek(1200); await p.evaluate(() => { openChat(0) }); await bek(300); await p.evaluate(() => history.back()) });
+  });
   await adim("sekmeler", async () => {
     await p.evaluate(async () => { closeSheet(); if (openIdx >= 0) closeChat(); state.tab = "akis"; render(); await uyu(100); state.tab = "mesajlar"; render(); await uyu(100); state.tab = "ben"; render(); await uyu(1500); closeSheet(); await uyu(300) });/* "Uygulamaya hoş geldin" penceresi sohbetten çıkınca açılıyor */
     if (process.env.EKRAN_DIR) { await cek(5, Y, 90, 0, { birak: false }); await p.screenshot({ path: `${process.env.EKRAN_DIR}/${cad}-sekme.png` }); await gonder("touchCancel", []); await bek(300) }

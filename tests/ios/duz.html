@@ -1,0 +1,4 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>boş</title><body style="height:100vh;margin:0;font:20px sans-serif">Boş sayfa (geri hareketi kıyası)
+<script>let n=0;window.OL=[];for(const t of ["touchstart","touchmove","touchend","touchcancel"])addEventListener(t,e=>OL.push(t[5]),{passive:true});
+addEventListener("click",()=>{for(let i=0;i<1;i++)history.pushState({},"","#"+(++n));setTimeout(()=>history.pushState({},"","#"+(++n)),300)});
+const don=async()=>{try{const k=await(await fetch("/__komut")).json();if(k.id){let s;try{s=await(0,eval)("(async()=>{"+k.js+"})()")}catch(e){s="HATA "+e}await fetch("/__sonuc",{method:"POST",body:JSON.stringify({id:k.id,s:s===undefined?null:s})})}}catch(e){}setTimeout(don,150)};don()</script>

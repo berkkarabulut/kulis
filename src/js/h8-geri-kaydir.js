@@ -1,18 +1,20 @@
 /* ============ iPHONE: SOL KENARDAN SAĞA ÇEKİNCE GERİ (25 Aralık 2026) ============
-   Uygulamada iPhone'un kendi "kenardan çek, geri dön" hareketi yoktu, sadece Safari'de vardı. Burada geri tuşuyla aynı yolu kullanır
-   (63-geri-tusu.js): önce en üstteki pencere kapanır, sonra bir önceki sekmeye dönülür. Akış'ta açık bir şey yokken hiçbir şey yapmaz.
+   Uygulamada iPhone'un kendi "kenardan çek, geri dön" hareketi yok. Burada geri tuşuyla aynı yolu kullanır (63-geri-tusu.js): önce en üstteki pencere kapanır, sonra bir önceki sekmeye dönülür. Akış'ta açık bir şey yokken hiçbir şey yapmaz.
    - Sohbet ve yasal metin parmağın altında kayar; diğerlerinde kenarda bir ok belirir.
    - Az çekip bırakınca ya da geri itince vazgeçilir.
    - Kenardan başlayan çekiş, altındaki mesajı cevaplama, Eşleş kartı ve yatay listelerden önce gelir; kenardan içeride onlar aynen çalışır.
+   - Safari'de ve ana ekrandaki Kulis'te iPhone'un kendi hareketi tutarsa (dokunma kesilir ya da geçmiş geri gider) bizimki çekilir, tutmazsa
+     bizimki geri götürür. İkisi birden iki adım geri atamaz (son: 63-geri-tusu.js).
    Android'de telefonun kendi geri hareketi var, orada hiç çalışmaz.
    Test: tests/site/geri-kaydir.mjs ve gerçek iPhone simülatörü (.github/workflows/ios-geri-test.yml) */
 const GK_KENAR=32;// soldan kaç pikselde başlayan çekiş geri sayılır
-if(IOS_UYG&&window.kulisGeri){
-  let k=null,mesgul=false,ok=null,pid=null;
+const GK_IPHONE=IOS_UYG||/iPhone|iPad|iPod/.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1);
+if(GK_IPHONE&&window.kulisGeri){
+  let k=null,mesgul=false,vazgec=false,ok=null,pid=null;
   const kok=document.documentElement,gor=e=>!!e&&!e.hidden;
   const YASAK="input[type=range],canvas,.crop-frame,.no-drag,[data-no-drag]";
   const olmaz=t=>{
-    if(mesgul||kulisGeri.kokte()||(t&&t.closest&&t.closest(YASAK)))return true;
+    if(mesgul||kulisGeri.kapali||kulisGeri.kokte()||(t&&t.closest&&t.closest(YASAK)))return true;
     const v=window.visualViewport;if(v&&v.scale>1.01)return true;
     const u=ustEleman();if(u&&(u.id==="callscr"||ustZorunlu(u)))return true;// arama ve kapatılamayan pencere
     return gor($("#remLoad"))||(gor($("#onb"))&&!$("#msfGeri")&&!$("#msfDuvar"))};// açılış, zorunlu kayıt
@@ -37,10 +39,10 @@ if(IOS_UYG&&window.kulisGeri){
   const bitir=git=>{const s=k;k=null;if(!s||!s.yon)return;
     // çekerken arama geldiyse ya da pencere kendi kapandıysa geri gitme
     git=git&&!kulisGeri.kokte()&&ustEleman()===s.ust;
-    const son=()=>{try{track("geri_kaydir",{e:s.ust?s.ust.id||"pencere":"sekme"})}catch(e){}kulisGeri.git()};
+    const son=()=>{try{track("geri_kaydir",{e:s.ust?s.ust.id||"pencere":"sekme"})}catch(e){}kulisGeri.son=performance.now();kulisGeri.git()};
     if(!s.el){okGizle();if(git)son();return}
-    mesgul=true;s.el.style.transition="translate .22s cubic-bezier(.2,.7,.3,1)";s.el.style.translate=git?"100vw 0":"0px 0";
-    setTimeout(()=>{try{if(git&&ustEleman()===s.ust)son()}finally{birakEkran(s.el);mesgul=false}},230)};
+    mesgul=true;vazgec=false;s.el.style.transition="translate .22s cubic-bezier(.2,.7,.3,1)";s.el.style.translate=git?"100vw 0":"0px 0";
+    setTimeout(()=>{try{if(git&&!vazgec&&ustEleman()===s.ust)son()}finally{birakEkran(s.el);mesgul=false}},230)};
   const dur=e=>{if(e.cancelable)e.preventDefault();e.stopImmediatePropagation()};
   addEventListener("pointerdown",e=>{if(e.isPrimary)pid=e.pointerId},{capture:true,passive:true});
   addEventListener("touchstart",e=>{
@@ -61,4 +63,6 @@ if(IOS_UYG&&window.kulisGeri){
     dur(e);const a=k.iz[0],b=k.iz[k.iz.length-1],bekledi=performance.now()-b[0]>90,hiz=!bekledi&&b[0]>a[0]?(b[1]-a[1])/(b[0]-a[0]):0;// px/ms
     bitir(hiz>-.2&&(k.dx>=esik()||(hiz>.3&&k.dx>36)))},{capture:true,passive:false});
   addEventListener("touchcancel",()=>bitir(false),{capture:true,passive:true});
+  // tarayıcının kendi geri hareketi çalıştı: bizimki vazgeçer (63'teki popstate zaten geri götürdü)
+  addEventListener("popstate",()=>{if(k)bitir(false);else if(mesgul)vazgec=true});
 }
