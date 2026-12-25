@@ -1,0 +1,26 @@
+GERI sayfa "{\"ios\":true,\"ua\":\"X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148  KulisIOS/11\",\"en\":402,\"boy\":778,\"sohbet\":1,\"geri\":\"object\"}"
+GERI ✅ uygulama: ekranın tam kenarından çekince sohbet kapanıyor, Mesajlar'a dönüyor 
+GERI ✅ uygulama: kenarın biraz içinden çekince sohbet kapanıyor, Mesajlar'a dönüyor 
+GERI ✅ uygulama: 28 pikselden çekince sohbet kapanıyor, Mesajlar'a dönüyor 
+GERI ✅ uygulama: az çekince açık kalıyor 
+GERI ✅ uygulama: hızlı ve kısa çekince kapanıyor 
+GERI ✅ uygulama: klavye açıkken kapanıyor 
+GERI ✅ uygulama: klavyeden sonra sayfa yerli yerinde 
+GERI ✅ uygulama: pencere açıkken sadece pencere kapanıyor 
+GERI ✅ uygulama: Profil → Mesajlar → Akış, sonra duruyor 
+GERI ✅ uygulama: kenardan yukarı kaydırınca sayfa kayıyor 
+GERI ✅ uygulama: sayfa hatası yok 
+GERI sayfa "{\"ios\":false,\"ua\":\"t/605.1.15 (KHTML, like Gecko) Version/26.5 Mobile/15E148 Safari/604.1\",\"en\":402,\"boy\":714,\"sohbet\":1,\"geri\":\"object\"}"
+GERI safari bizimki kapalı x=0.0: sohbet,-,mesajlar,- → sohbet,-,mesajlar,- popstate ve olaylar "0 smmmmmmmmmmmmmmmmmmmmmmmmmmmme"
+GERI safari bizimki kapalı x=1.0: sohbet,-,mesajlar,- → sohbet,-,mesajlar,- popstate ve olaylar "0 smmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmme"
+GERI safari bizimki kapalı x=14.0: sohbet,-,mesajlar,- → sohbet,-,mesajlar,- popstate ve olaylar "0 smmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmme"
+GERI safari bizimki açık x=0.0: sohbet,-,mesajlar,- → -,-,mesajlar,- popstate ve olaylar "0 s"
+GERI ✅ safari: 0. pikselden çekince tek adım geri 
+GERI safari bizimki açık x=1.0: sohbet,-,mesajlar,- → -,-,mesajlar,- popstate ve olaylar "0 s"
+GERI ✅ safari: 1. pikselden çekince tek adım geri 
+GERI safari bizimki açık x=14.0: sohbet,-,mesajlar,- → -,-,mesajlar,- popstate ve olaylar "0 s"
+GERI ✅ safari: 14. pikselden çekince tek adım geri 
+GERI ✅ safari: Profil → Mesajlar → Akış, siteden çıkmıyor 
+GERI ✅ safari: alttaki geri oku tek adım geri 
+GERI boş sayfa x=0.0: "" → "/tests/ios/duz.html sesmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmme"
+GERI boş sayfa x=1.0: "" → "/tests/ios/duz.html sesmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmesmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmme"
