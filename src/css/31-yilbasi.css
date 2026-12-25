@@ -8,6 +8,8 @@ html.yilbasi body::before{content:"";position:fixed;inset:0;z-index:-2;pointer-e
 /* telefonda: üst barın hemen altında asılı ışık zinciri, içerik altından kayar; bilgisayarda: kadife saçak */
 html.yilbasi body::after{content:"";position:fixed;left:0;right:0;top:var(--yb-ust,64px);height:40px;z-index:45;pointer-events:none;background:url(icons/yilbasi/isik.svg) center top/auto 100% repeat-x;animation:ybIsik 3s ease-in-out infinite alternate}
 @keyframes ybIsik{from{opacity:.85}to{opacity:1}}
+/* açılışta veriler gelene kadar süsler durur (38-perde.js acilisSakin): yavaş telefonda ekranı sürekli yeniden çizmek sohbetleri ve üyeleri geciktiriyordu */
+html.aciliyor body::after,html.aciliyor .ds-balon::before,html.aciliyor .as-saat{animation-play-state:paused!important}
 @media (min-width:900px){html.yilbasi body::after{height:78px;z-index:-1;background-image:url(icons/yilbasi/sacak.svg);animation:none;filter:drop-shadow(0 6px 10px rgba(0,0,0,.35))}}
 @media (prefers-reduced-motion:reduce){html.yilbasi body::after{animation:none}}
 /* sohbet açıkken ışık zinciri mesajların üstüne biniyordu, yazışırken gizli (22 Aralık 2026) */

@@ -10,7 +10,11 @@
    3) 25 Aralık 2026: takılanların neredeyse hepsi Android uygulamasıydı ve gri kutulara 8 saniyeden uzun bakıyorlardı. Artık açılışta depoya
       "orada mısın" diye sorulur (KDB.depoCevap, internete çıkmaz). 3 saniyede cevap yoksa sorun internet değil depodur: 8. saniye beklenmeden depo
       kullanılmadan açılır ve o telefon 24 saat depoyu hiç beklemez (KDB.depoTakildi). Bekleyen yazı mesajı bunu durdurmaz: depo takılıyken zaten
-      gidemez, cihazda ayrıca saklıdır ve açılınca aynı kimlikle bir kez gider. Depo cevap veriyorsa eskisi gibi beklenir. */
+      gidemez, cihazda ayrıca saklıdır ve açılınca aynı kimlikle bir kez gider. Depo cevap veriyorsa eskisi gibi beklenir.
+   4) 25 Aralık 2026 gece: 3 saniyelik sınır yavaş telefonları takılmış sanıyordu (bir saatte 9 üye, hepsi ucuz Android). Depo sağlamdı, soru
+      otuzdan fazla dinleyicinin arkasında sıra bekliyordu; sayfa boşuna yenileniyordu. Soru artık en önce sorulur (remoteEnterApp'ten önce),
+      sınır 5 saniye. 6. saniyede bir kez daha sorulur: depo hâlâ iş yapıyorsa (cevap sırada bekliyorsa) telefon yavaştır, 8 yerine 16 saniye
+      beklenir. Test: tests/site/yavas-telefon.mjs. Denendi, alınmadı: akışı üye listesinden önce istemek sohbet listesini 1 saniye geciktiriyor. */
 const BLINK_K="kulis_blink";
 let BLINK_T=null;
 function blinkOku(){try{const x=JSON.parse(sessionStorage.getItem(BLINK_K)||"null");return x&&x.l&&Date.now()-x.t<12e4?x.l:null}catch(e){return null}}
@@ -34,21 +38,23 @@ function bildirimAc(link){
 }
 {const l=blinkOku();if(l)setTimeout(()=>bildirimAc(l),0)}
 
-const AKB={sn:0,taze:false,t:null,depo:true};
-function akBekciBasla(){
-  if(AKB.t||!REMOTE)return;AKB.sn=0;AKB.taze=false;AKB.depo=true;
-  if(window.KDB&&KDB.depoCevap){AKB.depo=false;KDB.depoCevap().then(()=>{AKB.depo=true})}
+const akDepoSor=()=>{try{return window.KDB&&KDB.depoCevap?KDB.depoCevap():null}catch(e){return null}};
+const AKB={sn:0,taze:false,t:null,depo:true,mesgul:false};
+function akBekciBasla(soz){
+  if(AKB.t||!REMOTE)return;AKB.sn=0;AKB.taze=false;AKB.depo=true;AKB.mesgul=false;
+  soz=soz||akDepoSor();if(soz){AKB.depo=false;soz.then(()=>{AKB.depo=true})}
   AKB.t=setInterval(()=>{
     if(R.postsHam){clearInterval(AKB.t);AKB.t=null;try{const d=+sessionStorage.getItem("kulis_akb")||0;sessionStorage.removeItem("kulis_akb");const dp=sessionStorage.getItem("kulis_akb_depo");sessionStorage.removeItem("kulis_akb_depo");
-      if(d)setTimeout(()=>dp&&d<2?reportError("Bir üyede itiraflar geç geldi, kendiliğinden düzeldi. Sebep: telefondaki kayıtlı kopya açılmadı","depo"):reportError("Bir üyede itiraflar geç geldi, "+d+". denemede kendiliğinden düzeldi. Sebep: bağlantı","bekci"),3000)}catch(e){}return}// panelde Hatalar'da görünür
+      if(d)setTimeout(()=>dp&&d<2?reportError("Bir üyede itiraflar geç geldi, kendiliğinden düzeldi. Sebep: telefondaki kayıtlı kopya açılmadı ("+dp+")","depo"):reportError("Bir üyede itiraflar geç geldi, "+d+". denemede kendiliğinden düzeldi. Sebep: bağlantı","bekci"),3000)}catch(e){}return}// panelde Hatalar'da görünür
     if(!state.me||document.visibilityState!=="visible"||navigator.onLine===false)return;
     AKB.sn++;const yavas=(R.usersRaw||[]).length>0,depoYok=!AKB.depo&&!yavas;
-    if(AKB.sn>=4&&!AKB.taze&&!yavas){AKB.taze=true;try{KDB.baglantiTazele()}catch(e){}}
-    if(AKB.sn<(yavas?20:depoYok?3:8)||(typeof oyMesgul==="function"&&oyMesgul())||openIdx>=0)return;
+    if(AKB.sn>=4&&!AKB.taze&&!yavas&&AKB.depo){AKB.taze=true;try{KDB.baglantiTazele()}catch(e){}}
+    if(AKB.sn===6&&AKB.depo&&!yavas){const s=akDepoSor();if(s){AKB.mesgul=true;s.then(()=>{AKB.mesgul=false})}}
+    if(AKB.sn<(yavas?20:depoYok?5:AKB.mesgul?16:8)||(typeof oyMesgul==="function"&&oyMesgul())||openIdx>=0)return;
     try{if(!depoYok&&KDB._mkDurum&&KDB._mkDurum().sira)return}catch(e){}
     let d=0;try{d=+sessionStorage.getItem("kulis_akb")||0}catch(e){d=9}
     if(d<2){
-      try{sessionStorage.setItem("kulis_akb",String(d+1));sessionStorage.setItem("kulis_bellek","1");if(d)localStorage.setItem("kulis_lp","1");if(depoYok){sessionStorage.setItem("kulis_akb_depo","1");KDB.depoTakildi()}}catch(e){}
+      try{sessionStorage.setItem("kulis_akb",String(d+1));sessionStorage.setItem("kulis_bellek","1");if(d)localStorage.setItem("kulis_lp","1");if(depoYok){sessionStorage.setItem("kulis_akb_depo",AKB.sn+" sn beklendi"+(navigator.deviceMemory?", telefon belleği "+String(navigator.deviceMemory).replace(".",",")+" GB":""));KDB.depoTakildi()}}catch(e){}
       try{track("akis_takildi",{deneme:d+1,depo:depoYok?1:0})}catch(e){}
       clearInterval(AKB.t);AKB.t=null;location.reload();return}
     clearInterval(AKB.t);AKB.t=null;R.akisOlmadi=true;try{track("akis_takildi",{deneme:3})}catch(e){}
@@ -56,4 +62,4 @@ function akBekciBasla(){
   },1000);
 }
 function akTekrar(){try{sessionStorage.removeItem("kulis_akb");sessionStorage.removeItem("kulis_akb_depo")}catch(e){}location.reload()}
-{const reaAk=remoteEnterApp;remoteEnterApp=function(){const r=reaAk.apply(this,arguments);try{akBekciBasla()}catch(e){}return r}}
+{const reaAk=remoteEnterApp;remoteEnterApp=function(){const soz=!AKB.t&&REMOTE?akDepoSor():null,r=reaAk.apply(this,arguments);try{akBekciBasla(soz)}catch(e){}return r}}
