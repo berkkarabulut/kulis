@@ -70,7 +70,7 @@ jobs:
   test:
     needs: derle
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 25
     strategy:
       fail-fast: false
       matrix:
@@ -85,6 +85,7 @@ jobs:
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+          pip install -q pillow --break-system-packages
       - uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: ${{ matrix.api }}
@@ -93,7 +94,7 @@ jobs:
           profile: pixel_4
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-front emulated -camera-back emulated
           disable-animations: true
-          script: bash -c 'node tests/android/eklenti.mjs /tmp/s /tmp/p/eski.apk /tmp/p/yeni.apk; A=$?; bash tests/android/site-acilis.sh /tmp/s /tmp/p/site.apk; B=$?; exit $((A+B))'
+          script: bash -c 'node tests/android/eklenti.mjs /tmp/s /tmp/p/eski.apk /tmp/p/yeni.apk; A=$?; bash tests/android/site-acilis.sh /tmp/s /tmp/p/site.apk; B=$?; python3 tests/android/resim-yaz.py /tmp/s; exit $((A+B))'
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: "sikistir-${{ matrix.api }}", path: /tmp/s, retention-days: 7 }
