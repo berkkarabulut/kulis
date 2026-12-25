@@ -136,7 +136,7 @@ const fsOpts = LP ? { experimentalForceLongPolling: true } : {};
 // (25 Aralık 2026) Deposu takılan telefonda sorun aynı gün tekrar ediyordu: takılan telefon 24 saat depoyu hiç beklemeden açılır (kulis_depo: {t: son takılma, n: kaç kez}).
 const DEPO_K = "kulis_depo";
 const depoOku = () => { try { const d = JSON.parse(localStorage.getItem(DEPO_K) || "null"); return d && d.t > 0 && d.t <= Date.now() && d.n > 0 ? d : null; } catch (e) { return null; } };
-const BELLEK = (() => { try { if (sessionStorage.getItem("kulis_bellek") === "1") return true; } catch (e) {} const d = depoOku(); return !!d && Date.now() - d.t < 864e5; })();
+const BELLEK = location.hostname === "localhost" || (() => { try { if (sessionStorage.getItem("kulis_bellek") === "1") return true; } catch (e) {} const d = depoOku(); return !!d && Date.now() - d.t < 864e5; })();
 try { db = BELLEK ? initializeFirestore(app, fsOpts) : initializeFirestore(app, { ...fsOpts, localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() }) }); }
 catch (e) { db = initializeFirestore(app, fsOpts); }
 // Otomatik bot testi: sadece kendi bilgisayarda (localhost) ve ?emu ile açılınca Firebase'in yerel test ortamına bağlanır.
