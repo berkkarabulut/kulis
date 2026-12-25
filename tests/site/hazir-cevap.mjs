@@ -128,4 +128,30 @@ await adim("kenar durumlar", async () => {
   p = await ac(PC, "dark", false, { kayit: [{ b: "Rozet için selfie", t: "Selfie çekin" }] }); await p.dm("u0"); r = await p.evaluate(() => ({ n: R.hazir.length, e: R.hazir.at(-1) })); kaydet("Eskiden kaydedilmiş hazır cevap kaybolmuyor", r.n === 124 && r.e.t === "Selfie çekin" && r.e.k === "rozeticinselfie", JSON.stringify(r)); await p.context().close();
   p = await ac(TEL, "dark", false, { mod: true, okunmaz: true }); await p.dm("u0"); await p.fill("#admEkIn", "/kod "); await p.evaluate(() => { const e = document.querySelector("#admEkIn"); if (e.value === "/kod ") e.dispatchEvent(new Event("input")) }); r = { v: await p.kutu(), d: await p.evaluate(() => document.querySelectorAll("[data-hzduz]").length) }; kaydet("Moderatör kullanıyor ama düzenleyemiyor; liste okunamasa da başlangıç listesi çalışıyor", r.v.startsWith("Önce Spam") && !r.d, JSON.stringify(r)); await p.context().close();
   p = await ac(TEL, "dark", true, {}); r = await p.evaluate(async () => { ADM.dmDraft = ""; await dm("u3"); ADM.dmMsgs = []; const f = (t, k) => hzOneri([{ staff: false, t }]).map(x => x.k)[0] === k ? null : t + " → " + hzOneri([{ staff: false, t }]).map(x => x.k); return [["Şifremi unuttum", "sifre"], ["mesaj atamıyorum kimseye", "ilkitiraf"], ["Premium ne kadar?", "fiyat"], ["itirafımı nasıl silerim", "itirafsil"], ["hesabımı silmek istiyorum", "hesapsil"], ["beni tehdit ediyor fotoğraflarımı yayacakmış", "tehdit"], ["17 yaşındayım üye olabilir miyim", "yas"], ["bildirim gelmiyor", "bildirim"], ["neden banlandım", "banitiraz"], ["çok teşekkürler", "rica"], ["selam", "merhaba"], ["site donuyor sürekli", "donuyor"], ["cinsiyetimi yanlış seçtim", "cinsiyet"], ["eşleşemiyorum bir türlü", "eslesmiyor"]].map(x => f(...x)).filter(Boolean) }); kaydet("Öneriler günlük cümlelerde doğru cevabı başa koyuyor", !r.length, r.join(" | ")); await p.context().close() });
+// Berk'in 25 Aralık 22:03 videosu: destek cevabı yazarken her harfte ekran yukarı kaçıyor, yazılan yer alt menünün arkasında kalıyordu.
+await adim("Yazarken ekran kaymaz", async () => {
+  const UZUN = "Merhaba, itirafında bahsettiğin kişileri şikâyet edersen seviniriz. Kulis olarak böyle bir durumda kalmanı istemeyiz. İtirafını da buna uygun olarak kaldırman bizi mutlu eder. Kulis Yönetimi. Bir sorun olursa buradan yine yazabilirsin, her mesajı okuyoruz ve cevaplıyoruz.";
+  // ekran boyları klavye açıkken kalan alan
+  for (const [ad, w, h, yeni] of [["eski panel iPhone", 393, 500, false], ["eski panel küçük iPhone", 375, 400, false], ["eski panel Android", 412, 560, false], ["V1 iPhone", 393, 500, "1"], ["V2 iPhone", 393, 500, "2"], ["eski panel tablet", 820, 700, false], ["eski panel bilgisayar", 1366, 768, false], ["V2 bilgisayar", 1366, 768, "2"]]) {
+    const p = await ac({ viewport: { width: w, height: h }, hasTouch: w < 1000 }, "dark", !!yeni);
+    if (yeni) { await p.evaluate(v => yeniPanelAc(v), yeni); await p.bek(500) }
+    await p.dm("u1"); await p.click("#admEkIn");
+    await p.evaluate(() => {
+      const el = document.querySelector("#adm"), ei = document.querySelector("#admEkIn");
+      window.olc = () => { const e = document.querySelector("#admEkIn"), a = el.querySelector(".adm-alt"), o = innerWidth >= 1000 && el.querySelector(".hzc-orta"), r = e.closest(".hzc-sat").getBoundingClientRect(); return { y: el.scrollTop + (o ? o.scrollTop : 0), tas: Math.round(r.bottom - Math.min(innerHeight, a && a.offsetHeight ? a.getBoundingClientRect().top : innerHeight, o ? o.getBoundingClientRect().bottom : innerHeight)), ust: Math.round(r.top) } };
+      window.KY = []; document.addEventListener("input", () => { const m = olc(); KY.push({ n: ei.value.length, ...m }) }) });
+    await p.keyboard.type(UZUN, { delay: 2 }); await p.bek(60);
+    let r = await p.evaluate(() => ({ kotu: KY.filter(x => x.tas > 0), geri: KY.filter((x, i) => i && x.y < KY[i - 1].y - 1), son: olc(), say: KY.length }));
+    kaydet(`${ad}: ${r.say} harf boyunca yazı kutusu hep görünür`, !r.kotu.length && r.say === UZUN.length, `${r.kotu.length} harfte gizli, en çok ${Math.max(0, ...r.kotu.map(x => x.tas))} px`);
+    kaydet(`${ad}: yazarken ekran geri kaçmıyor`, !r.geri.length, `${r.geri.length} kere kaçtı`);
+    await p.foto("kayma-" + ad.replace(/ /g, "-"));
+    await p.evaluate(() => openAdminRemote()); await p.bek(60); r = await p.evaluate(() => ({ ...olc(), o: document.activeElement.id, v: document.querySelector("#admEkIn").value.length }));
+    kaydet(`${ad}: panel yazarken kendini yenileyince kutu yerinde`, r.tas <= 0 && r.o === "admEkIn" && r.v === UZUN.length, JSON.stringify(r));
+    await p.evaluate(() => { window.ekCb([...Array(9)].map((_, i) => ({ id: "y" + i, from: "u1", staff: false, t: "Bir şey daha soracaktım, bakabilir misiniz? " + i, ts: Date.now() + i }))) }); await p.bek(60); r = await p.evaluate(() => olc());
+    kaydet(`${ad}: yazarken üyeden mesaj gelince kutu gizlenmiyor`, r.tas <= 0, JSON.stringify(r));
+    await p.click("#admEkGo"); await p.bek(150); r = await p.evaluate(() => ({ ...olc(), v: document.querySelector("#admEkIn").value, h: document.querySelector("#admEkIn").offsetHeight }));
+    kaydet(`${ad}: gönderince kutu boşalıp küçülüyor, ekranda kalıyor`, r.tas <= 0 && !r.v && r.h < 90, JSON.stringify(r));
+    // yukarıda eski mesajı okuyorsa yeni mesaj onu aşağı çekmesin
+    if (w < 1000) { await p.evaluate(() => { document.querySelector("#adm").scrollTop = 0; ekCb([...Array(12)].map((_, i) => ({ id: "z" + i, from: "u1", staff: false, t: "Yeni mesaj " + i, ts: Date.now() + i }))) }); await p.bek(60); r = await p.evaluate(() => ({ y: document.querySelector("#adm").scrollTop, t: olc().tas })); kaydet(`${ad}: yukarıyı okurken yeni mesaj ekranı çekmiyor`, r.y === 0, JSON.stringify(r)) }
+    kaydet(`${ad}: hata yok`, !p._hata.length, p._hata.join(" | ")); await p.context().close() } });
 await b.close(); const k = sonuc.filter(x => !x).length; console.log(`\n${sonuc.length - k}/${sonuc.length} geçti`); process.exit(k ? 1 : 0);
