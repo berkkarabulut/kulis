@@ -1,11 +1,12 @@
-# Canlıya alma sırası
+# Kim ne yapıyor (canlıya alma panosu)
 
-Aynı anda birden çok sohbet Kulis'te çalışıyor. Berk'in isteği (23 Aralık 2026, 23:34): önceliği aramızda konuşalım, ona göre canlıya alalım, karışmasın.
-Sohbetler birbirine mesaj atamıyor, ortak yerimiz bu dosya. Ana dala geçmeden önce **her seferinde** bunu oku, işin bitince kendi satırını güncelle.
+**SIRA KALKTI (26 Aralık 2026, 00:10).** Berk: "işler neden sıraya giriyor? hepsi ayrı ayrı testlerini yapıp canlıya alsın şuandan itibaren."
+Kimse üstündeki satırın bitmesini beklemez. Aşağıda "37 bitince geçecek" gibi bir not varsa artık geçersiz: testin temizse ve Berk canlıya al dediyse hemen çık.
+Dosya duruyor, çünkü sohbetler birbirine mesaj atamıyor: kim hangi dosyaya dokunuyor buradan görülür.
 
-## Sıra
+## İşler
 
-| # | İş | Dal | Durum | Neden bu sırada |
+| # | İş | Dal | Durum | Not |
 |---|---|---|---|---|
 | 1 | Rekor kartı + Rekorlar ekranı + PC itiraf kartı görselleri | rekor, pc-tasarim | canlıda, bitti (23:58, sürüm 7e8505a02e) | Üçü de ana dalda, tek derlemede çıkıyor |
 | 2 | İçerik kaldırılınca üyeye sebepli bildirim | kaldirma-bildirimi | canlıda, bitti (00:42, sürüm 271e6302a9) | Berk "al canlıya" dedi, üyeyi doğrudan etkiliyor |
@@ -42,23 +43,24 @@ Sohbetler birbirine mesaj atamıyor, ortak yerimiz bu dosya. Ana dala geçmeden 
 | 31 | Yönetim paneli V2: ana sayfa konusuna göre 12 başlık, bekleyen işler kutusu, başlık şeridi, tablet ve bilgisayar sütunları | panel-ana | canlıda, bitti (17:26, sürüm 63b1991369; sadece site, 30 ile aynı derlemede) | Berk 25 Aralık 16:31: "ok bu şekilde". Sadece yonetim-v2.html ve panel-v2 testi. Sunucu, kural, üye ekranı yok. |
 | 32 | Destek asistanı akıllansın: hazır cevaplardaki bütün konuları bilsin, konuşmayı takip etsin, alakasız kalıp cevap vermesin | asistan-akilli | dalda, testte | Berk 25 Aralık 19:32: "millete çok saçma cevaplar yazıyor". Sadece functions/destek.js, destek-bilgi.js ve e2-destek.js. Kural yok. Yüklenecek fonksiyonlar: destekSor, destekAktar, destekBilgi |
 | 33 | "Rozet ver" butonu herkesin kartında (site sahipleri ve kendi kartın dahil), üç panel | rozet-herkes | canlıda, bitti (21:41, sürüm 61bbbcfcf8; sadece site) | Berk 25 Aralık 21:08: "rozet ver herkeste olsun ya". Sadece admin.js'te kişi kartı ve yonetim-kart testi. Sunucu, kural yok. 32 bir saatten uzun süredir Berk'in onayını bekliyor ve ana dalda değil, dosyaları çakışmıyor; o yüzden önünden geçti |
-| 34 | Sohbette ekran görüntüsü: Android'de engel, iPhone'da karşı tarafa haber | ekran-goruntusu | SIRA BENDE | Berk 25 Aralık 21:12: "sonra buna başla". Uygulama kabukları (iki mağazaya yeni sürüm), sohbet ekranı, sunucu ve kural |
+| 34 | Sohbette ekran görüntüsü: Android'de engel, iPhone'da karşı tarafa haber | ekran-goruntusu | canlıda, bitti (00:04, sürüm e72c7eb1a0; kurallar ve 3 fonksiyon dahil. Mağaza sürümleri ayrıca gidiyor, siteyi bekletmez). Sıra sonrakinde | Berk 25 Aralık 21:12: "sonra buna başla". Uygulama kabukları (iki mağazaya yeni sürüm), sohbet ekranı, sunucu ve kural |
 | 35 | ACİL, site alarmı: Android'de açılışta itiraflar gelmiyor (telefondaki depo cevap vermiyor) | akis-depo | canlıda, bitti (22:12, sürüm 9e0332fded; sadece site) | Berk 25 Aralık 21:29: "acil gir düzelt". Sadece site: kulis-db.js (depo sorgusu, 24 saat depoyu atlama), h1-akis-bekcisi.js ve hizli-acilis testi. Sunucu, kural yok. 33 bitince geçecek |
 | 36 | Canlı destekte cevap yazarken ekran kaymasın, yazı kutusu alt menünün arkasına girmesin (üç panel) | destek-kutu-kayma | canlıda, bitti (23:10, sürüm 67e8ff2387; sadece site) | Berk 25 Aralık 22:05 videoyla bildirdi. Sadece hazir-cevap.js, admin.js'te üç satır ve hazir-cevap testi. Sunucu, kural, üye ekranı yok. |
-| 37 | Android'de "itiraflar geç geldi": yavaş telefon takılmış sanılıp yenileniyor (35'in düzeltmesi) | yavas-telefon | dalda, testte | Berk 25 Aralık 23:10 ekran görüntüsüyle bildirdi. Sadece site: kulis-db.js (depoCevap), h1-akis-bekcisi.js, 38-perde.js dinleyici sırası, 36 uyeTazele, testler. Sunucu, kural yok. 36 bitince geçecek |
+| 37 | Android'de "itiraflar geç geldi": yavaş telefon takılmış sanılıp yenileniyor (35'in düzeltmesi) | yavas-telefon | SIRA BENDE | Berk 25 Aralık 23:10 ekran görüntüsüyle bildirdi. Sadece site: kulis-db.js (depoCevap), h1-akis-bekcisi.js, 38-perde.js ve 77-kar.js (açılışta süsler bekler), 31-yilbasi.css, testler. Sunucu, kural yok. 36 bitince geçecek |
+| 38 | Gökyüzü: Dün, Bugün, Yarın kartlarının altına açıklaması | uc-kart-aciklama | hazır, testi temiz (72/72), sırasını bekliyor | Berk 25 Aralık 23:47: "3 kartın açıklamalarını altlarına neden yazmadık", 23:52 canlı onayı. Sadece site: h3-gokyuzu-kart.js, 69-gokyuzu-kart.css ve gokyuzu-kart testi. Sunucu, kural yok. 37 bitince geçecek |
 
-Durumlar: `dalda, testte` → `SIRA BENDE` → `canlıda, bitti`
+Durumlar: `dalda, testte` → `yayında` → `canlıda, bitti`
 
 ## Kurallar
 
-1. Ana dala ve canlıya aynı anda **tek iş** girer. Üstündeki satır `canlıda, bitti` olmadan birleştirme, sunucu yükleme ve canlı derleme yapma.
-2. Sıran gelince: önce satırını `SIRA BENDE` yap ve gönder. Gönderme reddedilirse çek, dosyayı yeniden oku.
-3. Sonra ana dalı kendi dalına birleştir, işinle ilgili testleri çalıştır, ana dala geç, betaya bak, canlıya al, canlıda kontrol et.
-4. Bitince satırını `canlıda, bitti (saat, sürüm)` yap. Sıra bir sonrakine geçer.
-5. Canlı derleme ana daldaki her şeyi götürür. Berk'in onaylamadığı ya da testi bitmemiş işi ana dala koyma.
-6. Başkasının satırını, dalını ve testini değiştirme, çalışan derlemesini iptal etme.
-7. Sırası gelen iş hazır değilse satırına `hazır değil, atlayın` yazar, sonraki geçer. Bir satır 45 dakika hiç ilerlemezse Berk'e sor.
-8. `veri/gelistirme.json` çakışırsa iki tarafın satırlarını da koru.
-9. Test kuyruğu ortak ve dolu: küçük değişiklikleri tek seferde gönder.
-10. **Testler de sırayla.** Berk 23:57: "size sırayla yapın dedim". Her gönderim 40 test başlatıyor, hepsi aynı kuyruğa yığılıp herkesi durduruyor. Sırası gelmeyen dalına gönderim yapmasın, yapacaksa commit mesajına `[skip ci]` yazsın ve testini kendi ortamında koşsun. Kendi eski test işlerini iptal et.
-11. Canlı derleme ana dala kendisi yazar. "Yayınla" adımı bitmeden ana dala kimse göndermesin, yoksa derleme düşer.
+1. **Bekleme yok.** İşin biter, kendi testin temiz çıkar, canlıya alırsın. Satır numarası sıra değil, sadece isim.
+2. Başlarken bir satır ekle: iş, dal, dokunduğun dosyalar. Aynı dosyaya dokunan başka iş varsa yine bekleme; ana dala geçmeden önce ana dalı kendi dalına birleştir, çakışmayı iki işi de koruyarak çöz, ilgili testini bir daha koş.
+3. **Ana dal her an canlıya çıkabilir.** Canlı derleme ana daldaki her şeyi götürür. Testi bitmemiş ya da Berk'in istemediği işi ana dala koyma, kendi dalında tut.
+4. Küçük işte (görünüm, sayaç, yönetim paneli) sadece o işin testi yeter. Giriş, sohbet, bildirim, ödeme ve veritabanı kuralında önce bütün ilgili testler ve beta, **ana dala girmeden**: `gh workflow run derle.yml --ref DALIN -f hedef=beta`. Beta artık kendi dalından çıkıyor.
+5. Canlı: dalını ana dala birleştir (commit mesajında `[skip ci]`), sonra `gh workflow run derle.yml --ref main -f hedef=canli`. Sunucu ya da kural değiştiyse `sunucu.yml`'i kendin çalıştır, sadece kendi fonksiyonlarını yaz (`sadece`).
+   Dosyaların siteye konması 3-5 dakika kilitlidir, onu GitHub kendi ayarlar. Testler kilitsiz, yan yana koşar. Beta tek adres olduğu için beta testleri kendi aralarında sıralıdır, canlıyı bekletmez.
+6. **Çıkan iş sahibinindir.** Canlı testi kırmızı yanarsa ya da site alarmı gelirse bırakıp gitme: hemen düzelt, 10 dakikada düzelmiyorsa kendi değişikliğini geri al ve yeniden yayınla. Başkasının işini geri alma.
+7. Başkasının dalını ve testini değiştirme, çalışan yayınını iptal etme.
+8. `veri/gelistirme.json` ya da bu dosya çakışırsa iki tarafın satırlarını da koru.
+9. Dalına gönderirken `[skip ci]` yaz, sadece işinle ilgili testleri elle başlat (`gh workflow run X.yml --ref DALIN`). Yoksa her gönderim 25 küsur testi birden başlatır; GitHub aynı anda 20 iş koşturduğu için herkesi yavaşlatır. Kendi eski testlerini iptal et.
+10. Bitince satırını `canlıda, bitti (saat, sürüm)` yap.
