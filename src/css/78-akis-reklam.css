@@ -19,7 +19,7 @@
 .rk-m span{font-size:13.5px;line-height:1.38}
 .rk-m b{font-size:13px;color:var(--nar)}
 .rk a:focus-visible,.rk-x:focus-visible{outline:2px solid var(--nar);outline-offset:-2px}
-@media (max-width:350px){.rk-kim{gap:6px}.rk-kim b{font-size:12.5px}.rk-kim small{font-size:12px}.rk-takip{padding:0 2px;font-size:13.5px}.rk-kart{width:88%}}
+@media (max-width:350px){.rk-kim{gap:6px}.rk-kim b{font-size:12.5px}.rk-kim small{font-size:12px}.rk-takip{padding:0 2px;font-size:13.5px}.rk-kart{width:88%}.rk-not{font-size:15px}}
 /* bilgisayar sitesi: itiraflar orada kutusuz, şerit de öyle */
 html.pc #view .rk{margin:0 0 28px;padding-bottom:26px;border:0;border-bottom:1px solid var(--cizgi);border-radius:0;background:none}
 html.pc #view .rk-ust{padding-left:0}

@@ -8,8 +8,8 @@
    - etiket: kendi hesabımız olduğu için "Kulis'ten". Dışarıdan alınan reklamda "Reklam" yazılır ve Play Console'daki reklam beyanı değişir.
    - Şerit bir kez kurulur, akış yeniden çizilince aynısı yerine konur (resim yanıp sönmez, kaydırdığın yerde kalır). f3-canli-ekran.js'ten önce yüklenir ki okurken sayfa kaymasın.
    Sayaçlar: rkGor (yarısı 1 sn ekranda kaldı, cihaz başına günde bir), rkTik (Reels açtı), rkTakip, rkKapat. Test: tests/site/akis-sira.mjs (BOLUM=reklam) */
-// üstteki not: Berk "üyemiz çok ama takipçimiz az gibi bir şey yazalım" dedi. Sayı verilmez.
-const RK_NOT="Burada içinizi döküyorsunuz, Instagram'da bizi tanımazdan geliyorsunuz 🙈";
+// üstteki not: metni Berk seçti (26 Aralık), aynen kalır.
+const RK_NOT="Bazı hikâyeler itiraf olarak kalmıyor, Reels oluyor. Instagram'a da bekliyoruz <3";
 const RK_ETIKET="Kulis'ten",RK_REELS=[
   ["DhYbsO4ub7D","doktor","Teyze, gülünce yer kaydıran doktoru üç aydır arıyor. Adam meğer Kulis'teymiş."],
   ["DhVxSPiBkyr","deniz","Engellendiği gece sohbeti en başa kadar kaydırıyor. 02:11'e iki kere bak."],
