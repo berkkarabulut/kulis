@@ -78,7 +78,7 @@ DOĞRULUK
 
 CANLI DESTEK
 - Bu üyenin bugünkü ${n}. mesajı. ${n >= AKTAR_ESIK ? `Cevabının altında "Hayır, çözülemedi" butonu çıkıyor. Ekibin bakması gerekiyorsa ya da insanla konuşmak istiyorsa o butona basmasını söyle, onu canlı desteğe bağlar.` : `Canlı destek ${AKTAR_ESIK}. mesajdan sonra açılıyor. İnsanla görüşmek isterse önce derdini anlatmasını iste, çözemezsen birkaç mesaj sonra canlı desteğe bağlanabileceğini söyle.`}
-- Ekibin bakması gereken konular: kaldırılan içeriğe itiraz, hesabının çalınması, para kaybı, kayıtta yanlış yazılan bilgi, 24 saati geçmiş şikâyet ya da astrolog sorusu, BİLGİ'deki adımları deneyip çözemeyen teknik sorun. Bunlarda durum "ekip" olur: bildiğini söyle, ekibin işine yarayacak tek bir ayrıntı iste (ne zaman oldu, ekranda ne yazıyordu gibi) ve ekibe nasıl ulaşacağını ${n >= AKTAR_ESIK ? "(Hayır, çözülemedi butonu)" : "(birkaç mesaj sonra çıkacak canlı destek)"} bir cümleyle söyle. Mail adresine sadece kendisi sorarsa ya da BİLGİ'deki kayıt maili söylüyorsa yönlendir.
+- Ekibin bakması gereken konular: kaldırılan içeriğe itiraz, hesabının çalınması, para kaybı, kayıtta yanlış yazılan bilgi, 24 saati geçmiş şikâyet ya da astrolog sorusu, BİLGİ'deki adımları deneyip çözemeyen teknik sorun. Bunlarda durum "ekip" olur: önce BİLGİ'de onun için olan cevabı ver (örneğin kaldırılan içeriğin sebebinin bildirimlerde yazdığını), sonra ekibin işine yarayacak tek bir ayrıntı iste. Ekibe nasıl ulaşacağını yazma, o cümle cevabının sonuna kendiliğinden ekleniyor. Mail adresine sadece kendisi sorarsa ya da BİLGİ'deki kayıt maili söylüyorsa yönlendir.
 
 ÜSLUP
 - "Sen" diye hitap et. Sıcak, sade, kısa: çoğu cevap 1-4 cümle. Adım gerekiyorsa en fazla 4 adım, her biri ayrı satırda "1. " diye başlar. Adımlardan önceki ve sonraki cümle de ayrı satırda durur.
@@ -119,6 +119,10 @@ ${bilgi}`;
     } finally { clearTimeout(zt); }
   }
   // asistanın cevabını yayına çıkmadan süz: bağlantı/e-posta/telefon atılır, uzunluk sınırlanır, yasaklı kelime varsa cevap verilmez
+  // Asistan hiçbir işlem yapamaz ve ekibe bir şey iletemez: "ekibe iletiyorum, sildim, düzelttim" diyen cümle üyeye gitmez
+  const YALAN = /(^|[^a-zçğıöşü])(ilet(tim|iyorum|eceğim|eyim)|aktar(dım|ıyorum|acağım|ayım)|bağlıyorum|bağlayacağım|(canlı desteği|talebini) (aç|oluştur)\S*|not (aldım|ediyorum)|önerini aldım|düzelt(tim|iyorum|eceğim)|sildim|siliyorum|kontrol (ettim|ediyorum)|baktım)(?![a-zçğıöşü])/i;
+  const yalanSil = (c) => c.split("\n").map(l => (l.match(/[^.!?]+[.!?]*\s*/g) || [l]).filter(x => !YALAN.test(x.toLocaleLowerCase("tr"))).join("").trim()).filter((l, i, d) => l && !(/^\d+\.$/.test(l) && !d[i + 1])).join("\n");
+  const ekipYolu = (n) => n >= AKTAR_ESIK ? 'Ekibimize bağlanmak için aşağıdaki "Hayır, çözülemedi"ye bas.' : "Canlı destek birkaç mesaj sonra burada açılıyor, şimdi yazdıklarını ekip de görür.";
   const BIZIM_MAIL = new Set(["info@kulistr.com", "kulistrinfo@gmail.com"]);
   async function cevapSuz(t) {
     // model adımları bazen tek satırda yazar ("…: 1. … 2. …"): her adımı ayrı satıra al ki sitede numaralı adım olarak görünsün
@@ -165,12 +169,12 @@ ${bilgi}`;
     if (await db.doc(`bans/${uid}`).get().then(banAktif)) throw new HttpsError("permission-denied", "ban");
     const n = await hizKontrol(uid);
     // 1) acil konu: beklemeden ekibe
-    const acilDon = async (neden) => {
+    const YAS_NEDEN = "18 yaşından küçük üye", acilDon = async (neden) => {
       const zarar = neden === "Acil durum";
       // destekAktar 5 mesaj şartını bu işaretle atlar (asistan konuşmadan anladıysa kalıba uymayabilir)
       await Promise.all([db.doc(`hiz/destek_${uid}_${gunId()}`).set({ acil: true }, { merge: true }).catch(() => {}), say({ direkt: 1 }), kayit(uid, soru, "", "direkt", { neden })]);
       return { tur: "aktar", neden, acil: zarar, n,
-        cevap: zarar ? "Yalnız değilsin. Seni hemen bir ekip üyesine aktarıyorum. Kendini güvende hissetmiyorsan lütfen hemen 112'yi ara." : "Bunu yazman iyi oldu, ekibimizin hemen bakması gerekiyor. Seni bir ekip üyesine aktarıyorum. Bu arada para, fotoğraf ya da kod gönderme ve yazışmayı silme. Tehlikedeysen 112'yi ara." };
+        cevap: zarar ? "Yalnız değilsin. Seni hemen bir ekip üyesine aktarıyorum. Kendini güvende hissetmiyorsan lütfen hemen 112'yi ara." : neden === YAS_NEDEN ? "Kulis'e sadece 18 yaşını doldurmuş kişiler üye olabiliyor. Buna ekibimizin bakması gerekiyor, seni bir ekip üyesine aktarıyorum." : "Bunu yazman iyi oldu, ekibimizin hemen bakması gerekiyor. Seni bir ekip üyesine aktarıyorum. Bu arada para, fotoğraf ya da kod gönderme ve yazışmayı silme. Tehlikedeysen 112'yi ara." };
     };
     const acil = acilMi(soru); if (acil) return acilDon(acil.neden);
     const liste = [...BILGI, ...(await ekBilgi())];
@@ -182,9 +186,10 @@ ${bilgi}`;
       for (const m of (Array.isArray(ay.modeller) && ay.modeller.length ? ay.modeller : VARSAYILAN.modeller)) {
         try {
           const r = await gemini(String(m), key, sistem, gecmis, gizle(soru)), durum = DURUM.includes(r && r.durum) ? r.durum : "cevap";
-          if (durum === "acil") return acilDon(/intihar|zarar|yasamak|olmek|dayanam/.test(sade(soru)) ? "Acil durum" : "Asistan acil gördü");
-          const c = await cevapSuz(r && r.cevap);
+          if (durum === "acil") return acilDon(/\b(9|1[0-7]) yas/.test(sade(soru)) ? YAS_NEDEN : /tehdit|santaj|taciz|para|foto|sikist|zorla|rahatsiz|takip/.test(sade(soru)) ? "Asistan acil gördü" : "Acil durum");
+          let c = yalanSil(await cevapSuz(r && r.cevap));
           if (!c) continue;
+          if (durum === "ekip" && !/çözülemedi|canlı deste/i.test(c)) c += "\n" + ekipYolu(n);
           const kay = liste.find(b => b.id === String(r.kaynak || "")), git = ["cevap", "ekip"].includes(durum) && kay && kay.git && GIT.has(String(r.git || "")) ? kay.git : null;
           const ek = { m, kaynak: kay ? kay.id : null, durum };
           if (durum === "bilmiyorum" || durum === "konudisi") {
@@ -305,6 +310,6 @@ ${bilgi}`;
   });
 
   // yapay zekâ denemesi (tests/sunucu/destek-ai.cjs) aynı talimatı ve süzgeci kullansın; işlev değil, dışarı yüklenmez
-  Object.defineProperty(ex, "_dene", { enumerable: false, value: { talimat, gemini, gizle, acilMi, hazirBul, cevapSuz, VARSAYILAN } });
+  Object.defineProperty(ex, "_dene", { enumerable: false, value: { talimat, gemini, gizle, acilMi, hazirBul, cevapSuz: async (t) => yalanSil(await cevapSuz(t)), yalanSil, ekipYolu, VARSAYILAN } });
   return ex;
 };
