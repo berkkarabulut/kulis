@@ -241,6 +241,9 @@ const BILGI = [
   { id: "kod-isteyen", git: null, s: "Kulis adına kod ya da ödeme isteyen oldu",
     c: "Kulis ekibi senden hiçbir zaman giriş kodu ya da ödeme istemez. Kodunu kimseyle paylaşma. Paylaştıysan söyle, ekip hesabına hemen baksın.",
     k: ["kod istiyor", "kod istedi", "kulis ekibi para"] },
+  { id: "hesap-calindi", git: "ayarlar", s: "Hesabıma başkası girmiş olabilir",
+    c: "Giriş kodunu biriyle paylaştıysan bir daha paylaşma, e-posta hesabının şifresini hemen değiştir; Kulis'e e-postana gelen kodla giriliyor. Sonra buna ekibin bakması gerekir. Ne fark ettiğini ve ne zaman olduğunu yaz.",
+    k: ["hesabima girmis", "hesabim calindi", "baskasi girmis"] },
   { id: "bize-anlat", git: "mesajlar", s: "Bize anlat nedir?",
     c: "Kadın üyeler için: canını sıkan biri ya da kendini güvende hissetmediğin bir durum olursa doğrudan ekibe yazarsın. Mesajlar'da Mesaj istekleri'nin altında durur. Ekipten biri okuyup 24 saat içinde döner, karşı tarafa söylenmez.",
     k: ["bize anlat", "kadin uye", "guvende degilim"] },
@@ -339,7 +342,7 @@ const ACIL = [
 // Yapay zekâ kapalıyken ya da cevap veremediğinde: sorunun kalıbından doğru kayıt bulunur (yukarıdan aşağı, ilk uyan).
 const NIYET = [
   ["hesap-sil-giremeyen", /(hesab|uyelig)\S* .{0,10}sil.{0,40}(girem|giris yap)|(girem|giris yap)\S* .{0,40}hesab\S* .{0,10}sil/], ["kod-isteyen", /(ekip|kulis|biri)\S* .{0,20}kod\S* ist/], ["para-isteyen", /para (ist|gonder|at)|iban|dolandir/],
-  ["odeme-yaptim", /(odeme yap|para odedim|satin aldim|ucret cekil|para cek(il|ti)|kartimdan)/], ["kod-hata", /kod\S*.{0,18}(yanlis|hata|kabul|gecersiz|calism|olmuyor)/], ["giris-kodu", /kod\S*.{0,16}(gelm|yok|ulasm|alam)|mail gelm|(baska|yeni|diger|obur) (telefon|cihaz)|telefon\S* degis/],
+  ["hesap-calindi", /hesab\S* .{0,16}(calin|baskasi|ele gec|girmis)|baskasi .{0,10}hesab/], ["odeme-yaptim", /(odeme yap|para odedim|satin aldim|ucret cekil|para cek(il|ti)|kartimdan)/], ["kod-hata", /kod\S*.{0,18}(yanlis|hata|kabul|gecersiz|calism|olmuyor)/], ["giris-kodu", /kod\S*.{0,16}(gelm|yok|ulasm|alam)|mail gelm|(baska|yeni|diger|obur) (telefon|cihaz)|telefon\S* degis/],
   ["sifre-yok", /sifre|parola/], ["giris-pencere", /pencere.{0,12}acilm|(google|apple).{0,20}(acilm|girem|girmiyor|olmuyor)/], ["ban", /banlan|ban yed|yasaklan|hesab\S* .{0,14}(kapatil|kapanmis)/],
   ["hesap-sil", /(hesab|uyelig|kaydim)\S* .{0,12}(sil|kapat(mak|abilir|ir))/], ["askiya", /(hesab|uyelig)\S* .{0,12}(dondur|askiya)|ara ver/], ["foto-kaldir", /(foto|resm|resim|avatar|\bpp)\S* .{0,14}(sil|kaldir|degis)/], ["foto-ekle", /(foto|resm|resim|avatar|\bpp)\S* .{0,14}(ekle|koy|yukle)/],
   ["ad-olmuyor", /(takma ad|nick|kullanici ad)\S* .{0,20}(olmuyor|kabul|alinmis)/], ["takma-ad", /(takma ad|nick|isim|ismi|kullanici ad)\S* .{0,14}degis/], ["bilgi-degistir", /cinsiyet|dogum tarih|burcum yanlis|soyad\S* .{0,10}degis/], ["mavi-rozet", /mavi (tik|rozet)|dogrula/], ["gizlilik-ad", /gercek (ad|isim|ism)|adim.{0,12}gorun|kim oldugum/],
