@@ -17,7 +17,7 @@ const C=[['Gülünce yer kayıyor diyorum,',1108,79,.15,1.62],['kimse inanmıyor
  ['Fayans ustaları şaşkın!',1300,104,Z.gaz+.75,Z.rew-.05],['Üç ay önce...',1210,112,Z.mut+.55,Z.dok-.1],
  ['Herkes yok dedi.',360,92,Z.kul+.35,33.85],['Peki ya o adam gerçekse?',360,88,34.05,Z.cht+.1],
  ['Üç aydır Kulis’te başka kadınlarla<br>perde açıyormuş!',1342,70,Z.kor+2.45,Z.J-.1],
- ['Aradığın kişi<br>belki Kulis’te.',900,100,Z.J+2.0,Z.J+6.0],['Herkesin bir kulisi var.',930,84,Z.J+6.3,99]];
+ ['Kayan fayanslardan<br>Kulis sorumlu değildir.',900,92,Z.J+1.5,Z.J+6.0],['Herkesin bir kulisi var.',930,84,Z.J+6.3,99]];
 $('caps').innerHTML=C.map((q,i)=>`<div class="cap" id="k${i}" style="top:${q[1]}px;font-size:${q[2]}px">${q[0]}</div>`).join('');
 const sig=(e,w)=>{const k=Math.min(1.1,w/e.offsetWidth);e.style.transform=`scaleX(${k})`};
 function perde(g,a,o,t){if(a<=0)return;g.save();g.globalAlpha=a;const top=120,bot=1935,sw=Math.sin(t*1.3)*6;
