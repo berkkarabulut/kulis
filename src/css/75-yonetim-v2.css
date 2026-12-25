@@ -1,21 +1,39 @@
 /* ============ Yönetim paneli V2 (25 Aralık 2026) ============
    V2'den açılan eski panel bölümleri V2'nin ekranları gibi dursun: solda "Ana sayfa", altında başlık ve açıklama, çerçeveli kartlar. V1'e ve eski panele dokunmaz. */
-#adm.ypv .ym-gomb{display:flex;border-bottom:0;padding:calc(8px + env(safe-area-inset-top)) 18px 8px;margin-bottom:0}
-#adm.ypv #ypGeri{gap:6px;padding:0 16px 0 9px;border-radius:99px;background:var(--yuzey2);color:var(--kagit);font-size:14.5px;flex:none}
+#adm.ypv .ym-gomb{display:flex;border-bottom:0;padding:calc(4px + env(safe-area-inset-top)) 18px 4px;margin-bottom:0}
+#adm.ypv #ypGeri{gap:4px;min-height:44px;height:44px;padding:0 12px 0 0;margin-left:-5px;border:0;border-radius:0;background:none;color:var(--soluk);font-size:15px;font-weight:600;flex:none}
 #adm.ypv #ypGeri svg{width:20px;height:20px}
 #adm.ypv .ym-gomb>b{flex:1;font-size:15px}#adm.ypv .ym-gomb>i{display:none}
 #adm.ypv:has(.ypv-b) .ym-gomb>b{display:none}
-.ypv-b{font-family:var(--display);font-style:italic;font-weight:400;font-size:32px;line-height:1.1;letter-spacing:-.01em;margin:12px 0 5px}
-.ypv-a{color:var(--soluk);font-size:15px;line-height:1.5;margin:0 0 16px}
-/* bölümün kendi açıklaması varsa bizimki gizlenir, iki kez okunmasın */
-.ypv-a:has(+ .hint),#adm.ypv .cd-acik{display:none}.ypv-a+.hint{font-size:15px!important;line-height:1.5;margin:0 0 16px!important}
-#adm.ypv .ym-h,#adm.ypv .ayar-h,#adm.ypv .hk-adm-h{font-family:inherit;font-style:normal;font-weight:700;font-size:15px;margin:24px 2px 9px}
-#adm.ypv div.ym-k,#adm.ypv .ym-kart,#adm.ypv .adm-rep{border:1px solid var(--cizgi);border-radius:18px}
+.ypv-b{font-family:inherit;font-weight:700;font-size:24px;line-height:1.25;letter-spacing:-.01em;margin:4px 0 3px}
+.ypv-a{color:var(--soluk);font-size:15px;line-height:1.5;margin:0 0 18px}
+#adm.ypv .cd-acik{display:none}
+/* sade görünüm (ikinci tur): gölge ve renk geçişi yok, köşeler ve başlıklar bütün ekranlarda aynı */
+#adm.ypv .btn{background:var(--nar);color:var(--on-nar);box-shadow:none;border-radius:10px;font-weight:600;font-size:15px;height:auto;min-height:46px;padding:6px 16px;line-height:1.25}
+#adm.ypv .btn.line{background:var(--yuzey);color:var(--kagit);border:1px solid var(--cizgi)}#adm.ypv .btn.sm{min-height:44px;font-size:14.5px}
+#adm.ypv .ym-h,#adm.ypv .ayar-h,#adm.ypv .hk-adm-h,#adm.ypv .adm-in>h3{font-family:inherit;font-style:normal;font-weight:700;font-size:16px;letter-spacing:0;text-transform:none;color:var(--kagit);margin:28px 0 9px}
+#adm.ypv div.ym-k,#adm.ypv .ym-kart,#adm.ypv .adm-rep,#adm.ypv .ac-adm,#adm.ypv .cd-kart,#adm.ypv .cd-bil,#adm.ypv .cd-acilir,#adm.ypv .cd-egit-k,#adm.ypv .is-k,#adm.ypv .is-yaz{border:1px solid var(--cizgi);border-radius:12px;background:var(--yuzey);box-shadow:none}
 #adm.ypv div.ym-k b{font-family:inherit;font-weight:700}
-#adm.ypv .cd-bas>h3{display:none}#adm.ypv .cd-bas{justify-content:flex-end}
+#adm.ypv .hint{font-size:13.5px;line-height:1.5}#adm.ypv textarea,#adm.ypv select,#adm.ypv .city-search,#adm.ypv input:not([type=checkbox]):not([type=radio]){border-radius:10px;font-size:16px;font-weight:400}
+#adm.ypv .cd-bas>h3{display:none}#adm.ypv .cd-bas{justify-content:flex-start;margin-bottom:16px}#adm.ypv .cd-ozet-k{display:none}
+#adm.ypv .cd-mesai{height:44px;border-radius:10px;padding:0 10px 0 14px;font-size:15px;font-weight:600;background:var(--yuzey)}
+#adm.ypv .cd-sek,#adm.ypv .is-sek{display:flex;gap:20px;border-bottom:1px solid var(--cizgi);margin:0 0 14px}
+#adm.ypv .cd-sek button,#adm.ypv .is-sek .gl-f2{flex:none;height:46px;padding:0;border:0;border-bottom:2px solid transparent;border-radius:0;background:none;color:var(--soluk);font-size:15px;font-weight:600}
+#adm.ypv .cd-sek button[aria-selected="true"],#adm.ypv .is-sek .gl-f2.on{background:none;color:var(--kagit);border-color:var(--kagit)}
+#adm.ypv .cd-cevapla{border-radius:10px;font-weight:600;height:40px}#adm.ypv .cd-sure{background:none;padding:0;font-size:14px;font-weight:600}
+#adm.ypv .cd-egit-k>i{background:none;color:var(--soluk)}#adm.ypv .cd-egit-k>em{color:var(--soluk)}
+/* açma kapama: iki butonlu satırlar anahtar gibi durur, yazısı ekran okuyucuda kalır */
+#adm.ypv .ac-adm{margin-bottom:8px;border-radius:12px}#adm.ypv .ac-adm b{font-size:15px;font-weight:600}#adm.ypv .ac-adm small{font-size:13.5px;line-height:1.4}
+#adm.ypv .ac-adm .btn{position:relative;flex:none;width:52px;min-height:44px;padding:0;border:0;background:none;font-size:0}
+#adm.ypv .ac-adm .btn::before{content:"";position:absolute;left:0;right:0;top:7px;height:30px;border-radius:99px;background:rgba(128,128,128,.45)}#adm.ypv .ac-adm .btn::after{content:"";position:absolute;left:3px;top:10px;width:24px;height:24px;border-radius:50%;background:#fff;transition:left .15s}
+#adm.ypv .ac-adm .btn.line::before{background:#1f9d66}#adm.ypv .ac-adm .btn.line::after{left:25px}
+.ypv-n{margin-top:28px;border:1px solid var(--cizgi);border-radius:12px;background:var(--yuzey)}.ypv-n>summary{display:flex;align-items:center;justify-content:space-between;min-height:50px;padding:0 14px;font-weight:600;font-size:15px;cursor:pointer;list-style:none}.ypv-n>summary::-webkit-details-marker{display:none}.ypv-n>summary::after{content:"›";font-size:20px;color:var(--soluk);transition:transform .15s}.ypv-n[open]>summary::after{transform:rotate(90deg)}
+#adm.ypv .oto-k,#adm.ypv .oto-ust,#adm.ypv .hk-adm-s,#adm.ypv .fm-k{border-radius:12px;box-shadow:none}.ypv-k summary{min-height:44px;display:flex;align-items:center;color:var(--nar);font-weight:600;font-size:14.5px;cursor:pointer;list-style:none}.ypv-k summary::-webkit-details-marker{display:none}
+#adm.ypv .ypv-n .hint,#adm.ypv .ypv-n .cd-nasil{margin:0;padding:0 14px 14px;border:0;background:none;font-size:14px}
 /* görünüm seçme penceresi */
 .yp-gor{display:grid;gap:8px;margin:4px 0 6px}
 .yp-gor button{display:flex;flex-direction:column;gap:2px;min-height:62px;justify-content:center;padding:10px 16px;border-radius:16px;border:1px solid var(--cizgi);background:var(--yuzey);color:var(--kagit);text-align:left}
 .yp-gor b{font-size:17px}.yp-gor small{font-size:13px;color:var(--soluk)}
 .yp-gor [aria-current]{border-color:var(--nar);background:rgba(var(--nar-rgb),.1)}
 .ym-yeni i+i{margin-left:-2px}
+.yp-acik .hr-ol{z-index:345}

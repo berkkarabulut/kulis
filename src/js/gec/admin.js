@@ -235,7 +235,7 @@ function openAdminRemote(){
     ${admUstHTML(aktifG,sayi,sahip)}${body}
     <nav class="adm-alt" aria-label="Panel bölümleri">${gruplar.filter(g=>g.k!=="sistem").map(g=>{const c=g.k==="gelen"?(sayi.gelen||0):0;return `<button data-admg="${g.k}" aria-current="${g===aktifG?"page":"false"}">${ADM_IC[g.k]||""}<b>${g.n}</b>${c?`<span>${c>99?"99+":c}</span>`:""}</button>`}).join("")}</nav></div>`;
   el.classList.add("open");el.classList.toggle("as-odak",ADM.tab==="astro"&&!!ADM.asId&&!ADM.dm&&innerWidth<1000);el.classList.toggle("as-genis",ADM.tab==="astro"&&!ADM.dm&&innerWidth>=1000);document.body.style.overflow="hidden";if(admY)el.scrollTop=admY;
-  el.classList.toggle("ym-gom",!!gom);el.classList.toggle("ypv",!!gom&&ypV2());el.classList.toggle("hzc-genis",hzGenis()&&(!!ADM.dm||!!ADM.hzDuz));
+  el.classList.toggle("ym-gom",!!gom);el.classList.toggle("ypv",!!gom&&ypV2());if(gom&&ypV2())ypV2Sade(el);el.classList.toggle("hzc-genis",hzGenis()&&(!!ADM.dm||!!ADM.hzDuz));
   if(gom){$("#ypGeri").onclick=()=>ADM.hzDuz?hzDuzGeri():ypGomKapat();const uy=$("#ypUye");if(uy)uy.onclick=()=>{const id=ADM.dm;ypGomKapat();ypGomAc("uye",{uye:id})}}
   else $("#admX").onclick=closeAdmin;
   {const yb=$("#admYeniBtn");if(yb)yb.onclick=()=>gorunumSec()}
@@ -548,7 +548,7 @@ function ayarHTML(t){
   const hepsi=LS("kulis_adm_hepsi",true);
   if(t==="bot")return `<p class="hint ym-ac">Sunucuya gelen isteklerin gerçekten Kulis'ten gelip gelmediğini sayar. Jetonsuzlar %1'in altına inmeden engellemeyi açma.</p><div id="ackKutu"><p class="hint" style="margin:0">Yükleniyor…</p></div>`;
   if(t==="eposta")return `<p class="hint ym-ac">Mailler "Kulis" &lt;Bildirim@kulistr.com&gt; adresinden Hostinger ile gidiyor. Buradaki Brevo anahtarı sadece yedek: Hostinger hata verirse mailler Brevo'dan çıkar. Anahtar sunucuda saklanır, kimseye (sana da) geri gösterilmez.</p>
-    <input id="mlKey" class="city-search" type="password" autocomplete="off" placeholder="xkeysib-… (Brevo API anahtarı)" style="width:100%;padding:11px 12px">
+    <input id="mlKey" class="city-search" type="password" autocomplete="off" placeholder="Yedek mail anahtarı (Brevo)" style="width:100%;padding:11px 12px">
     <input id="mlGon" class="city-search" type="email" autocomplete="off" value="Bildirim@kulistr.com" readonly style="width:100%;padding:11px 12px;margin-top:8px;opacity:.7" aria-label="Gönderen adresi (sabit)">
     <div class="adm-iki"><button class="btn line" id="mlKaydet">Yedek anahtarı kaydet</button><button class="btn line" id="mlDene">Bana deneme maili at</button></div>`;
   return `<h3 class="ayar-h" style="margin-top:0">Site</h3>
@@ -589,10 +589,10 @@ function ackCiz(d){
   const top=d.gunler.reduce((a,g)=>({ok:a.ok+g.ok,eksik:a.eksik+g.eksik}),{ok:0,eksik:0}),hep=top.ok+top.eksik,yuz=hep?Math.round(top.ok*100/hep):0;
   const fn={};d.gunler.forEach(g=>Object.entries(g.fn||{}).forEach(([a,n])=>fn[a]=(fn[a]||0)+n));
   const enCok=Object.entries(fn).sort((a,b)=>b[1]-a[1]).slice(0,4).map(([a,n])=>`${esc(a)} ${n}`).join(", ");
-  k.innerHTML=`<div class="ac-adm"><span><b>Jetonsuz istekleri engelle</b><small>${d.zorla?"Açık: jetonu olmayan istekler reddediliyor":"Kapalı: kimse engellenmiyor, sadece sayılıyor"}</small></span><button class="btn ${d.zorla?"line":""} sm" id="ackAnahtar">${d.zorla?"Kapat":"Aç"}</button></div>
-    <p class="hint" style="margin:6px 0 0">Son 7 gün: ${hep} istek, <b>%${yuz}</b> doğrulanmış, ${top.eksik} jetonsuz.${enCok?` En çok jetonsuz gelen: ${enCok}.`:""} Jetonsuzlar %1'in altına inmeden açma.</p>`;
+  k.innerHTML=`<div class="ac-adm"><span><b>Doğrulanmayan istekleri engelle</b><small>${d.zorla?"Açık: Kulis'ten geldiği doğrulanmayan istekler reddediliyor":"Kapalı: kimse engellenmiyor, sadece sayılıyor"}</small></span><button class="btn ${d.zorla?"line":""} sm" id="ackAnahtar">${d.zorla?"Kapat":"Aç"}</button></div>
+    <p class="hint" style="margin:6px 0 0">Son 7 gün: ${hep} istek, <b>%${yuz}</b> doğrulanmış, ${top.eksik} tanesi doğrulanmadı.${enCok?` En çok doğrulanmayan: ${enCok}.`:""} Doğrulanmayanlar %1'in altına inmeden açma, gerçek üyeler de takılabilir.</p>`;
   const b=$("#ackAnahtar");if(b)b.onclick=async()=>{const yeni=!d.zorla;
-    if(!confirm(yeni?`Jetonsuz istekler engellensin mi?\n\nSon 7 günde isteklerin %${100-yuz}'i jetonsuzdu. Bunlar artık reddedilir. Sorun çıkarsa buradan hemen kapatabilirsin.`:"Engelleme kapansın mı?\n\nJetonsuz istekler yine kabul edilir, sadece sayılır."))return;
+    if(!confirm(yeni?`Doğrulanmayan istekler engellensin mi?\n\nSon 7 günde isteklerin %${100-yuz}'i doğrulanmadı. Bunlar artık reddedilir. Sorun çıkarsa buradan hemen kapatabilirsin.`:"Engelleme kapansın mı?\n\nBu istekler yine kabul edilir, sadece sayılır."))return;
     b.disabled=true;try{ackCiz((await KDB.adminAppCheck(yeni)));toast(yeni?"Bot koruması açık":"Bot koruması kapalı")}catch(e){b.disabled=false;toast("Değiştirilemedi: "+(e.code||e.message))}};
 }
 function ayarBagla(){

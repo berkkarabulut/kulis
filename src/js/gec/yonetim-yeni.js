@@ -23,6 +23,11 @@ function gorunumSec(){const f=$("#admYeni"),su=f?f.dataset.v:"0",sec=[["1","V1",
 // V2'den açılan bölümün başlığı ve açıklaması (dm, tek şikâyet gibi alt ekranlarda yok)
 const ypV2=()=>{const f=$("#admYeni");return !!(f&&f.dataset.v==="2")};
 const ypV2Alt=()=>!!(ADM.gom&&(ADM.dm&&!ADM.gom.dm&&ADM.tab==="destek"||ADM.cdEkran==="egit"&&!ADM.gom.egit));
+// uzun açıklamalar ekranın başını kaplamasın: V2'de en alta, "Nasıl çalışıyor?" satırının içine iner
+function ypV2Sade(el){// otomatik mail kartları: kime ve ne sıklıkta gittiği dokununca açılır
+  el.querySelectorAll(".oto-k").forEach(k=>{const p=[...k.querySelectorAll(":scope>p")];if(!p.length)return;const d=document.createElement("details");d.className="ypv-k";d.innerHTML="<summary>Kime, ne sıklıkta gidiyor?</summary>";p[0].before(d);p.forEach(x=>d.appendChild(x))});
+  const ic=el.querySelector(".adm-in"),a=el.querySelector(".ypv-a"),h=a&&a.nextElementSibling,l=[h&&h.matches(".hint")&&!h.querySelector("button,input,a,[id]")&&!/^Yükleniyor|okunamadı/.test(h.textContent)?h:null,el.querySelector(".oto-ust+.hint"),el.querySelector(".cd-nasil")].filter(Boolean);if(!ic||!a||!l.length)return;
+  const d=document.createElement("details");d.className="ypv-n";d.open=!!ADM.ypvN;d.innerHTML="<summary>Nasıl çalışıyor?</summary>";l.forEach(x=>d.appendChild(x));d.ontoggle=()=>{ADM.ypvN=d.open};ic.appendChild(d)}
 const ypV2Bas=()=>{const v=ADM.gom&&ADM.gom.v2;return v&&!ADM.dm&&!(ADM.hzDuz&&ADM.hzF)&&!ypV2Alt()?`<h1 class="ypv-b">${esc(v.b)}</h1><p class="ypv-a">${esc(v.a)}</p>`:""};
 const ypPencere=()=>{const f=$("#admYeni");return f&&f.contentWindow};
 function ypHaber(){try{const w=ypPencere();if(w&&w.dondu)w.dondu()}catch(e){}}
@@ -72,6 +77,8 @@ function ypKopru(){if(window.YP_KOPRU)return;window.YP_KOPRU={
   unban:async(id)=>{if(!(await admOnay(`${admName(id)} üyesinin banı kaldırılsın mı?`,"Hesabı yeniden açılır, giriş yapabilir.","Banı kaldır")))return false;
     try{await KDB.unban(id);if(R.bans)R.bans.delete(id);toast("Ban kaldırıldı")}catch(e){toast("Olmadı: "+(e.message||e.code))}ypHaber();return true},
   dgYukle:()=>{if(R.dgYuk||!KDB.dogrulamaBekleyen)return;R.dgYuk=true;KDB.dogrulamaBekleyen().then(l=>{R.dgBek=l}).catch(()=>{}).then(()=>{R.dgYuk=false;ypHaber()})},
+  // V2'nin kendi çizdiği rapor ekranları için: harcama penceresi ve eski panelle ortak adlar
+  harcamaForm:(h)=>harcamaForm(h),sabit:()=>({HR_KAT,SV_DURUM,GV_ADM,MAIL_SONUC,DUY_BAS:DUY_SAYAC_BAS}),
   gorunumSec:()=>gorunumSec(),fmAd:()=>R.fm?(typeof FM_KANAL!=="undefined"&&FM_KANAL[R.fm]||{}).ad||R.fm:"",
   // itiraf sayısı: açık itiraflar + anonimler (anonim sayısını sunucu verir, kimin yazdığını değil kaç tane yazdığını)
   itirafSay:(id)=>{const an=(R.anonSay||{})[id]||0;return{n:R.anonSay?(R.posts||[]).filter(p=>p.uid===id).length+an:null,an}},

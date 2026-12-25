@@ -32,6 +32,7 @@ Sohbetler birbirine mesaj atamıyor, ortak yerimiz bu dosya. Ana dala geçmeden 
 | 21 | Android 10'da klavye açılınca sohbetin iki kat küçülmesi + 'Önbelleği temizle ve aç' oturumu silmesin | a31-klavye-oturum | canlıda, bitti (00:23, sürüm 487137a6e0). Android 2.0.28 Play incelemesinde. Sıra 22'de | Üye 'ten' 24 Aralık 23:18 bildirdi. Site tarafı tek satır (61-acilis-bekcisi.js), sunucuya dokunmuyor. Klavye kısmı yeni Android sürümüyle çıkacak |
 | 22 | Canlı destek: hazır cevaplar, / kısayolu, destek adları (İpek, Vera, Aylin), düzenleme ve Excel'den yükleme (iki panel) | hazir-cevap | canlıda, bitti (01:04, sürüm 090c3d99ae; kurallar dahil, fonksiyon yok) | Berk 23:27: "ok". Kurallara (hazirCevap, destekIsim), kulis-db ve yönetim paneline dokunuyor; fonksiyon yok |
 | 23 | Yönetim paneli V2: ana sayfada her ekranın kendi butonu; "Yeni görünüm" V1 mi V2 mi diye sorar (üç panel arasında geçiş) | panel-v2 | canlıda, bitti (01:46, sürüm 62801ce692; sadece site, sunucu yok) | Berk 25 Aralık 00:44: "sitede canlıya alalım, V2 diye gözüksün". Sadece yönetim paneli (yonetim-yeni, yonetim-v2, admin.js 4 satır), sunucuya ve kurallara dokunmuyor |
+| 24 | V2 iç ekranlar sade, Genel rapor, 8 Büyüme ekranı, her sayının ayrıntı ekranı | v2-ic | SIRA BENDE (25 Aralık 09:00) | Berk 25 Aralık 08:16: "ok raporlama ekranlarını da anlaşılır yaparsın". Sadece site ve panel dosyaları (yonetim-v2.html, yonetim-yeni.js, 75-yonetim-v2.css, admin.js'te panel metinleri). Sunucu, kural yok. |
 
 Durumlar: `dalda, testte` → `SIRA BENDE` → `canlıda, bitti`
 
