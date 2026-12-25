@@ -10,6 +10,7 @@ permissions: { contents: read }
 concurrency: { group: "ekran-goruntusu-${{ github.ref }}", cancel-in-progress: true }
 jobs:
   site:
+    if: ${{ github.event_name == 'workflow_dispatch' || !contains(github.event.head_commit.message, '[android]') }}
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
@@ -86,6 +87,7 @@ jobs:
         if: always()
         with: { name: "ekran-${{ matrix.api }}", path: /tmp/s, retention-days: 7 }
   iphone:
+    if: ${{ github.event_name == 'workflow_dispatch' || !contains(github.event.head_commit.message, '[android]') }}
     runs-on: macos-15
     timeout-minutes: 45
     steps:

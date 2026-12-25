@@ -1,5 +1,6 @@
 package com.kulistr.app;
 
+import android.app.Activity;
 import android.os.Build;
 import android.os.Bundle;
 import android.view.ViewGroup;
@@ -10,6 +11,8 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 import com.getcapacitor.BridgeActivity;
+import com.getcapacitor.Plugin;
+import com.getcapacitor.annotation.CapacitorPlugin;
 
 /*
  * Klavye düzeltmesi (Aralık 2026):
@@ -29,11 +32,11 @@ import com.getcapacitor.BridgeActivity;
 public class MainActivity extends BridgeActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        registerPlugin(EkranEklentisi.class); // super'den önce: site yüklenirken KulisEkran hazır olsun
         super.onCreate(savedInstanceState);
         if (getBridge() == null) return;
         WebView wv = getBridge().getWebView();
         if (wv == null) return;
-        wv.addJavascriptInterface(new Ekran(), "KulisEkran");
         ViewCompat.setOnApplyWindowInsetsListener(wv, (v, ins) -> {
             Insets bars = ins.getInsets(WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout());
             Insets ime = Build.VERSION.SDK_INT >= 35 ? ins.getInsets(WindowInsetsCompat.Type.ime()) : Insets.NONE;
@@ -51,13 +54,28 @@ public class MainActivity extends BridgeActivity {
         ViewCompat.requestApplyInsets(wv);
     }
 
+    /**
+     * KulisEkran'ı siteye takar. Eklenti olarak duruyor, çünkü Capacitor eklentileri siteyi açmadan ÖNCE yüklüyor.
+     * onCreate'in sonunda takılınca Android 8-12'de site köprüyü görmüyordu (25 Aralık 2026, testte yakalandı).
+     */
+    @CapacitorPlugin(name = "KulisEkranKabuk")
+    public static class EkranEklentisi extends Plugin {
+        @Override
+        public void load() {
+            getBridge().getWebView().addJavascriptInterface(new Ekran(getActivity()), "KulisEkran");
+        }
+    }
+
     /** Siteye açılan tek komut: ekran görüntüsü engelini aç/kapat. Hiçbir bilgi döndürmez. */
-    private final class Ekran {
+    private static final class Ekran {
+        private final Activity ekran;
+        Ekran(Activity ekran) { this.ekran = ekran; }
+
         @JavascriptInterface
         public void koru(final boolean acik) {
-            runOnUiThread(() -> {
-                if (acik) getWindow().addFlags(WindowManager.LayoutParams.FLAG_SECURE);
-                else getWindow().clearFlags(WindowManager.LayoutParams.FLAG_SECURE);
+            ekran.runOnUiThread(() -> {
+                if (acik) ekran.getWindow().addFlags(WindowManager.LayoutParams.FLAG_SECURE);
+                else ekran.getWindow().clearFlags(WindowManager.LayoutParams.FLAG_SECURE);
             });
         }
     }
