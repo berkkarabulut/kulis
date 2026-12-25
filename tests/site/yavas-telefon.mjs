@@ -32,7 +32,7 @@ await ctx.addInitScript(() => { try { localStorage.setItem("arcana_consent", "no
   const ot = IDBDatabase.prototype.transaction; IDBDatabase.prototype.transaction = function (...a) { const t = ot.apply(this, a); if (/firestore/.test(this.name)) O.is++; return t; };
   const op = indexedDB.open.bind(indexedDB); indexedDB.open = (...a) => { const t0 = N(), q = op(...a); if (/firestore/.test(a[0])) q.addEventListener("success", () => { O.acma = N() - t0; O.acmaT = N(); }); return q; };
   const t = setInterval(() => { try { if (O.giris === undefined && AKB.t) { O.giris = N(); O.isG = O.is; } if (AKB.t && window.__dondur) AKB.sn = 0; if (window.KDB && KDB.userPub && !O.pub0) { O.pub0 = 1; O.pub = 0; const f = KDB.userPub; KDB.userPub = function () { O.pub++; return f.apply(KDB, arguments); }; }
-    if (O.giris !== undefined) { if (!O.depo && AKB.depo) { O.depo = N() - O.giris; O.isD = O.is; } if (!O.uye && (R.usersRaw || []).length) { O.uye = N() - O.giris; O.isU = O.is; } if (!O.akis && R.postsHam) { O.akis = N() - O.giris; O.isA = O.is; } if (!O.ekran && document.querySelector("article.it")) O.ekran = N() - O.giris; } } catch (e) {} }, 15); });
+    if (O.giris !== undefined) { if (!O.depo && AKB.depo) { O.depo = N() - O.giris; O.isD = O.is; } if (!O.uye && (R.usersRaw || []).length) { O.uye = N() - O.giris; O.isU = O.is; } if (!O.akis && R.postsHam) { O.akis = N() - O.giris; O.isA = O.is; } if (!O.sohbet && state.chats && state.chats.length) O.sohbet = N() - O.giris; if (!O.bildirim && state.notifs && state.notifs.length) O.bildirim = N() - O.giris; if (!O.ekran && document.querySelector("article.it")) O.ekran = N() - O.giris; } } catch (e) {} }, 15); });
 const page = await ctx.newPage(), cdp = await ctx.newCDPSession(page);
 await page.goto(SITE); await page.waitForFunction(() => window.KDB && window.__emuGiris && typeof remoteAfterAuth === "function", null, { timeout: 30000 }); await page.waitForTimeout(1000);
 await page.evaluate(async t => { const c = await window.__emuGiris(t); await remoteAfterAuth(c.user, "google"); }, anahtar(ben));
@@ -43,13 +43,13 @@ async function ac(hiz, net, gec) {
   await page.evaluate(g => { localStorage.removeItem("kulis_depo2"); localStorage.removeItem("kulis_lp"); g ? localStorage.setItem("t_gec", g) : localStorage.removeItem("t_gec"); }, gec || 0);
   await page.goto("http://localhost:8765/manifest.json").catch(() => {}); await page.waitForTimeout(1500); await page.evaluate(() => { sessionStorage.clear(); sessionStorage.setItem("t_yuk", "0"); });
   await cdp.send("Emulation.setCPUThrottlingRate", { rate: hiz }); await cdp.send("Network.enable"); await cdp.send("Network.emulateNetworkConditions", { offline: false, latency: net, downloadThroughput: net ? 2e5 : -1, uploadThroughput: net ? 1e5 : -1 });
-  await page.goto(SITE, { waitUntil: "commit", timeout: 120000 }); await page.waitForFunction(() => window.__o && __o.depo !== undefined && __o.ekran && __o.uye, null, { timeout: 90000 }).catch(() => {}); await page.waitForTimeout(6000);
+  await page.goto(SITE, { waitUntil: "commit", timeout: 120000 }); await page.waitForFunction(() => window.__o && __o.depo !== undefined && __o.ekran && __o.uye && __o.sohbet && __o.bildirim, null, { timeout: 90000 }).catch(() => {}); await page.waitForTimeout(6000);
   const o = await page.evaluate(() => ({ ...__o, yuk: +sessionStorage.getItem("t_yuk"), isaret: localStorage.getItem("kulis_depo2"), bellek: sessionStorage.getItem("kulis_bellek") }));
   await cdp.send("Emulation.setCPUThrottlingRate", { rate: 1 }); await cdp.send("Network.emulateNetworkConditions", { offline: false, latency: 0, downloadThroughput: -1, uploadThroughput: -1 }); await page.waitForTimeout(2500); return o;
 }
 for (const [h, ag, gec] of [[1, 0], [6, 0], [10, 0], [10, 0], [10, 300], [1, 0, 3600], [6, 0, 2500]]) {
   const o = await ac(h, ag, gec), ad2 = `[${h} kat yavaş${ag ? ", internet de yavaş" : ""}${gec ? ", depo " + gec / 1000 + " sn'de açılıyor" : ""}]`;
-  console.log(`OLCUM ${ad2} giriş ${o.giris} | depo cevabı ${o.depo} (${o.isD} iş) | AKIŞ ${o.akis} (${o.isA} iş) | ekran ${o.ekran} | üye ${o.uye} (${o.isU} iş) | tek tek sorulan üye ${o.pub}`);
+  console.log(`OLCUM ${ad2} giriş ${o.giris} | depo cevabı ${o.depo} (${o.isD} iş) | AKIŞ ${o.akis} (${o.isA} iş) | ekran ${o.ekran} | üye ${o.uye} (${o.isU} iş) | sohbetler ${o.sohbet} | bildirimler ${o.bildirim} | tek tek sorulan üye ${o.pub}`);
   kaydet(ad2 + " sayfa yenilenmedi, telefon takıldı diye işaretlenmedi", o.yuk === 1 && !o.isaret && !o.bellek, JSON.stringify({ yuk: o.yuk, isaret: o.isaret, bellek: o.bellek }));
   kaydet(ad2 + " itiraflar geldi, üye listesini beklemedi", o.ekran > 0 && o.akis <= o.uye, `akış ${o.akis}, üye ${o.uye} ms`);
   kaydet(ad2 + " depo sorusu en başta cevaplandı", o.isD <= 14, o.isD + " iş");
