@@ -9,7 +9,13 @@ name: Capacitor iOS (iPhone deneme derlemesi)
 on:
   push:
     branches: [main, ios-hazirlik]
-    paths: ["capacitor/**", ".github/workflows/capacitor-ios.yml"]
+    # Sadece Android'i ilgilendiren dosyalar değişince çalışmasın (25 Aralık 2026: Android klavye düzeltmesi boşuna iPhone derlemesi başlattı)
+    paths:
+      - "capacitor/**"
+      - "!capacitor/yamalar/**"
+      - "!capacitor/google-services.json"
+      - "!capacitor/*.md"
+      - ".github/workflows/capacitor-ios.yml"
   workflow_dispatch:
 
 permissions:
@@ -194,8 +200,17 @@ jobs:
         if: steps.apple.outcome == 'success' && steps.apple.outputs.uygulama == 'var'
         run: |
           IPA=$(ls /tmp/ipa/*.ipa | head -1)
-          set -o pipefail
-          xcrun altool --upload-app -f "$IPA" -t ios --apiKey "$ASC_KEY_ID" --apiIssuer "$ASC_ISSUER_ID" --output-format normal 2>&1 | tail -25
+          # altool, Apple reddedince de "başarılı" (0) dönebiliyor; o yüzden çıktıda "UPLOAD SUCCEEDED" aranır, yoksa iş kırmızı biter
+          KOD=0; xcrun altool --upload-app -f "$IPA" -t ios --apiKey "$ASC_KEY_ID" --apiIssuer "$ASC_ISSUER_ID" --output-format normal > /tmp/yukleme.txt 2>&1 || KOD=$?
+          tail -40 /tmp/yukleme.txt
+          if [ "$KOD" -ne 0 ] || grep -q "UPLOAD FAILED" /tmp/yukleme.txt || ! grep -q "UPLOAD SUCCEEDED" /tmp/yukleme.txt; then
+            echo "TestFlight'a YÜKLENMEDİ (derleme ${{ github.run_number }}): Apple kabul etmedi." | tee -a $GITHUB_STEP_SUMMARY
+            if grep -qE "Invalid Pre-Release Train|must contain a higher version" /tmp/yukleme.txt; then
+              echo "Sebep: bu sürüm numarası zaten yayında. xcode-ayar.rb (MARKETING_VERSION) ve magaza.py (SURUM) içindeki numarayı yükselt." | tee -a $GITHUB_STEP_SUMMARY
+            fi
+            echo "::error::TestFlight'a yüklenmedi, Apple derlemeyi kabul etmedi"
+            exit 1
+          fi
           echo "TestFlight'a yüklendi (derleme ${{ github.run_number }}). Apple işlemesi 10-30 dk sürer." | tee -a $GITHUB_STEP_SUMMARY
       - name: Uygulama kaydı yoksa uyar
         if: steps.apple.outcome == 'success' && steps.apple.outputs.uygulama != 'var'
@@ -204,6 +219,7 @@ jobs:
         if: always() && steps.apple.outcome != 'skipped'
         run: /tmp/av/bin/python capacitor/ios-kaynak/apple-kayit.py temizle || true
       - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}  # Apple reddetse de simülatör paketi kalsın
         with:
           name: kulis-ios-simulator-${{ github.run_number }}
           path: /tmp/Kulis-simulator.zip
