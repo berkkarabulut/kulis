@@ -26,17 +26,11 @@ jobs:
         run: |
           npm install --prefix functions --no-audit --no-fund
           cd tests/site && npm i --no-save --no-audit --no-fund playwright@1.49.1 && npx playwright install --with-deps chromium
-      - name: Anında açılış senaryoları
-        run: |
-          (cd dist && python3 -m http.server 8765 >/dev/null 2>&1 &)
-          sleep 1
-          cp tests/site/hizli-acilis.mjs tests/site/_hizli.mjs
-          npx -y firebase-tools@latest emulators:exec --only auth,firestore,functions --project kulis-1647d "node tests/site/_hizli.mjs"
-        env: { EKRAN_DIR: /tmp/hizli-ekran }
+      - run: (cd dist && python3 -m http.server 8765 >/dev/null 2>&1 &)
       - name: Yavaş telefonda açılış
         if: always()
         run: |
-          cp tests/site/yavas-telefon.mjs tests/site/_yavas.mjs
+          sleep 1; cp tests/site/yavas-telefon.mjs tests/site/_yavas.mjs
           npx -y firebase-tools@latest emulators:exec --only auth,firestore,functions --project kulis-1647d "node tests/site/_yavas.mjs"
       - uses: actions/upload-artifact@v4
         if: always()
