@@ -1,0 +1,40 @@
+// Ölçüm (25 Aralık 2026): yavaş telefonda açılışta telefondaki depo kaç ms'de cevap veriyor? Sadece emülatör, canlı veriye dokunmaz.
+import pw from "playwright"; const { chromium, devices } = pw;
+const SITE = "http://localhost:8765/?emu", P = "kulis-1647d", FS = "http://127.0.0.1:8080", AUTH = "http://127.0.0.1:9099";
+const OWNER = { Authorization: "Bearer owner", "Content-Type": "application/json" };
+const val = v => v === null ? { nullValue: null } : v instanceof Date ? { timestampValue: v.toISOString() } : Array.isArray(v) ? { arrayValue: { values: v.map(val) } } : typeof v === "boolean" ? { booleanValue: v } : typeof v === "number" ? { integerValue: String(v) } : typeof v === "string" ? { stringValue: v } : { mapValue: { fields: Object.fromEntries(Object.entries(v).map(([k, x]) => [k, val(x)])) } };
+const kok = `projects/${P}/databases/(default)/documents`, isler = [];
+const yaz = (yol, veri) => isler.push({ update: { name: `${kok}/${yol}`, fields: val(veri).mapValue.fields } });
+const bosalt = async () => { while (isler.length) { const r = await fetch(`${FS}/v1/${kok}:commit`, { method: "POST", headers: OWNER, body: JSON.stringify({ writes: isler.splice(0, 200) }) }); if (!r.ok) throw new Error(await r.text()); } };
+const b64 = o => Buffer.from(JSON.stringify(o)).toString("base64url");
+const anahtar = uid => { const t = Math.floor(Date.now() / 1000); return b64({ alg: "none", typ: "JWT" }) + "." + b64({ iss: "bot@kulis.test", sub: "bot@kulis.test", aud: "https://identitytoolkit.googleapis.com/google.identity.identitytoolkit.v1.IdentityToolkit", iat: t, exp: t + 3600, uid }) + "."; };
+import fs from "fs"; const YASAL = JSON.parse(fs.readFileSync(new URL("../../build/yasal-metinler.json", import.meta.url), "utf8")).surum;
+const ben = "olcumBen00000000000000000001", ad = i => `olcumUye${String(i).padStart(4, "0")}0000000000000001`.slice(0, 28), once = m => new Date(Date.now() - m * 6e4);
+{ const r = await fetch(`${AUTH}/identitytoolkit.googleapis.com/v1/projects/${P}/accounts`, { method: "POST", headers: OWNER, body: JSON.stringify({ localId: ben, email: "olcum@test.kulis", emailVerified: true, displayName: "olcum" }) }); if (!r.ok) throw new Error(await r.text()); }
+const M = "Bugün yine aynı şeyi düşündüm, kimseye anlatamadım. ".repeat(4);
+yaz("users/" + ben, { n: "olcum", c: "#FF8A65", s: "yengec", g: "Kadın", age: "25-29", bio: "merhaba", createdAt: once(9e3), lastSeen: new Date() });
+yaz(`users/${ben}/private/info`, { ad: "Ad", soyad: "Soyad", email: "olcum@test.kulis", b: { d: 1, m: 7, y: 1998 }, provider: "email" }); yaz(`users/${ben}/private/onay_${YASAL}`, { surum: YASAL, ts: new Date(), yol: "kayit" }); yaz("nicks/olcum", { uid: ben });
+for (let i = 0; i < 370; i++) yaz("users/" + ad(i), { n: "uye" + i, c: "#7CC4FF", s: "koc", g: i % 2 ? "Kadın" : "Erkek", age: "25-29", bio: "Kendi halinde biri", createdAt: once(9e3 + i), lastSeen: once(i * 7), av: "preset:a1" });
+for (let i = 0; i < 734; i++) yaz("posts/op" + i, { uid: ad(i % 370), t: M, cat: "genel", r: { bende: i % 9, saril: 0, yok: 0 }, cm: i % 4, ts: once(i * 40), a: { n: "uye" + (i % 370), c: "#7CC4FF", s: "koc", g: "Erkek" } });
+for (let i = 0; i < 25; i++) yaz(`chats/${[ben, ad(i)].sort().join("_")}`, { members: [ben, ad(i)].sort(), reqBy: ben, status: "open", match: true, from: null, last: "selam", lastBy: ad(i), lastAt: once(i * 30), n: 1 });
+for (let i = 0; i < 80; i++) yaz(`users/${ben}/notifs/n${i}`, { type: "like", from: ad(i), text: "itirafını beğendi", ts: once(i * 20), read: i > 3 });
+for (let i = 0; i < 60; i++) yaz(`likes/l${i}`, { from: ad(i), to: ben, pid: "op" + i, ts: once(i * 11) });
+await bosalt(); console.log("OLCUM veri hazır");
+const br = await chromium.launch(process.env.CHROME ? { executablePath: process.env.CHROME } : {});
+const ctx = await br.newContext({ ...devices["Pixel 7"], locale: "tr-TR", serviceWorkers: "block" });
+await ctx.addInitScript(() => { try { localStorage.setItem("arcana_consent", "no"); localStorage.setItem("kulis_yenilik_gordu", "2026-12-13"); } catch (e) {}
+  const O = window.__o = { is: 0, ms: 0 }, N = () => Math.round(performance.now());
+  const ot = IDBDatabase.prototype.transaction; IDBDatabase.prototype.transaction = function (...a) { const t = ot.apply(this, a); if (/firestore/.test(this.name)) O.is++; return t; };
+  const op = indexedDB.open.bind(indexedDB); indexedDB.open = (...a) => { const t0 = N(), q = op(...a); if (/firestore/.test(a[0])) q.addEventListener("success", () => { O.acma = N() - t0; O.acmaT = N(); }); return q; };
+  const t = setInterval(() => { try { if (O.giris === undefined && AKB.t) { O.giris = N(); O.isG = O.is; } if (AKB.t) AKB.sn = 0;
+    if (O.giris !== undefined) { if (!O.depo && AKB.depo) { O.depo = N() - O.giris; O.isD = O.is; } if (!O.uye && (R.usersRaw || []).length) { O.uye = N() - O.giris; O.isU = O.is; } if (!O.akis && R.postsHam) { O.akis = N() - O.giris; O.isA = O.is; } if (!O.ekran && document.querySelector("article.it")) O.ekran = N() - O.giris; } } catch (e) {} }, 15); });
+const page = await ctx.newPage(), cdp = await ctx.newCDPSession(page);
+await page.goto(SITE); await page.waitForFunction(() => window.KDB && window.__emuGiris && typeof remoteAfterAuth === "function", null, { timeout: 30000 }); await page.waitForTimeout(1000);
+await page.evaluate(async t => { const c = await window.__emuGiris(t); await remoteAfterAuth(c.user, "google"); }, anahtar(ben));
+await page.waitForFunction(() => R.postsHam, null, { timeout: 30000 }); await page.waitForTimeout(9000);
+const o0 = async (hiz, net) => { await page.goto("http://localhost:8765/manifest.json").catch(() => {}); await page.waitForTimeout(1500); await cdp.send("Emulation.setCPUThrottlingRate", { rate: hiz });
+  await cdp.send("Network.enable"); await cdp.send("Network.emulateNetworkConditions", { offline: false, latency: net, downloadThroughput: net ? 2e5 : -1, uploadThroughput: net ? 1e5 : -1 });
+  await page.goto(SITE, { waitUntil: "commit", timeout: 120000 }); await page.waitForFunction(() => window.__o && __o.depo && __o.akis && __o.uye, null, { timeout: 90000 }).catch(() => {}); await page.waitForTimeout(500);
+  const o = await page.evaluate(() => __o); await cdp.send("Emulation.setCPUThrottlingRate", { rate: 1 }); await cdp.send("Network.emulateNetworkConditions", { offline: false, latency: 0, downloadThroughput: -1, uploadThroughput: -1 }); await page.waitForTimeout(3000); return o; };
+for (const [h, n] of [[1, 0], [1, 0], [4, 0], [6, 0], [6, 0], [10, 0], [10, 0], [6, 300], [10, 300]]) { const o = await o0(h, n); console.log(`OLCUM ${h}x yavaş, ağ ${n} ms | giriş ${o.giris} | depo açma ${o.acma} (${o.acmaT}) | üye ${o.uye} (${o.isU} iş) | AKIŞ ${o.akis} (${o.isA} iş) | ekran ${o.ekran} | depo cevabı ${o.depo} (${o.isD} iş, girişte ${o.isG})`); }
+await br.close(); process.exit(0);

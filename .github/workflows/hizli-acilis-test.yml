@@ -30,7 +30,7 @@ jobs:
         run: |
           (cd dist && python3 -m http.server 8765 >/dev/null 2>&1 &)
           sleep 1
-          cp tests/site/hizli-acilis.mjs tests/site/_hizli.mjs
+          cp tests/site/depo-olcum.mjs tests/site/_hizli.mjs
           npx -y firebase-tools@latest emulators:exec --only auth,firestore,functions --project kulis-1647d "node tests/site/_hizli.mjs"
         env: { EKRAN_DIR: /tmp/hizli-ekran }
       - uses: actions/upload-artifact@v4
