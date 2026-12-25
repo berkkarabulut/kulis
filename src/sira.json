@@ -76,7 +76,8 @@
   "74-hazir-cevap.css",
   "75-yonetim-v2.css",
   "76-geri-kaydir.css",
-  "77-ekran-goruntusu.css"
+  "77-ekran-goruntusu.css",
+  "78-akis-reklam.css"
  ],
  "js": [
   "00-uyg-ilk.js",
@@ -227,6 +228,7 @@
   "e12-kaldirma-sebebi.js",
   "f1-hizli-acilis.js",
   "f2-ust-uste.js",
+  "h10-akis-reklam.js",
   "f3-canli-ekran.js",
   "f4-senkron.js",
   "g1-ust-pencere.js",

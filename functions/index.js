@@ -1525,7 +1525,7 @@ async function misafirCanli(o, cid) {
 const ACILIS_RE = /^ac_(tel|tab|pc)_(h|n|m)_(1|2|3|5|8|15|99)$/;
 exports.misafirOlay = onCallK("misafirOlay", { enforceAppCheck: false, maxInstances: 5 }, async (req) => {
   const o = req.data && req.data.olay;
-  if (["duvar", "kayitAc", "ilkTepki", "ilkItiraf", "ilkBegeni", "ilkBitti", "webview", "tarayiciAc", "tgGeldi", "uyumSayfa", "uyumKatil", "cevapSayfa", "gTik", "gOk", "gHata", "aTik", "aOk", "aHata", "kodIste", "kodGitti", "kodHata", "kodAg", "kodGirdi", "obAdim0", "obAdim1", "obAdim2", "obAdim3", "obAdim4", "obGenc", "obBitti", "obHata", "playEkran", "playBant", "playTik", "playWeb", "playTanit", "apsBant", "apsTanit", "apsTik", "uygKurulum", "uygActi", "iosKurulum", "iosActi", "igPop", "igTik", "puanPop", "puanTik"].includes(o)
+  if (["duvar", "kayitAc", "ilkTepki", "ilkItiraf", "ilkBegeni", "ilkBitti", "webview", "tarayiciAc", "tgGeldi", "uyumSayfa", "uyumKatil", "cevapSayfa", "gTik", "gOk", "gHata", "aTik", "aOk", "aHata", "kodIste", "kodGitti", "kodHata", "kodAg", "kodGirdi", "obAdim0", "obAdim1", "obAdim2", "obAdim3", "obAdim4", "obGenc", "obBitti", "obHata", "playEkran", "playBant", "playTik", "playWeb", "playTanit", "apsBant", "apsTanit", "apsTik", "uygKurulum", "uygActi", "iosKurulum", "iosActi", "igPop", "igTik", "puanPop", "puanTik", "rkGor", "rkTik", "rkKapat"].includes(o)
     || (typeof o === "string" && o.startsWith("k_") && KAYNAK_RE.test(o.slice(2)))) await Promise.all([say(o), sayTekil(o, req.data.cid), misafirCanli(o, req.data.cid)]);
   // açılış süresi (20 Aralık 2026): cihaz türü + açılış şekli + saniye kovası, sadece sayı (tekil sayılmaz)
   else if (typeof o === "string" && ACILIS_RE.test(o)) await say(o);
