@@ -4,9 +4,10 @@
    - Üye olduğu gün çıkmaz. Kapatan 14 gün, Instagram'a geçen 30 gün görmez. Yönetici her zaman görür, kapatırsa sayfayı yenileyene kadar gider.
    - etiket: kendi hesabımızsa "Kulis'ten". Dışarıdan alınan reklamda "Reklam" yazılır ve Play Console'da "reklam içeriyor" beyanı işaretlenir.
    - Kart bir kez kurulur, akış yeniden çizilince aynı kart yerine konur (resim yanıp sönmez). f3-canli-ekran.js'ten önce yüklenir ki okurken sayfa kaymasın.
+   - 26 Aralık: ilk hâli (büyük resim) akışın yarısını kaplıyordu, Berk büyük buldu; ince satıra indi.
    Sayaçlar: rkGor (kartın yarısı 1 sn ekranda kaldı, cihaz başına günde bir), rkTik (Instagram'a geçti), rkKapat. Test: tests/site/akis-reklam.mjs */
 const RK_KART={id:"ig-doktor",etiket:"Kulis'ten",ad:"kulistrsohbet",resim:"icons/reklam/doktor.webp",alt:"Mutfakta telefonuna gülümseyen teyze",
-  baslik:"Bu teyze üç aydır bir doktor arıyor",metin:"Adam gülünce yer kayıyormuş. Sonunu Instagram'da izle.",buton:"Instagram'da takip et"};
+  baslik:"Bu teyze üç aydır bir doktor arıyor",buton:"Instagram'da takip et"};
 const RK={SIRA:6,el:null,kapali:false,go:null,t:0};
 const RK_KAPAT="kulis_rk_kapat",RK_TIK="kulis_rk_tik",RK_GOR="kulis_rk_gor";
 function rkGoster(){
@@ -21,9 +22,8 @@ function rkGunSor(){if(RK.soruldu||!window.KDB||!KDB.userPub||!R.uid)return;RK.s
 const rkSay=o=>{try{if(typeof msfSay==="function")msfSay(o)}catch(e){}try{track("akis_reklam",{o,id:RK_KART.id})}catch(e){}};
 function rkKur(){
   const k=RK_KART,e=document.createElement("section");e.className="rk";e.setAttribute("aria-label",k.etiket+": "+k.ad);
-  e.innerHTML=`<div class="rk-ust"><img src="icons/icon-192.png" width="36" height="36" alt=""><span class="rk-kim"><b>${esc(k.ad)}</b><small>${esc(k.etiket)}</small></span><button type="button" class="rk-x" aria-label="Bu kartı kapat">${IC.close}</button></div>
-    <a class="rk-git" href="${IG_URL}" target="_blank" rel="noopener"><span class="rk-res"><img src="${k.resim}" width="900" height="720" alt="${esc(k.alt)}" decoding="async"><i aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><path d="M8 5.2v13.6a.8.8 0 0 0 1.2.7l10.6-6.8a.8.8 0 0 0 0-1.4L9.2 4.5A.8.8 0 0 0 8 5.2z"/></svg></i></span>
-    <span class="rk-yazi"><b>${esc(k.baslik)}</b><span>${esc(k.metin)}</span></span><span class="btn wide rk-b">${esc(k.buton)}</span></a>`;
+  e.innerHTML=`<a class="rk-git" href="${IG_URL}" target="_blank" rel="noopener"><span class="rk-res"><img src="${k.resim}" width="320" height="320" alt="${esc(k.alt)}" decoding="async"><i aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M8 5.2v13.6a.8.8 0 0 0 1.2.7l10.6-6.8a.8.8 0 0 0 0-1.4L9.2 4.5A.8.8 0 0 0 8 5.2z"/></svg></i></span>
+    <span class="rk-yazi"><small>${esc(k.etiket)} · @${esc(k.ad)}</small><b>${esc(k.baslik)}</b><span class="rk-b">${esc(k.buton)}</span></span></a><button type="button" class="rk-x" aria-label="Bu kartı kapat">${IC.close}</button>`;
   e.querySelector(".rk-git").addEventListener("click",()=>{LSset(RK_TIK,Date.now());rkSay("rkTik");igTiklandi("akis")});
   e.querySelector(".rk-x").addEventListener("click",()=>{RK.kapali=true;LSset(RK_KAPAT,Date.now());rkSay("rkKapat");e.remove()});
   if("IntersectionObserver" in window){RK.go=new IntersectionObserver(l=>{clearTimeout(RK.t);

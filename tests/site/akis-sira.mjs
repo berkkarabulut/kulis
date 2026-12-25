@@ -67,11 +67,11 @@ for (const [cad, cihaz] of CIHAZLAR) {
       state.tab = "mesaj"; render(); state.tab = "akis"; render(); o.sekme = yer(); const R0 = MSF.on; MSF.on = true; o.misafir = rkGoster(); MSF.on = R0;
       const a = document.querySelector(".rk-git"), x = document.querySelector(".rk-x"), im = document.querySelector(".rk-res img"); o.href = a.href; o.hedef = a.target; o.gorunmeden = SAY.length;
       a.scrollIntoView({ block: "center" }); await olana(() => im.complete && im.naturalWidth > 0); o.resim = im.naturalWidth; await uyu(1700); o.gor = SAY.join();
-      const c = document.querySelector(".rk").getBoundingClientRect(), b = document.querySelector(".rk-b").getBoundingClientRect(), xr = x.getBoundingClientRect(); o.tasma = document.documentElement.scrollWidth <= innerWidth + 1 && c.left >= 0 && c.right <= innerWidth + 1; o.boy = Math.min(b.height, xr.height, xr.width) >= 44; o.boyu = Math.round(c.height); return o });
+      const c = document.querySelector(".rk").getBoundingClientRect(), b = a.getBoundingClientRect(), xr = x.getBoundingClientRect(); o.tasma = document.documentElement.scrollWidth <= innerWidth + 1 && c.left >= 0 && c.right <= innerWidth + 1; o.boy = Math.min(b.height, xr.height, xr.width) >= 44; o.boyu = Math.round(c.height); return o });
     await p.screenshot({ path: `/tmp/rk-${cad}.png` });
     kaydet(on + "Tanıtım kartı: üye olduğu gün yok, sonra 6. itirafın altında bir tane", r.ilkGun === 0 && r.n === 1 && r.yer === 6 && r.tek === 1 && r.ayniOge && r.yeni === 6 && r.geri === 6 && r.sekme === 6, JSON.stringify(r));
     kaydet(on + "Tanıtım kartı: haftanın, kategori ve misafirde yok", r.hafta === 0 && r.kategori === 0 && r.misafir === false);
-    kaydet(on + "Tanıtım kartı: adres doğru, resim geliyor, taşma yok, butonlar parmağa yetiyor", r.href === "https://www.instagram.com/kulistrsohbet/" && r.hedef === "_blank" && r.resim > 0 && r.tasma && r.boy);
+    kaydet(on + "Tanıtım kartı: adres doğru, resim geliyor, taşma yok, butonlar parmağa yetiyor", r.href === "https://www.instagram.com/kulistrsohbet/" && r.hedef === "_blank" && r.resim > 0 && r.tasma && r.boy && r.boyu <= 170, String(r.boyu));
     kaydet(on + "Tanıtım kartı: ekranda durunca bir kez sayılıyor", r.gorunmeden === 0 && r.gor === "rkGor", r.gor);
     // kartın altındayken canlı değişiklik gelince okunan itiraf yerinden oynamaz; en üste yeni itiraf da kaydırmaz
     r = await p.evaluate(async () => { const o = {}, l = [...document.querySelectorAll("#view article.it")]; l[9].scrollIntoView({ block: "start" }); scrollBy(0, -100); await uyu(200); const id = akKimlik(l[9]), y = l[9].getBoundingClientRect().top, bul = () => [...document.querySelectorAll("#view article.it")].find(e => akKimlik(e) === id);
