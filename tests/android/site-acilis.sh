@@ -2,6 +2,8 @@
 # Sıkıştırılmış paketle gerçek site (beta: ayrı test veritabanı, sayaçlara yazmaz) açılıyor mu, çöküyor mu?
 set -u; O=$1; A=$2; AD=${3:-site}; adb() { timeout 60 "$(command -v adb)" "$@"; }; mkdir -p "$O"; P=$(adb shell getprop ro.build.version.sdk | tr -d '\r')
 adb uninstall com.kulistr.app >/dev/null 2>&1; adb install -r "$A" | tail -1; adb logcat -b all -c
+# emülatörün interneti açılıştan sonra gelebiliyor: gelmeden uygulama açılırsa "INTERNET_DISCONNECTED" çıkıp boşuna kırmızı yanıyordu (26 Aralık 2026)
+for i in $(seq 45); do adb shell dumpsys connectivity | grep -q "VALIDATED" && { echo "internet geldi ($((i*2)) sn)"; break; }; [ $i = 10 ] && { adb shell svc wifi disable; sleep 2; adb shell svc wifi enable; adb shell svc data enable; }; sleep 2; done
 adb shell am start -W -n com.kulistr.app/.MainActivity | grep -E "Status|TotalTime"; sleep 30
 adb exec-out screencap -p > "$O/api$P-$AD.png"
 PID=$(adb shell pidof com.kulistr.app | tr -d '\r'); adb forward --remove-all; adb forward tcp:9222 localabstract:webview_devtools_remote_$PID
