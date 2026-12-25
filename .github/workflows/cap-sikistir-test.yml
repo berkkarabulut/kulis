@@ -63,6 +63,7 @@ jobs:
           ayar beta; ./gradlew --no-daemon -q assembleRelease; imzala site
           # 3) sıkıştırmasız hali (karşılaştırma için)
           sed -i 's/minifyEnabled true/minifyEnabled false/' app/build.gradle
+          ayar beta; ./gradlew --no-daemon -q assembleRelease; imzala site-eski
           ayar sayfa; ./gradlew --no-daemon -q assembleRelease bundleRelease; imzala eski
           ls -la /tmp/p; python3 ../../tests/android/paket-olc.py app/build/outputs/bundle/release/app-release.aab /tmp/yeni.aab
       - uses: actions/upload-artifact@v4
@@ -94,7 +95,7 @@ jobs:
           profile: pixel_4
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-front emulated -camera-back emulated
           disable-animations: true
-          script: bash -c 'node tests/android/eklenti.mjs /tmp/s /tmp/p/eski.apk /tmp/p/yeni.apk; A=$?; bash tests/android/site-acilis.sh /tmp/s /tmp/p/site.apk; B=$?; python3 tests/android/resim-yaz.py /tmp/s; exit $((A+B))'
+          script: bash -c 'bash tests/android/site-acilis.sh /tmp/s /tmp/p/site.apk; B=$?; node tests/android/eklenti.mjs /tmp/s /tmp/p/eski.apk /tmp/p/yeni.apk; A=$?; python3 tests/android/resim-yaz.py /tmp/s; exit $((A+B))'
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: "sikistir-${{ matrix.api }}", path: /tmp/s, retention-days: 7 }
