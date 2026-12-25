@@ -64,5 +64,21 @@ private func klavyeCubugunuKaldir() {
     }
 }
 '''
+# Ekran görüntüsü alınınca siteye haber ver (25 Aralık 2026). Site sohbet açıksa karşı tarafa bildirir: src/js/h9-ekran-goruntusu.js
+if "ekranGoruntusuBagla" not in s:
+    bas = "didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {\n"
+    assert bas in s, "AppDelegate şablonu değişmiş"
+    s = s.replace(bas, bas + "        ekranGoruntusuBagla()\n", 1)
+    ek = '''
+    private func ekranGoruntusuBagla() {
+        NotificationCenter.default.addObserver(forName: UIApplication.userDidTakeScreenshotNotification, object: nil, queue: .main) { [weak self] _ in
+            guard let ekran = self?.window?.rootViewController as? CAPBridgeViewController, let web = ekran.webView else { return }
+            web.evaluateJavaScript("window.kulisEkranAlindi && window.kulisEkranAlindi()", completionHandler: nil)
+        }
+    }
+
+'''
+    i = s.index("    func applicationDidBecomeActive(")
+    s = s[:i] + ek.lstrip("\n") + s[i:]
 open(p, "w").write(s)
 print("AppDelegate hazır")

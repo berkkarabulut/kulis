@@ -60,10 +60,8 @@ tanışma,arkadaşlık,chat,dertleşme,gizli,sır,mesajlaşma,eşleşme,burç,yo
 
 ## Bu sürümdeki yenilikler (What's New)
 
-Kulis artık iPad'de de tam ekran, dik ya da yatay.
-Harici klavyeyle yazarken yazdığın her zaman görünüyor.
-Klavyenin üstündeki çubuk kalktı, sohbete daha çok yer kaldı.
-Saat ve pilin olduğu üst kısımdaki görüntü kayması düzeldi.
+Sohbette biri ekran görüntüsü alırsa artık sohbette yazıyor, karşı tarafa da haber gidiyor.
+Uygulamanın dili Türkçe oldu.
 
 ## Yaş sınırı (Age Rating) anketi cevapları
 

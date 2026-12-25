@@ -1,0 +1,5 @@
+/* Sohbette "ekran görüntüsü aldı" satırı (h9-ekran-goruntusu.js): arama satırıyla aynı görünüm */
+.callmsg .ss-t{min-width:0;overflow-wrap:anywhere}
+.callmsg:has(.ss-t){max-width:88%;border-radius:16px;text-align:left}
+.callmsg:has(.ss-t) svg{flex:none}
+.callmsg:has(.ss-t) .m-st{white-space:nowrap;flex:none}

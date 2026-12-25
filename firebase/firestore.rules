@@ -932,7 +932,10 @@ service cloud.firestore {
           && !blockedBy(other(chatAfter().members))
           && !askida(other(chatAfter().members))
           && request.resource.data.uid == request.auth.uid
-          && request.resource.data.keys().hasOnly(['uid','t','ts','img','aud','dur','re','g','tek','oy'])
+          && request.resource.data.keys().hasOnly(['uid','t','ts','img','aud','dur','re','g','tek','oy','ss'])
+          // ekran görüntüsü haberi (iPhone uygulaması): metni sabit, başka hiçbir şey taşımaz; alan kişi silemez, düzenleyemez
+          && (!('ss' in request.resource.data) || (request.resource.data.ss == true && request.resource.data.t == '📸 Ekran görüntüsü aldı'
+                && request.resource.data.keys().hasOnly(['uid','t','ts','ss'])))
           // sohbet oyunu kartı (davet ya da sonuç): hangi oyun belgesine baktığı. Metin (t) eski sürümlerde düz yazı olarak görünür.
           && (!('oy' in request.resource.data) || (request.resource.data.oy is map && request.resource.data.oy.keys().hasOnly(['id','k','tip'])
                 && str(request.resource.data.oy.id, 1, 40) && request.resource.data.oy.k in oyunTurleri()
@@ -950,7 +953,7 @@ service cloud.firestore {
           && request.resource.data.ts == request.time && stamped('msgAt')
           // ücretsiz üyelikte sohbet başına 20 mesaj; sonrası premium
           && chatAfter().get('n', 0) == get(/databases/$(database)/documents/chats/$(cid)).data.get('n', 0) + 1
-          && (chatAfter().get('n', 0) <= 20 || premOk());
+          && (chatAfter().get('n', 0) <= 20 || 'ss' in request.resource.data || premOk());
         // moderatör bildirilen mesajı silebilir: içerik boşaltılır, "moderatör tarafından silindi" işareti kalır
         allow update: if isMod()
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['t','img','aud','dur','mod','g'])
@@ -960,7 +963,7 @@ service cloud.firestore {
         allow update: if signedIn() && resource.data.uid == request.auth.uid
           && request.auth.uid in get(/databases/$(database)/documents/chats/$(cid)).data.members
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['t','img','aud','dur','g','re','tp','sil'])
-          && request.resource.data.sil == true && request.resource.data.t == ''
+          && request.resource.data.sil == true && request.resource.data.t == '' && !('ss' in resource.data)
           && request.time < resource.data.ts + duration.value(10, 'm')
           && !('img' in request.resource.data) && !('aud' in request.resource.data) && !('g' in request.resource.data)
           && !('re' in request.resource.data) && !('tp' in request.resource.data) && !('dur' in request.resource.data);
@@ -969,7 +972,7 @@ service cloud.firestore {
           && request.auth.uid in get(/databases/$(database)/documents/chats/$(cid)).data.members
           && !blockedBy(other(get(/databases/$(database)/documents/chats/$(cid)).data.members))
           && resource.data.get('sil', false) != true && resource.data.get('mod', false) != true
-          && !('img' in resource.data) && !('aud' in resource.data) && !('g' in resource.data)
+          && !('img' in resource.data) && !('aud' in resource.data) && !('g' in resource.data) && !('ss' in resource.data)
           && changed().hasOnly(['t','ed'])
           && str(request.resource.data.t, 1, 1000) && clean(request.resource.data.t)
           && request.resource.data.ed == request.time

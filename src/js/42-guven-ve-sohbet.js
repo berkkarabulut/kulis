@@ -68,7 +68,7 @@ addEventListener("resize",()=>{if(openIdx>=0)durumSigdir()});
 function sohbetUyari(){
   const box=$("#msgs");if(!box||$("#sdUy"))return;
   const o=box.querySelector(".origin"),d=document.createElement("div");
-  d.id="sdUy";d.className="sd-uyari";d.innerHTML=`${IC.lock}<span>Mesajların sadece ikiniz arasında kalır, ama hiçbir site ekran görüntüsünü engelleyemez. Adres, numara ve tanınabilir fotoğraf paylaşırken dikkatli ol.</span>`;
+  d.id="sdUy";d.className="sd-uyari";d.innerHTML=`${IC.lock}<span>Mesajların sadece ikiniz arasında kalır. Ekran görüntüsü alınmasını her telefonda engelleyemiyoruz, o yüzden adres, numara ve tanınabilir fotoğraf paylaşırken dikkatli ol.</span>`;
   o?o.after(d):box.prepend(d);
 }
 {
