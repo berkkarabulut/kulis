@@ -7,7 +7,7 @@ Hazırlanma: 20 Aralık 2026. Dil: Türkçe (Türkiye). Satış ülkesi: sadece 
 | Alan (İngilizce adı) | Değer |
 |---|---|
 | Name (en fazla 30) | Kulis: İtiraf & Sohbet |
-| Subtitle (en fazla 30) | Takma adla itiraf et, tanış |
+| Subtitle (en fazla 30) | Anonim yaz, eşleş, arkadaş bul |
 | Bundle ID | com.kulistr.app |
 | SKU | kulis-ios-1 |
 | Primary Category | Social Networking (Sosyal Ağ) |
@@ -56,7 +56,7 @@ Burç ve astroloji yorumları eğlence amaçlıdır.
 
 ## Anahtar kelimeler (Keywords, en fazla 100 karakter, virgülle)
 
-itiraf,anonim,sohbet,tanışma,arkadaş,burç,astroloji,eşleşme,mesaj,gizli,dertleşme,takma ad,kulis
+tanışma,arkadaşlık,chat,dertleşme,gizli,sır,mesajlaşma,eşleşme,burç,yorum,astroloji,muhabbet,dert
 
 ## Bu sürümdeki yenilikler (What's New)
 

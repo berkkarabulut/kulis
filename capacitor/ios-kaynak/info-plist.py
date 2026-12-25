@@ -3,6 +3,9 @@ import os, plistlib, sys
 p = sys.argv[1]
 d = plistlib.load(open(p, "rb"))
 d["CFBundleDisplayName"] = "Kulis"
+# Uygulamanın dili Türkçe: yazılmazsa App Store sayfasında "Dil: İngilizce" görünüyor
+d["CFBundleDevelopmentRegion"] = "tr"
+d["CFBundleLocalizations"] = ["tr"]
 # Apple izin pencerelerinde görünen açıklamalar (Türkçe, sade)
 d["NSCameraUsageDescription"] = "Görüntülü arama yapabilmen ve fotoğraf çekip gönderebilmen için kameraya erişmemiz gerekiyor."
 d["NSMicrophoneUsageDescription"] = "Sesli ve görüntülü arama yapabilmen, sesli mesaj gönderebilmen için mikrofona erişmemiz gerekiyor."
