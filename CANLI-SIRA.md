@@ -46,6 +46,7 @@ Sohbetler birbirine mesaj atamıyor, ortak yerimiz bu dosya. Ana dala geçmeden 
 | 35 | ACİL, site alarmı: Android'de açılışta itiraflar gelmiyor (telefondaki depo cevap vermiyor) | akis-depo | canlıda, bitti (22:12, sürüm 9e0332fded; sadece site) | Berk 25 Aralık 21:29: "acil gir düzelt". Sadece site: kulis-db.js (depo sorgusu, 24 saat depoyu atlama), h1-akis-bekcisi.js ve hizli-acilis testi. Sunucu, kural yok. 33 bitince geçecek |
 | 36 | Canlı destekte cevap yazarken ekran kaymasın, yazı kutusu alt menünün arkasına girmesin (üç panel) | destek-kutu-kayma | canlıda, bitti (23:10, sürüm 67e8ff2387; sadece site) | Berk 25 Aralık 22:05 videoyla bildirdi. Sadece hazir-cevap.js, admin.js'te üç satır ve hazir-cevap testi. Sunucu, kural, üye ekranı yok. |
 | 37 | Android'de "itiraflar geç geldi": yavaş telefon takılmış sanılıp yenileniyor (35'in düzeltmesi) | yavas-telefon | dalda, testte | Berk 25 Aralık 23:10 ekran görüntüsüyle bildirdi. Sadece site: kulis-db.js (depoCevap), h1-akis-bekcisi.js, 38-perde.js dinleyici sırası, 36 uyeTazele, testler. Sunucu, kural yok. 36 bitince geçecek |
+| 38 | Gökyüzü: Dün, Bugün, Yarın kartlarının altına açıklaması | uc-kart-aciklama | dalda, testte | Berk 25 Aralık 23:47: "3 kartın açıklamalarını altlarına neden yazmadık", 23:52 canlı onayı. Sadece site: h3-gokyuzu-kart.js, 69-gokyuzu-kart.css ve gokyuzu-kart testi. Sunucu, kural yok. 37 bitince geçecek |
 
 Durumlar: `dalda, testte` → `SIRA BENDE` → `canlıda, bitti`
 
