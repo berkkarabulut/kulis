@@ -488,7 +488,7 @@ function istHTML(all,errs){
   return ic};
   const T=ADM.tab,h=b=>`<h3 class="ym-h">${b}</h3>`;
   const ic=T==="rk_buyume"?bolum("huni")+h("İlk adımlar")+bolum("ist_ilk")+h("Gün gün tablo")+bolum("ist_gun_tablo")
-    :T==="rk_reklam"?rkMaliyetHTML(H,basT)+h("Nereden geldiler")+bolum("ist_kay")+h("Kayıt yolu")+bolum("ist_huni")+h("Şehirler")+bolum("ist_sehir")
+    :T==="rk_reklam"?rkMaliyetHTML(H,basT)+kaynakKalanHTML()+h("Nereden geldiler")+bolum("ist_kay")+h("Kayıt yolu")+bolum("ist_huni")+h("Şehirler")+bolum("ist_sehir")
     :bolum(T);
   return seg+(hd||T==="ist_etk"?ic:"");
 }
@@ -508,6 +508,16 @@ function rkMaliyetHTML(H,basT){
     ${k("Yeni üye başı",!l?"…":tl&&uye?tlF(tl/uye):"—",`${tl?tl.toLocaleString("tr-TR")+" ÷ "+uye+" üye":"harcama yok"}`)}</div>
     <p class="hint ym-not">Reklamların çoğunda kaynak linki olmadığı için hesap, siteye gelen bütün ziyaretçilere ve açılan bütün hesaplara bölünerek yapılıyor. Her reklama ayrı link verirsen (kulistr.com/?k=ig-1aralik gibi) aşağıdaki tabloda reklam reklam görürsün.</p>`;
 }
+
+// Reklamdan gelen kalıyor mu (25 Aralık 2026): bütün zamanlar, tarih seçiminden etkilenmez. V2'deki "Reklamdan kalanlar" ekranıyla aynı veri ve kural.
+function kaynakKalanHTML(){
+  const d=R.kaynakKalan,b=`<h3 class="ym-h">Reklamdan gelen kalıyor mu? <span>ilk günden beri</span></h3>`;
+  if(!R.kkYuk&&KDB.adminKaynakKalan&&(!d||Date.now()-(R.kkAt||0)>6e5)&&Date.now()-(R.kkAt||0)>6e4){R.kkYuk=true;R.kkAt=Date.now();KDB.adminKaynakKalan().then(x=>{R.kaynakKalan=x||{}}).catch(()=>{if(!R.kaynakKalan)R.kaynakKalan=null}).then(()=>{R.kkYuk=false;if($("#adm.open")&&ADM.tab==="rk_reklam")openAdminRemote()})}
+  if(!d)return b+`<p class="hint ym-not">${R.kkYuk?"Yükleniyor…":"Şu an okunamadı, bir dakika sonra yeniden denenir."}</p>`;
+  const o={},bugun=istGunKey(Date.now()),ekip=new Set([...(R.owners||[]),...(R.mods||[])]);
+  (R.usersRaw||[]).forEach(u=>{const x=d[u.id],t=u.createdAt&&u.createdAt.toMillis?u.createdAt.toMillis():+u.createdAt||0;if(!x||!t||u.guest||u.resmi||ekip.has(u.id))return;const y=o[x[0]]||(o[x[0]]=[0,0,0]);y[0]++;if(istGunKey(t)<bugun){y[1]++;if(x[1]>0)y[2]++}});
+  const l=Object.entries(o).sort((x,y)=>!x[0]-!y[0]||y[1][0]-x[1][0]);
+  return b+(l.length?`<table class="hn-tab"><thead><tr><th>Link</th><th>Gelen</th><th>Yeniden giren</th></tr></thead><tbody>${l.map(([k,y])=>`<tr><td><b>${esc(k?KAYNAK_AD[k]||k:"Linksiz gelen")}</b></td><td>${y[0]}</td><td>${y[1]?`${y[2]} / ${y[1]}`:"—"}</td></tr>`).join("")}</tbody></table>`:"")+`<p class="hint ym-not">Yeniden giren: üye olduğu günden sonraki bir günde siteye giren. Bugün üye olanlar bu sayıya girmez. 10 üyeden az getiren reklam için karar verme, sayı daha küçük.</p>`}
 
 // ---- Reklam kaynakları: ?k=kod linkiyle gelen tekil kişi ve o koddan açılan hesap ----
 const KAYNAK_AD=Object.fromEntries([...Array.from({length:12},(_,i)=>["b"+(i+1),"Burç sayfası "+(i+1)]),...Array.from({length:6},(_,i)=>["tt"+(i+1),"TikTok öne çıkarma "+(i+1)]),["fb1","Facebook grubu 1"],["fb2","Facebook grubu 2"],["fb3","Facebook grubu 3"],["ig","Kendi Instagram'ımız"],["r1","Reklam · Eşleşme Bölüm 1"],["r2","Reklam · Eşleşme Bölüm 2"],["r3","Reklam · Eşleşme Bölüm 3"],["r4","Reklam · Eşleşme Bölüm 4"],["r5","Meta · Eşleşme Bölüm 1"],["r6","Meta · Eşleşme Bölüm 2"],["r7","Meta · Eşleşme Vitrin"],["r8","Meta · Astrolog A5"],["r9","Meta · Astrolog A4"],["r10","Meta · Bölüm 2 (kadın seti)"],...Array.from({length:10},(_,i)=>["r"+(i+11),"Reklam "+(i+11)])]);

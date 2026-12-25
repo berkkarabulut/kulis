@@ -698,6 +698,8 @@ const KDB = {
   async etkGecmis() { return (await callFn("etkGecmis", {}, { timeout: 540000 })).data; }, // yönetici: etkileşim sayaçlarının bir kerelik geçmiş sayımı
   // üye başına mesaj sayıları: {uid: [attığı, gelen, karşılıklı yazıştığı kişi]}. Sadece sayı; kiminle yazıştığı ve mesajlar dönmez.
   async adminMesajSayilari() { return ((await callFn("adminMesajSayilari", {})).data || {}).say || {}; },
+  // üye başına geldiği link ve sonradan kaç gün girdiği: {uid: [kod, farklı gün, en son kaçıncı gün]}
+  async adminKaynakKalan() { return ((await callFn("adminKaynakKalan", {})).data || {}).uye || {}; },
   // yönetici denetimi: perde arkasındaki gerçek fotoğraf ve kapak. Her açılış denetim kaydına yazılır.
   async adminUyeFoto(uid) { return (await callFn("adminUyeFoto", { uid })).data || {}; },
   async adminAnonSayilari() { return (await callFn("adminAnonSayilari", {})).data || {}; },

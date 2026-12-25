@@ -22,7 +22,7 @@ const eskit = () => db.doc("onbellek/uyeMesaj").update({ ts: Date.now() - 11 * 6
   const ar = db.doc("sohbetArsiv/x_1"); await ar.set({ members: [U.a, U.d], mesaj: 3 }); await yaz(ar.collection("m"), U.a, 1); await yaz(ar.collection("m"), U.d, 2);
   const yarim = db.doc("sohbetArsiv/x_2"); await yarim.set({ members: [U.b, U.d] }); await yaz(yarim.collection("m"), U.b, 5);
   // yetki
-  for (const [ad, u] of [["Girişsiz", null], ["Normal üye", U.a], ["Moderatör", U.mod]]) for (const f of ["adminMesajSayilari", "adminUyeFoto"]) { const r = await cagir(f, { uid: U.a }, u); k(`${ad} ${f} çağıramıyor`, !!r.error, r); }
+  for (const [ad, u] of [["Girişsiz", null], ["Normal üye", U.a], ["Moderatör", U.mod]]) for (const f of ["adminMesajSayilari", "adminUyeFoto", "adminKaynakKalan"]) { const r = await cagir(f, { uid: U.a }, u); k(`${ad} ${f} çağıramıyor`, !!r.error, r); }
   let r = await cagir("adminMesajSayilari", {}, U.yon), s = r.result && r.result.say || {};
   k("Attığı, gelen ve konuştuğu kişi doğru; silinen sohbet dahil, arama kaydı hariç", JSON.stringify(s[U.a]) === "[8,5,2]", r);
   k("Cevap vermeyen kişi konuştuğu kişi sayılmıyor", JSON.stringify(s[U.c]) === "[0,4,0]", s[U.c]);
@@ -36,6 +36,17 @@ const eskit = () => db.doc("onbellek/uyeMesaj").update({ ts: Date.now() - 11 * 6
   const [r1, r2] = await Promise.all([cagir("adminMesajSayilari", {}, U.sahip), cagir("adminMesajSayilari", {}, U.yon)]);
   k("Silinen sohbet arşivden sayılıyor, iki yönetici aynı anda aynı sonucu alıyor", ayni(r1, r2) && r1.result.say[U.d][1] === 6, [r1, r2]);
   await db.doc("onbellek/mesajSay_0").set({ s: 1, j: "{bozuk" }); await eskit(); r = await cagir("adminMesajSayilari", {}, U.sahip); k("Önbellek bozulursa baştan sayılıyor", ayni(r, r1), r);
+  // reklamdan gelen kalıyor mu: link kodu ve sonraki giriş günleri
+  const gn = n => new Date(Date.now() + 3 * 36e5 - n * 864e5).toISOString().slice(0, 10);
+  await db.doc("users/" + U.a).update({ createdAt: FTS.fromMillis(Date.now() - 10 * 864e5) }); await db.doc(`users/${U.a}/private/info`).set({ ad: "Gizli", soyad: "Kisi", email: "gizli@ornek.com", k: "r5" }); await db.doc(`users/${U.a}/private/gorev`).set({ gunler: [gn(10), gn(9), gn(9), gn(2)] });
+  await db.doc("users/" + U.b).update({ createdAt: FTS.fromMillis(Date.now() - 3 * 864e5) }); await db.doc(`users/${U.b}/private/info`).set({ k: "<b>" }); await db.doc(`users/${U.b}/private/gorev`).set({ gunler: [gn(3)] });
+  await db.doc("users/misafir00001").set({ n: "m", guest: true, createdAt: FTS.now() });
+  r = await cagir("adminKaynakKalan", {}, U.yon); s = r.result && r.result.uye || {};
+  k("Link kodu, sonraki farklı gün sayısı ve en son kaçıncı gün doğru", JSON.stringify(s[U.a]) === '["r5",2,8]', r);
+  k("Tanınmayan kod boş, sadece ilk gün giren 0", JSON.stringify(s[U.b]) === '["",0,0]' && JSON.stringify(s[U.c]) === '["",0,0]', s);
+  k("Misafir sayılmıyor, ad ve e-posta dönmüyor", !s.misafir00001 && !/Gizli|ornek/.test(JSON.stringify(r)), r);
+  await db.doc(`users/${U.b}/private/gorev`).set({ gunler: [gn(3), gn(1)] }); r = await cagir("adminKaynakKalan", {}, U.sahip); k("10 dakika saklanan sonuç dönüyor", r.result.uye[U.b][1] === 0, r);
+  await db.doc("onbellek/kaynakKalan").update({ ts: Date.now() - 11 * 60e3 }); r = await cagir("adminKaynakKalan", {}, U.sahip); k("Süre dolunca yeniden hesaplanıyor", JSON.stringify(r.result.uye[U.b]) === '["",1,2]', r);
   // fotoğraf
   const png = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==", "base64"), kova = admin.storage().bucket(BUCKET);
   await kova.file(`r/${U.a}/foto.png`).save(png, { contentType: "image/png" }); await db.doc(`users/${U.a}/gizli/foto`).set({ av: `r/${U.a}/foto.png`, banner: null, ts: FTS.now() });
