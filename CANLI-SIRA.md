@@ -43,6 +43,7 @@ Sohbetler birbirine mesaj atamıyor, ortak yerimiz bu dosya. Ana dala geçmeden 
 | 32 | Destek asistanı akıllansın: hazır cevaplardaki bütün konuları bilsin, konuşmayı takip etsin, alakasız kalıp cevap vermesin | asistan-akilli | dalda, testte | Berk 25 Aralık 19:32: "millete çok saçma cevaplar yazıyor". Sadece functions/destek.js, destek-bilgi.js ve e2-destek.js. Kural yok. Yüklenecek fonksiyonlar: destekSor, destekAktar, destekBilgi |
 | 33 | "Rozet ver" butonu herkesin kartında (site sahipleri ve kendi kartın dahil), üç panel | rozet-herkes | SIRA BENDE | Berk 25 Aralık 21:08: "rozet ver herkeste olsun ya". Sadece admin.js'te kişi kartı ve yonetim-kart testi. Sunucu, kural yok. 32 bir saatten uzun süredir Berk'in onayını bekliyor ve ana dalda değil, dosyaları çakışmıyor; o yüzden önünden geçti |
 | 34 | Sohbette ekran görüntüsü: Android'de engel, iPhone'da karşı tarafa haber | ekran-goruntusu | dalda, başlandı | Berk 25 Aralık 21:12: "sonra buna başla". Uygulama kabukları (iki mağazaya yeni sürüm), sohbet ekranı, sunucu ve kural |
+| 35 | ACİL, site alarmı: Android'de açılışta itiraflar gelmiyor (telefondaki depo cevap vermiyor) | akis-depo | dalda, testte | Berk 25 Aralık 21:29: "acil gir düzelt". Sadece site: kulis-db.js (depo sorgusu, 24 saat depoyu atlama), h1-akis-bekcisi.js ve hizli-acilis testi. Sunucu, kural yok. 33 bitince geçecek |
 
 Durumlar: `dalda, testte` → `SIRA BENDE` → `canlıda, bitti`
 
