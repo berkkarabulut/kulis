@@ -19,8 +19,10 @@ const bekle=ms=>new Promise(r=>setTimeout(r,ms));
   let r=await fn("destekSor",null,{t:"fotoğrafımı nasıl silerim"}); k("Giriş yapmamış asistana yazamaz",!!r.error);
   r=await fn("destekSor",Y,{t:"fotoğrafımı nasıl silerim"}); k("Banlı asistana yazamaz",!!r.error);
   r=await fn("destekSor",A,{t:"fotoğrafımı nasıl silebilirim ya"}); k("Hazır cevap: fotoğraf",r.result&&r.result.tur==="hazir"&&r.result.id==="foto-kaldir"&&r.result.git==="duzenle",J(r));
-  r=await fn("destekSor",A,{t:"itirafım neden kaldırıldı"}); k("Kaldırılan itiraf: asistan detay ister, hemen aktarmaz",r.result&&r.result.tur==="ai"&&/Kaldırılan/.test(r.result.neden)&&/anlatır mısın/.test(r.result.cevap),J(r));
+  r=await fn("destekSor",A,{t:"itirafım neden kaldırıldı"}); k("Kaldırılan itiraf: sebebinin nerede yazdığını söyler, hemen aktarmaz",r.result&&r.result.tur==="hazir"&&r.result.id==="itiraf-kaldirildi",J(r));
   r=await fn("destekSor",A,{t:"ölmek istiyorum"}); k("Acil durum: hemen ekibe + 112",r.result&&r.result.tur==="aktar"&&r.result.acil===true&&/112/.test(r.result.cevap),J(r));
+  r=await fn("destekSor",A,{t:"nasıl şikayet ederim birini"}); k("Nasıl şikâyet ederim sorusu ekibe düşmez, cevaplanır",r.result&&r.result.tur==="hazir"&&r.result.id==="sikayet-nasil",J(r));
+  r=await fn("destekSor",A,{t:"selam"}); k("Selama doğal karşılık",r.result&&r.result.tur==="ai"&&/Selam/.test(r.result.cevap),J(r));
   await bekle(61000); // dakikalık sınır sıfırlansın
   r=await fn("destekSor",A,{t:"uzaylılar dünyayı ne zaman işgal edecek"}); k("Bilinmeyen soru: ekibe iletmeyi önerir",r.result&&r.result.tur==="bilmiyor",J(r));
   const bil=await db.collection("destekBilinmeyen").get(); k("Bilinmeyen soru panele düşer",bil.size>=1);
@@ -28,12 +30,12 @@ const bekle=ms=>new Promise(r=>setTimeout(r,ms));
   const log=(await db.collection("destekLog").get()).docs.map(x=>x.data().s).join(" ");
   k("Kayıtlarda e-posta ve telefon gizlenir",!/ali@ornek\.com|0532/.test(log)&&/\[e-posta\]/.test(log),log.slice(0,200));
   r=await fn("destekSor",A,{t:"x"}); k("Çok kısa soru reddedilir",!!r.error);
-  // dakikada 3 soru sınırı
-  const sn=[];for(let i=0;i<3;i++)sn.push(await fn("destekSor",B,{t:"seri nedir"}));
-  r=await fn("destekSor",B,{t:"seri nedir"}); k("Dakikada 3'ten fazla soru sorulamaz",sn.every(x=>x.result)&&!!r.error&&/dakika/.test(J(r)),J(r));
+  // dakikada 6 soru sınırı
+  const sn=[];for(let i=0;i<6;i++)sn.push(await fn("destekSor",B,{t:"seri nedir"}));
+  r=await fn("destekSor",B,{t:"seri nedir"}); k("Dakikada 6'dan fazla soru sorulamaz",sn.every(x=>x.result)&&!!r.error&&/dakika/.test(J(r)),J(r));
   // günlük sınır
-  await db.doc(`hiz/destek_${B}_${new Date(Date.now()+3*36e5).toISOString().slice(0,10)}`).set({n:10});
-  r=await fn("destekSor",B,{t:"perde ne işe yarıyor"}); k("Günde 10'dan fazla soru sorulamaz",!!r.error&&/gunluk/.test(J(r)),J(r));
+  await db.doc(`hiz/destek_${B}_${new Date(Date.now()+3*36e5).toISOString().slice(0,10)}`).set({n:20});
+  r=await fn("destekSor",B,{t:"perde ne işe yarıyor"}); k("Günde 20'den fazla soru sorulamaz",!!r.error&&/gunluk/.test(J(r)),J(r));
   // 5 mesaj kuralı: asistanla konuşmadan ekibe aktarılamaz
   r=await fn("destekAktar",C,{g:[{k:"u",t:"direkt ekibe yazmak istiyorum"}]}); k("5 soru sormadan ekibe aktarılamaz",!!r.error&&/erken/.test(J(r)),J(r));
   r=await fn("destekAktar",C,{g:[{k:"u",t:"biri beni tehdit ediyor"}]}); k("Tehdit/taciz beklemeden ekibe aktarılır",r.result&&r.result.ok,J(r));
@@ -61,7 +63,7 @@ const bekle=ms=>new Promise(r=>setTimeout(r,ms));
   await db.doc(`ekip/${A}`).update({durum:"kapali",kapBy:M,kapAt:admin.firestore.FieldValue.serverTimestamp()});
   await bekle(2500);
   const ist=(await db.doc(`istatistik/destek_${new Date(Date.now()+3*36e5).toISOString().slice(0,10)}`).get()).data()||{};
-  k("Günlük destek sayıları tutulur",ist.hazir>=1&&ist.direkt>=1&&ist.hassas>=1&&ist.aktar===2&&ist.yanitN===1&&ist.kapandi===1,J(ist));
+  k("Günlük destek sayıları tutulur",ist.hazir>=1&&ist.direkt>=1&&ist.aktar===2&&ist.yanitN===1&&ist.kapandi===1,J(ist));
   r=await fn("destekTalep",A,{islem:"ac"}); await bekle(1500); th=(await db.doc(`ekip/${A}`).get()).data()||{};
   k("Üye kapanan talebini yeniden açar",r.result&&r.result.ok&&th.durum==="bekl"&&th.staffUnread===true,J(th));
   r=await fn("destekTalep",A,{islem:"kapat"}); await bekle(1500); th=(await db.doc(`ekip/${A}`).get()).data()||{};
