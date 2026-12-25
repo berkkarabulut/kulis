@@ -82,7 +82,7 @@ jobs:
           profile: pixel_4
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
           disable-animations: true
-          script: python3 tests/android/ekran-goruntusu.py /tmp/p/ekran.apk /tmp/s
+          script: bash -c 'python3 tests/android/ekran-goruntusu.py /tmp/p/ekran.apk /tmp/s; A=$?; [ $A = 0 ] || python3 tests/android/resim-yaz.py /tmp/s; exit $A'
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: "ekran-${{ matrix.api }}", path: /tmp/s, retention-days: 7 }

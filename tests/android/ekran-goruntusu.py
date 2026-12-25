@@ -21,9 +21,11 @@ def bekle(ad, istenen, sn=20):
     return s
 print("Android", adb("shell", "getprop", "ro.build.version.release").strip()); print(adb("install", "-r", "-g", apk).strip())
 adb("logcat", "-c"); adb("shell", "am", "start", "-W", "-n", "com.kulistr.app/.MainActivity")
-s = bekle("1-acilis", ["kirmizi"], 60); kontrol("Uygulama açıldı", s == "kirmizi", s)
+adb("shell", "settings", "put", "global", "hide_error_dialogs", "1"); s = bekle("1-acilis", ["kirmizi"], 60); kontrol("Uygulama açıldı", s == "kirmizi", s)
 w, h = [int(x) for x in adb("shell", "wm", "size").split(":")[-1].strip().split("x")]
 bas = lambda ust: adb("shell", "input", "tap", str(w // 2), str(int(h * (.3 if ust else .7))))
+time.sleep(3)
+print("boy", w, h, "| odak:", " ".join(x.strip() for x in adb("shell", "dumpsys", "window").splitlines() if "mCurrentFocus" in x or "mFocusedApp" in x)[:400])
 bas(False); s = bekle("2-kapali", ["mavi"]); kontrol("Köprü var, koruma kapalıyken görüntü alınıyor", s == "mavi", s)
 for tur in (1, 2, 3):
     bas(True); s = bekle(f"3-acik-{tur}", ["siyah", "yok"], 8); kontrol(f"{tur}. tur: koruma açılınca görüntü siyah ya da alınamıyor", s in ("siyah", "yok"), s)
