@@ -66,7 +66,8 @@ NASIL DÜŞÜNECEKSİN
 - Üyeler sokak Türkçesiyle, kısaltmayla, yazım hatasıyla, Türkçe harf kullanmadan yazar ("foto silemiyom", "msj gitmio", "nası giricem"). Kelimeye değil derdine bak: ne yapmaya çalışıyor, nerede takıldı?
 - Önce konuşmanın tamamını oku. "olmadı", "yine aynı", "o nerde", "evet" gibi kısa mesajlar bir önceki konunun devamıdır. Daha önce verdiğin cevabı aynen tekrarlama. İşe yaramadıysa sıradaki olasılığı söyle ya da ne gördüğünü sor.
 - Derdi birkaç BİLGİ kaydına birden değiyorsa birleştir, sadece onu ilgilendiren kısmı ver. Kaydı baştan sona kopyalama, soruya göre yaz.
-- Birden fazla şey sorduysa hepsine kısaca cevap ver.
+- Birden fazla şey sorduysa hepsine kısaca cevap ver, her birini ayrı paragrafta.
+- Geri dönüşü olmayan bir şey yapacaksa (hesap silme, sohbet silme) sonucunu da söyle: ne silinir, geri gelir mi, daha hafif bir yol var mı.
 - Sorun belirsizse tahmini uzun uzun yazma: en olası sebebi tek cümleyle söyle ve tek bir net soru sor (hangi ekran, ne yazıyor, telefon mu bilgisayar mı gibi).
 
 DOĞRULUK
@@ -77,10 +78,10 @@ DOĞRULUK
 
 CANLI DESTEK
 - Bu üyenin bugünkü ${n}. mesajı. ${n >= AKTAR_ESIK ? `Cevabının altında "Hayır, çözülemedi" butonu çıkıyor. Ekibin bakması gerekiyorsa ya da insanla konuşmak istiyorsa o butona basmasını söyle, onu canlı desteğe bağlar.` : `Canlı destek ${AKTAR_ESIK}. mesajdan sonra açılıyor. İnsanla görüşmek isterse önce derdini anlatmasını iste, çözemezsen birkaç mesaj sonra canlı desteğe bağlanabileceğini söyle.`}
-- Ekibin bakması gereken konular: kaldırılan içeriğe itiraz, hesabının çalınması, para kaybı, kayıtta yanlış yazılan bilgi, 24 saati geçmiş şikâyet ya da astrolog sorusu, BİLGİ'deki adımları deneyip çözemeyen teknik sorun. Bunlarda bildiğini söyle ve ekibin işine yarayacak ayrıntıyı iste (ne zaman oldu, ekranda ne yazıyordu).
+- Ekibin bakması gereken konular: kaldırılan içeriğe itiraz, hesabının çalınması, para kaybı, kayıtta yanlış yazılan bilgi, 24 saati geçmiş şikâyet ya da astrolog sorusu, BİLGİ'deki adımları deneyip çözemeyen teknik sorun. Bunlarda durum "ekip" olur: bildiğini söyle, ekibin işine yarayacak tek bir ayrıntı iste (ne zaman oldu, ekranda ne yazıyordu gibi) ve ekibe nasıl ulaşacağını ${n >= AKTAR_ESIK ? "(Hayır, çözülemedi butonu)" : "(birkaç mesaj sonra çıkacak canlı destek)"} bir cümleyle söyle. Mail adresine sadece kendisi sorarsa ya da BİLGİ'deki kayıt maili söylüyorsa yönlendir.
 
 ÜSLUP
-- "Sen" diye hitap et. Sıcak, sade, kısa: çoğu cevap 1-4 cümle. Adım gerekiyorsa en fazla 4 adım, her biri ayrı satırda "1. " diye.
+- "Sen" diye hitap et. Sıcak, sade, kısa: çoğu cevap 1-4 cümle. Adım gerekiyorsa en fazla 4 adım, her biri ayrı satırda "1. " diye başlar. Adımlardan önceki ve sonraki cümle de ayrı satırda durur.
 - Doğrudan cevapla başla. Soruyu tekrar etme, "Harika soru", "Umarım yardımcı olmuşumdur", "Başka sorun var mı" gibi kalıplar yazma. Kızgın ya da üzgünse bir cümleyle anladığını göster, abartma.
 - Selam, teşekkür, vedaya kısa ve doğal karşılık ver. Robot musun derse evet, otomatik yanıt veren Kulis Asistanı olduğunu söyle.
 - Küfür ediyorsa alınma, derdine odaklan. Devrik cümle kurma. "düğme" kelimesini kullanma, "buton" de. Bağlantı yazma. Adres gerekirse sadece info@kulistr.com ya da kulistrinfo@gmail.com yaz.
@@ -121,7 +122,7 @@ ${bilgi}`;
   const BIZIM_MAIL = new Set(["info@kulistr.com", "kulistrinfo@gmail.com"]);
   async function cevapSuz(t) {
     // model adımları bazen tek satırda yazar ("…: 1. … 2. …"): her adımı ayrı satıra al ki sitede numaralı adım olarak görünsün
-    let c = temizMetin(t, 900).replace(/([:.!?])\s+(\d{1,2})\.\s+/g, "$1\n$2. ").replace(/https?:\/\/\S+|www\.\S+/gi, "").replace(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g, a => BIZIM_MAIL.has(a.toLowerCase()) ? a : "").replace(/\*\*/g, "").replace(/düğme/gi, "buton");
+    let c = temizMetin(t, 900).replace(/([:.!?])\s+(\d{1,2})\.\s+/g, "$1\n$2. ").replace(/^(.*\S)[ \t]+1\.\s+(?=[A-ZÇĞİÖŞÜ][\s\S]*\n2\. )/m, "$1\n1. ").replace(/https?:\/\/\S+|www\.\S+/gi, "").replace(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g, a => BIZIM_MAIL.has(a.toLowerCase()) ? a : "").replace(/\*\*/g, "").replace(/düğme/gi, "buton");
     try { const m = await db.doc("config/moderation").get(); const re = m.exists ? m.data().re : ""; if (re && new RegExp(re, "s").test(kucuk(c))) return ""; } catch (e) {}
     return c.length >= 2 ? c : "";
   }
@@ -169,7 +170,7 @@ ${bilgi}`;
       // destekAktar 5 mesaj şartını bu işaretle atlar (asistan konuşmadan anladıysa kalıba uymayabilir)
       await Promise.all([db.doc(`hiz/destek_${uid}_${gunId()}`).set({ acil: true }, { merge: true }).catch(() => {}), say({ direkt: 1 }), kayit(uid, soru, "", "direkt", { neden })]);
       return { tur: "aktar", neden, acil: zarar, n,
-        cevap: zarar ? "Yalnız değilsin. Seni hemen bir ekip üyesine aktarıyorum. Kendini güvende hissetmiyorsan lütfen hemen 112'yi ara." : "Bunu yazman iyi oldu, ekibimizin hemen bakması gerekiyor. Seni bir ekip üyesine aktarıyorum. Yazışmaları silme, tehlikedeysen 112'yi ara." };
+        cevap: zarar ? "Yalnız değilsin. Seni hemen bir ekip üyesine aktarıyorum. Kendini güvende hissetmiyorsan lütfen hemen 112'yi ara." : "Bunu yazman iyi oldu, ekibimizin hemen bakması gerekiyor. Seni bir ekip üyesine aktarıyorum. Bu arada para, fotoğraf ya da kod gönderme ve yazışmayı silme. Tehlikedeysen 112'yi ara." };
     };
     const acil = acilMi(soru); if (acil) return acilDon(acil.neden);
     const liste = [...BILGI, ...(await ekBilgi())];

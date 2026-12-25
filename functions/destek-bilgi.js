@@ -7,7 +7,7 @@
 
 const BILGI = [
   { id: "giris-kodu", vitrin: true, git: "ayarlar", s: "Giriş yapamıyorum, kod gelmiyor",
-    c: "Kulis'te şifre yok, kodla giriyorsun:\n1. Giriş ekranında E-posta ile giriş'i seç, e-postana 6 haneli kod gelir. Gelen kutunda yoksa Spam/Gereksiz klasörüne de bak.\n2. Ya da açık olan cihazında Ayarlar > Başka cihazda giriş kodu'ndan kod al, yeni cihazda Zaten üyeyim'e, sonra Başka telefonumdan aldığım kodla gir'e basıp yaz.\nE-postadaki kod 10 dakika, cihaz kodu 1 dakika geçerlidir.",
+    c: "Kulis'te şifre yok, kodla giriyorsun:\n1. Giriş ekranında E-posta ile giriş'i seç, e-postana 6 haneli kod gelir. Gelen kutunda yoksa Spam/Gereksiz klasörüne de bak, orada da yoksa yeni kod iste ve en son geleni yaz.\n2. Ya da açık olan cihazında Ayarlar > Başka cihazda giriş kodu'ndan kod al, yeni cihazda Zaten üyeyim'e, sonra Başka telefonumdan aldığım kodla gir'e basıp yaz.\nE-postadaki kod 10 dakika, cihaz kodu 1 dakika geçerlidir.",
     k: ["giris", "giris yap", "kod", "sifre", "parola", "baska telefon", "baska cihaz", "giremiyorum", "oturum"] },
   { id: "etkilesim-siniri", vitrin: true, git: "itiraf", s: "Neden mesaj atamıyorum ya da tepki veremiyorum?",
     c: "Kulis'te etkileşim için önce en az bir itiraf yazman gerekiyor. İlk itirafını paylaştıktan sonra tepki verebilir, yorum yazabilir ve yeni mesaj gönderebilirsin.",
@@ -175,6 +175,9 @@ const BILGI = [
   { id: "sohbeti-sil-nasil", git: "mesajlar", s: "Bir sohbeti nasıl silerim?",
     c: "Mesajlar listesinde sohbete basılı tut, Sohbeti sil'i seç. İki tarafın ekranından da kalkar ve geri gelmez. Eşleşmeyle açılmış bir sohbetse eşleşme de biter, 30 gün yeniden eşleşemezsiniz. Karşı tarafa bildirim gitmez.",
     k: ["sohbeti nasil silerim", "sohbet silme", "konusmayi sil"] },
+  { id: "sohbet-kayboldu", git: "mesajlar", s: "Sohbetim ya da mesajlarım kayboldu, ben silmedim",
+    c: "Birkaç sebebi olabilir. Karşı taraf sohbeti sildiyse senin ekranından da kalkar ve geri gelmez. Arşivlediysen Mesajlar listesindeki arşivde durur. Bütün sohbetlerin birden gittiyse başka bir hesapla girmiş olabilirsin, Ayarlar > Hesap'taki e-postana bak. Hepsi yerli yerindeyken yeni mesajlar eksikse sayfayı yenile, uygulamadaysan kapatıp aç.",
+    k: ["mesajlarim silinmis", "sohbetim kayboldu", "mesajlarim gitti", "sohbetlerim yok"] },
   { id: "sohbet-duzen", git: "mesajlar", s: "Sohbeti sabitleyebilir, arşivleyebilir ya da sessize alabilir miyim?",
     c: "Evet. Mesajlar listesinde sohbete basılı tut: sabitle (en fazla 3), arşivle ya da sessize al. Sessize aldığın sohbetten telefonuna bildirim gelmez. Sohbetin içinde büyüteç simgesiyle kelime de arayabilirsin.",
     k: ["sabitle", "arsiv", "sessize al", "sohbette ara"] },
@@ -342,7 +345,7 @@ const NIYET = [
   ["ad-olmuyor", /(takma ad|nick|kullanici ad)\S* .{0,20}(olmuyor|kabul|alinmis)/], ["takma-ad", /(takma ad|nick|isim|ismi|kullanici ad)\S* .{0,14}degis/], ["bilgi-degistir", /cinsiyet|dogum tarih|burcum yanlis|soyad\S* .{0,10}degis/], ["mavi-rozet", /mavi (tik|rozet)|dogrula/], ["gizlilik-ad", /gercek (ad|isim|ism)|adim.{0,12}gorun|kim oldugum/],
   ["itiraf-kaldirildi", /(itiraf|yorum|gonderi|paylasim)\S* .{0,20}(kaldiril|silinmis|silindi|kalkti|kalkmis|sildiniz)/], ["itiraf-siniri", /15 dakika|kac itiraf|ne siklikla|(ikinci|bir daha) itiraf/], ["itiraf-gitmiyor", /itiraf\S* .{0,14}(gonderil|gonderem|paylasil|gitmi|atam|paylasam|olmuyor)/], ["itiraf-google", /google.{0,30}(itiraf|cik|gorun)|itiraf\S*.{0,20}google/],
   ["itiraf-duzenle", /itiraf\S* .{0,12}(duzenl|degistir)/], ["itiraf-gorunmuyor", /itiraf\S* .{0,14}(gorunmu|yok|nerede|kayip|kaybol)/], ["itiraf-sil", /itiraf\S* .{0,12}(sil|kaldir)/], ["etkilesim-siniri", /(mesaj|yorum|tepki)\S* .{0,10}(atam|yazam|gonderem|yapam|verem|birakam)/],
-  ["mesaj-gitmiyor", /mesaj\S* .{0,14}(gitmi|iletilmi|ulasmi)/], ["sohbet-sil", /(silinen|sildigim|sildim|silindi|kaybol|geri).{0,20}(sohbet|mesaj|konusma)|(sohbet|mesaj|konusma)\S* .{0,20}(geri|gitmis|kaybol|silindi|silinmis)/], ["mesaj-sil", /mesaj\S* .{0,14}(sil|duzenl|degistir|geri al)/], ["sohbeti-sil-nasil", /(sohbet|konusma)\S* .{0,14}sil/],
+  ["mesaj-gitmiyor", /mesaj\S* .{0,14}(gitmi|iletilmi|ulasmi)/], ["sohbet-kayboldu", /(sohbet|mesaj|konusma)\S* .{0,16}(silinmis|kaybol|gitmis|gitti|yok ol)/], ["sohbet-sil", /(silinen|sildigim|sildim|silindi|kaybol|geri).{0,20}(sohbet|mesaj|konusma)|(sohbet|mesaj|konusma)\S* .{0,20}(geri|gitmis|kaybol|silindi|silinmis)/], ["mesaj-sil", /mesaj\S* .{0,14}(sil|duzenl|degistir|geri al)/], ["sohbeti-sil-nasil", /(sohbet|konusma)\S* .{0,14}sil/],
   ["kim-yazar", /(herkes|kimse|erkekler) .{0,14}yazma|kim(ler)? .{0,8}yazabil|yas aralig/], ["goruldu", /goruldu|son gorulme|okundu|yaziyor yaz/], ["istekler", /mesaj iste|istek\S* .{0,10}(nerede|gor)/], ["sohbet-medya", /(foto|resim|ses|gif)\S* .{0,12}(gonder|at)|tek (gorun|sefer)/],
   ["sikayet-sonuc", /sikayet\S* .{0,16}(ne oldu|sonuc|bakil)/], ["sikayet-nasil", /sikayet|bildirmek/], ["engel-kaldir", /engel\S* .{0,6}(kaldir|ac)/], ["engelle", /engelle/], ["rahatsiz", /rahatsiz|kufur ed|sapik|israr/],
   ["premium-tarih", /ne kadar|fiyat|kac (lira|tl)|premium.{0,12}ne zaman/], ["premium", /premium|ucretli|ucretsiz|bedava|parali/], ["davet", /davet/], ["kurucu", /kurucu/], ["eslesme-bitti", /esles\S* .{0,20}(sildim|tekrar|yeniden)/], ["eslesemiyorum", /eslesem|eslesmi|kimse cikmi|kart cikmi/], ["esles", /esles/],
