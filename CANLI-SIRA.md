@@ -36,7 +36,7 @@ Sohbetler birbirine mesaj atamıyor, ortak yerimiz bu dosya. Ana dala geçmeden 
 | 25 | Reklamdan kalanlar: hangi reklamın getirdiği üye kalıyor (iki panel) | reklam-kalan | canlıda, bitti (10:16, sürüm 3d05694d8f; yeni fonksiyon adminKaynakKalan yüklü) | Berk 25 Aralık 09:37: "ok". Yeni sunucu fonksiyonu adminKaynakKalan (uye-denetim.js, sadece okur), kulis-db'de tek satır, yonetim-v2.html ve admin.js. Kural yok. |
 | 26 | iPhone derlemesi: sadece Android dosyası değişince çalışmasın, Apple reddederse kırmızı yansın | ios-derleme-ayar | canlıda, bitti (10:21; sadece capacitor-ios.yml, site derlemesi yok) | Berk 25 Aralık 09:42: "ok". Siteye, sunucuya ve uygulamaya dokunmuyor |
 | 27 | App Store: yeni alt başlık ve anahtar kelimeler, iPhone uygulama dili Türkçe | appstore-kelime | canlıda, bitti (ana dalda; mağazada sıradaki iPhone sürümüyle görünecek, site derlemesi yok) | Berk 25 Aralık 09:40 onayladı. metinler.md, magaza.py, info-plist.py. Siteye ve sunucuya dokunmuyor. Sıradaki iPhone sürümünü çıkaran sohbet: ek iş yok, kendiliğinden girer |
-| 28 | Beğeni ve istekler: karşılık buluyor mu (iki panel, sadece toplam sayılar) | karsilik | SIRA BENDE (25 Aralık) | Berk 25 Aralık 11:06: "ok". Yeni sunucu fonksiyonu adminKarsilik (uye-denetim.js, sadece okur, 3 saat saklar), kulis-db'de tek satır, yonetim-v2.html ve admin.js. Kural yok. |
+| 28 | Beğeni ve istekler: karşılık buluyor mu (iki panel, sadece toplam sayılar) | karsilik | canlıda, bitti (11:36, sürüm 50698cec69; yeni fonksiyon adminKarsilik yüklü) | Berk 25 Aralık 11:06: "ok". Yeni sunucu fonksiyonu adminKarsilik (uye-denetim.js, sadece okur, 3 saat saklar), kulis-db'de tek satır, yonetim-v2.html ve admin.js. Kural yok. |
 
 Durumlar: `dalda, testte` → `SIRA BENDE` → `canlıda, bitti`
 
