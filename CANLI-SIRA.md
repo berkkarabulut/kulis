@@ -44,7 +44,7 @@ Sohbetler birbirine mesaj atamıyor, ortak yerimiz bu dosya. Ana dala geçmeden 
 | 33 | "Rozet ver" butonu herkesin kartında (site sahipleri ve kendi kartın dahil), üç panel | rozet-herkes | canlıda, bitti (21:41, sürüm 61bbbcfcf8; sadece site) | Berk 25 Aralık 21:08: "rozet ver herkeste olsun ya". Sadece admin.js'te kişi kartı ve yonetim-kart testi. Sunucu, kural yok. 32 bir saatten uzun süredir Berk'in onayını bekliyor ve ana dalda değil, dosyaları çakışmıyor; o yüzden önünden geçti |
 | 34 | Sohbette ekran görüntüsü: Android'de engel, iPhone'da karşı tarafa haber | ekran-goruntusu | dalda, başlandı | Berk 25 Aralık 21:12: "sonra buna başla". Uygulama kabukları (iki mağazaya yeni sürüm), sohbet ekranı, sunucu ve kural |
 | 35 | ACİL, site alarmı: Android'de açılışta itiraflar gelmiyor (telefondaki depo cevap vermiyor) | akis-depo | canlıda, bitti (22:12, sürüm 9e0332fded; sadece site) | Berk 25 Aralık 21:29: "acil gir düzelt". Sadece site: kulis-db.js (depo sorgusu, 24 saat depoyu atlama), h1-akis-bekcisi.js ve hizli-acilis testi. Sunucu, kural yok. 33 bitince geçecek |
-| 36 | Canlı destekte cevap yazarken ekran kaymasın, yazı kutusu alt menünün arkasına girmesin (üç panel) | destek-kutu-kayma | dalda, testleri temiz, sırada | Berk 25 Aralık 22:05 videoyla bildirdi. Sadece hazir-cevap.js, admin.js'te üç satır ve hazir-cevap testi. Sunucu, kural, üye ekranı yok. |
+| 36 | Canlı destekte cevap yazarken ekran kaymasın, yazı kutusu alt menünün arkasına girmesin (üç panel) | destek-kutu-kayma | SIRA BENDE | Berk 25 Aralık 22:05 videoyla bildirdi. Sadece hazir-cevap.js, admin.js'te üç satır ve hazir-cevap testi. Sunucu, kural, üye ekranı yok. |
 
 Durumlar: `dalda, testte` → `SIRA BENDE` → `canlıda, bitti`
 
