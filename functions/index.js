@@ -1774,7 +1774,7 @@ async function etkSay(alanlar, t, tekilUid) {
   } catch (e) { logger.warn("etkSay", String(e && e.message)); }
 }
 const olayMs = ev => { const t = Date.parse(ev && ev.time); return isNaN(t) ? Date.now() : t; };
-const sayilanMesaj = m => !!(m && m.uid && !m.mod && m.kind !== "call");
+const sayilanMesaj = m => !!(m && m.uid && !m.mod && !m.ss && m.kind !== "call"); // ss: ekran görüntüsü haberi, mesaj sayılmaz
 exports.etkSohbet = onDocumentCreated("chats/{cid}", async (event) => {
   const c = event.data && event.data.data();
   if (!c) return;
@@ -1824,10 +1824,10 @@ exports.etkGecmis = onCallK("etkGecmis", { enforceAppCheck: false, maxInstances:
     ekle(t, v ? "vid" : "ses"); if (d.get("answer.type") || d.get("status") === "accept") ekle(t, v ? "vidOk" : "sesOk"); });
   // mesajlar: sadece kişilerin yazdıkları (sistem, moderatör ve arama kayıtları hariç)
   await new Promise((ok, hata) => {
-    db.collectionGroup("messages").select("uid", "ts", "mod", "kind").stream()
+    db.collectionGroup("messages").select("uid", "ts", "mod", "kind", "ss").stream()
       .on("data", d => {
         if (!d.ref.parent.parent || d.ref.parent.parent.parent.id !== "chats") return;
-        const m = { uid: d.get("uid"), mod: d.get("mod"), kind: d.get("kind") };
+        const m = { uid: d.get("uid"), mod: d.get("mod"), kind: d.get("kind"), ss: d.get("ss") };
         if (!sayilanMesaj(m)) return;
         sayac.mesaj++;
         const t = zamanMs(d.get("ts")) || d.createTime.toMillis();
@@ -3479,7 +3479,7 @@ function seriKurtarilir(s, bugun, evvel) {
 }
 exports.sohbetSeri = onDocumentCreated("chats/{cid}/messages/{mid}", async (event) => {
   const m = event.data && event.data.data();
-  if (!m || !m.uid || m.mod || m.sil || m.kind === "call") return;
+  if (!m || !m.uid || m.mod || m.sil || m.ss || m.kind === "call") return;
   await DN.canli("sohbet", m.oy && m.oy.tip === "davet" ? "oyun" : "mesaj", m.uid); // içerik ve kiminle yazıştığı yazılmaz
   const ms = zamanMs(m.ts) || olayMs(event) || Date.now(), G = 864e5;
   const bugun = trGun(ms), dun = trGun(ms - G), evvel = trGun(ms - 2 * G);

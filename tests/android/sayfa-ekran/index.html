@@ -1,0 +1,8 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><style>html,body{margin:0;height:100%}body{background:#e00000;color:#fff;font:16px sans-serif}button{position:fixed;left:0;width:100%;height:50%;opacity:0}p{position:fixed;top:40px;left:8px;right:8px;margin:0;word-break:break-all}</style>
+<p id="yazi">betik çalışmadı</p><button style="top:0" id="ust"></button><button style="bottom:0" id="alt"></button>
+<script>// Ekran görüntüsü engeli testi: ekranın üst yarısı korumayı açar (yeşil), alt yarısı kapatır (mavi). Köprü yoksa sayfa kırmızı kalır.
+var K=window.KulisEkran,Y=document.getElementById("yazi"),n=0;
+function yaz(s){Y.textContent=s+" | köprü "+typeof K+" "+(K?typeof K.koru:"")+" | dokunma "+n+" | "+(navigator.userAgent.match(/Chrome\/[\d.]+/)||"")+" "+innerWidth+"x"+innerHeight}
+window.onerror=function(m){yaz("HATA "+m)};yaz("hazır");
+function bas(id,k,r){document.getElementById(id).addEventListener("click",function(){n++;try{K.koru(k);document.body.style.background=r;yaz("koru "+k)}catch(e){yaz("HATA "+e)}})}
+bas("ust",true,"#00c000");bas("alt",false,"#0000e0");</script>
