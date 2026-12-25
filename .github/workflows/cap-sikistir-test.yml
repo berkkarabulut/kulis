@@ -1,0 +1,97 @@
+name: Capacitor sıkıştırma testi (emülatör)
+# Kod sıkıştırma (R8) uygulamada bir şey bozuyor mu? Aynı projeden sıkıştırılmamış ve sıkıştırılmış paket derlenir,
+# giriş, bildirim, puanlama, kamera, mikrofon, fotoğraf, geri tuşu, site linki ikisinde de denenir, sonuçlar karşılaştırılır.
+# Mağazaya bir şey göndermez. Yeni Android sürümünü mağazaya yollamadan önce bu testin geçmesi şart.
+on:
+  workflow_dispatch:
+  push:
+    branches: ["android-sikistir**"]
+  workflow_run:
+    workflows: ["Capacitor Android (deneme APK)"]
+    types: [completed]
+permissions:
+  contents: read
+concurrency:
+  group: cap-sikistir-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  derle:
+    if: ${{ github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21 }
+      - name: Paketleri derle (mağaza paketinin kendi adımlarıyla)
+        working-directory: capacitor
+        run: |
+          pip install -q pyyaml --break-system-packages 2>/dev/null || true
+          npm install --no-audit --no-fund
+          # Projeyi hazırlayan adım mağaza derlemesinden aynen alınır, ikisi ayrı düşmesin
+          python3 - <<'PY'
+          import yaml
+          a=yaml.safe_load(open('../.github/workflows/capacitor-android.yml'))['jobs']['derle']['steps']
+          s=next(x['run'] for x in a if x.get('name')=='Android projesini üret').replace('${{ github.run_number }}','9')
+          assert '${{' not in s and 'sikistir.py' in s; open('/tmp/hazirla.sh','w').write(s)
+          PY
+          bash -e /tmp/hazirla.sh
+          grep -A3 "release {" android/app/build.gradle
+          mkdir -p /tmp/p; cd android; chmod +x gradlew
+          V=app/src/main/assets; cp $V/capacitor.config.json /tmp/gercek.json
+          BT=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1)
+          keytool -genkeypair -keystore /tmp/d.jks -storepass deneme -keypass deneme -alias d -dname CN=deneme -keyalg RSA -validity 99 2>/dev/null
+          imzala() { $BT/zipalign -f 4 app/build/outputs/apk/release/app-release-unsigned.apk /tmp/z.apk; $BT/apksigner sign --ks /tmp/d.jks --ks-pass pass:deneme --out /tmp/p/$1.apk /tmp/z.apk; }
+          ayar() { python3 - "$1" "$V" <<'PY'
+          import json,sys
+          c=json.load(open('/tmp/gercek.json')); c['android']['webContentsDebuggingEnabled']=True
+          if sys.argv[1]=='sayfa': c.pop('server',None)
+          else: c['server']['url']='https://kulistr.com/beta/?src=cap'
+          json.dump(c,open(sys.argv[2]+'/capacitor.config.json','w'))
+          PY
+          }
+          # 1) mağazaya gidecek paketle aynı kod
+          ./gradlew --no-daemon -q bundleRelease && cp app/build/outputs/bundle/release/app-release.aab /tmp/yeni.aab
+          cp app/build/outputs/mapping/release/mapping.txt /tmp/p/ || true
+          # 2) aynı kod, sadece ayar dosyası deneme sayfasına / betaya bakıyor
+          cp $V/public/index.html /tmp/www.html; cp ../../tests/android/sayfa-eklenti/index.html $V/public/index.html
+          ayar sayfa; ./gradlew --no-daemon -q assembleRelease; imzala yeni
+          ayar beta; ./gradlew --no-daemon -q assembleRelease; imzala site
+          # 3) sıkıştırmasız hali (karşılaştırma için)
+          sed -i 's/minifyEnabled true/minifyEnabled false/' app/build.gradle
+          ayar sayfa; ./gradlew --no-daemon -q assembleRelease bundleRelease; imzala eski
+          ls -la /tmp/p; python3 ../../tests/android/paket-olc.py app/build/outputs/bundle/release/app-release.aab /tmp/yeni.aab
+      - uses: actions/upload-artifact@v4
+        with: { name: apk-sikistir, path: /tmp/p, retention-days: 3 }
+  test:
+    needs: derle
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        api: [26, 29, 31, 33, 35]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/download-artifact@v4
+        with: { name: apk-sikistir, path: /tmp/p }
+      - name: KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ matrix.api }}
+          target: google_apis
+          arch: x86_64
+          profile: pixel_4
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-front emulated -camera-back emulated
+          disable-animations: true
+          script: bash -c 'node tests/android/eklenti.mjs /tmp/s /tmp/p/eski.apk /tmp/p/yeni.apk; A=$?; bash tests/android/site-acilis.sh /tmp/s /tmp/p/site.apk; B=$?; exit $((A+B))'
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: "sikistir-${{ matrix.api }}", path: /tmp/s, retention-days: 7 }

@@ -68,6 +68,8 @@ jobs:
           cp yamalar/MainActivity.java android/app/src/main/java/com/kulistr/app/MainActivity.java
           grep -q 'android:windowSoftInputMode' android/app/src/main/AndroidManifest.xml || sed -i 's/android:name="\.MainActivity"/android:name=".MainActivity" android:windowSoftInputMode="adjustResize"/' android/app/src/main/AndroidManifest.xml
           grep -o 'windowSoftInputMode="[a-zA-Z|]*"' android/app/src/main/AndroidManifest.xml
+          # Kod sıkıştırma (R8): Google Play Şubat 2027 şartı
+          python3 yamalar/sikistir.py
           # Sürüm numarası: TWA 1.0.6 (6) üstünde kalsın
           sed -i "s/versionCode 1$/versionCode $((100 + ${{ github.run_number }}))/; s/versionName \"1.0\"/versionName \"2.0.${{ github.run_number }}\"/" android/app/build.gradle
           grep -n "versionCode\|versionName\|applicationId" android/app/build.gradle

@@ -1,0 +1,8 @@
+<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>body{margin:0;font:18px sans-serif;background:#fff}input,textarea{display:block;width:90%;margin:16px;height:60px}</style></head>
+<body><h3>Eklenti denemesi</h3><input type="file" id="foto" accept="image/*"><textarea id="t"></textarea>
+<script>window.__olay=[];(function(){var C=window.Capacitor,P=C&&C.Plugins;if(!P)return;
+function d(e,ad){try{P[e].addListener(ad,function(v){__olay.push([ad,v])})}catch(x){__olay.push(["dinleme-hatasi",e+"."+ad+": "+x])}}
+d("App","backButton");d("App","appUrlOpen");d("App","appStateChange");
+d("FirebaseMessaging","notificationReceived");d("FirebaseMessaging","notificationActionPerformed");d("FirebaseMessaging","tokenReceived");
+d("FirebaseAuthentication","authStateChange")})()</script></body></html>
