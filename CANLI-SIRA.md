@@ -35,6 +35,7 @@ Sohbetler birbirine mesaj atamıyor, ortak yerimiz bu dosya. Ana dala geçmeden 
 | 24 | V2 iç ekranlar sade, Genel rapor, 8 Büyüme ekranı, her sayının ayrıntı ekranı | v2-ic | canlıda, bitti (09:19, sürüm e3c3d517f4; sadece site, sunucu yok) | Berk 25 Aralık 08:16: "ok raporlama ekranlarını da anlaşılır yaparsın". Sadece site ve panel dosyaları (yonetim-v2.html, yonetim-yeni.js, 75-yonetim-v2.css, admin.js'te panel metinleri). Sunucu, kural yok. |
 | 25 | Reklamdan kalanlar: hangi reklamın getirdiği üye kalıyor (iki panel) | reklam-kalan | canlıda, bitti (10:16, sürüm 3d05694d8f; yeni fonksiyon adminKaynakKalan yüklü) | Berk 25 Aralık 09:37: "ok". Yeni sunucu fonksiyonu adminKaynakKalan (uye-denetim.js, sadece okur), kulis-db'de tek satır, yonetim-v2.html ve admin.js. Kural yok. |
 | 26 | iPhone derlemesi: sadece Android dosyası değişince çalışmasın, Apple reddederse kırmızı yansın | ios-derleme-ayar | canlıda, bitti (10:21; sadece capacitor-ios.yml, site derlemesi yok) | Berk 25 Aralık 09:42: "ok". Siteye, sunucuya ve uygulamaya dokunmuyor |
+| 27 | App Store: yeni alt başlık ve anahtar kelimeler, iPhone uygulama dili Türkçe | appstore-kelime | canlıda, bitti (ana dalda; mağazada sıradaki iPhone sürümüyle görünecek, site derlemesi yok) | Berk 25 Aralık 09:40 onayladı. metinler.md, magaza.py, info-plist.py. Siteye ve sunucuya dokunmuyor. Sıradaki iPhone sürümünü çıkaran sohbet: ek iş yok, kendiliğinden girer |
 
 Durumlar: `dalda, testte` → `SIRA BENDE` → `canlıda, bitti`
 

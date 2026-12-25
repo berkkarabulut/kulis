@@ -93,7 +93,7 @@ def uygulama_bilgisi():
     print("Kategori:", "Sosyal Ağ + Yaşam Tarzı" if "_hata" not in r else "HATA " + hata_ozeti(r))
     locs = api("GET", f"appInfos/{iid}/appInfoLocalizations")["data"]
     loc = next((l for l in locs if l["attributes"]["locale"].startswith(DIL)), None)
-    at = {"name": "Kulis: İtiraf & Sohbet", "subtitle": "Takma adla itiraf et, tanış",
+    at = {"name": "Kulis: İtiraf & Sohbet", "subtitle": "Anonim yaz, eşleş, arkadaş bul",
           "privacyPolicyUrl": "https://kulistr.com/gizlilik.html"}
     if loc:
         r = api("PATCH", f"appInfoLocalizations/{loc['id']}", {"data": {"type": "appInfoLocalizations", "id": loc["id"], "attributes": at}}, sessiz=True)
