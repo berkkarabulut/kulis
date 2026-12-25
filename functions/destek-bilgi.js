@@ -13,7 +13,7 @@ const BILGI = [
     c: "Kulis'te etkileşim için önce en az bir itiraf yazman gerekiyor. İlk itirafını paylaştıktan sonra tepki verebilir, yorum yazabilir ve yeni mesaj gönderebilirsin.",
     k: ["tepki veremiyorum", "begenemiyorum", "mesaj atamiyorum", "yorum yapamiyorum", "yazamiyorum", "kilitli"] },
   { id: "perde", vitrin: true, git: "mesajlar", s: "Perdeyi aç ne işe yarıyor?",
-    c: "Kulis'te herkes önce hazır avatarını görür, gerçek fotoğrafın perde arkasında durur.\n1. Bir sohbete gir.\n2. Üstteki Perdeyi aç'a dokun, karşı tarafa istek gider.\n3. O da kabul edince ikiniz de birbirinizin gerçek fotoğrafını ve kapağını görürsünüz. Ücretsizdir, istediğin an kapatabilirsin.",
+    c: "Kulis'te herkes önce hazır avatarını görür, gerçek fotoğrafın perde arkasında durur.\n1. Bir sohbete gir.\n2. Üstteki Perdeyi aç'a dokun, karşı tarafa istek gider.\n3. O da kabul edince ikiniz de birbirinizin gerçek fotoğrafını ve kapağını görürsünüz.\nPerdeyi açmak için ikinizin de gerçek fotoğrafını eklemiş olması gerekir. Ücretsizdir, istediğin an kapatabilirsin.",
     k: ["perde", "gercek foto", "perdeyi ac", "fotografimi gorsun", "yuzumu gorsun", "perde arkasi"] },
   { id: "foto-kaldir", vitrin: true, git: "duzenle", s: "Fotoğrafımı nasıl kaldırırım?",
     c: "Kolay, şöyle yapıyorsun:\n1. Alttaki menüden Profilim'e gir.\n2. Düzenle'ye dokun.\n3. Avatarının ya da gerçek fotoğrafının yanındaki Kaldır'a bas, sonra Kaydet.",
