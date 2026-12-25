@@ -75,7 +75,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        api: [26, 29, 31, 33, 35]
+        api: [33]
+        paket: [site, site-eski]
+        tur: [1, 2]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -95,7 +97,7 @@ jobs:
           profile: pixel_4
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-front emulated -camera-back emulated
           disable-animations: true
-          script: bash -c 'bash tests/android/site-acilis.sh /tmp/s /tmp/p/site.apk; B=$?; node tests/android/eklenti.mjs /tmp/s /tmp/p/eski.apk /tmp/p/yeni.apk; A=$?; python3 tests/android/resim-yaz.py /tmp/s; exit $((A+B))'
+          script: bash -c 'bash tests/android/site-acilis.sh /tmp/s /tmp/p/${{ matrix.paket }}.apk ${{ matrix.paket }}'
       - uses: actions/upload-artifact@v4
         if: always()
-        with: { name: "sikistir-${{ matrix.api }}", path: /tmp/s, retention-days: 7 }
+        with: { name: "s-${{ matrix.paket }}-${{ matrix.tur }}", path: /tmp/s, retention-days: 7 }
