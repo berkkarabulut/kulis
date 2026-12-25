@@ -1,0 +1,21 @@
+GERI sayfa "{\"ios\":true,\"ua\":\"X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148  KulisIOS/11\",\"en\":402,\"boy\":778,\"sohbet\":1,\"geri\":\"object\"}"
+GERI ✅ uygulama: ekranın tam kenarından çekince sohbet kapanıyor, Mesajlar'a dönüyor 
+GERI ✅ uygulama: kenarın biraz içinden çekince sohbet kapanıyor, Mesajlar'a dönüyor 
+GERI ✅ uygulama: 28 pikselden çekince sohbet kapanıyor, Mesajlar'a dönüyor 
+GERI ✅ uygulama: az çekince açık kalıyor 
+GERI ✅ uygulama: hızlı ve kısa çekince kapanıyor 
+GERI ✅ uygulama: klavye açıkken kapanıyor 
+GERI ✅ uygulama: klavyeden sonra sayfa yerli yerinde 
+GERI ✅ uygulama: pencere açıkken sadece pencere kapanıyor 
+GERI ✅ uygulama: Profil → Mesajlar → Akış, sonra duruyor 
+GERI ✅ uygulama: kenardan yukarı kaydırınca sayfa kayıyor 
+GERI ✅ uygulama: sayfa hatası yok 
+GERI sayfa "{\"ios\":false,\"ua\":\"t/605.1.15 (KHTML, like Gecko) Version/26.2 Mobile/15E148 Safari/604.1\",\"en\":402,\"boy\":714,\"sohbet\":1,\"geri\":\"object\"}"
+GERI ❌ safari: 1. pikselden çekince bir adım geri sohbet,-,mesajlar,- → sohbet,-,mesajlar,- popstate 0
+GERI safari 1.0: sohbet,-,mesajlar,- popstate 0
+GERI ❌ safari: 14. pikselden çekince bir adım geri sohbet,-,mesajlar,- → sohbet,-,mesajlar,- popstate 0
+GERI safari 14.0: sohbet,-,mesajlar,- popstate 0
+GERI ✅ safari: 28. pikselden çekince bir adım geri 
+GERI safari 28.0: sohbet,-,mesajlar,- popstate 0
+GERI ❌ safari: Profil → Akış, siteden çıkmıyor -,-,ben,- → -,-,ben,-
+/tmp/parmak/geri.swift:50: error: -[Parmak.Geri testSafari] : XCTAssertTrue failed - safari: 1. pikselden çekince bir adım geri; safari: 14. pikselden çekince bir adım geri; safari: Profil → Akış, siteden çıkmıyor
