@@ -38,6 +38,7 @@ Sohbetler birbirine mesaj atamıyor, ortak yerimiz bu dosya. Ana dala geçmeden 
 | 27 | App Store: yeni alt başlık ve anahtar kelimeler, iPhone uygulama dili Türkçe | appstore-kelime | canlıda, bitti (ana dalda; mağazada sıradaki iPhone sürümüyle görünecek, site derlemesi yok) | Berk 25 Aralık 09:40 onayladı. metinler.md, magaza.py, info-plist.py. Siteye ve sunucuya dokunmuyor. Sıradaki iPhone sürümünü çıkaran sohbet: ek iş yok, kendiliğinden girer |
 | 28 | Beğeni ve istekler: karşılık buluyor mu (iki panel, sadece toplam sayılar) | karsilik | canlıda, bitti (11:36, sürüm 50698cec69; yeni fonksiyon adminKarsilik yüklü) | Berk 25 Aralık 11:06: "ok". Yeni sunucu fonksiyonu adminKarsilik (uye-denetim.js, sadece okur, 3 saat saklar), kulis-db'de tek satır, yonetim-v2.html ve admin.js. Kural yok. |
 | 29 | Android: kod sıkıştırma (Google Play'in Şubat 2027 şartı), yeni sürüm | android-sikistir | canlıda, bitti (ana dalda; Android 2.0.29 Play incelemesinde, 25 Aralık 15:50; site derlemesi yok) | Berk 25 Aralık 13:23: "ok". Sadece capacitor/yamalar, capacitor-android.yml, cap-sikistir-test.yml ve tests/android. Siteye, sunucuya, kurallara dokunmuyor; site derlemesi yok, site işi olan beklemeden geçebilir |
+| 30 | iPhone uygulamasında sol kenardan sağa çekince geri | geri-kaydir | SIRA BENDE (simülatör testi sürüyor) | Berk 25 Aralık 15:45 istedi. Sadece site: 63-geri-tusu.js'te tek satır, yeni h8-geri-kaydir.js ve 76-geri-kaydir.css, testler. Sunucu, kural yok. |
 
 Durumlar: `dalda, testte` → `SIRA BENDE` → `canlıda, bitti`
 
