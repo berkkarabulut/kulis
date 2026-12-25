@@ -42,10 +42,16 @@ final class Geri: XCTestCase {
     kontrol("uygulama: sayfa hatası yok", js("return JSON.stringify(window.__hata)").contains("[]"), js("return JSON.stringify(window.__hata)"))
     a.terminate(); XCTAssert(kalan.isEmpty, kalan.joined(separator: "; ")) }
   func testSafari() {
-    let a = XCUIApplication(bundleIdentifier: "com.apple.mobilesafari"); a.activate(); bek(4); resim("safari-0"); hazirla(); resim("safari-1")
-    for x in [1.0, 14.0, 28.0] { sohbetAc(a); _ = js("PS=0"); let o = d(); cek(a, x, 0.5, 0.8); bek(0.8); let s = d()
-      kontrol("safari: \(Int(x)). pikselden çekince bir adım geri", o.hasPrefix("sohbet") && (s == "-,-,mesajlar,-" || (x > 20 && s == o)), o + " → " + s + " popstate " + js("return PS")); print("GERI safari \(x):", s, "popstate", js("return PS")) }
+    let a = XCUIApplication(bundleIdentifier: "com.apple.mobilesafari"); a.activate(); bek(4); hazirla(); sohbetAc(a); resim("safari-1")
+    // 1) Safari'nin kendi hareketi: boş sayfada ve Kulis'te (bizimki kapalıyken). Bilgi amaçlı, simülatörün parmağı her zaman kenar sayılmıyor
+    for acik in [false, true] { for x in [0.0, 1.0, 14.0] { sohbetAc(a); _ = js("kulisGeri.kapali=\(!acik);PS=0;window.OL=[];for(const t of ['touchstart','touchmove','touchend','touchcancel'])if(!window.OLB)addEventListener(t,e=>OL.push(t[5]),{capture:true,passive:true});window.OLB=1"); let o = d(); cek(a, x, 0.5, 0.8); bek(1); let s = d(), ps = js("return PS+' '+OL.join('')")
+        print("GERI safari bizimki \(acik ? "açık" : "kapalı") x=\(x):", o, "→", s, "popstate ve olaylar", ps)
+        if acik { kontrol("safari: \(Int(x)). pikselden çekince tek adım geri", o == "sohbet,-,mesajlar,-" && s == "-,-,mesajlar,-", o + " → " + s + " " + ps) } } }
     resim("safari-2")
-    _ = js("if(openIdx>=0)closeChat();state.tab='akis';render();state.tab='ben';render()"); bek(0.5); cek(a, 1, 0.5, 0.8); let b1 = d(); cek(a, 1, 0.5, 0.8); let b2 = d()
-    kontrol("safari: Profil → Akış, siteden çıkmıyor", b1 == "-,-,akis,-", b1 + " → " + b2); XCTAssert(kalan.isEmpty, kalan.joined(separator: "; ")) }
+    _ = js("if(openIdx>=0)closeChat();state.tab='akis';render();state.tab='mesajlar';render();state.tab='ben';render()"); bek(1); cek(a, 1, 0.5, 0.8); let b1 = d(); cek(a, 1, 0.5, 0.8); let b2 = d()
+    kontrol("safari: Profil → Mesajlar → Akış, siteden çıkmıyor", b1 == "-,-,mesajlar,-" && b2 == "-,-,akis,-", b1 + " → " + b2)
+    sohbetAc(a); if a.buttons["Back"].exists { a.buttons["Back"].tap() } else { a.coordinate(withNormalizedOffset: CGVector(dx: 0.1, dy: 0.935)).tap() }; bek(1.2); kontrol("safari: alttaki geri oku tek adım geri", d() == "-,-,mesajlar,-", d())
+    _ = js("setTimeout(()=>location.href='/tests/ios/duz.html',50)"); bek(3); a.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.3)).tap(); bek(2)
+    for x in [0.0, 1.0] { let o = js("return location.hash"); cek(a, x, 0.5, 0.8); bek(1); print("GERI boş sayfa x=\(x):", o, "→", js("return location.pathname+location.hash+' '+OL.join('')")) }
+    XCTAssert(kalan.isEmpty, kalan.joined(separator: "; ")) }
 }
