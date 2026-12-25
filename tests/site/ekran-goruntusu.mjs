@@ -55,6 +55,9 @@ for (const [cad, cihaz, tema] of [["iphone", tel(390, 763), "dark"], ["dar", tel
   await m(() => { const a = document.createElement("div"); a.id = "adm"; const e = document.querySelector("#adm"); (e || document.body.appendChild(a)).classList.add("open") }); kaydet(on + "Yönetim paneli üstteyken haber gitmiyor", (await m(() => kulisEkranAlindi())) === false); await m(() => document.querySelector("#adm").classList.remove("open"));
   await m(() => { const t = document.querySelector("#mIn"); t.value = ""; t.dispatchEvent(new Event("input", { bubbles: true })); closeChat(); state.tab = "mesajlar"; render() }); await bek(400);
   const st = await m(() => document.querySelector('.row[data-chat="0"] .t>div').innerText); kaydet(on + "Mesajlar listesinde 'Sesli arama' değil ekran görüntüsü yazıyor", /ekran görüntüsü ald/i.test(st) && !/arama/.test(st), st);
+  // 25 Aralık 2026: reddedilen son istek, liste sunucudan geç gelirse pencerede yeniden görünüyordu (mesaj-istekleri.mjs bunu ara sıra yakalıyordu)
+  await m(() => { KDB.declineChat = async () => {}; state.requests = [{ u: "u_b", cid: "c9", first: "selam", ts: Date.now() }]; showIstekler("u_b") }); await bek(200); await p.click("#istekRed"); await bek(500);
+  kaydet(on + "Son istek reddedilince pencere kapanıyor (liste geç gelse de)", await m(() => !document.querySelector("#scrim").classList.contains("open") && !state.requests.length));
   kaydet(on + "Sayfada hata yok", !he.length, he.slice(0, 2).join(" | ")); await ctx.close();
 }
 await b.close(); console.log(`${g}/${g + k} kontrol geçti`); process.exit(k ? 1 : 0);

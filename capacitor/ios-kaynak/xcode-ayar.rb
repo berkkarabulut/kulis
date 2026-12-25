@@ -14,7 +14,7 @@ t.build_configurations.each do |c|
   s = c.build_settings
   s["PRODUCT_BUNDLE_IDENTIFIER"] = "com.kulistr.app"
   s["CODE_SIGN_ENTITLEMENTS"] = "App/App.entitlements"
-  s["MARKETING_VERSION"] = "1.1"
+  s["MARKETING_VERSION"] = "1.2"
   s["CURRENT_PROJECT_VERSION"] = no
   s["TARGETED_DEVICE_FAMILY"] = "1,2"        # iPhone + iPad (1.1). Apple bir kez iPad'e açılınca geri almaya izin vermiyor
   s["ASSETCATALOG_COMPILER_APPICON_NAME"] = "AppIcon"
