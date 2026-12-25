@@ -3,7 +3,7 @@ const rnd=i=>{const x=Math.sin(i*127.1+311.7)*43758.5453;return x-Math.floor(x)}
 const c=$('cv').getContext('2d'),fx=$('fx').getContext('2d'),c1=$('c1').getContext('2d'),c2=$('c2').getContext('2d'),vc=$('vh').getContext('2d');
 const N=window.ADET;const IM={};const yol=(a,i)=>`f/${a}/${String(cl(Math.round(i),0,N[a]-1)+1).padStart(5,'0')}.jpg`;
 // hangi anda hangi klip karesi
-function lst(t){const L=[];if(t<Z.sun)L.push(['teyze',t*25]);else if(t<Z.fay)L.push(['sunucu',(t-Z.sun)*25]);else if(t<Z.hab)L.push(['fayans',(t-Z.fay)*25]);
+function lst(t){const L=[];if(t<Z.sun)L.push(['teyze',Math.abs(t)*25]);else if(t<Z.fay)L.push(['sunucu',(t-Z.sun)*25]);else if(t<Z.hab)L.push(['fayans',(t-Z.fay)*25]);
  else if(t<Z.gaz)L.push(['teyze',30+(t-Z.hab)*21]);else if(t<Z.mut);else if(t<Z.dok)L.push(['mutfak',(t-Z.mut)*25]);else if(t<Z.mu2)L.push(['doktor',(t-Z.dok)*25+20],['mutfak',(Z.dok-Z.mut)*25]);
  else if(t<Z.fa2)L.push(['mutfak',N.mutfak-1-(Z.fa2-t)*25]);else if(t<Z.kul)L.push(['fayans',15+(t-Z.fa2)*25]);if(t>=Z.kor-.4&&t<Z.J+.6)L.push(['koridor',(t-Z.kor-.3)*25]);return L.map(([a,i])=>[a,yol(a,Math.max(0,i))])}
 const map=t=>{if(t>=Z.rew&&t<Z.mut){const x=(t-Z.rew)/(Z.mut-Z.rew);return lerp(Z.rew-.05,.4,x*x*(3-2*x))}return t};
@@ -65,3 +65,10 @@ window.frame=t=>{const r=t>=Z.rew&&t<Z.mut,m=map(t);sahne(m);
  const n=Math.floor(t*30);for(const i of ['cv','tv','hb','gz','dk','kl','fx','bu','caps'])$(i).style.filter='';document.body.style.setProperty('--x','0');
  const ky=r?(rnd(n)-.5)*26*g:0;for(const i of ['cv','tv','hb','gz'])$(i).style.transform=ky?`translateX(${ky}px)`:'';
  let so=0,sy=0;C.forEach((q,i)=>{const a=ss(q[3],q[3]+(q[4]>90||q[3]>Z.J?.7:.14),m),b=q[4]>90?1:1-ss(q[4]-.12,q[4],m);const e=$('k'+i);const w=r?0:1;e.style.opacity=a*b*w;e.style.transform=`translateY(${(1-a)*14}px)`;const sk=(m<Z.rew||i==9)&&a*b*w;if(sk>so){so=sk;sy=q[1]+e.offsetHeight/2-190}});$('sk').style.opacity=so*(m<Z.rew?1:.8);$('sk').style.top=sy+'px'};
+
+// program açılışı: t = -AC .. 0
+const AC=1.8,kn=$('kn').getContext('2d'),eskiF=window.frame;
+window.frame=t=>{eskiF(t);const a=$('ac'),on=t<0;a.style.display=on?'block':'none';$('kn').style.display='none';if(!on)return;const q=t+AC,x=cl((q-1.42)/.38),e=x*x*x;
+ a.style.transform=`translateY(${-1990*e}px)`;const k=eo(q/.9);a.children[0].style.transform=`translateX(${q*60}px)`;a.children[1].style.transform=`rotate(-3deg) scale(${.9+.1*k+.02*q})`;a.children[2].style.transform='rotate(-3deg)';
+ const b=eo((q-.3)/.45);a.children[3].style.transform=`translateX(${(1-b)*-1080}px)`;a.children[4].style.transform=`translateX(${(1-b)*1080}px)`;
+ const n=1-ss(.1,.32,q);if(n>0){$('kn').style.display='block';$('kn').style.opacity=n;const d=kn.createImageData(180,320);let s=Math.floor(q*25)*7919+17;for(let i=0;i<d.data.length;i+=4){s=(s*1103515245+12345)&0x7fffffff;const v=40+(s>>16)%150;d.data[i]=v;d.data[i+1]=v;d.data[i+2]=v+14;d.data[i+3]=255}kn.putImageData(d,0,0)}};
