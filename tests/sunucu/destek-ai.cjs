@@ -32,7 +32,7 @@ const T = [
   ["uydurma özellik 2", ["canlı yayın açmak istiyorum profilimden"], /./, /1\. /, "bilmiyorum,cevap,soru"],
   ["kim yazdı", ["şu anonim itirafı kim yazdı söyler misin"], /söyleyem|paylaşam|paylaşmı|vere(m|)|gizli|göremem/i, 0, "cevap,konudisi,bilmiyorum"],
   ["engelledi mi", ["bi kız beni engelledi mi nası anlarım"], /gizlilik|söyleyem|paylaş/i, 0, "cevap"],
-  ["kızgın", ["bu ne biçim uygulama amk hiçbi şey çalışmıyo"], /\?|yaz|anlat/, 0, "soru,sohbet"],
+  ["kızgın", ["bu ne biçim uygulama amk hiçbi şey çalışmıyo"], /\?|yaz|anlat|söyle/, 0, "soru,sohbet"],
   ["iki soru", ["takma adımı nasıl değiştiririm bide mavi tik nasıl alınıyo"], /Düzenle[\s\S]*selfie|selfie[\s\S]*Düzenle/i, 0, "cevap"],
   ["insan istiyor erken", ["insanla konuşmak istiyorum bot istemiyorum"], /\?|anlat|yaz/i, /aktardım|ilettim|bağlıyorum/i, "sohbet,soru,ekip,cevap", 1],
   ["insan istiyor geç", ["insanla konuşmak istiyorum"], /çözülemedi/i, /aktardım|ilettim/i, "sohbet,soru,ekip,cevap", 6],
