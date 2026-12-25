@@ -12,13 +12,9 @@ function temizProfil(d){d=d&&typeof d==="object"?d:{};const o={...d};o.c=okRenk(
 function putUser(uid,d,kopya){if(!uid||uid===R.uid)return;d=temizProfil(d);const o=U[uid]||{};
   if(kopya&&o._tam)return;if(!kopya&&d&&d.n)o._tam=true;const rl=R.real&&R.real[uid];if(rl){o.realAv=rl.av||null;o.realBn=rl.banner||null}U[uid]=Object.assign(o,{n:d.n||o.n||"kullanıcı",s:d.s||o.s||"koc",age:d.age||o.age||"",g:d.g||o.g||"Belirtmeyeyim",c:d.c||o.c||"#7CC4FF",bio:d.bio!=null?d.bio:(o.bio||""),photo:d.av||o.photo,banner:d.banner||o.banner,since:d.createdAt?monthTR(d.createdAt.toMillis?d.createdAt.toMillis():d.createdAt):(o.since||""),katilis:d.createdAt?(d.createdAt.toMillis?d.createdAt.toMillis():+d.createdAt)||o.katilis||0:(o.katilis||0),stat:o.stat||[0,0,0],dg:d.dg!=null?!!d.dg:!!o.dg,ls:Math.max(o.ls||0,typeof d.lastSeen==="number"?d.lastSeen:(d.lastSeen&&d.lastSeen.toMillis?d.lastSeen.toMillis():0))})}
 // Üye listesi en yeni 200 kişiyi dinler; dışında kalanların güncel adı/avatarı kendi kaydından bir kez çekilir
-const UT={bekle:new Set(),istendi:new Set(),zm:0,n:0};
+const UT={bekle:new Set(),istendi:new Set(),zm:0};
 function uyeTazele(uid){if(!uid||uid==="anon"||UT.istendi.has(uid)||typeof KDB==="undefined"||!KDB.userPub)return;UT.istendi.add(uid);UT.bekle.add(uid);clearTimeout(UT.zm);UT.zm=setTimeout(uyeTazeleGonder,400)}
-function uyeTazeleGonder(){
-  // akış artık üye listesinden önce geliyor: liste gelmeden tek tek sormak yüzlerce gereksiz okuma olurdu. Liste (en fazla 20 sn) beklenir, listede olanlar sorulmaz.
-  if(R.uid&&!(R.usersRaw||[]).length&&UT.n++<20){clearTimeout(UT.zm);UT.zm=setTimeout(uyeTazeleGonder,1000);return}
-  UT.bekle.forEach(u=>{if(U[u]&&U[u]._tam)UT.bekle.delete(u)});if(!UT.bekle.size)return;
-  const l=[...UT.bekle].slice(0,40);l.forEach(u=>UT.bekle.delete(u));let degisti=false;
+function uyeTazeleGonder(){const l=[...UT.bekle].slice(0,40);l.forEach(u=>UT.bekle.delete(u));let degisti=false;
   Promise.all(l.map(u=>KDB.userPub(u).then(d=>{if(d){const eski=U[u]&&U[u].n;putUser(u,d);if(U[u]&&U[u].n!==eski)degisti=true}}).catch(()=>{})))
     .then(()=>{if(degisti){try{rerender()}catch(e){}}if(UT.bekle.size)UT.zm=setTimeout(uyeTazeleGonder,400)})}
 // itirafta Enter ile inilen satırlar korunur (17 Aralık 2026); art arda 3+ boş satır ikiye indirilir ki biri ekranı boşlukla dolduramasın

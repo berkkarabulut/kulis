@@ -1,5 +1,5 @@
 // Yavaş telefon testi (25 Aralık 2026): kalabalık veriyle, 6 ve 10 kat yavaş telefonda açılış. O gece akış bekçisi yavaş telefonları "takıldı" sanıp
-// sayfayı boşuna yeniliyordu (bir saatte 9 üye). Kural: depo yavaşsa beklenir, sayfa yenilenmez; akış üye listesinden önce gelir. Sadece emülatör.
+// sayfayı boşuna yeniliyordu (bir saatte 9 üye). Kural: depo yavaşsa beklenir, sayfa yenilenmez. Sadece emülatör.
 import pw from "playwright"; const { chromium, devices } = pw;
 const SITE = "http://localhost:8765/?emu", P = "kulis-1647d", FS = "http://127.0.0.1:8080", AUTH = "http://127.0.0.1:9099";
 const OWNER = { Authorization: "Bearer owner", "Content-Type": "application/json" };
@@ -51,10 +51,14 @@ for (const [h, ag, gec] of [[1, 0], [6, 0], [10, 0], [10, 0], [10, 300], [1, 0, 
   const o = await ac(h, ag, gec), ad2 = `[${h} kat yavaş${ag ? ", internet de yavaş" : ""}${gec ? ", depo " + gec / 1000 + " sn'de açılıyor" : ""}]`;
   console.log(`OLCUM ${ad2} giriş ${o.giris} | depo cevabı ${o.depo} (${o.isD} iş) | AKIŞ ${o.akis} (${o.isA} iş) | ekran ${o.ekran} | üye ${o.uye} (${o.isU} iş) | sohbetler ${o.sohbet} | bildirimler ${o.bildirim} | tek tek sorulan üye ${o.pub}`);
   kaydet(ad2 + " sayfa yenilenmedi, telefon takıldı diye işaretlenmedi", o.yuk === 1 && !o.isaret && !o.bellek, JSON.stringify({ yuk: o.yuk, isaret: o.isaret, bellek: o.bellek }));
-  kaydet(ad2 + " itiraflar geldi, üye listesini beklemedi", o.ekran > 0 && o.akis <= o.uye, `akış ${o.akis}, üye ${o.uye} ms`);
+  kaydet(ad2 + " itiraflar, sohbetler ve bildirimler geldi", o.ekran > 0 && o.sohbet > 0 && o.bildirim > 0, `akış ${o.akis}, sohbet ${o.sohbet}, bildirim ${o.bildirim} ms`);
   kaydet(ad2 + " depo sorusu en başta cevaplandı", o.isD <= 14, o.isD + " iş");
   kaydet(ad2 + " listedeki üyeler tek tek sorulmadı", o.pub <= 5, o.pub + " okuma");
 }
+{ // depo cevap veriyor ama işi bitmiyor (çok yavaş telefon): 8. saniyede yenilenmez, itiraflar gelince bekçi susar
+  await ac(1, 0); const r = await page.evaluate(async () => { const c = KDB.depoCevap; let coz; KDB.depoCevap = () => new Promise(r => coz = r); window._ph = R.postsHam; window._ur = R.usersRaw; R.postsHam = null; R.usersRaw = []; akBekciBasla(Promise.resolve());
+    await new Promise(r => setTimeout(r, 11500)); const o = { yuk: +sessionStorage.getItem("t_yuk"), mesgul: AKB.mesgul, sn: AKB.sn }; coz(); R.postsHam = window._ph; R.usersRaw = window._ur; KDB.depoCevap = c; await new Promise(r => setTimeout(r, 1500)); o.durdu = !AKB.t; return o; }).catch(e => ({ hata: String(e).slice(0, 120) }));
+  kaydet("[depo meşgul] 8. saniyede sayfa yenilenmiyor, bekleniyor", r.yuk === 1 && r.mesgul && r.sn > 8 && r.durdu, JSON.stringify(r)); }
 kaydet("adını değiştiren üyenin itirafında güncel adı yazıyor", await page.evaluate(() => { const t = document.querySelector("#view").innerText; return /guncel\d+/.test(t) && !/\buye\d+/.test(t) && !document.documentElement.classList.contains("aciliyor"); }), await page.evaluate(() => document.querySelector("#view").innerText.slice(0, 160).replace(/\n+/g, " / ")));
 kaydet("sayfa hatası yok", !hataYok.length, hataYok.join(" | "));
 await br.close(); console.log(`\n${n - sorun.length}/${n} geçti`); if (sorun.length) { console.log("SORUNLAR:\n" + sorun.join("\n")); process.exit(1); } process.exit(0);
