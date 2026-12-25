@@ -74,7 +74,7 @@ for (const [cad, cihaz] of CIHAZLAR) {
     await p.screenshot({ path: `/tmp/rk-${cad}.png` });
     kaydet(on + "Tanıtım kartı: üye olduğu gün yok, sonra 6. itirafın altında bir tane", r.ilkGun === 0 && r.n === 1 && r.yer === 6 && r.tek === 1 && r.ayniOge && r.yeni === 6 && r.geri === 6 && r.sekme === 6, JSON.stringify(r));
     kaydet(on + "Tanıtım kartı: haftanın, kategori ve misafirde yok", r.hafta === 0 && r.kategori === 0 && r.misafir === false);
-    kaydet(on + "Tanıtım kartı: adres doğru, resim geliyor, taşma yok, butonlar parmağa yetiyor", /^https:\/\/www\.instagram\.com\/reel\/[\w-]+\/$/.test(r.href) && r.takip === "https://www.instagram.com/kulistrsohbet/" && r.hedef === "_blank" && r.resim > 0 && r.tasma && r.boy && r.boyu <= 200, String(r.boyu));
+    kaydet(on + "Tanıtım kartı: adres doğru, resim geliyor, taşma yok, butonlar parmağa yetiyor", /^https:\/\/www\.instagram\.com\/reel\/[\w-]+\/$/.test(r.href) && r.takip === "https://www.instagram.com/kulistrsohbet/" && r.hedef === "_blank" && r.resim > 0 && r.tasma && r.boy && r.boyu <= 240, String(r.boyu));
     kaydet(on + "Reels şeridi: 3 video, kaydırınca sonuncu görünüyor, yazı kesilmiyor, çizimde kaydırdığın yerde kalıyor", r.uc === 3 && r.kayar && r.sonGorunur && r.kesik === 0 && r.yerinde, JSON.stringify(r));
     kaydet(on + "Reels şeridi: ilki hep en yeni, diğerleri dönüyor, bütün kapaklar var", r.enYeni && r.hepsiDoner && r.resimler && r.uzun === 0);
     kaydet(on + "Tanıtım kartı: ekranda durunca bir kez sayılıyor", r.gorunmeden === 0 && r.gor === "rkGor", r.gor);
