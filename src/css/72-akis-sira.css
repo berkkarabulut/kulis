@@ -1,5 +1,6 @@
 /* Akış: "3 yeni itiraf" butonu ve sona gelince eskilerin yüklenmesi (24 Aralık 2026) */
-.ak-yeni{position:fixed;left:50%;transform:translateX(-50%);z-index:19;height:44px;padding:0 20px;border:0;border-radius:22px;background:var(--nar);color:var(--on-nar);font:800 14px/1 var(--body);white-space:nowrap;cursor:pointer;box-shadow:0 8px 24px -8px rgba(0,0,0,.55);animation:akYeniGel .28s ease-out}
+/* Ortalama transform ile yapılmaz: genel "button:active" kuralı basınca transform'u eziyor, buton farenin altından kaçıyordu (26 Aralık 2026) */
+.ak-yeni{position:fixed;left:0;right:0;width:-moz-fit-content;width:fit-content;margin:0 auto;z-index:19;height:44px;padding:0 20px;border:0;border-radius:22px;background:var(--nar);color:var(--on-nar);font:800 14px/1 var(--body);white-space:nowrap;cursor:pointer;box-shadow:0 8px 24px -8px rgba(0,0,0,.55);animation:akYeniGel .28s ease-out}
 .ak-yeni:active{filter:brightness(.94)}
 .ak-yeni:focus-visible{outline:2px solid var(--kagit);outline-offset:2px}
 @keyframes akYeniGel{from{opacity:0;margin-top:-10px}to{opacity:1;margin-top:0}}

@@ -77,7 +77,8 @@
   "75-yonetim-v2.css",
   "76-geri-kaydir.css",
   "77-ekran-goruntusu.css",
-  "78-akis-reklam.css"
+  "78-akis-reklam.css",
+  "79-fare.css"
  ],
  "js": [
   "00-uyg-ilk.js",
