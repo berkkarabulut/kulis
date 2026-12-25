@@ -161,7 +161,7 @@ try {
       window.__dinle = {}; const bos = new Proxy({}, { get: (t, k) => k === "then" ? undefined : k === "addListener" ? (n, f) => { window.__dinle[n] = f; return Promise.resolve({ remove() {} }) } : () => Promise.resolve({}) });
       try { if (localStorage.getItem("t_cap")) window.Capacitor = { isNativePlatform: () => true, getPlatform: () => "ios", Plugins: { FirebaseMessaging: bos, App: bos } } } catch (e) {}
     });
-    const yuk = () => page.evaluate(() => +sessionStorage.getItem("t_yuk") || 0), sifirla = () => page.evaluate(() => { sessionStorage.setItem("t_yuk", "0"); sessionStorage.removeItem("kulis_akb"); sessionStorage.removeItem("kulis_bellek"); localStorage.removeItem("kulis_lp"); localStorage.removeItem("kulis_depo") });
+    const yuk = () => page.evaluate(() => +sessionStorage.getItem("t_yuk") || 0), sifirla = () => page.evaluate(() => { sessionStorage.setItem("t_yuk", "0"); sessionStorage.removeItem("kulis_akb"); sessionStorage.removeItem("kulis_bellek"); localStorage.removeItem("kulis_lp"); localStorage.removeItem("kulis_depo2") });
     const itirafVar = (ms = 40000) => page.waitForFunction(() => document.querySelectorAll("#view article.it").length > 0 && !document.querySelector(".ak-bekle"), null, { timeout: ms }).then(() => true).catch(() => false);
     const pencere = (re, ms = 20000) => page.waitForFunction(r => document.querySelector("#scrim.open") && new RegExp(r).test(document.querySelector("#sheet").textContent), re, { timeout: ms }).then(() => true).catch(() => false);
     await page.goto(SITE, { waitUntil: "load" }); await page.waitForFunction(() => window.KDB && typeof startOnb === "function", null, { timeout: 20000 }); await page.waitForTimeout(800); await girisYap(page, A);
@@ -185,25 +185,25 @@ try {
     kaydet("[takılma] depo cevap vermeyince 8 saniye beklenmiyor (gönderilmemiş mesaj varken de)", hz < 6500, hz + " ms");
     const dolu = await itirafVar(), sn = Math.round((Date.now() - t0) / 1000), yc = await yuk(); kaydet("[takılma] depo donunca gri kutular çıkıyor, bekçi kendiliğinden düzeltiyor", gri && dolu && yc === 2, JSON.stringify({ gri, dolu, sn, yc }));
     kaydet("[takılma] düzelince bildirimin gösterdiği itiraf da açılıyor", await pencere("Yorumlar")); await page.screenshot({ path: `${EKRAN}/bildirim-3-duzeldi.png` });
-    kaydet("[takılma] takılma cihaza bir kez yazıldı", await page.evaluate(() => { const d = JSON.parse(localStorage.getItem("kulis_depo") || "{}"); return d.n === 1 && Date.now() - d.t < 12e4 }), await page.evaluate(() => localStorage.getItem("kulis_depo")));
+    kaydet("[takılma] takılma cihaza bir kez yazıldı", await page.evaluate(() => { const d = JSON.parse(localStorage.getItem("kulis_depo2") || "{}"); return d.n === 1 && Date.now() - d.t < 12e4 }), await page.evaluate(() => localStorage.getItem("kulis_depo2")));
     await page.evaluate(() => localStorage.removeItem("kulis_bekleyen"));
     // c2) uygulama kapanıp açılınca depo hâlâ takılı: bu telefon artık onu hiç beklemez
     { await page.evaluate(() => { sessionStorage.clear(); sessionStorage.setItem("t_yuk", "0") }); await page.goto(SITE, { waitUntil: "commit" }); await icerde(page); const t = Date.now(), v = await itirafVar(15000), ms = Date.now() - t;
       kaydet("[takılma] aynı gün tekrar açınca hiç takılmıyor, sayfa yenilenmiyor", v && ms < 3000 && await yuk() === 1, JSON.stringify({ v, ms, y: await yuk() })); }
     // c3) 24 saat geçti, depo düzelmiş: normale döner ve depoyu yeniden kullanır
-    { await page.evaluate(() => { localStorage.removeItem("t_donuk"); localStorage.setItem("kulis_depo", JSON.stringify({ t: Date.now() - 25 * 36e5, n: 1 })); sessionStorage.clear(); sessionStorage.setItem("t_yuk", "0") }); await page.goto(SITE, { waitUntil: "commit" }); await icerde(page); const v = await itirafVar(15000);
+    { await page.evaluate(() => { localStorage.removeItem("t_donuk"); localStorage.setItem("kulis_depo2", JSON.stringify({ t: Date.now() - 25 * 36e5, n: 1 })); sessionStorage.clear(); sessionStorage.setItem("t_yuk", "0") }); await page.goto(SITE, { waitUntil: "commit" }); await icerde(page); const v = await itirafVar(15000);
       await page.waitForTimeout(6000); const db = await page.evaluate(async () => (await indexedDB.databases()).some(d => /^firestore/.test(d.name)));
       kaydet("[takılma] 24 saat sonra depo yeniden kullanılıyor, yenileme yok", v && db && await yuk() === 1, JSON.stringify({ v, db })); }
     // c4) depo sağlam, internet yavaş: depo suçlanmaz, telefon işaretlenmez
-    { await page.evaluate(() => { localStorage.removeItem("kulis_depo"); sessionStorage.clear(); sessionStorage.setItem("t_yuk", "0") }); await page.goto(SITE, { waitUntil: "commit" }); await icerde(page); await itirafVar(15000);
+    { await page.evaluate(() => { localStorage.removeItem("kulis_depo2"); sessionStorage.clear(); sessionStorage.setItem("t_yuk", "0") }); await page.goto(SITE, { waitUntil: "commit" }); await icerde(page); await itirafVar(15000);
       const n0 = await yuk(); await page.evaluate(() => { window._ph = R.postsHam; window._ur = R.usersRaw; R.postsHam = null; R.usersRaw = []; akBekciBasla() }); await page.waitForTimeout(5500);
-      kaydet("[takılma] depo sağlamken 3. saniyede yenilemiyor, telefon işaretlenmiyor", await yuk() === n0 && await page.evaluate(() => AKB.depo === true && !localStorage.getItem("kulis_depo")), JSON.stringify({ n0, y: await yuk() }));
+      kaydet("[takılma] depo sağlamken 3. saniyede yenilemiyor, telefon işaretlenmiyor", await yuk() === n0 && await page.evaluate(() => AKB.depo === true && !localStorage.getItem("kulis_depo2")), JSON.stringify({ n0, y: await yuk() }));
       await page.evaluate(() => { R.postsHam = R.postsHam || window._ph; R.usersRaw = window._ur }); await page.waitForTimeout(1500); await page.evaluate(() => sessionStorage.setItem("kulis_bellek", "1")); await page.goto(SITE, { waitUntil: "commit" }); await icerde(page); await itirafVar(15000); }
     // sohbet açıkken bekçi sayfayı yenilemez (23 Aralık 2026: dayanıklılık testinde sohbetten atıyordu)
     await page.evaluate(() => closeSheet()); const ys = await yuk(); await page.evaluate(() => { window._ph = R.postsHam; window._oi = openIdx; R.postsHam = null; openIdx = 0; akBekciBasla() }); await page.waitForTimeout(23000);
     kaydet("[takılma] sohbet açıkken sayfa yenilenmiyor", await yuk() === ys); await page.evaluate(() => { R.postsHam = window._ph; openIdx = window._oi });
     // d) hiçbir şekilde gelmezse sonsuza kadar gri kalmasın, sonsuz yenilenmesin
-    await page.evaluate(() => { localStorage.removeItem("t_donuk"); sessionStorage.setItem("t_yuk", "0"); sessionStorage.removeItem("kulis_akb"); localStorage.removeItem("kulis_depo"); sessionStorage.setItem("kulis_bellek", "1") });
+    await page.evaluate(() => { localStorage.removeItem("t_donuk"); sessionStorage.setItem("t_yuk", "0"); sessionStorage.removeItem("kulis_akb"); localStorage.removeItem("kulis_depo2"); sessionStorage.setItem("kulis_bellek", "1") });
     await ctx.route(/127\.0\.0\.1:8080.*(Listen|channel)/, r => { }); await page.goto(SITE, { waitUntil: "commit" });
     const dn = await page.waitForFunction(() => /İtiraflar yüklenemedi/.test((document.querySelector("#view") || {}).textContent || ""), null, { timeout: 60000 }).then(() => true).catch(() => false); await page.screenshot({ path: `${EKRAN}/bildirim-4-tekrar-dene.png` });
     const yd = await yuk(); await page.waitForTimeout(12000); kaydet("[takılma] sunucuya hiç ulaşılamazsa 2 denemeden sonra 'Tekrar dene' çıkıyor, durmadan yenilenmiyor", dn && yd === 3 && await yuk() === 3, JSON.stringify({ dn, yd }));

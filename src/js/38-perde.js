@@ -69,22 +69,26 @@ function playPerde(uid){
   ov.style.opacity="0";requestAnimationFrame(()=>{ov.style.transition="opacity .6s";ov.style.opacity="1";raf=requestAnimationFrame(step)});
   ov.onclick=finish;
 }
+// akıştaki yazarların ekranda görünen bilgisi (ad, renk, burç, görsel, rozet): üye listesi gelince değişti mi diye bakılır
+const akYazarIz=()=>{const g=new Set((R.mapped||[]).map(p=>p.uid));return JSON.stringify([...g].map(id=>{const u=U[id];return u?[u.n,u.c,u.s,u.photo,u.dg]:0}))};
 function remoteStartListeners(){
   if(R.started)return;R.started=true;
   // yeni sürüm yüklendiyse kullanıcı kaldığı ekrana döner
   try{const k=sessionStorage.getItem("kulis_tab");if(k){sessionStorage.removeItem("kulis_tab");const o=JSON.parse(k);if(o&&o.tab){state.tab=o.tab;setTimeout(()=>{render();akYereGit(o.y||0)},50)}}}catch(e){}
+  // Akış en önce (25 Aralık 2026): telefondaki kopya istekleri sırayla cevaplıyor. Önce 300 kişilik üye listesi hazırlanıyordu, yavaş telefonda itiraflar
+  // 4-5 saniye geç geliyordu. Üye listesi arkadan gelir; o arada adı değişmiş bir yazar varsa liste gelince ekran bir kez tazelenir.
+  KDB.listenPosts(list=>{R.postsHam=list;list=list.filter(p=>!askidaMi(p));R.posts=list;const mapped=list.map(mapPost);R.mapped=mapped;state.myPosts=benimBirlestir(mapped);refreshStats();
+    if(!$("#scrim").classList.contains("open")||!R.cmPid)rerender();tepkilerimiYukle(list)});
   if(KDB.listenPerde)KDB.listenPerde(onPerde);
   if(KDB.listenEkipThread)KDB.listenEkipThread(onEkipThread);
   try{if(new URLSearchParams(location.search).get("ekip")==="1"){history.replaceState(null,"",location.pathname);setTimeout(()=>{state.tab="mesajlar";render();openEkip()},1200)}}catch(e){}
-  KDB.listenUsers((list,kopya)=>{profilSenkron(list,kopya);R.usersRaw=uyeBirlestir(list);list.forEach(u=>putUser(u.id,u));if($("#adm.open")&&ADM.tab==="uye"&&!document.activeElement.closest("#adm input"))openAdminRemote();refreshStats();if(state.tab==="kesfet")rerender()});
+  KDB.listenUsers((list,kopya)=>{profilSenkron(list,kopya);const ilkUye=!R.uyeGeldi&&list.length>0,yazar=ilkUye?akYazarIz():"";R.usersRaw=uyeBirlestir(list);list.forEach(u=>putUser(u.id,u));if($("#adm.open")&&ADM.tab==="uye"&&!document.activeElement.closest("#adm input"))openAdminRemote();refreshStats();if(ilkUye){R.uyeGeldi=true;if(state.tab==="akis"&&!$("#scrim").classList.contains("open")&&akYazarIz()!==yazar)rerender()}if(state.tab==="kesfet")rerender()});
   if(KDB.listenMyAnonCm)KDB.listenMyAnonCm(ids=>{R.myAnonCm=new Set(ids)});
   // silinmiş eski eşleşmeler geri açılmasın: günde bir kez sunucu kapatır (13 Aralık 2026 öncesi silinenlerde bekleme kaydı yoktu)
   try{const g="kulis_bes_"+KDB.uid,bugun=new Date().toDateString();if(KDB.bitenEslesmeler&&localStorage.getItem(g)!==bugun){localStorage.setItem(g,bugun);KDB.bitenEslesmeler().catch(()=>{try{localStorage.removeItem(g)}catch(e){}})}}catch(e){}
   if(KDB.listenMyAnon)KDB.listenMyAnon(ids=>{R.myAnon=new Set(ids);
     // anonim itirafı olan: eski beğenileri günde bir kez sunucuya taratır (beğenenler listesine düşer, karşılıklıysa eşleşir)
     try{const g="kulis_abt_"+KDB.uid,bugun=new Date().toDateString();if(ids.length&&KDB.anonBegenTara&&localStorage.getItem(g)!==bugun){localStorage.setItem(g,bugun);KDB.anonBegenTara().then(r=>{if(r&&r.eslesti)toast(r.eslesti>1?`${r.eslesti} yeni eşleşmen var 💞`:"Yeni bir eşleşmen var 💞")}).catch(e=>{try{localStorage.removeItem(g)}catch(x){}console.warn("anonBegenTara",e&&e.code)})}}catch(e){}if(R.posts&&R.posts.length){R.mapped=R.posts.map(mapPost);state.myPosts=benimBirlestir(R.mapped);rerender()}benimEskiYukle(ids)});
-  KDB.listenPosts(list=>{R.postsHam=list;list=list.filter(p=>!askidaMi(p));R.posts=list;const mapped=list.map(mapPost);R.mapped=mapped;state.myPosts=benimBirlestir(mapped);refreshStats();
-    if(!$("#scrim").classList.contains("open")||!R.cmPid)rerender();tepkilerimiYukle(list)});
   if(KDB.listenIncoming)KDB.listenIncoming(list=>{const d=list.sort((a,b)=>b.ts-a.ts)[0];if(d)showIncoming(d)});
   if(KDB.listenSettings)KDB.listenSettings(st=>{R.settings=st;R.settingsOk=true});
   KDB.listenNotifs(list=>{state.notifs=list.map(n=>({id:n.id,type:n.type,u:n.from,text:n.text,go:n.go,ts:n.ts,read:!!n.read,did:n.did,n:n.n||0,kal:n.kal||null}));hafifCiz();bildirimCanli()});
