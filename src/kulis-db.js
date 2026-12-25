@@ -700,6 +700,8 @@ const KDB = {
   async adminMesajSayilari() { return ((await callFn("adminMesajSayilari", {})).data || {}).say || {}; },
   // üye başına geldiği link ve sonradan kaç gün girdiği: {uid: [kod, farklı gün, en son kaçıncı gün]}
   async adminKaynakKalan() { return ((await callFn("adminKaynakKalan", {})).data || {}).uye || {}; },
+  // beğeniler ve mesaj istekleri karşılık buluyor mu: sadece toplam sayılar, kimin kimi beğendiği dönmez
+  async adminKarsilik() { return (await callFn("adminKarsilik", {})).data || null; },
   // yönetici denetimi: perde arkasındaki gerçek fotoğraf ve kapak. Her açılış denetim kaydına yazılır.
   async adminUyeFoto(uid) { return (await callFn("adminUyeFoto", { uid })).data || {}; },
   async adminAnonSayilari() { return (await callFn("adminAnonSayilari", {})).data || {}; },
