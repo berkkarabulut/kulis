@@ -489,7 +489,7 @@ function istHTML(all,errs){
   const T=ADM.tab,h=b=>`<h3 class="ym-h">${b}</h3>`;
   const ic=T==="rk_buyume"?bolum("huni")+h("İlk adımlar")+bolum("ist_ilk")+h("Gün gün tablo")+bolum("ist_gun_tablo")
     :T==="rk_reklam"?rkMaliyetHTML(H,basT)+kaynakKalanHTML()+h("Nereden geldiler")+bolum("ist_kay")+h("Kayıt yolu")+bolum("ist_huni")+h("Şehirler")+bolum("ist_sehir")
-    :bolum(T);
+    :bolum(T)+(T==="ist_etk"?karsilikHTML():"");
   return seg+(hd||T==="ist_etk"?ic:"");
 }
 // Reklam neye mal oldu (tahmini, 13 Aralık 2026): reklamların çoğunda kaynak linki olmadığı için "linkten gelen üye" yanıltıyordu.
@@ -508,6 +508,15 @@ function rkMaliyetHTML(H,basT){
     ${k("Yeni üye başı",!l?"…":tl&&uye?tlF(tl/uye):"—",`${tl?tl.toLocaleString("tr-TR")+" ÷ "+uye+" üye":"harcama yok"}`)}</div>
     <p class="hint ym-not">Reklamların çoğunda kaynak linki olmadığı için hesap, siteye gelen bütün ziyaretçilere ve açılan bütün hesaplara bölünerek yapılıyor. Her reklama ayrı link verirsen (kulistr.com/?k=ig-1aralik gibi) aşağıdaki tabloda reklam reklam görürsün.</p>`;
 }
+
+// Beğeni ve istekler karşılık buluyor mu (25 Aralık 2026): son 30 gün, sadece toplamlar. V2'deki "Beğeni ve istekler" ekranıyla aynı veri.
+function karsilikHTML(){
+  const d=R.karsilik,b=`<h3 class="ym-h">Beğeni ve istekler karşılık buluyor mu? <span>son 30 gün</span></h3>`;
+  if(!R.karYuk&&KDB.adminKarsilik&&(!d||Date.now()-(R.karAt||0)>18e5)&&Date.now()-(R.karAt||0)>6e4){R.karYuk=true;R.karAt=Date.now();KDB.adminKarsilik().then(x=>{if(x)R.karsilik=x}).catch(()=>{}).then(()=>{R.karYuk=false;if($("#adm.open")&&ADM.tab==="ist_etk")openAdminRemote()})}
+  if(!d||!d.ay)return b+`<p class="hint ym-not">${R.karYuk?"Yükleniyor…":"Şu an okunamadı, bir dakika sonra yeniden denenir."}</p>`;
+  const s=(t,g,f)=>+(((d.ay[g]||{})[t]||{})[f])||0,sat=(ad,t,f)=>`<tr><td><b>${ad}</b></td><td>${s(t,"Kadın",f)}</td><td>${s(t,"Erkek",f)}</td></tr>`;
+  return b+`<table class="hn-tab"><thead><tr><th>Gönderen</th><th>Kadın</th><th>Erkek</th></tr></thead><tbody>${sat("Beğeni","begeni","n")}${sat("Karşılık buldu","begeni","var")}${sat("Girdi, karşılık vermedi","begeni","girdi")}${sat("Mesaj isteği","istek","n")}${sat("Kabul edildi","istek","var")}${sat("Reddedildi","istek","red")}${sat("Girdi, cevap vermedi","istek","girdi")}</tbody></table>
+    <p class="hint ym-not">"Girdi" satırları beğeniyi ya da isteği alan kişi içindir. Kimin kimi beğendiği görünmez. Reddedilenler 24 Aralık akşamından beri tutuluyor.</p>`}
 
 // Reklamdan gelen kalıyor mu (25 Aralık 2026): bütün zamanlar, tarih seçiminden etkilenmez. V2'deki "Reklamdan kalanlar" ekranıyla aynı veri ve kural.
 function kaynakKalanHTML(){

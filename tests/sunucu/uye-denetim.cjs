@@ -22,7 +22,7 @@ const eskit = () => db.doc("onbellek/uyeMesaj").update({ ts: Date.now() - 11 * 6
   const ar = db.doc("sohbetArsiv/x_1"); await ar.set({ members: [U.a, U.d], mesaj: 3 }); await yaz(ar.collection("m"), U.a, 1); await yaz(ar.collection("m"), U.d, 2);
   const yarim = db.doc("sohbetArsiv/x_2"); await yarim.set({ members: [U.b, U.d] }); await yaz(yarim.collection("m"), U.b, 5);
   // yetki
-  for (const [ad, u] of [["Girişsiz", null], ["Normal üye", U.a], ["Moderatör", U.mod]]) for (const f of ["adminMesajSayilari", "adminUyeFoto", "adminKaynakKalan"]) { const r = await cagir(f, { uid: U.a }, u); k(`${ad} ${f} çağıramıyor`, !!r.error, r); }
+  for (const [ad, u] of [["Girişsiz", null], ["Normal üye", U.a], ["Moderatör", U.mod]]) for (const f of ["adminMesajSayilari", "adminUyeFoto", "adminKaynakKalan", "adminKarsilik"]) { const r = await cagir(f, { uid: U.a }, u); k(`${ad} ${f} çağıramıyor`, !!r.error, r); }
   let r = await cagir("adminMesajSayilari", {}, U.yon), s = r.result && r.result.say || {};
   k("Attığı, gelen ve konuştuğu kişi doğru; silinen sohbet dahil, arama kaydı hariç", JSON.stringify(s[U.a]) === "[8,5,2]", r);
   k("Cevap vermeyen kişi konuştuğu kişi sayılmıyor", JSON.stringify(s[U.c]) === "[0,4,0]", s[U.c]);
@@ -47,6 +47,33 @@ const eskit = () => db.doc("onbellek/uyeMesaj").update({ ts: Date.now() - 11 * 6
   k("Misafir sayılmıyor, ad ve e-posta dönmüyor", !s.misafir00001 && !/Gizli|ornek/.test(JSON.stringify(r)), r);
   await db.doc(`users/${U.b}/private/gorev`).set({ gunler: [gn(3), gn(1)] }); r = await cagir("adminKaynakKalan", {}, U.sahip); k("10 dakika saklanan sonuç dönüyor", r.result.uye[U.b][1] === 0, r);
   await db.doc("onbellek/kaynakKalan").update({ ts: Date.now() - 11 * 60e3 }); r = await cagir("adminKaynakKalan", {}, U.sahip); k("Süre dolunca yeniden hesaplanıyor", JSON.stringify(r.result.uye[U.b]) === '["",1,2]', r);
+  // beğeniler ve mesaj istekleri karşılık buluyor mu
+  { const K = ["kadinuye0001", "kadinuye0002", "kadinuye0003"], E = ["erkekuye0001", "erkekuye0002", "erkekuye0003", "erkekuye0004"], n = Date.now(), T = x => FTS.fromMillis(x), saat = 36e5, gun = 864e5;
+    for (const c of ["chats", "sohbetArsiv", "likes", "eslesBitis"]) await db.recursiveDelete(db.collection(c)); await new Promise(z => setTimeout(z, 5000)); await db.recursiveDelete(db.collection("sohbetArsiv")); await db.recursiveDelete(db.collection("eslesBitis"));
+    for (const u of K) await db.doc("users/" + u).set({ n: u, g: "Kadın", createdAt: T(n - 40 * gun), lastSeen: T(u === K[2] ? n - 20 * gun : n + saat) });
+    for (const u of E) await db.doc("users/" + u).set({ n: u, g: "Erkek", createdAt: T(n - 40 * gun), lastSeen: T(n + saat) });
+    const lk = (a, b, t) => db.doc(`likes/${a}_${b}`).set({ from: a, to: b, ts: T(t) });
+    await lk(E[0], K[0], n - gun); await lk(K[0], E[0], n - 2 * gun);   // karşılıklı
+    await lk(E[1], K[0], n - gun);                                       // kadın sonra girdi, karşılık vermedi
+    await lk(E[1], K[2], n - gun);                                       // kadın 20 gündür girmiyor
+    await lk(E[2], K[1], n - 10 * gun);                                  // sadece 30 günde sayılır
+    await lk(E[2], K[0], n - 50 * gun);                                  // çok eski, hiç sayılmaz
+    await lk(U.sahip, K[0], n - gun); await lk(E[3], "silinenuye01", n - gun); // ekip ve silinen hesap sayılmaz
+    const ch = (a, b, st, ek = {}) => db.doc("chats/" + cid(a, b)).set({ members: [a, b].sort(), reqBy: a, status: st, match: false, lastAt: FTS.now(), ...ek });
+    await ch(E[0], K[1], "open"); await ch(E[1], K[1], "wait"); await ch(E[2], K[2], "wait"); await ch(E[3], K[0], "open", { match: true }); await ch(K[1], E[3], "wait");
+    await db.doc("sohbetArsiv/eski_1").set({ members: [E[3], K[1]].sort(), cid: "x", reqBy: E[3], match: false });
+    await db.doc("eslesBitis/" + cid(E[3], K[2])).set({ members: [E[3], K[2]].sort(), by: K[2], kim: E[3], ts: T(n - gun), until: T(n + 29 * gun) });
+    await db.doc("eslesBitis/" + cid(E[0], K[2])).set({ members: [E[0], K[2]].sort(), by: K[2], ts: T(n - gun), until: T(n + 29 * gun) }); // biten eşleşme, ret değil
+    r = await cagir("adminKarsilik", {}, U.yon); const h = r.result && r.result.hafta, a = r.result && r.result.ay, ay = (x, y) => JSON.stringify(x) === JSON.stringify(y);
+    k("Erkeklerin beğenisi: 3 beğeni, 1 karşılık, 1 girdi, 1 girmedi", h && ay(h.Erkek.begeni, { n: 3, var: 1, girdi: 1, girmedi: 1 }), r);
+    k("Kadınların beğenisi: 1 beğeni, karşılık almış", h && ay(h.Kadın.begeni, { n: 1, var: 1, girdi: 0, girmedi: 0 }), r);
+    k("30 günde bir beğeni daha, 50 günlük beğeni ve ekip sayılmıyor", a && ay(a.Erkek.begeni, { n: 4, var: 1, girdi: 2, girmedi: 1 }), r);
+    k("Mesaj istekleri: kabul, silinip arşive giden, ret ve bekleyenler doğru; eşleşme sayılmıyor", h && ay(h.Erkek.istek, { n: 5, var: 2, red: 1, girdi: 1, girmedi: 1 }), r);
+    k("Kadının attığı istek ayrı", h && ay(h.Kadın.istek, { n: 1, var: 0, red: 0, girdi: 1, girmedi: 0 }), r);
+    k("Cevapta hiçbir üye kimliği yok", ![...K, ...E, U.sahip].some(u => JSON.stringify(r).includes(u)), r);
+    await lk(K[1], E[2], n); r = await cagir("adminKarsilik", {}, U.sahip); k("3 saat saklanan sonuç dönüyor", r.result.ay.Erkek.begeni.var === 1, r);
+    await db.doc("onbellek/karsilik").update({ ts: Date.now() - 4 * saat }); const [x1, x2] = await Promise.all([cagir("adminKarsilik", {}, U.sahip), cagir("adminKarsilik", {}, U.yon)]); k("Süre dolunca yeniden sayılıyor, iki yönetici aynı sonucu alıyor", x1.result.ay.Erkek.begeni.var === 2 && ay(x1.result.ay, x2.result.ay), [x1, x2]);
+  }
   // fotoğraf
   const png = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==", "base64"), kova = admin.storage().bucket(BUCKET);
   await kova.file(`r/${U.a}/foto.png`).save(png, { contentType: "image/png" }); await db.doc(`users/${U.a}/gizli/foto`).set({ av: `r/${U.a}/foto.png`, banner: null, ts: FTS.now() });

@@ -5,6 +5,8 @@
 //   sonuç 10 dakika saklanır (onbellek/uyeMesaj). "onbellek" kurallarda tanımlı değil, yani siteden kimse okuyamaz.
 // - adminKaynakKalan (25 Aralık 2026): {uid: [geldiği link, üye olduğu günden sonra kaç farklı gün girdi, en son kaçıncı gün girdi]}. "Reklamdan gelen kalıyor mu" ekranı için.
 //   Hesap kaydından sadece link kodu okunur, ad ve e-posta okunmaz. Giriş günleri users/{uid}/private/gorev.gunler (Türkiye günü). Sonuç 10 dakika saklanır.
+// - adminKarsilik (25 Aralık 2026): beğeniler ve mesaj istekleri karşılık buluyor mu. SADECE toplam sayı döner (son 7 ve 30 gün, gönderenin cinsiyetine göre);
+//   kimin kimi beğendiği, kimin kimi cevapsız bıraktığı ya da reddettiği dönmez. Masraf düşük kalsın diye sonuç 3 saat saklanır. Anonim itirafa gelen beğeniler sayılmaz.
 // - adminUyeFoto: perde arkasındaki fotoğraf ve kapak. Bakan yönetici denetim kaydına yazılır (aynı kişiye aynı gün tek satır).
 const crypto = require("crypto");
 const PARCA = 8, TAZE = 10 * 60e3, SURUM = 1;
@@ -80,6 +82,39 @@ module.exports = ({ db, FTS, onCallK, HttpsError, logger, rolesOf, fotoOku, DN }
     }
     await kaynakRef.set({ s: SURUM, ts: Date.now(), j: JSON.stringify(uye) }).catch(e => logger.warn("kaynakKalan-onbellek", String(e && e.message).slice(0, 160)));
     return { uye };
+  });
+  const karRef = db.doc("onbellek/karsilik"), KAR_TAZE = 3 * 36e5, G = 864e5;
+  let karSuren = null;
+  async function karsilik() {
+    const simdi = Date.now(), bas = FTS.fromMillis(simdi - 30 * G);
+    const [us, ekA, ekM, begeni, sohbet, arsiv, red] = await Promise.all([
+      db.collection("users").select("g", "lastSeen", "guest", "resmi").get(), db.doc("config/admins").get(), db.doc("config/mods").get(),
+      db.collection("likes").where("ts", ">=", bas).select("from", "to", "ts").get(),
+      db.collection("chats").select("members", "status", "match", "reqBy").get(),
+      db.collection("sohbetArsiv").select("members", "cid", "match", "reqBy").get(),
+      db.collection("eslesBitis").where("ts", ">=", bas).select("kim", "by", "ts").get()]);
+    const ekip = new Set([ekA, ekM].flatMap(d => (d.exists && d.get("uids")) || [])), U = new Map();
+    us.docs.forEach(d => { if (!d.get("guest") && !d.get("resmi") && !ekip.has(d.id)) U.set(d.id, { g: d.get("g"), son: ms(d.get("lastSeen")) }); });
+    const bos = () => ({ begeni: { n: 0, var: 0, girdi: 0, girmedi: 0 }, istek: { n: 0, var: 0, red: 0, girdi: 0, girmedi: 0 } }), donem = () => ({ Kadın: bos(), Erkek: bos(), diger: bos() }), o = { hafta: donem(), ay: donem() };
+    const ekle = (tur, kim, t, alan) => { const g = U.get(kim).g; for (const [d, gun] of [["hafta", 7], ["ay", 30]]) if (simdi - t < gun * G) { const x = o[d][g === "Kadın" || g === "Erkek" ? g : "diger"][tur]; x.n++; x[alan]++; } };
+    // alan kişi beğeniden ya da istekten sonra siteye girdi mi (son görülmesini gizleyenin girişi bilinmez, "girmedi" sayılır)
+    const bekle = (kime, t) => U.get(kime).son > t + 6e4 ? "girdi" : "girmedi";
+    const cift = (x, y) => (x < y ? x + "_" + y : y + "_" + x), esles = new Set(), yon = new Set(begeni.docs.map(d => d.get("from") + ">" + d.get("to")));
+    sohbet.docs.forEach(d => { if (d.get("match") === true) esles.add(d.id); });
+    begeni.docs.forEach(d => { const a = d.get("from"), b = d.get("to"), t = ms(d.get("ts")); if (!U.has(a) || !U.has(b) || a === b) return; ekle("begeni", a, t, yon.has(b + ">" + a) || esles.has(cift(a, b)) ? "var" : bekle(b, t)); });
+    const istek = d => { const m = d.get("members") || [], a = d.get("reqBy"), b = m.find(x => x !== a); return d.get("match") !== true && m.length === 2 && m.includes(a) && U.has(a) && U.has(b) ? [a, b] : null; };
+    sohbet.docs.forEach(d => { const i = istek(d); if (!i) return; const t = d.createTime.toMillis(); ekle("istek", i[0], t, d.get("status") === "open" ? "var" : bekle(i[1], t)); });
+    // kabul edilip sonra silinen sohbetlerin açılış anı bilinmez: silindiği an (kopyanın yazıldığı an) kullanılır
+    arsiv.docs.forEach(d => { const i = istek(d); if (i) ekle("istek", i[0], d.createTime.toMillis(), "var"); });
+    red.docs.forEach(d => { const a = d.get("kim"), b = d.get("by"); if (a && b && U.has(a) && U.has(b)) ekle("istek", a, ms(d.get("ts")), "red"); });
+    return { ...o, at: simdi };
+  }
+  ex.adminKarsilik = onCallK("adminKarsilik", { enforceAppCheck: false, maxInstances: 1, timeoutSeconds: 120, memory: "512MiB" }, async req => {
+    await yetki(req);
+    const d = await karRef.get();
+    if (d.exists && d.get("s") === SURUM && Date.now() - d.get("ts") < KAR_TAZE) { try { return JSON.parse(d.get("j")); } catch (e) { /* yeniden hesapla */ } }
+    if (!karSuren) karSuren = karsilik().then(async r => { await karRef.set({ s: SURUM, ts: r.at, j: JSON.stringify(r) }).catch(e => logger.warn("karsilik-onbellek", String(e && e.message).slice(0, 160))); return r; }).finally(() => { karSuren = null; });
+    return karSuren;
   });
   ex.adminUyeFoto = onCallK("adminUyeFoto", { enforceAppCheck: false, maxInstances: 3, memory: "256MiB" }, async req => {
     const me = await yetki(req), uid = String((req.data && req.data.uid) || "");
