@@ -9,10 +9,20 @@ def oku(p):
     if not o:break
     r.append(f)
   return r
-F=oku(K);S=oku('/tmp/k/seyirci.mp4');n=len(F);W=X1-X0;H=Y1-Y0
+F=oku(K);S=oku('/tmp/k/seyirci.mp4')
+EK=float(sys.argv[3]) if len(sys.argv)>3 else 0  # konuşma bitince sessiz bekleme (sn): son kareler yavaşça gidip gelir
+if EK:
+  son=len(F)-1;g=[]
+  for k in range(int(EK*25)):
+    u=son-4.5*(1-np.cos(k/25*2*np.pi/1.9));a=int(u);v=u-a
+    if a>=son:g.append(F[son].copy());continue
+    fl=cv2.DISOpticalFlow_create(1).calc(cv2.cvtColor(F[a],6),cv2.cvtColor(F[a+1],6),None);hh,ww=fl.shape[:2];q,w2=np.meshgrid(np.arange(ww,dtype=np.float32),np.arange(hh,dtype=np.float32))
+    v=np.float32(v);A1=cv2.remap(F[a],q-fl[...,0]*v,w2-fl[...,1]*v,1,borderMode=cv2.BORDER_REPLICATE);B1=cv2.remap(F[a+1],q+fl[...,0]*(1-v),w2+fl[...,1]*(1-v),1,borderMode=cv2.BORDER_REPLICATE);g.append(cv2.addWeighted(A1,float(1-v),B1,float(v),0))
+  F+=g
+n=len(F);W=X1-X0;H=Y1-Y0
 plate=[cv2.resize(s[2:510,2:289],(W,H),interpolation=cv2.INTER_CUBIC) for s in S]
 def pl(i):
-  u=min(len(plate)-1.001,i/25*24*.84);a=int(u);k=u-a;return cv2.addWeighted(plate[a],1-k,plate[a+1],k,0)
+  u=min(len(plate)-1.001,i/(n-1)*(len(plate)-1.01));a=int(u);k=u-a;return cv2.addWeighted(plate[a],1-k,plate[a+1],k,0)
 # bölge ağırlığı: kenarlarda yumuşak geçiş
 yy,xx=np.mgrid[0:H,0:W].astype(np.float32);ss=lambda a,b,x:np.clip((x-a)/(b-a),0,1)**2*(3-2*np.clip((x-a)/(b-a),0,1))
 B=ss(20,95,xx)*ss(0,60,yy)*(1-ss(H-90,H-20,yy))
