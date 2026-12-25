@@ -6,6 +6,11 @@
 # Mağazadaki çökme raporlarında dosya ve satır görünsün
 -keepattributes SourceFile,LineNumberTable
 
+# İZİN İSTEYİNCE ÇÖKME: R8, Capacitor'ın izin bilgisini tutan etiketleri "kullanılmıyor" sanıp siliyor, Android 13+'ta
+# bildirim izni istenince uygulama kapanıyordu (25 Aralık 2026, testte yakalandı; Capacitor hata kaydı #8589, 8.6.0'da düzeldi).
+# Capacitor 8.6+'a geçilse bile silme, zararı yok.
+-keep @interface com.getcapacitor.annotation.** { *; }
+
 # Google ile giriş: Credential Manager, Play Hizmetleri tarafını adından bulup açıyor
 -if class androidx.credentials.CredentialManager
 -keep class androidx.credentials.playservices.** { *; }
