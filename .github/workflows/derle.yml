@@ -112,4 +112,5 @@ jobs:
           node bize-anlat.mjs
           node kaldirma.mjs
           node hazir-cevap.mjs
+          node ekran-goruntusu.mjs
           CIHAZ=iphone,safari node geri-kaydir.mjs

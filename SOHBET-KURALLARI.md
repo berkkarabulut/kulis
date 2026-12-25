@@ -90,6 +90,7 @@ Sohbete dokunan her değişiklik en az şu testlerden geçer (hepsi gerçek güv
 - `tests/site/mesaj-kuyrugu.mjs`: eski cihaz kopyası + yavaş/takılı bağlantı + yeni mesajlar sunucuda, kısa sohbette kaydırma, art arda mesaj, bağlantı kopukken mesaj, gidemeyen mesaj (Tekrar dene / Sil), sayfa kapanınca kaybolmama, klavye geri yazma, taslak, kapalıyken gelen mesajların eksiksiz görünmesi.
 - `tests/site/whatsapp.mjs`: liste (saat, okunmamış sayısı, tik, yazıyor, taslak), sohbet (tikler, okunmamış ayracı, aşağı in, alıntı, bağlantı, emoji).
 - `tests/site/geri-kaydir.mjs`: iPhone'da sol kenardan çekince geri (gerçek simülatör: `ios-geri-test.yml`). Yeni tam ekran pencere ve yeni yatay hareket eklenince burada da denenir.
+- `tests/site/ekran-goruntusu.mjs`, `ekran-goruntusu-uc.mjs`: ekran görüntüsü satırı ve Android koruması. Yeni bir gizli ekran eklenince `h9-ekran-goruntusu.js`'teki `gizli` listesine yazılır. Kabuk (MainActivity, AppDelegate) değişince `ekran-goruntusu-test.yml` elle çalıştırılır.
 - `tests/site/sohbet-kayma.mjs`: fotoğraf/GIF gelince ekranın kare kare kaymaması.
 - `tests/site/sohbet-ekleri.mjs`, `sohbet-oyun.mjs`, `mesaj-istekleri.mjs`: ekler, oyunlar, istekler.
 
