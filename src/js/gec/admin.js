@@ -231,7 +231,7 @@ function openAdminRemote(){
       ${d==="kapali"?`<div class="cd-kapali"><b>Bu talep çözüldü olarak kapandı.</b><small>Üye yeniden yazarsa kendiliğinden açılır.</small><button class="btn line" id="cdYenidenAc">Talebi yeniden aç</button></div>`:`<div class="cd-yaz">
       ${hzYazHTML()}
       <p class="cd-not">Üye seni “Kulis Destek Ekibi · ${R.admin?"Yönetici":"Moderatör"}” olarak görür, takma adını görmez.</p></div>`}</div>${hzGenis()&&d!=="kapali"?`<aside class="hzc-yan" id="hzYan" aria-label="Hazır cevaplar">${hzYanHTML()}</aside>`:""}</div>`}
-  const hzOdak=hzOdakAl();
+  const hzOdak=hzOdakAl(),hzGoruk=hzYaziyor()&&hzTasan()<=1;
   const admY=el._admSekme===ADM.tab&&el.classList.contains("open")?el.scrollTop:0;el._admSekme=ADM.tab;// data-tab DEĞİL: o ad alt menü sekmeleri için ayrılmış
   el.innerHTML=gom?`<div class="adm-in"><div class="ym-gomb"><button type="button" id="ypGeri">${IC.back||"‹"}<span>${gom.v2&&!ypV2Alt()&&!(ADM.hzDuz&&ADM.hzF)?"Ana sayfa":"Geri"}</span></button><b>${esc(ypBaslik())}</b>${ADM.dm&&!ADM.hzDuz?`<button type="button" class="ym-gomu" id="ypUye">Üye bilgisi</button>`:"<i></i>"}</div>${ypV2Bas()}${body}</div>`:`<div class="adm-in"><div class="adm-top"><h2 class="ym-bas">Yönetim<i>.</i></h2><div class="adm-tus">${R.admin&&typeof yeniPanelAc==="function"?`<button class="ym-yeni" id="admYeniBtn" title="Yeni yönetim görünümü: V1 ya da V2">Yeni görünüm<i>V1</i><i>V2</i></button>`:""}<button class="icon-btn ${aktifG.k==="sistem"?"ym-akt":""}" id="admSistem" aria-label="Sistem: durum, ayarlar, güvenlik, geliştirme" title="Sistem">${ADM_IC.sistem}</button><button class="icon-btn" id="admYenile" aria-label="Yenile" title="Yenile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg></button><button class="icon-btn" id="admX" aria-label="Kapat">${IC.close}</button></div></div>
     ${admUstHTML(aktifG,sayi,sahip)}${body}
@@ -243,15 +243,15 @@ function openAdminRemote(){
   {const yb=$("#admYeniBtn");if(yb)yb.onclick=()=>gorunumSec()}
   {const sy=$("#admSistem");if(sy)sy.onclick=()=>{if(ADM.dm){ADM.dm=null;KDB.stopEkipMsgs()}ADM.tab=aktifG.k==="sistem"?"ana":(ADM.son.sistem||"durum");ADM.open=null;openAdminRemote();el.scrollTop=0}}
   {const y=$("#admYenile");if(y)y.onclick=()=>{y.classList.add("donuyor");try{sessionStorage.setItem("kulis_adm_ac",ADM.tab||"uye")}catch(e){}location.reload()}}
-  const openDm=uid=>{ADM.dm=uid;ADM.dmMsgs=[];ADM.dmDraft="";ADM.dmFocus=true;hzDmAcildi(uid);el.scrollTop=0;KDB.listenEkipMsgs(uid,l=>{if(ADM.dm!==uid)return;ADM.dmMsgs=l;const box=$("#admEkBox");if(box){box.innerHTML=ekipMsgsHTML(l,true,uid);box.scrollTop=box.scrollHeight}hzCiz();
+  const openDm=uid=>{ADM.dm=uid;ADM.dmMsgs=[];ADM.dmDraft="";ADM.dmFocus=true;hzDmAcildi(uid);el.scrollTop=0;KDB.listenEkipMsgs(uid,l=>{if(ADM.dm!==uid)return;ADM.dmMsgs=l;const box=$("#admEkBox"),gor=hzYaziyor()&&hzTasan()<=1;if(box){box.innerHTML=ekipMsgsHTML(l,true,uid);box.scrollTop=box.scrollHeight}hzCiz();if(gor)hzGor();
     const th=(R.ekipList||[]).find(x=>x.id===uid);if(th&&th.staffUnread)KDB.ekipRead(uid,true)});openAdminRemote()};
   ADM.dmAc=openDm;
   el.querySelectorAll("[data-admdm]").forEach(b=>b.onclick=()=>openDm(b.dataset.admdm));
   cdBagla();
   el.querySelectorAll("[data-ekt]").forEach(b=>b.onclick=()=>openDm(b.dataset.ekt));
   const dmB=$("#admDmBack");if(dmB)dmB.onclick=()=>{ADM.dm=null;KDB.stopEkipMsgs();openAdminRemote()};
-  hazirBagla();hzOdakVer(hzOdak);
-  const eb=$("#admEkBox");if(eb)eb.scrollTop=eb.scrollHeight;
+  hazirBagla();if(ADM.dm&&admY&&el.scrollTop!==admY)el.scrollTop=admY;/* kutu boyunu yeni aldı, sayfa eski yerine dönsün */hzOdakVer(hzOdak);
+  const eb=$("#admEkBox");if(eb)eb.scrollTop=eb.scrollHeight;if(hzGoruk)hzGor();
   const ei=$("#admEkIn"),eg=$("#admEkGo");if(ei){ei.oninput=()=>{ADM.dmDraft=ei.value;hzYazildi(ei)};
     ei.onkeydown=e=>{if(hzTus(e))return;if(e.key==="Enter"&&!e.shiftKey&&!e.isComposing){e.preventDefault();eg.click()}};
     if(ADM.dmFocus){ADM.dmFocus=false;ei.focus()}
