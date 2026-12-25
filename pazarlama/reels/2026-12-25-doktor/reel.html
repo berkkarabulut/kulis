@@ -1,0 +1,77 @@
+<!DOCTYPE html><html lang="tr"><meta charset="utf-8"><style>
+@font-face{font-family:A;src:url("file:///usr/share/fonts/truetype/google-fonts/ofl/anton/Anton-Regular.ttf")}
+@font-face{font-family:B;src:url("file:///usr/share/fonts/truetype/google-fonts/ofl/archivoblack/ArchivoBlack-Regular.ttf")}
+@font-face{font-family:D;src:url("file:///usr/share/fonts/truetype/google-fonts/ofl/dmsans/DMSans[opsz,wght].ttf");font-weight:100 900}
+@font-face{font-family:CT;font-style:italic;font-weight:600;src:url("file:///usr/share/fonts/truetype/google-fonts/ofl/crimsontext/CrimsonText-SemiBoldItalic.ttf")}
+*{box-sizing:border-box;margin:0}body{width:1080px;height:1920px;overflow:hidden;background:#07050a;position:relative;font-family:D;color:#fff}
+.f,canvas{position:absolute;left:0;top:0;width:1080px;height:1920px}
+.abs>*{position:absolute}
+/* yayın grafiği */
+#tv .pan{left:0;top:1490px;width:1080px;height:430px;background:repeating-linear-gradient(115deg,rgba(255,255,255,.035) 0 46px,transparent 46px 120px),linear-gradient(180deg,#3a1470,#170730)}
+.canli{left:60px;top:338px;height:66px;display:flex;align-items:center;gap:14px;background:#E30613;padding:0 24px 0 20px;border-radius:10px;font-family:B;font-size:36px;letter-spacing:1px;box-shadow:0 8px 24px rgba(0,0,0,.35)}
+.canli i{width:20px;height:20px;border-radius:50%;background:#fff}
+.saat{left:60px;top:414px;font:700 32px D;background:rgba(0,0,0,.55);padding:6px 18px;border-radius:8px}
+.prog{right:60px;top:330px;text-align:center;font-family:A;font-size:44px;line-height:1.02;color:#fff;background:linear-gradient(160deg,#8A2BE2,#FF7A00);padding:12px 24px 14px;border-radius:16px;transform:rotate(-3deg);box-shadow:0 8px 24px rgba(0,0,0,.35)}
+.alt{left:0;top:1268px;width:1080px;height:224px;overflow:hidden}
+.alt>*{position:absolute}
+.alt .et{left:0;top:0;height:64px;padding:0 34px 0 60px;background:#E30613;font-family:B;font-size:33px;display:flex;align-items:center;white-space:nowrap}
+.alt .ba{left:0;top:64px;width:1080px;height:160px;background:linear-gradient(180deg,#fff,#E9E6F2);color:#14082B;font-family:A;font-size:112px;line-height:152px;padding-left:60px;white-space:nowrap}
+.alt .ba span{display:inline-block;transform-origin:0 50%}
+.kay{left:0;top:1492px;width:1080px;height:70px;background:#14082B;overflow:hidden;border-top:5px solid #FFB000}
+.kay b{position:absolute;white-space:nowrap;font:700 34px/64px D;color:#fff}.kay b i{font-style:normal;color:#FFB000;padding:0 26px}
+/* altyazı */
+.cap{position:absolute;left:100px;width:880px;text-align:center;font:italic 600 76px/1.1 CT;background:linear-gradient(180deg,#FFF6EC 0%,#FFDCC6 52%,#FFA585 100%);-webkit-background-clip:text;color:transparent;filter:drop-shadow(0 0 3px rgba(0,0,0,.95)) drop-shadow(0 3px 10px rgba(0,0,0,.9)) drop-shadow(0 0 30px rgba(0,0,0,.65));padding-bottom:16px;opacity:0}
+#sk{position:absolute;left:0;width:1080px;height:360px;opacity:0;background:radial-gradient(50% 50% at 50% 50%,rgba(8,4,14,.82) 0,rgba(8,4,14,.62) 45%,rgba(8,4,14,0) 100%)}
+/* haber */
+#hb{background:radial-gradient(90% 50% at 50% 20%,#1d4fc4,#0a1f63 60%,#050d33)}
+#hb .iz{inset:0;background:repeating-linear-gradient(60deg,rgba(255,255,255,.05) 0 3px,transparent 3px 90px)}
+#hb .lg{left:60px;top:334px;font-family:A;font-size:58px;background:#E30613;padding:6px 26px 10px;letter-spacing:1px}
+#hb .lg2{left:352px;top:334px;height:92px;font:800 32px/92px D;color:#fff;background:#0b1b55;padding:0 26px}
+#hb .sd{left:0;top:452px;width:1080px;height:150px;background:#E30613;font-family:A;font-size:128px;line-height:142px;text-align:center;letter-spacing:8px;color:#fff;overflow:hidden}
+#hb .sd u{position:absolute;top:0;width:180px;height:150px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.55),transparent);transform:skewX(-20deg)}
+#hb .bs{left:0;top:634px;width:1080px;text-align:center;font-family:A;color:#fff;font-size:158px;line-height:1.05;text-shadow:0 8px 0 rgba(0,0,0,.35)}
+#hb .bs em{font-style:normal;color:#FFE100}
+#hb .cer{top:976px;width:470px;height:470px;border:8px solid #fff;overflow:hidden;background:#111;box-shadow:0 20px 50px rgba(0,0,0,.5)}
+#hb .cer canvas{left:0;top:0;width:454px;height:454px}
+#hb .ad{top:1384px;height:62px;font:800 30px/62px D;background:#FFE100;color:#111;padding:0 20px}
+/* gazete */
+#gz{background:radial-gradient(70% 50% at 50% 45%,#6b4326,#3a2212 70%,#1c0f07)}
+#gz .t{inset:0;background:repeating-linear-gradient(90deg,rgba(0,0,0,.16) 0 4px,transparent 4px 270px),repeating-linear-gradient(91deg,rgba(255,220,170,.035) 0 2px,transparent 2px 17px)}
+#gz img{position:absolute;left:50px;top:270px;width:980px;height:1300px;box-shadow:0 30px 70px rgba(0,0,0,.6)}
+/* telefon */
+.tel{position:absolute;overflow:hidden;background:#0b1220;box-shadow:0 0 0 14px #15131b,0 0 0 18px #4a4650,0 50px 140px rgba(0,0,0,.75)}
+#kl{background:radial-gradient(60% 34% at 50% 44%,rgba(255,138,101,.22),transparent 75%),linear-gradient(180deg,#0B1220,#1A1230)}
+#ph{filter:brightness(1.16) saturate(1.05)}#ph img{position:absolute;left:0;top:0;width:100%;height:100%}
+#scr{position:absolute;inset:0;background:linear-gradient(180deg,rgba(7,9,20,.92) 0,rgba(7,9,20,.82) 560px,transparent 760px);opacity:0}
+#tap,#ring{position:absolute;width:120px;height:120px;margin:-60px 0 0 -60px;border-radius:50%;opacity:0}
+#tap{background:radial-gradient(circle,rgba(255,255,255,.75),rgba(255,255,255,.3) 60%,transparent 72%)}#ring{border:5px solid rgba(255,214,196,.95)}
+/* bulundu */
+#bu .sd{left:0;top:1080px;height:70px;background:#E30613;font-family:B;font-size:36px;line-height:70px;padding:0 34px 0 60px}
+#bu .bs{left:0;top:1150px;width:1080px;height:178px;background:#fff;color:#14082B;font-family:A;font-size:136px;line-height:168px;padding-left:60px;white-space:nowrap}
+#lg{position:absolute;left:445px;top:640px;width:190px;height:190px;border-radius:46px;opacity:0;box-shadow:0 0 90px rgba(255,138,101,.28)}
+.son{position:absolute;left:0;width:1080px;text-align:center;opacity:0}
+#kr{position:absolute;inset:0;background:#07050a;opacity:0}
+#ac{overflow:hidden;background:radial-gradient(80% 45% at 50% 44%,#A23BFF,#5A14A8 45%,#24083f 100%)}
+#ac .is{left:-300px;top:-200px;width:1700px;height:2400px;background:repeating-linear-gradient(115deg,rgba(255,122,0,.55) 0 70px,transparent 70px 330px,rgba(255,255,255,.08) 330px 350px,transparent 350px 420px)}
+#ac .lo{left:90px;top:480px;width:900px;height:620px;border-radius:64px;background:linear-gradient(160deg,#8A2BE2,#FF7A00);display:grid;place-items:center;text-align:center;font-family:A;font-size:220px;line-height:1.28;padding-bottom:22px;box-shadow:0 40px 110px rgba(0,0,0,.5),inset 0 0 0 12px rgba(255,255,255,.9)}
+#ac .ca{left:410px;top:384px;height:80px;display:flex;align-items:center;gap:16px;background:#E30613;padding:0 30px 0 26px;border-radius:14px;font-family:B;font-size:46px}#ac .ca i{width:24px;height:24px;border-radius:50%;background:#fff}
+#ac .bu1{left:0;top:1170px;width:1080px;height:76px;background:#E30613;font-family:B;font-size:42px;line-height:76px;text-align:center;letter-spacing:4px}
+#ac .bu2{left:0;top:1246px;width:1080px;height:236px;background:#fff;color:#14082B;font-family:A;font-size:98px;line-height:1.08;text-align:center;padding-top:8px}
+#kn{display:none;image-rendering:pixelated}
+#vh{position:absolute;inset:0;display:none}
+</style><body>
+<canvas id="cv" width="1080" height="1920"></canvas>
+<div class="f abs" id="tv"><div class="pan"></div><div class="canli"><i id="nok"></i>CANLI</div><div class="saat" id="saat">15:42</div><div class="prog">HER ŞEY<br>OLUR</div>
+ <div class="alt"><div class="et" id="et"></div><div class="ba"><span id="ba"></span></div></div><div class="kay"><b id="ky">Fayans ustaları şaşkın<i>●</i>Alt kat komşusu: “Tavan duruyor, yer gidiyor”<i>●</i>41 hastane arandı, hiçbir doktor gülmedi<i>●</i>Terlik satışları patladı<i>●</i>Fayans ustaları şaşkın<i>●</i>Alt kat komşusu: “Tavan duruyor, yer gidiyor”</b></div></div>
+<div class="f abs" id="hb"><div class="iz"></div><div class="lg">OHA HABER</div><div class="lg2">15:47</div><div class="sd">SON DAKİKA<u id="pr"></u></div><div class="bs">KADININ ARADIĞI<br><em>DOKTOR YOK!</em></div>
+ <div class="cer" style="left:50px"><canvas id="c1" width="454" height="454"></canvas></div><div class="cer" style="right:50px;background:linear-gradient(160deg,#BFD7F5,#5E8FD0)"><svg viewBox="0 0 454 454" width="454" height="454"><circle cx="227" cy="180" r="96" fill="#0b1220"/><path d="M36 454c0-120 80-176 191-176s191 56 191 176z" fill="#0b1220"/><path d="M170 286l57 74 57-74" fill="none" stroke="#dfe8f5" stroke-width="14"/><text id="soru" x="227" y="236" text-anchor="middle" font-family="A" font-size="150" fill="#FFE100">?</text></svg></div>
+ <div class="ad" style="left:58px">ÜÇ AYDIR ARIYOR</div><div class="ad" style="right:58px">GÜLDÜĞÜ İDDİA EDİLEN</div><div class="kay" style="top:1470px;background:#050d33"><b id="ky2">Fayans ustaları şaşkın<i>●</i>Terlik satışları patladı<i>●</i>41 hastane arandı, hiçbir doktor gülmedi<i>●</i>Alt kat komşusu: “Tavan duruyor, yer gidiyor”<i>●</i>Fayans ustaları şaşkın</b></div></div>
+<div class="f" id="gz"><div class="t f"></div><img id="g0" src="g0.png"><img id="g1" src="g1.png"><img id="g2" src="g2.png"></div>
+<div class="f" id="dk"><div class="tel" id="dt" style="left:200px;top:290px;width:680px;height:1209px;border-radius:84px"><canvas id="c2" width="680" height="1209" style="width:680px;height:1209px"></canvas></div></div>
+<div class="f" id="kl"><div class="tel" id="ph"><img id="pa"><img id="pb"></div><div id="scr"></div><div id="ring"></div><div id="tap"></div></div>
+<canvas id="fx" width="1080" height="1920"></canvas>
+<div class="f abs" id="bu"><div class="sd">SON DAKİKA</div><div class="bs"><span id="bs2" style="display:inline-block;transform-origin:0 50%">DOKTOR BULUNDU!</span></div></div>
+<div id="kr"></div><div id="sk"></div><div id="caps"></div>
+<img id="lg" src="logo.svg"><div class="son" id="u1" style="top:1150px;font-weight:600;font-size:42px;color:#F3E2DA">App Store ve Google Play'de</div><div class="son" id="u2" style="top:1214px;font-size:36px;color:#d9c6c0">kulistr.com</div>
+<div class="f abs" id="ac"><div class="is"></div><div class="lo"><div>HER ŞEY<br>OLUR</div></div><div class="ca"><i></i>CANLI</div><div class="bu1">BUGÜN</div><div class="bu2">GÜLÜNCE YERİ KAYDIRAN<br>DOKTOR ARANIYOR!</div></div><canvas id="kn" width="180" height="320"></canvas><canvas id="vh" width="1080" height="1920"></canvas>
+<script src="adet.js"></script><script src="z.js"></script><script src="m.js"></script></body></html>
