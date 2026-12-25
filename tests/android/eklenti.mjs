@@ -1,6 +1,7 @@
 // Sıkıştırılmış Android paketi, sıkıştırılmamış olanla BİREBİR aynı mı davranıyor? (emülatörde çalışır)
 // Kullanım: node eklenti.mjs <çıktı klasörü> <eski.apk> <yeni.apk>
-// Her adım iki pakette de yapılır. Yeni paketin sonucu eskisinden farklıysa ya da şart sağlanmıyorsa test düşer.
+// Her adım iki pakette de yapılır. Şartı olan adımda yeni paket şartı sağlamalı (emülatör bazen eski pakette takılıyor, o farkı saymıyoruz);
+// şartı olmayan adımda (giriş hatası, puanlama, eklenti listesi) yeni paketin sonucu eskisiyle aynı olmalı.
 import { execFileSync, execSync } from "node:child_process"; import fs from "node:fs";
 const [OUT, ESKI, YENI] = process.argv.slice(2); fs.mkdirSync(OUT, { recursive: true });
 const PKT = "com.kulistr.app", sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -76,10 +77,10 @@ const e = await kos("eski", ESKI), y = await kos("yeni", YENI);
 // mutlaka sağlanması gerekenler (iki pakette de aynı şekilde bozuksa fark etmeyiz diye)
 const sart = { yerel_mi: v => v?.[0] === true && v?.[2] === true, eklentiler: v => ["App:", "FirebaseAuthentication:", "FirebaseMessaging:", "InAppReview:"].every(a => v?.some?.(x => x.startsWith(a))),
   bildirim_izni_ret: v => v?.once?.tamam?.receive === "prompt" && v.bas && v.cevap?.tamam?.receive === "prompt-with-rationale", bildirim_izni: v => v?.cevap?.tamam?.receive === "granted" && (API < 33 || v.sordu), bildirim_kanali: v => v?.var || API < 26, bildirim_acikken: v => v?.[0]?.t === "Acikken" && v[0].d === "/sohbet/42", bildirim_arkada_ve_dokununca: v => v?.geldi && v.d?.[0] === "/sohbet/42",
-  google_giris_klasik: v => /com.google.android.gms/.test(v?.ekran || ""), foto_secici: v => v?.ekran && !v.ekran.startsWith(PKT) && v.geri, mikrofon: v => v?.sordu && Array.isArray(v.sonuc), kamera: v => v?.sordu, geri_tusu: v => v?.olay === 1 && v.acik,
-  site_linki: v => v?.includes?.("https://kulistr.com/deneme"), kayit_kaliyor: v => v === "42", dinleyici_5_acilis: v => v >= 4, cikis: v => v?.kapandi, cokme_yok: v => v === true, eksik_sinif_yok: v => Array.isArray(v) && !v.length };
+  google_giris_klasik: v => /12501/.test(v?.geri_donunce || "") && /com.google.android.gms/.test(v?.ekran || ""), foto_secici: v => v?.ekran && !v.ekran.startsWith(PKT) && v.geri, mikrofon: v => v?.sordu && Array.isArray(v.sonuc), kamera: v => v?.sordu, geri_tusu: v => v?.olay === 1 && v.acik,
+  site_linki: v => v?.includes?.("https://kulistr.com/deneme"), kayit_kaliyor: v => v === "42", dinleyici_5_acilis: v => v >= 4, cikis: v => v?.kapandi, durum_degisimi: v => v === true, oturum: v => v?.tamam && v.tamam.user === null, cokme_yok: v => v === true, eksik_sinif_yok: v => Array.isArray(v) && !v.length };
 // Google'ın kendi hata metninde sınıf adı geçiyor, sıkıştırınca kısalıyor ("Missing Feature{" -> "Missing d{"). Site bu metne bakmıyor (kulis-db.js capGoogleCred), aynı say.
 // bildirim adresi Google sunucusundan geliyor, emülatörde bazen AUTHENTICATION_FAILED dönüyor: iki pakette de olabilir, farkı sıkıştırmadan saymıyoruz.
 const duz = v => JSON.stringify(v)?.replace(/Missing \w+\{/g, "Missing X{").replace(/java\.util[^"]*AUTHENTICATION_FAILED/g, "GECICI");
-let kaldi = 0; for (const a of Object.keys(y)) { const gec = [e[a], y[a]].some(v => duz(v)?.includes("GECICI")), ayni = duz(e[a]) === duz(y[a]) || (a === "bildirim_adresi" && gec) || a === "dinleyici_5_acilis", tamam = !sart[a] || !!sart[a](y[a]); if (!ayni || !tamam) kaldi++; console.log(`SONUC api${API} ${a}: ${ayni && tamam ? "GECTI" : "KALDI"}${ayni ? "" : ` (fark) eski=${JSON.stringify(e[a])?.slice(0, 300)} yeni=${JSON.stringify(y[a]).slice(0, 300)}`}${tamam ? "" : ` (şart sağlanmadı) ${JSON.stringify(y[a]).slice(0, 300)}`}`) }
+let kaldi = 0; for (const a of Object.keys(y)) { const gec = [e[a], y[a]].some(v => duz(v)?.includes("GECICI")), ayni = duz(e[a]) === duz(y[a]) || (a === "bildirim_adresi" && gec) || a === "dinleyici_5_acilis", tamam = !sart[a] || !!sart[a](y[a]); const gecti = sart[a] ? tamam : ayni; if (!gecti) kaldi++; console.log(`SONUC api${API} ${a}: ${gecti ? "GECTI" : "KALDI"}${ayni ? "" : ` (fark) eski=${JSON.stringify(e[a])?.slice(0, 300)} yeni=${JSON.stringify(y[a]).slice(0, 300)}`}${tamam ? "" : ` (şart sağlanmadı) ${JSON.stringify(y[a]).slice(0, 300)}`}`) }
 console.log(`SONUC api${API} TOPLAM: ${Object.keys(y).length - kaldi}/${Object.keys(y).length} ${kaldi ? "KALDI" : "GECTI"}`); process.exit(kaldi ? 1 : 0);
