@@ -1,0 +1,13 @@
+name: Kuyruk denemesi (geçici)
+on: { push: { branches: ["sirasiz-deneme**"] } }
+permissions: { contents: read }
+concurrency:
+  group: ${{ inputs.hedef == 'canli' && format('kd-{0}', github.run_id) || 'kd-beta' }}
+  cancel-in-progress: false
+  queue: max
+jobs:
+  yayinla:
+    strategy: { matrix: { n: [1, 2, 3, 4] } }
+    runs-on: ubuntu-latest
+    concurrency: { group: kd-yayin, cancel-in-progress: false, queue: max }
+    steps: [ { run: "date -u +%T; sleep 8; date -u +%T" } ]
