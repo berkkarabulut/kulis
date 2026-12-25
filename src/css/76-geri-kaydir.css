@@ -1,0 +1,7 @@
+/* ============ iPHONE: SOL KENARDAN SAĞA ÇEKİNCE GERİ (js/h8-geri-kaydir.js) ============ */
+.gk-kayan{box-shadow:-14px 0 34px rgba(0,0,0,.4)}
+/* çekerken alttaki sayfa ve menü görünsün (sohbet açıkken gizli) */
+html.ios-uyg.gk-cek .shell,html.ios-uyg.gk-cek .nav{visibility:visible!important}
+#gkOk{position:fixed;left:-46px;top:50%;z-index:2147482000;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;pointer-events:none;opacity:0;transform:translate3d(0,-50%,0) scale(.7);transition:transform .2s,opacity .2s;background:var(--yuzey2);color:var(--soluk);border:1px solid rgba(var(--kagit-rgb),.14)}
+#gkOk svg{width:22px;height:22px;margin-left:-2px}
+#gkOk.hazir{background:var(--altin);color:var(--on-altin);border-color:transparent}

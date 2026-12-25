@@ -74,7 +74,8 @@
   "72-akis-sira.css",
   "73-bize-anlat.css",
   "74-hazir-cevap.css",
-  "75-yonetim-v2.css"
+  "75-yonetim-v2.css",
+  "76-geri-kaydir.css"
  ],
  "js": [
   "00-uyg-ilk.js",
@@ -239,7 +240,8 @@
   "h4-gorulen.js",
   "h5-rozet.js",
   "h6-akis-sira.js",
-  "h7-bize-anlat.js"
+  "h7-bize-anlat.js",
+  "h8-geri-kaydir.js"
  ],
  "gec": {
   "admin": [
