@@ -1824,10 +1824,10 @@ exports.etkGecmis = onCallK("etkGecmis", { enforceAppCheck: false, maxInstances:
     ekle(t, v ? "vid" : "ses"); if (d.get("answer.type") || d.get("status") === "accept") ekle(t, v ? "vidOk" : "sesOk"); });
   // mesajlar: sadece kişilerin yazdıkları (sistem, moderatör ve arama kayıtları hariç)
   await new Promise((ok, hata) => {
-    db.collectionGroup("messages").select("uid", "ts", "mod", "kind").stream()
+    db.collectionGroup("messages").select("uid", "ts", "mod", "kind", "ss").stream()
       .on("data", d => {
         if (!d.ref.parent.parent || d.ref.parent.parent.parent.id !== "chats") return;
-        const m = { uid: d.get("uid"), mod: d.get("mod"), kind: d.get("kind") };
+        const m = { uid: d.get("uid"), mod: d.get("mod"), kind: d.get("kind"), ss: d.get("ss") };
         if (!sayilanMesaj(m)) return;
         sayac.mesaj++;
         const t = zamanMs(d.get("ts")) || d.createTime.toMillis();
