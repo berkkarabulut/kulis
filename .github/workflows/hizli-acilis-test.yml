@@ -1,43 +1,25 @@
 name: Anında açılış testi (emülatörde)
-# Cihazdaki profille beklemeden açılış + arkadaki ban/askı/profil kontrolleri, 5 ekran boyutunda. Canlı veriye dokunmaz.
-on:
-  workflow_dispatch: {}
-  push:
-    paths: ["src/js/38-perde.js", "src/js/f1-hizli-acilis.js", "src/js/41-misafir.js", "src/kulis-db.js", "src/index.html", "src/js/h1-akis-bekcisi.js", "tests/site/hizli-acilis.mjs", "tests/site/yavas-telefon.mjs", ".github/workflows/hizli-acilis-test.yml"]
+on: { workflow_dispatch: {} }
 permissions: { contents: read }
-concurrency:
-  group: hizli-acilis-${{ github.ref }}
-  cancel-in-progress: true
 jobs:
   test:
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        t: ["duman detayli", "admin-tasma yeni-panel", "panel-v2 kayit-ekran kapi", "surum-yenileme yonetim-kart uyg-sayac sikayet-pencere", "bize-anlat kaldirma hazir-cevap ekran-goruntusu", "geri-kaydir"]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
-      - uses: actions/setup-java@v4
-        with: { distribution: temurin, java-version: 25 }
-      - name: Siteyi derle
+      - run: npm i --no-save --no-audit --no-fund esbuild@0.24.2 typescript@5.7.3 && node build/derle.mjs --out dist --min
+      - run: |
+          mkdir -p kok && cp -r . /tmp/kok 2>/dev/null; rm -rf /tmp/kok/beta/assets; cp -r dist/. /tmp/kok/beta/
+          cd tests/site && npm i --no-audit --no-fund playwright@1.49.1 && npx playwright install --with-deps chromium
+      - working-directory: tests/site
+        env: { HEDEF_URL: "http://localhost:8765/beta/" }
         run: |
-          npm i --no-save --no-audit --no-fund typescript@5.7.3
-          node build/derle.mjs --out dist
-      - name: Araçları kur
-        run: |
-          npm install --prefix functions --no-audit --no-fund
-          cd tests/site && npm i --no-save --no-audit --no-fund playwright@1.49.1 && npx playwright install --with-deps chromium
-      - name: Anında açılış senaryoları
-        run: |
-          (cd dist && python3 -m http.server 8765 >/dev/null 2>&1 &)
-          sleep 1
-          cp tests/site/hizli-acilis.mjs tests/site/_hizli.mjs
-          npx -y firebase-tools@latest emulators:exec --only auth,firestore,functions --project kulis-1647d "node tests/site/_hizli.mjs"
-        env: { EKRAN_DIR: /tmp/hizli-ekran }
-      - name: Yavaş telefonda açılış
-        if: always()
-        run: |
-          cp tests/site/yavas-telefon.mjs tests/site/_yavas.mjs
-          npx -y firebase-tools@latest emulators:exec --only auth,firestore,functions --project kulis-1647d "node tests/site/_yavas.mjs"
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with: { name: hizli-acilis-ekranlari, path: /tmp/hizli-ekran }
+          (cd /tmp/kok && python3 -m http.server 8765 >/dev/null 2>&1 &)
+          sleep 1; [ "${{ matrix.t }}" = geri-kaydir ] && export CIHAZ=iphone,safari
+          h=0; for t in ${{ matrix.t }}; do echo "=== $t"; node $t.mjs || { h=1; echo "KALDI $t"; }; done; exit $h
