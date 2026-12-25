@@ -56,7 +56,7 @@ public class MainActivity extends BridgeActivity {
 
     /**
      * KulisEkran'ı siteye takar. Eklenti olarak duruyor, çünkü Capacitor eklentileri siteyi açmadan ÖNCE yüklüyor.
-     * onCreate'in sonunda takılınca Android 8-12'de site köprüyü görmüyordu (25 Aralık 2026, testte yakalandı).
+     * Android, sayfa yüklendikten sonra takılan köprüyü o sayfaya göstermiyor (addJavascriptInterface belgesi).
      */
     @CapacitorPlugin(name = "KulisEkranKabuk")
     public static class EkranEklentisi extends Plugin {
