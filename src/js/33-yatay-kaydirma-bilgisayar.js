@@ -1,5 +1,5 @@
 /* ============ YATAY KAYDIRMA (bilgisayar) ============ */
-const HS_SEL=".cats,.picker";
+const HS_SEL=".cats,.picker,.rk-ray";
 function enhanceScroller(el){
   if(el.dataset.hs)return;el.dataset.hs="1";
   const wrap=document.createElement("div");wrap.className="hs-wrap";el.parentNode.insertBefore(wrap,el);wrap.appendChild(el);
