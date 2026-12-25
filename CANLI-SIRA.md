@@ -1,7 +1,7 @@
 # Kim ne yapıyor (canlıya alma panosu)
 
 **SIRA KALKTI (26 Aralık 2026, 00:10).** Berk: "işler neden sıraya giriyor? hepsi ayrı ayrı testlerini yapıp canlıya alsın şuandan itibaren."
-Kimse üstündeki satırın bitmesini beklemez. Aşağıda "37 bitince geçecek" gibi bir not varsa artık geçersiz: testin temizse ve Berk canlıya al dediyse hemen çık.
+Kimse üstündeki satırın bitmesini beklemez. Aşağıda "37 bitince geçecek" gibi bir not varsa artık geçersiz: testin temizse hemen çık. (Berk'in önce görmek istediği tasarımlar hariç.)
 Dosya duruyor, çünkü sohbetler birbirine mesaj atamıyor: kim hangi dosyaya dokunuyor buradan görülür.
 
 ## İşler
