@@ -34,8 +34,10 @@ jobs:
           python3 - <<'PY'
           import yaml
           a=yaml.safe_load(open('../.github/workflows/capacitor-android.yml'))['jobs']['derle']['steps']
-          s=next(x['run'] for x in a if x.get('name')=='Android projesini üret').replace('${{ github.run_number }}','9')
-          assert '${{' not in s and 'sikistir.py' in s; open('/tmp/hazirla.sh','w').write(s)
+          import re
+          s=next(x['run'] for x in a if x.get('name')=='Android projesini üret')
+          s=re.sub(r'[$][{]{2} *github[.]run_number *[}]{2}','9',s)
+          assert '$'+'{'*2 not in s and 'sikistir.py' in s; open('/tmp/hazirla.sh','w').write(s)
           PY
           bash -e /tmp/hazirla.sh
           grep -A3 "release {" android/app/build.gradle
