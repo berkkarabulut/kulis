@@ -46,7 +46,7 @@
 @keyframes mUc{0%{opacity:0;transform:translateY(0) rotate(0)}12%{opacity:var(--o,.35)}100%{opacity:0;transform:translateY(-110vh) rotate(var(--r,20deg))}}
 .match{position:relative;width:100%;max-width:380px;text-align:center}
 .m-ust{font-size:12px;letter-spacing:6px;font-weight:700;opacity:.85;margin-bottom:6px;animation:mYazi .6s .2s both}
-.match h2{font-family:var(--display);font-style:italic;font-weight:600;font-size:clamp(52px,15vw,68px);line-height:1;margin:0 0 30px;color:#fff;text-shadow:0 4px 30px rgba(255,190,150,.55),0 2px 0 rgba(0,0,0,.08);animation:mBaslik .8s .15s cubic-bezier(.2,.8,.2,1) both}
+.match h2{font-family:var(--display);font-style:italic;font-weight:500;font-size:clamp(52px,15vw,68px);line-height:1;margin:0 0 30px;color:#fff;text-shadow:0 4px 30px rgba(255,190,150,.55),0 2px 0 rgba(0,0,0,.08);animation:mBaslik .8s .15s cubic-bezier(.2,.8,.2,1) both}
 @keyframes mBaslik{0%{opacity:0;transform:scale(1.25);filter:blur(8px)}100%{opacity:1;transform:none;filter:none}}
 .m-avs{position:relative;display:flex;align-items:center;justify-content:center;margin:0 0 30px;height:150px}
 .m-a{display:inline-flex;border-radius:50%;padding:0;background:#fff;box-shadow:0 14px 40px rgba(40,0,40,.35)}

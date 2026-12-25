@@ -10,7 +10,7 @@
 .as-akis-m{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
 .as-akis-m small{font-size:12.5px;font-weight:700;letter-spacing:.02em;color:var(--altin)}
 .as-akis-m small em{font-style:normal;color:var(--nar)}
-.as-akis-m b{font-family:var(--display);font-style:italic;font-weight:600;font-size:20px;line-height:1.2}
+.as-akis-m b{font-family:var(--display);font-style:italic;font-weight:500;font-size:20px;line-height:1.2}
 .as-akis-m>span{font-size:14px;color:var(--soluk);line-height:1.4}
 .as-akis-x{flex:none;width:36px;height:36px;margin:-6px -6px 0 0;border-radius:50%;border:0;background:transparent;color:var(--soluk);display:grid;place-items:center;cursor:pointer}
 .as-akis-x svg{width:15px;height:15px}
