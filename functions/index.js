@@ -1774,7 +1774,7 @@ async function etkSay(alanlar, t, tekilUid) {
   } catch (e) { logger.warn("etkSay", String(e && e.message)); }
 }
 const olayMs = ev => { const t = Date.parse(ev && ev.time); return isNaN(t) ? Date.now() : t; };
-const sayilanMesaj = m => !!(m && m.uid && !m.mod && m.kind !== "call");
+const sayilanMesaj = m => !!(m && m.uid && !m.mod && !m.ss && m.kind !== "call"); // ss: ekran görüntüsü haberi, mesaj sayılmaz
 exports.etkSohbet = onDocumentCreated("chats/{cid}", async (event) => {
   const c = event.data && event.data.data();
   if (!c) return;
@@ -3479,7 +3479,7 @@ function seriKurtarilir(s, bugun, evvel) {
 }
 exports.sohbetSeri = onDocumentCreated("chats/{cid}/messages/{mid}", async (event) => {
   const m = event.data && event.data.data();
-  if (!m || !m.uid || m.mod || m.sil || m.kind === "call") return;
+  if (!m || !m.uid || m.mod || m.sil || m.ss || m.kind === "call") return;
   await DN.canli("sohbet", m.oy && m.oy.tip === "davet" ? "oyun" : "mesaj", m.uid); // içerik ve kiminle yazıştığı yazılmaz
   const ms = zamanMs(m.ts) || olayMs(event) || Date.now(), G = 864e5;
   const bugun = trGun(ms), dun = trGun(ms - G), evvel = trGun(ms - 2 * G);

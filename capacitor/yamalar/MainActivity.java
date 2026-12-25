@@ -3,6 +3,8 @@ package com.kulistr.app;
 import android.os.Build;
 import android.os.Bundle;
 import android.view.ViewGroup;
+import android.view.WindowManager;
+import android.webkit.JavascriptInterface;
 import android.webkit.WebView;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
@@ -19,6 +21,10 @@ import com.getcapacitor.BridgeActivity;
  * Android 10 ve öncesinde klavye boyu burada ikinci kez görünüyor, site iki kat küçülüyor, klavyenin üstünde koyu boş
  * bir alan kalıp yazı kutusunu kapatıyordu (Galaxy A31). Test: .github/workflows/cap-klavye-test.yml
  * Site küçülünce sohbet ekranı (60-sohbet-akici.js, 83-klavye-sabit.js) mesajları kendisi yukarı kaydırıyor.
+ *
+ * Sohbette ekran görüntüsü (25 Aralık 2026): site sohbeti açınca KulisEkran.koru(true), kapatınca koru(false) der
+ * (src/js/h9-ekran-goruntusu.js). Koruma açıkken ekran görüntüsü ve ekran kaydı alınamaz, son uygulamalar listesinde içerik görünmez.
+ * Test: .github/workflows/ekran-goruntusu-test.yml
  */
 public class MainActivity extends BridgeActivity {
     @Override
@@ -27,6 +33,7 @@ public class MainActivity extends BridgeActivity {
         if (getBridge() == null) return;
         WebView wv = getBridge().getWebView();
         if (wv == null) return;
+        wv.addJavascriptInterface(new Ekran(), "KulisEkran");
         ViewCompat.setOnApplyWindowInsetsListener(wv, (v, ins) -> {
             Insets bars = ins.getInsets(WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout());
             Insets ime = Build.VERSION.SDK_INT >= 35 ? ins.getInsets(WindowInsetsCompat.Type.ime()) : Insets.NONE;
@@ -42,5 +49,16 @@ public class MainActivity extends BridgeActivity {
             return WindowInsetsCompat.CONSUMED;
         });
         ViewCompat.requestApplyInsets(wv);
+    }
+
+    /** Siteye açılan tek komut: ekran görüntüsü engelini aç/kapat. Hiçbir bilgi döndürmez. */
+    private final class Ekran {
+        @JavascriptInterface
+        public void koru(final boolean acik) {
+            runOnUiThread(() -> {
+                if (acik) getWindow().addFlags(WindowManager.LayoutParams.FLAG_SECURE);
+                else getWindow().clearFlags(WindowManager.LayoutParams.FLAG_SECURE);
+            });
+        }
     }
 }

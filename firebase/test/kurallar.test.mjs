@@ -563,6 +563,25 @@ await t("Sohbet dışındaki kişi tepki koyamaz", () => updateDoc(doc(C, "chats
   await t("Kişi kendi mesajını 10 dakika içinde siler", () => updateDoc(doc(B, "chats/ua_ub/messages/myeni"), { t: "", sil: true, tp: dF() }), true);
 await t("Silinen mesaj geri getirilemez", () => updateDoc(doc(B, "chats/ua_ub/messages/myeni"), { t: "geri", sil: false }), false);
 }
+// ekran görüntüsü haberi (25 Aralık 2026): metni sabit, başka içerik taşımaz, alan kişi silemez ve düzenleyemez
+{ const SSM = "📸 Ekran görüntüsü aldı", bekle1 = () => new Promise(r => setTimeout(r, 1300));
+  const ssYaz = (d, uid, id, ek = {}, cid = "ua_ub") => { const b = writeBatch(d);
+    b.set(doc(d, "chats", cid, "messages", id), { uid, t: SSM, ts: serverTimestamp(), ss: true, ...ek });
+    b.update(doc(d, "chats", cid), { last: SSM, lastBy: uid, lastAt: serverTimestamp(), n: increment(1) });
+    b.set(doc(d, "users", uid, "meta", "rl"), { msgAt: serverTimestamp() }, { merge: true }); return b.commit(); };
+  await env.withSecurityRulesDisabled(async c => { const d = c.firestore();
+    await setDoc(doc(d, "chats/ub_uc"), { members: ["ub", "uc"], status: "open", reqBy: "ub", n: 40 });
+    await setDoc(doc(d, "chats/ub_uc/messages/eskiss"), { uid: "ub", t: SSM, ss: true, ts: new Date() }); });
+  await bekle1(); await t("Ekran görüntüsü haberi gider", () => ssYaz(A, "ua", "ss1"), true);
+  await bekle1(); await t("Ekran görüntüsü haberinin metni değiştirilemez", () => ssYaz(A, "ua", "ss2", { t: "almadım" }), false);
+  await bekle1(); await t("Haberle birlikte fotoğraf ya da alıntı gönderilemez", () => ssYaz(A, "ua", "ss3", { re: { id: "x", t: "y", u: "ub" } }), false);
+  await bekle1(); await t("Başkası adına ekran görüntüsü haberi yazılamaz", () => ssYaz(A, "ub", "ss4"), false);
+  await bekle1(); await t("Sohbette olmayan haber yazamaz", () => ssYaz(D, "ud", "ss5"), false);
+  await bekle1(); await t("Engelleyene haber gitmez", () => ssYaz(A, "ua", "ss6", {}, "ua_ud"), false);
+  await bekle1(); await t("Ücretsiz mesaj sınırı dolsa da haber gider", () => ssYaz(B, "ub", "ss7", {}, "ub_uc"), true);
+  await t("Alan kişi haberi silemez", () => updateDoc(doc(A, "chats/ua_ub/messages/ss1"), { t: "", sil: true }), false);
+  await t("Alan kişi haberi düzenleyemez", () => updateDoc(doc(A, "chats/ua_ub/messages/ss1"), { t: "şaka", ed: serverTimestamp() }), false);
+  await t("Haber karşı tarafta okunur", () => getDoc(doc(B, "chats/ua_ub/messages/ss1")), true); }
 await wait(1300);
 await t("Alıntılı cevap gönderilir", () => msgAs(B, "ub", "ua_ub", { t: "aynen", re: { id: "mt", t: "tepki bekleyen", u: "ub" } }), true);
 await wait(1300);
