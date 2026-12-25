@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
   push:
     branches: ["ekran-goruntusu**"]
-    paths: [".github/workflows/ekran-goruntusu-test.yml"]
+    paths: [".github/workflows/ekran-goruntusu-test.yml", "tests/android/ekran-goruntusu.py", "tests/android/sayfa-ekran/**", "tests/site/ekran-goruntusu*.mjs"]
 permissions: { contents: read }
 concurrency: { group: "ekran-goruntusu-${{ github.ref }}", cancel-in-progress: true }
 jobs:
