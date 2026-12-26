@@ -3,7 +3,7 @@
 // sayaçlar yakalanır, canlıya hiçbir şey gitmez. Telefonun izin penceresi taklit edilir.
 // Kullanım: DIST=dist CHROME=/usr/bin/google-chrome node tests/site/bildirim-adim.mjs
 import fs from "node:fs"; import path from "node:path"; import { fileURLToPath } from "node:url"; import pw from "playwright";
-const KOK = process.env.KOK || path.join(path.dirname(fileURLToPath(import.meta.url)), "../.."), DIST = path.resolve(KOK, process.env.DIST || "dist"), ED = process.env.EKRAN_DIR;
+const KOK = process.env.KOK || path.join(path.dirname(fileURLToPath(import.meta.url)), "../.."), DIST = path.resolve(KOK, process.env.DIST || (/\/beta/.test(process.env.HEDEF_URL || "") ? "beta" : "dist")), ED = process.env.EKRAN_DIR;
 const TIP = { ".html": "text/html", ".js": "text/javascript", ".json": "application/json", ".png": "image/png", ".webmanifest": "application/json", ".jpg": "image/jpeg" };
 const I = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko)", A = "Mozilla/5.0 (Linux; Android 14; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Mobile Safari/537.36";
 const tel = (w, h) => ({ viewport: { width: w, height: h }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 });
