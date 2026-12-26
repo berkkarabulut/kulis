@@ -17,7 +17,7 @@ function akisUstKur(){
   if(z){if(!bb){bb=document.createElement("button");bb.type="button";bb.id="auBurc";bb.className="au-burc";const s=$("#auSira");if(s)s.after(bb);else h.prepend(bb)}
     bb.setAttribute("aria-label",z.n+" burcunun bugünkü yorumu");
     bb.innerHTML=`<span class="au-burc-g" aria-hidden="true">${z.g}</span><span class="au-burc-m"><b>${esc(z.n)}</b><small>${document.documentElement.classList.contains("pc")?"Bugünün yorumu":"Yorumun"}</small></span>`}
-  else if(bb)bb.remove();
+  else if(bb&&!document.documentElement.classList.contains("anlik"))bb.remove();
 }
 function auMenuKapat(){const m=$("#auMenu");if(m)m.remove();const b=$("#auSira");if(b)b.setAttribute("aria-expanded","false")}
 function auMenuAc(btn){

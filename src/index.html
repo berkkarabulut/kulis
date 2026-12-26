@@ -28,12 +28,15 @@ window.KULIS_PC=function(){try{var n=navigator,u=n.userAgent,C=window.Capacitor;
 <meta name="theme-color" content="#0B1220" id="themeColor">
 <script>
 /* kod inene kadar tanıtım metni yerine yükleniyor kartları (22 Aralık 2026); 12 sn'de inmezse metin görünür */document.documentElement.classList.add("yukl");setTimeout(function(){document.documentElement.classList.remove("yukl")},12000);
+/* belleği az Android: süsler durur, telefon rahatlar (css/82-hafif.css) */try{if((/Android/.test(navigator.userAgent)&&navigator.deviceMemory&&navigator.deviceMemory<=4)||/[?&]hafif=1/.test(location.search))document.documentElement.classList.add("hafif")}catch(e){}
 (function(){try{var t=localStorage.getItem("kulis_tema")||"sistem";var l=t==="acik"||(t==="sistem"&&matchMedia("(prefers-color-scheme: light)").matches);if(l)document.documentElement.setAttribute("data-theme","light")}catch(e){}})();
 </script>
 
 <script>
 // Hız: bu cihazda oturumu olan üye için sunucu bağlantısı dosyaları sayfanın geri kalanıyla aynı anda inmeye başlar
-(function(){try{if(!localStorage.getItem("kulis_hizli"))return;["{{DB_JS}}"].concat(["app","auth","firestore","app-check"].map(function(m){return "https://www.gstatic.com/firebasejs/12.8.0/firebase-"+m+".js"})).forEach(function(h){var l=document.createElement("link");l.rel="modulepreload";l.href=h;document.head.appendChild(l)})}catch(e){}})();
+(function(){try{if(!localStorage.getItem("kulis_hizli"))return;["{{DB_JS}}"].concat(["app","auth","firestore","app-check"].map(function(m){return "https://www.gstatic.com/firebasejs/12.8.0/firebase-"+m+".js"})).forEach(function(h){var l=document.createElement("link");l.rel="modulepreload";l.href=h;document.head.appendChild(l)});
+// hesap doğrulaması bu adreslere gidiyor: bağlantı baştan açılır, sıra gelince beklenmez
+["https://identitytoolkit.googleapis.com","https://securetoken.googleapis.com"].forEach(function(h){var l=document.createElement("link");l.rel="preconnect";l.crossOrigin="anonymous";l.href=h;document.head.appendChild(l)})}catch(e){}})();
 </script>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
@@ -73,6 +76,12 @@ window.KULIS_PC=function(){try{var n=navigator,u=n.userAgent,C=window.Capacitor;
 <div class="toast" id="toast" role="status"></div>
 <div class="onb" id="onb" hidden><div class="onb-in" id="onbIn"></div></div>
 
+<script>/* son gördüğü akış hemen ekrana (26 Aralık 2026, src/js/h13-anlik-akis.js) */
+(function(){try{var L=localStorage,h=JSON.parse(L.getItem("kulis_hizli")||"null"),a=JSON.parse(L.getItem("kulis_anlik")||"null"),n=Date.now(),k=JSON.parse(sessionStorage.getItem("kulis_tab")||"null");
+if(!h||!a||a.v!==1||a.uid!==h.uid||n<a.t||n-a.t>864e5||(k&&k.tab&&k.tab!=="akis")||/[?&](nf|git|ekip|yonetim|call|oobCode|apiKey|app)=/.test(location.search)||sessionStorage.getItem("kulis_blink")||sessionStorage.getItem("kulis_gr")||(location.pathname!=="/"&&!/^\/(beta\/)?(index\.html)?$/.test(location.pathname)))return;
+document.getElementById("view").innerHTML='<div class="ak-anlik" inert>'+a.bas+a.kart+'</div>';document.documentElement.classList.add("anlik");
+if(a.pcs&&document.documentElement.classList.contains("pc"))document.documentElement.classList.add("pc-sagli");var q=document.getElementById("premPill"),t=document.createElement("template");t.innerHTML=a.pil||"";if(q&&t.content.firstElementChild){q.innerHTML=t.content.firstElementChild.innerHTML;q.className=t.content.firstElementChild.className}
+var b=document.querySelector('.nb[data-tab="akis"]');if(b)b.setAttribute("aria-current","page")}catch(e){}})();</script>
 <script src="{{APP_JS}}"></script>
 <script type="module">
 // Sunucu bağlantısı (Firebase, ~180 KB): oturumu olan hemen yükler; yeni gelen misafir için sayfa açıldıktan sonra

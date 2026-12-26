@@ -53,7 +53,7 @@ function pcGuncelle(){try{
     document.querySelectorAll("#view .qc,#view #auBurc,#view #akGok,#view #likers,#view #gkBant,#view #fmSerit").forEach(e=>e.style.top="");kenarCiz()}
   const uye=!!state.me,mes=on&&uye&&state.tab==="mesajlar";
   h.classList.toggle("pc-mesaj",mes);h.classList.toggle("pc-profil",on&&uye&&state.tab==="ben");
-  h.classList.toggle("pc-sagli",on&&uye&&innerWidth>=1160&&(state.tab==="akis"||state.tab==="kesfet"));
+  h.classList.toggle("pc-sagli",on&&(uye||h.classList.contains("anlik"))&&innerWidth>=1160&&(state.tab==="akis"||state.tab==="kesfet"));
   if(!on)return;
   if(mes){const c=openIdx>=0?state.chats[openIdx]:null,id=c?String(c.id||c.u):"";document.querySelectorAll("#view .row[data-cid]").forEach(e=>e.classList.toggle("pc-secili",!!id&&e.dataset.cid===id))}
   pcMenu();pcSagDoldur();pcYer();

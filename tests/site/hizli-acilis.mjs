@@ -190,10 +190,10 @@ try {
     // c2) uygulama kapanıp açılınca depo hâlâ takılı: bu telefon artık onu hiç beklemez
     { await page.evaluate(() => { sessionStorage.clear(); sessionStorage.setItem("t_yuk", "0") }); await page.goto(SITE, { waitUntil: "commit" }); await icerde(page); const t = Date.now(), v = await itirafVar(15000), ms = Date.now() - t;
       kaydet("[takılma] aynı gün tekrar açınca hiç takılmıyor, sayfa yenilenmiyor", v && ms < 3000 && await yuk() === 1, JSON.stringify({ v, ms, y: await yuk() })); }
-    // c3) 24 saat geçti, depo düzelmiş: normale döner ve depoyu yeniden kullanır
-    { await page.evaluate(() => { localStorage.removeItem("t_donuk"); localStorage.setItem("kulis_depo2", JSON.stringify({ t: Date.now() - 25 * 36e5, n: 1 })); sessionStorage.clear(); sessionStorage.setItem("t_yuk", "0") }); await page.goto(SITE, { waitUntil: "commit" }); await icerde(page); const v = await itirafVar(15000);
+    // c3) ilk takılmanın 7 günü geçti, depo düzelmiş: normale döner ve depoyu yeniden kullanır
+    { await page.evaluate(() => { localStorage.removeItem("t_donuk"); localStorage.setItem("kulis_depo2", JSON.stringify({ t: Date.now() - 8 * 864e5, n: 1 })); sessionStorage.clear(); sessionStorage.setItem("t_yuk", "0") }); await page.goto(SITE, { waitUntil: "commit" }); await icerde(page); const v = await itirafVar(15000);
       await page.waitForTimeout(6000); const db = await page.evaluate(async () => (await indexedDB.databases()).some(d => /^firestore/.test(d.name)));
-      kaydet("[takılma] 24 saat sonra depo yeniden kullanılıyor, yenileme yok", v && db && await yuk() === 1, JSON.stringify({ v, db })); }
+      kaydet("[takılma] 7 gün sonra depo yeniden kullanılıyor, yenileme yok", v && db && await yuk() === 1, JSON.stringify({ v, db })); }
     // c4) depo sağlam, internet yavaş: depo suçlanmaz, telefon işaretlenmez
     { await page.evaluate(() => { localStorage.removeItem("kulis_depo2"); sessionStorage.clear(); sessionStorage.setItem("t_yuk", "0") }); await page.goto(SITE, { waitUntil: "commit" }); await icerde(page); await itirafVar(15000);
       const n0 = await yuk(); await page.evaluate(() => { window._ph = R.postsHam; window._ur = R.usersRaw; R.postsHam = null; R.usersRaw = []; akBekciBasla() }); await page.waitForTimeout(5500);

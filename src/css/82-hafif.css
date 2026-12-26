@@ -1,0 +1,14 @@
+/* son akış ekranda beklerken (h13-anlik-akis.js): "Kulis açılıyor…" perdesi görünmez, üstte ince bir çizgi akar */
+.ak-anlik{display:contents}
+html.anlik #remLoad:not(:has(#rlYardim)){background:none;touch-action:pan-y}
+html.anlik #remLoad:not(:has(#rlYardim)) .rl-in{display:none}
+html.anlik #remLoad:not(:has(#rlYardim))::before{content:"";position:absolute;left:0;top:env(safe-area-inset-top,0px);width:38%;height:3px;border-radius:3px;background:var(--nar);animation:anlikCizgi 1.1s ease-in-out infinite alternate}
+@keyframes anlikCizgi{from{transform:translateX(0)}to{transform:translateX(165%)}}
+@media (prefers-reduced-motion:reduce){html.anlik #remLoad::before{animation:none!important}}
+/* HAFİF TELEFON (26 Aralık 2026): belleği 4 GB ve altı Android'lerde kar, yanıp sönen süsler ve buzlu cam telefonu sürekli yoruyordu, kaydırma takılıyordu.
+   index.html ilk çizimden önce html'e "hafif" koyar. Kar yağmaz (77-kar.js), süsler durur ama görünür, buzlu cam yerine düz renk. Diğer cihazlarda hiçbir şey değişmez.
+   Denemek için adrese ?hafif=1 */
+html.hafif *,html.hafif *::before,html.hafif *::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html.hafif .nav-in{background:var(--yuzey)}
+html.hafif .top{background:var(--murekkep)}
+html.hafif.yilbasi body::after,html.hafif .ds-balon::before,html.hafif .fm-plak,html.hafif .fm-rozet i,html.hafif .as-saat,html.hafif .as-giris,html.hafif .as-giris::after{animation:none!important}

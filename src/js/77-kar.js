@@ -8,6 +8,7 @@ function karBaslat(){
     const simdi=Date.now();
     if(simdi<KAR_BAS||simdi>KAR_SON)return;
     if(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+    if(document.documentElement.classList.contains("hafif"))return;// belleği az telefon (css/82-hafif.css)
     if(document.getElementById("karTuval"))return;
     const tv=document.createElement("canvas");tv.id="karTuval";tv.setAttribute("aria-hidden","true");document.body.appendChild(tv);
     const cx=tv.getContext("2d");if(!cx){tv.remove();return}

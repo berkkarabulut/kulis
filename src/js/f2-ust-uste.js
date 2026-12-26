@@ -12,7 +12,8 @@ function ustUsteGuncelle(){try{
   h.classList.toggle("onb-acik",!!o&&!o.hidden);
   h.classList.toggle("kesfet-acik",state.tab==="kesfet");
   if(h.classList.contains("deste-acik")!==deste){h.classList.toggle("deste-acik",deste);if(typeof dsBalonGuncelle==="function")dsBalonGuncelle()}
-  const p=$("#premPill");if(p&&p.hidden!==!state.me)p.hidden=!state.me;
+  const p=$("#premPill");const uye=!!state.me||document.documentElement.classList.contains("anlik");if(p&&p.hidden===uye)p.hidden=!uye;// anlik: üyenin son akışı ekranda (h13)
+  
 }catch(e){}}
 {const rUst=render;render=function(){const r=rUst.apply(this,arguments);ustUsteGuncelle();return r}}
 {const eUst=vEsles;vEsles=function(){const r=eUst.apply(this,arguments);ustUsteGuncelle();return r}}

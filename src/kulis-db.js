@@ -139,9 +139,10 @@ const fsOpts = LP ? { experimentalForceLongPolling: true } : {};
 // akış bekçisi (h1): telefondaki veri deposu takıldıysa bu oturumda depo kullanılmaz, her şey doğrudan sunucudan gelir. Uygulama kapanıp açılınca normale döner.
 // (25 Aralık 2026) Deposu takılan telefonda sorun aynı gün tekrar ediyordu: takılan telefon 24 saat depoyu hiç beklemeden açılır (kulis_depo: {t: son takılma, n: kaç kez}).
 // (25 Aralık 2026 gece) Anahtar değişti: 22:12 ile bu düzeltme arasında sadece YAVAŞ olan telefonlar da "takıldı" diye işaretlenmişti, o işaretler geçersiz.
+// (26 Aralık 2026 akşam) 24 saat yetmedi: aynı telefon ertesi gün yine takılıyordu. İlk takılmada 7 gün, ikincide 30 gün depo beklenmez.
 const DEPO_K = "kulis_depo2"; try { localStorage.removeItem("kulis_depo"); } catch (e) {}
 const depoOku = () => { try { const d = JSON.parse(localStorage.getItem(DEPO_K) || "null"); return d && d.t > 0 && d.t <= Date.now() && d.n > 0 ? d : null; } catch (e) { return null; } };
-const BELLEK = (() => { try { if (sessionStorage.getItem("kulis_bellek") === "1") return true; } catch (e) {} const d = depoOku(); return !!d && Date.now() - d.t < 864e5; })();
+const BELLEK = (() => { try { if (sessionStorage.getItem("kulis_bellek") === "1") return true; } catch (e) {} const d = depoOku(); return !!d && Date.now() - d.t < (d.n > 1 ? 30 : 7) * 864e5; })();
 try { db = BELLEK ? initializeFirestore(app, fsOpts) : initializeFirestore(app, { ...fsOpts, localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() }) }); }
 catch (e) { db = initializeFirestore(app, fsOpts); }
 // Otomatik bot testi: sadece kendi bilgisayarda (localhost) ve ?emu ile açılınca Firebase'in yerel test ortamına bağlanır.
@@ -1171,7 +1172,7 @@ const KDB = {
   // Tek belge sorulur ve dinleyicilerden ÖNCE çağrılır: sorgular sırayla işlenir, en sona konunca (62 işin arkasına) yavaş telefonda 10 saniyeyi buluyordu.
   depoCevap: () => BELLEK ? Promise.resolve() : getDocFromCache(doc(db, "config", "surum")).then(() => {}, () => {}),
   // Depo takıldı: sonraki açılışlar 24 saat depoyu beklemez. Bir hafta içindeki takılmalar sayılır.
-  depoTakildi() { const d = depoOku(); try { localStorage.setItem(DEPO_K, JSON.stringify({ t: Date.now(), n: d && Date.now() - d.t < 7 * 864e5 ? d.n + 1 : 1 })); } catch (e) {} },
+  depoTakildi() { const d = depoOku(); try { localStorage.setItem(DEPO_K, JSON.stringify({ t: Date.now(), n: d && Date.now() - d.t < 30 * 864e5 ? d.n + 1 : 1 })); } catch (e) {} },
   async baglantiTazele() { if (KDB._tazeleniyor) return; KDB._tazeleniyor = true; KDB._tazeSay = (KDB._tazeSay || 0) + 1;
     try { await disableNetwork(db); } catch (e) {} finally { try { await enableNetwork(db); } catch (e) { console.warn("enableNetwork", e); } KDB._tazeleniyor = false; } },
   // teşhis: mesaj kuyruğunun durumu (sadece sayılar)
