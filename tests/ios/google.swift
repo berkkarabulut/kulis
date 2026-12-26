@@ -14,12 +14,13 @@ final class Google: XCTestCase {
     // Doğrusu: telefon "google.com ile giriş" diye sorar, sayfa uygulamanın içinde açılır. Safari açılıyorsa eklenti pakette yok demektir.
     let saf = XCUIApplication(bundleIdentifier: "com.apple.mobilesafari"), soru = s.alerts.firstMatch; var acildi = ""
     for _ in 0..<30 { if soru.exists { acildi = "soru"; break }; if saf.state == .runningForeground { acildi = "safari"; break }; Thread.sleep(forTimeInterval: 1) }
-    if acildi == "soru" { print("GOOGLE soru:", soru.label); XCTAssert(soru.label.lowercased().contains("google")); let b = soru.buttons; b.element(boundBy: b.count - 1).tap() }
+    if acildi == "soru" { print("GOOGLE soru:", soru.label); XCTAssert(soru.label.lowercased().contains("google")); XCTAssert(soru.label.contains("Kulis"), "Soruda uygulamanın adı Kulis değil: \(soru.label)"); let b = soru.buttons; b.element(boundBy: b.count - 1).tap() }
     Thread.sleep(forTimeInterval: 14); resim("google-2-sayfa"); print("GOOGLE açılan:", acildi.isEmpty ? "HİÇBİR ŞEY" : acildi)
     XCTAssert(!acildi.isEmpty, "Google'a basınca telefon hiçbir şey açmadı"); XCTAssertNotEqual(acildi, "safari", "Google uygulamada değil Safari'de açıldı: giriş uygulamaya dönmez")
     // Safari'den dönüş: hesap girmeden "vazgeçti" cevabıyla, AÇIK DURAN uygulamaya dönülür (adresi capacitor-ios.yml simctl ile açar;
     // XCUIApplication.open uygulamayı baştan başlattığı için burada kullanılamaz). Uygulama cevabı alıp e-posta koduna geçmeli, takılmamalı.
-    for _ in 0..<15 { if s.alerts.firstMatch.exists { let b = s.alerts.firstMatch.buttons; b.element(boundBy: b.count - 1).tap() }; if a.state == .runningForeground { break }; Thread.sleep(forTimeInterval: 1) }
+    // telefon "Kulis'te açılsın mı?" diye sorar: Aç'a basılır
+    for _ in 0..<20 { let q = s.alerts.firstMatch; if q.exists { print("GOOGLE dönüş sorusu:", q.label); let b = q.buttons; b.element(boundBy: b.count - 1).tap(); break }; Thread.sleep(forTimeInterval: 1) }
     print("GOOGLE uygulama önde:", a.state == .runningForeground)
     let kutu = a.webViews.staticTexts["E-posta adresin"].firstMatch, dondu = kutu.waitForExistence(timeout: 20); Thread.sleep(forTimeInterval: 1); resim("google-3-donus")
     print("GOOGLE dönüş:", dondu ? "e-posta ekranı" : "TAKILDI"); XCTAssert(dondu, "Google'dan dönünce uygulama takıldı")
