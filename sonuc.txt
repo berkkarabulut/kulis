@@ -1,0 +1,14 @@
+SES sayfa "{\"ua\":\"Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148  KulisIOS/11\",\"oturum\":true,\"webm\":\"probably\",\"mikrofonVar\":true,\"kayit\":[true,true]}"
+SES kayma 0.0 62.0
+SES iz "[9,9,2,2,[\"playback\"],0,null,\"ambient\"]"
+SES ✅ uygulama: dokununca çalıyor, bitince sıradakine geçiyor, sonuna kadar "[9,9,2,2,[\"playback\"],0,null,\"ambient\"]"
+SES ✅ uygulama: çalarken ses oturumu 'playback' (sessizde de duyulur), bitince eski hâline dönüyor "[9,9,2,2,[\"playback\"],0,null,\"ambient\"]"
+SES ✅ uygulama: basılı tut bırak, kayıt gidiyor; süresi doğru, içinde ses var "{\"ok\":true,\"sn\":3.02,\"dur\":3,\"tepe\":0.61,\"tip\":\"audio/mp4\",\"ham\":\"audio/mp4\",\"n\":1}" "[{\"n\":1,\"tip\":\"audio/mp4\",\"ham\":\"audio/mp4\",\"dur\":3,\"dl\":40,\"b\":11564}]"
+SES ✅ uygulama: mikrofon 'ambient' modunda açılmıyor "[{\"n\":1,\"tip\":\"audio/mp4\",\"ham\":\"audio/mp4\",\"dur\":3,\"dl\":40,\"b\":11564}]"
+SES ✅ uygulama: yukarı kaydırınca kilitleniyor "kilitli"
+SES ✅ uygulama: duraklatılan kayıt dinleniyor "true 0:01"
+SES ✅ uygulama: iki parçalı kayıt tek ses olarak gidiyor "{\"ok\":true,\"sn\":8.89,\"dur\":8,\"tepe\":0.61,\"tip\":\"audio/wav\",\"ham\":\"audio/mp4\",\"n\":2}"
+SES ✅ uygulama: sola kaydırınca iptal 
+SES ✅ uygulama: dalgada sarılan yerden çalıyor 15.351838982333359
+SES boşluklu webm: "{\"konum\":4.850409625333412,\"sure\":\"15.0205\",\"bitti\":false,\"hata\":null}"
+SES ✅ uygulama: sayfa hatası yok "[]"
