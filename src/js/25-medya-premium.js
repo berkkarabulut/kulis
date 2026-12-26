@@ -65,8 +65,8 @@ const APPLE_MOTOR=/AppleWebKit/.test(navigator.userAgent)&&!/Chrome|Chromium|And
 /* 26 Aralık 2026'ya kadarki sesler webm ve çoğunun zaman bilgisi bozuk (23 saniyelik kayıt 38 dakika görünüyor, oynatıcı boşlukta bekliyor).
    Düzgün kopyası aynı adreste .m4a adıyla duruyor: her cihazda önce o, olmazsa asıl dosya denenir. d=2: ilk hatalı kopya önbellekten gelmesin. */
 function sesAdresleri(u){return /\.webm(?=\?|$)/.test(u)?[u.replace(/\.webm(?=\?|$)/,".m4a")+(u.includes("?")?"&":"?")+"d=2",u]:[u]}
-function zoomImg(src){const g=document.createElement("div");g.className="cf-scrim";g.style.cssText="display:grid;place-items:center;padding:16px;cursor:zoom-out";g.setAttribute("role","dialog");
-  g.innerHTML=`<img src="${esc(src)}" alt="Fotoğraf" style="max-width:100%;max-height:100%;border-radius:12px">`;g.onclick=()=>g.remove();document.body.appendChild(g)}
+function zoomImg(src,profil){const g=document.createElement("div");g.className="cf-scrim";g.style.cssText="display:grid;place-items:center;padding:16px;cursor:zoom-out";g.setAttribute("role","dialog");
+  g.innerHTML=`<img src="${esc(src)}" alt="Fotoğraf" style="${profil?"width:min(84vw,70vh,380px);aspect-ratio:1;object-fit:cover;border-radius:32px;background:var(--yuzey2)":"max-width:100%;max-height:100%;border-radius:12px"}">`;g.onclick=()=>g.remove();document.body.appendChild(g)}
 function fakeReply(c,t){setTimeout(()=>{c.typing=true;if(state.chats[openIdx]===c)drawChat()},800);setTimeout(()=>{c.typing=false;c.msgs.push({me:false,t});if(state.chats[openIdx]===c)drawChat()},2400)}
 function startCall(type,c){
   const u=U[c.u];let el=$("#callscr");if(!el){el=document.createElement("div");el.id="callscr";el.className="callscr";el.setAttribute("role","dialog");document.body.appendChild(el)}

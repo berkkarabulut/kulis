@@ -24,6 +24,13 @@ for (const [w, h, tema] of [[320, 640, "dark"], [393, 852, "dark"], [393, 852, "
   de(on + "profil fotoğrafında menü çıkmıyor", await sag("#sheet .kpr .ust .av img") === true);
   const s1 = await stil("#sheet .kpr .ust .av img"); de(on + "profil fotoğrafı dokunmaya ve sürüklemeye kapalı", s1.pe === "none" && s1.sur === "none", JSON.stringify(s1));
   if (EKRAN) await p.screenshot({ path: `${EKRAN}/profil-${w}-${tema}.png` });
+  // dokununca büyüyor, ekrana sığıyor, geri/dokunma sadece büyüğü kapatıyor
+  { const k = await p.locator("#sheet .kpr .ust > .av").boundingBox(); await p.mouse.click(k.x + 40, k.y + 40); await p.waitForTimeout(350);
+    const z = await p.evaluate(() => { const e = document.querySelector(".cf-scrim img"); if (!e) return null; const r = e.getBoundingClientRect(), t = document.elementFromPoint(innerWidth / 2, innerHeight / 2); return { g: r.width, kare: Math.abs(r.width - r.height) < 2, sig: r.left >= 0 && r.right <= innerWidth && r.top >= 0 && r.bottom <= innerHeight, ustte: !!t.closest(".cf-scrim"), foto: e.src === FT } });
+    de(on + "profil fotoğrafına dokununca büyüyor", !!z && z.g > 180 && z.kare && z.sig && z.ustte && z.foto, JSON.stringify(z)); if (EKRAN) await p.screenshot({ path: `${EKRAN}/buyuk-${w}-${tema}.png` });
+    de(on + "büyümüş profil fotoğrafında menü çıkmıyor", z && await sag(".cf-scrim img") === true); await p.mouse.click(w / 2, h / 2); await p.waitForTimeout(200);
+    de(on + "kapatınca profil açık kalıyor", await p.evaluate(() => !document.querySelector(".cf-scrim") && !!document.querySelector("#scrim.open .kpr")));
+    de(on + "harfli avatar ve hazır görsel sorunsuz", await p.evaluate(async () => { const k = state.chats[0].u, u = U[k], eski = [u.realAv, u.photo]; u.realAv = null; u.photo = null; showProfile(k); const harf = !document.querySelector(".kpr-buyur"); u.photo = "preset:e1"; showProfile(k); const b = document.querySelector(".kpr-buyur"); b && b.click(); const i = document.querySelector(".cf-scrim img"), ok = harf && !!i && !/^preset:/.test(i.getAttribute("src")); document.querySelectorAll(".cf-scrim").forEach(e => e.remove()); [u.realAv, u.photo] = eski; return ok })); }
   await p.evaluate(() => { closeSheet(); zoomImg(FT) }); await p.waitForTimeout(200);
   de(on + "büyütülen fotoğrafta menü çıkmıyor", await sag(".cf-scrim img") === true);
   de(on + "sürüklenemiyor", await p.evaluate(() => { const e = new DragEvent("dragstart", { bubbles: true, cancelable: true }); document.querySelector(".cf-scrim img").dispatchEvent(e); return e.defaultPrevented }));

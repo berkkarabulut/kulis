@@ -5,3 +5,5 @@ img,video{-webkit-touch-callout:none;-webkit-user-drag:none}
 .av img,.sr-av img,#perdeOv img{pointer-events:none}
 /* Üyenin kendi paylaşım görseli serbest: basılı tutup kaydedebilsin */
 .sh-prev img{-webkit-touch-callout:default}
+/* Profilde fotoğrafa dokununca büyür (b4-profil-yeni.js) */
+.kpr-buyur{cursor:zoom-in}
