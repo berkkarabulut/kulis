@@ -1,0 +1,70 @@
+ALT ✅ dik: ekran doğru yönde 
+ALT dik ölçü "{\"ih\":1148,\"vv\":1148,\"ch\":1128,\"y\":0,\"sh\":2904,\"svh\":1180,\"lvh\":1180,\"dvh\":1148,\"vh\":1180,\"alt\":0,\"ekran\":\"820x1180\",\"nav\":[1056,1124],\"balon\":[986,1044],\"tab\":\"akis\"}" (0.0, 0.0, 820.0, 1180.0) "eb 1128 yilbasi ios-uyg alt-sabit"
+ALT ✅ dik: sabit boy ölçüldü 
+ALT dik yerler ".nav-in 1056-1124 | .ds-balon 986-1044 | #dFm 932-970 | #dYt 889-988 | #dGip 968-1038 | #dSs 1017-1056"
+ALT ✅ dik mesajlar: en üstte menü yerinde 
+ALT ✅ dik mesajlar: kayarken menü yerinde 
+ALT ✅ dik mesajlar: en alta inildi 
+ALT ✅ dik mesajlar: en altta menü yerinde 
+ALT ✅ dik mesajlar: biraz yukarı çıkınca menü yerinde 
+ALT ✅ dik akis: en üstte menü yerinde 
+ALT ✅ dik akis: kayarken menü yerinde 
+ALT ✅ dik akis: en alta inildi 
+ALT ✅ dik akis: en altta menü yerinde 
+ALT ✅ dik akis: biraz yukarı çıkınca menü yerinde 
+ALT ✅ dik kesfet: en üstte menü yerinde 
+ALT ✅ dik kesfet: kayarken menü yerinde 
+ALT ✅ dik kesfet: en alta inildi 
+ALT ✅ dik kesfet: en altta menü yerinde 
+ALT ✅ dik kesfet: biraz yukarı çıkınca menü yerinde 
+ALT ✅ dik ben: en üstte menü yerinde 
+ALT ✅ dik ben: kayarken menü yerinde 
+ALT ✅ dik ben: en alta inildi 
+ALT ✅ dik ben: en altta menü yerinde 
+ALT ✅ dik ben: biraz yukarı çıkınca menü yerinde 
+ALT ✅ dik: kısa sayfada menü yerinde 
+ALT ✅ dik: klavye açıkken boy değişmiyor 
+ALT ✅ dik: klavye kapanınca menü yerinde 
+ALT ✅ dik: sohbetten dönünce menü yerinde 
+ALT ✅ dik: uzun sayfada menünün ortasına basılıyor 
+ALT ✅ dik: kısa sayfada menünün ortasına basılıyor 
+ALT ✅ dik: uzun sayfada menünün en altına basılıyor 
+ALT ✅ dik: kısa sayfada menünün en altına basılıyor 
+ALT ✅ dik: balona basınca destek açılıyor 
+ALT ✅ dik: sayfa hatası yok 
+ALT dik 32/32
+ALT ✅ yatay: ekran doğru yönde 
+ALT yatay ölçü "{\"ih\":788,\"vv\":788,\"ch\":768,\"y\":32,\"sh\":2889,\"svh\":820,\"lvh\":820,\"dvh\":788,\"vh\":820,\"alt\":0,\"ekran\":\"820x1180\",\"nav\":[696,764],\"balon\":[626,684],\"tab\":\"akis\"}" 2026-12-26 08:25:03.904024+0000 Parmak-Runner[20455:62418] [connection] nw_socket_set_connection_idle [C2:2] setsockopt SO_CONNECTION_IDLE failed [42: Protocol not available]
+ALT ✅ yatay: sabit boy ölçüldü 
+ALT yatay yerler ".nav-in 696-764 | .ds-balon 626-684 | #dFm 572-610 | #dYt 529-628 | #dGip 608-678 | #dSs 657-696"
+ALT ✅ yatay mesajlar: en üstte menü yerinde 
+ALT ✅ yatay mesajlar: kayarken menü yerinde 
+ALT ✅ yatay mesajlar: en alta inildi 
+ALT ✅ yatay mesajlar: en altta menü yerinde 
+ALT ✅ yatay mesajlar: biraz yukarı çıkınca menü yerinde 
+ALT ✅ yatay akis: en üstte menü yerinde 
+ALT ✅ yatay akis: kayarken menü yerinde 
+ALT ✅ yatay akis: en alta inildi 
+ALT ✅ yatay akis: en altta menü yerinde 
+ALT ✅ yatay akis: biraz yukarı çıkınca menü yerinde 
+ALT ✅ yatay kesfet: en üstte menü yerinde 
+ALT ✅ yatay kesfet: kayarken menü yerinde 
+ALT ✅ yatay kesfet: en alta inildi 
+ALT ✅ yatay kesfet: en altta menü yerinde 
+ALT ✅ yatay kesfet: biraz yukarı çıkınca menü yerinde 
+ALT ✅ yatay ben: en üstte menü yerinde 
+ALT ✅ yatay ben: kayarken menü yerinde 
+ALT ✅ yatay ben: en alta inildi 
+ALT ✅ yatay ben: en altta menü yerinde 
+ALT ✅ yatay ben: biraz yukarı çıkınca menü yerinde 
+ALT ✅ yatay: kısa sayfada menü yerinde 
+ALT ✅ yatay: klavye açıkken boy değişmiyor 
+ALT ✅ yatay: klavye kapanınca menü yerinde 
+ALT ✅ yatay: sohbetten dönünce menü yerinde 
+ALT ✅ yatay: uzun sayfada menünün ortasına basılıyor 
+ALT ✅ yatay: kısa sayfada menünün ortasına basılıyor 
+ALT ✅ yatay: uzun sayfada menünün en altına basılıyor 
+ALT ✅ yatay: kısa sayfada menünün en altına basılıyor 
+ALT ✅ yatay: balona basınca destek açılıyor 
+ALT ✅ yatay: sayfa hatası yok 
+ALT yatay 32/32
