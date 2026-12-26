@@ -128,12 +128,17 @@ jobs:
           REV=$(/usr/libexec/PlistBuddy -c "Print :REVERSED_CLIENT_ID" ios/App/App/GoogleService-Info.plist 2>/dev/null || true)
           REV="$REV" python3 ios-kaynak/info-plist.py ios/App/App/Info.plist
           npx cap sync ios
-          # Google girişi için eklentinin Google parçası (iOS'ta ayrıca seçilmesi gerekiyor). SYNC'TEN SONRA: "cap sync" Podfile'ı
-          # baştan yazıyor. 26 Ara 2026'ya kadar önce yapılıyordu, seçim siliniyor, iPhone'da Google butonu hiç cevap vermiyordu.
-          sed -i '' "s#pod 'CapacitorFirebaseAuthentication', :path => '\(.*\)'#pod 'CapacitorFirebaseAuthentication/Google', :path => '\1'#" ios/App/Podfile
-          grep -n "CapacitorFirebaseAuthentication/Google" ios/App/Podfile
+          # Google girişi: eklentinin Google parçası da eklenir. İki tuzak (26 Ara 2026, ikisi de yaşandı):
+          # 1) "cap sync" Podfile'ı baştan yazıyor, o yüzden SYNC'TEN SONRA. 2) Asıl satır DEĞİŞTİRİLMEZ, Google satırı YANINA eklenir:
+          #    sadece "/Google" yazılınca eklentinin kendi kodu pakete girmiyor, Apple ile giriş de ölüyor.
+          python3 - <<'PY'
+          p = "ios/App/Podfile"; s = open(p).read(); a = "  # Add your Pods here"
+          assert s.count(a) == 1 and "pod 'CapacitorFirebaseAuthentication', " in s, "Podfile şablonu değişmiş"
+          open(p, "w").write(s.replace(a, "  pod 'CapacitorFirebaseAuthentication/Google', :path => '../../node_modules/@capacitor-firebase/authentication'"))
+          PY
           (cd ios/App && pod install)
           grep -E "GoogleSignIn \(" ios/App/Podfile.lock
+          grep "OTHER_LDFLAGS" "ios/App/Pods/Target Support Files/Pods-App/Pods-App.release.xcconfig" | grep -q '"CapacitorFirebaseAuthentication"' || { echo "::error::Giriş eklentisi pakete girmiyor"; exit 1; }
           python3 ios-kaynak/appdelegate.py ios/App/App/AppDelegate.swift
           # GoogleService-Info.plist ve entitlements Xcode projesine eklensin
           gem list -i xcodeproj >/dev/null || sudo gem install xcodeproj --no-document
@@ -145,8 +150,9 @@ jobs:
             -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
             -derivedDataPath /tmp/dd CODE_SIGNING_ALLOWED=NO build | tail -40
           ls /tmp/dd/Build/Products/Release-iphonesimulator/
-          # Google parçası gerçekten pakette mi: yoksa butona basınca hiçbir şey olmaz, derleme burada dursun
-          ls -d /tmp/dd/Build/Products/Release-iphonesimulator/GoogleSignIn || { echo "::error::Google girişi pakette yok"; exit 1; }
+          # Giriş eklentisi, Google, Apple ve bildirim gerçekten pakette mi: biri yoksa buton ölü kalır, derleme burada dursun
+          for s in FirebaseAuthenticationPlugin AppleAuthProviderHandler GoogleAuthProviderHandler GIDSignIn FirebaseMessagingPlugin; do
+            n=$(strings -a /tmp/dd/Build/Products/Release-iphonesimulator/App.app/App | grep -c "$s" || true); echo "PAKETTE $s: $n"; [ "$n" -gt 0 ] || { echo "::error::$s pakette yok"; exit 1; }; done
           cd /tmp/dd/Build/Products/Release-iphonesimulator && zip -qr /tmp/Kulis-simulator.zip App.app
       - name: Simülatörde aç, ekran görüntüsü al
         run: |
@@ -216,6 +222,7 @@ jobs:
           cd /tmp && rm -rf kontrol && mkdir kontrol && cd kontrol && unzip -q /tmp/ipa/*.ipa
           codesign -d --entitlements :- Payload/App.app 2>/dev/null | tee /tmp/yetkiler.plist | grep -E "aps-environment|applesignin|associated-domains|team-identifier" -A2 || true
           codesign --verify --strict Payload/App.app && echo "İMZA TAMAM"
+          for s in FirebaseAuthenticationPlugin GIDSignIn; do n=$(strings -a Payload/App.app/App | grep -c "$s" || true); [ "$n" -gt 0 ] || { echo "::error::$s imzalı pakette yok"; exit 1; }; done
           echo "### iPhone derlemesi ${{ github.run_number }}: imzalı .ipa hazır" >> $GITHUB_STEP_SUMMARY
       - name: TestFlight'a yükle
         if: steps.apple.outcome == 'success' && steps.apple.outputs.uygulama == 'var' && github.ref == 'refs/heads/main'  # dal denemesi Apple'a gitmesin

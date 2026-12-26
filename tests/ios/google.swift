@@ -11,13 +11,12 @@ final class Google: XCTestCase {
     katil.tap()
     let g = a.webViews.buttons["Google ile kaydol"].firstMatch
     XCTAssert(g.waitForExistence(timeout: 15), "Google butonu yok"); resim("google-1-once"); g.tap()
-    // telefon ya "google.com ile giriş" diye sorar ya da sayfayı Safari'de açar
+    // Doğrusu: telefon "google.com ile giriş" diye sorar, sayfa uygulamanın içinde açılır. Safari açılıyorsa eklenti pakette yok demektir.
     let saf = XCUIApplication(bundleIdentifier: "com.apple.mobilesafari"), soru = s.alerts.firstMatch; var acildi = ""
     for _ in 0..<30 { if soru.exists { acildi = "soru"; break }; if saf.state == .runningForeground { acildi = "safari"; break }; Thread.sleep(forTimeInterval: 1) }
     if acildi == "soru" { print("GOOGLE soru:", soru.label); XCTAssert(soru.label.lowercased().contains("google")); let b = soru.buttons; b.element(boundBy: b.count - 1).tap() }
     Thread.sleep(forTimeInterval: 14); resim("google-2-sayfa"); print("GOOGLE açılan:", acildi.isEmpty ? "HİÇBİR ŞEY" : acildi)
-    XCTAssert(!acildi.isEmpty, "Google'a basınca telefon hiçbir şey açmadı")
-    if acildi == "safari" { let y = saf.webViews.staticTexts.allElementsBoundByIndex.prefix(20).map { $0.label }.joined(separator: " | "); print("GOOGLE sayfa:", y); XCTAssert(y.lowercased().contains("sign in") || y.contains("Oturum"), "Google giriş sayfası değil: \(y)"); XCTAssertFalse(y.lowercased().contains("error 40")) }
+    XCTAssert(!acildi.isEmpty, "Google'a basınca telefon hiçbir şey açmadı"); XCTAssertNotEqual(acildi, "safari", "Google uygulamada değil Safari'de açıldı: giriş uygulamaya dönmez")
     // Safari'den dönüş: hesap girmeden "vazgeçti" cevabıyla, AÇIK DURAN uygulamaya dönülür (adresi capacitor-ios.yml simctl ile açar;
     // XCUIApplication.open uygulamayı baştan başlattığı için burada kullanılamaz). Uygulama cevabı alıp e-posta koduna geçmeli, takılmamalı.
     for _ in 0..<15 { if s.alerts.firstMatch.exists { let b = s.alerts.firstMatch.buttons; b.element(boundBy: b.count - 1).tap() }; if a.state == .runningForeground { break }; Thread.sleep(forTimeInterval: 1) }

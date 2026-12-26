@@ -41,6 +41,8 @@ Giriş (Google, Apple, e-posta kodu) Kulis'in temel taşıdır. Girişte çıkan
 - 26 Ara 2026: iPhone uygulamasında "Google ile" butonu 1.0'dan beri ölüydü: basınca hiçbir şey olmuyor, hata da yazılmıyordu. İlk açılışta basan 8 kişinin 8'i giremedi. Sebep: derlemede Google parçası `cap sync`'ten önce ekleniyordu, `cap sync` Podfile'ı baştan yazıp siliyordu. Kimse pakette butona basmamıştı. Kural 4 bu yüzden var.
 
 ## 4. iPhone paketi
+- Google parçası asıl eklentinin yerine değil yanına eklenir. Sadece `/Google` yazılınca eklentinin tamamı paketten düşüyor (26 Ara 2026, Apple'a gitmeden testte yakalandı).
+- Sayfa Safari'de açılıyorsa giriş çalışıyor sayılmaz: uygulamaya dönmez.
 - Her derlemede simülatörde "Google ile kaydol"a gerçekten basılır (`tests/ios/google.swift`), telefonun google.com sorusu çıkmazsa derleme durur, Apple'a gitmez.
 - Google girişi çalışan ilk paket 1.3, tarayıcı kimliği `KulisIOS/12`. Daha eski pakette Google'a basan doğrudan e-posta koduna geçer (`iosGoogleYok`, kulis-db.js).
 - Giriş oranı telefon türüne göre ayrı bakılır (iosKurulum olanlarda gTik ve gOk). Toplam oran iyi görünürken tek bir uygulama ölü olabilir.
