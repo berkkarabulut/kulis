@@ -1,0 +1,15 @@
+/tmp/parmak/foto.swift:27: error: -[Parmak.Foto testUygulama] : Failed to get matching snapshot: Failed to resolve remote element AX element pid: 13444, elementOrHash.elementID: 11099489578499773645.9999. (Underlying Error: XCTPerformOnMainRunLoop work timed out after 60.0s)
+FOTO dokunulan "" beklenen 2026-12-26 19:17:43.907456+0000 Parmak-Runner[26034:74107] [connection] nw_socket_set_connection_idle [C2:2] setsockopt SO_CONNECTION_IDLE failed [42: Protocol not available]
+FOTO ❌ safari: korumasız resim menü çıkıyor menü false
+FOTO dokunulan "" beklenen 357.0 menü false
+FOTO ✅ safari: korumalı resim menü çıkmıyor 
+FOTO ✅ safari: korumalı resim yazı seçilmiyor 
+FOTO dokunulan "" beklenen 357.0 menü false
+FOTO ✅ safari: profil fotoğrafı menü çıkmıyor 
+FOTO ✅ safari: profil fotoğrafı yazı seçilmiyor 
+FOTO dokunulan "" beklenen 357.0 menü false
+FOTO ✅ safari: büyütülmüş fotoğraf menü çıkmıyor 
+FOTO ✅ safari: büyütülmüş fotoğraf yazı seçilmiyor 
+FOTO dokunulan "120,492 IMG." beklenen 554.0 menü true
+FOTO ✅ safari: korumasız resim (tekrar) menü çıkıyor 
+/tmp/parmak/foto.swift:40: error: -[Parmak.Foto testSafari] : XCTAssertTrue failed - safari: korumasız resim menü çıkıyor
