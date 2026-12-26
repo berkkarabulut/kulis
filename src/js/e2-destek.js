@@ -41,9 +41,9 @@ const dsBalonKapali=()=>dsYerel("kulis_ds_balon")==="kapali";
 /* ---------- sık sorulanlar (sunucudan, 1 gün önbellek) ---------- */
 function dsSSSYukle(){
   if(DS.sss)return Promise.resolve(DS.sss);
-  try{const c=JSON.parse(dsYerel("kulis_ds_sss2")||"null");if(c&&c.t>Date.now()-864e5&&Array.isArray(c.l)&&c.l.length){DS.sss=c.l;return Promise.resolve(DS.sss)}}catch(e){}
+  try{const c=JSON.parse(dsYerel("kulis_ds_sss3")||"null");if(c&&c.t>Date.now()-864e5&&Array.isArray(c.l)&&c.l.length){DS.sss=c.l;return Promise.resolve(DS.sss)}}catch(e){}
   if(!REMOTE||!KDB.destekBilgi)return Promise.resolve(DS.sss=DESTEK_VITRIN.map(x=>({...x,vitrin:true})));
-  return KDB.destekBilgi().then(r=>{DS.sss=(r&&r.l&&r.l.length)?r.l:DESTEK_VITRIN.map(x=>({...x,vitrin:true}));dsYerel("kulis_ds_sss2",JSON.stringify({t:Date.now(),l:DS.sss}));return DS.sss})
+  return KDB.destekBilgi().then(r=>{DS.sss=(r&&r.l&&r.l.length)?r.l:DESTEK_VITRIN.map(x=>({...x,vitrin:true}));dsYerel("kulis_ds_sss3",JSON.stringify({t:Date.now(),l:DS.sss}));return DS.sss})
     .catch(()=>DS.sss=DESTEK_VITRIN.map(x=>({...x,vitrin:true})));
 }
 function dsCevrimiciYukle(){
@@ -141,7 +141,7 @@ function dsSSSListe(hepsi){
   let g=q?l.filter(x=>(x.s+" "+x.c).toLocaleLowerCase("tr").includes(q)):hepsi?l:l.filter(x=>x.vitrin);
   if(!hepsi&&!q)g=g.slice(0,6);
   if(!g.length)return `<p class="ds-bos">Bununla ilgili hazır bir cevap bulamadım. <button type="button" class="ds-link" id="dsAraSor">Asistana sor</button></p>`;
-  return g.slice(0,hepsi||q?40:6).map(x=>`<button type="button" class="ds-sss" data-dsss="${esc(x.id)}"><span>${esc(x.s)}</span>${dsIc("sag",18)}</button>`).join("");
+  return g.slice(0,hepsi||q?200:6).map(x=>`<button type="button" class="ds-sss" data-dsss="${esc(x.id)}"><span>${esc(x.s)}</span>${dsIc("sag",18)}</button>`).join("");
 }
 // Ana sayfanın üst kartları (Intercom'daki gibi): açık talep varsa en üstte o durur, "Bize mesaj gönder" altına iner.
 // Talep çözüldüyse "Bize mesaj gönder" üstte, son 7 gün içinde kapanan talep altında "Son talebin" olarak görünür.
@@ -309,7 +309,7 @@ function dsSor(v){
   if(DS.bekle)return;
   const sa=dsSonAsistan();if(sa)sa.cevaplandi=true;
   DS.gecmis.push({k:"u",t:v});DS.bekle=true;dsKaydet();dsCiz();
-  const g=DS.gecmis.slice(-7,-1).filter(m=>m.k==="u"||m.k==="a").map(m=>({k:m.k,t:String(m.t).slice(0,400)}));
+  const g=DS.gecmis.slice(0,-1).filter(m=>(m.k==="u"||m.k==="a")&&!m.yerel).slice(-12).map(m=>({k:m.k,t:String(m.t).slice(0,700)}));
   KDB.destekSor(v,g).then(r=>{
     DS.bekle=false;r=r||{};if(r.n)DS.sunucuN=Math.max(DS.sunucuN||0,r.n);
     if(r.tur==="aktar"){DS.gecmis.push({k:"a",t:r.cevap,tur:"aktar"});dsKaydet();dsCiz();dsAktar(r.neden||"Ekibe yönlendirildi");return}
@@ -329,7 +329,7 @@ function dsGeri(v){
 function dsAktar(neden){
   if(dsMisafir()){dsMisafirUyari();return}
   const sa=dsSonAsistan();if(sa)sa.cevaplandi=true;
-  const g=DS.gecmis.filter(m=>m.k==="u"||m.k==="a").slice(-10).map(m=>({k:m.k,t:String(m.t).slice(0,300)}));
+  const g=DS.gecmis.filter(m=>m.k==="u"||m.k==="a").slice(-10).map(m=>({k:m.k,t:String(m.t).slice(0,500)}));
   if(!g.some(m=>m.k==="u")){DS.ekran="talep";dsCiz();return}
   DS.bekle=true;dsCiz();
   KDB.destekAktar({g,neden}).then(()=>{

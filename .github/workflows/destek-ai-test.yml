@@ -1,0 +1,21 @@
+name: Destek asistanı cevap testi (yapay zekâ)
+# Uydurma sorularla asistanın cevaplarına bakar. Üye verisi okumaz. Ücretsiz Gemini kotasından harcar (bir turda ~36 istek).
+on:
+  workflow_dispatch:
+    inputs:
+      modeller: { description: "virgülle modeller (boşsa canlıdaki)", required: false, default: "" }
+      sadece: { description: "sadece adı buna uyanlar (kalıp)", required: false, default: "" }
+  push:
+    paths: ["tests/sunucu/destek-ai.cjs", "functions/destek.js", "functions/destek-bilgi.js", ".github/workflows/destek-ai-test.yml"]
+permissions: { contents: read }
+concurrency: { group: destek-ai, cancel-in-progress: true }
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: node tests/sunucu/destek-ai.cjs
+        env: { GEMINI_KEY: "${{ secrets.GEMINI_KEY }}", MODELLER: "${{ inputs.modeller }}", SADECE: "${{ inputs.sadece }}", MODEL_LISTE: "1" }
