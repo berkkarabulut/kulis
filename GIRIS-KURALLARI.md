@@ -38,6 +38,14 @@ Giriş (Google, Apple, e-posta kodu) Kulis'in temel taşıdır. Girişte çıkan
 - 21 Ara 2026: Patlayanların bir kısmı hata kaydına bile düşmedi (telefon "kişi kapattı" dedi, ekranda hiçbir şey çıkmadı). Kural 1'in ikinci maddesi bu yüzden var.
 - 21 Ara 2026: Çerez kutusuna basmadan "Ücretsiz katıl"a dokunan kişi "Kod gönder" butonunu göremiyordu, kutu üstünü kapatıyordu. Testler çerezi baştan kabul etmiş sayarak başladığı için bu hata görülmedi. Kural 2.8 bu yüzden var.
 
+- 26 Ara 2026: iPhone uygulamasında "Google ile" butonu 1.0'dan beri ölüydü: basınca hiçbir şey olmuyor, hata da yazılmıyordu. İlk açılışta basan 8 kişinin 8'i giremedi. Sebep: derlemede Google parçası `cap sync`'ten önce ekleniyordu, `cap sync` Podfile'ı baştan yazıp siliyordu. Kimse pakette butona basmamıştı. Kural 4 bu yüzden var.
+
+## 4. iPhone paketi
+- Her derlemede simülatörde "Google ile kaydol"a gerçekten basılır (`tests/ios/google.swift`), telefonun google.com sorusu çıkmazsa derleme durur, Apple'a gitmez.
+- Google girişi çalışan ilk paket 1.3, tarayıcı kimliği `KulisIOS/12`. Daha eski pakette Google'a basan doğrudan e-posta koduna geçer (`iosGoogleYok`, kulis-db.js).
+- Giriş oranı telefon türüne göre ayrı bakılır (iosKurulum olanlarda gTik ve gOk). Toplam oran iyi görünürken tek bir uygulama ölü olabilir.
+- Test: `tests/site/kayit-sonu.mjs`, `tests/site/google-hata-eposta.mjs`
+
 ## Liste sınırları (21 Aralık 2026 dersi)
 Üye sayısı 200'ü geçince admin panelinde eski üyelerin adları kod gibi görünmeye başladı, toplam üye 200'de takıldı, Keşfet'te en eski üyeler kayboldu. Sebep: üye listesi en yeni 200 kayıtla sınırlıydı ve testler hep 200'den az üyeyle yapılıyordu.
 - Bir listeye `limit(...)` koyan her değişiklikte "kayıt sayısı bu sınırı geçince ne olur" sorusu cevaplanır ve test edilir.

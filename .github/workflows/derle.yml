@@ -149,6 +149,7 @@ jobs:
           dene node panel-v2.mjs
           dene node kayit-ekran.mjs
           dene node kapi.mjs
+          dene node kayit-sonu.mjs
           dene node surum-yenileme.mjs
           dene node yonetim-kart.mjs
           dene node panel-bildirim.mjs
