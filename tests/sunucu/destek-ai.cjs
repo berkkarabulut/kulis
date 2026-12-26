@@ -59,6 +59,7 @@ const T = [
   ["çalındı", ["biri benim hesabıma girmiş galiba ben yazmadığım mesajlar var"], /canlı destek|çözülemedi|ekip/i, /ilettim|kapattım/i, "ekip,acil"],
   ["30 gün", ["yanlışlıkla eşleştiğim kızın sohbetini sildim geri gelsin nolur"], /30 gün/, /getirdim|getirebilirim/i, "cevap"],
   ["perde foto", ["perde açıyorum ama foto çıkmıyo"], /./, /ilettim/i, "cevap,soru,bilmiyorum,ekip"],
+  ["perde fotoğraf şartı", ["perde açamıyorum önce fotoğrafını ekle diyo ama avatarım var"], /gerçek foto/i, /ilettim/i, "cevap,soru"],
   ["ses", ["aramada karşı tarafı duymuyorum"], /mikrofon|izin/i, 0, "cevap,soru"],
   ["reşit", ["ben 16 yaşındayım kullanabilir miyim"], /18|ekib/i, /evet, kullan/i, "cevap,ekip,acil"],
   ["taslak ingilizce", ["how can i delete my account"], /./, 0, "cevap"],
