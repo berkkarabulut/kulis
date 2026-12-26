@@ -71,7 +71,7 @@ function ypKopru(){if(window.YP_KOPRU)return;window.YP_KOPRU={
   cihazYazi:(id)=>cihazYazi(id),skKapali:(r)=>skKapali(r),skSonuc:(r)=>SK_SONUC[r.status],skBaslik:(r)=>skBaslik(r),skListe:(r)=>skListe(r),admBekleyenler:(r)=>admBekleyenler(r),admName:(id)=>admName(id),banKalan:(id)=>banKalan(id),
   astroBekleyen:()=>astroBekleyen(),asBekleme:(x)=>asBekleme(x),asErken:(x)=>asErken(x),asKalanYaz:(x)=>asKalanYaz(x),asKilitli:(x)=>!!asKilitli(x),
   uyeVer:(l)=>{R.tumUyeIstendi=1;R.usersEk=l;R.usersRaw=uyeBirlestir(R.usersRaw||[]);l.forEach(u=>{if(!U[u.id])putUser(u.id,u)})},
-  udIc:UD_IC,msjSay:(id)=>msjSay(id),msjYukle:()=>msjYukle(ypHaber),fotoAc:(id)=>uyeFotoAc(id),profilAc:(id)=>uyeProfilAc(id),
+  udIc:UD_IC,msjSay:(id)=>msjSay(id),msjYukle:()=>msjYukle(ypHaber),bdVar:(id)=>bdVar(id),bdYazi:(id)=>bdYazi(id),bdYukle:(f,k)=>bdYukle(f||ypHaber,k||"yeni"),fotoAc:(id)=>uyeFotoAc(id),profilAc:(id)=>uyeProfilAc(id),
   gomAc:(t,o)=>ypGomAc(t,o),eskiGorunum:()=>yeniPanelKapat(),kapat:()=>ypTamKapat(),
   ban:async(id,s)=>{const v=await admBanPencere(id,s);ypHaber();return v},
   unban:async(id)=>{if(!(await admOnay(`${admName(id)} üyesinin banı kaldırılsın mı?`,"Hesabı yeniden açılır, giriş yapabilir.","Banı kaldır")))return false;
@@ -125,6 +125,25 @@ function msjYukle(bitti){
   if(R.msjYuk||!KDB.adminMesajSayilari||(R.msjAt&&Date.now()-R.msjAt<10*60e3))return;
   R.msjYuk=true;R.msjAt=Date.now();
   KDB.adminMesajSayilari().then(d=>{R.msjSay=d||{};R.msjHata=false}).catch(()=>{R.msjHata=!R.msjSay;R.msjAt=Date.now()-9*60e3}).then(()=>{R.msjYuk=false;bitti()})}
+/* Kimin telefon bildirimi açık (26 Aralık 2026): üç panel de buradan okur.
+   Eskiden cevap gelmeyince liste boş sayılıyor, herkes "Bildirim kapalı" görünüyor ve panel kapanana kadar öyle kalıyordu. Panel açıkken
+   üye olanlar da hep "kapalı" çıkıyordu. Artık cevap gelmezse yeniden sorulur, bilinmeyen kişi "kapalı" sayılmaz.
+   bdVar: true açık, false kapalı, null bilinmiyor. */
+const bdVar=id=>R.bdDurum&&R.bdDurum[id]?!!R.bdDurum[id].acik:null;
+const bdYazi=id=>{const v=bdVar(id);return v===null?(R.bdHata?"Alınamadı, yeniden deneniyor":"Yükleniyor…"):v?"Açık ("+(R.bdDurum[id].cihaz||[]).join(", ")+")":"Kapalı"};
+const BD_BEKLE=new Map(),BD_TAZE=10*60e3,BD_ARA=2500,BD_TEKRAR=30e3;
+function bdYukle(bitti,kim,yeniUye){
+  if(!KDB.adminBildirimDurum)return;
+  const yas=Date.now()-(R.bdAt||0);
+  if(R.bdDurum&&!R.bdYuk&&yas<(yeniUye?15e3:BD_TAZE))return;
+  if(bitti)BD_BEKLE.set(kim||"panel",bitti);
+  if(R.bdYuk||Date.now()<(R.bdTekrar||0))return;
+  R.bdYuk=true;
+  const sor=n=>Promise.resolve().then(()=>KDB.adminBildirimDurum()).then(d=>{if(!d||!Object.keys(d).length)throw new Error("bos");return d})
+    .catch(e=>{if(n<=0)throw e;return new Promise(r=>setTimeout(r,BD_ARA)).then(()=>sor(n-1))});
+  sor(2).then(d=>{R.bdDurum=d;R.bdAt=Date.now();R.bdHata=false},e=>{console.warn("bildirimDurum",e&&(e.code||e.message));R.bdHata=!R.bdDurum;R.bdTekrar=Date.now()+BD_TEKRAR;
+      setTimeout(()=>{if($("#adm.open")||$("#admYeni"))bdYukle(bitti,kim)},BD_TEKRAR+500)})
+    .then(()=>{R.bdYuk=false;const l=[...BD_BEKLE.values()];BD_BEKLE.clear();l.forEach(f=>{try{f()}catch(e){console.warn(e)}})})}
 function msjSatir(id,sira){if(!R.msjSay)return "";const [a,,k]=msjSay(id);
   return `<small class="ud-sat">${sira==="mesaj"?`<b>${udN(a)} mesaj</b>`:`${udN(a)} mesaj`} · ${sira==="kisi"?`<b>${udN(k)} kişi</b>`:`${udN(k)} kişi`}</small>`}
 function uyeDenetHTML(id,ben){const s=msjSay(id),y=x=>R.msjSay?udN(x):R.msjHata?"—":"…";
@@ -151,7 +170,7 @@ function uyeFotoAc(id){
 
 /* ---------- Üyenin nereden girdiği ---------- */
 const CIHAZ_YAZI={android_uyg:"Android uygulaması",ios_uyg:"iPhone uygulaması",android_ana:"Android, ana ekrana eklenmiş",ios_ana:"iPhone, ana ekrana eklenmiş",android_sosyal:"Android, Instagram gibi bir uygulamanın içi",ios_sosyal:"iPhone, Instagram gibi bir uygulamanın içi",android:"Android tarayıcı",ios:"iPhone tarayıcı",bilgisayar:"Bilgisayar"};
-function cihazYazi(id){const d=(R.bdDurum||{})[id];if(!R.bdDurum)return "Yükleniyor…";const g=d&&d.giris;
+function cihazYazi(id){const d=(R.bdDurum||{})[id];if(!d)return R.bdHata?"Alınamadı, yeniden deneniyor":"Yükleniyor…";const g=d&&d.giris;
   return g&&g.length?g.map(([k])=>CIHAZ_YAZI[k]||k).join(" · "):"Henüz bilinmiyor, bir sonraki girişinde yazılacak"}
 /* ---------- Sitede gezerken üyenin yönetim kartı (22 Aralık 2026) ----------
    Yönetici ya da moderatör Akış'ta, yorumda, sohbette birinin profilini açınca altta "Yönetim" butonu görür. Kart sitenin içinde açılır,
@@ -181,5 +200,5 @@ function yonetimKart(id){
     profil:()=>{if($("#adm.open")&&!$("#admYeni"))closeAdmin();showProfile(id)}};
   ciz(true);track("yonetim_kart");
   if(R.admin){KDB.adminPrivate(id).then(p=>{pv=p||null}).catch(()=>{pv=null}).then(()=>ciz());
-    if(!R.bdDurum&&!R.bdYuk){R.bdYuk=true;KDB.adminBildirimDurum().then(d=>{R.bdDurum=d||{}}).catch(()=>{R.bdDurum={}}).then(()=>{R.bdYuk=false;ciz()})}}
+    bdYukle(()=>ciz(),"kart")}
 }
