@@ -76,6 +76,12 @@ if (existsSync("functions/index.js")) {
 for (const [, sec, ic] of css.replace(/\/\*[\s\S]*?\*\//g, "").matchAll(/([^{}]+)\{([^{}]*)\}/g))
   if (/var\(--display\)/.test(ic) && /italic/.test(ic) && /font-weight:(?:[6-9]00|bold)/.test(ic)) hatalar.push(`"${sec.trim().slice(-60)}" eğik yazıda 600+ kalınlık kullanıyor, en fazla 500 olabilir`);
 
+// Akış şeridindeki Reels listesi ile sunucunun haftalık Instagram bildirimi listesi aynı olmalı (26 Aralık 2026)
+if (existsSync("functions/index.js")) {
+  const kod = t => [...((t || "").matchAll(/\[\s*"([\w-]{8,16})",/g))].map(m => m[1]).join(), al = (t, ad) => (t.match(new RegExp("\\b" + ad + "\\s*=\\s*\\[([\\s\\S]*?)\\]\\s*;")) || [])[1];
+  const a = kod(al(js, "RK_REELS")), b = kod(al(rd("functions/index.js"), "TANITIM_REELS"));
+  if (!a || a !== b) hatalar.push("Reels listeleri farklı: h10-akis-reklam.js RK_REELS ile functions/index.js TANITIM_REELS aynı sırada aynı kodları içermeli");
+}
 if (hatalar.length) { console.error("\n❌ DERLEME DURDU:\n - " + hatalar.join("\n - ")); process.exit(1); }
 
 // 3) sıkıştır
