@@ -9,7 +9,7 @@ function msgHTML(m,lk){
   const cls=`m ${m.me?"me":"them"} ${lk?"locked":""}`;
   if((m.kind==="img"||m.kind==="vid")&&!m.src)return `<div class="${cls}"><span style="opacity:.75">${m.kind==="vid"?"Video":"Fotoğraf"} gönderildi</span></div>`;
   if(m.kind==="img")return `<div class="${cls} media"><img src="${esc(m.src)}" alt="Gönderilen fotoğraf" loading="lazy" decoding="async" data-zoom="${esc(m.src)}"></div>`;
-  if(m.kind==="vid")return `<div class="${cls} media"><video src="${m.src}" controls playsinline></video></div>`;
+  if(m.kind==="vid")return `<div class="${cls} media"><video src="${m.src}" controls controlslist="nodownload" disablepictureinpicture playsinline></video></div>`;
   if(m.kind==="voice"&&!lk)return sesBalon(m,cls);// h11-ses.js
   if(m.kind==="img"&&m.src&&lk)return `<div class="${cls}"><span style="opacity:.75">Fotoğraf gönderildi</span></div>`;
   if(m.kind==="voice"&&lk)return `<div class="${cls}"><span style="opacity:.75">Sesli mesaj gönderildi</span></div>`;
