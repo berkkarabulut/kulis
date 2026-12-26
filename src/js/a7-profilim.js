@@ -31,7 +31,7 @@ function pfDuzen(){
   const kutu=(id,ic,b,s,rozet,renk)=>`<button type="button" class="pf-kutu" id="${id}"><span class="pf-k-ic ${renk||""}">${pfIc(ic,20)}</span><b>${b}</b><small>${s}</small>${rozet?`<i>${rozet}</i>`:""}</button>`;
   const yeni=document.createElement("div");yeni.className="pf-icerik";
   yeni.innerHTML=`<div class="pf-bas"><div class="pf-av">${av("me",92,true)}<button class="cam" id="pfCam" aria-label="Profil görselini değiştir">${IC.camera}</button></div>
-      <div class="pf-ad"><h2>${esc(me.n)}${pb("me")}</h2><small>${R.acilis?"Kurucu üye":"Kulis üyesi"}</small></div></div>
+      <div class="pf-ad"><h2>${esc(me.n)}${pb("me")}${dgb("me")}</h2><small>${R.acilis?"Kurucu üye":"Kulis üyesi"}</small></div></div>
     <div class="pf-etiket">${z.n?`<span>${z.g} ${z.n}</span>`:""}<span>${esc(me.g||"")}</span>${sahne?`<button type="button" class="nar" id="pfSahneEt">${sahne}</button>`:""}${niy.map(k=>`<button type="button" class="mavi" data-pfniyet>${esc(NIYET_AD[k][3])}</button>`).join("")}${niy.length?"":(REMOTE&&typeof niyetDuzenle==="function"?`<button type="button" class="kesik" data-pfniyet>Niyetini seç</button>`:"")}</div>
     <p class="pf-bio">${me.bio?esc(me.bio):'<span class="muted">Profiline kendini anlatan tek bir cümle ekle.</span>'}</p>
     <div class="pf-ilgi">${ilgi}</div>

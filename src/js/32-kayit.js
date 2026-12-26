@@ -268,7 +268,7 @@ function obNext(){
   }
   if(REMOTE&&!ob.editing){remoteFinishOnb();return}
   if(!ob.editing)track("kayit",{yontem:ob.provider});
-  state.me={n:ob.n,c:ob.c,s:signOf(ob.m,ob.d),g:ob.g,age:ageBand(ageOf(ob.y,ob.m,ob.d)),bio,b:{d:ob.d,m:ob.m,y:ob.y},dogum:ob.editing&&state.me?state.me.dogum:{saat:ob.saatYok?null:ob.saat,il:ob.il},ad:ob.ad.trim(),soyad:ob.soyad.trim(),email:ob.email.trim(),provider:ob.provider,photo:state.me?state.me.photo:undefined,banner:state.me?state.me.banner:undefined};
+  state.me={n:ob.n,c:ob.c,s:signOf(ob.m,ob.d),g:ob.g,age:ageBand(ageOf(ob.y,ob.m,ob.d)),bio,b:{d:ob.d,m:ob.m,y:ob.y},dogum:ob.editing&&state.me?state.me.dogum:{saat:ob.saatYok?null:ob.saat,il:ob.il},ad:ob.ad.trim(),soyad:ob.soyad.trim(),email:ob.email.trim(),provider:ob.provider,photo:state.me?state.me.photo:undefined,banner:state.me?state.me.banner:undefined,dg:!!(state.me&&state.me.dg)};
   save();$("#onb").hidden=true;render();toast(ob.editing?"Bilgilerin kaydedildi":`Hoş geldin ${ob.n}`);ob.editing=false;seedDemo();
 }
 let seeded=false;
