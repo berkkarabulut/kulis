@@ -118,7 +118,7 @@ function profilSenkron(list,kopya){try{
   const u=state.me&&R.syncedMe&&list.find(x=>x.id===R.uid);if(!u||!u.n)return;
   const m=state.me,sim=JSON.stringify({n:m.n,c:m.c,bio:m.bio,photo:m.photo,banner:m.banner,g:m.g});
   if(sim!==R.syncedMe||$("#scrim").classList.contains("open"))return;// burada kaydedilmemiş değişiklik ya da açık düzenleme var
-  const y=meFrom({...u},null),fark=["n","c","bio","ilgi","sarki","photo","banner"].filter(k=>JSON.stringify(m[k])!==JSON.stringify(y[k]));
+  const y=meFrom({...u},null),fark=["n","c","bio","ilgi","sarki","photo","banner","dg"].filter(k=>JSON.stringify(m[k])!==JSON.stringify(y[k]));
   if(Array.isArray(u.niyet)&&JSON.stringify(u.niyet)!==JSON.stringify(m.niyet||[])){m.niyet=niyetTemiz(u.niyet);fark.push("niyet")}
   if(!fark.length)return;
   fark.forEach(k=>{if(k!=="niyet")m[k]=y[k]});

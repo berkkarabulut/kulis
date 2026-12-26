@@ -10,7 +10,7 @@ name: Derle ve yayınla
 on:
   push:
     branches: [main]
-    paths: ["src/**", "build/**", ".github/workflows/derle.yml", "tests/site/detayli.mjs", "tests/site/admin-tasma.mjs", "tests/site/yeni-panel.mjs", "tests/site/panel-v2.mjs", "tests/site/kayit-ekran.mjs", "tests/site/kapi.mjs", "tests/site/surum-yenileme.mjs", "tests/site/yonetim-kart.mjs", "tests/site/uyg-sayac.mjs", "tests/site/sikayet-pencere.mjs", "tests/site/kaldirma.mjs", "tests/site/hazir-cevap.mjs", "tests/site/fare.mjs"]
+    paths: ["src/**", "build/**", ".github/workflows/derle.yml", "tests/site/detayli.mjs", "tests/site/admin-tasma.mjs", "tests/site/yeni-panel.mjs", "tests/site/panel-v2.mjs", "tests/site/kayit-ekran.mjs", "tests/site/kapi.mjs", "tests/site/surum-yenileme.mjs", "tests/site/yonetim-kart.mjs", "tests/site/uyg-sayac.mjs", "tests/site/sikayet-pencere.mjs", "tests/site/kaldirma.mjs", "tests/site/hazir-cevap.mjs", "tests/site/fare.mjs", "tests/site/kendi-rozet.mjs"]
   workflow_dispatch:
     inputs:
       hedef:
@@ -158,5 +158,6 @@ jobs:
           dene node hazir-cevap.mjs
           dene node ekran-goruntusu.mjs
           dene node fare.mjs
+          dene node kendi-rozet.mjs
           dene env FARESIZ=1 BOLUM=site,akis node fare.mjs
           dene env CIHAZ=iphone,safari node geri-kaydir.mjs

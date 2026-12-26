@@ -42,8 +42,8 @@ function pcYer(){
   let y=114;for(const s of PC_SAG[state.tab]||[]){const e=document.querySelector(s);if(!e)continue;if(e.style.top!==y+"px")e.style.top=y+"px";const b=e.offsetHeight;if(b)y+=b+(e.classList.contains("qc")?18:4)}
   const a=PCD.sag.querySelector(".pc-sag-alt"),son=a.querySelector(".pc-son");a.style.top=y+"px";son.hidden=false;if(y+a.offsetHeight>innerHeight-24)son.hidden=true;
 }
-function pcSagDoldur(){const me=state.me;if(!me)return;const b=$("#pcBen"),z=Z[me.s],im=[me.n,me.s,me.c,me.photo].join("|");
-  if(b.dataset.im!==im){b.dataset.im=im;b.innerHTML=`${av("me",48,true)}<span><b>${esc(me.n)}</b><small>${z?z.n:""}</small></span><em>Profilim</em>`}
+function pcSagDoldur(){const me=state.me;if(!me)return;const b=$("#pcBen"),z=Z[me.s],im=[me.n,me.s,me.c,me.photo,me.dg?1:0].join("|");
+  if(b.dataset.im!==im){b.dataset.im=im;b.innerHTML=`${av("me",48,true)}<span><b>${esc(me.n)}${dgb("me")}</b><small>${z?z.n:""}</small></span><em>Profilim</em>`}
   const as=$("#pcAs"),yeni=typeof asYeni==="function"&&asYeni()>0;as.hidden=state.tab!=="akis"||typeof showAstro!=="function";as.classList.toggle("yeni",yeni);
   as.querySelector("b").textContent=yeni?"Cevabın geldi":"Astroloğa sor";as.querySelector("small").textContent=yeni?"Kulis Astroloğu sorunu yanıtladı":"Ücretsiz, cevabı sadece sen görürsün"}
 function pcGuncelle(){try{
