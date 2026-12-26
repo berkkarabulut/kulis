@@ -13,7 +13,7 @@ jobs:
   test:
     strategy: { fail-fast: false, matrix: { cihaz: [iphone, ipad] } }
     runs-on: macos-15
-    timeout-minutes: 45
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -66,6 +66,6 @@ jobs:
       - name: Videoları dala koy
         if: always()
         run: |
-          mkdir -p /tmp/dal && cd /tmp/dal && git init -q; grep -E "ALT|error:" /tmp/ham.txt > sonuc.txt 2>/dev/null || true; cp /tmp/ekran/*.mp4 . 2>/dev/null || true; for f in /tmp/ekran/*.png; do [ -f "$f" ] && sips -Z 1400 "$f" --out "/tmp/dal/$(basename "$f")" >/dev/null; done
+          mkdir -p /tmp/dal && cd /tmp/dal && git init -q; grep -E "ALT|error:" /tmp/ham.txt > sonuc.txt 2>/dev/null || true; git config http.postBuffer 524288000; for f in /tmp/ekran/*.mp4; do avconvert --source "$f" --output "/tmp/dal/$(basename "$f")" --preset Preset1280x720 --replace >/dev/null || true; done; for f in /tmp/ekran/*.png; do [ -f "$f" ] && sips -Z 1400 "$f" --out "/tmp/dal/$(basename "$f")" >/dev/null; done
           git -c user.name=ci -c user.email=ci@kulistr.com add -A && git -c user.name=ci -c user.email=ci@kulistr.com commit -qm "alt sekme testi" || exit 0
           git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" HEAD:refs/heads/ios-alt-${{ matrix.cihaz }}

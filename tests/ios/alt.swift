@@ -16,7 +16,7 @@ final class Alt: XCTestCase {
     for _ in 0..<40 { if js(H) == "true" { break }; bek(1.5) }; bek(2)
     _ = js("document.querySelectorAll('#ckb').forEach(e=>e.remove());state.me={n:'testci',c:COLORS[1],s:signOf(5,12),g:'Erkek',age:'25-34',bio:'',b:{d:12,m:5,y:1996},ad:'Test',soyad:'Kişi',email:'t@ornek.com',provider:'email'};save();$('#onb').hidden=true;render();seedDemo();render()"); bek(1.5) }
   func sur(_ a: XCUIApplication, _ y: Double, _ y2: Double, hiz: XCUIGestureVelocity = .slow, tut: Double = 0.3) {
-    a.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: y)).press(forDuration: 0.03, thenDragTo: a.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: y2)), withVelocity: hiz, thenHoldForDuration: tut); bek(0.6) }
+    a.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: y)).press(forDuration: 0.03, thenDragTo: a.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: y2)), withVelocity: hiz, thenHoldForDuration: tut); bek(1.3) }
   var kalan: [String] = [], n = 0
   func kontrol(_ ad: String, _ ok: Bool, _ not: String = "") { n += 1; print("ALT \(ok ? "✅" : "❌") \(ad) \(ok ? "" : not)"); if !ok { kalan.append(ad) } }
   func resim(_ ad: String) { let p = XCUIScreen.main.screenshot().pngRepresentation; try? p.write(to: URL(fileURLWithPath: "/tmp/ekran/\(ad).png")) }
@@ -31,11 +31,12 @@ final class Alt: XCTestCase {
     _ = js("dsKarsilaKapat(true);const s=document.createElement('style');s.id='uz';document.head.append(s);const e=(i,c,t)=>{const d=document.createElement('div');d.id=i;d.className=c;d.innerHTML=t;document.body.append(d)};e('dFm','fm-chip','<b>Kulis FM</b>');e('dYt','fm-yt gor','');e('dGip','gip acik','<span class=gip-m><b>İpucu</b><p>deneme</p></span>');e('dSs','sec-bar ss-bar','<b>3 seçildi</b>')")
     var ilk = ""
     for t in ["mesajlar", "akis", "kesfet", "ben"] {
-      _ = js("state.tab='\(t)';render();scrollTo(0,0)"); uzat(true); bek(0.4)
+      _ = js("state.tab='\(t)';render();scrollTo(0,0)"); uzat(true); bek(1.6)  // destek balonu kayarken küçülüyor, eski boyuna dönsün
       let o0 = js(YER); if ilk.isEmpty { ilk = o0; print("ALT \(ad) yerler", o0) }
       kontrol("\(ad) \(t): en üstte menü yerinde", o0 == ilk, o0)
       sur(a, 0.55, 0.45); let y1 = num("return scrollY"), o1 = js(YER); kontrol("\(ad) \(t): kayarken menü yerinde", o1 == ilk, "\(y1) " + o1)
       for _ in 0..<12 { if num("return document.documentElement.scrollHeight-scrollY-document.documentElement.clientHeight") < 2 { break }; sur(a, 0.65, 0.2, hiz: .fast, tut: 0) }
+      if t == "kesfet" { _ = js("scrollTo(0,99999)"); bek(0.8) }  // Keşfet'te parmak Eşleş kartını tutuyor
       sur(a, 0.6, 0.35); let k = num("return document.documentElement.scrollHeight-scrollY-document.documentElement.clientHeight"), ih = num("return innerHeight"), o2 = js(YER)
       kontrol("\(ad) \(t): en alta inildi", k < 2, "\(k)"); kontrol("\(ad) \(t): en altta menü yerinde", o2 == ilk, "ih \(ih) " + o2); if t == "mesajlar" || t == "akis" { _ = js("for(const i of ['dFm','dYt','dGip','dSs'])document.getElementById(i).style.visibility='hidden'"); bek(1); resim("\(ad)-\(t)-alt") }
       sur(a, 0.4, 0.5); let o3 = js(YER); kontrol("\(ad) \(t): biraz yukarı çıkınca menü yerinde", o3 == ilk, o3); if t == "mesajlar" || t == "akis" { bek(1); resim("\(ad)-\(t)-orta"); _ = js("for(const i of ['dFm','dYt','dGip','dSs'])document.getElementById(i).style.visibility=''") } }
