@@ -17,12 +17,10 @@ final class Google: XCTestCase {
     if acildi == "soru" { print("GOOGLE soru:", soru.label); XCTAssert(soru.label.lowercased().contains("google")); XCTAssert(soru.label.contains("Kulis"), "Soruda uygulamanın adı Kulis değil: \(soru.label)"); let b = soru.buttons; b.element(boundBy: b.count - 1).tap() }
     Thread.sleep(forTimeInterval: 14); resim("google-2-sayfa"); print("GOOGLE açılan:", acildi.isEmpty ? "HİÇBİR ŞEY" : acildi)
     XCTAssert(!acildi.isEmpty, "Google'a basınca telefon hiçbir şey açmadı"); XCTAssertNotEqual(acildi, "safari", "Google uygulamada değil Safari'de açıldı: giriş uygulamaya dönmez")
-    // Safari'den dönüş: hesap girmeden "vazgeçti" cevabıyla, AÇIK DURAN uygulamaya dönülür (adresi capacitor-ios.yml simctl ile açar;
-    // XCUIApplication.open uygulamayı baştan başlattığı için burada kullanılamaz). Uygulama cevabı alıp e-posta koduna geçmeli, takılmamalı.
-    // telefon "Kulis'te açılsın mı?" diye sorar: Aç'a basılır
-    for _ in 0..<20 { let q = s.alerts.firstMatch; if q.exists { print("GOOGLE dönüş sorusu:", q.label); let b = q.buttons; b.element(boundBy: b.count - 1).tap(); break }; Thread.sleep(forTimeInterval: 1) }
-    print("GOOGLE uygulama önde:", a.state == .runningForeground)
-    let kutu = a.webViews.staticTexts["E-posta adresin"].firstMatch, dondu = kutu.waitForExistence(timeout: 20); Thread.sleep(forTimeInterval: 1); resim("google-3-donus")
+    // Vazgeçen kişi: sayfanın sol üstündeki çarpıya basar. Uygulama bunu duyup e-posta koduna geçmeli, takılı kalmamalı.
+    let kutu = a.webViews.staticTexts["E-posta adresin"].firstMatch; var dondu = false
+    for i in 1...4 { a.coordinate(withNormalizedOffset: CGVector(dx: 0.1, dy: 0.12)).tap(); dondu = kutu.waitForExistence(timeout: 8); print("GOOGLE çarpı", i, dondu); if dondu { break } }
+    Thread.sleep(forTimeInterval: 1); resim("google-3-donus")
     print("GOOGLE dönüş:", dondu ? "e-posta ekranı" : "TAKILDI"); XCTAssert(dondu, "Google'dan dönünce uygulama takıldı")
   }
 }
