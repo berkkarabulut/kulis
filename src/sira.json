@@ -79,7 +79,8 @@
   "77-ekran-goruntusu.css",
   "78-akis-reklam.css",
   "79-fare.css",
-  "80-ses.css"
+  "80-ses.css",
+  "81-foto-koruma.css"
  ],
  "js": [
   "00-uyg-ilk.js",
@@ -248,7 +249,8 @@
   "h7-bize-anlat.js",
   "h8-geri-kaydir.js",
   "h9-ekran-goruntusu.js",
-  "h11-ses.js"
+  "h11-ses.js",
+  "h12-foto-koruma.js"
  ],
  "gec": {
   "admin": [
