@@ -56,6 +56,7 @@ Dosya duruyor, çünkü sohbetler birbirine mesaj atamıyor: kim hangi dosyaya d
 | 44 | Instagram ve puanlama bildirimleri düzenli (1-3-5 / 2-4 sonra haftada bir), puanlama notu, Profilim'de puanla satırı | tanitim-duzen | canlıda, bitti (10:45, sürüm 05ca6fd6a5; yeniUyeSeri, tanitimTik, misafirOlay yüklü) | Site: g3-tanitim.js, 95-puanla.js, 38-perde.js (bildirime r alanı). Sunucu: yeniUyeSeri, tanitimTik, misafirOlay. Panel V1 ve V2. Kural yok. |
 | 45 | Panellerde bildirim bilgisi gelmeyince herkes kapalı görünmesin | panel-bildirim | yayında | admin.js, yonetim-yeni.js/html, yonetim-v2.html |
 | 46 | Herkes bildirim açsın: kayıttan sonra bildirim adımı, reddedene tarif, sayaçlar | bildirim-herkes | dalda, yapılıyor | 38-perde.js, 55-bildirim-iste.js, e1, 66-buyume.js, 27-ayarlar.js, misafirOlay sayaç listesi, paneller |
+| 47 | iPhone ve iPad uygulaması: en alta inince alt menü ve arka plan zıplamasın | alt-sekme | dalda, testte | Berk 26 Aralık 09:57 videoyla bildirdi. Sadece site: g2-iphone-kenar.js, e2-destek.js (balonun yeri), 77-kar.js (tek satır), 62-iphone-kenar.css. Sunucu, kural yok. |
 
 Durumlar: `dalda, testte` → `yayında` → `canlıda, bitti`
 
