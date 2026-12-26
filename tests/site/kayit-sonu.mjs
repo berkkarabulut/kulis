@@ -41,8 +41,8 @@ for (const ort of ["web", "and", "ios", "ios12"]) {
 import fs from "node:fs"; import path from "node:path"; import { fileURLToPath } from "node:url";
 const db = fs.readFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)), "../../src/kulis-db.js"), "utf8"), parca = db.slice(db.indexOf("const capGoogle = "), db.indexOf("// iPhone uygulaması: Apple ile giriş"));
 for (const [ad, plat, ua, bek] of [["iPhone 1.1", "ios", IOS + 11, "kulis/ios-google-yok"], ["iPhone 1.0 (imzasız)", "ios", "Mozilla iPhone", "kulis/ios-google-yok"], ["iPhone 1.3", "ios", IOS + 12, "jeton"], ["Android", "android", AND, "jeton"]]) {
-  const f = new Function("window", "navigator", "GoogleAuthProvider", parca + "\nreturn capGoogleCred();"); let r; const FA = { signInWithGoogle: () => plat === "ios" && ua !== IOS + 12 ? new Promise(() => {}) : Promise.resolve({ credential: { idToken: "jeton" } }) };
-  try { r = await Promise.race([f({ Capacitor: { isNativePlatform: () => true, getPlatform: () => plat, Plugins: { FirebaseAuthentication: FA } } }, { userAgent: ua }, { credential: t => t }), new Promise(r => setTimeout(() => r("ÖLÜ"), 1500))]) } catch (e) { r = e.code }
+  const f = new Function("window", "navigator", "GoogleAuthProvider", "capIOS", parca + "\nreturn capGoogleCred();"); let r; const FA = { signInWithGoogle: () => plat === "ios" && ua !== IOS + 12 ? new Promise(() => {}) : Promise.resolve({ credential: { idToken: "jeton" } }) };
+  try { r = await Promise.race([f({ Capacitor: { isNativePlatform: () => true, getPlatform: () => plat, Plugins: { FirebaseAuthentication: FA } } }, { userAgent: ua }, { credential: t => t }, () => plat === "ios"), new Promise(r => setTimeout(() => r("ÖLÜ"), 1500))]) } catch (e) { r = e.code }
   k(`${ad}: Google ${bek === "jeton" ? "açılıyor" : "yerine e-posta kodu"}`, r === bek, r);
 }
 await br.close(); console.log(`${g}/${g + h} geçti`); process.exit(h ? 1 : 0);

@@ -61,6 +61,7 @@ async function capGoogleCred() {
   try { r = await FA.signInWithGoogle(); }
   catch (e) {
     if (capIptal(e)) throw capIptalHata();
+    if (capIOS()) throw e; // ikinci deneme Android'in klasik seçicisi içindir, iPhone'da Google sayfasını baştan açardı
     // Yeni Google seçicisi (Credential Manager) bazen pencereyi hiç açmadan "No credentials available" diyor:
     // telefonda Google hesabı yoksa, seçici az önce birkaç kez kapatıldıysa ya da Play Hizmetleri eskiyse.
     // O zaman klasik Google hesap seçiciyle bir kez daha dene (orada "hesap ekle" de var).

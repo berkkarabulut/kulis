@@ -60,8 +60,8 @@ tanışma,arkadaşlık,chat,dertleşme,gizli,sır,mesajlaşma,eşleşme,burç,yo
 
 ## Bu sürümdeki yenilikler (What's New)
 
-Sohbette biri ekran görüntüsü alırsa artık sohbette yazıyor, karşı tarafa da haber gidiyor.
-Uygulamanın dili Türkçe oldu.
+Google ile giriş artık çalışıyor.
+Sohbette biri ekran görüntüsü alırsa sohbette yazıyor, karşı tarafa da haber gidiyor.
 
 ## Yaş sınırı (Age Rating) anketi cevapları
 
