@@ -40,14 +40,14 @@ const al=async uid=>(await db.collection(`users/${uid}/notifs`).get()).docs.map(
   const eg=(await al(u("eski"))).map(x=>x.type).join(),ew=(await al(u("eskiweb"))).length;
   k("Eski Android üyesi haftalık düzene puanlamayla giriyor; web'dekine puanlama gitmiyor",eg==="puan"&&ew<=1,JSON.stringify([eg,ew]));
   // ---- 2) 45 günü gün gün oynat ----
-  const gercek=Date.now,gec=async(fark,is)=>{Date.now=()=>gercek()+fark;try{return await is()}finally{Date.now=gercek}};
+  const gec=async(fark,is)=>{process.env.TANITIM_SIMDI_TEST=String(simdi+fark);try{return await is()}finally{delete process.env.TANITIM_SIMDI_TEST}};
   const sil=async()=>{for(const kol of ["users","tanitim"])for(const d of (await db.collection(kol).get()).docs)await db.recursiveDelete(d.ref)};await sil();
   const kisi={and:[AND],web:[WEB],ios:[IOS],takip:[AND],puan:[AND]};for(const a in kisi)await mk(u("s"+a),0,kisi[a][0],a==="web"?{g:"Erkek"}:{});await mk(u("serkek"),0,AND,{g:"Erkek"});await mk(u("seski"),30,AND);
   const gunluk={};const her=[...Object.keys(kisi),"erkek","eski"];her.forEach(a=>gunluk[a]=[]);const once={};
   for(let n=0;n<=45;n++)await gec(n*G,async()=>{
     if(n===6)await F.tanitimTik.run({auth:{uid:u("stakip"),token:{}},data:{}});if(n===6)await F.tanitimTik.run({auth:{uid:u("spuan"),token:{}},data:{tur:"puan"}});
     await F.yeniUyeSeri.run({});
-    for(const a of her){const l=await al(u("s"+a)),e=once[a]||new Set();const yeni=l.filter(x=>!e.has(x.text+(x.ts.toMillis?x.ts.toMillis():0)));yeni.forEach(x=>gunluk[a].push([n,x.type,x.text,x.r||""]));once[a]=new Set(l.map(x=>x.text+x.ts.toMillis()))}});
+    for(const a of her){const l=(await db.collection(`users/${u("s"+a)}/notifs`).get()).docs,e=once[a]||new Set();l.filter(x=>!e.has(x.id)).forEach(x=>gunluk[a].push([n,x.get("type"),x.get("text"),x.get("r")||""]));once[a]=new Set(l.map(x=>x.id))}});
   const gn=(a,t)=>gunluk[a].filter(x=>x[1]===t).map(x=>x[0]).join();
   k("Android kadın: Instagram 1, 3, 5, sonra haftada bir",gn("and","ig")==="1,3,5,12,19,26,33,40",gn("and","ig"));
   k("Android kadın: puanlama 2, 4, sonra haftada bir",gn("and","puan")==="2,4,11,18,25,32,39",gn("and","puan"));

@@ -3196,7 +3196,7 @@ function tanitimSirasi(gun, x, androidUyg, simdi) {
 }
 exports.yeniUyeSeri = onSchedule({ schedule: "30 18 * * *", timeZone: "Europe/Istanbul", region: "europe-west1", timeoutSeconds: 540 }, async () => {
   if ((await db.doc("config/genel").get().catch(() => null))?.data()?.yeniUyeSeri === false) return;
-  const simdi = Date.now(), gitti = { ig: 0, puan: 0, kapali: 0 };
+  const simdi = +process.env.TANITIM_SIMDI_TEST || Date.now(), gitti = { ig: 0, puan: 0, kapali: 0 };   // test: günleri ileri sarar
   const say1 = (alan, uid) => sayTekil(alan, ozet("tn:" + uid).slice(0, 24));   // paneldeki sayı: kişi başına bir, kimliksiz
   const bir = async (u, d) => {
     const v = u.data(), c = v.createdAt && v.createdAt.toMillis ? v.createdAt.toMillis() : 0;
