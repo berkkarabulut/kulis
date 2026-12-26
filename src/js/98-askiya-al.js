@@ -110,7 +110,7 @@ function confirmDeleteAccount(o){
     <label class="hs-et" for="hsNot">Biraz anlatır mısın? <small id="hsZor"></small></label>
     <textarea id="hsNot" rows="3" maxlength="${SIL_NOT_MAX}" placeholder="Ne oldu, neyi farklı yapsak kalırdın?"></textarea>
     <p class="hint hs-giz">Yazdığını sadece Kulis yönetimi okur, 30 gün sonra silinir.</p>
-    <div class="hs-alt"><button type="button" class="btn wide" id="hsDevam"></button><button type="button" class="hs-vaz" id="hsN">Vazgeç</button></div>`);
+    <div class="hs-alt hs-yap"><button type="button" class="hs-vaz" id="hsN">Vazgeç</button><button type="button" class="btn" id="hsDevam"></button></div>`);
     const ta=q("#hsNot"),dv=q("#hsDevam");ta.value=not;
     const guncel=()=>{const zor=neden==="baska",eksik=zor&&temiz().length<SIL_NOT_MIN;q("#hsZor").textContent=zor?`(en az ${SIL_NOT_MIN} harf)`:"(istersen)";dv.disabled=!neden||eksik;dv.textContent=!neden?"Bir sebep seç":eksik?"Sebebini yaz":"Devam et"};
     const cozum=()=>{const c=ipucu||neden==="ara"?silCozum(neden):null,k=q("#hsCz");if(!c||(c[2]==="aski"&&!aski)){k.innerHTML="";return}

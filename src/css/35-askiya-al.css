@@ -15,7 +15,10 @@
 .hs-prem{margin:0 0 12px}
 .hs-alt{display:grid;gap:8px}
 .hs-vaz{min-height:44px;font-size:15px;font-weight:600;color:var(--soluk)}
-.hs-cips{gap:7px}
+.hs-cips{display:grid;gap:7px}
+.hs-cips .sik-cip{width:100%}
+/* sebep adımı uzun: devam butonu kaydırmadan da görünür */
+.hs-yap{position:sticky;bottom:calc(-20px - env(safe-area-inset-bottom));grid-template-columns:minmax(0,1fr) minmax(0,2fr);align-items:center;margin:0 -20px -18px;padding:10px 20px 14px;background:var(--sheet);border-top:1px solid var(--cizgi);border-radius:0 0 24px 24px}
 .hs-cz{margin-top:12px;padding:12px 14px;border-radius:14px;background:rgba(var(--nar-rgb),.08);border:1px solid rgba(var(--nar-rgb),.22)}
 .hs-cz p{margin:0 0 10px;font-size:15px;line-height:1.4}
 .hs-cz .btn{width:100%;min-height:44px}
