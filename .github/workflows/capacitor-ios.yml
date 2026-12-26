@@ -136,7 +136,7 @@ jobs:
           assert s.count(a) == 1 and "pod 'CapacitorFirebaseAuthentication', " in s, "Podfile şablonu değişmiş"
           open(p, "w").write(s.replace(a, "  pod 'CapacitorFirebaseAuthentication/Google', :path => '../../node_modules/@capacitor-firebase/authentication'"))
           PY
-          (cd ios/App && pod install)
+          (cd ios/App && rm -f Podfile.lock && pod install) # kilit dosyası GTMSessionFetcher 4 diyor, Google parçası 3 istiyor
           grep -E "GoogleSignIn \(" ios/App/Podfile.lock
           grep "OTHER_LDFLAGS" "ios/App/Pods/Target Support Files/Pods-App/Pods-App.release.xcconfig" | grep -q '"CapacitorFirebaseAuthentication"' || { echo "::error::Giriş eklentisi pakete girmiyor"; exit 1; }
           python3 ios-kaynak/appdelegate.py ios/App/App/AppDelegate.swift
