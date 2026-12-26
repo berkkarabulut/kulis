@@ -123,6 +123,8 @@ ${bilgi}`;
   // Asistan hiçbir işlem yapamaz ve ekibe bir şey iletemez: "ekibe iletiyorum, sildim, düzelttim" diyen cümle üyeye gitmez
   const YALAN = /(^|[^a-zçğıöşü])(ilet(tim|iyorum|eceğim|eyim)|aktar(dım|ıyorum|acağım|ayım)|bağlıyorum|bağlayacağım|(canlı desteği|talebini) (aç|oluştur)\S*|not (aldım|ediyorum)|önerini aldım|düzelt(tim|iyorum|eceğim)|sildim|siliyorum|kontrol (ettim|ediyorum)|baktım)(?![a-zçğıöşü])/i;
   const yalanSil = (c) => c.split("\n").map(l => (l.match(/[^.!?]+[.!?]*\s*/g) || [l]).filter(x => !YALAN.test(x.toLocaleLowerCase("tr"))).join("").trim()).filter((l, i, d) => l && !(/^\d+\.$/.test(l) && !d[i + 1])).join("\n");
+  // BİLGİ'de "ekip: true" olan konuyu üye kendisi çözemez: yapay zekâ "cevap" dese de ekibe ulaşma yolu eklenir (26 Aralık 2026)
+  const durumSuz = (durum, kaynak) => durum === "cevap" && BILGI.some(b => b.id === kaynak && b.ekip) ? "ekip" : durum;
   const ekipYolu = (n) => n >= AKTAR_ESIK ? 'Ekibimize bağlanmak için aşağıdaki "Hayır, çözülemedi"ye bas.' : "Canlı destek birkaç mesaj sonra burada açılıyor, şimdi yazdıklarını ekip de görür.";
   const BIZIM_MAIL = new Set(["info@kulistr.com", "kulistrinfo@gmail.com"]);
   async function cevapSuz(t) {
@@ -186,7 +188,7 @@ ${bilgi}`;
       const sistem = talimat(liste, n), gecmis = gecmisAl(req.data && req.data.g);
       for (const m of (Array.isArray(ay.modeller) && ay.modeller.length ? ay.modeller : VARSAYILAN.modeller)) {
         try {
-          const r = await gemini(String(m), key, sistem, gecmis, gizle(soru)), durum = DURUM.includes(r && r.durum) ? r.durum : "cevap";
+          const r = await gemini(String(m), key, sistem, gecmis, gizle(soru)), durum = durumSuz(DURUM.includes(r && r.durum) ? r.durum : "cevap", String(r && r.kaynak || ""));
           if (durum === "acil") return acilDon(/\b(9|1[0-7]) yas/.test(sade(soru)) ? YAS_NEDEN : /tehdit|santaj|taciz|para|foto|sikist|zorla|rahatsiz|takip/.test(sade(soru)) ? "Asistan acil gördü" : "Acil durum");
           let c = yalanSil(await cevapSuz(r && r.cevap));
           if (!c) continue;
@@ -311,6 +313,6 @@ ${bilgi}`;
   });
 
   // yapay zekâ denemesi (tests/sunucu/destek-ai.cjs) aynı talimatı ve süzgeci kullansın; işlev değil, dışarı yüklenmez
-  Object.defineProperty(ex, "_dene", { enumerable: false, value: { talimat, gemini, gizle, acilMi, hazirBul, cevapSuz: async (t) => yalanSil(await cevapSuz(t)), yalanSil, ekipYolu, VARSAYILAN } });
+  Object.defineProperty(ex, "_dene", { enumerable: false, value: { talimat, gemini, gizle, acilMi, hazirBul, cevapSuz: async (t) => yalanSil(await cevapSuz(t)), yalanSil, ekipYolu, durumSuz, VARSAYILAN } });
   return ex;
 };

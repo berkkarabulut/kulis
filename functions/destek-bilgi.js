@@ -130,7 +130,7 @@ const BILGI = [
   { id: "foto-ekle", git: "duzenle", s: "Fotoğrafımı nasıl eklerim, kim görür?",
     c: "Profilim > Düzenle'den ekliyorsun. İki ayrı yer var:\n1. Profil görselin: hazır avatar seçersin, herkes bunu görür.\n2. Perde arkası: gerçek fotoğrafın. Bunu sadece perdeyi birlikte açtığın kişiler görür.\nYeni fotoğraf yayına girmeden kısa bir otomatik kontrolden geçer.",
     k: ["foto ekle", "fotograf yukle", "fotograf koy", "avatar sec"] },
-  { id: "bilgi-degistir", git: null, s: "Doğum tarihimi, cinsiyetimi ya da adımı değiştirebilir miyim?",
+  { id: "bilgi-degistir", ekip: true, git: null, s: "Doğum tarihimi, cinsiyetimi ya da adımı değiştirebilir miyim?",
     c: "Ad, soyad, doğum tarihi ve cinsiyet kayıttan sonra değiştirilemiyor. Yanlış yazdıysan ekibin bakması gerekir. Neyi yanlış yazdığını ve doğrusunu buraya yaz. Takma adını ve fotoğrafını ise istediğin zaman kendin değiştirirsin.",
     k: ["dogum tarihi", "cinsiyet", "burcum yanlis", "yasim yanlis", "soyadimi degistir"] },
   { id: "mavi-rozet", git: "ayarlar", s: "Mavi rozeti (doğrulanmış profil) nasıl alırım?",
