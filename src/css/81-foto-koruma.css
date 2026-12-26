@@ -1,11 +1,8 @@
 /* Fotoğraflar basılı tutup kaydedilmesin (h12-foto-koruma.js, 26 Aralık 2026).
-   iPhone'daki "Save to Photos / Copy / Share" menüsünü kapatmanın tek yolu bu stil: orada contextmenu olayı gelmiyor. */
-img,video,.av,.cf-scrim:has(>img){-webkit-touch-callout:none;-webkit-user-drag:none}
-/* Menü kapanınca iPhone bu sefer yandaki yazıyı seçiyordu (mavi tutamaklar, simülatörde görüldü): fotoğraftan seçim de başlamasın */
-img,video,.av,.cf-scrim:has(>img){-webkit-user-select:none;user-select:none}
+   iPhone'daki "Save to Photos / Copy / Share" menüsünü bu stil kapatır. Yazı seçimi de kapalı: yoksa iPhone bu sefer yandaki yazıyı
+   ya da resmin içindeki yazıyı seçiyordu (simülatörde görüldü). Üyenin kendi paylaşım görseline (.sh-prev) hiç dokunulmaz, kaydedebilsin. */
+img:not(.sh-prev img),video,.av,.cf-scrim:has(>img){-webkit-touch-callout:none;-webkit-user-drag:none;-webkit-user-select:none;user-select:none}
 /* Profil resmi: dokunma resme değil çerçevesine gitsin, telefon ortada kaydedilecek resim görmesin */
 .av img,.sr-av img,#perdeOv img{pointer-events:none}
-/* Üyenin kendi paylaşım görseli serbest: basılı tutup kaydedebilsin */
-.sh-prev img{-webkit-touch-callout:default;-webkit-user-drag:auto;-webkit-user-select:auto;user-select:auto}
 /* Profilde fotoğrafa dokununca büyür (b4-profil-yeni.js) */
 .kpr-buyur{cursor:zoom-in}
