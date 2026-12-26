@@ -15,7 +15,7 @@ function karBaslat(){
     // 3 derinlik: uzak (küçük, yavaş), orta, yakın (iri, yumuşak kenarlı, daha hızlı ve az)
     const KAT=[{p:.55,r:[.6,1.3],v:[.25,.45],a:[.35,.7]},{p:.33,r:[1.4,2.6],v:[.55,.9],a:[.55,.9]},{p:.12,r:[3.2,6.5],v:[1,1.6],a:[.35,.6]}];
     const ara=a=>a[0]+Math.random()*(a[1]-a[0]);
-    const boyut=()=>{O=Math.min(window.devicePixelRatio||1,1.5);G=innerWidth;Y=innerHeight;tv.width=Math.round(G*O);tv.height=Math.round(Y*O);cx.setTransform(O,0,0,O,0,0);
+    const boyut=()=>{const o=Math.min(window.devicePixelRatio||1,1.5),g=innerWidth,y=tv.clientHeight||innerHeight;if(o===O&&g===G&&y===Y&&taneler.length)return;/* boy aynıysa tuval silinmesin */O=o;G=g;Y=y;tv.width=Math.round(G*O);tv.height=Math.round(Y*O);cx.setTransform(O,0,0,O,0,0);
       const n=Math.max(30,Math.min(170,Math.round(G*Y/12000)));BUYUK=G>=900?1.35:1;while(taneler.length<n)taneler.push(yeni(true));taneler.length=n};
     const yeni=ilk=>{const u=Math.random(),k=u<KAT[0].p?0:u<KAT[0].p+KAT[1].p?1:2,L=KAT[k];
       return {k,x:Math.random()*G,y:ilk?Math.random()*Y:-10,r:ara(L.r)*BUYUK,h:ara(L.v),s:Math.random()*Math.PI*2,w:.4+Math.random()*.8,a:ara(L.a)}};

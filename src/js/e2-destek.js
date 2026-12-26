@@ -77,7 +77,9 @@ function dsBalonGuncelle(){
   // en üstteki alt eleman: menü, FM çipi, Google Play bandı
   let alt=12;const H=innerHeight;
   for(const s of [".nav .nav-in",".nav","#fmChip",".ply-bant"]){const e=document.querySelector(s);if(!dsGorunurMu(e))continue;const r=e.getBoundingClientRect();if(r.top<H&&r.top>H*0.45)alt=Math.max(alt,H-r.top+12)}
-  b.style.bottom=alt+"px";if(k)k.style.bottom=(alt+70)+"px";
+  // iPhone uygulamasında alt kenar oynuyor (g2-iphone-kenar.js): balon üstten ölçülür
+  if(typeof KULIS_EB!=="undefined"&&KULIS_EB){const y=H-alt;b.style.bottom="auto";b.style.top=(y-58)+"px";if(k){k.style.bottom="auto";k.style.top=(y-70)+"px"}}
+  else{b.style.bottom=alt+"px";if(k)k.style.bottom=(alt+70)+"px"}
   // ekipten okunmamış cevap varsa noktada belirt
   const n=b.querySelector(".ds-nokta");if(n)n.hidden=!(R.ekip&&R.ekip.userUnread);
 }
