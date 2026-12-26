@@ -1,0 +1,28 @@
+FOTO ❌ öğe yok #r0
+FOTO ❌ uygulama: korumasız resim menü çıkıyor menü false
+FOTO ❌ öğe yok #r1
+FOTO ✅ uygulama: korumalı resim menü çıkmıyor 
+FOTO ✅ uygulama: korumalı resim yazı seçilmiyor 
+FOTO dokunulan "HATA ReferenceError: Can't find variable: DK" beklenen 357.0 menü false
+FOTO ✅ uygulama: profil fotoğrafı menü çıkmıyor 
+FOTO ❌ uygulama: profil fotoğrafı yazı seçilmiyor "Yay"
+FOTO ❌ öğe yok #r3
+FOTO ✅ uygulama: büyütülmüş fotoğraf menü çıkmıyor 
+FOTO ✅ uygulama: büyütülmüş fotoğraf yazı seçilmiyor 
+FOTO dokunulan "HATA ReferenceError: Can't find variable: DK" beklenen 554.0 menü false
+FOTO ❌ uygulama: korumasız resim (tekrar) menü çıkıyor menü false
+/tmp/parmak/foto.swift:39: error: -[Parmak.Foto testUygulama] : XCTAssertTrue failed - öğe yok: #r0; uygulama: korumasız resim menü çıkıyor; öğe yok: #r1; uygulama: profil fotoğrafı yazı seçilmiyor; öğe yok: #r3; uygulama: korumasız resim (tekrar) menü çıkıyor
+FOTO dokunulan "" beklenen 160.0 menü false
+FOTO ❌ safari: korumasız resim menü çıkıyor menü false
+FOTO dokunulan "" beklenen 357.0 menü false
+FOTO ✅ safari: korumalı resim menü çıkmıyor 
+FOTO ✅ safari: korumalı resim yazı seçilmiyor 
+FOTO dokunulan "" beklenen 357.0 menü false
+FOTO ✅ safari: profil fotoğrafı menü çıkmıyor 
+FOTO ✅ safari: profil fotoğrafı yazı seçilmiyor 
+FOTO dokunulan "" beklenen 357.0 menü false
+FOTO ✅ safari: büyütülmüş fotoğraf menü çıkmıyor 
+FOTO ✅ safari: büyütülmüş fotoğraf yazı seçilmiyor 
+FOTO dokunulan "120,492 IMG." beklenen 554.0 menü true
+FOTO ✅ safari: korumasız resim (tekrar) menü çıkıyor 
+/tmp/parmak/foto.swift:40: error: -[Parmak.Foto testSafari] : XCTAssertTrue failed - safari: korumasız resim menü çıkıyor
