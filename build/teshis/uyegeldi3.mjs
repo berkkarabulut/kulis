@@ -14,3 +14,4 @@ for (const i of [1, 0]) {
 }
 try { const s = await getDatabaseWithUrl(url).ref("denetim/akis").orderByChild("ts").startAt(Date.now() - 48 * S).get(), o = {}; let n = 0; s.forEach(c => { const v = c.val(); n++; if (v.t === "sorun") { const k = gun(v.ts).slice(8) + " " + sa(v.ts).slice(0, 2) + "h " + v.k + " " + String(v.x || "").slice(0, 40); o[k] = (o[k] || 0) + 1; } }); P("akış satırı", n); Object.entries(o).sort().forEach(([k, v]) => P("sorun", v + "x", k)); } catch (e) { P("akış okunamadı", String(e && e.message).slice(0, 120)); }
 const dn = await db.collection("denetim").orderBy("ts", "desc").limit(400).get(); const o = {}; dn.docs.forEach(d => { const k = d.get("k"); if (/hata|temiz/i.test(k)) o[k] = (o[k] || 0) + 1; }); P("denetim", JSON.stringify(o));
+process.exit(0);
