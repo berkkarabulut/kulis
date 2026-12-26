@@ -22,20 +22,17 @@ jobs:
       - run: npm i --no-save --no-audit --no-fund firebase-admin@13 astronomy-engine@2
       - name: Firestore durumu
         run: node build/teshis/${{ inputs.konu }}.mjs
-      - name: Son 12 saatin bildirim kayıtları
+      - name: Sunucu hataları 48 saat (sadece sayı)
         continue-on-error: true
         run: |
-          gcloud logging read 'resource.type="cloud_run_revision" AND (resource.labels.service_name="bildirimtelefona" OR resource.labels.service_name="duyurugonder" OR resource.labels.service_name="ekipmesaji" OR resource.labels.service_name="epostakodugonder" OR resource.labels.service_name="epostakodugir" OR resource.labels.service_name="girismaili") AND timestamp>="'$(date -u -d '-12 hours' +%Y-%m-%dT%H:%M:%SZ)'"' \
-            --project kulis-1647d --limit 120 --format='value(timestamp,resource.labels.service_name,severity,jsonPayload.message,jsonPayload.tag,jsonPayload.sent,jsonPayload.failed,jsonPayload.kisi,jsonPayload.err,jsonPayload.uyari,textPayload)' | sed -E 's/[A-Za-z0-9]{28}/<uid>/g'
-      - name: Son 48 saat giriş kodu (sadece sayı)
-        continue-on-error: true
-        run: |
-          gcloud logging read 'resource.type="cloud_run_revision" AND (resource.labels.service_name="epostakodugonder" OR resource.labels.service_name="epostakodugir") AND severity>=INFO AND (jsonPayload.message:"kod-" OR severity>=WARNING) AND timestamp>="'$(date -u -d '-48 hours' +%Y-%m-%dT%H:%M:%SZ)'"' \
-            --project kulis-1647d --limit 2000 --format='value(timestamp,resource.labels.service_name,severity,jsonPayload.message,jsonPayload.yeni,jsonPayload.durum,textPayload)' \
-            | awk -F'\t' '{ split($1,a,"T"); h=substr(a[2],1,2)+3; d=a[1]; if(h>=24){h-=24; d=d"+1"} m=$4; if(m=="") m=substr($7,1,60); print "KOD " d " " sprintf("%02d",h) " " $2 " " $3 " " m " yeni=" $5 " durum=" $6 }' | sort | uniq -c
-      - name: Bugün saat saat misafir trafiği (sadece sayı)
-        continue-on-error: true
-        run: |
-          gcloud logging read 'resource.type="cloud_run_revision" AND (resource.labels.service_name="misafirakis" OR resource.labels.service_name="misafirolay") AND httpRequest.requestMethod="POST" AND timestamp>="'$(date -u -d '-20 hours' +%Y-%m-%dT%H:%M:%SZ)'"' \
-            --project kulis-1647d --limit 5000 --format='value(timestamp,resource.labels.service_name)' \
-            | awk '{ split($1,a,"T"); h=substr(a[2],1,2)+3; if(h>=24)h-=24; k=sprintf("%02d %s",h,$2); c[k]++ } END { for (k in c) print "saat(TR) " k ": " c[k] }' | sort
+          gcloud logging read 'resource.type="cloud_run_revision" AND severity>=ERROR AND timestamp>="'$(date -u -d '-48 hours' +%Y-%m-%dT%H:%M:%SZ)'"' --project kulis-1647d --limit 3000 --format=json > /tmp/h.json
+          python3 -c "
+          import json,re,collections
+          c=collections.Counter();z={}
+          for x in json.load(open('/tmp/h.json')):
+              j=x.get('jsonPayload',{});m=(j.get('message') or '')+' '+str(j.get('err') or '')+' '+(x.get('textPayload') or '')
+              if x.get('httpRequest'): m+=' HTTP '+str(x['httpRequest'].get('status'))
+              m=re.sub(r'[A-Za-z0-9_-]{18,}','<id>',m);m=re.sub(r'\S+@\S+','<mail>',m);m=re.sub(r'\d{3,}','N',m).replace(chr(10),' ')[:130]
+              k=(x['timestamp'][:10],x['resource']['labels'].get('service_name'),m);c[k]+=1;z[k]=max(z.get(k,''),x['timestamp'][11:16])
+          for k,n in c.most_common(40): print('S',n,*k,'son(UTC)',z[k])
+          "
