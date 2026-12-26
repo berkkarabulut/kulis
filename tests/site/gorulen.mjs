@@ -35,6 +35,7 @@ for (const b of [A, B, C, D, E]) {
   await yaz(`users/${b.uid}/private/onay_${YASAL}`, { surum: YASAL, ts: simdi(), yol: "kayit" });
   await yaz(`users/${b.uid}/private/premium`, { active: true, until: Date.now() + 864e5 * 30, tier: "tam" });
   await yaz("nicks/" + b.n, { uid: b.uid });
+  await yaz(`users/${b.uid}/gizli/foto`, { av: `r/${b.uid}/a.jpg`, banner: null, ts: simdi() });// gerçek fotoğrafı olmayan perde açamaz
 }
 await yaz("posts/grben", { uid: A.uid, t: "kendi itirafım, itiraf kapısı açık olsun", cat: "ask", r: { bende: 0, saril: 0, yok: 0 }, cm: 0, ts: once(3000) });
 const bos = x => ({ members: [A.uid, x.uid].sort(), reqBy: x.uid, status: "open", match: true, from: null, last: null, lastBy: x.uid, lastAt: once(3 * GUN) });

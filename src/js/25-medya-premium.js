@@ -14,6 +14,7 @@ function msgHTML(m,lk){
   if(m.kind==="img"&&m.src&&lk)return `<div class="${cls}"><span style="opacity:.75">Fotoğraf gönderildi</span></div>`;
   if(m.kind==="voice"&&lk)return `<div class="${cls}"><span style="opacity:.75">Sesli mesaj gönderildi</span></div>`;
   if(m.kind==="voice")return `<div class="${cls}"><div class="voice"><span class="pl">${IC.play}</span><span class="wave">${waveHTML(m.dur)}</span><span style="font-size:12.5px;font-variant-numeric:tabular-nums">${fmt(m.dur)}</span></div></div>`;
+  if(m.kind==="call"&&m.type==="ss")return ssSatir(m);// h9-ekran-goruntusu.js
   if(m.kind==="call")return `<div class="callmsg">${m.type==="video"?IC.video:IC.phone}${m.type==="video"?"Görüntülü arama":"Sesli arama"}, ${fmt(m.dur)}</div>`;
   return `<div class="${cls}">${esc(m.t)}</div>`;
 }

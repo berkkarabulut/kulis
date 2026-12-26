@@ -1,0 +1,6 @@
+/* Bilgisayarda (fareyle) yönetim panelinin filtre ve sekme butonları yana taşmaz, alt satıra geçer: hepsi birden görünür (26 Aralık 2026).
+   Telefonda eskisi gibi parmakla kayar. V1 ve V2'deki karşılığı yonetim-yeni.html ve yonetim-v2.html'de. Test: tests/site/fare.mjs */
+@media (hover:hover) and (pointer:fine){
+#adm .adm-tabs,#adm .au-chips,#adm .as-cipler,#adm .cd-etf,.ym-hz-cip{flex-wrap:wrap;overflow-x:visible}
+#adm .as-cipler{-webkit-mask-image:none;mask-image:none}
+}

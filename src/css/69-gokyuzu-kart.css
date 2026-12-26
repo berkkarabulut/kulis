@@ -6,7 +6,11 @@
 /* Kart: sırt kadife perde, ön yüz krem kâğıt. İki temada da aynı renk */
 .kt{display:block;position:relative;width:96px;height:150px;perspective:700px;flex:none}
 .gk-kartt .kt{align-self:center;margin:14px 0 12px}
-.gk-uc{padding-top:8px}
+.gk-uc{padding-top:8px;gap:10px}
+.gk-uc-k{flex:1 1 0;min-width:0;justify-content:flex-start}
+.gk-uc-k:disabled{opacity:1;color:var(--kagit)}
+.gk-uc-s{font-size:13px;line-height:1.4;text-align:center;overflow-wrap:break-word}
+@media (max-width:344px){.gk-uc{gap:6px}.gk-uc .kt.kucuk{width:80px;height:126px}.gk-uc-s{font-size:12.5px}}
 .kt.kucuk{width:88px;height:138px}
 .kt-ic{display:block;position:relative;width:100%;height:100%;transform-style:preserve-3d}
 .kt.don .kt-ic{transform:rotateY(180deg)}

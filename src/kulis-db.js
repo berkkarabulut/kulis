@@ -13,7 +13,7 @@ import {
   initializeFirestore, persistentLocalCache, persistentMultipleTabManager,
   doc, getDoc, setDoc, addDoc, updateDoc, deleteDoc, collection, query, where, orderBy, limit, limitToLast, startAfter,
   onSnapshot, serverTimestamp, arrayUnion, increment, writeBatch, getDocs, deleteField, connectFirestoreEmulator, documentId, Timestamp, runTransaction,
-  enableNetwork, disableNetwork, getDocFromServer, getDocsFromServer, getCountFromServer
+  enableNetwork, disableNetwork, getDocFromServer, getDocsFromServer, getDocFromCache, getCountFromServer
 } from "https://www.gstatic.com/firebasejs/12.8.0/firebase-firestore.js";
 // Açılışta gerekmeyen Firebase parçaları (bildirim, sunucu fonksiyonları, dosya yükleme) ilk kullanıldıklarında indirilir
 const gecYukle = u => { let p; return () => p || (p = import(u)); };
@@ -133,7 +133,11 @@ let db;
 const LP = (() => { try { return localStorage.getItem("kulis_lp") === "1"; } catch (e) { return false; } })();
 const fsOpts = LP ? { experimentalForceLongPolling: true } : {};
 // akış bekçisi (h1): telefondaki veri deposu takıldıysa bu oturumda depo kullanılmaz, her şey doğrudan sunucudan gelir. Uygulama kapanıp açılınca normale döner.
-const BELLEK = (() => { try { return sessionStorage.getItem("kulis_bellek") === "1"; } catch (e) { return false; } })();
+// (25 Aralık 2026) Deposu takılan telefonda sorun aynı gün tekrar ediyordu: takılan telefon 24 saat depoyu hiç beklemeden açılır (kulis_depo: {t: son takılma, n: kaç kez}).
+// (25 Aralık 2026 gece) Anahtar değişti: 22:12 ile bu düzeltme arasında sadece YAVAŞ olan telefonlar da "takıldı" diye işaretlenmişti, o işaretler geçersiz.
+const DEPO_K = "kulis_depo2"; try { localStorage.removeItem("kulis_depo"); } catch (e) {}
+const depoOku = () => { try { const d = JSON.parse(localStorage.getItem(DEPO_K) || "null"); return d && d.t > 0 && d.t <= Date.now() && d.n > 0 ? d : null; } catch (e) { return null; } };
+const BELLEK = (() => { try { if (sessionStorage.getItem("kulis_bellek") === "1") return true; } catch (e) {} const d = depoOku(); return !!d && Date.now() - d.t < 864e5; })();
 try { db = BELLEK ? initializeFirestore(app, fsOpts) : initializeFirestore(app, { ...fsOpts, localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() }) }); }
 catch (e) { db = initializeFirestore(app, fsOpts); }
 // Otomatik bot testi: sadece kendi bilgisayarda (localhost) ve ?emu ile açılınca Firebase'in yerel test ortamına bağlanır.
@@ -166,7 +170,7 @@ const uyku = n => new Promise(r => setTimeout(r, n));
 function mkKaydet() {
   // (21 Aralık 2026) sunucu onaylayana kadar saklanır (yazıldı olsa bile): sayfa hemen kapanırsa telefonun yerel kuyruğu
   // yazmayı kaydetmeden kapanabiliyordu ve mesaj kayboluyordu. Mesaj kimliği sabit (k), iki kez gitmesi imkânsız.
-  try { localStorage.setItem(MK_LS, JSON.stringify(MK.bek.map(x => ({ k: x.k, cid: x.cid, t: x.t, re: x.re || null, g: x.g || null, at: x.at, sahip: x.sahip })))); } catch (e) {}
+  try { localStorage.setItem(MK_LS, JSON.stringify(MK.bek.map(x => ({ k: x.k, cid: x.cid, t: x.t, re: x.re || null, g: x.g || null, ...(x.ss ? { ss: true } : {}), at: x.at, sahip: x.sahip })))); } catch (e) {}
 }
 function mkYukle() {
   try { const l = JSON.parse(localStorage.getItem(MK_LS) || "[]"); if (Array.isArray(l)) l.forEach(x => { if (x && x.k && x.cid && !MK.bek.some(y => y.k === x.k)) MK.bek.push({ ...x, geri: true }); }); } catch (e) {}
@@ -179,7 +183,7 @@ try { onAuthStateChanged(auth, u => { if (u) setTimeout(() => { try { mkYenidenG
 function mkYenidenGonder() {
   if (mkYenidenYapildi || !auth.currentUser) return; mkYenidenYapildi = true;
   MK.bek.filter(x => x.geri && x.sahip === auth.currentUser.uid).forEach(x => {
-    x.geri = false; x.hata = false; mkGonder(() => mesajYaz(x.cid, x.t, x.re, x.g, x.k), x).catch(() => {});
+    x.geri = false; x.hata = false; mkGonder(() => mesajYaz(x.cid, x.t, x.re, x.g, x.k, x.ss), x).catch(() => {});
   });
 }
 function mkTazele(cid) { try { if (MK.dinle && MK.dinle.cid === cid) MK.dinle.yeniden(); } catch (e) {} }
@@ -215,6 +219,8 @@ function mkGonder(is, kayit, varYol) {
           try { const d = await getDocFromServer(doc(db, "chats", varYol[0], "messages", varYol[1])); if (d.exists() && d.data().uid === KDB.uid) { MK.sonOk = Date.now(); MK.onay.add(varYol[1]); try { MK.dinle && MK.dinle.yeniden(); } catch (x) {} return; } } catch (x) {}
         }
         if (e && e.code === "permission-denied" && deneme < 4) { MK.sonOk = Date.now(); continue; }
+        // ekran görüntüsü haberi gidemezse sessizce bırakılır: üyeye "Gönderilemedi · Tekrar dene" gösterilmez
+        if (kayit && kayit.ss) { MK.bek = MK.bek.filter(x => x !== kayit); mkKaydet(); mkTazele(kayit.cid); return; }
         console.warn("mesaj gidemedi", e && e.code, e && String(e.message || "").slice(0, 160));
         if (kayit) { kayit.hata = true; mkKaydet(); mkTazele(kayit.cid); if (e && typeof e === "object") e.yerel = kayit.k; }
         throw e;
@@ -228,12 +234,12 @@ function mkGonder(is, kayit, varYol) {
 // dinleyiciye giden listeye, sunucuya daha yazılmamış (sırada ya da gidemeyen) yazı mesajlarını ekle
 function mkEkle(cid, list) {
   const ek = MK.bek.filter(x => x.cid === cid && !x.yazildi && (!x.sahip || x.sahip === KDB.uid))
-    .map(x => ({ id: undefined, uid: KDB.uid, t: x.t, ts: x.at, ...(x.re ? { re: x.re } : {}), ...(x.g ? { g: x.g } : {}), bekl: !x.hata, hata: !!x.hata, yerel: x.k }));
+    .map(x => ({ id: undefined, uid: KDB.uid, t: x.t, ts: x.at, ...(x.re ? { re: x.re } : {}), ...(x.g ? { g: x.g } : {}), ...(x.ss ? { ss: true } : {}), bekl: !x.hata, hata: !!x.hata, yerel: x.k }));
   return ek.length ? list.concat(ek) : list;
 }
-async function mesajYaz(cid, t, re, g, id) {
+async function mesajYaz(cid, t, re, g, id, ss) {
   const b = writeBatch(db), ref = id ? doc(db, "chats", cid, "messages", id) : doc(collection(db, "chats", cid, "messages"));
-  b.set(ref, { uid: KDB.uid, t, ts: serverTimestamp(), ...(re ? { re } : {}), ...(g ? { g } : {}) });
+  b.set(ref, { uid: KDB.uid, t, ts: serverTimestamp(), ...(re ? { re } : {}), ...(g ? { g } : {}), ...(ss ? { ss: true } : {}) });
   // sohbet sayacı: sunucu, ücretsiz üyelikte sohbet başına mesaj sınırını buna göre uygular
   b.update(doc(db, "chats", cid), { last: g ? "🎞️ GIF" : t.slice(0, 120), lastBy: KDB.uid, lastAt: serverTimestamp(), n: increment(1) });
   stamp(b, "msgAt");
@@ -1028,12 +1034,13 @@ const KDB = {
     await b.commit();
     return ref.id;
   },
-  sendMsg(cid, t, re, g) {
-    const kayit = { k: doc(collection(db, "chats", cid, "messages")).id, cid, t, re: re || null, g: g || null, at: Date.now(), sahip: KDB.uid };
+  // ss: iPhone uygulamasında ekran görüntüsü alınınca sohbete düşen haber (h9-ekran-goruntusu.js). Normal mesaj kuyruğundan gider.
+  sendMsg(cid, t, re, g, ss) {
+    const kayit = { k: doc(collection(db, "chats", cid, "messages")).id, cid, t, re: re || null, g: g || null, ...(ss ? { ss: true } : {}), at: Date.now(), sahip: KDB.uid };
     MK.bek.push(kayit); mkKaydet();
     // sırada bekleyecekse (öncekiler daha gitmedi) hemen saat simgesiyle görünsün; hemen yazıldıysa Firestore kendisi gösterir
     setTimeout(() => { if (!kayit.yazildi) mkTazele(cid); }, 0);
-    return mkGonder(() => mesajYaz(cid, t, re, g, kayit.k), kayit);
+    return mkGonder(() => mesajYaz(cid, t, re, g, kayit.k, ss), kayit);
   },
   // gidemeyen mesaj: tekrar dene / sil (sohbet ekranındaki "Gönderilemedi" satırı)
   mesajTekrar(k) {
@@ -1153,6 +1160,11 @@ const KDB = {
   // Uygulamaya geri dönüş (17 Aralık 2026): iPhone arka planda bağlantıyı sessizce kesiyor, SDK bunu ancak bir süre sonra fark edip
   // yeniden bağlanıyordu; sohbet geç geliyordu. Dönüşte bağlantı beklenmeden kapatılıp açılır, bütün dinleyiciler hemen tazelenir.
   // Gönderilmeyi bekleyen mesajlar kaybolmaz (yerel kuyrukta durur, bağlantı açılınca gider).
+  // Telefondaki depo cevap veriyor mu? İnternete çıkmaz, sadece cihazdaki kopyaya sorar. Dönen söz depo cevap verince biter, takılıysa hiç bitmez.
+  // Tek belge sorulur ve dinleyicilerden ÖNCE çağrılır: sorgular sırayla işlenir, en sona konunca (62 işin arkasına) yavaş telefonda 10 saniyeyi buluyordu.
+  depoCevap: () => BELLEK ? Promise.resolve() : getDocFromCache(doc(db, "config", "surum")).then(() => {}, () => {}),
+  // Depo takıldı: sonraki açılışlar 24 saat depoyu beklemez. Bir hafta içindeki takılmalar sayılır.
+  depoTakildi() { const d = depoOku(); try { localStorage.setItem(DEPO_K, JSON.stringify({ t: Date.now(), n: d && Date.now() - d.t < 7 * 864e5 ? d.n + 1 : 1 })); } catch (e) {} },
   async baglantiTazele() { if (KDB._tazeleniyor) return; KDB._tazeleniyor = true; KDB._tazeSay = (KDB._tazeSay || 0) + 1;
     try { await disableNetwork(db); } catch (e) {} finally { try { await enableNetwork(db); } catch (e) { console.warn("enableNetwork", e); } KDB._tazeleniyor = false; } },
   // teşhis: mesaj kuyruğunun durumu (sadece sayılar)

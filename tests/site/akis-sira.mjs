@@ -6,7 +6,7 @@ const SITE = process.env.SITE || "http://localhost:8765/", BOL = (process.env.BO
 const browser = await chromium.launch(process.env.CHROME ? { executablePath: process.env.CHROME } : {});
 const sonuc = [];
 const kaydet = (ad, ok, not = "") => { sonuc.push({ ad, ok }); console.log(`${ok ? "✅" : "❌"} ${ad}${not !== "" ? " — " + not : ""}`); };
-const CIHAZLAR = [["iphone", devices["iPhone 13"]], ["dar360", { viewport: { width: 360, height: 640 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true }], ["bilgisayar", { viewport: { width: 1280, height: 800 } }]].filter(c => !process.env.CIHAZ || process.env.CIHAZ.split(",").includes(c[0]));
+const CIHAZLAR = [["iphone", devices["iPhone 13"]], ["dar360", { viewport: { width: +(process.env.DAR || 360), height: 640 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true }], ["bilgisayar", { viewport: { width: 1280, height: 800 } }]].filter(c => !process.env.CIHAZ || process.env.CIHAZ.split(",").includes(c[0]));
 async function ac(cihaz) {
   const ctx = await browser.newContext({ ...cihaz, locale: "tr-TR", serviceWorkers: "block" });
   await ctx.route(/gstatic|googleapis|cloudfunctions|google|facebook|run\.app/, r => r.abort());
@@ -56,6 +56,38 @@ for (const [cad, cihaz] of CIHAZLAR) {
   const { ctx, p } = await ac(cihaz), on = `[${cad}] `; let r;
   const adim = async (ad, fn) => { if (BOL.length && !BOL.includes(ad)) return; try { await fn() } catch (e) { kaydet(on + ad + ": yarıda kesildi", false, String(e.message || e).replace(/\s+/g, " ").slice(0, 400)) } };
   await p.evaluate(() => { window.idler = () => [...document.querySelectorAll("#view article.it")].map(akKimlik); window.yas = (i, saat) => S.itiraf[i].ts = Date.now() - saat * 36e5 });
+  // akıştaki tanıtım kartı (h10-akis-reklam.js, 26 Aralık 2026)
+  await adim("reklam", async () => {
+    r = await p.evaluate(async () => { const o = {}, kart = () => document.querySelectorAll("#view .rk"), yer = () => { const l = [...document.querySelectorAll("#view article.it, #view .rk")], i = l.findIndex(e => e.classList.contains("rk")); return i };
+      ["kulis_rk_kapat", "kulis_rk_takip", "kulis_rk_gor", "kulis_uye_ts_u_ben"].forEach(k => localStorage.removeItem(k)); RK.kapali = false; RK.soruldu = false; window.SAY = []; const e0 = msfSay; msfSay = x => { if (/^(rk|ig)/.test(x)) SAY.push(x) }; state.sort = "populer"; scrollTo(0, 0);
+      const gun = 864e5; LSset("kulis_uye_ts_u_ben", Date.now()); vAkis(); o.ilkGun = kart().length;
+      LSset("kulis_uye_ts_u_ben", Date.now() - 3 * gun); vAkis(); o.n = kart().length; o.yer = yer(); const e1 = document.querySelector(".rk");
+      for (let i = 0; i < 5; i++) { vAkis(); render() } o.tek = kart().length; o.ayniOge = document.querySelector(".rk") === e1;
+      state.sort = "yeni"; vAkis(); o.yeni = yer(); state.sort = "hafta"; vAkis(); o.hafta = kart().length; state.sort = "populer"; state.cat = "ask"; vAkis(); o.kategori = kart().length; state.cat = "hepsi"; vAkis(); o.geri = yer();
+      state.tab = "mesaj"; render(); state.tab = "akis"; render(); o.sekme = yer(); const R0 = MSF.on; MSF.on = true; o.misafir = rkGoster(); MSF.on = R0;
+      const a = document.querySelector(".rk-kart"), x = document.querySelector(".rk-x"), im = document.querySelector(".rk-res img"); o.href = a.href; o.hedef = a.target; o.gorunmeden = SAY.length;
+      a.scrollIntoView({ block: "center" }); await olana(() => im.complete && im.naturalWidth > 0); o.resim = im.naturalWidth; await uyu(1700); o.gor = SAY.join();
+      const c = document.querySelector(".rk").getBoundingClientRect(), b = a.getBoundingClientRect(), xr = x.getBoundingClientRect(); o.tasma = document.documentElement.scrollWidth <= innerWidth + 1 && c.left >= 0 && c.right <= innerWidth + 1; o.boy = Math.min(b.height, xr.height, xr.width) >= 44; o.boyu = Math.round(c.height); o.sahteKalin = [...document.querySelectorAll(".rk *")].filter(e => { const y = getComputedStyle(e); return /Newsreader/.test(y.fontFamily) && (y.fontStyle === "italic" ? +y.fontWeight > 500 : ![400, 600].includes(+y.fontWeight)) }).length;
+      const ray = document.querySelector(".rk-ray"), kl = [...document.querySelectorAll(".rk-kart")], tk = document.querySelector(".rk-takip"); o.takip = tk.href; o.kartlar = kl.map(e => e.href.split("/reel/")[1]).join(); o.uc = kl.length; o.kayar = ray.scrollWidth > ray.clientWidth + 20; o.kesik = kl.filter(e => { const m = e.querySelector(".rk-m span"); return m.scrollHeight > m.clientHeight + 1 }).length;
+      ray.scrollTo({ left: 9999, behavior: "instant" }); await uyu(300); const s3 = kl[2].getBoundingClientRect(), rr = ray.getBoundingClientRect(); o.sonGorunur = s3.right <= rr.right + 1; const kx = ray.scrollLeft; render(); vAkis(); await uyu(200); o.yerinde = Math.abs(document.querySelector(".rk-ray").scrollLeft - kx) <= 2 && kx > 0; ray.scrollTo({ left: 0, behavior: "instant" }); await uyu(200);
+      o.resimler = (await Promise.all(RK_REELS.map(async x => (await fetch("icons/reklam/" + x[1] + ".webp")).ok))).every(Boolean); o.uzun = RK_REELS.filter(x => x[2].length > 85).length; const gs = [0, 1, 2, 3].map(g => rkUclu(g).map(x => x[0])); o.enYeni = gs.every(g => g[0] === RK_REELS[0][0] && new Set(g).size === 3); o.hepsiDoner = new Set(gs.flat()).size === RK_REELS.length; return o });
+    await p.screenshot({ path: `/tmp/rk-${cad}.png` });
+    kaydet(on + "Tanıtım kartı: üye olduğu gün yok, sonra 3. itirafın altında bir tane", r.ilkGun === 0 && r.n === 1 && r.yer === 3 && r.tek === 1 && r.ayniOge && r.yeni === 3 && r.geri === 3 && r.sekme === 3, JSON.stringify(r));
+    kaydet(on + "Tanıtım kartı: haftanın, kategori ve misafirde yok", r.hafta === 0 && r.kategori === 0 && r.misafir === false);
+    kaydet(on + "Tanıtım kartı: adres doğru, resim geliyor, taşma yok, butonlar parmağa yetiyor", /^https:\/\/www\.instagram\.com\/reel\/[\w-]+\/$/.test(r.href) && r.takip === "https://www.instagram.com/kulistrsohbet/" && r.hedef === "_blank" && r.resim > 0 && r.tasma && r.boy && r.boyu <= 240, String(r.boyu));
+    kaydet(on + "Reels şeridi: 3 video, kaydırınca sonuncu görünüyor, yazı kesilmiyor, çizimde kaydırdığın yerde kalıyor", r.sahteKalin === 0 && r.uc === 3 && r.kayar && r.sonGorunur && r.kesik === 0 && r.yerinde, JSON.stringify(r));
+    kaydet(on + "Reels şeridi: ilki hep en yeni, diğerleri dönüyor, bütün kapaklar var", r.enYeni && r.hepsiDoner && r.resimler && r.uzun === 0);
+    kaydet(on + "Tanıtım kartı: ekranda durunca bir kez sayılıyor", r.gorunmeden === 0 && r.gor === "rkGor", r.gor);
+    // kartın altındayken canlı değişiklik gelince okunan itiraf yerinden oynamaz; en üste yeni itiraf da kaydırmaz
+    r = await p.evaluate(async () => { const o = {}, l = [...document.querySelectorAll("#view article.it")]; l[9].scrollIntoView({ block: "start" }); scrollBy(0, -100); await uyu(200); const id = akKimlik(l[9]), y = l[9].getBoundingClientRect().top, bul = () => [...document.querySelectorAll("#view article.it")].find(e => akKimlik(e) === id);
+      S.itiraf[3].r = { ...S.itiraf[3].r, saril: 40 }; yay("listenPosts"); await uyu(500); o.k1 = Math.round(bul().getBoundingClientRect().top - y); S.itiraf.unshift({ ...S.itiraf[0], id: "yeniX", t: "yepyeni itiraf", ts: Date.now() }); yay("listenPosts"); await uyu(500); o.k2 = Math.round(bul().getBoundingClientRect().top - y); S.itiraf.shift(); yay("listenPosts"); await uyu(300);
+      const y3 = bul().getBoundingClientRect().top; RK.el.remove(); o.n = document.querySelectorAll(".rk").length; scrollTo(0, 0); await uyu(300); vAkis();
+      document.querySelector(".rk-x").click(); o.kapandi = document.querySelectorAll(".rk").length; vAkis(); o.gelmez = document.querySelectorAll(".rk").length; RK.kapali = false; vAkis(); o.kayitli = document.querySelectorAll(".rk").length; LSset("kulis_rk_kapat", Date.now() - 15 * 864e5); vAkis(); o.on5 = document.querySelectorAll(".rk").length;
+      const v1 = document.querySelector(".rk-kart"), a = document.querySelector(".rk-takip"); for (const e of [v1, a]) e.addEventListener("click", x => x.preventDefault(), { once: true }); v1.click(); vAkis(); o.videoSonra = document.querySelectorAll(".rk").length; a.click(); vAkis(); o.tikSonra = document.querySelectorAll(".rk").length; o.ig = !!localStorage.getItem("kulis_ig_tik"); R.admin = true; o.admin = rkGoster(); R.admin = false; o.say = SAY.join(); return o });
+    kaydet(on + "Tanıtım kartı: altındaki itirafı okurken sayfa kaymıyor", Math.abs(r.k1) <= 1 && Math.abs(r.k2) <= 1, JSON.stringify(r));
+    kaydet(on + "Tanıtım kartı: kapatınca 14 gün yok, takip edince yok, yönetici hep görüyor", r.kapandi === 0 && r.gelmez === 0 && r.kayitli === 0 && r.on5 === 1 && r.tikSonra === 0 && r.ig && r.admin === true && /rkKapat/.test(r.say) && /rkTik/.test(r.say) && /rkTakip/.test(r.say) && r.videoSonra === 1 && /igTik/.test(r.say), JSON.stringify(r));
+    await p.evaluate(async () => { ["kulis_rk_kapat", "kulis_rk_takip", "kulis_ig_tik"].forEach(k => localStorage.removeItem(k)); LSset("kulis_uye_ts_u_ben", Date.now()); vAkis(); await uyu(200) });
+  });
   await adim("tepkisor", async () => {
     r = await p.evaluate(async () => { const o = {}, sor = (ad = "benimTepkim:") => S.cagri.filter(x => x.startsWith(ad)).map(x => x.slice(ad.length)); o.acilis = new Set(sor()).size; o.toplam = S.itiraf.length; o.hepsi = idler().every(x => sor().includes(x)); o.cizili = idler().length;
       o.alkisAcilis = sor("benimAlkisim:").length; const uzak = S.itiraf.map(x => x.id).find(x => !idler().includes(x)); o.uzak = uzak;

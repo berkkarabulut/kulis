@@ -96,6 +96,7 @@ function yeniPanelAc(v){
   let f=$("#admYeni");
   if(!f){f=document.createElement("iframe");f.id="admYeni";f.title="Kulis yönetim, V"+v;f.dataset.v=v;
     f.style.cssText="position:fixed;inset:0;width:100%;height:100%;border:0;z-index:300;background:"+(YP_KOPRU.tema()==="light"?"#F1F7F5":"#0B1220");
+    f.onload=()=>{try{fareKaydir(f.contentDocument)}catch(e){}};/* şeritler fareyle de kaysın */
     f.srcdoc=ypHTML(v);document.body.appendChild(f)}
   document.body.classList.add("yp-acik");document.body.style.overflow="hidden";
   try{astroAdmBasla()}catch(e){}

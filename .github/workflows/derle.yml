@@ -2,10 +2,15 @@ name: Derle ve yayınla
 
 # src/ değişince: kodu kontrol et, sıkıştır, önce BETA'ya yayınla ve beta'yı gerçek tarayıcıyla test et.
 # Canlıya alma (kök dizin) ayrı ve elle tetiklenir: "hedef: canli".
+# 26 Aralık 2026 (Berk: "hepsi ayrı ayrı testlerini yapıp canlıya alsın"): işler birbirini beklemez.
+#  - Kilit sadece dosyaların siteye konduğu 3-5 dakikada var (yayinla). Testler (dene) kilitsiz, yan yana koşar.
+#  - Beta kendi dalından da yayınlanır: gh workflow run derle.yml --ref DAL -f hedef=beta. Beta tek adres olduğu için beta testleri
+#    kendi aralarında sıralıdır ama canlıyı bekletmez. Canlı sadece ana daldan çıkar.
+#  - queue: max: bekleyen yayın, arkadan yenisi gelince iptal edilmez (GitHub'ın varsayılanı bekleyeni siler).
 on:
   push:
     branches: [main]
-    paths: ["src/**", "build/**", ".github/workflows/derle.yml", "tests/site/detayli.mjs", "tests/site/admin-tasma.mjs", "tests/site/yeni-panel.mjs", "tests/site/panel-v2.mjs", "tests/site/kayit-ekran.mjs", "tests/site/kapi.mjs", "tests/site/surum-yenileme.mjs", "tests/site/yonetim-kart.mjs", "tests/site/uyg-sayac.mjs", "tests/site/sikayet-pencere.mjs", "tests/site/kaldirma.mjs", "tests/site/hazir-cevap.mjs"]
+    paths: ["src/**", "build/**", ".github/workflows/derle.yml", "tests/site/detayli.mjs", "tests/site/admin-tasma.mjs", "tests/site/yeni-panel.mjs", "tests/site/panel-v2.mjs", "tests/site/kayit-ekran.mjs", "tests/site/kapi.mjs", "tests/site/surum-yenileme.mjs", "tests/site/yonetim-kart.mjs", "tests/site/uyg-sayac.mjs", "tests/site/sikayet-pencere.mjs", "tests/site/kaldirma.mjs", "tests/site/hazir-cevap.mjs", "tests/site/fare.mjs"]
   workflow_dispatch:
     inputs:
       hedef:
@@ -20,15 +25,32 @@ permissions:
   id-token: write
 
 concurrency:
-  group: derle
+  group: ${{ inputs.hedef == 'canli' && format('derle-canli-{0}', github.run_id) || 'derle-beta' }}
   cancel-in-progress: false
+  queue: max
 
 jobs:
-  derle:
+  yayinla:
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 20
+    concurrency:
+      group: derle-yayin
+      cancel-in-progress: false
+      queue: max
+    outputs:
+      ver: ${{ steps.yay.outputs.ver }}
+      hedef: ${{ steps.yay.outputs.hedef }}
+      kaynak: ${{ steps.kaynak.outputs.sha }}
     steps:
+      - name: Canlı sadece ana daldan çıkar
+        if: inputs.hedef == 'canli' && github.ref != 'refs/heads/main'
+        run: echo "Canlıya sadece ana daldan alınır. Önce dalını ana dala birleştir."; exit 1
+      # Dalın en son hâli: kilidi beklerken ana dala giren iş varsa eski kodla üstüne yazılmasın
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
+      - id: kaynak
+        run: echo "sha=$(git rev-parse HEAD)" >> $GITHUB_OUTPUT
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -43,23 +65,30 @@ jobs:
           VER=$(grep -o 'name="kulis-ver" content="[^"]*"' dist/index.html | sed 's/.*content="//; s/"//')
           echo "ver=$VER" >> $GITHUB_OUTPUT; echo "hedef=$HEDEF" >> $GITHUB_OUTPUT
           if [ "$HEDEF" = "canli" ]; then D="."; else D="beta"; fi
-          node build/eski-parca.mjs "$D" dist $([ "$HEDEF" = "canli" ] && echo 12 || echo 3); cp dist/sw.js "$D/sw.js"
-          if [ "$HEDEF" = "canli" ]; then cp dist/index.html index.html; rm -f kulis-db.js
-          else sed 's#<meta charset="utf-8">#<meta charset="utf-8">\n<meta name="robots" content="noindex">#' dist/index.html > beta/index.html; rm -f beta/kulis-db.js; fi
+          git config user.name "kulis-derleyici"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          # Dosyalar her zaman ana dalın o anki hâline eklenir. Biz yazarken ana dala biri gönderirse baştan denenir, derleme düşmez.
+          yaz() {
+          git fetch -q --depth 1 origin main && git checkout -q -f -B yayin FETCH_HEAD || return 1
+          node build/eski-parca.mjs "$D" dist $([ "$HEDEF" = "canli" ] && echo 12 || echo 3) && cp dist/sw.js "$D/sw.js" || exit 1   # yarım kalan dosyayla yayın çıkmasın
+          if [ "$HEDEF" = "canli" ]; then cp dist/index.html index.html || exit 1; rm -f kulis-db.js
+          else sed 's#<meta charset="utf-8">#<meta charset="utf-8">\n<meta name="robots" content="noindex">#' dist/index.html > beta/index.html || exit 1; rm -f beta/kulis-db.js; fi
+          grep -q "content=\"$VER\"" "$D/index.html" || { echo "Ana sayfa eksik yazıldı, yayın durduruldu"; exit 1; }
           # Google girişinde "kulistr.com" görünsün diye Firebase'in giriş yardımcı dosyaları kendi alan adımızda da durur
           # (kulistr.com/__/auth/handler). İçerikleri Firebase'den alınır; alınamazsa eskiler kalır, derleme durmaz.
-          T=$(mktemp -d); B="https://kulis-1647d.firebaseapp.com/__"; OK=1
+          [ -n "$T" ] || { T=$(mktemp -d); B="https://kulis-1647d.firebaseapp.com/__"; OK=1
           al() { c=$(curl -sL --max-time 30 -o "$2" -w "%{http_code}" "$1"); echo "$1 -> $c"; [ "$c" = 200 ]; }
           for f in handler iframe; do al "$B/auth/$f" "$T/$f.html" || OK=0; done
           for f in handler.js iframe.js; do al "$B/auth/$f" "$T/$f" || OK=0; done
           al "$B/auth/experiments.js" "$T/experiments.js" || rm -f "$T/experiments.js"
           # init.json Firebase'de yok (site Firebase Hosting'de değil): sitenin zaten herkese açık bağlantı ayarlarından yazılır
-          printf '%s' '{"apiKey":"AIzaSyDA7rTiYY8NZHbnXAoUt7u0LiWyXlPolDg","authDomain":"kulistr.com","projectId":"kulis-1647d","storageBucket":"kulis-1647d.firebasestorage.app","messagingSenderId":"165708007413","appId":"1:165708007413:web:7dd69b4ef7c40f01fb82bc"}' > "$T/init.json"
+          printf '%s' '{"apiKey":"AIzaSyDA7rTiYY8NZHbnXAoUt7u0LiWyXlPolDg","authDomain":"kulistr.com","projectId":"kulis-1647d","storageBucket":"kulis-1647d.firebasestorage.app","messagingSenderId":"165708007413","appId":"1:165708007413:web:7dd69b4ef7c40f01fb82bc"}' > "$T/init.json"; }
           if [ "$OK" = 1 ]; then mkdir -p __/auth __/firebase; cp "$T"/handler.html "$T"/iframe.html "$T"/handler.js "$T"/iframe.js __/auth/; [ -f "$T/experiments.js" ] && cp "$T/experiments.js" __/auth/; cp "$T/init.json" __/firebase/init.json; ls -la __/auth; grep -o '<script[^>]*src="[^"]*"' __/auth/handler.html __/auth/iframe.html || true; else echo "UYARI: giriş yardımcı dosyaları alınamadı"; fi
-          git config user.name "kulis-derleyici"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A "$D/assets" "$D/sw.js" "$D/index.html" kulis-db.js beta/kulis-db.js 2>/dev/null || true
           git add -A "$D"; git add -A __ 2>/dev/null || true
-          if git diff --cached --quiet; then echo "Değişiklik yok"; else git commit -m "Derleme: $HEDEF sürüm $VER" && git push; fi
+          if git diff --cached --quiet; then echo "Değişiklik yok"; else git commit -q -m "Derleme: $HEDEF sürüm $VER" && git push origin HEAD:main; fi
+          }
+          T=""; for i in 1 2 3 4 5 6; do if yaz; then echo "Yazıldı ($i. deneme)"; exit 0; fi; echo "Ana dala bu arada biri gönderdi, yeniden deneniyor ($i)"; sleep $((RANDOM % 6 + 3)); done
+          echo "6 denemede ana dala yazılamadı"; exit 1
       - name: Yayının açılmasını bekle
         run: |
           U="https://kulistr.com/"; [ "${{ steps.yay.outputs.hedef }}" = "canli" ] || U="https://kulistr.com/beta/"
@@ -91,25 +120,43 @@ jobs:
         run: |
           for u in "__/auth/handler" "__/auth/handler.js" "__/auth/iframe" "__/firebase/init.json"; do
             curl -s -o /tmp/g -w "$u -> %{http_code} %{content_type} %{size_download}B\n" "https://kulistr.com/$u?_=$RANDOM"; done
+
+  # Kilitsiz: başka işin yayını bu testleri beklemez.
+  dene:
+    needs: yayinla
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.yayinla.outputs.kaynak }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
       - name: Gerçek tarayıcı testi
         working-directory: tests/site
         env:
-          HEDEF_URL: ${{ steps.yay.outputs.hedef == 'canli' && 'https://kulistr.com/' || 'https://kulistr.com/beta/' }}
+          HEDEF_URL: ${{ needs.yayinla.outputs.hedef == 'canli' && 'https://kulistr.com/' || 'https://kulistr.com/beta/' }}
         run: |
           npm i --no-audit --no-fund playwright@1.49.1
           npx playwright install --with-deps chromium
-          node duman.mjs
-          node detayli.mjs
-          node admin-tasma.mjs
-          node yeni-panel.mjs
-          node panel-v2.mjs
-          node kayit-ekran.mjs
-          node kapi.mjs
-          node surum-yenileme.mjs
-          node yonetim-kart.mjs
-          node uyg-sayac.mjs
-          node sikayet-pencere.mjs
-          node bize-anlat.mjs
-          node kaldirma.mjs
-          node hazir-cevap.mjs
-          CIHAZ=iphone,safari node geri-kaydir.mjs
+          # Test sürerken başka işin yayını açılırsa sayfa altından değişebilir: kırmızı yanan test bir kez daha koşar, yine kırmızıysa durur.
+          dene() { "$@" && return 0; echo "::warning::Bir kez daha deneniyor: $*"; sleep 20; "$@"; }
+          dene node duman.mjs
+          dene node detayli.mjs
+          dene node admin-tasma.mjs
+          dene node yeni-panel.mjs
+          dene node panel-v2.mjs
+          dene node kayit-ekran.mjs
+          dene node kapi.mjs
+          dene node surum-yenileme.mjs
+          dene node yonetim-kart.mjs
+          dene node uyg-sayac.mjs
+          dene node sikayet-pencere.mjs
+          dene node bize-anlat.mjs
+          dene node kaldirma.mjs
+          dene node hazir-cevap.mjs
+          dene node ekran-goruntusu.mjs
+          dene node fare.mjs
+          dene env FARESIZ=1 BOLUM=site,akis node fare.mjs
+          dene env CIHAZ=iphone,safari node geri-kaydir.mjs

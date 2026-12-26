@@ -85,10 +85,34 @@ for (const [cad, cihaz] of CIHAZLAR) {
     kaydet(on + "Kayıt dinlenirken pencere kapanınca ses susuyor", r.caldi && r.sustu, JSON.stringify(r));
   });
   await adim("perde", async () => {
-    const r = await p.evaluate(async () => { const o = {}, G = []; ["perdeIste", "perdeKabul", "perdeKapat"].forEach(k => KDB[k] = async u => { G.push(k) }); await temizle(); const ps0 = perdeState; let d = "yok"; perdeState = () => d; const ciz = async x => { d = x; drawChat(); await uyu(120) };
+    const r = await p.evaluate(async () => { const o = {}, G = []; ["perdeIste", "perdeKabul", "perdeKapat"].forEach(k => KDB[k] = async u => { G.push(k) }); R.realPaths = null; KDB.getReal = async () => ({ av: "r/u_ben/a.jpg", banner: null }); await temizle(); const ps0 = perdeState; let d = "yok"; perdeState = () => d; const ciz = async x => { d = x; drawChat(); await uyu(120) };
       await ciz("yok"); document.querySelector("#pdB").click(); await uyu(150); o.iste = G.pop(); await ciz("bende"); document.querySelector("#pdB").click(); await uyu(350); o.bekliyor = sheetAcik() && !!document.querySelector("#pdC"); document.querySelector("#pdC").click(); await uyu(300); o.gericek = G.pop(); o.k1 = !sheetAcik();
       await ciz("onda"); o.istek = !!document.querySelector("#prOk"); document.querySelector("#prNo").click(); await uyu(100); o.red = G.pop(); document.querySelector("#prOk").click(); await uyu(100); o.kabul = G.pop(); await ciz("acik"); document.querySelector("#pdB").click(); await uyu(350); document.querySelector("#pdN").click(); await uyu(200); o.vazgec = !sheetAcik() && !G.length; document.querySelector("#pdB").click(); await uyu(300); document.querySelector("#pdX").click(); await uyu(200); o.kapat = G.pop(); perdeState = ps0; drawChat(); return o });
     kaydet(on + "Perde: istek, geri çekme, reddetme, kabul, vazgeçme, kapatma", r.iste === "perdeIste" && r.bekliyor && r.gericek === "perdeKapat" && r.k1 && r.istek && r.red === "perdeKapat" && r.kabul === "perdeKabul" && r.vazgec && r.kapat === "perdeKapat", JSON.stringify(r));
+  });
+  // 26 Aralık 2026: gerçek fotoğrafı olmayan perde açamaz, isteyemez ve kabul edemez; pencereden fotoğraf ekleyince açılır
+  await adim("fotoğrafsız perde", async () => {
+    await p.evaluate(async () => { await temizle(); const G = window.PG = []; ["perdeIste", "perdeKabul", "perdeKapat"].forEach(k => KDB[k] = async u => { G.push(k) }); window.PFOTO = null; R.realPaths = null; state.me.real = null; KDB.getReal = async () => PFOTO;
+      KDB.uploadReal = async () => "r/u_ben/yeni.jpg"; KDB.saveReal = async (av, banner) => { PFOTO = { av, banner } }; window._ps = perdeState; window._pd = "yok"; perdeState = () => _pd; drawChat(); await uyu(120) });
+    const pencere = () => p.evaluate(() => sheetAcik() && !!document.querySelector("#pfEkle")), kapandi = () => p.evaluate(() => !sheetAcik());
+    await p.evaluate(() => document.querySelector("#pdB").click()); await p.waitForTimeout(400); const iste = await pencere() && await p.evaluate(() => PG.length) === 0;
+    if (process.env.FOTO) await p.screenshot({ path: `${process.env.FOTO}/perde-foto-${cad}.png` });
+    const tas = await p.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+    await p.evaluate(() => document.querySelector("#pfSonra").click()); await p.waitForTimeout(300); const sonra = await kapandi();
+    await p.evaluate(async () => { PFOTO = { av: null, banner: "r/u_ben/k.jpg" }; R.realPaths = null; document.querySelector("#pdB").click(); await uyu(350) }); const kapak = await pencere() && await p.evaluate(() => PG.length) === 0;
+    await p.evaluate(async () => { closeSheet(); await uyu(250); _pd = "onda"; drawChat(); await uyu(120); document.querySelector("#prOk").click(); await uyu(350) }); const kabul = await pencere() && await p.evaluate(() => PG.length === 0 && !document.querySelector("#prOk").disabled);
+    await p.evaluate(async () => { closeSheet(); await uyu(250); _pd = "bende"; drawChat(); await uyu(120); document.querySelector("#pdB").click(); await uyu(350) }); const bekleyen = await pencere() && await p.evaluate(() => !!document.querySelector("#pdC"));
+    if (process.env.FOTO) await p.screenshot({ path: `${process.env.FOTO}/perde-foto-bekleyen-${cad}.png` });
+    // fotoğrafım başka cihazdan kaldırılmış: ekran var sanıyor, sunucu reddediyor
+    await p.evaluate(async () => { closeSheet(); await uyu(250); _pd = "yok"; drawChat(); await uyu(120); PFOTO = null; R.realPaths = { av: "r/u_ben/eski.jpg" }; const e0 = KDB.perdeIste; KDB.perdeIste = async () => { throw Object.assign(new Error("x"), { code: "permission-denied" }) }; document.querySelector("#pdB").click(); await uyu(400); KDB.perdeIste = e0 }); const eski = await pencere();
+    kaydet(on + "Fotoğrafsız perde: istek de kabul de gitmiyor, fotoğraf ekleme penceresi çıkıyor", iste && sonra && kapak && kabul && bekleyen && eski && tas <= 0, JSON.stringify({ iste, sonra, kapak, kabul, bekleyen, eski, tas }));
+    // pencereden fotoğraf ekle, sonra aynı butonla istek gitsin
+    await p.evaluate(() => document.querySelector("#pfEkle").click()); await p.waitForTimeout(400);
+    const [sec] = await Promise.all([p.waitForEvent("filechooser", { timeout: 5000 }), p.evaluate(() => { const g = document.querySelector("#kmGalSec"); g ? g.click() : photoInput.click() })]);
+    const png = Buffer.from(await p.evaluate(() => { const c = document.createElement("canvas"); c.width = c.height = 400; const x = c.getContext("2d"); x.fillStyle = "#c60"; x.fillRect(0, 0, 400, 400); return c.toDataURL("image/png").split(",")[1] }), "base64");
+    await sec.setFiles({ name: "ben.png", mimeType: "image/png", buffer: png }); await p.waitForSelector("#crY"); await p.waitForTimeout(300); await p.evaluate(() => document.querySelector("#crY").click()); await p.waitForTimeout(700);
+    const r = await p.evaluate(async () => { const o = { foto: PFOTO && PFOTO.av, sohbet: sohbette(), yazi: (document.querySelector("#toast") || {}).textContent || "" }; document.querySelector("#pdB").click(); document.querySelector("#pdB").click(); await uyu(250); o.G = [...PG]; o.pencere = sheetAcik(); perdeState = _ps; drawChat(); return o });
+    kaydet(on + "Pencereden fotoğraf eklenince sohbette kalınıyor, istek bir kez gidiyor", r.foto === "r/u_ben/yeni.jpg" && r.sohbet && !r.pencere && JSON.stringify(r.G) === '["perdeIste"]', JSON.stringify(r));
   });
   await adim("arama", async () => {
     await p.evaluate(() => {

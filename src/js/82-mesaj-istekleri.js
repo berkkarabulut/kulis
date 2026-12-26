@@ -59,7 +59,7 @@ function istekKarar(r,ok,red,kabul){
     if(ok){state.chats.unshift({u:r.u,from:r.from,msgs:[{me:false,t:r.first}],status:"open",unread:false});state.tab="mesajlar";render();openChat(0)}
     else{render();toast("İstek silindi")}
     return}
-  if(!ok){KDB.declineChat(r.cid).then(()=>{bitir();toast("İstek silindi. 30 gün sana yeniden yazamaz.");istekListesi().length?showIstekler():closeSheet()}).catch(hata);return}
+  if(!ok){KDB.declineChat(r.cid).then(()=>{bitir();state.requests=(state.requests||[]).filter(x=>istekAnahtar(x)!==istekAnahtar(r));/* liste sunucudan geç gelirse reddedilen istek yeniden görünmesin (25 Aralık 2026) */toast("İstek silindi. 30 gün sana yeniden yazamaz.");istekListesi().length?showIstekler():closeSheet()}).catch(hata);return}
   KDB.acceptChat(r.cid).then(()=>{
     try{KDB.notify(r.u,"dm","mesaj isteğini kabul etti",{chat:R.uid})}catch(e){}
     bitir();closeSheet();state.tab="mesajlar";render();

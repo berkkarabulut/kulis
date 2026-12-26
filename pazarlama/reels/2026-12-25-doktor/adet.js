@@ -1,0 +1,1 @@
+window.ADET={"mutfak": 121, "doktor": 73, "sunucu": 146, "teyze": 154, "koridor": 169, "fayans": 70}

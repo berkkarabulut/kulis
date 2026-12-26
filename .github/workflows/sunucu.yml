@@ -25,6 +25,7 @@ permissions:
 concurrency:
   group: sunucu
   cancel-in-progress: false
+  queue: max   # iki iş peş peşe yüklerse bekleyen iptal edilmesin, fonksiyonları yüklenmeden kalmasın
 
 jobs:
   deploy:

@@ -94,7 +94,23 @@ function hzMenuCiz(){
   const vv=window.visualViewport,ust=m.parentElement.getBoundingClientRect().top-(vv?vv.offsetTop:0),bas=document.querySelector("#adm .ym-gomb"),bh=bas?bas.offsetHeight:0;
   m.style.maxHeight=Math.max(150,Math.min(400,ust-bh-14))+"px";hzSecGor()}
 function hzSecGor(){const m=$("#hzMenu"),s=m&&m.querySelector('[aria-selected="true"]');if(!s)return;if(s.offsetTop<m.scrollTop)m.scrollTop=s.offsetTop-6;else if(s.offsetTop+s.offsetHeight>m.scrollTop+m.clientHeight)m.scrollTop=s.offsetTop+s.offsetHeight-m.clientHeight+6}
-function hzBoyut(ei){ei.style.height="auto";ei.style.height=Math.min(200,Math.max(44,ei.scrollHeight))+"px"}
+// Kutunun boyu görünmeyen bir kopyada ölçülür. Eskiden her harfte önce "auto"ya küçülüyordu: sayfa o an kısalıyor, iPhone'da
+// ekran yukarı kaçıp yazılan yer alt menünün arkasında kalıyordu (25 Aralık 2026). Sohbetteki grow() ile aynı yol.
+let HZ_AYNA=null;
+function hzOlc(ei){
+  if(!HZ_AYNA||!HZ_AYNA.isConnected){HZ_AYNA=document.createElement("textarea");HZ_AYNA.setAttribute("aria-hidden","true");HZ_AYNA.tabIndex=-1;HZ_AYNA.rows=1;
+    HZ_AYNA.style.cssText="position:fixed;left:-9999px;top:0;visibility:hidden;height:auto;min-height:0;max-height:none;overflow:hidden;pointer-events:none";document.body.appendChild(HZ_AYNA)}
+  const a=HZ_AYNA,cs=getComputedStyle(ei);
+  ["fontFamily","fontSize","fontWeight","fontStyle","lineHeight","letterSpacing","wordSpacing","textTransform","paddingTop","paddingBottom","paddingLeft","paddingRight","borderTopWidth","borderBottomWidth","borderLeftWidth","borderRightWidth","borderStyle","boxSizing","whiteSpace","tabSize"].forEach(k=>a.style[k]=cs[k]);
+  a.style.width=ei.offsetWidth+"px";a.value=ei.value;return a.scrollHeight}
+function hzBoyut(ei){const h=Math.min(200,Math.max(44,hzOlc(ei)))+"px";if(ei.style.height!==h)ei.style.height=h}
+// Yazı kutusunun altı, alt menünün (klavye açıksa klavyenin) kaç piksel altında kalıyor. 0 ya da eksi: tamamı görünüyor.
+function hzTasan(){
+  const el=$("#adm"),k=el&&el.querySelector(".hzc-sat");if(!k)return 0;
+  const alt=el.querySelector(".adm-alt"),orta=hzGenis()&&el.querySelector(".hzc-orta"),vv=window.visualViewport;
+  return k.getBoundingClientRect().bottom+8-Math.min(vv?vv.offsetTop+vv.height:innerHeight,alt&&alt.offsetHeight?alt.getBoundingClientRect().top:innerHeight,orta?orta.getBoundingClientRect().bottom:innerHeight)}
+function hzGor(){const f=hzTasan();if(f>1)(hzGenis()&&$("#adm .hzc-orta")||$("#adm")).scrollTop+=Math.ceil(f)}
+const hzYaziyor=()=>!!document.activeElement&&document.activeElement.id==="admEkIn";
 function hzYaz(v){const ei=$("#admEkIn");if(!ei)return;ei.value=v;ADM.dmDraft=v;hzBoyut(ei);ei.focus({preventScroll:true});ei.setSelectionRange(v.length,v.length)}
 function hzKoy(k){
   const c=(R.hazir||[]).find(x=>x.k===k),ei=$("#admEkIn");if(!c||!ei)return;
@@ -105,7 +121,7 @@ function hzKoy(k){
 function hzYazildi(ei){// her harfte
   const v=ei.value,m=/(^|\s)\/([^\s/]+)\s$/.exec(v);ADM.hzGizle=false;ADM.hzI=0;
   if(m){const c=hzListe().find(x=>x.k===hzKod(m[2])&&hzKod(m[2])===hzDuz(m[2]));if(c){ei.value=v.replace(/\s$/,"");hzKoy(c.k);return}}
-  if(!v)ADM.hzNot=null;hzBoyut(ei);if(!v)hzCiz();else hzMenuCiz()}
+  if(!v)ADM.hzNot=null;hzBoyut(ei);if(!v)hzCiz();else hzMenuCiz();hzGor()}
 function hzTus(e){// true dönerse tuş kullanıldı
   const m=$("#hzMenu");if(!m||m.hidden||e.isComposing)return false;const l=[...m.querySelectorAll("[data-hzk]")];
   const git=i=>{e.preventDefault();ADM.hzI=i;l.forEach((b,j)=>b.setAttribute("aria-selected",j===i));hzSecGor();return true};
@@ -119,7 +135,7 @@ function hzGonderilmez(v){
   if(/^\/[^\s/]*$/.test(v)){toast("Kısayol tamamlanmadı, mesaj gönderilmedi");return true}
   if(/\{isim\}/.test(v)){hzIsimAl(ADM.dm);toast("Destek adı daha gelmedi, birkaç saniye sonra tekrar gönder");return true}
   return false}
-function hzGitti(){ADM.hzNot=null;ADM.hzSon=null;ADM.hzI=0;const ei=$("#admEkIn");if(ei)hzBoyut(ei);hzCiz()}
+function hzGitti(){ADM.hzNot=null;ADM.hzSon=null;ADM.hzI=0;const ei=$("#admEkIn");if(ei)hzBoyut(ei);hzCiz();if(hzYaziyor())hzGor()}
 function hzIsimAl(uid){
   R.dsIsim=R.dsIsim||{};if(!uid||R.dsIsim[uid]||!KDB.destekIsim||(R.dsIsimY||(R.dsIsimY={}))[uid])return;R.dsIsimY[uid]=1;
   KDB.destekIsim(uid).then(i=>{if(typeof i!=="string"||!i)return;R.dsIsim[uid]=i;if(ADM.dm!==uid)return;
@@ -133,7 +149,7 @@ function hazirBagla(){
   if(!el._hz){el._hz=true;// tek dinleyici: liste, öneri ve menü yeniden çizilse de çalışır
     el.addEventListener("click",e=>{const k=e.target.closest("[data-hzk]");if(k)hzKoy(k.dataset.hzk);else if(e.target.closest("[data-hzduz]"))hzDuzenle()});
     el.addEventListener("mousedown",e=>{if(e.target.closest("[data-hzk],#hzBol"))e.preventDefault()});// telefonda klavye kapanmasın
-    let gen=hzGenis();addEventListener("resize",()=>{if(!$("#adm.open"))return;if(gen!==hzGenis()){gen=hzGenis();if(ADM.dm||ADM.hzDuz){openAdminRemote();return}}hzBoy();hzMenuCiz()});
+    let gen=hzGenis();addEventListener("resize",()=>{if(!$("#adm.open"))return;if(gen!==hzGenis()){gen=hzGenis();if(ADM.dm||ADM.hzDuz){openAdminRemote();return}}hzBoy();hzMenuCiz();if(hzYaziyor())hzGor()});
     setInterval(()=>{if($("#adm.open")&&ADM.dm&&$("#hzSol"))hzCiz()},5000)}
   const a=$("#hzAra");if(a)a.oninput=()=>{ADM.hzAra=a.value;$("#hzList").innerHTML=hzListHTML();$("#hzList").scrollTop=0};
   const k=$("#hzKat");if(k)k.onchange=()=>{ADM.hzKat=k.value;ADM.hzAra="";if(a)a.value="";$("#hzList").innerHTML=hzListHTML();$("#hzList").scrollTop=0};

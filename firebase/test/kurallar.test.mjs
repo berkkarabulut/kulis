@@ -130,11 +130,23 @@ await t("Profil görseli kaldırılabilir", () => updateDoc(doc(A, "users/ua"), 
 const { deleteDoc } = await import("firebase/firestore");
 const pd = (d, id) => doc(d, "perde", id);
 const perdeNew = (d, by, members, id) => setDoc(pd(d, id || members.join("_")), { members, by, status: "istek", ts: serverTimestamp() });
+const fotoYaz = (u, v) => env.withSecurityRulesDisabled(async c => { const r = doc(c.firestore(), "users", u, "gizli", "foto"); await (v ? setDoc(r, v) : deleteDoc(r)); });
+// 26 Aralık 2026: gerçek fotoğrafı olmayan perde açamaz
+await t("Fotoğrafı olmayan perde isteği gönderemez", () => perdeNew(A, "ua", ["ua", "ub"]), false);
+await fotoYaz("ua", { av: null, banner: "r/ua/kapak.jpg" });
+await t("Sadece kapağı olan perde isteği gönderemez", () => perdeNew(A, "ua", ["ua", "ub"]), false);
+await fotoYaz("ua", { av: "r/ua/abc.jpg", banner: null });
 await t("Açık sohbette perde isteği gönderilir", () => perdeNew(A, "ua", ["ua", "ub"]), true);
 await t("Üçüncü kişi perdeyi okuyamaz", () => getDoc(pd(C, "ua_ub")), false);
 await t("Karşı taraf perde isteğini okur", () => getDoc(pd(B, "ua_ub")), true);
 await t("İsteyen kendi isteğini kabul edemez", () => updateDoc(pd(A, "ua_ub"), { status: "acik", ts: serverTimestamp() }), false);
 await t("Üçüncü kişi isteği kabul edemez", () => updateDoc(pd(C, "ua_ub"), { status: "acik", ts: serverTimestamp() }), false);
+await t("Fotoğrafı olmayan perde isteğini kabul edemez", () => updateDoc(pd(B, "ua_ub"), { status: "acik", ts: serverTimestamp() }), false);
+await fotoYaz("ub", { av: "r/ub/abc.jpg", banner: null }); await fotoYaz("ua", null);
+await t("İsteyenin fotoğrafı kalktıysa istek kabul edilemez", () => updateDoc(pd(B, "ua_ub"), { status: "acik", ts: serverTimestamp() }), false);
+await fotoYaz("ua", { av: "r/ua/abc.jpg", banner: null });
+await t("İsteyen, iki tarafın fotoğrafı varken de kendi isteğini kabul edemez", () => updateDoc(pd(A, "ua_ub"), { status: "acik", ts: serverTimestamp() }), false);
+await t("Üçüncü kişi, iki tarafın fotoğrafı varken de kabul edemez", () => updateDoc(pd(C, "ua_ub"), { status: "acik", ts: serverTimestamp() }), false);
 await t("Karşı taraf perdeyi açar", () => updateDoc(pd(B, "ua_ub"), { status: "acik", ts: serverTimestamp() }), true);
 await t("Açık perdede üye listesi değiştirilemez", () => updateDoc(pd(A, "ua_ub"), { members: ["ua", "uc"] }), false);
 await t("Kabul edilmemiş sohbette perde isteği reddedilir", () => perdeNew(A, "ua", ["ua", "uc"]), false);
@@ -142,7 +154,9 @@ await t("Engelleyen kişiye perde isteği reddedilir", () => perdeNew(A, "ua", [
 await t("Başkası adına perde isteği reddedilir", () => setDoc(pd(C, "ua_ub2"), { members: ["ua", "ub"], by: "ua", status: "istek", ts: serverTimestamp() }), false);
 await t("Doğrudan açık perde oluşturulamaz", () => setDoc(pd(A, "ua_ux"), { members: ["ua", "ux"], by: "ua", status: "acik", ts: serverTimestamp() }), false);
 await t("Üçüncü kişi perdeyi kapatamaz", () => deleteDoc(pd(C, "ua_ub")), false);
-await t("Taraflardan biri perdeyi kapatır", () => deleteDoc(pd(B, "ua_ub")), true);
+await fotoYaz("ub", null);
+await t("Taraflardan biri perdeyi kapatır (fotoğrafı kalmasa da)", () => deleteDoc(pd(B, "ua_ub")), true);
+await fotoYaz("ua", null);
 await t("Gerçek fotoğraf yolunu kaydeder", () => setDoc(doc(A, "users/ua/gizli/foto"), { av: "r/ua/abc.jpg", banner: null, ts: serverTimestamp() }), true);
 await t("Başkası gerçek fotoğraf yolunu okuyamaz", () => getDoc(doc(B, "users/ua/gizli/foto")), false);
 await t("Başkasının klasörü gerçek fotoğraf olamaz", () => setDoc(doc(A, "users/ua/gizli/foto"), { av: "r/ub/abc.jpg" }), false);
@@ -563,6 +577,25 @@ await t("Sohbet dışındaki kişi tepki koyamaz", () => updateDoc(doc(C, "chats
   await t("Kişi kendi mesajını 10 dakika içinde siler", () => updateDoc(doc(B, "chats/ua_ub/messages/myeni"), { t: "", sil: true, tp: dF() }), true);
 await t("Silinen mesaj geri getirilemez", () => updateDoc(doc(B, "chats/ua_ub/messages/myeni"), { t: "geri", sil: false }), false);
 }
+// ekran görüntüsü haberi (25 Aralık 2026): metni sabit, başka içerik taşımaz, alan kişi silemez ve düzenleyemez
+{ const SSM = "📸 Ekran görüntüsü aldı", bekle1 = () => new Promise(r => setTimeout(r, 1300));
+  const ssYaz = (d, uid, id, ek = {}, cid = "ua_ub") => { const b = writeBatch(d);
+    b.set(doc(d, "chats", cid, "messages", id), { uid, t: SSM, ts: serverTimestamp(), ss: true, ...ek });
+    b.update(doc(d, "chats", cid), { last: SSM, lastBy: uid, lastAt: serverTimestamp(), n: increment(1) });
+    b.set(doc(d, "users", uid, "meta", "rl"), { msgAt: serverTimestamp() }, { merge: true }); return b.commit(); };
+  await env.withSecurityRulesDisabled(async c => { const d = c.firestore();
+    await setDoc(doc(d, "chats/ub_uc"), { members: ["ub", "uc"], status: "open", reqBy: "ub", n: 40 });
+    await setDoc(doc(d, "chats/ub_uc/messages/eskiss"), { uid: "ub", t: SSM, ss: true, ts: new Date() }); });
+  await bekle1(); await t("Ekran görüntüsü haberi gider", () => ssYaz(A, "ua", "ss1"), true);
+  await bekle1(); await t("Ekran görüntüsü haberinin metni değiştirilemez", () => ssYaz(A, "ua", "ss2", { t: "almadım" }), false);
+  await bekle1(); await t("Haberle birlikte fotoğraf ya da alıntı gönderilemez", () => ssYaz(A, "ua", "ss3", { re: { id: "x", t: "y", u: "ub" } }), false);
+  await bekle1(); await t("Başkası adına ekran görüntüsü haberi yazılamaz", () => ssYaz(A, "ub", "ss4"), false);
+  await bekle1(); await t("Sohbette olmayan haber yazamaz", () => ssYaz(D, "ud", "ss5"), false);
+  await bekle1(); await t("Engelleyene haber gitmez", () => ssYaz(A, "ua", "ss6", {}, "ua_ud"), false);
+  await bekle1(); await t("Ücretsiz mesaj sınırı dolsa da haber gider", () => ssYaz(B, "ub", "ss7", {}, "ub_uc"), true);
+  await t("Alan kişi haberi silemez", () => updateDoc(doc(A, "chats/ua_ub/messages/ss1"), { t: "", sil: true }), false);
+  await t("Alan kişi haberi düzenleyemez", () => updateDoc(doc(A, "chats/ua_ub/messages/ss1"), { t: "şaka", ed: serverTimestamp() }), false);
+  await t("Haber karşı tarafta okunur", () => getDoc(doc(B, "chats/ua_ub/messages/ss1")), true); }
 await wait(1300);
 await t("Alıntılı cevap gönderilir", () => msgAs(B, "ub", "ua_ub", { t: "aynen", re: { id: "mt", t: "tepki bekleyen", u: "ub" } }), true);
 await wait(1300);

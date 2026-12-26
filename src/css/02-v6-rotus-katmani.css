@@ -22,9 +22,7 @@ h2 .pb{width:22px;height:22px;vertical-align:-1px;margin-left:8px}
 .hs-btn{display:none}
 @media (hover:hover) and (pointer:fine){
  .hs-wrap .cats,.hs-wrap .picker{cursor:grab}
- .hs-wrap .dragging{cursor:grabbing;scroll-behavior:auto}
- .hs-wrap .dragging *{pointer-events:none}
- .hs-btn{position:absolute;top:50%;transform:translateY(-58%);z-index:3;width:32px;height:32px;border-radius:50%;background:color-mix(in srgb,var(--yuzey2) 95%,transparent);border:1px solid rgba(var(--kagit-rgb),.16);color:var(--kagit);display:grid;place-items:center;box-shadow:0 4px 14px rgba(0,0,0,.45);opacity:0;pointer-events:none;transition:opacity .15s}
+ .hs-btn{position:absolute;top:calc(50% - 19px);z-index:3;width:32px;height:32px;border-radius:50%;background:color-mix(in srgb,var(--yuzey2) 95%,transparent);border:1px solid rgba(var(--kagit-rgb),.16);color:var(--kagit);display:grid;place-items:center;box-shadow:0 4px 14px rgba(0,0,0,.45);opacity:0;pointer-events:none;transition:opacity .15s}
  .hs-btn.hs-l{left:2px}.hs-btn.hs-r{right:2px}
  .hs-wrap.can-l .hs-btn.hs-l,.hs-wrap.can-r .hs-btn.hs-r{opacity:1;pointer-events:auto}
  .hs-btn:hover{background:var(--yuzey2)}

@@ -1,0 +1,133 @@
+name: Sohbette ekran görüntüsü testi
+# Android: uygulamanın kabuğu gerçek emülatörde ekran görüntüsünü engelliyor mu (mağaza paketiyle aynı sıkıştırma, 26-35).
+# iPhone: simülatörde görüntü alınınca kabuk siteye haber veriyor mu. Site: iki kişi, gerçek güvenlik kuralları. Mağazaya bir şey göndermez.
+on:
+  workflow_dispatch:
+  push:
+    branches: ["ekran-goruntusu**"]
+    paths: [".github/workflows/ekran-goruntusu-test.yml", "tests/android/ekran-goruntusu.py", "tests/android/sayfa-ekran/**", "tests/site/ekran-goruntusu*.mjs"]
+permissions: { contents: read }
+concurrency: { group: "ekran-goruntusu-${{ github.ref }}", cancel-in-progress: true }
+jobs:
+  site:
+    if: ${{ github.event_name == 'workflow_dispatch' || !contains(github.event.head_commit.message, '[android]') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 25 }
+      - run: |
+          npm i --no-save --no-audit --no-fund typescript@5.7.3
+          node build/derle.mjs --out dist
+          npm install --prefix firebase/test --no-audit --no-fund --legacy-peer-deps
+          cd tests/site && npm i --no-save --no-audit --no-fund playwright@1.49.1 && npx playwright install --with-deps chromium
+      - name: Güvenlik kuralları
+        run: npx -y firebase-tools@latest emulators:exec --only firestore,database,storage --project demo-kulis "node firebase/test/kurallar.test.mjs && node firebase/test/durum.test.mjs && node firebase/test/dosya.test.mjs" | grep -vE "^OK"
+      - name: İki kişi uçtan uca ve ekranlar
+        if: always()
+        run: |
+          (cd dist && python3 -m http.server 8765 >/dev/null 2>&1 &) ; sleep 1
+          H=0; node tests/site/ekran-goruntusu.mjs | grep -vE "^✅" || H=1
+          npx -y firebase-tools@latest emulators:exec --only auth,firestore,database --project kulis-1647d "node tests/site/ekran-goruntusu-uc.mjs" || H=1; exit $H
+  android-derle:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21 }
+      - name: Paketi derle (mağaza paketinin kendi adımlarıyla)
+        working-directory: capacitor
+        run: |
+          pip install -q pyyaml --break-system-packages 2>/dev/null || true
+          npm install --no-audit --no-fund
+          python3 - <<'PY'
+          import yaml,re
+          a=yaml.safe_load(open('../.github/workflows/capacitor-android.yml'))['jobs']['derle']['steps']
+          s=next(x['run'] for x in a if x.get('name')=='Android projesini üret')
+          open('/tmp/hazirla.sh','w').write(re.sub(r'[$][{]{2} *github[.]run_number *[}]{2}','9',s))
+          PY
+          bash -e /tmp/hazirla.sh
+          V=android/app/src/main/assets; cp ../tests/android/sayfa-ekran/index.html $V/public/index.html
+          python3 -c "import json;p='$V/capacitor.config.json';c=json.load(open(p));c.pop('server',None);json.dump(c,open(p,'w'))"
+          cd android; chmod +x gradlew; grep -A3 "release {" app/build.gradle; ./gradlew --no-daemon -q assembleRelease
+          BT=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1)
+          keytool -genkeypair -keystore /tmp/d.jks -storepass deneme -keypass deneme -alias d -dname CN=deneme -keyalg RSA -validity 99 2>/dev/null
+          mkdir -p /tmp/p; $BT/zipalign -f 4 app/build/outputs/apk/release/app-release-unsigned.apk /tmp/z.apk; $BT/apksigner sign --ks /tmp/d.jks --ks-pass pass:deneme --out /tmp/p/ekran.apk /tmp/z.apk; ls -la /tmp/p
+      - uses: actions/upload-artifact@v4
+        with: { name: apk-ekran, path: /tmp/p, retention-days: 3 }
+  android:
+    needs: android-derle
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy: { fail-fast: false, matrix: { api: [26, 29, 31, 33, 35] } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: apk-ekran, path: /tmp/p }
+      - run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+          pip install -q pillow --break-system-packages
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ matrix.api }}
+          target: google_apis
+          arch: x86_64
+          profile: pixel_4
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
+          disable-animations: true
+          script: bash -c 'python3 tests/android/ekran-goruntusu.py /tmp/p/ekran.apk /tmp/s; A=$?; [ $A = 0 ] || python3 tests/android/resim-yaz.py /tmp/s; exit $A'
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: "ekran-${{ matrix.api }}", path: /tmp/s, retention-days: 7 }
+  iphone:
+    if: ${{ github.event_name == 'workflow_dispatch' || !contains(github.event.head_commit.message, '[android]') }}
+    runs-on: macos-15
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Simülatörü seç ve aç
+        run: |
+          X=$(ls -d /Applications/Xcode_26*.app | grep -viE "beta|rc" | sort -V | tail -1); sudo xcode-select -s "$X/Contents/Developer"; xcodebuild -version
+          UDID=$(xcrun simctl list devices available -j | python3 -c "
+          import json,sys,re
+          d=json.load(sys.stdin)['devices'];s=lambda k:[int(x) for x in re.findall(r'\d+',k.split('iOS')[-1])]
+          l=[(s(k),x['name'],x['udid']) for k in d if 'iOS' in k for x in d[k] if x['name'].startswith('iPhone')]
+          m=max(l);print(m,file=sys.stderr);print(m[2])")
+          echo "UDID=$UDID" >> $GITHUB_ENV; xcrun simctl boot "$UDID"; open -a Simulator --args -CurrentDeviceUDID "$UDID"
+      - name: Uygulama kabuğunu mağazadaki AppDelegate ile derle
+        run: |
+          mkdir -p /tmp/kabuk/www && cd /tmp/kabuk
+          cat > www/index.html <<'H'
+          <!doctype html><meta name="viewport" content="width=device-width"><body style="background:#e00000;margin:0"><script>let n=0;window.kulisEkranAlindi=()=>{n++;document.body.style.background=n===1?"#00c000":"#0000e0"}</script>
+          H
+          echo '{"name":"kabuk","private":true}' > package.json
+          npm i --no-audit --no-fund @capacitor/core@^7 @capacitor/cli@^7 @capacitor/ios@^7
+          echo '{"appId":"com.kulistr.ekrantest","appName":"KulisTest","webDir":"www","ios":{"contentInset":"always"}}' > capacitor.config.json
+          npx cap add ios; python3 $GITHUB_WORKSPACE/capacitor/ios-kaynak/appdelegate.py ios/App/App/AppDelegate.swift
+          cd ios/App && set -o pipefail && xcodebuild -workspace App.xcworkspace -scheme App -configuration Debug -sdk iphonesimulator -destination "id=$UDID" -derivedDataPath /tmp/dd CODE_SIGNING_ALLOWED=NO build | grep -E "error:|BUILD"
+      - name: Aç, ekran görüntüsü al, siteye haber gidiyor mu
+        run: |
+          python3 -m venv /tmp/v && /tmp/v/bin/pip -q install pillow
+          xcrun simctl bootstatus "$UDID" -b | tail -1; xcrun simctl install "$UDID" /tmp/dd/Build/Products/Debug-iphonesimulator/App.app
+          PID=$(xcrun simctl launch "$UDID" com.kulistr.ekrantest | awk '{print $2}'); echo "pid $PID"; sleep 12
+          R() { xcrun simctl io "$UDID" screenshot /tmp/$1.png >/dev/null 2>&1; /tmp/v/bin/python -c "
+          from PIL import Image;i=Image.open('/tmp/$1.png').convert('RGB');r,g,b=i.getpixel((i.width//2,i.height//2));print('kirmizi' if r>150 and g<90 else 'yesil' if g>120 and r<90 else 'mavi' if b>150 else (r,g,b))"; }
+          A=$(R bir); echo "açılış: $A"; [ "$A" = kirmizi ] || { echo "❌ sayfa açılmadı"; exit 1; }
+          echo "Simülatörün kendi 'ekran görüntüsü al' menüsü"
+          osascript -e 'tell application "Simulator" to activate' -e 'delay 2' -e 'tell application "System Events" to tell process "Simulator" to click menu item "Trigger Screenshot" of menu "Device" of menu bar 1' || echo "menü yolu bu makinede kapalı"
+          sleep 6; B=$(R iki); echo "menüden sonra: $B"
+          if [ "$B" != yesil ]; then
+            echo "Yedek yol: iOS'un ekran görüntüsü haberi uygulamanın içinde elle verilir (kabuğun dinleyicisi ve siteye giden yol denenir)"
+            lldb -p "$PID" --batch -o 'expr -l objc -O -- (void)[(id)[(Class)NSClassFromString(@"NSNotificationCenter") performSelector:@selector(defaultCenter)] performSelector:@selector(postNotificationName:object:) withObject:@"UIApplicationUserDidTakeScreenshotNotification" withObject:nil]' -o 'detach' 2>&1 | tail -8
+            sleep 5; B=$(R uc); echo "elle verince: $B"; fi
+          [ "$B" = yesil ] && echo "✅ görüntü alınınca site bir kez haber aldı" || { echo "❌ site haber almadı ($B)"; exit 1; }
+          xcrun simctl spawn "$UDID" launchctl list | grep -q ekrantest && echo "✅ uygulama açık, çökmedi"

@@ -72,6 +72,10 @@ if (existsSync("functions/index.js")) {
     if (!taninan.has(o)) hatalar.push(`Site "${o}" sayacını gönderiyor ama sunucu tanımıyor (functions/index.js misafirOlay listesine ekle)`);
 }
 
+// Eğik Newsreader sadece 400 ve 500 kalınlıkta yüklü. 600 yazılırsa tarayıcı harfleri zorla kalınlaştırıyor, şişip okunmuyor (26 Aralık 2026).
+for (const [, sec, ic] of css.replace(/\/\*[\s\S]*?\*\//g, "").matchAll(/([^{}]+)\{([^{}]*)\}/g))
+  if (/var\(--display\)/.test(ic) && /italic/.test(ic) && /font-weight:(?:[6-9]00|bold)/.test(ic)) hatalar.push(`"${sec.trim().slice(-60)}" eğik yazıda 600+ kalınlık kullanıyor, en fazla 500 olabilir`);
+
 if (hatalar.length) { console.error("\n❌ DERLEME DURDU:\n - " + hatalar.join("\n - ")); process.exit(1); }
 
 // 3) sıkıştır

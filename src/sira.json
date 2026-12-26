@@ -75,7 +75,10 @@
   "73-bize-anlat.css",
   "74-hazir-cevap.css",
   "75-yonetim-v2.css",
-  "76-geri-kaydir.css"
+  "76-geri-kaydir.css",
+  "77-ekran-goruntusu.css",
+  "78-akis-reklam.css",
+  "79-fare.css"
  ],
  "js": [
   "00-uyg-ilk.js",
@@ -226,6 +229,7 @@
   "e12-kaldirma-sebebi.js",
   "f1-hizli-acilis.js",
   "f2-ust-uste.js",
+  "h10-akis-reklam.js",
   "f3-canli-ekran.js",
   "f4-senkron.js",
   "g1-ust-pencere.js",
@@ -241,7 +245,8 @@
   "h5-rozet.js",
   "h6-akis-sira.js",
   "h7-bize-anlat.js",
-  "h8-geri-kaydir.js"
+  "h8-geri-kaydir.js",
+  "h9-ekran-goruntusu.js"
  ],
  "gec": {
   "admin": [

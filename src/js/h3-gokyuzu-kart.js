@@ -30,13 +30,17 @@ function gkGunCevir(k){
 }
 const gkUcAcik=()=>{const ac=LS("kulis_gk_uc",{g:0,n:0});return ac.g===gkGun()?ac.n:0};
 const GK_UC_BITTI="Üç kartın da açık. Yarın yenileri gelir.";
+// açılan kartın sözü altında yazar; "bugün" geçen sözler Dün ve Yarın kartında kısaltılır
+const gkUcSoz=(k,i)=>i===1?k[2]:k[2].replace(", bugün dürüst ol.",".").replace(" Bugün açık ol.","");
+const gkUcAd=(k,t,i)=>`${t}: ${k[0]}. ${gkUcSoz(k,i)}`;
 function gkUcHTML(){const n=gkUcAcik();
-  return `<div class="gk-uc">${["Dün","Bugün","Yarın"].map((t,i)=>{const k=gkKart(i+1);return `<button type="button" class="gk-uc-k" data-uc="${i}" ${i<n?"disabled":""} aria-label="${t}: ${i<n?k[0]:"kapalı kart, çevirmek için dokun"}">${gkKartHTML(k,i<n,true)}<small>${t}</small></button>`}).join("")}</div>
+  return `<div class="gk-uc">${["Dün","Bugün","Yarın"].map((t,i)=>{const k=gkKart(i+1);return `<button type="button" class="gk-uc-k" data-uc="${i}" ${i<n?"disabled":""} aria-label="${i<n?esc(gkUcAd(k,t,i)):t+": kapalı kart, çevirmek için dokun"}">${gkKartHTML(k,i<n,true)}<small>${t}</small>${i<n?`<span class="gk-uc-s">${esc(gkUcSoz(k,i))}</span>`:""}</button>`}).join("")}</div>
   <p class="gk-not" style="text-align:center">${n>=3?GK_UC_BITTI:"Aklındaki soruyu düşün, kartları sırayla çevir. Günde bir kez."}</p>`}
 // biri dönerken sıradakine basılabilir
 function gkUcBagla(){const u=$("#gkUc");u.querySelectorAll("[data-uc]").forEach(b=>b.onclick=()=>{
   const n=gkUcAcik(),i=+b.dataset.uc;if(i!==n)return;LSset("kulis_gk_uc",{g:gkGun(),n:n+1});
-  kartCevir(b.querySelector(".kt"),()=>{b.disabled=true;b.setAttribute("aria-label",b.querySelector("small").textContent+": "+gkKart(i+1)[0]);if(i===2)u.querySelector(".gk-not").textContent=GK_UC_BITTI})})}
+  kartCevir(b.querySelector(".kt"),()=>{b.disabled=true;const k=gkKart(i+1);b.setAttribute("aria-label",gkUcAd(k,b.querySelector("small").textContent,i));
+    if(!b.querySelector(".gk-uc-s"))b.insertAdjacentHTML("beforeend",`<span class="gk-uc-s kt-gel">${esc(gkUcSoz(k,i))}</span>`);if(i===2)u.querySelector(".gk-not").textContent=GK_UC_BITTI})})}
 
 // ---- Akış'taki buton
 function akGokKur(){

@@ -14,7 +14,7 @@ import jwt
 
 APP_ID = "6850059772"
 BUNDLE = "com.kulistr.app"
-SURUM = "1.1"  # Xcode ayarındaki MARKETING_VERSION ile aynı olmalı (xcode-ayar.rb)
+SURUM = "1.2"  # Xcode ayarındaki MARKETING_VERSION ile aynı olmalı (xcode-ayar.rb)
 DIL = "tr"
 KOK = Path(__file__).resolve().parents[2]
 KEY_ID = os.environ["ASC_KEY_ID"].strip()

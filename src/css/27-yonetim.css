@@ -1,6 +1,6 @@
 /* ============ Yönetim paneli: yeni düzen (Aralık 2026) ============ */
 #adm .adm-in{max-width:760px}
-.ym-bas{font-family:var(--display);font-style:italic;font-weight:600;font-size:30px}
+.ym-bas{font-family:var(--display);font-style:italic;font-weight:500;font-size:30px}
 .ym-bas i{color:var(--nar);font-style:normal}
 #adm .adm-grp{grid-template-columns:repeat(6,minmax(0,1fr));border-radius:18px;padding:4px}
 #adm .adm-grp button{font-size:11.5px;min-height:58px}
@@ -11,7 +11,7 @@
 #adm .adm-tabs button[aria-selected=true] span{background:rgba(0,0,0,.14);color:inherit}
 .ym-ac{margin:0 2px 12px}
 .ym-not{margin:8px 2px 12px}
-.ym-h{font-family:var(--display);font-style:italic;font-weight:600;font-size:19px;margin:20px 2px 8px}
+.ym-h{font-family:var(--display);font-style:italic;font-weight:500;font-size:19px;margin:20px 2px 8px}
 .ym-soluk{color:var(--soluk)}
 /* dönem seçici */
 .ym-per{display:grid;grid-template-columns:repeat(5,1fr);gap:3px;padding:3px;border-radius:13px;background:var(--yuzey);margin:2px 0 6px}
