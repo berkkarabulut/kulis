@@ -3,6 +3,7 @@
    itiraf yazıları saatin üstüne biniyor, kayıt ekranı açıkken arkadaki akış hem üstten hem klavyenin arkasından görünüyordu.
    Şeridi sayfanın rengindeki sabit bir kapak örter (62-iphone-kenar.css). Tarayıcıda ve Android'de hiç eklenmez.
    Test: gerçek iPhone simülatörü, .github/workflows/ios-kenar-test.yml */
+var KULIS_EB=0;/* iPhone uygulamasında sayfanın sabit boyu; başka yerde 0 */
 if(IOS_UYG){try{
   document.documentElement.classList.add("ios-uyg");
   // iOS 17'den beri saat, arkasındaki renge göre siyah ya da beyaz yazılıyor. Daha eskisinde telefonun kendi moduna bakıyor: orada kapak da telefona uyar
@@ -23,6 +24,13 @@ if(IOS_UYG){try{
     addEventListener("focusin",()=>[150,400,800,1400].forEach(ms=>setTimeout(otur,ms)));addEventListener("focusout",()=>[150,500].forEach(ms=>setTimeout(otur,ms)));
     try{new MutationObserver(otur).observe($("#onb"),{attributes:true,attributeFilter:["hidden"]})}catch(e){}
   }
+  // (26 Aralık 2026) Sayfa en alta inince iPhone görünen alanı alttaki çizginin payı kadar (iPad 20-25, iPhone 34 piksel) kısaltıyor; alt kenara tutunan
+  // menü, destek balonu ve arka plan o an yukarı zıplıyordu. Artık üstten ölçülen, hiç değişmeyen boya (--eb) tutunurlar: css/62-iphone-kenar.css.
+  // clientHeight hep kısa boyu verir (innerHeight ikisi arasında gidip gelir). Yazarken ölçülmez. Test: .github/workflows/ios-alt-test.yml
+  {const k=document.documentElement,yaz=()=>{const e=document.activeElement;return !!e&&/^(INPUT|TEXTAREA)$/.test(e.tagName)};
+    const olc=()=>{const h=k.clientHeight;if(h<240||(yaz()&&KULIS_EB))return;if(h!==KULIS_EB){KULIS_EB=h;k.style.setProperty("--eb",h+"px");k.classList.add("alt-sabit")}};
+    olc();addEventListener("resize",olc);addEventListener("orientationchange",()=>[100,500].forEach(ms=>setTimeout(olc,ms)));
+    addEventListener("focusout",()=>[200,700].forEach(ms=>setTimeout(olc,ms)));try{new ResizeObserver(olc).observe(k)}catch(e){}}
   // Uygulama 1.1'den itibaren klavyenin üstündeki ok ve tik çubuğu yok (AppDelegate). Sürümü tarayıcı kimliğindeki "KulisIOS/11" söyler
   const uygS=+((navigator.userAgent.match(/KulisIOS\/(\d+)/)||[])[1]||10),kok=document.documentElement;
   const yazi=e=>!!e&&(e.tagName==="TEXTAREA"||e.isContentEditable||(e.tagName==="INPUT"&&!/^(checkbox|radio|button|submit|file|range|color)$/.test(e.type)));

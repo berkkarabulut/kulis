@@ -24,3 +24,19 @@ body:has(#perdeOv) #ustOrt{background:#2A1A10}
 /* iOS 16 ve öncesi: saatin rengi telefonun moduna göre, kapak da ona uyar ki saat hep okunsun */
 html.ios-eski #ustOrt{background:#0B1220!important}
 @media (prefers-color-scheme:light){html.ios-eski #ustOrt{background:#F1F7F5!important}}
+/* ============ EN ALTA İNİNCE SEKME (26 Aralık 2026, açıklama: js/g2-iphone-kenar.js) ============
+   --eb: sayfanın hiç değişmeyen boyu. Alt kenara tutunan parçalar üstten ölçülür, sayfa en alta inince yerinden oynamaz. Alt menünün üstünde duran
+   yeni sabit parça eklenirse buraya da yazılmalı. Destek balonunu e2-destek.js yerleştirir. */
+html.alt-sabit:not(.pc) .nav{top:0;bottom:auto;height:var(--eb);align-items:flex-end;padding-bottom:4px}
+html.alt-sabit:not(.pc) .ds-karsila{translate:0 -100%}
+html.alt-sabit:not(.pc) .fm-chip{bottom:auto;top:calc(var(--eb) - 84px);translate:0 -100%}
+html.alt-sabit:not(.pc) body:has(.gip.acik) .fm-chip{top:calc(var(--eb) - 158px)}
+html.alt-sabit:not(.pc) .fm-yt:not(.pen){bottom:auto;top:calc(var(--eb) - 140px);translate:0 -100%}
+html.alt-sabit:not(.pc) .gip{bottom:auto;top:calc(var(--eb) - 90px);translate:0 -100%}
+html.alt-sabit:not(.pc) .ss-bar{bottom:auto;top:calc(var(--eb) - 72px);translate:0 -100%}
+/* arka plan ve kar da aynı boyda biter; altında kalan çizgi payı düz renk olduğu için kenarı sert görünmesin diye yavaşça o renge karışır */
+html.alt-sabit body::before,html.alt-sabit #karTuval,html.alt-sabit #kenarSus{bottom:auto!important;height:var(--eb)!important}
+html.alt-sabit body::before,html.alt-sabit #karTuval{-webkit-mask-image:linear-gradient(#000 calc(100% - 96px),transparent);mask-image:linear-gradient(#000 calc(100% - 96px),transparent)}
+html.alt-sabit #kenarSus{-webkit-mask-image:linear-gradient(90deg,#000 0,#000 calc(50% - 320px),transparent calc(50% - 250px),transparent calc(50% + 250px),#000 calc(50% + 320px)),linear-gradient(#000 calc(100% - 96px),transparent);
+  mask-image:linear-gradient(90deg,#000 0,#000 calc(50% - 320px),transparent calc(50% - 250px),transparent calc(50% + 250px),#000 calc(50% + 320px)),linear-gradient(#000 calc(100% - 96px),transparent);
+  -webkit-mask-composite:source-in;mask-composite:intersect}
