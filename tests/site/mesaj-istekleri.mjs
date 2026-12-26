@@ -140,7 +140,7 @@ for (const [cad, cihaz] of CIHAZLAR) {
     await p.click(`#sheet [data-istek="${cid(A, E)}"]`); await p.waitForSelector("#istekRed");
     await p.click("#istekRed");
     ok = await bekle(p, () => state.requests.length === 0 && !document.querySelector("#scrim.open"), 8000);
-    kaydet(on + "Son istek reddedilince pencere kapanıyor", ok);
+    kaydet(on + "Son istek reddedilince pencere kapanıyor", ok, ok ? "" : await p.evaluate(() => state.requests.length + " istek, açık pencere: " + ((document.querySelector("#scrim.open #sheet") || {}).textContent || "yok").replace(/\s+/g, " ").slice(0, 160)));
     kaydet(on + "İstek yokken tuş 'Bekleyen istek yok' diyor", await p.evaluate(() => /Bekleyen istek yok/.test(document.querySelector("#istekRow").textContent)));
     await p.click("#istekRow");
     kaydet(on + "Boş listede bilgi yazısı çıkıyor", await bekle(p, () => !!document.querySelector("#sheet .istek-bos"), 4000));

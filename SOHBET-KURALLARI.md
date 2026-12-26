@@ -113,7 +113,14 @@ Yeni bir sohbet özelliği eklenince bu listeye testi de eklenir.
 
 19. **Ses kaydının dosyası da kontrol edilir (26 Aralık 2026 dersi).** Tarayıcının kaydettiği webm'de ilk paketten sonra dakikalarca boşluk
    çıkabiliyor (23 saniyelik ses 38 dakika). Bu yüzden ses gönderilmeden WAV'a çevrilir (`sesHerYerde`), iPhone'un mp4 kaydı olduğu gibi gider.
-   Ham webm gönderilmez. Dosyanın süresi mesajda yazan süreyle tutmalı. Sessizdeki iPhone'da da ses çıkmalı (`sesOturumu`). Teşhis: `ses-kopya.mjs`.
+   Ham webm gönderilmez (artık `sesBirlestir`, `h11-ses.js`). Dosyanın süresi mesajda yazan süreyle tutmalı. Sessizdeki iPhone'da da ses çıkmalı (`sesOturumu`). Teşhis: `ses-kopya.mjs`.
+
+20. **Sesli mesaj WhatsApp gibi çalışır (26 Aralık 2026, Berk).** Basılı tut konuş, bırakınca gider; sola iptal, yukarı kilit; kilitliyken duraklat, dinle,
+   devam et. Sohbetten çıkınca, arama gelince ya da uygulama arkaya gidince kayıt silinmez, duraklar. Biten sesin hemen altındaki ses kendiliğinden çalar.
+   Ses testi "balon çıktı" diye geçmez: gönderilen dosya **karşı tarafta sonuna kadar çalınır** ve süresi mesajdakiyle karşılaştırılır.
+   Testler: `ses-whatsapp.mjs`, `ses-iki.mjs` (gerçek yükleme), `ios-ses-test.yml` (iPhone simülatörü, elle).
+21. **Durum kontrolü nesnenin kendisine değil alanına bakar.** `CALL` hep dolu bir nesne, "arama var mı" `CALL.id||CALL.busy` ile sorulur. Yanlış sorulduğu için
+   "sessizde de ses çıksın" ayarı 26 Aralık'ta canlıya çalışmaz hâlde çıktı.
 
 ## Silinen sohbetler (23 Aralık 2026)
 - Sohbet silinince iki ekrandan da kalkar, mesajlar `sohbetArsiv`'e taşınır. Kimse (üye, moderatör, yönetici paneli) okuyamaz.

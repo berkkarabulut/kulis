@@ -167,7 +167,7 @@ async function kytGonder(k){
   if(k.ms<800){k.gidiyor=0;kytSil(k);kytIpucu();return}
   if(KYT_T[k.cid]===k)delete KYT_T[k.cid];k.mod="silindi";kytCiz();try{await k.bitti}catch(e){}
   if(!k.parca.length){toast("Ses kaydedilemedi. Tekrar dener misin?");return}
-  sesGonder(k.c,k.parca,Math.max(1,Math.min(SES_SINIR,Math.round(k.ms/1000))),sesDalgaKod(k.sv));track("ses_kayit",{sn:Math.round(k.ms/1000)})}
+  sesGonder(k.c,k.parca,Math.max(1,Math.min(SES_SINIR,Math.floor(k.ms/1000+.15))),sesDalgaKod(k.sv));track("ses_kayit",{sn:Math.round(k.ms/1000)})}
 // karşı tarafa "ses kaydediyor": yazıyor işaretinin eksi değerlisi (eski sürümler bunu görmez, bozulmaz)
 function kytIsaret(k,on){try{if(!REMOTE||(R.settings||{}).yaziyor===false||!KDB.typingRt)return;if(!on&&!k.isr)return;k.isr=on;KDB.typingRt(k.c.id,on?"ses":false)}catch(e){}}
 

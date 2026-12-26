@@ -188,7 +188,7 @@ const BILGI = [
     c: "Saat simgesi: mesaj henüz gitmedi. Tek tik: gönderildi, karşı taraf henüz okumadı. Mavi çift tik: okundu. Sen ya da karşı taraf okundu bilgisini kapattıysa mavi tik çıkmaz.",
     k: ["tik ne demek", "tek tik", "cift tik"] },
   { id: "sohbet-medya", git: null, s: "Sohbette fotoğraf, ses kaydı ya da GIF gönderebilir miyim?",
-    c: "Evet, yazma kutusunun yanındaki simgelerden. Fotoğrafı gönderirken \"1\" simgesine basarsan tek görünümlük olur, karşı taraf sadece bir kez açabilir. Ekran görüntüsünü her cihazda engelleyemediğimiz için güvendiğin kişilere gönder. Sohbet kabul edilmeden medya gönderilemez.",
+    c: "Evet, yazma kutusunun yanındaki simgelerden. Ses kaydı için sağdaki mikrofona basılı tutup konuş, bırakınca gider. Sola kaydırırsan silinir, yukarı kaydırırsan elini çekebilirsin. Bilgisayarda mikrofona tıklaman yeter. Fotoğrafı gönderirken \"1\" simgesine basarsan tek görünümlük olur, karşı taraf sadece bir kez açabilir. Ekran görüntüsünü her cihazda engelleyemediğimiz için güvendiğin kişilere gönder. Sohbet kabul edilmeden medya gönderilemez.",
     k: ["fotograf gonder", "ses kaydi", "gif", "tek gorunumluk", "bir kez gorunsun"] },
   { id: "ziyaretciler", git: "ayarlar", s: "Profilime kimler baktı, görebilir miyim?",
     c: "Evet, Profilim'deki bakan sayısına dokun. Listeyi görebilmen için Ayarlar > Gizlilik ve mesajlar'daki Profillere iz bırak açık olmalı. Kapatırsan sen de baktığın profillere iz bırakmazsın.",
