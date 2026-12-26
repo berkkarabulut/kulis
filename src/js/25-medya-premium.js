@@ -89,14 +89,24 @@ function recordVoiceRemote(c){
   }).catch(()=>{stopAll();closeSheet();toast("Mikrofon izni verilmedi. Tarayıcı ayarlarından izin verip tekrar dene.")});
 }
 let vAudio=null,vBtn=null;
+/* Ses oturumu (iPhone): mesaj sesi oturumu "ambient" yapıyor, o modda telefon sessizdeyken sesli mesaj duyulmuyor ve mikrofon açılmıyor.
+   Sesli mesaj çalarken "playback" olur (WhatsApp gibi sessizde de duyulur), bitince geri döner (26 Aralık 2026). */
+function sesOturumu(tip){try{if(navigator.audioSession&&!(typeof CALL!=="undefined"&&CALL))navigator.audioSession.type=tip}catch(e){}}
+const APPLE_MOTOR=/AppleWebKit/.test(navigator.userAgent)&&!/Chrome|Chromium|Android|Edg\//.test(navigator.userAgent);
+/* 26 Aralık 2026'ya kadarki sesler webm. iPhone'un açabildiği kopyası aynı adreste .m4a adıyla duruyor: Apple'da önce o, olmazsa öbürü denenir. */
+function sesAdresleri(u){const m=/\.webm(?=\?|$)/.test(u)?u.replace(/\.webm(?=\?|$)/,".m4a"):null;return !m?[u]:APPLE_MOTOR?[m,u]:[u,m]}
+const SES_DURDUR='<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>';
 function playVoice(b){
-  if(vAudio&&vBtn===b){if(vAudio.paused){vAudio.play()}else{vAudio.pause()}return}
-  if(vAudio){vAudio.pause();if(vBtn)vBtn.innerHTML=IC.play}
-  vAudio=new Audio(b.dataset.play);vBtn=b;
-  vAudio.onplay=()=>{b.innerHTML='<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>'};
-  vAudio.onpause=vAudio.onended=()=>{b.innerHTML=IC.play};
-  vAudio.onerror=()=>{b.innerHTML=IC.play;toast("Bu sesli mesaj bu cihazda oynatılamadı")};
-  vAudio.play().catch(()=>{})}
+  const src=b.dataset.play;
+  if(vAudio&&vAudio._src===src){vBtn=b;if(vAudio.paused){sesOturumu("playback");vAudio.play().catch(()=>{})}else vAudio.pause();return}// ekran yenilendiyse de kaldığı yerden
+  if(vAudio){const e=vAudio;vAudio=null;e.pause();if(vBtn)vBtn.innerHTML=IC.play}
+  const l=sesAdresleri(src),a=new Audio();let i=0;a._src=src;vAudio=a;vBtn=b;
+  const benim=()=>vAudio===a;
+  a.onplay=()=>{if(benim())vBtn.innerHTML=SES_DURDUR};
+  a.onpause=a.onended=()=>{if(benim()){vBtn.innerHTML=IC.play;sesOturumu("ambient")}};
+  a.onerror=()=>{if(!benim())return;if(++i<l.length){a.defaultPlaybackRate=typeof SES_HIZ==="number"?SES_HIZ:1;a.src=l[i];a.play().catch(()=>{});return}
+    vBtn.innerHTML=IC.play;vAudio=null;sesOturumu("ambient");toast("Sesli mesaj açılamadı. İnternetini kontrol edip tekrar dene.")};
+  sesOturumu("playback");a.src=l[0];a.play().catch(()=>{})}
 function zoomImg(src){const g=document.createElement("div");g.className="cf-scrim";g.style.cssText="display:grid;place-items:center;padding:16px;cursor:zoom-out";g.setAttribute("role","dialog");
   g.innerHTML=`<img src="${esc(src)}" alt="Fotoğraf" style="max-width:100%;max-height:100%;border-radius:12px">`;g.onclick=()=>g.remove();document.body.appendChild(g)}
 function fakeReply(c,t){setTimeout(()=>{c.typing=true;if(state.chats[openIdx]===c)drawChat()},800);setTimeout(()=>{c.typing=false;c.msgs.push({me:false,t});if(state.chats[openIdx]===c)drawChat()},2400)}

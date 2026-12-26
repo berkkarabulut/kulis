@@ -71,19 +71,33 @@ recordVoiceRemote=function(c){
   try{sesKaydet(c)}catch(e){recordVoiceRemoteEski(c)}
 };
 const SES_CUBUK=42;
+/* Android ve bilgisayar webm kaydeder, iPhone onu güvenle açamaz. Göndermeden önce her telefonun açtığı WAV'a çevrilir (tek kanal, 16 kHz;
+   2 dakikası 3,8 MB, sınır 8 MB). iPhone'un kaydı (mp4) zaten her yerde açılıyor. Çevrilemezse eski hâliyle gider. */
+async function sesHerYerde(blob){
+  if(/mp4|wav/.test(blob.type))return blob;
+  try{
+    const C=window.OfflineAudioContext||window.webkitOfflineAudioContext,hz=16000,b=await new C(1,1,hz).decodeAudioData(await blob.arrayBuffer()),n=b.length;if(!n)return blob;
+    const k=[];for(let i=0;i<b.numberOfChannels;i++)k.push(b.getChannelData(i));
+    const v=new DataView(new ArrayBuffer(44+n*2)),y=(o,t)=>{for(let i=0;i<t.length;i++)v.setUint8(o+i,t.charCodeAt(i))};
+    y(0,"RIFF");v.setUint32(4,36+n*2,true);y(8,"WAVEfmt ");v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,b.sampleRate,true);v.setUint32(28,b.sampleRate*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);y(36,"data");v.setUint32(40,n*2,true);
+    for(let i=0;i<n;i++){let t=0;for(const x of k)t+=x[i];t=Math.max(-1,Math.min(1,t/k.length));v.setInt16(44+i*2,t*32767,true)}
+    return v.byteLength<7.5*1024*1024?new Blob([v.buffer],{type:"audio/wav"}):blob;
+  }catch(e){return blob}
+}
 function sesKaydet(c){
-  const types=["audio/webm;codecs=opus","audio/mp4","audio/webm","audio/ogg;codecs=opus"];const mt=types.find(t=>MediaRecorder.isTypeSupported(t))||"";
-  let rec,stream,chunks=[],iv,iptal=false,t0=0,an=null,actx=null,seviyeler=[];
+  const types=APPLE_MOTOR?["audio/mp4","audio/webm;codecs=opus"]:["audio/webm;codecs=opus","audio/mp4","audio/webm","audio/ogg;codecs=opus"];const mt=types.find(t=>MediaRecorder.isTypeSupported(t))||"";
+  let rec,stream,chunks=[],iv,iptal=false,t0=0,an=null,actx=null,seviyeler=[],oturum=true;
   openSheet(`<div class="rec sk"><div class="big" id="skBig">${IC.mic}</div><div class="tm" id="recT">0:00</div><div class="sk-canli" id="skCanli" aria-hidden="true"></div><p class="muted" style="font-size:13px" id="recP">Mikrofon açılıyor…</p>
     <div class="sk-btn"><button class="btn line" id="recX">${IC.trash||""}Sil</button><button class="btn line" id="skDur" disabled>■ Durdur ve dinle</button><button class="btn" id="recS" disabled>Gönder</button></div></div>`);
-  const kapatAkis=()=>{clearInterval(iv);try{stream&&stream.getTracks().forEach(t=>t.stop())}catch(e){}try{actx&&actx.state!=="closed"&&actx.close().catch(()=>{})}catch(e){}};
+  const kapatAkis=()=>{clearInterval(iv);try{stream&&stream.getTracks().forEach(t=>t.stop())}catch(e){}try{actx&&actx.state!=="closed"&&actx.close().catch(()=>{})}catch(e){}if(oturum){oturum=false;try{sesOturumuArama(false)}catch(e){}}};
   // Kayıt penceresi kapanınca mikrofon da kapanır (22 Aralık 2026: eskiden pencere kapansa da kayıt 2 dakikaya kadar sürüyordu).
   // Geri tuşu, çarpı ya da dışına dokunma kaydı çöpe atmaz: durdurur ve dinleme ekranını açar. Orada bir daha kapatınca silinir.
   const sheette=()=>!!$("#recS")&&$("#scrim").classList.contains("open");
   sheetGuard=()=>{if(!rec||rec.state==="inactive"||!sheette())return false;const b=$("#skDur");if(b&&!b.disabled)b.click();return true};
   $("#recX").onclick=()=>{iptal=true;try{rec&&rec.state!=="inactive"&&rec.stop()}catch(e){}kapatAkis();closeSheet()};
   let sonra="dinle";// kayıt bitince: "dinle" (önizleme) ya da "gonder" (direkt)
-  navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}}).then(s=>{
+  // iPhone: mesaj sesi modunda mikrofon açılmıyor, aramadaki gibi önce kayıt moduna geçilir
+  sesOturumuArama(true).then(()=>navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}})).then(s=>{
     stream=s;if(iptal||!sheette()){kapatAkis();return}
     rec=new MediaRecorder(s,mt?{mimeType:mt,audioBitsPerSecond:32000}:undefined);
     rec.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
@@ -129,12 +143,12 @@ function sesOnizle(c,blob,type,dur,seviyeler){
   a.onpause=()=>{pl.innerHTML=IC.play;pl.setAttribute("aria-label","Oynat");cancelAnimationFrame(raf);ciz()};
   a.onended=()=>{a.currentTime=0;ciz()};
   a.ontimeupdate=()=>{if(!pl.isConnected||!$("#scrim").classList.contains("open"))a.pause()};// pencere kapandıysa ses de sussun
-  pl.onclick=()=>{if(a.paused)a.play().catch(()=>toast("Ses oynatılamadı"));else a.pause()};
+  pl.onclick=()=>{if(a.paused){sesOturumu("playback");a.play().catch(()=>toast("Ses oynatılamadı"))}else a.pause()};
   const dlg=$("#skDalga");
   const atla=x=>{const r=dlg.getBoundingClientRect();const p=Math.max(0,Math.min(1,(x-r.left)/r.width));try{a.currentTime=p*toplam}catch(e){}ciz()};
   dlg.onclick=e=>atla(e.clientX);
   dlg.onkeydown=e=>{if(e.key==="ArrowRight"){a.currentTime=Math.min(toplam,a.currentTime+2);ciz()}else if(e.key==="ArrowLeft"){a.currentTime=Math.max(0,a.currentTime-2);ciz()}};
-  const birak=()=>{try{a.pause()}catch(e){}cancelAnimationFrame(raf)};
+  const birak=()=>{try{a.pause()}catch(e){}cancelAnimationFrame(raf);sesOturumu("ambient")};
   $("#skSil").onclick=()=>{birak();URL.revokeObjectURL(url);closeSheet();toast("Ses kaydı silindi")};
   $("#skYeni").onclick=()=>{birak();URL.revokeObjectURL(url);closeSheet();setTimeout(()=>sesKaydet(c),250)};
   $("#skGo").onclick=()=>{birak();closeSheet();sesGonder(c,blob,type,dur,url)};
@@ -145,7 +159,7 @@ async function sesGonder(c,blob,type,dur,url){
   const tmp={me:true,kind:"voice",dur,sending:true};medyaGidenEkle(c,tmp);c.msgs.push(tmp);drawChat();if(typeof sohbetEnAlta==="function")sohbetEnAlta();
   let u=null;
   const gonder=async()=>{
-    try{if(!u)u=await KDB.upload("m",blob,type.includes("mp4")?"m4a":type.includes("ogg")?"ogg":"webm");await KDB.sendMedia(c.id,{aud:u,dur},()=>medyaGidenCikar(c,tmp));mediaSent(c);track("ses_gonder")}
+    try{if(!u){const d=await sesHerYerde(blob),t=d.type||type;u=await KDB.upload("m",d,t.includes("wav")?"wav":t.includes("mp4")?"m4a":t.includes("ogg")?"ogg":"webm")}await KDB.sendMedia(c.id,{aud:u,dur},()=>medyaGidenCikar(c,tmp));mediaSent(c);track("ses_gonder")}
     catch(e){medyaGidenHata(c,tmp,gonder);track("ses_gidemedi")}};
   await gonder();
   if(url)setTimeout(()=>URL.revokeObjectURL(url),5000)

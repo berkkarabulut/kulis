@@ -2519,6 +2519,12 @@ const pathOfUrl = (u) => {
 async function delPath(p) {
   if (!p || !/^(m|p|r)\/[A-Za-z0-9]+\/[A-Za-z0-9._-]+$/.test(p)) return;
   try { await admin.storage().bucket(BUCKET).file(p).delete({ ignoreNotFound: true }); } catch (e) { logger.warn("delPath", { p, err: String(e && e.message) }); }
+  await sesKopyaSil(p);
+}
+// 26 Aralık 2026'dan önceki seslerin (webm) yanında iPhone için .m4a kopyası var: asıl dosya giderse kopya da gider
+async function sesKopyaSil(p) {
+  if (!/^m\/[A-Za-z0-9]+\/[A-Za-z0-9._-]+\.webm$/.test(p)) return;
+  await admin.storage().bucket(BUCKET).file(p.replace(/\.webm$/, ".m4a")).delete({ ignoreNotFound: true }).catch(e => logger.warn("sesKopyaSil", String(e && e.message).slice(0, 160)));
 }
 // moderatör bildirilen fotoğraflı/sesli mesajı kaldırınca dosyası da silinir
 exports.mesajDosyaTemizle = onDocumentUpdated("chats/{cid}/messages/{mid}", async (event) => {
@@ -2540,6 +2546,7 @@ async function dosyaArsivle(url, uid, aid) {
     await kova.file(p).copy(kova.file(yeni));
     await kova.file(yeni).setMetadata({ metadata: { firebaseStorageDownloadTokens: null } }).catch(() => {});
     await kova.file(p).delete({ ignoreNotFound: true });
+    await sesKopyaSil(p);
     return yeni;
   } catch (e) { logger.warn("dosyaArsivle", { err: String(e && e.message).slice(0, 160) }); return null; }
 }
