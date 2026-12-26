@@ -71,7 +71,8 @@ recordVoiceRemote=function(c){
   try{sesKaydet(c)}catch(e){recordVoiceRemoteEski(c)}
 };
 const SES_CUBUK=42;
-/* Android ve bilgisayar webm kaydeder, iPhone onu güvenle açamaz. Göndermeden önce her telefonun açtığı WAV'a çevrilir (tek kanal, 16 kHz;
+/* Android ve bilgisayar webm kaydeder, iPhone onu güvenle açamaz. Webm kaydın zaman bilgisi de bozuk çıkabiliyor
+   (başta ya da ortada dakikalarca boşluk), WAV'da sadece gerçek ses kalır. Göndermeden önce her telefonun açtığı WAV'a çevrilir (tek kanal, 16 kHz;
    2 dakikası 3,8 MB, sınır 8 MB). iPhone'un kaydı (mp4) zaten her yerde açılıyor. Çevrilemezse eski hâliyle gider. */
 async function sesHerYerde(blob){
   if(/mp4|wav/.test(blob.type))return blob;
@@ -108,7 +109,7 @@ function sesKaydet(c){
       const type=(rec.mimeType||mt||"audio/webm").split(";")[0];const blob=new Blob(chunks,{type});
       if(blob.size<800){closeSheet();toast("Kayıt çok kısa");return}
       if(sonra==="gonder"){closeSheet();sesGonder(c,blob,type,dur);return}
-      sesOnizle(c,blob,type,dur,seviyeler)};
+      sesHerYerde(blob).then(b=>{if(iptal||!sheette())return;sesOnizle(c,b,b.type||type,dur,seviyeler)})};
     rec.start(1000);t0=Date.now();$("#recP").textContent="Kaydediliyor. En fazla 2 dakika.";$("#recS").disabled=false;$("#skDur").disabled=false;
     const buf=an?new Uint8Array(an.frequencyBinCount):null;
     iv=setInterval(()=>{const sec=Math.round((Date.now()-t0)/1000);const e=$("#recT");if(!e||!sheette()){iptal=true;try{rec.stop()}catch(x){}kapatAkis();return}

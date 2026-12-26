@@ -93,8 +93,9 @@ let vAudio=null,vBtn=null;
    Sesli mesaj çalarken "playback" olur (WhatsApp gibi sessizde de duyulur), bitince geri döner (26 Aralık 2026). */
 function sesOturumu(tip){try{if(navigator.audioSession&&!(typeof CALL!=="undefined"&&CALL))navigator.audioSession.type=tip}catch(e){}}
 const APPLE_MOTOR=/AppleWebKit/.test(navigator.userAgent)&&!/Chrome|Chromium|Android|Edg\//.test(navigator.userAgent);
-/* 26 Aralık 2026'ya kadarki sesler webm. iPhone'un açabildiği kopyası aynı adreste .m4a adıyla duruyor: Apple'da önce o, olmazsa öbürü denenir. */
-function sesAdresleri(u){const m=/\.webm(?=\?|$)/.test(u)?u.replace(/\.webm(?=\?|$)/,".m4a"):null;return !m?[u]:APPLE_MOTOR?[m,u]:[u,m]}
+/* 26 Aralık 2026'ya kadarki sesler webm ve çoğunun zaman bilgisi bozuk (23 saniyelik kayıt 38 dakika görünüyor, oynatıcı boşlukta bekliyor).
+   Düzgün kopyası aynı adreste .m4a adıyla duruyor: her cihazda önce o, olmazsa asıl dosya denenir. d=2: ilk hatalı kopya önbellekten gelmesin. */
+function sesAdresleri(u){return /\.webm(?=\?|$)/.test(u)?[u.replace(/\.webm(?=\?|$)/,".m4a")+(u.includes("?")?"&":"?")+"d=2",u]:[u]}
 const SES_DURDUR='<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>';
 function playVoice(b){
   const src=b.dataset.play;
