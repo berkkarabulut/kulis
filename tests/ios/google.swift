@@ -11,12 +11,16 @@ final class Google: XCTestCase {
     katil.tap()
     let g = a.webViews.buttons["Google ile kaydol"].firstMatch
     XCTAssert(g.waitForExistence(timeout: 15), "Google butonu yok"); resim("google-1-once"); g.tap()
-    let soru = s.alerts.firstMatch, cikti = soru.waitForExistence(timeout: 25); resim("google-2-soru")
-    print("GOOGLE soru:", cikti ? soru.label : "ÇIKMADI", s.alerts.buttons.allElementsBoundByIndex.map { $0.label })
-    XCTAssert(cikti && soru.label.lowercased().contains("google"), "Google'a basınca telefon hiçbir şey açmadı")
-    let dugmeler = soru.buttons; dugmeler.element(boundBy: dugmeler.count - 1).tap(); Thread.sleep(forTimeInterval: 14); resim("google-3-sayfa")
-    let w = a.webViews.allElementsBoundByIndex.flatMap { $0.staticTexts.allElementsBoundByIndex.prefix(25).map { $0.label } }
-    print("GOOGLE sayfa:", w.suffix(30).joined(separator: " | "))
-    XCTAssertFalse(w.joined().lowercased().contains("error 40"), "Google hata sayfası gösterdi")
+    // telefon ya "google.com ile giriş" diye sorar ya da sayfayı Safari'de açar
+    let saf = XCUIApplication(bundleIdentifier: "com.apple.mobilesafari"), soru = s.alerts.firstMatch; var acildi = ""
+    for _ in 0..<30 { if soru.exists { acildi = "soru"; break }; if saf.state == .runningForeground { acildi = "safari"; break }; Thread.sleep(forTimeInterval: 1) }
+    if acildi == "soru" { print("GOOGLE soru:", soru.label); XCTAssert(soru.label.lowercased().contains("google")); let b = soru.buttons; b.element(boundBy: b.count - 1).tap() }
+    Thread.sleep(forTimeInterval: 14); resim("google-2-sayfa"); print("GOOGLE açılan:", acildi.isEmpty ? "HİÇBİR ŞEY" : acildi)
+    XCTAssert(!acildi.isEmpty, "Google'a basınca telefon hiçbir şey açmadı")
+    if acildi == "safari" { let y = saf.webViews.staticTexts.allElementsBoundByIndex.prefix(20).map { $0.label }.joined(separator: " | "); print("GOOGLE sayfa:", y); XCTAssert(y.lowercased().contains("sign in") || y.contains("Oturum"), "Google giriş sayfası değil: \(y)"); XCTAssertFalse(y.lowercased().contains("error 40")) }
+    // Safari'den dönüş: hesap girmeden "vazgeçti" cevabıyla dönülür. Uygulama cevabı almalı ve e-posta koduna geçmeli, takılıp kalmamalı.
+    a.open(URL(string: "GERI_ADRES:/oauth2callback?error=access_denied&state=deneme")!)
+    let kutu = a.webViews.staticTexts["E-posta adresin"].firstMatch, dondu = kutu.waitForExistence(timeout: 20); Thread.sleep(forTimeInterval: 1); resim("google-3-donus")
+    print("GOOGLE dönüş:", dondu ? "e-posta ekranı" : "TAKILDI"); XCTAssert(dondu, "Google'dan dönünce uygulama takıldı")
   }
 }

@@ -167,7 +167,8 @@ jobs:
           which xcodegen || brew install xcodegen
           UDID=$(xcrun simctl list devices booted -j | python3 -c "import json,sys;print([x['udid'] for l in json.load(sys.stdin)['devices'].values() for x in l][0])")
           xcrun simctl terminate "$UDID" com.kulistr.app || true
-          mkdir -p /tmp/parmak && cp tests/ios/google.swift /tmp/parmak/ && cd /tmp/parmak
+          REV=$(/usr/libexec/PlistBuddy -c "Print :REVERSED_CLIENT_ID" capacitor/ios/App/App/GoogleService-Info.plist)
+          mkdir -p /tmp/parmak && sed "s#GERI_ADRES#$REV#" tests/ios/google.swift > /tmp/parmak/google.swift && cd /tmp/parmak
           printf 'name: Parmak\noptions: { bundleIdPrefix: com.kulistr }\ntargets:\n  Parmak:\n    type: bundle.ui-testing\n    platform: iOS\n    deploymentTarget: "16.0"\n    sources: [google.swift]\n    settings: { GENERATE_INFOPLIST_FILE: YES, SWIFT_VERSION: "5.0" }\nschemes:\n  Parmak:\n    build: { targets: { Parmak: all } }\n    test: { targets: [Parmak] }\n' > project.yml
           xcodegen; H=0
           xcodebuild -project Parmak.xcodeproj -scheme Parmak -destination "id=$UDID" -derivedDataPath /tmp/dp test > /tmp/ham.txt 2>&1 || H=1

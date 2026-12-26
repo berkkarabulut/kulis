@@ -13,6 +13,12 @@ if "capacitorDidRegisterForRemoteNotifications" not in s:
 '''
     i = s.rstrip().rfind("}")
     s = s[:i] + ek + s[i:]
+# Google girişi Safari'de açılırsa dönüş adresi uygulamaya gelir: Google'a haber verilmezse giriş yarıda kalır (26 Aralık 2026)
+if "GIDSignIn" not in s:
+    s = s.replace("import Capacitor\n", "import Capacitor\nimport GoogleSignIn\n", 1)
+    don = "return ApplicationDelegateProxy.shared.application(app, open: url, options: options)"
+    assert s.count(don) == 1 and "import GoogleSignIn" in s, "AppDelegate şablonu değişmiş"
+    s = s.replace(don, "if GIDSignIn.sharedInstance.handle(url) { return true }\n        " + don, 1)
 # Klavyenin üstündeki ok ve tik çubuğu (Safari'nin form çubuğu) kalksın; iPad'deki kısayol çubuğu da boşalsın.
 # Web görünümü oluşmadan önce, uygulama açılırken bir kez çalışır.
 if "klavyeCubugunuKaldir" not in s:
