@@ -91,7 +91,7 @@ function recordVoiceRemote(c){
 let vAudio=null,vBtn=null;
 /* Ses oturumu (iPhone): mesaj sesi oturumu "ambient" yapıyor, o modda telefon sessizdeyken sesli mesaj duyulmuyor ve mikrofon açılmıyor.
    Sesli mesaj çalarken "playback" olur (WhatsApp gibi sessizde de duyulur), bitince geri döner (26 Aralık 2026). */
-function sesOturumu(tip){try{if(navigator.audioSession&&!(typeof CALL!=="undefined"&&CALL))navigator.audioSession.type=tip}catch(e){}}
+function sesOturumu(tip){try{if(navigator.audioSession&&!(typeof CALL!=="undefined"&&(CALL.id||CALL.busy)))navigator.audioSession.type=tip}catch(e){}}
 const APPLE_MOTOR=/AppleWebKit/.test(navigator.userAgent)&&!/Chrome|Chromium|Android|Edg\//.test(navigator.userAgent);
 /* 26 Aralık 2026'ya kadarki sesler webm ve çoğunun zaman bilgisi bozuk (23 saniyelik kayıt 38 dakika görünüyor, oynatıcı boşlukta bekliyor).
    Düzgün kopyası aynı adreste .m4a adıyla duruyor: her cihazda önce o, olmazsa asıl dosya denenir. d=2: ilk hatalı kopya önbellekten gelmesin. */
