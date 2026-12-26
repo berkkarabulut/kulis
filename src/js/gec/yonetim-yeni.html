@@ -370,7 +370,8 @@ row('Android uygulamasını kuran',gunler(A)[gunler(A).length-1]<'2026-12-19'?"S
 row('iPhone uygulamasını kuran',gunler(A)[0]<'2026-12-23'?"Sayım 23 Aralık'ta başladı":'',hs('iosKurulum')),
 row('Instagram\'a geçen üye',s.igPop?`Instagram penceresini ${fmt(s.igPop)} kişi gördü`:'',hs('igTik')),
 row('Akıştaki Reels şeridinden video açan',`${fmt(s.rkGor||0)} kişi gördü, ${fmt(s.rkTakip||0)} kişi Takip et'e bastı, ${fmt(s.rkKapat||0)} kişi kapattı`,hs('rkTik')),
-row('Puanlama penceresi',s.puanTik?`${fmt(s.puanTik)} kişi mağaza sayfasına gitti`:'',hs('puanPop'))].join('');
+row('Puanlama penceresi',s.puanTik?`${fmt(s.puanTik)} kişi mağaza sayfasına gitti`:'',hs('puanPop')),
+row('Tanıtım bildirimi giden',`Instagram ${fmt(s.igBld||0)}, puanlama ${fmt(s.puanBld||0)} kişi. Duyuruları kapatan ${fmt(s.duyKapat||0)} kişi`,fmt((+s.igBld||0)+(+s.puanBld||0)))].join('');
 $('acik').innerHTML=[['Şu an sitede','Son 5 dakikada Kulis\'te olan üye. "Son görülmem gizli" diyen üye burada çıkmaz. Üye olmayan ziyaretçi sayılmaz.'],
 ['Yeni üye','Seçtiğin tarihlerde hesabı açılan üye.'],['Giren üye','Seçtiğin sürede Kulis\'e en az bir kez giren üye.'],
 ['Mesajlaşan üye','En az bir mesaj gönderen üye. Birden çok gün seçince her gün ayrı sayılır: 3 gün yazan 3 kez sayılır.'],
@@ -434,7 +435,7 @@ const UDI=P.udIc;
 async function uyeKart(id){let u=UYE.find(x=>x.id===id);if(!u)return;P.msjYukle();
  const ciz2=pv=>{u=UYE.find(x=>x.id===id)||u;const ban=R.bans&&R.bans.has(id),z=(P.Z||{})[u.s];
   const kv=[['Ad soyad',pv===undefined?'Yükleniyor…':pv?(((pv.ad||'')+' '+(pv.soyad||'')).trim()||'—'):'Okunamadı'],['E-posta',pv?pv.email||'—':pv===undefined?'Yükleniyor…':'Okunamadı'],['Doğum tarihi',pv&&pv.b?`${pv.b.d} ${AYL[pv.b.m-1]} ${pv.b.y}`:pv===undefined?'Yükleniyor…':'—'],
-   ['Üye olduğu tarih',tarihYaz(u.createdAt)],['Siteye son girişi',Date.now()-son(u)<CANLI_MS?'Şu an sitede':once(son(u))],['Telefon bildirimi',!R.bdDurum?'Yükleniyor…':(R.bdDurum[id]&&R.bdDurum[id].acik)?'Açık ('+(R.bdDurum[id].cihaz||[]).join(', ')+')':'Kapalı'],['Nereden giriyor',P.cihazYazi?P.cihazYazi(id):'—'],['Hakkındaki şikâyet',(()=>{const l=(R.reports||[]).filter(r=>r.target===id),b=l.filter(r=>!P.skKapali(r)).length;return l.length?l.length+(b?` (${b} açık)`:''):'Yok'})()],['Cinsiyet',u.g||'—'],['Yaş aralığı',u.age||'—'],['Burç',z?z.n:'—'],
+   ['Üye olduğu tarih',tarihYaz(u.createdAt)],['Siteye son girişi',Date.now()-son(u)<CANLI_MS?'Şu an sitede':once(son(u))],['Telefon bildirimi',P.bdYazi(id)],['Nereden giriyor',P.cihazYazi?P.cihazYazi(id):'—'],['Hakkındaki şikâyet',(()=>{const l=(R.reports||[]).filter(r=>r.target===id),b=l.filter(r=>!P.skKapali(r)).length;return l.length?l.length+(b?` (${b} açık)`:''):'Yok'})()],['Cinsiyet',u.g||'—'],['Yaş aralığı',u.age||'—'],['Burç',z?z.n:'—'],
    ['Nasıl giriş yapıyor',pv?({google:'Google',email:'E-posta bağlantısı',apple:'Apple'}[pv.provider]||'E-posta'):'…'],['Hangi reklamdan ya da linkten geldi',pv?(pv.k?(P.KAYNAK_AD&&P.KAYNAK_AD[pv.k]?P.KAYNAK_AD[pv.k]+' ('+pv.k+')':pv.k):'Doğrudan geldi ya da bilinmiyor'):'…'],
    ['Doğrulanmış rozet',u.dg?'Var':'Yok'],['Hesap durumu',ban?'Banlı'+(P.banKalan&&P.banKalan(id)?' ('+P.banKalan(id)+' kaldı)':''):ekipMi(id)?'Ekip üyesi':'Normal, banlı değil'],...(V2?V2.kv(u):[])];
   const mv=n=>R.msjSay?fmt(P.msjSay(id)[n]):R.msjHata?'—':'…';
@@ -443,7 +444,7 @@ async function uyeKart(id){let u=UYE.find(x=>x.id===id);if(!u)return;P.msjYukle(
   const IS={foto:()=>P.fotoAc(id),profil:()=>P.profilAc(id),mesaj:()=>isAc('destek',{dm:id}),bildirim:()=>isAc('duyuru',{bildirim:id}),diger:()=>isAc('uye',{uye:id}),hareket:()=>uyeHareket(id),ban:()=>P.ban(id),unban:()=>P.unban(id)};
   $('sh').querySelectorAll('[data-is]').forEach(b=>b.onclick=()=>IS[b.dataset.is]())};KART=()=>{const y=$('sh').scrollTop;ciz2(pv0);$('sh').scrollTop=y};
  let pv0;ciz2(undefined);const ayni=()=>!$('ov').hidden&&$('sh').querySelector('.shh')&&$('sh').querySelector('.shh').textContent===(u.n||'?');
- if(!R.bdDurum&&!R.bdYuk&&KDB.adminBildirimDurum){R.bdYuk=true;KDB.adminBildirimDurum().then(d=>{R.bdDurum=d||{}}).catch(()=>{}).then(()=>{R.bdYuk=false;if(R.bdDurum&&ayni())ciz2(pv0)})}
+ P.bdYukle(()=>{if(ayni())ciz2(pv0)},'v1kart');
  let pv=null;try{pv=await KDB.adminPrivate(id)}catch(e){pv=null}
  pv0=pv;P.ADM.priv[id]=pv;if(ayni())ciz2(pv)}
 

@@ -1525,7 +1525,7 @@ async function misafirCanli(o, cid) {
 const ACILIS_RE = /^ac_(tel|tab|pc)_(h|n|m)_(1|2|3|5|8|15|99)$/;
 exports.misafirOlay = onCallK("misafirOlay", { enforceAppCheck: false, maxInstances: 5 }, async (req) => {
   const o = req.data && req.data.olay;
-  if (["duvar", "kayitAc", "ilkTepki", "ilkItiraf", "ilkBegeni", "ilkBitti", "webview", "tarayiciAc", "tgGeldi", "uyumSayfa", "uyumKatil", "cevapSayfa", "gTik", "gOk", "gHata", "aTik", "aOk", "aHata", "kodIste", "kodGitti", "kodHata", "kodAg", "kodGirdi", "obAdim0", "obAdim1", "obAdim2", "obAdim3", "obAdim4", "obGenc", "obBitti", "obHata", "playEkran", "playBant", "playTik", "playWeb", "playTanit", "apsBant", "apsTanit", "apsTik", "uygKurulum", "uygActi", "iosKurulum", "iosActi", "igPop", "igTik", "puanPop", "puanTik", "rkGor", "rkTik", "rkTakip", "rkKapat"].includes(o)
+  if (["duvar", "kayitAc", "ilkTepki", "ilkItiraf", "ilkBegeni", "ilkBitti", "webview", "tarayiciAc", "tgGeldi", "uyumSayfa", "uyumKatil", "cevapSayfa", "gTik", "gOk", "gHata", "aTik", "aOk", "aHata", "kodIste", "kodGitti", "kodHata", "kodAg", "kodGirdi", "obAdim0", "obAdim1", "obAdim2", "obAdim3", "obAdim4", "obGenc", "obBitti", "obHata", "playEkran", "playBant", "playTik", "playWeb", "playTanit", "apsBant", "apsTanit", "apsTik", "uygKurulum", "uygActi", "iosKurulum", "iosActi", "igPop", "igTik", "igZaten", "puanPop", "puanTik", "puanNot", "puanVerdi", "rkGor", "rkTik", "rkTakip", "rkKapat"].includes(o)
     || (typeof o === "string" && o.startsWith("k_") && KAYNAK_RE.test(o.slice(2)))) await Promise.all([say(o), sayTekil(o, req.data.cid), misafirCanli(o, req.data.cid)]);
   // açılış süresi (20 Aralık 2026): cihaz türü + açılış şekli + saniye kovası, sadece sayı (tekil sayılmaz)
   else if (typeof o === "string" && ACILIS_RE.test(o)) await say(o);
@@ -3150,45 +3150,89 @@ exports.astroMasa = onSchedule({ schedule: "0 10 * * *", timeZone: "Europe/Istan
   logger.info("astroMasa", { kisi: uids.length, atlanan: atla.size });
 });
 
-// ---------------- Yeni üye tanıtım serisi (23 Aralık 2026) ----------------
-// Her akşam 18:30. Üye olunan gün = 0 (Türkiye takvimi):
-//  1. gün Instagram bildirimi, 3. gün puanlama bildirimi (sadece Android uygulamasını kurana), 5. gün Instagram'a geçmemişse ikinci bildirim.
-// Bir akşam kaçarsa ertesi akşam gider. Sadece TANITIM_BAS'tan sonra üye olanlar alır. "Kulis duyuruları" ayarı ve sessiz saatler geçerli.
-// iPhone'a puanlama bildirimi YOK: Apple kendi yorum isteğimizi yasaklıyor (5.6.1), orada sadece Apple'ın penceresi çıkar.
-// Kapatmak için: config/genel.yeniUyeSeri = false. Kim ne aldı: tanitim/{uid} (sadece sunucu).
+// ---------------- Tanıtım takvimi: Instagram ve puanlama (23 Aralık 2026, düzenli hâli 26 Aralık 2026) ----------------
+// Berk: "Sürekli gidecek şekilde düzene sokalım. Tıklayıp takip edenlere tekrar gitmesin."
+// Her akşam 18:30. Üye olunan gün = 0 (Türkiye takvimi). Bir akşam kaçarsa ertesi akşam gider, bir kişiye günde en fazla bir tane.
+//  Instagram: 1, 3, 5. gün, sonra 7 günde bir. Her seferinde başka bir Reels'in özeti. "Takip et" ya da "Zaten takip ediyorum"a basana gitmez.
+//  Puanlama : 2, 4. gün, sonra 7 günde bir. Sadece Android uygulamasını kurana. Mağazaya giden ya da "Puan verdim" diyene gitmez.
+//  Seriden (TANITIM_BAS) önce üye olanlar doğrudan haftalık düzenden başlar.
+// iPhone uygulaması olana puanlama bildirimi YOK: Apple kendi puan isteğimizi yasaklıyor (5.6.1), orada sadece Apple'ın penceresi çıkar.
+// "Kulis duyuruları"nı kapatana ve 30 gündür girmeyene hiç gitmez. Sessiz saatler geçerli.
+// Kapatmak için: config/genel.yeniUyeSeri = false. Kim ne aldı: tanitim/{uid} (sadece sunucu): igN/igSon/igR, pN/pSon, takip, puanTik, kapali.
 const TANITIM_BAS = +process.env.TANITIM_BAS_TEST || Date.UTC(2026, 11, 22, 21, 0);   // 23 Aralık 2026 00:00 Türkiye
-const TANITIM_METIN = {
-  ig1: { type: "ig", text: "Kısa filmlerimiz Instagram'da. @kulistrsohbet hesabını takip et, yenisi çıkınca gör." },
-  puan: { type: "puan", text: "Kulis mağazada daha yeni. Bir dakikan varsa yıldız ver, istersen iki satır yorum yaz." },
-  ig2: { type: "ig", text: "Metroda ağlayan birine peçete uzatamayan adamın hikâyesi Instagram'da. Dokun, izle." },
+const TANITIM_IG_ILK = "Kısa filmlerimiz Instagram'da. @kulistrsohbet hesabını takip et, yenisi çıkınca gör.";
+// En yenisi başta. src/js/h10-akis-reklam.js'teki RK_REELS ile aynı kodlar olmalı (build/derle.mjs kontrol eder).
+const TANITIM_REELS = [
+  ["DhYbsO4ub7D", "Teyze, gülünce yer kaydıran doktoru üç aydır arıyor. Adam meğer Kulis'teymiş. Videosu Instagram'da."],
+  ["DhVxSPiBkyr", "Engellendiği gece sohbeti en başa kadar kaydırıyor. 02:11'e iki kere bak. Videosu Instagram'da."],
+  ["DhTQ_fKgKUO", "Saat 02:13. Yazıyor, siliyor, yine yazıyor. En son kime yazıp sildin? Videosu Instagram'da."],
+  ["DhQvalEB8E5", "Metroda ağlayana peçeteyi uzatamadı, akşam yazdı. Altına biri “o bendim” dedi. Videosu Instagram'da."],
+  ["DhIYZdFRpTu", "Bir hafta her akşam 22.10'da yazıştılar. Yedinci akşam perde isteği geldi. Videosu Instagram'da."],
+  ["DhIYTXNxXGc", "Gece 03:04, iki yabancı iki ayrı balkonda. Yıldız kayınca aynı anda yazdılar. Videosu Instagram'da."],
+  ["DhIYFX0xl-_", "Her gece aynı şarkıyla uyuyordu. Bir yabancı “söyleme, tahmin edicem” dedi. Videosu Instagram'da."],
+  ["Dg-m7B4xZAA", "“Selam”, “iyi sen”, “hmm”, “aynen”… Sohbet ölmeden araya bir oyun giriyor. Videosu Instagram'da."],
+  ["Dg-nEUDA9Fm", "Saat 23:58, seri bitti bitecek. Tek bir nokta atıp kurtarıyor. Videosu Instagram'da."],
+];
+const TANITIM_PUAN = {
+  k: ["Kulis'e gelmeye çekinen bir kadın önce mağazadaki puanımıza bakıyor. Bir dakikan varsa sen de puanını bırak 💜",
+    "Mağazadaki puanın sayesinde belki biri daha içini döker. Bir dakikan varsa sen de puanını bırak 💜"],
+  e: ["Yeni gelen üyeler önce puanımıza bakıyor. Senin dönüşün bizim için çok kıymetli. Bir dakikan varsa puanını bırak.",
+    "Bir dakikan varsa mağazaya puanını bırak. Yeni gelenler ona bakıyor, dönüşün bizim için çok kıymetli."],
 };
 const trGunNo = t => Math.floor((t + 3 * 36e5) / 864e5);
-function tanitimSirasi(gun, d, androidUyg) {
-  if (gun >= 1 && gun <= 2 && !d.ig1) return "ig1";
-  if (gun >= 3 && gun <= 4 && !d.puan && androidUyg) return "puan";
-  if (gun >= 5 && gun <= 6 && !d.ig2 && !d.igTik) return "ig2";
-  return "";
+// Bugün bu üyeye ne gitmeli: "ig", "puan" ya da "" (saf fonksiyon)
+function tanitimDurum(d, eski) {
+  return { igN: d.igN ?? (eski ? 3 : (d.ig1 ? 1 : 0) + (d.ig2 ? 1 : 0)), igSon: d.igSon ?? (eski ? Date.UTC(2026, 11, 25, 6, 0) : Math.max(d.ig1 || 0, d.ig2 || 0)),
+    pN: d.pN ?? (eski ? 2 : d.puan ? 1 : 0), pSon: d.pSon ?? (d.puan || 0), takip: !!(d.takip || d.igTik), puanTik: !!d.puanTik };
 }
-exports.yeniUyeSeri = onSchedule({ schedule: "30 18 * * *", timeZone: "Europe/Istanbul", region: "europe-west1", timeoutSeconds: 300 }, async () => {
+function tanitimSirasi(gun, x, androidUyg, simdi) {
+  if (gun < 1) return "";
+  const fark = t => t ? trGunNo(simdi) - trGunNo(t) : 1e6;
+  if (fark(Math.max(x.igSon, x.pSon)) < 1) return "";                      // bugün zaten bir tane gitti
+  const vade = (n, son, gunler) => n < gunler.length ? gun >= gunler[n] && fark(son) >= 2 : fark(son) >= 7;
+  const ig = !x.takip && vade(x.igN, x.igSon, [1, 3, 5]), pu = androidUyg && !x.puanTik && vade(x.pN, x.pSon, [2, 4]);
+  if (ig && pu) return x.igN < 3 || x.pN < 2 ? (x.igN <= x.pN ? "ig" : "puan") : (x.igSon <= x.pSon ? "ig" : "puan");
+  return ig ? "ig" : pu ? "puan" : "";
+}
+exports.yeniUyeSeri = onSchedule({ schedule: "30 18 * * *", timeZone: "Europe/Istanbul", region: "europe-west1", timeoutSeconds: 540 }, async () => {
   if ((await db.doc("config/genel").get().catch(() => null))?.data()?.yeniUyeSeri === false) return;
-  const simdi = Date.now(), gitti = { ig1: 0, puan: 0, ig2: 0 };
-  const us = await db.collection("users").where("createdAt", ">=", FTS.fromMillis(Math.max(TANITIM_BAS, simdi - 8 * 864e5))).limit(2000).get();
-  for (let i = 0; i < us.docs.length; i += 25) {
-    await Promise.all(us.docs.slice(i, i + 25).map(async u => {
-      try {
-        const v = u.data(), c = v.createdAt && v.createdAt.toMillis ? v.createdAt.toMillis() : 0;
-        if (!c || v.guest || v.askida || v.resmi) return;
-        const gun = trGunNo(simdi) - trGunNo(c), ref = db.doc(`tanitim/${u.id}`);
-        if (gun < 1 || gun > 6) return;
-        const [ds, ps] = await Promise.all([ref.get(), db.collection(`users/${u.id}/push`).get()]);
-        const android = ps.docs.some(p => { const a = String(p.get("ua") || ""); return a.startsWith("kulis-app") && /Android/i.test(a); });
-        const k = tanitimSirasi(gun, ds.exists ? ds.data() : {}, android);
-        if (!k || await banli(u.id)) return;
-        await ref.set({ [k]: simdi }, { merge: true });       // önce işaretle: hata olursa iki kez gitmesin
-        await db.collection(`users/${u.id}/notifs`).add({ ...TANITIM_METIN[k], go: null, ts: FV.serverTimestamp(), read: false });
-        gitti[k]++;
-      } catch (e) { logger.warn("yeniUyeSeri", { uid: u.id, err: String(e && e.message) }); }
-    }));
+  const simdi = +process.env.TANITIM_SIMDI_TEST || Date.now(), gitti = { ig: 0, puan: 0, kapali: 0 };   // test: günleri ileri sarar
+  const say1 = (alan, uid) => sayTekil(alan, ozet("tn:" + uid).slice(0, 24));   // paneldeki sayı: kişi başına bir, kimliksiz
+  const bir = async (u, d) => {
+    const v = u.data(), c = v.createdAt && v.createdAt.toMillis ? v.createdAt.toMillis() : 0;
+    if (!c || v.guest || v.askida || v.resmi) return;
+    const sg = v.lastSeen && v.lastSeen.toMillis ? v.lastSeen.toMillis() : 0;
+    if (sg && simdi - sg > 30 * 864e5) return;
+    const gun = trGunNo(simdi) - trGunNo(c), x = tanitimDurum(d, c < TANITIM_BAS), ref = db.doc(`tanitim/${u.id}`);
+    if (!tanitimSirasi(gun, x, true, simdi)) return;                       // Android'i olsa bile bugün sırası değil: boşuna okuma yok
+    const ps = await db.collection(`users/${u.id}/push`).get(), ua = ps.docs.map(p => String(p.get("ua") || "")).filter(a => a.startsWith("kulis-app"));
+    const android = ua.some(a => /Android/i.test(a)) && !ua.some(a => /iPhone|iPad|iPod/i.test(a));
+    const k = tanitimSirasi(gun, x, android, simdi);
+    if (!k || await banli(u.id)) return;
+    const st = await settingsOf(u.id);
+    if (st.n && st.n.duyuru === false) { if (!d.kapali) { await ref.set({ kapali: simdi }, { merge: true }); await say1("duyKapat", u.id); gitti.kapali++; } return; }
+    const kayit = d.kapali ? { kapali: FV.delete() } : {}, n = { type: k, go: null, ts: FV.serverTimestamp(), read: false };
+    if (k === "ig") {
+      let gor = Array.isArray(d.igR) ? d.igR : [];
+      if (x.igN === 0) n.text = TANITIM_IG_ILK;
+      else {
+        let r = TANITIM_REELS.find(y => !gor.includes(y[0])); if (!r) { gor = gor.slice(-1); r = TANITIM_REELS.find(y => !gor.includes(y[0])); }
+        n.text = r[1]; n.r = r[0]; gor = gor.concat(r[0]);
+      }
+      Object.assign(kayit, { igN: x.igN + 1, igSon: simdi, igR: gor });
+    } else { const l = TANITIM_PUAN[v.g === "Kadın" ? "k" : "e"]; n.text = l[x.pN % l.length]; Object.assign(kayit, { pN: x.pN + 1, pSon: simdi }); }
+    await ref.set(kayit, { merge: true });                                 // önce işaretle: hata olursa iki kez gitmesin
+    await db.collection(`users/${u.id}/notifs`).add(n);
+    await say1(k === "ig" ? "igBld" : "puanBld", u.id);
+    gitti[k]++;
+  };
+  let son = null;
+  for (;;) {
+    let q = db.collection("users").orderBy("createdAt").limit(300); if (son) q = q.startAfter(son);
+    const us = await q.get(); if (us.empty) break;
+    const ds = await db.getAll(...us.docs.map(u => db.doc(`tanitim/${u.id}`)));
+    for (let i = 0; i < us.docs.length; i += 25) await Promise.all(us.docs.slice(i, i + 25).map((u, j) => bir(u, ds[i + j].exists ? ds[i + j].data() : {}).catch(e => logger.warn("yeniUyeSeri", { uid: u.id, err: String(e && e.message) }))));
+    son = us.docs[us.docs.length - 1]; if (us.docs.length < 300) break;
   }
   logger.info("yeniUyeSeri", gitti);
 });
@@ -3215,11 +3259,11 @@ exports.reelsDuyuru = onSchedule({ schedule: "0 9 25 12 *", timeZone: "Europe/Is
   await db.doc("tanitim/_reels20261224").set({ gitti }, { merge: true });
   logger.info("reelsDuyuru", { gitti });
 });
-// Üye Instagram'a geçti: ikinci Instagram bildirimi gitmesin
+// Üye "Takip et"e bastı ya da mağazaya puana gitti (veya "zaten yaptım" dedi): o konuda bir daha bildirim gitmez
 exports.tanitimTik = onCallK("tanitimTik", { enforceAppCheck: false, maxInstances: 5 }, async (req) => {
   const uid = req.auth && req.auth.uid;
   if (!uid) throw new HttpsError("unauthenticated", "giris");
-  await db.doc(`tanitim/${uid}`).set({ igTik: Date.now() }, { merge: true });
+  await db.doc(`tanitim/${uid}`).set(req.data && req.data.tur === "puan" ? { puanTik: Date.now() } : { takip: Date.now() }, { merge: true });
   return { ok: true };
 });
 

@@ -29,4 +29,4 @@ Her sabah 09:00'a hazır olan Instagram Reels videoları bu araçlarla yapılır
 `gecmis.md`: yapılan videoların konusu, kancası ve açıklaması. Aynı kancayı tekrarlama.
 
 
-**Yeni Reels paylaşılınca (26 Aralık 2026):** Kulis akışındaki Instagram şeridine de eklenir. `src/js/h10-akis-reklam.js` içindeki `RK_REELS` listesinin en başına satırı konur (Instagram kodu, kapak adı, açıklamanın en fazla 85 harflik özeti), kapak 216x288 webp olarak `icons/reklam/` ve `beta/icons/reklam/` içine kaydedilir.
+**Yeni Reels paylaşılınca (26 Aralık 2026):** Kulis akışındaki Instagram şeridine de eklenir. `src/js/h10-akis-reklam.js` içindeki `RK_REELS` listesinin en başına satırı konur (Instagram kodu, kapak adı, açıklamanın en fazla 85 harflik özeti), kapak 216x288 webp olarak `icons/reklam/` ve `beta/icons/reklam/` içine kaydedilir. Aynı satır `functions/index.js` içindeki `TANITIM_REELS` listesinin başına da eklenir (haftalık bildirim oradan gider), sunucuda `yeniUyeSeri` yeniden yüklenir.
