@@ -27,7 +27,7 @@ function showSettings(){
       ${swHTML("soru",S.soru!==false,"Anonim soru linkim açık","Kapatırsan linkinden sana soru gönderilemez")}</div>
       <div class="ak"><div class="ak-h">${AK_IC.kalkan}Güvenlik</div>
       <button class="set-row" id="engList"><span><b>Engellediklerim</b><small>${nb?nb+" kişi":"Kimseyi engellemedin"}</small></span></button>
-      <button class="set-row" id="dgIste"><span><b>Doğrulanmış profil rozeti <span class="dg">✓</span></b><small>${(U[R.uid]||{}).dg?"Profilin doğrulanmış.":"Gerçek kişi olduğunu gösteren mavi rozet. Selfie ile doğrulamak için dokun."}</small></span></button></div>`,acikGrup==="gizlilik")}
+      <button class="set-row" id="dgIste"><span><b>Doğrulanmış profil rozeti <span class="dg">✓</span></b><small>${(state.me||{}).dg?"Profilin doğrulanmış.":"Gerçek kişi olduğunu gösteren mavi rozet. Selfie ile doğrulamak için dokun."}</small></span></button></div>`,acikGrup==="gizlilik")}
     ${grup("arama",IC.phone,"Aramalar",S.callVoice===false&&S.callVideo===false?"Kimse arayamaz":S.callVideo===false?"Sadece sesli arama açık":S.callVoice===false?"Sadece görüntülü arama açık":"Sesli ve görüntülü arama açık",`
       ${swHTML("callVoice",S.callVoice!==false,"Beni sesli arayabilirler","Sadece sohbetin açık olduğu kişiler arayabilir")}
       ${swHTML("callVideo",S.callVideo!==false,"Beni görüntülü arayabilirler","")}`,acikGrup==="arama")}

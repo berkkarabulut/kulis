@@ -11,7 +11,7 @@ function hizliYaz(pub,priv){
   if(!window.KDB||!KDB.uid)return;
   const al=(o,ks)=>{const r={};if(o)ks.forEach(k=>{if(o[k]!==undefined)r[k]=o[k]});return r};
   try{localStorage.setItem(HIZLI_K,JSON.stringify({v:1,uid:KDB.uid,t:Date.now(),
-    pub:al(pub,["n","c","s","g","age","bio","ilgi","sarki","av","banner","guest"]),priv:priv?al(priv,["ad","soyad","email","b","provider"]):null}))}catch(e){}
+    pub:al(pub,["n","c","s","g","age","bio","ilgi","sarki","av","banner","guest","dg"]),priv:priv?al(priv,["ad","soyad","email","b","provider"]):null}))}catch(e){}
 }
 function hizliOku(uid){
   try{const h=JSON.parse(localStorage.getItem(HIZLI_K)||"null");
@@ -25,7 +25,7 @@ async function hizliDogrula(user){
   if(pub===null||pub.askida){hizliSil();location.reload();return}// hesap yok ya da askıda: normal açılış o ekranı gösterir
   const yeni=meFrom(pub,priv===undefined?(hizliOku(user.uid)||{}).priv:priv);
   if(!state.me)return;
-  const alanlar=["n","c","s","g","age","bio","ilgi","sarki","photo","banner","ad","soyad","email","b","provider"];
+  const alanlar=["n","c","s","g","age","bio","ilgi","sarki","photo","banner","ad","soyad","email","b","provider","dg"];
   const fark=alanlar.filter(k=>JSON.stringify(state.me[k])!==JSON.stringify(yeni[k]));
   hizliYaz(pub,priv===undefined?(hizliOku(user.uid)||{}).priv:priv);
   if(!fark.length)return;

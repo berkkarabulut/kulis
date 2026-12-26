@@ -180,7 +180,7 @@ function askGender(){
 function meFrom(pub,priv){
   const isPre=v=>v&&String(v).startsWith("preset:");
   if((pub.av&&!isPre(pub.av))||(pub.banner&&!isPre(pub.banner))){const f={};if(pub.av&&!isPre(pub.av))f.av=null;if(pub.banner&&!isPre(pub.banner))f.banner=null;KDB.updateProfile(f).catch(()=>{});if(pub.av&&!isPre(pub.av))pub.av=null;if(pub.banner&&!isPre(pub.banner))pub.banner=null}
-  return {n:pub.n,c:pub.c,s:pub.s,g:pub.g,age:pub.age,bio:pub.bio||"",ilgi:Array.isArray(pub.ilgi)?pub.ilgi.slice(0,5):[],sarki:typeof pub.sarki==="string"?pub.sarki.slice(0,60):"",photo:avTemiz(pub.av)||undefined,banner:pub.banner||undefined,
+  return {n:pub.n,c:pub.c,s:pub.s,g:pub.g,age:pub.age,bio:pub.bio||"",ilgi:Array.isArray(pub.ilgi)?pub.ilgi.slice(0,5):[],sarki:typeof pub.sarki==="string"?pub.sarki.slice(0,60):"",photo:avTemiz(pub.av)||undefined,banner:pub.banner||undefined,dg:pub.dg===true,
     ad:priv?priv.ad||"":"",soyad:priv?priv.soyad||"":"",email:priv?priv.email||"":"",b:priv?priv.b:undefined,provider:priv?priv.provider:(pub.guest?"guest":"")};
 }
 function remoteEnterApp(pub,priv){
