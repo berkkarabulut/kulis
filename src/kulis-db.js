@@ -52,7 +52,10 @@ const capGoogle = () => { try { return !!(window.Capacitor && window.Capacitor.i
 // Kişi hesap seçiciyi kendisi kapattıysa (Credential Manager: "cancelled by the user", klasik seçici: 12501) hata gösterme
 const capIptal = e => { try { return /cancel|12501|iptal/i.test(String((e && (e.message || e.code || e.errorMessage)) || e || "")); } catch (x) { return false; } };
 const capIptalHata = () => Object.assign(new Error("Google girişi iptal edildi"), { code: "auth/popup-closed-by-user" });
+// iPhone uygulamasında Google girişi KulisIOS/12 ile çalışıyor (1.3). Daha eski pakette Google parçası yok ve eklenti hiç cevap vermiyor.
+const iosGoogleYok = () => { try { return window.Capacitor.getPlatform() === "ios" && +((navigator.userAgent.match(/KulisIOS\/(\d+)/) || [])[1] || 0) < 12; } catch (e) { return false; } };
 async function capGoogleCred() {
+  if (iosGoogleYok()) throw Object.assign(new Error("Bu iPhone sürümünde Google yok"), { code: "kulis/ios-google-yok" });
   const FA = window.Capacitor.Plugins.FirebaseAuthentication;
   let r;
   try { r = await FA.signInWithGoogle(); }

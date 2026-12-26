@@ -267,7 +267,11 @@ function kayitSur(){
   // Google bilgileri hazırsa bilgi ekranını atla, direkt takma ada geç
   ob.step=(ob.provider==="guest"||(ob.provider==="google"&&ob.ad&&ob.email))?1:0;$("#onb").hidden=false;drawOnb();$("#onb").scrollTop=0;
 }
-async function remoteFinishOnb(){
+// (26 Aralık 2026) Hesabı açıldığı halde "Kayıt tamamlanamadı" yazısı görenler oldu: butona iki kez basılınca ikinci istek reddediliyor,
+// ya da istek gidip cevabı yolda kayboluyordu. Artık tek istek gider; hata gelirse önce hesap gerçekten açılmış mı diye bakılır.
+let OB_KAYIT=false;
+async function remoteFinishOnb(){if(OB_KAYIT)return;OB_KAYIT=true;try{await obKayitYap()}finally{OB_KAYIT=false}}
+async function obKayitYap(){
   const n=ob.n.trim();
   try{if(!(await KDB.nickFree(n))){ob.step=1;drawOnb();nickAlinmis();return}}catch(e){}
   const pub={n,c:ob.c,s:signOf(ob.m,ob.d),g:ob.g,age:ageBand(ageOf(ob.y,ob.m,ob.d)),bio:"",av:null,banner:null,guest:ob.provider==="guest"};
@@ -275,8 +279,16 @@ async function remoteFinishOnb(){
   try{const rf=localStorage.getItem("kulis_ref");if(rf&&rf!==KDB.uid)priv.ref=rf}catch(e){}
   try{const k=kaynakAl();if(k)priv.k=k}catch(e){}
   remoteLoading(true);
-  try{await KDB.createProfile(pub,priv,YASAL_SURUM);yasalOnayKaydet();track("kayit",{yontem:ob.provider});try{msfSay("obBitti")}catch(e){}ilkBasla();remoteEnterApp(pub,priv);toast(`Hoş geldin ${n}`);try{bildirimAdimi()}catch(e){}}
-  catch(e){try{msfSay("obHata")}catch(x){}remoteLoading(false);console.warn("kayit",e);toast("Kayıt tamamlanamadı. İnternetini kontrol edip tekrar dene.")}
+  let hata=null;
+  try{await KDB.createProfile(pub,priv,YASAL_SURUM)}
+  catch(e){hata=e;for(let i=0;i<2&&hata;i++)try{const v=await KDB.getProfile(KDB.uid);if(v&&v.n===n)hata=null;break}catch(x){await new Promise(r=>setTimeout(r,800))}}
+  if(hata){try{msfSay("obHata")}catch(x){}remoteLoading(false);console.warn("kayit",hata);reportError("kayıt: "+String(hata.code||hata.message||hata),"kayit");toast("Kayıt tamamlanamadı. İnternetini kontrol edip tekrar dene.");return}
+  // hesap açıldı: buradan sonra çıkan hata kişiye "kayıt olmadı" dedirtmesin, sebebi panele düşsün
+  const adim=(ad,f)=>{try{f()}catch(e){console.warn("kayit-sonrasi",ad,e);reportError(`kayıt sonrası ${ad}: `+String(e&&(e.stack||e.message)||e).slice(0,300),"kayit")}};
+  adim("onay",()=>yasalOnayKaydet());adim("sayaç",()=>{track("kayit",{yontem:ob.provider});msfSay("obBitti")});adim("ilk adımlar",()=>ilkBasla());
+  adim("giriş",()=>remoteEnterApp(pub,priv));
+  if(!state.me){location.reload();return}
+  remoteLoading(false);toast(`Hoş geldin ${n}`);adim("bildirim",()=>bildirimAdimi());
 }
 // iPhone'da bazı uygulama içi tarayıcılar kendini tanıtmaz: "Safari/" imzası olmayan WebKit (ana ekrana eklenmiş Kulis hariç) de uygulama içi sayılır
 const IN_WEBVIEW=!IS_CAP&&(/Instagram|FBAN|FBAV|FB_IAB|WhatsApp|TikTok|musical_ly|BytedanceWebview|Snapchat|Line\/|Twitter|; wv\)/i.test(navigator.userAgent)
@@ -397,6 +409,9 @@ function remoteInit(){
   }
   function googleGiris(){
       KDB.google().then(u=>{try{if(typeof msfSay==="function")msfSay("gOk")}catch(x){}remoteAfterAuth(u,"google")}).catch(err=>{const c=err&&err.code;
+        // iPhone uygulamasının 1.2 ve öncesinde Google parçası pakete girmemiş, buton cevap vermiyordu (26 Ara 2026): direkt e-posta kodu.
+        if(c==="kulis/ios-google-yok"){ob.provider="eposta";ob.kimMod="eposta";ob.codeSent=false;ob.kod="";ob.kodRef=null;ob.step=0;drawOnb();
+          toast("Bu sürümde Google açılmıyor. Gmail adresini yaz, kod gönderelim, aynı hesaba girersin.");return}
         // Uygulamada telefon, imza/ayar hatasını da "kişi kapattı" diye bildirebiliyor (19 Ara 2026: 12 kişi hiçbir şey görmeden kaldı).
         // O yüzden uygulamada kapanınca da e-postayla kod ekranına geç; gerçekten vazgeçen kişi Geri ile döner.
         if((c==="auth/popup-closed-by-user"||c==="auth/cancelled-popup-request")&&typeof IS_CAP!=="undefined"&&IS_CAP){
