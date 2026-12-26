@@ -3,7 +3,9 @@
 // sayaçlar yakalanır, canlıya hiçbir şey gitmez. Telefonun izin penceresi taklit edilir.
 // Kullanım: DIST=dist CHROME=/usr/bin/google-chrome node tests/site/bildirim-adim.mjs
 import fs from "node:fs"; import path from "node:path"; import { fileURLToPath } from "node:url"; import pw from "playwright";
-const KOK = process.env.KOK || path.join(path.dirname(fileURLToPath(import.meta.url)), "../.."), DIST = path.resolve(KOK, process.env.DIST || (/\/beta/.test(process.env.HEDEF_URL || "") ? "beta" : "dist")), ED = process.env.EKRAN_DIR;
+const KOK = process.env.KOK || path.join(path.dirname(fileURLToPath(import.meta.url)), "../.."), DIST = path.resolve(KOK, process.env.DIST || "dist"), ED = process.env.EKRAN_DIR;
+// DIST verilmemiş ama HEDEF_URL varsa dosyalar yayındaki siteden alınır (beta ya da canlı): depodaki kopya bir önceki yayına ait olabilir
+const YAYIN = !process.env.DIST && process.env.HEDEF_URL;
 const TIP = { ".html": "text/html", ".js": "text/javascript", ".json": "application/json", ".png": "image/png", ".webmanifest": "application/json", ".jpg": "image/jpeg" };
 const I = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko)", A = "Mozilla/5.0 (Linux; Android 14; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Mobile Safari/537.36";
 const tel = (w, h) => ({ viewport: { width: w, height: h }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 });
@@ -14,10 +16,11 @@ const k = (ad, ok, not = "") => { ok ? gecen++ : kalan++; console.log(`${ok ? "�
 // izin: telefonun ilk durumu; cevap: kişi telefonun sorusuna ne diyor; push: burada bildirim çalışıyor mu
 async function ac(cihaz, { izin = "sor", cevap = "izin", push = true, ls = {}, tema = "dark" } = {}) {
   const [ua, plat, ekran] = CIHAZ[cihaz], ctx = await br.newContext({ ...ekran, userAgent: ua, colorScheme: tema, serviceWorkers: "block", locale: "tr-TR", timezoneId: "Europe/Istanbul" }), say = [];
-  await ctx.route("**/*", r => { const u = new URL(r.request().url());
+  await ctx.route("**/*", async r => { const u = new URL(r.request().url());
     if (/misafirOlay/.test(u.pathname)) { try { say.push(JSON.parse(r.request().postData()).data.olay) } catch (e) {} return r.fulfill({ contentType: "application/json", headers: { "access-control-allow-origin": "*" }, body: "{}" }) }
     if (/fonts\.(googleapis|gstatic)\.com/.test(u.hostname)) return r.continue();
     if (u.hostname !== "kulistr.com") return r.abort(); if (/kulis-db/.test(u.pathname)) return r.fulfill({ contentType: "text/javascript", body: "" });
+    if (YAYIN) { try { const c = await r.fetch({ url: new URL(u.pathname.slice(1), YAYIN).href, maxRetries: 2 }); return await r.fulfill({ response: c }) } catch (e) { return r.abort().catch(() => {}) } }
     const f = [DIST, KOK].map(d => path.join(d, u.pathname === "/" ? "index.html" : decodeURIComponent(u.pathname))).find(x => fs.existsSync(x) && fs.statSync(x).isFile());
     return f ? r.fulfill({ contentType: TIP[path.extname(f)] || "application/octet-stream", body: fs.readFileSync(f) }) : r.fulfill({ status: 404, body: "" }) });
   await ctx.addInitScript(({ plat, izin, cevap, ls }) => {
@@ -30,7 +33,7 @@ async function ac(cihaz, { izin = "sor", cevap = "izin", push = true, ls = {}, t
     else { const N = function () {}; Object.defineProperty(N, "permission", { get: () => ({ acik: "granted", kapali: "denied" }[TEL.izin] || "default") }); N.requestPermission = async () => { sor(); return N.permission }; window.Notification = N }
   }, { plat, izin, cevap, ls });
   const p = await ctx.newPage(); p.say = say; p.on("load", () => { p.yuk = (p.yuk || 0) + 1 }); p.hata = []; p.on("pageerror", e => p.hata.push(String(e.stack || e).slice(0, 240)));
-  await p.goto("https://kulistr.com/" + (plat ? "?src=cap" : ""), { waitUntil: "load" }); await p.waitForFunction(() => typeof bildirimAdimi === "function" && typeof uygSay === "function", null, { timeout: 20000 }); await p.waitForTimeout(400);
+  await p.goto("https://kulistr.com/" + (plat ? "?src=cap" : ""), { waitUntil: "load" }); await p.waitForFunction(() => typeof bildirimAdimi === "function" && typeof uygSay === "function", null, { timeout: 45000 }); await p.waitForTimeout(400);
   await p.evaluate(push => { const bos = () => { const s = Promise.resolve(null), f = () => {}; f.then = s.then.bind(s); f.catch = s.catch.bind(s); f.finally = s.finally.bind(s); return f };
     const g = { uid: null, owners: [], nickFree: async () => true, createProfile: async () => {}, getProfile: async () => null, getPrivate: async () => null, myBan: async () => null, isAdmin: async () => false, isMod: async () => false, onayVarMi: async () => true, pushSupported: async () => push, listenPosts: cb => setTimeout(() => cb([]), 30), listenChats: cb => setTimeout(() => cb([]), 30), listenUsers: cb => setTimeout(() => cb([]), 30), listenNotifs: cb => setTimeout(() => cb([]), 30),
       enablePush: async () => { if (IS_CAP) { const r = await Capacitor.Plugins.FirebaseMessaging.requestPermissions(); if (r.receive !== "granted") throw new Error("bildirim izni verilmedi") } TEL.kayit++; localStorage.setItem("kulis_push", "anahtar") }, disablePush: async () => { TEL.iptal++; localStorage.removeItem("kulis_push") }, refreshPush: async () => {} };
