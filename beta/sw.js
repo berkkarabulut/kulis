@@ -1,10 +1,10 @@
 // Kulis service worker: sayfa her zaman ağdan taze gelir, internet yoksa son kopya açılır.
 // Ayrıca telefona/tarayıcıya gelen anlık bildirimleri (Firebase Cloud Messaging) gösterir.
-const CACHE = "kulis-e30af0f8fc";
+const CACHE = "kulis-6c2e6960d4";
 // Hız: adı içeriğinden gelen dosyalar (assets/) ve yazı tipleri güncellemede silinmez, ayrı kutularda kalır.
 // Böylece bir güncellemede sadece gerçekten değişen dosya yeniden iner.
 const VARLIK_KUTU = "kulis-varlik", FONT_KUTU = "kulis-font";
-const VARLIK = ["assets/app.1c38042747.js","assets/kulis-db.f762a56630.js","assets/gec-admin.0ff71d170e.js","assets/gec-yasal.66dbbbff28.js"];
+const VARLIK = ["assets/app.f35eeebb11.js","assets/kulis-db.7468ae3030.js","assets/gec-admin.0ff71d170e.js","assets/gec-yasal.66dbbbff28.js"];
 const KALICI = [VARLIK_KUTU, FONT_KUTU];
 const CORE = ["./", "./index.html", "./manifest.webmanifest", "./icons/icon-192.png", "./icons/icon-512.png", "./icons/apple-touch-icon.png"];
 self.addEventListener("install", e => {
@@ -22,6 +22,15 @@ self.addEventListener("activate", e => {
     await self.clients.claim();
   })());
 });
+const SURUM = 'name="kulis-ver" content="6c2e6960d4"';
+async function kopyaYaz(res) { const t = await res.clone().text(); if (t.includes(SURUM)) await (await caches.open(CACHE)).put("./index.html", res); }
+async function kopyaHazir() {
+  try {
+    const c = await (await caches.open(CACHE)).match("./index.html"); if (!c || !(await c.clone().text()).includes(SURUM)) return null;
+    const k = await caches.open(VARLIK_KUTU), v = await Promise.all(VARLIK.slice(0, 2).map(x => k.match(new URL(x, self.registration.scope).href)));
+    return v.every(Boolean) ? c : null;
+  } catch (err) { return null; }
+}
 // degismez: adı içeriğinden gelen dosya, telefonda varsa hiç yeniden indirilmez
 function kutuIle(e, r, kutu, degismez) {
   e.respondWith(caches.open(kutu).then(c => c.match(r).then(hit => {
@@ -37,8 +46,17 @@ self.addEventListener("fetch", e => {
   if (r.headers.has("range") || /\.(mp4|webm|mov)$/i.test(r.url.split("?")[0])) return; // video: tarayıcı parça parça indirir, önbelleğe karışma
   const url = new URL(r.url);
   if (r.mode === "navigate") {
-    e.respondWith(fetch(r).then(res => { const cp = res.clone(); caches.open(CACHE).then(c => c.put("./index.html", cp)); return res; })
-      .catch(() => caches.match("./index.html")));
+    // Ana sayfa: internet 1,2 saniyede cevap vermezse telefondaki kopya açılır, taze sayfa arkadan iner (26 Aralık 2026).
+    // Kopya sadece BU sürümse ve kod dosyaları da telefondaysa kullanılır; yoksa eskisi gibi internet beklenir (yarım sürüm açılıp boş kalmasın).
+    // Sürüm yenilemesi (?_v=...) ve bağlantılı açılışlar hep internetten gelir. Kutuya sadece ana sayfa yazılır (eskiden /itiraf/ sayfaları da yazılıyordu).
+    const kok = new URL(self.registration.scope).pathname, ana = url.pathname === kok || url.pathname === kok + "index.html";
+    const net = fetch(r).then(res => { if (ana && res.ok) { const cp = res.clone(); e.waitUntil(kopyaYaz(cp).catch(() => {})); } return res; });
+    if (!ana || url.search) { e.respondWith(net.catch(() => caches.match("./index.html").then(c => c || Response.error()))); return; }
+    e.respondWith((async () => {
+      const yedek = new Promise(ok => setTimeout(ok, 1200)).then(kopyaHazir).then(c => c || net);
+      try { return await Promise.race([net, yedek]); } catch (err) { return (await caches.match("./index.html")) || Response.error(); }
+    })());
+    e.waitUntil(net.catch(() => {}));
     return;
   }
   if (url.origin === location.origin && /\/assets\/[^/]+\.[0-9a-f]{10}\.js$/.test(url.pathname)) return kutuIle(e, r, VARLIK_KUTU, true);
