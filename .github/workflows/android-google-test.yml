@@ -1,57 +1,34 @@
 name: Android Google girişi testi (emülatör)
-
-# Emülatörde Google hesabı yokken "Google ile giriş"e basar.
-# Canlı (eski kod) ve beta (yeni kod) ayrı ayrı denenir:
-#  - eski kodda "No credentials available" hatası beklenir (sorunun tekrarı)
-#  - yeni kodda hata çıkmamalı, Google'ın klasik hesap seçicisi açılmalı
-on:
-  workflow_dispatch:
-
+# Teşhis dalı: yayındaki 2.0.30 paketini temiz telefona kurup canlı siteyi açar. Giriş yapmaz, hesap açmaz.
+on: { workflow_dispatch: {} }
+permissions: { contents: read }
 jobs:
-  test:
+  ac:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 30
+    strategy: { fail-fast: false, matrix: { api: [29, 34, 35] } }
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with: { node-version: 22 }
-      - uses: actions/setup-java@v4
-        with: { distribution: temurin, java-version: 21 }
-      - name: Capacitor Android projesi (yayındaki ayarlarla, hata ayıklama açık)
-        working-directory: capacitor
+      - name: Paket
+        env: { GH_TOKEN: "${{ github.token }}" }
         run: |
-          npm install --no-audit --no-fund
-          node -e "console.log('eklenti', require('@capacitor-firebase/authentication/package.json').version)"
-          python3 - <<'PY'
-          import json;p='capacitor.config.json';c=json.load(open(p))
-          c['android']['webContentsDebuggingEnabled']=True
-          c['server']['url']='https://kulistr.com/beta/?src=cap'
-          json.dump(c,open(p,'w'),indent=2)
-          PY
-          npx cap add android && npx cap sync android
-          cp google-services.json android/app/google-services.json
-          grep -q rgcfaIncludeGoogle android/variables.gradle || sed -i 's/^ext {/ext {\n    rgcfaIncludeGoogle = true/' android/variables.gradle
-          sed -i 's/minSdkVersion = [0-9]*/minSdkVersion = 24/' android/variables.gradle
-          sed -i 's/compileSdkVersion = [0-9]*/compileSdkVersion = 36/; s/targetSdkVersion = [0-9]*/targetSdkVersion = 36/' android/variables.gradle
-          echo "android.suppressUnsupportedCompileSdk=36" >> android/gradle.properties
-          yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager "platforms;android-36" >/dev/null || true
-          cp yamalar/MainActivity.java android/app/src/main/java/com/kulistr/app/MainActivity.java
-          cd android && chmod +x gradlew && ./gradlew --no-daemon assembleDebug
-          cp app/build/outputs/apk/debug/app-debug.apk /tmp/kulis-debug.apk
-      - name: KVM
-        run: |
+          gh release download cap-deneme -D /tmp/p; cat /tmp/p/surum.txt; chmod +x /tmp/p/zipalign
+          BT=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1)
+          $BT/zipalign -f 4 /tmp/p/kulis-imzasiz.apk /tmp/p/a.apk
+          keytool -genkeypair -keystore /tmp/p/k.jks -storepass deneme1 -keypass deneme1 -alias a -keyalg RSA -keysize 2048 -validity 30 -dname CN=t
+          $BT/apksigner sign --ks /tmp/p/k.jks --ks-pass pass:deneme1 --out /tmp/p/kulis.apk /tmp/p/a.apk
+          $BT/aapt2 dump badging /tmp/p/kulis.apk | head -3
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
-      - name: Emülatörde dene
-        uses: reactivecircus/android-emulator-runner@v2
+      - uses: reactivecircus/android-emulator-runner@v2
         with:
-          api-level: 34
+          api-level: ${{ matrix.api }}
           target: google_apis
           arch: x86_64
+          profile: pixel_6
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -dns-server 8.8.8.8,1.1.1.1
           disable-animations: true
-          script: bash tests/site/android-google-giris.sh
+          script: bash build/teshis/android-temiz.sh
       - uses: actions/upload-artifact@v4
         if: always()
-        with:
-          name: android-google-giris
-          path: /tmp/kg/
+        with: { name: "temiz-${{ matrix.api }}", path: /tmp/ek }
