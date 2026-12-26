@@ -1,9 +1,8 @@
 /* ============ MEDYA ÖNİZLEME (WhatsApp gibi, 11 Aralık 2026) ============
    1) Fotoğraf: seçince hemen gitmez. Tam ekran önizleme açılır: fotoğraf, "Açıklama ekle…" kutusu, gönder düğmesi, kapat.
       Açıklama, fotoğrafın altında mesajın yazısı olarak görünür (aynı içerik filtresinden geçer).
-   2) Sesli mesaj: kayıt sırasında "Durdur" ile kaydı bitirip göndermeden önce dinlenir. Önizlemede oynat/durdur,
-      gerçek ses dalgası, ilerleme ve süre; "Sil" ya da "Gönder". Kayıt 2 dakikaya gelince kendiliğinden önizlemeye geçer.
-   Eski davranışın yerine geçer (sendPhotoRemote / recordVoiceRemote). Her şey try/catch içinde: hata olursa eski akış çalışır. */
+   2) Sesli mesaj: h11-ses.js
+   Eski davranışın yerine geçer (sendPhotoRemote). Her şey try/catch içinde: hata olursa eski akış çalışır. */
 
 /* ---------- açıklamalı fotoğrafın baloncuğu ---------- */
 {const mhO=msgHTML;msgHTML=function(m,lk){
@@ -62,108 +61,6 @@ function fotoOnizle(c,f){
     medyaGonderCalis(c,tmp,kucuk,v,tek,null,src)};
     if(kucuk)gonder();else{git=gonder;const b=$("#mdG");b.disabled=true;b.classList.add("md-bekle")}};
   setTimeout(()=>{if(!matchMedia("(pointer:coarse)").matches)t.focus()},50);
-}
-
-/* ---------- 2) Sesli mesaj: göndermeden önce dinle ---------- */
-const recordVoiceRemoteEski=recordVoiceRemote;
-recordVoiceRemote=function(c){
-  if(!navigator.mediaDevices||!window.MediaRecorder){toast("Bu cihaz ses kaydını desteklemiyor");return}
-  try{sesKaydet(c)}catch(e){recordVoiceRemoteEski(c)}
-};
-const SES_CUBUK=42;
-/* Android ve bilgisayar webm kaydeder, iPhone onu güvenle açamaz. Webm kaydın zaman bilgisi de bozuk çıkabiliyor
-   (başta ya da ortada dakikalarca boşluk), WAV'da sadece gerçek ses kalır. Göndermeden önce her telefonun açtığı WAV'a çevrilir (tek kanal, 16 kHz;
-   2 dakikası 3,8 MB, sınır 8 MB). iPhone'un kaydı (mp4) zaten her yerde açılıyor. Çevrilemezse eski hâliyle gider. */
-async function sesHerYerde(blob){
-  if(/mp4|wav/.test(blob.type))return blob;
-  try{
-    const C=window.OfflineAudioContext||window.webkitOfflineAudioContext,hz=16000,b=await new C(1,1,hz).decodeAudioData(await blob.arrayBuffer()),n=b.length;if(!n)return blob;
-    const k=[];for(let i=0;i<b.numberOfChannels;i++)k.push(b.getChannelData(i));
-    const v=new DataView(new ArrayBuffer(44+n*2)),y=(o,t)=>{for(let i=0;i<t.length;i++)v.setUint8(o+i,t.charCodeAt(i))};
-    y(0,"RIFF");v.setUint32(4,36+n*2,true);y(8,"WAVEfmt ");v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,b.sampleRate,true);v.setUint32(28,b.sampleRate*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);y(36,"data");v.setUint32(40,n*2,true);
-    for(let i=0;i<n;i++){let t=0;for(const x of k)t+=x[i];t=Math.max(-1,Math.min(1,t/k.length));v.setInt16(44+i*2,t*32767,true)}
-    return v.byteLength<7.5*1024*1024?new Blob([v.buffer],{type:"audio/wav"}):blob;
-  }catch(e){return blob}
-}
-function sesKaydet(c){
-  const types=APPLE_MOTOR?["audio/mp4","audio/webm;codecs=opus"]:["audio/webm;codecs=opus","audio/mp4","audio/webm","audio/ogg;codecs=opus"];const mt=types.find(t=>MediaRecorder.isTypeSupported(t))||"";
-  let rec,stream,chunks=[],iv,iptal=false,t0=0,an=null,actx=null,seviyeler=[],oturum=true;
-  openSheet(`<div class="rec sk"><div class="big" id="skBig">${IC.mic}</div><div class="tm" id="recT">0:00</div><div class="sk-canli" id="skCanli" aria-hidden="true"></div><p class="muted" style="font-size:13px" id="recP">Mikrofon açılıyor…</p>
-    <div class="sk-btn"><button class="btn line" id="recX">${IC.trash||""}Sil</button><button class="btn line" id="skDur" disabled>■ Durdur ve dinle</button><button class="btn" id="recS" disabled>Gönder</button></div></div>`);
-  const kapatAkis=()=>{clearInterval(iv);try{stream&&stream.getTracks().forEach(t=>t.stop())}catch(e){}try{actx&&actx.state!=="closed"&&actx.close().catch(()=>{})}catch(e){}if(oturum){oturum=false;try{sesOturumuArama(false)}catch(e){}}};
-  // Kayıt penceresi kapanınca mikrofon da kapanır (22 Aralık 2026: eskiden pencere kapansa da kayıt 2 dakikaya kadar sürüyordu).
-  // Geri tuşu, çarpı ya da dışına dokunma kaydı çöpe atmaz: durdurur ve dinleme ekranını açar. Orada bir daha kapatınca silinir.
-  const sheette=()=>!!$("#recS")&&$("#scrim").classList.contains("open");
-  sheetGuard=()=>{if(!rec||rec.state==="inactive"||!sheette())return false;const b=$("#skDur");if(b&&!b.disabled)b.click();return true};
-  $("#recX").onclick=()=>{iptal=true;try{rec&&rec.state!=="inactive"&&rec.stop()}catch(e){}kapatAkis();closeSheet()};
-  let sonra="dinle";// kayıt bitince: "dinle" (önizleme) ya da "gonder" (direkt)
-  // iPhone: mesaj sesi modunda mikrofon açılmıyor, aramadaki gibi önce kayıt moduna geçilir
-  sesOturumuArama(true).then(()=>navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}})).then(s=>{
-    stream=s;if(iptal||!sheette()){kapatAkis();return}
-    rec=new MediaRecorder(s,mt?{mimeType:mt,audioBitsPerSecond:32000}:undefined);
-    rec.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
-    // canlı seviye çubukları (kayıt sürerken)
-    try{actx=new (window.AudioContext||window.webkitAudioContext)();const src=actx.createMediaStreamSource(s);an=actx.createAnalyser();an.fftSize=256;src.connect(an)}catch(e){an=null}
-    rec.onstop=()=>{kapatAkis();if(iptal)return;
-      const dur=Math.max(1,Math.min(120,Math.round((Date.now()-t0)/1000)));
-      const type=(rec.mimeType||mt||"audio/webm").split(";")[0];const blob=new Blob(chunks,{type});
-      if(blob.size<800){closeSheet();toast("Kayıt çok kısa");return}
-      if(sonra==="gonder"){closeSheet();sesGonder(c,blob,type,dur);return}
-      sesHerYerde(blob).then(b=>{if(iptal||!sheette())return;sesOnizle(c,b,b.type||type,dur,seviyeler)})};
-    rec.start(1000);t0=Date.now();$("#recP").textContent="Kaydediliyor. En fazla 2 dakika.";$("#recS").disabled=false;$("#skDur").disabled=false;
-    const buf=an?new Uint8Array(an.frequencyBinCount):null;
-    iv=setInterval(()=>{const sec=Math.round((Date.now()-t0)/1000);const e=$("#recT");if(!e||!sheette()){iptal=true;try{rec.stop()}catch(x){}kapatAkis();return}
-      e.textContent=fmt(sec);
-      if(an){an.getByteTimeDomainData(buf);let m=0;for(const v of buf)m=Math.max(m,Math.abs(v-128));seviyeler.push(m/128);
-        const cl=$("#skCanli");if(cl){const son=seviyeler.slice(-SES_CUBUK);cl.innerHTML=son.map(v=>`<i style="height:${Math.round(4+Math.min(1,v*2.2)*26)}px"></i>`).join("")}}
-      if(sec>=120)$("#skDur").click()},250);
-    $("#skDur").onclick=()=>{sonra="dinle";$("#skDur").disabled=true;$("#recS").disabled=true;try{rec.stop()}catch(e){}};
-    $("#recS").onclick=()=>{sonra="gonder";$("#recS").disabled=true;$("#skDur").disabled=true;try{rec.stop()}catch(e){}};
-  }).catch(()=>{kapatAkis();closeSheet();toast("Mikrofon izni verilmedi. Tarayıcı ayarlarından izin verip tekrar dene.")});
-}
-function sesDalga(seviyeler){
-  // kayıt sırasında toplanan seviyelerden SES_CUBUK adet çubuk (gerçek ses dalgası)
-  const n=SES_CUBUK,l=seviyeler.length;if(!l)return Array.from({length:n},(_,i)=>.25+.2*Math.abs(Math.sin(i*1.7)));
-  const out=[];for(let i=0;i<n;i++){const a=Math.floor(i*l/n),b=Math.max(a+1,Math.floor((i+1)*l/n));let m=0;for(let j=a;j<b;j++)m=Math.max(m,seviyeler[j]||0);out.push(m)}
-  const mx=Math.max(...out,.05);return out.map(v=>Math.max(.12,Math.min(1,v/mx)))}
-function sesOnizle(c,blob,type,dur,seviyeler){
-  const url=URL.createObjectURL(blob),dalga=sesDalga(seviyeler);
-  openSheet(`<div class="sk-on"><p class="sk-bas">Göndermeden önce dinle</p>
-    <div class="sk-oynat"><button class="sk-pl" id="skPl" aria-label="Oynat">${IC.play}</button>
-      <div class="sk-dalga" id="skDalga" role="slider" aria-label="Ses kaydında ilerleme" aria-valuemin="0" aria-valuemax="${dur}" aria-valuenow="0" tabindex="0">${dalga.map(v=>`<i style="height:${Math.round(4+v*26)}px"></i>`).join("")}</div>
-      <span class="sk-sure" id="skSure">${fmt(dur)}</span></div>
-    <div class="sk-btn"><button class="btn line" id="skSil">${IC.trash||""}Sil</button><button class="btn line" id="skYeni">${IC.mic}Yeniden kaydet</button><button class="btn" id="skGo">Gönder</button></div></div>`);
-  const a=new Audio(url);a.preload="auto";let toplam=dur;
-  a.addEventListener("loadedmetadata",()=>{if(isFinite(a.duration)&&a.duration>0)toplam=a.duration});
-  const cubuklar=[...document.querySelectorAll("#skDalga i")];
-  const ciz=()=>{const p=Math.min(1,(a.currentTime||0)/toplam),k=Math.round(p*cubuklar.length);cubuklar.forEach((x,i)=>x.classList.toggle("on",i<k));
-    const s=$("#skSure");if(s)s.textContent=a.paused&&!a.currentTime?fmt(dur):fmt(Math.floor(a.currentTime||0));const d=$("#skDalga");if(d)d.setAttribute("aria-valuenow",Math.floor(a.currentTime||0))};
-  let raf=0;const dongu=()=>{ciz();if(!a.paused)raf=requestAnimationFrame(dongu)};
-  const pl=$("#skPl");
-  a.onplay=()=>{pl.innerHTML=IC.pause||"❚❚";pl.setAttribute("aria-label","Durdur");dongu()};
-  a.onpause=()=>{pl.innerHTML=IC.play;pl.setAttribute("aria-label","Oynat");cancelAnimationFrame(raf);ciz()};
-  a.onended=()=>{a.currentTime=0;ciz()};
-  a.ontimeupdate=()=>{if(!pl.isConnected||!$("#scrim").classList.contains("open"))a.pause()};// pencere kapandıysa ses de sussun
-  pl.onclick=()=>{if(a.paused){sesOturumu("playback");a.play().catch(()=>toast("Ses oynatılamadı"))}else a.pause()};
-  const dlg=$("#skDalga");
-  const atla=x=>{const r=dlg.getBoundingClientRect();const p=Math.max(0,Math.min(1,(x-r.left)/r.width));try{a.currentTime=p*toplam}catch(e){}ciz()};
-  dlg.onclick=e=>atla(e.clientX);
-  dlg.onkeydown=e=>{if(e.key==="ArrowRight"){a.currentTime=Math.min(toplam,a.currentTime+2);ciz()}else if(e.key==="ArrowLeft"){a.currentTime=Math.max(0,a.currentTime-2);ciz()}};
-  const birak=()=>{try{a.pause()}catch(e){}cancelAnimationFrame(raf);sesOturumu("ambient")};
-  $("#skSil").onclick=()=>{birak();URL.revokeObjectURL(url);closeSheet();toast("Ses kaydı silindi")};
-  $("#skYeni").onclick=()=>{birak();URL.revokeObjectURL(url);closeSheet();setTimeout(()=>sesKaydet(c),250)};
-  $("#skGo").onclick=()=>{birak();closeSheet();sesGonder(c,blob,type,dur,url)};
-  // pencere başka yoldan kapanırsa ses sussun
-  const izle=setInterval(()=>{if(!$("#skPl")){birak();clearInterval(izle)}},400);
-}
-async function sesGonder(c,blob,type,dur,url){
-  const tmp={me:true,kind:"voice",dur,sending:true};medyaGidenEkle(c,tmp);c.msgs.push(tmp);drawChat();if(typeof sohbetEnAlta==="function")sohbetEnAlta();
-  let u=null;
-  const gonder=async()=>{
-    try{if(!u){const d=await sesHerYerde(blob),t=d.type||type;u=await KDB.upload("m",d,t.includes("wav")?"wav":t.includes("mp4")?"m4a":t.includes("ogg")?"ogg":"webm")}await KDB.sendMedia(c.id,{aud:u,dur},()=>medyaGidenCikar(c,tmp));mediaSent(c);track("ses_gonder")}
-    catch(e){medyaGidenHata(c,tmp,gonder);track("ses_gidemedi")}};
-  await gonder();
-  if(url)setTimeout(()=>URL.revokeObjectURL(url),5000)
 }
 
 /* ---------- 3) Klavyeden yüz ifadesi → emoji (bilgisayarda WhatsApp gibi) ----------

@@ -69,7 +69,7 @@ for (const [cad, cihaz] of CIHAZLAR) {
     kaydet(on + "30 GIF'li sohbet açılıyor ve kayıyor, takılmıyor", r.d < SINIR, JSON.stringify(r));
   });
   await adim("ses", async () => {
-    r = await p.evaluate(async () => { const o = {}, n = Y.giden.length; kareBas(); recordVoiceRemote(state.chats[0]); o.basla = await olana(() => { const b = document.querySelector("#skDur"); return b && !b.disabled }); await uyu(1600); document.querySelector("#skDur").click(); o.dinle = await olana(() => document.querySelector("#skPl")); if (o.dinle) { document.querySelector("#skPl").click(); await uyu(400); document.querySelector("#skGo").click() } o.gitti = await olana(() => Y.giden.length === n + 1, 8000); await uyu(300); o.don = kareBit(); o.dur = Y.giden[n] && Y.giden[n].dur; o.bal = document.querySelectorAll("#msgs .m.me .voice").length; return o });
+    r = await p.evaluate(async () => { const o = {}, n = Y.giden.length; kareBas(); recordVoiceRemote(state.chats[0]); o.basla = await olana(() => KYT && !KYT.aciliyor); await uyu(1600); document.querySelector(".kyt-dd").click(); o.dinle = await olana(() => document.querySelector(".kyt-oy")); if (o.dinle) { document.querySelector(".kyt-oy").click(); await uyu(400); document.querySelector(".kyt-git").click() } o.gitti = await olana(() => Y.giden.length === n + 1, 8000); await uyu(300); o.don = kareBit(); o.dur = Y.giden[n] && Y.giden[n].dur; o.bal = document.querySelectorAll("#msgs .m.me .voice").length; return o });
     kaydet(on + "Ses kaydı: kaydet, dinle, gönder; ekran donmuyor", r.basla && r.dinle && r.gitti && r.bal === 1 && r.don < 400, JSON.stringify(r));
   });
   await adim("emoji-oyun", async () => {

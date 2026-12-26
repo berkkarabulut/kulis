@@ -100,15 +100,10 @@ function araUygula(sonaGit){
 function araGit(d){const l=araEslesen();if(!l.length)return;SOHARA.i=(SOHARA.i+d+l.length)%l.length;araUygula(false);const a=l[SOHARA.i];if(a)a.scrollIntoView({block:"center",behavior:"smooth"})}
 
 /* ---------- 4) Sesli mesaj hızı ---------- */
-{const mhH=msgHTML;msgHTML=function(m,lk){
-  let h=mhH(m,lk);
-  try{if(m&&m.kind==="voice"&&m.src&&!lk&&h.includes('class="voice"'))h=h.replace('<span class="wave">',`<button class="v-hiz" type="button" data-hiz aria-label="Dinleme hızı">${hizYazi(SES_HIZ)}</button><span class="wave">`)}catch(e){}
-  return h}}
-{const pvH=playVoice;playVoice=function(b){const r=pvH.apply(this,arguments);try{if(vAudio){vAudio.playbackRate=SES_HIZ;vAudio.onratechange=null}}catch(e){}return r}}
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-hiz]");if(!b)return;e.preventDefault();e.stopPropagation();
   SES_HIZ=SES_HIZLAR[(SES_HIZLAR.indexOf(SES_HIZ)+1)%SES_HIZLAR.length];try{localStorage.setItem("kulis_ses_hiz",String(SES_HIZ))}catch(x){}
   document.querySelectorAll("[data-hiz]").forEach(x=>x.textContent=hizYazi(SES_HIZ));
-  try{if(vAudio)vAudio.playbackRate=SES_HIZ}catch(x){}track("ses_hiz",{v:SES_HIZ})},true);
+  try{if(SES.a)SES.a.defaultPlaybackRate=SES.a.playbackRate=SES_HIZ}catch(x){}track("ses_hiz",{v:SES_HIZ})},true);
 
 /* drawChat sonrası: düzenleme çubuğu, arama düğmesi ve vurgular yerinde kalsın */
 {const dcE=drawChat;drawChat=function(){const r=dcE.apply(this,arguments);

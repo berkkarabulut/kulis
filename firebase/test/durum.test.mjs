@@ -24,6 +24,7 @@ await t("Bütün durum listesi okunamaz", () => get(ref(B, "durum")), false);
 await t("Durumunu gizlemek için siler", () => remove(ref(A, "durum/ua")), true);
 // yazıyor
 await t("Kendi sohbetinde yazıyor işareti koyar", () => set(ref(A, "yaz/ua_ub/ua"), serverTimestamp()), true);
+await t("Ses kaydediyor işareti (eksi zaman) konur", () => set(ref(A, "yaz/ua_ub/ua"), -Date.now()), true);
 await t("Karşı taraf yazıyor bilgisini okur", () => get(ref(B, "yaz/ua_ub")), true);
 await t("Sohbet dışından okunamaz", () => get(ref(C, "yaz/ua_ub")), false);
 await t("Başkası adına yazıyor konamaz", () => set(ref(B, "yaz/ua_ub/ua"), serverTimestamp()), false);

@@ -1,7 +1,7 @@
 // Kulis güvenlik kuralları testi: yükleme öncesi Firestore emülatöründe çalışır; bir senaryo bile tutmazsa yükleme durur.
 import { initializeTestEnvironment, assertSucceeds, assertFails } from "@firebase/rules-unit-testing";
 import { readFileSync } from "node:fs";
-import { doc, setDoc, getDoc, updateDoc, addDoc, collection, writeBatch, serverTimestamp, query, where, getDocs, increment, Timestamp } from "firebase/firestore";
+import { doc, setDoc, getDoc, updateDoc, addDoc, collection, writeBatch, serverTimestamp, query, where, getDocs, increment, Timestamp, deleteField } from "firebase/firestore";
 
 const env = await initializeTestEnvironment({ projectId: "demo-kulis", firestore: { rules: readFileSync("firebase/firestore.rules", "utf8") } });
 const ctx = uid => env.authenticatedContext(uid, { email_verified: true }).firestore();
@@ -556,6 +556,16 @@ await t("Başkasının selfie yolu reddedilir", () => setDoc(doc(B, "dogrulama/u
 await t("Moderatör başvuruları okur", () => getDoc(doc(MOD, "dogrulama/uc")), true);
 await t("Başkası başvuruyu okuyamaz", () => getDoc(doc(B, "dogrulama/uc")), false);
 await t("Moderatör başvuruyu onaylar", () => updateDoc(doc(MOD, "dogrulama/uc"), { durum: "onay", by: "umod", sts: serverTimestamp() }), true);
+// sesli mesaj dinlendi (26 Aralık 2026): sadece alıcı, bir kez, sadece "din" alanı
+await env.withSecurityRulesDisabled(async c => { const d = c.firestore(); for (const k of ["ses1", "ses2"]) await setDoc(doc(d, "chats/ua_ub/messages/" + k), { uid: "ub", t: "", aud: "https://x/y.wav", dur: 3, ts: 3 }); });
+await t("Gönderen kendi sesini 'dinlendi' yapamaz", () => updateDoc(doc(B, "chats/ua_ub/messages/ses1"), { din: serverTimestamp() }), false);
+await t("Sohbet dışındaki kişi 'dinlendi' yapamaz", () => updateDoc(doc(C, "chats/ua_ub/messages/ses1"), { din: serverTimestamp() }), false);
+await t("'Dinlendi' ile birlikte ses değiştirilemez", () => updateDoc(doc(A, "chats/ua_ub/messages/ses1"), { din: serverTimestamp(), aud: "https://x/z.wav" }), false);
+await t("'Dinlendi' zamanı uydurulamaz", () => updateDoc(doc(A, "chats/ua_ub/messages/ses1"), { din: new Date(0) }), false);
+await t("Alıcı sesi 'dinlendi' yapar", () => updateDoc(doc(A, "chats/ua_ub/messages/ses1"), { din: serverTimestamp() }), true);
+await t("'Dinlendi' ikinci kez yazılamaz", () => updateDoc(doc(A, "chats/ua_ub/messages/ses1"), { din: serverTimestamp() }), false);
+await t("Yazı mesajına 'dinlendi' konamaz", () => updateDoc(doc(A, "chats/ua_ub/messages/mt"), { din: serverTimestamp() }), false);
+await t("Dinlenen ses moderatörce silinebilir", () => updateDoc(doc(MOD, "chats/ua_ub/messages/ses1"), { t: "", mod: true, aud: deleteField(), dur: deleteField() }), true);
 await t("Mesaja emoji tepkisi konur", () => updateDoc(doc(A, "chats/ua_ub/messages/mt"), { "tp.ua": "❤️" }), true);
 await t("Listede olmayan tepki reddedilir", () => updateDoc(doc(A, "chats/ua_ub/messages/mt"), { "tp.ua": "💩" }), false);
 await t("Başkası adına tepki konamaz", () => updateDoc(doc(A, "chats/ua_ub/messages/mt"), { "tp.ub": "😂" }), false);

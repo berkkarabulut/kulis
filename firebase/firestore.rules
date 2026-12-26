@@ -993,6 +993,10 @@ service cloud.firestore {
           && str(request.resource.data.t, 1, 1000) && clean(request.resource.data.t)
           && request.resource.data.ed == request.time
           && request.time < resource.data.ts + duration.value(15, 'm');
+        // sesli mesaj dinlendi (WhatsApp'taki mavi mikrofon): sadece alıcı, bir kez, sadece bu alan
+        allow update: if signedIn() && 'aud' in resource.data && resource.data.uid != request.auth.uid && !('din' in resource.data)
+          && request.auth.uid in get(/databases/$(database)/documents/chats/$(cid)).data.members
+          && changed().hasOnly(['din']) && request.resource.data.din == request.time;
         // tek görünümlük fotoğraf (WhatsApp gibi): alıcı bir kez açınca fotoğraf bağlantısı silinir, "açıldı" zamanı kalır.
         // Dosyanın kendisini sunucu (tekGorunumTemizle) depodan siler. Gönderen kendi tek görünümlüğünü açamaz.
         allow update: if signedIn() && resource.data.get('tek', false) == true && 'img' in resource.data

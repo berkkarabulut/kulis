@@ -19,8 +19,9 @@ function medyaKaliciSil(k){MKAL.is("readwrite",s=>s.delete(k)).catch(()=>{})}
         const c=state.chats.find(x=>x.id===r.cid);if(!c)continue;
         if((MEDYA_GIDEN[c.id]||[]).some(x=>x.mk===r.k))continue;
         const src=r.f?URL.createObjectURL(r.f):null;
-        const tmp=r.tek?{me:true,kind:"tek",src:null,t:"",sending:true,mk:r.k,kid:r.kid}:{me:true,kind:"img",src,t:r.v||"",sending:true,mk:r.k,kid:r.kid};
+        const tmp=r.ses?{me:true,kind:"voice",src,dur:r.dur,dl:r.dl,re:r.re||null,sending:true,bekl:true,ts:r.at,mk:r.k,kid:r.kid}:r.tek?{me:true,kind:"tek",src:null,t:"",sending:true,mk:r.k,kid:r.kid}:{me:true,kind:"img",src,t:r.v||"",sending:true,mk:r.k,kid:r.kid};
         medyaGidenEkle(c,tmp);if(state.chats[openIdx]===c&&c.msgs&&!c.msgs.includes(tmp)){c.msgs.push(tmp);drawChat()}
+        if(r.ses){sesGonderCalis(c,tmp,[r.f],r.url||null);continue}
         medyaGonderCalis(c,tmp,r.f,r.v||"",!!r.tek,r.url||null,src);
       }
     }catch(e){}

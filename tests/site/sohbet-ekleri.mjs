@@ -108,12 +108,14 @@ for (const [cad, cihaz] of CIHAZLAR) {
   kaydet(on + "Arama kapanıyor", !(await p.$("#araBar")));
 
   // sesli mesaj hızı
+  await p.evaluate(() => { const v = document.querySelector("#msgs [data-ses]"); SES.konum = {}; SES.a = SES.a || new Audio(); SES.src = v.dataset.ses; sesCiz() });// hız butonu WhatsApp gibi sadece çalan seste görünür
   const hz = await p.$("#msgs [data-hiz]");
   kaydet(on + "Sesli mesajda hız düğmesi var", !!hz);
   if (hz) { await hz.click(); const t = await p.evaluate(() => [document.querySelector("#msgs [data-hiz]").textContent, localStorage.getItem("kulis_ses_hiz")]);
     kaydet(on + "Hız düğmesi 1,5x'e geçiyor ve hatırlanıyor", t[0] === "1,5x" && t[1] === "1.5", t.join(" / "));
     await p.click("#msgs [data-hiz]"); await p.click("#msgs [data-hiz]");
     kaydet(on + "Hız 2x'ten sonra 1x'e dönüyor", (await p.textContent("#msgs [data-hiz]")) === "1x"); }
+  await p.evaluate(() => { SES.src = null; sesCiz() });
 
   // eski mesajda Düzenle yok
   await p.evaluate(() => { const el = [...document.querySelectorAll("#msgs .m[data-mid]")].find(x => /çok eski/.test(x.textContent)); mesajMenu(el) });

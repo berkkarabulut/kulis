@@ -883,7 +883,8 @@ const KDB = {
   async typingRt(cid, on) {
     try {
       const x = await rt(); if (!x) return; const { m, d } = x, r = m.ref(d, "yaz/" + cid + "/" + KDB.uid);
-      if (on) { await m.set(r, m.serverTimestamp()); m.onDisconnect(r).remove().catch(() => {}); }
+      if (on) { await m.set(r, on === "ses" ? -Date.now() : m.serverTimestamp()); // eksi: ses kaydediyor (h11-ses.js)
+        m.onDisconnect(r).remove().catch(() => {}); }
       else await m.remove(r);
     } catch (e) {}
   },
@@ -981,7 +982,7 @@ const KDB = {
   async upload(dir, blob, ext) {
     const { getStorage, ref: sRef, uploadBytes, getDownloadURL } = await fbStE(); const st = getStorage(app);
     // fotoğrafın eni-boyu dosya adında (_800x1000): sohbette yüklenmeden yeri ayrılır, ekran kaymaz (20 Aralık 2026)
-    const boy = blob && blob._w > 0 && blob._h > 0 ? "_" + Math.round(blob._w) + "x" + Math.round(blob._h) : "";
+    const boy = blob && blob._w > 0 && blob._h > 0 ? "_" + Math.round(blob._w) + "x" + Math.round(blob._h) : blob && /^[0-9a-z]{40}$/.test(blob._dl || "") ? "_d" + blob._dl : ""; // sesin dalgası da adında (h11-ses.js)
     const name = Date.now().toString(36) + Math.random().toString(36).slice(2, 10) + boy + "." + ext;
     const r = sRef(st, `${dir}/${KDB.uid}/${name}`);
     await uploadBytes(r, blob, { contentType: blob.type, cacheControl: "public,max-age=31536000" });
@@ -1031,7 +1032,7 @@ const KDB = {
     const b = writeBatch(db), d = { uid: KDB.uid, t: m.t || "", ts: serverTimestamp() };
     if (m.img) d.img = m.img;
     if (m.img && m.tek) { d.tek = true; d.t = ""; }
-    if (m.aud) { d.aud = m.aud; d.dur = Math.max(1, Math.min(120, Math.round(m.dur || 1))); }
+    if (m.aud) { d.aud = m.aud; d.dur = Math.max(1, Math.min(120, Math.round(m.dur || 1))); if (m.re) d.re = m.re; }
     const ref = id ? doc(db, "chats", cid, "messages", id) : doc(collection(db, "chats", cid, "messages"));
     b.set(ref, d);
     b.update(doc(db, "chats", cid), { last: m.img ? (m.tek ? "① Fotoğraf" : "📷 Fotoğraf") : "🎤 Sesli mesaj", lastBy: KDB.uid, lastAt: serverTimestamp(), n: increment(1) });
@@ -1175,6 +1176,8 @@ const KDB = {
   // teşhis: mesaj kuyruğunun durumu (sadece sayılar)
   _mkDurum() { const b = MK.bek.filter(x => !x.hata); return { sira: b.length, yazildi: b.filter(x => x.yazildi).length, hata: MK.bek.filter(x => x.hata).length, enEski: b.length ? Math.round((Date.now() - Math.min(...b.map(x => x.at))) / 1000) : 0, taze: !!KDB._tazeleniyor, tazeSay: KDB._tazeSay || 0, onLine: navigator.onLine }; },
   // tek görünümlük fotoğraf açıldı: bağlantı silinir (dosyayı sunucu siler)
+  // sesli mesajı dinledim: sadece alıcı, bir kez
+  sesDinlendi(cid, mid) { return updateDoc(doc(db, "chats", cid, "messages", mid), { din: serverTimestamp() }); },
   tekAcildi(cid, mid) { return updateDoc(doc(db, "chats", cid, "messages", mid), { img: deleteField(), acildi: serverTimestamp() }); },
 
   // ---------- Telefona bildirim ----------
