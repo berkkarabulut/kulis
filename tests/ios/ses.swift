@@ -15,9 +15,12 @@ final class Ses: XCTestCase {
   // sayfadaki öğenin ekrandaki yeri (uygulamada ve Safari'de web görünümünün konumu eklenir)
   func yer(_ a: XCUIApplication, _ s: String) -> XCUICoordinate {
     let t = js("const r=document.querySelector(\(s)).getBoundingClientRect();return (r.x+r.width/2)+' '+(r.y+r.height/2)").replacingOccurrences(of: "\"", with: "").split(separator: " ").compactMap { Double($0) }
-    let w = a.webViews.firstMatch, f = w.exists ? w.frame : a.frame, ek = Double(js("return Math.round((screen.height-innerHeight))")) ?? 0
-    let ust = f.height > a.frame.height - 1 && ek > 0 && a.identifier.contains("safari") ? 0 : f.minY
-    return a.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: f.minX + (t.first ?? 0), dy: ust + (t.last ?? 0))) }
+    return a.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: (t.first ?? 0) + kx, dy: (t.last ?? 0) + ky)) }
+  // sayfanın ekrandaki kayması (üstteki saat çubuğu): bir dokunuşla ölçülür
+  var kx = 0.0, ky = 0.0
+  func ayarla(_ a: XCUIApplication) { _ = js("window.DOK=null;addEventListener('pointerdown',e=>{DOK=[e.clientX,e.clientY]},{once:true,capture:true})"); let x = 200.0, y = 420.0
+    a.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: x, dy: y)).tap(); bek(0.6)
+    let t = js("return DOK?DOK.join(' '):''").replacingOccurrences(of: "\"", with: "").split(separator: " ").compactMap { Double($0) }; if t.count == 2 { kx = x - t[0]; ky = y - t[1] }; print("SES kayma", kx, ky); _ = js("closeSheet()"); bek(0.4) }
   func hazirla() {
     let H = "return typeof misafirKayit==='function'&&typeof state!=='undefined'&&document.readyState==='complete'"
     for _ in 0..<60 { if js(H) == "true" { break }; bek(2) }
@@ -58,5 +61,5 @@ final class Ses: XCTestCase {
     // 6) canlıdaki eski kayıtlar gibi boşluklu webm: iPhone ne yapıyor (bilgi), çevirince düzeliyor mu
     print("SES boşluklu webm:", js("const b=await(await fetch('/tests/ios/bosluklu.webm')).blob(),a=new Audio(URL.createObjectURL(new Blob([b],{type:'audio/webm'})));a.muted=true;a.play().catch(e=>a.h=String(e));await new Promise(r=>setTimeout(r,5000));return JSON.stringify({konum:a.currentTime,sure:String(a.duration),bitti:a.ended,hata:a.h||(a.error&&a.error.code)})"))
     kontrol("\(ad): sayfa hatası yok", js("return JSON.stringify(window.__hata)").contains("[]"), js("return JSON.stringify(window.__hata)")) }
-  func testUygulama() { let a = XCUIApplication(bundleIdentifier: "com.kulistr.kenartest"); a.launch(); hazirla(); dene(a, "uygulama"); a.terminate(); XCTAssert(kalan.isEmpty, kalan.joined(separator: "; ")) }
+  func testUygulama() { let a = XCUIApplication(bundleIdentifier: "com.kulistr.kenartest"); a.launch(); hazirla(); ayarla(a); dene(a, "uygulama"); a.terminate(); XCTAssert(kalan.isEmpty, kalan.joined(separator: "; ")) }
 }
