@@ -16,3 +16,10 @@ const tablo = (ad, l) => {
   y("nereden giriyor", x => x.yer); y("kaç ayrı gün girdi", x => x.gunSay >= 3 ? "3+ gün" : x.gunSay + " gün"); y("yer + gün", x => x.yer + (x.gunSay >= 2 ? " / geri gelen" : " / tek gün")); y("üye olduğu gün", x => gun(x.t));
 };
 tablo("SON 100", hepsi.slice(0, 100)); tablo("ÖNCEKİLER", hepsi.slice(100));
+// Android uygulaması: telefonun sürümüne göre (12 ve altında telefon ayrıca izin sormaz)
+{ const o = {}; let n = 0;
+  await Promise.all(us.slice(0, 100).map(async (d, i) => { const h = hepsi[i]; if (h.yer !== "android_uyg") return; n++;
+    const a = await db.collection("accessLogs").where("uid", "==", d.id).select("ua", "ts").get();
+    const s = a.docs.sort((x, y) => ms(y.get("ts")) - ms(x.get("ts"))).map(x => String(x.get("ua") || "")).filter(x => /; wv\)/.test(x)).map(x => (x.match(/Android (\d+)/) || [])[1]).find(Boolean);
+    const k = !s ? "?" : +s <= 12 ? "12 ve altı" : "13 ve üstü"; (o[k] ||= [0, 0]); o[k][0]++; if (h.acik) o[k][1]++; }));
+  console.log(`\n=== SÜRÜM (son 100, android uygulaması ${n})`); for (const [k, v] of Object.entries(o)) console.log(`  Android ${k}: ${v[0]} üye, açık ${v[1]}`); }
