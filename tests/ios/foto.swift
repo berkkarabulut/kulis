@@ -25,7 +25,7 @@ final class Foto: XCTestCase {
     let f = a.webViews.firstMatch.frame
     _ = js("window.DK='';if(!window.DKB){window.DKB=1;addEventListener('touchstart',e=>{const t=e.touches[0];DK=Math.round(t.clientX)+','+Math.round(t.clientY)+' '+e.target.tagName+'.'+e.target.className},{capture:true,passive:true})}")
     a.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: f.minX + f.width * r[0], dy: f.minY + kay + r[1])).press(forDuration: 1.6); bek(1.2)
-    let m = a.descendants(matching: .any).matching(NSPredicate(format: "label IN %@", ["Save to Photos", "Save Image", "Add to Photos", "Copy Subject"])).firstMatch.exists
+    let m = a.descendants(matching: .any).matching(NSPredicate(format: "label IN %@", ["Save to Photos", "Save Image", "Add to Photos", "Copy Subject", "Share…", "Share..."])).firstMatch.exists
     print("FOTO dokunulan", js("return DK"), "beklenen", r[1], "menü", m); return m }
   var kay = 0.0
   func kapat(_ a: XCUIApplication) { a.coordinate(withNormalizedOffset: CGVector(dx: 0.96, dy: 0.97)).tap(); bek(1) }
@@ -34,7 +34,7 @@ final class Foto: XCTestCase {
     let f = a.webViews.firstMatch.frame; _ = js("window.D0=0;addEventListener('touchstart',e=>D0=e.touches[0].clientY,{once:true,capture:true})")
     a.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: 4, dy: f.minY + 330)).tap(); bek(0.6)
     kay = 330 - (Double(js("return D0")) ?? 330); print("FOTO üst pay", kay, f); _ = js("closeSheet();closeChat&&openIdx>=0&&closeChat()"); bek(0.6)
-    let AC = "const s=document.createElement('style');s.id='korumasiz';s.textContent='img,.m *{-webkit-touch-callout:default!important;pointer-events:auto!important}';document.head.append(s)", KAPA = "document.getElementById('korumasiz')?.remove()"
+    let AC = "const s=document.createElement('style');s.id='korumasiz';s.textContent='img,.av,.cf-scrim,.m *{-webkit-touch-callout:default!important;pointer-events:auto!important;-webkit-user-drag:auto!important;-webkit-user-select:auto!important}';document.head.append(s)", KAPA = "document.getElementById('korumasiz')?.remove()"
     for (ad, ac, sec) in [("profil fotoğrafı", "showProfile(state.chats[0].u)", "#sheet .kpr .ust .av img"), ("büyütülen fotoğraf", "zoomImg(FT)", ".cf-scrim img")] {
       let t = "document.querySelectorAll('.cf-scrim').forEach(e=>e.remove());closeSheet()"
       _ = js(t + ";" + AC + ";" + ac); bek(1); let once = tut(a, sec); resim("\(on)-\(ad)-korumasiz"); kapat(a); _ = js(t); bek(0.6)
@@ -43,6 +43,11 @@ final class Foto: XCTestCase {
     _ = js("openChat(0)"); bek(1.2); let s = tut(a, ".msgs .m.media img"); resim("\(on)-sohbet"); kontrol("\(on): sohbetteki fotoğraf kaydedilemiyor", !s); kapat(a); _ = js("document.querySelectorAll('.menu').forEach(e=>e.remove());closeSheet();closeChat()"); bek(0.6)
     _ = js("openSheet('<h2>Paylaş</h2><div class=\"sh-prev\"><img src=\"'+FT+'\"></div>')"); bek(1); let p = tut(a, ".sh-prev img"); resim("\(on)-paylas"); kontrol("\(on): kendi paylaşım görseli kaydedilebiliyor", p); kapat(a)
     kontrol("\(on): sayfa hatası yok", js("return JSON.stringify(window.__hata)").contains("[]"), js("return JSON.stringify(window.__hata)")) }
-  func testUygulama() { let a = XCUIApplication(bundleIdentifier: "com.kulistr.kenartest"); a.launch(); hazirla(); senaryo(a, "uygulama"); a.terminate(); XCTAssert(kalan.isEmpty, kalan.joined(separator: "; ")) }
-  func testSafari() { let a = XCUIApplication(bundleIdentifier: "com.apple.mobilesafari"); a.activate(); bek(4); hazirla(); senaryo(a, "safari"); XCTAssert(kalan.isEmpty, kalan.joined(separator: "; ")) }
+  // Bomboş sayfa: menüyü hangi ayar kapatıyor, hangisi açık bırakıyor (simülatörün kendisi menüyü çıkarıyor mu)
+  func bosSayfa(_ a: XCUIApplication, _ on: String) {
+    _ = js("setTimeout(()=>location.href='/tests/ios/foto.html',50)"); bek(4)
+    for (i, ad) in ["düz resim", "data adresli resim", "callout kapalı", "sadece sürükleme kapalı", "dokunma çerçevede"].enumerated() {
+      let m = tut(a, "#r\(i)"); let sec = js("return String(getSelection())"); resim("\(on)-bos-\(i)"); print("FOTO boş sayfa \(on):", ad, "menü", m, "seçilen yazı", sec); kapat(a) } }
+  func testUygulama() { let a = XCUIApplication(bundleIdentifier: "com.kulistr.kenartest"); a.launch(); hazirla(); senaryo(a, "uygulama"); bosSayfa(a, "uygulama"); a.terminate(); XCTAssert(kalan.isEmpty, kalan.joined(separator: "; ")) }
+  func testSafari() { let a = XCUIApplication(bundleIdentifier: "com.apple.mobilesafari"); a.activate(); bek(4); hazirla(); senaryo(a, "safari"); bosSayfa(a, "safari"); XCTAssert(kalan.isEmpty, kalan.joined(separator: "; ")) }
 }
