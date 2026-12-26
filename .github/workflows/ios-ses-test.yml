@@ -1,0 +1,61 @@
+name: iPhone'da sesli mesaj testi (simülatör)
+# Uygulamanın kabuğunu gerçek iPhone simülatöründe açar, sesi çalar ve parmakla kaydeder (tests/ios/ses.swift). Elle başlatılır.
+# Ekranlar "ios-ses-..." dallarına konur. App Store'a bir şey göndermez.
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: { group: ios-ses, cancel-in-progress: true }
+jobs:
+  test:
+    strategy: { fail-fast: false, matrix: { mac: [macos-15, macos-26] } }
+    runs-on: ${{ matrix.mac }}
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Siteyi derle
+        run: |
+          npm i --no-save --no-audit --no-fund esbuild@0.24.2 typescript@5.7.3
+          node build/derle.mjs --out dist --min
+      - name: Simülatörü seç ve aç
+        run: |
+          X=$(ls -d /Applications/Xcode_26*.app | grep -viE "beta|rc" | sort -V | tail -1); sudo xcode-select -s "$X/Contents/Developer"; xcodebuild -version
+          defaults write com.apple.iphonesimulator ConnectHardwareKeyboard -bool false
+          UDID=$(xcrun simctl list devices available -j | python3 -c "
+          import json,sys,re
+          d=json.load(sys.stdin)['devices'];s=lambda k:[int(x) for x in re.findall(r'\d+',k.split('iOS')[-1])]
+          l=[(s(k),bool(re.fullmatch(r'iPhone 1[5-7]( Pro)?',x['name'])),x['name'],x['udid']) for k in d if 'iOS' in k for x in d[k] if x['name'].startswith('iPhone')]
+          m=max(l);print(m,file=sys.stderr);print(m[3])")
+          echo "UDID=$UDID" >> $GITHUB_ENV; xcrun simctl boot "$UDID"
+      - name: Uygulama kabuğunu derle
+        run: |
+          mkdir -p /tmp/kabuk/www && cd /tmp/kabuk && echo "<p>kabuk</p>" > www/index.html
+          echo '{"name":"kabuk","private":true}' > package.json
+          npm i --no-audit --no-fund @capacitor/core@^7 @capacitor/cli@^7 @capacitor/ios@^7
+          # capacitor-ios.yml ile aynı iOS ayarları
+          echo '{"appId":"com.kulistr.kenartest","appName":"KulisTest","webDir":"www","server":{"url":"http://localhost:8765/?src=cap"},"ios":{"appendUserAgent":"KulisIOS/11","backgroundColor":"#0B1220","contentInset":"always","scrollEnabled":true,"limitsNavigationsToAppBoundDomains":false}}' > capacitor.config.json
+          npx cap add ios
+          /usr/libexec/PlistBuddy -c "Add :NSAppTransportSecurity dict" -c "Add :NSAppTransportSecurity:NSAllowsArbitraryLoads bool true" ios/App/App/Info.plist
+          cd ios/App && xcodebuild -workspace App.xcworkspace -scheme App -configuration Debug -sdk iphonesimulator -destination "id=$UDID" -derivedDataPath /tmp/dd CODE_SIGNING_ALLOWED=NO build | tail -3
+      - name: Parmak testini derle
+        run: |
+          which xcodegen || brew install xcodegen
+          mkdir -p /tmp/parmak && cp tests/ios/ses.swift /tmp/parmak/ && cd /tmp/parmak
+          printf 'name: Parmak\noptions: { bundleIdPrefix: com.kulistr }\ntargets:\n  Parmak:\n    type: bundle.ui-testing\n    platform: iOS\n    deploymentTarget: "16.0"\n    sources: [ses.swift]\n    settings: { GENERATE_INFOPLIST_FILE: YES, SWIFT_VERSION: "5.0" }\nschemes:\n  Parmak:\n    build: { targets: { Parmak: all } }\n    test: { targets: [Parmak] }\n' > project.yml
+          xcodegen && set -o pipefail && xcodebuild -project Parmak.xcodeproj -scheme Parmak -destination "id=$UDID" -derivedDataPath /tmp/dp build-for-testing | grep -E "error:|BUILD"
+      - name: Aç ve test et
+        run: |
+          mkdir -p /tmp/ekran; (node tests/ios/sunucu.mjs > /tmp/sunucu.log 2>&1 &) ; sleep 2
+          xcrun simctl bootstatus "$UDID" -b | tail -1
+          xcrun simctl install "$UDID" /tmp/dd/Build/Products/Debug-iphonesimulator/App.app
+          cd /tmp/parmak; K(){ xcodebuild -project Parmak.xcodeproj -scheme Parmak -destination "id=$UDID" -derivedDataPath /tmp/dp test-without-building -only-testing:Parmak/Ses/$1 2>&1 | tee -a /tmp/ham.txt | grep -E "SES |error:|TEST" ; return ${PIPESTATUS[0]}; }
+          K testUygulama
+      - name: Ekranları dala koy
+        if: always()
+        run: |
+          mkdir -p /tmp/dal /tmp/ekran && cd /tmp/dal && git init -q; grep -E "SES |error:" /tmp/ham.txt > sonuc.txt 2>/dev/null || true
+          for f in /tmp/ekran/*.png; do [ -f "$f" ] && sips -Z 1100 -s format jpeg -s formatOptions 75 "$f" --out "/tmp/dal/$(basename "$f" .png).jpg" >/dev/null; done
+          git -c user.name=ci -c user.email=ci@kulistr.com add -A && git -c user.name=ci -c user.email=ci@kulistr.com commit -qm "iphone ses testi" || exit 0
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" HEAD:refs/heads/ios-ses-${{ matrix.mac }}
