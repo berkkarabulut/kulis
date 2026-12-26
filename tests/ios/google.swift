@@ -18,8 +18,10 @@ final class Google: XCTestCase {
     Thread.sleep(forTimeInterval: 14); resim("google-2-sayfa"); print("GOOGLE açılan:", acildi.isEmpty ? "HİÇBİR ŞEY" : acildi)
     XCTAssert(!acildi.isEmpty, "Google'a basınca telefon hiçbir şey açmadı")
     if acildi == "safari" { let y = saf.webViews.staticTexts.allElementsBoundByIndex.prefix(20).map { $0.label }.joined(separator: " | "); print("GOOGLE sayfa:", y); XCTAssert(y.lowercased().contains("sign in") || y.contains("Oturum"), "Google giriş sayfası değil: \(y)"); XCTAssertFalse(y.lowercased().contains("error 40")) }
-    // Safari'den dönüş: hesap girmeden "vazgeçti" cevabıyla dönülür. Uygulama cevabı almalı ve e-posta koduna geçmeli, takılıp kalmamalı.
-    a.open(URL(string: "GERI_ADRES:/oauth2callback?error=access_denied&state=deneme")!)
+    // Safari'den dönüş: hesap girmeden "vazgeçti" cevabıyla, AÇIK DURAN uygulamaya dönülür (adresi capacitor-ios.yml simctl ile açar;
+    // XCUIApplication.open uygulamayı baştan başlattığı için burada kullanılamaz). Uygulama cevabı alıp e-posta koduna geçmeli, takılmamalı.
+    for _ in 0..<15 { if s.alerts.firstMatch.exists { let b = s.alerts.firstMatch.buttons; b.element(boundBy: b.count - 1).tap() }; if a.state == .runningForeground { break }; Thread.sleep(forTimeInterval: 1) }
+    print("GOOGLE uygulama önde:", a.state == .runningForeground)
     let kutu = a.webViews.staticTexts["E-posta adresin"].firstMatch, dondu = kutu.waitForExistence(timeout: 20); Thread.sleep(forTimeInterval: 1); resim("google-3-donus")
     print("GOOGLE dönüş:", dondu ? "e-posta ekranı" : "TAKILDI"); XCTAssert(dondu, "Google'dan dönünce uygulama takıldı")
   }
