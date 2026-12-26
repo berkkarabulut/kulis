@@ -26,3 +26,9 @@ tablo("SON 100", hepsi.slice(0, 100)); tablo("ÖNCEKİLER", hepsi.slice(100));
 
 { const d = (await db.doc("istatistik/" + gun(Date.now())).get()).data() || {}; console.log("\n=== SAYAÇ " + ["bldGor","bldAc","bldRed","bldSonra","bldMagaza"].map(k => k + ":" + (d[k + "_t"] || 0)).join(" "));
   const c = Date.parse("2026-12-26T09:27:00Z"), y = hepsi.filter(x => x.t >= c); console.log("=== CANLIDAN SONRA üye " + y.length + ", açık " + y.filter(x => x.acik).length); }
+
+{ const c = Date.parse("2026-12-26T09:27:00Z"), a = await db.collection("accessLogs").where("ts", ">=", new Date(c)).get(), m = new Map();
+  a.docs.forEach(x => { const u = x.get("uid"), o = m.get(u) || { t: 0, son: 0, act: new Set() }; const t = ms(x.get("ts")); o.t = o.t ? Math.min(o.t, t) : t; o.son = Math.max(o.son, t); o.act.add(x.get("act")); m.set(u, o) });
+  const h = new Map(us.map((d, i) => [d.id, hepsi[i]])), say = {}; for (const [u, o] of m) { const x = h.get(u); const k = (x ? x.yer + (x.acik ? " açık" : " KAPALI") : "?") + (o.act.has("giris") ? " giriş" : " (açık sayfa)"); say[k] = (say[k] || 0) + 1 }
+  console.log("=== YAYINDAN BERİ giren üye " + m.size + " " + JSON.stringify(say));
+  const g = gun(Date.now()); const tk = await db.collection("istatistik/" + g + "/tekil").where("ts", ">=", c).get(), o = {}; tk.docs.forEach(x => { const k = x.id.replace(/_[^_]+$/, ""); o[k] = (o[k] || 0) + 1 }); console.log("=== YAYINDAN BERİ tekil sayaçlar " + JSON.stringify(o)); }
