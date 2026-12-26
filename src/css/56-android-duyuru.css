@@ -15,3 +15,7 @@
 .pf-anaekran.pf-ig{text-decoration:none;margin-top:16px;color:var(--kagit);background:var(--yuzey);border:1px solid var(--cizgi);box-shadow:none}
 .pf-anaekran.pf-ig>span:first-child{background:rgba(var(--nar-rgb),.14);color:var(--nar)}
 a.set-row{text-decoration:none}
+/* tanıtım pencereleri (26 Aralık 2026): son seçenek çerçevesiz, not metni okunaklı */
+.ig-p .btn.tn-sonra{border-color:transparent;background:none;color:var(--soluk);min-height:44px}
+.pn-p p.muted{font-size:15px;line-height:1.5}
+.pn-p p+p{margin-top:8px}

@@ -736,7 +736,7 @@ const KDB = {
   // yönetici: huni sayıları, tek kural (her cihaz seçilen aralıkta her adımda bir kez) — sunucu hesaplar
   async huniHesap(bas, bit) { return (await callFn("huniHesap", { bas, bit })).data; },
   duyuruAcildi(did, kanal, cid) { return callFn("duyuruAcildi", { did, kanal, cid }).catch(() => {}); },
-  tanitimTik() { return callFn("tanitimTik", {}).catch(() => {}); },
+  tanitimTik(tur) { return callFn("tanitimTik", { tur: tur || "ig" }).catch(() => {}); },
   kelimeYakala(i, an) { return callFn("kelimeYakala", { i, an: an !== false }).catch(() => {}); },
   async hazirCevap() { const s = await getDoc(doc(db, "config", "hazirCevap")); return s.exists() && Array.isArray(s.data().l) ? s.data().l : []; },
   // Kayıt en son listenin üstüne yapılır: iki yönetici aynı anda düzenlerse biri ötekininkini silmesin

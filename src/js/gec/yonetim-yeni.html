@@ -370,7 +370,8 @@ row('Android uygulamasını kuran',gunler(A)[gunler(A).length-1]<'2026-12-19'?"S
 row('iPhone uygulamasını kuran',gunler(A)[0]<'2026-12-23'?"Sayım 23 Aralık'ta başladı":'',hs('iosKurulum')),
 row('Instagram\'a geçen üye',s.igPop?`Instagram penceresini ${fmt(s.igPop)} kişi gördü`:'',hs('igTik')),
 row('Akıştaki Reels şeridinden video açan',`${fmt(s.rkGor||0)} kişi gördü, ${fmt(s.rkTakip||0)} kişi Takip et'e bastı, ${fmt(s.rkKapat||0)} kişi kapattı`,hs('rkTik')),
-row('Puanlama penceresi',s.puanTik?`${fmt(s.puanTik)} kişi mağaza sayfasına gitti`:'',hs('puanPop'))].join('');
+row('Puanlama penceresi',s.puanTik?`${fmt(s.puanTik)} kişi mağaza sayfasına gitti`:'',hs('puanPop')),
+row('Tanıtım bildirimi giden',`Instagram ${fmt(s.igBld||0)}, puanlama ${fmt(s.puanBld||0)} kişi. Duyuruları kapatan ${fmt(s.duyKapat||0)} kişi`,fmt((+s.igBld||0)+(+s.puanBld||0)))].join('');
 $('acik').innerHTML=[['Şu an sitede','Son 5 dakikada Kulis\'te olan üye. "Son görülmem gizli" diyen üye burada çıkmaz. Üye olmayan ziyaretçi sayılmaz.'],
 ['Yeni üye','Seçtiğin tarihlerde hesabı açılan üye.'],['Giren üye','Seçtiğin sürede Kulis\'e en az bir kez giren üye.'],
 ['Mesajlaşan üye','En az bir mesaj gönderen üye. Birden çok gün seçince her gün ayrı sayılır: 3 gün yazan 3 kez sayılır.'],
