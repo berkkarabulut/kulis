@@ -839,13 +839,17 @@ function silinenHTML(){
   const burc=k=>{const z=SIGNS.find(x=>x.k===k);return z?z.n:""};
   const sure=g=>g==null?"bilinmiyor":g<1?"aynı gün":g+" gün";
   const ozet=`<div class="au-chips ym-chips"><span class="c">Bugün <span>${l.filter(x=>(x.ts||0)>=dayStart()).length}</span></span><span class="c">7 gün <span>${say(7)}</span></span><span class="c">30 gün <span>${say(30)}</span></span><span class="c">Toplam <span>${l.length}</span></span></div>`;
+  const nl=l.filter(x=>x.neden),nd=SIL_NEDEN.map(([k,a])=>[a,nl.filter(x=>x.neden===k).length]).filter(x=>x[1]).sort((a,b)=>b[1]-a[1]);
+  if(!R.silDon&&!R.silDonYuk&&KDB.silmeyipDonduran){R.silDonYuk=true;KDB.silmeyipDonduran().then(d=>{R.silDon=d||[]}).catch(()=>{R.silDon=[]}).then(()=>{R.silDonYuk=false;if($("#adm.open")&&ADM.tab==="silinen")openAdminRemote()})}
   const kisa=l.filter(x=>x.gun!=null).length?Math.round(l.filter(x=>x.gun!=null&&x.gun<1).length*100/l.filter(x=>x.gun!=null).length):0;
-  return `<p class="hint" style="margin:0 0 10px">Hesabını silen ya da yöneticinin sildiği üyeler. Gerçek ad ve e-posta tutulmaz; takma ad 30 gün sonra listeden kendiliğinden silinir.</p>${ozet}
+  return `<p class="hint" style="margin:0 0 10px">Hesabını silen ya da yöneticinin sildiği üyeler. Gerçek ad ve e-posta tutulmaz; takma ad ve yazdığı açıklama 30 gün sonra listeden kendiliğinden silinir.</p>${ozet}
+    ${(R.silDon||[]).length?`<p class="hint" style="margin:8px 0">Silmekten vazgeçip hesabını askıya alan: <b>${R.silDon.length}</b>${R.silDon.some(x=>x.don)?`, geri dönen: <b>${R.silDon.filter(x=>x.don).length}</b>`:""}</p>`:""}
+    ${nd.length?`<h3 class="hk-adm-h">Neden gittiler</h3><div class="adm-rep">${nd.map(([a,n])=>`<div class="adm-rh"><span style="flex:1">${esc(a)}</span><b>${n}</b></div>`).join("")}</div>`:""}
     ${l.length?`<p class="hint" style="margin:8px 0">Silenlerin %${kisa}'i aynı gün içinde gitmiş.</p>`:""}
     ${l.length?l.map(x=>`<div class="adm-rep"><div class="adm-rh"><span class="adm-k">${x.kim==="yonetici"?"Yönetici sildi":"Kendisi sildi"}</span><b>${x.n?esc(x.n):"<i class=muted>anonim</i>"}</b><small>${relTime(x.ts)}</small></div>
-      <small class="adm-st">${[x.g,burc(x.s),"üyelik: "+sure(x.gun),x.uye?"katıldı: "+fmtDate(x.uye):"",x.son?"son görülme: "+relTime(x.son):""].filter(Boolean).map(esc).join(" · ")}</small></div>`).join("")
+      <small class="adm-st">${[x.g,burc(x.s),"üyelik: "+sure(x.gun),x.uye?"katıldı: "+fmtDate(x.uye):"",x.son?"son görülme: "+relTime(x.son):""].filter(Boolean).map(esc).join(" · ")}</small>${x.neden?`<p style="font-family:inherit;overflow-wrap:anywhere"><b>${esc(silNedenAd(x.neden)||x.neden)}</b>${x.not?`<br>${esc(x.not)}`:""}</p>`:""}</div>`).join("")
       :`<p class="muted" style="font-size:14px;padding:18px 4px">Henüz silinen hesap yok. Bu liste bugünden itibaren dolmaya başlar, daha önce silinenler geri getirilemez.</p>`}
-    <button class="dice" onclick="R.silinen=null;openAdminRemote()" style="margin:10px auto 0;display:flex">Yenile</button>`;
+    <button class="dice" onclick="R.silinen=R.silDon=null;openAdminRemote()" style="margin:10px auto 0;display:flex">Yenile</button>`;
 }
 
 // ---- İletişim > Hikâyeler: Kulis Hikâyeleri buradan eklenir/silinir, kimlerin gördüğü buradan izlenir ----

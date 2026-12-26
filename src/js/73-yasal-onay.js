@@ -34,9 +34,9 @@ function yasalOnayEkrani(){
     <p class="muted" style="font-size:14px;margin:6px 0 14px">Güncel metinleri kabul etmeden Kulis'i kullanamazsın. Kabul etmiyorsan hesabını silebilirsin. Sorun yaşadığın bir madde varsa <a href="mailto:${CONTACT_EMAIL}">${CONTACT_EMAIL}</a> adresine yazabilirsin.</p>
     <div style="display:grid;gap:8px"><button class="btn wide" id="yoGeri">Metinlere geri dön</button><button class="btn line wide" id="yoSil">Hesabımı silmek istiyorum</button></div></div>`;
     g.querySelector("#yoGeri").onclick=ciz;
-    g.querySelector("#yoSil").onclick=()=>{g.remove();confirmDeleteAccount();
+    g.querySelector("#yoSil").onclick=()=>{g.remove();confirmDeleteAccount({ipucu:false});
       // silmekten vazgeçerse onay ekranı geri gelsin
-      const bk=setInterval(()=>{if(!$("#delY")){clearInterval(bk);if(window.KDB&&KDB.uid)yasalOnayKontrol()}},600)};
+      const bk=setInterval(()=>{if(!document.querySelector(".hs-scrim")){clearInterval(bk);if(window.KDB&&KDB.uid)yasalOnayKontrol()}},600)};
   };
   ciz();document.body.appendChild(g);
 }

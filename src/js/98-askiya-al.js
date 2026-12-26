@@ -58,12 +58,76 @@ function askiyaAlOnay(){
   document.body.appendChild(g);
   const y=g.querySelector("#askiY");
   g.onclick=e=>{if(e.target===g)g.remove()};g.querySelector("#askiN").onclick=()=>g.remove();
-  y.onclick=async()=>{y.disabled=true;y.textContent="Askıya alınıyor…";
-    try{await KDB.hesapAskiya();try{track("hesap_askiya")}catch(e){}
+  y.onclick=()=>askiyaAlYap(g,y);
+}
+// Askıya alma işinin kendisi. silerken: "Hesabımı sil"e basıp sonra askıya almayı seçti (panelde ayrıca sayılır)
+async function askiyaAlYap(g,y,silerken){
+  y.disabled=true;y.textContent="Askıya alınıyor…";
+    try{await KDB.hesapAskiya(!!silerken);try{track("hesap_askiya",{silerken:!!silerken})}catch(e){}
       g.querySelector(".cf").innerHTML=`<h2>Hesabın askıda</h2><p class="muted" style="font-size:14px;margin:6px 0 16px">Kendine iyi bak. Döndüğünde aynı hesapla giriş yapman yeterli, her şey kaldığı yerde olacak.</p><button class="btn wide" id="askiTm">Tamam</button>`;
       const bit=async()=>{try{await KDB.signOut()}catch(e){}location.reload()};
       g.querySelector("#askiTm").onclick=bit;g.onclick=null;setTimeout(bit,8000)}
-    catch(e){y.disabled=false;y.textContent="Hesabımı askıya al";toast("Askıya alınamadı. "+hataNeden(e))}};
+    catch(e){y.disabled=false;y.textContent="Hesabımı askıya al";toast("Askıya alınamadı. "+hataNeden(e))}
+}
+
+/* ============ HESABIMI SİL (26 Aralık 2026) ============
+   İstek (Berk): "diğer sitedekiler gibi önce dondurmaya ikna edelim, bir sebep soralım, açıklama da isteyelim."
+   Üç adım, tek pencere: 1) askıya alma teklifi, 2) sebep (zorunlu) ve açıklama, 3) SİL yazıp onay.
+   Sebebe göre bir çözüm de gösterilir ama silmeyi hiçbir adım engellemez (App Store ve Google Play kuralı).
+   Sebep ancak son onayda gönderilir: ayrilis/{uid}. Sunucu hesap silinince onu silinenler/{uid} kaydına taşır; açıklama 30 gün sonra silinir.
+   Anahtarlar firestore.rules'taki listeyle aynı olmalı. */
+const SIL_NEDEN=[["ara","Bir süre ara vermek istiyorum"],["bildirim","Çok fazla bildirim geliyor"],["rahatsiz","Biri beni rahatsız etti"],["gizlilik","Tanınmaktan çekiniyorum"],["kimse","Aradığım gibi biriyle tanışamadım"],["hata","Kulis yavaş ya da hata veriyor"],["yeni","Yeni bir hesap açacağım"],["baska","Başka bir sebep"]];
+const SIL_NOT_MIN=10,SIL_NOT_MAX=500;
+const silNedenAd=k=>(SIL_NEDEN.find(x=>x[0]===k)||[])[1]||"";
+// sebebe göre çözüm: [metin, buton, ne yapar]
+const silCozum=k=>({
+  ara:["Askıya alırsan hiçbir şeyin silinmez, istediğin gün geri dönersin.","Hesabımı askıya al","aski"],
+  bildirim:["Hangi bildirimin geleceğini tek tek seçebilir, gece için sessiz saat koyabilirsin.","Bildirimleri ayarla",()=>{R.ayarAc="bildirim";showSettings()}],
+  rahatsiz:["Kim olduğunu ve ne yaptığını bize yaz, ekip baksın. Yazdığını ona söylemeyiz.","Bize yaz",()=>{if(typeof kadinMi==="function"&&kadinMi())showBizeAnlat();else dsAc()}],
+  gizlilik:["Adını, soyadını ve e-postanı diğer üyeler göremez. İstersen takma adını da değiştirebilirsin.","Takma adımı değiştir",()=>showEditProfile()],
+  kimse:["Yaş aralığını genişletirsen karşına daha çok kişi çıkar.","Yaş aralığını ayarla",()=>{R.ayarAc="gizlilik";showSettings();setTimeout(()=>{const y=$("#yasAra");if(y)y.scrollIntoView({block:"center",behavior:"smooth"})},250)}],
+  hata:["Nerede takıldığını yaz, düzeltelim.","Destek Ekibi'ne yaz",()=>dsAc()],
+  yeni:["Takma adını, fotoğrafını ve kapağını bu hesapta da değiştirebilirsin.","Profilimi düzenle",()=>showEditProfile()]
+})[k]||null;
+function confirmDeleteAccount(o){
+  const ipucu=!(o&&o.ipucu===false),aski=REMOTE&&!!KDB.hesapAskiya&&!(state.me&&state.me.provider==="guest");
+  let neden="",not="";const temiz=()=>not.replace(/\s+/g," ").trim();
+  const g=document.createElement("div");g.className="cf-scrim hs-scrim";g.setAttribute("role","dialog");g.setAttribute("aria-modal","true");g.setAttribute("aria-labelledby","hsB");
+  const q=s=>g.querySelector(s),kapa=()=>g.remove();
+  const ciz=h=>{g.innerHTML=`<div class="cf hs">${h}</div>`;g.scrollTop=0;q("#hsN").onclick=kapa;const b=q("#hsB");b.tabIndex=-1;b.focus({preventScroll:true})};
+  // açıklama yazılmışken boşluğa dokununca yazdıkları kaybolmasın; geri tuşu ve Vazgeç yine kapatır
+  g.onclick=e=>{if(e.target===g&&!temiz()&&!g.dataset.is)kapa()};
+  const prem=()=>state.premUntil?`<p class="warn hs-prem">Premium aboneliğin hesabını silince ya da askıya alınca durmaz. Önce mağazadaki aboneliklerinden iptal et.</p>`:"";
+  const dondur=b=>{g.dataset.is=1;askiyaAlYap(g,b,true).then(()=>{if(b.isConnected)delete g.dataset.is})};
+  const teklif=()=>{ciz(`<div class="aski-rozet">${ASKI_IC}</div><h2 id="hsB">Silmeden önce ara vermeyi dene</h2>
+    <p class="muted hs-p">Hesabını silersen profilin, itirafların ve sohbetlerin geri gelmez. Askıya alırsan:</p>
+    <ul class="aski-liste"><li>Profilin, itirafların ve yorumların kimseye görünmez.</li><li>Kimse sana yeni mesaj ya da istek atamaz.</li><li>Hiçbir şey silinmez, sohbetlerin yerinde kalır.</li><li>Aynı hesapla girince tek dokunuşla geri dönersin.</li></ul>
+    ${prem()}<div class="hs-alt"><button type="button" class="btn wide" id="hsDon">Hesabımı askıya al</button><button type="button" class="btn line wide" id="hsDevam">Yine de silmek istiyorum</button><button type="button" class="hs-vaz" id="hsN">Vazgeç</button></div>`);
+    q("#hsDon").onclick=()=>dondur(q("#hsDon"));q("#hsDevam").onclick=sor};
+  const sor=()=>{ciz(`<h2 id="hsB">Neden gidiyorsun?</h2><p class="muted hs-p">Cevabın Kulis'i düzeltmemize yardım eder.</p>
+    <div class="sik-cips hs-cips" role="group" aria-labelledby="hsB">${SIL_NEDEN.map(([k,a])=>`<button type="button" class="sik-cip" data-hsn="${k}" aria-pressed="${k===neden}">${a}</button>`).join("")}</div>
+    <div id="hsCz" aria-live="polite"></div>
+    <label class="hs-et" for="hsNot">Biraz anlatır mısın? <small id="hsZor"></small></label>
+    <textarea id="hsNot" rows="3" maxlength="${SIL_NOT_MAX}" placeholder="Ne oldu, neyi farklı yapsak kalırdın?"></textarea>
+    <p class="hint hs-giz">Yazdığını sadece Kulis yönetimi okur, 30 gün sonra silinir.</p>
+    <div class="hs-alt"><button type="button" class="btn wide" id="hsDevam"></button><button type="button" class="hs-vaz" id="hsN">Vazgeç</button></div>`);
+    const ta=q("#hsNot"),dv=q("#hsDevam");ta.value=not;
+    const guncel=()=>{const zor=neden==="baska",eksik=zor&&temiz().length<SIL_NOT_MIN;q("#hsZor").textContent=zor?`(en az ${SIL_NOT_MIN} harf)`:"(istersen)";dv.disabled=!neden||eksik;dv.textContent=!neden?"Bir sebep seç":eksik?"Sebebini yaz":"Devam et"};
+    const cozum=()=>{const c=ipucu||neden==="ara"?silCozum(neden):null,k=q("#hsCz");if(!c||(c[2]==="aski"&&!aski)){k.innerHTML="";return}
+      k.innerHTML=`<div class="hs-cz"><p>${c[0]}</p><button type="button" class="btn line" id="hsCzB">${c[1]}</button></div>`;
+      const b=q("#hsCzB");b.onclick=()=>{if(c[2]==="aski")return dondur(b);kapa();c[2]()}};
+    g.querySelectorAll("[data-hsn]").forEach(b=>b.onclick=()=>{neden=b.dataset.hsn;g.querySelectorAll("[data-hsn]").forEach(x=>x.setAttribute("aria-pressed",x===b));cozum();guncel()});
+    ta.oninput=()=>{not=ta.value;guncel()};dv.onclick=onay;cozum();guncel()};
+  const onay=()=>{ciz(`<h2 id="hsB">Hesabın silinsin mi?</h2><p class="muted hs-p">Profilin, itirafların, beğenilerin ve bildirimlerin kalıcı olarak silinir, sohbetlerin ekranlardan kalkar. Mesajların olası hukuki talepler için 2 yıl daha saklanır, sonra silinir. Bu işlem geri alınamaz.</p>
+    ${prem()}<label class="lbl" for="delTx">Onaylamak için <b>SİL</b> yaz</label><input class="city-search" id="delTx" style="margin:6px 0 14px" autocomplete="off" maxlength="5">
+    <div class="hs-alt"><button type="button" class="btn wide" id="delY" disabled style="background:var(--nar);color:var(--on-nar)">Hesabımı kalıcı olarak sil</button><button type="button" class="btn line wide" id="hsN">Vazgeç</button></div>`);
+    const y=q("#delY"),tx=q("#delTx");
+    tx.oninput=()=>{y.disabled=tx.value.trim().toLocaleUpperCase("tr")!=="SİL"};
+    y.onclick=async()=>{y.disabled=true;q("#hsN").disabled=true;g.dataset.is=1;y.textContent="Siliniyor…";
+      try{if(neden&&KDB.ayrilisYaz)await KDB.ayrilisYaz(neden,temiz());await KDB.deleteEverything();track("hesap_silindi");try{["kulis_beta_local","kulis_seen","kulis_ob"].forEach(k=>localStorage.removeItem(k))}catch(e){}kapa();toast("Hesabın silindi");setTimeout(()=>location.reload(),1200)}
+      catch(e){delete g.dataset.is;q("#hsN").disabled=false;y.disabled=false;y.textContent="Hesabımı kalıcı olarak sil";toast("Silinemedi. "+hataNeden(e))}};
+    setTimeout(()=>tx.focus(),50)};
+  document.body.appendChild(g);aski?teklif():sor();
 }
 
 // Askıdaki hesapla giriş yapınca: geri dön ya da çık

@@ -685,7 +685,9 @@ const KDB = {
   async mektupIc(id) { const s = await getDoc(doc(db, "users", KDB.uid, "mektupIc", id)); return s.exists() ? s.data() : null; },
   mektupIsaret(id, f) { return updateDoc(doc(db, "users", KDB.uid, "mektup", id), f); },
   async mektupSil(id) { const b = writeBatch(db); b.delete(doc(db, "users", KDB.uid, "mektup", id)); b.delete(doc(db, "users", KDB.uid, "mektupIc", id)); await b.commit().catch(() => {}); await deleteDoc(doc(db, "mektupSaati", KDB.uid + "_" + id)).catch(() => {}); },
-  async hesapAskiya() { return (await callFn("hesapAskiya", {})).data; },
+  async hesapAskiya(silerken) { return (await callFn("hesapAskiya", silerken ? { silerken: true } : {})).data; },
+  // Hesabını silen neden gidiyor (26 Aralık 2026). Yazılamazsa ya da ağ yavaşsa silme beklemez.
+  ayrilisYaz(neden, not) { return Promise.race([setDoc(doc(db, "ayrilis", KDB.uid), { tur: "sil", neden, not: String(not || "").slice(0, 500), ts: serverTimestamp() }), new Promise(r => setTimeout(r, 4000))]).catch(e => console.warn("ayrilis", e && e.code)); },
   async hesapAc() { return (await callFn("hesapAc", {})).data; },
   listenAskida(cb) { stop("askida"); unsubs.askida = onSnapshot(collection(db, "askida"), s => cb(s.docs.map(d => d.id)), e => cb([])); },
   listenBlocks(cb) { stop("blocks"); unsubs.blocks = onSnapshot(collection(db, "users", KDB.uid, "blocks"), s => cb(s.docs.map(d => d.id)), e => console.warn("blocks", e)); },
@@ -1245,6 +1247,8 @@ const KDB = {
   istekDurum(id, d) { return updateDoc(doc(db, "gelistirmeIstek", id), { d, dBy: KDB.uid, dTs: serverTimestamp() }); },
   istekSil(id) { return deleteDoc(doc(db, "gelistirmeIstek", id)); },
   async silinenler() { const s = await getDocs(query(collection(db, "silinenler"), orderBy("ts", "desc"), limit(300))); return s.docs.map(d => ({ id: d.id, ...d.data(), ts: ms(d.data().ts) })); },
+  // "Hesabımı sil"e basıp askıya almayı seçenler (sadece yönetici okur)
+  async silmeyipDonduran() { const s = await getDocs(query(collection(db, "ayrilis"), where("tur", "==", "aski"), limit(300))); return s.docs.map(d => ({ id: d.id, ts: ms(d.data().ts), don: ms(d.data().don) })); },
   listenModerators(cb) { stop("moderators"); unsubs.moderators = onSnapshot(doc(db, "config", "moderators"), s => cb(s.exists() ? (s.data().uids || []) : []), e => cb([])); },
   setModerators(uids) { return setDoc(doc(db, "config", "moderators"), { uids, updatedAt: serverTimestamp() }); },
   setFeature(pid, until) { return updateDoc(doc(db, "posts", pid), { feat: until || null }); },

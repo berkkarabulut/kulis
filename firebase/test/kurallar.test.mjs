@@ -278,6 +278,20 @@ await t("Yönetici sahibin hesabını silemez", () => deleteDoc(doc(MOD, "users/
 await env.withSecurityRulesDisabled(async c => { await setDoc(doc(c.firestore(), "users/usil"), { n: "silinecek", g: "Erkek" }); await setDoc(doc(c.firestore(), "users/usil/private/info"), { ad: "x" }); });
 await t("Yönetici üye hesabını silemez (sadece sahip)", () => deleteDoc(doc(MOD, "users/usil")), false);
 await t("Yönetici üyenin gizli bilgisini silemez", () => deleteDoc(doc(MOD, "users/usil/private/info")), false);
+// neden gidiyor (26 Aralık 2026)
+const ay = (n, x) => ({ tur: "sil", neden: n, not: "", ts: serverTimestamp(), ...x });
+await t("Üye kendi ayrılma sebebini yazar", () => setDoc(doc(A, "ayrilis/ua"), ay("bildirim", { not: "çok bildirim geldi" })), true);
+await t("Fikrini değiştirip başka sebeple yeniden yazabilir", () => setDoc(doc(A, "ayrilis/ua"), ay("baska")), true);
+await t("Başkasının adına sebep yazılamaz", () => setDoc(doc(A, "ayrilis/ub"), ay("bildirim")), false);
+await t("Listede olmayan sebep yazılamaz", () => setDoc(doc(A, "ayrilis/ua"), ay("uydurma")), false);
+await t("500 harften uzun açıklama yazılamaz", () => setDoc(doc(A, "ayrilis/ua"), ay("baska", { not: "a".repeat(501) })), false);
+await t("Fazladan alan yazılamaz", () => setDoc(doc(A, "ayrilis/ua"), ay("baska", { email: "x" })), false);
+await t("Üye kendini askıya aldı diye yazamaz (sunucu yazar)", () => setDoc(doc(A, "ayrilis/ua"), ay("baska", { tur: "aski" })), false);
+await t("Üye sebebini geri okuyamaz", () => getDoc(doc(A, "ayrilis/ua")), false);
+await t("Üye sebepleri listeleyemez", () => getDocs(collection(A, "ayrilis")), false);
+await t("Moderatör sebepleri okuyamaz", () => getDocs(collection(ctx("umdr"), "ayrilis")), false);
+await t("Yönetici sebepleri okur", () => getDocs(collection(MOD, "ayrilis")), true);
+await t("Üye sebebini silemez", () => deleteDoc(doc(A, "ayrilis/ua")), false);
 await t("Yönetici silinenler kaydı açar", () => setDoc(doc(MOD, "silinenler/usil2"), { by: "umod", ts: serverTimestamp() }), true);
 await t("Moderatör silinenler kaydı açamaz", () => setDoc(doc(ctx("umdr"), "silinenler/usil3"), { by: "umdr", ts: serverTimestamp() }), false);
 await t("Sahip silinenler kaydı açar", () => setDoc(doc(ADM_, "silinenler/usil"), { by: "uadmin", ts: serverTimestamp() }), true);

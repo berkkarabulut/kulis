@@ -1577,6 +1577,7 @@ exports.anonimYorumBildirimi = onDocumentCreated("posts/{pid}/comments/{cid}", a
 // tek bir hatırlatma gider. Aynı kişiye en fazla 5 günde bir. Ayarlardan "Hatırlatmalar" kapatılabilir; sessiz saatlere uyar.
 exports.senYokken = onSchedule({ schedule: "40 19 * * *", timeZone: "Europe/Istanbul", region: "europe-west1", timeoutSeconds: 300 }, async () => {
   if (!EMU_FN) await YS.temizle().then(x => logger.info("yasal-temizle", x)).catch(e => logger.error("yasal-temizle", { err: String(e && e.message) })); // saklama süresi dolanlar
+  await silinenTemizle().catch(e => logger.warn("silinenTemizle", { err: String(e && e.message) }));
   const simdi = Date.now(), G = 864e5;
   const us = await db.collection("users")
     .where("lastSeen", "<=", FTS.fromMillis(simdi - 2 * G))
@@ -2205,6 +2206,8 @@ exports.hesapAskiya = onCallK("hesapAskiya", { enforceAppCheck: false, maxInstan
   const toks = await db.collection(`users/${me}/push`).get();
   await Promise.all(toks.docs.map(d => d.ref.delete().catch(() => {})));
   logger.info("hesapAskiya", { uid: me, n });
+  // "Hesabımı sil"e basıp askıya almayı seçti: panelde sayılır
+  if (req.data && req.data.silerken === true) await db.doc(`ayrilis/${me}`).set({ tur: "aski", ts: FV.serverTimestamp() }).catch(e => logger.warn("ayrilis", { uid: me, err: String(e && e.message) }));
   await DN.kayit("aski", { by: me, heN: "" }); await DN.canli("uyelik", "aski", me);
   return { ok: true, n };
 });
@@ -2214,6 +2217,7 @@ exports.hesapAc = onCallK("hesapAc", { enforceAppCheck: false, maxInstances: 3, 
   await db.doc(`users/${me}`).set({ askida: FV.delete(), askidaTs: FV.delete() }, { merge: true });
   await db.doc(`askida/${me}`).delete();
   const n = await askiIsaretle(me, false);
+  await db.runTransaction(async tx => { const r = db.doc(`ayrilis/${me}`), a = await tx.get(r); if (a.exists && a.get("tur") === "aski") tx.update(r, { don: FV.serverTimestamp() }); }).catch(() => {});
   logger.info("hesapAc", { uid: me, n });
   await DN.kayit("askiAc", { by: me }); await DN.canli("uyelik", "askiAc", me);
   return { ok: true, n };
@@ -2585,6 +2589,13 @@ exports.perdeDosyaTemizle = onDocumentWritten("users/{uid}/gizli/foto", async (e
   const keep = new Set([a.av, a.banner].filter(Boolean));
   await Promise.all([b.av, b.banner].filter(p => p && !keep.has(p)).map(delPath));
 });
+// Silinenler listesi: takma ad ve yazdığı açıklama 30 gün sonra gider, sebep sayım için kalır. Silmesi yarıda kalanın sebebi de bir gün sonra silinir.
+async function silinenTemizle(simdi = Date.now()) {
+  const eski = await db.collection("silinenler").where("ts", "<", new Date(simdi - 30 * 864e5)).orderBy("ts", "desc").limit(200).get();
+  await Promise.all(eski.docs.filter(d => d.get("n") || d.get("not")).map(d => d.ref.update({ n: "", ...(d.get("not") ? { not: "" } : {}) }).catch(() => {})));
+  const yarim = await db.collection("ayrilis").where("tur", "==", "sil").limit(200).get();
+  await Promise.all(yarim.docs.filter(d => { const t = d.get("ts"); return !t || !t.toMillis || t.toMillis() < simdi - 864e5; }).map(d => d.ref.delete().catch(() => {})));
+}
 // hesap silinince kullanıcının bütün dosyaları silinir
 exports.hesapDosyaTemizle = onDocumentDeleted({ document: "users/{uid}", timeoutSeconds: 540 }, async (event) => {
   const uid = event.params.uid;
@@ -2595,14 +2606,17 @@ exports.hesapDosyaTemizle = onDocumentDeleted({ document: "users/{uid}", timeout
     const u = (event.data && event.data.data()) || {}, ref = db.doc(`silinenler/${uid}`), on = await ref.get();
     const tsMs = v => v && v.toMillis ? v.toMillis() : (typeof v === "number" ? v : 0);
     const uye = tsMs(u.createdAt), son = tsMs(u.lastSeen);
-    await ref.set({ n: u.n || "", g: u.g || "", s: u.s || "", uye: uye || null, son: son || null,
+    // neden gittiği (kendisi sildiyse): ayrilis kaydı buraya taşınır
+    const ayRef = db.doc(`ayrilis/${uid}`), ay = await ayRef.get(), kendi = !(on.exists && on.get("by"));
+    const nd = kendi && ay.exists && ay.get("tur") === "sil" ? { neden: ay.get("neden") || "", not: String(ay.get("not") || "").slice(0, 500) } : {};
+    await ref.set({ ...nd, n: u.n || "", g: u.g || "", s: u.s || "", uye: uye || null, son: son || null,
       gun: uye ? Math.max(0, Math.floor((Date.now() - uye) / 864e5)) : null,
       kim: on.exists && on.get("by") ? "yonetici" : "kendisi", ts: FV.serverTimestamp() }, { merge: true });
+    if (ay.exists) await ayRef.delete();
     const yon = on.exists && on.get("by"), gunN = uye ? Math.max(0, Math.floor((Date.now() - uye) / 864e5)) : null;
     if (!u.guest) await DN.kayit(yon ? "hesapSilY" : "hesapSil", { ...(yon ? { by: yon, he: uid, heN: u.n } : { by: uid, byN: u.n }), id: "e_" + event.id, d: [["Üyelik süresi", gunN == null ? "" : gunN < 1 ? "1 günden az" : gunN + " gün"]] });
     await DN.akistanSil(uid);
-    const eski = await db.collection("silinenler").where("ts", "<", new Date(Date.now() - 30 * 864e5)).limit(100).get();
-    await Promise.all(eski.docs.filter(d => d.get("n")).map(d => d.ref.update({ n: "" }).catch(() => {})));
+    await silinenTemizle();
   } catch (e) { logger.warn("silinenler", { uid, err: String(e && e.message) }); }
   await ICD.hesapSil(uid);
   const bucket = admin.storage().bucket(BUCKET);

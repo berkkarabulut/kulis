@@ -7,3 +7,19 @@
 .cf:has(.aski-rozet) h2,.cf:has(.aski-rozet)>p{text-align:center}
 .aski-not{display:flex;align-items:center;gap:10px;width:100%;padding:12px 14px;border-radius:14px;font-size:13.5px;line-height:1.4;color:var(--soluk);background:rgba(var(--nar-rgb),.08);border:1px solid rgba(var(--nar-rgb),.22)}
 .aski-not svg{flex:none;color:var(--nar)}
+/* Hesabımı sil: teklif, sebep, onay. Uzun adım küçük telefonda pencerenin içinde değil, arka planla birlikte kayar */
+.hs-scrim{overflow-y:auto;align-items:flex-start;overscroll-behavior:contain;padding-top:calc(20px + env(safe-area-inset-top));padding-bottom:calc(20px + env(safe-area-inset-bottom))}
+.hs-scrim .hs{margin:auto}
+.hs h2{outline:0}
+.hs-p{font-size:15px;line-height:1.45;margin:6px 0 12px}
+.hs-prem{margin:0 0 12px}
+.hs-alt{display:grid;gap:8px}
+.hs-vaz{min-height:44px;font-size:15px;font-weight:600;color:var(--soluk)}
+.hs-cips{gap:7px}
+.hs-cz{margin-top:12px;padding:12px 14px;border-radius:14px;background:rgba(var(--nar-rgb),.08);border:1px solid rgba(var(--nar-rgb),.22)}
+.hs-cz p{margin:0 0 10px;font-size:15px;line-height:1.4}
+.hs-cz .btn{width:100%;min-height:44px}
+.hs-et{display:block;margin:16px 0 6px;font-size:15px;font-weight:600}
+.hs-et small{font-weight:400;color:var(--soluk);font-size:14px}
+.hs textarea{width:100%;min-height:80px;padding:11px 13px;border-radius:14px;border:1px solid var(--cizgi);background:var(--yuzey2);color:var(--kagit);font:inherit;font-size:16px;line-height:1.4;resize:none}
+.hs-giz{margin:6px 0 14px;font-size:13.5px}
