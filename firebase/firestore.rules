@@ -526,6 +526,18 @@ service cloud.firestore {
       allow update, delete: if false;
     }
 
+    // Neden gidiyor (26 Aralık 2026): hesabını silen üye son onayda kendi sebebini yazar, okuyamaz. Sunucu silinenler kaydına taşıyıp siler.
+    // tur "aski": silmekten vazgeçip askıya alan, sadece sunucu yazar.
+    match /ayrilis/{uid} {
+      allow read: if isAdmin();
+      allow create, update: if signedIn() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['tur','neden','not','ts'])
+        && request.resource.data.tur == 'sil'
+        && request.resource.data.neden in ['ara','bildirim','rahatsiz','gizlilik','kimse','hata','yeni','baska']
+        && str(request.resource.data.not, 0, 500) && request.resource.data.ts == request.time;
+      allow delete: if false;
+    }
+
     // Denetim kaydı (23 Aralık 2026): kim, kime, ne yaptı. Sadece yöneticiler okur (moderatör okuyamaz), sadece sunucu yazar; kimse silemez, değiştiremez.
     match /denetim/{id} {
       allow read: if isAdmin();

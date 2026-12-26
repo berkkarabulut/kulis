@@ -78,7 +78,7 @@ function ypKopru(){if(window.YP_KOPRU)return;window.YP_KOPRU={
     try{await KDB.unban(id);if(R.bans)R.bans.delete(id);toast("Ban kaldırıldı")}catch(e){toast("Olmadı: "+(e.message||e.code))}ypHaber();return true},
   dgYukle:()=>{if(R.dgYuk||!KDB.dogrulamaBekleyen)return;R.dgYuk=true;KDB.dogrulamaBekleyen().then(l=>{R.dgBek=l}).catch(()=>{}).then(()=>{R.dgYuk=false;ypHaber()})},
   // V2'nin kendi çizdiği rapor ekranları için: harcama penceresi ve eski panelle ortak adlar
-  harcamaForm:(h)=>harcamaForm(h),sabit:()=>({HR_KAT,SV_DURUM,GV_ADM,MAIL_SONUC,DUY_BAS:DUY_SAYAC_BAS}),
+  harcamaForm:(h)=>harcamaForm(h),sabit:()=>({HR_KAT,SV_DURUM,GV_ADM,SIL_NEDEN,MAIL_SONUC,DUY_BAS:DUY_SAYAC_BAS}),
   gorunumSec:()=>gorunumSec(),fmAd:()=>R.fm?(typeof FM_KANAL!=="undefined"&&FM_KANAL[R.fm]||{}).ad||R.fm:"",
   // itiraf sayısı: açık itiraflar + anonimler (anonim sayısını sunucu verir, kimin yazdığını değil kaç tane yazdığını)
   itirafSay:(id)=>{const an=(R.anonSay||{})[id]||0;return{n:R.anonSay?(R.posts||[]).filter(p=>p.uid===id).length+an:null,an}},

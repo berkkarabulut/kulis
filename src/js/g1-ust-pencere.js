@@ -3,7 +3,7 @@
    ve küçük soru pencerelerini tanımıyordu: sohbette alttaki sohbeti kapatıyor, akışta ise siteden çıkarıyordu.
    63-geri-tusu.js ve 04-yardimci.js buradaki ustKapat'ı çağırır. Yeni tam ekran pencere eklenince UST_SEC'e yazılmalı. */
 const UST_SEC="#callscr.open,#perdeOv,#ynk,#tekV,#hkV,#hkO,#mdOn,#kmOn,.cf-scrim,.ply-ekran,#oyEkran.acik,.ym-ort,#admYeni,#scrim.open,#legal.open,#adm.open,#chat.open";
-const UST_VAZGEC="#pgN,#crN,#cfN,#blN";// dışına dokununca kapanmayan pencerelerin "vazgeç" butonu
+const UST_VAZGEC="#pgN,#crN,#cfN,#hsN,#blN";// dışına dokununca kapanmayan pencerelerin "vazgeç" butonu
 // cinsiyet sorusu, sözleşme onayı gibi kapatılamayan pencere
 const ustZorunlu=e=>e.classList.contains("cf-scrim")&&!e.onclick&&!e.querySelector(UST_VAZGEC);
 function ustEleman(){let u=null,uz=-1;for(const e of document.querySelectorAll(UST_SEC)){if(e.hidden)continue;const z=+getComputedStyle(e).zIndex||0;if(z>=uz){u=e;uz=z}}return u}
