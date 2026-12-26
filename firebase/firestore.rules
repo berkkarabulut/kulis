@@ -383,6 +383,9 @@ service cloud.firestore {
     match /perde/{pid} {
       function pm() { return request.resource.data.members; }
       function otherOf(l) { return l[0] == request.auth.uid ? l[1] : l[0]; }
+      // 26 Aralık 2026: gerçek fotoğrafı olmayan perde açamaz. İsteyende istek anında, kabulde iki tarafta da aranır (sadece kapak yetmez).
+      function fotoVar(u) { return exists(/databases/$(database)/documents/users/$(u)/gizli/foto)
+        && get(/databases/$(database)/documents/users/$(u)/gizli/foto).data.get('av', null) != null; }
       allow read: if signedIn() && request.auth.uid in resource.data.members;
       allow create: if signedIn()
         && request.resource.data.keys().hasOnly(['members','by','status','ts'])
@@ -392,12 +395,13 @@ service cloud.firestore {
         && request.resource.data.status == 'istek' && request.resource.data.ts == request.time
         && exists(/databases/$(database)/documents/chats/$(pid))
         && get(/databases/$(database)/documents/chats/$(pid)).data.status == 'open'
-        && !blockedBy(otherOf(pm()));
+        && !blockedBy(otherOf(pm())) && fotoVar(request.auth.uid);
       // isteği sadece karşı taraf kabul eder
       allow update: if signedIn() && request.auth.uid in resource.data.members
         && resource.data.status == 'istek' && resource.data.by != request.auth.uid
         && changed().hasOnly(['status','ts'])
-        && request.resource.data.status == 'acik' && request.resource.data.ts == request.time;
+        && request.resource.data.status == 'acik' && request.resource.data.ts == request.time
+        && fotoVar(request.auth.uid) && fotoVar(resource.data.by);
       // iki taraftan biri istediği an perdeyi kapatır (ya da isteği reddeder)
       allow delete: if signedIn() && request.auth.uid in resource.data.members;
     }
