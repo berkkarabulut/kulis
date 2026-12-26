@@ -26,6 +26,9 @@ final class Alt: XCTestCase {
   func uzat(_ on: Bool) { _ = js("document.querySelector('#uz').textContent=" + (on ? "'#view{min-height:'+(innerHeight+260)+'px!important}'" : "'#view{min-height:0!important}'")); bek(0.4) }
   func kos(_ ad: String, _ yon: UIDeviceOrientation) {
     let a = XCUIApplication(bundleIdentifier: "com.kulistr.kenartest"); a.launch(); XCUIDevice.shared.orientation = yon; bek(2); hazirla()
+    // simülatör bazen dönmüyor: dönene kadar yeniden dene
+    let yan = yon != .portrait; for _ in 0..<6 { if (js("return innerWidth>innerHeight") == "true") == yan { break }; XCUIDevice.shared.orientation = .portrait; bek(2); XCUIDevice.shared.orientation = yon; bek(3) }
+    kontrol("\(ad): ekran doğru yönde", (js("return innerWidth>innerHeight") == "true") == yan)
     print("ALT \(ad) ölçü", js(OLC), a.frame, js("return 'eb '+KULIS_EB+' '+document.documentElement.className"))
     kontrol("\(ad): sabit boy ölçüldü", num("return KULIS_EB") > 240 && js("return document.documentElement.classList.contains('alt-sabit')") == "true")
     _ = js("dsKarsilaKapat(true);const s=document.createElement('style');s.id='uz';document.head.append(s);const e=(i,c,t)=>{const d=document.createElement('div');d.id=i;d.className=c;d.innerHTML=t;document.body.append(d)};e('dFm','fm-chip','<b>Kulis FM</b>');e('dYt','fm-yt gor','');e('dGip','gip acik','<span class=gip-m><b>İpucu</b><p>deneme</p></span>');e('dSs','sec-bar ss-bar','<b>3 seçildi</b>')")
@@ -40,7 +43,7 @@ final class Alt: XCTestCase {
       sur(a, 0.6, 0.35); let k = num("return document.documentElement.scrollHeight-scrollY-document.documentElement.clientHeight"), ih = num("return innerHeight"), o2 = js(YER)
       kontrol("\(ad) \(t): en alta inildi", k < 2, "\(k)"); kontrol("\(ad) \(t): en altta menü yerinde", o2 == ilk, "ih \(ih) " + o2); if t == "mesajlar" || t == "akis" { _ = js("for(const i of ['dFm','dYt','dGip','dSs'])document.getElementById(i).style.visibility='hidden'"); bek(1); resim("\(ad)-\(t)-alt") }
       sur(a, 0.4, 0.5); let o3 = js(YER); kontrol("\(ad) \(t): biraz yukarı çıkınca menü yerinde", o3 == ilk, o3); if t == "mesajlar" || t == "akis" { bek(1); resim("\(ad)-\(t)-orta"); _ = js("for(const i of ['dFm','dYt','dGip','dSs'])document.getElementById(i).style.visibility=''") } }
-    _ = js("state.tab='mesajlar';render();scrollTo(0,0)"); uzat(false); let o4 = js(YER); kontrol("\(ad): kısa sayfada menü yerinde", o4 == ilk, o4)
+    _ = js("state.tab='mesajlar';render();scrollTo(0,0)"); uzat(false); bek(1.6); let o4 = js(YER); kontrol("\(ad): kısa sayfada menü yerinde", o4 == ilk, o4)
     // klavye açılıp kapanınca
     let eb = js("return KULIS_EB"); _ = js("showConfess()"); bek(1); _ = js("const t=document.querySelector('#sheet textarea,.sheet textarea');t&&t.focus()"); bek(2.5); resim("\(ad)-klavye")
     kontrol("\(ad): klavye açıkken boy değişmiyor", js("return KULIS_EB") == eb, js("return KULIS_EB+' '+innerHeight+' '+document.documentElement.clientHeight")); _ = js("document.activeElement.blur();sheetGuard=null;closeSheet()"); bek(2)
