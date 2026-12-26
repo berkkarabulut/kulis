@@ -4,7 +4,7 @@ name: iPhone'da fotoğraf kaydedilemiyor testi (simülatör)
 on:
   push:
     branches: ["foto-koruma**"]
-    paths: ["tests/ios/foto.swift", ".github/workflows/ios-foto-test.yml"]
+    paths: ["tests/ios/foto.html", "tests/ios/foto.swift", ".github/workflows/ios-foto-test.yml"]
   workflow_dispatch:
 permissions:
   contents: write

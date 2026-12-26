@@ -3,6 +3,7 @@ import os, plistlib, sys
 p = sys.argv[1]
 d = plistlib.load(open(p, "rb"))
 d["CFBundleDisplayName"] = "Kulis"
+d["CFBundleName"] = "Kulis"  # "… Google ile giriş yapmak istiyor" sorusunda bu ad yazıyor, "App" görünüyordu (26 Ara 2026)
 # Uygulamanın dili Türkçe: yazılmazsa App Store sayfasında "Dil: İngilizce" görünüyor
 d["CFBundleDevelopmentRegion"] = "tr"
 d["CFBundleLocalizations"] = ["tr"]

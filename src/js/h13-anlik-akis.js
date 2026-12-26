@@ -5,7 +5,7 @@
    gerçek akış gelince yerine geçer, okunan yer kaymaz. O kısa sürede kartlar okunur ama basılmaz (inert).
    Kurallar: sadece aynı üye (kulis_hizli ile aynı uid), en çok 24 saatlik kayıt, sadece düz açılış (bildirim ve giriş bağlantılarında yok).
    Çıkış yapınca, hesap silinince ya da banlanınca kulis_hizli ile birlikte silinir. Süre yazıları ("5 dk") eskidiği için boş saklanır. */
-const ANLIK_K="kulis_anlik",ANLIK_N=6,ANLIK_EN=150000;
+const ANLIK_K="kulis_anlik",ANLIK_N=4,ANLIK_EN=150000;
 const ANLIK={son:0,t:0,geldi:false,sabit:null};
 const anlikOku=()=>{try{const a=JSON.parse(localStorage.getItem(ANLIK_K)||"null"),h=JSON.parse(localStorage.getItem(HIZLI_K)||"null");
   return a&&h&&a.v===1&&a.uid===h.uid&&Date.now()>=a.t&&Date.now()-a.t<864e5?a:null}catch(e){return null}};

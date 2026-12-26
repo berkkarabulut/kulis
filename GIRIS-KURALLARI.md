@@ -2,6 +2,15 @@
 
 Giriş (Google, Apple, e-posta kodu) Kulis'in temel taşıdır. Girişte çıkan bir hata doğrudan üye kaybıdır. Bu dosyadaki kurallar her giriş değişikliğinde geçerlidir.
 
+## 0. Girişte hata istemiyoruz (Berk, 26 Aralık 2026)
+Berk: "girişlerde problem çıkmayacak bundan sonra", "bir şeyi yaparken her şeyi bozuyorsun". Bu bölüm bütün sohbetlerde, her giriş ve her uygulama paketi işinde geçerlidir.
+
+1. **Basılmadan çıkmaz.** Google, Apple ve e-posta kodu, değişen her ortamda (site, Android paketi, iPhone paketi) gerçekten basılarak denenir. Basılıp denenmemiş paket mağazaya gitmez. Acele de olsa atlanmaz.
+2. **Bir şey düzeltilirken yanındakiler de denenir.** Google düzeltildiyse Apple, e-posta kodu ve bildirim de aynı pakette kontrol edilir. 26 Aralık'ta Google'ı düzelten ilk paket Apple girişini de düşürmüştü, testte yakalandı.
+3. **Test kırmızıysa ya da hiç koşmadıysa yayın durur.** Komutlar test düşünce yayını başlatmayacak şekilde (`&&`) bağlanır. "Koşmadı" ile "geçti" aynı şey değildir.
+4. **"Çalışıyor" demek için ortam sayılır.** Hangi ortam denendi, hangisi denenmedi açıkça yazılır.
+5. **Yayından sonra sayıya telefon türüne göre bakılır.** Toplam oran iyi görünürken tek bir uygulama ölü olabilir. Hata defterinin boş olması hata yok demek değildir: giriş yapmamış kişinin hatası oraya yazılmaz.
+
 ## Hedef: kayıt oranı en az %90
 - "Google ile giriş"e basanların en az %90'ı üye olmalı (60 kişi basarsa en az 54 kayıt).
 - Ölçü: Firestore `istatistik/<gün>` belgesinde `gTik_t` (bastı) ve `gOk_t` (girdi). E-posta kodu için `kodGitti_t` (kod gitti) ve `kodGirdi_t` (kodla girdi).

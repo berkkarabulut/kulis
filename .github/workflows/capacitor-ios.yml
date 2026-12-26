@@ -17,6 +17,8 @@ on:
       - "!capacitor/*.md"
       - ".github/workflows/capacitor-ios.yml"
   workflow_dispatch:
+    inputs:
+      deneme: { description: "Mac sırası gelmeyince kendini kaçıncı kez başlatıyor", default: "1" }
 
 permissions:
   contents: read
@@ -252,3 +254,17 @@ jobs:
           name: kulis-ios-simulator-${{ github.run_number }}
           path: /tmp/Kulis-simulator.zip
           retention-days: 14
+
+  # Mac sırası 15 dakikada gelmeyince GitHub işi iptal ediyor (26 Ara 2026 akşamı 6 kez). Hiç başlamadan iptal olduysa yeniden sıraya girer, en çok 12 kez.
+  yeniden:
+    needs: derle
+    if: always() && needs.derle.result == 'cancelled' && github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    permissions: { actions: write }
+    steps:
+      - env: { GH_TOKEN: "${{ github.token }}", N: "${{ github.event.inputs.deneme || '1' }}" }
+        run: |
+          A=$(gh api repos/${{ github.repository }}/actions/runs/${{ github.run_id }}/jobs -q '.jobs[]|select(.name=="derle")|.steps|length')
+          echo "derle adım sayısı: $A, deneme $N"
+          [ "$A" = 0 ] && [ "$N" -lt 12 ] || exit 0
+          gh workflow run capacitor-ios.yml -R ${{ github.repository }} --ref ${{ github.ref_name }} -f deneme=$((N+1))
