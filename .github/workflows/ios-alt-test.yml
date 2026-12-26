@@ -66,6 +66,6 @@ jobs:
       - name: Videoları dala koy
         if: always()
         run: |
-          mkdir -p /tmp/dal && cd /tmp/dal && git init -q; grep -E "ALT|error:" /tmp/ham.txt > sonuc.txt 2>/dev/null || true; cp /tmp/ekran/*.mp4 . 2>/dev/null || true
+          mkdir -p /tmp/dal && cd /tmp/dal && git init -q; grep -E "ALT|error:" /tmp/ham.txt > sonuc.txt 2>/dev/null || true; cp /tmp/ekran/*.mp4 . 2>/dev/null || true; for f in /tmp/ekran/*.png; do [ -f "$f" ] && sips -Z 1400 "$f" --out "/tmp/dal/$(basename "$f")" >/dev/null; done
           git -c user.name=ci -c user.email=ci@kulistr.com add -A && git -c user.name=ci -c user.email=ci@kulistr.com commit -qm "alt sekme testi" || exit 0
           git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" HEAD:refs/heads/ios-alt-${{ matrix.cihaz }}
