@@ -58,6 +58,9 @@ jobs:
               except urllib.error.HTTPError as e: return {"_hata": e.code, "_metin": e.read().decode()[:800]}
           var = api("GET", B + "/apple.com")
           print("Şu an:", {k: v for k, v in var.items() if k != "clientSecret"})
+          # 26 Aralık 2026: çalışan ayara dokunma. Eskiden her gönderimde listeyi baştan yazıp sitenin Apple kimliğini (com.kulistr.web) siliyordu.
+          if var.get("enabled") and "com.kulistr.app" in (var.get("appleSignInConfig") or {}).get("bundleIds", []):
+              print("Apple ile giriş zaten açık, dokunulmadı"); raise SystemExit(0)
           govde = {"enabled": True, "clientId": "com.kulistr.app", "appleSignInConfig": {"bundleIds": ["com.kulistr.app"]}}
           if var.get("_hata") == 404:
               r = api("POST", B + "?idpId=apple.com", govde)
