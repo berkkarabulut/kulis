@@ -111,6 +111,10 @@ Yeni bir sohbet özelliği eklenince bu listeye testi de eklenir.
    cihazlarda hep 1 görünüyordu. Görülen an hesaba yazılır (`sohbetAyar/{sohbet}.g`, `h4-gorulen.js`). Bir kez oynayan her animasyon da
    hesaba yazılır ve cihazdaki eski kopyadan sonra gelen kayıt "yeni" sayılmaz (perde: `senkron/ana.pz`). Test: `tests/site/gorulen.mjs`.
 
+19. **Ses kaydının dosyası da kontrol edilir (26 Aralık 2026 dersi).** Tarayıcının kaydettiği webm'de ilk paketten sonra dakikalarca boşluk
+   çıkabiliyor (23 saniyelik ses 38 dakika). Bu yüzden ses gönderilmeden WAV'a çevrilir (`sesHerYerde`), iPhone'un mp4 kaydı olduğu gibi gider.
+   Ham webm gönderilmez. Dosyanın süresi mesajda yazan süreyle tutmalı. Sessizdeki iPhone'da da ses çıkmalı (`sesOturumu`). Teşhis: `ses-kopya.mjs`.
+
 ## Silinen sohbetler (23 Aralık 2026)
 - Sohbet silinince iki ekrandan da kalkar, mesajlar `sohbetArsiv`'e taşınır. Kimse (üye, moderatör, yönetici paneli) okuyamaz.
 - Saklanmaz: reddedilen istekler, açılmamış tek görünümlük fotoğraf, oyunlar. Üyelerden biri hesabını silerse kopya da silinir.
