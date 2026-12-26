@@ -5,6 +5,7 @@ const durumlar = [
   { ad: "uygulama + No credentials", cap: true, kod: "auth/internal-error", mesaj: "No credentials available", bekle: "eposta" },
   { ad: "uygulama + 10 DEVELOPER_ERROR", cap: true, kod: undefined, mesaj: "10: ", bekle: "eposta" },
   { ad: "uygulama + kapandı (sessiz hata da böyle gelir)", cap: true, kod: "auth/popup-closed-by-user", mesaj: "iptal", bekle: "eposta2" },
+  { ad: "iPhone uygulaması 1.2 ve öncesi (Google parçası yok)", cap: true, ios: true, kod: "kulis/ios-google-yok", mesaj: "yok", bekle: "eposta3" },
   { ad: "web + iptal", cap: false, kod: "auth/popup-closed-by-user", mesaj: "iptal", bekle: "sessiz" },
   { ad: "uygulama + internet yok", cap: true, kod: "auth/network-request-failed", mesaj: "net", bekle: "toast" },
   { ad: "web tarayıcı + hata", cap: false, kod: "auth/internal-error", mesaj: "x", bekle: "toast" },
@@ -17,7 +18,7 @@ for (const d of durumlar) {
     const p = await ctx.newPage();
     // dışarı çıkan istekleri kes (Firebase vs.), sadece yerel derleme
     await p.route(u => !/127\.0\.0\.1/.test(u.toString()), r => r.abort());
-    if (d.cap) await p.addInitScript(() => { window.Capacitor = { isNativePlatform: () => true, getPlatform: () => "android", Plugins: { FirebaseAuthentication: {} } }; });
+    if (d.cap) await p.addInitScript(ios => { window.Capacitor = { isNativePlatform: () => true, getPlatform: () => ios ? "ios" : "android", Plugins: { FirebaseAuthentication: {} } }; }, !!d.ios);
     await p.goto("http://127.0.0.1:8765/" + (d.cap ? "?src=cap" : ""), { waitUntil: "domcontentloaded" });
     await p.waitForTimeout(2500);
     const r = await p.evaluate(async (d) => {
@@ -35,6 +36,7 @@ for (const d of durumlar) {
     if (r.yok) ok = false;
     else if (d.bekle === "eposta") ok = r.prov === "eposta" && r.eposta && r.kutu && r.toast.some(s => /E-postanı yaz/.test(s));
     else if (d.bekle === "eposta2") ok = r.prov === "eposta" && r.eposta && r.kutu && r.toast.some(s => /olmadıysa e-postanı yaz/.test(s));
+    else if (d.bekle === "eposta3") ok = r.prov === "eposta" && r.eposta && r.kutu && r.toast.some(s => /Gmail adresini yaz/.test(s));
     else if (d.bekle === "sessiz") ok = r.prov !== "eposta" && !r.toast.some(s => /Google/.test(s));
     else ok = r.prov !== "eposta" && r.toast.some(s => /Google ile giriş olmadı/.test(s));
     if (!ok) hata++;

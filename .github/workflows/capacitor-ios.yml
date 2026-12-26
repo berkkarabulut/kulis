@@ -116,13 +116,10 @@ jobs:
           import json; p = "capacitor.config.json"; c = json.load(open(p))
           pr = c["plugins"]["FirebaseAuthentication"]["providers"]
           if "apple.com" not in pr: pr.append("apple.com")
-          c.setdefault("ios", {}).update({"backgroundColor": "#0B1220", "contentInset": "always", "scrollEnabled": True, "appendUserAgent": "KulisIOS/11", "limitsNavigationsToAppBoundDomains": False})
+          c.setdefault("ios", {}).update({"backgroundColor": "#0B1220", "contentInset": "always", "scrollEnabled": True, "appendUserAgent": "KulisIOS/12", "limitsNavigationsToAppBoundDomains": False})
           json.dump(c, open(p, "w"), indent=2, ensure_ascii=False)
           PY
           npx cap add ios
-          # Google girişi için eklentinin Google parçası (iOS'ta ayrıca seçilmesi gerekiyor)
-          sed -i '' "s#pod 'CapacitorFirebaseAuthentication', :path => '\(.*\)'#pod 'CapacitorFirebaseAuthentication/Google', :path => '\1'#" ios/App/Podfile
-          grep -n "CapacitorFirebaseAuthentication" ios/App/Podfile
           cp /tmp/fb/GoogleService-Info.plist ios/App/App/GoogleService-Info.plist
           cp ios-kaynak/App.entitlements ios/App/App/App.entitlements
           # Simge: 1024'lük tek simge (Xcode diğer boyutları kendisi üretir)
@@ -131,6 +128,12 @@ jobs:
           REV=$(/usr/libexec/PlistBuddy -c "Print :REVERSED_CLIENT_ID" ios/App/App/GoogleService-Info.plist 2>/dev/null || true)
           REV="$REV" python3 ios-kaynak/info-plist.py ios/App/App/Info.plist
           npx cap sync ios
+          # Google girişi için eklentinin Google parçası (iOS'ta ayrıca seçilmesi gerekiyor). SYNC'TEN SONRA: "cap sync" Podfile'ı
+          # baştan yazıyor. 26 Ara 2026'ya kadar önce yapılıyordu, seçim siliniyor, iPhone'da Google butonu hiç cevap vermiyordu.
+          sed -i '' "s#pod 'CapacitorFirebaseAuthentication', :path => '\(.*\)'#pod 'CapacitorFirebaseAuthentication/Google', :path => '\1'#" ios/App/Podfile
+          grep -n "CapacitorFirebaseAuthentication/Google" ios/App/Podfile
+          (cd ios/App && pod install)
+          grep -E "GoogleSignIn \(" ios/App/Podfile.lock
           python3 ios-kaynak/appdelegate.py ios/App/App/AppDelegate.swift
           # GoogleService-Info.plist ve entitlements Xcode projesine eklensin
           gem list -i xcodeproj >/dev/null || sudo gem install xcodeproj --no-document
@@ -142,6 +145,8 @@ jobs:
             -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
             -derivedDataPath /tmp/dd CODE_SIGNING_ALLOWED=NO build | tail -40
           ls /tmp/dd/Build/Products/Release-iphonesimulator/
+          # Google parçası gerçekten pakette mi: yoksa butona basınca hiçbir şey olmaz, derleme burada dursun
+          ls -d /tmp/dd/Build/Products/Release-iphonesimulator/GoogleSignIn || { echo "::error::Google girişi pakette yok"; exit 1; }
           cd /tmp/dd/Build/Products/Release-iphonesimulator && zip -qr /tmp/Kulis-simulator.zip App.app
       - name: Simülatörde aç, ekran görüntüsü al
         run: |
@@ -157,6 +162,19 @@ jobs:
           # Görüntü kayda da yazılsın (artifact indirilemeyen yerlerden bakabilmek için)
           sips -Z 560 -s format jpeg -s formatOptions 70 /tmp/ekran/acilis.png --out /tmp/ekran/kucuk.jpg >/dev/null
           echo "EKRAN_BASLA"; base64 -i /tmp/ekran/kucuk.jpg | tr -d '\n' | fold -w 2000; echo; echo "EKRAN_BITTI"
+      - name: iPhone'da Google butonuna bas (açılmıyorsa derleme burada durur, Apple'a gitmez)
+        run: |
+          which xcodegen || brew install xcodegen
+          UDID=$(xcrun simctl list devices booted -j | python3 -c "import json,sys;print([x['udid'] for l in json.load(sys.stdin)['devices'].values() for x in l][0])")
+          xcrun simctl terminate "$UDID" com.kulistr.app || true
+          REV=$(/usr/libexec/PlistBuddy -c "Print :REVERSED_CLIENT_ID" capacitor/ios/App/App/GoogleService-Info.plist)
+          mkdir -p /tmp/parmak && sed "s#GERI_ADRES#$REV#" tests/ios/google.swift > /tmp/parmak/google.swift && cd /tmp/parmak
+          printf 'name: Parmak\noptions: { bundleIdPrefix: com.kulistr }\ntargets:\n  Parmak:\n    type: bundle.ui-testing\n    platform: iOS\n    deploymentTarget: "16.4"\n    sources: [google.swift]\n    settings: { GENERATE_INFOPLIST_FILE: YES, SWIFT_VERSION: "5.0" }\nschemes:\n  Parmak:\n    build: { targets: { Parmak: all } }\n    test: { targets: [Parmak] }\n' > project.yml
+          xcodegen; H=0
+          xcodebuild -project Parmak.xcodeproj -scheme Parmak -destination "id=$UDID" -derivedDataPath /tmp/dp test > /tmp/ham.txt 2>&1 || H=1
+          grep -E "GOOGLE|error:|TEST" /tmp/ham.txt | head -20
+          for f in /tmp/ekran/google-*.png; do sips -Z 700 -s format jpeg -s formatOptions 60 "$f" --out /tmp/k.jpg >/dev/null; echo "RESIM $(basename $f .png) $(base64 -i /tmp/k.jpg | tr -d '\n')"; done
+          exit $H
       - uses: actions/upload-artifact@v4
         with:
           name: kulis-ios-ekran-${{ github.run_number }}
@@ -197,7 +215,7 @@ jobs:
           codesign --verify --strict Payload/App.app && echo "İMZA TAMAM"
           echo "### iPhone derlemesi ${{ github.run_number }}: imzalı .ipa hazır" >> $GITHUB_STEP_SUMMARY
       - name: TestFlight'a yükle
-        if: steps.apple.outcome == 'success' && steps.apple.outputs.uygulama == 'var'
+        if: steps.apple.outcome == 'success' && steps.apple.outputs.uygulama == 'var' && github.ref == 'refs/heads/main'  # dal denemesi Apple'a gitmesin
         run: |
           IPA=$(ls /tmp/ipa/*.ipa | head -1)
           # altool, Apple reddedince de "başarılı" (0) dönebiliyor; o yüzden çıktıda "UPLOAD SUCCEEDED" aranır, yoksa iş kırmızı biter
