@@ -25,7 +25,7 @@ jobs:
       - name: Sunucu hataları 48 saat (sadece sayı)
         continue-on-error: true
         run: |
-          gcloud logging read 'resource.type="cloud_run_revision" AND severity>=ERROR AND timestamp>="'$(date -u -d '-48 hours' +%Y-%m-%dT%H:%M:%SZ)'"' --project kulis-1647d --limit 3000 --format=json > /tmp/h.json
+          gcloud logging read 'resource.type="cloud_run_revision" AND severity>=WARNING AND timestamp>="'$(date -u -d '-48 hours' +%Y-%m-%dT%H:%M:%SZ)'"' --project kulis-1647d --limit 3000 --format=json > /tmp/h.json
           python3 -c "
           import json,re,collections
           c=collections.Counter();z={}
