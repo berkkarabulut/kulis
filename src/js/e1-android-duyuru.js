@@ -47,20 +47,24 @@ try{if(playWebAndroid()&&typeof GOREV_LISTE!=="undefined"){
 }}catch(e){}
 
 // 3) Uygulamanın içinde ilk açılış: hoş geldin + bildirim izni
-function uygHosgeldin(){
+async function uygHosgeldin(){
+  // izin zaten varsa sormadan kaydedilir; telefon artık sormuyorsa buton boşa çıkmaz (26 Aralık 2026)
+  const izin=await bldIzin();if(izin==="acik")await bildirimSessizKaydet();
+  if(!ekranBos()||$(".cf-scrim"))return false;
   LSset(UYG_HG,Date.now());
-  LSset("kulis_push_sor",Date.now()+3*864e5);// 55-bildirim-iste aynı oturumda bir daha sormasın
   popupKullan();track("uyg_hosgeldin");
-  const acik=!!LS("kulis_push_on",false);
+  const acik=!!LS("kulis_push_on",false)&&izin!=="kapali",sor=!acik&&izin==="sor"&&!bldElleKapali();
+  if(sor){bldErtele();bldSay("bldGor")}
   openSheet(`<div class="bs-p ad-p">
     <img class="ad-ik" src="icons/icon-192.png" width="76" height="76" alt="">
     <h2>Uygulamaya hoş geldin</h2>
-    <p class="muted">${acik?"Hesabın, itirafların ve sohbetlerin burada. Bildirimlerin de açık, kimse seni beklemeyecek.":"Hesabın, itirafların ve sohbetlerin burada. Son bir adım kaldı: biri sana yazınca anında haber verelim."}</p>
+    <p class="muted">${acik?"Hesabın, itirafların ve sohbetlerin burada. Bildirimlerin de açık, kimse seni beklemeyecek.":"Hesabın, itirafların ve sohbetlerin burada. "+(sor?"Biri sana yazınca haberin olsun diye telefonun şimdi izin soracak. <b>İzin ver</b>'e dokunman yeterli.":"")}</p>
     <div class="ad-kutu"><b>Kurucu görevi tamam</b><span>"Kulis'i telefonuna indir" görevin bitti.</span></div>
-    <div class="bs-b">${acik?`<button class="btn wide" id="adBasla" type="button">Başla</button>`:`<button class="btn wide" id="adBild" type="button">Bildirimleri aç</button><button class="btn line wide" id="adSonra" type="button">Şimdi değil</button>`}</div></div>`);
+    <div class="bs-b">${sor?`<button class="btn wide" id="adBild" type="button">Devam et</button>`:`<button class="btn wide" id="adBasla" type="button">Başla</button>`}</div></div>`);
   const b=$("#adBild");if(b)b.onclick=async()=>{closeSheet();await turnPushOn(null);track("uyg_hosgeldin_bildirim")};
   const s=$("#adSonra");if(s)s.onclick=()=>closeSheet();
   const g=$("#adBasla");if(g)g.onclick=()=>closeSheet();
+  return true;
 }
 
 // 4) "Android'liler" duyurusu: bildirime dokununca indirme penceresi
@@ -90,8 +94,8 @@ try{if(playWebAndroid()&&typeof HK_NASIL!=="undefined"&&!HK_NASIL.some(o=>o.id==
     if(!REMOTE||!state.me||!R.uid)return;
     if(playUygulamada()){
       if(!(typeof IS_CAP!=="undefined"&&IS_CAP)||LS(UYG_HG,0)){bitti=true;return}
-      if(Date.now()-bas<3000||!ekranBos())return;
-      bitti=true;uygHosgeldin();return;
+      if(Date.now()-bas<3000||R.pushOk===undefined||R.bldKayit||!ekranBos())return;
+      bitti=true;uygHosgeldin().then(ok=>{if(!ok&&!LS(UYG_HG,0))bitti=false}).catch(()=>{});return;
     }
     if(!playWebAndroid()){bitti=true;return}
     if(Date.now()-bas<8000)return;

@@ -19,3 +19,11 @@ a.set-row{text-decoration:none}
 .ig-p .btn.tn-sonra{border-color:transparent;background:none;color:var(--soluk);min-height:44px}
 .pn-p p.muted{font-size:15px;line-height:1.5}
 .pn-p p+p{margin-top:8px}
+/* Bildirim adımı (55-bildirim-iste.js, 26 Aralık 2026) */
+.bl-scrim{overflow-y:auto;padding:calc(16px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom))}
+.bl-scrim .cf{margin:auto;padding:26px 22px 20px;outline:none}
+.bl-scrim h2{font-family:"Crimson Text",Georgia,serif;font-style:italic;font-weight:600;font-size:27px;line-height:1.12}
+.bl-scrim .bl-indir{display:flex;justify-content:center;align-items:center;text-decoration:none}
+.bl-ol{list-style:none;counter-reset:bl;margin:10px 0 6px;padding:0;display:grid;gap:12px;text-align:left;width:100%;max-width:330px}
+.bl-ol li{counter-increment:bl;display:flex;gap:12px;font-size:15px;line-height:1.4}
+.bl-ol li::before{content:counter(bl);flex:0 0 26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:13.5px;font-weight:700;color:var(--nar);background:color-mix(in srgb,var(--nar) 16%,transparent)}

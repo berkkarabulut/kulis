@@ -118,10 +118,10 @@ function cevapLinki(p){return `https://kulistr.com/?soru=${encodeURIComponent(st
 const PI_ACILIS=Date.now();
 function pushIzinSor(){
   if(!REMOTE||!state.me||typeof pushState!=="function"||pushState()!=="kapali")return;
-  if(R.pushSoruldu||LS("kulis_push_sor",0)>Date.now()||($("#scrim")&&$("#scrim").classList.contains("open")))return;
+  if(R.pushSoruldu||LS("kulis_push_sor",0)>Date.now()||$(".cf-scrim")||($("#scrim")&&$("#scrim").classList.contains("open")))return;
   const yeni=(state.notifs||[]).find(n=>!n.read&&n.ts>PI_ACILIS-5*60e3&&["react","cm","like","super","match","req","dm","soru","perde","kilometre"].includes(n.type));
   if(!yeni)return;
-  R.pushSoruldu=true;LSset("kulis_push_sor",Date.now()+3*864e5);track("push_an_sor",{tur:yeni.type});
+  R.pushSoruldu=true;LSset("kulis_push_sor",Date.now()+3*864e5);track("push_an_sor",{tur:yeni.type});bldSay("bldGor");
   const ne={react:"itirafına tepki geldi",cm:"itirafına yorum geldi",like:"biri seni beğendi",super:"süper beğeni aldın",match:"yeni eşleşmen var",req:"mesaj isteğin var",dm:"yeni mesajın var",soru:"anonim sorun var",perde:"perde haberi var",kilometre:"itirafın çok tepki aldı"}[yeni.type]||"yeni bildirimin var";
   openSheet(`<div style="text-align:center;padding:6px 4px"><div style="font-size:44px">🔔</div><h2 style="margin:8px 0 6px">Az önce ${esc(ne)}!</h2>
     <p class="muted" style="font-size:14.5px;margin-bottom:16px">Bundan sonra site kapalıyken de telefonuna haber vereyim mi? Gecenin bir yarısı rahatsız etmem, sessiz saatleri Ayarlar'dan seçebilirsin.</p>

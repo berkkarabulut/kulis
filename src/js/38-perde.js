@@ -275,7 +275,7 @@ async function remoteFinishOnb(){
   try{const rf=localStorage.getItem("kulis_ref");if(rf&&rf!==KDB.uid)priv.ref=rf}catch(e){}
   try{const k=kaynakAl();if(k)priv.k=k}catch(e){}
   remoteLoading(true);
-  try{await KDB.createProfile(pub,priv,YASAL_SURUM);yasalOnayKaydet();track("kayit",{yontem:ob.provider});try{msfSay("obBitti")}catch(e){}ilkBasla();remoteEnterApp(pub,priv);toast(`Hoş geldin ${n}`)}
+  try{await KDB.createProfile(pub,priv,YASAL_SURUM);yasalOnayKaydet();track("kayit",{yontem:ob.provider});try{msfSay("obBitti")}catch(e){}ilkBasla();remoteEnterApp(pub,priv);toast(`Hoş geldin ${n}`);try{bildirimAdimi()}catch(e){}}
   catch(e){try{msfSay("obHata")}catch(x){}remoteLoading(false);console.warn("kayit",e);toast("Kayıt tamamlanamadı. İnternetini kontrol edip tekrar dene.")}
 }
 // iPhone'da bazı uygulama içi tarayıcılar kendini tanıtmaz: "Safari/" imzası olmayan WebKit (ana ekrana eklenmiş Kulis hariç) de uygulama içi sayılır
@@ -328,25 +328,28 @@ function testLoginButton(){
 const IS_IOS=/iPhone|iPad|iPod/.test(navigator.userAgent),IS_STANDALONE=matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
 function pushState(){
   if(!REMOTE||!R.pushOk){if(IS_IOS&&!IS_STANDALONE)return "ios";return "yok"}
-  if(IS_CAP||typeof Notification==="undefined")return LS("kulis_push_on",false)?"acik":"kapali";
+  if(IS_CAP||typeof Notification==="undefined")return R.bldIzin==="kapali"?"engelli":LS("kulis_push_on",false)?"acik":"kapali";
   return Notification.permission==="granted"&&LS("kulis_push_on",false)?"acik":Notification.permission==="denied"?"engelli":"kapali";
 }
 function pushCard(where){
   const st=pushState();if(st==="acik"||st==="yok")return "";
   if(where==="nf"&&LS("kulis_push_x",0)>Date.now())return "";
   if(st==="ios")return `<div class="push-card">${IC.spark}<span><b>Bildirim almak ister misin?</b>iPhone'da önce Paylaş → Ana Ekrana Ekle ile Kulis'i ana ekrana ekle, oradan aç.</span></div>`;
-  if(st==="engelli")return where==="nf"?"":`<div class="push-card">${IC.spark}<span><b>Bildirimler engelli</b>Tarayıcı ayarlarından kulistr.com için bildirimlere izin ver.</span></div>`;
+  if(st==="engelli")return where==="nf"?"":`<div class="push-card">${IC.spark}<span><b>Bildirimlerin kapalı</b>${IS_CAP?"Telefonunun":"Tarayıcının"} ayarından açman gerekiyor.</span><button class="btn" data-push="tarif">Nasıl açılır?</button></div>`;
   return `<div class="push-card">${IC.spark}<span><b>Telefonuna bildirim gelsin</b>Mesaj, yorum ya da eşleşme olunca site kapalıyken bile haberin olsun.</span><button class="btn" data-push="on">Aç</button>${where==="nf"?`<button class="ib" data-push="x" aria-label="Kapat">${IC.close}</button>`:""}</div>`;
 }
 async function turnPushOn(btn){
-  if(btn)btn.disabled=true;
-  try{if(!IS_CAP){const p=await Notification.requestPermission();if(p!=="granted"){toast("Bildirim izni verilmedi");if(btn)btn.disabled=false;return}}
-    await KDB.enablePush();LSset("kulis_push_on",true);toast("Bildirimler açık");track("bildirim_acik");render();if($("#scrim").classList.contains("open"))showNotifs()}
-  catch(e){if(btn)btn.disabled=false;toast("Bildirim açılamadı. "+hataNeden(e))}
+  if(btn)btn.disabled=true;R.bldAciliyor=true;
+  // izin verilmedi: telefon artık hiç sormuyorsa ayardan nasıl açılacağı gösterilir, bir hakkı daha varsa sadece kısa not (55-bildirim-iste.js)
+  const verilmedi=async()=>{if(btn)btn.disabled=false;const d=await bldIzin();bldSay(d==="kapali"?"bldRed":"bldSonra");if(d==="kapali"){closeSheet();bldEkran("tarif")}else toast("Bildirim izni verilmedi. Ayarlar'dan her an açabilirsin.")};
+  try{if(!IS_CAP){const p=await Notification.requestPermission();if(p!=="granted"){await verilmedi();return}}
+    await KDB.enablePush();LSset("kulis_push_on",true);R.bldIzin="acik";toast("Bildirimler açık");track("bildirim_acik");bldSay("bldAc");render();if($("#scrim").classList.contains("open"))showNotifs()}
+  catch(e){if(btn)btn.disabled=false;if(IS_CAP&&(await bldIzin())!=="acik"){await verilmedi();return}toast("Bildirim açılamadı. "+hataNeden(e))}
+  finally{R.bldAciliyor=false}
 }
 async function turnPushOff(){await KDB.disablePush().catch(()=>{});LSset("kulis_push_on",false);toast("Telefon bildirimleri kapalı");render()}
 document.addEventListener("click",e=>{const b=e.target.closest("[data-push]");if(!b)return;const a=b.dataset.push;
-  if(a==="on")turnPushOn(b);else if(a==="off")turnPushOff();else if(a==="x"){LSset("kulis_push_x",Date.now()+7*864e5);b.closest(".push-card").remove()}});
+  if(a==="on")turnPushOn(b);else if(a==="tarif"){closeSheet();bldEkran("tarif")}else if(a==="off")turnPushOff();else if(a==="x"){LSset("kulis_push_x",Date.now()+7*864e5);b.closest(".push-card").remove()}});
 async function showInviteRemote(){
   const url="https://kulistr.com/?ref="+KDB.uid+"&utm_source=davet",text="Kulis'te takma adla itiraf edip burcuna uyan insanlarla eşleşiyorsun. Bu linkle gelirsen 1 hafta Premium hediye: "+url;
   track("davet");

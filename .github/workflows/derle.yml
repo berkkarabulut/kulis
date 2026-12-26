@@ -151,7 +151,9 @@ jobs:
           dene node kapi.mjs
           dene node surum-yenileme.mjs
           dene node yonetim-kart.mjs
+          dene node panel-bildirim.mjs
           dene node uyg-sayac.mjs
+          dene node bildirim-adim.mjs
           dene node sikayet-pencere.mjs
           dene node bize-anlat.mjs
           dene node kaldirma.mjs

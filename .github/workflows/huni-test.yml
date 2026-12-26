@@ -33,6 +33,9 @@ jobs:
       - name: Uygulama sayaçları (iPhone, Android, web)
         run: node tests/site/uyg-sayac.mjs
         env: { DIST: dist }
+      - name: Bildirim adımı (Android, iPhone, tarayıcı)
+        run: node tests/site/bildirim-adim.mjs
+        env: { DIST: dist }
       - name: Panel ekranları (3 boyut)
         run: |
           (cd dist && python3 -m http.server 8765 >/dev/null 2>&1 &)

@@ -32,7 +32,7 @@ function showSettings(){
       ${swHTML("callVoice",S.callVoice!==false,"Beni sesli arayabilirler","Sadece sohbetin açık olduğu kişiler arayabilir")}
       ${swHTML("callVideo",S.callVideo!==false,"Beni görüntülü arayabilirler","")}`,acikGrup==="arama")}
     ${grup("bildirim",AY_IC.zil,"Bildirimler",`${pushState()==="acik"?"Telefon bildirimleri açık":"Telefon bildirimleri kapalı"}${S.quiet?", sessiz saatler açık":""}`,`
-      ${pushState()==="acik"?"":`<p class="hint" style="margin:6px 0 8px">Telefon bildirimleri şu an kapalı. ${pushState()==="kapali"?`<button class="lnk" data-push="on">Aç</button>`:""}</p>`}
+      ${pushState()==="acik"?"":`<p class="hint" style="margin:6px 0 8px">Telefon bildirimleri şu an kapalı. ${pushState()==="kapali"?`<button class="lnk" data-push="on">Aç</button>`:pushState()==="engelli"?`<button class="lnk" data-push="tarif">Nasıl açılır?</button>`:""}</p>`}
       <h3 class="ayar-h">Hangi bildirimler gelsin?</h3>
       ${NOTIF_KINDS.map(([k,l])=>swHTML("n."+k,n[k]!==false,l,"")).join("")}
       ${swHTML("onizlemeGizle",S.onizlemeGizle===true,"Bildirimde mesaj içeriğini gizle","Açarsan telefon bildiriminde mesajın kendisi değil sadece “sana mesaj gönderdi” yazar. Kilit ekranında başkası görmesin istiyorsan aç.")}
@@ -63,8 +63,8 @@ function showSettings(){
 // ilk itiraf / ilk mesajdan sonra bir kere "bildirim açılsın mı" sorusu
 function askPushOnce(why){
   if(!REMOTE||pushState()!=="kapali"||LS("kulis_push_asked",false))return;
-  LSset("kulis_push_asked",true);
-  setTimeout(()=>{if($("#scrim").classList.contains("open")||CALL.id)return;
+  setTimeout(()=>{if($("#scrim").classList.contains("open")||CALL.id||$(".cf-scrim")||pushState()!=="kapali"||LS("kulis_push_asked",false))return;
+    LSset("kulis_push_asked",true);bldSay("bldGor");
     openSheet(`<div class="inst-hero"><img src="icons/icon-192.png" alt="" width="56" height="56"><div><b>${why==="mesaj"?"Cevap gelince haber verelim mi?":"Tepki ve yorum gelince haber verelim mi?"}</b><small>Site kapalıyken bile telefonuna bildirim gelir. Hangi bildirimlerin geleceğini Ayarlar'dan seçebilirsin.</small></div></div>
       <button class="btn wide" data-push="on" style="margin-top:14px">Bildirimleri aç</button><button class="btn line wide" style="margin-top:8px" onclick="closeSheet()">Şimdi değil</button>`)},1500);
 }
