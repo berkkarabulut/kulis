@@ -100,8 +100,8 @@ gic=nrm(hiz(dos('Old_wooden*'),.55));m=int(2.9*SR);e=np.interp(np.arange(m)/m,[0
 m=int(1.5*SR);w_=sos(rr.standard_normal((m,2)),90,900);ekle(nrm(w_)*(np.linspace(0,1,m)**3)[:,None],INIS-1.5,.34)
 ekle(bom[:6*SR],INIS,.95);ekle(bom2[:5*SR],INIS,.6);p=np.abs(dal).max(1);pk=int(np.argmax(sg.fftconvolve(p,np.ones(SR//2)/(SR//2),'same')));d=nrm(dal[max(0,pk-int(.25*SR)):][:int(6*SR)]);d=d*np.interp(np.arange(len(d))/SR,[0,.08,1.2,5.5,6],[.2,1,.75,.0,0])[:,None];ekle(d,INIS-.03,.75)
 # ortam
-rz=dos('Soft Wind*');rz=rz/np.sqrt((rz**2).mean());ne=dos('Calm_river*');ne=ne/np.sqrt((ne**2).mean());a=np.interp(np.arange(N)/SR,[0,.4,2.6,4,HV[8]+.4,HV[8]+1,INIS,J,J+2,SURE-.5,SURE],[1.6,2.4,2,.5,.35,1.1,.6,.7,.35,.25,0])[:,None]
-or_=(rz[:N]*.016)*a
+rz=dos('Soft Wind*');rz=np.concatenate([rz[8*SR:28*SR],rz[8*SR:28*SR]]);rz=rz/np.sqrt((rz**2).mean());ne=dos('Calm_river*');ne=ne/np.sqrt((ne**2).mean());a=np.interp(np.arange(N)/SR,[0,.4,2.6,4,HV[8]+.4,HV[8]+1,INIS,J,J+2,SURE-.5,SURE],[1.6,2.4,2,.5,.35,1.1,.6,.7,.35,.25,0])[:,None]
+or_=(rz[:N]*.014)*a
 m0=np.sqrt((muz[int(HV[6]*SR):int(HV[8]*SR)]**2).mean());muz=muz/m0*.15
 muz*=np.interp(np.arange(N)/SR,[0,J-.1,J+.9],[1,1,0])[:,None]
 jn=yuk('/mnt/user-data/uploads/Kulis/Sesler/kulis-jingle-kisa.mp3');jj=np.zeros((N,2),np.float32);i=int(J*SR);q=min(len(jn),N-i);jj[i:i+q]=jn[:q]
