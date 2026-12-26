@@ -1,0 +1,35 @@
+ALT ✅ dik: ekran doğru yönde 
+ALT dik ölçü "{\"ih\":812,\"vv\":812,\"ch\":778,\"y\":0,\"sh\":3211,\"svh\":874,\"lvh\":874,\"dvh\":812,\"vh\":874,\"alt\":0,\"ekran\":\"402x874\",\"nav\":[706,774],\"balon\":[636,694],\"tab\":\"akis\"}" 2026-12-26 08:16:33.808073+0000 Parmak-Runner[9778:32455] [connection] nw_socket_set_connection_idle [C2:2] setsockopt SO_CONNECTION_IDLE failed [42: Protocol not available]
+ALT ✅ dik: sabit boy ölçüldü 
+ALT dik yerler ".nav-in 706-774 | .ds-balon 636-694 | #dFm 582-620 | #dYt 543-638 | #dGip 618-688 | #dSs 667-706"
+ALT ✅ dik mesajlar: en üstte menü yerinde 
+ALT ✅ dik mesajlar: kayarken menü yerinde 
+ALT ✅ dik mesajlar: en alta inildi 
+ALT ✅ dik mesajlar: en altta menü yerinde 
+ALT ✅ dik mesajlar: biraz yukarı çıkınca menü yerinde 
+ALT ✅ dik akis: en üstte menü yerinde 
+ALT ✅ dik akis: kayarken menü yerinde 
+ALT ✅ dik akis: en alta inildi 
+ALT ✅ dik akis: en altta menü yerinde 
+ALT ✅ dik akis: biraz yukarı çıkınca menü yerinde 
+ALT ✅ dik kesfet: en üstte menü yerinde 
+ALT ✅ dik kesfet: kayarken menü yerinde 
+ALT ✅ dik kesfet: en alta inildi 
+ALT ✅ dik kesfet: en altta menü yerinde 
+ALT ✅ dik kesfet: biraz yukarı çıkınca menü yerinde 
+ALT ✅ dik ben: en üstte menü yerinde 
+ALT ✅ dik ben: kayarken menü yerinde 
+ALT ✅ dik ben: en alta inildi 
+ALT ✅ dik ben: en altta menü yerinde 
+ALT ✅ dik ben: biraz yukarı çıkınca menü yerinde 
+ALT ✅ dik: kısa sayfada menü yerinde 
+ALT ✅ dik: klavye açıkken boy değişmiyor 
+ALT ✅ dik: klavye kapanınca menü yerinde 
+ALT ✅ dik: sohbetten dönünce menü yerinde 
+ALT ✅ dik: uzun sayfada menünün ortasına basılıyor 
+ALT ✅ dik: kısa sayfada menünün ortasına basılıyor 
+ALT ✅ dik: uzun sayfada menünün en altına basılıyor 
+ALT ✅ dik: kısa sayfada menünün en altına basılıyor 
+ALT ✅ dik: balona basınca destek açılıyor 
+ALT ✅ dik: sayfa hatası yok 
+ALT dik 32/32
