@@ -20,16 +20,18 @@ function hasFeat(f){
 }
 function callScr(){let el=$("#callscr");if(!el){el=document.createElement("div");el.id="callscr";el.className="callscr";el.setAttribute("role","dialog");el.setAttribute("aria-modal","true");document.body.appendChild(el)}return el}
 /* Arama ekranı WhatsApp gibi (28 Aralık 2026, Berk): sesli arama kulaktan, görüntülü hoparlörden başlar; mikrofon ya da kamera kapanınca
-   iki taraf da görür; kamera kapalıyken perde açıksa gerçek fotoğraf, kapalıysa perde simgesi çıkar; görüntü ekranı doldurur, küçük kutu sürüklenir,
+   iki taraf da görür; kamera kapalıyken perde açıksa gerçek fotoğraf, kapalıysa avatar çıkar, yanında işareti durur; arkada kişiye özel sahne (h15-arama-sahne.js); görüntü ekranı doldurur, küçük kutu sürüklenir,
    dokununca yer değiştirir. Karşı tarafa mikrofon/kamera durumu aramanın kendi veri kanalından gider (sunucuya yazılmaz). */
-const AR_PERDE='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3h18"/><path d="M5 3v15c2.5 0 4-3 4-7s0-8 0-8"/><path d="M19 3v15c-2.5 0-4-3-4-7s0-8 0-8"/><path d="M4 21h16"/></svg>';
 const AR_HOP='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11"/></svg>';
 const AR_CIZIK='<i class="c-cizik" aria-hidden="true"></i>';
-// perde açıksa gerçek fotoğraf, değilse perde simgesi. ben=true: karşı tarafın gördüğü hâliyle kendi yüzüm
-function arYuz(boy,ben){
-  const k=CALL,acik=!!k.peer&&typeof perdeState==="function"&&perdeState(k.peer)==="acik",f=!acik?null:ben?(state.me.real||{}).av:(U[k.peer]||{}).realAv;
-  return `<span class="c-yuz${f?"":" perde"}" style="width:${boy}px;height:${boy}px">${f?`<img src="${esc(presetURI(f))}" alt="">`:AR_PERDE}</span>`;
+const arRozet=(ic,ad)=>`<i class="c-rz" role="img" aria-label="${esc(ad)}">${ic}${AR_CIZIK}</i>`;
+// perde açıksa gerçek fotoğraf, kapalıysa avatar (Berk, 28 Aralık 01:47). ben=true: karşı tarafın gördüğü hâliyle kendi yüzüm
+function arYuz(boy,ben,rozet=""){
+  const k=CALL,acik=!!k.peer&&typeof perdeState==="function"&&perdeState(k.peer)==="acik",f=!acik?null:ben?(state.me.real||{}).av:(U[k.peer]||{}).realAv,kim=ben?"me":k.peer;
+  let ic;if(f)ic=`<img src="${esc(presetURI(f))}" alt="">`;else{const u=ben?state.me:U[k.peer]?{...U[k.peer],realAv:null}:null;ic=u&&u.s?arAvatar(kim,u,boy):""}
+  return `<span class="c-yz" style="width:${boy}px;height:${boy}px"><span class="c-yuz${f?" gercek":" avatar"}">${ic}</span>${rozet}</span>`;
 }
+function arAvatar(kim,u,boy){const e=U[kim],g=e&&e.realAv;try{if(g)e.realAv=null;return av(kim,boy,true)}finally{if(g)e.realAv=g}}
 // perdesi açık kişinin gerçek fotoğrafı henüz inmediyse indir
 function arYuzHazirla(){
   const k=CALL,p=k.peer;if(!p||typeof perdeState!=="function"||perdeState(p)!=="acik"||!KDB.perdeFoto)return;
@@ -48,7 +50,7 @@ function callDraw(){
   if(!md||md.dataset.imza!==imza){
     if(!md){md=document.createElement("div");md.className="c-media"}
     md.dataset.imza=imza;
-    md.innerHTML=vid?`${on?`<div class="c-kut c-uzak"><video id="cRemote" class="c-remote" autoplay playsinline></video><div class="c-pp"></div></div>`:""}${k.local?`<div class="c-kut c-ben"><video id="cLocal" class="c-local" autoplay playsinline muted></video><div class="c-pp"></div></div>`:""}`:`<audio id="cRemoteA" autoplay playsinline></audio>`;
+    md.innerHTML=vid?`${on?`<div class="c-kut c-uzak"><video id="cRemote" class="c-remote" autoplay playsinline></video><div class="c-pp"></div><div class="c-mk"></div></div>`:""}${k.local?`<div class="c-kut c-ben"><video id="cLocal" class="c-local" autoplay playsinline muted></video><div class="c-pp"></div><div class="c-mk"></div></div>`:""}`:`<audio id="cRemoteA" autoplay playsinline></audio>`;
     arKutular(md);
   }
   // büyük ekranda kim var: bağlanana kadar kendi kameram, sonra karşı taraf; küçük kutuya dokununca yer değişir
@@ -56,17 +58,21 @@ function callDraw(){
   md.querySelectorAll(".c-kut").forEach(x=>{const ben=x.classList.contains("c-ben"),kap=ben?!!k.camOff:!!uz.kam,buyuk=ben===md.classList.contains("ben-buyuk");
     x.classList.toggle("kapali",kap);x.classList.toggle("buyuk",buyuk);
     if(buyuk){x.style.left=x.style.top=x.style.right=""}
-    const pp=x.querySelector(".c-pp"),h=kap?arYuz(buyuk?150:62,ben):"";if(pp.dataset.h!==h){pp.dataset.h=h;pp.innerHTML=h}});
+    const pp=x.querySelector(".c-pp"),ad=ben?"Sen":u.n,h=kap?arYuz(buyuk?168:62,ben,arRozet(IC.video,ad+": kamera kapalı")):"";if(pp.dataset.h!==h){pp.dataset.h=h;pp.innerHTML=h}
+    const mk=x.querySelector(".c-mk"),s=(ben?k.mute:uz.mik)?arRozet(IC.mic,ad+": mikrofon kapalı"):"";if(mk.innerHTML!==s)mk.innerHTML=s});
   const loc=$("#cLocal");if(loc)loc.classList.toggle("arka",k.facing==="environment");
   let ui=el.querySelector(".c-ui");if(!ui){ui=document.createElement("div");ui.className="c-ui"}
   if(md.parentNode!==el)el.prepend(md);if(ui.parentNode!==el)el.appendChild(ui);
   const b=(id,ad,yazi,ic,ek="")=>`<span class="cb-k"><button class="cb${ek.includes("end")?" end":ek.includes("ok")?" ok":""}" id="${id}" aria-label="${ad}"${/aria/.test(ek)?" "+ek:""}>${ic}</button><small>${yazi}</small></span>`;
-  const not=[];if(on&&k.mute)not.push("Mikrofonun kapalı");if(on&&uz.mik)not.push(`${esc(u.n)} mikrofonunu kapattı`);if(vid&&on&&uz.kam)not.push(`${esc(u.n)} kamerasını kapattı`);
+  const mikRoz=!vid&&on&&uz.mik?arRozet(IC.mic,u.n+": mikrofon kapalı"):"";
   ui.innerHTML=`
-    <div class="c-top">${vid&&k.phase!=="incoming"?"":arYuz(132)}<h2>${esc(u.n)}</h2><div class="st">${st}</div>${not.map(x=>`<div class="c-not">${x}</div>`).join("")}</div>
+    <div class="c-top">${vid&&k.phase!=="incoming"?"":`<div class="c-halka${on?"":" calar"}">${arYuz(148,false,mikRoz)}</div>`}<h2>${esc(u.n)}</h2><div class="st">${st}</div></div>
     <div class="c-alt">${k.phase==="incoming"?`<div class="cbtns gelen">${b("cDec","Reddet","Reddet",IC.end,"end")}${b("cAcc","Cevapla","Cevapla",vid?IC.video:IC.phone,"ok")}</div>`:
     `<div class="cbtns">${k.yol?b("cHop","Hoparlör","Hoparlör",AR_HOP,`aria-pressed="${k.yol==="hoparlor"}"`):""}${vid?b("cCam","Kamerayı kapat",k.camOff?"Kamera kapalı":"Kamera",IC.video+(k.camOff?AR_CIZIK:""),`aria-pressed="${!!k.camOff}"`)+b("cFlip","Kamerayı çevir","Çevir",IC.cam):""}${b("cMute","Sessize al",k.mute?"Ses kapalı":"Sessiz",IC.mic+(k.mute?AR_CIZIK:""),`aria-pressed="${!!k.mute}"`)}${b("cEnd","Aramayı bitir","Bitir",IC.end,"end")}</div>`}</div>`;
-  el.classList.toggle("goruntulu",vid);el.classList.add("open");
+  // kişiye özel sahne: sadece kişi değişince yeniden çizilir, canlandırma baştan başlamasın
+  let sh=el.querySelector(".c-sahne");if(!sh){sh=document.createElement("div");sh.className="c-sahne";sh.setAttribute("aria-hidden","true")}if(sh.parentNode!==el)el.prepend(sh);
+  if(sh.dataset.u!==String(k.peer)){let s={k:"",html:""};try{s=arSahne(k.peer)}catch(e){}sh.dataset.u=k.peer;sh.dataset.k=s.k;sh.innerHTML=s.html}
+  el.classList.toggle("caliyor",!on);el.classList.toggle("goruntulu",vid);el.classList.add("open");
   const lv=$("#cLocal");if(lv&&k.local&&lv.srcObject!==k.local){lv.srcObject=k.local;lv.play().catch(()=>{})}
   const rv=$("#cRemote")||$("#cRemoteA");if(rv&&k.remote){if(rv.srcObject!==k.remote)rv.srcObject=k.remote;rv.muted=false;rv.volume=1;arCikis(rv);rv.play().catch(()=>{})}
   const q=id=>el.querySelector(id);

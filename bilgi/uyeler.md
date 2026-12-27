@@ -42,7 +42,9 @@ Sohbetin ayrıntısı `SOHBET-KURALLARI.md`'de, giriş `GIRIS-KURALLARI.md`'de.
 ## Aramalar
 
 - Sesli arama kulaktan, görüntülü hoparlörden başlar; Hoparlör butonu sadece telefon iki yolu da tanıtıyorsa çıkar. Kulaklık takılıysa sese karışılmaz. Bilgisayarda buton yok. <!-- kod: src/js/26-sesli-goruntulu-arama-webrtc-esler-arasi.js | async function sesYollari -->
-- Kamera kapalıyken perde açıksa gerçek fotoğraf, değilse perde simgesi görünür. Mikrofon ve kamera durumu karşı tarafa aramanın kendi kanalından gider, sunucuya yazılmaz. <!-- kod: src/js/26-sesli-goruntulu-arama-webrtc-esler-arasi.js | function durumKanali -->
+- Aramada perde açıksa gerçek fotoğraf, kapalıysa avatar görünür. Mikrofon ve kamera kapalı yazıyla değil üstü çizili işaretle gösterilir. Mikrofon ve kamera durumu karşı tarafa aramanın kendi kanalından gider, sunucuya yazılmaz. <!-- kod: src/js/26-sesli-goruntulu-arama-webrtc-esler-arasi.js | function durumKanali -->
 - Meşgul üyeyi arayan "Şu an başka bir aramada" görür, aranana tek "seni aradı" bildirimi düşer. Kayıtta status `decline` ve `answer.mesgul` durur. <!-- kod: functions/index.js | sonra.answer.mesgul === true -->
 - İki üye aynı anda birbirini ararsa aynı aramaya bağlanır; türler farklıysa sesli seçilir. <!-- kod: src/js/26-sesli-goruntulu-arama-webrtc-esler-arasi.js | const arCiftSec -->
 - Bildirimdeki Reddet, Kulis açılmadan aramayı kapatır (imzalı adres). iPhone tarayıcısı bildirimde buton göstermez. <!-- kod: functions/index.js | exports.aramaReddet -->
+- Arama ekranının arkasındaki sahne kişiye özel: takma ad, yoksa kendi adıyla yazdığı itirafların konusu, o da yoksa addan sabit seçim. Anonim itiraf kullanılmaz. <!-- kod: src/js/h15-arama-sahne.js | function arSahne -->
+- Zil, ilk dokunuşta açılan mesaj sesi motorundan çalar; iPhone dokunuş dışında açılan yeni motoru susturur. iPhone sessizdeyse çalmaz. <!-- kod: src/js/26-sesli-goruntulu-arama-webrtc-esler-arasi.js | function ringStart -->
