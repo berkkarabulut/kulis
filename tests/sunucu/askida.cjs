@@ -79,7 +79,7 @@ const P="kulis-1647d"; const sorun=[]; const k=(ad,ok,not="")=>{console.log((ok?
   await SLB.temizle(Date.now()+400*G);k("Dönen hesap sonradan silinmez",(await g("users/"+D)).exists);
   await fn("hesapAskiya",D,{sil:true,neden:"uydurma",not:"x"});k("Listede olmayan sebep 'başka' yazılır",(await g("ayrilis/"+D)).get("neden")==="baska");
   await db.doc("ayrilis/"+D).update({ist:T.fromMillis(Date.now()-31*G)});await SLB.temizle();y=await g("ayrilis/"+D);k("Açıklama 30 gün sonra gider, bekleme sürer",y.get("not")===""&&y.get("tur")==="bekle"&&(await g("users/"+D)).exists);
-  await db.doc("ayrilis/"+D).update({ist:T.fromMillis(Date.now()-90*G),sil:T.fromMillis(Date.now()-1000)});await db.doc("users/"+D).update({createdAt:T.fromMillis(Date.now()-100*G)});
+  await db.doc("ayrilis/"+D).update({ist:T.fromMillis(Date.now()-90*G),sil:T.fromMillis(Date.now()-1000)});await db.doc("users/"+D).update({createdAt:T.fromMillis(Date.now()-100.5*G)});
   const s1=await SLB.temizle();k("Süresi dolan silindi",s1.silindi===1&&!(await g("users/"+D)).exists,JSON.stringify(s1));
   r=await fn("hesapAc",D);k("Silinen hesap yarım geri açılmaz",!!r.error&&!(await g("users/"+D)).exists,JSON.stringify(r));
   k("Takma ad, gizli bilgi, itiraf, beğeni ve sohbet gitti",!(await g("nicks/dem")).exists&&!(await g(`users/${D}/private/info`)).exists&&!(await g(`users/${D}/private/silme`)).exists&&!(await g("posts/pd1")).exists&&!(await g("likes/ld")).exists&&!(await g(`chats/${cid}`)).exists&&!(await g("askida/"+D)).exists);
