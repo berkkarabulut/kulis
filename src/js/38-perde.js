@@ -189,7 +189,7 @@ function remoteEnterApp(pub,priv){
   R.syncedMe=JSON.stringify({n:state.me.n,c:state.me.c,bio:state.me.bio,photo:state.me.photo,banner:state.me.banner,g:state.me.g});
   try{if(typeof hizliYaz==="function")hizliYaz(pub,priv)}catch(e){}
   $("#onb").hidden=true;$("#remLoad")&&$("#remLoad").remove();
-  remoteStartListeners();render();askGender();yasalOnayKontrol();iosInstallNudge();loadTurn();loadMyReal();
+  remoteStartListeners();if(KDB.banDinle)KDB.banDinle(banGeldi);render();askGender();yasalOnayKontrol();iosInstallNudge();loadTurn();loadMyReal();
   if(KDB.logAccess)KDB.logAccess("giris",cihazAnahtar());
   try{const cq=new URLSearchParams(location.search).get("call");if(cq&&KDB.getCall){history.replaceState(null,"",location.pathname);KDB.getCall(cq).then(d=>{if(d&&d.status==="ring"&&d.to===R.uid)showIncoming(d)}).catch(()=>{})}}catch(e){}
   if(KDB.pushSupported)KDB.pushSupported().then(ok=>{R.pushOk=ok;if(ok&&LS("kulis_push_on",false))KDB.refreshPush();if(state.tab==="ben")render()});
@@ -220,7 +220,9 @@ function remoteLoading(on){
   if(on&&!el){el=document.createElement("div");el.id="remLoad";el.innerHTML=`<div class="rl-in"><img src="icons/icon-192.png" alt="" width="72" height="72"><p>Kulis açılıyor…</p></div>`;document.body.appendChild(el)}
   if(!on&&el)el.remove();
 }
-function showBanned(b){remoteLoading(false);const g=document.createElement("div");g.className="cf-scrim";g.setAttribute("role","alertdialog");
+// Kulis açıkken banlanan kişi: oturum kapanır, sebebi ve bitiş tarihini hemen görür (27 Aralık 2026)
+async function banGeldi(b){if(typeof hizliSil==="function")hizliSil();showBanned(b);await KDB.signOut().catch(()=>{})}
+function showBanned(b){remoteLoading(false);if($("#banOk"))return;const g=document.createElement("div");g.className="cf-scrim";g.setAttribute("role","alertdialog");
   const bit=b&&b.untilMs?new Date(b.untilMs).toLocaleString("tr-TR",{day:"numeric",month:"long",year:"numeric",hour:"2-digit",minute:"2-digit"}):null;
   g.innerHTML=`<div class="cf"><h2>${bit?"Hesabın askıya alındı":"Hesabın kapatıldı"}</h2><p class="muted" style="font-size:14px;margin:8px 0 10px">Hesabın Kulis Topluluk Kuralları'na aykırılık nedeniyle ${bit?`<b>${esc(bit)}</b> tarihine kadar askıya alındı. Bu tarihten sonra yeniden giriş yapabilirsin`:"kapatıldı"}.</p>${b&&(b.aciklama||b.reason)?`<p class="muted" style="font-size:13.5px;margin:0 0 10px"><b>Sebep:</b> ${esc(b.reason||"")}${b.aciklama?` · ${esc(b.aciklama)}`:""}</p>`:""}<p class="muted" style="font-size:13px;margin:0 0 14px">Bir hata olduğunu düşünüyorsan ${CONTACT_EMAIL} adresine yazabilirsin.</p><button class="btn wide" id="banOk">Tamam</button></div>`;
   document.body.appendChild(g);$("#banOk").onclick=()=>{g.remove();location.reload()}}
@@ -400,7 +402,7 @@ function remoteInit(){
         try{if(typeof msfSay==="function")msfSay("aHata")}catch(x){}
         if(c==="auth/popup-blocked"){toast("Apple penceresi engellendi. Tarayıcıda açılır pencerelere izin verip tekrar dene.");return}
         if(c==="auth/user-disabled"){showBanned(null);return}
-        if(site){const m=c+" "+(err&&err.message||"");if(/permission-denied|\bban\b/.test(m)){showBanned(null);return}
+        if(site){const m=c+" "+(err&&err.message||"");if(/permission-denied|\bban\b/.test(m)){showBanned(err&&err.details||null);return}
           if(/unavailable/.test(m)&&/\b(ag|zaman)\b/.test(m)){toast("İnternet bağlantın koptu. Tekrar dene.");return}
           if(!/already-exists/.test(m)&&!/resource-exhausted/.test(m)){console.warn("apple-site",err);appleSiteVazgec();return}
           if(/resource-exhausted/.test(m)){toast("Çok fazla deneme oldu. Biraz sonra tekrar dene ya da e-postayla gir.");return}}

@@ -76,6 +76,7 @@ Dosya duruyor, çünkü sohbetler birbirine mesaj atamıyor: kim hangi dosyaya d
 | 64 | Eski sahte "yurt dışı" kayıtları sayımdan çıksın (60'ın devamı) | yurtdisi-eski | canlıda, bitti (14:13, sürüm 4416791703; huniHesap yüklü) | Berk 27 Aralık 13:55: "onları da komple düzelt". konum.js, index.js (sadece huniHesap), iki panelin açıklama yazısı. Kayıt silinmiyor |
 | 65 | Bozmama kuralı: canlıdan önce çekirdek testler, kırmızıysa yayın yok (BOZMAMA-KURALLARI.md) | bozmama | ana dalda, bitti (site derlemesi yok, sıradaki canlı yayından itibaren geçerli) | Berk 27 Aralık 13:07 istedi. derle.yml, yeni bozmama.yml, notlar. Site kodu, sunucu, kural yok. Etkilenebilir: bütün canlı yayınlar yaklaşık 10 dakika uzar |
 | 66 | Rekorlar'da sesli ve görüntülü arama ayrı | rekor-arama | dalda, testte | Berk 27 Aralık 14:40. admin.js, yonetim-yeni.html, yonetim-v2.html. Sunucu, kural yok. Etkilenebilir: üç panelin Rekorlar ekranı |
+| 67 | Banlanan kişi doğru ekranı görsün: mail koduyla girende tarih ve sebep, Kulis açıkken anında pencere | ban-ekrani | dalda, testte | Berk 27 Aralık 14:59: "2 ve 3ü canlıya al". 32-kayit.js, 38-perde.js, kulis-db.js, index.js. Yüklenecek: epostaKoduGonder, epostaKoduGir, appleSiteGir. Kural yok. Etkilenebilir: e-posta koduyla giriş, giriş kodum var, sitede Apple, açılış |
 
 Durumlar: `dalda, testte` → `yayında` → `canlıda, bitti`
 

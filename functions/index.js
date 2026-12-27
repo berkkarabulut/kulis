@@ -183,6 +183,12 @@ const mailKota = posta.kotaKur(db);
 // süreli ban (until) dolduysa ban yok sayılır; until yoksa süresiz
 const banAktif = d => { if (!d || !d.exists) return false; const u = d.data().until; return !u || (u.toMillis ? u.toMillis() : +u) > Date.now(); };
 const banli = uid => db.doc(`bans/${uid}`).get().then(banAktif).catch(() => true);
+// Banlı kişi hesabın kendisinin olduğunu kanıtladıysa (doğru kod, Apple jetonu) bitiş tarihi ve sebep de döner; banlayan kişi asla dönmez (27 Aralık 2026).
+const banSureli = uid => db.doc(`bans/${uid}`).get().then(d => banAktif(d) && !!d.data().until).catch(() => false);
+async function banHatasi(uid) {
+  const d = await db.doc(`bans/${uid}`).get().catch(() => null), b = banAktif(d) ? d.data() : {}, u = b.until;
+  return new HttpsError("permission-denied", "ban", { untilMs: u ? (u.toMillis ? u.toMillis() : +u) : null, reason: String(b.reason || ""), aciklama: String(b.aciklama || "") });
+}
 const kapatLinki = (m, uid, k) => `${KAPAT_URL}?u=${encodeURIComponent(uid)}&t=${kapatImza(m.gizli, uid)}${k ? "&k=" + k : ""}`;
 async function mailYedek(uid, n, st) {
   try {
@@ -396,7 +402,8 @@ exports.epostaKoduGonder = onCallK("epostaKoduGonder", { enforceAppCheck: false,
   let nick = "";
   const var0 = await admin.auth().getUserByEmail(email).catch(() => null);
   if (var0) {
-    if (await banli(var0.uid)) throw new HttpsError("permission-denied", "ban");
+    // Süreli banlıya kod gider: sebebi ve bitiş tarihini doğru kodu yazınca görür. Burada söylenmez, adresi herkes yazabilir.
+    if (await banli(var0.uid) && (var0.disabled || !(await banSureli(var0.uid)))) throw new HttpsError("permission-denied", "ban");
     const u = await db.doc(`users/${var0.uid}`).get().catch(() => null);
     nick = (u && u.exists && u.data().n) || "";
   }
@@ -449,7 +456,7 @@ exports.epostaKoduGir = onCallK("epostaKoduGir", { enforceAppCheck: false, maxIn
   else if (!au.emailVerified) {
     // 23 Aralık 2026: bu adresle daha önce doğrulanmadan açılmış hesap başkasının (şifresiyle) olabilir. Profili yoksa silinip temiz
     // hesap açılır; profili varsa şifresi değişir, bağlı girişleri ve açık oturumları düşer. Yani eski sahibi içeri giremez.
-    if (au.disabled || await banli(au.uid)) throw new HttpsError("permission-denied", "ban");
+    if (au.disabled || await banli(au.uid)) throw await banHatasi(au.uid);
     if (!(await db.doc(`users/${au.uid}`).get()).exists) {
       await admin.auth().deleteUser(au.uid);
       au = await admin.auth().createUser({ email: s.email, emailVerified: true }); yeni = true;
@@ -459,7 +466,7 @@ exports.epostaKoduGir = onCallK("epostaKoduGir", { enforceAppCheck: false, maxIn
       await admin.auth().revokeRefreshTokens(au.uid);
     }
   }
-  if (au.disabled || await banli(au.uid)) throw new HttpsError("permission-denied", "ban");
+  if (au.disabled || await banli(au.uid)) throw await banHatasi(au.uid);
   let token;
   try { token = await admin.auth().createCustomToken(au.uid); }
   catch (e) { logger.error("kod-token", { hata: String(e.message || e).slice(0, 300) }); throw new HttpsError("internal", "token"); }
@@ -515,7 +522,7 @@ exports.appleSiteGir = onCallK("appleSiteGir", { enforceAppCheck: false, maxInst
     catch (e) { await admin.auth().deleteUser(au.uid).catch(() => {}); logger.error("apple-site-bagla", { hata: String(e.message || e).slice(0, 200) }); throw new HttpsError("internal", "bagla"); }
     yeni = true;
   }
-  if (au.disabled || await banli(au.uid)) throw new HttpsError("permission-denied", "ban");
+  if (au.disabled || await banli(au.uid)) throw await banHatasi(au.uid);
   if (!au.emailVerified && dogru && au.email && au.email.toLowerCase() === email) await admin.auth().updateUser(au.uid, { emailVerified: true });
   let token;
   try { token = await admin.auth().createCustomToken(au.uid); }
