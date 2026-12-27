@@ -28,7 +28,6 @@ jobs:
             testler: |
               duman
               detayli
-              kapi
               kayit-sonu
               surum-yenileme
               uyg-sayac
@@ -38,6 +37,7 @@ jobs:
           - ad: "Kayıt ve paneller"
             testler: |
               kayit-ekran
+              kapi
               admin-tasma
               yeni-panel
               panel-v2
