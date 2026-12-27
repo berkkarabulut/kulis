@@ -227,7 +227,7 @@ for (const [cad, cihaz] of CIHAZLAR) {
       await hazirMi(pb, i, "Mert"); await pb.click(`#oyEkran [data-bumu="${sb}"]`);
     }
   }
-  ok = await bekle(pa, () => /%50/.test((document.querySelector("#oyEkran .oy-buyuk") || {}).textContent || ""), 10000);
+  ok = await bekle(pa, () => /%50/.test((document.querySelector("#oyEkran .oy-skor") || {}).textContent || ""), 10000);
   kaydet(on + "Bu mu Şu mu: 10 soru bitince %50 uyum (5/10 aynı), aynı anda dokunuşlarda cevap kaybolmuyor", ok);
   kaydet(on + "Bu mu Şu mu: hiç hata mesajı çıkmadı", await pa.evaluate(() => !(window.__t || []).some(x => /Olmadı/.test(x))) && await pb.evaluate(() => !(window.__t || []).some(x => /Olmadı/.test(x))));
   kaydet(on + "Bu mu Şu mu: cevap listesi 10 satır", await pa.evaluate(() => document.querySelectorAll("#oyEkran .oy-liste li").length === 10));
@@ -246,7 +246,7 @@ for (const [cad, cihaz] of CIHAZLAR) {
   for (let i = 0; i < 5; i++) {
     await bekle(pa, () => !!document.querySelector("#acilIn"), 8000);
     await pa.fill("#acilIn", "Ayşe cevap " + (i + 1)); await pa.click("#acilGo");
-    ok = await bekle(pb, () => document.querySelector("#oyEkran .oy-cevap:not(.ben)") && /yazdı/.test(document.querySelector("#oyEkran .oy-cevap:not(.ben)").textContent) && !/Ayşe cevap/.test(document.querySelector("#oyEkran").textContent), 8000);
+    ok = await bekle(pb, () => document.querySelector("#oyEkran .oy-cevap:not(.ben)") && /Cevabı hazır/.test(document.querySelector("#oyEkran .oy-cevap:not(.ben)").textContent) && !/Ayşe cevap/.test(document.querySelector("#oyEkran").textContent), 8000);
     if (i === 0) { kaydet(on + "Aynı Anda Aç: karşı tarafın cevabı kendisi yazana kadar gizli", ok); await foto(pb, cad + "-14-acil-gizli"); }
     await bekle(pb, () => !!document.querySelector("#acilIn"), 8000);
     await pb.fill("#acilIn", "Mert cevap " + (i + 1)); await pb.click("#acilGo");
