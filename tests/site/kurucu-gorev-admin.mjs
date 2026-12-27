@@ -34,6 +34,7 @@ for (const b of [ADM, TAM, EKIP, BAN, UZUN]) {
   await yaz("users/" + b.uid, { n: b.n, c: "#7CC4FF", s: "koc", g: b.g, age: "25-29", createdAt: simdi(), lastSeen: simdi(), ...(b === TAM || tam || b === UZUN ? { av: "a1", banner: "b1", bio: "Ben bir test botuyum." } : {}) });
   await yaz(`users/${b.uid}/private/info`, { ad: "Bot", soyad: b.n, email: b.n + "@bot.kulis.test", b: { d: 1, m: 7, y: 1998 }, provider: "google" });
   await yaz(`users/${b.uid}/private/onay_${YASAL}`, { surum: YASAL, ts: simdi(), yol: "kayit" });
+  await yaz(`users/${b.uid}/anon/onceki`, { ts: new Date(1) });// itirafı var: yoksa Mesajlar kilitli (h14-mesaj-kilidi.js)
   await yaz("nicks/" + b.n, { uid: b.uid });
   if (tam) { await yaz(`users/${b.uid}/private/gorev`, { gunler: gunler(16), anaEkran: true, paylas: true, tamam: true, tamamTs: new Date(Date.now() - 2 * 864e5) }); }
   if (b === UZUN) { await yaz(`users/${b.uid}/private/gorev`, { gunler: gunler(15), anaEkran: true, paylas: true }); await yaz(`users/${b.uid}/push/t1`, { ua: "Android" }); }

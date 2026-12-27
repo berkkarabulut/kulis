@@ -564,6 +564,8 @@ const KDB = {
     ]);
     return !a.empty || !b.empty;
   },
+  // yayında itirafım kalmadı mı (sunucu yazar: functions/itiraf-durum.js). Okunamazsa kimse kilitlenmez
+  listenItirafDurum(cb) { stop("itirafDurum"); unsubs.itirafDurum = onSnapshot(doc(db, "itirafDurum", KDB.uid), s => cb(s.exists()), e => { console.warn("itirafDurum", e && e.code); cb(false); }); },
   async addPost(p, author) {
     const b = writeBatch(db), ref = doc(collection(db, "posts"));
     b.set(ref, {

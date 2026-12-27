@@ -1,16 +1,18 @@
 /* ============ İTİRAF KAPISI (12 Aralık 2026) ============
-   En az bir itiraf yazmamış üye (normal ya da anonim; sonradan silmiş olsa da yazmış sayılır):
+   Hiç itiraf yazmamış ya da yazıp silmiş, yayında itirafı kalmamış üye (normal ya da anonim).
+   Silen üyeyi sunucu bilir (itirafDurum/{uid}, 27 Aralık 2026, Berk: "itiraf atıp silen ve mesajlaşanları engelle"); hiç yazmayanı itirafVarMi söyler:
    - itirafları okuyabilir, profillere bakabilir, Keşfet'e girip kartları görebilir;
    - ama beğenemez/tepki veremez, yorum yazamaz ve yorumlara oy veremez, yeni sohbet başlatamaz,
      anonim soru soramaz, Keşfet'te kaydıramaz (sağ/sol, tuşlar, butonlar), beğenenleri geri beğenemez.
-   - Var olan sohbetlere ve Kulis FM sohbetine dokunulmaz.
+   - Mesajlar ekranı da kapalıdır: h14-mesaj-kilidi.js (27 Aralık 2026). Kulis FM sohbetine dokunulmaz.
    - Yönetim ekibi (yönetici/moderatör) ve misafirler (onların kendi duvarı var) bu kapıya takılmaz.
    - Emin olamadığımız sürece (sunucu cevabı gelmedi, hata) kimse engellenmez. */
-const ITK={durum:null,uid:null,sor:false};
+const ITK={durum:null,uid:null,sor:false,silmis:false};
 const itkAnahtar=()=>"kulis_itiraf_var_"+(REMOTE?KDB.uid:"yerel");
 function itkTest(){try{return localStorage.getItem("kulis_kapi_test")==="1"}catch(e){return false}}
 function itirafKapisiKapali(){
   if(!state.me)return false;
+  if(REMOTE&&itkSilmis())return true;
   if(state.myPosts&&state.myPosts.length)return false;
   if(REMOTE){
     if(typeof MSF!=="undefined"&&MSF.on)return false;
@@ -23,6 +25,10 @@ function itirafKapisiKapali(){
   }
   return itkTest(); // yerel/demo: sadece testte açılır
 }
+// sunucu "itirafını silmiş, yayında itirafı yok" diyor (yeni itiraf yazınca sunucu kaldırır, ekran kendiliğinden açılır)
+function itkSilmis(){return !!ITK.silmis&&ITK.silmis===KDB.uid&&R.admin!==true&&R.isMod!==true&&!(typeof MSF!=="undefined"&&MSF.on)}
+// silinmek istenen, yayındaki tek itirafı mı (ekipte kilit yok)
+function itkSonMu(p){return REMOTE&&R.admin!==true&&R.isMod!==true&&!(state.myPosts||[]).some(x=>x.id!==p.id)}
 function itkSor(){
   if(ITK.sor||!KDB.itirafVarMi)return;ITK.sor=true;
   KDB.itirafVarMi().then(v=>{if(v===null){ITK.sor=false;return}ITK.durum=!!v;
@@ -34,9 +40,9 @@ function itkAcildi(){ITK.durum=true;try{localStorage.setItem(itkAnahtar(),"1")}c
 function itkYenile(){try{if(state.tab==="kesfet"&&sw.mode==="eslesme"&&typeof vEsles==="function")vEsles()}catch(e){}}
 function itkPencere(neden){
   track("itiraf_kapisi_"+neden);
-  const ne={tepki:"tepki vermek",yorum:"yorum yazmak",oy:"yorumlara oy vermek",mesaj:"mesaj atmak",soru:"soru sormak",kaydir:"kaydırıp eşleşmek",begen:"beğenmek",alkis:"alkış göndermek"}[neden]||"etkileşime geçmek";
-  openSheet(`<div class="itk"><div class="cf-ic">${IC.spark}</div><h2>Önce bir itiraf yaz</h2>
-    <p class="muted">Kulis'te ${ne} için önce senin de bir itirafın olmalı. İnsanlar seni yazdıklarınla tanıyor. İstersen anonim de yazabilirsin, kimse senin olduğunu bilmez.</p>
+  const ne={tepki:"tepki vermek",yorum:"yorum yazmak",oy:"yorumlara oy vermek",mesaj:"mesaj atmak",sohbet:"mesajlaşmak",soru:"soru sormak",kaydir:"kaydırıp eşleşmek",begen:"beğenmek",alkis:"alkış göndermek"}[neden]||"etkileşime geçmek";
+  openSheet(`<div class="itk"><div class="cf-ic">${IC.spark}</div><h2>${REMOTE&&itkSilmis()?"Yayında itirafın kalmadı":"Önce bir itiraf yaz"}</h2>
+    <p class="muted">Kulis'te ${ne} için yayında senin de bir itirafın olmalı. İnsanlar seni yazdıklarınla tanıyor. İstersen anonim de yazabilirsin, kimse senin olduğunu bilmez.</p>
     <button class="btn gold wide" id="itkYaz">İtirafımı yaz</button><button class="btn line wide" id="itkSonra" style="margin-top:8px">Şimdilik bakıyorum</button></div>`);
   $("#itkYaz").onclick=()=>{closeSheet();setTimeout(()=>showConfess(),60)};
   $("#itkSonra").onclick=()=>closeSheet();
