@@ -41,7 +41,7 @@ function bildirimAc(link){
 }
 {const l=blinkOku();if(l)setTimeout(()=>bildirimAc(l),0)}
 
-const akDepoSor=()=>{try{return window.KDB&&KDB.depoCevap?new Promise(r=>{const t=setInterval(()=>{if(R.postsHam){clearInterval(t);KDB.depoCevap().then(r)}},5)}):null}catch(e){return null}};
+const akDepoSor=()=>{try{return window.KDB&&KDB.depoCevap?KDB.depoCevap():null}catch(e){return null}};
 const AKB={sn:0,taze:false,t:null,depo:true,mesgul:false};
 function akBekciBasla(soz){
   if(AKB.t||!REMOTE)return;AKB.sn=0;AKB.taze=false;AKB.depo=true;AKB.mesgul=false;
