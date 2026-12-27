@@ -1,6 +1,6 @@
-// Gidemeyen mesajın paneldeki kaydı (27 Aralık 2026, Berk): engelden dönen mesaj hata sayılmaz, gerçekten gitmeyenin sebebi Türkçe yazar.
+// Gidemeyen mesajın ve yorumun paneldeki kaydı (27 Aralık 2026, Berk): engelden dönen hata sayılmaz, gerçekten gitmeyenin sebebi Türkçe yazar.
 // Eskiden hepsi "mesaj reddedildi: permission-denied" diye düşüyordu: sebep belli değildi, engellenen birinin yazdığı mesaj da arıza gibi görünüyordu.
-// Üyenin ekranı değişmez ("Gönderilemedi · Tekrar dene · Sil"), mesajın metni kayda girmez.
+// Üyenin ekranı değişmez ("Gönderilemedi · Tekrar dene · Sil"), mesajın ve yorumun metni kayda girmez.
 // Firebase emülatörlerinde, gerçek güvenlik kurallarıyla; canlı veriye dokunmaz.
 // Kullanım (CI): firebase emulators:exec --only auth,firestore,database --project kulis-1647d "node tests/site/mesaj-neden.mjs"
 import pw from "playwright";
@@ -46,11 +46,15 @@ async function sohbetiKur() {
   await yaz(`chats/${CID}/messages/k1`, { uid: B.uid, t: "selam", ts: once(5) });
   await engelKaldir(); await sil("config/moderation"); await bosalt("errors"); await hizAc();
 }
+const kisi = b => ({ n: b.n, c: b.c, s: b.s, g: b.g, age: "25-29" });
+const itirafYaz = (id, b, t, dk) => yaz("posts/" + id, { uid: b.uid, t, cat: "kimse", r: { bende: 0, saril: 0, yok: 0 }, cm: 0, ts: once(dk), a: kisi(b) });
+const yorumSunucuda = async (pid, metin, ms) => { const bit = Date.now() + ms; while (Date.now() < bit) { if ((await liste(`posts/${pid}/comments`)).some(d => (d.fields.t || {}).stringValue === metin)) return true; await new Promise(r => setTimeout(r, 300)); } return false; };
 const hizAc = () => yaz(`users/${A.uid}/meta/rl`, { msgAt: once(10) });
 const hizKapat = () => yaz(`users/${A.uid}/meta/rl`, { msgAt: new Date(Date.now() + 3600e3) });// sunucu bu kişiden 1 saat mesaj kabul etmez
 const engelle = () => yaz(`users/${B.uid}/blocks/${A.uid}`, { ts: simdi() }), engelHaberi = () => yaz(`users/${A.uid}/engelleyen/${B.uid}`, { ts: simdi() });
 async function engelKaldir() { await sil(`users/${B.uid}/blocks/${A.uid}`); await sil(`users/${A.uid}/engelleyen/${B.uid}`); }
 const kayitlar = async () => (await liste("errors")).map(d => ({ msg: (d.fields.msg || {}).stringValue || "", where: (d.fields.where || {}).stringValue || "" }));
+const yorumKaydi = async () => (await kayitlar()).filter(x => x.where === "yorum" || /yorum/.test(x.msg));
 const mesajKaydi = async () => (await kayitlar()).filter(x => x.where === "mesaj" || /mesaj/.test(x.msg));
 
 const sunucuda = async (metin, ms) => { const bit = Date.now() + ms; while (Date.now() < bit) { if ((await liste(`chats/${CID}/messages`)).some(d => (d.fields.t || {}).stringValue === metin)) return true; await new Promise(r => setTimeout(r, 400)); } return false; };
@@ -58,11 +62,11 @@ const sunucuda = async (metin, ms) => { const bit = Date.now() + ms; while (Date
 const browser = await chromium.launch(), sonuc = [];
 const kaydet = (ad, ok, not = "") => { sonuc.push({ ad, ok }); console.log(`${ok ? "✅" : "❌"} ${ad}${not ? " — " + not : ""}`); };
 const bekle = async (p, fn, ms = 8000, arg) => { try { await p.waitForFunction(fn, arg, { timeout: ms, polling: 150 }); return true } catch (e) { return false } };
-const kayitBekle = async (n, ms = 16000) => { const bit = Date.now() + ms; let l = []; while (Date.now() < bit) { l = await mesajKaydi(); if (l.length >= n) return l; await new Promise(r => setTimeout(r, 400)); } return l; };
+const kayitBekle = async (n, ms = 16000, hangi = mesajKaydi) => { const bit = Date.now() + ms; let l = []; while (Date.now() < bit) { l = await hangi(); if (l.length >= n) return l; await new Promise(r => setTimeout(r, 400)); } return l; };
 
 for (const [cad, cihaz] of [["iphone", devices["iPhone 13"]], ["bilgisayar", { viewport: { width: 1280, height: 800 } }]]) {
-  const on = `[${cad}] `;
-  await sohbetiKur();
+  const on = `[${cad}] `, PID = `mnMertItirafi${cad}01`;
+  await sohbetiKur(); await itirafYaz(`mnAyseItirafi${cad}01`, A, "Deneme itirafı: her sabah alarmı üç kez erteliyorum.", 20); await itirafYaz(PID, B, "Deneme itirafı: aldığım çiçeği sahibine veremedim.", 10);
   const ctx = await browser.newContext({ ...cihaz, locale: "tr-TR", serviceWorkers: "block", colorScheme: "dark" });
   await ctx.addInitScript(() => { try { localStorage.setItem("kulis_cerez", "0"); localStorage.setItem("arcana_consent", "no"); localStorage.setItem("kulis_push_asked", "true"); localStorage.setItem("kulis_tema", "koyu") } catch (e) {} });
   const p = await ctx.newPage(), sayfaHata = [];
@@ -138,6 +142,47 @@ for (const [cad, cihaz] of [["iphone", devices["iPhone 13"]], ["bilgisayar", { v
     const l7 = Object.values(s7 || {});
     kaydet(on + "Her ret kodunun Türkçe karşılığı var, hiçbiri birbirinin aynısı değil", l7.length === 7 && l7.every(x => typeof x === "string" && x.length > 8 && !/[a-z]+-[a-z]+|undefined|null/.test(x)) && new Set(l7).size === 7, JSON.stringify(s7));
     kaydet(on + "Karşı taraf hesabını askıya aldıysa öyle yazıyor", !!s7 && /askı/.test(s7.aski), s7 && s7.aski);
+    // ==== YORUM (27 Aralık 2026, ikinci iş): aynı kural ====
+    const yorumAc = async () => { await pencereKapat(); await p.evaluate(id => { try { closeChat() } catch (e) {} state.tab = "akis"; render(); showPost(id) }, PID); await p.waitForSelector("#sheet #cmIn", { timeout: 10000 }); };
+    const yorumDoldur = async t => { await p.fill("#cmIn", t); await p.evaluate(() => document.querySelector("#cmIn").dispatchEvent(new Event("input", { bubbles: true }))); };
+    const yorumYaz = async t => { await yorumDoldur(t); await p.click("#cmGo"); };
+    const yorumHiz = z => yaz(`users/${A.uid}/meta/rl`, { cmAt: z });
+    const bildirim = () => p.evaluate(() => (document.querySelector("#toast") || {}).textContent || "");
+    await temizle(); await p.evaluate(u => { try { localStorage.setItem("kulis_itiraf_var_" + u, "1") } catch (e) {} }, A.uid);
+    kaydet(on + "Yorum: itiraf akışta", await bekle(p, id => !!postBul(id), 15000, PID));
+
+    // ---- Y1) yorum gider; hemen ardından ikincisi (sunucu 8 sn ister) gitmez: sebebi yazar ----
+    await yorumAc(); await yorumYaz(`${cad} ilk yorumum`);
+    kaydet(on + "Yorum: normal yorum sunucuya ulaştı", await yorumSunucuda(PID, `${cad} ilk yorumum`, 10000)); await bekle(p, () => !document.querySelector("#cmIn").value, 5000);
+    await yorumYaz(`${cad} aceleci lafım`); const sonYorum = Date.now(); k = await kayitBekle(1, 14000, yorumKaydi); const ym = (k[0] || {}).msg || "";
+    kaydet(on + "Yorum: hız sınırına takılan ikinci yorum gitmedi", !(await yorumSunucuda(PID, `${cad} aceleci lafım`, 300)));
+    kaydet(on + "Yorum: üyenin ekranındaki uyarı aynı (biraz yavaş ol)", /yavaş ol/.test(await bildirim()), await bildirim());
+    kaydet(on + "Yorum: tek kayıt düştü, türü yorum", k.length === 1 && k[0].where === "yorum", JSON.stringify(k));
+    kaydet(on + "Yorum: hız sınırı sebebi Türkçe yazıyor", /^Bir üyenin yorumu gitmedi\. Sebep: .*8 saniye/.test(ym), ym);
+    kaydet(on + "Yorum: kayıtta İngilizce kod, metin, ad ve kimlik yok", !!ym && !/permission|denied|undefined|null/.test(ym) && !["aceleci", "lafım", A.uid, B.uid, A.n, B.n].some(x => ym.includes(x)), ym);
+
+    // ---- Y2) yorum yazarken itirafın sahibi engelledi: panele kayıt DÜŞMEZ ----
+    await temizle(); await yorumAc(); await p.waitForTimeout(Math.max(0, 11000 - (Date.now() - sonYorum)));
+    await yorumDoldur(`${cad} engelden dönen`); await engelle(); await p.click("#cmGo"); await p.waitForTimeout(1500); await engelHaberi(); await p.waitForTimeout(8500); k = await yorumKaydi();
+    kaydet(on + "Yorum: engelden dönen gitmedi ve panele hata düşmedi", k.length === 0 && !(await yorumSunucuda(PID, `${cad} engelden dönen`, 300)), k.map(x => x.msg).join(" | "));
+    await engelKaldir(); kaydet(on + "Yorum: engel kalkınca itiraf geri geldi", await bekle(p, id => R.engelleyen && !R.engelleyen.size && !!postBul(id), 12000, PID));
+
+    // ---- Y3) sunucu bilinmeyen bir sebeple kabul etmedi; aynı sebep ikinci kez yazılmaz ----
+    await temizle(); await yorumHiz(new Date(Date.now() + 3600e3)); await yorumAc(); await yorumYaz(`${cad} saklı düşüncem`); k = await kayitBekle(1, 14000, yorumKaydi);
+    kaydet(on + "Yorum: sebebi bilinmeyen de Türkçe düşüyor", k.length === 1 && /^Bir üyenin yorumu gitmedi\. Sebep: belli değil/.test(k[0].msg) && !/saklı|düşüncem|permission/.test(k[0].msg), k.map(x => x.msg).join(" | "));
+    await p.evaluate(() => { errLast = 0 }); await yorumHiz(new Date(Date.now() + 3600e3)); await yorumYaz(`${cad} saklı düşüncem, ikinci kez`); await p.waitForTimeout(8000);
+    kaydet(on + "Yorum: aynı sebep ikinci kez yazılmıyor", (await yorumKaydi()).length === 1, String((await yorumKaydi()).length));
+
+    // ---- Y4) sunucudaki kelime süzgeci ----
+    await temizle(); await yaz("config/moderation", { words: ["zzyasak"], re: "(^|[^a-zçğıöşü0-9])(karpuz)", updatedAt: simdi() }); await bekle(p, () => R.mod && /karpuz/.test(R.mod.re || ""), 10000);
+    await yorumAc(); await yorumYaz(`${cad} bir dilim karpuz`); k = await kayitBekle(1, 14000, yorumKaydi);
+    kaydet(on + "Yorum: kelime süzgecine takılanın sebebi yazıyor", k.length === 1 && /süzgec|süzgeç/.test(k[0].msg) && !/karpuz/.test(k[0].msg), k.map(x => x.msg).join(" | "));
+    await sil("config/moderation"); await bekle(p, () => !R.mod, 8000);
+
+    // ---- Y5) yazarken itiraf silindi ----
+    await temizle(); await yorumAc(); await yorumDoldur(`${cad} silinen itiraf`); await sil("posts/" + PID); await p.click("#cmGo", { timeout: 4000 }).catch(() => {}); k = await kayitBekle(1, 14000, yorumKaydi);
+    kaydet(on + "Yorum: itiraf o sırada silindiyse öyle yazıyor", k.length === 1 && /itiraf o sırada silinmiş/.test(k[0].msg), k.map(x => x.msg).join(" | "));
+    await p.screenshot({ path: `${EKRAN}/${cad}-yorum-son.png` });
     kaydet(on + "Sayfada kod hatası yok", !sayfaHata.length, sayfaHata.join(" | "));
   } catch (e) { kaydet(on + "Senaryo yarıda kesildi", false, String(e.message || e).replace(/\s+/g, " ").slice(0, 500)); await p.screenshot({ path: `${EKRAN}/${cad}-HATA.png` }).catch(() => {}); }
   await ctx.close();
