@@ -49,7 +49,7 @@ for (const vp of [{ width: 360, height: 740 }, { width: 820, height: 1180 }, { w
     k(`${E}: bağlantı düzelince 30 saniyede kendi toparlar`, r.acik === "10" && r.kapali === "30" && r.zil["🔕"] === 30, r); await p.context().close();
   }
   // yeni görünümler
-  for (const [ad, mod] of [["V1", "iyi"], ["V1", "yok"], ["V2", "iyi"], ["V2", "yok"]]) {
+  for (const [ad, mod] of [["V2", "iyi"], ["V2", "yok"]]) {
     p = await ac(vp, mod); await p.evaluate(a => yeniPanelAc(a), ad === "V2" ? "2" : "1"); const f = await cerceve(p);
     if (!f) { k(`${E} ${ad} ${mod}: panel açıldı`, false); continue }
     const s = id => f.evaluate(async id => { const d = document.createElement("button"); d.dataset.uye = id; document.body.append(d); d.click(); d.remove(); await new Promise(r => setTimeout(r, 700)); return (document.querySelector("#sh").textContent.match(/Telefon bildirimi(Açık|Kapalı|Alınamadı|Yükleniyor)/) || [])[1] }, id);

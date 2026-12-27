@@ -8,18 +8,16 @@
 const YP_AD={tahmin:"Bu hızla gidersek",ana:"Bugün",gelen:"Bekleyen",sikayet:"Şikâyetler",anlat:"Bize anlat",kapanan:"Kapananlar",dogru:"Rozet istekleri",destek:"Canlı destek",astro:"Astrolog masası",uye:"Üye",mod:"Ekip",kelime:"Yasaklı kelimeler",silinen:"Silinen üyeler",duyuru:"Duyuru gönder",oto:"Otomatik bildirimler",gecmis:"Gönderilenler",rk_buyume:"Büyüme",ist_etk:"Etkileşim",rk_reklam:"Reklam ve kayıt",servis:"Abonelikler",durum:"Servis durumu",ayar:"Site ayarları",abildirim:"Bana gelen bildirimler",bot:"Güvenlik",gunluk:"Geliştirme günlüğü",istek:"İstekler"};
 function ypBaslik(){const g=ADM.gom||{};if(ADM.hzDuz)return "Hazır cevaplar";if(ADM.cdEkran==="egit"&&ADM.tab==="destek"&&!ADM.dm)return "Asistanı eğit";if(ADM.dm)return admName(ADM.dm);if(g.uye)return admName(g.uye);if(YP_AD[ADM.tab])return YP_AD[ADM.tab];
   for(const x of ADM_GRUP){const y=x.alt.find(([k])=>k===ADM.tab);if(y)return y[1]}return "Yönetim"}
-// "1": V1 (yeni görünüm), "2": V2 (her ekran ayrı, 25 Aralık 2026), "0": eski panel
-const ypSurum=()=>{try{return localStorage.getItem("kulis_yeni_gorunum")||"0"}catch(e){return "0"}};
-const ypTercih=()=>["1","2"].includes(ypSurum());
+// "2": Detay Görünümlü Pano (V2), "0": Klasik Panel. "1" kaldırılan V1'in kaydı: onu kullananlar panoya geçer.
+// V1'in kabuğu artık hiçbir yerden açılmaz; ekranlarının kodu panonun içinde çalışır, testi (yeni-panel.mjs) o yüzden yeniPanelAc("1") der.
+const ypTercih=()=>{try{return ["1","2"].includes(localStorage.getItem("kulis_yeni_gorunum"))}catch(e){return false}};
 // V2 aynı çerçevenin içinde V1'in koduyla çalışır; kabuğu (yonetim-v2.html) burada içine eklenir
 function ypHTML(v){if(v!=="2"||typeof YONETIM_V2_HTML!=="string")return YONETIM_YENI_HTML;
   const st=/<style>[\s\S]*?<\/style>/.exec(YONETIM_V2_HTML)[0],kod=YONETIM_V2_HTML.split("<script>")[1].split("<\/script>")[0];
   return YONETIM_YENI_HTML.replace("</head>",()=>st+"</head>").replace("/*V2-KOD*/",()=>kod)}
-// Görünüm seçme penceresi: üç panelde de aynı pencere açılır
-function gorunumSec(){const f=$("#admYeni"),su=f?f.dataset.v:"0",sec=[["1","V1","Yeni panel: altta 5 sekme"],["2","V2","Ana sayfada her ekranın kendi butonu"],["0","Eski panel","İlk panel"]];
-  const p=admPencere(`<h3>Hangi panel açılsın?</h3><div class="yp-gor">${sec.map(([k,a,b])=>`<button type="button" data-ypg="${k}" ${su===k?'aria-current="true"':""}><b>${a}</b><small>${b}${su===k?". Şu an bu açık":""}</small></button>`).join("")}</div><button class="ym-p-vaz" data-ympv>Vazgeç</button>`),o=admPencere.son;
-  o.querySelectorAll("[data-ypg]").forEach(b=>b.onclick=()=>o._kapa(b.dataset.ypg));
-  return p.then(v=>{if(!v||v===su)return;if(v==="0")yeniPanelKapat();else{if(f){ypDenDur();f.remove()}yeniPanelAc(v)}})}
+// İki panel var (Berk, 27 Aralık 2026: "v1'i silelim, v2 ve eski panel kalsın"). Buton doğrudan öbürüne geçirir, soru sormaz.
+const YP_AD_PANO="Detay Görünümlü Pano",YP_AD_KLASIK="Klasik Panel";
+function gorunumSec(){$("#admYeni")?yeniPanelKapat():yeniPanelAc()}
 // V2'den açılan bölümün başlığı ve açıklaması (dm, tek şikâyet gibi alt ekranlarda yok)
 const ypV2=()=>{const f=$("#admYeni");return !!(f&&f.dataset.v==="2")};
 const ypV2Alt=()=>!!(ADM.gom&&(ADM.dm&&!ADM.gom.dm&&ADM.tab==="destek"||ADM.cdEkran==="egit"&&!ADM.gom.egit));
@@ -85,22 +83,21 @@ function ypKopru(){if(window.YP_KOPRU)return;window.YP_KOPRU={glDuz,glSaat,
   anonYukle:(bitti)=>{if(R.anonSay||R.anonYuk||!KDB.adminAnonSayilari)return;R.anonYuk=true;KDB.adminAnonSayilari().then(d=>{R.anonSay=d||{}}).catch(()=>{R.anonSay={}}).then(()=>{R.anonYuk=false;bitti()})},
   tema:()=>document.documentElement.getAttribute("data-theme")||"dark"
 }}
-// v: "1" ya da "2"; verilmezse en son kullanılan (hiç kullanılmamışsa V1)
 function yeniPanelAc(v){
-  if(!R.admin){toast("Yeni görünüm sadece yöneticilere açık");return}
+  if(!R.admin){toast(YP_AD_PANO+" sadece yöneticilere açık");return}
   if(typeof YONETIM_YENI_HTML!=="string")return;
-  v=v==="1"||v==="2"?v:ypTercih()?ypSurum():"1";
+  v=v==="1"?"1":"2";
   gizliDinle();ypKopru();ADM.gom=null;ADM.hzDuz=false;
   if(ADM.dm){ADM.dm=null;try{KDB.stopEkipMsgs()}catch(e){}}
   const a=$("#adm");if(a){a.classList.remove("open","hzc-genis","as-odak","as-genis");a.innerHTML=""}
   let f=$("#admYeni");
-  if(!f){f=document.createElement("iframe");f.id="admYeni";f.title="Kulis yönetim, V"+v;f.dataset.v=v;
+  if(!f){f=document.createElement("iframe");f.id="admYeni";f.title=YP_AD_PANO;f.dataset.v=v;
     f.style.cssText="position:fixed;inset:0;width:100%;height:100%;border:0;z-index:300;background:"+(YP_KOPRU.tema()==="light"?"#F1F7F5":"#0B1220");
     f.onload=()=>{try{fareKaydir(f.contentDocument)}catch(e){}};/* şeritler fareyle de kaysın */
     f.srcdoc=ypHTML(v);document.body.appendChild(f)}
   document.body.classList.add("yp-acik");document.body.style.overflow="hidden";
   try{astroAdmBasla()}catch(e){}
-  try{localStorage.setItem("kulis_yeni_gorunum",f.dataset.v);track("yeni_panel_ac",{v:f.dataset.v})}catch(e){}
+  try{localStorage.setItem("kulis_yeni_gorunum","2");track("yeni_panel_ac",{v:f.dataset.v})}catch(e){}
 }
 // "Eski görünüm": tercih değişir, eski panel açılır
 function yeniPanelKapat(){
