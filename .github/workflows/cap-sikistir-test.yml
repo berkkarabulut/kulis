@@ -53,10 +53,10 @@ jobs:
           api-level: 34
           target: google_apis
           arch: x86_64
-          profile: pixel_4
-          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -memory 4096 -dns-server 8.8.8.8,1.1.1.1
+          profile: pixel_6
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -dns-server 8.8.8.8,1.1.1.1
           disable-animations: true
-          script: bash -c 'adb install -r /tmp/kulis.apk | tail -1; sleep 10; firebase emulators:exec --only auth,firestore,functions --project kulis-1647d "node tests/android/oldur.mjs"'
+          script: bash -c 'adb install -r /tmp/kulis.apk | tail -1; sleep 10; firebase emulators:exec --only auth,firestore --project kulis-1647d "node tests/android/oldur.mjs"'
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: oldur-ekran, path: /tmp/s, retention-days: 3 }
