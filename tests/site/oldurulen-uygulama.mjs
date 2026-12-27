@@ -32,7 +32,7 @@ async function telefon(ev) { const ctx = await chromium.launchPersistentContext(
 const oldur = async (ev, t) => { try { execSync(`pkill -9 -f "[u]ser-data-dir=${ev}"`); } catch (e) {} await uyku(400); await t.ctx.close().catch(() => {}); };
 async function ac(t, url, hiz) { await t.cdp.send("Emulation.setCPUThrottlingRate", { rate: hiz }); await t.page.goto(url, { waitUntil: "commit", timeout: 120000 });
   await t.page.waitForFunction(() => window.__o && __o.depo !== undefined && __o.ekran && __o.sohbet, null, { timeout: 90000 }).catch(() => {}); await uyku(2500);
-  const o = await t.page.evaluate(() => ({ ...__o, yuk: +sessionStorage.getItem("t_yuk"), isaret: localStorage.getItem("kulis_depo2"), eski: Object.keys(localStorage).filter(k => k.startsWith("firestore_clients_")).length })); await t.cdp.send("Emulation.setCPUThrottlingRate", { rate: 1 }); return o; }
+  const o = await t.page.evaluate(() => ({ ...__o, yuk: +sessionStorage.getItem("t_yuk"), isaret: localStorage.getItem("kulis_depo3"), eski: Object.keys(localStorage).filter(k => k.startsWith("firestore_clients_")).length })); await t.cdp.send("Emulation.setCPUThrottlingRate", { rate: 1 }); return o; }
 const yazi = o => `depo cevabı ${o.depo} ms (${o.isD} iş) | akış ${o.akis} | ekran ${o.ekran} | sohbetler ${o.sohbet} | yükleme ${o.yuk} | takıldı işareti ${o.isaret ? "VAR" : "yok"} | kayıtlı oturum ${o.eski}`;
 for (const [surum, url] of HEDEF) { const on = surum ? `[${surum}] ` : "", ev = "/tmp/kulis-telefon-" + (surum || "tek"); fs.rmSync(ev, { recursive: true, force: true });
   let t = await telefon(ev); await t.page.goto(url); await t.page.waitForFunction(() => window.KDB && window.__emuGiris && typeof remoteAfterAuth === "function", null, { timeout: 30000 }); await uyku(1000);

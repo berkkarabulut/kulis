@@ -141,7 +141,8 @@ const fsOpts = LP ? { experimentalForceLongPolling: true } : {};
 // (25 Aralık 2026) Deposu takılan telefonda sorun aynı gün tekrar ediyordu: takılan telefon 24 saat depoyu hiç beklemeden açılır (kulis_depo: {t: son takılma, n: kaç kez}).
 // (25 Aralık 2026 gece) Anahtar değişti: 22:12 ile bu düzeltme arasında sadece YAVAŞ olan telefonlar da "takıldı" diye işaretlenmişti, o işaretler geçersiz.
 // (26 Aralık 2026 akşam) 24 saat yetmedi: aynı telefon ertesi gün yine takılıyordu. İlk takılmada 7 gün, ikincide 30 gün depo beklenmez.
-const DEPO_K = "kulis_depo2"; try { localStorage.removeItem("kulis_depo"); } catch (e) {}
+// (27 Aralık 2026) Yine değişti: asıl sebep düzeldi (aşağıda TEK_SAYFA), önceden işaretlenen telefonlar kopyalarını yeniden kullansın.
+const DEPO_K = "kulis_depo3"; try { localStorage.removeItem("kulis_depo"); localStorage.removeItem("kulis_depo2"); } catch (e) {}
 const depoOku = () => { try { const d = JSON.parse(localStorage.getItem(DEPO_K) || "null"); return d && d.t > 0 && d.t <= Date.now() && d.n > 0 ? d : null; } catch (e) { return null; } };
 const BELLEK = (() => { try { if (sessionStorage.getItem("kulis_bellek") === "1") return true; } catch (e) {} const d = depoOku(); return !!d && Date.now() - d.t < (d.n > 1 ? 30 : 7) * 864e5; })();
 // (27 Aralık 2026) Takılmanın asıl sebebi bulundu: Android arka plandaki uygulamayı haber vermeden öldürüyor. Çok sekmeli kipte kütüphane ölen oturumu
@@ -149,6 +150,8 @@ const BELLEK = (() => { try { if (sessionStorage.getItem("kulis_bellek") === "1"
 // vermiyordu (ucuz telefonda 5 saniyeden uzun). Uygulamada zaten tek sayfa var: orada tek sekme kipi kullanılır, eski oturumun işi üstlenilmez.
 // Tarayıcıda birden fazla sekme açılabildiği için orada çok sekmeli kip kalır. Test: tests/site/oldurulen-uygulama.mjs
 const TEK_SAYFA = (() => { try { return IS_CAP_DB() && window.Capacitor.getPlatform() === "android"; } catch (e) { return false; } })();
+// ölen her oturumdan telefonda bir kayıt kalıyordu, tek sekme kipi bunları okumaz: silinir
+if (TEK_SAYFA) try { Object.keys(localStorage).filter(k => /^firestore_(clients|targets|mutations)_/.test(k)).forEach(k => localStorage.removeItem(k)); } catch (e) {}
 try { db = BELLEK ? initializeFirestore(app, fsOpts) : initializeFirestore(app, { ...fsOpts, localCache: persistentLocalCache({ tabManager: TEK_SAYFA ? persistentSingleTabManager({ forceOwnership: true }) : persistentMultipleTabManager() }) }); }
 catch (e) { db = initializeFirestore(app, fsOpts); }
 // Otomatik bot testi: sadece kendi bilgisayarda (localhost) ve ?emu ile açılınca Firebase'in yerel test ortamına bağlanır.
