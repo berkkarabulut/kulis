@@ -66,7 +66,7 @@ function ypGomKapat(){const el=$("#adm");if(ADM.hzDuz&&ADM.gom){hzDuzGeri();retu
   document.documentElement.classList.remove("as-yz-tam");
   const f=$("#admYeni");if(f)try{f.contentWindow.focus()}catch(e){}
   ypHaber()}
-function ypKopru(){if(window.YP_KOPRU)return;window.YP_KOPRU={
+function ypKopru(){if(window.YP_KOPRU)return;window.YP_KOPRU={glDuz,glSaat,
   get R(){return R},get ADM(){return ADM},get Z(){return Z},get KAYNAK_AD(){return KAYNAK_AD},
   cihazYazi:(id)=>cihazYazi(id),skKapali:(r)=>skKapali(r),skSonuc:(r)=>SK_SONUC[r.status],skBaslik:(r)=>skBaslik(r),skListe:(r)=>skListe(r),admBekleyenler:(r)=>admBekleyenler(r),admName:(id)=>admName(id),banKalan:(id)=>banKalan(id),
   astroBekleyen:()=>astroBekleyen(),asBekleme:(x)=>asBekleme(x),asErken:(x)=>asErken(x),asKalanYaz:(x)=>asKalanYaz(x),asKilitli:(x)=>!!asKilitli(x),
