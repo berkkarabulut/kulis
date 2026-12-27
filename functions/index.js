@@ -195,6 +195,7 @@ async function mailYedek(uid, n, st) {
     const u = await db.doc(`users/${uid}`).get().catch(() => null);
     const ls = u && u.exists && u.data().lastSeen && u.data().lastSeen.toMillis ? u.data().lastSeen.toMillis() : 0;
     const simdi = Date.now();
+    if (st.songor === false) { const g = await Promise.race([fmRt().ref("gizliSon/" + uid).get().then(x => x.val() || 0), new Promise(r => setTimeout(() => r(0), 4000))]).catch(() => 0); if (simdi - g < 5 * 60 * 1000) return; } // gizli üye de şu an sitedeyse mail gitmez
     if (simdi - ls < 5 * 60 * 1000) return;             // şu an sitede, bildirimi orada görüyor
     if (m.oto && m.oto.anlik === false) return;          // yönetici bildirim maillerini kapattı
     if (await banli(uid)) return;
@@ -988,18 +989,20 @@ async function otoCalistir(tur, m) {
   const simdi = Date.now(), G = 864e5, gun = Math.floor(simdi / G), o = OTO[tur];
   const bugunBas = new Date(mailGun() + "T00:00:00+03:00").getTime();
   let aday = 0, gitti = 0, son = null;
+  const gz = await gizliSon();
   const us = await db.collection("users").where("lastSeen", "<=", FTS.fromMillis(bugunBas))
     .where("lastSeen", ">=", FTS.fromMillis(simdi - 90 * G)).limit(1000).get();
   for (const u of us.docs) {
     if (gitti >= o.tavan) { son = "tavan"; break; }
     const uid = u.id;
+    if ((gz[uid] || 0) > bugunBas) continue;            // son görülmesini kapatmış ama bugün girmiş
     if (await banli(uid)) continue;
     const st = await settingsOf(uid);
     if (st.mail === false || st.mailHaber === false) continue;
     const dref = db.doc(`mailDurum/${uid}`), d = (await dref.get()).data() || {};
     if (simdi - (d.ksSon || 0) < 20 * 3600 * 1000) continue;
     // üst üste 8 davete rağmen gelmeyene 14 gün davet yok, sonra yeniden dener (20 Aralık 2026)
-    const ls = u.data().lastSeen && u.data().lastSeen.toMillis ? u.data().lastSeen.toMillis() : 0;
+    const ls = gercekSon(uid, u.data().lastSeen && u.data().lastSeen.toMillis ? u.data().lastSeen.toMillis() : 0, gz);
     let kacan = d.ksSon && ls > d.ksSon ? 0 : (d.ksKacan || 0);
     if (kacan >= KS_KACAN) {
       if (!d.ksDurdu) { await dref.set({ ksDurdu: simdi }, { merge: true }); continue; }
@@ -1204,6 +1207,7 @@ async function gizliSon(bas) {
   try { const r = fmRt().ref("gizliSon"); const s = await Promise.race([(bas ? r.orderByValue().startAt(bas) : r).get(), new Promise((_, h) => setTimeout(() => h(new Error("zaman aşımı")), 5000))]); return s.val() || {}; }
   catch (e) { logger.warn("gizliSon", String(e && e.message).slice(0, 160)); return {}; }
 }
+const { gercekSon, geriKarar } = require("./son-giris.js");
 const { olc: rekorOlc } = require("./rekor.js")({ db, FTS, logger, gizliSon });
 exports.erisimKaydi = onCallK("erisimKaydi", { enforceAppCheck: false }, async (req) => {
   const a = req.auth;
@@ -3224,10 +3228,11 @@ exports.yeniUyeSeri = onSchedule({ schedule: "30 18 * * *", timeZone: "Europe/Is
   if ((await db.doc("config/genel").get().catch(() => null))?.data()?.yeniUyeSeri === false) return;
   const simdi = +process.env.TANITIM_SIMDI_TEST || Date.now(), gitti = { ig: 0, puan: 0, kapali: 0 };   // test: günleri ileri sarar
   const say1 = (alan, uid) => sayTekil(alan, ozet("tn:" + uid).slice(0, 24));   // paneldeki sayı: kişi başına bir, kimliksiz
+  const gz = await gizliSon();
   const bir = async (u, d) => {
     const v = u.data(), c = v.createdAt && v.createdAt.toMillis ? v.createdAt.toMillis() : 0;
     if (!c || v.guest || v.askida || v.resmi) return;
-    const sg = v.lastSeen && v.lastSeen.toMillis ? v.lastSeen.toMillis() : 0;
+    const sg = gercekSon(u.id, v.lastSeen && v.lastSeen.toMillis ? v.lastSeen.toMillis() : 0, gz);
     if (sg && simdi - sg > 30 * 864e5) return;
     const gun = trGunNo(simdi) - trGunNo(c), x = tanitimDurum(d, c < TANITIM_BAS), ref = db.doc(`tanitim/${u.id}`);
     if (!tanitimSirasi(gun, x, true, simdi)) return;                       // Android'i olsa bile bugün sırası değil: boşuna okuma yok
@@ -3774,16 +3779,14 @@ async function hosGeldinCalistir(m) {
 // Geri çağırma (14 gündür girmeyen, 1 mail; 30 gün sonra hâlâ girmediyse son 1 mail) + Android uygulaması maili (tek seferlik)
 async function gunlukSeriCalistir(m) {
   const simdi = Date.now(), G = 864e5, ek = await ekipSeti();
-  let geri = 0, android = 0;
+  let geri = 0, android = 0; const gz = await gizliSon();
   const us = await db.collection("users").where("lastSeen", "<=", FTS.fromMillis(simdi - 14 * G)).where("lastSeen", ">=", FTS.fromMillis(simdi - 120 * G)).limit(1000).get();
   for (const u of us.docs) {
     if (geri >= SERI_TUR_BASI) break;
-    const ls = u.data().lastSeen.toMillis(), d = (await db.doc(`mailDurum/${u.id}`).get()).data() || {};
-    let r = false;
-    if (!d.geri1 || d.geri1 < ls) {
-      if (d.geri1) await db.doc(`mailDurum/${u.id}`).set({ geri1: FV.delete(), geri2: FV.delete() }, { merge: true });  // geri döndü, sonra yine kayboldu: seri baştan
-      r = await seriGonder(m, u.id, "geri1", "geri1", ek);
-    } else if (!d.geri2 && simdi - d.geri1 >= 30 * G) r = await seriGonder(m, u.id, "geri2", "geri2", ek);
+    const d = (await db.doc(`mailDurum/${u.id}`).get()).data() || {}, is = geriKarar(gercekSon(u.id, u.data().lastSeen.toMillis(), gz), d, simdi);
+    if (!is || (!gz[u.id] && (await settingsOf(u.id)).songor === false)) continue;   // son görülmesini kapatmış ve gerçek saati bilinmiyor: girmiyor sayma
+    if (is === "bastan") await db.doc(`mailDurum/${u.id}`).set({ geri1: FV.delete(), geri2: FV.delete() }, { merge: true });  // geri döndü, sonra yine kayboldu: seri baştan
+    const tur = is === "geri2" ? "geri2" : "geri1", r = await seriGonder(m, u.id, tur, tur, ek);
     if (r === "kota") break;
     if (r === true) geri++;
   }

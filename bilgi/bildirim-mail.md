@@ -13,4 +13,4 @@ Türkiye saati. Tam liste `bilgi/sunucu-isleri.md`, mail kuralları `MAIL-KURALL
 - 21:00 Kulis Saati bildirimi, Günün sorusu da bu saatte değişir. <!-- kod: functions/index.js | exports.kulisSaati = onSchedule({ schedule: "0 21 * * *" -->
 - Bildirim maili kişi başı günde 1, son 5 dakikada sitede olana gitmez. <!-- kod: functions/index.js | if (simdi - ls < 5 * 60 * 1000) return; -->
 - Üye o sohbetin içindeyse o sohbetten bildirim gitmez.
-- Açık nokta: mail işleri herkese açık son girişe bakar. Son görülmesini kapatan üye her gün girse de geri çağırma maili alabilir. <!-- kod: functions/index.js | where("lastSeen", "<=", FTS.fromMillis(simdi - 14 * G)) -->
+- Son görülmesini kapatan üyede gerçek giriş saatine bakılır. Saati hiç bilinmiyorsa geri çağırma maili gitmez. <!-- kod: functions/son-giris.js | const gercekSon = -->

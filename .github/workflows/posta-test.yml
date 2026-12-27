@@ -4,7 +4,7 @@ name: Mail kuralları testi
 on:
   workflow_dispatch: {}
   push:
-    paths: ["functions/posta.js", "functions/geri-donen.js", "functions/index.js", "functions/package.json", "tests/sunucu/posta.cjs", ".github/workflows/posta-test.yml"]
+    paths: ["functions/posta.js", "functions/son-giris.js", "tests/sunucu/son-giris.cjs", "functions/geri-donen.js", "functions/index.js", "functions/package.json", "tests/sunucu/posta.cjs", ".github/workflows/posta-test.yml"]
 permissions: { contents: read }
 jobs:
   test:
@@ -16,5 +16,7 @@ jobs:
         with: { node-version: 22 }
       - run: npm install --prefix functions --no-audit --no-fund
       - run: npm install --prefix /tmp/pt smtp-server mailparser --no-audit --no-fund
+      - name: Gerçek son giriş (sunucusuz)
+        run: node tests/sunucu/son-giris.cjs
       - name: Senaryolar
         run: NODE_PATH=/tmp/pt/node_modules:functions/node_modules node tests/sunucu/posta.cjs
