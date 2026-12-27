@@ -4,7 +4,7 @@ on:
   workflow_dispatch: {}
   push:
     branches: ["android-arama**"]
-    paths: [".github/workflows/arama-bildirim-test.yml", "tests/android/arama-bildirim.py", "tests/android/AramaDeneme.java"]
+    paths: [".github/workflows/arama-bildirim-test.yml", "tests/android/arama-bildirim.py", "tests/android/AramaDeneme.java", "capacitor/yamalar/**"]
 permissions: { contents: read }
 concurrency: { group: "arama-bildirim-${{ github.ref }}", cancel-in-progress: true }
 jobs:

@@ -15,5 +15,12 @@ if "KulisArama" not in s:
     i = s.index("</application>"); s = s[:i] + ek + "    " + s[i:]
     if "USE_FULL_SCREEN_INTENT" not in s: raise SystemExit("HATA: AndroidManifest beklenen halde değil")
     open(M, "w").write(s)
+# bildirim eklentisi Firebase'i dışarı açmıyor; aynı sürüm uygulamaya da eklenir
+G = "android/app/build.gradle"; g = open(G).read()
+if "firebase-messaging" not in g:
+    import re
+    E = open("node_modules/@capacitor-firebase/messaging/android/build.gradle").read(); v = re.search(r"firebaseMessagingVersion[^'\n]*'([0-9.]+)'", E)
+    if not v or g.count("dependencies {") != 1: raise SystemExit("HATA: build.gradle beklenen halde değil")
+    open(G, "w").write(g.replace("dependencies {", f'dependencies {{\n    implementation "com.google.firebase:firebase-messaging:{v[1]}"', 1))
 shutil.copy("yamalar/KulisArama.java", "android/app/src/main/java/com/kulistr/app/KulisArama.java")
 print("Arama bildirimi eklendi")
