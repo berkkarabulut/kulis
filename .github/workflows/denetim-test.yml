@@ -3,7 +3,7 @@ name: Denetim merkezi testi (emülatörde)
 on:
   workflow_dispatch: {}
   push:
-    paths: ["functions/denetim.js", "functions/index.js", "firebase/database.rules.json", "tests/sunucu/denetim.cjs", ".github/workflows/denetim-test.yml"]
+    paths: ["functions/denetim.js", "functions/telefon-turu.js", "functions/index.js", "firebase/database.rules.json", "tests/sunucu/denetim.cjs", ".github/workflows/denetim-test.yml"]
 permissions: { contents: read }
 concurrency:
   group: denetim-${{ github.ref }}
