@@ -1,0 +1,101 @@
+name: Site testleri (beta 1-15 ve canlı)
+
+# 27 Aralık 2026 (Berk: "15'e kadar beta koy, her biri ayrı ayrı test yapabilsin").
+# derle.yml çağırır, elle çalıştırılmaz.
+#  - adres boşsa: dal derlenir, bu makinenin içinde /beta/ adresinde açılır ve test edilir. Siteye bir şey konmaz, başka iş beklenmez.
+#    Adreste /beta/ geçtiği için eski ortak beta gibi ayrı test veritabanını (kulis-test) kullanır, sayaçlara yazmaz.
+#    127.0.0.1 bilerek: "localhost" olsaydı site emülatör arardı.
+#  - adres doluysa (canlı ya da ortak beta): aynı testler o adreste koşar.
+# YENİ TEST BURAYA EKLENİR: en kısa gruba bir satır. Başına ayar yazılabilir (FARESIZ=1 gibi).
+on:
+  workflow_call:
+    inputs:
+      kaynak: { type: string, required: true }
+      adres: { type: string, default: "" }
+
+permissions: { contents: read }
+
+jobs:
+  dene:
+    name: ${{ matrix.ad }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - ad: "Açılış ve ekranlar"
+            testler: |
+              duman
+              detayli
+              kayit-sonu
+              surum-yenileme
+              uyg-sayac
+              bildirim-adim
+              ekran-goruntusu
+              hesap-silme
+          - ad: "Kayıt ve paneller"
+            testler: |
+              kayit-ekran
+              kapi
+              admin-tasma
+              yeni-panel
+              panel-v2
+              gizli-son
+              yonetim-kart
+          - ad: "Fare ve destek"
+            testler: |
+              fare
+              kendi-rozet
+              foto-koruma
+              begenenler
+              sikayet-pencere
+              bize-anlat
+              kaldirma
+              hazir-cevap
+          - ad: "Kaydırma ve akış"
+            testler: |
+              FARESIZ=1 BOLUM=site,akis fare
+              CIHAZ=iphone,safari geri-kaydir
+              panel-bildirim
+              anlik-akis
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.kaynak }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Siteyi derle
+        run: |
+          npm i --no-save --no-audit --no-fund esbuild@0.24.2 typescript@5.7.3
+          node build/derle.mjs --out /tmp/anlik-dist
+          [ -n "${{ inputs.adres }}" ] || node build/derle.mjs --out /tmp/beta-dist --min
+      - name: Bu işin kendi betasını aç
+        if: inputs.adres == ''
+        run: |
+          Y=/tmp/yer; mkdir -p $Y
+          cp -r beta $Y/beta; rm -rf $Y/beta/assets; cp -r icons veri $Y/; cp -r icons veri $Y/beta/; cp -r /tmp/beta-dist/. $Y/beta/
+          (cd $Y && nohup python3 -m http.server 8765 --bind 127.0.0.1 >/dev/null 2>&1 &)
+          for i in $(seq 20); do curl -sf http://127.0.0.1:8765/beta/ | grep -o 'name="kulis-ver" content="[^"]*"' && exit 0; sleep 1; done; echo "Beta açılmadı"; exit 1
+      - name: Tarayıcıyı kur
+        working-directory: tests/site
+        run: npm i --no-save --no-audit --no-fund playwright@1.49.1 && npx playwright install --with-deps chromium
+      - name: Test
+        working-directory: tests/site
+        env:
+          HEDEF_URL: ${{ inputs.adres || 'http://127.0.0.1:8765/beta/' }}
+          TESTLER: ${{ matrix.testler }}
+        run: |
+          # Kırmızı yanan test bir kez daha koşar, yine kırmızıysa iş kırmızı biter. Gruptaki öbür testler yine de koşar: bütün kırmızılar tek seferde görünür.
+          KIRMIZI=""
+          while read -r satir; do
+            [ -n "$satir" ] || continue
+            t="${satir##* }"; ayar="${satir% *}"; [ "$ayar" = "$satir" ] && ayar=""
+            case "$t" in anlik-akis) ayar="$ayar DIST=/tmp/anlik-dist";; uyg-sayac) [ -n "${{ inputs.adres }}" ] || ayar="$ayar DIST=/tmp/beta-dist";; esac
+            echo "=== $satir"; b=$SECONDS
+            kos() { timeout -k 10 600 env $ayar node "$t.mjs" </dev/null; }   # takılan test 10 dakikada kapanır (en uzunu 5 dakika sürüyor)
+            kos || { echo "::warning::Bir kez daha deneniyor: $satir"; sleep 20; kos; } || { echo "::error::$satir kırmızı"; KIRMIZI="$KIRMIZI $t"; }
+            echo "=== $satir bitti: $((SECONDS-b)) sn"
+          done <<< "$TESTLER"
+          [ -z "$KIRMIZI" ] || { echo "::error::Kırmızı kalanlar:$KIRMIZI"; exit 1; }

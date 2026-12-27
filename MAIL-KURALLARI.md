@@ -37,7 +37,7 @@ Testler: `tests/sunucu/posta.cjs` ("Mail kuralları testi"), `tests/sunucu/hatir
 19. Hoş geldin serisi: profil açıldıktan 1 saat sonra 1 mail, 3. gün hâlâ itiraf yoksa 1 mail daha. Kadınlara gizliliği öne çıkaran metin.
 20. Geri çağırma: 14 gündür girmeyene 1 mail, 30 gün sonra hâlâ girmediyse son 1 mail.
 21. Android uygulaması maili: telefonundan tarayıcıyla girip uygulamayı kurmayana tek seferlik.
-22. Kayıt hatırlatma kişi başı bir kez. Kod isteyip hiç girmeyene (adres doğrulanmamış) sadece büyük sağlayıcılara (Gmail, Hotmail, Outlook, Live, iCloud, Yahoo, Yandex) gider.
+22. Kayıt hatırlatma kişi başı bir kez. Hesabını silene gitmez. Kod isteyip hiç girmeyene (adres doğrulanmamış) sadece büyük sağlayıcılara (Gmail, Hotmail, Outlook, Live, iCloud, Yahoo, Yandex) gider.
 23. "Haber" mailleri (Kulis Saati, hoş geldin, geri çağırma, Android) birlikte kapatılır; mesaj ve eşleşme mailleri ayrı kapatılır.
 24. Banlıya, doğrulanmamış adrese, ekip ve inceleme hesaplarına otomatik mail gitmez. Tek istisna hesap kararı maili (15. madde).
 

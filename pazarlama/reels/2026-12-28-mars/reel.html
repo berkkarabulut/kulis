@@ -1,0 +1,65 @@
+<!DOCTYPE html><html lang="tr"><meta charset="utf-8"><style>
+@font-face{font-family:CT;font-style:italic;font-weight:600;src:url("file:///usr/share/fonts/truetype/google-fonts/ofl/crimsontext/CrimsonText-SemiBoldItalic.ttf")}
+@font-face{font-family:FG;font-weight:300 900;src:url(../ortak/f_fontsource-variable-figtree-5.3.1/package/files/figtree-latin-ext-wght-normal.woff2);unicode-range:U+0100-02BA}
+@font-face{font-family:FG;font-weight:300 900;src:url(../ortak/f_fontsource-variable-figtree-5.3.1/package/files/figtree-latin-wght-normal.woff2);unicode-range:U+0000-00FF,U+0131,U+2000-206F}
+*{margin:0;box-sizing:border-box}body{width:1080px;height:1920px;background:#05060b;overflow:hidden;position:relative;font-family:FG,"Noto Color Emoji";color:#fff}
+.f{position:absolute;inset:0}canvas{position:absolute;left:0;top:0;width:1080px;height:1920px}
+.g{position:absolute;left:0;top:0;will-change:transform;transform-origin:0 0}
+.ad{position:absolute;left:90px;width:900px;top:352px;text-align:center;font-weight:800;font-size:86px;letter-spacing:3px;line-height:1}
+.uz{position:absolute;left:90px;width:900px;top:450px;text-align:center;font-weight:600;font-size:38px;color:#ffffffa8}
+.sa{position:absolute;left:50px;width:820px;top:1296px;text-align:center;font-weight:800;font-size:94px;line-height:1;letter-spacing:-2px;font-variant-numeric:tabular-nums}
+.sb{position:absolute;left:50px;width:820px;top:1404px;text-align:center;font-weight:600;font-size:36px;color:#ffffffa0}
+.ba{position:absolute;padding:20px 34px 22px;border-radius:44px;font-size:50px;font-weight:650;white-space:nowrap;box-shadow:0 14px 50px #0008}
+.b1{background:#F0744F;border-bottom-right-radius:12px}.b2{background:#26304d;border-bottom-left-radius:12px;border:1.5px solid #ffffff22}
+.c{position:absolute;left:90px;width:900px;text-align:center;font:italic 600 96px/1.1 CT;background:linear-gradient(180deg,#FFF6EC,#FFDCC6 52%,#FFA585);-webkit-background-clip:text;color:transparent;filter:drop-shadow(0 4px 22px rgba(0,0,0,.85));padding-bottom:18px}
+.d{position:absolute;left:90px;width:900px;text-align:center;font:600 42px/1.3 FG;color:#F6E7DF;text-shadow:0 3px 18px #000c}
+#lg{position:absolute;left:450px;top:420px;width:180px;height:180px;border-radius:44px;box-shadow:0 0 80px rgba(255,138,101,.35)}
+</style><body><canvas id="y" width="2160" height="3840"></canvas><div id="G"></div><canvas id="s" width="2160" height="3840"></canvas><img class="g" id="tel" src="tel.jpg"><div id="H"></div><div class="f" id="kr" style="background:#05060b"></div><div id="K"></div>
+<script>
+const cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),ss=(a,b,x)=>{x=cl((x-a)/(b-a));return x*x*(3-2*x)},mix=(a,b,k)=>a+(b-a)*k,$=i=>document.getElementById(i);
+// r: ekrandaki yarıçap; bek: sayaç metni
+const D=[
+ {k:'ay',ad:'AY',uz:'384 bin km',r:330,sa:['0','2,6 saniye'],bi:[2.6,'sn'],c:'burdayım',g:3.9},
+ {k:'mars',ad:'MARS',uz:'141 milyon km',r:350,bi:[15.6,'dk'],sa:['','15 dakika'],c:'toz fırtınası vardı, sen?',g:4.25},
+ {k:'jupiter',ad:'JÜPİTER',uz:'695 milyon km',r:345,bi:[77,'dk'],sa:['','1 saat 17 dakika'],c:'geç oldu kusura bakma',g:4.25},
+ {k:'neptun',ad:'NEPTÜN',uz:'4,5 milyar km',r:360,bi:[498,'dk'],sa:['','8 saat 18 dakika'],c:'-200 derece, ellerim dondu',g:4.4},
+ {k:'voyager',ad:'VOYAGER 1',uz:'26 milyar km · 49 yıldır yolda',r:560,bi:[2880,'dk'],sa:['','2 gün'],c:'yoldayım ama yazdım 🙂',g:4.9}];
+const T0=3.1;let t=T0;D.forEach(d=>{d.t=t;t+=d.g});const GERI=t,TEL=GERI+1.35,J=TEL+5.4,BIT=J+8.45;
+window.P={d:D.map(d=>[d.t,d.g]),geri:GERI,tel:TEL,j:J,dur:BIT};
+let h='<img class="g" id="g_dunya" src="dunya.png">',u='';
+D.forEach((d,i)=>{h+=`<img class="g" id="g_${d.k}" src="${d.k}.png">`;u+=`<div id="u${i}"><div class="ad">${d.ad}</div><div class="uz">${d.uz}</div><div class="sa" id="s${i}"></div><div class="sb" id="q${i}">gidiş dönüş</div><div class="ba b1" id="m${i}">napıyon</div><div class="ba b2" id="c${i}">${d.c}</div></div>`});
+$('G').innerHTML=h;$('H').innerHTML=u;
+$('K').innerHTML=`<div class="c" id="k0" style="top:1214px;font-size:88px;left:110px;width:746px">“Napıyon” yazdın.<br>Cevap ne zaman gelir?</div><div class="ad" id="e1" style="top:1120px;left:50px;width:820px;font-size:80px">EMRE</div><div class="uz" id="e2" style="top:1212px;left:50px;width:820px">4 kilometre ötede</div><div class="sa" id="e3" style="top:1284px;font-size:80px;color:#FFB08F">3 gündür yok</div><div class="c" id="k1" style="top:1120px;left:50px;width:820px">Voyager yazdı.<br>Emre yazmadı.</div><img id="lg" src="../../kulis/icons/icon-512.png"><div class="c" id="k2" style="top:640px;font-size:92px">Cevap yazan da var.</div><div class="d" id="d2" style="top:768px">Kulis’te takma adınla yaz,<br>gerçek adın görünmez.</div><div class="c" id="k3" style="top:640px;font-size:88px">Herkesin bir kulisi var.</div><div class="d" id="d3" style="top:768px">App Store ve Google Play’de</div>`;
+const rn=i=>{const v=Math.sin(i*127.1+311.7)*43758.5453;return v-Math.floor(v)},ST=[...Array(620)].map((_,i)=>({x:(rn(i)-.5)*2.4,y:(rn(i+999)-.5)*4.2,z:.15+rn(i+1999)*.85,a:.25+.75*rn(i+77)**2,s:.7+1.7*rn(i+55)**3,c:rn(i+9)}));
+const Y=$('y').getContext('2d'),X=$('s').getContext('2d');Y.scale(2,2);X.scale(2,2);
+const S=(e,x,y,w,o)=>{e.style.opacity=o;e.style.visibility=o>0?'visible':'hidden';e.style.width=w+'px';e.style.transform=`translate(${x-w/2}px,${y-w/2}px)`};
+const fmt=(d,k)=>{const v=d.bi[0]*k;if(d.bi[1]=='sn')return v.toFixed(1).replace('.',',')+' sn';const m=Math.floor(v);if(d.bi[0]<60)return m+' dk';const s=Math.floor(m/60);return s+' sa '+String(m%60).padStart(2,'0')+' dk'};
+window.frame=t=>{
+ // yıldızlar: her durakta ileri uçuş
+ let yol=t*.012;D.forEach(d=>yol+=ss(d.t-.45,d.t+.55,t)*.55);yol-=ss(GERI-.1,TEL,t)*3.2;const hz=Math.abs((ss(0,1,0),1));
+ let v=0;D.forEach(d=>{const x=(t-d.t+.45);if(x>0&&x<1)v=Math.max(v,Math.sin(x*Math.PI))});const gx=(t-GERI+.1)/1.45;if(gx>0&&gx<1)v=Math.max(v,2.4*Math.sin(gx*Math.PI));
+ Y.fillStyle='#05060b';Y.fillRect(0,0,1080,1920);const gr=Y.createRadialGradient(300,700,0,300,700,1200);gr.addColorStop(0,'rgba(58,44,92,.34)');gr.addColorStop(1,'rgba(8,8,16,0)');Y.fillStyle=gr;Y.fillRect(0,0,1080,1920);
+ ST.forEach(s=>{let z=((s.z-yol)%1+1)%1*.95+.05;const x=540+s.x*300/z,y=900+s.y*300/z;if(x<-50||x>1130||y<-50||y>1970)return;const o=s.a*Math.min(1,(1-z)*4)*Math.min(1,z*5),r=s.s*(.6+.5/z*.35);Y.strokeStyle=Y.fillStyle=s.c>.8?`rgba(255,205,170,${o})`:`rgba(220,230,255,${o})`;if(v>.05){const l=v*.10/z;Y.lineWidth=r*1.2;Y.lineCap='round';Y.beginPath();Y.moveTo(x,y);Y.lineTo(x+(x-540)*l,y+(y-900)*l);Y.stroke()}else{Y.beginPath();Y.arc(x,y,r,0,7);Y.fill()}});
+ // Dünya
+ let eo=0,ex=540,ey=760,er=430;const a=ss(T0-.5,T0+.5,t);eo=1;er=mix(430,56,a);ex=mix(540,205,a);ey=mix(760,1165,a);let kuc=0;D.slice(1).forEach(d=>kuc+=ss(d.t-.4,d.t+.5,t));er*=Math.pow(.80,kuc);
+ const b=ss(GERI,TEL+.1,t);if(b>0){er=mix(er,2600,b**3.2);ex=mix(ex,470,ss(GERI,GERI+.6,t));ey=mix(ey,1230,ss(GERI,GERI+.7,t))}eo=1-ss(TEL-.32,TEL,t);S($('g_dunya'),ex,ey+6*Math.sin(t*.8)*(1-b),er*2.16,eo);
+ // hedefler
+ X.clearRect(0,0,1080,1920);
+ D.forEach((d,i)=>{const n=i<D.length-1?D[i+1].t:GERI,g=ss(d.t-.45,d.t+.6,t),c=ss(n-.45,n+.4,t),o=g*(1-ss(n-.2,n+.35,t)),px=mix(1500,d.k=='voyager'?600:640,g)-c*760,py=mix(560,d.k=='voyager'?868:896,g)+c*420,r=d.r*mix(.12,1,g)*(1+c*.9)*(1+.03*(t-d.t)/d.g);
+  S($('g_'+d.k),px,py,r*2.16*(d.k=='voyager'?1:1),o);
+  const U=$('u'+i),uo=ss(d.t+.1,d.t+.5,t)*(1-ss(n-.5,n-.2,t));U.style.opacity=uo;U.style.visibility=uo>0?'visible':'hidden';
+  const tg=d.t+.55,tv=d.t+1.25,td=d.t+1.85; // gidiş, varış, dönüş
+  const k=cl((t-tg)/(td-tg));$('s'+i).textContent=k>=1?d.sa[1]:fmt(d,k*k*(3-2*k));$('s'+i).style.color=k>=1?'#FFB08F':'#fff';$('q'+i).style.opacity=k>=1?1:.0;
+  // sinyal yolu
+  const hx=px-r*.42,hy=py+r*.28,E=[ex+er*.7,ey-er*.6],q=(k)=>{const mx=(E[0]+hx)/2-60,my=(E[1]+hy)/2-150;return[(1-k)**2*E[0]+2*k*(1-k)*mx+k*k*hx,(1-k)**2*E[1]+2*k*(1-k)*my+k*k*hy]};
+  if(uo>0){X.globalAlpha=uo;X.setLineDash([3,17]);X.lineCap='round';X.lineWidth=5;X.strokeStyle='rgba(255,255,255,.34)';X.beginPath();for(let j=0;j<=40;j++){const p=q(j/40);j?X.lineTo(...p):X.moveTo(...p)}X.stroke();X.setLineDash([]);
+   const git=t<tv,kk=git?ss(tg,tv,t):1-ss(tv,td,t),rk=git?'255,138,101':'150,190,255';if(t>tg&&t<td+.02){for(let j=0;j<26;j++){const f=kk+(git?-1:1)*j*.012;if(f<0||f>1)continue;const p=q(f);X.fillStyle=`rgba(${rk},${(1-j/26)*.8})`;X.beginPath();X.arc(p[0],p[1],11*(1-j/30),0,7);X.fill()}const p=q(kk),R=X.createRadialGradient(p[0],p[1],0,p[0],p[1],60);R.addColorStop(0,`rgba(${rk},.75)`);R.addColorStop(1,`rgba(${rk},0)`);X.fillStyle=R;X.fillRect(p[0]-60,p[1]-60,120,120)}X.globalAlpha=1}
+  const m=$('m'+i),cc=$('c'+i),mo=ss(d.t+.2,d.t+.5,t)*(1-ss(td-.1,td+.15,t)),co=ss(td+.05,td+.4,t);m.style.left='110px';m.style.top='985px';m.style.opacity=mo;cc.style.left='110px';cc.style.top=(985+(1-co)*22)+'px';cc.style.opacity=co});
+ // telefon
+ const te=$('tel'),to=ss(TEL-.3,TEL+.25,t),zz=1.02+.10*ss(TEL-.3,J+1,t);te.style.width=1080*zz+'px';te.style.transform=`translate(${-(zz-1)*560}px,${-(zz-1)*860}px)`;te.style.opacity=to;te.style.visibility=to>0?'visible':'hidden';
+ const eo2=ss(TEL+.2,TEL+.6,t)*(1-ss(J-1.9,J-1.5,t));['e1','e2'].forEach(k=>$(k).style.opacity=eo2);$('e3').style.opacity=ss(TEL+1.3,TEL+1.7,t)*(1-ss(J-1.9,J-1.5,t));
+ $('kr').style.opacity=.62*ss(J-1.7,J-1.0,t)+.33*ss(J+.7,J+1.4,t);
+ const F=(k,a,b)=>{const o=ss(a,a+.6,t)*(1-ss(b-.4,b,t)),e=$(k);e.style.opacity=o;e.style.translate=`0 ${(1-ss(a,a+.6,t))*14}px`};
+ $('k0').style.opacity=1-ss(T0-.75,T0-.35,t);F('k1',J-1.3,J+1.0);$('lg').style.opacity=ss(J+1.15,J+1.85,t);F('k2',J+1.4,J+6.0);F('d2',J+1.9,J+6.0);F('k3',J+6.2,99);F('d3',J+6.5,99)};
+frame(0)
+</script></body></html>

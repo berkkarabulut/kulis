@@ -4,8 +4,10 @@ name: Derle ve yayınla
 # Canlıya alma (kök dizin) ayrı ve elle tetiklenir: "hedef: canli".
 # 26 Aralık 2026 (Berk: "hepsi ayrı ayrı testlerini yapıp canlıya alsın"): işler birbirini beklemez.
 #  - Kilit sadece dosyaların siteye konduğu 3-5 dakikada var (yayinla). Testler (dene) kilitsiz, yan yana koşar.
-#  - Beta kendi dalından da yayınlanır: gh workflow run derle.yml --ref DAL -f hedef=beta. Beta tek adres olduğu için beta testleri
-#    kendi aralarında sıralıdır ama canlıyı bekletmez. Canlı sadece ana daldan çıkar.
+#  - 15 ayrı beta var (27 Aralık 2026): gh workflow run derle.yml --ref DAL -f hedef=beta. Boş bir numara kendiliğinden seçilir (Beta 1-15),
+#    iş kendi kopyasında test edilir, siteye bir şey konmaz, kimse kimseyi beklemez. Testlerin listesi beta.yml'de.
+#  - Ortak adres kulistr.com/beta sadece telefon paketi testleri için: -f hedef=beta-adres. Tek adres olduğu için onlar kendi aralarında sıralı.
+#    Canlı sadece ana daldan çıkar.
 #  - queue: max: bekleyen yayın, arkadan yenisi gelince iptal edilmez (GitHub'ın varsayılanı bekleyeni siler).
 on:
   push:
@@ -14,7 +16,7 @@ on:
   workflow_dispatch:
     inputs:
       hedef:
-        description: "beta ya da canli"
+        description: "beta (15 ayrı betadan biri), canli ya da beta-adres (kulistr.com/beta)"
         default: "beta"
       sinyal:
         description: "Açık uygulamalara yenileme sinyali gönderilsin mi (evet/hayir)"
@@ -26,9 +28,10 @@ on:
 permissions:
   contents: write
   id-token: write
+  actions: read
 
 concurrency:
-  group: ${{ inputs.hedef == 'canli' && format('derle-canli-{0}', github.run_id) || 'derle-beta' }}
+  group: ${{ inputs.hedef == 'beta-adres' && 'derle-beta' || format('derle-{0}', github.run_id) }}
   cancel-in-progress: false
   queue: max
 
@@ -38,10 +41,39 @@ jobs:
     if: inputs.hedef == 'canli' && inputs.acil != 'evet'
     uses: ./.github/workflows/bozmama.yml
 
+  # Beta: 1-15 arası boş numara. Hepsi doluysa numara paylaşılır ve orada sıraya girilir.
+  numara:
+    if: inputs.hedef != 'canli' && inputs.hedef != 'beta-adres'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      no: ${{ steps.sec.outputs.no }}
+    steps:
+      - id: sec
+        env: { GH_TOKEN: "${{ github.token }}", R: "${{ github.repository }}" }
+        run: |
+          DOLU=" $(for d in in_progress queued pending waiting; do gh api "repos/$R/actions/workflows/derle.yml/runs?status=$d&per_page=50" -q '.workflow_runs[].id' || true; done | sort -u | grep -v "^${{ github.run_id }}$" \
+            | while read -r i; do gh api "repos/$R/actions/runs/$i/jobs?per_page=50" -q '.jobs[].name' || true; done | sed -n 's/^Beta \([0-9]*\).*/\1/p' | sort -un | tr '\n' ' ') "
+          BAS=$(( ${{ github.run_number }} % 15 )); NO=$((BAS+1))
+          for k in $(seq 0 14); do N=$(( (BAS+k) % 15 + 1 )); case "$DOLU" in *" $N "*) ;; *) NO=$N; break;; esac; done
+          echo "Dolu betalar:$DOLU"; echo "::notice::Bu iş Beta $NO"; echo "no=$NO" >> $GITHUB_OUTPUT
+
+  beta:
+    needs: numara
+    name: Beta ${{ needs.numara.outputs.no }}
+    concurrency:
+      group: derle-beta-${{ needs.numara.outputs.no }}
+      cancel-in-progress: false
+      queue: max
+    permissions: { contents: read }
+    uses: ./.github/workflows/beta.yml
+    with:
+      kaynak: ${{ github.sha }}
+
   yayinla:
     needs: once
-    # Beta ve acil yayında "once" atlanır (skipped), yayın sürer. Kırmızı ya da iptal ise yayın yok.
-    if: ${{ !cancelled() && (needs.once.result == 'success' || needs.once.result == 'skipped') }}
+    # Ortak beta adresi ve acil yayında "once" atlanır (skipped), yayın sürer. Kırmızı ya da iptal ise yayın yok.
+    if: ${{ !cancelled() && (inputs.hedef == 'canli' || inputs.hedef == 'beta-adres') && (needs.once.result == 'success' || needs.once.result == 'skipped') }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     concurrency:
@@ -153,49 +185,8 @@ jobs:
   dene:
     needs: yayinla
     if: ${{ !cancelled() && needs.yayinla.result == 'success' && needs.yayinla.outputs.atla != '1' }}
-    runs-on: ubuntu-latest
-    timeout-minutes: 45
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: ${{ needs.yayinla.outputs.kaynak }}
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-      - name: Gerçek tarayıcı testi
-        working-directory: tests/site
-        env:
-          HEDEF_URL: ${{ needs.yayinla.outputs.hedef == 'canli' && 'https://kulistr.com/' || 'https://kulistr.com/beta/' }}
-        run: |
-          npm i --no-audit --no-fund playwright@1.49.1
-          npx playwright install --with-deps chromium
-          # Test sürerken başka işin yayını açılırsa sayfa altından değişebilir: kırmızı yanan test bir kez daha koşar, yine kırmızıysa durur.
-          dene() { "$@" && return 0; echo "::warning::Bir kez daha deneniyor: $*"; sleep 20; "$@"; }
-          dene node duman.mjs
-          dene node detayli.mjs
-          dene node admin-tasma.mjs
-          dene node yeni-panel.mjs
-          dene node panel-v2.mjs
-          dene node gizli-son.mjs
-          dene node kayit-ekran.mjs
-          dene node kapi.mjs
-          dene node kayit-sonu.mjs
-          dene node surum-yenileme.mjs
-          (cd ../.. && npm i --no-save --no-audit --no-fund typescript@5.7.3 >/dev/null && node build/derle.mjs --out /tmp/anlik-dist)
-          DIST=/tmp/anlik-dist dene node anlik-akis.mjs
-          dene node yonetim-kart.mjs
-          dene node panel-bildirim.mjs
-          dene node uyg-sayac.mjs
-          dene node bildirim-adim.mjs
-          dene node sikayet-pencere.mjs
-          dene node bize-anlat.mjs
-          dene node kaldirma.mjs
-          dene node hazir-cevap.mjs
-          dene node ekran-goruntusu.mjs
-          dene node fare.mjs
-          dene node kendi-rozet.mjs
-          dene node hesap-silme.mjs
-          dene node foto-koruma.mjs
-          dene node begenenler.mjs
-          dene env FARESIZ=1 BOLUM=site,akis node fare.mjs
-          dene env CIHAZ=iphone,safari node geri-kaydir.mjs
+    permissions: { contents: read }
+    uses: ./.github/workflows/beta.yml
+    with:
+      kaynak: ${{ needs.yayinla.outputs.kaynak }}
+      adres: ${{ needs.yayinla.outputs.hedef == 'canli' && 'https://kulistr.com/' || 'https://kulistr.com/beta/' }}
