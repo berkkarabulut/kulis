@@ -82,7 +82,7 @@ Dosya duruyor, çünkü sohbetler birbirine mesaj atamıyor: kim hangi dosyaya d
 
 Durumlar: `dalda, testte` → 
 | 69 | Hikâye videoları yenilendi: İlk itiraf, Eşleşme, Perde, Oyunlar, Bildirim; Kulis FM Noel ve Profil kalktı | hikaye-video | canlıda (sürüm e85cf9f528), uzun canlı test sürüyor | Berk 27 Aralık 15:36: "ok". 91-hikayeler.js, admin.js (video adları), icons/hikaye. Sunucu, kural yok. Etkilenebilir: akışın hikâye şeridi, hikâye penceresi, iki paneldeki Hikâyeler ekranı |
-| 71 | Hesap silmede 90 gün bekleme, dönen aynı hesapla devam eder | silme-90 | testler temiz, betada; metni Berk onayladı (15:54), yasal sürüm 2026-12-27 | Berk 27 Aralık 15:28. index.js (hesapAskiya, hesapAc, senYokken, hesapDosyaTemizle), yeni silme-bekle.js, 98-askiya-al.js, iki panelin Silinen üyeler ekranı, yasal metinler, hesap-silme.html, destek cevabı. Etkilenebilir: askıya alma, askıdaki hesapla giriş, silinenler listesi, sohbet arşivi, akşam hatırlatması |
+| 71 | Hesap silmede 90 gün bekleme, dönen aynı hesapla devam eder | silme-90 | testler temiz, betada; metni Berk onayladı (15:54) | Berk 27 Aralık 15:28. index.js (hesapAskiya, hesapAc, senYokken, hesapDosyaTemizle), yeni silme-bekle.js, 98-askiya-al.js, iki panelin Silinen üyeler ekranı, yasal metinler, hesap-silme.html, destek cevabı. Etkilenebilir: askıya alma, askıdaki hesapla giriş, silinenler listesi, sohbet arşivi, akşam hatırlatması. **yasal-ek-metinler işine not:** ana dalı birleştirirken bu işin 90 gün cümleleri (sözleşme 17, gizlilik Kısaca ve saklama, hesap-silme.html) kalsın. Sürümü burada yükseltmedik ki üye iki kez onaylamasın; yeniden onayı senin sürüm yükseltmen çıkaracak ve ikisini kapsayacak |
 `yayında` → `canlıda, bitti`
 
 ## Kurallar
