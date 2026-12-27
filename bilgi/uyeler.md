@@ -10,6 +10,7 @@ Sohbetin ayrıntısı `SOHBET-KURALLARI.md`'de, giriş `GIRIS-KURALLARI.md`'de.
 - Yaş aralığı mesaj isteğini ve Eşleş'i iki yönlü etkiler, akışı etkilemez.
 - Anonim itirafa gelen beğeni kendiliğinden eşleşme açmaz, yazan geri beğenirse açılır.
 - Takma ad 15 günde en fazla 2 kez değişir.
+- Takma adda 31 ve 69 geçemez (kayıtta ve ad değiştirirken, sunucu da reddeder). Eskiden alınmış adlar durur. <!-- kod: src/js/32-kayit.js | const nickYasak -->
 - Mesaj isteği sınırsız. İsteği açmak "görüldü" göndermez, reddedilince mesaj hemen silinir.
 - Mesaj 15 dakika içinde düzenlenir. Sohbet son 50 mesajla açılır, eskisi kaydırınca gelir.
 - Hesabını silen 90 gün gizli bekler; aynı hesapla girerse her şey (üye numarası, takma ad, itiraf, sohbet) geri açılır. Dönmezse her akşam 19:40 işi kalıcı siler. "Beklemeden kalıcı sil" hemen siler. Kendisi silenin giriş kaydı da gider, banlınınki durur. Bekleyen hesap üye sayısında kalır. <!-- kod: functions/silme-bekle.js | BEKLE_GUN = 90 -->

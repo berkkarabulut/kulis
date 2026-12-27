@@ -384,7 +384,7 @@ const KDB = {
     if (!r.ok) throw Object.assign(new Error("rest " + r.status), { code: "rest-" + r.status });
     return true;
   },
-  async nickFree(n) { if (/kul[iı]s|moderat|y[öo]netici|y[öo]netim|destek ekib|^admin$/.test(n.toLocaleLowerCase("tr"))) return false; const s = await getDoc(doc(db, "nicks", n.toLocaleLowerCase("tr"))); return !s.exists() || s.data().uid === KDB.uid; },
+  async nickFree(n) { if (/kul[iı]s|moderat|y[öo]netici|y[öo]netim|destek ekib|^admin$|31|69/.test(n.toLocaleLowerCase("tr"))) return false; const s = await getDoc(doc(db, "nicks", n.toLocaleLowerCase("tr"))); return !s.exists() || s.data().uid === KDB.uid; },
   async createProfile(pub, priv, surum) {
     const uid = KDB.uid, b = writeBatch(db);
     b.set(doc(db, "users", uid), { ...pub, createdAt: serverTimestamp(), lastSeen: serverTimestamp() });
