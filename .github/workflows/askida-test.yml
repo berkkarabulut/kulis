@@ -3,7 +3,7 @@ name: Askıya alma testi (emülatörde)
 on:
   workflow_dispatch: {}
   push:
-    paths: ["functions/index.js", "tests/sunucu/askida.cjs", ".github/workflows/askida-test.yml"]
+    paths: ["functions/index.js", "functions/silme-bekle.js", "tests/sunucu/askida.cjs", ".github/workflows/askida-test.yml"]
 permissions: { contents: read }
 concurrency:
   group: askida-${{ github.ref }}
@@ -11,7 +11,7 @@ concurrency:
 jobs:
   test:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

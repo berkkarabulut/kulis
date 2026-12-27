@@ -74,6 +74,8 @@ async function askiyaAlYap(g,y,silerken){
    İstek (Berk): "diğer sitedekiler gibi önce dondurmaya ikna edelim, bir sebep soralım, açıklama da isteyelim."
    Üç adım, tek pencere: 1) askıya alma teklifi, 2) sebep (zorunlu) ve açıklama, 3) SİL yazıp onay.
    Sebebe göre bir çözüm de gösterilir ama silmeyi hiçbir adım engellemez (App Store ve Google Play kuralı).
+   Silme 90 gün bekler (27 Aralık 2026, Berk: "yeniden geldiklerinde aynı seri nolarıyla devam etsinler"): hesap hemen gizlenir, aynı hesapla
+   girince her şey geri açılır, dönmezse sunucu kalıcı siler (functions/silme-bekle.js). Beklemek istemeyen "Beklemeden kalıcı sil" der (mağaza kuralı).
    Sebep ancak son onayda gönderilir: ayrilis/{uid}. Sunucu hesap silinince onu silinenler/{uid} kaydına taşır; açıklama 30 gün sonra silinir.
    Anahtarlar firestore.rules'taki listeyle aynı olmalı. */
 const SIL_NEDEN=[["ara","Bir süre ara vermek istiyorum"],["bildirim","Çok fazla bildirim geliyor"],["rahatsiz","Biri beni rahatsız etti"],["gizlilik","Tanınmaktan çekiniyorum"],["kimse","Aradığım gibi biriyle tanışamadım"],["hata","Kulis yavaş ya da hata veriyor"],["yeni","Yeni bir hesap açacağım"],["baska","Başka bir sebep"]];
@@ -89,8 +91,10 @@ const silCozum=k=>({
   hata:["Nerede takıldığını yaz, düzeltelim.","Destek Ekibi'ne yaz",()=>dsAc()],
   yeni:["Takma adını, fotoğrafını ve kapağını bu hesapta da değiştirebilirsin.","Profilimi düzenle",()=>showEditProfile()]
 })[k]||null;
+const silGunYaz=t=>new Date(t).toLocaleDateString("tr-TR",{timeZone:"Europe/Istanbul",day:"numeric",month:"long",year:"numeric"});
 function confirmDeleteAccount(o){
-  const ipucu=!(o&&o.ipucu===false),aski=REMOTE&&!!KDB.hesapAskiya&&!(state.me&&state.me.provider==="guest");
+  const donus=!!(o&&o.donus);// silinmeyi bekleyen hesapla giren "beklemeden sil" dedi: sebep zaten kayıtlı, doğrudan son onay
+  const ipucu=!(o&&o.ipucu===false),aski=REMOTE&&!!KDB.hesapAskiya&&!(state.me&&state.me.provider==="guest"),bekle=aski&&!!KDB.hesapSilBekle;
   let neden="",not="";const temiz=()=>not.replace(/\s+/g," ").trim();
   const g=document.createElement("div");g.className="cf-scrim hs-scrim";g.setAttribute("role","dialog");g.setAttribute("aria-modal","true");g.setAttribute("aria-labelledby","hsB");
   const q=s=>g.querySelector(s),kapa=()=>g.remove();
@@ -100,7 +104,7 @@ function confirmDeleteAccount(o){
   const prem=()=>state.premUntil?`<p class="warn hs-prem">Premium aboneliğin hesabını silince ya da askıya alınca durmaz. Önce mağazadaki aboneliklerinden iptal et.</p>`:"";
   const dondur=b=>{g.dataset.is=1;askiyaAlYap(g,b,true).then(()=>{if(b.isConnected)delete g.dataset.is})};
   const teklif=()=>{ciz(`<div class="aski-rozet">${ASKI_IC}</div><h2 id="hsB">Silmeden önce ara vermeyi dene</h2>
-    <p class="muted hs-p">Hesabını silersen profilin, itirafların ve sohbetlerin geri gelmez. Askıya alırsan:</p>
+    <p class="muted hs-p">${bekle?"Sildiğin hesap 90 gün sonra tamamen gider. Askıya alırsan süre yok:":"Hesabını silersen profilin, itirafların ve sohbetlerin geri gelmez. Askıya alırsan:"}</p>
     <ul class="aski-liste"><li>Profilin, itirafların ve yorumların kimseye görünmez.</li><li>Kimse sana yeni mesaj ya da istek atamaz.</li><li>Hiçbir şey silinmez, sohbetlerin yerinde kalır.</li><li>Aynı hesapla girince tek dokunuşla geri dönersin.</li></ul>
     ${prem()}<div class="hs-alt"><button type="button" class="btn wide" id="hsDon">Hesabımı askıya al</button><button type="button" class="btn line wide" id="hsDevam">Yine de silmek istiyorum</button><button type="button" class="hs-vaz" id="hsN">Vazgeç</button></div>`);
     q("#hsDon").onclick=()=>dondur(q("#hsDon"));q("#hsDevam").onclick=sor};
@@ -117,28 +121,41 @@ function confirmDeleteAccount(o){
       k.innerHTML=`<div class="hs-cz"><p>${c[0]}</p><button type="button" class="btn line" id="hsCzB">${c[1]}</button></div>`;
       const b=q("#hsCzB");b.onclick=()=>{if(c[2]==="aski")return dondur(b);kapa();c[2]()}};
     g.querySelectorAll("[data-hsn]").forEach(b=>b.onclick=()=>{neden=b.dataset.hsn;g.querySelectorAll("[data-hsn]").forEach(x=>x.setAttribute("aria-pressed",x===b));cozum();guncel()});
-    ta.oninput=()=>{not=ta.value;guncel()};dv.onclick=onay;cozum();guncel()};
-  const onay=()=>{ciz(`<h2 id="hsB">Hesabın silinsin mi?</h2><p class="muted hs-p">Profilin, itirafların, beğenilerin ve bildirimlerin kalıcı olarak silinir, sohbetlerin ekranlardan kalkar. Mesajların olası hukuki talepler için 2 yıl daha saklanır, sonra silinir. Bu işlem geri alınamaz.</p>
+    ta.oninput=()=>{not=ta.value;guncel()};dv.onclick=()=>bekle?bekleOnay():onay();cozum();guncel()};
+  const silYaz=(y,tx)=>{tx.oninput=()=>{y.disabled=tx.value.trim().toLocaleUpperCase("tr")!=="SİL"};setTimeout(()=>tx.focus(),50)};
+  const bekleOnay=()=>{ciz(`<h2 id="hsB">Hesabın silinsin mi?</h2>
+    <ul class="aski-liste hs-bek"><li>Profilin, itirafların ve yorumların hemen gizlenir, kimse sana yazamaz.</li><li>Fikrini değiştirirsen <b>90 gün içinde</b> aynı hesapla girmen yeter. İtirafların ve sohbetlerin kaldığı yerden devam eder.</li><li>Dönmezsen <b>${silGunYaz(Date.now()+90*864e5)}</b> günü hesabın kalıcı olarak silinir. Mesajların olası hukuki talepler için 2 yıl daha saklanır, sonra silinir.</li></ul>
+    ${prem()}<label class="lbl" for="delTx">Onaylamak için <b>SİL</b> yaz</label><input class="city-search" id="delTx" style="margin:6px 0 14px" autocomplete="off" maxlength="5">
+    <div class="hs-alt"><button type="button" class="btn wide" id="delY" disabled style="background:var(--nar);color:var(--on-nar)">Hesabımı sil</button><button type="button" class="btn line wide" id="hsN">Vazgeç</button><button type="button" class="hs-vaz" id="hsHemen">Beklemeden kalıcı sil</button></div>`);
+    const y=q("#delY"),h=q("#hsHemen");silYaz(y,q("#delTx"));h.onclick=onay;
+    y.onclick=async()=>{y.disabled=h.disabled=q("#hsN").disabled=true;g.dataset.is=1;y.textContent="Siliniyor…";
+      try{const t=await KDB.hesapSilBekle(neden,temiz());try{track("hesap_sil_bekle")}catch(e){}
+        try{["kulis_beta_local","kulis_seen","kulis_ob"].forEach(k=>localStorage.removeItem(k))}catch(e){}
+        g.onclick=null;g.innerHTML=`<div class="cf hs"><h2 id="hsB">Hesabın gizlendi</h2><p class="muted hs-p">${silGunYaz(t)} günü kalıcı olarak silinecek. O güne kadar fikrini değiştirirsen aynı hesapla giriş yapman yeter.</p><button type="button" class="btn wide" id="hsTm">Tamam</button></div>`;
+        const bit=async()=>{try{await KDB.signOut()}catch(e){}location.reload()};q("#hsTm").onclick=bit;setTimeout(bit,12000)}
+      catch(e){delete g.dataset.is;h.disabled=q("#hsN").disabled=y.disabled=false;y.textContent="Hesabımı sil";toast("Silinemedi. "+hataNeden(e))}}};
+  const onay=()=>{ciz(`<h2 id="hsB">${bekle?"Beklemeden kalıcı silinsin mi?":"Hesabın silinsin mi?"}</h2><p class="muted hs-p">Profilin, itirafların, beğenilerin ve bildirimlerin kalıcı olarak silinir, sohbetlerin ekranlardan kalkar. Mesajların olası hukuki talepler için 2 yıl daha saklanır, sonra silinir. Bu işlem geri alınamaz.</p>
     ${prem()}<label class="lbl" for="delTx">Onaylamak için <b>SİL</b> yaz</label><input class="city-search" id="delTx" style="margin:6px 0 14px" autocomplete="off" maxlength="5">
     <div class="hs-alt"><button type="button" class="btn wide" id="delY" disabled style="background:var(--nar);color:var(--on-nar)">Hesabımı kalıcı olarak sil</button><button type="button" class="btn line wide" id="hsN">Vazgeç</button></div>`);
-    const y=q("#delY"),tx=q("#delTx");
-    tx.oninput=()=>{y.disabled=tx.value.trim().toLocaleUpperCase("tr")!=="SİL"};
+    const y=q("#delY");silYaz(y,q("#delTx"));
     y.onclick=async()=>{y.disabled=true;q("#hsN").disabled=true;g.dataset.is=1;y.textContent="Siliniyor…";
-      try{if(neden&&KDB.ayrilisYaz)await KDB.ayrilisYaz(neden,temiz());await KDB.deleteEverything();track("hesap_silindi");try{["kulis_beta_local","kulis_seen","kulis_ob"].forEach(k=>localStorage.removeItem(k))}catch(e){}kapa();toast("Hesabın silindi");setTimeout(()=>location.reload(),1200)}
-      catch(e){delete g.dataset.is;q("#hsN").disabled=false;y.disabled=false;y.textContent="Hesabımı kalıcı olarak sil";toast("Silinemedi. "+hataNeden(e))}};
-    setTimeout(()=>tx.focus(),50)};
-  document.body.appendChild(g);aski?teklif():sor();
+      try{if(neden&&!donus&&KDB.ayrilisYaz)await KDB.ayrilisYaz(neden,temiz());await KDB.deleteEverything();track("hesap_silindi");try{["kulis_beta_local","kulis_seen","kulis_ob"].forEach(k=>localStorage.removeItem(k))}catch(e){}kapa();toast("Hesabın silindi");setTimeout(()=>location.reload(),1200)}
+      catch(e){delete g.dataset.is;q("#hsN").disabled=false;y.disabled=false;y.textContent="Hesabımı kalıcı olarak sil";toast("Silinemedi. "+hataNeden(e))}}};
+  document.body.appendChild(g);donus?onay():aski?teklif():sor();
 }
 
 // Askıdaki hesapla giriş yapınca: geri dön ya da çık
-function askiAcEkrani(){
+async function askiAcEkrani(){
+  // silinmeyi bekliyorsa ekranda günü yazar; okunamazsa düz askı ekranı çıkar, geri açmak yine çalışır
+  let sil=0;try{if(KDB.silmeTarihi)sil=await Promise.race([KDB.silmeTarihi(),new Promise(r=>setTimeout(()=>r(0),5000))])||0}catch(e){}
   $("#askiAc")&&$("#askiAc").remove();
   const g=document.createElement("div");g.className="cf-scrim";g.id="askiAc";g.setAttribute("role","alertdialog");g.setAttribute("aria-modal","true");
-  g.innerHTML=`<div class="cf"><div class="aski-rozet">${ASKI_IC}</div><h2>Hesabın askıda</h2>
-    <p class="muted" style="font-size:14px;margin:6px 0 16px">Hoş geldin. Hesabını açınca profilin, itirafların ve sohbetlerin herkese yeniden görünür, sana tekrar yazılabilir.</p>
-    <div style="display:grid;gap:8px"><button class="btn wide" id="askiAcY">Hesabımı aç</button><button class="btn line wide" id="askiAcN">Şimdi değil, çıkış yap</button></div></div>`;
+  g.innerHTML=`<div class="cf"><div class="aski-rozet">${ASKI_IC}</div><h2>${sil?"Hesabın silinmeyi bekliyor":"Hesabın askıda"}</h2>
+    <p class="muted" style="font-size:14px;margin:6px 0 16px">${sil?`Hoş geldin. Hesabın <b>${silGunYaz(sil)}</b> günü kalıcı olarak silinecek. Şimdi geri açarsan silme iptal olur; itirafların, sohbetlerin ve takma adın kaldığı yerden devam eder.`:"Hoş geldin. Hesabını açınca profilin, itirafların ve sohbetlerin herkese yeniden görünür, sana tekrar yazılabilir."}</p>
+    <div style="display:grid;gap:8px"><button class="btn wide" id="askiAcY">Hesabımı aç</button><button class="btn line wide" id="askiAcN">Şimdi değil, çıkış yap</button>${sil?`<button type="button" class="hs-vaz" id="askiAcS">Beklemeden kalıcı sil</button>`:""}</div></div>`;
   document.body.appendChild(g);
   const y=g.querySelector("#askiAcY");
+  {const s=g.querySelector("#askiAcS");if(s)s.onclick=()=>confirmDeleteAccount({donus:true})}
   g.querySelector("#askiAcN").onclick=async()=>{try{await KDB.signOut()}catch(e){}location.reload()};
   y.onclick=async()=>{y.disabled=true;y.textContent="Açılıyor…";
     try{await KDB.hesapAc();try{track("hesap_acildi")}catch(e){}location.reload()}

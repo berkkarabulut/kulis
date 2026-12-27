@@ -31,7 +31,7 @@ const BILGI = [
     c: "Hayır, silinen sohbet geri gelmez. Sen silince karşı tarafın ekranından da kalkar. Şikâyet olursa bakılabilsin diye mesajların bir kopyası Kulis'te saklanır, bu kopyayı hiçbir üye göremez. Hesabını silersen kopyalar 2 yıl sonra silinir.",
     k: ["silinen sohbet", "sohbeti geri", "sohbet geri", "sohbeti sildim", "sohbet sil", "mesajlarim silindi", "silinen mesaj"] },
   { id: "hesap-sil", vitrin: true, git: "ayarlar", s: "Hesabımı nasıl silerim?",
-    c: "Hesabını Ayarlar'dan silebilirsin:\n1. Sağ üstteki Ayarlar simgesine dokun.\n2. Hesap'ı aç.\n3. En alttaki Hesabımı sil'e bas ve onayla.\nProfilin, itirafların ve yorumların hemen silinir. Mesajların olası hukuki talepler için 2 yıl daha saklanır, sonra silinir.\nSilmek yerine bir süre ara vermek istersen aynı yerde Hesabımı askıya al da var.",
+    c: "Hesabını Ayarlar'dan silebilirsin:\n1. Sağ üstteki Ayarlar simgesine dokun.\n2. Hesap'ı aç.\n3. En alttaki Hesabımı sil'e bas ve onayla.\nHesabın hemen gizlenir, 90 gün sonra kalıcı olarak silinir. Bu sürede aynı hesapla girersen itirafların ve sohbetlerin geri açılır. Beklemek istemezsen son ekranda Beklemeden kalıcı sil'e bas. Mesajların olası hukuki talepler için 2 yıl daha saklanır, sonra silinir.\nSilmek yerine bir süre ara vermek istersen aynı yerde Hesabımı askıya al da var.",
     k: ["hesap sil", "hesabimi sil", "uyeligi sil", "kaydimi sil", "hesabi kapat", "uyelik iptal", "askiya", "dondur"] },
   { id: "arka-plan", git: "gorunum", s: "Arka planı nasıl değiştiririm?",
     c: "Arka planı ve temayı Görünüm'den seçiyorsun:\n1. Sağ üstteki Ayarlar simgesine dokun.\n2. Görünüm'e gir.\n3. Yılbaşı arka planlarından birini seç. Seçmezsen her gün kendiliğinden değişir. Açık/koyu temayı da buradan değiştirebilirsin.",
