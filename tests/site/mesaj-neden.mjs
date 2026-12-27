@@ -90,7 +90,7 @@ for (const [cad, cihaz] of [["iphone", devices["iPhone 13"]], ["bilgisayar", { v
     kaydet(on + "Engel haberi sayfaya geldi", await bekle(p, u => R.engelleyen && R.engelleyen.has(u), 10000, B.uid));
     await sohbetAc(); await yazGonder(`${cad} akşam müsait misin`);
     kaydet(on + "Engelden dönen mesaj: ekranda 'Gönderilemedi · Tekrar dene · Sil' duruyor", await gidemedi(`${cad} akşam müsait misin`));
-    kaydet(on + "Engelden dönen mesaj: ekranda engellendiği söylenmiyor", !(await p.evaluate(() => /engel/i.test((document.querySelector("#msgs") || {}).textContent || "") || [...document.querySelectorAll(".toast,#toast")].some(x => x.offsetParent && /engel/i.test(x.textContent)))));
+    kaydet(on + "Engelden dönen mesaj: ekranda engellendiği söylenmiyor", !(await p.evaluate(() => /engellemiş|engellendi|engelledi|seni engel/i.test(document.body.innerText))));// sohbetteki "ekran görüntüsünü engelleyemiyoruz" notu sayılmaz
     kaydet(on + "Engelden dönen mesaj sunucuya yazılmamış (karşı tarafa gitmiyor)", !(await sunucuda(`${cad} akşam müsait misin`, 500)));
     await p.waitForTimeout(8000); let k = await mesajKaydi();
     kaydet(on + "Engelden dönen mesaj panele hata diye düşmüyor", k.length === 0, k.map(x => x.msg).join(" | "));
