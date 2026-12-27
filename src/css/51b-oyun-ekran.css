@@ -77,6 +77,11 @@
 .oy-xox{gap:10px}.oy-kare{border-radius:22px;background:#191329;box-shadow:inset 0 4px 0 rgba(0,0,0,.45)}
 .oy-kare.kazan{background:#4A3A14;box-shadow:inset 0 0 0 3px var(--altin)}
 .oy-tas{width:70%;height:70%}
+/* sınırsız XOX: sıradaki hamlede kalkacak taş */
+.oy-kare.gidecek{box-shadow:inset 0 0 0 2px rgba(247,242,234,.28)}.oy-kare.gidecek .oy-tas{opacity:.34}
+.oy-xsure{--p:1;display:flex;align-items:center;gap:10px;width:100%;max-width:min(372px,48vh);margin:14px auto 0;font:600 18px Fredoka,var(--body);color:var(--altin)}
+.oy-xsure i{flex:1;height:8px;border-radius:4px;background:rgba(247,242,234,.16);overflow:hidden}.oy-xsure em{display:block;height:100%;border-radius:4px;background:currentColor;transform:scaleX(var(--p));transform-origin:0 50%;transition:transform .2s linear}
+.oy-xsure b{min-width:16px;text-align:right;font-variant-numeric:tabular-nums}.oy-xsure.az{color:#FF9AA8}.oy-xsure.kapali{visibility:hidden}
 /* Bu mu Şu mu: üst üste iki büyük kart, uzun şık da sığar */
 .oy-ikili{flex-direction:column;gap:14px;margin-top:20px}
 .oy-secim{flex:none;min-height:min(24vh,190px);border-radius:30px;font-weight:600;font-size:clamp(28px,9vw,40px);line-height:1.08;padding:18px 22px;text-shadow:none;text-wrap:balance;overflow-wrap:anywhere;word-break:normal}

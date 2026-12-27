@@ -11,7 +11,7 @@ const OY_TUR={
   acil:{ad:"Aynı Anda Aç",kisa:"İkiniz de yazınca cevaplar birlikte açılır",bolum:"tan",genis:true,etiket:"POPÜLER",
     renk:["#FF7AB6","#E0307E","#9E1A55"],ikon:'<rect x="10" y="20" width="28" height="22" rx="4"/><path d="M16 20v-6a8 8 0 0 1 15-4M24 29v5"/>'},
   bumu:{ad:"Bu mu Şu mu",kisa:"10 soru · kaçı aynı?",bolum:"tan",renk:["#B48CFF","#7A4DF0","#4F2BB0"],ikon:'<path d="M10 14h12v20H10zM26 14h12v20H26zM24 8v32"/>'},
-  xox:{ad:"XOX",kisa:"1 dk · hızlı",bolum:"kap",renk:["#FF8F75","#FF5A3C","#B8381F"],ikon:'<path d="M10 10l14 14M24 10L10 24"/><circle cx="37" cy="37" r="8"/>'},
+  xox:{ad:"XOX",kisa:"3 taş · 8 saniye",bolum:"kap",renk:["#FF8F75","#FF5A3C","#B8381F"],ikon:'<path d="M10 10l14 14M24 10L10 24"/><circle cx="37" cy="37" r="8"/>'},
   yalan:{ad:"2 Doğru 1 Yalan",kisa:"yalanı yakala",bolum:"gul",renk:["#5CC6FF","#2A8BF2","#1A5FB0"],ikon:'<rect x="6" y="10" width="16" height="24" rx="3" transform="rotate(-12 14 22)"/><rect x="26" y="10" width="16" height="24" rx="3" transform="rotate(12 34 22)"/>'}
 };
 const OY_KOL='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h10a4 4 0 0 1 4 4l.6 5a2.5 2.5 0 0 1-4.4 1.8L15.5 16h-7l-1.7 1.8A2.5 2.5 0 0 1 2.4 16L3 11a4 4 0 0 1 4-4z"/><path d="M8 10v3M6.5 11.5h3"/><circle cx="16" cy="10.5" r=".7" fill="currentColor"/><circle cx="17.5" cy="12.5" r=".7" fill="currentColor"/></svg>';
@@ -58,12 +58,24 @@ const ACIL_SORU=[["En son ne zaman ağladın?",0],["Kimseye söylemediğin bir h
 /* ---------- Oyunların kuralları ---------- */
 const XOX_HAT=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
 function xoxKazanan(b){for(const h of XOX_HAT){if(b[h[0]]!=="_"&&b[h[0]]===b[h[1]]&&b[h[0]]===b[h[2]])return {t:b[h[0]],h}}return null}
+/* Sınırsız XOX (27 Aralık 2026, site sahibi: "hızlıca bitiyor ve hep berabere"): kişi başı en fazla 3 taş durur, 4. konunca en eskisi
+   kalkar; tahta dolmaz. XOX_SINIR hamlede kimse kazanamazsa berabere. Hamle süresi XOX_SURE saniye: dolunca sıra karşıya geçer, kimse
+   kaybetmez. Süre ikisi de birer hamle yapınca başlar ve sırası gelen oyunu ekranında görünce işler (sohbetten çıkan sıra kaybetmez). st.h: kareler, eskiden yeniye. Eski sürümdeki telefon h'yi yazmaz: tahtayla uyuşmayan
+   kareler atılır, listede olmayan taşlar sona eklenir. */
+const XOX_TAS=3,XOX_SURE=8,XOX_SINIR=30;
+function xoxSira(st){const b=st.b||"_________",g=new Set(),h=(st.h||[]).filter(i=>b[i]&&b[i]!=="_"&&!g.has(i)&&g.add(i));[...b].forEach((t,i)=>{if(t!=="_"&&!g.has(i))h.push(i)});return h}
+// t taşlarından, yeni taş konunca kalkacak olan (yoksa -1)
+function xoxGidecek(st,t){const l=xoxSira(st).filter(i=>st.b[i]===t);return l.length>=XOX_TAS?l[0]:-1}
 const OY_KURAL={
   xox:{bas:(by)=>({st:{b:"_________",x:by},sira:by}),
     hamle(o,i){const me=oyBen();if(o.du!=="aktif"||o.sira!==me)return null;const b=o.st.b||"_________";if(b[i]!=="_")return null;
-      const t=o.st.x===me?"X":"O",nb=b.slice(0,i)+t+b.slice(i+1),w=xoxKazanan(nb),st={...o.st,b:nb};
-      if(w)return {st,du:"bitti",kaz:me,sira:""};if(!nb.includes("_"))return {st,du:"bitti",kaz:"b",sira:""};
-      return {st,sira:oyKarisi(o)}}},
+      const t=o.st.x===me?"X":"O",h=xoxSira({...o.st,b}),a=[...b],kendi=h.filter(k=>b[k]===t),giden=kendi.slice(0,Math.max(0,kendi.length-XOX_TAS+1));
+      giden.forEach(k=>{a[k]="_"});a[i]=t;const nb=a.join(""),w=xoxKazanan(nb),st={...o.st,b:nb,h:h.filter(k=>!giden.includes(k)).concat([i]),n:(o.st.n||0)+1,bt:Date.now()};
+      if(w)return {st,du:"bitti",kaz:me,sira:""};if(st.n>=XOX_SINIR)return {st,du:"bitti",kaz:"b",sira:""};
+      return {st,sira:oyKarisi(o)}},
+    // süre doldu: hamle yapmadan sıra geçer (n: ekranda süresi dolan hamle; arada hamle yapıldıysa dokunmaz)
+    gec(o,n){if(o.du!=="aktif"||o.sira!==oyBen()||(o.st.n||0)!==n)return null;const st={...o.st,n:n+1,bt:Date.now()};
+      return n+1>=XOX_SINIR?{st,du:"bitti",kaz:"b",sira:""}:{st,sira:oyKarisi(o)}}},
   bumu:{bas:()=>({st:{q:oySec("bumu",oySira(BUMU_SORU),10),c:{}},sira:""}),
     hamle(o,secim,n){const me=oyBen();if(o.du!=="aktif")return null;const c={...(o.st.c||{})},q=o.st.q||[],benim=c[me]||"";
       if(benim.length>=q.length||benim.length!==n||!/^[ab]$/.test(secim))return null;c[me]=benim+secim;const st={...o.st,c};
@@ -321,19 +333,26 @@ function oyRovansHTML(o){return o.du==="bitti"?`${oyKonusHTML(o)}<div class="oy-
 function oyRovansBagla(o,c){const r=$("#oyRovans");if(r)r.onclick=()=>{oyEkranKapat();oyDavetEt(c,o.k)};const b=$("#oyBaska");if(b)b.onclick=()=>{oyEkranKapat();oyMenu(c)};
   const k=document.querySelector("#oyEkran [data-oykonus]");if(k)k.onclick=()=>{const m=$("#oyMsg");if(m){m.value=k.dataset.oykonus;m.focus()}}}
 
+// XOX hamle süresi: sadece sırası olanın ekranında sayar
+function xoxSaat(o){clearInterval(SOY.xoT);const n=o.st.n||0;if(o.du!=="aktif"||o.sira!==R.uid||n<2)return;const bas=oyYerelBas(o.id+":xo"+n,o.st.bt||o.at)||Date.now();
+  const tik=()=>{const k=$("#xoSure"),sn=$("#xoSn");if(!SOY.acik||!k||!sn){clearInterval(SOY.xoT);return}const kal=Math.max(0,XOX_SURE-(Date.now()-bas)/1000);
+    sn.textContent=Math.ceil(kal);k.style.setProperty("--p",kal/XOX_SURE);k.classList.toggle("az",kal<=3);
+    if(kal<=0&&!SOY.mesgul){clearInterval(SOY.xoT);oyYaz(o,x=>OY_KURAL.xox.gec(x,n))}};
+  SOY.xoT=setInterval(tik,200);tik()}
 const OY_YAMA={};
 const OY_EKRAN={
   xox(o){const me=R.uid,s=oySkor("xox"),ot=oyKarisi(o),b=(o.st.b||"_________"),w=o.du==="bitti"?xoxKazanan(b):null;
-    const ust=oyOyuncular(o,`<b class="oy-skor">${s[me]||0} – ${s[ot]||0}</b>`);
+    const ust=oyOyuncular(o,`<b class="oy-skor">${s[me]||0} – ${s[ot]||0}</b>${o.du==="aktif"&&o.st.n?`<small>hamle ${o.st.n}/${XOX_SINIR}</small>`:""}`);
     if(o.du==="davet"||o.du==="red"||o.du==="iptal")return ust+oyDavetGovde(o);
     const isaret=u=>o.st.x===u?"X":"O";
     const tas=t=>t==="X"?`<svg class="oy-tas" viewBox="0 0 62 64" aria-hidden="true"><path d="M13 15l36 36M49 15L13 51" stroke="#B8381F" stroke-width="16" stroke-linecap="round" fill="none"/><path d="M13 10l36 36M49 10L13 46" stroke="#FF6B4A" stroke-width="16" stroke-linecap="round" fill="none"/></svg>`
       :t==="O"?`<svg class="oy-tas" viewBox="0 0 62 64" aria-hidden="true"><circle cx="31" cy="35" r="20" fill="none" stroke="#1A5FB0" stroke-width="14"/><circle cx="31" cy="30" r="20" fill="none" stroke="#3DB2FF" stroke-width="14"/></svg>`:"";
-    const tahta=[...b].map((t,i)=>`<button type="button" class="oy-kare${w&&w.h.includes(i)?" kazan":""}" data-xox="${i}" aria-label="Kare ${i+1}${t==="_"?", boş":": "+t}"${t!=="_"||o.du!=="aktif"||o.sira!==me?" disabled":""}>${tas(t)}</button>`).join("");
+    const gid=o.du==="aktif"&&o.sira?xoxGidecek({...o.st,b},isaret(o.sira)):-1;
+    const tahta=[...b].map((t,i)=>`<button type="button" class="oy-kare${w&&w.h.includes(i)?" kazan":""}${i===gid?" gidecek":""}" data-xox="${i}" aria-label="Kare ${i+1}${t==="_"?", boş":": "+t}${i===gid?", bu hamlede kalkacak":""}"${t!=="_"||o.du!=="aktif"||o.sira!==me?" disabled":""}>${tas(t)}</button>`).join("");
     let hap;
     if(o.du==="bitti")hap=o.kaz==="b"?oyDurumHap("Berabere!","beyaz"):o.kaz===me?oyDurumHap("Kazandın!","sari"):oyDurumHap(`${esc(oyAd(ot))} kazandı`,"mavi");
     else if(o.du==="aktif")hap=o.sira===me?oyDurumHap(`Sıra sende! <small>(${isaret(me)})</small>`,"turuncu"):oyDurumHap(`${esc(oyAd(ot))} düşünüyor…`,"soluk");
-    return ust+`<div class="oy-xox-tepsi"><div class="oy-xox">${tahta}</div></div>`+hap+oyRovansHTML(o)},
+    return ust+`${o.du==="aktif"&&(o.st.n||0)>=2?`<div class="oy-xsure${o.sira===me?"":" kapali"}" id="xoSure"><i><em></em></i><b id="xoSn">${XOX_SURE}</b></div>`:""}<div class="oy-xox-tepsi"><div class="oy-xox">${tahta}</div></div>${o.du==="aktif"?`<p class="oy-kucuk oy-ortala">${gid<0?"Herkesin 3 taşı var. Dördüncüyü koyunca en eskisi kalkar.":o.sira===me?"Soluk taşın bu hamlede kalkacak.":`${esc(oyNin(oyAd(ot)))} soluk taşı bu hamlede kalkacak.`}</p>`:o.st.n?`<p class="oy-kucuk oy-ortala">${o.st.n} hamlede bitti</p>`:""}`+hap+oyRovansHTML(o)},
   bumu(o){const me=R.uid,ot=oyKarisi(o),q=o.st.q||[],c=o.st.c||{},a=c[me]||"",b=c[ot]||"";
     if(o.du==="davet"||o.du==="red"||o.du==="iptal")return oyOyuncular(o)+oyDavetGovde(o);
     if(o.du==="bitti"||a.length>=q.length){
@@ -375,7 +394,7 @@ const OY_EKRAN={
     return (o.du==="bitti"?oyOyuncular(o,'<span class="oy-vs-r">VS</span>')+oyDurumHap(o.kaz==="b"?"Berabere!":o.kaz===me?"Kazandın!":`${esc(oyAd(ot))} kazandı`,o.kaz===me?"sari":"beyaz"):"")+`<div class="oy-yalan">${o.du==="bitti"?"":`<div class="oy-kim">${oyYuz(ot,54)}<b>${esc(oyAd(ot))}</b></div><h3 class="oy-baslik">Hangisi yalan?</h3>`}<div class="oy-yalan-liste">${kart}</div>${alt}</div>`+oyRovansHTML(o)}
 };
 const OY_BAGLA={
-  xox(o,c){oyDavetBagla(o);oyRovansBagla(o,c);document.querySelectorAll("#oyEkran [data-xox]").forEach(b=>b.onclick=()=>{const i=+b.dataset.xox;oyYaz(o,x=>OY_KURAL.xox.hamle(x,i))})},
+  xox(o,c){oyDavetBagla(o);oyRovansBagla(o,c);document.querySelectorAll("#oyEkran [data-xox]").forEach(b=>b.onclick=()=>{const i=+b.dataset.xox;oyYaz(o,x=>OY_KURAL.xox.hamle(x,i))});xoxSaat(o)},
   bumu(o,c){oyDavetBagla(o);oyRovansBagla(o,c);const n=((o.st.c||{})[R.uid]||"").length;document.querySelectorAll("#oyEkran [data-bumu]").forEach(b=>b.onclick=()=>{const s=b.dataset.bumu;document.querySelectorAll("#oyEkran [data-bumu]").forEach(x=>x.disabled=true);b.classList.add("secili");
     oyYaz(o,x=>OY_KURAL.bumu.hamle(x,s,n)).then(y=>{if(!y)document.querySelectorAll("#oyEkran [data-bumu]").forEach(x=>x.disabled=false)})})},
   acil(o,c){oyDavetBagla(o);oyRovansBagla(o,c);const n=o.st.i||0;
