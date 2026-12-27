@@ -38,7 +38,8 @@ service cloud.firestore {
     // TAKMA AD (23 Aralık 2026): ad ancak aynı pakette nicks/{küçük harfli ad} kaydı kişinin kendisine aitse alınır; başkasının adı alınamaz.
     // Küçük harfe çevirme sitedeki toLocaleLowerCase("tr") ile aynı. Bilinmeyen harf (emoji, başka alfabe) varsa bu kontrol atlanır, üyelik takılmaz.
     function nickId(n) { return n.replace('İ','i').replace('I','ı').replace('Ç','ç').replace('Ğ','ğ').replace('Ö','ö').replace('Ş','ş').replace('Ü','ü').lower(); }
-    function adBizden(n) { return !nickId(n).matches('(?s).*(kul[iı]s|moderat|yönetici|yonetici|yönetim|yonetim|destek ekib).*|admin') || isMod(); }
+    // 31 ve 69 (27 Aralık 2026): yeni alınan adda geçemez. Eskiden alınmış ad durur, sahibi profilini düzenlemeye devam eder.
+    function adBizden(n) { return !nickId(n).matches('(?s).*(kul[iı]s|moderat|yönetici|yonetici|yönetim|yonetim|destek ekib|31|69).*|admin') || isMod(); }
     function adBenim(n) {
       return !n.matches('^[A-Za-z0-9çğıöşüÇĞİÖŞÜ._ -]+$')
         || (existsAfter(/databases/$(database)/documents/nicks/$(nickId(n)))
