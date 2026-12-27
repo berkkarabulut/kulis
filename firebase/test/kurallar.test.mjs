@@ -1186,7 +1186,7 @@ await t("Profil düzenleme hâlâ çalışır", () => updateDoc(doc(A, "users/ua
   await env.withSecurityRulesDisabled(async c => { const d = c.firestore();
     for (const x of u) { await setDoc(doc(d, "users", x), { n: x, g: "Erkek" }); await setDoc(doc(d, `users/${x}/private/info`), { b: { d: 1, m: 1, y: 1996 } }); await setDoc(doc(d, `users/${x}/settings/main`), { yasMin: 20, yasMax: 40 });
       await setDoc(doc(d, "bans", x), { until: Timestamp.fromMillis(Date.now() - Y) }); }
-    await setDoc(doc(d, "itirafDurum/ukil"), { ts: 1 });
+    await setDoc(doc(d, "itirafDurum/ukil"), { ts: 1 }); await setDoc(doc(d, "itirafDurum/_liste"), { l: { ukil: true } });
     await setDoc(doc(d, "chats/ukil_uw"), { members: ["ukil", "uw"], status: "open", reqBy: "uw", n: 0 });
     await setDoc(doc(d, "chats/ukil_uz"), { members: ["ukil", "uz"], status: "wait", reqBy: "uz", n: 1 });
     for (const k of ["udig_unor", "ukil_unor", "udig_ukil"]) await setDoc(doc(d, "eslesBitis", k), { members: k.split("_"), until: Timestamp.fromMillis(Date.now() - Y) }); });
@@ -1205,19 +1205,32 @@ await t("Profil düzenleme hâlâ çalışır", () => updateDoc(doc(A, "users/ua
   await t("İtirafsız kilidi: kilitli üye arama başlatamaz", () => callAs(S, "ukil", "uw"), false);
   await t("İtirafsız kilidi: kişi kendi durumunu okur", () => getDoc(doc(S, "itirafDurum/ukil")), true);
   await t("İtirafsız kilidi: başkası okuyamaz", () => getDoc(doc(N, "itirafDurum/ukil")), false);
+  await t("İtirafsız kilidi: listeyi kimse okuyamaz", () => getDoc(doc(S, "itirafDurum/_liste")), false);
   await t("İtirafsız kilidi: kişi kilidini kendisi kaldıramaz", () => setDoc(doc(S, "itirafDurum/ukil"), {}), false);
-  await env.withSecurityRulesDisabled(async c => { const { deleteDoc } = await import("firebase/firestore"); await deleteDoc(doc(c.firestore(), "itirafDurum/ukil")); });
+  await env.withSecurityRulesDisabled(async c => { await setDoc(doc(c.firestore(), "itirafDurum/_liste"), { l: {} }); });
   await t("İtirafsız kilidi kalkınca: eski sohbetine yazabilir", () => mesaj(S, "ukil", "ukil_uw"), true);
   await t("İtirafsız kilidi kalkınca: isteği kabul edebilir", () => updateDoc(doc(S, "chats/ukil_uz"), { status: "open" }), true);
   await t("İtirafsız kilidi kalkınca: istek atabilir", () => istek(S, "ukil", "udig"), true);
 }
 
-{ const V = 864e5; let k = 0;
-  for (const ters of [0,1]) for (const [ban, bit, set] of [[1,1,1],[0,1,1],[1,0,1],[1,1,0],[0,0,1],[0,0,0]]) { const a = (ters ? "vvb" : "vva") + k, b = (ters ? "vva" : "vvb") + k++; const d = ctx(a), m = [a, b].sort();
-    await env.withSecurityRulesDisabled(async c => { const x = c.firestore(); for (const u of [a, b]) { await setDoc(doc(x, "users", u), { n: u }); await setDoc(doc(x, `users/${u}/private/info`), { b: { d: 1, m: 1, y: 1996 } }); if (set) await setDoc(doc(x, `users/${u}/settings/main`), { yasMin: 20, yasMax: 40 }); if (ban) await setDoc(doc(x, "bans", u), { until: Timestamp.fromMillis(Date.now() - V) }) }
-      if (bit) await setDoc(doc(x, "eslesBitis", m.join("_")), { members: m, until: Timestamp.fromMillis(Date.now() - V) }) });
-    const w = writeBatch(d); w.set(doc(d, "chats", m.join("_")), { members: m, reqBy: a, status: "wait", match: false, from: null, last: "selam", lastBy: a, lastAt: serverTimestamp() }); w.set(rl(d, a), { chAt: serverTimestamp() }, { merge: true });
-    let r = "GEÇTİ"; try { await w.commit() } catch (e) { r = "RED" } console.log(`DENEME ters=${ters} ban=${ban} bekleme=${bit} ayar=${set}: ${r}`); } }
+// Belge okuma sınırı (27 Aralık 2026): kurallar sınıra dayanınca istek ara sıra, rastgele reddediliyordu. En çok belge okuyan hâller 12'şer kez denenir, biri bile düşmemeli.
+{
+  const Y = 864e5; let no = 0; await env.withSecurityRulesDisabled(async c => { const x = c.firestore(); await setDoc(doc(x, "itirafDurum/_liste"), { l: { baskasi: true } }); });
+  const dene = async (ad, kur, yap) => { for (const [hal, ban, bit] of [["olağan", 0, 0], ["süresi dolmuş ban", 1, 0], ["süresi dolmuş bekleme", 0, 1], ["ikisi de", 1, 1]]) { let red = 0; for (let i = 0; i < 12; i++) { const ters = i % 2, a = (ters ? "zb" : "za") + no, b = (ters ? "za" : "zb") + no; no++; const m = [a, b].sort(), cid = m.join("_"), d = ctx(a);
+      await env.withSecurityRulesDisabled(async c => { const x = c.firestore();
+        for (const u of [a, b]) { await setDoc(doc(x, "users", u), { n: u }); await setDoc(doc(x, `users/${u}/private/info`), { b: { d: 1, m: 1, y: 1996 } }); await setDoc(doc(x, `users/${u}/settings/main`), { yasMin: 20, yasMax: 40 }); if (ban) await setDoc(doc(x, "bans", u), { until: Timestamp.fromMillis(Date.now() - Y) }); }
+        if (bit) await setDoc(doc(x, "eslesBitis", cid), { members: m, until: Timestamp.fromMillis(Date.now() - Y) }); if (kur) await kur(x, a, b, m, cid); });
+      try { await yap(d, a, b, m, cid); } catch (e) { red++; } }
+    if (red) { fail++; console.log(`HATA Okuma sınırı: ${ad}, ${hal} -> 12 denemenin ${red} tanesi reddedildi`); } else console.log(`OK   Okuma sınırı: ${ad}, ${hal}`); } };
+  await dene("mesaj isteği", null, (d, a, b, m, cid) => { const w = writeBatch(d); w.set(doc(d, "chats", cid), { members: m, reqBy: a, status: "wait", match: false, from: null, last: "selam", lastBy: a, lastAt: serverTimestamp() }); w.set(rl(d, a), { chAt: serverTimestamp() }, { merge: true }); return w.commit(); });
+  await dene("beğeni", null, (d, a, b) => setDoc(doc(d, "likes", a + "_" + b), { from: a, to: b, pid: null, ts: serverTimestamp() }));
+  await dene("eşleşme sohbeti", async (x, a, b) => { await setDoc(doc(x, "likes", a + "_" + b), { from: a, to: b, ts: 1 }); await setDoc(doc(x, "likes", b + "_" + a), { from: b, to: a, ts: 1 }); }, (d, a, b, m, cid) => setDoc(doc(d, "chats", cid), { members: m, reqBy: a, status: "open", match: true, from: null, last: null, lastBy: a, lastAt: serverTimestamp() }));
+  const mesaj = (d, a, b, m, cid) => { const w = writeBatch(d); w.set(doc(collection(d, "chats", cid, "messages")), { uid: a, t: "selam", ts: serverTimestamp() }); w.update(doc(d, "chats", cid), { last: "selam", lastBy: a, lastAt: serverTimestamp(), n: increment(1) }); w.set(rl(d, a), { msgAt: serverTimestamp() }, { merge: true }); return w.commit(); };
+  const acilis = v => async (x, a, b, m, cid) => { await setDoc(doc(x, "config/genel"), { acilis: v }, { merge: true }); await setDoc(doc(x, `users/${a}/private/premium`), { active: true, until: Date.now() + Y, tier: "tam" }); await setDoc(doc(x, "chats", cid), { members: m, status: "open", reqBy: b, n: 30 }); };
+  await dene("mesaj, açılış dönemi", acilis(true), mesaj);
+  await dene("mesaj, Premium üye", acilis(false), mesaj);
+}
+
 await env.cleanup();
 console.log(fail ? `\n${fail} senaryo TUTMADI, yükleme durduruldu.` : "\nTüm senaryolar tamam.");
 process.exit(fail ? 1 : 0);
