@@ -601,6 +601,7 @@ exports.anonBegen = onCallK("anonBegen", { enforceAppCheck: false, maxInstances:
   const pid = String((req.data && req.data.pid) || "");
   if (!/^[A-Za-z0-9]{10,40}$/.test(pid)) throw new HttpsError("invalid-argument", "pid");
   if (await banli(a.uid)) throw new HttpsError("permission-denied", "ban");
+  if (await ITD.kilitli(a.uid)) throw new HttpsError("failed-precondition", "itirafsiz");
   const p = await db.doc(`posts/${pid}`).get();
   if (!p.exists || !p.data().anon) throw new HttpsError("not-found", "yok");
   const o = await db.doc(`anonOwners/${pid}`).get();
@@ -673,6 +674,9 @@ async function yasUyumlu(x, y, cache, dilim) {
   const [a, b] = await Promise.all([yasBilgi(x, cache), yasBilgi(y, cache)]);
   return araliktaDilim(a.st, b.yas, dilim || YAS_DILIM) && aralikta(b.st, a.yas);
 }
+// İtirafını silip yayında itirafı kalmayan üye eşleşemez (27 Aralık 2026): itiraf-durum.js
+const ITD = require("./itiraf-durum.js")({ db, FV, logger });
+Object.assign(exports, ITD.ex);
 // g: kişiye özel uyumun gökyüzü puanı (functions/uyum.js). Anonim itiraflar için dönmez.
 const gokUyum = require("./uyum.js")({ astroUtc: (...x) => astroUtc(...x), logger });
 // Eşleş kartları ve "Seni beğenenler" için toplu kontrol: kişiler (uids) ve anonim itiraflar (pids). Anonim itirafın sahibi asla dönmez.
@@ -683,8 +687,8 @@ exports.eslesYas = onCallK("eslesYas", { enforceAppCheck: false, maxInstances: 5
   const uids = [...new Set((Array.isArray(req.data && req.data.uids) ? req.data.uids : []).filter(ok))].filter(x => x !== me).slice(0, 300);
   const pids = [...new Set((Array.isArray(req.data && req.data.pids) ? req.data.pids : []).filter(ok))].slice(0, 300);
   const cache = new Map(), u = {}, p = {}, g = {};
-  const ben = await yasBilgi(me, cache);
-  for (let i = 0; i < uids.length; i += 40) await Promise.all(uids.slice(i, i + 40).map(async x => { u[x] = await yasUyumlu(me, x, cache); g[x] = gokUyum(ben.b, (await yasBilgi(x, cache)).b); }));
+  const [ben, kilitli] = await Promise.all([yasBilgi(me, cache), ITD.kilitliler()]);
+  for (let i = 0; i < uids.length; i += 40) await Promise.all(uids.slice(i, i + 40).map(async x => { u[x] = !kilitli.has(x) && await yasUyumlu(me, x, cache); g[x] = gokUyum(ben.b, (await yasBilgi(x, cache)).b); }));
   const sahip = {};
   for (let i = 0; i < pids.length; i += 30) {
     const q = await db.getAll(...pids.slice(i, i + 30).map(x => db.doc(`anonOwners/${x}`)));
@@ -729,6 +733,7 @@ exports.anonGeriBegen = onCallK("anonGeriBegen", { enforceAppCheck: false, maxIn
   const me = a.uid, from = String((req.data && req.data.from) || "");
   if (!/^[A-Za-z0-9]{10,40}$/.test(from) || from === me) throw new HttpsError("invalid-argument", "kisi");
   if (await banli(me)) throw new HttpsError("permission-denied", "ban");
+  if (await ITD.kilitli(me) || await ITD.kilitli(from)) throw new HttpsError("failed-precondition", "itirafsiz");
   const ab = await db.doc(`users/${me}/anonBegenen/${from}`).get();
   if (!ab.exists) throw new HttpsError("not-found", "yok");
   if (!(await db.doc(`users/${from}`).get()).exists) { await ab.ref.delete(); throw new HttpsError("not-found", "silinmis"); }
@@ -2726,6 +2731,7 @@ exports.hesapDosyaTemizle = onDocumentDeleted({ document: "users/{uid}", timeout
   // askıdayken hesabını sildiyse bekletilen anonim yazıları da gider; alkış sayaçları kalmaz (23 Aralık 2026)
   try { const ab = await db.collection("askidaAnon").where("uid", "==", uid).get(); await Promise.all(ab.docs.map(d => d.ref.delete())); } catch (e) { logger.warn("hesapDosyaTemizle-askida", { uid, err: String(e && e.message) }); }
   await db.doc(`alkisKese/${uid}`).delete().catch(() => {});
+  await ITD.sil(uid).catch(() => {});
   await db.doc(`cihazKim/${uid}`).delete().catch(() => {}); // cihaz numaraları (yeniden.js)
   await Promise.all([`askida/${uid}`, `users/${uid}/private/silme`, `uyarilar/${uid}`, `destekEkip/${uid}`].map(p => db.doc(p).delete().catch(() => {})));
   // kendisi silenin e-postası giriş sisteminde kalmasın (27 Aralık 2026); banlının kaydı durur, yeniden üye olamasın
@@ -2963,6 +2969,7 @@ exports.superBegen = onCallK("superBegen", { enforceAppCheck: false }, async (re
   if (!/^[A-Za-z0-9]{10,40}$/.test(to) || to === me) throw new HttpsError("invalid-argument", "kisi");
   if (await banli(me)) throw new HttpsError("permission-denied", "ban");
   if (await db.doc(`users/${to}/blocks/${me}`).get().then(x => x.exists)) throw new HttpsError("permission-denied", "engel");
+  if (await ITD.kilitli(me) || await ITD.kilitli(to)) throw new HttpsError("failed-precondition", "itirafsiz");
   const kaynak = await krediHarca(me, "superBegeni", "sonSuper");
   await db.doc(`likes/${me}_${to}`).set({ from: me, to, pid, super: true, ts: FV.serverTimestamp() });
   await db.collection(`users/${to}/notifs`).add({ type: "super", from: me, text: "sana süper beğeni gönderdi ⭐ İtirafın ona çok dokunmuş.", go: { tab: "kesfet" }, ts: FV.serverTimestamp(), read: false });

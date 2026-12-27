@@ -257,7 +257,8 @@
   "h9-ekran-goruntusu.js",
   "h11-ses.js",
   "h12-foto-koruma.js",
-  "h13-anlik-akis.js"
+  "h13-anlik-akis.js",
+  "h14-mesaj-kilidi.js"
  ],
  "gec": {
   "gokyuzu": [

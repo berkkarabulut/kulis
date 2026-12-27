@@ -8,3 +8,8 @@
 :root[data-theme="light"] .itk-ort{background:rgba(255,250,242,.95);color:#5b4520}
 :root[data-theme="light"] .itk-ort b{color:#2a2118}
 .itk{text-align:center}.itk .cf-ic{margin:0 auto 12px}.itk h2{margin-bottom:8px}.itk p{margin:0 0 16px;line-height:1.5}
+/* Mesajlar kilidi (27 Aralık 2026) */
+.mk-kilit{margin:14px 0 18px;padding:26px 18px 20px;border:1px solid rgba(var(--altin-rgb),.35);border-radius:20px}
+.mk-kilit h2{font-size:24px;line-height:1.25}
+.mk-kilit .btn{max-width:360px;margin:0 auto}
+html:has(#mkKilit) .pc-bos{visibility:hidden}

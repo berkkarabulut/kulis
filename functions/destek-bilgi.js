@@ -10,7 +10,7 @@ const BILGI = [
     c: "Kulis'te şifre yok, kodla giriyorsun:\n1. Giriş ekranında E-posta ile giriş'i seç, e-postana 6 haneli kod gelir. Gelen kutunda yoksa Spam/Gereksiz klasörüne de bak, orada da yoksa e-posta adresini doğru yazdığına bakıp yeni kod iste ve en son geleni yaz.\n2. Ya da açık olan cihazında Ayarlar > Başka cihazda giriş kodu'ndan kod al, yeni cihazda Zaten üyeyim'e, sonra Başka telefonumdan aldığım kodla gir'e basıp yaz.\nE-postadaki kod 10 dakika, cihaz kodu 1 dakika geçerlidir.",
     k: ["giris", "giris yap", "kod", "sifre", "parola", "baska telefon", "baska cihaz", "giremiyorum", "oturum"] },
   { id: "etkilesim-siniri", vitrin: true, git: "itiraf", s: "Neden mesaj atamıyorum ya da tepki veremiyorum?",
-    c: "Kulis'te etkileşim için önce en az bir itiraf yazman gerekiyor. İlk itirafını paylaştıktan sonra tepki verebilir, yorum yazabilir ve yeni mesaj gönderebilirsin.",
+    c: "Kulis'te etkileşim için yayında en az bir itirafın olmalı. İtirafını paylaştıktan sonra tepki verebilir, yorum yazabilir ve mesajlaşabilirsin. İtirafını silersen Mesajlar kapanır, sohbetlerin silinmez, yeni bir itiraf yazınca geri açılır.",
     k: ["tepki veremiyorum", "begenemiyorum", "mesaj atamiyorum", "yorum yapamiyorum", "yazamiyorum", "kilitli"] },
   { id: "perde", vitrin: true, git: "mesajlar", s: "Perdeyi aç ne işe yarıyor?",
     c: "Kulis'te herkes önce hazır avatarını görür, gerçek fotoğrafın perde arkasında durur.\n1. Bir sohbete gir.\n2. Üstteki Perdeyi aç'a dokun, karşı tarafa istek gider.\n3. O da kabul edince ikiniz de birbirinizin gerçek fotoğrafını ve kapağını görürsünüz.\nPerdeyi açmak için ikinizin de gerçek fotoğrafını eklemiş olması gerekir. Ücretsizdir, istediğin an kapatabilirsin.",
