@@ -23,7 +23,8 @@ Bir kural bozuluyorsa değişiklik canlıya çıkmaz. Yeni bir şey eklerken "Wh
 
 ## 2. Mesajın durumu her an belli
 
-6. Saat simgesi: daha sunucuya ulaşmadı. ✓: ulaştı. Mavi ✓✓: karşı taraf gördü.
+6. Saat simgesi: daha sunucuya ulaşmadı. ✓: ulaştı, daha okunmadı. Mavi ✓✓: karşı taraf gördü.
+   Gri ✓✓: ulaştı ama iki taraftan birinin okundu bilgisi kapalı. Okunmasını beklemeden çıkar, yani "okudu" demek değildir (27 Aralık 2026, Berk).
 7. Durum işareti mesajın saatinin yanında durur, balonun boyunu değiştirmez.
 
 ## 3. Anında ve akıcı

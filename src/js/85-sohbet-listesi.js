@@ -3,7 +3,8 @@
    1) Son tepki önizlemesi: "“Bilmiyorumm” mesajına 😮 tepki verdin" (tepki son mesajdan yeniyse; sohbet belgesindeki ltp)
    2) Sağ üstte saat / "Dün" / gün adı / tarih
    3) Okunmamış sayısı (sunucunun tuttuğu dm_<sohbet> bildirimindeki n); sayı yoksa eski nokta
-   4) Son mesaj benimse başında tik: ✓ gönderildi, mavi ✓✓ okundu (karşı taraf sohbete baktıysa)
+   4) Son mesaj benimse başında tik: ✓ gönderildi, mavi ✓✓ okundu (karşı taraf sohbete baktıysa),
+      gri ✓✓ gönderildi ama okundu bilgisi kapalı (bende ya da karşı tarafta; 27 Aralık 2026)
    5) Karşı taraf yazarken "yazıyor…" (anlık veritabanı, en yeni 15 açık sohbet dinlenir)
    6) Taslak: yazıp göndermediğin mesaj bu cihazda saklanır, listede "Taslak: …" görünür, sohbete dönünce kutuda durur
    Okundu bilgisi WhatsApp'taki gibi karşılıklı: kendi okundu bilgisini kapatan, başkalarının mavi tikini de görmez. */
@@ -13,7 +14,18 @@ const TIK_SVG={
 };
 // karşılıklılık: kendi okundu bilgisini kapattıysan mavi tik görmezsin
 const okunduGorur=()=>!(typeof R!=="undefined"&&R&&(R.settings||{}).okundu===false);
-function tikHTML(okundu,etiket){return `<span class="tik${okundu?" okundu":""}" role="img" aria-label="${okundu?"Okundu":"Gönderildi"}"${etiket?` data-tikts="${etiket}"`:""}>${okundu?TIK_SVG.iki:TIK_SVG.bir}</span>`}
+// Okundu bilgisi kapalıysa okunup okunmadığı bilinmez: tek tik "daha okumadı" sanılıyordu, gri çift tik çıkar (Berk, 27 Aralık 2026).
+// Mesajın okunmasına bakmaz, gider gitmez böyledir: gri çift tikten "okudu" anlamı çıkarılamaz.
+// Karşı tarafın ayarı geç gelince tik gözün önünde değişmesin diye son bilinen hâl cihazda durur.
+const OKK_LS="kulis_okundu_kapali";let OKK=null;
+function karsiOkunduKapali(u){if(!u)return false;const st=(SD.st||{})[u],k=OKK||(OKK=LS(OKK_LS,{}));
+  if(st&&Object.keys(st).length){const y=st.okundu===false;if(y!==!!k[u]){if(y)k[u]=1;else delete k[u];LSset(OKK_LS,k)}return y}// boş ayar "okunamadı" da olabilir: bilinen hâl kalsın
+  return !!k[u]}
+// "okundu" mavi ✓✓ · "gri" okundu bilgisi kapalı ✓✓ · "bir" ✓
+function tikDurumu(c,ts){return mesajOkunduMu(c,ts)?"okundu":REMOTE&&c&&(!okunduGorur()||karsiOkunduKapali(c.u))?"gri":"bir"}
+const TIK_AD={okundu:"Okundu",gri:"Gönderildi, okundu bilgisi kapalı",bir:"Gönderildi"};
+const tikSinif=d=>"tik"+(d==="bir"?"":" "+d);
+function tikHTML(d,etiket){return `<span class="${tikSinif(d)}" role="img" aria-label="${TIK_AD[d]}"${etiket?` data-tikts="${etiket}"`:""}>${d==="bir"?TIK_SVG.bir:TIK_SVG.iki}</span>`}
 function mesajOkunduMu(c,ts){return !!(REMOTE&&okunduGorur()&&c&&c.seenO&&ts&&c.seenO>=ts)}
 // liste saati: bugün 20:47, dün "Dün", bu hafta gün adı, daha eski 09.12.2026
 function listeSaati(ts){
@@ -88,7 +100,7 @@ function listeSus(){
         if(last&&last.me&&!last.sil&&!last.mod&&last.kind!=="call"){
           h=h.replace(/^Sen: /,"");
           const ts=last.ts||c.lastAt||0;
-          h=tikHTML(mesajOkunduMu(c,ts))+h;
+          h=tikHTML(tikDurumu(c,ts))+h;
         }
       }
       if(h!==null&&d.innerHTML!==h)d.innerHTML=h;
@@ -111,7 +123,15 @@ function listeSus(){
     });
   }catch(e){}
 }
-{const vmL=vMesajlar;vMesajlar=function(){const r=vmL.apply(this,arguments);try{listeSus();listeYaziyorDinle()}catch(e){}return r}}
+// son mesajı benim olan ve okunmamış görünen en yeni 15 sohbette karşı tarafın okundu ayarına bakılır (kişi başı 10 dakikada bir)
+const LO={at:{}};
+function listeOkunduAyari(){
+  if(!REMOTE||!KDB||!KDB.getSettings||state.tab!=="mesajlar"||document.hidden||!okunduGorur())return;
+  state.chats.filter(c=>{const l=c&&c.msgs&&c.msgs[c.msgs.length-1];return c&&c.u&&c.status==="open"&&l&&l.me&&!mesajOkunduMu(c,l.ts||c.lastAt||0)})
+    .sort((a,b)=>(b.lastAt||0)-(a.lastAt||0)).slice(0,15).forEach(c=>{const u=c.u;if(Date.now()-(LO.at[u]||0)<6e5)return;LO.at[u]=Date.now();
+      KDB.getSettings(u).then(st=>{if(!st||!Object.keys(st).length)return;const once=karsiOkunduKapali(u);SD.st[u]=st;if(once!==karsiOkunduKapali(u))listeSus()}).catch(()=>{})});
+}
+{const vmL=vMesajlar;vMesajlar=function(){const r=vmL.apply(this,arguments);try{listeSus();listeYaziyorDinle();listeOkunduAyari()}catch(e){}return r}}
 document.addEventListener("visibilitychange",()=>{try{listeYaziyorDinle()}catch(e){}});
 // gün değişince "20:47" → "Dün" olsun: dakikada bir sadece saatleri tazele
 setInterval(()=>{if(state.tab==="mesajlar"&&!document.hidden)listeSus()},60e3);

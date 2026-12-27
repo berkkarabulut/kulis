@@ -1,6 +1,6 @@
 /* ============ SOHBET LİSTESİ VE SOHBET EKRANI: WhatsApp benzeri ekler (85-sohbet-listesi.js, 86-sohbet-ekrani.js) ============ */
 :root{--tik-mavi:#4FA8FF;--tik-mavi-balon:#1253C9}
-[data-theme="light"]{--tik-mavi:#1E88E5;--tik-mavi-balon:#BFE9FF}
+[data-theme="light"]{--tik-mavi:#1E88E5;--tik-mavi-balon:#0B2F9E}
 /* tik */
 .tik{display:inline-flex;align-items:center;vertical-align:-1px;color:var(--soluk);margin-right:4px}
 .tik svg{display:block}
