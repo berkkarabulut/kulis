@@ -162,7 +162,7 @@ function remoteStartListeners(){
   });
   setPremiumFrom(null);KDB.listenPremium(setPremiumFrom);playRestore();
   if(KDB.listenModeration)KDB.listenModeration(d=>{R.mod=d;if($("#adm.open")&&ADM.tab==="kelime")openAdminRemote()});
-  const onReps=r=>{R.reports=r;if($("#adm.open")&&ADM.tab==="sikayet")openAdminRemote()};
+  const onReps=r=>{R.reports=r;if($("#adm.open")&&["sikayet","anlat","kapanan"].includes(ADM.tab))openAdminRemote();if(R.krT)R.krT()};
   const onEkL=l=>{R.ekipList=l;if($("#adm.open")&&ADM.tab==="destek"&&!ADM.dm)openAdminRemote()};
   const onBans=l=>{const sim=Date.now();l=(l||[]).filter(x=>!(x.until&&x.until.toMillis&&x.until.toMillis()<=sim));R.bans=new Set(l.map(x=>x.id));R.banList=l;if($("#adm.open"))openAdminRemote()};
   if(KDB.isMod)KDB.isMod().then(m=>{R.isMod=m;if(m)akisSuz();setPremiumFrom(R.lastPrem);if(m&&!R.admin){KDB.listenReports(onReps);if(KDB.listenBans)KDB.listenBans(onBans);if(KDB.listenEkipThreads)KDB.listenEkipThreads(onEkL)}});
@@ -224,7 +224,8 @@ function remoteLoading(on){
 async function banGeldi(b){if(typeof hizliSil==="function")hizliSil();showBanned(b);await KDB.signOut().catch(()=>{})}
 function showBanned(b){remoteLoading(false);if($("#banOk"))return;const g=document.createElement("div");g.className="cf-scrim";g.setAttribute("role","alertdialog");
   const bit=b&&b.untilMs?new Date(b.untilMs).toLocaleString("tr-TR",{day:"numeric",month:"long",year:"numeric",hour:"2-digit",minute:"2-digit"}):null;
-  g.innerHTML=`<div class="cf"><h2>${bit?"Hesabın askıya alındı":"Hesabın kapatıldı"}</h2><p class="muted" style="font-size:14px;margin:8px 0 10px">Hesabın Kulis Topluluk Kuralları'na aykırılık nedeniyle ${bit?`<b>${esc(bit)}</b> tarihine kadar askıya alındı. Bu tarihten sonra yeniden giriş yapabilirsin`:"kapatıldı"}.</p>${b&&(b.aciklama||b.reason)?`<p class="muted" style="font-size:13.5px;margin:0 0 10px"><b>Sebep:</b> ${esc(b.reason||"")}${b.aciklama?` · ${esc(b.aciklama)}`:""}</p>`:""}<p class="muted" style="font-size:13px;margin:0 0 14px">Bir hata olduğunu düşünüyorsan ${CONTACT_EMAIL} adresine yazabilirsin.</p><button class="btn wide" id="banOk">Tamam</button></div>`;
+  const ac=String(b&&b.aciklama||""),hazir=/^Merhaba/.test(ac);
+  g.innerHTML=`<div class="cf"><h2>Hesabınız kapatıldı</h2>${hazir?`<p class="ban-yazi">${esc(ac)}</p>`:`<p class="muted" style="font-size:14px;margin:8px 0 10px">Hesabınız Kulis Topluluk Kuralları'na uymadığı için kapatıldı.</p>`}${b&&(b.reason||ac)&&!hazir?`<p class="muted" style="font-size:13.5px;margin:0 0 10px"><b>Sebep:</b> ${esc(b.reason||"")}${ac?` · ${esc(ac)}`:""}</p>`:""}${bit?`<p class="muted" style="font-size:14px;margin:0 0 10px"><b>${esc(bit)}</b> tarihinden sonra yeniden giriş yapabilirsiniz.</p>`:""}<p class="muted" style="font-size:13px;margin:0 0 14px">Bir yanlışlık olduğunu düşünüyorsanız ${CONTACT_EMAIL} adresine yazabilirsiniz.</p><button class="btn wide" id="banOk">Tamam</button></div>`;
   document.body.appendChild(g);$("#banOk").onclick=()=>{g.remove();location.reload()}}
 // Benim tepkilerim sunucudan: tepki (Sarıl / Bende de / Yok artık) sunucuya kaydediliyordu ama hangisine benim bastığım
 // sadece bu cihazda tutuluyordu; tekrar girişte ya da başka cihazda düğme seçili görünmüyordu. Her itiraf için oturumda bir kez okunur.

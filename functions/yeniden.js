@@ -8,7 +8,7 @@
 // 4) engelHaber: süresiz banda, son 30 günde onu engelleyenlere kim olduğu yazmayan tek bildirim. Şikâyet edene gitmez, ona sonuç bildirimi zaten gidiyor.
 const crypto = require("crypto");
 const G = 864e5, CIHAZ_GUN = 90, SAKLA_GUN = 730, ENGEL_GUN = 30;
-const HABER = "Daha önce engellediğin bir üyeyi Kulis'ten uzaklaştırdık. O hesap bir daha karşına çıkmayacak.";
+const HABER = "Merhaba, daha önce engellediğiniz bir üyeyi Kulis'ten uzaklaştırdık. O hesap bir daha karşınıza çıkmayacak.\n\nKulis Destek Ekibi";
 const oz = s => crypto.createHash("sha256").update("kulis-iz:" + s).digest("hex");
 const ms = v => v && v.toMillis ? v.toMillis() : (typeof v === "number" ? v : 0);
 // aynı posta kutusunun farklı yazımları tek adres sayılır: "+etiket" her yerde, nokta sadece Gmail'de
@@ -71,14 +71,14 @@ module.exports = ({ db, admin, FV, FTS, logger, adminBildir }) => {
   async function engelHaber(uid) {
     const [en, sik] = await Promise.all([db.collection(`users/${uid}/engelleyen`).where("ts", ">=", FTS.fromMillis(Date.now() - ENGEL_GUN * G)).get(), db.collection("reports").where("target", "==", uid).get()]);
     // açık şikâyeti olan ya da "uzaklaştırıldı" sonucunu almış kişi haberi oradan alır
-    const sikayetci = new Set(sik.docs.filter(d => d.get("by") && !["yoksayildi", "kapandi", "kaldirildi"].includes(d.get("status"))).map(d => d.get("by")));
+    const sikayetci = new Set(sik.docs.filter(d => d.get("by") && !["yoksayildi", "kapandi", "kaldirildi", "uyarildi"].includes(d.get("status"))).map(d => d.get("by")));
     let n = 0;
     for (const d of en.docs) {
       if (sikayetci.has(d.id)) continue;
       const [u, b] = await Promise.all([db.doc(`users/${d.id}`).get(), db.doc(`bans/${d.id}`).get()]);
       if (!u.exists || u.get("askida") || (b.exists && (!b.get("until") || ms(b.get("until")) > Date.now()))) continue;
       // kimlik özetten: aynı kişi için ikinci kez yazılmaz, belge adından kim olduğu anlaşılmaz
-      try { await db.doc(`users/${d.id}/notifs/eb_${oz("eb:" + d.id + ":" + uid + ":" + ms(d.get("ts"))).slice(0, 24)}`).create({ type: "engelban", bas: "Kulis Ekibi", text: HABER, go: null, ts: FV.serverTimestamp(), read: false }); n++; }
+      try { await db.doc(`users/${d.id}/notifs/eb_${oz("eb:" + d.id + ":" + uid + ":" + ms(d.get("ts"))).slice(0, 24)}`).create({ type: "engelban", bas: "Kulis Destek Ekibi", text: HABER, go: null, ts: FV.serverTimestamp(), read: false }); n++; }
       catch (x) { if (!(x && x.code === 6)) logger.warn("engelHaber", { err: String(x && x.message) }); }
     }
     logger.info("engelHaber", { n });

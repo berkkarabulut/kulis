@@ -242,10 +242,16 @@ ${bilgi}`;
     if (ilk.length < 2) throw new HttpsError("invalid-argument", "bos");
     // önce asistan: bugün en az AKTAR_ESIK soru sorulmuş olmalı (acil konular hariç). Sayacı sunucu tutar, cihaz atlatamaz.
     const hz = await db.doc(`hiz/destek_${uid}_${gunId()}`).get().catch(() => null), hv = hz && hz.exists ? hz.data() : {}, soruSay = hv.n || 0;
+    // (27 Aralık 2026) içeriği kaldırılan ya da uyarı alan üye bildirimdeki "Desteğe yaz"dan yazdı: asistana uğramadan ekibe düşer.
+    // Eskiden bu yazı asistanda kalıyordu, 5 soru dolmadan ekip hiç görmüyordu. Bildirimin gerçekten bu üyenin olduğuna sunucu bakar.
+    const nid = String((req.data && req.data.itiraz) || ""), ib = /^[A-Za-z0-9_-]{1,100}$/.test(nid) ? await db.doc(`itirazBag/${nid}`).get() : null;
+    const itiraz = ib && ib.exists && ib.get("uid") === uid && ["kaldirildi", "uyari"].includes(ib.get("tur")) ? ib.data() : null;
+    // bağlı şikâyet ekibe yalnızca üye orada adıyla geçiyorsa gösterilir: anonim yazısı silinen üyenin o yazının sahibi olduğu anlaşılmasın
+    const rp = itiraz && itiraz.rid ? await db.doc(`reports/${itiraz.rid}`).get() : null, bag = rp && rp.exists && rp.get("target") === uid ? itiraz.rid : null;
     const acil = hv.acil === true || gecmis.some(x => x.k === "u" && acilMi(x.t)) || acilMi(ilk);
-    if (soruSay < AKTAR_ESIK && !acil) throw new HttpsError("failed-precondition", "erken");
-    const neden = temizMetin(req.data && req.data.neden, 60) || "Asistan çözemedi";
-    const kaynak = req.data && req.data.kaynak === "dogrudan" ? "dogrudan" : "asistan";
+    if (soruSay < AKTAR_ESIK && !acil && !itiraz) throw new HttpsError("failed-precondition", "erken");
+    const neden = itiraz ? (itiraz.tur === "uyari" ? "Aldığı uyarıya itiraz etti" : "Kaldırılan içeriğine itiraz etti") : temizMetin(req.data && req.data.neden, 60) || "Asistan çözemedi";
+    const kaynak = itiraz || (req.data && req.data.kaynak === "dogrudan") ? "dogrudan" : "asistan";
     const g = db.doc(`hiz/destekAktar_${uid}_${gunId()}`), th = db.doc(`ekip/${uid}`), m = db.collection(`ekip/${uid}/m`).doc();
     await db.runTransaction(async tx => {
       const [a, t] = await Promise.all([tx.get(g), tx.get(th)]);
@@ -255,6 +261,8 @@ ${bilgi}`;
       tx.set(th, { uid, last: ilk.slice(0, 120), lastAt: FV.serverTimestamp(), lastBy: uid, lastStaff: false, staffUnread: true, userUnread: !!eski.userUnread,
         durum: "bekl", kaynak, neden, bekAt: eski.durum === "bekl" && eski.bekAt ? eski.bekAt : FV.serverTimestamp(), ozet: gecmis, ozetAt: FV.serverTimestamp() }, { merge: true });
       tx.set(m, { from: uid, staff: false, t: ilk, ts: FV.serverTimestamp(), aktar: true });
+      // ekibin göreceği bilgiler üyenin okuyabildiği ekip/{uid} belgesine değil buraya yazılır
+      tx.set(db.doc(`destekEkip/${uid}`), { uid, bag: bag || FV.delete(), itiraz: !!itiraz, acil: acil === true, kapNas: FV.delete(), kapNot: FV.delete(), kapBy: FV.delete(), kapAt: FV.delete(), sessiz: FV.delete(), ...(eski.durum === "kapali" || !t.exists ? { kimde: FV.delete(), aktarNot: FV.delete() } : {}) }, { merge: true });
     });
     await say({ aktar: 1 });
     return { ok: true };
@@ -283,7 +291,7 @@ ${bilgi}`;
 
   // ---- yazışma durumu: üye yazınca "bekliyor", ekip yazınca "cevaplandı" ----
   ex.destekMesajDurum = onDocumentCreated("ekip/{uid}/m/{mid}", async (event) => {
-    const msg = event.data && event.data.data(); if (!msg) return;
+    const msg = event.data && event.data.data(); if (!msg || msg.kapat) return; // kapanış yazısı yazışmayı yeniden açmasın
     const ref = db.doc(`ekip/${event.params.uid}`);
     await db.runTransaction(async tx => {
       const t = await tx.get(ref); if (!t.exists) return;
@@ -309,7 +317,8 @@ ${bilgi}`;
     if (b.durum === "kapali" || a.durum !== "kapali") return;
     if (a.kapBy === event.params.uid) return; // üye kendi kapattı: bildirim gerekmez
     await say({ kapandi: 1 });
-    await sendPush(event.params.uid, { title: "Kulis Destek Ekibi", body: "Talebin çözüldü olarak kapatıldı. Başka bir sorun olursa bize yine yazabilirsin.", link: SITE + "?ekip=1", tag: "ekip" }).catch(() => {});
+    const ek = await db.doc(`destekEkip/${event.params.uid}`).get().catch(() => null); if (ek && ek.exists && ek.get("sessiz") === true) return; // "Üyeye haber ver" kapalıydı
+    await sendPush(event.params.uid, { title: "Kulis Destek Ekibi", body: "Talebiniz kapatıldı. Cevabımızı okumak için dokunun. Başka bir sorun olursa bize yine yazabilirsiniz.", link: SITE + "?ekip=1", tag: "ekip" }).catch(() => {});
   });
 
   // yapay zekâ denemesi (tests/sunucu/destek-ai.cjs) aynı talimatı ve süzgeci kullansın; işlev değil, dışarı yüklenmez
