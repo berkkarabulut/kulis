@@ -1292,9 +1292,9 @@ exports.anonimItiraf = onCallK("anonimItiraf", { enforceAppCheck: false }, async
   const uid = a.uid;
   const t = String((req.data && req.data.t) || "").trim();
   const cat = String((req.data && req.data.cat) || "kimse");
-  // günün kartı paylaşımı (23 Aralık 2026): kart = 0-21, yazı kısa olabilir
+  // günün kartı paylaşımı (23 Aralık 2026): kart kodu = kart (0-77) + 100 × söz (0-3), yazı kısa olabilir
   const kart = req.data && req.data.kart != null ? req.data.kart : null;
-  if (kart !== null && !(Number.isInteger(kart) && kart >= 0 && kart <= 21)) throw new HttpsError("invalid-argument", "kart");
+  if (kart !== null && !(Number.isInteger(kart) && kart >= 0 && kart <= 377 && kart % 100 <= 77)) throw new HttpsError("invalid-argument", "kart");
   if (await banli(uid)) throw new HttpsError("permission-denied", "ban");
   if (t.length < (kart === null ? 15 : 1) || t.length > 500) throw new HttpsError("invalid-argument", "uzunluk");
   if (!CATS.includes(cat)) throw new HttpsError("invalid-argument", "kategori");

@@ -32,6 +32,7 @@ jobs:
         run: |
           (cd dist && python3 -m http.server 8765 >/dev/null 2>&1 &)
           sleep 1
+          (cd tests/site && HEDEF_URL=http://localhost:8765/ EKRAN_DIR=/tmp/oy-ekran node cesit.mjs)
           cp tests/site/sohbet-oyun.mjs tests/site/_oy.mjs
           npx -y firebase-tools@latest emulators:exec --only auth,firestore,database --project kulis-1647d "node tests/site/_oy.mjs"
         env: { EKRAN_DIR: /tmp/oy-ekran, EKRAN_LOG: "1" }
