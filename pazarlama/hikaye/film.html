@@ -1,0 +1,32 @@
+<!doctype html><html lang="tr"><meta charset="utf-8"><style>
+@font-face{font-family:CT;font-style:italic;font-weight:600;src:url("/ff/crimsontext/CrimsonText-SemiBoldItalic.ttf")}
+@font-face{font-family:DS;src:url("/ff/dmsans/DMSans[opsz,wght].ttf");font-weight:100 900}
+*{box-sizing:border-box}html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:#0B1220}
+#bg{position:absolute;inset:0;background:radial-gradient(760px 620px at 540px 420px,rgba(255,138,101,.20),transparent 70%),radial-gradient(900px 900px at 540px 1500px,rgba(120,70,130,.35),transparent 70%),linear-gradient(180deg,#101829,#0B1220 45%,#171327)}
+#per{position:absolute;inset:0;background:linear-gradient(90deg,rgba(74,16,30,.85),rgba(74,16,30,.25) 5%,transparent 9%,transparent 91%,rgba(74,16,30,.25) 95%,rgba(74,16,30,.85))}
+#tel{position:absolute;left:78px;top:590px;width:924px;height:1500px;border-radius:92px 92px 0 0;padding:14px;background:linear-gradient(180deg,#39415a,#1b2030);box-shadow:0 0 0 2px #4a5270,0 -10px 120px rgba(255,138,101,.16),0 40px 120px #000}
+#ek{position:relative;width:896px;height:1486px;border-radius:78px 78px 0 0;overflow:hidden;background:#0B1220}
+#kam{position:absolute;left:0;top:0;width:390px;height:844px;transform-origin:0 0;will-change:transform}
+#kam img{position:absolute;left:0;top:0;width:390px;height:844px}
+.par{position:absolute;width:54px;height:54px;margin:-27px;border-radius:50%;opacity:0}
+#p1{background:radial-gradient(circle,rgba(255,255,255,.75),rgba(255,255,255,.35) 62%,rgba(255,255,255,.1) 72%);box-shadow:0 3px 14px rgba(0,0,0,.5),0 0 0 1.5px rgba(255,255,255,.55)}#p2{border:3px solid #FFB99E}
+#vu{position:absolute;border-radius:16px;border:2.5px solid #FF9470;box-shadow:0 0 0 4px rgba(255,138,101,.2),0 0 26px rgba(255,138,101,.55);opacity:0}.y{position:absolute;left:70px;width:940px;top:300px;height:270px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;opacity:0}
+.y h1{margin:0;font:italic 600 100px/1.02 CT;color:#FFF3E8;text-shadow:0 4px 26px rgba(0,0,0,.6)}.y em{color:#FF9470}
+#son{position:absolute;inset:0;opacity:0;background:radial-gradient(800px 700px at 540px 900px,rgba(255,138,101,.17),transparent 70%),#0B1220;text-align:center}
+#son img{position:absolute;left:430px;top:680px;width:220px;border-radius:52px}#son h1{position:absolute;left:0;right:0;top:960px;margin:0;font:italic 600 104px/1.05 CT;color:#FFF3E8}#son em{color:#FF9470}
+</style><div id="bg"></div><div id="per"></div><div id="tel"><div id="ek"><div id="kam"><img id="a"><img id="b"><div id="vu"></div><div class="par" id="p2"></div><div class="par" id="p1"></div></div></div></div><div id="yz"></div>
+<div id="son"><img src="/kk/icons/icon-512.png"><h1 id="sh">Herkesin bir<br><em>kulisi</em> var.</h1></div>
+<script>
+let J,I={};const $=i=>document.getElementById(i),C=x=>Math.max(0,Math.min(1,x)),S=x=>{x=C(x);return x*x*x*(x*(6*x-15)+10)};const OLC=896/390;
+async function kur(ad){J=await(await fetch(ad+'/t.json')).json();for(const x of J.img){const i=new Image();i.src=ad+'/'+x[1];await i.decode();I[x[1]]=i.src}
+ $('yz').innerHTML=J.cap.map((c,i)=>`<div class="y" id="y${i}"><h1>${c[2]}</h1></div>`).join('');for(const h of document.querySelectorAll('.y h1')){let s=100;while((h.scrollWidth>930||h.offsetHeight>250||h.getClientRects()[0].width>940)&&s>60){s-=4;h.style.fontSize=s+'px'}}await document.fonts.ready;return J.dur}
+function kam(t){const L=J.cam;let y=L[0][1],z=L[0][2],x=L[0][3];for(const k of L){if(t<k[0])break;const e=S((t-k[0])/k[4]);y+=(k[1]-y)*e;z+=(k[2]-z)*e;x+=(k[3]-x)*e}return[y,z,x]}
+function koy(el,s){if(el.dataset.s!==s){el.dataset.s=s;el.src=s}}
+async function kare(t){let i=0;while(i+1<J.img.length&&J.img[i+1][0]<=t+1e-4)i++;const f=J.img[i][2],e=f?S((t-J.img[i][0])/f):1;koy($('b'),I[J.img[i][1]]);koy($('a'),I[J.img[e<1&&i?i-1:i][1]]);$('b').style.opacity=e;
+ let[y,z,x]=kam(t);const o=OLC*z,gw=896/o,gh=1316/o;y=Math.max(0,Math.min(844+36-gh,y));const X=(390-gw)*x;$('kam').style.transform=`scale(${o}) translate(${-X}px,${-y}px)`;
+ $('vu').style.opacity=0;for(const u of J.vur)if(t>u[0]&&t<u[1]){const q=$('vu').style,m=Math.min(S((t-u[0])/.35),S((u[1]-t)/.3));q.opacity=m;q.left=u[2]+'px';q.top=u[3]+'px';q.width=u[4]+'px';q.height=u[5]+'px'}$('p1').style.opacity=$('p2').style.opacity=0;for(const k of J.tap){const d=t-k[0];if(k[3]){if(d>-.35&&d<1.6){const m=S((d-.35)/.85);$('p1').style.left=k[1]+k[3]*m+'px';$('p1').style.top=k[2]+'px';$('p1').style.opacity=Math.min(C((d+.35)/.25),1-C((d-1.3)/.25));$('p1').style.transform='scale(.92)'}continue}
+  if(d>-.45&&d<.5){const g=S((d+.45)/.4);$('p1').style.left=k[1]+(1-g)*26+'px';$('p1').style.top=k[2]+(1-g)*44+'px';$('p1').style.opacity=Math.min(g,1-C((d-.22)/.25));$('p1').style.transform=`scale(${d<0?1.12-.0*g:1.12-.28*Math.sin(Math.PI*C(d/.24))})`;if(d>0.05){$('p2').style.left=k[1]+'px';$('p2').style.top=k[2]+'px';$('p2').style.opacity=.9*(1-C((d-.05)/.42));$('p2').style.transform=`scale(${.7+1.1*C((d-.05)/.42)})`}}}
+ J.cap.forEach((c,n)=>{const b=c[0],s=n+1<J.cap.length?J.cap[n+1][0]:1e9,g=n?S((t-b-.12)/.4):S((t+.4)/.4),c2=S((t-s+.18)/.3),q=$('y'+n);q.style.opacity=g*(1-c2);q.style.transform=`translateY(${(1-g)*18-c2*14}px)`});
+ const k=S((t-J.dur+.15)/.6);$('son').style.opacity=k;$('sh').style.opacity=S((t-J.dur-.5)/.7);
+ await Promise.all([$('a').decode(),$('b').decode()]).catch(()=>{})}
+</script></html>

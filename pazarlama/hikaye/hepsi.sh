@@ -1,0 +1,2 @@
+cd /tmp/v; for a in "$@"; do python3 ses.py $a; python3 ciz.py $a film 0 2 & python3 ciz.py $a film 1 2 & wait; printf "file '$a/p0.mp4'\nfile '$a/p1.mp4'\n" > l_$a.txt
+ffmpeg -v error -y -f concat -safe 0 -i l_$a.txt -i $a/ses.wav -map 0:v -map 1:a -c:v libx264 -preset slow -crf 25 -maxrate 1800k -bufsize 3600k -pix_fmt yuv420p -c:a aac -b:a 128k -shortest -movflags +faststart ${a}3.mp4; ls -la ${a}3.mp4; done; echo BITTI
