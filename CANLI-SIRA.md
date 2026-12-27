@@ -73,7 +73,8 @@ Dosya duruyor, çünkü sohbetler birbirine mesaj atamıyor: kim hangi dosyaya d
 | 61 | Geliştirme günlüğünde her işin istendi ve bitti saati yazsın | gunluk-saat | canlıda, bitti (13:36, sürüm 612ff49a87) | Berk 27 Aralık 13:16. Sadece site: admin.js, yonetim-v2.html, yonetim-yeni.js, 10-yonetici-paneli.css, veri/gelistirme.json (kayıtlara 4. bilgi eklendi: saat). Birleştirirken saatleri silmeyin |
 | 62 | Gökyüzü destesi 78 kart + bütün oyunların soru ve kelime havuzu, tekrar etmeme kuralı | cesit | canlıda, bitti (sürüm 12c25c986e) | Berk 27 Aralık 12:44: "hayvan gibi çeşit olsun". Kural (posts.kart 0-377) ve anonimItiraf siteden önce yüklenir |
 | 63 | 13 oyunun yeni ekranları + sınırsız XOX (3 taş, 8 saniye, 30 hamle) | oyun-ekran | dalda, Berk'in onayını bekliyor | c2, c3, c4, yeni 51b-oyun-ekran.css. Sunucu, kural yok |
-| 64 | Bozmama kuralı: canlıdan önce çekirdek testler, kırmızıysa yayın yok (BOZMAMA-KURALLARI.md) | bozmama | ana dalda, bitti (site derlemesi yok, sıradaki canlı yayından itibaren geçerli) | Berk 27 Aralık 13:07 istedi. derle.yml, yeni bozmama.yml, notlar. Site kodu, sunucu, kural yok. Etkilenebilir: bütün canlı yayınlar yaklaşık 10 dakika uzar |
+| 64 | Eski sahte "yurt dışı" kayıtları sayımdan çıksın (60'ın devamı) | yurtdisi-eski | testte | Berk 27 Aralık 13:55: "onları da komple düzelt". konum.js, index.js (sadece huniHesap), iki panelin açıklama yazısı. Kayıt silinmiyor |
+| 65 | Bozmama kuralı: canlıdan önce çekirdek testler, kırmızıysa yayın yok (BOZMAMA-KURALLARI.md) | bozmama | ana dalda, bitti (site derlemesi yok, sıradaki canlı yayından itibaren geçerli) | Berk 27 Aralık 13:07 istedi. derle.yml, yeni bozmama.yml, notlar. Site kodu, sunucu, kural yok. Etkilenebilir: bütün canlı yayınlar yaklaşık 10 dakika uzar |
 
 Durumlar: `dalda, testte` → `yayında` → `canlıda, bitti`
 
