@@ -92,7 +92,8 @@ service cloud.firestore {
     // ---- Hız sınırı: her kullanıcının users/{uid}/meta/rl belgesinde son yazma zamanları durur.
     // Bir itiraf/yorum/mesaj yazılırken aynı işlemde ilgili alan "şimdi" yapılmak zorunda; kural bir öncekiyle arada süre arar.
     function rlPath() { return /databases/$(database)/documents/users/$(request.auth.uid)/meta/rl; }
-    function stamped(k) { return existsAfter(rlPath()) && getAfter(rlPath()).data.get(k, null) == request.time; }
+    // belge yoksa getAfter hata verir, yazma yine reddedilir; ayrıca existsAfter sormak okuma sınırını boşa harcıyordu (27 Aralık 2026)
+    function stamped(k) { return getAfter(rlPath()).data.get(k, null) == request.time; }
 
     // ---- Küfür / yasaklı kelime filtresi: yönetici panelinden yönetilen config/moderation.re
     function modPath() { return /databases/$(database)/documents/config/moderation; }
@@ -107,9 +108,9 @@ service cloud.firestore {
     function eslesSerbest(c) { return !exists(/databases/$(database)/documents/eslesBitis/$(c))
       || get(/databases/$(database)/documents/eslesBitis/$(c)).data.until <= request.time
       || 'kim' in get(/databases/$(database)/documents/eslesBitis/$(c)).data; }
-    function istekSerbest(c) { return !exists(/databases/$(database)/documents/eslesBitis/$(c))
-      || get(/databases/$(database)/documents/eslesBitis/$(c)).data.until <= request.time
-      || get(/databases/$(database)/documents/eslesBitis/$(c)).data.get('kim', request.auth.uid) != request.auth.uid; }
+    // istek: bekleme hiç yok, bitmiş ya da kaydı ret beklemesi olup reddedilen kişi başkası. Belge bir kez okunur
+    function istekSerbest(c) { return !exists(/databases/$(database)/documents/eslesBitis/$(c)) || istekBekleme(get(/databases/$(database)/documents/eslesBitis/$(c)).data); }
+    function istekBekleme(d) { return d.until <= request.time || ('kim' in d && d.kim != request.auth.uid); }
     function askida(u) { return exists(/databases/$(database)/documents/askida/$(u)); }
 
     // İtirafını silip yayında itirafı kalmayan üye (27 Aralık 2026): eşleşemez, istek atamaz ve alamaz, mesaj yazamaz (functions/itiraf-durum.js)
@@ -915,11 +916,9 @@ service cloud.firestore {
         && request.resource.data.reqBy == request.auth.uid
         && !blockedBy(other(request.resource.data.members))
         && !askida(other(request.resource.data.members))
-        && eslesSerbest(cid)
-        && kilitsiz(request.auth.uid, other(request.resource.data.members))
-        && ((request.resource.data.status == 'wait' && istekSerbest(cid) && stamped('chAt') && istekAcik(yasAra(other(request.resource.data.members))))
-            // eşleşme: iki taraf da birbirini beğendiyse sohbet direkt açık başlar
-            || (request.resource.data.status == 'open' && request.resource.data.match == true
+        && ((request.resource.data.status == 'wait' && kilitsiz(request.auth.uid, other(request.resource.data.members)) && istekSerbest(cid) && stamped('chAt') && istekAcik(yasAra(other(request.resource.data.members))))
+            // eşleşme: iki taraf da birbirini beğendiyse sohbet direkt açık başlar (itirafsız kilidi beğenide denetlenir, burada ikinci kez okunmaz)
+            || (request.resource.data.status == 'open' && request.resource.data.match == true && eslesSerbest(cid)
                 && dmMode(other(request.resource.data.members)) != 'kimse'
                 && exists(/databases/$(database)/documents/likes/$(request.auth.uid + '_' + other(request.resource.data.members)))
                 && exists(/databases/$(database)/documents/likes/$(other(request.resource.data.members) + '_' + request.auth.uid))));
@@ -927,7 +926,8 @@ service cloud.firestore {
       allow update: if member()
         && changed().hasOnly(['status','last','lastAt','lastBy','seen','ty','n','ltp'])
         && ownMap('seen') && ownMap('ty') && ltpOk()
-        && (!('n' in changed()) || request.resource.data.n == resource.data.get('n', 0) + 1)
+        // her mesaj n'yi artırmak zorunda (messages kuralı): itirafsız kilidi mesaj için burada denetlenir, mesaj kuralı okuma sınırına yakın
+        && (!('n' in changed()) || (request.resource.data.n == resource.data.get('n', 0) + 1 && kilitsiz(request.auth.uid, '')))
         && (!('status' in changed()) || (request.resource.data.status == 'open' && resource.data.reqBy != request.auth.uid && kilitsiz(request.auth.uid, '')));
       allow delete: if member();
 
@@ -964,7 +964,6 @@ service cloud.firestore {
         allow create: if signedIn() && request.auth.uid in chatAfter().members
           && !blockedBy(other(chatAfter().members))
           && !askida(other(chatAfter().members))
-          && kilitsiz(request.auth.uid, '')
           && request.resource.data.uid == request.auth.uid
           && request.resource.data.keys().hasOnly(['uid','t','ts','img','aud','dur','re','g','tek','oy','ss'])
           // ekran görüntüsü haberi (iPhone uygulaması): metni sabit, başka hiçbir şey taşımaz; alan kişi silemez, düzenleyemez

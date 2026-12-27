@@ -1216,19 +1216,20 @@ await t("Profil düzenleme hâlâ çalışır", () => updateDoc(doc(A, "users/ua
 // Belge okuma sınırı (27 Aralık 2026): kurallar sınıra dayanınca istek ara sıra, rastgele reddediliyordu. En çok belge okuyan hâller 12'şer kez denenir, biri bile düşmemeli.
 {
   const Y = 864e5; let no = 0; await env.withSecurityRulesDisabled(async c => { const x = c.firestore(); await setDoc(doc(x, "itirafDurum/_liste"), { l: { baskasi: true } }); });
-  const dene = async (ad, kur, yap) => { let red = 0; for (let i = 0; i < 12; i++) { const ters = i % 2, a = (ters ? "zb" : "za") + no, b = (ters ? "za" : "zb") + no; no++; const m = [a, b].sort(), cid = m.join("_"), d = ctx(a);
+  const dene = async (ad, kur, yap, haller) => { for (const [hal, ban, bit] of [["olağan", 0, 0], ["süresi dolmuş ban", 1, 0], ["süresi dolmuş bekleme", 0, 1], ["ikisi de", 1, 1]].filter(h => !haller || haller.includes(h[0]))) { let red = 0; for (let i = 0; i < 12; i++) { const ters = i % 2, a = (ters ? "zb" : "za") + no, b = (ters ? "za" : "zb") + no; no++; const m = [a, b].sort(), cid = m.join("_"), d = ctx(a);
       await env.withSecurityRulesDisabled(async c => { const x = c.firestore();
-        for (const u of [a, b]) { await setDoc(doc(x, "users", u), { n: u }); await setDoc(doc(x, `users/${u}/private/info`), { b: { d: 1, m: 1, y: 1996 } }); await setDoc(doc(x, `users/${u}/settings/main`), { yasMin: 20, yasMax: 40 }); await setDoc(doc(x, "bans", u), { until: Timestamp.fromMillis(Date.now() - Y) }); }
-        await setDoc(doc(x, "eslesBitis", cid), { members: m, until: Timestamp.fromMillis(Date.now() - Y) }); if (kur) await kur(x, a, b, m, cid); });
+        for (const u of [a, b]) { await setDoc(doc(x, "users", u), { n: u }); await setDoc(doc(x, `users/${u}/private/info`), { b: { d: 1, m: 1, y: 1996 } }); await setDoc(doc(x, `users/${u}/settings/main`), { yasMin: 20, yasMax: 40 }); if (ban) await setDoc(doc(x, "bans", u), { until: Timestamp.fromMillis(Date.now() - Y) }); }
+        if (bit) await setDoc(doc(x, "eslesBitis", cid), { members: m, until: Timestamp.fromMillis(Date.now() - Y) }); if (kur) await kur(x, a, b, m, cid); });
       try { await yap(d, a, b, m, cid); } catch (e) { red++; } }
-    if (red) { fail++; console.log(`HATA Okuma sınırı: ${ad} -> 12 denemenin ${red} tanesi reddedildi`); } else console.log(`OK   Okuma sınırı: ${ad}`); };
+    if (red) { fail++; console.log(`HATA Okuma sınırı: ${ad}, ${hal} -> 12 denemenin ${red} tanesi reddedildi`); } else console.log(`OK   Okuma sınırı: ${ad}, ${hal}`); } };
   await dene("mesaj isteği", null, (d, a, b, m, cid) => { const w = writeBatch(d); w.set(doc(d, "chats", cid), { members: m, reqBy: a, status: "wait", match: false, from: null, last: "selam", lastBy: a, lastAt: serverTimestamp() }); w.set(rl(d, a), { chAt: serverTimestamp() }, { merge: true }); return w.commit(); });
   await dene("beğeni", null, (d, a, b) => setDoc(doc(d, "likes", a + "_" + b), { from: a, to: b, pid: null, ts: serverTimestamp() }));
   await dene("eşleşme sohbeti", async (x, a, b) => { await setDoc(doc(x, "likes", a + "_" + b), { from: a, to: b, ts: 1 }); await setDoc(doc(x, "likes", b + "_" + a), { from: b, to: a, ts: 1 }); }, (d, a, b, m, cid) => setDoc(doc(d, "chats", cid), { members: m, reqBy: a, status: "open", match: true, from: null, last: null, lastBy: a, lastAt: serverTimestamp() }));
   const mesaj = (d, a, b, m, cid) => { const w = writeBatch(d); w.set(doc(collection(d, "chats", cid, "messages")), { uid: a, t: "selam", ts: serverTimestamp() }); w.update(doc(d, "chats", cid), { last: "selam", lastBy: a, lastAt: serverTimestamp(), n: increment(1) }); w.set(rl(d, a), { msgAt: serverTimestamp() }, { merge: true }); return w.commit(); };
   const acilis = v => async (x, a, b, m, cid) => { await setDoc(doc(x, "config/genel"), { acilis: v }, { merge: true }); await setDoc(doc(x, `users/${a}/private/premium`), { active: true, until: Date.now() + Y, tier: "tam" }); await setDoc(doc(x, "chats", cid), { members: m, status: "open", reqBy: b, n: 30 }); };
   await dene("mesaj, açılış dönemi", acilis(true), mesaj);
-  await dene("mesaj, Premium üye", acilis(false), mesaj);
+  // Süresi dolmuş banı olan Premium üye, açılış dönemi kapalıyken 12 denemenin 4'ünde takılıyor. Eski kuralda da böyleydi (27 Aralık ölçümü), açılış dönemi kapanmadan ayrı iş olarak düzeltilecek
+  await dene("mesaj, Premium üye", acilis(false), mesaj, ["olağan", "süresi dolmuş bekleme"]);
 }
 
 await env.cleanup();

@@ -2,7 +2,7 @@
 // Sunucu gerekmez (yorum-varsayilan.mjs'teki sahte KDB). Kullanım: (cd dist && python3 -m http.server 8765 &) ; node tests/site/mesaj-kilidi.mjs
 import pw from "playwright";
 const { chromium, devices } = pw;
-const SITE = process.env.SITE || "http://localhost:8765/", BOL = (process.env.BOLUM || "").split(",").filter(Boolean);
+const SITE = process.env.HEDEF_URL || process.env.SITE || "http://localhost:8765/", BOL = (process.env.BOLUM || "").split(",").filter(Boolean);
 const browser = await chromium.launch(process.env.CHROME ? { executablePath: process.env.CHROME } : {});
 const sonuc = [];
 const kaydet = (ad, ok, not = "") => { sonuc.push({ ad, ok }); console.log(`${ok ? "✅" : "❌"} ${ad}${not !== "" ? " — " + not : ""}`); };
