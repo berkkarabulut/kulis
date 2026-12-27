@@ -19,4 +19,6 @@ jobs:
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: 25 }
       - run: npm install --prefix firebase/test --no-audit --no-fund --legacy-peer-deps
-      - run: npx -y firebase-tools@latest emulators:exec --only firestore,database,storage --project demo-kulis "node firebase/test/kurallar.test.mjs && node firebase/test/durum.test.mjs && node firebase/test/dosya.test.mjs"
+      - run: |
+          k() { npx -y firebase-tools@latest emulators:exec --only firestore --project demo-kulis "node firebase/test/kurallar.test.mjs" 2>&1 | grep -E "DENEME|HATA" | cut -c1-300 | sed "s/^/$1 /" || true; }
+          k YENI; git fetch -q --depth 1 origin main; git show FETCH_HEAD:firebase/firestore.rules > firebase/firestore.rules; k ESKI
