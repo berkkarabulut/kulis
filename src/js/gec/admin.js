@@ -908,9 +908,12 @@ const GL_DURUM={ok:["✓","Yapıldı"],bekl:["…","Bekliyor"],vazgec:["✕","Va
 function glOku(m,g){const x=m[3]&&!Array.isArray(m[3])?m[3]:{},ay=["ocak","şubat","mart","nisan","mayıs","haziran","temmuz","ağustos","eylül","ekim","kasım","aralık"];
   const bul=(t,re)=>{const e=re.exec(t||"");if(!e)return "";const a=e[2]?ay.indexOf(e[2].toLocaleLowerCase("tr")):-1;return a<0?"":`${g.slice(0,4)}-${String(a+1).padStart(2,"0")}-${e[1].padStart(2,"0")} ${e[3]}`};
   return {i:x.i||bul(m[0],/\([^()]*?(\d{1,2}) ([A-Za-zçğıöşüÇĞİÖŞÜ]+) (\d\d:\d\d)/),b:m[2]==="bekl"?"":x.b||bul(m[1],/canlıda \((\d{1,2}) ([A-Za-zçğıöşüÇĞİÖŞÜ]+) (\d\d:\d\d)/i)}}
+// İstendiği andan bittiği ana kadar geçen süre: "41 dk sürdü", "2 sa 5 dk sürdü", "1 gün 3 sa sürdü"
+function glSure(i,b){if(!i||!b)return "";const z=t=>Date.parse(t.replace(" ","T")+":00Z"),d=Math.round((z(b)-z(i))/6e4);if(!(d>=0))return "";
+  const g=Math.floor(d/1440),s=Math.floor(d%1440/60),k=d%60;return (g?[g+" gün",s&&s+" sa"]:s?[s+" sa",k&&k+" dk"]:[Math.max(k,1)+" dk"]).filter(Boolean).join(" ")+" sürdü"}
 function glSaat(m,g){const s=glOku(m,g),ay=["Ocak","Şubat","Mart","Nisan","Mayıs","Haziran","Temmuz","Ağustos","Eylül","Ekim","Kasım","Aralık"];
   const yz=t=>{const [d,h]=t.split(" ");return d===g?h:`${+d.slice(8)} ${ay[+d.slice(5,7)-1]} ${h}`};
-  return [s.i&&"İstendi "+yz(s.i),s.b&&(m[2]==="ok"?"Bitti ":"Vazgeçildi ")+yz(s.b)].filter(Boolean).join(" · ")||"Saat kaydı yok"}
+  return [s.i&&"İstendi "+yz(s.i),s.b&&(m[2]==="ok"?"Bitti ":"Vazgeçildi ")+yz(s.b),m[2]==="ok"&&glSure(s.i,s.b)].filter(Boolean).join(" · ")||"Saat kaydı yok"}
 function glDuz(d){const o=new Map();for(const g of (d&&d.gunler)||[]){const v=o.get(g.g);if(v){v.m=[...v.m,...g.m];if(g.b&&!(v.b||"").includes(g.b))v.b=[v.b,g.b].filter(Boolean).join(", ")}else o.set(g.g,{...g,m:[...g.m]})}
   const l=[...o.values()].sort((a,b)=>a.g<b.g?-1:1);
   l.forEach(g=>{const k=new Map();let son="";g.m.forEach(m=>{const s=glOku(m,g.g);son=s.i||s.b||son;k.set(m,son)});g.m.sort((a,b)=>k.get(a)<k.get(b)?-1:k.get(a)>k.get(b)?1:0)});
