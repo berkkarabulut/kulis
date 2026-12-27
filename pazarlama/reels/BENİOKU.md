@@ -32,3 +32,12 @@ Her sabah 09:00'a hazır olan Instagram Reels videoları bu araçlarla yapılır
 
 
 **Yeni Reels paylaşılınca (26 Aralık 2026):** Kulis akışındaki Instagram şeridine de eklenir. `src/js/h10-akis-reklam.js` içindeki `RK_REELS` listesinin en başına satırı konur (Instagram kodu, kapak adı, açıklamanın en fazla 85 harflik özeti), kapak 216x288 webp olarak `icons/reklam/` ve `beta/icons/reklam/` içine kaydedilir. Aynı satır `functions/index.js` içindeki `TANITIM_REELS` listesinin başına da eklenir (haftalık bildirim oradan gider), sunucuda `yeniUyeSeri` yeniden yüklenir.
+
+**Videoları Instagram ve Facebook'a planlama (27 Aralık 2026, 8 videoyla denendi):**
+- Yer: Meta Business Suite, menüden **Reels videosu oluştur** (tekli ekran). Instagram ve Facebook sayfası baştan seçili gelir, kapak ve saat burada ayarlanır.
+- Kullanma: "Toplu Reels videosu yükle" (Instagram seçeneği yok, sadece Facebook sayfası) ve "Gönderileri toplu olarak planlayın" (8 video yüklendi, ekran gri kutularda takıldı).
+- Hızlı yol: her video için ayrı tarayıcı sekmesi açılır, metinler önceden yazılır. Berk sırayla dosyaları seçer (dosyayı Claude seçemiyor), kapak ve saatleri Claude girer. Yeni sekme `tabs_create` ile açılır; `preview_start` açık sayfanın üstüne açıp yüklenenleri siliyor. **Berk yükleme yaparken sayfa değiştirilmez.**
+- Kapak: "Çerçeve seç", şeritte istenen saniyeye tıklanır (sürükleme çalışmıyor). Bölüm yüklenmeden tıklanırsa takılıyor, o zaman temiz sekme açılır.
+- Saat kutusuna yazı yapıştırılmaz, rakamlar tek tek basılır. Facebook ve Instagram saatleri ayrı ayrı girilir.
+- "Açıklamalı altyazılar" kapatılır (videolarda konuşma yok), müzik eklenmez.
+- Bitince Planlayıcı'da her video iki kere görünür: biri Facebook, biri Instagram.
