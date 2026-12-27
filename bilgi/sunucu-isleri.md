@@ -24,20 +24,20 @@ Saatler Türkiye saatidir.
 
 ## Veritabanında bir şey değişince kendiliğinden çalışan
 
-- **dnItiraf** (`denetim.js:56`) İtiraf
-- **dnItirafSil** (`denetim.js:61`)
-- **dnYorumSil** (`denetim.js:75`) Yorum
-- **dnTepki** (`denetim.js:92`)
-- **dnBegeni** (`denetim.js:93`)
-- **dnArama** (`denetim.js:94`)
-- **dnHata** (`denetim.js:95`)
-- **dnMesajSil** (`denetim.js:97`) Ekibin sildiği sohbet mesajı: içeriği ve kiminle konuşulduğu yazılmaz
-- **dnTakma** (`denetim.js:104`) Takma ad (üyelikte alınan ilk ad sayılmaz)
-- **dnDuyuru** (`denetim.js:112`) Duyuru
-- **dnHikaye** (`denetim.js:117`)
-- **dnRozet** (`denetim.js:123`) Rozet: selfie kararı ve elle verilen/alınan rozet users.dg üzerinden değil, karar belgesinden
-- **dnFotoSil** (`denetim.js:129`) Perde arkası fotoğrafı ekip silerse
-- **dnAyar** (`denetim.js:137`)
+- **dnItiraf** (`denetim.js:59`) İtiraf
+- **dnItirafSil** (`denetim.js:64`)
+- **dnYorumSil** (`denetim.js:78`) Yorum
+- **dnTepki** (`denetim.js:95`)
+- **dnBegeni** (`denetim.js:96`)
+- **dnArama** (`denetim.js:97`)
+- **dnHata** (`denetim.js:100`) Hata: panelden silinse de telefon türü ve site sürümü burada kalır, sebebi sonradan bulunabilsin (27 Aralık 2026). Telefonun modeli ve hatanın metni yazılmaz. İkisi de üyenin cihazından gelir: tür…
+- **dnMesajSil** (`denetim.js:102`) Ekibin sildiği sohbet mesajı: içeriği ve kiminle konuşulduğu yazılmaz
+- **dnTakma** (`denetim.js:109`) Takma ad (üyelikte alınan ilk ad sayılmaz)
+- **dnDuyuru** (`denetim.js:117`) Duyuru
+- **dnHikaye** (`denetim.js:122`)
+- **dnRozet** (`denetim.js:128`) Rozet: selfie kararı ve elle verilen/alınan rozet users.dg üzerinden değil, karar belgesinden
+- **dnFotoSil** (`denetim.js:134`) Perde arkası fotoğrafı ekip silerse
+- **dnAyar** (`denetim.js:142`)
 - **destekMesajDurum** (`destek.js:285`) yazışma durumu: üye yazınca "bekliyor", ekip yazınca "cevaplandı"
 - **destekKapandi** (`destek.js:307`) talep kapandı: üyeye haber
 - **fotoTara** (`icerik-denetim.js:57`)
