@@ -8,10 +8,11 @@ sh = lambda *a: adb("shell", *a)
 def cek(ad): open(f"{cikis}/{ad}.png", "wb").write(adb("exec-out", "screencap", "-p", ikili=True))
 def kontrol(ad, ok, n=""):
     global hata; print(("✅ " if ok else "❌ ") + ad + ("" if ok else " — " + str(n)[:900])); hata += 0 if ok else 1
-def ara(no): sh("am", "broadcast", "-f", "0x10000020", "-n", f"{P}/.AramaDeneme", "--es", "call", no)
+def ara(no):
+    sh("am", "broadcast", "-f", "0x10000020", "-n", f"{P}/.AramaDeneme", "--es", "call", no)
     for _ in range(12):
         time.sleep(1)
-        if no.endswith("0") or bildirim(): break
+        if no.endswith("0") and _ > 2 or bildirim(): break
 def bildirim():
     x = sh("dumpsys", "notification", "--noredact"); m = [b for b in x.split("NotificationRecord(")[1:] if f"pkg={P}" in b[:200] and "id=4101" in b[:400]]; return m[0] if m else ""
 # düşen bildirim ayrı pencerede durur, test aracı onu okuyamaz: bildirim perdesi açılıp oradaki buton aranır
