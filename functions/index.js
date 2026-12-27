@@ -3871,3 +3871,4 @@ Object.assign(exports, require("./destek.js")({ db, FV, FTS, admin, onCallK, onD
 // Panel > Üyeler: mesaj sayıları ve gerçek fotoğraf denetimi (sadece yönetici)
 Object.assign(exports, require("./uye-denetim.js")({ db, FTS, onCallK, HttpsError, logger, rolesOf, fotoOku: uid => gercekFotoOku(uid), DN, gizliSon }));
 Object.assign(exports, require("./widget.js")({ db, FTS, onRequest, logger }));
+// GEÇİCİ deneme satırı: beta kilidi sunucu değişikliğini görüyor mu (ana dala girmez)
