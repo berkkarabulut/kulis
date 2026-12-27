@@ -39,6 +39,22 @@ document.addEventListener("click",e=>{
   if(t.dataset.msil){KDB.bekleyenSil(t.dataset.msil);return}
   KDB.mesajTekrar(t.dataset.mtekrar).catch(er=>toast(writeErr(er,"mesaj")));
 },true);
+/* Gidemeyen mesajın paneldeki kaydı (27 Aralık 2026, Berk). Eskiden hepsi "mesaj reddedildi: permission-denied" diye düşüyordu: sebep belli değildi,
+   engellenen birinin yazdığı mesaj da arıza gibi görünüyordu. Karşı taraf engellediyse artık kayıt düşmez. Engel haberini sunucu yazar (engelAynasi),
+   telefona birkaç saniye geç gelebilir; o yüzden kayıttan önce 5 sn beklenir. Üyenin ekranında bir şey değişmez, mesajın metni kayda girmez.
+   Aynı sebep bir oturumda bir kez yazılır, panel dolmaz. Test: tests/site/mesaj-neden.mjs */
+const MESAJ_RED={"invalid-argument":"yazının biçimi sunucuya uymadı","not-found":"sohbet sunucuda bulunamadı","internal":"sunucuda arıza oldu","failed-precondition":"sunucu o an kabul etmedi","resource-exhausted":"sunucunun sınırı doldu"},MESAJ_RED_YAZILDI=new Set();
+function mesajRedNeden(c,v,re,kod){
+  if(MESAJ_RED[kod])return MESAJ_RED[kod];
+  if(R.askida&&R.askida.has(c.u))return "karşı taraf hesabını askıya almış";
+  if(!state.chats.some(x=>x.id===c.id))return "sohbet o sırada silinmiş";
+  try{if(R.mod&&R.mod.re&&new RegExp(R.mod.re,"s").test(v.toLowerCase()))return "sunucudaki kelime süzgecine takıldı, telefondaki süzgeç geçirmişti"}catch(x){}
+  return `belli değil, sunucu kabul etmedi (sohbetteki ${(c.srvN||0)+1}. mesaj, ${v.length} harf${re?", cevap":""})`}
+function mesajRed(c,v,re,e){
+  const kod=String(e&&e.code||""),engelli=()=>!!(R.engelleyen&&R.engelleyen.has(c.u));
+  if(kod!=="permission-denied"&&!MESAJ_RED[kod]||engelli())return;
+  const neden=mesajRedNeden(c,v,re,kod),tur=neden.replace(/ \(.*/,"");
+  setTimeout(()=>{if(engelli()||MESAJ_RED_YAZILDI.has(tur)||Date.now()-errLast<25e3)return;MESAJ_RED_YAZILDI.add(tur);reportError("Bir üyenin mesajı gitmedi. Sebep: "+neden,"mesaj")},5000)}
 // iPhone klavyesinin gönderilen yazıyı kutuya geri yazmasını engelle
 {let sonYazi="",sonAn=0;
   document.addEventListener("click",e=>{if(!e.target.closest||!e.target.closest("#mGo"))return;const t=$("#mIn");sonYazi=t?t.value.trim():"";sonAn=Date.now()},true);
