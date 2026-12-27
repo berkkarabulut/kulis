@@ -29,4 +29,17 @@ function yurtdisiKayit(yerler, kayit) {
   }
   return o;
 }
-module.exports = { konumAdi, botMu, yurtdisiKayit, YD, VPN };
+// Şehir listesi: her cihaz dönemde TEK yere yazılır. Türkiye'den bir kez bile girdiyse kendi ili; yoksa ülke; yoksa VPN satırı.
+// Ülkesi yazılmamış eski "Yurt dışı" kaydı (27 Aralık 2026'dan önce testler ve botlar da yazılıyordu) sadece cihaz
+// sayfayı açmaktan öte bir şey yaptıysa sayılır (hareketli). Kayıtlar silinmez, sadece sayılmaz.
+function sehirTopla(yerler, hareketli) {
+  const o = {};
+  for (const [c, s] of Object.entries(yerler)) {
+    const y = [...s], ad = y.find(a => a !== YD && a !== VPN && a !== "Bilinmiyor" && !a.startsWith(YD + ": "))
+      || y.find(a => a.startsWith(YD + ": ")) || y.find(a => a === VPN) || (y.includes(YD) ? (hareketli.has(c) ? YD : "") : y[0]);
+    if (ad) o[ad] = (o[ad] || 0) + 1;
+  }
+  return o;
+}
+const SADECE_ACTI = new Set(["sehir", "misafir", "duvar"]); // bunlar tek başına insan olduğunu göstermez
+module.exports = { sehirTopla, SADECE_ACTI, konumAdi, botMu, yurtdisiKayit, YD, VPN };

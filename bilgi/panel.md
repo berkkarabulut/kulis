@@ -37,4 +37,4 @@
 - Destek yazısını önce asistan cevaplar, 5 cevaptan sonra "Sorunun çözüldü mü?" sorar, çözülmediyse canlı desteğe düşer. Acil ve taciz konuları beklemez.
 - Üyelere görünen destek isimleri sırayla İpek, Vera, Aylin.
 - Şehirler ekranında yurt dışı: ülke IP'den bulunur, ama telefonun saati Türkiye'deyse yurt dışı sayılmaz ("VPN ya da yanlış konum"). Otomatik testler ve botlar sayılmaz. "Üye olan": kaydı biten ve o dönemde hiç Türkiye'den girmemiş cihaz. <!-- kod: functions/konum.js | function konumAdi -->
-- "Ülkesi belli değil" satırına güvenme: 27 Aralık 2026'dan önce bizim testler ve botlar da yurt dışı ziyaretçi sayılıyordu (16 günde 13 bin sahte kayıt). <!-- kod: src/js/70-genel-ipucu.js | saatTr -->
+- "Ülkesi belli değil": 27 Aralık 2026'dan önceki kayıtlar ve eski sürümler. O kayıtların çoğu bizim testler ve botlardı; sadece açıp hiçbir şey yapmayan sayılmaz. Bir kez bile Türkiye'den giren cihaz kendi iline yazılır. Kayıtlar duruyor, silinmedi. <!-- kod: functions/konum.js | function sehirTopla -->
