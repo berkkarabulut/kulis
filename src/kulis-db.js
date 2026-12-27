@@ -86,6 +86,7 @@ async function capAppleSonuc() {
   if (!c || !c.idToken) throw appleIptalHata();
   return { cred: new OAuthProvider("apple.com").credential({ idToken: c.idToken, rawNonce: c.nonce }), kod: c.authorizationCode || null };
 }
+const SITE_SURUM = (() => { try { return String(document.querySelector('meta[name="kulis-ver"]').content).slice(0, 20); } catch (e) { return ""; } })();
 const IS_CAP_DB = () => { try { return !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()); } catch (e) { return false; } };
 const capPush = () => { try { return !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform() && window.Capacitor.Plugins && window.Capacitor.Plugins.FirebaseMessaging); } catch (e) { return false; } };
 // Sadece https://kulistr.com adresine git (javascript: vb. şemaları ve başka alan adlarını reddet)
@@ -1271,10 +1272,11 @@ const KDB = {
   setModeration(words, re) { return setDoc(doc(db, "config", "moderation"), { words, re, updatedAt: serverTimestamp() }); },
 
   // ---------- Hata kaydı ----------
+  // v: hatanın çıktığı site sürümü (27 Aralık 2026'ya kadar hep "12" yazıyordu, düzeltmeden sonra mı önce mi olduğu anlaşılmıyordu)
   logError(msg, where) {
     if (!auth.currentUser) return Promise.resolve();
     const b = writeBatch(db);
-    b.set(doc(collection(db, "errors")), { uid: auth.currentUser.uid, msg: String(msg).slice(0, 600), where: String(where || "").slice(0, 200), ua: navigator.userAgent.slice(0, 200), v: document.documentElement.dataset.v || "", ts: serverTimestamp() });
+    b.set(doc(collection(db, "errors")), { uid: auth.currentUser.uid, msg: String(msg).slice(0, 600), where: String(where || "").slice(0, 200), ua: navigator.userAgent.slice(0, 200), v: SITE_SURUM, ts: serverTimestamp() });
     stamp(b, "errAt");
     return b.commit().catch(() => {});
   },

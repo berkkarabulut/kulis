@@ -123,14 +123,20 @@ let KYT=null;const KYT_T={};// KYT: o an mikrofonu açık kayıt. KYT_T: sohbet 
 const kytSure=k=>Math.min(SES_SINIR,(k.ms+(k.t0?Date.now()-k.t0:0))/1000);
 const kytAnahtar=c=>String(c.id||c.u);
 function recordVoiceRemote(c){kytBasla(c,true)}
-function kytMikHata(e){const ad=e&&e.name||"";
-  toast(ad==="NotAllowedError"||ad==="SecurityError"?"Mikrofon izni kapalı. Telefon ya da tarayıcı ayarlarından Kulis'e mikrofon izni verip tekrar dene.":ad==="NotFoundError"?"Mikrofon bulunamadı.":"Mikrofon açılamadı. Başka bir uygulama kullanıyorsa kapatıp tekrar dene.");
-  try{KDB.logError&&KDB.logError("ses-kayit",ad+" "+(e&&e.message||""))}catch(x){}}
-async function kytMikAc(){
+// panelde Hatalar'a düz Türkçe düşer (27 Aralık 2026: metinle yeri karışmıştı, panelde İngilizce kod görünüyordu)
+function sesHata(ne,e,yer){reportError("Bir üyenin "+ne+(e?" ("+[e.name,e.message].filter(Boolean).join(": ").slice(0,160)+")":""),yer)}
+function kytMikHata(e){const ad=e&&e.name||"",izin=ad==="NotAllowedError"||ad==="SecurityError";
+  toast(izin?"Mikrofon izni kapalı. Telefon ya da tarayıcı ayarlarından Kulis'e mikrofon izni verip tekrar dene.":ad==="NotFoundError"?"Mikrofon bulunamadı.":"Mikrofon açılamadı. Başka bir uygulama kullanıyorsa kapatıp tekrar dene.");
+  // izin vermemek hata değil, panele yazılmaz
+  if(!izin)sesHata("mikrofonu açılmadı, ses kaydı başlamadı. "+(ad==="NotFoundError"?"Cihazda mikrofon bulunamadı":"Mikrofonu o sırada başka bir uygulama kullanıyor olabilir"),e,"ses-kayit")}
+async function kytMikAc(k){
   if(sesAcikMi())SES.a.pause();try{if(FM.caliyor||FM.yukleniyor){SES.fm=1;fmDurdur()}}catch(e){}
   await sesOturumuArama(true);// iPhone: mesaj sesi modunda mikrofon açılmıyor
-  try{return await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}})}
-  catch(e){if(e&&(e.name==="NotAllowedError"||e.name==="SecurityError"||e.name==="NotFoundError"))throw e;return navigator.mediaDevices.getUserMedia({audio:true})}}
+  // telefon mikrofonu bazen hemen vermiyor (yeni biten arama, az önce kapanan kayıt, başka uygulama): 0,4 ve 0,9 sn arayla iki kez daha istenir
+  for(let i=0;;i++){
+    try{return await navigator.mediaDevices.getUserMedia({audio:i?true:{echoCancellation:true,noiseSuppression:true}})}
+    catch(e){if(i>2||/^(NotAllowed|Security|NotFound)Error$/.test(e&&e.name||""))throw e;
+      if(i){await new Promise(r=>setTimeout(r,i*450));if(KYT!==k||k.mod==="basili"&&!MIK.tut)throw e}}}}
 async function kytBasla(c,kilitli){
   if(!navigator.mediaDevices||!window.MediaRecorder){toast("Bu cihaz ses kaydını desteklemiyor");return}
   if(aramaVar()){toast("Arama sürerken ses kaydedilmez");return}
@@ -138,7 +144,7 @@ async function kytBasla(c,kilitli){
   if(KYT)return;if(k&&k.mod!=="durdu")return;
   if(!k)k=KYT_T[kytAnahtar(c)]={c,cid:kytAnahtar(c),parca:[],sv:[],ms:0,t0:0};
   const ip=$("#kytIp");if(ip)ip.remove();KYT=k;k.mod=kilitli?"kilitli":"basili";k.aciliyor=1;kytCiz();
-  let s;try{s=await kytMikAc()}catch(e){if(KYT===k)KYT=null;sesOturumuArama(false);k.aciliyor=0;if(k.parca.length){k.mod="durdu";kytCiz()}else kytSil(k);kytMikHata(e);return}
+  let s;try{s=await kytMikAc(k)}catch(e){const vaz=KYT!==k;if(KYT===k)KYT=null;sesOturumuArama(false);k.aciliyor=0;if(k.parca.length){k.mod="durdu";kytCiz()}else kytSil(k);if(!vaz)kytMikHata(e);return}
   k.aciliyor=0;
   // izin sorulurken parmak çekildiyse ya da vazgeçildiyse kayıt başlamaz
   if(KYT!==k||KYT_T[k.cid]!==k||k.mod==="basili"&&!MIK.tut){s.getTracks().forEach(t=>t.stop());sesOturumuArama(false);if(KYT===k)KYT=null;if(KYT_T[k.cid]===k&&!k.parca.length){kytSil(k);toast("Mikrofon hazır. Basılı tutup konuş.")}return}
@@ -166,7 +172,7 @@ async function kytGonder(k){
   if(k.gidiyor||k.aciliyor)return;k.gidiyor=1;const calis=k.mod!=="durdu";kytOnDur(k);if(calis)kytBirak(k);
   if(k.ms<800){k.gidiyor=0;kytSil(k);kytIpucu();return}
   if(KYT_T[k.cid]===k)delete KYT_T[k.cid];k.mod="silindi";kytCiz();try{await k.bitti}catch(e){}
-  if(!k.parca.length){toast("Ses kaydedilemedi. Tekrar dener misin?");return}
+  if(!k.parca.length){toast("Mikrofondan ses gelmedi. Tekrar kaydeder misin?");sesHata("mikrofonundan ses gelmedi, kayıt boş çıktı ("+Math.round(k.ms/1000)+" sn)",null,"ses-hazirla");return}
   sesGonder(k.c,k.parca,Math.max(1,Math.min(SES_SINIR,Math.floor(k.ms/1000+.15))),sesDalgaKod(k.sv));track("ses_kayit",{sn:Math.round(k.ms/1000)})}
 // karşı tarafa "ses kaydediyor": yazıyor işaretinin eksi değerlisi (eski sürümler bunu görmez, bozulmaz)
 function kytIsaret(k,on){try{if(!REMOTE||(R.settings||{}).yaziyor===false||!KDB.typingRt)return;if(!on&&!k.isr)return;k.isr=on;KDB.typingRt(k.c.id,on?"ses":false)}catch(e){}}
@@ -224,11 +230,14 @@ document.addEventListener("visibilitychange",()=>{if(document.visibilityState===
 /* ---------- gönderme ---------- */
 // Parçaları her telefonun açtığı tek dosyaya çevirir. iPhone'un tek parça mp4 kaydı olduğu gibi gider, gerisi WAV (tek kanal, 16 kHz; 2 dakikası 3,8 MB, sınır 8 MB).
 // Ham webm gönderilmez: zaman bilgisi bozuk çıkabiliyor (23 saniyelik kayıt 38 dakika), WAV'da sadece gerçek ses kalır.
+// (27 Aralık 2026) Kayda hiç ses düşmeden kesilen parça sadece başlıktan oluşur (webm'de 110 bayt) ve açılmaz. Durdurup devam edince ikinci parça böyle
+// kalırsa dolu olan parça da atılıyordu; boş parça artık atlanır. Hepsi boşsa mikrofon ses vermemiştir (e.bos). Dolu parça açılmıyorsa kayıt bozuktur.
+const SES_BOS=1500;// bundan küçük ve açılmayan parçada en fazla 0,3 sn ses olabilir
 async function sesBirlestir(l){
   if(l.length===1&&/mp4|wav/.test(l[0].type))return l[0];
   const C=window.OfflineAudioContext||window.webkitOfflineAudioContext,hz=16000,d=[];let n=0;
-  for(const x of l){const ab=await x.arrayBuffer(),b=await new Promise((ok,no)=>{const y=new C(1,1,hz),p=y.decodeAudioData(ab,ok,no);if(p&&p.catch)p.catch(no)});d.push(b);n+=b.length}
-  if(!n)throw new Error("boş kayıt");n=Math.min(n,hz*(SES_SINIR+1));
+  for(const x of l){let b;try{const ab=await x.arrayBuffer();b=await new Promise((ok,no)=>{const y=new C(1,1,hz),p=y.decodeAudioData(ab,ok,no);if(p&&p.catch)p.catch(no)})}catch(e){if(x.size<SES_BOS)continue;throw e}d.push(b);n+=b.length}
+  if(!n)throw Object.assign(new Error("boş kayıt"),{bos:1});n=Math.min(n,hz*(SES_SINIR+1));
   const v=new DataView(new ArrayBuffer(44+n*2)),y=(o,t)=>{for(let i=0;i<t.length;i++)v.setUint8(o+i,t.charCodeAt(i))};
   y(0,"RIFF");v.setUint32(4,36+n*2,true);y(8,"WAVEfmt ");v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,hz,true);v.setUint32(28,hz*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);y(36,"data");v.setUint32(40,n*2,true);
   let o=0;for(const b of d){const k=[];for(let i=0;i<b.numberOfChannels;i++)k.push(b.getChannelData(i));for(let i=0;i<b.length&&o<n;i++,o++){let t=0;for(const x of k)t+=x[i];t=Math.max(-1,Math.min(1,t/k.length));v.setInt16(44+o*2,t*32767,true)}}
@@ -248,7 +257,8 @@ function sesGonderCalis(c,tmp,parca,url0){
       if(tmp.src){SES.yerel[url]=tmp.src;sesTasi(tmp.src,url)}
       await KDB.sendMedia(c.id,{aud:url,dur:tmp.dur,...(tmp.re?{re:tmp.re}:{})},()=>medyaGidenCikar(c,tmp),tmp.kid);
       try{medyaKaliciSil(tmp.mk)}catch(x){}mediaSent(c);track("ses_gonder")}
-    catch(e){if(!b&&!url){medyaGidenCikar(c,tmp);if(state.chats[openIdx]===c)drawChat();toast("Ses kaydı hazırlanamadı. Tekrar kaydeder misin?");try{KDB.logError&&KDB.logError("ses-hazirla",String(e&&e.message))}catch(x){}return}
+    catch(e){if(!b&&!url){medyaGidenCikar(c,tmp);if(state.chats[openIdx]===c)drawChat();const bos=e&&e.bos,ek=tmp.dur+" sn, "+parca.map(x=>x.size+" bayt").join(" + ")+" "+parca[0].type;
+      toast(bos?"Mikrofondan ses gelmedi. Tekrar kaydeder misin?":"Ses kaydı hazırlanamadı. Tekrar kaydeder misin?");sesHata(bos?"mikrofonundan ses gelmedi, kayıt boş çıktı ("+ek+")":"ses kaydı bozuk çıktı, gitmedi ("+ek+")",bos?null:e,"ses-hazirla");return}
       medyaGidenHata(c,tmp,gonder);track("ses_gidemedi")}};
   gonder()}
 // gönderilirken dinlenen ses, mesaj sunucuya yazılınca kesilmesin
