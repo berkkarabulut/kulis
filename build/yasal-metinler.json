@@ -101,7 +101,7 @@
       "sections": [
         [
           "Kısaca",
-          "Topladıklarımız: hesabını açmak için adın, soyadın, e-postan, doğum tarihin ve cinsiyetin; Kulis Astroloğu'nu kullanırsan doğum saatin ve ilin; Kulis'te paylaştıkların; güvenlik için giriş ve cihaz kayıtların. Diğer kullanıcılar yalnızca takma adını, burcunu, cinsiyetini, seçtiğin görselleri ve paylaştıklarını görür. Verilerini satmayız. Reklamlarımızı ölçmek için sitede Meta Pikseli çalışır; itirafların, mesajların, adın ve e-postan Meta'ya gitmez. 40 harften uzun itiraflarının metni, anonim olanlar dahil, takma adın olmadan Google'da çıkabilen sayfalarda yayınlanabilir. Destek asistanının cevaplarını yapay zekâ hazırlar. Aramaların kaydedilmez. Sildiğin sohbetlerin bir kopyası, şikâyet olursa bakılabilsin diye saklanır. Hesabını silince profilin, itirafların ve yorumların hemen gizlenir, 90 gün içinde dönmezsen kalıcı olarak silinir. Beklemeden silmeyi de seçebilirsin. Mesajların 2 yıl daha saklanır, sonra silinir. Kanunen tutmak zorunda olduğumuz kayıtlar da süresi dolana kadar saklanır."
+          "Topladıklarımız: hesabını açmak için adın, soyadın, e-postan, doğum tarihin ve cinsiyetin; Kulis Astroloğu'nu kullanırsan doğum saatin ve ilin; Kulis'te paylaştıkların; güvenlik için giriş ve cihaz kayıtların. Diğer kullanıcılar yalnızca takma adını, burcunu, cinsiyetini, seçtiğin görselleri ve paylaştıklarını görür. Verilerini satmayız. İstatistik ve reklam ölçümü yalnızca izin verirsen çalışır; itirafların, mesajların, adın ve e-postan bunlara gitmez. 40 harften uzun itiraflarının metni, anonim olanlar dahil, takma adın olmadan Google'da çıkabilen sayfalarda yayınlanabilir. Destek asistanının cevaplarını yapay zekâ hazırlar. Aramaların kaydedilmez. Sildiğin sohbetlerin bir kopyası, şikâyet olursa bakılabilsin diye saklanır. Hesabını silince profilin, itirafların ve yorumların hemen gizlenir, 90 gün içinde dönmezsen kalıcı olarak silinir. Beklemeden silmeyi de seçebilirsin. Mesajların 2 yıl daha saklanır, sonra silinir. Kanunen tutmak zorunda olduğumuz kayıtlar da süresi dolana kadar saklanır."
         ],
         [
           "Veri sorumlusu",
@@ -179,7 +179,7 @@
               [
                 "Reklamların işe yarayıp yaramadığını ölçmek",
                 "Meta Pikseli olayları, geldiğin bağlantı ya da reklam",
-                "Meşru menfaat (5/2-f)"
+                "Açık rıza (5/1)"
               ],
               [
                 "Ekran kullanımını Google Analytics ile ölçmek",
@@ -187,7 +187,7 @@
                 "Açık rıza (5/1)"
               ]
             ],
-            "sonra": "Açık rızaya dayanan tek işlem Google Analytics'tir. Ayrıntısı [Açık Rıza Metni](acik-riza.html)'nde."
+            "sonra": "Açık rızaya dayanan iki işlem var: Google Analytics ve Meta Pikseli. Ayrıntısı [Açık Rıza Metni](acik-riza.html)'nde."
           }
         ],
         [
@@ -225,7 +225,7 @@
               ],
               [
                 "Meta Platforms Ireland",
-                "Reklam ölçümü",
+                "Reklam ölçümü, yalnızca izin verirsen",
                 "Sayfa açılışı, giriş kodu isteme ve üye olma bilgisi, cihaz ve tarayıcı bilgisi"
               ],
               [
@@ -270,7 +270,7 @@
         ],
         [
           "Çerezler ve istatistik",
-          "Oturumunun açık kalması, ayarlarının ve taslaklarının hatırlanması için tarayıcının yerel depolama alanı kullanılır. Bunlar zorunludur. Uygulamayı geliştirmek için, yalnızca çerez uyarısında “Kabul et” dersen Google Analytics kullanılır. Bu durumda hangi ekranları açtığın, ne kadar kaldığın, cihaz ve tarayıcı türün ile IP adresinden çıkarılan yaklaşık şehir bilgisi Google LLC'ye (ABD) iletilir. İtirafların, mesajların, adın ve e-postan iletilmez. Reklamlarımızın işe yarayıp yaramadığını ölçmek için sitede Meta Pikseli kullanılır: hangi sayfayı açtığın, giriş kodu isteyip istemediğin ve üye olup olmadığın bilgisi, cihaz ve tarayıcı bilgisiyle birlikte Meta Platforms Ireland Ltd.'ye iletilir. İtirafların, mesajların, adın ve e-postan iletilmez. Meta Pikseli çerez uyarısındaki seçiminden bağımsız çalışır; iPhone uygulamasında hiç çalışmaz. “Şimdilik hayır” dersen Google Analytics yüklenmez. Ayrıca ziyaretçi sayısını şehir bazında görebilmek için, siteyi açtığında IP adresinden yaklaşık il, yurt dışındaysan ülke bilgisi Kulis'in kendi sunucusunda çıkarılır ve cihazının saat dilimiyle karşılaştırılır. IP adresin ve saat dilimin bu amaçla kaydedilmez, yalnızca il ve ülke bazında toplam ziyaretçi sayısı tutulur. Tercihini istediğin zaman Profilim'in altındaki “Çerez tercihleri” bağlantısından değiştirebilirsin. Yazı tipleri Google Fonts üzerinden yüklenir. Bu sırada IP adresin Google'a iletilebilir. Çerezlerin listesi ve süreleri [Çerez Politikası](cerez-politikasi.html)'nda."
+          "Oturumunun açık kalması, ayarlarının ve taslaklarının hatırlanması için tarayıcının yerel depolama alanı kullanılır. Bunlar zorunludur. Uygulamayı geliştirmek için, yalnızca çerez uyarısında “İstatistik”e izin verirsen Google Analytics kullanılır. Bu durumda hangi ekranları açtığın, ne kadar kaldığın, cihaz ve tarayıcı türün ile IP adresinden çıkarılan yaklaşık şehir bilgisi Google LLC'ye (ABD) iletilir. İtirafların, mesajların, adın ve e-postan iletilmez. Reklamlarımızın işe yarayıp yaramadığını ölçmek için, yalnızca “Reklam ölçümü”ne izin verirsen Meta Pikseli kullanılır: hangi sayfayı açtığın, giriş kodu isteyip istemediğin ve üye olup olmadığın bilgisi, cihaz ve tarayıcı bilgisiyle birlikte Meta Platforms Ireland Ltd.'ye iletilir. İtirafların, mesajların, adın ve e-postan iletilmez. “Şimdilik hayır” dersen ikisi de yüklenmez. Meta Pikseli iPhone uygulamasında hiç çalışmaz. Ayrıca ziyaretçi sayısını şehir bazında görebilmek için, siteyi açtığında IP adresinden yaklaşık il, yurt dışındaysan ülke bilgisi Kulis'in kendi sunucusunda çıkarılır ve cihazının saat dilimiyle karşılaştırılır. IP adresin ve saat dilimin bu amaçla kaydedilmez, yalnızca il ve ülke bazında toplam ziyaretçi sayısı tutulur. Tercihini istediğin zaman Profilim'in altındaki “Çerez tercihleri” bağlantısından değiştirebilirsin. Yazı tipleri Google Fonts üzerinden yüklenir. Bu sırada IP adresin Google'a iletilebilir. Çerezlerin listesi ve süreleri [Çerez Politikası](cerez-politikasi.html)'nda."
         ],
         [
           "Otomatik kararlar",
@@ -356,31 +356,35 @@
       "sections": [
         [
           "Kısaca",
-          "Kulis'te açık rızanla yapılan tek işlem Google Analytics ile istatistik toplamaktır. İzin vermezsen Kulis aynı şekilde çalışır. İznini istediğin an geri alabilirsin."
+          "Kulis'te açık rızanla yapılan iki işlem var: Google Analytics ile istatistik ve Meta Pikseli ile reklam ölçümü. Her birine ayrı izin verirsin. İkisine de izin vermezsen Kulis aynı şekilde çalışır. İznini istediğin an geri alabilirsin."
         ],
         [
-          "Neye izin veriyorsun?",
-          "Çerez uyarısında “Kabul et” dersen Google Analytics yüklenir. Hangi ekranları açtığın, ne kadar kaldığın, cihaz ve tarayıcı türün ile IP adresinden çıkarılan yaklaşık şehir bilgisi Google LLC'ye gider. Bu bilgilerle hangi ekranların kullanıldığını ve nerelerin takıldığını görürüz."
+          "1. İstatistik (Google Analytics)",
+          "Çerez uyarısında “İstatistik”i seçersen Google Analytics yüklenir. Hangi ekranları açtığın, ne kadar kaldığın, cihaz ve tarayıcı türün ile IP adresinden çıkarılan yaklaşık şehir bilgisi Google LLC'ye gider. Bu bilgilerle hangi ekranların kullanıldığını ve nerelerin takıldığını görürüz. Reklam kişiselleştirme özellikleri kapalıdır."
+        ],
+        [
+          "2. Reklam ölçümü (Meta Pikseli)",
+          "Çerez uyarısında “Reklam ölçümü”nü seçersen Meta Pikseli yüklenir. Sayfayı açtığın, giriş kodu istediğin, üye olduğun ve uygulama mağazasına gittiğin bilgisi, cihaz ve tarayıcı bilginle birlikte Meta Platforms Ireland Ltd.'ye gider. Bununla Instagram ve Facebook reklamlarımızın üye kazandırıp kazandırmadığını ölçeriz. Meta Pikseli iPhone uygulamasında çalışmaz."
         ],
         [
           "Yurt dışına aktarım",
-          "Google LLC'nin sunucuları ABD'dedir. “Kabul et” dersen bu bilgiler ABD'ye aktarılır, “Şimdilik hayır” dersen aktarılmaz."
+          "İzin verdiğin işlemlerde bilgiler Google için ABD'ye, Meta için Avrupa Birliği'ne ve ABD'ye aktarılır. İzin vermezsen aktarılmaz."
         ],
         [
           "Neler gitmez?",
-          "İtirafların, mesajların, adın, soyadın ve e-postan Google Analytics'e iletilmez. Reklam kişiselleştirme özellikleri kapalıdır."
+          "İtirafların, mesajların, adın, soyadın ve e-postan ikisine de iletilmez."
         ],
         [
           "İzin vermezsen ne olur?",
-          "“Şimdilik hayır” dersen Google Analytics hiç yüklenmez. Üyeliğin, itirafların, mesajların ve diğer bütün özellikler aynı kalır."
+          "“Şimdilik hayır” dersen ikisi de yüklenmez. Üyeliğin, itirafların, mesajların ve diğer bütün özellikler aynı kalır."
         ],
         [
           "İznini nasıl geri alırsın?",
-          "Ayarlar'da Hesap bölümündeki “Çerez tercihleri”ne dokun ve “Şimdilik hayır”ı seç. Bundan sonra Google Analytics çalışmaz. Geri alman, o ana kadar yapılan işlemleri geçersiz kılmaz."
+          "Ayarlar'da Hesap bölümündeki “Çerez tercihleri”ne dokun. İstemediğinin işaretini kaldırıp kaydet ya da “Şimdilik hayır”ı seç. O andan sonra çalışmaz, Meta'nın bıraktığı çerezler de silinir. Geri alman, o ana kadar yapılan işlemleri geçersiz kılmaz."
         ],
         [
           "Bu metnin kapsamadıkları",
-          "Diğer işlemler açık rızana değil, [KVKK Aydınlatma Metni](gizlilik.html)'ndeki tabloda yazan sebeplere dayanır. Meta Pikseli de bu izne bağlı değildir, nasıl çalıştığı [Çerez Politikası](cerez-politikasi.html)'nda anlatılıyor."
+          "Diğer işlemler açık rızana değil, [KVKK Aydınlatma Metni](gizlilik.html)'ndeki tabloda yazan sebeplere dayanır. Çerezlerin listesi [Çerez Politikası](cerez-politikasi.html)'nda."
         ]
       ]
     },
@@ -391,7 +395,7 @@
       "sections": [
         [
           "Kısaca",
-          "Kulis oturumunu açık tutmak ve ayarlarını hatırlamak için cihazında küçük kayıtlar tutar. Google Analytics yalnızca izin verirsen çalışır. Meta Pikseli ise web sitesinde ve Android uygulamasında herkeste çalışır."
+          "Kulis oturumunu açık tutmak ve ayarlarını hatırlamak için cihazında küçük kayıtlar tutar. İstatistik ve reklam ölçümü çerezleri yalnızca izin verirsen yüklenir, ikisine ayrı ayrı karar verirsin."
         ],
         [
           "Zorunlu kayıtlar",
@@ -409,8 +413,8 @@
                 "Çıkış yapana kadar"
               ],
               [
-                "arcana_consent",
-                "Çerez tercihini hatırlar",
+                "arcana_consent, kulis_izin_px",
+                "Çerez tercihlerini hatırlar",
                 "Sen silene kadar"
               ],
               [
@@ -434,7 +438,7 @@
         [
           "Google Analytics (izne bağlı)",
           {
-            "once": "Çerez uyarısında “Kabul et” dersen yüklenir. Ayrıntısı [Açık Rıza Metni](acik-riza.html)'nde.",
+            "once": "Çerez uyarısında “İstatistik”e izin verirsen yüklenir. Ayrıntısı [Açık Rıza Metni](acik-riza.html)'nde.",
             "tablo": [
               [
                 "Kayıt",
@@ -455,9 +459,9 @@
           }
         ],
         [
-          "Meta Pikseli (reklam ölçümü)",
+          "Meta Pikseli (izne bağlı)",
           {
-            "once": "Instagram ve Facebook reklamlarımızın üye kazandırıp kazandırmadığını ölçer. Çerez uyarısındaki seçiminden bağımsız çalışır, iPhone uygulamasında çalışmaz. Meta Platforms Ireland Ltd.'ye sayfayı açtığın, giriş kodu istediğin ve üye olduğun bilgisi, cihaz ve tarayıcı bilginle birlikte gider. İtirafların, mesajların, adın ve e-postan gitmez.",
+            "once": "Instagram ve Facebook reklamlarımızın üye kazandırıp kazandırmadığını ölçer. Çerez uyarısında “Reklam ölçümü”ne izin verirsen yüklenir, iPhone uygulamasında hiç çalışmaz. Meta Platforms Ireland Ltd.'ye sayfayı açtığın, giriş kodu istediğin ve üye olduğun bilgisi, cihaz ve tarayıcı bilginle birlikte gider. İtirafların, mesajların, adın ve e-postan gitmez.",
             "tablo": [
               [
                 "Kayıt",
@@ -475,7 +479,7 @@
                 "90 gün"
               ]
             ],
-            "sonra": "İstemiyorsan tarayıcının izleme korumasını açabilir, _fbp ve _fbc çerezlerini silebilir, Instagram ya da Facebook'taki reklam tercihlerinden iş ortağı verilerini kapatabilirsin. KVKK kapsamında itiraz etmek için bize yaz."
+            "sonra": "İzin vermezsen ya da iznini geri alırsan bu çerezler cihazından silinir."
           }
         ],
         [
@@ -484,7 +488,7 @@
         ],
         [
           "Tercihini nasıl değiştirirsin?",
-          "Ayarlar'da Hesap bölümündeki “Çerez tercihleri”ne dokun. Daha önce yerleşmiş çerezleri silmek için tarayıcının ayarlarından kulistr.com'un site verilerini temizle. Bunu yaparsan Kulis'ten de çıkış yapmış olursun."
+          "Ayarlar'da Hesap bölümündeki “Çerez tercihleri”ne dokun, istediğini aç ya da kapat. Daha önce yerleşmiş çerezleri silmek için tarayıcının ayarlarından kulistr.com'un site verilerini temizle. Bunu yaparsan Kulis'ten de çıkış yapmış olursun."
         ]
       ]
     },
