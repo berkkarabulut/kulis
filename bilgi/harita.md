@@ -477,5 +477,6 @@ Bütününü okuma, kelimeyle ara: `grep -i "perde" bilgi/harita.md`. Dosyayı b
 - `build/teshis/uyeler.mjs` Son 21 günde her gün kaç yeni üye katıldı (sadece sayı, kişisel bilgi yazdırmaz). Türkiye saatine göre gün.
 - `build/teshis/uyum.mjs` Salt okunur: gerçek üyelerde uyum gökyüzü puanı nasıl dağılıyor. Ad, kimlik ve doğum tarihi yazmaz, sadece sayı.
 - `build/teshis/yarim.mjs` Kayıt yarım kalanlar (sadece sayı, kişisel bilgi yazdırmaz): A) Kodu girip hesabı açılmış ama profil (users/{uid}) oluşturmamış olanlar B) Kod isteyip hiç girmemiş…
+- `build/teshis/yas.mjs` Salt okunur: üyelerin yaş ortalaması, ortancası ve yaş grupları (kadın ve erkek ayrı). Ad, kimlik ve doğum tarihi yazmaz, sadece sayı. Misafir, resmi hesap ve ekip…
 - `build/teshis/yoneticiyap.mjs` "theprofessi0nal" takma adlı üyeyi yönetici yapar (tek eşleşme varsa)
 

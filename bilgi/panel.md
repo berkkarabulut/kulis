@@ -21,6 +21,7 @@
 - Siteyi açan ziyaretçi: üye girişi yapmadan açan cihaz, seçilen sürede bir kez sayılır.
 - Reklam linkinden üye: `?k=` kodlu linkle gelip üye olan.
 - Gün hep Türkiye saatiyle başlar.
+- Yaş ortalaması panelde yok: `gh workflow run teshis.yml --ref main -f konu=yas` sayar (kadın, erkek, yaş grupları). Ekip, misafir ve resmi hesap girmez. Kayıtta tarih çarkı 12 Mart 1997'de hazır gelir, dokunmadan geçen o tarihte kalır. <!-- kod: src/js/32-kayit.js | d:12,m:3,y:1997 --> <!-- kod: build/teshis/yas.mjs | const GR = -->
 
 ## Hatalar ekranı
 
