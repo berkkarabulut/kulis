@@ -1,5 +1,7 @@
 # Kulis Reels yapım seti
 
+**Yeni Reels yapmadan önce `REELS-KURALLARI.md` okunur.**
+
 Her sabah 09:00'a hazır olan Instagram Reels videoları bu araçlarla yapılır. Esas alınacak örnek: `ornek-2026-12-03-v2.html` (anonim soru linki, 124 BPM house, vuruşa oturan kesmeler). Eski sakin örnek: `ornek-2026-12-03.html` (artık bu tarz istenmiyor). Özellik ekranları için `ekran_soru.py` bir örnek: demo modda özelliği açıp ekran görüntüsü alır.
 
 ## Akış
