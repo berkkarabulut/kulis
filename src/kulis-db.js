@@ -10,7 +10,7 @@ import {
   signInWithRedirect, getRedirectResult, OAuthProvider, revokeAccessToken
 } from "https://www.gstatic.com/firebasejs/12.8.0/firebase-auth.js";
 import {
-  initializeFirestore, persistentLocalCache, persistentMultipleTabManager,
+  initializeFirestore, persistentLocalCache, persistentMultipleTabManager, persistentSingleTabManager,
   doc, getDoc, setDoc, addDoc, updateDoc, deleteDoc, collection, query, where, orderBy, limit, limitToLast, startAfter,
   onSnapshot, serverTimestamp, arrayUnion, increment, writeBatch, getDocs, deleteField, connectFirestoreEmulator, documentId, Timestamp, runTransaction,
   enableNetwork, disableNetwork, getDocFromServer, getDocsFromServer, getDocFromCache, getCountFromServer
@@ -143,7 +143,12 @@ const fsOpts = LP ? { experimentalForceLongPolling: true } : {};
 const DEPO_K = "kulis_depo2"; try { localStorage.removeItem("kulis_depo"); } catch (e) {}
 const depoOku = () => { try { const d = JSON.parse(localStorage.getItem(DEPO_K) || "null"); return d && d.t > 0 && d.t <= Date.now() && d.n > 0 ? d : null; } catch (e) { return null; } };
 const BELLEK = (() => { try { if (sessionStorage.getItem("kulis_bellek") === "1") return true; } catch (e) {} const d = depoOku(); return !!d && Date.now() - d.t < (d.n > 1 ? 30 : 7) * 864e5; })();
-try { db = BELLEK ? initializeFirestore(app, fsOpts) : initializeFirestore(app, { ...fsOpts, localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() }) }); }
+// (27 Aralık 2026) Takılmanın asıl sebebi bulundu: Android arka plandaki uygulamayı haber vermeden öldürüyor. Çok sekmeli kipte kütüphane ölen oturumu
+// 30 dakika "başka sekmede hâlâ açık" sayıyor, yeni açılışta onun bütün dinlemelerini kopyadan tek tek baştan hesaplıyor, o bitene kadar hiçbir şeye cevap
+// vermiyordu (ucuz telefonda 5 saniyeden uzun). Uygulamada zaten tek sayfa var: orada tek sekme kipi kullanılır, eski oturumun işi üstlenilmez.
+// Tarayıcıda birden fazla sekme açılabildiği için orada çok sekmeli kip kalır. Test: tests/site/oldurulen-uygulama.mjs
+const TEK_SAYFA = (() => { try { return IS_CAP_DB() && window.Capacitor.getPlatform() === "android"; } catch (e) { return false; } })();
+try { db = BELLEK ? initializeFirestore(app, fsOpts) : initializeFirestore(app, { ...fsOpts, localCache: persistentLocalCache({ tabManager: TEK_SAYFA ? persistentSingleTabManager({ forceOwnership: true }) : persistentMultipleTabManager() }) }); }
 catch (e) { db = initializeFirestore(app, fsOpts); }
 // Otomatik bot testi: sadece kendi bilgisayarda (localhost) ve ?emu ile açılınca Firebase'in yerel test ortamına bağlanır.
 // Canlı sitede (kulistr.com) bu satırlar hiçbir şey yapmaz.
