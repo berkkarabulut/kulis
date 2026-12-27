@@ -1213,11 +1213,11 @@ await t("Profil düzenleme hâlâ çalışır", () => updateDoc(doc(A, "users/ua
 }
 
 { const V = 864e5; let k = 0;
-  for (const [ban, bit, set] of [[1,1,1],[0,1,1],[1,0,1],[1,1,0],[0,0,1],[0,0,0]]) { const a = "vva" + k, b = "vvb" + k++; const d = ctx(a), m = [a, b].sort();
+  for (const ters of [0,1]) for (const [ban, bit, set] of [[1,1,1],[0,1,1],[1,0,1],[1,1,0],[0,0,1],[0,0,0]]) { const a = (ters ? "vvb" : "vva") + k, b = (ters ? "vva" : "vvb") + k++; const d = ctx(a), m = [a, b].sort();
     await env.withSecurityRulesDisabled(async c => { const x = c.firestore(); for (const u of [a, b]) { await setDoc(doc(x, "users", u), { n: u }); await setDoc(doc(x, `users/${u}/private/info`), { b: { d: 1, m: 1, y: 1996 } }); if (set) await setDoc(doc(x, `users/${u}/settings/main`), { yasMin: 20, yasMax: 40 }); if (ban) await setDoc(doc(x, "bans", u), { until: Timestamp.fromMillis(Date.now() - V) }) }
       if (bit) await setDoc(doc(x, "eslesBitis", m.join("_")), { members: m, until: Timestamp.fromMillis(Date.now() - V) }) });
     const w = writeBatch(d); w.set(doc(d, "chats", m.join("_")), { members: m, reqBy: a, status: "wait", match: false, from: null, last: "selam", lastBy: a, lastAt: serverTimestamp() }); w.set(rl(d, a), { chAt: serverTimestamp() }, { merge: true });
-    let r = "GEÇTİ"; try { await w.commit() } catch (e) { r = "RED" } console.log(`DENEME ban=${ban} bekleme=${bit} ayar=${set}: ${r}`); } }
+    let r = "GEÇTİ"; try { await w.commit() } catch (e) { r = "RED" } console.log(`DENEME ters=${ters} ban=${ban} bekleme=${bit} ayar=${set}: ${r}`); } }
 await env.cleanup();
 console.log(fail ? `\n${fail} senaryo TUTMADI, yükleme durduruldu.` : "\nTüm senaryolar tamam.");
 process.exit(fail ? 1 : 0);
