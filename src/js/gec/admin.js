@@ -903,8 +903,23 @@ function hkAdmGorenler(id){
 // ---- Sistem > Geliştirme günlüğü: ilk günden bugüne gün gün ne istendi, ne yapıldı (veri/gelistirme.json) ----
 // Üstte özet kutuları (aynı zamanda süzgeç), arama, sıralama; günler açılır-kapanır, başlıkta o günün sayıları.
 const GL_DURUM={ok:["✓","Yapıldı"],bekl:["…","Bekliyor"],vazgec:["✕","Vazgeçildi"],yok:["✕","Yapılmadı"]};
+// Saatler 4. bilgide durur: ["iş","yapılan","ok",{i:"2026-12-27 13:16",b:"2026-12-27 13:40"}] (i istendi, b bitti; build/gunluk-saat.mjs yazar).
+// Unutulursa metindeki "(Berk, 27 Aralık 08:02)" ve "Canlıda (27 Aralık 10:30)" okunur. Günler tarihe, işler saate göre dizilir (eskiden yeniye).
+function glOku(m,g){const x=m[3]&&!Array.isArray(m[3])?m[3]:{},ay=["ocak","şubat","mart","nisan","mayıs","haziran","temmuz","ağustos","eylül","ekim","kasım","aralık"];
+  const bul=(t,re)=>{const e=re.exec(t||"");if(!e)return "";const a=e[2]?ay.indexOf(e[2].toLocaleLowerCase("tr")):-1;return a<0?"":`${g.slice(0,4)}-${String(a+1).padStart(2,"0")}-${e[1].padStart(2,"0")} ${e[3]}`};
+  return {i:x.i||bul(m[0],/\([^()]*?(\d{1,2}) ([A-Za-zçğıöşüÇĞİÖŞÜ]+) (\d\d:\d\d)/),b:m[2]==="bekl"?"":x.b||bul(m[1],/canlıda \((\d{1,2}) ([A-Za-zçğıöşüÇĞİÖŞÜ]+) (\d\d:\d\d)/i)}}
+// İstendiği andan bittiği ana kadar geçen süre: "41 dk sürdü", "2 sa 5 dk sürdü", "1 gün 3 sa sürdü"
+function glSure(i,b){if(!i||!b)return "";const z=t=>Date.parse(t.replace(" ","T")+":00Z"),d=Math.round((z(b)-z(i))/6e4);if(!(d>=0))return "";
+  const g=Math.floor(d/1440),s=Math.floor(d%1440/60),k=d%60;return (g?[g+" gün",s&&s+" sa"]:s?[s+" sa",k&&k+" dk"]:[Math.max(k,1)+" dk"]).filter(Boolean).join(" ")+" sürdü"}
+function glSaat(m,g){const s=glOku(m,g),ay=["Ocak","Şubat","Mart","Nisan","Mayıs","Haziran","Temmuz","Ağustos","Eylül","Ekim","Kasım","Aralık"];
+  const yz=t=>{const [d,h]=t.split(" ");return d===g?h:`${+d.slice(8)} ${ay[+d.slice(5,7)-1]} ${h}`};
+  return [s.i&&"İstendi "+yz(s.i),s.b&&(m[2]==="ok"?"Bitti ":"Vazgeçildi ")+yz(s.b),m[2]==="ok"&&glSure(s.i,s.b)].filter(Boolean).join(" · ")||"Saat kaydı yok"}
+function glDuz(d){const o=new Map();for(const g of (d&&d.gunler)||[]){const v=o.get(g.g);if(v){v.m=[...v.m,...g.m];if(g.b&&!(v.b||"").includes(g.b))v.b=[v.b,g.b].filter(Boolean).join(", ")}else o.set(g.g,{...g,m:[...g.m]})}
+  const l=[...o.values()].sort((a,b)=>a.g<b.g?-1:1);
+  l.forEach(g=>{const k=new Map();let son="";g.m.forEach(m=>{const s=glOku(m,g.g);son=s.i||s.b||son;k.set(m,son)});g.m.sort((a,b)=>k.get(a)<k.get(b)?-1:k.get(a)>k.get(b)?1:0)});
+  return {...d,gunler:l}}
 function gunlukHTML(){
-  if(!R.gunluk&&!R.gunlukYuk){R.gunlukYuk=true;fetch("veri/gelistirme.json?v="+Date.now(),{cache:"no-store"}).then(r=>r.json()).then(d=>{R.gunluk=d;R.gunlukYuk=false;if($("#adm.open")&&ADM.tab==="gunluk")openAdminRemote()}).catch(()=>{R.gunlukYuk=false;R.gunluk={gunler:[]};toast("Günlük okunamadı")})}
+  if(!R.gunluk&&!R.gunlukYuk){R.gunlukYuk=true;fetch("veri/gelistirme.json?v="+Date.now(),{cache:"no-store"}).then(r=>r.json()).then(d=>{R.gunluk=glDuz(d);R.gunlukYuk=false;if($("#adm.open")&&ADM.tab==="gunluk")openAdminRemote()}).catch(()=>{R.gunlukYuk=false;R.gunluk={gunler:[]};toast("Günlük okunamadı")})}
   if(!R.gunluk)return `<p class="muted" style="font-size:14px;padding:18px 4px">Yükleniyor…</p>`;
   setTimeout(gunlukBagla,0);
   const f=ADM.glf||"hepsi",ara=(ADM.glAra||"").toLocaleLowerCase("tr"),yeni=ADM.glYeni!==false,gl=(R.gunluk.gunler||[]).map((g,i)=>({...g,no:i+1}));
@@ -922,7 +937,7 @@ function gunlukHTML(){
       <span class="gl-bs">${esc(g.b||"")}</span>
       <span class="gl-sy"><i class="ok">${o}</i>${b?`<i class="bekl">${b}</i>`:""}</span><span class="gl-ac" aria-hidden="true"></span></button>
       <div class="gl-tb"><div class="gl-th"><span>İstek</span><span>Yapılan</span><span>Durum</span></div>
-      ${ms.map(m=>{const d=GL_DURUM[m[2]]||GL_DURUM.ok,c=m[2]==="yok"?"vazgec":m[2];return `<div class="gl-r gl-${c}"><span class="gl-is">${esc(m[0])}</span><span class="gl-yp">${esc(m[1])}</span><span class="gl-d"><i>${d[0]}</i>${d[1]}</span></div>`}).join("")}</div></section>`}).join("");
+      ${ms.map(m=>{const d=GL_DURUM[m[2]]||GL_DURUM.ok,c=m[2]==="yok"?"vazgec":m[2];return `<div class="gl-r gl-${c}"><span class="gl-is">${esc(m[0])}<small class="gl-st">${esc(glSaat(m,g.g))}</small></span><span class="gl-yp">${esc(m[1])}</span><span class="gl-d"><i>${d[0]}</i>${d[1]}</span></div>`}).join("")}</div></section>`}).join("");
   return `<div class="gl-ozet">${kutu("hepsi",hepsi.length,"Toplam iş")}${kutu("ok",say("ok"),"Yapıldı")}${kutu("bekl",say("bekl"),"Bekliyor")}${kutu("vazgec",say("vazgec")+say("yok"),"Vazgeçildi")}</div>
     <div class="gl-arac"><input id="glAra" type="search" placeholder="İşlerde ara…" value="${esc(ADM.glAra||"")}" aria-label="İşlerde ara">
       <button class="gl-sira" id="glSira">${yeni?"Yeniden eskiye":"Eskiden yeniye"}</button></div>
@@ -1198,7 +1213,7 @@ function anaHTML(c){
   const hataBugun=R.admin?c.errs.filter(e=>(e.ts||0)>=d0).length:0;
   const fm=typeof R.fm==="string"&&R.fm&&typeof FM_KANAL!=="undefined"&&FM_KANAL[R.fm];
   if(fm)setTimeout(()=>{if(typeof fmDinleyenGuncelle==="function")fmDinleyenGuncelle()},0);
-  if(!R.gunluk&&!R.gunlukYuk){R.gunlukYuk=true;fetch("veri/gelistirme.json?v="+Date.now(),{cache:"no-store"}).then(r=>r.json()).then(d=>{R.gunluk=d;R.gunlukYuk=false;if($("#adm.open")&&ADM.tab==="ana")openAdminRemote()}).catch(()=>{R.gunlukYuk=false;R.gunluk={gunler:[]}})}
+  if(!R.gunluk&&!R.gunlukYuk){R.gunlukYuk=true;fetch("veri/gelistirme.json?v="+Date.now(),{cache:"no-store"}).then(r=>r.json()).then(d=>{R.gunluk=glDuz(d);R.gunlukYuk=false;if($("#adm.open")&&ADM.tab==="ana")openAdminRemote()}).catch(()=>{R.gunlukYuk=false;R.gunluk={gunler:[]}})}
   const glBug=R.gunluk?(R.gunluk.gunler||[]).slice(-1)[0]:null,glM=glBug?glBug.m||[]:[],glOk=glM.filter(m=>m[2]==="ok").length,glBek=(R.gunluk?(R.gunluk.gunler||[]).flatMap(g=>g.m||[]):[]).filter(m=>m[2]==="bekl").length;
   const hiz=[["duyuru","Duyuru gönder",'<path d="M3 10v4h3l6 4V6L6 10z"/><path d="M16 9a4 4 0 0 1 0 6"/>'],["hikaye","Hikâye ekle",'<circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>'],["fm","Kulis FM",'<path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3" y="14" width="4.5" height="6.5" rx="1.6"/><rect x="16.5" y="14" width="4.5" height="6.5" rx="1.6"/>'],["uye","Üye bul",'<circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/>']];
   return `<p class="ym-ara" style="margin:-2px 2px 12px">${new Date().toLocaleDateString("tr-TR",{timeZone:TRZ,weekday:"long",day:"numeric",month:"long"})}</p>
