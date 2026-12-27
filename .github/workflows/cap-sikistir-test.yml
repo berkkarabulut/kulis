@@ -31,6 +31,8 @@ jobs:
           c['server'].update({'url':'http://localhost:8765/?emu&src=cap','cleartext':True,'androidScheme':'http','allowNavigation':['localhost','127.0.0.1']});json.dump(c,open(p,'w'))
           PY
           cd android; chmod +x gradlew; ./gradlew --no-daemon -q assembleDebug; cp app/build/outputs/apk/debug/app-debug.apk /tmp/kulis.apk; ls -la /tmp/kulis.apk
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 25 }
       - name: Eski ve yeni siteyi derle
         run: |
           npm i --no-save --no-audit --no-fund typescript@5.7.3
