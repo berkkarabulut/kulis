@@ -42,7 +42,7 @@
         ],
         [
           "8. Denetim ve yaptırımlar",
-          "Kulis, kurallara aykırı içerikleri otomatik filtreler (iletişim bilgisi ve küfür filtresi gibi), kullanıcı şikâyetleri ve ekip incelemesiyle tespit eder. Ekip itirafları, yorumları, takma adları ve profil yazılarını düzenli olarak okur; bunun için yapay zekâ araçlarından da yararlanır. Özel mesajların ve sohbette gönderdiğin fotoğraflar bu düzenli kontrole girmez. Şikâyetler en geç 24 saat içinde incelenir. Aykırı içerik haber verilmeden kaldırılabilir. İhlalin ağırlığına göre uyarı verilebilir, hesap geçici olarak kısıtlanabilir ya da kalıcı olarak kapatılabilir. Verilen karara itiraz etmek istersen bize e-postayla yazabilirsin. Kanunen gerekli hallerde bilgiler yetkili mercilerle paylaşılır."
+          "Kulis, kurallara aykırı içerikleri otomatik filtreler (iletişim bilgisi ve küfür filtresi gibi), kullanıcı şikâyetleri ve ekip incelemesiyle tespit eder. Ekip itirafları, yorumları, takma adları ve profil yazılarını düzenli olarak okur; bunun için yapay zekâ araçlarından da yararlanır. Özel mesajların ve sohbette gönderdiğin fotoğraflar bu düzenli kontrole girmez. Bir sohbet şikâyet edilirse aradaki son mesajlar incelenmek üzere ekibe gider. Şikâyetler en geç 24 saat içinde incelenir. Aykırı içerik haber verilmeden kaldırılabilir. İhlalin ağırlığına göre uyarı verilebilir, hesap geçici olarak kısıtlanabilir ya da kalıcı olarak kapatılabilir. Verilen karara itiraz etmek istersen bize e-postayla yazabilirsin. Kanunen gerekli hallerde bilgiler yetkili mercilerle paylaşılır."
         ],
         [
           "9. Eşleşme, mesajlaşma ve aramalar",
@@ -258,7 +258,7 @@
         ],
         [
           "Yurt dışına aktarım",
-          "Yukarıdaki tedarikçilerin bir kısmının sunucuları Türkiye dışında (Avrupa Birliği ve ABD) bulunduğundan, verilerin yurt dışına aktarılır. Bu aktarımlar KVKK'nın 9. maddesine tabidir."
+          "Tablodaki şirketlerin bir kısmının sunucuları Avrupa Birliği'nde ve ABD'de. Bu yüzden verilerinin tabloda yazan bölümü yurt dışına aktarılır. Bu aktarımlar KVKK'nın 9. maddesine tabidir. Hangi verinin hangi şirkete, hangi ülkeye ve hangi güvenceyle aktarıldığını öğrenmek için bize yazabilirsin."
         ],
         [
           "Herkese açık itiraf sayfaları",
@@ -282,7 +282,7 @@
         ],
         [
           "Güvenlik",
-          "Verilerin erişim kurallarıyla korunan sunucularda tutulur. Gizli bilgilerini (ad, soyad, e-posta, doğum tarihi, doğum saati ve ili) yalnızca sen ve yetkili yöneticiler görebilir. Mesajlarına ve gönderdiğin dosyalara yalnızca sohbetin tarafları ve şikâyet incelemesi gerektiğinde yetkili ekip erişebilir. Silinen sohbetlerin kopyasına sadece şikâyet incelemesi ya da yasal bir talep olduğunda bakılır. Bir veri ihlali olursa KVKK'ya uygun olarak seni ve Kişisel Verileri Koruma Kurulu'nu bilgilendiririz."
+          "Verilerin erişim kurallarıyla korunan sunucularda tutulur. Gizli bilgilerini (ad, soyad, e-posta, doğum tarihi, doğum saati ve ili) yalnızca sen ve yetkili yöneticiler görebilir. Özel mesajlarını sen ve yazıştığın kişi görür. Mesajlar düzenli olarak denetlenmez, yönetim panelinde de açılmaz. Biri seni ya da sen birini sohbetten şikâyet edersen, aranızdaki son mesajlar incelenmek üzere ekibe gider. Sunucuya teknik erişimi olan yöneticiler sohbet kayıtlarına ve silinen sohbetlerin kopyasına yalnızca şikâyet incelemesi, arıza giderme ya da yasal bir talep olduğunda bakar. Bir veri ihlali olursa KVKK'ya uygun olarak seni ve Kişisel Verileri Koruma Kurulu'nu bilgilendiririz."
         ],
         [
           "Hakların",
@@ -364,7 +364,7 @@
         ],
         [
           "Yurt dışına aktarım",
-          "Google LLC'nin sunucuları ABD'dedir. “Kabul et” dediğinde bu bilgilerin ABD'ye aktarılmasına da izin vermiş olursun."
+          "Google LLC'nin sunucuları ABD'dedir. “Kabul et” dersen bu bilgiler ABD'ye aktarılır, “Şimdilik hayır” dersen aktarılmaz."
         ],
         [
           "Neler gitmez?",
@@ -413,7 +413,12 @@
                 "Çerez tercihini hatırlar",
                 "Sen silene kadar"
               ],
-              ["kulis_no", "Cihazının rastgele numarası; hesabı kapatılan kişinin yeniden hesap açmasını önler", "Sen silene kadar"], [
+              [
+                "kulis_no",
+                "Cihazının rastgele numarası; hesabı kapatılan kişinin yeniden hesap açmasını önler",
+                "Sen silene kadar"
+              ],
+              [
                 "kulis_ ile başlayan kayıtlar",
                 "Tema, taslak, görülen duyurular ve cihaz ayarları gibi tercihlerin; seni Kulis'e getiren bağlantı",
                 "Sen silene kadar"

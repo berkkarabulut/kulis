@@ -90,6 +90,7 @@ Durumlar: `dalda, testte` →
 | 75 | Banlanan başka maille yeni hesap açamasın; süresiz banda engelleyenlere haber | yeni-hesap | canlıda, bitti (17:26, sürüm 8535a04bec; kayitKontrol, banla, banKaldir, mektupAc, erisimKaydi, hesapDosyaTemizle yüklü) | Berk 27 Aralık 16:48 ve metin için 16:50: "ok". Yeni functions/yeniden.js, index.js (banla, banKaldir, mektupAc, erisimKaydi, hesapDosyaTemizle, yeni kayitKontrol), kulis-db.js, 38-perde.js (kayitSur, obKayitYap), sikayet-kart.js, yasal metin (sürüm aynı). Kural yok. Etkilenebilir: kayıt, ban, şikâyet kartı |
 | 76 | Boşuna yanan kırmızı: Reels şeridi testi GitHub'ın geniş yazı tipiyle ölçüyordu (262), üyede 222 | serit-testi | ana dalda, bitti (site derlemesi yok) | Berk 27 Aralık 17:07: "her şey kırmızı mı, nasıl düzeltebiliriz". Sadece test: akis-sira.mjs, tests/site/yazi/. 250 sınırı aynen duruyor, artık bütün günlerin üçlüsü ölçülüyor. Site kodu, sunucu, kural yok. Etkilenebilir: fare testi (ac() fonksiyonunu buradan okuyor, ona dokunulmadı) |
 | 77 | İletişim adresi her yerde info@kulistr.com | iletisim-mail | canlıda, bitti | Berk 17:31. Yasal sayfalar, 16-yasal-metinler.js, hazir-liste.js, hazir-cevap.js, destek.js, destek-bilgi.js (destekSor). Etkilenebilir: yasal pencere, destek penceresi, hazır cevaplar |
+| 78 | Yasal metinler netleşti (mesaj erişimi, yurt dışı, çocuk güvenliği) | metin-netlestir | yayında | Berk 17:43. Sadece metin, sürüm aynı kaldı (yeniden onay çıkmaz). Etkilenebilir: yasal pencere |
 `yayında` → `canlıda, bitti`
 
 ## Kurallar
