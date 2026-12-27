@@ -1,5 +1,5 @@
 name: İtirafını silenin kilidi testi (emülatörde)
-# Silen üye kilitleniyor, yazınca açılıyor mu, kimse yanlışlıkla kilitleniyor mu. Canlı veriye dokunmaz.
+# Silen üye kilitleniyor, yazınca açılıyor mu, kimse yanlışlıkla kilitleniyor mu. Canlı veriye dokunmaz. Yeni itiraf ve silme tetikleyicileri de burada denenir.
 on:
   workflow_dispatch: {}
   push:
