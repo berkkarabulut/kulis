@@ -22,6 +22,13 @@
 - Reklam linkinden üye: `?k=` kodlu linkle gelip üye olan.
 - Gün hep Türkiye saatiyle başlar.
 
+## Hatalar ekranı
+
+- "Bir üyenin mesajı gitmedi" ve "Bir üyenin yorumu gitmedi": sunucu yazıyı geri çevirmiş, sebebi yanında yazar. Üyenin ne yazdığı kayda girmez. <!-- kod: src/js/e8-mesaj-kuyrugu.js | reportError("Bir üyenin mesajı gitmedi. Sebep: " --> <!-- kod: src/js/21-itiraf-detay.js | reportError("Bir üyenin yorumu gitmedi. Sebep: " -->
+- Karşı taraf engellediyse bu arıza değildir, kayıt düşmez (27 Aralık 2026 kuralı). <!-- kod: src/js/e8-mesaj-kuyrugu.js | R.engelleyen.has(c.u) --> <!-- kod: src/js/21-itiraf-detay.js | R.engelleyen.has(p.uid) -->
+- Yorumda "önceki yorumunun üstünden 8 saniye geçmemiş" yazıyorsa üye peş peşe yazmıştır, arıza değildir. <!-- kod: src/js/21-itiraf-detay.js | önceki yorumunun üstünden 8 saniye geçmemiş -->
+- "Belli değil" yazıyorsa sunucu kuralına bakılır, bulunan sebep `mesajRedNeden` ya da `yorumRedNeden` içine eklenir. <!-- kod: src/js/21-itiraf-detay.js | async function yorumRedNeden( -->
+
 ## Şikâyet ve destek
 
 - "Sorun yok, kapat": şikâyet edene "kurallara aykırı bir şey bulamadık" gider. Hata bildirimlerinde basma.

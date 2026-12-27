@@ -52,10 +52,26 @@ function showPost(id){
   g.onclick=()=>{const v=t.value.trim();const mc=modCheck(v,"yorum");if(mc){$("#cmWarn").innerHTML=`<p class="warn">${mc}</p>`;return}const bad=contactBlock(v);if(bad){$("#cmWarn").innerHTML=`<p class="warn">Yorumlarda ${bad} paylaşılamaz. Tanışmak istersen “Özelden yaz”ı kullan.</p>`;return}
     if(!state.premium&&p.u!=="me"&&!state.replied.has(p.u)&&state.replied.size>=3){premiumGate("Bugün daha fazla kişiye cevap yazamazsın","Ücretsiz planda günde sınırlı sayıda kişinin itirafına cevap yazabilirsin. Herkese sınırsız cevap yazmak için Premium'a geç.",()=>g.click());return}
     if(p.u!=="me")state.replied.add(p.u);
-    if(REMOTE&&CM_ANON){g.disabled=true;const r0=CM_DUR&&CM_DUR.re;KDB.anonYorum(p.id,v,r0).then(()=>{track("yorum_anonim");state.myComments.push({on:p.t,t:v});bitti();toast("Yorumun anonim olarak gönderildi");showPost(id)}).catch(e=>{g.disabled=false;const k=e&&e.code?String(e.code).replace("functions/",""):"";toast(k==="resource-exhausted"?"Çok hızlı gidiyorsun, birkaç saniye sonra tekrar dene":k==="permission-denied"?"Bu yorumda izin verilmeyen bir kelime var":"Yorum gönderilemedi, tekrar dene")});return}
-    if(REMOTE){g.disabled=true;const r0=CM_DUR&&CM_DUR.re;KDB.addComment(p.id,v,authorSnap(),r0).then(()=>{track("yorum");if(r0&&r0.uid&&r0.uid!==R.uid&&r0.uid!==p.uid)setTimeout(()=>KDB.notify(r0.uid,"cm",`yorumuna cevap verdi: “${v.slice(0,60)}”`,{post:p.id}),2600);KDB.logAccess&&KDB.logAccess("yorum");state.myComments.push({on:p.t,t:v});bitti();toast("Yorumun gönderildi");if(p.uid&&p.u!=="me"&&!p.anon)KDB.notify(p.uid,"cm",`itirafına yorum yaptı: “${v.slice(0,60)}”`,{post:p.id});showPost(id)}).catch(e=>{g.disabled=false;sunucuRet("yorum",e);toast(writeErr(e,"yorum"))});return}
+    if(REMOTE&&CM_ANON){g.disabled=true;const r0=CM_DUR&&CM_DUR.re;KDB.anonYorum(p.id,v,r0).then(()=>{YORUM_SON=Date.now();track("yorum_anonim");state.myComments.push({on:p.t,t:v});bitti();toast("Yorumun anonim olarak gönderildi");showPost(id)}).catch(e=>{g.disabled=false;const k=e&&e.code?String(e.code).replace("functions/",""):"";toast(k==="resource-exhausted"?"Çok hızlı gidiyorsun, birkaç saniye sonra tekrar dene":k==="permission-denied"?"Bu yorumda izin verilmeyen bir kelime var":"Yorum gönderilemedi, tekrar dene")});return}
+    if(REMOTE){g.disabled=true;const r0=CM_DUR&&CM_DUR.re;KDB.addComment(p.id,v,authorSnap(),r0).then(()=>{YORUM_SON=Date.now();track("yorum");if(r0&&r0.uid&&r0.uid!==R.uid&&r0.uid!==p.uid)setTimeout(()=>KDB.notify(r0.uid,"cm",`yorumuna cevap verdi: “${v.slice(0,60)}”`,{post:p.id}),2600);KDB.logAccess&&KDB.logAccess("yorum");state.myComments.push({on:p.t,t:v});bitti();toast("Yorumun gönderildi");if(p.uid&&p.u!=="me"&&!p.anon)KDB.notify(p.uid,"cm",`itirafına yorum yaptı: “${v.slice(0,60)}”`,{post:p.id});showPost(id)}).catch(e=>{g.disabled=false;yorumRed(p,v,r0,e);toast(writeErr(e,"yorum"))});return}
     const re=CM_DUR&&CM_DUR.re;p.cm.push({u:"me",t:v,ago:"Şimdi",ts:Date.now(),re:re?{id:re.id,n:re.n}:null});bitti();track("yorum");state.myComments.push({on:p.t,t:v});toast("Yorumun gönderildi");showPost(id);render()};
 }
+/* Gidemeyen yorumun paneldeki kaydı (27 Aralık 2026, Berk): mesajdakiyle aynı kural (mesajRed, e8-mesaj-kuyrugu.js). İtirafın sahibi engellediyse
+   kayıt düşmez, gerisi sebebiyle Türkçe yazılır; aynı sebep bir oturumda bir kez. Yorumun metni kayda girmez, üyenin ekranında bir şey değişmez.
+   Aynı tür kayıt birkaç kişide olursa alarm çalar (functions/alarm.js). Test: tests/site/mesaj-neden.mjs */
+let YORUM_SON=0;// bu cihazdan giden son yorumun anı: sunucu iki yorum arasında 8 sn ister
+async function yorumRedNeden(p,v,re,kod,hizli){
+  if(kod!=="not-found"&&MESAJ_RED[kod])return MESAJ_RED[kod];
+  if(kod==="not-found"||!postBul(p.id)&&!(await KDB.getPost(p.id)))return "itiraf o sırada silinmiş";
+  if(hizli)return "önceki yorumunun üstünden 8 saniye geçmemiş";
+  try{if(R.mod&&R.mod.re&&new RegExp(R.mod.re,"s").test(v.toLowerCase()))return "sunucudaki kelime süzgecine takıldı, telefondaki süzgeç geçirmişti"}catch(x){}
+  return `belli değil, sunucu kabul etmedi (${v.length} harf${re?", cevap":""})`}
+function yorumRed(p,v,re,e){
+  const kod=String(e&&e.code||""),engelli=()=>!!(p.uid&&R.engelleyen&&R.engelleyen.has(p.uid)),hizli=Date.now()-YORUM_SON<1e4;
+  if(kod!=="permission-denied"&&!MESAJ_RED[kod]||engelli())return;
+  setTimeout(async()=>{
+    if(engelli())return;const neden=await yorumRedNeden(p,v,re,kod,hizli),tur="yorum "+neden.replace(/ \(.*/,"");
+    if(MESAJ_RED_YAZILDI.has(tur)||Date.now()-errLast<25e3)return;MESAJ_RED_YAZILDI.add(tur);reportError("Bir üyenin yorumu gitmedi. Sebep: "+neden,"yorum")},5000)}
 /* Yorum silme (13 Aralık 2026): yorumu ve alt yorumu (cevabı) yazan kişi, itirafın sahibi ve moderatör/yönetici silebilir.
    Silinen yorumun altındaki cevaplar yerinde kalır. Kural tarafı: firestore.rules > posts/comments delete. */
 const CM_SIL_IC='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 12.5h9l1-12.5M10 11v5M14 11v5"/></svg>';
