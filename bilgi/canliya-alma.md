@@ -19,3 +19,5 @@ Kuralların tamamı `CANLI-SIRA.md`'nin sonunda.
 - Testte Google kapalı, yazılar makinenin kendi yazı tipiyle çizilir ve GitHub'da daha geniş çıkar. Boy ölçen test önce `tests/site/yazi/` içindeki Figtree'yi yükler. <!-- kod: tests/site/akis-sira.mjs | async function yaziTipi -->
 - Sunucuyu okuyan teşhis: `teshis.yml -f konu=...`. Kayıtlar herkese açık, sadece sayı yazdır.
 - Geçmişte ne yapıldı: `grep -o '\["[^]]*kelime[^]]*\]' veri/gelistirme.json`
+- Veritabanı kuralı istek başına en fazla 10 belge okuyabilir. Aşılınca istek rastgele, ara sıra reddedilir; aynı belge için `exists` ve `get` ayrı sayılabiliyor. Kurala okuma ekleyen iş `kurallar.test.mjs` içindeki "Okuma sınırı" denemelerini geçmeli. <!-- kod: firebase/test/kurallar.test.mjs | Okuma sınırı -->
+- `set({ l: {} }, { merge: true })` dolu bir haritayı boşaltır. Belge yoksa `create` kullan.
