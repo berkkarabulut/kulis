@@ -200,7 +200,57 @@
         ],
         [
           "Kimlerle paylaşılır?",
-          "Takma adın, burcun, cinsiyetin, seçtiğin görseller ve paylaştığın içerikler diğer kullanıcılara görünür. Adın, soyadın, e-postan, doğum tarihin, doğum saatin, doğum ilin ve yaşın hiçbir kullanıcıya gösterilmez; Kulis Astroloğu sorularını ve cevaplarını diğer üyeler görmez. Perde arkasındaki gerçek fotoğrafını ve kapağını, perdeyi birlikte açtığın kişiler dışında yalnızca denetim için Kulis yöneticileri görebilir. Veriler hizmetin işletilmesi için şu tedarikçilerle paylaşılır: barındırma, veritabanı, dosya depolama, kimlik doğrulama, bildirimler ve gerçek profil fotoğrafı ile kapağın otomatik kontrolü için Google (Firebase ve Google Cloud); itiraf, yorum, takma ad ve profil yazılarının kurallara uygunluğunun incelenmesi için Anthropic PBC (ABD), bunun için adın, e-postan ve özel mesajların iletilmez; e-posta ve giriş kodu gönderimi için Hostinger, yedek olarak Brevo (Sendinblue SAS, Fransa), bunun için yalnızca e-posta adresin iletilir; aramalarda şifreli görüşmeyi ve IP adresini aktaran bağlantı (TURN) sunucusu ExpressTURN, görüşme içeriği burada da kaydedilmez; destek asistanının cevapları için Google (Gemini); Kulis Astroloğu yorumlarının hazırlanması için OpenAI ya da Anthropic (ABD), bunun için takma adın, cinsiyetin, yaşın, doğum bilgilerin, burç haritan ve sorduğun sorular iletilir, adın, soyadın ve e-postan iletilmez; sohbette GIF aramak ve göstermek için GIPHY (ABD), aradığın kelime ve GIF yüklenirken IP adresin iletilir; Kulis FM'de YouTube kanalını açarsan YouTube (Google); reklam ölçümü için Meta Platforms Ireland Ltd.; çerez onayı vermen halinde Google Analytics; ödemeler için Google Play ve App Store. Kanunen yetkili kamu kurum ve kuruluşlarıyla, yalnızca yasal bir talep olduğunda paylaşılır. Verilerin hiçbir zaman satılmaz."
+          {
+            "once": "Takma adın, burcun, cinsiyetin, seçtiğin görseller ve paylaştığın içerikler diğer kullanıcılara görünür. Adın, soyadın, e-postan, doğum tarihin, doğum saatin, doğum ilin ve yaşın hiçbir kullanıcıya gösterilmez; Kulis Astroloğu sorularını ve cevaplarını diğer üyeler görmez. Perde arkasındaki gerçek fotoğrafını ve kapağını, perdeyi birlikte açtığın kişiler dışında yalnızca denetim için Kulis yöneticileri görebilir. Verilerin, yanında yazan iş için aşağıdaki şirketlerle paylaşılabilir. Aramaların sesi ve görüntüsü hiçbirinde kaydedilmez. Özel mesajların içerik denetimine gönderilmez.",
+            "tablo": [
+              [
+                "Şirket",
+                "Ne için",
+                "Paylaşılabilecek veriler"
+              ],
+              [
+                "Google (Firebase, Google Cloud, Gemini, reCAPTCHA, Fonts, YouTube)",
+                "Barındırma, veritabanı, giriş, bildirim, fotoğraf kontrolü, destek asistanı, güvenlik, yazı tipleri, Kulis FM videosu",
+                "Hesap bilgilerin, içeriklerin, destek asistanına yazdıkların, IP adresi ve cihaz bilgisi"
+              ],
+              [
+                "Google Analytics",
+                "İstatistik, yalnızca izin verirsen",
+                "Açtığın ekranlar, cihaz bilgisi, yaklaşık şehir"
+              ],
+              [
+                "OpenAI, Anthropic (ABD)",
+                "Kulis Astroloğu, içerik denetimi",
+                "Astrolog için takma adın, cinsiyetin, yaşın, doğum bilgilerin, burç haritan ve soruların; denetim için itiraf, yorum, takma ad ve profil yazıların. Adın, soyadın ve e-postan gitmez."
+              ],
+              [
+                "Meta Platforms Ireland",
+                "Reklam ölçümü",
+                "Sayfa açılışı, giriş kodu isteme ve üye olma bilgisi, cihaz ve tarayıcı bilgisi"
+              ],
+              [
+                "Hostinger, yedek olarak Brevo (Fransa)",
+                "E-posta ve giriş kodu göndermek",
+                "E-posta adresin ve mailin içeriği"
+              ],
+              [
+                "ExpressTURN",
+                "Aramaları aktarmak",
+                "IP adresin ve şifreli görüşme trafiği"
+              ],
+              [
+                "GIPHY (ABD)",
+                "GIF aramak ve göstermek",
+                "Aradığın kelime, IP adresin"
+              ],
+              [
+                "Google Play, App Store",
+                "Ödeme ve abonelik",
+                "Abonelik durumun"
+              ]
+            ],
+            "sonra": "Kanunen yetkili kamu kurum ve kuruluşlarıyla, yalnızca yasal bir talep olduğunda paylaşılır. Verilerin hiçbir zaman satılmaz."
+          }
         ],
         [
           "Destek asistanı ve içerik denetimi",
