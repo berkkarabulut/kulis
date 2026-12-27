@@ -1,5 +1,5 @@
 /* ============ YASAL METİNLER ============ */
-const CONTACT_EMAIL="kulistrinfo@gmail.com";
+const CONTACT_EMAIL="info@kulistr.com";
 const YASAL_SURUM="2026-12-27"; // build/yasal.mjs yazar, elle değiştirme
 document.addEventListener("click",e=>{const a=e.target.closest("[data-legal]");if(a){e.preventDefault();e.stopPropagation();showLegal(a.dataset.legal)}},true);
 

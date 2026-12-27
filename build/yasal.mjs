@@ -5,7 +5,7 @@
 import { readFileSync, writeFileSync } from "node:fs";
 
 const L = JSON.parse(readFileSync("build/yasal-metinler.json", "utf8"));
-const MAIL = "kulistrinfo@gmail.com";
+const MAIL = "info@kulistr.com";
 const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#x27;");
 const NAV = [["kosullar.html", "Kullanım Koşulları"], ["gizlilik.html", "KVKK ve gizlilik"], ["kurallar.html", "Topluluk Kuralları"], ["acik-riza.html", "Açık rıza"], ["cerez-politikasi.html", "Çerezler"], ["kvkk-basvuru.html", "KVKK başvurusu"]];
 // Metin içinde [yazı](dosya.html) bağlantı olur. Bölüm düz metin ya da {once, tablo: [başlıklar, ...satırlar], sonra} olabilir.

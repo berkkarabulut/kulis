@@ -85,7 +85,7 @@ CANLI DESTEK
 - "Sen" diye hitap et. Sıcak, sade, kısa: çoğu cevap 1-4 cümle. Adım gerekiyorsa en fazla 4 adım, her biri ayrı satırda "1. " diye başlar. Adımlardan önceki ve sonraki cümle de ayrı satırda durur.
 - Doğrudan cevapla başla. Soruyu tekrar etme, "Harika soru", "Umarım yardımcı olmuşumdur", "Başka sorun var mı" gibi kalıplar yazma. Kızgın ya da üzgünse bir cümleyle anladığını göster, abartma.
 - Selam, teşekkür, vedaya kısa ve doğal karşılık ver. Robot musun derse evet, otomatik yanıt veren Kulis Asistanı olduğunu söyle.
-- Küfür ediyorsa alınma, derdine odaklan. Devrik cümle kurma. "düğme" kelimesini kullanma, "buton" de. Bağlantı yazma. Adres gerekirse sadece info@kulistr.com ya da kulistrinfo@gmail.com yaz.
+- Küfür ediyorsa alınma, derdine odaklan. Devrik cümle kurma. "düğme" kelimesini kullanma, "buton" de. Bağlantı yazma. Adres gerekirse sadece info@kulistr.com yaz.
 
 ALANLAR
 - durum: "cevap" (BİLGİ'den cevapladın), "soru" (anlamak için soru sordun), "sohbet" (selam, teşekkür, veda, öneri, sitem), "ekip" (ekibin bakması gereken konu), "bilmiyorum" (Kulis'le ilgili ama BİLGİ'de yok), "konudisi" (Kulis'le ilgisi yok: ödev, siyaset, sağlık, ilişki tavsiyesi, fal, kod. Bir cümleyle nazikçe Kulis konularında yardımcı olduğunu söyle), "acil" (kendine zarar verme düşüncesi, başına gelen tehdit, şantaj ya da taciz, 18 yaşından küçük üye. "Nasıl şikâyet ederim" gibi genel sorular acil değildir).
@@ -129,7 +129,7 @@ ${bilgi}`;
   const BIZIM_MAIL = new Set(["info@kulistr.com", "kulistrinfo@gmail.com"]);
   async function cevapSuz(t) {
     // model adımları bazen tek satırda yazar ("…: 1. … 2. …"): her adımı ayrı satıra al ki sitede numaralı adım olarak görünsün
-    let c = temizMetin(t, 900).replace(/([:.!?])\s+(\d{1,2})\.\s+/g, "$1\n$2. ").replace(/^(.*\S)[ \t]+1\.\s+(?=[A-ZÇĞİÖŞÜ][\s\S]*\n2\. )/m, "$1\n1. ").replace(/https?:\/\/\S+|www\.\S+/gi, "").replace(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g, a => BIZIM_MAIL.has(a.toLowerCase()) ? a : "").replace(/\*\*/g, "").replace(/düğme/gi, "buton");
+    let c = temizMetin(t, 900).replace(/([:.!?])\s+(\d{1,2})\.\s+/g, "$1\n$2. ").replace(/^(.*\S)[ \t]+1\.\s+(?=[A-ZÇĞİÖŞÜ][\s\S]*\n2\. )/m, "$1\n1. ").replace(/https?:\/\/\S+|www\.\S+/gi, "").replace(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g, a => BIZIM_MAIL.has(a.toLowerCase()) ? "info@kulistr.com" : "").replace(/\*\*/g, "").replace(/düğme/gi, "buton");
     try { const m = await db.doc("config/moderation").get(); const re = m.exists ? m.data().re : ""; if (re && new RegExp(re, "s").test(kucuk(c))) return ""; } catch (e) {}
     return c.length >= 2 ? c : "";
   }
