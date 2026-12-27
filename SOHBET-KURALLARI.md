@@ -9,7 +9,8 @@ Bir kural bozuluyorsa değişiklik canlıya çıkmaz. Yeni bir şey eklerken "Wh
 1. Gönder'e basılan her mesaj ya karşıya ulaşır ya da ekranda **"Gönderilemedi · Tekrar dene · Sil"** olarak kalır. Sessizce kaybolan mesaj olmaz.
 2. Art arda hızlı yazılan mesajların hepsi gider, yazıldığı sırayla gider, hiçbiri iki kez gitmez (`src/kulis-db.js` mesaj kuyruğu; sunucunun 1 sn hız sınırına takılan mesaj sırada bekler, gerekirse tekrar denenir).
 3. Bağlantı yokken yazılan mesajlar ekranda saat simgesiyle görünür, bağlantı gelince kendiliğinden gider.
-4. Sayfa ya da uygulama kapanırsa sırada bekleyen mesaj cihazda saklanır, açılınca geri gelir.
+4. Sayfa ya da uygulama kapanırsa sırada bekleyen mesaj cihazda saklanır, açılınca geri gelir. Uygulama öldürülse de (kapanma haberi gelmeden) kaybolmaz:
+   sıra hem localStorage'a hem IndexedDB'ye (`kulis-kuyruk`) yazılır. localStorage diske 5 saniyeden geç iner, tek başına güvenilmez (27 Aralık 2026).
 5. Kullanıcıların sohbet geçmişi buluttan asla silinmez.
 
 ## 1b. Hız (telefon hızında ölçülür: işlemci 4 kat yavaşlatılmış, 600 mesajlık sohbet)

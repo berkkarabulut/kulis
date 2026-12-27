@@ -181,21 +181,49 @@ const MK = { zincir: Promise.resolve(), sonOk: 0, bek: [], dinle: null, onay: ne
 // Firestore mesajı "bekliyor" sayıyor; sohbet listesinde tik varken içeride saat kalıyordu. Onaylanan kimlikler burada tutulur.
 const MK_LS = "kulis_bekleyen";
 const uyku = n => new Promise(r => setTimeout(r, n));
+// (27 Aralık 2026) localStorage telefonda diske 5 saniyede bir, sık yazılınca daha da geç iniyor. O arada uygulama öldürülürse (Android arka planda sürekli
+// yapıyor) sıradakiler kayboluyordu: internet yokken yazılan 3 mesajdan sadece ilki gidiyordu. Sıranın aynısı artık IndexedDB'ye de yazılır, o hemen diske iner.
+// Açılışta ikisinden YENİ olan geçerlidir (z: yazış sırası, hep artar). Eski kopyadaki gitmiş ya da silinmiş mesaj böylece geri gelmez.
+const MK_ZK = "kulis_bekleyen_z", MKD = { z: 0, ilk: 0, db: null, okundu: null, sirada: false };
+try { MKD.z = MKD.ilk = +localStorage.getItem(MK_ZK) || 0; } catch (e) {}
+const mkPaket = () => MK.bek.map(x => ({ k: x.k, cid: x.cid, t: x.t, re: x.re || null, g: x.g || null, ...(x.ss ? { ss: true } : {}), at: x.at, sahip: x.sahip }));
 function mkKaydet() {
   // (21 Aralık 2026) sunucu onaylayana kadar saklanır (yazıldı olsa bile): sayfa hemen kapanırsa telefonun yerel kuyruğu
   // yazmayı kaydetmeden kapanabiliyordu ve mesaj kayboluyordu. Mesaj kimliği sabit (k), iki kez gitmesi imkânsız.
-  try { localStorage.setItem(MK_LS, JSON.stringify(MK.bek.map(x => ({ k: x.k, cid: x.cid, t: x.t, re: x.re || null, g: x.g || null, ...(x.ss ? { ss: true } : {}), at: x.at, sahip: x.sahip })))); } catch (e) {}
+  MKD.z = Math.max(Date.now(), MKD.z + 1);
+  try { localStorage.setItem(MK_LS, JSON.stringify(mkPaket())); localStorage.setItem(MK_ZK, String(MKD.z)); } catch (e) {}
+  mkDiskeYaz();
+}
+const mkDiskAc = () => MKD.db || (MKD.db = new Promise((ok, no) => { const q = indexedDB.open("kulis-kuyruk", 1); q.onupgradeneeded = () => q.result.createObjectStore("sira"); q.onsuccess = () => ok(q.result); q.onerror = () => no(q.error); }));
+// ilk okuma bitmeden yazılmaz: diskte duran sıra okunmadan ezilmesin. Yazarken her zaman o anki sıra yazılır.
+function mkDiskeYaz() {
+  if (MKD.sirada || !MKD.okundu) return; MKD.sirada = true;
+  MKD.okundu.then(mkDiskAc).then(d => { MKD.sirada = false; d.transaction("sira", "readwrite").objectStore("sira").put({ z: MKD.z, l: mkPaket() }, "bek"); }).catch(() => { MKD.sirada = false; });
 }
 function mkYukle() {
   try { const l = JSON.parse(localStorage.getItem(MK_LS) || "[]"); if (Array.isArray(l)) l.forEach(x => { if (x && x.k && x.cid && !MK.bek.some(y => y.k === x.k)) MK.bek.push({ ...x, geri: true }); }); } catch (e) {}
 }
+function mkDiskBirlestir(d) {
+  if (!d || !Array.isArray(d.l)) { if (MK.bek.length) mkKaydet(); return; }
+  MKD.z = Math.max(MKD.z, +d.z || 0); if (!(d.z > MKD.ilk)) return;
+  const l = d.l.filter(x => x && x.k && x.cid && Date.now() - (x.at || 0) < 7 * 864e5), var1 = new Set(l.map(x => x.k)), cid = new Set();
+  MK.bek = MK.bek.filter(x => { if (!x.geri || var1.has(x.k)) return true; cid.add(x.cid); return false; });
+  l.forEach(x => { if (!MK.bek.some(y => y.k === x.k)) { MK.bek.push({ ...x, geri: true }); cid.add(x.cid); } });
+  if (!cid.size) return; MK.bek.sort((a, b) => (a.at || 0) - (b.at || 0)); mkKaydet(); cid.forEach(mkTazele);
+}
 mkYukle();
+MKD.okundu = (async () => { try { const d = await mkDiskAc(); mkDiskBirlestir(await new Promise((ok, no) => { const q = d.transaction("sira").objectStore("sira").get("bek"); q.onsuccess = () => ok(q.result); q.onerror = () => no(q.error); })); } catch (e) {} })();
 // (21 Aralık 2026) sayfa/uygulama kapanırken sırada kalan mesajlar açılınca kendiliğinden gönderilir (WhatsApp gibi);
 // eskiden "Gönderilemedi" olarak kalıp elle "Tekrar dene" bekliyordu. Girişten sonra bir kez çağrılır.
 let mkYenidenYapildi = false;
 try { onAuthStateChanged(auth, u => { if (u) setTimeout(() => { try { mkYenidenGonder(); } catch (e) {} }, 1500); }); } catch (e) {}
 function mkYenidenGonder() {
   if (mkYenidenYapildi || !auth.currentUser) return; mkYenidenYapildi = true;
+  // diskteki sıra okunsun diye beklenir (birkaç ms). Disk takılırsa 4 sn sonra eldekiler gider, disk açılınca kalanlar da gider.
+  Promise.race([MKD.okundu, uyku(4000)]).then(mkGeriGonder); MKD.okundu.then(mkGeriGonder);
+}
+function mkGeriGonder() {
+  if (!auth.currentUser) return;
   MK.bek.filter(x => x.geri && x.sahip === auth.currentUser.uid).forEach(x => {
     x.geri = false; x.hata = false; mkGonder(() => mesajYaz(x.cid, x.t, x.re, x.g, x.k, x.ss), x).catch(() => {});
   });
@@ -247,7 +275,8 @@ function mkGonder(is, kayit, varYol) {
 }
 // dinleyiciye giden listeye, sunucuya daha yazılmamış (sırada ya da gidemeyen) yazı mesajlarını ekle
 function mkEkle(cid, list) {
-  const ek = MK.bek.filter(x => x.cid === cid && !x.yazildi && (!x.sahip || x.sahip === KDB.uid))
+  // açılışta aynı mesaj Firestore'un kendi kuyruğundan da gelebilir: listede varsa ikinci kez çizilmez
+  const ek = MK.bek.filter(x => x.cid === cid && !x.yazildi && (!x.sahip || x.sahip === KDB.uid) && !list.some(m => m.id === x.k))
     .map(x => ({ id: undefined, uid: KDB.uid, t: x.t, ts: x.at, ...(x.re ? { re: x.re } : {}), ...(x.g ? { g: x.g } : {}), ...(x.ss ? { ss: true } : {}), bekl: !x.hata, hata: !!x.hata, yerel: x.k }));
   return ek.length ? list.concat(ek) : list;
 }
