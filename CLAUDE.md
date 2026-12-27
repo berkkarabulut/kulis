@@ -1,5 +1,7 @@
 # Kulis: önce burayı oku
 
+**Her güncellemede önce `BOZMAMA-KURALLARI.md` okunur ve uygulanır.** Bir şeyi yaparken başka şey bozulmaz. Küçük iş, acele iş fark etmez.
+
 **Bildiğimiz şeyi koddan tekrar çıkarma.** Soru ya da iş gelince sıra şu:
 
 1. Aşağıdan konunun dosyasını aç ya da ara: `grep -rin "kelime" bilgi/`
@@ -17,6 +19,7 @@
 | Hangi iş hangi dosyada (koddan üretilir, sadece ara) | `bilgi/harita.md` |
 | Sunucudaki işler ve saatleri (koddan üretilir) | `bilgi/sunucu-isleri.md` |
 | Panelin ekranları (koddan üretilir) | `bilgi/panel-ekranlari.md` |
+| Güncelleme başka şeyi bozmasın: yayından önce, sonra | `BOZMAMA-KURALLARI.md` |
 | Giriş ve kayıt kuralları | `GIRIS-KURALLARI.md` |
 | Sohbet kuralları | `SOHBET-KURALLARI.md` |
 | Mail kuralları | `MAIL-KURALLARI.md` |

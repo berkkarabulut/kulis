@@ -75,11 +75,13 @@ Durumlar: `dalda, testte` → `yayında` → `canlıda, bitti`
 
 ## Kurallar
 
+0. **Bozmama kuralı her işte geçerli:** `BOZMAMA-KURALLARI.md`. Satırının notuna `Etkilenebilir: ...` yaz.
 1. **Bekleme yok.** İşin biter, kendi testin temiz çıkar, canlıya alırsın. Satır numarası sıra değil, sadece isim.
 2. Başlarken bir satır ekle: iş, dal, dokunduğun dosyalar. Aynı dosyaya dokunan başka iş varsa yine bekleme; ana dala geçmeden önce ana dalı kendi dalına birleştir, çakışmayı iki işi de koruyarak çöz, ilgili testini bir daha koş.
 3. **Ana dal her an canlıya çıkabilir.** Canlı derleme ana daldaki her şeyi götürür. Testi bitmemiş ya da Berk'in istemediği işi ana dala koyma, kendi dalında tut.
-4. Küçük işte (görünüm, sayaç, yönetim paneli) sadece o işin testi yeter. Giriş, sohbet, bildirim, ödeme ve veritabanı kuralında önce bütün ilgili testler ve beta, **ana dala girmeden**: `gh workflow run derle.yml --ref DALIN -f hedef=beta`. Beta artık kendi dalından çıkıyor.
+4. Küçük işte (görünüm, sayaç, yönetim paneli) o işin ve etkilenebilecek ekranların testi yeter (çekirdek testleri yayın kendisi koşar). Giriş, sohbet, bildirim, ödeme ve veritabanı kuralında önce bütün ilgili testler ve beta, **ana dala girmeden**: `gh workflow run derle.yml --ref DALIN -f hedef=beta`. Beta artık kendi dalından çıkıyor.
 5. Canlı: dalını ana dala birleştir (commit mesajında `[skip ci]`), sonra `gh workflow run derle.yml --ref main -f hedef=canli`. Sunucu ya da kural değiştiyse `sunucu.yml`'i kendin çalıştır, sadece kendi fonksiyonlarını yaz (`sadece`).
+   Yayından önce çekirdek testler koşar (`bozmama.yml`), biri kırmızıysa site değişmez. Canlıya, yayını başlattığın andaki ana dal çıkar; sonradan giren iş kendi yayınıyla çıkar.
    Dosyaların siteye konması 3-5 dakika kilitlidir, onu GitHub kendi ayarlar. Testler kilitsiz, yan yana koşar. Beta tek adres olduğu için beta testleri kendi aralarında sıralıdır, canlıyı bekletmez.
 6. **Çıkan iş sahibinindir.** Canlı testi kırmızı yanarsa ya da site alarmı gelirse bırakıp gitme: hemen düzelt, 10 dakikada düzelmiyorsa kendi değişikliğini geri al ve yeniden yayınla. Başkasının işini geri alma.
 7. Başkasının dalını ve testini değiştirme, çalışan yayınını iptal etme.
