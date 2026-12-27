@@ -113,7 +113,7 @@ fs.writeFileSync(path.join(DIZ, "index.html"), sayfa({
   govde: `<h1>Kulis itirafları</h1><p style="color:var(--s);margin:-6px 0 18px">Kulis'te takma adla ya da anonim yazılmış itiraflar. Okumak için üye olmana gerek yok.</p>${yay.length ? gruplar.map(([k, l]) => `<h3 style="margin-top:22px">${esc(k)}</h3><ul class="lis">${l.map(x => `<li><a href="/itiraf/${x.s}/">${esc(x.b)}<small>${x.n} tepki</small></a></li>`).join("")}</ul>`).join("") : `<p>Henüz herkese açık itiraf yok.</p>`}<div style="margin-top:26px">${CTA}</div>`
 }));
 // site haritası
-const sabit = [["/", "daily", "1.0"], ["/itiraf/", "daily", "0.8"], ["/kurallar.html", "monthly"], ["/kosullar.html", "monthly"], ["/gizlilik.html", "monthly"], ["/cocuk-guvenligi.html", "monthly"], ["/hesap-silme.html", "monthly"]];
+const sabit = [["/", "daily", "1.0"], ["/itiraf/", "daily", "0.8"], ["/kurallar.html", "monthly"], ["/kosullar.html", "monthly"], ["/gizlilik.html", "monthly"], ["/acik-riza.html", "monthly"], ["/cerez-politikasi.html", "monthly"], ["/kvkk-basvuru.html", "monthly"], ["/cocuk-guvenligi.html", "monthly"], ["/hesap-silme.html", "monthly"]];
 const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${sabit.map(([u, f, pr]) => `  <url><loc>${SITE}${u}</loc><changefreq>${f}</changefreq>${pr ? `<priority>${pr}</priority>` : ""}</url>`).join("\n")}\n${yay.map(p => `  <url><loc>${SITE}/itiraf/${p.s}/</loc><lastmod>${new Date(p.ts).toISOString().slice(0, 10)}</lastmod><changefreq>weekly</changefreq></url>`).join("\n")}\n</urlset>\n`;
 fs.writeFileSync(path.join(KOK, "sitemap.xml"), xml);
 console.log(`Herkese açık itiraf sayfası: ${yay.length} (aday ${liste.length})`);
