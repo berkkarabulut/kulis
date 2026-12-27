@@ -53,4 +53,4 @@
 
 **24 Aralık kuralları (Berk):** (1) Her videonun sonunda KISA jingle (`ses/kulis-jingle.mp3`, 8,3 sn; "Kuuulis" 1,8 sn'de, fısıltı 6,4 sn'de). (2) Görüntü net olsun: kareler 2 kat çözünürlükte (2160x3840) çekilip 1080x1920'ye küçültülür, son dosya 2-4 Mbit/sn (noise filtresiyle crf 11 yapma, 650 MB çıkıyor). Hızlı kaydırmada bulanıklık az tutulur, yazı seçilebilsin.
 
-**27 Aralık (Berk):** Her gün için birbirine benzemeyen 2 seçenek hazırlanır. 50 videoluk takvim Berk'in Claude hesabında, "Kulis Reels takvimi" tablosunda (28 Aralık – 21 Ocak). Ortak araçlar `ortak/` (saydam yazı katmanı, ses karıştırma).
+**27 Aralık akşam (Berk, revize):** Artık seçenek yok, günde 2 paylaşım var: 12:30 ve 20:30 (31 Aralık akşamı 21:30). Dosya adında A öğlen, B akşam. O gün için hazırlanan iki video da birbirine benzemez. 50 videoluk takvim Berk'in Claude hesabında, "Kulis Reels takvimi" tablosunda (28 Aralık – 21 Ocak). Ortak araçlar `ortak/` (saydam yazı katmanı, ses karıştırma).
