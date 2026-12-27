@@ -62,3 +62,10 @@ for (const d of sil.docs) {
   giris++; if (Date.parse(a.metadata.lastSignInTime || 0) > ms(d.get("ts")) + 60e3) sonradan++;
 }
 console.log("PROFILSIZ girişi duran:", giris, "silmeden sonra giriş yapmış ama kaydı bitirmemiş:", sonradan);
+// 5) dönenlerin adım adım durumu + silme ekranından geçip kaydı kalanlar
+for (const [id, l] of kisi) if (!ekip(id) && l.some(x => x.ne === "hesapAc")) {
+  const u = U.get(id), z = sil.docs.find(d => d.id === id);
+  console.log("ADIM", l.map(x => `${x.ne} ${new Date(x.t + 3 * 3600e3).toISOString().slice(5, 16)}`).join(" > "), "| şimdi:", !u ? "hesap yok" : u.askida ? "askıda" : "açık", z ? "kalıcı silme " + new Date(ms(z.get("ts")) + 3 * 3600e3).toISOString().slice(5, 16) : "");
+}
+for (const d of ay.docs) if (d.get("tur") === "sil") { const u = U.get(d.id), t0 = ms(d.get("ts")); console.log("SIL-KAYDI", new Date(t0 + 3 * 3600e3).toISOString().slice(5, 16), "hesap:", !u ? "yok" : u.askida ? "askıda" : "açık", "kayıttan sonra görülmüş:", !!u && ms(u.lastSeen) > t0 + 60e3, "silinenlerde:", sil.docs.some(x => x.id === d.id)); }
+for (const d of sil.docs) { const u = U.get(d.id); if (u && !u.guest && !ekip(d.id)) console.log("ARA", Math.round((ms(u.createdAt) - ms(d.get("ts"))) / 6e4), "dk sonra yeniden üye, şu an", u.askida ? "askıda" : "açık"); }
