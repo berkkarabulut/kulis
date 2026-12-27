@@ -4,7 +4,8 @@ Sohbetin ayrıntısı `SOHBET-KURALLARI.md`'de, giriş `GIRIS-KURALLARI.md`'de.
 
 - İtiraf: iki itiraf arası 15 dakika, günlük sınır kapalı. Silince 15 dakika hakkı geri gelir. <!-- kod: src/js/29-itiraf-et.js | POST_LIMIT_ON=false, POST_GAP_MS=15*60e3 -->
 - Düzenleme: kendi itirafının metnini değiştirir, sağ üstte "düzenlendi" yazar.
-- Hiç itiraf yazmamış üye okur ve bakar ama tepki, yorum, yeni mesaj ve kaydırma yapamaz. Akışta Gökyüzü kartı paylaşmak da sayılır.
+- Yayında itirafı olmayan üye okur ve bakar ama tepki, yorum, mesaj ve kaydırma yapamaz, Mesajlar ekranı kapalıdır (Destek Ekibi ve Bize anlat açık). Akışta Gökyüzü kartı paylaşmak da sayılır. Ekip kilitlenmez. <!-- kod: src/js/h14-mesaj-kilidi.js | function mkKapali -->
+- İtirafını silip yayında itirafı kalmayana ek olarak istek de atılamaz, eşleşemez, Uyumlu kişiler'de çıkmaz; bunu sunucu ve kurallar da tutar (`itirafDurum/{uid}`, sadece sahibi okur). Hiç yazmayana istek gelir ama açamaz. Ekip itirafını kaldırdıysa da geçerli. Yeni itiraf yazınca birkaç saniyede açılır, sohbetler durur. <!-- kod: functions/itiraf-durum.js | async function yenile -->
 - Yorum kutusunda hazır seçim itirafa göre gelir: anonim itirafta "Anonim", takma adla yazılmışta "Takma adımla". Üye değiştirirse pencere kapanana kadar öyle kalır, sonraki itirafta yine itirafa göre açılır. <!-- kod: src/js/21-itiraf-detay.js | if(!eski)CM_ANON=!!p.anon -->
 - Akışta herkes herkesin itirafını görür. Eşleş sadece kadın ile erkek arasında.
 - Eşleş: kaydırılan itiraf 1 hafta çıkmaz, eşleşilen kişi bir daha çıkmaz, eşleşme silinirse 30 gün eşleşme ve istek yok.

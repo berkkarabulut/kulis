@@ -35,7 +35,7 @@ const HZ_VARS=[
  ["gercekad","Profil","Gerçek adım görünüyor mu","Hayır, görünmüyor. Diğer üyeler adınızı, soyadınızı, e-postanızı ve doğum tarihinizi göremez. Sizi takma adınızla görürler."],
  ["cinsiyet","Profil","Cinsiyet değiştirmek istiyor","Cinsiyet seçimi sonradan değiştirilemiyor. Yanlış seçtiyseniz takma adınızı yazın, ekibe danışıp size döneyim."],
  ["rozet","Profil","Mavi rozet almak istiyor","Ayarlar > Gizlilik ve mesajlar > Doğrulanmış profil rozeti'ne dokunup selfie çekmeniz yeterli. Selfie kimseye gösterilmez, sonuçtan sonra silinir. Sonuç genelde bir gün içinde bildirimle gelir."],
- ["ilkitiraf","İtiraf ve mesajlaşma","Mesaj atamıyor, tepki veremiyor","Önce en az bir itiraf yazmanız gerekiyor. İlk itirafınızı paylaştıktan sonra tepki verebilir, yorum yapabilir ve mesaj gönderebilirsiniz."],
+ ["ilkitiraf","İtiraf ve mesajlaşma","Mesaj atamıyor, tepki veremiyor","Yayında en az bir itirafınız olmalı. İtirafınızı paylaştıktan sonra tepki verebilir, yorum yapabilir ve mesajlaşabilirsiniz. İtirafınızı sildiyseniz sohbetleriniz duruyor, yeni bir itiraf yazınca geri açılır."],
  ["filtre","İtiraf ve mesajlaşma","İtirafı gönderilmiyor","İçinde filtreye takılan bir kelime olabilir. Küfür, telefon numarası ve sosyal medya hesabı otomatik engelleniyor. Birkaç kelimeyi değiştirip tekrar dener misiniz?"],
  ["15dk","İtiraf ve mesajlaşma","Art arda itiraf atamıyor","İki itiraf arasında 15 dakika beklemek gerekiyor. Süre dolunca yeniden paylaşabilirsiniz."],
  ["anonim","İtiraf ve mesajlaşma","Tamamen gizli yazmak istiyor","İtiraf et'e dokunun, itirafınızı yazın ve Anonim paylaş'ı açıp paylaşın. Takma adınız bile görünmez ve kimse size oradan yazamaz."],

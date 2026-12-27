@@ -1180,6 +1180,38 @@ await t("Profil düzenleme hâlâ çalışır", () => updateDoc(doc(A, "users/ua
   await t("Alkış: kişi kendisi yazamaz", () => setDoc(doc(B, "posts/pr1/alkis/ub"), { n: 5 }), false);
 }
 
+// İtirafını silip yayında itirafı kalmayan üye (27 Aralık 2026): itirafDurum/{uid} varsa eşleşemez, istek atamaz ve alamaz, mesaj yazamaz
+{
+  const S = ctx("ukil"), N = ctx("unor"), Y = 864e5, u = ["ukil", "unor", "udig"];
+  await env.withSecurityRulesDisabled(async c => { const d = c.firestore();
+    for (const x of u) { await setDoc(doc(d, "users", x), { n: x, g: "Erkek" }); await setDoc(doc(d, `users/${x}/private/info`), { b: { d: 1, m: 1, y: 1996 } }); await setDoc(doc(d, `users/${x}/settings/main`), { yasMin: 20, yasMax: 40 });
+      await setDoc(doc(d, "bans", x), { until: Timestamp.fromMillis(Date.now() - Y) }); }
+    await setDoc(doc(d, "itirafDurum/ukil"), { ts: 1 });
+    await setDoc(doc(d, "chats/ukil_uw"), { members: ["ukil", "uw"], status: "open", reqBy: "uw", n: 0 });
+    await setDoc(doc(d, "chats/ukil_uz"), { members: ["ukil", "uz"], status: "wait", reqBy: "uz", n: 1 });
+    for (const k of ["udig_unor", "ukil_unor", "udig_ukil"]) await setDoc(doc(d, "eslesBitis", k), { members: k.split("_"), until: Timestamp.fromMillis(Date.now() - Y) }); });
+  const istek = (d, ben, o) => { const b = writeBatch(d), m = [ben, o].sort(); b.set(doc(d, "chats", m.join("_")), { members: m, reqBy: ben, status: "wait", match: false, from: null, last: "selam", lastBy: ben, lastAt: serverTimestamp() }); b.set(rl(d, ben), { chAt: serverTimestamp() }, { merge: true }); return b.commit(); };
+  const mesaj = (d, ben, cid) => { const b = writeBatch(d); b.set(doc(collection(d, "chats", cid, "messages")), { uid: ben, t: "selam", ts: serverTimestamp() }); b.update(doc(d, "chats", cid), { last: "selam", lastBy: ben, lastAt: serverTimestamp(), n: increment(1) }); b.set(rl(d, ben), { msgAt: serverTimestamp() }, { merge: true }); return b.commit(); };
+  const begen = (d, ben, o) => setDoc(doc(d, "likes", ben + "_" + o), { from: ben, to: o, pid: null, ts: serverTimestamp() });
+  await t("İtirafsız kilidi: kilitli üye mesaj isteği atamaz", () => istek(S, "ukil", "udig"), false);
+  await t("İtirafsız kilidi: kilitli üyeye istek atılamaz", () => istek(N, "unor", "ukil"), false);
+  await t("İtirafsız kilidi: kilitli olmayanlar arasında istek gider (yaş, eski ban ve bekleme kayıtları varken de)", () => istek(N, "unor", "udig"), true);
+  await t("İtirafsız kilidi: kilitli üye beğenemez", () => begen(S, "ukil", "udig"), false);
+  await t("İtirafsız kilidi: kilitli üye beğenilemez", () => begen(N, "unor", "ukil"), false);
+  await t("İtirafsız kilidi: kilitli olmayan beğenebilir", () => begen(N, "unor", "udig"), true);
+  await t("İtirafsız kilidi: kilitli üye eski sohbetine yazamaz", () => mesaj(S, "ukil", "ukil_uw"), false);
+  await t("İtirafsız kilidi: karşı taraf eski sohbete yazabilir", () => mesaj(ctx("uw"), "uw", "ukil_uw"), true);
+  await t("İtirafsız kilidi: kilitli üye isteği kabul edemez", () => updateDoc(doc(S, "chats/ukil_uz"), { status: "open" }), false);
+  await t("İtirafsız kilidi: kilitli üye arama başlatamaz", () => callAs(S, "ukil", "uw"), false);
+  await t("İtirafsız kilidi: kişi kendi durumunu okur", () => getDoc(doc(S, "itirafDurum/ukil")), true);
+  await t("İtirafsız kilidi: başkası okuyamaz", () => getDoc(doc(N, "itirafDurum/ukil")), false);
+  await t("İtirafsız kilidi: kişi kilidini kendisi kaldıramaz", () => setDoc(doc(S, "itirafDurum/ukil"), {}), false);
+  await env.withSecurityRulesDisabled(async c => { const { deleteDoc } = await import("firebase/firestore"); await deleteDoc(doc(c.firestore(), "itirafDurum/ukil")); });
+  await t("İtirafsız kilidi kalkınca: eski sohbetine yazabilir", () => mesaj(S, "ukil", "ukil_uw"), true);
+  await t("İtirafsız kilidi kalkınca: isteği kabul edebilir", () => updateDoc(doc(S, "chats/ukil_uz"), { status: "open" }), true);
+  await t("İtirafsız kilidi kalkınca: istek atabilir", () => istek(S, "ukil", "udig"), true);
+}
+
 await env.cleanup();
 console.log(fail ? `\n${fail} senaryo TUTMADI, yükleme durduruldu.` : "\nTüm senaryolar tamam.");
 process.exit(fail ? 1 : 0);

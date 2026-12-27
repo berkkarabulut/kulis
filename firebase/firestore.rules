@@ -112,6 +112,9 @@ service cloud.firestore {
       || get(/databases/$(database)/documents/eslesBitis/$(c)).data.get('kim', request.auth.uid) != request.auth.uid; }
     function askida(u) { return exists(/databases/$(database)/documents/askida/$(u)); }
 
+    // İtirafını silip yayında itirafı kalmayan üye (27 Aralık 2026): eşleşemez, istek atamaz ve alamaz, mesaj yazamaz (functions/itiraf-durum.js)
+    function kilitli(u) { return exists(/databases/$(database)/documents/itirafDurum/$(u)); }
+
     // Ayarlar: yönetici listesi sadece Firebase panelinden; yasaklı kelimeler yönetici panelinden
     match /config/{doc} {
       // TURN bilgisi (config/turn) istemciye kapalı: sadece turnAl sunucu fonksiyonu okur
@@ -781,6 +784,11 @@ service cloud.firestore {
       allow write: if false;
     }
     // silinen eşleşme beklemesi: sadece iki taraf okur, sadece sunucu yazar
+    // sadece sahibi okur: başkası görseydi kilidin kalktığı an, yazılan anonim itirafın sahibini ele verirdi
+    match /itirafDurum/{uid} {
+      allow read: if isMe(uid);
+      allow write: if false;
+    }
     match /eslesBitis/{cid} {
       allow read: if signedIn() && request.auth.uid in resource.data.members;
       allow write: if false;
@@ -790,6 +798,7 @@ service cloud.firestore {
       allow create: if signedIn() && request.resource.data.from == request.auth.uid
         && lid == request.auth.uid + '_' + request.resource.data.to
         && request.resource.data.ts == request.time
+        && !kilitli(request.auth.uid) && !kilitli(request.resource.data.to)
         && eslesSerbest(request.auth.uid < request.resource.data.to ? request.auth.uid + '_' + request.resource.data.to : request.resource.data.to + '_' + request.auth.uid);
       allow delete: if signedIn() && resource.data.from == request.auth.uid;
       allow update: if false;
@@ -808,6 +817,7 @@ service cloud.firestore {
         && request.resource.data.from == request.auth.uid
         && request.resource.data.to is string && request.resource.data.to != request.auth.uid
         && request.resource.data.members == [request.auth.uid, request.resource.data.to]
+        && !kilitli(request.auth.uid)
         && request.resource.data.type in ['voice','video'] && request.resource.data.status == 'ring'
         && request.resource.data.offer is map && request.resource.data.ts == request.time
         && tierOk(request.resource.data.type == 'video' ? 'tam' : 'ses')
@@ -901,6 +911,7 @@ service cloud.firestore {
         && !blockedBy(other(request.resource.data.members))
         && !askida(other(request.resource.data.members))
         && eslesSerbest(cid)
+        && !kilitli(request.auth.uid) && !kilitli(other(request.resource.data.members))
         && ((request.resource.data.status == 'wait' && istekSerbest(cid) && stamped('chAt') && dmMode(other(request.resource.data.members)) == 'herkes' && yasUygun(other(request.resource.data.members)))
             // eşleşme: iki taraf da birbirini beğendiyse sohbet direkt açık başlar
             || (request.resource.data.status == 'open' && request.resource.data.match == true
@@ -912,7 +923,7 @@ service cloud.firestore {
         && changed().hasOnly(['status','last','lastAt','lastBy','seen','ty','n','ltp'])
         && ownMap('seen') && ownMap('ty') && ltpOk()
         && (!('n' in changed()) || request.resource.data.n == resource.data.get('n', 0) + 1)
-        && (!('status' in changed()) || (request.resource.data.status == 'open' && resource.data.reqBy != request.auth.uid));
+        && (!('status' in changed()) || (request.resource.data.status == 'open' && resource.data.reqBy != request.auth.uid && !kilitli(request.auth.uid)));
       allow delete: if member();
 
       // ---- Sohbet oyunları: chats/{cid}/oyunlar/{gid} ----
@@ -948,6 +959,7 @@ service cloud.firestore {
         allow create: if signedIn() && request.auth.uid in chatAfter().members
           && !blockedBy(other(chatAfter().members))
           && !askida(other(chatAfter().members))
+          && !kilitli(request.auth.uid)
           && request.resource.data.uid == request.auth.uid
           && request.resource.data.keys().hasOnly(['uid','t','ts','img','aud','dur','re','g','tek','oy','ss'])
           // ekran görüntüsü haberi (iPhone uygulaması): metni sabit, başka hiçbir şey taşımaz; alan kişi silemez, düzenleyemez

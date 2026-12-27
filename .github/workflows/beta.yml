@@ -59,6 +59,7 @@ jobs:
               CIHAZ=iphone,safari geri-kaydir
               panel-bildirim
               anlik-akis
+              mesaj-kilidi
     steps:
       - uses: actions/checkout@v4
         with:
