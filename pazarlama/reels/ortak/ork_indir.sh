@@ -1,0 +1,2 @@
+for n in ViolaEnsPizz CelloEnsPizz ContrabassPizz ViolinEnsPizz ViolinEnsSpic Glockenspiel Harp Timpani ClarinetStac BassoonStac FluteStac CelloEnsSpic GM-StylePerc ViolinEnsTrem ViolaEnsTrem; do curl -sfL -m 60 -o $n.sfz "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/SFZ/$n.sfz" || { echo yok $n; rm -f $n.sfz; }; done
+sed "s/^INS=.*/INS=[f[:-4] for f in os.listdir('.') if f.endswith('.sfz')]/" /home/claude/kulis/pazarlama/reels/2026-12-27-bir-kisiye-soyledim/indir.py > indir.py; python3 indir.py; touch bitti
