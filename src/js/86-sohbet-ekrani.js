@@ -1,5 +1,5 @@
 /* ============ SOHBET EKRANI (WhatsApp gibi) ============
-   7)  Kendi mesajlarında saatin yanında tik: ✓ gönderildi, mavi ✓✓ okundu. Eski "Görüldü" yazısı kalktı.
+   7)  Kendi mesajlarında saatin yanında tik: ✓ gönderildi, mavi ✓✓ okundu, gri ✓✓ okundu bilgisi kapalı. Eski "Görüldü" yazısı kalktı.
    8)  Sohbet açılınca okunmamış mesajların başında "3 okunmamış mesaj" ayracı (oraya kayar);
        yukarıdayken sağ altta aşağı ok düğmesi, o arada gelen mesaj sayısıyla.
    10) Cevaptaki alıntıya dokununca o mesaja kayar ve mesaj bir an parlar.
@@ -29,7 +29,7 @@ function baglantiYap(kacik){
     if(m.t&&!m.kind&&/https?:\/\/|www\./i.test(m.t)){const k=esc(m.t),i=h.lastIndexOf(k);if(i>=0)h=h.slice(0,i)+baglantiYap(k)+h.slice(i+k.length)}
     if(!m.me)return h;
     const c=state.chats[openIdx];
-    const tik=tikHTML(mesajOkunduMu(c,m.ts),m.ts||0);
+    const tik=tikHTML(tikDurumu(c,m.ts),m.ts||0);
     // saat kutusunun içine, saatin sağına
     if(/<span class="m-st[^"]*">/.test(h))h=h.replace(/(<span class="m-st[^"]*">[^<]*)(<\/span>)/,`$1${tik}$2`);
     else if(h.includes('<span class="m-ed">'))h=h.replace(/(<span class="m-ed">[^<]*)(<\/span>)/,`$1${tik}$2`);
@@ -37,8 +37,8 @@ function baglantiYap(kacik){
   return h}}
 // karşı taraf sohbete bakınca tikler yeniden çizim beklemeden maviye dönsün
 function tikleriTazele(){try{const c=state.chats[openIdx];if(!c)return;
-  document.querySelectorAll("#msgs .tik[data-tikts]").forEach(t=>{const ok=mesajOkunduMu(c,+t.dataset.tikts);
-    if(ok!==t.classList.contains("okundu")){t.classList.toggle("okundu",ok);t.innerHTML=ok?TIK_SVG.iki:TIK_SVG.bir;t.setAttribute("aria-label",ok?"Okundu":"Gönderildi")}})}catch(e){}}
+  document.querySelectorAll("#msgs .tik[data-tikts]").forEach(t=>{const d=tikDurumu(c,+t.dataset.tikts);
+    if(t.className!==tikSinif(d)){t.className=tikSinif(d);t.innerHTML=d==="bir"?TIK_SVG.bir:TIK_SVG.iki;t.setAttribute("aria-label",TIK_AD[d])}})}catch(e){}}
 if(typeof sohbetDurum==="function"){const sdK=sohbetDurum;sohbetDurum=function(){const r=sdK.apply(this,arguments);try{const s=$("#sdSeen");if(s)s.remove();tikleriTazele()}catch(e){}return r}}
 
 /* ---- 8) okunmamış ayracı + aşağı in düğmesi ---- */

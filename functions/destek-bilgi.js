@@ -185,7 +185,7 @@ const BILGI = [
     c: "Ayarlar > Gizlilik ve mesajlar'da üçü de ayrı ayrı kapanır: Okundu bilgisi gönder, Yazarken karşı taraf görsün, Son görülmemi göster. Son görülmeni ya da okundu bilgini kapatırsan sen de başkalarınınkini göremezsin.",
     k: ["goruldu", "son gorulme", "mavi tik mesaj", "yaziyor", "okundu"] },
   { id: "tikler", git: null, s: "Mesajdaki tikler ne anlama geliyor?",
-    c: "Saat simgesi: mesaj henüz gitmedi. Tek tik: gönderildi, karşı taraf henüz okumadı. Mavi çift tik: okundu. Sen ya da karşı taraf okundu bilgisini kapattıysa mavi tik çıkmaz.",
+    c: "Saat simgesi: mesaj henüz gitmedi. Tek tik: gönderildi, karşı taraf henüz okumadı. Mavi çift tik: okundu. Gri çift tik: gönderildi ama senin ya da karşı tarafın okundu bilgisi kapalı, okuyup okumadığı görünmez.",
     k: ["tik ne demek", "tek tik", "cift tik"] },
   { id: "sohbet-medya", git: null, s: "Sohbette fotoğraf, ses kaydı ya da GIF gönderebilir miyim?",
     c: "Evet, yazma kutusunun yanındaki simgelerden. Ses kaydı için sağdaki mikrofona basılı tutup konuş, bırakınca gider. Sola kaydırırsan silinir, yukarı kaydırırsan elini çekebilirsin. Bilgisayarda mikrofona tıklaman yeter. Fotoğrafı gönderirken \"1\" simgesine basarsan tek görünümlük olur, karşı taraf sadece bir kez açabilir. Ekran görüntüsünü her cihazda engelleyemediğimiz için güvendiğin kişilere gönder. Sohbet kabul edilmeden medya gönderilemez.",

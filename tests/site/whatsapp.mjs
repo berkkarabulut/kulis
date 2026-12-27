@@ -279,6 +279,38 @@ await sohbetiKur();
   await pb.fill("#mIn", ""); await pb.evaluate(() => document.querySelector("#mIn").dispatchEvent(new Event("input")));
   ok = await bekle(pa, u => { const i = state.chats.findIndex(c => c.u === u); const r = document.querySelector(`.row[data-chat="${i}"] .t>div`); return r && !/yazıyor/.test(r.textContent) }, 10000, B.uid);
   kaydet("Canlı: Mert yazmayı bırakınca 'yazıyor…' kalkıyor", ok, (await satir(pa, B.uid) || {}).on);
+  // okundu bilgisi kapalı: gri ✓✓ (tek tik "daha okumadı" demek, mavi "okudu" demek)
+  const sonTik = (p, metin) => p.evaluate(x => { const m = [...document.querySelectorAll("#msgs .m[data-mid]")].reverse().find(e => e.textContent.includes(x)), t = m && m.querySelector(".tik"); return t ? (t.classList.contains("okundu") ? "mavi" : t.classList.contains("gri") ? "gri" : "tek") + (t.querySelectorAll("path").length) + "|" + t.getAttribute("aria-label") : "yok" }, metin);
+  const tikOl = async (p, metin, ne, ms = 9000) => { let s = ""; for (let i = 0; i < ms / 250; i++) { s = await sonTik(p, metin); if (s.startsWith(ne)) return [true, s]; await p.waitForTimeout(250); } return [false, s]; };
+  const gonder = async (p, t) => { await p.fill("#mIn", t); await p.click("#mGo"); };
+  await pb.evaluate(() => { closeChat(); return KDB.saveSettings({ okundu: false }) });
+  await bekle(pb, () => (R.settings || {}).okundu === false, 6000);
+  // liste: sohbete hiç girmeden, ayar sunucudan okununca gri olmalı
+  await pa.evaluate(() => { SD.st = {}; LO.at = {}; closeChat() }); await liste(pa);
+  ok = await bekle(pa, u => { const i = state.chats.findIndex(c => c.u === u); return !!document.querySelector(`.row[data-chat="${i}"]`) }, 6000, B.uid);
+  await sohbetAc(pa, B.uid); await pa.waitForSelector("#chat.open #mIn"); await pa.evaluate(() => { SD.lsAt = {} });
+  await gonder(pa, "gri tik testi");
+  let g = await tikOl(pa, "gri tik testi", "gri2"); kaydet("Gri tik: karşı taraf okundu bilgisini kapattıysa gri ✓✓", g[0], g[1]);
+  g = await tikOl(pa, "canlı tik testi", "mavi2", 1000); kaydet("Gri tik: ayar kapanmadan önce okunmuş mesaj mavi kalıyor", g[0], g[1]);
+  await foto(pa, "gri-1-sohbet");
+  await sohbetAc(pb, A.uid); await pb.waitForSelector("#chat.open #mIn"); await pb.waitForTimeout(4000);
+  g = await tikOl(pa, "gri tik testi", "gri2", 1000); kaydet("Gri tik: karşı taraf sohbeti açınca da gri kalıyor (okuduğu belli olmuyor)", g[0], g[1]);
+  await pa.evaluate(() => { localStorage.removeItem("kulis_okundu_kapali"); OKK = null; SD.st = {}; LO.at = {} }); await liste(pa);
+  const listeTik = () => pa.evaluate(u => { const i = state.chats.findIndex(c => c.u === u), t = document.querySelector(`.row[data-chat="${i}"] .t>div .tik`); return t ? t.className + t.querySelectorAll("path").length : "yok" }, B.uid);
+  let lt = ""; for (let i = 0; i < 30 && lt !== "tik gri2"; i++) { lt = await listeTik(); await pa.waitForTimeout(250); }
+  kaydet("Gri tik: listede de gri ✓✓ (sohbete girmeden)", lt === "tik gri2", lt); await foto(pa, "gri-2-liste");
+  // Mert geri açar ve sohbete bakar → mavi (Mert son gördüğü mesajdan yeni bir mesaja bakar)
+  await pb.evaluate(() => { closeChat(); return KDB.saveSettings({ okundu: true }) }); await bekle(pb, () => (R.settings || {}).okundu === true, 6000);
+  await sohbetAc(pa, B.uid); await pa.waitForSelector("#chat.open #mIn"); await pa.evaluate(() => { SD.lsAt = {} });
+  await gonder(pa, "ayar açıldı testi");
+  g = await tikOl(pa, "ayar açıldı testi", "tek1"); kaydet("Gri tik: ayar geri açılınca okunmamış mesaj yine tek ✓", g[0], g[1]);
+  await sohbetAc(pb, A.uid); await pb.waitForSelector("#chat.open #mIn");
+  g = await tikOl(pa, "ayar açıldı testi", "mavi2", 12000); kaydet("Gri tik: ayar açıkken okununca mavi ✓✓", g[0], g[1]);
+  // kendi ayarın kapalıysa: karşılıklı, hepsi gri
+  await pa.evaluate(() => KDB.saveSettings({ okundu: false }));
+  g = await tikOl(pa, "ayar açıldı testi", "gri2"); kaydet("Gri tik: kendi okundu bilgini kapatınca okunanlar da gri ✓✓", g[0], g[1]);
+  await pa.evaluate(() => KDB.saveSettings({ okundu: true }));
+  g = await tikOl(pa, "ayar açıldı testi", "mavi2"); kaydet("Gri tik: kendi ayarını açınca mavi geri geliyor", g[0], g[1]);
   kaydet("Canlı: Ayşe'nin sayfasında hata yok", !pa._hata.length, pa._hata.join(" | "));
   kaydet("Canlı: Mert'in sayfasında hata yok", !pb._hata.length, pb._hata.join(" | "));
   } catch (e) { kaydet("Canlı senaryo yarıda kesildi", false, String(e.message || e).replace(/\s+/g, " ").slice(0, 500)); await foto(pa, "canli-HATA-ayse").catch(() => {}); await foto(pb, "canli-HATA-mert").catch(() => {}); }
