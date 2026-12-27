@@ -69,6 +69,7 @@ jobs:
     uses: ./.github/workflows/beta.yml
     with:
       kaynak: ${{ github.sha }}
+      adres: https://kulistr.com/
 
   yayinla:
     needs: once
