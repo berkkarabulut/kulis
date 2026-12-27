@@ -3,6 +3,8 @@ name: iPhone'da sesli mesaj testi (simülatör)
 # Ekranlar "ios-ses-..." dallarına konur. App Store'a bir şey göndermez.
 on:
   workflow_dispatch:
+    inputs:
+      sadece: { description: "zil yazılırsa sadece zil denenir", default: "" }
 permissions:
   contents: write
 concurrency: { group: ios-ses, cancel-in-progress: true }
@@ -53,7 +55,11 @@ jobs:
           xcrun simctl bootstatus "$UDID" -b | tail -1
           xcrun simctl install "$UDID" /tmp/dd/Build/Products/Debug-iphonesimulator/App.app
           cd /tmp/parmak; K(){ xcodebuild -project Parmak.xcodeproj -scheme Parmak -destination "id=$UDID" -derivedDataPath /tmp/dp test-without-building -only-testing:Parmak/Ses/$1 2>&1 | tee -a /tmp/ham.txt | grep -E "SES |error:|TEST" ; return ${PIPESTATUS[0]}; }
-          K testUygulama
+          D=0
+          if [ "${{ inputs.sadece }}" != zil ]; then K testUygulama || D=1; fi
+          K testZil || D=1
+          xcrun simctl openurl "$UDID" http://localhost:8765/; sleep 12; K testZilSafari || D=1
+          exit $D
       - name: Ekranları dala koy
         if: always()
         run: |

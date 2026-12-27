@@ -152,21 +152,45 @@ async function flipCam(){
     const snd=k.pc.getSenders().find(x=>x.track&&x.track.kind==="video");if(snd)await snd.replaceTrack(nt);
     k.local.getVideoTracks().forEach(t=>{t.stop();k.local.removeTrack(t)});k.local.addTrack(nt);callDraw()}catch(e){k.facing=eski;toast("Kamera çevrilemedi")}finally{k.cevIs=0}
 }
-// zil sesi: Kulis'in kendi zil dosyası, inene kadar tarayıcının ürettiği bip
+/* Zil sesi (28 Aralık 2026'da yeniden yazıldı). Eskiden her aramada yeni bir ses motoru açılıyordu; iPhone parmak dokunuşu dışında açılan
+   motoru susturduğu için gelen aramada zil hiç duyulmuyordu. Sıra: 1) ilk dokunuşta açılmış mesaj sesi motoru, 2) ses dosyası,
+   3) yeni motor. Hiçbiri çalmazsa zil sürerken ekrana ilk dokunuşta başlar. iPhone'da telefonun sessiz anahtarına uyar (WhatsApp gibi). */
 function ringStart(out){
-  ringStop();try{const C=window.AudioContext||window.webkitAudioContext;const ctx=new C();CALL.ctx=ctx;
-    const beep=()=>{const o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=out?425:660;g.gain.value=0;o.connect(g);g.connect(ctx.destination);const t=ctx.currentTime;
-      g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(out?.08:.18,t+.05);g.gain.setValueAtTime(out?.08:.18,t+(out?1:.4));g.gain.linearRampToValueAtTime(0,t+(out?1.05:.45));
-      if(!out){g.gain.linearRampToValueAtTime(.18,t+.6);g.gain.setValueAtTime(.18,t+.95);g.gain.linearRampToValueAtTime(0,t+1)}o.start(t);o.stop(t+1.1)};
-    // Kulis zil sesi (gelen: src/ses/gelen.mp3, giden: giden.mp3). Dosya gelene kadar eski bip çalar.
-    const ad=out?"giden":"gelen",aralik=out?4000:3200;let dosya=false;
-    const cal=()=>{if(CALL.ctx!==ctx)return;if(dosya){try{const s=ctx.createBufferSource(),g=ctx.createGain();s.buffer=dosya;g.gain.value=out?.7:1;s.connect(g);g.connect(ctx.destination);s.start()}catch(e){beep()}}else beep()};
-    cal();CALL.ringIv=setInterval(cal,out?4000:2500);
-    if(typeof sesBuffer==="function")sesBuffer(ctx,ad).then(b=>{if(CALL.ctx!==ctx)return;dosya=b;clearInterval(CALL.ringIv);CALL.ringIv=setInterval(cal,aralik)}).catch(()=>{});
-  }catch(e){}
-  if(!out&&navigator.vibrate)try{navigator.vibrate([400,300,400,300,400])}catch(e){}
+  ringStop();const z=CALL.zil={bit:false,kapat:[],yol:""},ad=out?"giden":"gelen",aralik=out?4000:3200,ses=out?.7:1;
+  const surer=()=>!z.bit&&CALL.zil===z;
+  const motorla=c=>{
+    if(!surer()||z.yol)return;z.yol=c===(typeof SES_CTX!=="undefined"?SES_CTX:null)?"motor":"yeni";let dosya=null;const calan=new Set();
+    const bip=()=>{const o=c.createOscillator(),g=c.createGain(),t=c.currentTime,v=out?.08:.18;o.frequency.value=out?425:660;o.connect(g);g.connect(c.destination);
+      g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.05);g.gain.setValueAtTime(v,t+(out?1:.4));g.gain.linearRampToValueAtTime(0,t+(out?1.05:.45));
+      if(!out){g.gain.linearRampToValueAtTime(v,t+.6);g.gain.setValueAtTime(v,t+.95);g.gain.linearRampToValueAtTime(0,t+1)}o.start(t);o.stop(t+1.1);calan.add(o);o.onended=()=>calan.delete(o)};
+    const cal=()=>{if(!surer())return;try{if(!dosya)return bip();const s=c.createBufferSource(),g=c.createGain();s.buffer=dosya;g.gain.value=ses;s.connect(g);g.connect(c.destination);s.start();calan.add(s);s.onended=()=>calan.delete(s)}catch(e){}};
+    let iv=0;z.kapat.push(()=>{clearInterval(iv);calan.forEach(s=>{try{s.stop()}catch(e){}})});
+    const basla=()=>{if(surer()){cal();iv=setInterval(cal,aralik)}};
+    // zil dosyası genelde telefonda hazır; 1,2 saniyede gelmezse bip ile başlanır
+    if(typeof sesBuffer==="function")Promise.race([sesBuffer(c,ad).then(b=>{dosya=b}),new Promise(r=>setTimeout(r,1200))]).catch(()=>{}).then(basla);else basla();
+  };
+  const uyandir=c=>!c?Promise.resolve(false):c.state==="running"?Promise.resolve(true):Promise.race([Promise.resolve(c.resume()).then(()=>c.state==="running"),new Promise(r=>setTimeout(()=>r(c.state==="running"),350))]).catch(()=>false);
+  const dosyayla=()=>new Promise(ok=>{const u=typeof SES_DOSYA!=="undefined"&&SES_DOSYA[ad];if(!u)return ok(false);
+    const a=new Audio(u);a.loop=true;a.volume=ses;a.setAttribute("playsinline","");z.kapat.push(()=>{try{a.pause();a.removeAttribute("src");a.load()}catch(e){}});
+    Promise.race([Promise.resolve(a.play()).then(()=>true),new Promise(r=>setTimeout(()=>r(!a.paused&&a.currentTime>0),1500))]).then(v=>{if(v&&surer())z.yol="dosya";else{try{a.pause()}catch(e){}}ok(v)}).catch(()=>ok(false))});
+  const yeniyle=async()=>{const C=window.AudioContext||window.webkitAudioContext;if(!C)return false;const c=new C();z.kapat.push(()=>c.close().catch(()=>{}));if(!await uyandir(c))return false;motorla(c);return true};
+  const dene=async()=>{
+    if(!surer()||z.yol)return;
+    // ararken mikrofon açık, mesaj sesi motoru bilerek durdurulmuş oluyor (sesOturumuArama): o zaman yeni motor
+    const m=!out&&typeof SES_CTX!=="undefined"?SES_CTX:null;
+    if(await uyandir(m)){motorla(m);return}
+    if(!surer())return;
+    if(out?await yeniyle():await dosyayla())return;
+    if(!surer())return;
+    if(out)await dosyayla();else await yeniyle();
+  };
+  dene().catch(()=>{});
+  const dokun=()=>{if(!z.yol)dene().catch(()=>{})};addEventListener("pointerdown",dokun,{capture:true,passive:true});z.kapat.push(()=>removeEventListener("pointerdown",dokun,true));
+  if(!out&&navigator.vibrate)try{const t=()=>navigator.vibrate([400,300,400,300,400]);t();const iv=setInterval(t,3200);z.kapat.push(()=>{clearInterval(iv);navigator.vibrate(0)})}catch(e){}
 }
-function ringStop(){clearInterval(CALL.ringIv);CALL.ringIv=null;if(CALL.ctx){CALL.ctx.close().catch(()=>{});CALL.ctx=null}if(navigator.vibrate)try{navigator.vibrate(0)}catch(e){}}
+function ringStop(){const z=CALL.zil;if(!z)return;CALL.zil=null;z.bit=true;z.kapat.forEach(f=>{try{f()}catch(e){}})}
+// iPhone başka uygulamadan dönünce ses motorunu uyutuyor: ekrana ilk dokunuşta uyansın ki sonraki arama çalsın
+addEventListener("pointerdown",()=>{try{if(typeof SES_CTX!=="undefined"&&SES_CTX&&SES_CTX.state!=="running"&&SES_CTX.state!=="closed"&&!CALL.id&&!CALL.busy)SES_CTX.resume().catch(()=>{})}catch(e){}},{capture:true,passive:true});
 // aktarma kotası dolmasın: görüntü saniyede en çok 1,2 Mbit
 function arHiz(pc){try{pc.getSenders().forEach(s=>{if(!s.track||s.track.kind!=="video")return;const p=s.getParameters();if(p.encodings&&p.encodings.length){p.encodings[0].maxBitrate=1200000;Promise.resolve(s.setParameters(p)).catch(()=>{})}})}catch(e){}}
 function newPC(side){
@@ -187,7 +211,7 @@ async function sesOturumuArama(on){
   try{if(typeof SES_CTX!=="undefined"&&SES_CTX){if(on&&SES_CTX.state==="running")await SES_CTX.suspend();else if(!on&&SES_CTX.state==="suspended")SES_CTX.resume().catch(()=>{})}}catch(e){}
 }
 async function getMedia(type){
-  if(CALL.ctx)ringStop();await sesOturumuArama(true);
+  ringStop();await sesOturumuArama(true);
   // arama başlayınca Kulis FM susar, yoksa radyo karşı tarafa gider ve sesi boğar
   try{if(FM.caliyor||FM.yukleniyor)fmDurdur()}catch(e){}
   try{return await navigator.mediaDevices.getUserMedia({audio:AR_SES,video:type==="video"?AR_KAM("user"):false})}
