@@ -78,6 +78,7 @@ Dosya duruyor, çünkü sohbetler birbirine mesaj atamıyor: kim hangi dosyaya d
 | 66 | Rekorlar'da sesli ve görüntülü arama ayrı | rekor-arama | canlıda, bitti (15:08, sürüm f1d2dbdceb; sadece site) | Berk 27 Aralık 14:40. admin.js, yonetim-yeni.html, yonetim-v2.html. Sunucu, kural yok. Etkilenebilir: üç panelin Rekorlar ekranı |
 | 67 | Hikâye sırasında Astrolog en başta (videoların yenilenmesi ayrı, Berk onayını bekleyecek) | hikaye-sira | dalda, testte | Berk 27 Aralık 15:06. Sadece b6-astrolog-kanca.js + yeni hikaye-sira testi. Sunucu, kural yok. Etkilenebilir: akışın hikâye şeridi (telefon, tablet, bilgisayar) |
 | 68 | Hesabını silene "profilin yarım kaldı" maili gitmesin | silen-mail | canlıda, bitti (15:26, sadece sunucu; kayitHatirlat yüklü) | Berk 27 Aralık 15:05: "ok". index.js, sadece kayitHatirlat. Etkilenebilir: kayıt hatırlatma maili (hoş geldin serisi aynı işin içinde koşar, kodu değişmedi) |
+| 69 | Hesap silmede 90 gün bekleme, dönen aynı hesapla devam eder | silme-90 | testte, metin için Berk'in onayı bekleniyor | Berk 27 Aralık 15:28-15:29. index.js (hesapAskiya, hesapAc, senYokken, hesapDosyaTemizle), yeni silme-bekle.js, 98-askiya-al.js, iki panelin Silinen üyeler ekranı, yasal metinler, hesap-silme.html, destek cevabı. Etkilenebilir: askıya alma, giriş (askıdaki hesap), silinenler listesi, sohbet arşivi, akşam hatırlatması |
 
 Durumlar: `dalda, testte` → `yayında` → `canlıda, bitti`
 

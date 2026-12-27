@@ -737,6 +737,12 @@ const KDB = {
   async hesapAskiya(silerken) { return (await callFn("hesapAskiya", silerken ? { silerken: true } : {})).data; },
   // Hesabını silen neden gidiyor (26 Aralık 2026). Yazılamazsa ya da ağ yavaşsa silme beklemez.
   ayrilisYaz(neden, not) { return Promise.race([setDoc(doc(db, "ayrilis", KDB.uid), { tur: "sil", neden, not: String(not || "").slice(0, 500), ts: serverTimestamp() }), new Promise(r => setTimeout(r, 4000))]).catch(e => console.warn("ayrilis", e && e.code)); },
+  // Hesabı silme isteği (27 Aralık 2026): 90 gün gizli bekler, dönmezse sunucu kalıcı siler. Dönen: silineceği an (ms)
+  async hesapSilBekle(neden, not) { return (await callFn("hesapAskiya", { sil: true, neden, not: String(not || "").slice(0, 500) })).data.sil; },
+  // silinmeyi bekliyorsa silineceği an, değilse 0
+  async silmeTarihi() { const s = await getDoc(doc(db, "users", KDB.uid, "private", "silme")); return s.exists() ? ms(s.data().sil) : 0; },
+  // yönetici: silme isteyenler. sil doluysa bekliyor, don doluysa geri dönmüş
+  async silmeBekleyen() { const s = await getDocs(query(collection(db, "ayrilis"), where("tur", "in", ["bekle", "dondu"]), limit(1000))); return s.docs.map(d => ({ id: d.id, neden: d.data().neden || "", ts: ms(d.data().ts), sil: d.data().sil ? ms(d.data().sil) : 0, don: d.data().don ? ms(d.data().don) : 0 })); },
   async hesapAc() { return (await callFn("hesapAc", {})).data; },
   listenAskida(cb) { stop("askida"); unsubs.askida = onSnapshot(collection(db, "askida"), s => cb(s.docs.map(d => d.id)), e => cb([])); },
   listenBlocks(cb) { stop("blocks"); unsubs.blocks = onSnapshot(collection(db, "users", KDB.uid, "blocks"), s => cb(s.docs.map(d => d.id)), e => console.warn("blocks", e)); },
@@ -1300,6 +1306,8 @@ const KDB = {
   istekSil(id) { return deleteDoc(doc(db, "gelistirmeIstek", id)); },
   async silinenler() { const s = await getDocs(query(collection(db, "silinenler"), orderBy("ts", "desc"), limit(300))); return s.docs.map(d => ({ id: d.id, ...d.data(), ts: ms(d.data().ts) })); },
   // "Hesabımı sil"e basıp askıya almayı seçenler (sadece yönetici okur)
+  // yönetici: bugüne kadar silinen hesap sayısı (belgeleri indirmez)
+  async silinenSayisi() { const r = await getCountFromServer(collection(db, "silinenler")); return r.data().count; },
   async silmeyipDonduran() { const s = await getDocs(query(collection(db, "ayrilis"), where("tur", "==", "aski"), limit(300))); return s.docs.map(d => ({ id: d.id, ts: ms(d.data().ts), don: ms(d.data().don) })); },
   listenModerators(cb) { stop("moderators"); unsubs.moderators = onSnapshot(doc(db, "config", "moderators"), s => cb(s.exists() ? (s.data().uids || []) : []), e => cb([])); },
   setModerators(uids) { return setDoc(doc(db, "config", "moderators"), { uids, updatedAt: serverTimestamp() }); },
