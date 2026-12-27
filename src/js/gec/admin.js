@@ -1247,7 +1247,7 @@ function admSec(baslik,metin,secenekler,onay){const p=admPencere(`<h3>${esc(basl
 function admYazOnay(baslik,metin,kelime,onay){const p=admPencere(`<h3>${esc(baslik)}</h3><p style="white-space:pre-line">${esc(metin)}</p><input class="city-search ym-p-in" autocomplete="off" autocapitalize="characters" placeholder="${esc(kelime)}" aria-label="Onay için ${esc(kelime)} yaz"><button class="btn wide ym-p-ana" data-ympok disabled>${esc(onay)}</button><button class="ym-p-vaz" data-ympv>Vazgeç</button>`);
   const o=admPencere.son,i=o.querySelector("input"),ok=o.querySelector("[data-ympok]");
   i.oninput=()=>{ok.disabled=i.value.trim().toLocaleUpperCase("tr")!==kelime};i.onkeydown=e=>{if(e.key==="Enter"&&!ok.disabled)ok.click()};ok.onclick=()=>o._kapa(true);return p.then(v=>v===true)}
-const BAN_SURE=[["1s","1 saat"],["12s","12 saat"],["1g","1 gün"],["3g","3 gün"],["1h","1 hafta"],["1a","1 ay"],["1y","1 yıl"],["sinirsiz","Sınırsız"]];
+const BAN_SURE=[["1s","1 saat"],["12s","12 saat"],["1g","1 gün"],["3g","3 gün"],["1h","1 hafta"],["1a","1 ay"],["1y","1 yıl"],["sinirsiz","Süresiz"]];
 function banKalan(id){const b=(R.banList||[]).find(x=>x.id===id);if(!b)return "";const u=b.until&&b.until.toMillis?b.until.toMillis():null;if(!u)return "sınırsız";const d=u-Date.now();if(d<=0)return "";
   return d<36e5?Math.max(1,Math.round(d/6e4))+" dk kaldı":d<864e5?Math.round(d/36e5)+" sa kaldı":Math.round(d/864e5)+" gün kaldı"}
 // ---- Kulis Astroloğu (13 Aralık 2026): soru kuyruğu, doğum haritası, yapay zekâya hazır metin, gönder ve sıradakine geç ----

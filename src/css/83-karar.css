@@ -36,7 +36,8 @@ summary.kr-h{cursor:pointer;min-height:44px;display:flex;align-items:center;marg
 .kr-bn{background:var(--yuzey);border:1px solid var(--kr-ln);border-radius:14px;padding:12px 14px}.kr-bn small{font-size:13.5px;color:var(--kr-mu)}.kr-bn p{white-space:pre-line;overflow-wrap:anywhere;margin-top:3px}
 .kr-zm{list-style:none;display:flex;flex-direction:column;gap:7px;font-size:14px;margin-top:6px}.kr-zm li{display:flex;gap:10px}.kr-zm span{flex:none;color:var(--kr-mu);width:104px}
 .kr-kanit .syk-b{border:0;margin:0;padding:0}.kr-kanit h4{font:700 15px/1.4 var(--body);margin:0 0 7px}.kr-kanit p{overflow-wrap:anywhere;margin:0 0 7px!important}.kr-kanit .ym-alinti{background:var(--yuzey);border:1px solid var(--kr-ln);white-space:pre-line}.kr-kanit .syk-n{font-size:13.5px;color:var(--kr-mu)}.kr-kanit .syk-dl{font-size:15px}
-.kr-ort :focus-visible{outline:2px solid var(--kr-ac);outline-offset:2px}
+.kr-ort .kr-pn:focus-visible{outline:0}
+.kr-ort :focus-visible:not(.kr-pn){outline:2px solid var(--kr-ac);outline-offset:2px}
 /* canlı destek yazışmasının başındaki bilgi kutusu */
 .kr-dm{background:var(--yuzey);border:1px solid var(--cizgi);border-radius:14px;padding:12px 14px;margin:0 0 10px;font-size:14.5px;line-height:1.45;overflow-wrap:anywhere;text-align:left}#adm .kr-dm p{font-family:inherit;margin:0 0 6px}.kr-dmb{display:flex;flex-wrap:wrap;gap:8px;margin-top:9px}
 .kr-dm .kr-bt{--kr-ln:var(--cizgi);background:var(--yuzey2)}#adm .syk-sat .kr-et{max-width:40%}

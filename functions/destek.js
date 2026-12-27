@@ -245,7 +245,8 @@ ${bilgi}`;
     // (27 Aralık 2026) içeriği kaldırılan ya da uyarı alan üye bildirimdeki "Desteğe yaz"dan yazdı: asistana uğramadan ekibe düşer.
     // Eskiden bu yazı asistanda kalıyordu, 5 soru dolmadan ekip hiç görmüyordu. Bildirimin gerçekten bu üyenin olduğuna sunucu bakar.
     const nid = String((req.data && req.data.itiraz) || ""), ib = /^[A-Za-z0-9_-]{1,100}$/.test(nid) ? await db.doc(`itirazBag/${nid}`).get() : null;
-    const itiraz = ib && ib.exists && ib.get("uid") === uid && ["kaldirildi", "uyari"].includes(ib.get("tur")) ? ib.data() : null;
+    let itiraz = ib && ib.exists && ib.get("uid") === uid && ["kaldirildi", "uyari"].includes(ib.get("tur")) ? ib.data() : null;
+    if (!itiraz && ib && !ib.exists) { const nb = await db.doc(`users/${uid}/notifs/${nid}`).get(); if (nb.exists && nb.get("type") === "kaldirildi") itiraz = { tur: "kaldirildi", rid: null }; } // 27 Aralık'tan önce gelmiş bildirim: kaydı yok, bildirimin kendisine bakılır
     // bağlı şikâyet ekibe yalnızca üye orada adıyla geçiyorsa gösterilir: anonim yazısı silinen üyenin o yazının sahibi olduğu anlaşılmasın
     const rp = itiraz && itiraz.rid ? await db.doc(`reports/${itiraz.rid}`).get() : null, bag = rp && rp.exists && rp.get("target") === uid ? itiraz.rid : null;
     const acil = hv.acil === true || gecmis.some(x => x.k === "u" && acilMi(x.t)) || acilMi(ilk);
