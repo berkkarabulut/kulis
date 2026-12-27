@@ -21,10 +21,13 @@ jobs:
       - name: Paylaşım görselleri için tarayıcı
         run: npx playwright install --with-deps chromium
       - run: node build/itiraf-sayfalari.mjs
+      - name: Bilgi notlarını koddan yenile, eskiyeni işaretle
+        continue-on-error: true
+        run: node build/bilgi.mjs
       - name: Yayınla
         run: |
           git config user.name "kulis-bot"; git config user.email "bot@kulistr.com"
-          git add -A itiraf sitemap.xml
+          git add -A itiraf sitemap.xml bilgi
           if git diff --cached --quiet; then echo "Değişiklik yok"; exit 0; fi
           git commit -qm "İtiraf sayfaları: $(ls itiraf | grep -vc index.html) sayfa"
           for i in 1 2 3; do git pull -q --rebase origin main && git push -q && break; sleep 5; done

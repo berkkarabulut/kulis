@@ -1,0 +1,61 @@
+<!-- Bu dosya koddan üretilir (node build/bilgi.mjs), elle değiştirme. -->
+
+# Yönetim panelindeki ekranlar (V2)
+
+- **Genel rapor** (`ozet`) Kulis'in durumu tek bakışta. Önce acil olanlar, altında düz soruların cevapları.
+- **Bekleyen işler** (`bekleyen`) Ekipten cevap ya da karar bekleyen her şey. Acil olan en üstte.
+- **Şu an sitede** (`sitede`) Son 5 dakikada Kulis'te olan üyeler ve hangi ekranda oldukları.
+- **Canlı akış** (`canli`) Üyeler o an ne yapıyorsa buraya düşer. Üyeye dokun, hareketleri açılsın.
+- **Canlı destek** (`destek`) Üyelerin destek yazışmaları. En uzun bekleyen en üstte.
+- **Şikâyetler** (`sikayet`) Üyelerin şikâyet ettiği mesaj, itiraf, yorum ve profiller.
+- **Bize anlat** (`anlat`) Kadın üyelerin bize yazdıkları. 24 saat içinde dönme sözümüz var.
+- **Dikkat listesi** (`dikkat`) En az 2 farklı kadının engellediği üyeler. Kimlerin engellediği görünmez.
+- **Astrolog masası** (`astro`) Kulis Astroloğu'na gelen sorular. En uzun bekleyen en üstte.
+- **Rozet başvuruları** (`rozet`) Selfie'deki kişi profil fotoğrafıyla aynı mı, istenen pozu veriyor mu?
+- **Hazır cevaplar** (`hazir`) Destek yazışmasında / yazıp kısayolla çağırdığın mesajlar.
+- **Asistanı eğit** (`egit`) Asistanın bilemediği sorular. Cevabını yaz, bir dahakine kendisi cevaplasın.
+- **Üyeler** (`uyeler`) Bütün üyeler. Birine dokun, kartı ayrı ekranda açılsın.
+- **Banlı üyeler** (`banli`) Kim, neden, ne zamana kadar banlı.
+- **Silinen üyeler** (`silinen`) Hesabını kendisi silen ya da ekibin sildiği üyeler.
+- **Kurucu görevleri** (`gorev`) Altı görevi bitiren, Premium satışı başlayınca 1 ay Premium alacak.
+- **Ekip ve yetkiler** (`ekip`) Panele kim girebiliyor, son 7 günde kim ne iş yaptı.
+- **Denetim kaydı** (`kayit`) Ekipten kim, kime, ne yaptı. Satıra dokun, ayrıntısı açılsın.
+- **Yasaklı kelimeler** (`kelime`) Bu kelimeler itiraf, yorum, mesaj, takma ad ve profil yazısında engellenir.
+- **Duyuru gönder** (`duyuru`) Üyelere bildirim ya da mail gönder. Göndermeden önce kendine dene.
+- **Gönderilenler** (`gecmis`) Şimdiye kadar gönderilen duyurular ve kaç kişinin dokunduğu.
+- **Otomatik mailler** (`oto`) Kendiliğinden giden mailler. Buradan açıp kapatırsın.
+- **Hikâyeler** (`hikaye`) Akış'ın üstünde 24 saat görünen fotoğraf ve videolar.
+- **Kulis FM** (`fm`) Yayını buradan açar, değiştirir, kapatırsın.
+- **Kural kartı** (`kural`) Akışın en üstünde duran sabit yazı. Üye kapatırsa o ay bir daha görmez.
+- **Yeni üyeler** (`yeniuye`) Kaç kişi üye oldu, kaçı geri geldi.
+- **Kayıt yolu** (`yol`) Siteyi açan kişi üye olana kadar nerede vazgeçiyor.
+- **İlk adımlar** (`ilk`) Yeni üye olan kişi ilk günlerinde ne yaptı.
+- **Etkileşim** (`etkilesim`) Üyeler birbiriyle ne kadar konuşuyor.
+- **Reklam** (`reklam`) Reklama giden para kaç üye getirdi.
+- **Uygulamalar** (`uygulama`) Android ve iPhone uygulamasını kaç kişi kurdu, açtı.
+- **Şehirler** (`sehir`) Ziyaretçiler nereden geliyor.
+- **Günlük döküm** (`tablo`) Bir güne dokun, o gün Kulis'te ne olduysa hepsi açılsın.
+- **Rekorlar** (`rekor`) Kulis'te bugüne kadarki en yüksek sayılar ve günü.
+- **Astrolog sayıları** (`astrosayi`) Kulis Astroloğu'na ilgi ve cevap hızı.
+- **Cevap alanlar** (`cevapalan`) Mesaj yazan üye karşılık buluyor mu. Cevap alamayan üye bir daha gelmez.
+- **Reklamdan kalanlar** (`reklamkalan`) Hangi reklamın getirdiği üye kalıyor. Çok üye getirip kimseyi tutamayan reklam parayı boşa harcar.
+- **Beğeni ve istekler** (`karsilik`) Gönderilen beğeni ve mesaj istekleri karşılık buluyor mu, boşa mı gidiyor.
+- **Kaybolanlar** (`kayip`) 3 gündür girmeyen üyeler ve kaçına bildirim gönderebileceğimiz.
+- **İtiraflara ilgi** (`itirafilgi`) Yazılan itiraf tepki ya da yorum alıyor mu. Karşılıksız kalan üye bir daha yazmaz.
+- **Hafta hafta kalanlar** (`hafta`) Hangi hafta gelen üyeler kaldı. Kötü haftada reklam ya da site değişmiş olabilir.
+- **Kalabalık saatler** (`saat`) Üyeler en çok kaçta yazıyor. Duyuruyu ve etkinliği o saatlere koy.
+- **Müdavimler** (`mudavim`) En az 7 farklı gün gelen üyeler. Kulis'i ayakta tutanlar ve Premium alma ihtimali en yüksek olanlar.
+- **24 saatte dönüş** (`soz`) Üyelere 24 saat içinde döneceğimizi söylüyoruz. Tutuyor muyuz, son 30 gün.
+- **Kadınlar rahat mı?** (`kadin`) Kadınlar kendini güvende hissetmezse site büyümez. Şikâyet, ayrılma ve gelen mesaj yan yana.
+- **Harcamalar** (`harcama`) İlk günden bugüne Kulis'e giden para.
+- **Servis abonelikleri** (`abonelik`) Kullandığımız servisler ve bitiş tarihleri. Yakın olan üstte.
+- **Bu hızla gidersek** (`tahmin`) Bugünkü sayılardan yola çıkıp önümüzdeki 6 ayı hesaplar.
+- **Servis durumu** (`durum`) Site çalışıyor mu, bir yer aksıyor mu.
+- **Site ayarları** (`ayar`) Bütün siteyi etkileyen açma kapama ayarları.
+- **Bana gelen bildirimler** (`bildirim`) Telefonuna hangi admin bildirimleri gelsin, ekipten başka kime gitsin.
+- **Güvenlik** (`guvenlik`) Sunucuya gelen istekler gerçekten Kulis'ten mi geliyor.
+- **E-posta** (`eposta`) Site mailleri hangi adresten, hangi yolla gidiyor.
+- **Hatalar** (`hata`) Üyelerin cihazında bozulan şeyler. Aynı hata tek satırda toplanır.
+- **Açılış hızı** (`hiz`) Site üyelerin cihazında kaç saniyede açılıyor.
+- **Geliştirme günlüğü** (`gunluk`) Kulis'te ilk günden bugüne ne istendi, ne yapıldı.
+- **Ekip istekleri** (`istek`) Ekipten herkes “şu yapılsın” diye buraya yazar.

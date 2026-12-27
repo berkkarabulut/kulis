@@ -1,0 +1,31 @@
+# Yönetim paneli
+
+Üç panel var: eski, V1, V2. Logoya 5 kez dokununca açılır. Üçü aynı üye listesini okur, eklenen şey üçünde de çalışmalı.
+
+## Kim online sayılır
+
+- "Şu an sitede": son 5 dakikada sinyal bırakan üye. Ekip, misafir ve resmi hesap sayılmaz. <!-- kod: src/js/gec/yonetim-yeni.html | const CANLI_MS=5*60e3 --> <!-- kod: src/js/gec/admin.js | const ONLINE_MS=5*60e3 -->
+- Sinyal: site açılınca 4 saniye sonra, ekrandayken 2 dakikada bir, arka plandan dönünce. Ayarlar geç yüklenirse bekler, atlanmaz. <!-- kod: src/js/38-perde.js | setTimeout(tch,4000) --> <!-- kod: src/js/38-perde.js | if(!document.hidden)tch()},120e3) -->
+- "Son görülmemi göster"i kapatan üye de panelde görünür, yanında "gizli" yazar (27 Aralık 2026 kuralı). Saati `gizliSon/{uid}`'de durur, sadece yönetici okur, diğer üyeler göremez. <!-- kod: firebase/database.rules.json | "gizliSon": { -->
+- Gizleyenin hangi ekranda olduğu tutulmaz, gizlilik metninde söz verildi. <!-- kod: src/js/h2-nerede.js | songor===false)return "" -->
+- Üye yazdı ama online değilse: yazıp çıkmıştır (5 dakikada düşer) ya da uygulaması eski sürümdedir.
+- Sohbetin üstündeki "çevrimiçi" yazısı ayrıdır: anlık bağlantıdan gelir, panelin 5 dakikasıyla aynı olmak zorunda değil. <!-- kod: src/kulis-db.js | m.ref(d, "durum/" + KDB.uid) -->
+- V1 ve V2 açıkken üye listesi 15 saniyede bir, günlük sayaçlar 5 dakikada bir tazelenir.
+- Rekor (aynı anda en çok üye) sunucuda ölçülür, gizleyenler de sayılır. <!-- kod: functions/rekor.js | await gizliSon(simdi - PENCERE) -->
+
+## Sayılar ne demek
+
+- Yeni üye: seçilen tarihte hesabı açılan. Giren üye: seçilen sürede en az bir kez giren.
+- Mesajlaşan üye: en az bir mesaj gönderen. Birden çok gün seçilince her gün ayrı sayılır (3 gün yazan 3 eder). Ekip de sayılır.
+- Eşleşme: iki üyenin Eşleş'te birbirini beğenip sohbetin açılması. Mesaj isteği: hiç konuşmadığı birine gönderilen istek.
+- Siteyi açan ziyaretçi: üye girişi yapmadan açan cihaz, seçilen sürede bir kez sayılır.
+- Reklam linkinden üye: `?k=` kodlu linkle gelip üye olan.
+- Gün hep Türkiye saatiyle başlar.
+
+## Şikâyet ve destek
+
+- "Sorun yok, kapat": şikâyet edene "kurallara aykırı bir şey bulamadık" gider. Hata bildirimlerinde basma.
+- "Gerekeni yaptım, kapat": "gerekeni yaptık" gider.
+- "Bize anlat"tan gelen her yazı otomatik "Acil" görünür.
+- Destek yazısını önce asistan cevaplar, 5 cevaptan sonra "Sorunun çözüldü mü?" sorar, çözülmediyse canlı desteğe düşer. Acil ve taciz konuları beklemez.
+- Üyelere görünen destek isimleri sırayla İpek, Vera, Aylin.
