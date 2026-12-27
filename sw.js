@@ -1,10 +1,10 @@
 // Kulis service worker: sayfa her zaman ağdan taze gelir, internet yoksa son kopya açılır.
 // Ayrıca telefona/tarayıcıya gelen anlık bildirimleri (Firebase Cloud Messaging) gösterir.
-const CACHE = "kulis-32a398bcd6";
+const CACHE = "kulis-8535a04bec";
 // Hız: adı içeriğinden gelen dosyalar (assets/) ve yazı tipleri güncellemede silinmez, ayrı kutularda kalır.
 // Böylece bir güncellemede sadece gerçekten değişen dosya yeniden iner.
 const VARLIK_KUTU = "kulis-varlik", FONT_KUTU = "kulis-font";
-const VARLIK = ["assets/app.7667d951b4.js","assets/kulis-db.51b9d6c085.js","assets/gec-gokyuzu.8425c7a599.js","assets/gec-admin.259864d580.js","assets/gec-yasal.c07e3cbf20.js"];
+const VARLIK = ["assets/app.6575aa1fcb.js","assets/kulis-db.38468b837c.js","assets/gec-gokyuzu.8425c7a599.js","assets/gec-admin.5881a16056.js","assets/gec-yasal.d0326deb44.js"];
 const KALICI = [VARLIK_KUTU, FONT_KUTU];
 const CORE = ["./", "./index.html", "./manifest.webmanifest", "./icons/icon-192.png", "./icons/icon-512.png", "./icons/apple-touch-icon.png"];
 self.addEventListener("install", e => {
@@ -22,7 +22,7 @@ self.addEventListener("activate", e => {
     await self.clients.claim();
   })());
 });
-const SURUM = 'name="kulis-ver" content="32a398bcd6"';
+const SURUM = 'name="kulis-ver" content="8535a04bec"';
 async function kopyaYaz(res) { const t = await res.clone().text(); if (t.includes(SURUM)) await (await caches.open(CACHE)).put("./index.html", res); }
 async function kopyaHazir() {
   try {
