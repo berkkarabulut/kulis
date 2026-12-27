@@ -61,6 +61,17 @@ await t("Üye canlı akışa yazamaz", () => set(ref(A, "denetim/akis/x2"), { t:
 await t("Yönetici canlı akışa yazamaz, silemez", () => remove(ref(Y, "denetim/akis/x1")), false);
 await t("Üye kendini yönetici listesine yazamaz", () => set(ref(A, "fmYetki/ua"), true), false);
 await t("Ekrandan çıkınca kaydı siler", () => remove(ref(A, "nerede/ua/o1")), true);
+// son görülmesini kapatan üyenin saati: üyeler okuyamaz, sadece yönetici okur (27 Aralık 2026)
+await t("Gizli son görülme: kendi saatini yazar", () => set(ref(A, "gizliSon/ua"), serverTimestamp()), true);
+await t("Gizli son görülme: başkası adına yazılamaz", () => set(ref(B, "gizliSon/ua"), serverTimestamp()), false);
+await t("Gizli son görülme: doğrulanmamış hesap yazamaz", () => set(ref(X, "gizliSon/ux"), serverTimestamp()), false);
+await t("Gizli son görülme: gelecek tarih reddedilir", () => set(ref(A, "gizliSon/ua"), Date.now() + 864e5), false);
+await t("Gizli son görülme: ekran adı gibi başka bilgi yazılamaz", () => set(ref(A, "gizliSon/ua"), { e: "akis", ts: 1 }), false);
+await t("Gizli son görülme: başka üye okuyamaz", () => get(ref(B, "gizliSon/ua")), false);
+await t("Gizli son görülme: üye bütün listeyi okuyamaz", () => get(ref(A, "gizliSon")), false);
+await t("Gizli son görülme: girişsiz okunamaz", () => get(ref(Z, "gizliSon")), false);
+await t("Gizli son görülme: yönetici okur", () => get(ref(Y, "gizliSon")), true);
+await t("Gizli son görülme: ayarı açınca kendi kaydını siler", () => remove(ref(A, "gizliSon/ua")), true);
 await t("Kök okunamaz", () => get(ref(A, "/")), false);
 
 await env.cleanup();

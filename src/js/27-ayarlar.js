@@ -21,7 +21,7 @@ function showSettings(){
       ${swHTML("yaziyor",S.yaziyor!==false,"Yazarken karşı taraf görsün","Kapatırsan \"yazıyor…\" göstergesi karşıya gitmez")}
       ${swHTML("okundu",S.okundu!==false,"Okundu bilgisi gönder","Kapatırsan mesajını okuduğunu karşı taraf göremez")}</div>
       <div class="ak"><div class="ak-h">${AK_IC.goz}Görünürlük</div>
-      ${swHTML("songor",S.songor!==false,"Son görülmemi göster","Kapatırsan kimse ne zaman çevrimiçi olduğunu göremez, sen de başkalarınınkini göremezsin")}
+      ${swHTML("songor",S.songor!==false,"Son görülmemi göster","Kapatırsan diğer üyeler ne zaman çevrimiçi olduğunu göremez, sen de onlarınkini göremezsin. Kulis ekibi görür.")}
       ${swHTML("iz",S.iz!==false,"Profillere iz bırak","Kapatırsan baktığın profillere iz bırakmazsın, sen de kimin baktığını göremezsin")}</div>
       <div class="ak"><div class="ak-h">${AK_IC.soru}Anonim soru</div>
       ${swHTML("soru",S.soru!==false,"Anonim soru linkim açık","Kapatırsan linkinden sana soru gönderilemez")}</div>
@@ -51,7 +51,7 @@ function showSettings(){
   {const gk=$("#girisKoduAl");if(gk)gk.onclick=girisKoduGoster}
   // aynı anda tek grup açık kalsın, hangisinin açık olduğu hatırlansın
   $("#sheet").querySelectorAll(".ayar-grup").forEach(d=>d.addEventListener("toggle",()=>{if(!d.open)return;$("#sheet").querySelectorAll(".ayar-grup").forEach(x=>{if(x!==d)x.open=false})}));
-  const save=d=>{R.settings=Object.assign({},R.settings||{},d);KDB.saveSettings(d).catch(e=>toast("Kaydedilemedi. "+hataNeden(e)));if("songor" in d&&typeof durumGonder==="function")durumGonder()};
+  const save=d=>{R.settings=Object.assign({},R.settings||{},d);KDB.saveSettings(d).catch(e=>toast("Kaydedilemedi. "+hataNeden(e)));if("songor" in d){if(typeof durumGonder==="function")durumGonder();if(d.songor&&KDB.gizliSil)KDB.gizliSil();if(R.sinyal)R.sinyal()}};
   $("#sheet").querySelectorAll("[data-set]").forEach(b=>b.onclick=()=>{const on=b.getAttribute("aria-checked")!=="true";b.setAttribute("aria-checked",on);const k=b.dataset.set;
     if(k.startsWith("n.")){const nn=Object.assign({},(R.settings||{}).n||{});nn[k.slice(2)]=on;save({n:nn})}
     else{save({[k]:on});if(k==="quiet"){const q=$(".set-q");if(q)q.hidden=!on;if(on)save({qFrom:+$("#qF").value,qTo:+$("#qT").value})}}});

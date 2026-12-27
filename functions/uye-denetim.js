@@ -10,7 +10,7 @@
 // - adminUyeFoto: perde arkasındaki fotoğraf ve kapak. Bakan yönetici denetim kaydına yazılır (aynı kişiye aynı gün tek satır).
 const crypto = require("crypto");
 const PARCA = 8, TAZE = 10 * 60e3, SURUM = 1;
-module.exports = ({ db, FTS, onCallK, HttpsError, logger, rolesOf, fotoOku, DN }) => {
+module.exports = ({ db, FTS, onCallK, HttpsError, logger, rolesOf, fotoOku, DN, gizliSon = async () => ({}) }) => {
   const ex = {}, ms = v => v && v.toMillis ? v.toMillis() : (typeof v === "number" ? v : 0);
   const parcaNo = id => crypto.createHash("md5").update(id).digest()[0] % PARCA;
   const ref = i => db.doc("onbellek/mesajSay_" + i), sonRef = db.doc("onbellek/uyeMesaj");
@@ -93,11 +93,11 @@ module.exports = ({ db, FTS, onCallK, HttpsError, logger, rolesOf, fotoOku, DN }
       db.collection("chats").select("members", "status", "match", "reqBy").get(),
       db.collection("sohbetArsiv").select("members", "cid", "match", "reqBy").get(),
       db.collection("eslesBitis").where("ts", ">=", bas).select("kim", "by", "ts").get()]);
-    const ekip = new Set([ekA, ekM].flatMap(d => (d.exists && d.get("uids")) || [])), U = new Map();
-    us.docs.forEach(d => { if (!d.get("guest") && !d.get("resmi") && !ekip.has(d.id)) U.set(d.id, { g: d.get("g"), son: ms(d.get("lastSeen")) }); });
+    const gz = await gizliSon(), ekip = new Set([ekA, ekM].flatMap(d => (d.exists && d.get("uids")) || [])), U = new Map();
+    us.docs.forEach(d => { if (!d.get("guest") && !d.get("resmi") && !ekip.has(d.id)) U.set(d.id, { g: d.get("g"), son: Math.max(ms(d.get("lastSeen")), gz[d.id] || 0) }); });
     const bos = () => ({ begeni: { n: 0, var: 0, girdi: 0, girmedi: 0 }, istek: { n: 0, var: 0, red: 0, girdi: 0, girmedi: 0 } }), donem = () => ({ Kadın: bos(), Erkek: bos(), diger: bos() }), o = { hafta: donem(), ay: donem() };
     const ekle = (tur, kim, t, alan) => { const g = U.get(kim).g; for (const [d, gun] of [["hafta", 7], ["ay", 30]]) if (simdi - t < gun * G) { const x = o[d][g === "Kadın" || g === "Erkek" ? g : "diger"][tur]; x.n++; x[alan]++; } };
-    // alan kişi beğeniden ya da istekten sonra siteye girdi mi (son görülmesini gizleyenin girişi bilinmez, "girmedi" sayılır)
+    // alan kişi beğeniden ya da istekten sonra siteye girdi mi (son görülmesini kapatanın saati gizliSon'dan gelir)
     const bekle = (kime, t) => U.get(kime).son > t + 6e4 ? "girdi" : "girmedi";
     const cift = (x, y) => (x < y ? x + "_" + y : y + "_" + x), esles = new Set(), yon = new Set(begeni.docs.map(d => d.get("from") + ">" + d.get("to")));
     sohbet.docs.forEach(d => { if (d.get("match") === true) esles.add(d.id); });

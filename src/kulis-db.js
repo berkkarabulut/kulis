@@ -440,6 +440,10 @@ const KDB = {
   async adminPrivate(uid) { const s = await getDoc(doc(db, "users", uid, "private", "info")); return s.exists() ? s.data() : null; },
   // "son görülme" zamanını güncelle
   touch() { if (KDB.uid) return updateDoc(doc(db, "users", KDB.uid), { lastSeen: serverTimestamp() }).catch(() => {}); },
+  // Son görülmesini kapatan üyenin giriş saati (27 Aralık 2026): herkesin okuduğu users belgesine değil, sadece yöneticilerin okuduğu yere yazılır
+  async gizliTouch() { try { const x = await rt(); if (x && KDB.uid) await x.m.set(x.m.ref(x.d, "gizliSon/" + KDB.uid), x.m.serverTimestamp()); } catch (e) {} },
+  async gizliSil() { try { const x = await rt(); if (x && KDB.uid) await x.m.remove(x.m.ref(x.d, "gizliSon/" + KDB.uid)); } catch (e) {} },
+  gizliSonDinle(cb) { return KDB._denDinle("gizliSon", cb); },
   async deleteAccount() {
     const uid = KDB.uid; const me = await KDB.getProfile(uid);
     const b = writeBatch(db);
@@ -822,8 +826,8 @@ const KDB = {
   // İzin listesi sunucuda (fmYetki): ilk seferde yazılmamışsa adminFmDinleyen onu yazar, sonra bir kez daha denenir.
   _denDinle(yol, cb, tur) {
     let off = null, dur = false, n = 0;
-    const bas = () => rt().then(x => { if (dur) return; if (!x) { cb(null); return; } const { m, d } = x, q = yol === "nerede" ? m.ref(d, "nerede") : tur ? m.query(m.ref(d, "denetim/akis"), m.orderByChild("t"), m.equalTo(tur), m.limitToLast(200)) : m.query(m.ref(d, "denetim/akis"), m.limitToLast(300));
-      off = m.onValue(q, s => { const l = []; if (yol === "nerede") { cb(s.val() || {}); return; } s.forEach(c => { l.push({ id: c.key, ...c.val() }); }); cb(l); }, () => { off = null; if (dur) return; if (n++) { cb(null); return; } KDB.adminFmDinleyen().catch(() => {}).then(bas); }); }).catch(() => cb(null));
+    const bas = () => rt().then(x => { if (dur) return; if (!x) { cb(null); return; } const { m, d } = x, q = yol !== "akis" ? m.ref(d, yol) : tur ? m.query(m.ref(d, "denetim/akis"), m.orderByChild("t"), m.equalTo(tur), m.limitToLast(200)) : m.query(m.ref(d, "denetim/akis"), m.limitToLast(300));
+      off = m.onValue(q, s => { const l = []; if (yol !== "akis") { cb(s.val() || {}); return; } s.forEach(c => { l.push({ id: c.key, ...c.val() }); }); cb(l); }, () => { off = null; if (dur) return; if (n++) { cb(null); return; } KDB.adminFmDinleyen().catch(() => {}).then(bas); }); }).catch(() => cb(null));
     bas(); return () => { dur = true; if (off) off(); };
   },
   // tur boşsa bütün hareketlerin sonu; doluysa sadece o türün son 200 satırı (mesajlar çok olduğu için diğerleri 300 satırda kayboluyordu)
