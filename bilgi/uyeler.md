@@ -38,3 +38,11 @@ Sohbetin ayrıntısı `SOHBET-KURALLARI.md`'de, giriş `GIRIS-KURALLARI.md`'de.
 - Süresiz ban: hesap kapanır, sebep bir kez maille gider, girişte sebepsiz "Hesabın kapatıldı" çıkar. İtirafları ban silmez.
 - Banlanan aynı cihazdan ya da aynı e-posta kutusundan yeni hesap açamaz; adı ve doğum tarihi aynı olan yeni üye ekibe düşer, otomatik ceza yok. Var olan üyeye dokunmaz. Ban kalkınca engel de kalkar. <!-- kod: functions/yeniden.js | async function kontrol -->
 - Yasal metinlerin kaynağı `build/yasal-metinler.json`, `node build/yasal.mjs` sayfaları ve uygulama içi pencereyi üretir. `surum` değişince her üyeye bir kez onay ekranı çıkar. Eski sürüm `yasal-eski/` klasörüne konur. <!-- kod: src/js/16-yasal-metinler.js | const YASAL_SURUM= -->
+
+## Aramalar
+
+- Sesli arama kulaktan, görüntülü hoparlörden başlar; Hoparlör butonu sadece telefon iki yolu da tanıtıyorsa çıkar. Kulaklık takılıysa sese karışılmaz. Bilgisayarda buton yok. <!-- kod: src/js/26-sesli-goruntulu-arama-webrtc-esler-arasi.js | async function sesYollari -->
+- Kamera kapalıyken perde açıksa gerçek fotoğraf, değilse perde simgesi görünür. Mikrofon ve kamera durumu karşı tarafa aramanın kendi kanalından gider, sunucuya yazılmaz. <!-- kod: src/js/26-sesli-goruntulu-arama-webrtc-esler-arasi.js | function durumKanali -->
+- Meşgul üyeyi arayan "Şu an başka bir aramada" görür, aranana tek "seni aradı" bildirimi düşer. Kayıtta status `decline` ve `answer.mesgul` durur. <!-- kod: functions/index.js | sonra.answer.mesgul === true -->
+- İki üye aynı anda birbirini ararsa aynı aramaya bağlanır; türler farklıysa sesli seçilir. <!-- kod: src/js/26-sesli-goruntulu-arama-webrtc-esler-arasi.js | const arCiftSec -->
+- Bildirimdeki Reddet, Kulis açılmadan aramayı kapatır (imzalı adres). iPhone tarayıcısı bildirimde buton göstermez. <!-- kod: functions/index.js | exports.aramaReddet -->
