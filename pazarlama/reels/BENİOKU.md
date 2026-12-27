@@ -41,3 +41,4 @@ Her sabah 09:00'a hazır olan Instagram Reels videoları bu araçlarla yapılır
 - Saat kutusuna yazı yapıştırılmaz, rakamlar tek tek basılır. Facebook ve Instagram saatleri ayrı ayrı girilir.
 - "Açıklamalı altyazılar" kapatılır (videolarda konuşma yok), müzik eklenmez.
 - Bitince Planlayıcı'da her video iki kere görünür: biri Facebook, biri Instagram.
+- Hikâye de planlanır: aynı menüden **Hikaye oluştur**, görsel eklenir, "Planla" seçilir. 31 Aralık 18:00 tombala kartı böyle kondu.
