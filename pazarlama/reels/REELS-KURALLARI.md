@@ -13,3 +13,4 @@
 9. **Önce kendimiz eleriz.** En az 10 fikir çıkar, 9'u atılır. Berk'e fikir listesi değil, bitmiş video gider.
 10. **Yasaklar:** düz mesajlaşma videosu, hüzün, ölüm, enkaz/yıkım görüntüsü, patlayan ya da zıplayan yazı, gerçek kişi ve marka.
 11. **Kural her seferinde söylenir.** Her Reels işine başlarken Berk'e bu kuralların olduğu ve uygulandığı tek cümleyle belirtilir.
+12. **Mesaj sesi hep bizimki.** Videoda mesaj geliyorsa `src/ses/mesaj.mp3` çalar. `gelen.mp3` ve `giden.mp3` arama zilidir, mesaj sesi diye kullanılmaz (27 Aralık, Mars videosunda karıştı, Berk yakaladı).

@@ -7,7 +7,7 @@ const page = await ctx.newPage();
 const pe = [], ce = [], fail = [];
 page.on("pageerror", e => pe.push(String(e).slice(0, 300)));
 page.on("console", m => { if (m.type() === "error") ce.push(m.text().slice(0, 200)); });
-page.on("response", r => { if (r.status() >= 400 && r.url().includes("kulistr.com")) fail.push(r.status() + " " + r.url()); });
+page.on("response", r => { if (r.status() >= 400 && (r.url().includes("kulistr.com") || r.url().startsWith(new globalThis.URL(URL).origin + "/"))) fail.push(r.status() + " " + r.url()); });
 await page.goto(URL + "?_=" + Date.now(), { waitUntil: "load" });
 await page.waitForTimeout(6000);
 const r = await page.evaluate(() => ({
