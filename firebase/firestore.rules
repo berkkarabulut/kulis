@@ -886,9 +886,10 @@ service cloud.firestore {
       function yasUygun(s) {
         let mn = s.get('yasMin', 18);
         let mx = s.get('yasMax', 60);
-        return (mn <= 18 && mx >= 60)
-          || (exists(/databases/$(database)/documents/users/$(request.auth.uid)/private/info)
-              && yasim() >= mn && (mx >= 60 || yasim() <= mx));
+        // yaş belgesi bir kez okunur; belge yoksa hata verir, istek yine reddedilir
+        return (mn <= 18 && mx >= 60) || yasArada(yasim(), mn, mx);
+      }
+      function yasArada(y, mn, mx) { return y >= mn && (mx >= 60 || y <= mx);
       }
       // yazıyor / görüldü: herkes sadece kendi alanını değiştirebilir, değer sayı (ms)
       function ownMap(k) { return !(k in changed())
