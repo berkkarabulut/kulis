@@ -15,3 +15,4 @@ Türkiye saati. Tam liste `bilgi/sunucu-isleri.md`, mail kuralları `MAIL-KURALL
 - Üye o sohbetin içindeyse o sohbetten bildirim gitmez.
 - Son görülmesini kapatan üyede gerçek giriş saatine bakılır. Saati hiç bilinmiyorsa geri çağırma maili gitmez. <!-- kod: functions/son-giris.js | const gercekSon = -->
 - Kaydı yarım kalana (girdi ama profil açmadı, ya da kod istedi ama girmedi) 1 saat sonra tek mail gider, yarım saatte bir bakılır. İkincisi gitmez. Hesabını silene gitmez. 21-27 Aralık'ta 67 mailden 3 kişi döndü. <!-- kod: functions/index.js | async function hatirlatmaAdaylari -->
+- Süresiz ban: son 30 günde o üyeyi engelleyenlere kim olduğu yazmayan tek bildirim. Açık şikâyeti olana gitmez, ona şikâyet sonucu gider. Süreli banda gitmez. <!-- kod: functions/yeniden.js | async function engelHaber -->

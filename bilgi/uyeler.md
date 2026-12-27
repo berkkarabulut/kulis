@@ -32,3 +32,4 @@ Sohbetin ayrıntısı `SOHBET-KURALLARI.md`'de, giriş `GIRIS-KURALLARI.md`'de.
 - Süreli ban: bildirim gider, pencerede bitiş tarihi ve sebep yazar. Kulis açıksa pencere yenilemeden çıkar. <!-- kod: src/js/38-perde.js | function banGeldi -->
 - Mail koduyla girmeye çalışan süreli banlıya kod gider; tarih ve sebebi ancak doğru kodu yazınca görür. <!-- kod: functions/index.js | async function banHatasi -->
 - Süresiz ban: hesap kapanır, sebep bir kez maille gider, girişte sebepsiz "Hesabın kapatıldı" çıkar. İtirafları ban silmez.
+- Banlanan aynı cihazdan ya da aynı e-posta kutusundan yeni hesap açamaz; adı ve doğum tarihi aynı olan yeni üye ekibe düşer, otomatik ceza yok. Var olan üyeye dokunmaz. Ban kalkınca engel de kalkar. <!-- kod: functions/yeniden.js | async function kontrol -->

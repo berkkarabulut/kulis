@@ -333,6 +333,35 @@ try {
     kaydet("Süresiz banlıya kod gitmiyor", /PERMISSION_DENIED/.test(kalici) && !/Spam/.test(kalici), kalici.slice(0, 200));
     await ctx.close();
   }
+
+  // 9) Banlanan başka maille dönemez (27 Aralık 2026): aynı cihazdan yeni kayıt durur, pencere çıkar; başka cihaz etkilenmez; sunucu cevap vermezse kayıt sürer
+  {
+    const { createHash } = await import("node:crypto");
+    const basla = async (page, mail) => {
+      await page.evaluate(() => { document.querySelectorAll("#msfDuvar,.cf-scrim").forEach(x => x.remove()); ob.provider = null; ob.kodRef = null; ob.step = 0; ob.kapi = "kaydol"; startOnb(); ob.kapi = "kaydol"; });
+      await kodSil(); await page.click('#onb [data-prov="eposta"]'); await page.fill("#kim", mail); await page.click("#obN");
+      await page.waitForSelector("#epIn", { timeout: 15000 }); await yazKod(page, (await sonKod()).kod);
+    };
+    const { ctx, page } = await sayfa();
+    await page.evaluate(() => localStorage.setItem("kulis_no", "ab".repeat(16)));
+    await yaz("banIz/banliBaskasi0000000001", { eposta: "x", kisi: null, cihaz: {}, until: null, sil: new Date(Date.now() + 864e5) });
+    await fetch(`${FS}/v1/projects/${P}/databases/(default)/documents/banIz/banliBaskasi0000000001?updateMask.fieldPaths=cihaz`, { method: "PATCH", headers: OWNER, body: JSON.stringify({ fields: { cihaz: { arrayValue: { values: [{ stringValue: createHash("sha256").update("kulis-iz:c:" + "ab".repeat(16)).digest("hex") }] } } } }) });
+    await basla(page, "yenimaille@test.kulis");
+    await page.waitForSelector("#banOk", { timeout: 15000 }).catch(() => {});
+    const t = await page.evaluate(() => { const e = document.querySelector("#banOk"); return e ? e.closest(".cf").innerText : ""; });
+    kaydet("Banlı cihazdan yeni kayıt duruyor, sebebi yazıyor", /Yeni hesap açamazsın/.test(t) && /cihazda/.test(t) && await page.evaluate(() => !KDB.uid), t);
+    await page.screenshot({ path: `${EKRAN}/11-yeni-hesap-yok.png` });
+    kaydet("Duran kaydın giriş hesabı da silindi", !(await authKullanici("yenimaille@test.kulis")));
+    await page.click("#banOk"); await page.waitForTimeout(1500);
+    kaydet("Tamam deyince site açılıyor, sayfa hatası yok", await page.evaluate(() => !document.querySelector("#banOk")) && !page._hata.length, page._hata.join(" | "));
+    await ctx.close();
+    const b = await sayfa();
+    await basla(b.page, "masumkisi@test.kulis"); await b.page.waitForTimeout(4000);
+    kaydet("Başka cihazdaki yeni kişi kayda devam ediyor", await b.page.evaluate(() => !document.querySelector("#banOk") && !!KDB.uid && !$("#onb").hidden));
+    await b.page.route("**/kayitKontrol", r => r.abort());
+    kaydet("Sunucu cevap vermezse kayıt durmuyor", await b.page.evaluate(() => yeniHesapKontrol()) === true && await b.page.evaluate(() => !document.querySelector("#banOk") && !!KDB.uid));
+    await b.ctx.close();
+  }
 } catch (e) {
   kaydet("Test beklenmedik şekilde durdu", false, String(e && e.stack || e).slice(0, 800));
 }

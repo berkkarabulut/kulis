@@ -1232,6 +1232,7 @@ exports.erisimKaydi = onCallK("erisimKaydi", { enforceAppCheck: false }, async (
   if (act === "giris") {
     const c = cihazBul(r.headers["user-agent"], req.data && req.data.cihaz);
     if (c) await db.doc(`users/${a.uid}/private/cihaz`).set({ son: c, ts: now, l: { [c]: now } }, { merge: true }).catch(e => logger.warn("cihaz", String(e && e.message)));
+    await YH.ilkGiris(a.uid, req.data && req.data.no).catch(e => logger.warn("ilkGiris", String(e && e.message).slice(0, 200)));
   }
   await rekorOlc();
   // süresi dolanları ara ara temizle (ayrı zamanlayıcıya gerek kalmasın)
@@ -2083,6 +2084,7 @@ exports.perdeFoto = onCallK("perdeFoto", { enforceAppCheck: false, memory: "256M
 });
 
 // ---------------- Ban ----------------
+const YH = require("./yeniden.js")({ db, admin, FV, FTS, logger, adminBildir: (...a) => adminBildir(...a) });
 // Moderatör ve yöneticiler kural ihlali yapan kişiyi banlar: hesap kapatılır (giriş yapamaz),
 // açık oturumları sonlandırılır, bans/{uid} kaydı açılır (kurallar banlı hesabın her işlemini reddeder).
 async function rolesOf(uid) {
@@ -2139,7 +2141,14 @@ exports.banla = onCallK("banla", { enforceAppCheck: false }, async (req) => {
   logger.info("banla", { uid, by: me, reason, sure });
   await DN.kayit("ban", { by: me, he: uid, heN: u.exists ? u.data().n : "", d: [["Süre", { "1s": "1 saat", "12s": "12 saat", "1g": "1 gün", "3g": "3 gün", "1h": "1 hafta", "1a": "1 ay", "1y": "1 yıl", sinirsiz: "Süresiz" }[sure]], ["Sebep", reason], ["Açıklama", aciklama], ...(mail ? [["Sebep maili", mail === "gitti" ? "Gitti" : mail === "daha önce gitti" ? "Aynı ban için tekrar atılmadı" : "Gitmedi, " + mail]] : [])] });
   await DN.canli("denetim", "ban", me);
+  await YH.izYaz(uid, ms ? Date.now() + ms : null).catch(e => logger.error("banIz", { uid, err: String(e && e.message) }));
+  if (!ms && !(onceki.exists && onceki.data().sure === "sinirsiz")) await YH.engelHaber(uid).catch(e => logger.warn("engelHaber", { uid, err: String(e && e.message) }));
   return { ok: true, until: ms ? Date.now() + ms : null };
+});
+// kayda başlayan kişi: banlı biri mi (yeniden.js). Hata olursa kayıt durmaz.
+exports.kayitKontrol = onCallK("kayitKontrol", { enforceAppCheck: false, maxInstances: 5 }, async (req) => {
+  const a = req.auth; if (!a || !a.token.email_verified) throw new HttpsError("unauthenticated", "giris");
+  try { return await YH.kontrol(a, req.data && req.data.no); } catch (e) { logger.error("kayitKontrol", { err: String(e && e.message).slice(0, 200) }); return {}; }
 });
 // süresi dolan banlar: kayıt silinir, hesap açık kalır (mektupAc her 30 dakikada çağırır)
 async function banSuresiBitenler() {
@@ -2147,11 +2156,13 @@ async function banSuresiBitenler() {
     const q = await db.collection("bans").where("until", "<=", FTS.now()).limit(200).get();
     for (const d of q.docs) {
       await d.ref.delete().catch(() => {});
+      await YH.izSil(d.id).catch(() => {});
       try { await admin.auth().updateUser(d.id, { disabled: false }); } catch (e) { /* hesap silinmiş olabilir */ }
       const bd = d.data() || {};
       await DN.kayit("banBitti", { he: d.id, heN: bd.n, id: "banb_" + d.id + "_" + zamanMs(bd.until), d: [["Sebep", bd.reason], ["Banı veren", await db.doc(`users/${bd.by || "yok"}`).get().then(x => x.exists ? x.data().n : "").catch(() => "")]] });
     }
     if (q.size) logger.info("banSuresiBitti", { n: q.size });
+    await YH.izTemizle();
   } catch (e) { logger.warn("banSuresiBitenler", String(e && e.message)); }
 }
 exports.banKaldir = onCallK("banKaldir", { enforceAppCheck: false }, async (req) => {
@@ -2162,6 +2173,7 @@ exports.banKaldir = onCallK("banKaldir", { enforceAppCheck: false }, async (req)
   if (!/^[A-Za-z0-9]{10,40}$/.test(uid)) throw new HttpsError("invalid-argument", "uid");
   const eskiBan = await db.doc(`bans/${uid}`).get().catch(() => null);
   await db.doc(`bans/${uid}`).delete();
+  await YH.izSil(uid).catch(e => logger.error("banIz-sil", { uid, err: String(e && e.message) }));
   try { await admin.auth().updateUser(uid, { disabled: false }); } catch (e) { logger.warn("banKaldir auth", { uid, err: String(e && e.message) }); }
   if (eskiBan && eskiBan.exists) {
     await DN.kayit("banKaldir", { by: me, he: uid, heN: eskiBan.data().n, d: [["Ban sebebi", eskiBan.data().reason], ["Açıklaması", eskiBan.data().aciklama]] });
@@ -2666,6 +2678,7 @@ exports.hesapDosyaTemizle = onDocumentDeleted({ document: "users/{uid}", timeout
   // askıdayken hesabını sildiyse bekletilen anonim yazıları da gider; alkış sayaçları kalmaz (23 Aralık 2026)
   try { const ab = await db.collection("askidaAnon").where("uid", "==", uid).get(); await Promise.all(ab.docs.map(d => d.ref.delete())); } catch (e) { logger.warn("hesapDosyaTemizle-askida", { uid, err: String(e && e.message) }); }
   await db.doc(`alkisKese/${uid}`).delete().catch(() => {});
+  await db.doc(`cihazKim/${uid}`).delete().catch(() => {}); // cihaz numaraları (yeniden.js)
   await Promise.all([`askida/${uid}`, `users/${uid}/private/silme`].map(p => db.doc(p).delete().catch(() => {})));
   // kendisi silenin e-postası giriş sisteminde kalmasın (27 Aralık 2026); banlının kaydı durur, yeniden üye olamasın
   if (kendisi && !(await banli(uid))) await admin.auth().deleteUser(uid).catch(e => { if (e.code !== "auth/user-not-found") logger.warn("hesapDosyaTemizle-giris", { uid, err: String(e && e.message) }); });

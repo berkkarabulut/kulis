@@ -162,6 +162,10 @@ if (EMU) { connectAuthEmulator(auth, "http://127.0.0.1:9099", { disableWarnings:
 const VAPID = "BPuLRxoQfvz2-ml5JWzJFQd9qrKd-q7bXD-gtYbJOeg0gqxuoVL7MyQbZrEaXHOnaN9N_kK7d10PE4NDakgDcdo";
 const ms = t => (t && t.toMillis) ? t.toMillis() : (typeof t === "number" ? t : Date.now());
 const chatId = (a, b) => a < b ? a + "_" + b : b + "_" + a;
+// Bu cihazın rastgele numarası (27 Aralık 2026): banlanan kişi aynı cihazdan yeni hesap açamasın. Kişiyle ilgili bilgi taşımaz.
+function cihazNo() {
+  try { let n = localStorage.getItem("kulis_no"); if (!/^[a-f0-9]{32}$/.test(n || "")) { n = [...crypto.getRandomValues(new Uint8Array(16))].map(x => x.toString(16).padStart(2, "0")).join(""); localStorage.setItem("kulis_no", n); } return n; } catch (e) { return ""; }
+}
 const unsubs = {};
 function stop(key) { if (unsubs[key]) { unsubs[key](); delete unsubs[key]; } }
 function stopAll() { Object.keys(unsubs).forEach(stop); }
@@ -385,6 +389,8 @@ const KDB = {
     return true;
   },
   async nickFree(n) { if (/kul[iı]s|moderat|y[öo]netici|y[öo]netim|destek ekib|^admin$|31|69/.test(n.toLocaleLowerCase("tr"))) return false; const s = await getDoc(doc(db, "nicks", n.toLocaleLowerCase("tr"))); return !s.exists() || s.data().uid === KDB.uid; },
+  // kayda başlarken: bu cihaz ya da e-posta banlı birinin mi (functions/yeniden.js). {engel} dönerse kayıt durur.
+  async kayitKontrol() { return (await callFn("kayitKontrol", { no: cihazNo() }, { timeout: 7000 })).data || {}; },
   async createProfile(pub, priv, surum) {
     const uid = KDB.uid, b = writeBatch(db);
     b.set(doc(db, "users", uid), { ...pub, createdAt: serverTimestamp(), lastSeen: serverTimestamp() });
@@ -1364,7 +1370,7 @@ const KDB = {
   },
 
   // ---------- 5651 erişim kaydı (IP sunucuda tutulur) ----------
-  logAccess(act, cihaz) { if (IS_TEST || !auth.currentUser) return Promise.resolve(); return callFn("erisimKaydi", cihaz ? { act, cihaz } : { act }).catch(() => {}); },
+  logAccess(act, cihaz) { if (IS_TEST || !auth.currentUser) return Promise.resolve(); return callFn("erisimKaydi", { act, no: cihazNo(), ...(cihaz ? { cihaz } : {}) }).catch(() => {}); },
 
   adminBildirimAyar(d) { return callFn("adminBildirimAyar", d || {}).then(r => r.data); },
   adminAppCheck(zorla) { return callFn("adminAppCheck", typeof zorla === "boolean" ? { zorla } : {}).then(r => r.data); },

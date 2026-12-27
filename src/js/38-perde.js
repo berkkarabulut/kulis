@@ -267,7 +267,18 @@ async function remoteAfterAuth(user,provider){
   if(ob.kapi==="giris"&&ob.provider!=="guest"){kapiUyelikYok();return}
   kayitSur();
 }
+// Banlanan kişi başka e-postayla dönemesin (27 Aralık 2026). Kayda başlarken arkada sorulur, son adımda cevabı beklenir.
+// Sunucuya ulaşılamazsa kayıt durmaz; o zaman benzerlik kontrolü ilk girişte ekibe haber verir (functions/yeniden.js).
+let OB_KNT=null;
+async function yeniHesapKontrol(){
+  let r=null;try{r=await KDB.kayitKontrol()}catch(e){console.warn("kayitKontrol",e)}
+  if(!r||!r.engel)return true;
+  await KDB.signOut().catch(()=>{});remoteLoading(false);if($("#banOk"))return false;
+  const g=document.createElement("div");g.className="cf-scrim";g.setAttribute("role","alertdialog");
+  g.innerHTML=`<div class="cf"><h2>Yeni hesap açamazsın</h2><p class="muted" style="font-size:14px;margin:8px 0 10px">${r.engel==="cihaz"?"Bu cihazda kullanılan":"Bu e-postayla açılan"} bir hesap, Topluluk Kuralları'na uymadığı için kapatıldı ya da askıya alındı. Bu yüzden yeni üyelik açılmıyor.</p><p class="muted" style="font-size:13px;margin:0 0 14px">Bir yanlışlık olduğunu düşünüyorsan ${CONTACT_EMAIL} adresine yaz, ekipten biri bakar.</p><button class="btn wide" id="banOk">Tamam</button></div>`;
+  document.body.appendChild(g);$("#banOk").onclick=()=>{g.remove();location.reload()};return false}
 function kayitSur(){
+  OB_KNT=ob.provider!=="guest"&&KDB.kayitKontrol?yeniHesapKontrol():null;
   // Google bilgileri hazırsa bilgi ekranını atla, direkt takma ada geç
   ob.step=(ob.provider==="guest"||(ob.provider==="google"&&ob.ad&&ob.email))?1:0;$("#onb").hidden=false;drawOnb();$("#onb").scrollTop=0;
 }
@@ -276,6 +287,7 @@ function kayitSur(){
 let OB_KAYIT=false;
 async function remoteFinishOnb(){if(OB_KAYIT)return;OB_KAYIT=true;try{await obKayitYap()}finally{OB_KAYIT=false}}
 async function obKayitYap(){
+  if(OB_KNT&&!(await OB_KNT))return;
   const n=ob.n.trim();
   try{if(!(await KDB.nickFree(n))){ob.step=1;drawOnb();nickAlinmis();return}}catch(e){}
   const pub={n,c:ob.c,s:signOf(ob.m,ob.d),g:ob.g,age:ageBand(ageOf(ob.y,ob.m,ob.d)),bio:"",av:null,banner:null,guest:ob.provider==="guest"};

@@ -30,17 +30,19 @@ function skOzet(r){const t=skTur(r),b=x=>`<b>${esc(x)}</b>`,eden=r.by?b(skIsim(r
   if(skDikkat(r))return `${b((r.sayi||2)+" farklı kadın")} üye, ${kim} adlı üyeyi engelledi.`;
   if(t==="b")return `${eden} “Bize anlat” ekranından yazdı, kimle ilgili olduğunu seçmedi.`;
   if(skAnlat(r))return `${eden}, ${kim} hakkında “Bize anlat” ekranından yazdı.`;
+  if(r.yeniden)return `Yeni üye ${kim}, banlı birine benziyor.`;
   if(r.ekip){const ne=t==="c"?"yorumu":t==="p"?"itirafı":r.fk==="banner"?"kapağı":r.fk?"profil fotoğrafı":"profil yazısı";return skAnon(r)?`Düzenli kontrolde anonim yazılmış bir ${t==="c"?"yorum":"itiraf"} işaretlendi.`:`Düzenli kontrolde ${kim} adlı üyenin ${ne} işaretlendi.`}
   if(t==="p"||t==="c"){const ne=t==="c"?"yorumu":"itirafı";return skAnon(r)?`${eden}, anonim yazılmış bir ${ne} şikâyet etti.`:`${eden}, ${kim} adlı üyenin ${t==="c"?"yorumunu":"itirafını"} şikâyet etti.`}
   return `${eden}, ${kim} adlı üyeyi şikâyet etti.`}
 const skKisa=(t,n)=>{t=String(t||"").replace(/\s+/g," ").trim();return t.length>n?t.slice(0,n-1).trim()+"…":t};
 // listelerde iki satır: kim hakkında + sebep, altında şikâyet eden, konu ve kendi cümlesi
-const skListe=r=>skDikkat(r)?{b:skBaslik(r).kim,s:`${r.sayi||2} farklı kadın engelledi · Kimlerin engellediği görünmez`}:skTur(r)==="b"?{b:`${skIsim(r.by)} bize yazdı`,s:`Bize anlat${r.detay?` · “${skKisa(r.detay,70)}”`:""}`}:({b:`${skAnon(r)?"Anonim yazar":skBaslik(r).kim} hakkında: ${r.reason||"Sebep yazılmamış"}`,s:`${r.ekip?"Düzenli kontrol · ":r.by?skIsim(r.by)+" şikâyet etti · ":""}${skKonu(r)}${r.detay?` · “${skKisa(r.detay,70)}”`:" · Açıklama yok"}`});
+const skListe=r=>skDikkat(r)?{b:skBaslik(r).kim,s:`${r.sayi||2} farklı kadın engelledi · Kimlerin engellediği görünmez`}:skTur(r)==="b"?{b:`${skIsim(r.by)} bize yazdı`,s:`Bize anlat${r.detay?` · “${skKisa(r.detay,70)}”`:""}`}:({b:`${skAnon(r)?"Anonim yazar":skBaslik(r).kim} hakkında: ${r.reason||"Sebep yazılmamış"}`,s:`${r.yeniden?"Kayıt kontrolü · ":r.ekip?"Düzenli kontrol · ":r.by?skIsim(r.by)+" şikâyet etti · ":""}${skKonu(r)}${r.detay?` · “${skKisa(r.detay,70)}”`:" · Açıklama yok"}`});
 // Nereye bakmalı: sebebe göre tek cümlelik yol gösterme
 function skIpucu(r){const s=r.reason||"";
   if(skDikkat(r))return "Otomatik ceza yok. Attığı istek sayısına, itiraflarına ve hakkındaki şikâyetlere bak. Rahatsız edici bir şey görürsen uyar ya da banla, görmezsen “Sorun yok” deyip kapat. Yeni bir kadın daha engellerse yeniden buraya düşer.";
   if(skTur(r)==="b")return "24 saat içinde ona yaz: kiminle ilgili olduğunu ve ne istediğini sor. Konuştuktan sonra kapat.";
   if(skAnlat(r))return "Bu üyeye 24 saat içinde dönme sözümüz var. Aşağıdaki kanıta bak, gerekirse ona yaz. Karar verince kapat.";
+  if(r.yeniden)return "Aynı kişi olduğundan eminsen banla. Emin değilsen “Sorun yok” deyip kapat, otomatik ceza yok.";
   if(r.ekip&&r.fk)return "Fotoğraf kurallara aykırıysa sil, normal bir fotoğrafsa “Sorun yok” deyip kapat. O zamana kadar diğer üyeler göremez.";
   if(/zarar verme/i.test(s))return `Silip geçme, bu kişi zor durumda olabilir. ${skAnon(r)?"Anonim yazdığı için altına yorum yaz":"Kulis Ekibi olarak ona yaz"}: iyi olup olmadığını sor, tehlikedeyse 112'yi aramasını ve yanına güvendiği birini çağırmasını söyle.`;
   if(skAnon(r))return `Kurallara aykırıysa ${skTur(r)==="c"?"yorumu":"itirafı"} kaldır, değilse kapat. Anonim yazıldığı için yazarını buradan uyaramaz ya da banlayamazsın, ama kaldırırsan sebebi ona bildirim olarak gider.`;
@@ -81,7 +83,7 @@ function skIcerik(r,b){const t=skTur(r),o=skOnizleme(r),h=skHedef(r),alinti=x=>`
     <p class="syk-n">${!b.ic?(b.hata?"Hâlâ yayında mı, şu an bakılamadı.":"Bakılıyor…"):b.p?`Hâlâ yayında. ${esc(say(b.p))}.`:"Bu itiraf artık sitede yok."}${!h?" Anonim yazılmış, yazanın kim olduğu burada da görünmez.":""}</p></section>`}
   if(t==="c"){const m=(b.c&&b.c.t)||(/^c:/.test(o.text)?"":o.text);return `<section class="syk-b"><h4>Kanıt: şikâyet edilen yorum</h4>${m?alinti(m):`<p class="syk-n">${b.ic?"Yorumun metni okunamadı, silinmiş olabilir.":b.hata?"Yorumun metni şu an okunamadı.":"Yükleniyor…"}</p>`}${m&&b.ic?`<p class="syk-n">${b.c?"Hâlâ yayında.":"Bu yorum artık sitede yok."}</p>`:""}
     ${b.p?`<p class="syk-n" style="margin-top:10px">Bu yorum şu itirafın altına yazılmış:</p><p class="ym-alinti syk-kucuk">${esc(b.p.t)}</p>`:""}</section>`}
-  if(t==="u"&&(skDikkat(r)||skAnlat(r)))return "";// engellenme sayısı ve “Bize anlat”ta profil yazısı kanıt değil
+  if(t==="u"&&(skDikkat(r)||skAnlat(r)||r.yeniden))return "";// engellenme sayısı ve “Bize anlat”ta profil yazısı kanıt değil
   if(t==="u"){const u=(R.usersRaw||[]).find(x=>x.id===h),m=(u&&u.bio)||o.text,k=r.konu||"";
     if(k===SIK_K.mesaj||k===SIK_K.medya||k===SIK_K.arama)return "";// kanıt mesajlarda
     if(/foto/i.test(r.reason||"")||k===SIK_K.foto)return `<section class="syk-b"><h4>Kanıt: gerçek fotoğrafı</h4><p class="syk-n">${r.ekip?"Otomatik kontrol bazen yanılır, karar vermeden önce fotoğrafa bak.":"Üyenin, perdesini açtığı kişilere görünen gerçek fotoğrafı şikâyet edildi. Aşağıdan silebilirsin."}</p>${R.admin&&h?`<button type="button" class="btn line wide" data-skfoto="${esc(h)}" style="margin-top:10px">Fotoğrafa bak</button>`:""}</section>`;
@@ -108,7 +110,7 @@ function skKart(r){
       ${ban?is("ban","Üyeyi banla",`${icSil?(t==="c"?"Yorum yayında kalır":"İtiraf yayında kalır"):msjSil?"Mesajlar silinmez":"Süreyi sonraki ekranda seçersin"}, şikâyet kapanır`,"sil"):""}
       ${h&&!ekipten?`<button type="button" class="syk-is" data-skuyar="${esc(h)}"><b>Üyeyi uyar</b><small>Hazır mesaj açılır. Şikâyet açık kalır, sonra kapatırsın</small></button>`:""}
       ${is("bitir","Gerekeni yaptım, kapat",h&&!ekipten?"Uyardıysan ya da başka türlü çözdüysen":"Başka türlü çözdüysen")}${is("yoksay","Sorun yok, kapat","Kural ihlali bulmadıysan")}</div>
-      <p class="syk-n">${skDikkat(r)?"Kapatınca kimseye bildirim gitmez.":r.ekip?(r.fk?"“Sorun yok” dersen fotoğraf yeniden görünür.":"Bunu ekip işaretledi, kapatınca kimseye bildirim gitmez."):"Kapanınca şikâyet edene sonuç bildirimi gider. Kimin şikâyet ettiği karşı tarafa söylenmez."}</p>`;
+      <p class="syk-n">${skDikkat(r)?"Kapatınca kimseye bildirim gitmez.":r.yeniden?"Kapatınca kimseye bildirim gitmez.":r.ekip?(r.fk?"“Sorun yok” dersen fotoğraf yeniden görünür.":"Bunu ekip işaretledi, kapatınca kimseye bildirim gitmez."):"Kapanınca şikâyet edene sonuç bildirimi gider. Kimin şikâyet ettiği karşı tarafa söylenmez."}</p>`;
   const uyeOzet=(id,rol)=>{const u=(R.usersRaw||[]).find(x=>x.id===id),l=(R.reports||[]).filter(x=>x.id!==r.id&&(rol==="hedef"?skHedef(x)===id:x.by===id)).length,g=u&&tms0(u.createdAt)?Math.max(0,Math.floor((Date.now()-tms0(u.createdAt))/864e5)):null;
     return [rol==="hedef"?(l?`hakkında ${l} şikâyet daha var`:"hakkındaki ilk şikâyet"):(l?`${l} şikâyet daha göndermiş`:"ilk şikâyeti"),g===null?"":g?`${g} gündür üye`:"bugün üye oldu"].filter(Boolean).join(", ")};
   const uye=(id,rol)=>`<details class="syk-uye" data-skd="${rol}"${ADM.skAcik&&ADM.skAcik[r.id+rol]?" open":""}><summary><span><small>${rol==="hedef"?"Şikâyet edilen":"Şikâyet eden"}</small><b>${esc(skIsim(id))}</b><small>${uyeOzet(id,rol)}</small></span></summary>${skKisi(r,id,rol,rol==="hedef"?b.oz:null)}</details>`;
