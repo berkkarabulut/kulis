@@ -74,6 +74,10 @@ async function rozetSay(uid, art) {
   });
 }
 // ek: { art: simgedeki sayı kaç artsın (uygulama içinde okunmamış bir şey bırakan bildirimlerde 1), adet: Android'de bu bildirimin temsil ettiği adet }
+async function aramaVeri(tokens, data, ttl) {
+  const r = await admin.messaging().sendEachForMulticast({ tokens, data: Object.fromEntries(Object.entries(data).map(([k, v]) => [k, String(v == null ? "" : v)])), android: { priority: "high", ttl: ttl * 1000 } });
+  logger.info("push", { tag: data.tag, uygulama: 1, sent: r.successCount, failed: r.failureCount });
+}
 async function sendPush(uid, data, ttlSec, ek) {
   const toks = await db.collection(`users/${uid}/push`).get();
   if (toks.empty) return;
@@ -86,6 +90,13 @@ async function sendPush(uid, data, ttlSec, ek) {
   const rozet = await rozetSay(uid, (ek && ek.art) || 0).catch(e => { logger.warn("rozet", { uid, err: String(e && e.message) }); return null; });
   if (rozet != null) data = { ...data, rozet: String(rozet) };   // ana ekrana eklenen site: sayıyı service worker yazar
   const adet = Math.max(1, Math.min(999, Number(ek && ek.adet) || 1));
+  // Aramayı kendi zil sesiyle, Cevapla/Reddet ile gösterebilen Android sürümü ("ar1", KulisArama.java): sadece veri gider, bildirimi uygulama çizer
+  const ar = ek && ek.kanal ? toks.docs.filter(d => tokens.includes(d.id) && uaOf(d).startsWith("kulis-app ar1")).map(d => d.id) : [];
+  if (ar.length) {
+    await aramaVeri(ar, { ...data, ...(ek.arama || {}) }, ttlSec || 45);
+    ar.forEach(t => tokens.splice(tokens.indexOf(t), 1));
+    if (!tokens.length) return;
+  }
   const res = await admin.messaging().sendEachForMulticast({
     tokens, data,
     webpush: { headers: { Urgency: "high", TTL: String(ttlSec || 86400) } },
@@ -1198,7 +1209,7 @@ exports.aramaBildirimi = onDocumentCreated("calls/{id}", async (event) => {
     title: c.type === "video" ? "Görüntülü arama" : "Sesli arama",
     body: `${who} seni arıyor`, link: SITE + "?call=" + event.params.id, tag: "call", call: event.params.id,
     ...(g ? { red: `${REDDET_URL}?c=${event.params.id}&t=${aramaImza(g, event.params.id)}` } : {})
-  }, 45, { kanal: "kulis_arama" });
+  }, 45, { kanal: "kulis_arama", arama: { kim: who, tur: c.type === "video" ? "video" : "voice" } });
 });
 // Bildirimdeki "Reddet" butonu (28 Aralık 2026): Kulis açılmadan aramayı reddeder. Adres sadece aranan kişinin bildiriminde, o aramaya özel imzalı.
 // Sadece hâlâ çalan arama reddedilir; başka hiçbir şey değişmez. GET ile çalışmaz (bağlantı önizleyen programlar aramayı kapatmasın).
@@ -1858,6 +1869,11 @@ exports.etkPerde = onDocumentWritten("perde/{id}", async (event) => {
 });
 exports.etkArama = onDocumentUpdated("calls/{id}", async (event) => {
   const once = event.data.before.data() || {}, sonra = event.data.after.data() || {};
+  // arama artık çalmıyor (cevaplandı, reddedildi, arayan vazgeçti): telefonda çalan bildirim sussun
+  if (once.status === "ring" && sonra.status !== "ring" && sonra.to) {
+    const ts = await db.collection(`users/${sonra.to}/push`).get().catch(() => null), l = ts ? ts.docs.filter(d => String(d.get("ua") || "").startsWith("kulis-app ar1")).map(d => d.id) : [];
+    if (l.length) await aramaVeri(l, { tag: "call-bitti", call: event.params.id }, 60).catch(e => logger.warn("aramaBitti", String(e && e.message).slice(0, 160)));
+  }
   // aranan kişi başka aramadaydı (28 Aralık 2026): "seni aradı" bildirimi. Kimliği aramanın kendisi, aynı arama için ikinci kez yazılamaz
   if (once.status === "ring" && sonra.status === "decline" && sonra.answer && sonra.answer.mesgul === true && sonra.from && sonra.to) {
     await db.doc(`users/${sonra.to}/notifs/arama_${event.params.id}`).create({ from: sonra.from, type: "call", text: `seni ${sonra.type === "video" ? "görüntülü" : "sesli"} aradı`, go: { chat: sonra.from }, read: false, ts: FV.serverTimestamp() })

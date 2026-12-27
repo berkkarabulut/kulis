@@ -1,0 +1,43 @@
+# Gelen arama bildirimi gerçek Android emülatöründe: uygulama kapalıyken Cevapla / Reddet çıkıyor mu, zil kanalı doğru mu, kilit ekranında tam ekran açılıyor mu,
+# butonlar ne yapıyor, arama bitince kalkıyor mu, uygulama ekrandayken hiç çıkmıyor mu.
+import subprocess, sys, time, re
+apk, cikis = sys.argv[1], sys.argv[2]; subprocess.run(["mkdir", "-p", cikis]); hata = 0; P = "com.kulistr.app"
+def adb(*a, ikili=False):
+    r = subprocess.run(["adb", *a], capture_output=True, timeout=120); return r.stdout if ikili else r.stdout.decode("utf8", "ignore")
+sh = lambda *a: adb("shell", *a)
+def cek(ad): open(f"{cikis}/{ad}.png", "wb").write(adb("exec-out", "screencap", "-p", ikili=True))
+def kontrol(ad, ok, n=""):
+    global hata; print(("✅ " if ok else "❌ ") + ad + ("" if ok else " — " + str(n)[:900])); hata += 0 if ok else 1
+def ara(no): sh("am", "broadcast", "-f", "0x10000020", "-n", f"{P}/.AramaDeneme", "--es", "call", no); time.sleep(3)
+def bildirim():
+    x = sh("dumpsys", "notification", "--noredact"); m = [b for b in x.split("NotificationRecord(")[1:] if f"pkg={P}" in b[:200] and "id=4101" in b[:400]]; return m[0] if m else ""
+def bul(yazi):
+    for _ in range(4):
+        sh("uiautomator", "dump", "/sdcard/u.xml"); x = sh("cat", "/sdcard/u.xml")
+        for m in re.finditer(r"<node[^>]*>", x):
+            n = m[0]
+            if re.search(r'(text|content-desc)="(%s)"' % yazi, n, re.I):
+                a = [int(q) for q in re.search(r'bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', n).groups()]; return (a[0] + a[2]) // 2, (a[1] + a[3]) // 2
+        time.sleep(1)
+    return None
+odak = lambda: " ".join(x.strip() for x in sh("dumpsys", "window").splitlines() if "mCurrentFocus" in x or "mFocusedApp" in x)
+sdk = int(sh("getprop", "ro.build.version.sdk").strip() or 0); print("Android API", sdk); print(adb("install", "-r", "-g", apk).strip()); sh("settings", "put", "global", "hide_error_dialogs", "1")
+CEV, RED = "Cevapla|Answer|Yanıtla", "Reddet|Decline"
+sh("am", "start", "-W", "-n", f"{P}/.MainActivity"); time.sleep(10); ara("aaaaaaaaaa0"); kontrol("Uygulama ekrandayken telefon bildirimi çıkmıyor (site gösteriyor)", not bildirim())
+sh("input", "keyevent", "KEYCODE_HOME"); time.sleep(3); ara("aaaaaaaaaa1"); b = bildirim(); cek("1-ana-ekran")
+kontrol("Ana ekrandayken arama bildirimi geliyor, zil kanalında, susana kadar çalıyor", "kulis_cagri" in b and "INSISTENT" in b.upper() or ("kulis_cagri" in b and re.search(r"flags=0x[0-9a-f]*[4-7c-f]\b", b) is not None), b[:900])
+k = sh("dumpsys", "notification", "--noredact"); i = k.find("mId='kulis_cagri'"); kontrol("Kanal telefonun zil sesini kullanıyor", i > 0 and "ringtone" in k[i:i + 700].lower(), k[i:i + 500])
+c, r = bul(CEV), bul(RED); kontrol("Cevapla ve Reddet butonları görünüyor", bool(c and r), (c, r))
+if r: sh("input", "tap", *map(str, r)); time.sleep(3); kontrol("Reddet: bildirim kalkıyor, uygulama açılmıyor", not bildirim() and P not in odak(), odak())
+ara("aaaaaaaaaa2"); sh("am", "broadcast", "-f", "0x10000020", "-n", f"{P}/.AramaDeneme", "--es", "bitti", "baskaarama0"); time.sleep(1); v = bool(bildirim()); sh("am", "broadcast", "-f", "0x10000020", "-n", f"{P}/.AramaDeneme", "--es", "bitti", "aaaaaaaaaa2"); time.sleep(2); kontrol("Arama bitince susuyor, başka aramanın bitmesi susturmuyor", v and not bildirim(), v)
+ara("aaaaaaaaaa3"); c = bul(CEV); adb("logcat", "-c")
+if c: sh("input", "tap", *map(str, c)); time.sleep(6); cek("2-cevapla"); it = sh("dumpsys", "activity", "activities"); kontrol("Cevapla: uygulama açılıyor, bildirim kalkıyor, bağlantı doğru", P + "/.MainActivity" in odak() and not bildirim() and "call=aaaaaaaaaa3&cevap=1" in it, (odak(), re.findall(r"dat=\S+", it)[:4]))
+else: kontrol("Cevapla butonu bulundu", False)
+# süreç öldürülmüşken (uygulama hiç açık değil)
+sh("input", "keyevent", "KEYCODE_HOME"); time.sleep(2); sh("am", "kill", P); time.sleep(2); ara("aaaaaaaaaa4"); kontrol("Uygulama kapalıyken de bildirim geliyor", "kulis_cagri" in bildirim()); sh("am", "broadcast", "-f", "0x10000020", "-n", f"{P}/.AramaDeneme", "--es", "bitti", "aaaaaaaaaa4"); time.sleep(1)
+# ekran kapalıyken
+sh("input", "keyevent", "KEYCODE_SLEEP"); time.sleep(3); ara("aaaaaaaaaa5"); time.sleep(3); cek("3-kilit"); o = odak(); u = "mWakefulness=Awake" in sh("dumpsys", "power"); kontrol("Ekran kapalıyken: ekran açılıyor, tam ekran arama geliyor", u and "KulisArama$Ekran" in o, (u, o))
+r = bul(RED); kontrol("Kilit ekranında Reddet var ve çalışıyor", bool(r))
+if r: sh("input", "tap", *map(str, r)); time.sleep(3); kontrol("Kilit ekranında reddedince kapanıyor", not bildirim() and "KulisArama$Ekran" not in odak(), odak())
+c = adb("logcat", "-d", "-b", "crash"); kontrol("Çökme yok", P not in c, c[-900:])
+print("SONUC", "temiz" if not hata else f"{hata} hata"); sys.exit(1 if hata else 0)
