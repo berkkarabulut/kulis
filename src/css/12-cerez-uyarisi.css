@@ -3,11 +3,12 @@
 #ckb p{font-size:13.5px;line-height:1.45;color:rgba(var(--kagit-rgb),.86)}
 #ckb p b{display:block;font-size:15px;color:var(--kagit);margin-bottom:2px}
 #ckb a{color:var(--altin);text-decoration:underline;text-underline-offset:2px}
-#ckb div{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+#ckb div{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-top:12px}
 #ckb .btn{height:42px;font-size:14px;padding:0 10px}
 @media (prefers-reduced-motion:reduce){#ckb{animation:none}}
 #ckb .ck-s{display:flex;gap:10px;align-items:flex-start;margin-top:10px;padding:2px 0;font-size:13px;line-height:1.4;color:rgba(var(--kagit-rgb),.8);cursor:pointer}
 #ckb .ck-s input{flex:none;width:20px;height:20px;margin:1px 0 0;accent-color:var(--altin)}
 #ckb .ck-s b{display:block;font-size:14px;color:var(--kagit)}
 #ckb .btn{white-space:nowrap}
-@media(max-width:350px){#ckb .btn{font-size:12.5px;padding:0 4px}}
+@media(max-width:389px){#ckb .btn{font-size:13px;padding:0 4px}}
+@media(max-width:350px){#ckb .btn{font-size:12px;padding:0 2px}}
