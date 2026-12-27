@@ -70,6 +70,7 @@ Dosya duruyor, çünkü sohbetler birbirine mesaj atamıyor: kim hangi dosyaya d
 | 58 | Paneldeki "yorum gitmedi" kaydı da sebebiyle, Türkçe düşsün; engelden dönen yorum hata sayılmasın | yorum-sebep | canlıda, bitti (11:27, sürüm 58e44dd400; sadece site) | Berk 27 Aralık 11:13: "ok" (55'in devamı). Sadece site: 21-itiraf-detay.js, 38-perde.js (artık kullanılmayan sunucuRet siliniyor), mesaj-neden testi. Sohbet kodu, sunucu, kural yok |
 | 59 | Son görülmesini kapatıp her gün girene "geri gel" maili gitmesin | mail-gizli | canlıda, bitti (sadece sunucu) | Berk 27 Aralık 11:55: "ok". Sadece sunucu: index.js, yeni son-giris.js. Yüklendi: mailGunluk, mailOtomatik, yeniUyeSeri, bildirimTelefona, mesajBildirimi |
 | 60 | Yurt dışı sayacı: ülke adı, saat dilimiyle doğrulama, testler ve botlar sayılmasın; gizlilik metnine bir cümle | yurtdisi-sayac | testte | Berk 27 Aralık 12:50: "ok al canlıya", metin için 12:52: "ekle". index.js (sehirSay, huniHesap), yeni konum.js, 70-genel-ipucu.js, iki panelin Şehirler ekranı, yasal metin (sürüm aynı, yeniden onay istemez) |
+| 61 | Geliştirme günlüğünde her işin istendi ve bitti saati yazsın | gunluk-saat | dalda, testte | Berk 27 Aralık 13:16. Sadece site: admin.js, yonetim-v2.html, yonetim-yeni.js, 10-yonetici-paneli.css, veri/gelistirme.json (kayıtlara 4. bilgi eklendi: saat). Birleştirirken saatleri silmeyin |
 
 Durumlar: `dalda, testte` → `yayında` → `canlıda, bitti`
 
