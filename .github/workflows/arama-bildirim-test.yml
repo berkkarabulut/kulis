@@ -4,7 +4,7 @@ on:
   workflow_dispatch: {}
   push:
     branches: ["android-arama**"]
-    paths: [".github/workflows/arama-bildirim-test.yml", "tests/android/arama-bildirim.py", "tests/android/AramaDeneme.java", "capacitor/yamalar/**"]
+    paths: [".github/workflows/arama-bildirim-test.yml", "tests/android/arama-bildirim.py", "tests/android/AramaDeneme.java", "capacitor/yamalar/**", "tests/android/sayfa-arama/**"]
 permissions: { contents: read }
 concurrency: { group: "arama-bildirim-${{ github.ref }}", cancel-in-progress: true }
 jobs:
@@ -29,7 +29,7 @@ jobs:
           open('/tmp/hazirla.sh','w').write(re.sub(r'[$][{]{2} *github[.]run_number *[}]{2}','9',s))
           PY
           ARAMA_DENEME=1 bash -e /tmp/hazirla.sh; cp ../tests/android/AramaDeneme.java android/app/src/main/java/com/kulistr/app/; grep -c KulisArama android/app/src/main/AndroidManifest.xml
-          V=android/app/src/main/assets; cp ../tests/android/sayfa-ekran/index.html $V/public/index.html
+          V=android/app/src/main/assets; cp ../tests/android/sayfa-arama/index.html $V/public/index.html
           python3 -c "import json;p='$V/capacitor.config.json';c=json.load(open(p));c.pop('server',None);json.dump(c,open(p,'w'))"
           cd android; chmod +x gradlew; grep -A3 "release {" app/build.gradle; ./gradlew --no-daemon -q assembleRelease
           BT=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1)

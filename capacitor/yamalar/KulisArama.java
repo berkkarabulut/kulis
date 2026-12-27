@@ -79,6 +79,7 @@ public final class KulisArama {
 
     static void goster(Context c, Map<String, String> d) {
         String id = d.get("call");
+        android.util.Log.i("KulisArama", "arama geldi, uygulama ekranda: " + ekranda);
         if (id == null || !id.matches("[A-Za-z0-9]{10,40}") || ekranda) return;
         kanal(c);
         calan = id;

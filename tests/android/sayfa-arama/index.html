@@ -1,0 +1,5 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><body style="background:#123;color:#fff;font:18px sans-serif;padding-top:90px"><p id="y">acildi</p>
+<script>// Gelen arama testi: uygulamaya hangi bağlantı geldi (sitenin kulis-db.js'te dinlediği iki yol)
+var Y=document.getElementById("y"),K=window.KulisEkran;Y.textContent="kopru:"+(K&&K.arama?K.arama():"yok");
+function yaz(t,u){var p=document.createElement("p");p.textContent=t+" "+u;document.body.appendChild(p)}
+var A=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.App;if(A){A.addListener("appUrlOpen",function(e){yaz("ACIKKEN",e.url)});A.getLaunchUrl().then(function(r){if(r&&r.url)yaz("ACILISTA",r.url)})}else yaz("eklenti","yok")</script>
