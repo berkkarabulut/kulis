@@ -388,7 +388,7 @@ const KDB = {
     if (!r.ok) throw Object.assign(new Error("rest " + r.status), { code: "rest-" + r.status });
     return true;
   },
-  async nickFree(n) { if (/kul[iı]s|moderat|y[öo]netici|y[öo]netim|destek ekib|^admin$|31|69/.test(n.toLocaleLowerCase("tr"))) return false; const s = await getDoc(doc(db, "nicks", n.toLocaleLowerCase("tr"))); return !s.exists() || s.data().uid === KDB.uid; },
+  async nickFree(n) { if (/kul[iı]s|moderat|y[öo]netici|y[öo]netim|destek ekib|^admin$|31|69|([0-9].*){4}|^[0-9._-]*[0-9][0-9._-]*$/.test(n.toLocaleLowerCase("tr"))) return false; const s = await getDoc(doc(db, "nicks", n.toLocaleLowerCase("tr"))); return !s.exists() || s.data().uid === KDB.uid; },
   // kayda başlarken: bu cihaz ya da e-posta banlı birinin mi (functions/yeniden.js). {engel} dönerse kayıt durur.
   async kayitKontrol() { return (await callFn("kayitKontrol", { no: cihazNo() }, { timeout: 7000 })).data || {}; },
   async createProfile(pub, priv, surum) {

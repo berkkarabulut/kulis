@@ -30,7 +30,7 @@ const HZ_VARS=[
  ["uygulama","Giriş ve üyelik","Uygulama var mı","Evet, Android telefonlar için Google Play'den, iPhone için App Store'dan ücretsiz indirebilirsiniz. Aynı hesapla girince her şey kaldığı yerden devam eder."],
  ["misafir","Giriş ve üyelik","Üye olmadan kullanmak istiyor","Üye olmadan birkaç itirafa göz atabilirsiniz. Yazmak, tepki vermek ve mesajlaşmak için üye olmanız gerekiyor. Üyelik ücretsiz."],
  ["addegis","Profil","Takma ad değiştirme","Profilim > Düzenle'ye girin, yeni takma adınızı yazıp Kaydet'e basın. 15 gün içinde en fazla 2 kez değiştirebiliyorsunuz."],
- ["adolmuyor","Profil","Takma ad kabul edilmiyor","Bu ad başkası tarafından alınmış olabilir ya da 15 günlük değişiklik hakkınız dolmuştur. Takma ad en az 3 karakter olmalı ve boşluk içermemeli. Farklı bir ad dener misiniz?"],
+ ["adolmuyor","Profil","Takma ad kabul edilmiyor","Bu ad başkası tarafından alınmış olabilir ya da 15 günlük değişiklik hakkınız dolmuştur. Takma ad en az 3 karakter olmalı, boşluk içermemeli, içinde en fazla 3 rakam olmalı ve sadece rakamdan oluşmamalı. Farklı bir ad dener misiniz?"],
  ["fotosil","Profil","Fotoğrafını kaldırmak istiyor","Profilim > Düzenle'ye girin. Fotoğrafınızın yanındaki Kaldır'a basıp kaydedin."],
  ["gercekad","Profil","Gerçek adım görünüyor mu","Hayır, görünmüyor. Diğer üyeler adınızı, soyadınızı, e-postanızı ve doğum tarihinizi göremez. Sizi takma adınızla görürler."],
  ["cinsiyet","Profil","Cinsiyet değiştirmek istiyor","Cinsiyet seçimi sonradan değiştirilemiyor. Yanlış seçtiyseniz takma adınızı yazın, ekibe danışıp size döneyim."],

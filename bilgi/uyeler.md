@@ -5,12 +5,14 @@ Sohbetin ayrıntısı `SOHBET-KURALLARI.md`'de, giriş `GIRIS-KURALLARI.md`'de.
 - İtiraf: iki itiraf arası 15 dakika, günlük sınır kapalı. Silince 15 dakika hakkı geri gelir. <!-- kod: src/js/29-itiraf-et.js | POST_LIMIT_ON=false, POST_GAP_MS=15*60e3 -->
 - Düzenleme: kendi itirafının metnini değiştirir, sağ üstte "düzenlendi" yazar.
 - Hiç itiraf yazmamış üye okur ve bakar ama tepki, yorum, yeni mesaj ve kaydırma yapamaz. Akışta Gökyüzü kartı paylaşmak da sayılır.
+- Yorum kutusunda hazır seçim itirafa göre gelir: anonim itirafta "Anonim", takma adla yazılmışta "Takma adımla". Üye değiştirirse pencere kapanana kadar öyle kalır, sonraki itirafta yine itirafa göre açılır. <!-- kod: src/js/21-itiraf-detay.js | if(!eski)CM_ANON=!!p.anon -->
 - Akışta herkes herkesin itirafını görür. Eşleş sadece kadın ile erkek arasında.
 - Eşleş: kaydırılan itiraf 1 hafta çıkmaz, eşleşilen kişi bir daha çıkmaz, eşleşme silinirse 30 gün eşleşme ve istek yok.
 - Yaş aralığı mesaj isteğini ve Eşleş'i iki yönlü etkiler, akışı etkilemez.
 - Anonim itirafa gelen beğeni kendiliğinden eşleşme açmaz, yazan geri beğenirse açılır.
 - Takma ad 15 günde en fazla 2 kez değişir.
 - Takma adda 31 ve 69 geçemez (kayıtta ve ad değiştirirken, sunucu da reddeder). Eskiden alınmış adlar durur. <!-- kod: src/js/32-kayit.js | const nickYasak -->
+- Takma adda en fazla 3 rakam olur, ad sadece rakamdan (nokta ve çizgiyle de) oluşamaz. Aynı üç yerde denetlenir, eski adlar durur. 27 Aralık'ta kurala uymayan eski adların sahiplerine tek bildirim gitti. <!-- kod: src/js/32-kayit.js | const nickSebep -->
 - Tikler: ✓ gitti, daha okunmadı. Mavi ✓✓ okundu. Gri ✓✓ gitti ama iki taraftan birinin okundu bilgisi kapalı. Ayar karşılıklı işler. <!-- kod: src/js/85-sohbet-listesi.js | function tikDurumu -->
 - Mesaj isteği sınırsız. İsteği açmak "görüldü" göndermez, reddedilince mesaj hemen silinir.
 - Mesaj 15 dakika içinde düzenlenir. Sohbet son 50 mesajla açılır, eskisi kaydırınca gelir.

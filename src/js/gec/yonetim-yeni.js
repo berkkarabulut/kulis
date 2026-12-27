@@ -197,7 +197,10 @@ function yonetimKart(id){
   const IS={ban:async()=>{await admBanPencere(id);ciz()},
     unban:async()=>{if(!(await admOnay(`${admName(id)} üyesinin banı kaldırılsın mı?`,"Hesabı yeniden açılır, giriş yapabilir.","Banı kaldır",false)))return;try{await KDB.unban(id);if(R.bans)R.bans.delete(id);toast("Ban kaldırıldı")}catch(e){toast("Olmadı. "+hataNeden(e))}ciz()},
     mesaj:()=>panel(y=>{if(y)ypGomAc("destek",{dm:id});else{ADM.tab="destek";openAdminRemote();if(ADM.dmAc)ADM.dmAc(id)}}),
-    panel:()=>panel(y=>{if(y)ypGomAc("uye",{uye:id});else{ADM.f="hepsi";ADM.q=u0().n||"";ADM.open=id;openAdminRemote()}}),
+    panel:()=>panel(y=>{if(y)ypGomAc("uye",{uye:id});else{ADM.f="hepsi";ADM.q=u0().n||"";ADM.open=id;
+      // kartta okunan ad ve e-posta panele taşınır; kart okuyamadıysa yeniden istenir (yoksa panel "Yükleniyor…"da kalıyordu)
+      if(pv)ADM.priv[id]=pv;else if(R.admin&&!ADM.priv[id]){delete ADM.priv[id];KDB.adminPrivate(id).then(p=>{ADM.priv[id]=p||null}).catch(()=>{ADM.priv[id]=null}).then(()=>{if(ADM.open===id&&$("#adm.open"))openAdminRemote()})}
+      openAdminRemote()}}),
     profil:()=>{if($("#adm.open")&&!$("#admYeni"))closeAdmin();showProfile(id)}};
   ciz(true);track("yonetim_kart");
   if(R.admin){KDB.adminPrivate(id).then(p=>{pv=p||null}).catch(()=>{pv=null}).then(()=>ciz());

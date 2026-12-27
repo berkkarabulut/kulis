@@ -1,6 +1,7 @@
 /* ============ İTİRAF DETAY ============ */
 /* Anonim yorum (11 Aralık 2026): yorum kutusunun üstünde "Takma adımla / Anonim" seçimi. Anonim yorumu sunucu yazar (anonimYorum),
-   herkese "Anonim" görünür, profili açılmaz, ona "Yanıtla" ile cevap yazılabilir ama yazan kimse bilinmez. Seçim bu oturumda hatırlanır. */
+   herkese "Anonim" görünür, profili açılmaz, ona "Yanıtla" ile cevap yazılabilir ama yazan kimse bilinmez. Hazır gelen seçim itirafa göre (27 Aralık 2026, Berk):
+   anonim itirafta "Anonim", takma adla yazılmışta "Takma adımla". Kişi değiştirirse o pencere kapanana kadar öyle kalır. Test: tests/site/yorum-varsayilan.mjs */
 let CM_ANON=false;
 const MASKE_IC='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9c3-2 6-2 9 0 3-2 6-2 9 0 0 6-3 9-6 9-1.5 0-2.3-1.5-3-3-.7 1.5-1.5 3-3 3-3 0-6-3-6-9z"/><circle cx="8" cy="11" r="1.2"/><circle cx="16" cy="11" r="1.2"/></svg>';
 const ANON_AV=`<span class="anon-cm-av">${MASKE_IC}</span>`;
@@ -12,7 +13,7 @@ const cmKutu=()=>pcMi()&&$("#sheet #cmListe")||$("#sheet");// PC'de solda itiraf
 let CM_DUR=null;// {id, re, v}
 const cmListe=p=>p.cm.map((c,i)=>({c,i})).filter(({c,i})=>c.id&&REMOTE?!state.hidden.has("ci:"+c.id):!state.hidden.has("c:"+p.id+":"+i));
 function cmListeHTML(p){const cms=cmListe(p);
-  return cms.length?cms.map(({c,i})=>`<div class="cm${c.re?" cm-re":""}${c.anon?" cm-anon":""}" data-cid="${esc(String(c.id||i))}"><div class="who" style="width:100%">${c.anon?anonKim(c):who(c.u,c.ago)}<span class="cm-ack">${c.u==="me"||c.benim?"":`<button class="ib" data-report="c:${p.id}:${i}" aria-label="Yorumu şikâyet et" title="Şikâyet et">${IC.flag}</button>`}${cmSilebilir(p,c)?`<button class="ib cm-sil" data-cmsil="${i}" aria-label="Yorumu sil" title="Sil">${CM_SIL_IC}</button>`:""}</span></div>${c.re?`<small class="cm-to">↳ ${esc(c.re.n)} kişisine cevap</small>`:""}<p>${esc(c.t)}</p><div class="cm-alt">${REMOTE&&c.id?yorumOyHTML(p.id,c,i):""}${c.u==="me"||c.benim||(c.u==="anon"&&!c.anon)?"":`<button class="cm-yan" data-yan="${i}">Yanıtla</button>`}</div></div>`).join(""):`<p class="empty">İlk yorumu sen yaz. Yorumun takma adınla ve burcunla görünür.</p>`}
+  return cms.length?cms.map(({c,i})=>`<div class="cm${c.re?" cm-re":""}${c.anon?" cm-anon":""}" data-cid="${esc(String(c.id||i))}"><div class="who" style="width:100%">${c.anon?anonKim(c):who(c.u,c.ago)}<span class="cm-ack">${c.u==="me"||c.benim?"":`<button class="ib" data-report="c:${p.id}:${i}" aria-label="Yorumu şikâyet et" title="Şikâyet et">${IC.flag}</button>`}${cmSilebilir(p,c)?`<button class="ib cm-sil" data-cmsil="${i}" aria-label="Yorumu sil" title="Sil">${CM_SIL_IC}</button>`:""}</span></div>${c.re?`<small class="cm-to">↳ ${esc(c.re.n)} kişisine cevap</small>`:""}<p>${esc(c.t)}</p><div class="cm-alt">${REMOTE&&c.id?yorumOyHTML(p.id,c,i):""}${c.u==="me"||c.benim||(c.u==="anon"&&!c.anon)?"":`<button class="cm-yan" data-yan="${i}">Yanıtla</button>`}</div></div>`).join(""):`<p class="empty">İlk yorumu sen yaz.${p.anon&&REMOTE?"":" Yorumun takma adınla ve burcunla görünür."}</p>`}
 function cmReCiz(){const k=$("#cmReBox");if(!k||!CM_DUR)return;const re=CM_DUR.re;
   k.innerHTML=re?`<div class="cm-rechip"><span>↳ <b>${esc(re.n)}</b> kişisine cevap yazıyorsun</span><button class="ib" id="cmReX" aria-label="Cevabı iptal et">${IC.close}</button></div>`:"";const x=$("#cmReX");if(x)x.onclick=()=>{CM_DUR.re=null;cmReCiz()}}
 function cmListeBagla(p){
@@ -32,6 +33,7 @@ function showPost(id){
   const p=postBul(id); if(!p)return;
   // aynı itiraf zaten açıksa (tepki verince, yorum silme sorusundan dönünce) yazdığın ve kaldığın yer korunur
   const eski=CM_DUR&&CM_DUR.id===id&&$("#scrim").classList.contains("open")?CM_DUR:null,eIn=eski&&$("#cmIn"),odak=eIn&&document.activeElement===eIn,yer=eIn?cmKutu().scrollTop:0;
+  if(!eski)CM_ANON=!!p.anon;
   CM_DUR={id,re:eski?eski.re:null,v:eski?eski.v:""};
   openSheet(`<div class="sheet-head"><h2>Yorumlar <span class="muted" style="font-family:var(--body);font-size:15px" id="cmSay">${cmListe(p).length}</span></h2><button class="x" id="ex" aria-label="Kapat">${IC.close}</button></div>
    ${postHTML(p,{full:true}).replace('<article class="it">','<article class="it" style="margin-bottom:6px">')}
