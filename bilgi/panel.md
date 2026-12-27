@@ -1,6 +1,6 @@
 # Yönetim paneli
 
-Üç panel var: eski, V1, V2. Logoya 5 kez dokununca açılır. Üçü aynı üye listesini okur, eklenen şey üçünde de çalışmalı.
+İki panel var: Klasik Panel (eskisi) ve Detay Görünümlü Pano (V2). Logoya 5 kez dokununca en son kullanılan açılır, üstteki buton öbürüne geçirir. İkisi aynı üye listesini okur, eklenen şey ikisinde de çalışmalı. V1 28 Aralık 2026'da kalktı; ekranlarının kodu (yonetim-yeni.html) panonun içinde çalıştığı için duruyor. <!-- kod: src/js/gec/yonetim-yeni.js | const YP_AD_PANO -->
 
 ## Kim online sayılır
 
@@ -10,7 +10,7 @@
 - Gizleyenin hangi ekranda olduğu tutulmaz, gizlilik metninde söz verildi. <!-- kod: src/js/h2-nerede.js | songor===false)return "" -->
 - Üye yazdı ama online değilse: yazıp çıkmıştır (5 dakikada düşer) ya da uygulaması eski sürümdedir.
 - Sohbetin üstündeki "çevrimiçi" yazısı ayrıdır: anlık bağlantıdan gelir, panelin 5 dakikasıyla aynı olmak zorunda değil. <!-- kod: src/kulis-db.js | m.ref(d, "durum/" + KDB.uid) -->
-- V1 ve V2 açıkken üye listesi 15 saniyede bir, günlük sayaçlar 5 dakikada bir tazelenir.
+- Pano açıkken üye listesi 15 saniyede bir, günlük sayaçlar 5 dakikada bir tazelenir.
 - Rekor (aynı anda en çok üye) sunucuda ölçülür, gizleyenler de sayılır. <!-- kod: functions/rekor.js | await gizliSon(simdi - PENCERE) -->
 
 ## Sayılar ne demek
