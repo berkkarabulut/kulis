@@ -24,7 +24,7 @@ function bildirimDetay(n){
       const t=setInterval(()=>{d++;if((state.chats||[]).some(c=>c.u===g.chat||(n.u&&c.u===n.u))||d>=16){clearInterval(t);bgH(n)}},250);
       return}
     // gidecek yeri olmayan bildirim: metnin tamamı gösterilir
-    const yeriVar=g.chat||g.post||g.soru||g.confess||g.tab||g.kesfet||g.fm||g.play||g.sahne||g.mektup||g.astro||g.duyuruGit;
+    const yeriVar=g.chat||g.post||g.soru||g.confess||g.tab||g.kesfet||g.fm||g.play||g.sahne||g.mektup||g.astro||g.duyuruGit||g.ad;
     const ozel=["like","req","soru","mektup","astro","astromasa","fm"].includes(n.type);
     if(!yeriVar&&!ozel){okundu();if(n.type==="duyuru"&&n.did&&REMOTE&&window.KDB&&KDB.duyuruAcildi&&!n._say){n._say=1;KDB.duyuruAcildi(n.did,"bildirim")}closeSheet();setTimeout(()=>bildirimDetay(n),200);return}
   }catch(e){}
