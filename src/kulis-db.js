@@ -10,7 +10,7 @@ import {
   signInWithRedirect, getRedirectResult, OAuthProvider, revokeAccessToken
 } from "https://www.gstatic.com/firebasejs/12.8.0/firebase-auth.js";
 import {
-  initializeFirestore, persistentLocalCache, persistentMultipleTabManager,
+  initializeFirestore, persistentLocalCache, persistentMultipleTabManager, persistentSingleTabManager,
   doc, getDoc, setDoc, addDoc, updateDoc, deleteDoc, collection, query, where, orderBy, limit, limitToLast, startAfter,
   onSnapshot, serverTimestamp, arrayUnion, increment, writeBatch, getDocs, deleteField, connectFirestoreEmulator, documentId, Timestamp, runTransaction,
   enableNetwork, disableNetwork, getDocFromServer, getDocsFromServer, getDocFromCache, getCountFromServer
@@ -86,6 +86,7 @@ async function capAppleSonuc() {
   if (!c || !c.idToken) throw appleIptalHata();
   return { cred: new OAuthProvider("apple.com").credential({ idToken: c.idToken, rawNonce: c.nonce }), kod: c.authorizationCode || null };
 }
+const SITE_SURUM = (() => { try { return String(document.querySelector('meta[name="kulis-ver"]').content).slice(0, 20); } catch (e) { return ""; } })();
 const IS_CAP_DB = () => { try { return !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()); } catch (e) { return false; } };
 const capPush = () => { try { return !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform() && window.Capacitor.Plugins && window.Capacitor.Plugins.FirebaseMessaging); } catch (e) { return false; } };
 // Sadece https://kulistr.com adresine git (javascript: vb. şemaları ve başka alan adlarını reddet)
@@ -140,10 +141,18 @@ const fsOpts = LP ? { experimentalForceLongPolling: true } : {};
 // (25 Aralık 2026) Deposu takılan telefonda sorun aynı gün tekrar ediyordu: takılan telefon 24 saat depoyu hiç beklemeden açılır (kulis_depo: {t: son takılma, n: kaç kez}).
 // (25 Aralık 2026 gece) Anahtar değişti: 22:12 ile bu düzeltme arasında sadece YAVAŞ olan telefonlar da "takıldı" diye işaretlenmişti, o işaretler geçersiz.
 // (26 Aralık 2026 akşam) 24 saat yetmedi: aynı telefon ertesi gün yine takılıyordu. İlk takılmada 7 gün, ikincide 30 gün depo beklenmez.
-const DEPO_K = "kulis_depo2"; try { localStorage.removeItem("kulis_depo"); } catch (e) {}
+// (27 Aralık 2026) Yine değişti: asıl sebep düzeldi (aşağıda TEK_SAYFA), önceden işaretlenen telefonlar kopyalarını yeniden kullansın.
+const DEPO_K = "kulis_depo3"; try { localStorage.removeItem("kulis_depo"); localStorage.removeItem("kulis_depo2"); } catch (e) {}
 const depoOku = () => { try { const d = JSON.parse(localStorage.getItem(DEPO_K) || "null"); return d && d.t > 0 && d.t <= Date.now() && d.n > 0 ? d : null; } catch (e) { return null; } };
 const BELLEK = (() => { try { if (sessionStorage.getItem("kulis_bellek") === "1") return true; } catch (e) {} const d = depoOku(); return !!d && Date.now() - d.t < (d.n > 1 ? 30 : 7) * 864e5; })();
-try { db = BELLEK ? initializeFirestore(app, fsOpts) : initializeFirestore(app, { ...fsOpts, localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() }) }); }
+// (27 Aralık 2026) Takılmanın asıl sebebi bulundu: Android arka plandaki uygulamayı haber vermeden öldürüyor. Çok sekmeli kipte kütüphane ölen oturumu
+// 30 dakika "başka sekmede hâlâ açık" sayıyor, yeni açılışta onun bütün dinlemelerini kopyadan tek tek baştan hesaplıyor, o bitene kadar hiçbir şeye cevap
+// vermiyordu (ucuz telefonda 5 saniyeden uzun). Uygulamada zaten tek sayfa var: orada tek sekme kipi kullanılır, eski oturumun işi üstlenilmez.
+// Tarayıcıda birden fazla sekme açılabildiği için orada çok sekmeli kip kalır. Test: tests/site/oldurulen-uygulama.mjs
+const TEK_SAYFA = (() => { try { return IS_CAP_DB() && window.Capacitor.getPlatform() === "android"; } catch (e) { return false; } })();
+// ölen her oturumdan telefonda bir kayıt kalıyordu, tek sekme kipi bunları okumaz: silinir
+if (TEK_SAYFA) try { Object.keys(localStorage).filter(k => /^firestore_(clients|targets|mutations)_/.test(k)).forEach(k => localStorage.removeItem(k)); } catch (e) {}
+try { db = BELLEK ? initializeFirestore(app, fsOpts) : initializeFirestore(app, { ...fsOpts, localCache: persistentLocalCache({ tabManager: TEK_SAYFA ? persistentSingleTabManager({ forceOwnership: true }) : persistentMultipleTabManager() }) }); }
 catch (e) { db = initializeFirestore(app, fsOpts); }
 // Otomatik bot testi: sadece kendi bilgisayarda (localhost) ve ?emu ile açılınca Firebase'in yerel test ortamına bağlanır.
 // Canlı sitede (kulistr.com) bu satırlar hiçbir şey yapmaz.
@@ -1266,10 +1275,11 @@ const KDB = {
   setModeration(words, re) { return setDoc(doc(db, "config", "moderation"), { words, re, updatedAt: serverTimestamp() }); },
 
   // ---------- Hata kaydı ----------
+  // v: hatanın çıktığı site sürümü (27 Aralık 2026'ya kadar hep "12" yazıyordu, düzeltmeden sonra mı önce mi olduğu anlaşılmıyordu)
   logError(msg, where) {
     if (!auth.currentUser) return Promise.resolve();
     const b = writeBatch(db);
-    b.set(doc(collection(db, "errors")), { uid: auth.currentUser.uid, msg: String(msg).slice(0, 600), where: String(where || "").slice(0, 200), ua: navigator.userAgent.slice(0, 200), v: document.documentElement.dataset.v || "", ts: serverTimestamp() });
+    b.set(doc(collection(db, "errors")), { uid: auth.currentUser.uid, msg: String(msg).slice(0, 600), where: String(where || "").slice(0, 200), ua: navigator.userAgent.slice(0, 200), v: SITE_SURUM, ts: serverTimestamp() });
     stamp(b, "errAt");
     return b.commit().catch(() => {});
   },

@@ -40,11 +40,11 @@ await page.waitForFunction(() => R.postsHam, null, { timeout: 30000 }); await pa
 const sorun = []; let n = 0; const kaydet = (a, ok, not = "") => { n++; console.log((ok ? "✅ " : "❌ ") + a + " — " + not); if (!ok) sorun.push(a + ": " + not); };
 const hataYok = []; page.on("pageerror", e => hataYok.push(String(e).slice(0, 200)));
 async function ac(hiz, net, gec) {
-  await page.evaluate(g => { localStorage.removeItem("kulis_depo2"); localStorage.removeItem("kulis_lp"); g ? localStorage.setItem("t_gec", g) : localStorage.removeItem("t_gec"); }, gec || 0);
+  await page.evaluate(g => { localStorage.removeItem("kulis_depo3"); localStorage.removeItem("kulis_lp"); g ? localStorage.setItem("t_gec", g) : localStorage.removeItem("t_gec"); }, gec || 0);
   await page.goto("http://localhost:8765/manifest.json").catch(() => {}); await page.waitForTimeout(1500); await page.evaluate(() => { sessionStorage.clear(); sessionStorage.setItem("t_yuk", "0"); });
   await cdp.send("Emulation.setCPUThrottlingRate", { rate: hiz }); await cdp.send("Network.enable"); await cdp.send("Network.emulateNetworkConditions", { offline: false, latency: net, downloadThroughput: net ? 2e5 : -1, uploadThroughput: net ? 1e5 : -1 });
   await page.goto(SITE, { waitUntil: "commit", timeout: 120000 }); await page.waitForFunction(() => window.__o && __o.depo !== undefined && __o.ekran && __o.uye && __o.sohbet && __o.bildirim, null, { timeout: 90000 }).catch(() => {}); await page.waitForTimeout(6000);
-  const o = await page.evaluate(() => ({ ...__o, yuk: +sessionStorage.getItem("t_yuk"), isaret: localStorage.getItem("kulis_depo2"), bellek: sessionStorage.getItem("kulis_bellek") }));
+  const o = await page.evaluate(() => ({ ...__o, yuk: +sessionStorage.getItem("t_yuk"), isaret: localStorage.getItem("kulis_depo3"), bellek: sessionStorage.getItem("kulis_bellek") }));
   await cdp.send("Emulation.setCPUThrottlingRate", { rate: 1 }); await cdp.send("Network.emulateNetworkConditions", { offline: false, latency: 0, downloadThroughput: -1, uploadThroughput: -1 }); await page.waitForTimeout(2500); return o;
 }
 for (const [h, ag, gec] of [[1, 0], [6, 0], [10, 0], [10, 0], [10, 300], [1, 0, 3600], [6, 0, 2500]]) {
