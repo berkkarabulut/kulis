@@ -7,7 +7,7 @@ console.log("OKUNDU BİLGİSİ KAPALI ÜYE:", kapali.size);
 const C = (await db.collection("chats").where("lastAt", ">=", new Date(Date.now() - 6 * 864e5)).get()).docs.filter(d => d.data().status === "open");
 const T = {}, saat = {};
 for (const c of C) {
-  const x = c.data(), m = (await c.ref.collection("msgs").orderBy("ts", "desc").limit(60).select("uid", "ts").get()).docs.map(d => d.data()).filter(a => a.ts && a.uid).reverse();
+  const x = c.data(), m = (await c.ref.collection("messages").orderBy("ts", "desc").limit(60).select("uid", "ts").get()).docs.map(d => d.data()).filter(a => a.ts && a.uid).reverse();
   for (const u of x.members || []) {
     // u'nun son cevabı ve ondan hemen önce karşıdan gelen son mesaj
     let i = m.length - 1; while (i >= 0 && m[i].uid !== u) i--; let j = i; while (j >= 0 && m[j].uid === u) j--;
