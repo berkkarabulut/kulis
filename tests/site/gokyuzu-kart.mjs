@@ -20,6 +20,7 @@ for (const b of [A, B]) {
   await yaz("users/" + b.uid, { n: b.n, c: b.c, s: b.s, g: b.g, age: "25-29", bio: "test", createdAt: once(60 * 24 * 9), lastSeen: new Date() });
   await yaz(`users/${b.uid}/private/info`, { ad: "Bot", soyad: b.n, email: b.n + "@bot.kulis.test", b: { d: 1, m: 7, y: 1998 }, provider: "google" });
   await yaz(`users/${b.uid}/private/onay_${YASAL}`, { surum: YASAL, ts: new Date(), yol: "kayit" }); await yaz("nicks/" + b.n, { uid: b.uid });
+  await yaz(`users/${b.uid}/anon/onceki`, { ts: once(9999) });// itirafı var: yoksa Mesajlar kilitli (h14-mesaj-kilidi.js)
 }
 for (const [i, b, t] of [[0, B, "Eski sevgilimin çalma listesini hâlâ takip ediyorum."], [1, A, "Annemlere iş gezisi dedim, tek başıma Mardin'e gittim."]]) await yaz("posts/gkp" + i, { uid: b.uid, t, cat: "kimse", r: { bende: 1, saril: 0, yok: 0 }, cm: 0, ts: once(60 + i * 9), a: { n: b.n, c: b.c, s: b.s, g: b.g, age: "25-29", av: null } });
 const browser = await chromium.launch(process.env.CHROME ? { executablePath: process.env.CHROME } : {}), sonuc = [];

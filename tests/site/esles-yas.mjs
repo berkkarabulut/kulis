@@ -30,6 +30,7 @@ for (const b of [A, B, C, D]) {
   await yaz("users/" + b.uid, { n: b.n, c: "#FF8A65", s: "yengec", g: b.g, age: "", bio: "", createdAt: simdi(), lastSeen: simdi() });
   await yaz(`users/${b.uid}/private/info`, { ad: "Bot", soyad: b.n, email: b.n + "@bot.kulis.test", b: b.b, provider: "google" });
   await yaz(`users/${b.uid}/private/onay_${YASAL}`, { surum: YASAL, ts: simdi(), yol: "kayit" });
+  await yaz(`users/${b.uid}/anon/onceki`, { ts: new Date(1) });// itirafı var: yoksa Mesajlar kilitli (h14-mesaj-kilidi.js)
   await yaz("nicks/" + b.n, { uid: b.uid });
 }
 await yaz(`users/${B.uid}/meta/rl`, { postAt: new Date(Date.now() - 864e5) });
