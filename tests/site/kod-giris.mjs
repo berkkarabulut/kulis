@@ -324,7 +324,7 @@ try {
     await page.waitForSelector("#banOk", { timeout: 15000 }).catch(() => {});
     const t = await page.evaluate(() => { const e = document.querySelector("#banOk"); return e ? e.closest(".cf").innerText : ""; });
     const gun = bitis.toLocaleString("tr-TR", { day: "numeric", month: "long", timeZone: await page.evaluate(() => Intl.DateTimeFormat().resolvedOptions().timeZone) });
-    kaydet("Doğru kodda bitiş tarihi ve sebep çıkıyor, içeri girmiyor", /askıya alındı/.test(t) && t.includes(gun) && t.includes("Spam / reklam") && t.includes("Sürekli link atıyor") && await page.evaluate(() => !KDB.uid), t);
+    kaydet("Doğru kodda bitiş tarihi ve sebep çıkıyor, içeri girmiyor", /Hesabınız kapatıldı/.test(t) && t.includes(gun) && t.includes("Spam / reklam") && t.includes("Sürekli link atıyor") && await page.evaluate(() => !KDB.uid), t);
     await page.screenshot({ path: `${EKRAN}/10-banli-kod.png` });
     const cevap = await fetch("http://127.0.0.1:5001/kulis-1647d/europe-west1/epostaKoduGonder", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ data: { kim: mail } }) }).then(x => x.text());
     kaydet("Kod isterken ban sebebi sızmıyor", !/Spam|link at|gizliBanlayan/.test(cevap), cevap.slice(0, 200));

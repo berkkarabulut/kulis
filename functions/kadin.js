@@ -39,7 +39,7 @@ module.exports = ({ db, FV, FTS, logger, adminBildir, ekipListesi, banli }) => {
     if (!uidMi(uid)) return;
     const u = await db.doc(`users/${uid}`).get(); if (!u.exists) return;
     const e = await ekipListesi(); if ([...e.sahip, ...e.yonetici, ...e.moderator].includes(uid)) return;
-    const l = (await db.collection(`users/${uid}/engelleyen`).select().get()).docs.map(d => d.id);
+    const l = (await db.collection(`users/${uid}/engelleyen`).select("ekip").get()).docs.filter(d => d.get("ekip") !== true).map(d => d.id);
     let n = 0;
     for (let i = 0; i < l.length; i += 100) n += (await db.getAll(...l.slice(i, i + 100).map(x => db.doc(`users/${x}`)), { fieldMask: ["g"] })).filter(d => d.exists && d.get("g") === "Kadın").length;
     const ref = db.doc(`reports/dikkat_${uid}`);
@@ -62,13 +62,13 @@ module.exports = ({ db, FV, FTS, logger, adminBildir, ekipListesi, banli }) => {
     let gitti = 0;
     for (const d of l.docs) {
       const r = d.data();
-      if (r.ekip || r.sor3 || !uidMi(r.by) || !/^[kub]:/.test(r.key || "") || !["kapandi", "kaldirildi", "yoksayildi"].includes(r.status)) continue;
+      if (r.ekip || r.sor3 || !uidMi(r.by) || !/^[kub]:/.test(r.key || "") || !["kapandi", "kaldirildi", "yoksayildi", "uyarildi"].includes(r.status)) continue;
       try {
         const u = await db.doc(`users/${r.by}`).get();
         if (!u.exists || u.get("g") !== "Kadın" || u.get("askida")) continue;
         if (r.target && (await db.doc(`bans/${r.target}`).get()).exists) continue;
         await d.ref.update({ sor3: FV.serverTimestamp() });
-        await db.collection(`users/${r.by}/notifs`).add({ type: "rapor", text: "Bize yazdığın konuya bakmıştık. Hâlâ devam ediyor mu?", tel: "Sana bir şey soracağız, dokun.", go: { sor3: d.id, ...(uidMi(r.target) ? { u: r.target } : {}) }, ts: FV.serverTimestamp(), read: false });
+        await db.collection(`users/${r.by}/notifs`).add({ type: "rapor", bas: "Kulis Destek Ekibi", text: "Merhaba, üç gün önce bize yazdığınız konuyu kapatmıştık. Sizi yeniden rahatsız eden oldu mu?\n\nKulis Destek Ekibi", tel: "Size bir şey sormak istiyoruz, dokunun.", go: { sor3: d.id, ...(uidMi(r.target) ? { u: r.target } : {}) }, ts: FV.serverTimestamp(), read: false });
         gitti++;
       } catch (e) { logger.warn("kadinSor", { id: d.id, err: String(e && e.message) }); }
     }

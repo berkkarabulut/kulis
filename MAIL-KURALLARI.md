@@ -30,7 +30,7 @@ Testler: `tests/sunucu/posta.cjs` ("Mail kuralları testi"), `tests/sunucu/hatir
 ## Mail türleri
 
 15. **İşlem mailleri** (giriş kodu, giriş bağlantısı): kişinin kendi isteğiyle gider. Çıkış linki olmaz, "Auto-Submitted" başlığı olur. Ölü adrese de gider (kişi kendisi istedi).
-    **Hesap kararı maili** (24 Aralık 2026, Berk'in onayıyla): hesabı süresiz kapatılana sebebi bir kez gider. Çıkış linki yoktur (kapatılacak abonelik yok), "Auto-Submitted" başlığı olur; Brevo'ya kaçmaz, ölü adrese gitmez. Konusu ve önizlemesi sade: "Kulis hesabın hakkında". Kimin banladığı ve kimin şikâyet ettiği yazmaz. Süreli banda mail gitmez, sebep giriş ekranında yazar.
+    **Hesap kararı maili** (24 Aralık 2026, Berk'in onayıyla): hesabı süresiz kapatılana sebebi bir kez gider. Çıkış linki yoktur (kapatılacak abonelik yok), "Auto-Submitted" başlığı olur; Brevo'ya kaçmaz, ölü adrese gitmez. Konusu ve önizlemesi sade: "Kulis hesabınız hakkında". Kimin banladığı ve kimin şikâyet ettiği yazmaz. Süreli banda mail gitmez, sebep giriş ekranında yazar.
 16. **Diğer bütün mailler**: tek tıkla çıkış linki ve List-Unsubscribe başlığı olur. Link tıklanınca önce "Emin misin?" sayfası açılır, kapatma POST ile olur (Outlook'un link tarayıcısı mailleri kendi kendine kapatamaz). Gmail/Yahoo'nun tek tık çıkışı doğrudan çalışır. mailto ile gelen çıkış istekleri de işlenir.
 17. Bildirim maili: kişi başı günde en fazla 1, o an sitedeyse gitmez.
 18. Kulis Saati daveti: **haftada 3 gün** (pazartesi, çarşamba, cuma 20:30). Üst üste 8 davete gelmeyene 2 hafta gitmez.

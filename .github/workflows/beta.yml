@@ -43,6 +43,7 @@ jobs:
               panel-v2
               gizli-son
               yonetim-kart
+              karar
           - ad: "Fare ve destek"
             testler: |
               fare

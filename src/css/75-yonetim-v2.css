@@ -17,8 +17,8 @@
 #adm.ypv .hint{font-size:13.5px;line-height:1.5}#adm.ypv textarea,#adm.ypv select,#adm.ypv .city-search,#adm.ypv input:not([type=checkbox]):not([type=radio]){border-radius:10px;font-size:16px;font-weight:400}
 #adm.ypv .cd-bas>h3{display:none}#adm.ypv .cd-bas{justify-content:flex-start;margin-bottom:16px}#adm.ypv .cd-ozet-k{display:none}
 #adm.ypv .cd-mesai{height:44px;border-radius:10px;padding:0 10px 0 14px;font-size:15px;font-weight:600;background:var(--yuzey)}
-#adm.ypv .cd-sek,#adm.ypv .is-sek{display:flex;gap:20px;border-bottom:1px solid var(--cizgi);margin:0 0 14px}
-#adm.ypv .cd-sek button,#adm.ypv .is-sek .gl-f2{flex:none;height:46px;padding:0;border:0;border-bottom:2px solid transparent;border-radius:0;background:none;color:var(--soluk);font-size:15px;font-weight:600}
+#adm.ypv .cd-sek,#adm.ypv .is-sek{display:flex;gap:20px;overflow-x:auto;scrollbar-width:none;border-bottom:1px solid var(--cizgi);margin:0 0 14px}
+#adm.ypv .cd-sek button,#adm.ypv .is-sek .gl-f2{white-space:nowrap;flex:none;height:46px;padding:0;border:0;border-bottom:2px solid transparent;border-radius:0;background:none;color:var(--soluk);font-size:15px;font-weight:600}
 #adm.ypv .cd-sek button[aria-selected="true"],#adm.ypv .is-sek .gl-f2.on{background:none;color:var(--kagit);border-color:var(--kagit)}
 #adm.ypv .cd-cevapla{border-radius:10px;font-weight:600;height:40px}#adm.ypv .cd-sure{background:none;padding:0;font-size:14px;font-weight:600}
 #adm.ypv .cd-egit-k>i{background:none;color:var(--soluk)}#adm.ypv .cd-egit-k>em{color:var(--soluk)}

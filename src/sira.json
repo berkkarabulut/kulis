@@ -82,7 +82,8 @@
   "79-fare.css",
   "80-ses.css",
   "81-foto-koruma.css",
-  "82-hafif.css"
+  "82-hafif.css",
+  "83-karar.css"
  ],
  "js": [
   "00-uyg-ilk.js",
@@ -267,6 +268,7 @@
    "gec/hazir-cevap.js",
    "gec/hazir-excel.js",
    "gec/sikayet-kart.js",
+   "gec/karar.js",
    "gec/yonetim-yeni.js",
    "gec/yonetim-yeni.html",
    "gec/yonetim-v2.html"
