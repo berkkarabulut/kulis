@@ -42,15 +42,12 @@ for (const [w, h] of EKRANLAR) {
         for (let i = 0; i < say; i++) { const b = document.querySelectorAll("#adm .adm-tabs button")[i]; if (!b) continue; const ad = g + " > " + b.textContent.trim(); b.click(); await bekle(120); cikti[ad] = olc() } };
       for (const g of [...document.querySelectorAll("#adm [data-admg]")].map(x => x.dataset.admg)) { document.querySelector(`#adm [data-admg="${g}"]`).click(); await bekle(150); await sekmeler(g) }
       document.querySelector("#admSistem").click(); await bekle(150); await sekmeler("sistem");
-      // "Yeni görünüm" V1 mi V2 mi diye sorar (25 Aralık 2026); ikisi de açılsın ve taşmasın
-      for (const v of ["1", "2"]) { const fs = [];
-        document.querySelector("#admYeniBtn").click(); await bekle(200);
-        const pen = document.querySelector(".ym-pen"), sec = document.querySelector(`[data-ypg="${v}"]`);
-        if (!sec) fs.push("seçim penceresi açılmadı"); else { if (pen.getBoundingClientRect().right > innerWidth + 1) fs.push("seçim penceresi taşıyor"); sec.click(); await bekle(1200);
-          const f = document.querySelector("#admYeni"), fd = f && f.contentDocument;
-          if (!fd || !fd.body || !fd.body.innerText.trim()) fs.push("açılmadı"); else if (fd.documentElement.scrollWidth - innerWidth > 1) fs.push(`${fd.documentElement.scrollWidth - innerWidth}px yana taşıyor`);
-          if (f && window.YP_KOPRU) YP_KOPRU.eskiGorunum(); await bekle(300) }
-        cikti["V" + v] = fs }
+      // "Detay Görünümlü Pano" butonu doğrudan panoyu açar (27 Aralık 2026, V1 kalktı); açılsın, taşmasın, geri Klasik Panel'e dönülsün
+      { const fs = [], yb = document.querySelector("#admYeniBtn"); if (!/Detay Görünümlü Pano/.test(yb.textContent)) fs.push("butonun adı yanlış: " + yb.textContent);
+        yb.click(); await bekle(1400); const f = document.querySelector("#admYeni"), fd = f && f.contentDocument;
+        if (!fd || !fd.body || !fd.body.innerText.trim()) fs.push("açılmadı"); else { if (fd.documentElement.scrollWidth - innerWidth > 1) fs.push(`${fd.documentElement.scrollWidth - innerWidth}px yana taşıyor`); if (!/Detay Görünümlü Pano/.test(fd.body.innerText)) fs.push("panonun adı yazmıyor");
+          const g = fd.querySelector("[data-gor]"), r = g.getBoundingClientRect(); if (r.right > innerWidth || r.height < 43.5 || g.scrollWidth > g.clientWidth + 1) fs.push("Klasik Panel butonu sığmıyor"); g.click(); await bekle(400); if (document.querySelector("#admYeni") || !/Klasik Panel/.test(document.querySelector("#adm.open .adm-top").innerText)) fs.push("Klasik Panel'e dönmüyor") }
+        cikti["Pano"] = fs }
       try { localStorage.removeItem("kulis_yeni_gorunum") } catch (e) {}
       const x = document.querySelector("#admX"); x.scrollIntoView({ block: "center" }); x.click(); await bekle(400);
       cikti["çarpı"] = document.querySelector("#adm.open") ? ["paneli kapatmıyor"] : [];

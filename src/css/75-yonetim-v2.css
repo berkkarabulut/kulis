@@ -35,5 +35,5 @@
 .yp-gor button{display:flex;flex-direction:column;gap:2px;min-height:62px;justify-content:center;padding:10px 16px;border-radius:16px;border:1px solid var(--cizgi);background:var(--yuzey);color:var(--kagit);text-align:left}
 .yp-gor b{font-size:17px}.yp-gor small{font-size:13px;color:var(--soluk)}
 .yp-gor [aria-current]{border-color:var(--nar);background:rgba(var(--nar-rgb),.1)}
-.ym-yeni i+i{margin-left:-2px}
+
 .yp-acik .hr-ol{z-index:345}

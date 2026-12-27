@@ -132,7 +132,7 @@ await adim("kenar durumlar", async () => {
 await adim("Yazarken ekran kaymaz", async () => {
   const UZUN = "Merhaba, itirafında bahsettiğin kişileri şikâyet edersen seviniriz. Kulis olarak böyle bir durumda kalmanı istemeyiz. İtirafını da buna uygun olarak kaldırman bizi mutlu eder. Kulis Yönetimi. Bir sorun olursa buradan yine yazabilirsin, her mesajı okuyoruz ve cevaplıyoruz.";
   // ekran boyları klavye açıkken kalan alan
-  for (const [ad, w, h, yeni] of [["eski panel iPhone", 393, 500, false], ["eski panel küçük iPhone", 375, 400, false], ["eski panel Android", 412, 560, false], ["V1 iPhone", 393, 500, "1"], ["V2 iPhone", 393, 500, "2"], ["eski panel tablet", 820, 700, false], ["eski panel bilgisayar", 1366, 768, false], ["V2 bilgisayar", 1366, 768, "2"]]) {
+  for (const [ad, w, h, yeni] of [["eski panel iPhone", 393, 500, false], ["eski panel küçük iPhone", 375, 400, false], ["eski panel Android", 412, 560, false], ["V2 iPhone", 393, 500, "2"], ["eski panel tablet", 820, 700, false], ["eski panel bilgisayar", 1366, 768, false], ["V2 bilgisayar", 1366, 768, "2"]]) {
     const p = await ac({ viewport: { width: w, height: h }, hasTouch: w < 1000 }, "dark", !!yeni);
     if (yeni) { await p.evaluate(v => yeniPanelAc(v), yeni); await p.bek(500) }
     await p.dm("u1"); await p.click("#admEkIn");
