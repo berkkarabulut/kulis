@@ -1,6 +1,6 @@
 // Kulis service worker: sayfa her zaman ağdan taze gelir, internet yoksa son kopya açılır.
 // Ayrıca telefona/tarayıcıya gelen anlık bildirimleri (Firebase Cloud Messaging) gösterir.
-const CACHE = "kulis-83ab6ed4c8";
+const CACHE = "kulis-70a9db9c7c";
 // Hız: adı içeriğinden gelen dosyalar (assets/) ve yazı tipleri güncellemede silinmez, ayrı kutularda kalır.
 // Böylece bir güncellemede sadece gerçekten değişen dosya yeniden iner.
 const VARLIK_KUTU = "kulis-varlik", FONT_KUTU = "kulis-font";
@@ -22,7 +22,7 @@ self.addEventListener("activate", e => {
     await self.clients.claim();
   })());
 });
-const SURUM = 'name="kulis-ver" content="83ab6ed4c8"';
+const SURUM = 'name="kulis-ver" content="70a9db9c7c"';
 async function kopyaYaz(res) { const t = await res.clone().text(); if (t.includes(SURUM)) await (await caches.open(CACHE)).put("./index.html", res); }
 async function kopyaHazir() {
   try {

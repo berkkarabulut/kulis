@@ -14,7 +14,10 @@
    4) 25 Aralık 2026 gece: 3 saniyelik sınır yavaş telefonları takılmış sanıyordu (bir saatte 9 üye, hepsi ucuz Android). Depo sağlamdı, soru
       otuzdan fazla dinleyicinin arkasında sıra bekliyordu; sayfa boşuna yenileniyordu. Soru artık en önce sorulur (remoteEnterApp'ten önce),
       sınır 5 saniye. 6. saniyede bir kez daha sorulur: depo hâlâ iş yapıyorsa (cevap sırada bekliyorsa) telefon yavaştır, 8 yerine 16 saniye
-      beklenir. Test: tests/site/yavas-telefon.mjs. Denendi, alınmadı: akışı üye listesinden önce istemek sohbet listesini 1 saniye geciktiriyor. */
+      beklenir. Test: tests/site/yavas-telefon.mjs. Denendi, alınmadı: akışı üye listesinden önce istemek sohbet listesini 1 saniye geciktiriyor.
+   5) 27 Aralık 2026: asıl sebep bulundu. Android'in arka planda öldürdüğü uygulama yeniden açılınca eski oturumun bütün dinlemeleri baştan hesaplanıyordu
+      (depo cevabına kadar 5 yerine 123 iş). Uygulamada tek sekme kipine geçildi (kulis-db.js, TEK_SAYFA). Bekçi yine durur, artık çalmaması beklenir.
+      Test: tests/site/oldurulen-uygulama.mjs. */
 const BLINK_K="kulis_blink";
 let BLINK_T=null;
 function blinkOku(){try{const x=JSON.parse(sessionStorage.getItem(BLINK_K)||"null");return x&&x.l&&Date.now()-x.t<12e4?x.l:null}catch(e){return null}}

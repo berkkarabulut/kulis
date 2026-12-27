@@ -1,6 +1,6 @@
 import sys,subprocess,time;from sahne import *;import kus
 J=INIS+1.45;SURE=J+8.45
-U={k:cv2.imread(D+f'u_{k}.png',cv2.IMREAD_UNCHANGED).astype(np.float32)/255 for k in('baslik','c1','c2','c3','url','logo')}
+U={k:cv2.imread(D+f'u_{k}.png',cv2.IMREAD_UNCHANGED).astype(np.float32)/255 for k in('baslik','c1','c1b','c2','c3','url','logo')}
 ss=lambda a,b,x:(lambda q:q*q*(3-2*q))(min(1,max(0,(x-a)/(b-a))))
 rg=np.random.default_rng(11)
 # duman dokuları
@@ -74,11 +74,11 @@ def son(v,n=None):
     rgb,dep=kare(v,n);kuslar(v,rgb,dep);serpinti(v,rgb,dep)
     ks=cv2.resize(rgb,(W//4,H//4),interpolation=cv2.INTER_AREA);bl=cv2.GaussianBlur(np.maximum(ks-.95,0),(0,0),9);rgb+=cv2.resize(bl,(W,H))*.35
     im=ton(rgb*VG);im=im+(im*im*(3-2*im)-im)*.42
-    k=ss(INIS+.7,J+1.6,v);
+    k=ss(INIS+.45,J+.9,v);
     if k>0:im=im*(1-k*np.array([.60,.68,.52],np.float32))
     e=1-ss(1.62,1.95,v);im=bind(im,'baslik',e)
-    a=ss(J-.35,J+.35,v)*(1-ss(J+5.75,J+6.15,v));im=bind(im,'c1',a,(1-ss(J-.35,J+.5,v))*20);im=bind(im,'c2',ss(J+.7,J+1.4,v)*(1-ss(J+5.75,J+6.15,v)))
-    im=bind(im,'logo',ss(J+1.2,J+1.95,v));im=bind(im,'url',ss(J+2.2,J+2.9,v));im=bind(im,'c3',ss(J+6.2,J+6.8,v))
+    ck=1-ss(J+5.75,J+6.15,v);im=bind(im,'c1',ss(J-.65,J-.05,v)*ck,(1-ss(J-.65,J+.1,v))*20);im=bind(im,'c1b',ss(J+1.0,J+1.6,v)*ck,(1-ss(J+1.0,J+1.75,v))*20);im=bind(im,'c2',ss(J+2.1,J+2.7,v)*ck)
+    im=bind(im,'logo',ss(J+1.2,J+1.95,v));im=bind(im,'url',ss(J+2.9,J+3.5,v));im=bind(im,'c3',ss(J+6.2,J+6.8,v))
     im=im*(1-ss(SURE-.35,SURE,v)*.0)
     g=np.random.default_rng(int(v*30+.5)).standard_normal((H//2,W//2)).astype(np.float32);im=im+cv2.resize(g,(W,H))[...,None]*.007
     return (np.clip(im,0,1)*255+.5).astype(np.uint8)
