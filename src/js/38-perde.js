@@ -195,8 +195,8 @@ function remoteEnterApp(pub,priv){
   if(KDB.pushSupported)KDB.pushSupported().then(ok=>{R.pushOk=ok;if(ok&&LS("kulis_push_on",false))KDB.refreshPush();if(state.tab==="ben")render()});
   // uygulamaya geri dönünce de (en fazla 20 dakikada bir) bildirim kaydını tazele: telefon kaydı düşürdüyse yenisi alınır
   if(!R.pushTazeOk){R.pushTazeOk=true;let son=Date.now();document.addEventListener("visibilitychange",()=>{if(document.visibilityState!=="visible"||Date.now()-son<12e5)return;son=Date.now();if(R.pushOk&&LS("kulis_push_on",false)&&KDB.refreshPush)KDB.refreshPush()})}
-  // son görülmesini gizleyen kişi "buradayım" sinyali göndermez; ayarlar yüklensin diye ilk sinyal birkaç saniye bekler
-  const tch=()=>{if(KDB.touch&&R.settingsOk&&(R.settings||{}).songor!==false)KDB.touch()};setTimeout(tch,4000);if(!R.hb){R.hb=setInterval(()=>{if(!document.hidden)tch()},120e3);document.addEventListener("visibilitychange",()=>{if(!document.hidden)tch()})}
+  // Gizleyenin sinyali sadece yöneticilerin okuduğu yere gider. Ayarlar 4 saniyede gelmediyse sinyal atlanmaz, gelince gönderilir (27 Aralık 2026).
+  const tch=R.sinyal=()=>{if(!KDB.touch)return;if(!R.settingsOk){if(!R.tchBek)R.tchBek=setTimeout(()=>{R.tchBek=0;tch()},1000);return}(R.settings||{}).songor===false?KDB.gizliTouch&&KDB.gizliTouch():KDB.touch()};setTimeout(tch,4000);if(!R.hb){R.hb=setInterval(()=>{if(!document.hidden)tch()},120e3);document.addEventListener("visibilitychange",()=>{if(!document.hidden)tch()})}
 }
 // profil değişikliklerini sunucuya yaz (takma ad, renk, profil cümlesi, hazır görseller, cinsiyet seçimi)
 const ST_URL="https://firebasestorage.googleapis.com/v0/b/kulis-1647d.firebasestorage.app/o/";
@@ -228,7 +228,9 @@ function showBanned(b){remoteLoading(false);const g=document.createElement("div"
 // sadece bu cihazda tutuluyordu; tekrar girişte ya da başka cihazda düğme seçili görünmüyordu. Her itiraf için oturumda bir kez okunur.
 // (22 Aralık 2026) okuma ve yazma f4-senkron.js'e taşındı
 // Canlı liste (en yeni 200) ile yönetim paneli için yüklenen tam listeyi birleştirir (21 Ara 2026)
-function uyeBirlestir(list){const ek=R.usersEk||[];if(!ek.length)return list;const v=new Set(list.map(u=>u.id));return list.concat(ek.filter(u=>!v.has(u.id))).sort((a,b)=>(b.createdAt||0)-(a.createdAt||0))}
+// Yönetim paneli: son görülmesini kapatan üyenin gerçek giriş saati (R.gizliSon sadece yöneticide dolar); gz = diğer üyelere gizli
+function gizliIsle(list){const g=R.gizliSon;if(!g)return list;return list.map(u=>{const t=g[u.id];return t?{...u,gz:true,lastSeen:Math.max(u.lastSeen||0,t)}:u.gz?{...u,gz:false}:u})}
+function uyeBirlestir(list){const ek=R.usersEk||[];if(!ek.length)return gizliIsle(list);const v=new Set(list.map(u=>u.id));return gizliIsle(list.concat(ek.filter(u=>!v.has(u.id)))).sort((a,b)=>(b.createdAt||0)-(a.createdAt||0))}
 async function remoteAfterAuth(user,provider){
   // sadece e-postası doğrulanmış hesaplar (Google veya e-posta bağlantısı) girebilir
   if(!KDB.isTest&&(user.isAnonymous||!user.emailVerified)){if(typeof hizliSil==="function")hizliSil();await KDB.signOut().catch(()=>{});remoteLoading(false);ob.provider=null;ob.step=0;startOnb();toast("Devam etmek için Google ya da e-postana gelen kodla giriş yap");return}

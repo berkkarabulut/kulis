@@ -121,4 +121,17 @@ for(const [w,h,tema] of [[390,844,""],[320,640,"light"],[820,1180,"light"],[1280
    await g2.evaluate(()=>document.querySelector(".v2h [data-gor]").click());await bek(100);await p.evaluate(()=>document.querySelector('[data-ypg="0"]').click());await bek(400);u=await p.evaluate(()=>({e:!!document.querySelector("#adm.open .adm-alt"),y:!!document.querySelector("#admYeni")}));kaydet("V2'den eski panele geçiliyor",u.e&&!u.y,JSON.stringify(u));
    await p.evaluate(()=>document.querySelector("#admYeniBtn").click());await bek(150);u=await p.evaluate(()=>[...document.querySelectorAll("[data-ypg]")].map(b=>b.innerText.split("\n")[0]).join());await p.evaluate(()=>document.querySelector('[data-ypg="2"]').click());const g3=await cerceve(p);kaydet("Eski paneldeki Yeni görünüm butonu V1 mi V2 mi diye soruyor, V2 açılıyor",u==="V1,V2,Eski panel"&&!!g3,u) });
   kaydet("Geçişlerde kod hatası yok",!p._hata.length,p._hata.join(" | "));await ctx.close() }
+// Son görülmesini kapatan üye (27 Aralık 2026): üç panelde de "gizli" yazısıyla, gerçek saatiyle görünüyor
+{ const {ctx,p,f}=await ac({viewport:{width:390,height:844},isMobile:true,hasTouch:true},"","2");
+  const say=()=>f.evaluate(()=>parseInt(document.querySelector('#v2oz [data-v2="sitede"] b').textContent)),once=await say();
+  await p.evaluate(()=>{KDB.gizliSonDinle=cb=>{cb({u150:Date.now()});return()=>{}};R.gzDin=false;openAdmin()});await bek(700);
+  const g=await cerceve(p);const sonra=await g.evaluate(()=>parseInt(document.querySelector('#v2oz [data-v2="sitede"] b').textContent));
+  kaydet("Gizli üye şu an sitede sayısına giriyor",sonra===once+1,once+" → "+sonra);
+  await bas(g,"sitede");await bek(200);const st=await g.evaluate(()=>{const e=document.querySelector('#v2ic [data-uye="u150"]');return[e?e.innerText.replace(/\s+/g," "):"yok",document.querySelectorAll("#v2ic .uy .tg").length]});
+  kaydet("V2: Şu an sitede listesinde sadece onda 'gizli' yazıyor",/gizli.*Sitede/.test(st[0])&&st[1]===1,JSON.stringify(st));
+  await g.evaluate(()=>document.querySelector('#v2ic [data-uye="u150"]').click());await bek(400);const kr=await g.evaluate(()=>document.querySelector("#sh").innerText);
+  kaydet("Üye kartı: şu an sitede, üyelere gizli",/Şu an sitede \(üyelere gizli\)/.test(kr),kr.slice(0,200));
+  await p.evaluate(()=>{yeniPanelKapat()});await bek(300);const es=await p.evaluate(async()=>{ADM.tab="uye";ADM.f="online";openAdminRemote();await new Promise(r=>setTimeout(r,300));const e=document.querySelector('#adm [data-au="u150"]');return e?e.innerText.replace(/\s+/g," "):"yok"});
+  kaydet("Eski panel: gizli üye şu an sitede görünüyor",/gizli/.test(es)&&/Şu an sitede/.test(es),es);
+  kaydet("Gizli üye denemesinde kod hatası yok",!p._hata.length,p._hata.join(" | "));await ctx.close()}
 await b.close();const k=sonuc.filter(x=>!x).length;console.log(`\n${sonuc.length-k}/${sonuc.length} geçti`);process.exit(k?1:0);

@@ -147,6 +147,7 @@ jobs:
           dene node admin-tasma.mjs
           dene node yeni-panel.mjs
           dene node panel-v2.mjs
+          dene node gizli-son.mjs
           dene node kayit-ekran.mjs
           dene node kapi.mjs
           dene node kayit-sonu.mjs

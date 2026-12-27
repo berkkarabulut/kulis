@@ -22,6 +22,10 @@ const uye = (id, dk, ek = {}) => { const t = FTS.fromMillis(Date.now() - dk * D)
   await uye("d", 0); k("20 saniye dolmadan ikinci ölçüm yapılmıyor", (await m.olc()) === null && (await oku()).n === 3);
   await db.doc("istatistik/rekor").set({ n: 50, ts: 123 }); await m.olc(Date.now(), 0); k("Başka sunucu kopyası daha büyük rekor yazdıysa üstüne yazılmıyor", (await oku()).n === 50 && (await oku()).ts === 123, await oku());
   await db.doc("istatistik/rekor").set({ n: 3, ts: 1 }); const iki = [kur(), kur(), kur()]; await Promise.all(iki.map(x => x.olc(Date.now(), 0))); k("Üç kopya aynı anda ölçünce tek doğru sonuç", (await oku()).n === 4, await oku());
+  // son görülmesini kapatanlar: kendi saatleri eski, gizli saatleri yeni
+  await uye("g1", 9000); await uye("g2", 9000, { guest: true });
+  await db.doc("istatistik/rekor").set({ n: 4, ts: 1 }); m = require(path.join(__dirname, "../../functions/rekor.js"))({ db, FTS, logger: console, gizliSon: async () => ({ g1: Date.now(), g2: Date.now(), a: Date.now(), sahip: Date.now(), silinmis: Date.now() }) });
+  await m.olc(Date.now(), 0); k("Son görülmesini kapatan üye bir kez sayılıyor; misafir, ekip, silinmiş hesap ve zaten sayılan eklenmiyor", (await oku()).n === 5, await oku());
   // sitenin çağırdığı gerçek fonksiyon
   const tok = async uid => (await (await fetch("http://127.0.0.1:9099/identitytoolkit.googleapis.com/v1/accounts:signInWithCustomToken?key=x", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ token: await admin.auth().createCustomToken(uid), returnSecureToken: true }) })).json()).idToken;
   const cagir = async (data, uid) => (await fetch("http://127.0.0.1:5001/kulis-1647d/europe-west1/erisimKaydi", { method: "POST", headers: { "Content-Type": "application/json", ...(uid ? { Authorization: "Bearer " + await tok(uid) } : {}) }, body: JSON.stringify({ data }) })).json();

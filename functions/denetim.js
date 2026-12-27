@@ -170,7 +170,7 @@ module.exports = ({ db, FV, FTS, logger, RTDB_URL }) => {
   }
   // Hesap silinince canlı akıştaki izleri de gider; denetim kaydındaki satırlar süresi dolana kadar kalır (gizlilik metninde yazıyor)
   async function akistanSil(uid) {
-    try { const r = rt(); if (!r || !uidMi(uid)) return; const s = await sinirli(r.ref("denetim/akis").orderByChild("u").equalTo(uid).get(), 10000); if (s && s.exists()) { const u = {}; s.forEach(c => { u[c.key] = null; }); await sinirli(r.ref("denetim/akis").update(u), 10000); } await sinirli(r.ref("nerede/" + uid).remove(), 4000); } catch (e) { logger.warn("denetim-akistanSil", String(e && e.message).slice(0, 160)); }
+    try { const r = rt(); if (!r || !uidMi(uid)) return; const s = await sinirli(r.ref("denetim/akis").orderByChild("u").equalTo(uid).get(), 10000); if (s && s.exists()) { const u = {}; s.forEach(c => { u[c.key] = null; }); await sinirli(r.ref("denetim/akis").update(u), 10000); } await sinirli(r.ref("nerede/" + uid).remove(), 4000); await sinirli(r.ref("gizliSon/" + uid).remove(), 4000); } catch (e) { logger.warn("denetim-akistanSil", String(e && e.message).slice(0, 160)); }
   }
   return { ex, canli, kayit, temizle, akistanSil, kisa, tarih };
 };
