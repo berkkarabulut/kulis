@@ -134,6 +134,8 @@ try {
     await sil("bans/" + B.uid);
     kaydet(`[${ad}] ban kalkınca yeniden girebiliyor`, await girisYap(page, B) && await page.waitForTimeout(2500).then(() => page.evaluate(() => !document.querySelector("#banOk") && !!KDB.uid)));
     // 9) B banlandı: anında açılsa bile ban ekranı çıkar, oturum kapanır, kayıt silinir
+    // ban Kulis kapalıyken gelir: sayfa açık kalsa 8b'deki anında pencere araya girer, bu adım açılışı ölçemezdi
+    await page.goto("about:blank");
     await yaz("bans/" + B.uid, { reason: "test", aciklama: "", ts: new Date() });
     await page.goto(SITE, { waitUntil: "commit" });
     const ban = await page.waitForFunction(() => /Hesabın (kapatıldı|askıya alındı)/.test(document.body.innerText), null, { timeout: 20000 }).then(() => true).catch(() => false);
