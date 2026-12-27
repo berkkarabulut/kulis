@@ -871,10 +871,15 @@ await t("Profil düzenleme hâlâ çalışır", () => updateDoc(doc(A, "users/ua
   for (const n of ["Kulis Ekibi", "KULİS", "Kulıs Destek", "Moderatör", "yönetici1", "Admin"]) await t("Ekip adı alınamaz: " + n, () => uye("nkx5", n), false);
   // 27 Aralık 2026: yeni alınan takma adda 31 geçemez; eskiden alınmış ad durur, sahibi profilini düzenler ve başka ada geçer
   for (const n of ["31ci", "ali31", "a31b", "69cu", "ali69", "a69b"]) await t("Adda 31 ve 69 geçemez (kayıt): " + n, () => uye("nkx6", n), false);
-  await t("31 geçmeyen rakamlı ad serbest", () => uye("nkx7", "ali1396"), true);
+  for (const n of ["ali1245", "1a2b4c5", "a1.2.4.5", "2024ali", "çağ2000", "123", "1000", "1.2", "12_4", "4-5"]) await t("4 rakamlı ya da sadece rakam olan ad alınamaz: " + n, () => uye("nkx6", n), false);
+  let nr = 0; for (const n of ["ali136", "1a2b4", "007bond", "ç123", "a.1.2", "ömer06", "Ali 12"]) await t("En fazla 3 rakamlı, harfli ad serbest: " + n, () => uye("nkr" + nr++, n), true);
+  await t("Üye sonradan 4 rakamlı ada geçemez", () => { const b = writeBatch(NK2); b.update(doc(NK2, "users/unk2"), { n: "yeni2024", nA: null, nB: serverTimestamp() }); b.set(doc(NK2, "nicks/yeni2024"), { uid: "unk2" }); return b.commit(); }, false);
   await t("Üye sonradan 31'li ada geçemez", () => { const b = writeBatch(NK2); b.update(doc(NK2, "users/unk2"), { n: "yeni31", nA: null, nB: serverTimestamp() }); b.set(doc(NK2, "nicks/yeni31"), { uid: "unk2" }); return b.commit(); }, false);
   await env.withSecurityRulesDisabled(async c => { const d = c.firestore(); await setDoc(doc(d, "users/unk3"), { n: "eski31", g: "Erkek", s: "balik", c: "#FF8A65", bio: "", createdAt: Timestamp.now(), lastSeen: Timestamp.now() }); await setDoc(doc(d, "nicks/eski31"), { uid: "unk3" }); });
-  const NK3 = ctx("unk3");
+  await env.withSecurityRulesDisabled(async c => { const d = c.firestore(); await setDoc(doc(d, "users/unk4"), { n: "20042004", g: "Kadın", s: "balik", c: "#FF8A65", bio: "", createdAt: Timestamp.now(), lastSeen: Timestamp.now() }); await setDoc(doc(d, "nicks/20042004"), { uid: "unk4" }); });
+  const NK3 = ctx("unk3"), NK4 = ctx("unk4");
+  await t("Eskiden sadece rakam adı olan profilini düzenler", () => updateDoc(doc(NK4, "users/unk4"), { bio: "selam" }), true);
+  await t("Eskiden sadece rakam adı olan başka ada geçer", () => { const b = writeBatch(NK4); b.update(doc(NK4, "users/unk4"), { n: "yeniadim", nA: null, nB: serverTimestamp() }); b.set(doc(NK4, "nicks/yeniadim"), { uid: "unk4" }); b.delete(doc(NK4, "nicks/20042004")); return b.commit(); }, true);
   await t("Eskiden 31'li adı olan profilini düzenler", () => updateDoc(doc(NK3, "users/unk3"), { bio: "selam" }), true);
   await t("Eskiden 31'li adı olan başka ada geçer", () => { const b = writeBatch(NK3); b.update(doc(NK3, "users/unk3"), { n: "temizad", nA: null, nB: serverTimestamp() }); b.set(doc(NK3, "nicks/temizad"), { uid: "unk3" }); b.delete(doc(NK3, "nicks/eski31")); return b.commit(); }, true);
   await t("Üye sonradan alınmış ada geçemez", () => updateDoc(doc(NK2, "users/unk2"), { n: "çiğdem", nA: null, nB: serverTimestamp() }), false);

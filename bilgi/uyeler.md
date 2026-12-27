@@ -11,6 +11,7 @@ Sohbetin ayrıntısı `SOHBET-KURALLARI.md`'de, giriş `GIRIS-KURALLARI.md`'de.
 - Anonim itirafa gelen beğeni kendiliğinden eşleşme açmaz, yazan geri beğenirse açılır.
 - Takma ad 15 günde en fazla 2 kez değişir.
 - Takma adda 31 ve 69 geçemez (kayıtta ve ad değiştirirken, sunucu da reddeder). Eskiden alınmış adlar durur. <!-- kod: src/js/32-kayit.js | const nickYasak -->
+- Takma adda en fazla 3 rakam olur, ad sadece rakamdan (nokta ve çizgiyle de) oluşamaz. Aynı üç yerde denetlenir, eski adlar durur. 27 Aralık'ta kurala uymayan eski adların sahiplerine tek bildirim gitti. <!-- kod: src/js/32-kayit.js | const nickSebep -->
 - Tikler: ✓ gitti, daha okunmadı. Mavi ✓✓ okundu. Gri ✓✓ gitti ama iki taraftan birinin okundu bilgisi kapalı. Ayar karşılıklı işler. <!-- kod: src/js/85-sohbet-listesi.js | function tikDurumu -->
 - Mesaj isteği sınırsız. İsteği açmak "görüldü" göndermez, reddedilince mesaj hemen silinir.
 - Mesaj 15 dakika içinde düzenlenir. Sohbet son 50 mesajla açılır, eskisi kaydırınca gelir.
