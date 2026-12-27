@@ -48,6 +48,7 @@ jobs:
     timeout-minutes: 5
     outputs:
       no: ${{ steps.sec.outputs.no }}
+      kilit: ${{ steps.kilit.outputs.kilit }}
     steps:
       - id: sec
         env: { GH_TOKEN: "${{ github.token }}", R: "${{ github.repository }}" }
@@ -57,6 +58,14 @@ jobs:
           BAS=$(( ${{ github.run_number }} % 15 )); NO=$((BAS+1))
           for k in $(seq 0 14); do N=$(( (BAS+k) % 15 + 1 )); case "$DOLU" in *" $N "*) ;; *) NO=$N; break;; esac; done
           echo "Dolu betalar:$DOLU"; echo "::notice::Bu iş Beta $NO"; echo "no=$NO" >> $GITHUB_OUTPUT
+      # Dal sunucuya, kurala ya da sitenin veri dosyasına dokunuyor mu? Liste okunamazsa ya da 300'e dayanıp kesilirse dokunuyor sayılır.
+      - id: kilit
+        env: { GH_TOKEN: "${{ github.token }}", R: "${{ github.repository }}" }
+        run: |
+          D=$(gh api "repos/$R/compare/main...${{ github.sha }}" -q '.files[].filename') || D="functions/liste-okunamadi"
+          [ "$(echo "$D" | wc -l)" -lt 300 ] || D="functions/liste-uzun"
+          S=$(echo "$D" | grep -E '^(functions/|firebase/|src/kulis-db\.js$)' | head -4 | tr '\n' ' ' || true)
+          if [ -n "$S" ]; then echo "kilit=1" >> $GITHUB_OUTPUT; echo "::notice::Kilit testleri de koşacak, sunucuya dokunan dosyalar: $S"; else echo "Sunucuya dokunan dosya yok, kilit testleri koşmayacak."; fi
 
   beta:
     needs: numara
@@ -69,6 +78,15 @@ jobs:
     uses: ./.github/workflows/beta.yml
     with:
       kaynak: ${{ github.sha }}
+
+  # Sunucuya dokunan iş, canlı kilidinin testlerini kendi betasında da koşar (27 Aralık 2026). Yukarıdaki beta sahte veriyle çalışır, sunucuyu denemez:
+  # hesap silme işi orada yeşil geçti, kırmızısı ana dalda, canlı kilidinde yandı ve bir saat kimse yayın yapamadı. Artık kırmızıyı sadece o iş görür.
+  beta-kilit:
+    needs: numara
+    if: needs.numara.outputs.kilit == '1'
+    name: Kilit
+    permissions: { contents: read }
+    uses: ./.github/workflows/bozmama.yml
 
   yayinla:
     needs: once
