@@ -6,7 +6,7 @@ const hs = await db.collection("hatirlatma").get(), ht = {}; let ornek = null;
 hs.docs.forEach(d => { const x = d.data(); ornek = ornek || Object.keys(x).join(); const t = x.ts && x.ts.toMillis ? x.ts.toMillis() : +x.ts || 0; if (t > sinir) { const k = gun(t) + " " + (x.tur || "?"); ht[k] = (ht[k] || 0) + 1; } });
 console.log("GIR hatirlatma toplam", hs.size, "alanlar", ornek, JSON.stringify(ht));
 const crypto = await import("node:crypto"), ids = new Set(hs.docs.map(d => d.id));
-const izler = s => [s, ...["sha256", "sha1", "md5"].flatMap(a => { const h = crypto.createHash(a).update(s).digest("hex"); return [h, h.slice(0, 32), h.slice(0, 40), h.slice(0, 24), h.slice(0, 20)]; })];
+const izler = s => [crypto.createHash("sha256").update("hatirlat:" + s).digest("hex").slice(0, 40)];
 const A = {}; let s;
 do { const r = await admin.auth().listUsers(1000, s); s = r.pageToken;
   for (const u of r.users) { const c = Date.parse(u.metadata.creationTime); if (!(c > sinir)) continue; if ((await db.doc(`users/${u.uid}`).get()).exists) continue;
@@ -17,3 +17,6 @@ const B = {}; for (const d of (await db.collection("epostaKod").get()).docs) { c
   const au = await admin.auth().getUserByEmail(e).catch(() => null); if (au) continue; const sag = (e.split("@")[1] || "");
   const k = `${gun(t)} ${/^(gmail|hotmail|outlook|live|icloud|yahoo|yandex)\./.test(sag) ? "bilinen" : "diger"} ${[d.id, ...izler(e)].some(x => ids.has(x)) ? "hatirlatma-gitti" : "GITMEDI"} ${Date.now() - t < 36e5 ? "1saatten-yeni" : ""}`; B[k] = (B[k] || 0) + 1; }
 console.log("GIR B kod istedi, hiç girmedi:", JSON.stringify(B));
+let don = 0, donmedi = 0; const son = new Set(hs.docs.filter(d => { const t = d.get("ts"); return t && t.toMillis && t.toMillis() > sinir; }).map(d => d.id)); s = undefined;
+do { const r = await admin.auth().listUsers(1000, s); s = r.pageToken; for (const u of r.users) { const e = (u.email || "").toLowerCase(); if (!son.has(izler(e)[0])) continue; (await db.doc(`users/${u.uid}`).get()).exists ? don++ : donmedi++; } } while (s);
+console.log("GIR C son 6 günde hatırlatma alan", son.size, "sonradan üye olan", don);
