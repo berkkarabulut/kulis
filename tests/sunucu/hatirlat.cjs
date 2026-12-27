@@ -20,6 +20,8 @@ const TS=admin.firestore.FieldValue.serverTimestamp(), eski=ms=>admin.firestore.
   await db.doc("bans/htBanli00000000000000000000d").set({by:"x",reason:"x"});
   await db.doc("incelemeGiris/ayar").set({email:"inceleme@ornek.org"});
   await mk("htIncel00000000000000000000e","inceleme@ornek.org",false); // inceleme hesabı → gitmez
+  await mk("htSilen00000000000000000000f","silen@ornek.org",false);   // hesabını silmiş → gitmez
+  await db.doc("silinenler/htSilen00000000000000000000f").set({kim:"kendisi",ts:TS});
   // B: kod istemiş, hiç girmemiş
   await db.doc("epostaKod/b1").set({email:"kodgirmedi@gmail.com",h:"x",exp:Date.now()-1000,ts:eski(2*3600e3)});        // → gider
   await db.doc("epostaKod/b2").set({email:"yenikod@ornek.org",h:"x",exp:Date.now()+600e3,ts:TS});                    // kodu hâlâ geçerli → gitmez
@@ -33,6 +35,7 @@ const TS=admin.firestore.FieldValue.serverTimestamp(), eski=ms=>admin.firestore.
   k("B hatırlatması büyük sağlayıcı olmayan adrese gitmedi",!kim.includes("bilinmez@ornek.org"),JSON.stringify(kim));
   k("15 günden eski kod kaydı silindi",!(await db.doc("epostaKod/b3").get()).exists);
   k("Üye olana, ekipten olana, banlıya ve inceleme hesabına gitmedi",!kim.some(e=>["tamam@ornek.org","ekip@ornek.org","banli@ornek.org","inceleme@ornek.org"].includes(e)),JSON.stringify(kim));
+  k("Hesabını silene \"profilin yarım kaldı\" maili gitmedi",!kim.includes("silen@ornek.org"),JSON.stringify(kim));
   k("Kodu hâlâ geçerli olana ve 14 günden eskiye gitmedi",!kim.includes("yenikod@ornek.org")&&!kim.includes("cokeski@ornek.org"),JSON.stringify(kim));
   k("Toplam tam 2 mail gitti",giden.length===2,JSON.stringify(kim));
   const a=giden.find(g=>g.to==="yarim@ornek.org")||{},b=giden.find(g=>g.to==="kodgirmedi@gmail.com")||{};
