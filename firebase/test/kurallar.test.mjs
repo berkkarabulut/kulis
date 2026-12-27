@@ -673,8 +673,8 @@ await t("Normal itiraf (yazar özetiyle) paylaşılır", () => itirafAs(Q, "upb"
   const kartAt = (ek, t = "Ay") => { const b = writeBatch(Q), r = doc(collection(Q, "posts")); b.set(r, { uid: "upb", t, cat: "kimse", r: { bende: 0, saril: 0, yok: 0 }, cm: 0, ts: serverTimestamp(), a: AQ, ...ek }); b.set(rl(Q, "upb"), { postAt: serverTimestamp() }, { merge: true }); return b.commit().then(() => r) };
   await t("Kart paylaşımı da 15 dakikaya tabi", () => kartAt({ kart: 3 }), false);
   await env.withSecurityRulesDisabled(c => deleteDoc(rl(c.firestore(), "upb")));
-  for (const [ad, ek, m] of [["22", { kart: 22 }], ["eksi", { kart: -1 }], ["yazı", { kart: "3" }], ["küsurat", { kart: 1.5 }], ["boş (null)", { kart: null }], ["Günün sorusu ile", { kart: 3, cat: "soru" }], ["boş metin", { kart: 3 }, ""], ["501 harf", { kart: 3 }, "a".repeat(501)], ["kartsız kısa metin", {}, "Ay"]]) await t("Geçersiz kart gitmez: " + ad, () => kartAt(ek, m), false);
-  let kr; await t("Kısa yazılı kart paylaşılır", async () => { kr = await kartAt({ kart: 0 }) }, true);
+  for (const [ad, ek, m] of [["78", { kart: 78 }], ["99", { kart: 99 }], ["378", { kart: 378 }], ["400", { kart: 400 }], ["eksi", { kart: -1 }], ["yazı", { kart: "3" }], ["küsurat", { kart: 1.5 }], ["boş (null)", { kart: null }], ["Günün sorusu ile", { kart: 3, cat: "soru" }], ["boş metin", { kart: 3 }, ""], ["501 harf", { kart: 3 }, "a".repeat(501)], ["kartsız kısa metin", {}, "Ay"]]) await t("Geçersiz kart gitmez: " + ad, () => kartAt(ek, m), false);
+  let kr; await t("Kısa yazılı kart paylaşılır", async () => { kr = await kartAt({ kart: 377 }) }, true);
   await t("Kartlı itirafa kısa yazı konabilir", () => updateDoc(kr, { t: "Of", ed: serverTimestamp() }), true);
   await t("Paylaşılan kart sonradan değiştirilemez", () => updateDoc(kr, { t: "Of ya", ed: serverTimestamp(), kart: 5 }), false);
   await t("Normal itirafa sonradan kart eklenemez", () => updateDoc(duz, { t: "bu düzenlenmiş bir deneme itirafıdır", ed: serverTimestamp(), kart: 5 }), false);

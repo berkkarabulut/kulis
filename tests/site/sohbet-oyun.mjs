@@ -372,6 +372,8 @@ for (const [cad, cihaz] of CIHAZLAR) {
   // ---- Balon Patlat ----
   await baslat(pa, pb, "balon", on);
   await bekle(pa, () => !!document.querySelector("#blK"), 8000);
+  await pa.click("#blOner"); kaydet(on + "Balon Patlat: 'Bana kelime öner' kelime ve ipucu dolduruyor", await pa.evaluate(() => BL_KELIME.test(document.querySelector("#blK").value) && document.querySelector("#blI").value.length > 3));
+  await pa.fill("#blK", "taxi"); await pa.click("#blGo"); await pa.waitForTimeout(300); kaydet(on + "Balon Patlat: klavyede olmayan harfli kelime gitmiyor", await pa.evaluate(() => /klavyesinde yok/.test(document.querySelector("#toast").textContent) && !!document.querySelector("#blK")));
   await pa.fill("#blK", "kulis"); await pa.fill("#blI", "Bir uygulama"); await foto(pa, cad + "-36-balon-kelime"); await pa.click("#blGo");
   ok = await bekle(pb, () => document.querySelectorAll("#oyEkran .oy-harf-k").length === 5 && /Bir uygulama/.test(document.querySelector("#oyEkran").textContent), 8000);
   kaydet(on + "Balon Patlat: kelime karşıya 5 boş kutu ve ipucuyla gidiyor", ok);
@@ -388,7 +390,10 @@ for (const [cad, cihaz] of CIHAZLAR) {
   // ---- Kelime Zinciri ----
   await baslat(pa, pb, "zincir", on);
   const kelime = async (p, w) => { await bekle(p, () => !!document.querySelector("#znIn") && !document.querySelector("#znGo").disabled, 8000); await p.fill("#znIn", w); await p.click("#znGo"); await p.waitForTimeout(300); };
-  await kelime(pa, "kalem"); await kelime(pb, "masa");
+  // zincir her oyunda başka harfle açılır; ilk kelime o harften, "m" ile biter
+  const ILK = { a: "adam", b: "bölüm", c: "cam", "ç": "çim", d: "dilim", e: "ekim", f: "film", g: "gelişim", h: "hakem", i: "ilim", k: "kalem", l: "lüzum", m: "mum", n: "nem", o: "okulum", "ö": "ölçüm", p: "program", s: "selam", "ş": "şifam", t: "takım", u: "uçurum", v: "verim", y: "yorum", z: "zulüm" };
+  const zh = await pa.evaluate(() => SOY.liste[0].st.l); kaydet(on + "Kelime Zinciri: başlangıç harfi veriliyor", !!ILK[zh], zh);
+  await kelime(pa, ILK[zh]); await kelime(pb, "masa");
   await foto(pa, cad + "-39-zincir");
   await kelime(pa, "araba");
   await bekle(pb, () => !!document.querySelector("#znIn"), 8000);

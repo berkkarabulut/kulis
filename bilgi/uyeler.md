@@ -18,3 +18,9 @@ Sohbetin ayrıntısı `SOHBET-KURALLARI.md`'de, giriş `GIRIS-KURALLARI.md`'de.
 - Astrolog: üye başına günde 1 soru, soru başına 1 ek soru, ilk 1 saat kimse cevaplayamaz.
 - Ücretsiz üyenin kalan hakkı ekranda hiç gösterilmez. Açılış döneminde herkes Premium gibi kullanır.
 - Kar ve yılbaşı görünümü 11 Aralık ile 7 Ocak arası.
+
+## Gökyüzü kartları ve sohbet oyunları
+
+- Gökyüzü destesi 78 kart, kart başına 4 söz. Deste kişiye özel karılır, günde 4 kart çekilir; aynı kart ortalama 19 günde bir gelir ve yorumu değişmiş olur. <!-- kod: src/js/h3a-kart-deste.js | function destedenCek -->
+- İtirafta `kart` alanı kart kodudur: kart (0-77) + 100 × söz (0-3). Kural ve anonimItiraf en fazla 377 kabul eder. <!-- kod: firebase/firestore.rules | kart <= 377 -->
+- Oyunlarda önce görülmemiş sorular gelir, bitince en eski görülenler. Yeni soru hep `c4a-oyun-havuz.js`'e ve sona eklenir. <!-- kod: src/js/c2-sohbet-oyun.js | function oySec -->
