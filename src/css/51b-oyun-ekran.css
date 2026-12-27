@@ -228,6 +228,8 @@
 .oy-am-izgara.buyuk{max-width:min(384px,max(236px,calc(100vh - 388px)))}
 @supports (height:100dvh){.oy-am-izgara.buyuk{max-width:min(384px,max(216px,calc(100dvh - 394px)))}.oy-ciz-kagit{max-width:min(100%,max(190px,calc(100dvh - 408px)))}}
 .oy-e-ciz .oy-govde>.oy-zn-g{position:sticky;bottom:-14px;z-index:2;margin:10px -16px -14px;padding:10px 16px 14px;background:linear-gradient(180deg,rgba(20,16,34,0),var(--gece) 26%)}
+@media (min-height:721px){.oy-am-izgara.buyuk{max-width:min(384px,calc(100vh - 462px))}}
+@supports (height:100dvh){@media (min-height:721px){.oy-am-izgara.buyuk{max-width:min(384px,calc(100dvh - 462px))}}}
 @media (max-height:720px){.oy-oyuncu .oy-yuz{width:42px!important;height:42px!important}.oy-vs.bitti .oy-yuz{width:60px!important;height:60px!important}.oy-vs-orta{padding-top:3px}.oy-vs.bitti .oy-vs-orta{padding-top:8px}.oy-skor{font-size:27px}.oy-bitti .oy-hap{font-size:31px;margin-top:8px}.oy-hap{margin-top:8px}
  .oy-am-izgara.kucuk{width:92px;padding:4px}.oy-am-alt{margin-top:14px}.oy-am-mini small{display:none}.oy-am-sag{gap:3px}.oy-am-sag .oy-b3{min-height:48px;margin-top:4px}.oy-ciz-kagit{margin-top:8px}
  .oy-balonlar{max-width:250px;margin-top:0}.oy-harf-k{height:42px;font-size:22px}.oy-e-balon .oy-govde .oy-klavye{gap:5px;margin-top:12px}.oy-e-balon .oy-ilerle{margin-top:6px}.oy-e-balon .oy-kucuk.oy-ortala{margin:4px 0 0}
