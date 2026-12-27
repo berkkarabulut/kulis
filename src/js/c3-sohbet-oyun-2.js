@@ -10,7 +10,7 @@ Object.assign(OY_TUR,{
     ikon:'<path d="M24 6l3.5 10.5L38 20l-10.5 3.5L24 34l-3.5-10.5L10 20l10.5-3.5z"/><path d="M38 34l1.5 4.5L44 40l-4.5 1.5L38 46l-1.5-4.5L32 40l4.5-1.5z"/>',
     sonucMetni:o=>`🎮 Burç Uyumu · %${o.st.p||0}`,
     sonucKart:o=>({rozet:`%${o.st.p||0} UYUM`,orta:`<div class="oy-sonuc-not">${esc(burcAd(o.st.s&&o.st.s[o.by]))} · ${esc(burcAd(o.st.s&&o.st.s[o.to]))}</div>`})},
-  dc:{ad:"Doğruluk mu Cesaret mi",kisa:"sırayla sor · kaçmak yok",bolum:"tan",renk:["#4BE3A0","#14B877","#0B7A4E"],
+  dc:{ad:"Doğruluk mu Cesaret mi",kisa:"kaçmak yok",bolum:"tan",renk:["#4BE3A0","#14B877","#0B7A4E"],
     ikon:'<path d="M20 6h8v6h-8zM18 12h12v28a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4z" transform="rotate(-30 24 24)"/>',
     sonucMetni:o=>`🎮 Doğruluk mu Cesaret mi bitti · ${(o.st.h||[]).length} tur`,
     sonucKart:o=>({rozet:`${(o.st.h||[]).length} TUR`,orta:`<div class="oy-sonuc-not">${(o.st.h||[]).filter(x=>x.k==="d").length} doğruluk, ${(o.st.h||[]).filter(x=>x.k==="c").length} cesaret</div>`})},

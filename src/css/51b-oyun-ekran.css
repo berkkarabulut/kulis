@@ -46,6 +46,8 @@
 .oy-ozet{margin:12px 0 0;font-size:15px;font-weight:600;color:var(--yari)}
 .oy-konus{display:block;width:100%;margin:14px 0 0;padding:12px 16px;border:0;border-radius:18px 18px 18px 6px;background:var(--kat2);color:var(--yazi);font:600 15px/1.4 var(--body);text-align:left;cursor:pointer}
 .oy-konus small{display:block;margin-bottom:2px;font-size:13px;color:var(--altin)}
+/* uzun sonuç listelerinde de Rövanş hep elinin altında */
+.oy-govde>.oy-alt-b.son{position:sticky;bottom:-14px;z-index:2;margin:10px -16px -14px;padding:14px 16px 14px;background:linear-gradient(180deg,rgba(20,16,34,0),var(--gece) 26%)}
 /* butonlar */
 .oy-b3,.oy-b3.yesil{background:var(--mercan);box-shadow:0 4px 0 #B23A20;color:#2A0D05;border-radius:18px;font-weight:600}
 .oy-b2,.oy-b2.cesur{background:var(--kat2);box-shadow:none;color:var(--yazi);border-radius:18px;font-weight:600}
@@ -133,7 +135,7 @@
 .oy-am-izgara u{display:flex;align-items:center;justify-content:center;text-decoration:none;font-size:13px;font-weight:600;color:#A9DBFF;min-height:20px}
 .oy-am-k{background:rgba(6,35,59,.38);border-radius:8px}
 .oy-am-k.sec{background:rgba(255,203,82,.3);box-shadow:inset 0 0 0 3px var(--altin)}
-.oy-am-k.gemi,.oy-am-k.bat{background:#D9DEE8;box-shadow:inset 0 -4px 0 #98A3B8;border-radius:0}
+.oy-am-k.gemi,.oy-am-k.bat{background:#D9DEE8;box-shadow:none;border-radius:0}
 .oy-am-k.bat{background:#6B2036;box-shadow:none}
 .oy-am-k.yat{margin-right:-3px}.oy-am-k.yat.bas{border-radius:50% 0 0 50%}.oy-am-k.yat.kic{border-radius:0 12px 12px 0;margin-right:0}
 .oy-am-k.dik{margin-bottom:-3px;aspect-ratio:auto}.oy-am-k.dik.bas{border-radius:50% 50% 0 0}.oy-am-k.dik.kic{border-radius:0 0 12px 12px;margin-bottom:0}
@@ -159,6 +161,7 @@
 .oy-sonuc-kutu,.oy-sonuc-kutu.iyi{background:var(--kat);color:var(--yazi);box-shadow:none;border-radius:20px;font-size:15px}
 .oy-sonuc-kutu b{color:#FF9AA8;font-weight:600}.oy-sonuc-kutu.iyi b{color:#54E0A0}
 /* 2 Doğru 1 Yalan */
+.oy-bitti .oy-yalan-k,.oy-bitti .oy-yalan-k:nth-child(n){min-height:66px;padding:10px 14px;font-size:16px}.oy-bitti .oy-yalan-liste{gap:12px;margin-top:16px}.oy-bitti .oy-kalp{width:150px;height:136px}.oy-bitti .oy-kalp>div{top:32px}.oy-bitti .oy-kalp b{font-size:42px}
 .oy-yalan-g{display:grid;grid-template-columns:44px 1fr;gap:0 10px;margin-top:14px;padding:12px;border-radius:24px;background:var(--kat)}
 .oy-yalan-g .oy-harf{height:52px;box-shadow:none;background:var(--c)}
 .oy-yalan-g>input{height:52px;width:100%;box-sizing:border-box}
@@ -206,7 +209,7 @@
 #sheet.oy-sheet{background:radial-gradient(90% 30% at 50% 0,#4B2F7A,transparent),#141022}
 .oy-menu-bas h2{font-family:var(--display);font-style:italic;font-weight:500;font-size:38px;text-shadow:none}
 .oy-menu-bas p,.oy-bolum span{color:#B9AFCB}.oy-bolum span{font-size:14px}.oy-bolum h3{font-weight:600}
-.oy-tile{height:148px;border-radius:26px}.oy-tile-ic{background:none;box-shadow:none;left:12px;top:10px;width:64px;height:64px;border-radius:0}.oy-tile-ic svg{width:52px;height:52px}
+.oy-tile{height:148px;border-radius:26px}.oy-tile-ic{background:none;box-shadow:none;left:12px;top:10px;width:48px;height:48px;border-radius:0}.oy-tile-ic svg{width:42px;height:42px}.oy-tile.genis .oy-tile-ic svg{width:52px;height:52px}
 .oy-tile::after{content:"";position:absolute;right:-34px;top:-34px;width:130px;height:130px;border-radius:50%;background:rgba(255,255,255,.13);pointer-events:none}
 .oy-tile-alt b{font-weight:600;font-size:19px}.oy-tile-alt small{font-size:13px;opacity:1}.oy-tile .oy-etk{z-index:1;font-size:12px;letter-spacing:.02em}
 .oy-menu-not{background:none;color:#B9AFCB}
