@@ -24,3 +24,4 @@ Sohbetin ayrıntısı `SOHBET-KURALLARI.md`'de, giriş `GIRIS-KURALLARI.md`'de.
 - Gökyüzü destesi 78 kart, kart başına 4 söz. Deste kişiye özel karılır, günde 4 kart çekilir; aynı kart ortalama 19 günde bir gelir ve yorumu değişmiş olur. <!-- kod: src/js/h3a-kart-deste.js | function destedenCek -->
 - İtirafta `kart` alanı kart kodudur: kart (0-77) + 100 × söz (0-3). Kural ve anonimItiraf en fazla 377 kabul eder. <!-- kod: firebase/firestore.rules | kart <= 377 -->
 - Oyunlarda önce görülmemiş sorular gelir, bitince en eski görülenler. Yeni soru hep `c4a-oyun-havuz.js`'e ve sona eklenir. <!-- kod: src/js/c2-sohbet-oyun.js | function oySec -->
+- XOX sınırsız: kişi başı 3 taş, dördüncüde en eskisi kalkar; hamle 8 saniye, dolunca sıra geçer; 30 hamlede berabere. <!-- kod: src/js/c2-sohbet-oyun.js | XOX_SURE=8 -->

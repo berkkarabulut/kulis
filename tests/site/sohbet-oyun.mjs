@@ -227,7 +227,7 @@ for (const [cad, cihaz] of CIHAZLAR) {
       await hazirMi(pb, i, "Mert"); await pb.click(`#oyEkran [data-bumu="${sb}"]`);
     }
   }
-  ok = await bekle(pa, () => /%50/.test((document.querySelector("#oyEkran .oy-buyuk") || {}).textContent || ""), 10000);
+  ok = await bekle(pa, () => /%50/.test((document.querySelector("#oyEkran .oy-skor") || {}).textContent || ""), 10000);
   kaydet(on + "Bu mu Şu mu: 10 soru bitince %50 uyum (5/10 aynı), aynı anda dokunuşlarda cevap kaybolmuyor", ok);
   kaydet(on + "Bu mu Şu mu: hiç hata mesajı çıkmadı", await pa.evaluate(() => !(window.__t || []).some(x => /Olmadı/.test(x))) && await pb.evaluate(() => !(window.__t || []).some(x => /Olmadı/.test(x))));
   kaydet(on + "Bu mu Şu mu: cevap listesi 10 satır", await pa.evaluate(() => document.querySelectorAll("#oyEkran .oy-liste li").length === 10));
@@ -246,7 +246,7 @@ for (const [cad, cihaz] of CIHAZLAR) {
   for (let i = 0; i < 5; i++) {
     await bekle(pa, () => !!document.querySelector("#acilIn"), 8000);
     await pa.fill("#acilIn", "Ayşe cevap " + (i + 1)); await pa.click("#acilGo");
-    ok = await bekle(pb, () => document.querySelector("#oyEkran .oy-cevap:not(.ben)") && /yazdı/.test(document.querySelector("#oyEkran .oy-cevap:not(.ben)").textContent) && !/Ayşe cevap/.test(document.querySelector("#oyEkran").textContent), 8000);
+    ok = await bekle(pb, () => document.querySelector("#oyEkran .oy-cevap:not(.ben)") && /Cevabı hazır/.test(document.querySelector("#oyEkran .oy-cevap:not(.ben)").textContent) && !/Ayşe cevap/.test(document.querySelector("#oyEkran").textContent), 8000);
     if (i === 0) { kaydet(on + "Aynı Anda Aç: karşı tarafın cevabı kendisi yazana kadar gizli", ok); await foto(pb, cad + "-14-acil-gizli"); }
     await bekle(pb, () => !!document.querySelector("#acilIn"), 8000);
     await pb.fill("#acilIn", "Mert cevap " + (i + 1)); await pb.click("#acilGo");
@@ -489,6 +489,18 @@ for (const [cad, cihaz] of CIHAZLAR) {
   await pb.click("#oyCik");
   ok = await bekle(pa, () => !oyCanli() && SOY.liste[0].du === "iptal", 8000);
   kaydet(on + "Süren oyundan çıkılınca oyun iki tarafta da iptal", ok);
+  // ---- Sınırsız XOX: 4. taşta en eskisi kalkıyor, süre dolunca sıra geçiyor ----
+  await baslat(pa, pb, "xox", on);
+  const koy = async (p, i) => { await bekle(p, ii => { const b = document.querySelector(`#oyEkran [data-xox="${ii}"]`); return b && !b.disabled }, 8000, i); await p.click(`#oyEkran [data-xox="${i}"]`) };
+  for (const [p, i] of [[pa, 0], [pb, 1], [pa, 4], [pb, 8], [pa, 5], [pb, 3]]) await koy(p, i);
+  ok = await bekle(pa, () => !!document.querySelector('#oyEkran [data-xox="0"].gidecek') && !!document.querySelector("#xoSn"), 6000);
+  kaydet(on + "XOX: kalkacak taş soluk, süre sayıyor", ok); await foto(pa, cad + "-44-xox-sinirsiz");
+  await koy(pa, 7);
+  kaydet(on + "XOX: 4. taş konunca en eskisi iki tarafta da kalkıyor", await bekle(pb, () => { const k = i => !!document.querySelector(`#oyEkran [data-xox="${i}"] svg`); return !k(0) && k(4) && k(5) && k(7) }, 6000));
+  { const t0 = Date.now(), gecti = await bekle(pa, () => SOY.liste[0].sira === R.uid && SOY.liste[0].st.n === 8, 14000), sn = (Date.now() - t0) / 1000;
+    kaydet(on + "XOX: 8 saniye dolunca sıra karşıya geçiyor, oyun sürüyor", gecti && sn > 5 && sn < 12 && await pa.evaluate(() => SOY.liste[0].du === "aktif"), sn); }
+  await pb.click("#oyCik"); await bekle(pa, () => !oyCanli(), 8000);
+  await pa.evaluate(() => oyEkranKapat()); await pb.evaluate(() => oyEkranKapat());
   // ---- Oyun ekranından mesaj ----
   await pa.evaluate(() => { const c = state.chats[openIdx]; oyEkranAc(SOY.liste[0].id) });
   await pa.waitForTimeout(1300);
