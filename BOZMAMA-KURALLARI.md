@@ -22,6 +22,7 @@ Her güncellemede geçerli: site, panel, sunucu, kural, uygulama paketi. Küçü
 11. **Bir şey bozulduysa:** 10 dakikada düzelmiyorsa kendi değişikliğini geri al, sonra sakin kafayla düzelt.
 12. **Bozulan her şey teste girer.** Eski kodda kırmızı, düzeltmede yeşil yanan bir test yazılır. Çekirdek bir yerse `bozmama.yml` listesine eklenir. Aynı hata ikinci kez çıkmaz.
 13. **Rapor dürüst olur.** Berk'e neyin denendiği ve neyin denenemediği yazılır. "Hiçbir şey bozulmadı" ancak etkilenen her ekran denendiyse yazılır.
+14. **`functions/` değişince beta yetmez.** Beta sahte veriyle koşar, sunucuyu denemez. Sunucu yüklenmeden önce `bozmama.yml`ın emülatörlü testleri de dalda koşar (27 Aralık: hesap silme değişti, `hizli-acilis` ancak yayında kırmızı yandı, bir saat gitti).
 
 ## Neden bu kural
 - 24 Aralık: küfür filtresi güncellendi, 25 dakika kimse itiraf atamadı.
