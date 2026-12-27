@@ -1153,7 +1153,7 @@ function admUstHTML(g,sayi,sahip){
 const admFark=(a,b)=>{if(b==null)return "";if(!b)return a?`<i class="ym-up">▲ yeni</i>`:`<i class="ym-eq">dün bu saatte 0</i>`;const d=Math.round((a-b)*100/b);return d?`<i class="${d>0?"ym-up":"ym-dn"}">${d>0?"▲":"▼"} %${Math.abs(d)} dün bu saatten</i>`:`<i class="ym-eq">dün bu saatle aynı</i>`};
 // Rekorlar, eski görünüm (24 Aralık 2026): yeni görünümdekiyle (yonetim-yeni.html > rekorlar) aynı kurallar ve aynı kaynak.
 // Türkiye günü; aynı sayıya iki gün ulaşıldıysa rekor ilk ulaşanındır. Biten günlerin itiraf sayısı bu cihazda saklanır.
-const REKOR_IC={taht:'<path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 5.5H4V7a3.5 3.5 0 0 0 3.4 3.5M17 5.5h3V7a3.5 3.5 0 0 1-3.4 3.5M12 14v3.5M8.5 20.5h7"/>',uye:'<circle cx="10" cy="8" r="3.5"/><path d="M3.5 20a6.5 6.5 0 0 1 13 0M19 8v6M16 11h6"/>',msj:'<path d="M4 5h16v11H9l-5 4z"/>',iki:'<path d="M3 4h12v8H8l-5 4zM18 9h3v11l-4-3h-7v-2"/>',kalp:'<path d="M12 20S4 15 4 9.5A4 4 0 0 1 12 8a4 4 0 0 1 8 1.5C20 15 12 20 12 20z"/>',perde:'<path d="M3 4h18M5 4c0 7-1 12-1 16 4-2 6-8 6-16M19 4c0 7 1 12 1 16-4-2-6-8-6-16"/>',tel:'<path d="M6 3h3l2 5-2.5 1.5a11 11 0 0 0 6 6L16 13l5 2v3a3 3 0 0 1-3 3A15 15 0 0 1 3 6a3 3 0 0 1 3-3z"/>',kalem:'<path d="M4 20l1-5L16 4l4 4L9 19zM14 6l4 4"/>',yildiz:'<path d="M12 3l2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5z"/>'};
+const REKOR_IC={taht:'<path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 5.5H4V7a3.5 3.5 0 0 0 3.4 3.5M17 5.5h3V7a3.5 3.5 0 0 1-3.4 3.5M12 14v3.5M8.5 20.5h7"/>',uye:'<circle cx="10" cy="8" r="3.5"/><path d="M3.5 20a6.5 6.5 0 0 1 13 0M19 8v6M16 11h6"/>',msj:'<path d="M4 5h16v11H9l-5 4z"/>',iki:'<path d="M3 4h12v8H8l-5 4zM18 9h3v11l-4-3h-7v-2"/>',kalp:'<path d="M12 20S4 15 4 9.5A4 4 0 0 1 12 8a4 4 0 0 1 8 1.5C20 15 12 20 12 20z"/>',perde:'<path d="M3 4h18M5 4c0 7-1 12-1 16 4-2 6-8 6-16M19 4c0 7 1 12 1 16-4-2-6-8-6-16"/>',tel:'<path d="M6 3h3l2 5-2.5 1.5a11 11 0 0 0 6 6L16 13l5 2v3a3 3 0 0 1-3 3A15 15 0 0 1 3 6a3 3 0 0 1 3-3z"/>',kam:'<path d="M3 6.5h12v11H3zM15 10.5l6-3.5v10l-6-3.5"/>',kalem:'<path d="M4 20l1-5L16 4l4 4L9 19zM14 6l4 4"/>',yildiz:'<path d="M12 3l2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5z"/>'};
 async function rekorVeri(){
   if(R.rkYuk||!window.KDB||!KDB.istatistik||(R.rkV&&Date.now()-R.rkV.at<3e5))return;R.rkYuk=true;
   try{
@@ -1190,7 +1190,8 @@ function rekorHTML(uyeler,o){
     gun("iki","En çok kişinin mesaj yazdığı gün","üye",top("mk")),
     V.it?gun("kalem","En çok itiraf yazılan gün","itiraf",V.it):"",
     gun("perde","En çok perde açılan gün","perde",top("perde")),
-    gun("tel","En çok arama yapılan gün","arama",top("sesOk","vidOk")),
+    gun("tel","En çok sesli arama yapılan gün","arama",top("sesOk")),
+    gun("kam","En çok görüntülü arama yapılan gün","arama",top("vidOk")),
     gun("yildiz","Astroloğa en çok soru sorulan gün","soru",V.as)].join("")}</div>`}
 function anaHTML(c){
   const istY=()=>{if(!R.ist&&!R.istYuk&&R.admin&&window.KDB&&KDB.istatistik){R.istYuk=true;KDB.istatistik(400).then(l=>{R.etkDurum=(l||[]).find(x=>x.gun==="etk_durum")||null;R.ist=(l||[]).filter(x=>/^\d{4}-\d\d-\d\d$/.test(x.gun));R.istYuk=false;if($("#adm.open")&&ADM.tab==="ana")openAdminRemote()}).catch(()=>{R.istYuk=false;R.ist=[]})}};istY();

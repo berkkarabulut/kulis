@@ -69,6 +69,8 @@ for(const [w,h,tema] of [[390,844,""],[320,640,"light"],[820,1180,"light"],[1280
    if(EKRAN)await p.screenshot({path:`${EKRAN}/v2-${w}-${k}.png`});
    if(g)await p.evaluate(()=>document.querySelector("#ypGeri").click());else await bas(f,"ana");await bek(50);const [d2,g2]=await durum(p,f);if(g2||d2.k!=="ana")kotu.push(k+": geri dönmedi");}catch(e){kotu.push(k+": "+String(e.message).slice(0,160))}await ana(f,p)}
  kaydet(`${w} piksel: 57 ekranın hepsi kendi başlığıyla açılıyor, geri ana sayfaya dönüyor, taşma yok`,!kotu.length,kotu.join(" | "));
+ { await f.evaluate(()=>V2T.git("rekor"));await bek(400);const t=await f.evaluate(()=>document.querySelector("#v2ic").innerText.replace(/\s+/g," "));
+   kaydet(`${w} piksel: Rekorlar'da sesli ve görüntülü arama ayrı satır`,/En çok sesli arama\D*\d/.test(t)&&/En çok görüntülü arama\D*\d/.test(t)&&!/En çok arama/.test(t),t.slice(0,700));await ana(f,p) }
  { await f.evaluate(()=>V2T.git("sehir"));await bek(500);const t=await f.evaluate(()=>document.querySelector("#v2ic").innerText);
    kaydet(`${w} piksel: Şehirler'de yurt dışı ayrı, eski sahte kayıt il listesine ve toplama karışmıyor`,/91 kişiden 58/.test(t)&&/Yurt dışından 9 kişi geldi, 3 kişi üye oldu \(Almanya 3\)/.test(t)&&/Bosna-Hersek/.test(t)&&/Ülkesi belli değil/.test(t)&&/VPN ya da yanlış konum/.test(t),t.slice(0,500));await ana(f,p) }
  { const alt=await f.evaluate(()=>{const G=V2T.gun(),g=G[G.length-1],o=G[G.length-3];return[...Object.keys(V2T.AY),...Object.keys(V2T.MT).map(k=>"m:"+k+":etkilesim"),"g:"+g,"g:"+o,"m:mesaj:g:"+o,"hz:tel_h","hz:tel_n","sv:0","sv:3","gg:"+"2026-12-24","dy:d1","dy:d2","dy:d3","gv:u0","gv:u5","rk:r5","rk:ig","rk:yok","rk:r8"]}),kt=[];
