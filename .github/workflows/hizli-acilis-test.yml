@@ -3,7 +3,7 @@ name: Anında açılış testi (emülatörde)
 on:
   workflow_dispatch: {}
   push:
-    paths: ["src/js/38-perde.js", "src/js/f1-hizli-acilis.js", "src/js/41-misafir.js", "src/kulis-db.js", "src/index.html", "src/js/h1-akis-bekcisi.js", "tests/site/hizli-acilis.mjs", "tests/site/yavas-telefon.mjs", "tests/site/oldurulen-uygulama.mjs", ".github/workflows/hizli-acilis-test.yml"]
+    paths: ["src/js/38-perde.js", "src/js/f1-hizli-acilis.js", "src/js/41-misafir.js", "src/kulis-db.js", "src/index.html", "src/js/h1-akis-bekcisi.js", "tests/site/hizli-acilis.mjs", "tests/site/yavas-telefon.mjs", "tests/site/oldurulen-uygulama.mjs", "tests/site/kuyruk-disk.mjs", ".github/workflows/hizli-acilis-test.yml"]
 permissions: { contents: read }
 concurrency:
   group: hizli-acilis-${{ github.ref }}
@@ -38,6 +38,9 @@ jobs:
         run: |
           cp tests/site/yavas-telefon.mjs tests/site/_yavas.mjs
           npx -y firebase-tools@latest emulators:exec --only auth,firestore,functions --project kulis-1647d "node tests/site/_yavas.mjs"
+      - name: Bekleyen mesaj sırası diske hemen iniyor mu
+        if: always()
+        run: cp tests/site/kuyruk-disk.mjs tests/site/_kuyrukd.mjs && KOD=$PWD node tests/site/_kuyrukd.mjs
       - name: Android'in arka planda öldürdüğü uygulama yeniden açılınca
         if: always()
         run: |

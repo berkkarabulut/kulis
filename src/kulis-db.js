@@ -196,9 +196,11 @@ function mkKaydet() {
 }
 const mkDiskAc = () => MKD.db || (MKD.db = new Promise((ok, no) => { const q = indexedDB.open("kulis-kuyruk", 1); q.onupgradeneeded = () => q.result.createObjectStore("sira"); q.onsuccess = () => ok(q.result); q.onerror = () => no(q.error); }));
 // ilk okuma bitmeden yazılmaz: diskte duran sıra okunmadan ezilmesin. Yazarken her zaman o anki sıra yazılır.
-function mkDiskeYaz() {
+// iPhone arka plandayken disk bağlantısını koparabiliyor: kopmuşsa yeniden açılıp bir kez daha yazılır.
+function mkDiskeYaz(ikinci) {
   if (MKD.sirada || !MKD.okundu) return; MKD.sirada = true;
-  MKD.okundu.then(mkDiskAc).then(d => { MKD.sirada = false; d.transaction("sira", "readwrite").objectStore("sira").put({ z: MKD.z, l: mkPaket() }, "bek"); }).catch(() => { MKD.sirada = false; });
+  const olmadi = () => { MKD.sirada = false; MKD.db = null; if (!ikinci) mkDiskeYaz(true); };
+  MKD.okundu.then(mkDiskAc).then(d => { const t = d.transaction("sira", "readwrite"); t.onabort = olmadi; t.objectStore("sira").put({ z: MKD.z, l: mkPaket() }, "bek"); MKD.sirada = false; }).catch(olmadi);
 }
 function mkYukle() {
   try { const l = JSON.parse(localStorage.getItem(MK_LS) || "[]"); if (Array.isArray(l)) l.forEach(x => { if (x && x.k && x.cid && !MK.bek.some(y => y.k === x.k)) MK.bek.push({ ...x, geri: true }); }); } catch (e) {}
@@ -206,7 +208,7 @@ function mkYukle() {
 function mkDiskBirlestir(d) {
   if (!d || !Array.isArray(d.l)) { if (MK.bek.length) mkKaydet(); return; }
   MKD.z = Math.max(MKD.z, +d.z || 0); if (!(d.z > MKD.ilk)) return;
-  const l = d.l.filter(x => x && x.k && x.cid && Date.now() - (x.at || 0) < 7 * 864e5), var1 = new Set(l.map(x => x.k)), cid = new Set();
+  const l = d.l.filter(x => x && x.k && x.cid), var1 = new Set(l.map(x => x.k)), cid = new Set();
   MK.bek = MK.bek.filter(x => { if (!x.geri || var1.has(x.k)) return true; cid.add(x.cid); return false; });
   l.forEach(x => { if (!MK.bek.some(y => y.k === x.k)) { MK.bek.push({ ...x, geri: true }); cid.add(x.cid); } });
   if (!cid.size) return; MK.bek.sort((a, b) => (a.at || 0) - (b.at || 0)); mkKaydet(); cid.forEach(mkTazele);

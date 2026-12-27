@@ -89,6 +89,7 @@ Sohbete dokunan her değişiklik en az şu testlerden geçer (hepsi gerçek güv
 - `tests/site/sohbet-ekip.mjs`: 4 kişi aynı anda yazışma, fotoğraf, kopma, yenileme.
 - `tests/site/sohbet-hiz.mjs`: hız şartları (yukarıdaki 1b).
 - `tests/site/oldurulen-uygulama.mjs`: arka planda öldürülen Android uygulaması yeniden açılınca (`hizli-acilis-test.yml` içinde).
+- `tests/site/kuyruk-disk.mjs`: bekleyen mesaj sırası diske hemen iniyor mu, eski kopya giden mesajı geri getiriyor mu (`hizli-acilis-test.yml` içinde, 20 sn).
 - `tests/site/mesaj-kuyrugu.mjs`: eski cihaz kopyası + yavaş/takılı bağlantı + yeni mesajlar sunucuda, kısa sohbette kaydırma, art arda mesaj, bağlantı kopukken mesaj, gidemeyen mesaj (Tekrar dene / Sil), sayfa kapanınca kaybolmama, klavye geri yazma, taslak, kapalıyken gelen mesajların eksiksiz görünmesi.
 - `tests/site/mesaj-neden.mjs`: gidemeyen mesajın paneldeki kaydı (27 Aralık 2026). Karşı taraf engellediyse kayıt düşmez, gerçekten gitmeyenin sebebi Türkçe yazar, mesajın metni kayda girmez. Mesajı reddeden yeni bir kural eklenince sebebi `mesajRedNeden`'e de yazılır (`e8-mesaj-kuyrugu.js`), yoksa panelde "belli değil" görünür.
 - `tests/site/whatsapp.mjs`: liste (saat, okunmamış sayısı, tik, yazıyor, taslak), sohbet (tikler, okunmamış ayracı, aşağı in, alıntı, bağlantı, emoji).
