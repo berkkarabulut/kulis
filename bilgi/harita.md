@@ -242,6 +242,7 @@ Bütününü okuma, kelimeyle ara: `grep -i "perde" bilgi/harita.md`. Dosyayı b
 - `src/css/49-fm-kim.css` Kulis FM: şu an kim dinliyor (sadece yöneticiler, canlı liste)
 - `src/css/50-fm-canli-yayin.css` Kulis FM canlı yayın: konu, panel konu penceresi, akıştaki "canlı yayın var" baloncuğu (15 Aralık 2026)
 - `src/css/51-sohbet-oyun-seri.css` SOHBET SERİSİ
+- `src/css/51b-oyun-ekran.css` OYUN EKRANLARI: YENİ GÖRÜNÜM (27 Aralık 2026) 51'in üstüne biner. Site sahibi: "ekranları çok dandik duruyor, tümden yapalım." Düzen her oyunda aynı: üstte iki oyuncu…
 - `src/css/52-fm-akis-serit.css` Akış: Günün sorusu / Kulis Saati kartının altında tam genişlik Kulis FM şeridi (15 Aralık 2026). Yayın açıkken görünür, usulca nabız atar.
 - `src/css/53-fm-tepki.css` Kulis FM sohbetinde emoji tepkileri (15 Aralık 2026)
 - `src/css/54-itiraf-satir.css` İtirafta Enter ile inilen satırlar her yerde aynen görünür (17 Aralık 2026). pre-line: satır sonları kalır, fazla boşluklar birleşir

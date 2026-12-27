@@ -41,30 +41,32 @@ OY_KURAL.amiral={bas:()=>({st:{g:{},a:{},h:{}},sira:""}),
     const a={...(o.st.a||{}),[me]:ben.concat([c])},gem=(o.st.g||{})[ot]||[],vurdu=gem.some(g=>g.includes(c)),st={...o.st,a};
     if(amirBatanlar(gem,a[me]).length===gem.length&&gem.length)return {st,du:"bitti",kaz:me,sira:""};
     return {st,sira:vurdu?me:ot}}};
-function amirIzgara(gemiler,atislar,ac,sec,goster){const a=new Set(atislar||[]),gh=new Set((gemiler||[]).flat()),bat=new Set(amirBatanlar(gemiler,atislar).flat());
-  let h="";for(let c=0;c<AM_N*AM_N;c++){const vur=a.has(c)&&gh.has(c),kar=a.has(c)&&!gh.has(c),gor=!!goster&&gh.has(c);
+// gemi hücresi: gövdenin neresi (baş, orta, kıç) ve yönü; hücreler birleşip tek gemi gibi görünür
+function amirGovde(gemiler){const m={};(gemiler||[]).forEach(g=>g.forEach((c,i)=>{m[c]=(g[1]-g[0]===1?"yat":"dik")+(i===0?" bas":i===g.length-1?" kic":"")}));return m}
+// son atışın sonucu: "İsabet", "Karavana", "Battı"
+function amirSonuc(gemiler,atislar){const a=atislar||[];if(!a.length)return "";const c=a[a.length-1],g=(gemiler||[]).find(x=>x.includes(c));return !g?"Karavana":g.every(x=>a.includes(x))?"Gemi battı!":"İsabet!"}
+function amirIzgara(gemiler,atislar,ac,sec,goster){const gv=amirGovde(gemiler),son=(atislar||[]).slice(-1)[0],lab=!!ac||arguments.length>5;const a=new Set(atislar||[]),gh=new Set((gemiler||[]).flat()),bat=new Set(amirBatanlar(gemiler,atislar).flat());
+  let h=lab?"<u></u>"+[..."ABCDEFGH"].map(x=>`<u>${x}</u>`).join(""):"";for(let c=0;c<AM_N*AM_N;c++){if(lab&&c%AM_N===0)h+=`<u>${c/AM_N+1}</u>`;const vur=a.has(c)&&gh.has(c),kar=a.has(c)&&!gh.has(c),gor=!!goster&&gh.has(c);
     const sinif=bat.has(c)?"bat":vur?"vur":kar?"kar":gor?"gemi":"";
     h+=ac&&!a.has(c)?`<button type="button" class="oy-am-k${sec===c?" sec":""}" data-am="${c}" aria-label="${"ABCDEFGH"[c%AM_N]}${Math.floor(c/AM_N)+1}"></button>`
-      :`<span class="oy-am-k ${sinif}">${vur||bat.has(c)?'<i></i>':kar?"<b></b>":""}</span>`}
+      :`<span class="oy-am-k ${sinif}${gh.has(c)&&(gor||bat.has(c))?" "+gv[c]:""}${c===son?" sonat":""}">${vur||bat.has(c)?'<i></i>':kar?"<b></b>":""}</span>`}
   return h}
 OY_EKRAN.amiral=function(o){const me=R.uid,ot=oyKarisi(o),st=o.st||{},h=st.h||{},g=st.g||{},a=st.a||{};
   if(o.du==="davet"||o.du==="red"||o.du==="iptal")return oyOyuncular(o)+oyDavetGovde(o);
   if(o.du==="aktif"&&(!h[me]||!h[ot])){
     if(!h[me]){const benim=g[me]||SOY.amDiz||(SOY.amDiz=amirDiz());
-      return `<div class="oy-amiral"><h3 class="oy-baslik kucuk">Gemilerini diz</h3><p class="oy-kucuk oy-ortala">Beğenmezsen karıştır. Hazır olunca savaş başlar.</p>
-        <div class="oy-am-izgara buyuk">${amirIzgara(benim,[],false,null,true)}</div>
-        <div class="oy-alt-b iki"><button type="button" class="oy-b2" id="amKaristir">Karıştır</button><button type="button" class="oy-b3" id="amHazir">Hazırım</button></div></div>`}
-    return `<div class="oy-bekle"><p>Gemilerin hazır.</p><p class="oy-kucuk">${esc(oyAd(ot))} gemilerini diziyor…</p></div><div class="oy-am-izgara">${amirIzgara(g[me],[],false,null,true)}</div>`}
+      return oyOyuncular(o)+`<div class="oy-amiral"><h3 class="oy-baslik kucuk">Gemilerini diz</h3><p class="oy-kucuk oy-ortala">Beğenmezsen karıştır. Hazır olunca savaş başlar.</p>
+        <div class="oy-am-izgara buyuk">${amirIzgara(benim,[],false,null,true,1)}</div></div>
+        <div class="oy-alt-b iki"><button type="button" class="oy-b2" id="amKaristir">Karıştır</button><button type="button" class="oy-b3" id="amHazir">Hazırım</button></div>`}
+    return oyOyuncular(o)+`<div class="oy-bekle"><p>Gemilerin hazır</p><p class="oy-kucuk">${esc(oyAd(ot))} gemilerini diziyor…</p></div><div class="oy-am-izgara buyuk">${amirIzgara(g[me],[],false,null,true,1)}</div>`}
   const benAt=a[me]||[],oAt=a[ot]||[],sec=SOY.amSec&&SOY.amSec.gid===o.id?SOY.amSec.c:null,sira=o.du==="aktif"&&o.sira===me;
   const batik=amirBatanlar(g[ot],benAt).length,kayip=amirBatanlar(g[me],oAt).length;
   const filo=(gem,at)=>(gem||[]).map(x=>`<span class="oy-am-f${x.every(c=>(at||[]).includes(c))?" bat":""}">${x.map(()=>"<i></i>").join("")}</span>`).join("");
-  let hap;if(o.du==="bitti")hap=o.kaz===me?oyDurumHap("Kazandın! Filoyu batırdın","sari"):oyDurumHap(`${esc(oyAd(ot))} kazandı`,"mavi");
-  else hap=sira?oyDurumHap("Sıra sende! Nişan al","turuncu"):oyDurumHap(`${esc(oyAd(ot))} nişan alıyor…`,"soluk");
-  return `<div class="oy-amiral"><div class="oy-am-ust"><div><b>${sira?"Ateş et!":esc(oyAd(ot))+"'nin denizi"}</b><small>Batırdığın: ${batik}/${(g[ot]||[]).length}</small></div>
-      <div class="oy-am-mini"><small>SENİN DENİZİN · ${kayip}/${(g[me]||[]).length} batık</small><div class="oy-am-izgara kucuk">${amirIzgara(g[me],oAt,false,null,true)}</div></div></div>
-    <div class="oy-am-izgara buyuk deniz">${amirIzgara(g[ot]||[],benAt,sira,sec,o.du==="bitti")}</div>
-    <div class="oy-am-alt"><div><small>RAKİBİN GEMİLERİ</small><div class="oy-am-filo">${filo(g[ot],benAt)}</div></div>${sira?`<button type="button" class="oy-b3" id="amAtes"${sec==null?" disabled":""}>ATEŞ</button>`:""}</div>
-    ${hap}</div>`+oyRovansHTML(o)};
+  let hap;if(o.du==="bitti")hap=o.kaz===me?oyDurumHap("Kazandın!","sari"):oyDurumHap(`${esc(oyAd(ot))} kazandı`,"mavi");
+  else{const sb=amirSonuc(g[ot],benAt),so=amirSonuc(g[me],oAt);hap=sira?oyDurumHap(`${sb&&sb!=="Karavana"?sb+" Bir atış daha":so?`${esc(oyAd(ot))}: ${so.replace("!","").toLocaleLowerCase("tr")}. Sıra sende`:"Sıra sende, nişan al"}`,"turuncu"):oyDurumHap(`${sb==="Karavana"?"Karavana. ":""}${esc(oyAd(ot))} nişan alıyor`,"soluk")}
+  return oyOyuncular(o,`<b class="oy-skor">${batik} – ${kayip}</b><small>batan gemi</small>`)+hap+`<div class="oy-amiral">
+    <div class="oy-am-izgara buyuk deniz">${amirIzgara(g[ot]||[],benAt,sira,sec,o.du==="bitti",1)}</div>
+    <div class="oy-am-alt"><div class="oy-am-mini"><div class="oy-am-izgara kucuk">${amirIzgara(g[me],oAt,false,null,true)}</div><small>Senin denizin</small></div><div class="oy-am-sag"><small>Kalan hedefler</small><div class="oy-am-filo">${filo(g[ot],benAt)}</div>${sira?`<button type="button" class="oy-b3" id="amAtes"${sec==null?" disabled":""}>${sec==null?"Bir kare seç":`${"ABCDEFGH"[sec%AM_N]}${Math.floor(sec/AM_N)+1} ateş`}</button>`:""}</div></div></div>`+oyRovansHTML(o)};
 OY_BAGLA.amiral=function(o,c){oyDavetBagla(o);oyRovansBagla(o,c);
   const k=$("#amKaristir");if(k)k.onclick=()=>{SOY.amDiz=amirDiz();oyEkranCiz(oyBul(o.id)||o)};
   const hz=$("#amHazir");if(hz)hz.onclick=async()=>{hz.disabled=true;const g=SOY.amDiz||amirDiz();
@@ -86,10 +88,10 @@ OY_KURAL.balon={bas:(by)=>({st:{r:[],p:{}},sira:by}),
     if(r.length>=2){const a=p[o.by]||0,b=p[o.to]||0;return {st,du:"bitti",kaz:a===b?"b":(a>b?o.by:o.to),sira:""}}
     return {st,sira:me}}};// tur bitti: şimdi bulan kişi kelime seçer
 function balonCiz(can,yanlis){const renk=["#FF6B4A","#FFC93C","#5CF2A8","#3DB2FF","#FF6FAE","#B48CFF"];let s="";
-  for(let i=0;i<can;i++){const x=28+i*55,y=22+(i%2)*18,pat=i<yanlis,c=renk[i];
-    s+=pat?`<g opacity=".35"><path d="M${x} ${y+46}l-6-10M${x} ${y+46}l7-9M${x} ${y+46}l0-12" stroke="${c}" stroke-width="3" stroke-linecap="round"/></g>`
-      :`<path d="M${x} ${y+52}q-6 20 2 40" stroke="rgba(255,255,255,.6)" stroke-width="1.5" fill="none"/><ellipse cx="${x}" cy="${y+28}" rx="20" ry="24" fill="rgba(0,0,0,.2)"/><ellipse cx="${x}" cy="${y+24}" rx="20" ry="24" fill="${c}"/><ellipse cx="${x-7}" cy="${y+14}" rx="5" ry="7" fill="#fff" opacity=".5"/>`}
-  return `<svg class="oy-balonlar" viewBox="0 0 340 130" role="img" aria-label="${can-yanlis} balon kaldı">${s}</svg>`}
+  for(let i=0;i<can;i++){const x=30+i*56,y=16+(i%2)*20,pat=i<yanlis,c=renk[i];
+    s+=pat?`<g opacity=".35"><path d="M${x} ${y+60}q-7 24 2 54M${x} ${y+60}l-7-11M${x} ${y+60}l8-10M${x} ${y+60}l0-14" stroke="${c}" stroke-width="3" stroke-linecap="round"/></g>`
+      :`<g class="oy-bln" style="--i:${i}"><path d="M${x} ${y+62}q-7 24 2 52" stroke="rgba(255,255,255,.55)" stroke-width="1.6" fill="none"/><path d="M${x-5} ${y+66}l5-7 5 7z" fill="${c}"/><ellipse cx="${x}" cy="${y+30}" rx="25" ry="31" fill="${c}"/><path d="M${x+8} ${y+3}a25 31 0 0 1-10 57 31 34 0 0 0 10-57z" fill="#000" opacity=".12"/><ellipse cx="${x-10}" cy="${y+16}" rx="5" ry="8" fill="#fff" opacity=".55" transform="rotate(18 ${x-10} ${y+16})"/><g fill="none" stroke="#2A1530" stroke-width="2.4" stroke-linecap="round"><path d="M${x-7} ${y+30}v2M${x+7} ${y+30}v2"/><path d="${can-yanlis<=2?`M${x-5} ${y+43}q5-5 10 0`:`M${x-5} ${y+39}q5 5 10 0`}"/></g></g>`}
+  return `<svg class="oy-balonlar" viewBox="0 0 340 152" role="img" aria-label="${can-yanlis} balon kaldı">${s}</svg>`}
 OY_EKRAN.balon=function(o){const me=R.uid,ot=oyKarisi(o),st=o.st||{},r=st.r||[],p=st.p||{},son=r[r.length-1];
   const ust=oyOyuncular(o,`<b class="oy-skor">${p[me]||0} – ${p[ot]||0}</b>`);
   if(o.du==="davet"||o.du==="red"||o.du==="iptal")return ust+oyDavetGovde(o);
@@ -132,20 +134,19 @@ OY_KURAL.zincir={bas:(by,to)=>({st:{w:[],s:by,can:{[by]:ZN_CAN,[to]:ZN_CAN},l:ZN
     const st={...o.st,can,s:ot,bt:Date.now()};if(can[kim]<=0)return {st,du:"bitti",kaz:ot};return {st}}};
 OY_EKRAN.zincir=function(o){const me=R.uid,ot=oyKarisi(o),st=o.st||{},w=st.w||[],can=st.can||{};
   const kalp=n=>[0,1,2].map(i=>`<i class="${i<n?"":"can-bos"}"></i>`).join("");
-  const ust=`<div class="oy-vs"><div class="oy-oyuncu${st.s===me&&o.du==="aktif"?" sirada":""}"><span class="oy-av ben">S</span><b>Sen</b><span class="oy-can">${kalp(can[me]||0)}</span></div><div class="oy-vs-orta"><b class="oy-skor">${w.length}</b></div><div class="oy-oyuncu sag${st.s===ot&&o.du==="aktif"?" sirada":""}"><span class="oy-can">${kalp(can[ot]||0)}</span><b>${esc(oyAd(ot))}</b><span class="oy-av">${esc(oyAd(ot).charAt(0).toLocaleUpperCase("tr"))}</span></div></div>`;
+  const canEk=u=>`<span class="oy-can" role="img" aria-label="${can[u]||0} can">${kalp(can[u]||0)}</span>`,ust=oyOyuncular(o,o.du==="aktif"?`<span class="oy-zsure" id="znBar" style="--p:100"><b id="znSn">${ZN_SURE}</b></span><small>${w.length} kelime</small>`:`<b class="oy-skor">${w.length}</b><small>kelime</small>`,{[me]:canEk(me),[ot]:canEk(ot)},st.s);
   if(o.du==="davet"||o.du==="red"||o.du==="iptal")return oyOyuncular(o)+oyDavetGovde(o);
-  const zincir=w.slice(-6).map(x=>`<div class="oy-zk${x.u===me?" ben":""}">${esc(oyBuyuk(x.k).slice(0,-1))}<b>${esc(oyBuyuk(x.k).slice(-1))}</b></div>`).join("");
-  if(o.du==="bitti")return ust+`<div class="oy-zincir">${zincir}</div>`+(o.kaz===me?oyDurumHap("Kazandın!","sari"):oyDurumHap(`${esc(oyAd(ot))} kazandı`,"mavi"))+oyRovansHTML(o);
+  const zincir=w.slice(-5).map(x=>`<div class="oy-zk${x.u===me?" ben":""}">${esc(oyBuyuk(x.k).slice(0,-1))}<b>${esc(oyBuyuk(x.k).slice(-1))}</b></div>`).join("");
+  if(o.du==="bitti")return ust+(o.kaz===me?oyDurumHap("Kazandın!","sari"):oyDurumHap(`${esc(oyAd(ot))} kazandı`,"mavi"))+`<div class="oy-zincir">${zincir}</div>`+oyRovansHTML(o);
   const ben=st.s===me,harf=st.l?oyBuyuk(st.l):"";
-  return ust+`<div class="oy-sure"><div><span>Süre</span><b id="znSn">${ZN_SURE} sn</b></div><i><em id="znBar" style="width:100%"></em></i></div>
-    <div class="oy-zincir">${zincir||`<p class="oy-kucuk oy-ortala">Zincir boş. ${ben?"İlk kelimeyi sen yaz!":esc(oyAd(ot))+" ilk kelimeyi yazacak."}</p>`}</div>
+  return ust+`<div class="oy-zincir">${zincir||`<p class="oy-kucuk oy-ortala">Zincir boş. ${ben?"İlk kelimeyi sen yaz!":esc(oyAd(ot))+" ilk kelimeyi yazacak."}</p>`}</div>
     ${ben?`<div class="oy-zn-sira"><div class="oy-zn-harf">${harf||"?"}</div><div><b>Sıra sende!</b><span>${harf?`“${harf}” harfiyle başlayan bir kelime yaz`:"Herhangi bir kelimeyle başla"}</span></div></div>
       <div class="oy-zn-g"><input id="znIn" maxlength="20" autocomplete="off" autocapitalize="none" placeholder="${harf?harf+" ile başla…":"Bir kelime yaz…"}" enterkeyhint="send"><button type="button" class="oy-b3 kucuk" id="znGo">Gönder</button></div>
-      <div class="oy-alt-b"><button type="button" class="oy-b2" id="znPas">Pas geç (1 can)</button></div>`
+      <button type="button" class="oy-zn-pas" id="znPas">Pas geç, 1 can gider</button>`
       :`<div class="oy-bekle"><p>${esc(oyAd(ot))} düşünüyor…</p><p class="oy-kucuk">“${harf||"?"}” harfiyle bir kelime bulmalı</p></div>`}`};
 OY_BAGLA.zincir=function(o,c){oyDavetBagla(o);oyRovansBagla(o,c);clearInterval(SOY.znT);if(o.du!=="aktif")return;
   const st=o.st||{},me=R.uid,ben=st.s===me,bas=oyYerelBas(o.id+":zn",st.bt||o.at)||Date.now(),kim=st.s;
-  const tik=()=>{const kalan=Math.max(0,ZN_SURE-Math.floor((Date.now()-bas)/1000)),sn=$("#znSn"),br=$("#znBar");if(sn)sn.textContent=kalan+" sn";if(br)br.style.width=(kalan/ZN_SURE*100)+"%";
+  const tik=()=>{const kalan=Math.max(0,ZN_SURE-Math.floor((Date.now()-bas)/1000)),sn=$("#znSn"),br=$("#znBar");if(sn)sn.textContent=kalan;if(br){br.style.setProperty("--p",kalan/ZN_SURE*100);br.classList.toggle("az",kalan<=7)}
     // süre doldu: sırası olan pas geçmiş sayılır. Sırası olanın sitesi yazar; o kapalıysa 5 sn sonra bekleyen taraf yazar.
     if(kalan<=0&&!SOY.znYazdi){const gec=Math.floor((Date.now()-bas)/1000)-ZN_SURE;if(ben||gec>=5){SOY.znYazdi=1;oyYaz(o,x=>x.st.s===kim&&(x.st.bt||0)===(st.bt||0)?OY_KURAL.zincir.kacir(x,kim):null).finally(()=>{SOY.znYazdi=0})}}};
   tik();SOY.znT=setInterval(()=>{if(!SOY.acik||!$("#znSn")){clearInterval(SOY.znT);return}tik()},500);
