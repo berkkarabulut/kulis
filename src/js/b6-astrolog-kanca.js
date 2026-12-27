@@ -1,7 +1,7 @@
 /* ============ ASTROLOG İLE ÜYE KAZANMA (14 Aralık 2026) ============
    Amaç: "Kulis Astroloğu'na ücretsiz sor" üye olmak için sebep olsun.
    - Akış'ta 2. itirafın altında Astrolog kartı (misafir ve üye). Üye kartı kapatabilir (3 gün görünmez).
-   - Hikâyeler sırasında "Astrolog" çemberi, burç düğmesinde astroloğa hiç girmemiş üyeye altın nokta.
+   - Hikâyeler sırasının en başında "Astrolog" çemberi, burç düğmesinde astroloğa hiç girmemiş üyeye altın nokta.
    - Önce soru, sonra kayıt: misafir sorusunu yazar, Gönder'e basınca üyelik açılır; soru bu cihazda bekler
      (kulis_astro_bekleyen, 7 gün), üyelik bitince kendiliğinden astroloğa gider.
    - kulistr.com/astrolog (ya da ?astrolog) doğrudan soru ekranını açar.
@@ -64,7 +64,7 @@ function akNokta(){document.body.classList.toggle("as-tanit",!!state.me&&!akMisa
   const b=document.createElement("button");b.type="button";b.className="hk-c as-hk"+(akGordu()?" goruldu":"");b.setAttribute("aria-label","Kulis Astroloğu'na sor");
   b.innerHTML=`<span class="hl"><span class="hi"><span class="as-hk-i">${AS_IC}</span></span></span><b>Astrolog</b>`;
   b.onclick=()=>{try{track("astro_hikaye")}catch(e){}showAstro()};
-  const ilk=s.firstElementChild;if(ilk)ilk.after(b);else s.prepend(b);
+  s.prepend(b);// her zaman en başta (Berk, 27 Aralık 2026)
 }catch(e){}return r}}
 
 // ---- Soru ekranı: misafir için önce soru, sonra kayıt; üyede örnek ve "gördü" işareti ----

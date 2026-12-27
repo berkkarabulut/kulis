@@ -16,9 +16,9 @@ Saatler Türkiye saatidir.
 - **reelsDuyuru** · sadece 25.12 tarihinde 09:00 (`index.js:3284`)
 - **perdeHatirlat** · her gün 20:00 (`index.js:3314`) Perde hatırlatması (her akşam 20:00): - 24 saattir cevaplanmamış perde isteği: karşı tarafa bir kez "perde sırası sende" - 3 günden eski, en az 30 mesajlı ama perdesi hiç açılmamış sohbet: iki tarafa bir kez "perdeyi açmaya ne dersiniz?"
 - **seriHatirlat** · her gün 20:10 (`index.js:3609`) Akşam hatırlatması: dün sayılmış (seri canlı) ama bugün henüz tamamlanmamış, en az 3 günlük serilerde bugün yazmamış tarafa tek bildirim. Ayarlardaki "hatırlatmalar" kapalıysa ya da sessiz saatteyse gitmez.
-- **kayitHatirlat** · 30 dakikada bir (`index.js:3705`)
-- **mailGunluk** · her gün 19:10 (`index.js:3819`)
-- **geriDonenler** · saatte bir (`index.js:3833`) Geri dönen mailler (20 Aralık 2026) Hostinger'ın "teslim edilemedi" mailleri info@kulistr.com'a düşer. Saatte bir info@ kutusu (IMAP) okunur: - teslim edilemedi raporu: kesin hata (5.x.x, adres yok) -> adres ölü; geçici hata (4.x.x ya da kutu dolu 5.2.2) -> 3 kez olunca ölü. Ölü adrese işlem maili (giriş kodu) dışında hiçbir şey gitmez (posta.js adresOlu). - "unsubscribe" konulu mail (List-Unsubscribe mailto):…
+- **kayitHatirlat** · 30 dakikada bir (`index.js:3706`)
+- **mailGunluk** · her gün 19:10 (`index.js:3820`)
+- **geriDonenler** · saatte bir (`index.js:3834`) Geri dönen mailler (20 Aralık 2026) Hostinger'ın "teslim edilemedi" mailleri info@kulistr.com'a düşer. Saatte bir info@ kutusu (IMAP) okunur: - teslim edilemedi raporu: kesin hata (5.x.x, adres yok) -> adres ölü; geçici hata (4.x.x ya da kutu dolu 5.2.2) -> 3 kez olunca ölü. Ölü adrese işlem maili (giriş kodu) dışında hiçbir şey gitmez (posta.js adresOlu). - "unsubscribe" konulu mail (List-Unsubscribe mailto):…
 - **kadinSor** · her gün 14:00 (`kadin.js:60`) Her gün 14:00: 3 gün önce kapanan kişi şikâyetleri. Üye banlandıysa sorulmaz. Kilit ekranında konu belli olmaz.
 - **kadinDuyuru** · sadece 25.12 tarihinde 19:30 (`kadin.js:81`)
 

@@ -3668,7 +3668,8 @@ async function hatirlatmaAdaylari(simdi) {
       const c = Date.parse(u.metadata.creationTime), e = String(u.email || "").toLowerCase();
       if (!(simdi - c >= HATIRLAT_EN_AZ && simdi - c <= HATIRLAT_EN_COK) || u.disabled || ekip.has(u.uid) || atla(e)) continue;
       const p = await db.doc(`users/${u.uid}`).get();
-      if (!p.exists && !(await banli(u.uid))) aday.set(e, "A");
+      // hesabını silen "yarım kalmış" değildir: giriş kaydı durduğu için 27 Aralık 2026'ya kadar ona da mail gidiyordu
+      if (!p.exists && !(await banli(u.uid)) && !(await db.doc(`silinenler/${u.uid}`).get()).exists) aday.set(e, "A");
     }
   } while (sayfa);
   // B) kod istemiş, hiç girmemiş, hesabı yok
