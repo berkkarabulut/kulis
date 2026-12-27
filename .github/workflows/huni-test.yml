@@ -5,7 +5,7 @@ on:
   workflow_dispatch: {}
   push:
     branches-ignore: [main]
-    paths: ["functions/index.js", "src/js/gec/admin.js", "src/js/d4-uyg-sayac.js", "tests/site/uyg-sayac.mjs", "src/kulis-db.js", "tests/sunucu/huni.cjs", "tests/site/huni-admin.mjs", ".github/workflows/huni-test.yml"]
+    paths: ["functions/index.js", "src/js/gec/admin.js", "src/js/d4-uyg-sayac.js", "tests/site/uyg-sayac.mjs", "src/kulis-db.js", "tests/sunucu/huni.cjs", "functions/konum.js", "tests/sunucu/konum.cjs", "src/js/70-genel-ipucu.js", "tests/site/sehir-sayac.mjs", "tests/site/huni-admin.mjs", ".github/workflows/huni-test.yml"]
 permissions: { contents: read }
 concurrency:
   group: huni-test-${{ github.ref }}
@@ -28,6 +28,11 @@ jobs:
         run: |
           npm install --prefix functions --no-audit --no-fund
           cd tests/site && npm i --no-save --no-audit --no-fund playwright@1.49.1 && npx playwright install --with-deps chromium
+      - name: Yurt dışı sayacı kuralı ve sitenin gönderdiği bilgi
+        run: |
+          node tests/sunucu/konum.cjs
+          (cd dist && python3 -m http.server 8799 >/dev/null 2>&1 &) ; sleep 2
+          HEDEF_URL=http://localhost:8799/ node tests/site/sehir-sayac.mjs
       - name: Sunucu senaryoları
         run: npx -y firebase-tools@latest emulators:exec --only auth,firestore,functions --project kulis-1647d "node tests/sunucu/huni.cjs"
       - name: Uygulama sayaçları (iPhone, Android, web)

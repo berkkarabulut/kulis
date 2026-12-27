@@ -1708,7 +1708,7 @@ exports.huniHesap = onCallK("huniHesap", { enforceAppCheck: false, maxInstances:
   const bugun = gunOf(simdi), gunler = [];
   for (let t = bas; gunOf(t) <= gunOf(bit - 1); t += G) { const g = gunOf(t); if (!gunler.includes(g)) gunler.push(g); }
   if (!gunler.includes(gunOf(bit - 1))) gunler.push(gunOf(bit - 1));
-  const kume = {}, gun = {}, sehir = {}, yaklasik = [];
+  const kume = {}, gun = {}, sehir = {}, yaklasik = [], yerler = {};
   const ilk = await Promise.all(gunler.map(g => gunCihazlari(g, bugun).catch(() => ({}))));
   const sayacGun = {};
   for (let i = 0; i < gunler.length; i++) {
@@ -1729,7 +1729,7 @@ exports.huniHesap = onCallK("huniHesap", { enforceAppCheck: false, maxInstances:
         const ts = Array.isArray(v) ? v[0] : v;
         if (ts < bas || ts >= bit) continue;
         n++;
-        if (alan === "sehir") { if (!k.has(cid) && v[1]) sehir[v[1]] = (sehir[v[1]] || 0) + 1; }
+        if (alan === "sehir") { if (v[1]) (yerler[cid] || (yerler[cid] = new Set())).add(v[1]); if (!k.has(cid) && v[1]) sehir[v[1]] = (sehir[v[1]] || 0) + 1; }
         k.add(cid);
       }
       gg[alan] = n;
@@ -1750,7 +1750,7 @@ exports.huniHesap = onCallK("huniHesap", { enforceAppCheck: false, maxInstances:
     if (x.provider === "google") uye.google++; else uye.eposta++;
     if (typeof x.k === "string" && KAYNAK_RE.test(x.k)) { uye.kaynak[x.k] = (uye.kaynak[x.k] || 0) + 1; uye.kaynakGun[g] = (uye.kaynakGun[g] || 0) + 1; }
   }));
-  return { say, gun, sehir, uye, yaklasik, gunler, bas, bit, at: simdi };
+  return { say, gun, sehir, ydKayit: KONUM.yurtdisiKayit(yerler, kume.obBitti), uye, yaklasik, gunler, bas, bit, at: simdi };
 });
 // ---------------- Etkileşim sayaçları (yönetici paneli > İstatistik > Etkileşim) ----------------
 // Günlük sayı: eşleşme, mesaj isteği, perde isteği/açılan perde, sesli/görüntülü arama (başlatılan/bağlanan), mesaj ve mesajlaşan kişi.
@@ -1864,12 +1864,14 @@ exports.etkGecmis = onCallK("etkGecmis", { enforceAppCheck: false, maxInstances:
 });
 // ---------------- Şehir sayacı ----------------
 // Her cihaz günde bir kez çağırır. IP adresinden yaklaşık il bulunur ve sadece il bazında toplam artırılır;
-// IP hiçbir yere yazılmaz (gizlilik metninde yazdığı gibi). IP-şehir veritabanı (geoip-lite) ilk çağrıda yüklenir.
+// IP ve saat dilimi hiçbir yere yazılmaz (gizlilik metninde yazdığı gibi). Yer kuralı, bot ayıklama: konum.js. IP-şehir veritabanı (geoip-lite) ilk çağrıda yüklenir.
 let GEOIP = null;
+const KONUM = require("./konum");
 const IL_ADI = [null, "Adana", "Adıyaman", "Afyonkarahisar", "Ağrı", "Amasya", "Ankara", "Antalya", "Artvin", "Aydın", "Balıkesir", "Bilecik", "Bingöl", "Bitlis", "Bolu", "Burdur", "Bursa", "Çanakkale", "Çankırı", "Çorum", "Denizli", "Diyarbakır", "Edirne", "Elazığ", "Erzincan", "Erzurum", "Eskişehir", "Gaziantep", "Giresun", "Gümüşhane", "Hakkari", "Hatay", "Isparta", "Mersin", "İstanbul", "İzmir", "Kars", "Kastamonu", "Kayseri", "Kırklareli", "Kırşehir", "Kocaeli", "Konya", "Kütahya", "Malatya", "Manisa", "Kahramanmaraş", "Mardin", "Muğla", "Muş", "Nevşehir", "Niğde", "Ordu", "Rize", "Sakarya", "Samsun", "Siirt", "Sinop", "Sivas", "Tekirdağ", "Tokat", "Trabzon", "Tunceli", "Şanlıurfa", "Uşak", "Van", "Yozgat", "Zonguldak", "Aksaray", "Bayburt", "Karaman", "Kırıkkale", "Batman", "Şırnak", "Bartın", "Ardahan", "Iğdır", "Yalova", "Karabük", "Kilis", "Osmaniye", "Düzce"];
 exports.sehirSay = onCallK("sehirSay", { enforceAppCheck: false, maxInstances: 3, memory: "512MiB" }, async (req) => {
   const cid = req.data && req.data.cid;
   if (typeof cid !== "string" || !/^[a-z0-9]{8,32}$/.test(cid)) return { ok: true };
+  if (KONUM.botMu(req.rawRequest && req.rawRequest.headers["user-agent"])) return { ok: true };
   const g = gunId();
   try { await db.doc(`istatistik/${g}/tekil/sehir_${cid}`).create({ ts: Date.now() }); } catch (e) { return { ok: true }; }
   let il = "Bilinmiyor";
@@ -1878,7 +1880,7 @@ exports.sehirSay = onCallK("sehirSay", { enforceAppCheck: false, maxInstances: 3
     if (!GEOIP) GEOIP = require("geoip-lite");
     const l = ip ? GEOIP.lookup(ip) : null;
     // bölge kodu plaka numarasıdır (TR-35 = İzmir); ilçe adı yerine il adı yazılır
-    if (l) il = l.country === "TR" ? (IL_ADI[+l.region] || l.city || "Türkiye (il bilinmiyor)") : "Yurt dışı";
+    il = KONUM.konumAdi(l, req.data.tr, IL_ADI);
   } catch (e) { logger.warn("sehir-hata", { err: String(e && e.message || e).slice(0, 120) }); }
   il = String(il).replace(/[.\/~*\[\]`]/g, "").slice(0, 40) || "Bilinmiyor";
   await Promise.all([db.doc(`istatistik/${g}`).set({ sehir: { [il]: FV.increment(1) } }, { merge: true }).catch(() => {}),
