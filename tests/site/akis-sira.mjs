@@ -1,7 +1,13 @@
 // Akış seni tanısın (24 Aralık 2026): "Senin için" sırası, görülenler, "3 yeni itiraf" butonu, sona gelince eskiler.
 // Sunucu gerekmez, kurulum canli-ekran.mjs ile aynı (sahte KDB). Kullanım: (cd dist && python3 -m http.server 8765 &) ; node tests/site/akis-sira.mjs
 import pw from "playwright";
+import fs from "node:fs";
 const { chromium, devices } = pw;
+// Sitenin yazı tipi (Figtree, tests/site/yazi/). Testte Google kapalı olduğu için makinenin kendi yazı tipi ölçülüyordu: GitHub'da daha geniş, Reels şeridi orada 262,
+// üyenin telefonunda 222 piksel (27 Aralık 2026'nın kırmızısı). Boy ölçen adım önce bunu yükler. ac() içine konmaz: fare.mjs o fonksiyonu buradan okuyor.
+const YAZI = [["latin-ext", "U+0100-02BA,U+1E00-1E9F,U+20A0-20C0"], ["latin", "U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122"]].map(([a, u]) =>
+  `@font-face{font-family:Figtree;font-weight:300 900;unicode-range:${u};src:url(data:font/woff2;base64,${fs.readFileSync(new URL(`./yazi/figtree-${a}.woff2`, import.meta.url)).toString("base64")}) format("woff2")}`).join("");
+async function yaziTipi(p) { await p.addStyleTag({ content: YAZI }); return p.evaluate(async () => { await Promise.all([400, 500, 700].map(k => document.fonts.load(k + " 14px Figtree", "aşğıİ"))); return [...document.fonts].filter(f => /Figtree/.test(f.family) && f.status === "loaded").length >= 2 }) }
 const SITE = process.env.SITE || "http://localhost:8765/", BOL = (process.env.BOLUM || "").split(",").filter(Boolean);
 const browser = await chromium.launch(process.env.CHROME ? { executablePath: process.env.CHROME } : {});
 const sonuc = [];
@@ -58,6 +64,7 @@ for (const [cad, cihaz] of CIHAZLAR) {
   await p.evaluate(() => { window.idler = () => [...document.querySelectorAll("#view article.it")].map(akKimlik); window.yas = (i, saat) => S.itiraf[i].ts = Date.now() - saat * 36e5 });
   // akıştaki tanıtım kartı (h10-akis-reklam.js, 26 Aralık 2026)
   await adim("reklam", async () => {
+    kaydet(on + "Reels şeridi: ölçü sitenin kendi yazı tipiyle alınıyor", await yaziTipi(p));
     r = await p.evaluate(async () => { const o = {}, kart = () => document.querySelectorAll("#view .rk"), yer = () => { const l = [...document.querySelectorAll("#view article.it, #view .rk")], i = l.findIndex(e => e.classList.contains("rk")); return i };
       ["kulis_rk_kapat", "kulis_rk_takip", "kulis_rk_gor", "kulis_uye_ts_u_ben"].forEach(k => localStorage.removeItem(k)); RK.kapali = false; RK.soruldu = false; window.SAY = []; const e0 = msfSay; msfSay = x => { if (/^(rk|ig)/.test(x)) SAY.push(x) }; state.sort = "populer"; scrollTo(0, 0);
       const gun = 864e5; LSset("kulis_uye_ts_u_ben", Date.now()); vAkis(); o.ilkGun = kart().length;
@@ -70,12 +77,15 @@ for (const [cad, cihaz] of CIHAZLAR) {
       const c = document.querySelector(".rk").getBoundingClientRect(), b = a.getBoundingClientRect(), xr = x.getBoundingClientRect(); o.tasma = document.documentElement.scrollWidth <= innerWidth + 1 && c.left >= 0 && c.right <= innerWidth + 1; o.boy = Math.min(b.height, xr.height, xr.width) >= 44; o.boyu = Math.round(c.height); o.sahteKalin = [...document.querySelectorAll(".rk *")].filter(e => { const y = getComputedStyle(e); return /Newsreader/.test(y.fontFamily) && (y.fontStyle === "italic" ? +y.fontWeight > 500 : ![400, 600].includes(+y.fontWeight)) }).length;
       const ray = document.querySelector(".rk-ray"), kl = [...document.querySelectorAll(".rk-kart")], tk = document.querySelector(".rk-takip"); o.takip = tk.href; o.kartlar = kl.map(e => e.href.split("/reel/")[1]).join(); o.uc = kl.length; o.kayar = ray.scrollWidth > ray.clientWidth + 20; o.kesik = kl.filter(e => { const m = e.querySelector(".rk-m span"); return m.scrollHeight > m.clientHeight + 1 }).length;
       ray.scrollTo({ left: 9999, behavior: "instant" }); await uyu(300); const s3 = kl[2].getBoundingClientRect(), rr = ray.getBoundingClientRect(); o.sonGorunur = s3.right <= rr.right + 1; const kx = ray.scrollLeft; render(); vAkis(); await uyu(200); o.yerinde = Math.abs(document.querySelector(".rk-ray").scrollLeft - kx) <= 2 && kx > 0; ray.scrollTo({ left: 0, behavior: "instant" }); await uyu(200);
-      o.resimler = (await Promise.all(RK_REELS.map(async x => (await fetch("icons/reklam/" + x[1] + ".webp")).ok))).every(Boolean); o.uzun = RK_REELS.filter(x => x[2].length > 85).length; const gs = [0, 1, 2, 3].map(g => rkUclu(g).map(x => x[0])); o.enYeni = gs.every(g => g[0] === RK_REELS[0][0] && new Set(g).size === 3); o.hepsiDoner = new Set(gs.flat()).size === RK_REELS.length; return o });
+      o.resimler = (await Promise.all(RK_REELS.map(async x => (await fetch("icons/reklam/" + x[1] + ".webp")).ok))).every(Boolean); o.uzun = RK_REELS.filter(x => x[2].length > 85).length; const gs = [0, 1, 2, 3].map(g => rkUclu(g).map(x => x[0])); o.enYeni = gs.every(g => g[0] === RK_REELS[0][0] && new Set(g).size === 3); o.hepsiDoner = new Set(gs.flat()).size === RK_REELS.length;
+      // boy o gün hangi üç Reels'in geldiğine bağlı: bütün günler ölçülür ki bir gün yanıp ertesi gün kaybolan kırmızı olmasın
+      const g0 = RK.gun, asil = document.querySelector(".rk"); o.boylar = RK_REELS.slice(1).map((_, g) => { RK.gun = g; const e = rkKur(); asil.after(e); const b = Math.round(e.getBoundingClientRect().height); e.remove(); return b }); RK.gun = g0; return o });
     await p.screenshot({ path: `/tmp/rk-${cad}.png` });
     kaydet(on + "Tanıtım kartı: üye olduğu gün yok, sonra 3. itirafın altında bir tane", r.ilkGun === 0 && r.n === 1 && r.yer === 3 && r.tek === 1 && r.ayniOge && r.yeni === 3 && r.geri === 3 && r.sekme === 3, JSON.stringify(r));
     kaydet(on + "Tanıtım kartı: haftanın, kategori ve misafirde yok", r.hafta === 0 && r.kategori === 0 && r.misafir === false);
     kaydet(on + "Tanıtım kartı: adres doğru, resim geliyor, taşma yok, butonlar parmağa yetiyor", /^https:\/\/www\.instagram\.com\/reel\/[\w-]+\/$/.test(r.href) && r.takip === "https://www.instagram.com/kulistrsohbet/" && r.hedef === "_blank" && r.resim > 0 && r.tasma && r.boy && r.boyu <= 250, String(r.boyu));
     kaydet(on + "Reels şeridi: 3 video, kaydırınca sonuncu görünüyor, yazı kesilmiyor, çizimde kaydırdığın yerde kalıyor", r.sahteKalin === 0 && r.uc === 3 && r.kayar && r.sonGorunur && r.kesik === 0 && r.yerinde, JSON.stringify(r));
+    kaydet(on + "Reels şeridi: hangi gün olursa olsun boyu 250 pikseli geçmiyor", r.boylar.length > 2 && r.boylar.every(b => b > 0 && b <= 250), r.boylar.join(" "));
     kaydet(on + "Reels şeridi: ilki hep en yeni, diğerleri dönüyor, bütün kapaklar var", r.enYeni && r.hepsiDoner && r.resimler && r.uzun === 0);
     kaydet(on + "Tanıtım kartı: ekranda durunca bir kez sayılıyor", r.gorunmeden === 0 && r.gor === "rkGor", r.gor);
     // kartın altındayken canlı değişiklik gelince okunan itiraf yerinden oynamaz; en üste yeni itiraf da kaydırmaz
