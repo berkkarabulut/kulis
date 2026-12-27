@@ -23,7 +23,7 @@ jobs:
           npm install --prefix functions --no-audit --no-fund
           cd tests/site && npm i --no-save --no-audit --no-fund playwright@1.49.1 && npx playwright install --with-deps chromium
       - name: Yan yana ölçüm
-        env: { HEDEFLER: '[["ESKİ","http://localhost:8766/?emu"],["YENİ","http://localhost:8765/?emu"]]' }
+        env: { SADECE_MESAJ: '1', HEDEFLER: '[["ESKİ","http://localhost:8766/?emu"],["YENİ","http://localhost:8765/?emu"]]' }
         run: |
           (cd dist && python3 -m http.server 8765 >/dev/null 2>&1 &)
           (cd dist-eski && python3 -m http.server 8766 >/dev/null 2>&1 &)
