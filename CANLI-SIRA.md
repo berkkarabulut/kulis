@@ -72,17 +72,21 @@ Dosya duruyor, çünkü sohbetler birbirine mesaj atamıyor: kim hangi dosyaya d
 | 60 | Yurt dışı sayacı: ülke adı, saat dilimiyle doğrulama, testler ve botlar sayılmasın; gizlilik metnine bir cümle | yurtdisi-sayac | canlıda, bitti (13:10, sürüm 66bbeeeaaa; sehirSay, huniHesap yüklü) | Berk 27 Aralık 12:50: "ok al canlıya", metin için 12:52: "ekle". index.js (sehirSay, huniHesap), yeni konum.js, 70-genel-ipucu.js, iki panelin Şehirler ekranı, yasal metin (sürüm aynı, yeniden onay istemez) |
 | 61 | Geliştirme günlüğünde her işin istendi ve bitti saati yazsın | gunluk-saat | canlıda, bitti (13:36, sürüm 612ff49a87) | Berk 27 Aralık 13:16. Sadece site: admin.js, yonetim-v2.html, yonetim-yeni.js, 10-yonetici-paneli.css, veri/gelistirme.json (kayıtlara 4. bilgi eklendi: saat). Birleştirirken saatleri silmeyin |
 | 62 | Gökyüzü destesi 78 kart + bütün oyunların soru ve kelime havuzu, tekrar etmeme kuralı | cesit | canlıda, bitti (sürüm 12c25c986e) | Berk 27 Aralık 12:44: "hayvan gibi çeşit olsun". Kural (posts.kart 0-377) ve anonimItiraf siteden önce yüklenir |
-| 63 | 13 oyunun yeni ekranları + sınırsız XOX (3 taş, 8 saniye, 30 hamle) | oyun-ekran | dalda, testte (Berk 13:54: "ok") | c2, c3, c4, yeni 51b-oyun-ekran.css. Sunucu, kural yok |
+| 63 | 13 oyunun yeni ekranları + sınırsız XOX (3 taş, 8 saniye, 30 hamle) | oyun-ekran | betada (Berk 13:54: "ok") | c2, c3, c4, yeni 51b-oyun-ekran.css. Sunucu, kural yok. Etkilenebilir: sohbetteki davet ve sonuç kartı, boş sohbet kartı, oyun menüsü (sohbet-oyun, sohbet-medya, sohbet-butonlar testleri) |
+| 64 | Eski sahte "yurt dışı" kayıtları sayımdan çıksın (60'ın devamı) | yurtdisi-eski | testte | Berk 27 Aralık 13:55: "onları da komple düzelt". konum.js, index.js (sadece huniHesap), iki panelin açıklama yazısı. Kayıt silinmiyor |
+| 65 | Bozmama kuralı: canlıdan önce çekirdek testler, kırmızıysa yayın yok (BOZMAMA-KURALLARI.md) | bozmama | ana dalda, bitti (site derlemesi yok, sıradaki canlı yayından itibaren geçerli) | Berk 27 Aralık 13:07 istedi. derle.yml, yeni bozmama.yml, notlar. Site kodu, sunucu, kural yok. Etkilenebilir: bütün canlı yayınlar yaklaşık 10 dakika uzar |
 
 Durumlar: `dalda, testte` → `yayında` → `canlıda, bitti`
 
 ## Kurallar
 
+0. **Bozmama kuralı her işte geçerli:** `BOZMAMA-KURALLARI.md`. Satırının notuna `Etkilenebilir: ...` yaz.
 1. **Bekleme yok.** İşin biter, kendi testin temiz çıkar, canlıya alırsın. Satır numarası sıra değil, sadece isim.
 2. Başlarken bir satır ekle: iş, dal, dokunduğun dosyalar. Aynı dosyaya dokunan başka iş varsa yine bekleme; ana dala geçmeden önce ana dalı kendi dalına birleştir, çakışmayı iki işi de koruyarak çöz, ilgili testini bir daha koş.
 3. **Ana dal her an canlıya çıkabilir.** Canlı derleme ana daldaki her şeyi götürür. Testi bitmemiş ya da Berk'in istemediği işi ana dala koyma, kendi dalında tut.
-4. Küçük işte (görünüm, sayaç, yönetim paneli) sadece o işin testi yeter. Giriş, sohbet, bildirim, ödeme ve veritabanı kuralında önce bütün ilgili testler ve beta, **ana dala girmeden**: `gh workflow run derle.yml --ref DALIN -f hedef=beta`. Beta artık kendi dalından çıkıyor.
+4. Küçük işte (görünüm, sayaç, yönetim paneli) o işin ve etkilenebilecek ekranların testi yeter (çekirdek testleri yayın kendisi koşar). Giriş, sohbet, bildirim, ödeme ve veritabanı kuralında önce bütün ilgili testler ve beta, **ana dala girmeden**: `gh workflow run derle.yml --ref DALIN -f hedef=beta`. Beta artık kendi dalından çıkıyor.
 5. Canlı: dalını ana dala birleştir (commit mesajında `[skip ci]`), sonra `gh workflow run derle.yml --ref main -f hedef=canli`. Sunucu ya da kural değiştiyse `sunucu.yml`'i kendin çalıştır, sadece kendi fonksiyonlarını yaz (`sadece`).
+   Yayından önce çekirdek testler koşar (`bozmama.yml`), biri kırmızıysa site değişmez. Canlıya, yayını başlattığın andaki ana dal çıkar; sonradan giren iş kendi yayınıyla çıkar.
    Dosyaların siteye konması 3-5 dakika kilitlidir, onu GitHub kendi ayarlar. Testler kilitsiz, yan yana koşar. Beta tek adres olduğu için beta testleri kendi aralarında sıralıdır, canlıyı bekletmez.
 6. **Çıkan iş sahibinindir.** Canlı testi kırmızı yanarsa ya da site alarmı gelirse bırakıp gitme: hemen düzelt, 10 dakikada düzelmiyorsa kendi değişikliğini geri al ve yeniden yayınla. Başkasının işini geri alma.
 7. Başkasının dalını ve testini değiştirme, çalışan yayınını iptal etme.

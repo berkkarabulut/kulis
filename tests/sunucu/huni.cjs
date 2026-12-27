@@ -20,9 +20,11 @@ const cagir=async(uid,data)=>{const r=await fetch(`http://127.0.0.1:5001/${P}/eu
   await koy("sehir","cihaza1",now-20*H,{il:"Ankara"}); await koy("sehir","cihaza1",now-1*H,{il:"Ankara"}); await koy("sehir","cihazc1",now-2*H,{il:"İzmir"});
   await koy("sehir","cihazd1",now-2*H,{il:"Yurt dışı: Almanya"}); await koy("obBitti","cihazd1",now-2*H);
   await koy("obBitti","cihaza1",now-2*H);
+  await koy("sehir","cihazbot1",now-2*H,{il:"Yurt dışı"});                                                       // sadece açtı: sahte
+  await koy("sehir","cihazvpn1",now-2*H,{il:"Yurt dışı"}); await koy("gTik","cihazvpn1",now-2*H);              // bir şey yaptı: sayılır
   await koy("kw3","cihaza1",now-2*H);        // kelime kayıtları sayılmaz
   // eski gün: tekil kaydı yok, sadece günlük sayaç
-  const eski=gunOf(now-8*24*H); await db.doc(`istatistik/${eski}`).set({misafir:50,k_r5:9});
+  const eski=gunOf(now-8*24*H); await db.doc(`istatistik/${eski}`).set({misafir:50,k_r5:9,sehir:{"Yurt dışı":900}});
   // hesaplar
   const uye=async(uid,t,info,guest)=>{await db.doc(`users/${uid}`).set({n:uid.slice(0,6),createdAt:TS.fromMillis(t),...(guest?{guest:true}:{})});await db.doc(`users/${uid}/private/info`).set(info)};
   await uye("uyeBir000000000000000000001",now-3*H,{provider:"email",k:"r5"});
@@ -40,6 +42,7 @@ const cagir=async(uid,data)=>{const r=await fetch(`http://127.0.0.1:5001/${P}/eu
   k("Kelime kayıtları sayılmadı",d.say&&d.say.kw3===undefined);
   k("Şehir: cihaz başına bir kez (Ankara 1, İzmir 1)",d.sehir&&d.sehir.Ankara===1&&d.sehir["İzmir"]===1,JSON.stringify(d.sehir));
   k("Yurt dışı: ülke sayıldı, kaydı biten yabancı cihaz 1",d.sehir&&d.sehir["Yurt dışı: Almanya"]===1&&JSON.stringify(d.ydKayit)===JSON.stringify({Almanya:1}),JSON.stringify([d.sehir,d.ydKayit]));
+  k("Eski ülkesiz kayıt: sadece açan sayılmaz, hareketi olan sayılır (1)",d.sehir&&d.sehir["Yurt dışı"]===1,JSON.stringify(d.sehir));
   k("24 saat: üye 3 (misafir hesap hariç)",d.uye&&d.uye.toplam===3,JSON.stringify(d.uye));
   k("24 saat: kaynaktan üye sadece r5=1",d.uye&&JSON.stringify(d.uye.kaynak)===JSON.stringify({r5:1}),JSON.stringify(d.uye&&d.uye.kaynak));
   k("Google/e-posta ayrımı (1 google, 2 e-posta)",d.uye&&d.uye.google===1&&d.uye.eposta===2,JSON.stringify(d.uye));

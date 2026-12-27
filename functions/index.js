@@ -1708,7 +1708,7 @@ exports.huniHesap = onCallK("huniHesap", { enforceAppCheck: false, maxInstances:
   const bugun = gunOf(simdi), gunler = [];
   for (let t = bas; gunOf(t) <= gunOf(bit - 1); t += G) { const g = gunOf(t); if (!gunler.includes(g)) gunler.push(g); }
   if (!gunler.includes(gunOf(bit - 1))) gunler.push(gunOf(bit - 1));
-  const kume = {}, gun = {}, sehir = {}, yaklasik = [], yerler = {};
+  const kume = {}, gun = {}, sehir = {}, yaklasik = [], yerler = {}, hareketli = new Set();
   const ilk = await Promise.all(gunler.map(g => gunCihazlari(g, bugun).catch(() => ({}))));
   const sayacGun = {};
   for (let i = 0; i < gunler.length; i++) {
@@ -1719,7 +1719,7 @@ exports.huniHesap = onCallK("huniHesap", { enforceAppCheck: false, maxInstances:
       sayacGun[g] = 1; if (Object.keys(x).length) yaklasik.push(g);
       Object.keys(x).forEach(k => { if (k === "sa" || k === "sehir" || /^(e_|g_|uye_k_|kw)/.test(k) || k.endsWith("_t") || typeof x[k] !== "number") return;
         const v = x[k + "_t"] != null ? x[k + "_t"] : x[k]; gg[k] = v; kume[k] = kume[k] || new Set(); kume[k].ek = (kume[k].ek || 0) + v; });
-      if (x.sehir && typeof x.sehir === "object") Object.entries(x.sehir).forEach(([il, v]) => { sehir[il] = (sehir[il] || 0) + (+v || 0); });
+      if (x.sehir && typeof x.sehir === "object") Object.entries(x.sehir).forEach(([il, v]) => { if (il !== KONUM.YD) sehir[il] = (sehir[il] || 0) + (+v || 0); });
       gun[g] = gg; continue;
     }
     for (const [alan, cl] of Object.entries(m)) {
@@ -1729,13 +1729,14 @@ exports.huniHesap = onCallK("huniHesap", { enforceAppCheck: false, maxInstances:
         const ts = Array.isArray(v) ? v[0] : v;
         if (ts < bas || ts >= bit) continue;
         n++;
-        if (alan === "sehir") { if (v[1]) (yerler[cid] || (yerler[cid] = new Set())).add(v[1]); if (!k.has(cid) && v[1]) sehir[v[1]] = (sehir[v[1]] || 0) + 1; }
+        if (alan === "sehir") { if (v[1]) (yerler[cid] || (yerler[cid] = new Set())).add(v[1]); } else if (!KONUM.SADECE_ACTI.has(alan)) hareketli.add(cid);
         k.add(cid);
       }
       gg[alan] = n;
     }
     gun[g] = gg;
   }
+  Object.entries(KONUM.sehirTopla(yerler, hareketli)).forEach(([il, n]) => { sehir[il] = (sehir[il] || 0) + n; });
   const say = {};
   Object.entries(kume).forEach(([a, k]) => { say[a] = k.size + (k.ek || 0); });
   // üyeler: hesap kayıtlarından (silinen hesaplar sayılmaz)

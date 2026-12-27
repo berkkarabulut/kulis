@@ -1,0 +1,64 @@
+name: Bozmama testi (yayından önce)
+
+# Berk, 27 Aralık 2026: "her güncellemede başka şeyleri bozmama kuralı". Kural: BOZMAMA-KURALLARI.md
+# derle.yml canlıya almadan önce bunu çağırır. Biri kırmızıysa yayın hiç başlamaz.
+# Elle de koşar: gh workflow run bozmama.yml --ref DAL
+# Yeni çekirdek test: aşağıdaki listeye bir satır.
+on:
+  workflow_call: {}
+  workflow_dispatch: {}
+  push:
+    paths: [".github/workflows/bozmama.yml"]
+
+permissions: { contents: read }
+
+jobs:
+  dene:
+    name: ${{ matrix.ad }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { ad: "Site açılıyor, ekranlar", testler: "duman detayli" }
+          - { ad: "Giriş ve kayıt ekranları", testler: "kapi kayit-ekran kayit-sonu" }
+          - { ad: "Yönetim panelleri", testler: "yeni-panel panel-v2 yonetim-kart" }
+          - { ad: "Kodla giriş", testler: "kod-giris", emulator: "auth,firestore,functions" }
+          - { ad: "Yeni üyenin yolculuğu", testler: "yolculuk", emulator: "auth,firestore,database,functions" }
+          - { ad: "Akış hızlı açılıyor", testler: "hizli-acilis", emulator: "auth,firestore,functions" }
+          - { ad: "Sohbet", testler: "whatsapp", emulator: "auth,firestore,database" }
+          - { ad: "Mesaj sırası", testler: "mesaj-kuyrugu", emulator: "auth,firestore,database" }
+          - { ad: "Sohbet dayanıklılığı", testler: "sohbet-dayaniklilik", emulator: "auth,firestore,database,storage" }
+          - { ad: "Sohbet ekleri", testler: "sohbet-ekleri", emulator: "auth,firestore,database" }
+          - { ad: "Mesaj istekleri", testler: "mesaj-istekleri", emulator: "auth,firestore,database" }
+          - { ad: "İki telefon aynı anda", testler: "senkron-iki", emulator: "auth,firestore,database" }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/setup-java@v4
+        if: matrix.emulator
+        with: { distribution: temurin, java-version: 25 }
+      - name: Siteyi derle ve aç
+        run: |
+          npm i --no-save --no-audit --no-fund esbuild@0.24.2 typescript@5.7.3
+          node build/derle.mjs --out dist ${{ matrix.emulator == '' && '--min' || '' }}
+          cp -r veri icons dist/ 2>/dev/null || true
+          (cd dist && nohup python3 -m http.server 8765 >/dev/null 2>&1 &)
+      - name: Araçları kur
+        run: |
+          case "${{ matrix.emulator }}" in *functions*) npm install --prefix functions --no-audit --no-fund;; esac
+          cd tests/site && npm i --no-save --no-audit --no-fund playwright@1.49.1 && npx playwright install --with-deps chromium
+      - name: Test
+        env: { TESTLER: "${{ matrix.testler }}", EMU: "${{ matrix.emulator }}", EKRAN_DIR: /tmp/ekran }
+        run: |
+          mkdir -p /tmp/ekran
+          kos() {
+            if [ -n "$EMU" ]; then cp "tests/site/$1.mjs" "tests/site/_$1.mjs"; npx -y firebase-tools@latest emulators:exec --only "$EMU" --project kulis-1647d "node tests/site/_$1.mjs"
+            else (cd tests/site && HEDEF_URL=http://localhost:8765/ YEREL=1 node "$1.mjs"); fi
+          }
+          for t in $TESTLER; do
+            echo "=== $t"
+            kos "$t" || { echo "::warning::$t bir kez daha deneniyor"; sleep 10; kos "$t"; } || { echo "::error::$t kırmızı. Yayın durur."; exit 1; }
+          done

@@ -19,6 +19,9 @@ on:
       sinyal:
         description: "Açık uygulamalara yenileme sinyali gönderilsin mi (evet/hayir)"
         default: "evet"
+      acil:
+        description: "Yayından önceki bozmama testi atlansın mı (evet/hayir). Sadece Berk 'test yapma' derse ya da geri alırken"
+        default: "hayir"
 
 permissions:
   contents: write
@@ -30,7 +33,15 @@ concurrency:
   queue: max
 
 jobs:
+  # Bozmama kuralı (BOZMAMA-KURALLARI.md): canlıdan ÖNCE çekirdek testler. Biri kırmızıysa aşağıdaki yayın hiç başlamaz.
+  once:
+    if: inputs.hedef == 'canli' && inputs.acil != 'evet'
+    uses: ./.github/workflows/bozmama.yml
+
   yayinla:
+    needs: once
+    # Beta ve acil yayında "once" atlanır (skipped), yayın sürer. Kırmızı ya da iptal ise yayın yok.
+    if: ${{ !cancelled() && (needs.once.result == 'success' || needs.once.result == 'skipped') }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     concurrency:
@@ -41,25 +52,40 @@ jobs:
       ver: ${{ steps.yay.outputs.ver }}
       hedef: ${{ steps.yay.outputs.hedef }}
       kaynak: ${{ steps.kaynak.outputs.sha }}
+      atla: ${{ steps.kaynak.outputs.atla }}
     steps:
       - name: Canlı sadece ana daldan çıkar
         if: inputs.hedef == 'canli' && github.ref != 'refs/heads/main'
         run: echo "Canlıya sadece ana daldan alınır. Önce dalını ana dala birleştir."; exit 1
-      # Dalın en son hâli: kilidi beklerken ana dala giren iş varsa eski kodla üstüne yazılmasın
+      # Beta: dalın en son hâli. Canlı: testten geçen sürümün aynısı; test sürerken ana dala giren denenmemiş iş yanında gitmez.
       - uses: actions/checkout@v4
         with:
-          ref: ${{ github.ref }}
+          ref: ${{ inputs.hedef == 'canli' && github.sha || github.ref }}
+          fetch-depth: ${{ inputs.hedef == 'canli' && '0' || '1' }}
+          filter: ${{ inputs.hedef == 'canli' && 'blob:none' || '' }}
+      # Bizden sonra başlayan bir yayın önce bittiyse canlıdaki kod bizimkini zaten içerir: eskisi yenisinin üstüne yazılmaz.
       - id: kaynak
-        run: echo "sha=$(git rev-parse HEAD)" >> $GITHUB_OUTPUT
+        run: |
+          echo "sha=$(git rev-parse HEAD)" >> $GITHUB_OUTPUT
+          if [ "${{ inputs.hedef }}" = "canli" ]; then
+            SON=$(git log origin/main -1 --grep='^Derleme: canli' --format=%B | sed -n 's/^Kaynak: //p')
+            echo "Canlıdaki kaynak: ${SON:-yazmıyor}"
+            if [ -n "$SON" ] && [ "$SON" != "$(git rev-parse HEAD)" ] && git merge-base --is-ancestor HEAD "$SON"; then
+              echo "atla=1" >> $GITHUB_OUTPUT; echo "::notice::Bu iş daha yeni bir yayınla zaten canlıda, tekrar yazılmadı."
+            fi
+          fi
       - uses: actions/setup-node@v4
         with:
           node-version: 22
       - name: Derleyiciyi kur
+        if: steps.kaynak.outputs.atla != '1'
         run: npm i --no-save --no-audit --no-fund esbuild@0.24.2 typescript@5.7.3
       - name: Kontrol et ve derle (bekçiler + sıkıştırma)
+        if: steps.kaynak.outputs.atla != '1'
         run: node build/derle.mjs --out dist --min
       - name: Yayınla
         id: yay
+        if: steps.kaynak.outputs.atla != '1'
         run: |
           HEDEF="${{ github.event.inputs.hedef || 'beta' }}"
           VER=$(grep -o 'name="kulis-ver" content="[^"]*"' dist/index.html | sed 's/.*content="//; s/"//')
@@ -85,11 +111,12 @@ jobs:
           if [ "$OK" = 1 ]; then mkdir -p __/auth __/firebase; cp "$T"/handler.html "$T"/iframe.html "$T"/handler.js "$T"/iframe.js __/auth/; [ -f "$T/experiments.js" ] && cp "$T/experiments.js" __/auth/; cp "$T/init.json" __/firebase/init.json; ls -la __/auth; grep -o '<script[^>]*src="[^"]*"' __/auth/handler.html __/auth/iframe.html || true; else echo "UYARI: giriş yardımcı dosyaları alınamadı"; fi
           git add -A "$D/assets" "$D/sw.js" "$D/index.html" kulis-db.js beta/kulis-db.js 2>/dev/null || true
           git add -A "$D"; git add -A __ 2>/dev/null || true
-          if git diff --cached --quiet; then echo "Değişiklik yok"; else git commit -q -m "Derleme: $HEDEF sürüm $VER" && git push origin HEAD:main; fi
+          if git diff --cached --quiet; then echo "Değişiklik yok"; else git commit -q -m "Derleme: $HEDEF sürüm $VER" -m "Kaynak: ${{ steps.kaynak.outputs.sha }}" && git push origin HEAD:main; fi
           }
           T=""; for i in 1 2 3 4 5 6; do if yaz; then echo "Yazıldı ($i. deneme)"; exit 0; fi; echo "Ana dala bu arada biri gönderdi, yeniden deneniyor ($i)"; sleep $((RANDOM % 6 + 3)); done
           echo "6 denemede ana dala yazılamadı"; exit 1
       - name: Yayının açılmasını bekle
+        if: steps.kaynak.outputs.atla != '1'
         run: |
           U="https://kulistr.com/"; [ "${{ steps.yay.outputs.hedef }}" = "canli" ] || U="https://kulistr.com/beta/"
           for i in $(seq 1 40); do if curl -s "$U?_=$RANDOM" | grep -q "${{ steps.yay.outputs.ver }}"; then echo "Yayında: ${{ steps.yay.outputs.ver }}"; exit 0; fi; sleep 10; done
@@ -97,6 +124,7 @@ jobs:
       # Yayın açıldıktan sonra: açık olan bütün uygulamalara "yeni sürüm" sinyali (config/surum). Uygulamalar kendini yeniler.
       - name: Sunucuya bağlan (yenileme sinyali için)
         id: gcp
+        if: steps.kaynak.outputs.atla != '1'
         continue-on-error: true
         uses: google-github-actions/auth@v2
         with:
@@ -124,6 +152,7 @@ jobs:
   # Kilitsiz: başka işin yayını bu testleri beklemez.
   dene:
     needs: yayinla
+    if: ${{ !cancelled() && needs.yayinla.result == 'success' && needs.yayinla.outputs.atla != '1' }}
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
