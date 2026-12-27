@@ -7,6 +7,8 @@ name: Bozmama testi (yayından önce)
 on:
   workflow_call: {}
   workflow_dispatch: {}
+  push:
+    paths: [".github/workflows/bozmama.yml"]
 
 permissions: { contents: read }
 
