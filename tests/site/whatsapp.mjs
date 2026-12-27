@@ -293,6 +293,14 @@ await sohbetiKur();
   let g = await tikOl(pa, "gri tik testi", "gri2"); kaydet("Gri tik: karşı taraf okundu bilgisini kapattıysa gri ✓✓", g[0], g[1]);
   g = await tikOl(pa, "canlı tik testi", "mavi2", 1000); kaydet("Gri tik: ayar kapanmadan önce okunmuş mesaj mavi kalıyor", g[0], g[1]);
   await foto(pa, "gri-1-sohbet");
+  // iki temada da gri ve mavi çift tik renkten ayırt edilmeli (açık temada mavi, açık yeşile benziyordu)
+  for (const tema of ["dark", "light"]) {
+    const fark = await pa.evaluate(async t => { const h = document.documentElement, eski = h.dataset.theme; h.dataset.theme = t; await new Promise(r => setTimeout(r, 400));
+      const renk = s => { const c = getComputedStyle(document.querySelector(s)).color.match(/[\d.]+/g).map(Number); return c.slice(0, 3) };
+      const m = renk("#msgs .m.me .tik.okundu"), g = renk("#msgs .m.me .tik.gri"); if (eski) h.dataset.theme = eski; else delete h.dataset.theme;
+      return { fark: Math.round(Math.hypot(m[0] - g[0], m[1] - g[1], m[2] - g[2])), m, g } }, tema);
+    kaydet(`Gri tik: ${tema === "dark" ? "koyu" : "açık"} temada mavi ile gri ayırt ediliyor`, fark.fark > 120 && fark.m[2] > fark.m[0] + 40, JSON.stringify(fark));
+  }
   await sohbetAc(pb, A.uid); await pb.waitForSelector("#chat.open #mIn"); await pb.waitForTimeout(4000);
   g = await tikOl(pa, "gri tik testi", "gri2", 1000); kaydet("Gri tik: karşı taraf sohbeti açınca da gri kalıyor (okuduğu belli olmuyor)", g[0], g[1]);
   await pa.evaluate(() => { localStorage.removeItem("kulis_okundu_kapali"); OKK = null; SD.st = {}; LO.at = {} }); await liste(pa);
