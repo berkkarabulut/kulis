@@ -4,7 +4,10 @@
 // - Şikâyete karışmamış üyenin adı ve e-postası bugünkü gibi hemen silinir.
 // - Reşit olmadığı için kapatılan hesabın verisi saklanmaz (gizlilik metni, 18 yaş altı). Başka bir şikâyete karıştıysa kanıt olarak durur.
 // - sohbetArsiv ve yasalSakla kurallarda tanımlı değil: üye de yönetici paneli de okuyamaz, sadece sunucudan bakılır.
+// - Yasal metin onayı (hangi sürüm, ne zaman) onaySakla/{uid} belgesinde 2 yıl durur (27 Aralık 2026). Ad yazılmaz; hak iddia edenle eşleşsin diye
+//   e-postanın özeti (posta.adresOzet) tutulur. Reşit olmadığı için kapatılanınki saklanmaz. Kurallarda tanımlı değil, siteden okunamaz.
 // - m/{uid}/ dosyaları hesapla birlikte hemen silinmez: arşivleme bitmeden silinirse fotoğraf kaybolur. 2 gün sonra, sohbeti kalmadıysa silinir.
+const { adresOzet } = require("./posta.js");
 const GUN = 864e5, SAKLA_GUN = 730, MEDYA_GUN = 2;
 module.exports = ({ db, admin, FV, FTS, logger, BUCKET, arsivYokEt, onDocumentDeleted }) => {
   const ex = {}, YS = { ex };
@@ -44,9 +47,18 @@ module.exports = ({ db, admin, FV, FTS, logger, BUCKET, arsivYokEt, onDocumentDe
     for (const d of sa.docs) await YS.arsivSure(d.ref);
     if (await YS.sikayetli(uid) && !(await YS.yasKucuk(uid))) await db.doc(`yasalSakla/${uid}`).set({ takmaAd: (u && u.n) || "", uyelik: (u && u.createdAt) || null, sil: FTS.fromMillis(Date.now() + SAKLA_GUN * GUN) }, { merge: true });
   };
+  // onay kayıtları silinmeden hemen önce çağrılır (hesapDosyaTemizle)
+  YS.onaySakla = async (uid, belgeler) => {
+    if (!uidMi(uid) || !belgeler.length || await YS.yasKucuk(uid)) return;
+    const o = (await db.getAll(...belgeler)).filter(d => d.exists).map(d => ({ surum: String(d.get("surum") || d.id.slice(5)), ts: d.get("ts") || null, yol: d.get("yol") || "" }));
+    if (o.length) await db.doc(`onaySakla/${uid}`).set({ onay: FV.arrayUnion(...o), sil: FTS.fromMillis(Date.now() + SAKLA_GUN * GUN) }, { merge: true });
+  };
   ex.kimlikSakla = onDocumentDeleted({ document: "users/{uid}/private/info", retry: true }, async event => {
     const uid = event.params.uid, p = (event.data && event.data.data()) || {};
-    if (!uidMi(uid) || !(await YS.sikayetli(uid)) || await YS.yasKucuk(uid)) return;
+    if (!uidMi(uid) || await YS.yasKucuk(uid)) return;
+    // onay kaydı kimin olduğu bilinmeden işe yaramaz: e-postanın kendisi değil özeti yazılır
+    if (p.email) await db.doc(`onaySakla/${uid}`).set({ eposta: adresOzet(p.email), sil: FTS.fromMillis(Date.now() + SAKLA_GUN * GUN) }, { merge: true });
+    if (!(await YS.sikayetli(uid))) return;
     const v = { silindi: FTS.fromMillis(Date.parse(event.time) || Date.now()), sil: FTS.fromMillis(Date.now() + SAKLA_GUN * GUN) };
     for (const k of ["ad", "soyad", "email", "b"]) if (p[k] != null) v[k] = p[k];
     await db.doc(`yasalSakla/${uid}`).set(v, { merge: true });
@@ -54,9 +66,10 @@ module.exports = ({ db, admin, FV, FTS, logger, BUCKET, arsivYokEt, onDocumentDe
   });
   // süresi dolanlar: günde bir
   YS.temizle = async (simdi = Date.now()) => {
-    const t = FTS.fromMillis(simdi), say = { arsiv: 0, kimlik: 0, medya: 0 };
+    const t = FTS.fromMillis(simdi), say = { arsiv: 0, kimlik: 0, medya: 0, onay: 0 };
     for (const d of (await db.collection("sohbetArsiv").where("sil", "<=", t).limit(200).get()).docs) { await arsivYokEt(d.ref); say.arsiv++; }
     for (const d of (await db.collection("yasalSakla").where("sil", "<=", t).limit(200).get()).docs) { await d.ref.delete(); say.kimlik++; }
+    for (const d of (await db.collection("onaySakla").where("sil", "<=", t).limit(300).get()).docs) { await d.ref.delete(); say.onay++; }
     for (const d of (await db.collection("medyaTemizle").where("sil", "<=", t).limit(100).get()).docs) {
       const uid = d.id, ic = db.collection("sohbetArsiv").where("members", "array-contains", uid);
       const [c, a] = await Promise.all([db.collection("chats").where("members", "array-contains", uid).limit(1).get(), ic.get()]);
