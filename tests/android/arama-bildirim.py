@@ -32,6 +32,7 @@ sdk = int(sh("getprop", "ro.build.version.sdk").strip() or 0); print("Android AP
 CEV, RED = "Cevapla|Answer|Yanıtla", "Reddet|Decline"
 sh("am", "start", "-W", "-n", f"{P}/.MainActivity"); time.sleep(10); ara("aaaaaaaaaa0"); kontrol("Uygulama ekrandayken telefon bildirimi çıkmıyor (site gösteriyor)", not bildirim())
 kontrol("Kabuk siteye bu sürümü söylüyor", bool(bul("kopru:1"))); sh("input", "keyevent", "KEYCODE_HOME"); time.sleep(4); ara("aaaaaaaaaa1"); b = bildirim(); print("  kayıt:", adb("logcat", "-d", "-s", "KulisArama").strip().splitlines()[-3:], "| bildirim deposu:", sh("dumpsys", "notification", "--noredact").count("pkg=" + P), odak()[:160]); cek("1-ana-ekran")
+if not b: print("  GÜNLÜK\n" + "\n".join("   G " + x[:260] for x in adb("logcat", "-d", "-b", "all").splitlines() if re.search(r"NotificationService|NotifAttention|KulisArama|kulistr|NotificationManager|KeyguardCoordinator|HeadsUp", x))[-9000:])
 kontrol("Ana ekrandayken arama bildirimi geliyor, zil kanalında, susana kadar çalıyor", "kulis_cagri" in b and "INSISTENT" in b.upper() or ("kulis_cagri" in b and re.search(r"flags=0x[0-9a-f]*[4-7c-f]\b", b) is not None), b[:900])
 k = sh("dumpsys", "notification", "--noredact"); i = k.find("mId='kulis_cagri'"); kontrol("Kanal telefonun zil sesini kullanıyor", i > 0 and "ringtone" in k[i:i + 700].lower(), k[i:i + 500])
 c, r = perdede(CEV), bul(RED); cek("1b-perde"); kontrol("Cevapla ve Reddet butonları görünüyor", bool(c and r), (c, r, re.findall(r'(?:text|content-desc)="([^"]+)"', sh("cat", "/sdcard/u.xml"))[:40]))
@@ -40,6 +41,10 @@ ara("aaaaaaaaaa2"); sh("cmd", "statusbar", "collapse"); sh("am", "broadcast", "-
 ara("aaaaaaaaaa3"); c = perdede(CEV); adb("logcat", "-c")
 if c: sh("input", "tap", *map(str, c)); time.sleep(6); cek("2-cevapla"); u = bul("ACIKKEN https://kulistr.com/.call=aaaaaaaaaa3&amp;cevap=1"); kontrol("Cevapla: uygulama açılıyor, bildirim kalkıyor, siteye doğru bağlantı gidiyor", P + "/.MainActivity" in odak() and not bildirim() and bool(u), (odak(), re.findall(r'text="([^"]+)"', sh("cat", "/sdcard/u.xml"))[:10]))
 else: kontrol("Cevapla butonu bulundu", False)
+for tur in range(4):  # uygulamadan çıkar çıkmaz gelen arama
+    sh("cmd", "statusbar", "collapse"); sh("am", "start", "-W", "-n", f"{P}/.MainActivity"); time.sleep(3); sh("input", "keyevent", "KEYCODE_HOME"); time.sleep(2); adb("logcat", "-c"); n = "bbbbbbbbbb%d" % (tur + 1); ara(n); v = bool(bildirim()); kontrol(f"Uygulamadan çıkınca gelen arama ({tur + 1})", v)
+    if not v: print("  GÜNLÜK\n" + "\n".join("   G " + x[:260] for x in adb("logcat", "-d", "-b", "all").splitlines() if re.search(r"Notif|KulisArama|kulistr", x))[-7000:])
+    sh("am", "broadcast", "-f", "0x10000020", "-n", f"{P}/.AramaDeneme", "--es", "bitti", n); time.sleep(1)
 # süreç öldürülmüşken (uygulama hiç açık değil)
 sh("cmd", "statusbar", "collapse"); sh("input", "keyevent", "KEYCODE_HOME"); time.sleep(2); sh("am", "kill", P); time.sleep(2); ara("aaaaaaaaaa4"); kontrol("Uygulama kapalıyken de bildirim geliyor", "kulis_cagri" in bildirim()); c = perdede(CEV); c and sh("input", "tap", *map(str, c)); time.sleep(10); u = bul("(ACILISTA|ACIKKEN) https://kulistr.com/.call=aaaaaaaaaa4&amp;cevap=1"); kontrol("Kapalı uygulamada Cevapla: uygulama açılıyor, bağlantı siteye gidiyor", bool(u) and not bildirim(), (c, odak(), re.findall(r'text="([^"]+)"', sh("cat", "/sdcard/u.xml"))[:10])); sh("input", "keyevent", "KEYCODE_HOME"); time.sleep(2); sh("am", "broadcast", "-f", "0x10000020", "-n", f"{P}/.AramaDeneme", "--es", "bitti", "aaaaaaaaaa4"); time.sleep(1)
 # ekran kapalıyken
