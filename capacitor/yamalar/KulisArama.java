@@ -104,6 +104,14 @@ public final class KulisArama {
             .build();
         n.flags |= Notification.FLAG_INSISTENT; // cevaplanana ya da kapanana kadar çalar
         nm(c).notify(NO, n);
+        // Android 14 bazen ilk bildirimi kendi hatasıyla düşürüyor ("Cannot fix notification", emülatörde görüldü): ekrana gelmediyse yeniden ver
+        final Handler h = new Handler(Looper.getMainLooper());
+        for (long ms : new long[] { 500L, 1500L, 3500L }) h.postDelayed(() -> { if (id.equals(calan) && !ekranda && !gorunuyor(c)) nm(c).notify(NO, n); }, ms);
+    }
+
+    static boolean gorunuyor(Context c) {
+        try { for (android.service.notification.StatusBarNotification s : nm(c).getActiveNotifications()) if (s.getId() == NO) return true; } catch (Exception e) { return true; }
+        return false;
     }
 
     static void bitir(Context c, String id) {
