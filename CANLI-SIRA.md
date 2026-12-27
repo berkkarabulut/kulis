@@ -78,6 +78,7 @@ Dosya duruyor, çünkü sohbetler birbirine mesaj atamıyor: kim hangi dosyaya d
 | 66 | Rekorlar'da sesli ve görüntülü arama ayrı | rekor-arama | canlıda, bitti (15:08, sürüm f1d2dbdceb; sadece site) | Berk 27 Aralık 14:40. admin.js, yonetim-yeni.html, yonetim-v2.html. Sunucu, kural yok. Etkilenebilir: üç panelin Rekorlar ekranı |
 | 67 | Hikâye sırasında Astrolog en başta (videoların yenilenmesi ayrı, Berk onayını bekleyecek) | hikaye-sira | canlıda (sürüm f3719c098a), uzun canlı test sürüyor. Videolar ayrı satırda | Berk 27 Aralık 15:06. Sadece b6-astrolog-kanca.js + yeni hikaye-sira testi. Sunucu, kural yok. Etkilenebilir: akışın hikâye şeridi (telefon, tablet, bilgisayar) |
 | 68 | Hesabını silene "profilin yarım kaldı" maili gitmesin | silen-mail | canlıda, bitti (15:26, sadece sunucu; kayitHatirlat yüklü) | Berk 27 Aralık 15:05: "ok". index.js, sadece kayitHatirlat. Etkilenebilir: kayıt hatırlatma maili (hoş geldin serisi aynı işin içinde koşar, kodu değişmedi) |
+| 70 | 15 ayrı beta: her iş kendi betasında test edilsin, testler 4 grupta yan yana koşsun | on-bes-beta | ana dalda, bitti (site derlemesi yok) | Berk 27 Aralık 15:21. derle.yml, yeni beta.yml, duman testi, notlar. Site kodu, sunucu, kural yok. Etkilenebilir: bütün sohbetlerin beta ve canlı testleri |
 
 Durumlar: `dalda, testte` → 
 | 69 | Hikâye videoları yenilendi: İlk itiraf, Eşleşme, Perde, Oyunlar, Bildirim; Kulis FM Noel ve Profil kalktı | hikaye-video | yayında | Berk 27 Aralık 15:36: "ok". 91-hikayeler.js, admin.js (video adları), icons/hikaye. Sunucu, kural yok. Etkilenebilir: akışın hikâye şeridi, hikâye penceresi, iki paneldeki Hikâyeler ekranı |
@@ -92,7 +93,7 @@ Durumlar: `dalda, testte` →
 4. Küçük işte (görünüm, sayaç, yönetim paneli) o işin ve etkilenebilecek ekranların testi yeter (çekirdek testleri yayın kendisi koşar). Giriş, sohbet, bildirim, ödeme ve veritabanı kuralında önce bütün ilgili testler ve beta, **ana dala girmeden**: `gh workflow run derle.yml --ref DALIN -f hedef=beta`. Beta artık kendi dalından çıkıyor.
 5. Canlı: dalını ana dala birleştir (commit mesajında `[skip ci]`), sonra `gh workflow run derle.yml --ref main -f hedef=canli`. Sunucu ya da kural değiştiyse `sunucu.yml`'i kendin çalıştır, sadece kendi fonksiyonlarını yaz (`sadece`).
    Yayından önce çekirdek testler koşar (`bozmama.yml`), biri kırmızıysa site değişmez. Canlıya, yayını başlattığın andaki ana dal çıkar; sonradan giren iş kendi yayınıyla çıkar.
-   Dosyaların siteye konması 3-5 dakika kilitlidir, onu GitHub kendi ayarlar. Testler kilitsiz, yan yana koşar. Beta tek adres olduğu için beta testleri kendi aralarında sıralıdır, canlıyı bekletmez.
+   Dosyaların siteye konması 3-5 dakika kilitlidir, onu GitHub kendi ayarlar. Testler kilitsiz, yan yana koşar. 15 ayrı beta var (`-f hedef=beta`): boş numara kendiliğinden seçilir, iş kendi kopyasında test edilir, kimse kimseyi beklemez. Dalında `beta.yml` yoksa önce ana dalı dalına birleştir, yoksa eski sıraya girersin.
 6. **Çıkan iş sahibinindir.** Canlı testi kırmızı yanarsa ya da site alarmı gelirse bırakıp gitme: hemen düzelt, 10 dakikada düzelmiyorsa kendi değişikliğini geri al ve yeniden yayınla. Başkasının işini geri alma.
 7. Başkasının dalını ve testini değiştirme, çalışan yayınını iptal etme.
 8. `veri/gelistirme.json` ya da bu dosya çakışırsa iki tarafın satırlarını da koru.

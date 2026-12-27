@@ -94,7 +94,8 @@ jobs:
             t="${satir##* }"; ayar="${satir% *}"; [ "$ayar" = "$satir" ] && ayar=""
             case "$t" in anlik-akis) ayar="$ayar DIST=/tmp/anlik-dist";; uyg-sayac) [ -n "${{ inputs.adres }}" ] || ayar="$ayar DIST=/tmp/beta-dist";; esac
             echo "=== $satir"; b=$SECONDS
-            env $ayar node "$t.mjs" </dev/null || { echo "::warning::Bir kez daha deneniyor: $satir"; sleep 20; env $ayar node "$t.mjs" </dev/null; } || { echo "::error::$satir kırmızı"; KIRMIZI="$KIRMIZI $t"; }
+            kos() { timeout -k 10 600 env $ayar node "$t.mjs" </dev/null; }   # takılan test 10 dakikada kapanır (en uzunu 5 dakika sürüyor)
+            kos || { echo "::warning::Bir kez daha deneniyor: $satir"; sleep 20; kos; } || { echo "::error::$satir kırmızı"; KIRMIZI="$KIRMIZI $t"; }
             echo "=== $satir bitti: $((SECONDS-b)) sn"
           done <<< "$TESTLER"
           [ -z "$KIRMIZI" ] || { echo "::error::Kırmızı kalanlar:$KIRMIZI"; exit 1; }
