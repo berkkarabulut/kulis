@@ -156,11 +156,26 @@ try {
     // 11) profil silinmiş: kayıt silinir, çökmeden kayıt ekranına düşer
     await page.goto(SITE, { waitUntil: "load" }); await icerde(page);
     const yedek = await fetch(`${FS}/v1/projects/${P}/databases/(default)/documents/users/${A.uid}`, { headers: OWNER }).then(r => r.json());
+    // yönetici silince giriş kaydı durur ("by" işareti), kendisi silenin giriş kaydı da gider (27 Aralık 2026): ikisi ayrı denenir
+    await yaz("silinenler/" + A.uid, { by: "yonetici", ts: new Date() });
     await sil("users/" + A.uid);
     await page.goto(SITE, { waitUntil: "commit" });
     const onb = await page.waitForFunction(() => !$("#onb").hidden && !localStorage.getItem("kulis_hizli"), null, { timeout: 25000 }).then(() => true).catch(() => false);
     kaydet(`[${ad}] profili silinmiş hesapta kayıt silindi, kayıt ekranı açıldı`, onb);
     await fetch(`${FS}/v1/projects/${P}/databases/(default)/documents/users/${A.uid}`, { method: "PATCH", headers: OWNER, body: JSON.stringify({ fields: yedek.fields }) });
+    // 11b) hesabını başka cihazda silmiş: bu cihaz misafir ekranına düşer, takılmaz, sahipsiz oturum kalmaz
+    await new Promise(r => setTimeout(r, 4000)); await sil("silinenler/" + A.uid);
+    await page.goto(SITE, { waitUntil: "load" }); const tekrar = await page.evaluate(() => !!(window.KDB && KDB.uid)) || await icerde(page, 15000);
+    if (tekrar) await icerde(page); else await girisYap(page, A).catch(() => {});
+    kaydet(`[${ad}] (hazırlık) hesap yeniden içeride`, await icerde(page));
+    await sil("users/" + A.uid);
+    const girisVar = async () => ((await fetch(`${AUTH}/identitytoolkit.googleapis.com/v1/projects/${P}/accounts:lookup`, { method: "POST", headers: OWNER, body: JSON.stringify({ localId: [A.uid] }) }).then(r => r.json())).users || []).length;
+    let kalan = 1; for (let i = 0; i < 60 && kalan; i++) { kalan = await girisVar(); if (kalan) await new Promise(r => setTimeout(r, 500)); }
+    kaydet(`[${ad}] kendisi silenin giriş kaydı da silindi`, !kalan);
+    await page.goto(SITE, { waitUntil: "commit" });
+    const mis = await page.waitForFunction(() => window.KDB && !KDB.uid && typeof MSF !== "undefined" && MSF.on && !document.querySelector("#remLoad") && !localStorage.getItem("kulis_hizli"), null, { timeout: 30000 }).then(() => true).catch(() => false);
+    await page.screenshot({ path: `${EKRAN}/${ad}-4-silinmis.png` });
+    kaydet(`[${ad}] başka cihazda silinen hesap: misafir ekranı açıldı, oturum kalmadı`, mis, mis ? "" : JSON.stringify(await page.evaluate(() => ({ uid: !!KDB.uid, msf: MSF.on, onb: $("#onb").hidden, yuk: !!$("#remLoad"), hz: !!localStorage.getItem("kulis_hizli") })).catch(e => String(e))));
     kaydet(`[${ad}] sayfa hatası yok (7-11)`, !page._hata.length, page._hata.join(" | "));
     await page.evaluate(() => KDB.signOut()).catch(() => {});
     await ctx.close();
