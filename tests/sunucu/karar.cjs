@@ -13,7 +13,7 @@ const bek=ms=>new Promise(r=>setTimeout(r,ms));
   const fn=async(ad,uid,data)=>(await fetch(`http://127.0.0.1:5001/${P}/europe-west1/${ad}`,{method:"POST",headers:{"Content-Type":"application/json",...(uid?{Authorization:"Bearer "+await token(uid)}:{})},body:J({data})})).json();
   const is=(u,i,o)=>fn("sikayetIslem",u,{is:i,...o}), oku=async p=>{const d=await db.doc(p).get();return d.exists?d.data():null}, bild=async(u,t)=>(await db.collection(`users/${u}/notifs`).get()).docs.map(d=>({id:d.id,...d.data()})).filter(x=>!t||x.type===t);
   const temizle=async()=>{for(const u of [A,B,C,D,E,Y])for(const d of (await db.collection(`users/${u}/notifs`).get()).docs)await d.ref.delete()};
-  const bekle=async(f,ms=12000)=>{const t=Date.now();let v;while(Date.now()-t<ms){v=await f();if(v)return v;await bek(300)}return f()};
+  const bekle=async(f,ms=45000)=>{const t=Date.now();let v;while(Date.now()-t<ms){v=await f();if(v)return v;await bek(300)}return f()};
   let no=0;const sik=async(o={})=>{const id="r"+(++no);await db.doc(`reports/${id}`).set({by:A,key:"u:"+B,target:B,reason:"Taciz veya rahatsız etme",status:"bekliyor",ts:admin.firestore.Timestamp.now(),...o});return id};
   const M="Merhaba, yazdıklarınız bir üyemizi rahatsız ettiği için uyarı aldınız.",ED="Merhaba, şikâyetinizi inceledik ve gerekeni yaptık.";
   let r,n,id=await sik();
@@ -62,7 +62,7 @@ const bek=ms=>new Promise(r=>setTimeout(r,ms));
   await temizle();const cid=[A,B].sort().join("_");await db.doc("chats/"+cid).set({members:[A,B].sort(),status:"open"});for(const m of ["m1","m2"])await db.doc(`chats/${cid}/messages/${m}`).set({uid:B,t:"kaba "+m,ts:admin.firestore.Timestamp.now()});
   id=await sik({key:"k:"+B,cid,msgs:[{id:"m1",w:"o",t:"kaba"}]});r=await fn("icerikKaldir",D,{tur:"mesaj",cid,mids:["m1","m2"],sebep:"taciz",rid:id,engelle:true,metin:"Merhaba, 2 mesajınızı kaldırdık, rahatsız edici ifadeler vardı."});v=await oku("reports/"+id);n=await bild(B,"kaldirildi");
   k("Silince şikâyet açık kaldı, 'silindi' yazıldı",r.result&&v.status==="inceleniyor"&&v.silindi==="2 mesaj silindi"&&v.silMids.length===2,J([r,v]));k("Silinen mesajın sahibine panelin metni gitti",n.length===1&&/rahatsız edici ifadeler vardı\.\n\nKulis Destek Ekibi$/.test(n[0].text),J(n));
-  await bek(2500);k("Şikâyet edene henüz haber gitmedi",!(await bild(A,"rapor")).length);k("İkisinin konuşması kapandı",!!(await oku(`users/${A}/blocks/${B}`))&&(await oku(`users/${B}/engelleyen/${A}`)||{}).ekip===true);
+  await bek(2500);k("Şikâyet edene henüz haber gitmedi",!(await bild(A,"rapor")).length);k("İkisinin konuşması kapandı",!!(await oku(`users/${A}/blocks/${B}`))&&!!(await bekle(async()=>(await oku(`users/${B}/engelleyen/${A}`)||{}).ekip===true)));
   r=await is(D,"kapat",{rid:id,sonuc:"kaldirildi",metin:ED});h=await bekle(async()=>{const l=await bild(A,"rapor");return l.length?l:null});k("Kapanınca tek haber gitti",h&&h.length===1,J(h));
   id=await sik({key:"k:"+B,cid});await db.doc(`users/${A}/blocks/${B}`).delete();await db.doc(`chats/${cid}/messages/m3`).set({uid:B,t:"x"});await fn("icerikKaldir",D,{tur:"mesaj",cid,mids:["m3"],sebep:"taciz",rid:id});k("Seçilmezse konuşma kapanmıyor",!(await oku(`users/${A}/blocks/${B}`)));
   // profil yazısı

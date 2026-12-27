@@ -70,7 +70,7 @@ function openAdminRemote(){
   try{const t=sessionStorage.getItem("kulis_adm_ac");if(t){sessionStorage.removeItem("kulis_adm_ac");ADM.tab=t;ADM.dm=null}}catch(e){}
   if(!R.admin&&!R.isMod){toast("Bu panel sadece yöneticiler için");return}
   ADM.tab=ADM_ESKI[ADM.tab]||ADM.tab;
-  if(!R.admin&&!["ana","gelen","sikayet","destek","astro"].includes(ADM.tab))ADM.tab="ana";
+  if(!R.admin&&!["ana","gelen","sikayet","anlat","destek","kapanan","astro"].includes(ADM.tab))ADM.tab="ana";
   astroAdmBasla();
   const gom=ADM.gom||null;
   let el=$("#adm");if(!el){el=document.createElement("div");el.id="adm";el.setAttribute("role","dialog");el.setAttribute("aria-label","Yönetici paneli");document.body.appendChild(el)}

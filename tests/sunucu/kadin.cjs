@@ -38,7 +38,7 @@ const mk=(x,g,ek={})=>db.doc(`users/${u(x)}`).set({n:x,g,...ek});
   await R("s5",{by:u("elif"),key:"p:itiraf1"}); await R("s6",{by:u("derya"),key:"b:anlat",target:null}); await R("s7",{by:u("elif"),target:u("ban"),key:"u:"+u("ban")});
   await F.kadinSor.run({}); await F.kadinSor.run({});
   let n=await al("ayse"); k("3 gün önce kapanan konu bir kez soruluyor",n.length===1&&n[0].go.sor3==="s1"&&n[0].go.u===u("can"),JSON.stringify(n));
-  k("Kilit ekranında konu belli olmuyor",n[0]&&n[0].tel==="Sana bir şey soracağız, dokun.");
+  k("Kilit ekranında konu belli olmuyor",n[0]&&n[0].tel==="Size bir şey sormak istiyoruz, dokunun.");
   n=await al("derya"); k("Kişi seçmeden yazana da soruluyor",n.length===1&&n[0].go.sor3==="s6"&&!n[0].go.u);
   k("Yeni kapanan, banlanan ve itiraf şikâyetinde sorulmuyor",(await al("elif")).length===0,JSON.stringify(await al("elif"))); k("Erkek üyeye sorulmuyor",(await al("mert")).length===0);
   // ---- 4) tek seferlik duyuru ----
