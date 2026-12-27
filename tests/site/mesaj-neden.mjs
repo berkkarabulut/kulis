@@ -53,6 +53,8 @@ async function engelKaldir() { await sil(`users/${B.uid}/blocks/${A.uid}`); awai
 const kayitlar = async () => (await liste("errors")).map(d => ({ msg: (d.fields.msg || {}).stringValue || "", where: (d.fields.where || {}).stringValue || "" }));
 const mesajKaydi = async () => (await kayitlar()).filter(x => x.where === "mesaj" || /mesaj/.test(x.msg));
 
+const sunucuda = async (metin, ms) => { const bit = Date.now() + ms; while (Date.now() < bit) { if ((await liste(`chats/${CID}/messages`)).some(d => (d.fields.t || {}).stringValue === metin)) return true; await new Promise(r => setTimeout(r, 400)); } return false; };
+
 const browser = await chromium.launch(), sonuc = [];
 const kaydet = (ad, ok, not = "") => { sonuc.push({ ad, ok }); console.log(`${ok ? "✅" : "❌"} ${ad}${not ? " — " + not : ""}`); };
 const bekle = async (p, fn, ms = 8000, arg) => { try { await p.waitForFunction(fn, arg, { timeout: ms, polling: 150 }); return true } catch (e) { return false } };
@@ -80,14 +82,16 @@ for (const [cad, cihaz] of [["iphone", devices["iPhone 13"]], ["bilgisayar", { v
 
     // ---- 0) normal mesaj: gider, kayıt düşmez ----
     await yazGonder(`${cad} normal mesaj`);
-    kaydet(on + "Normal mesaj gidiyor", await bekle(p, t => [...document.querySelectorAll("#msgs .m.me")].some(m => m.textContent.includes(t) && !m.querySelector(".m-bk") && !m.classList.contains("m-hatali")), 12000, `${cad} normal mesaj`));
+    kaydet(on + "Normal mesaj sunucuya ulaştı", await sunucuda(`${cad} normal mesaj`, 12000));
+    await p.waitForTimeout(6500); kaydet(on + "Normal mesajda panele kayıt düşmüyor", (await mesajKaydi()).length === 0);
 
     // ---- 1) karşı taraf önceden engellemiş: mesaj gitmez, ekranda "Gönderilemedi" kalır, panele kayıt DÜŞMEZ ----
     await engelle(); await engelHaberi();
     kaydet(on + "Engel haberi sayfaya geldi", await bekle(p, u => R.engelleyen && R.engelleyen.has(u), 10000, B.uid));
-    await sohbetAc(); await yazGonder(`${cad} engelli mesaj`);
-    kaydet(on + "Engelden dönen mesaj: ekranda 'Gönderilemedi · Tekrar dene · Sil' duruyor", await gidemedi(`${cad} engelli mesaj`));
+    await sohbetAc(); await yazGonder(`${cad} akşam müsait misin`);
+    kaydet(on + "Engelden dönen mesaj: ekranda 'Gönderilemedi · Tekrar dene · Sil' duruyor", await gidemedi(`${cad} akşam müsait misin`));
     kaydet(on + "Engelden dönen mesaj: ekranda engellendiği söylenmiyor", !(await p.evaluate(() => /engel/i.test((document.querySelector("#msgs") || {}).textContent || "") || [...document.querySelectorAll(".toast,#toast")].some(x => x.offsetParent && /engel/i.test(x.textContent)))));
+    kaydet(on + "Engelden dönen mesaj sunucuya yazılmamış (karşı tarafa gitmiyor)", !(await sunucuda(`${cad} akşam müsait misin`, 500)));
     await p.waitForTimeout(8000); let k = await mesajKaydi();
     kaydet(on + "Engelden dönen mesaj panele hata diye düşmüyor", k.length === 0, k.map(x => x.msg).join(" | "));
     await p.screenshot({ path: `${EKRAN}/${cad}-engel.png` });
@@ -122,13 +126,14 @@ for (const [cad, cihaz] of [["iphone", devices["iPhone 13"]], ["bilgisayar", { v
     kaydet(on + "Sunucudaki kelime süzgecine takılan: sebebi yazıyor", k.length === 1 && /süzgec|süzgeç/.test(k[0].msg) && !/karpuz/.test(k[0].msg), k.map(x => x.msg).join(" | "));
     await sil("config/moderation"); await bekle(p, () => !R.mod, 8000);
 
-    // DENEY (sadece bu dalda): BÜYÜK HARFLE yazılan masum kelimeyi sunucu küfür sanıyor mu
+    // DENEY (sadece bu dalda): BÜYÜK HARFLE yazılan masum kelimeyi sunucu küfür sanıyor mu. Sonuca sunucudan bakılır.
     if (cad === "iphone") {
       await temizle(); const kl = await p.evaluate(() => ({ w: DEFAULT_BANNED, re: sunucuKalip(DEFAULT_BANNED) }));
-      await yaz("config/moderation", { words: kl.w, re: kl.re, updatedAt: simdi() }); await bekle(p, () => R.mod && (R.mod.re || "").length > 60, 10000);
-      for (const t of ["trafikte sıkıştım", "TRAFİKTE SIKIŞTIM", "SIKIŞIK YER", "SIKILDIM YA", "İŞTE SIKIŞTIK"]) {
+      await yaz("config/moderation", { words: kl.w, re: kl.re, updatedAt: simdi() });
+      console.log("DENEY kalıp sayfaya geldi:", await bekle(p, () => R.mod && (R.mod.re || "").length > 60, 10000), "uzunluk", kl.re.length);
+      for (const t of ["trafikte sıkıştım", "TRAFİKTE SIKIŞTIM", "SIKIŞIK YER", "SIKILDIM YA"]) {
         await hizAc(); const tel = await p.evaluate(t => modCheck(t, "mesaj"), t); await yazGonder(t);
-        const r = await Promise.race([gidemedi(t).then(x => x ? "SUNUCU REDDETTİ" : "belirsiz"), bekle(p, t => [...document.querySelectorAll("#msgs .m.me")].some(m => m.textContent.includes(t) && !m.querySelector(".m-bk") && !m.classList.contains("m-hatali")), 20000, t).then(x => x ? "gitti" : "belirsiz")]);
+        const r = await Promise.race([gidemedi(t).then(x => x ? "SUNUCU REDDETTİ" : "belirsiz"), sunucuda(t, 25000).then(x => x ? "sunucuya yazıldı" : new Promise(() => {}))]);
         console.log(`DENEY "${t}" telefondaki süzgeç: ${tel ? "takıldı" : "geçirdi"} | sonuç: ${r}`); await temizle();
       }
       await sil("config/moderation"); await bekle(p, () => !R.mod, 8000);
