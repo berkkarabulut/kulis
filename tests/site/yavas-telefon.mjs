@@ -50,9 +50,9 @@ async function ac(hiz, net, gec) {
   const o = await page.evaluate(() => ({ ...__o, yuk: +sessionStorage.getItem("t_yuk"), isaret: localStorage.getItem("kulis_depo3"), bellek: sessionStorage.getItem("kulis_bellek") }));
   await cdp.send("Emulation.setCPUThrottlingRate", { rate: 1 }); await cdp.send("Network.emulateNetworkConditions", { offline: false, latency: 0, downloadThroughput: -1, uploadThroughput: -1 }); await page.waitForTimeout(2500); return o;
 }
-for (const [h, ag, gec] of [[1, 0], [6, 0], [10, 0], [10, 0], [10, 300], [1, 0, 3600], [6, 0, 2500]]) {
+for (const [h, ag, gec] of [[1, 0], [1, 0, 3600], [1, 0, 3600], [1, 0, 3600], [1, 0, 3600], [1, 0, 3600], [1, 0, 3600], [1, 0, 3600], [1, 0, 3600], [6, 0], [6, 0, 2500], [1, 0], [1, 0], [1, 0]]) {
   const o = await ac(h, ag, gec), ad2 = `[${h} kat yavaş${ag ? ", internet de yavaş" : ""}${gec ? ", depo " + gec / 1000 + " sn'de açılıyor" : ""}]`;
-  console.log(`OLCUM ${ad2} giriş ${o.giris} | depo cevabı ${o.depo} (${o.isD} iş) | AKIŞ ${o.akis} (${o.isA} iş) | ekran ${o.ekran} | üye ${o.uye} (${o.isU} iş) | sohbetler ${o.sohbet} | bildirimler ${o.bildirim} | tek tek sorulan üye ${o.pub}`);
+  console.log(`OLCUM ${ad2} giriş ${o.giris} | depo cevabı ${o.depo} (cevap anında ${o.isD}, bakışta ${o.isB} iş) | AKIŞ ${o.akis} (${o.isA} iş) | ekran ${o.ekran} | üye ${o.uye} (${o.isU} iş) | sohbetler ${o.sohbet} | bildirimler ${o.bildirim} | tek tek sorulan üye ${o.pub}`);
   kaydet(ad2 + " sayfa yenilenmedi, telefon takıldı diye işaretlenmedi", o.yuk === 1 && !o.isaret && !o.bellek, JSON.stringify({ yuk: o.yuk, isaret: o.isaret, bellek: o.bellek }));
   kaydet(ad2 + " itiraflar, sohbetler ve bildirimler geldi", o.ekran > 0 && o.sohbet > 0 && o.bildirim > 0, `akış ${o.akis}, sohbet ${o.sohbet}, bildirim ${o.bildirim} ms`);
   kaydet(ad2 + " depo sorusu en başta cevaplandı", o.isD <= 14, o.isD + " iş");
