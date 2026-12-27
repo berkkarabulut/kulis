@@ -25,3 +25,8 @@ Sohbetin ayrıntısı `SOHBET-KURALLARI.md`'de, giriş `GIRIS-KURALLARI.md`'de.
 - İtirafta `kart` alanı kart kodudur: kart (0-77) + 100 × söz (0-3). Kural ve anonimItiraf en fazla 377 kabul eder. <!-- kod: firebase/firestore.rules | kart <= 377 -->
 - Oyunlarda önce görülmemiş sorular gelir, bitince en eski görülenler. Yeni soru hep `c4a-oyun-havuz.js`'e ve sona eklenir. <!-- kod: src/js/c2-sohbet-oyun.js | function oySec -->
 - XOX sınırsız: kişi başı 3 taş, dördüncüde en eskisi kalkar; hamle 8 saniye, dolunca sıra geçer; 30 hamlede berabere. <!-- kod: src/js/c2-sohbet-oyun.js | XOX_SURE=8 -->
+
+## Banlanan üye ne görür
+- Süreli ban: bildirim gider, pencerede bitiş tarihi ve sebep yazar. Kulis açıksa pencere yenilemeden çıkar. <!-- kod: src/js/38-perde.js | function banGeldi -->
+- Mail koduyla girmeye çalışan süreli banlıya kod gider; tarih ve sebebi ancak doğru kodu yazınca görür. <!-- kod: functions/index.js | async function banHatasi -->
+- Süresiz ban: hesap kapanır, sebep bir kez maille gider, girişte sebepsiz "Hesabın kapatıldı" çıkar. İtirafları ban silmez.

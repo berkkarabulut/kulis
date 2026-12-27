@@ -1,0 +1,26 @@
+<!DOCTYPE html><html lang="tr"><meta charset="utf-8"><style>
+@font-face{font-family:M;font-weight:500;src:url(package/files/ibm-plex-mono-latin-ext-500-normal.woff2);unicode-range:U+0100-02BA}@font-face{font-family:M;font-weight:500;src:url(package/files/ibm-plex-mono-latin-500-normal.woff2);unicode-range:U+0000-00FF,U+0131,U+2000-206F}
+@font-face{font-family:M;font-weight:700;src:url(package/files/ibm-plex-mono-latin-ext-700-normal.woff2);unicode-range:U+0100-02BA}@font-face{font-family:M;font-weight:700;src:url(package/files/ibm-plex-mono-latin-700-normal.woff2);unicode-range:U+0000-00FF,U+0131,U+2000-206F}
+*{margin:0;box-sizing:border-box}body{width:1000px;background:#fff;color:#000;font:700 62px/78px M;letter-spacing:-1.5px;padding:0 62px}
+div{height:78px;white-space:pre;display:flex;justify-content:space-between}.o{justify-content:center}.b{height:156px;font-size:96px;line-height:156px;letter-spacing:-3px}.k{font-weight:500;font-size:54px}.i{padding-left:46px}
+.c{border-top:5px dashed #000;height:78px;margin-top:0;transform:translateY(38px)}
+.bar{display:block;height:156px;background:repeating-linear-gradient(90deg,#000 0 6px,#fff 6px 12px,#000 12px 24px,#fff 24px 30px,#000 30px 36px,#fff 36px 52px,#000 52px 58px,#fff 58px 64px);margin:0 90px}
+</style><body></body><script>
+// [satırlar..., bekleme sn]
+window.BL=[
+ [['b','2026'],['o','YIL SONU FİŞİ'],['ok','KASA 01     31.12.2026'],['c'],1.0],
+ [['','"YOLDAYIM"','214 AD'],['ik','(EVDEN YAZILDI)'],['e'],1.15],
+ [['',"\"5 DK'YA HAZIRIM\"",'98 AD'],['ik','GERÇEK SÜRE','47 DK'],['e'],1.25],
+ [['','PAZARTESİ DİYETİ','51 AD'],['ik','BAŞLANAN','0'],['e'],1.2],
+ [['','"BİR ŞEY YOK"','96 AD'],['ik','VARDI'],['e'],1.05],
+ [['','SPOR SALONU','12 AY'],['ik','GİDİLEN','2 GÜN'],['e'],1.15],
+ [['','"BU SON"','31 AD'],['ik','SON OLMADI'],['e'],1.1],
+ [['','ESKİNİN HİKÂYESİ','188 KEZ'],['ik','YANLIŞLIKLA BEĞENME','1'],['e'],1.7],
+ [['','"KİMSEYE SÖYLEMEM"','9 SIR'],['ik','DUYAN','41 KİŞİ'],['e'],1.5],
+ [['c'],['B','TOPLAM','SORMA'],['','PARA ÜSTÜ','DERS'],['ik','(ALINMADI)'],['e'],1.7],
+ [['o','İADE VE DEĞİŞİM YAPILMAZ'],['e'],['o',"2027'DE YİNE BEKLERİZ"],['bar'],['e'],['e'],1.5],
+ [['b','2027'],['','"BU YIL FARKLI"','1 AD'],['ik','(İLK YALAN)'],['e'],1.7]];
+let y=0,h='';window.PL=[];
+BL.forEach(b=>{const p=b.pop();b.forEach(([c,a='',z=''])=>{const t=c.toLowerCase();if(t=='bar'){h+='<div class="bar"></div>';y+=156;return}
+ const cls=t=='b'&&!z?'b o':t=='b'?'b':t=='o'?'o':t=='ok'?'o k':t=='ik'?'i k':t=='c'?'c':'';h+=`<div class="${cls}"><span>${a}</span>${z?`<span>${z}</span>`:''}</div>`;y+=t=='b'?156:78});PL.push([y,p])});
+document.body.innerHTML=h;window.H=y;</script></html>

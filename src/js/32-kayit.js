@@ -69,14 +69,16 @@ async function kodIste(yeniden){
 async function girisKoduDene(kod){
   try{return await KDB.girisKoduIleGir(kod)}
   catch(e){const b=kodBekleyen();if(!b||!/not-found|gecersiz/.test(String(e&&(e.code||"")+" "+(e.message||""))))throw e;
-    let r;try{r=await KDB.kodIleGir(b.kodRef,kod)}catch(x){if(/yandi|sure|gecersiz/.test(String(x&&x.message)))kodSil();throw e}
+    let r;try{r=await KDB.kodIleGir(b.kodRef,kod)}catch(x){if(/yandi|sure|gecersiz/.test(String(x&&x.message)))kodSil();if(banDetay(x)){kodSil();throw x}throw e}
     kodSil();try{if(typeof msfSay==="function")msfSay("kodGirdi")}catch(x){}return r.user}}
+// Doğru kodu yazan banlı kişi: "hesap kapatılmış" yazısı yerine sebebi ve bitiş tarihi olan pencere (27 Aralık 2026)
+const banDetay=e=>e&&e.message==="ban"&&e.details&&typeof e.details==="object"?e.details:null;
 async function kodIleGir(){
   const b=$("#obN");if(!b||b.dataset.gid)return;b.disabled=true;b.dataset.gid=1;
   try{const r=await KDB.kodIleGir(ob.kodRef,ob.kod);clearInterval(kodSaat);kodSil();Object.assign(ob,{kodRef:null,kod:"",kim:""});
     try{track("kod_giris",{yeni:r.yeni})}catch(e){}try{if(typeof msfSay==="function")msfSay("kodGirdi")}catch(e){}
     $("#onb").hidden=true;const g=$("#msfGeri");g&&g.remove();remoteAfterAuth(r.user,"email")}
-  catch(e){delete b.dataset.gid;const c=String(e&&(e.message||e.code)||"");toast(kodHata(e,false));
+  catch(e){delete b.dataset.gid;if(banDetay(e)){clearInterval(kodSaat);kodSil();showBanned(e.details);return}const c=String(e&&(e.message||e.code)||"");toast(kodHata(e,false));
     if(/yandi|sure|gecersiz/.test(c)){kodSil();ob.kod="";ob.kodRef=null;ob.kodBitis=0;ob.kodGon=0;clearInterval(kodSaat);drawOnb()}
     else{ob.kod="";const i=$("#epIn");if(i){i.value="";i.focus()}b.disabled=true}}}
 // Takma ad kutusu: boşluk, "/" ve "@" yazılamaz ("/" sunucuda kaydı en son adımda patlatıyordu, "@" olan adla girilemiyordu)
@@ -252,7 +254,7 @@ function obNext(){
   if(REMOTE&&ob.step===0&&ob.provider==="eposta"){if(ob.kodRef)kodIleGir();else kodIste(false);return}
   if(REMOTE&&ob.step===0&&ob.provider==="kod"){const b=$("#obN");if(b.disabled&&b.dataset.gk)return;b.disabled=true;b.dataset.gk=1;
     girisKoduDene(ob.kod).then(u=>{ob.kod="";$("#onb").hidden=true;const g=$("#msfGeri");g&&g.remove();remoteAfterAuth(u,"google")})
-    .catch(e=>{b.disabled=false;delete b.dataset.gk;const c=String(e&&(e.code||"")+" "+(e.message||"")||""),i=$("#gkIn");ob.kod="";b.disabled=true;if(i){i.value="";i.focus()}
+    .catch(e=>{b.disabled=false;delete b.dataset.gk;if(banDetay(e)){ob.kod="";showBanned(e.details);return}const c=String(e&&(e.code||"")+" "+(e.message||"")||""),i=$("#gkIn");ob.kod="";b.disabled=true;if(i){i.value="";i.focus()}
       toast(/not-found|gecersiz/.test(c)?"Kod yanlış ya da süresi dolmuş. Diğer cihazdan yeni kod al.":/resource-exhausted|cok/.test(c)?"Çok fazla deneme oldu, biraz sonra tekrar dene.":/ban/.test(c)?"Bu hesap kapatılmış.":"Giriş olmadı. İnternetini kontrol edip tekrar dene.")});return}
   if(REMOTE&&ob.step===0&&(ob.provider==="email"||ob.provider==="girisMail")&&!(window.KDB&&KDB.uid)){const em=ob.email.trim(),giris=ob.provider==="girisMail";$("#obN").disabled=true;
     KDB.sendLink(em).then(()=>{if(!giris)LSset("kulis_ob",{ad:ob.ad,soyad:ob.soyad,email:em});mailBakEkrani(em,giris)})
