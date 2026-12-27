@@ -186,7 +186,7 @@ function oySonucKartHTML(o,sty){
   else if(o.k==="bumu"){const u=bumuUyum(o);rozet=`%${u.yuzde} UYUM`;orta=`<div class="oy-sonuc-skor">${u.ayni}<small>/ ${u.top} aynı</small></div>`}
   else if(o.k==="acil"){rozet="CEVAPLAR AÇIK";orta=`<div class="oy-sonuc-not">${(o.st.q||[]).length} soruyu birlikte cevapladınız</div>`}
   else{rozet=o.kaz==="b"?"BERABERE":o.kaz===me?"KAZANDIN":"KAYBETTİN";const s=oySkor(o.k);
-    orta=`<div class="oy-sonuc-vs"><span class="oy-av ben">${esc(oyAd(me).charAt(0).toLocaleUpperCase("tr"))}</span><b>${s[me]||0} <i>–</i> ${s[ot]||0}</b><span class="oy-av">${esc(oyAd(ot).charAt(0).toLocaleUpperCase("tr"))}</span></div>`}
+    orta=`<div class="oy-sonuc-vs">${oyYuz(me,44)}<b>${s[me]||0} <i>–</i> ${s[ot]||0}</b>${oyYuz(ot,44)}</div>`}
   return `<div class="oy-sonuc" style="${sty}"><div class="oy-sonuc-ust"><span class="oy-mini">${oyIkon(o.k,16)}</span><b>${T.ad} bitti</b><span class="oy-rozet${o.kaz===me?" alt":""}">${rozet}</span></div>
     ${orta}<div class="oy-kb"><button type="button" class="oy-k1 yesil" data-oy-rovans="${o.k}">Rövanş!</button><button type="button" class="oy-k2" data-oy-ac="${o.id}">Detay</button></div></div>`;
 }
@@ -260,7 +260,7 @@ function oyEkranCiz(o){
   const odak=document.activeElement&&e.contains(document.activeElement)?document.activeElement.id:"";
   const govde=OY_EKRAN[o.k](o,c);
   const sag=o.du==="aktif"?`<button type="button" class="oy-ust-b" id="oyCik">Oyundan çık</button>`:o.du==="davet"&&o.by===R.uid?`<button type="button" class="oy-ust-b" id="oyGeriCek">Geri çek</button>`:"<span class=\"oy-ust-bos\"></span>";
-  e.innerHTML=`<div class="oy-e oy-e-${o.k}">
+  e.innerHTML=`<div class="oy-e oy-e-${o.k}${o.du==="bitti"?" oy-bitti":""}" style="--a:${T.renk[0]};--b:${T.renk[1]};--c:${T.renk[2]}">
     <div class="oy-ust"><button type="button" class="oy-ust-g" id="oyKapat" aria-label="Sohbete dön">${OY_GERI}</button><h2>${T.ad}</h2>${sag}</div>
     <div class="oy-govde">${govde}</div>
     ${oySonHTML(o,c)}
@@ -284,15 +284,29 @@ function oyEkranCiz(o){
 }
 // oyun başladıktan sonraki son mesaj (senin ya da onun)
 function oySonHTML(o,c){const son=[...c.msgs].reverse().find(m=>!m.oy&&!m.sil&&!m.mod&&m.t&&(m.ts||0)>=(o.ts||0));
-  return son?`<div class="oy-son${son.me?" ben":""}"><span class="oy-av${son.me?" ben":""}">${esc(oyAd(son.me?R.uid:c.u).charAt(0).toLocaleUpperCase("tr"))}</span><span>${son.me?"Sen: ":""}${esc(String(son.t).slice(0,140))}</span></div>`:""}
+  return son?`<div class="oy-son${son.me?" ben":""}">${oyYuz(son.me?R.uid:c.u,26)}<span>${son.me?"Sen: ":""}${esc(String(son.t).slice(0,140))}</span></div>`:""}
 // Süreli oyunlarda sayaç: başlangıç anı (bt) yazan telefonun saatinden gelir. İki telefonun saati farklıysa süre yanlış
 // akmasın diye: bt bu cihazın onu ilk gördüğü anla uyumluysa (15 sn içinde) bt, değilse ilk görülen an esas alınır.
 function oyYerelBas(anahtar,bt){if(!bt)return 0;SOY.gor=SOY.gor||{};const k=anahtar+":"+bt;if(!SOY.gor[k])SOY.gor[k]=Date.now();const g=SOY.gor[k];return Math.abs(g-bt)<=15000?bt:g}
 // üst bilgi: iki oyuncu, skor/durum
-function oyOyuncular(o,orta){const me=R.uid,ot=oyKarisi(o),sira=o.du==="aktif"?o.sira:"";
-  return `<div class="oy-vs"><div class="oy-oyuncu${sira===me?" sirada":""}"><span class="oy-av ben">${esc(oyAd(me).charAt(0).toLocaleUpperCase("tr"))}</span><b>Sen</b></div>
-    <div class="oy-vs-orta">${orta||'<span class="oy-vs-r">VS</span>'}</div>
-    <div class="oy-oyuncu sag${sira===ot?" sirada":""}"><b>${esc(oyAd(ot))}</b><span class="oy-av">${esc(oyAd(ot).charAt(0).toLocaleUpperCase("tr"))}</span></div></div>`}
+// ek: {uid: adın altına yazılacak küçük şey}, sira: sırayı oyun kendi tutuyorsa (Kelime Zinciri)
+function oyYuz(uid,b){const k=uid===R.uid?"me":uid;let h="";try{h=userOf(k)?av(k,b||54,true):""}catch(e){}return `<span class="oy-yuz" style="width:${b||54}px;height:${b||54}px">${h||`<span class="oy-av">${esc(oyAd(uid).charAt(0).toLocaleUpperCase("tr"))}</span>`}</span>`}
+function oyOyuncular(o,orta,ek,sira){const me=R.uid,ot=oyKarisi(o),bit=o.du==="bitti",s=o.du==="aktif"?(sira||o.sira):"",kaz=bit&&o.kaz!=="b"?o.kaz:"";
+  const kisi=(u,ad)=>`<div class="oy-oyuncu${s===u?" sirada":""}${kaz===u?" kazanan":kaz?" kaybeden":""}">${oyYuz(u,bit?78:54)}<b>${ad}</b>${ek&&ek[u]?ek[u]:""}</div>`;
+  return `<div class="oy-vs${bit?" bitti":""}${s?" sirali":""}">${kisi(me,"Sen")}<div class="oy-vs-orta">${orta||'<span class="oy-vs-r">VS</span>'}</div>${kisi(ot,esc(oyAd(ot)))}</div>`}
+// "gece_kusu'nun", "mert'in": adın son harfine göre ek
+function oyNin(ad){const t=String(ad).toLocaleLowerCase("tr"),r={0:"ın",1:"in",2:"nin",3:"ün",4:"ün",5:"in",6:"nın",7:"nin",8:"in",9:"un"}[t.slice(-1)];if(r)return ad+"'"+r;
+  const u=(t.match(/[aeıioöuü]/g)||["i"]).pop(),e={a:"ı","ı":"ı",e:"i",i:"i",o:"u",u:"u","ö":"ü","ü":"ü"}[u];return ad+"'"+(/[aeıioöuü]$/.test(t)?"n":"")+e+"n"}
+// ilerleme şeridi: her parça bir soru. sinif(i) "" | "simdi" | "dolu" | "ayni" | "farkli"
+const oySerit=(n,sinif,ad)=>`<div class="oy-serit" role="img" aria-label="${ad||""}">${Array.from({length:n},(_,i)=>`<span class="${sinif(i)}"></span>`).join("")}</div>`;
+// bitişte sohbeti açacak hazır cümle: dokununca yazı kutusuna gelir, göndermek kişiye kalır
+function oyKonus(o){const me=R.uid,ot=oyKarisi(o),st=o.st||{},k=y=>String(y).slice(0,90);
+  if(o.k==="bumu"){const a=(st.c||{})[me]||"",b=(st.c||{})[ot]||"",i=[...a].findIndex((x,n)=>x!==b[n]);if(i<0)return "Her şeyde aynıyız, biraz ürktüm.";const P=BUMU_SORU[(st.q||[])[i]];return P?`${P[b[i]==="a"?0:1]} demişsin, ben ${P[a[i]==="a"?0:1]} dedim. Savun bakalım.`:""}
+  if(o.k==="tani"){const a=(st.c||{})[me]||"",b=(st.c||{})[ot]||"";for(let i=0;i<(st.q||[]).length;i++)if(a[2*i+1]!==b[2*i]){const S=TANI_SORU[st.q[i]];return S?`${S[0]} ${S[1][+b[2*i]]} demişsin, hiç beklemezdim.`:""}return "Beni böyle tanıman hoşuma gitti."}
+  if(o.k==="yalan"){const y=(st.y||{})[ot],i=y?[0,1,2].find(n=>n!==y.l):-1;return y?`“${k(y.s[i])}” doğruymuş, bunu anlatman lazım.`:""}
+  if(o.k==="acil"){const c=((st.c||{})[ot]||[])[0];return c?`“${k(c)}” demişsin, devamını merak ettim.`:""}
+  return ""}
+function oyKonusHTML(o){const t=o.du==="bitti"?oyKonus(o):"";return t?`<button type="button" class="oy-konus" data-oykonus="${esc(t)}"><small>Buradan devam et</small>${esc(t)}</button>`:""}
 function oyDurumHap(t,tur){return `<div class="oy-hap ${tur||""}">${t}</div>`}
 function oyDavetGovde(o){const ben=o.by===R.uid;
   if(o.du==="davet")return `<div class="oy-bekle">${ben?`<p>${esc(oyAd(o.to))} davetini henüz kabul etmedi.</p><p class="oy-kucuk">Kabul edince oyun burada başlar.</p>`:`<p>${esc(oyAd(o.by))} seni oynamaya çağırıyor.</p><button type="button" class="oy-b3" id="oyKabulE">Kabul et</button>`}</div>`;
@@ -303,8 +317,9 @@ function oyDavetBagla(o){const k=$("#oyKabulE");if(k)k.onclick=async()=>{k.disab
 // Kabul edilir edilmez biten oyunlar (Burç Uyumu): kabul eden sonucu yazar
 async function oyKabulSonra(o){const T=OY_TUR[o.k];if(!T||!T.anlik)return;
   for(let i=0;i<6;i++){await new Promise(r=>setTimeout(r,300+i*300));const g=oyBul(o.id)||o;if(g.du==="bitti")return;if(SOY.mesgul)continue;const y=await oyYaz(g,x=>x.du==="aktif"?{du:"bitti",kaz:"b",sira:""}:null);if(y)return}}
-function oyRovansHTML(o){return o.du==="bitti"?`<div class="oy-alt-b"><button type="button" class="oy-b3 yesil" id="oyRovans">Rövanş!</button></div>`:""}
-function oyRovansBagla(o,c){const r=$("#oyRovans");if(r)r.onclick=()=>{oyEkranKapat();oyDavetEt(c,o.k)}}
+function oyRovansHTML(o){return o.du==="bitti"?`${oyKonusHTML(o)}<div class="oy-alt-b iki son"><button type="button" class="oy-b2" id="oyBaska">Başka oyun</button><button type="button" class="oy-b3" id="oyRovans">Rövanş</button></div>`:""}
+function oyRovansBagla(o,c){const r=$("#oyRovans");if(r)r.onclick=()=>{oyEkranKapat();oyDavetEt(c,o.k)};const b=$("#oyBaska");if(b)b.onclick=()=>{oyEkranKapat();oyMenu(c)};
+  const k=document.querySelector("#oyEkran [data-oykonus]");if(k)k.onclick=()=>{const m=$("#oyMsg");if(m){m.value=k.dataset.oykonus;m.focus()}}}
 
 const OY_YAMA={};
 const OY_EKRAN={
@@ -325,29 +340,29 @@ const OY_EKRAN={
       const u=bumuUyum(o),bitti=o.du==="bitti";
       const satir=q.map((qi,i)=>{const P=BUMU_SORU[qi]||["?","?"],x=a[i],y=b[i];if(x==null)return "";const gor=y!=null;
         return `<li class="${gor?(x===y?"ayni":"farkli"):""}"><span>${esc(P[0])} / ${esc(P[1])}</span><b>${esc(P[x==="a"?0:1])}</b>${gor?`<i>${x===y?OY_TIK:esc(P[y==="a"?0:1])}</i>`:`<i class="bek">…</i>`}</li>`}).join("");
-      return `<div class="oy-bumu-son">${bitti?`<div class="oy-buyuk">%${u.yuzde}</div><p>${u.ayni}/${u.top} soruda aynı şeyi seçtiniz</p>`:`<div class="oy-bekle"><p>Sen bitirdin. ${esc(oyAd(ot))} ${b.length}/${q.length}'de.</p><p class="oy-kucuk">O da bitirince uyumunuz çıkar.</p></div>`}
+      return (bitti?oyOyuncular(o,`<b class="oy-skor">%${u.yuzde}</b><small>uyum</small>`):"")+`<div class="oy-bumu-son">${bitti?oySerit(q.length,i=>a[i]===b[i]?"ayni":"farkli",`${u.ayni} aynı`)+`<p class="oy-ortala oy-ozet">${u.top} sorunun ${u.ayni} tanesinde aynı şeyi seçtiniz</p>`:`<div class="oy-bekle"><p>Sen bitirdin</p><p class="oy-kucuk">${esc(oyAd(ot))} ${b.length}/${q.length} soruyu cevapladı. O da bitirince uyumunuz çıkar.</p></div>`}
         <ul class="oy-liste">${satir}</ul></div>`+oyRovansHTML(o)}
-    const i=a.length,P=BUMU_SORU[q[i]]||["?","?"],otDurum=b.length>i?`${esc(oyAd(ot))} bu soruyu cevapladı`:`${esc(oyAd(ot))} ${b.length}/${q.length}'de`;
-    const onceki=i>0&&b.length>=i?(a[i-1]===b[i-1]?`<div class="oy-onceki ayni">${OY_TIK} Önceki soruda aynısını seçtiniz</div>`:`<div class="oy-onceki">Önceki soruda farklı seçtiniz</div>`):"";
-    return `<div class="oy-bumu"><div class="oy-ilerle">SORU ${i+1} / ${q.length}</div><h3 class="oy-baslik">Hangisi sensin?</h3>
-      <div class="oy-ikili"><button type="button" class="oy-secim a" data-bumu="a">${esc(P[0])}</button><span class="oy-vs-r">VS</span><button type="button" class="oy-secim b" data-bumu="b">${esc(P[1])}</button></div>
+    const i=a.length,P=BUMU_SORU[q[i]]||["?","?"],otDurum=b.length>i?`${esc(oyAd(ot))} bu soruyu cevapladı`:`${esc(oyAd(ot))} ${b.length}/${q.length} soruyu cevapladı`;
+    const onceki=i>0&&b.length>=i?(a[i-1]===b[i-1]?`<div class="oy-onceki ayni">${OY_TIK} Önceki soruda aynısını seçtiniz</div>`:`<div class="oy-onceki">Önceki soruda ${esc(oyAd(ot))} “${esc((BUMU_SORU[q[i-1]]||["?","?"])[b[i-1]==="a"?0:1])}” dedi</div>`):"";
+    return `<div class="oy-bumu">${oySerit(q.length,j=>j===i?"simdi":j>i?"":b[j]==null?"dolu":a[j]===b[j]?"ayni":"farkli",`Soru ${i+1} / ${q.length}`)}<h3 class="oy-baslik">Hangisi sensin?</h3>
+      <div class="oy-ikili"><button type="button" class="oy-secim a" data-bumu="a">${esc(P[0])}</button><span class="oy-vs-r">ya da</span><button type="button" class="oy-secim b" data-bumu="b">${esc(P[1])}</button></div>
       ${onceki}<div class="oy-kucuk oy-ortala">${otDurum}</div></div>`},
   acil(o){const me=R.uid,ot=oyKarisi(o),q=o.st.q||[],i=o.st.i||0,c=o.st.c||{},a=(c[me]||[])[i],b=(c[ot]||[])[i],soru=(ACIL_SORU[q[i]]||["?"])[0],cesur=(ACIL_SORU[q[i]]||[])[1];
     if(o.du==="davet"||o.du==="red"||o.du==="iptal")return oyOyuncular(o)+oyDavetGovde(o);
-    const nokta=q.map((x,j)=>`<span class="${j<i||(j===i&&a!=null&&b!=null)?"dolu":j===i?"simdi":""}"></span>`).join("");
+    const nokta=oySerit(q.length,j=>j<i||(j===i&&a!=null&&b!=null)?"dolu":j===i?"simdi":"",`Soru ${i+1} / ${q.length}`),once=j=>`<li><b>${esc((ACIL_SORU[q[j]]||["?"])[0])}</b><p><small>Sen</small>${esc((c[me]||[])[j]||"—")}</p><p><small>${esc(oyAd(ot))}</small>${esc((c[ot]||[])[j]||"—")}</p></li>`;
     if(o.du==="bitti"){
-      const l=q.map((qi,j)=>`<li><b>${esc((ACIL_SORU[qi]||["?"])[0])}</b><div class="oy-cevap ben"><small>Sen</small>${esc((c[me]||[])[j]||"—")}</div><div class="oy-cevap"><small>${esc(oyAd(ot))}</small>${esc((c[ot]||[])[j]||"—")}</div></li>`).join("");
-      return `<div class="oy-acil-son"><div class="oy-buyuk kucuk">Hepsi açıldı</div><ul class="oy-acil-l">${l}</ul></div>`+oyRovansHTML(o)}
+      return oyOyuncular(o,`<b class="oy-skor">${q.length}</b><small>soru</small>`)+oyDurumHap("Hepsi açıldı","beyaz")+`<div class="oy-acil-son"><ul class="oy-acil-l">${q.map((x,j)=>once(j)).join("")}</ul></div>`+oyRovansHTML(o)}
     const ikisi=a!=null&&b!=null;
-    return `<div class="oy-acil"><div class="oy-nokta" role="img" aria-label="Soru ${i+1} / ${q.length}">${nokta}</div>
+    return `<div class="oy-acil">${nokta}
       <div class="oy-soru-kart"><span class="oy-soru-etk">${cesur?"CESUR SORU":"SORU "+(i+1)}</span><div class="oy-soru">${esc(soru)}</div><small>İkiniz de yazınca cevaplar aynı anda açılır</small></div>
       <div class="oy-cevap ben"><small>Senin cevabın${a!=null?" · gönderildi":""}</small>${a!=null?esc(a):`<textarea id="acilIn" maxlength="200" rows="2" placeholder="Cevabını yaz…"></textarea><button type="button" class="oy-b3 kucuk" id="acilGo">Gönder</button>`}</div>
-      <div class="oy-cevap${ikisi?"":" kilit"}"><small>${esc(oyAd(ot))}${b!=null?(ikisi?"":" · yazdı"):" · yazıyor…"}</small>${ikisi?esc(b):`<span class="oy-bulanik">${b!=null?"Cevabını yazdı, seninki gelince açılır":"Henüz yazmadı"}</span>`}</div>
-      ${ikisi?`<div class="oy-alt-b"><button type="button" class="oy-b3" id="acilSonra">Sonraki soru</button></div>`:a==null&&b==null?`<div class="oy-alt-b iki"><button type="button" class="oy-b2" id="acilBaska">Başka soru</button><button type="button" class="oy-b2 cesur" id="acilCesur">Daha cesur soru</button></div>`:""}</div>`},
+      <div class="oy-cevap${ikisi?" acildi":" kilit"}${b!=null?" hazir":""}"><small>${esc(oyAd(ot))}</small>${ikisi?esc(b):`<span class="oy-bulanik">${b!=null?"Cevabı hazır. Seninki gelince kart döner.":"Henüz yazmadı"}</span>`}</div>
+      ${ikisi?`<div class="oy-alt-b"><button type="button" class="oy-b3" id="acilSonra">Sonraki soru</button></div>`:a==null&&b==null?`<div class="oy-alt-b iki"><button type="button" class="oy-b2" id="acilBaska">Başka soru</button><button type="button" class="oy-b2 cesur" id="acilCesur">Daha cesur soru</button></div>`:""}
+      ${i>0?`<details class="oy-eski"><summary>Önceki cevaplar (${i})</summary><ul class="oy-acil-l">${Array.from({length:i},(_,j)=>once(i-1-j)).join("")}</ul></details>`:""}</div>`},
   yalan(o){const me=R.uid,ot=oyKarisi(o),y=o.st.y||{},t=o.st.t||{};
     if(o.du==="davet"||o.du==="red"||o.du==="iptal")return oyOyuncular(o)+oyDavetGovde(o);
     if(!y[me]&&o.du==="aktif")return `<div class="oy-yalan"><h3 class="oy-baslik">Üç şey yaz</h3><p class="oy-kucuk oy-ortala">İkisi doğru, biri yalan olsun. Yalan olanı işaretle.</p>
-      ${[0,1,2].map(i=>`<div class="oy-yalan-g"><input id="yl${i}" maxlength="120" placeholder="${["Hiç denize girmedim","Bir konserde sahneye çıktım","Gece 3'ten önce uyumam"][i]}" autocomplete="off"><label class="oy-yalan-l"><input type="radio" name="ylL" value="${i}"><span>Yalan</span></label></div>`).join("")}
+      ${[0,1,2].map(i=>`<div class="oy-yalan-g"><span class="oy-harf">${i+1}</span><input id="yl${i}" maxlength="120" placeholder="${["Hiç denize girmedim","Bir konserde sahneye çıktım","Gece 3'ten önce uyumam"][i]}" autocomplete="off"><label class="oy-yalan-l"><input type="radio" name="ylL" value="${i}"><span>Yalan bu</span></label></div>`).join("")}
       <div class="oy-alt-b"><button type="button" class="oy-b3" id="ylGo">Gönder</button></div></div>`;
     if(!y[ot]&&o.du==="aktif")return `<div class="oy-bekle"><p>Seninkiler gitti.</p><p class="oy-kucuk">${esc(oyAd(ot))} kendi üç şeyini yazıyor…</p></div>`;
     const S=y[ot]||{s:[]},bildi=t[me]!=null,acik=bildi||o.du==="bitti";
@@ -356,8 +371,8 @@ const OY_EKRAN={
     let alt="";
     if(bildi){const dogru=t[me]===S.l;alt=`<div class="oy-sonuc-kutu${dogru?" iyi":""}"><b>${dogru?"+10":"0"}</b><span>${dogru?"Yakaladın!":"Kaçtı!"} ${o.du==="bitti"?"":esc(oyAd(ot))+" de seninkileri tahmin ediyor…"}</span></div>`}
     if(o.du==="bitti"){const M=y[me]||{s:[]},ob=t[ot]===M.l;alt+=`<div class="oy-sonuc-kutu${ob?"":" iyi"}"><b>${ob?"Bildi":"Bilemedi"}</b><span>${esc(oyAd(ot))} senin yalanını ${ob?"yakaladı":"yakalayamadı"}: “${esc(M.s[M.l]||"")}”</span></div>`+
-      oyDurumHap(o.kaz==="b"?"Berabere!":o.kaz===me?"Kazandın!":`${esc(oyAd(ot))} kazandı`,o.kaz===me?"sari":o.kaz==="b"?"beyaz":"mavi")}
-    return `<div class="oy-yalan"><div class="oy-ilerle">${esc(oyAd(ot)).toLocaleUpperCase("tr")} YAZDI</div><h3 class="oy-baslik">Hangisi yalan?</h3><div class="oy-yalan-liste">${kart}</div>${alt}</div>`+oyRovansHTML(o)}
+      ""}
+    return (o.du==="bitti"?oyOyuncular(o,'<span class="oy-vs-r">VS</span>')+oyDurumHap(o.kaz==="b"?"Berabere!":o.kaz===me?"Kazandın!":`${esc(oyAd(ot))} kazandı`,o.kaz===me?"sari":"beyaz"):"")+`<div class="oy-yalan">${o.du==="bitti"?"":`<div class="oy-kim">${oyYuz(ot,54)}<b>${esc(oyAd(ot))}</b></div><h3 class="oy-baslik">Hangisi yalan?</h3>`}<div class="oy-yalan-liste">${kart}</div>${alt}</div>`+oyRovansHTML(o)}
 };
 const OY_BAGLA={
   xox(o,c){oyDavetBagla(o);oyRovansBagla(o,c);document.querySelectorAll("#oyEkran [data-xox]").forEach(b=>b.onclick=()=>{const i=+b.dataset.xox;oyYaz(o,x=>OY_KURAL.xox.hamle(x,i))})},
@@ -366,7 +381,7 @@ const OY_BAGLA={
   acil(o,c){oyDavetBagla(o);oyRovansBagla(o,c);const n=o.st.i||0;
     const g=$("#acilGo");if(g)g.onclick=()=>{const t=$("#acilIn"),v=(t.value||"").trim();if(!v){t.focus();return}
       const mc=modCheck(v,"mesaj");if(mc){toast(mc);return}const bad=contactBlock(v);if(bad){toast(`${bad} paylaşılamaz`);return}
-      g.disabled=true;oyYaz(o,x=>OY_KURAL.acil.cevap(x,v,n)).then(y=>{if(!y)g.disabled=false})};
+      const soru=(o.st.q||[])[n];g.disabled=true;let baska=false;oyYaz(o,x=>{baska=(x.st.q||[])[n]!==soru;return baska?null:OY_KURAL.acil.cevap(x,v,n)}).then(y=>{if(!y){g.disabled=false;if(baska)toast(`${oyAd(oyKarisi(o))} soruyu değiştirdi, yeni soruya bak`)}})};
     const s=$("#acilSonra");if(s)s.onclick=()=>{s.disabled=true;oyYaz(o,x=>OY_KURAL.acil.sonraki(x,n)).then(y=>{if(!y)s.disabled=false})};
     const ba=$("#acilBaska");if(ba)ba.onclick=()=>oyYaz(o,x=>OY_KURAL.acil.degistir(x,false,n));
     const ce=$("#acilCesur");if(ce)ce.onclick=()=>oyYaz(o,x=>OY_KURAL.acil.degistir(x,true,n))},
