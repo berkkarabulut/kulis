@@ -221,6 +221,18 @@
 .oy-sonuc,.oy-bos{background:#1D1730;box-shadow:0 5px 0 #0C0916}
 .oy-sonuc .oy-k1.yesil{background:var(--mercan,#FF6B4A);color:#2A0D05;box-shadow:0 4px 0 #B23A20}
 .oy-rozet{font-size:12px}
+/* uzun şıklar: soru üstte, cevaplar altta */
+.oy-bumu-son .oy-liste li,.oy-tani-son .oy-liste li{flex-wrap:wrap;gap:2px 10px}.oy-bumu-son .oy-liste li span,.oy-tani-son .oy-liste li span{flex:1 0 100%}
+.oy-bumu-son .oy-liste li b,.oy-tani-son .oy-liste li b{flex:1}.oy-liste li i{overflow-wrap:anywhere}
+/* kısa ekran: sahne küçülür, basılacak yer hep görünür */
+.oy-am-izgara.buyuk{max-width:min(384px,max(236px,calc(100vh - 388px)))}
+@supports (height:100dvh){.oy-am-izgara.buyuk{max-width:min(384px,max(216px,calc(100dvh - 394px)))}.oy-ciz-kagit{max-width:min(100%,max(190px,calc(100dvh - 408px)))}}
+.oy-e-ciz .oy-govde>.oy-zn-g{position:sticky;bottom:-14px;z-index:2;margin:10px -16px -14px;padding:10px 16px 14px;background:linear-gradient(180deg,rgba(20,16,34,0),var(--gece) 26%)}
+@media (max-height:720px){.oy-oyuncu .oy-yuz{width:42px!important;height:42px!important}.oy-vs.bitti .oy-yuz{width:60px!important;height:60px!important}.oy-vs-orta{padding-top:3px}.oy-vs.bitti .oy-vs-orta{padding-top:8px}.oy-skor{font-size:27px}.oy-bitti .oy-hap{font-size:31px;margin-top:8px}.oy-hap{margin-top:8px}
+ .oy-am-izgara.kucuk{width:92px;padding:4px}.oy-am-alt{margin-top:14px}.oy-am-mini small{display:none}.oy-am-sag{gap:3px}.oy-am-sag .oy-b3{min-height:48px;margin-top:4px}.oy-ciz-kagit{margin-top:8px}
+ .oy-balonlar{max-width:250px;margin-top:0}.oy-harf-k{height:42px;font-size:22px}.oy-e-balon .oy-govde .oy-klavye{gap:5px;margin-top:12px}.oy-e-balon .oy-ilerle{margin-top:6px}.oy-e-balon .oy-kucuk.oy-ortala{margin:4px 0 0}
+ .oy-e-zincir .oy-zk:nth-last-child(n+3){display:none}.oy-e-zincir .oy-zk:nth-last-child(2)::before{display:none}.oy-zn-sira{margin-top:10px}.oy-zn-harf{width:54px;height:54px;font-size:30px;border-radius:18px}}
+@media (max-height:640px){.oy-am-izgara.buyuk{padding:5px 9px 9px 4px;gap:2px}.oy-e-amiral .oy-hap{margin-top:4px;font-size:16px}.oy-e-amiral .oy-am-izgara.buyuk{margin-top:6px}.oy-e .oy-tus{height:36px;font-size:17px}.oy-e-amiral .oy-alt-b{margin-top:10px}.oy-e-amiral .oy-alt-b>button{min-height:46px}.oy-e-amiral .oy-baslik.kucuk{font-size:21px;margin-top:6px}}
 @media (max-height:700px){.oy-secim{min-height:19vh}.oy-emoji-kart{padding-block:22px}.oy-kim{margin-top:10px}.oy-dc-b,.oy-dc-b.dc-d,.oy-dc-b.dc-c{min-height:200px}.oy-tus{height:42px}}
 @media (max-width:360px){.oy-ust h2{font-size:17px}.oy-ciz-r{width:34px;height:34px}.oy-soru{font-size:23px}.oy-am-izgara.kucuk{width:108px}}
 @media (prefers-reduced-motion:reduce){.oy-bln,.oy-tas4.dus,.oy-cevap.acildi{animation:none}}
