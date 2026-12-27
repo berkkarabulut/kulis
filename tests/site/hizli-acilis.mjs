@@ -153,14 +153,30 @@ try {
     await page.screenshot({ path: `${EKRAN}/${ad}-3-aski.png` });
     kaydet(`[${ad}] askıdaki hesap anında açılmıyor, 'Hesabın askıda' ekranı çıkıyor`, aski);
     await yaz("users/" + A.uid, { n: A.nick, c: "#FF8A65", s: "yengec", g: "Kadın", age: "25-29", bio: "merhaba", createdAt: new Date(), lastSeen: new Date() });
-    // 11) profil silinmiş: kayıt silinir, çökmeden kayıt ekranına düşer
+    // 11) hesabı yönetici silmiş: giriş kaydı durur, kayıt silinir, çökmeden kayıt ekranına düşer
     await page.goto(SITE, { waitUntil: "load" }); await icerde(page);
     const yedek = await fetch(`${FS}/v1/projects/${P}/databases/(default)/documents/users/${A.uid}`, { headers: OWNER }).then(r => r.json());
+    await yaz("silinenler/" + A.uid, { by: "yonetici" });
     await sil("users/" + A.uid);
     await page.goto(SITE, { waitUntil: "commit" });
     const onb = await page.waitForFunction(() => !$("#onb").hidden && !localStorage.getItem("kulis_hizli"), null, { timeout: 25000 }).then(() => true).catch(() => false);
     kaydet(`[${ad}] profili silinmiş hesapta kayıt silindi, kayıt ekranı açıldı`, onb);
     await fetch(`${FS}/v1/projects/${P}/databases/(default)/documents/users/${A.uid}`, { method: "PATCH", headers: OWNER, body: JSON.stringify({ fields: yedek.fields }) });
+    // 11b) hesabını kendisi silmiş (27 Aralık 2026): giriş kaydı da silinir (hesapDosyaTemizle). Başka cihazda açık kalan Kulis takılmadan misafir
+    // ekranına düşer ve oradan kayıt açılabilir. Eskiden bu üye de kayıt ekranına düşüyordu; giriş kaydı artık bilerek siliniyor.
+    await sil("silinenler/" + A.uid);
+    await page.goto(SITE, { waitUntil: "load" });
+    kaydet(`[${ad}] profil yerine gelince yeniden içeride`, await icerde(page) || await page.waitForTimeout(1500).then(() => girisYap(page, A)));
+    await sil("users/" + A.uid);
+    const girisVar = () => fetch(`${AUTH}/identitytoolkit.googleapis.com/v1/projects/${P}/accounts:lookup`, { method: "POST", headers: OWNER, body: JSON.stringify({ localId: [A.uid] }) }).then(r => r.json()).then(j => !!(j.users || []).length);
+    let gitti = false; for (let k = 0; k < 40 && !gitti; k++) { gitti = !(await girisVar()); if (!gitti) await new Promise(r => setTimeout(r, 250)); }
+    kaydet(`[${ad}] kendisi silenin giriş kaydı da silindi`, gitti);
+    await page.goto(SITE, { waitUntil: "commit" });
+    const misafir = await page.waitForFunction(() => window.KDB && !KDB.uid && !localStorage.getItem("kulis_hizli") && typeof MSF !== "undefined" && MSF.on && !state.me && !$("#remLoad") && document.querySelectorAll("article.it").length > 0, null, { timeout: 25000 }).then(() => true).catch(() => false);
+    await page.screenshot({ path: `${EKRAN}/${ad}-4-kendisi-silmis.png` });
+    kaydet(`[${ad}] kendisi silenin açık kalan cihazı misafir ekranına düşüyor, takılmıyor`, misafir, misafir ? "" : JSON.stringify(await page.evaluate(() => ({ uid: !!(window.KDB && KDB.uid), hizli: !!localStorage.getItem("kulis_hizli"), msf: typeof MSF !== "undefined" && MSF.on, me: !!state.me, onb: !$("#onb").hidden, yuk: !!$("#remLoad"), itiraf: document.querySelectorAll("article.it").length })).catch(e => String(e))));
+    await page.evaluate(() => { document.querySelectorAll("#msfDuvar,.cf-scrim").forEach(x => x.remove()); ob.provider = null; ob.step = 0; startOnb(); });
+    kaydet(`[${ad}] oradan yeniden kayıt açılabiliyor`, await page.waitForSelector('#onb [data-prov="eposta"]', { timeout: 8000 }).then(() => true).catch(() => false));
     kaydet(`[${ad}] sayfa hatası yok (7-11)`, !page._hata.length, page._hata.join(" | "));
     await page.evaluate(() => KDB.signOut()).catch(() => {});
     await ctx.close();
