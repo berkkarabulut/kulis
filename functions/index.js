@@ -1199,7 +1199,12 @@ function cihazBul(ua, c) {
   return /Instagram|FBAN|FBAV|FB_IAB|TikTok|musical_ly|BytedanceWebview|WhatsApp|Snapchat|Twitter/i.test(ua) ? t + "_sosyal" : t;
 }
 // aynı anda en çok kaç üye sitedeydi: her erişim kaydında ölçülür, ayrı fonksiyon ya da zamanlayıcı yok (functions/rekor.js)
-const { olc: rekorOlc } = require("./rekor.js")({ db, FTS, logger });
+// son görülmesini kapatan üyelerin giriş saati {uid: ms}; bas verilirse sadece o andan sonrası. Okunamazsa boş döner, sayım durmaz.
+async function gizliSon(bas) {
+  try { const r = fmRt().ref("gizliSon"); const s = await Promise.race([(bas ? r.orderByValue().startAt(bas) : r).get(), new Promise((_, h) => setTimeout(() => h(new Error("zaman aşımı")), 5000))]); return s.val() || {}; }
+  catch (e) { logger.warn("gizliSon", String(e && e.message).slice(0, 160)); return {}; }
+}
+const { olc: rekorOlc } = require("./rekor.js")({ db, FTS, logger, gizliSon });
 exports.erisimKaydi = onCallK("erisimKaydi", { enforceAppCheck: false }, async (req) => {
   const a = req.auth;
   if (!a) throw new HttpsError("unauthenticated", "giris");
@@ -3822,5 +3827,5 @@ exports.geriDonenler = onSchedule({ schedule: "every 60 minutes", timeZone: "Eur
 Object.assign(exports, require("./destek.js")({ db, FV, FTS, admin, onCallK, onDocumentCreated, onDocumentUpdated, HttpsError, logger, sendPush, gunId, banAktif, SITE }));
 // iPhone widget'ı: herkese açık toplam sayılar (kişisel bilgi yok)
 // Panel > Üyeler: mesaj sayıları ve gerçek fotoğraf denetimi (sadece yönetici)
-Object.assign(exports, require("./uye-denetim.js")({ db, FTS, onCallK, HttpsError, logger, rolesOf, fotoOku: uid => gercekFotoOku(uid), DN }));
+Object.assign(exports, require("./uye-denetim.js")({ db, FTS, onCallK, HttpsError, logger, rolesOf, fotoOku: uid => gercekFotoOku(uid), DN, gizliSon }));
 Object.assign(exports, require("./widget.js")({ db, FTS, onRequest, logger }));

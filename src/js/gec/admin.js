@@ -59,11 +59,16 @@ const TRZ="Europe/Istanbul",trGunBas=t=>{const x=t+3*36e5;return x-x%864e5-3*36e
 const dayStart=()=>trGunBas(Date.now());
 function relTime(ts){if(!ts)return "bilinmiyor";const m=Math.floor((Date.now()-ts)/60000);if(m<1)return "az önce";if(m<60)return m+" dk önce";const h=Math.floor(m/60);if(h<24)return h+" sa önce";const d=Math.floor(h/24);return d===1?"dün":d<30?d+" gün önce":new Date(ts).toLocaleDateString("tr-TR",{timeZone:TRZ,day:"numeric",month:"short",year:"numeric"})}
 const fmtDate=ts=>ts?new Date(ts).toLocaleDateString("tr-TR",{timeZone:TRZ,day:"numeric",month:"long",year:"numeric"})+" "+new Date(ts).toLocaleTimeString("tr-TR",{timeZone:TRZ,hour:"2-digit",minute:"2-digit"}):"—";
+// son görülmesini kapatan üyeler de panelde görünür (Berk, 27 Aralık 2026); üç panel aynı listeyi okur
+function gizliDinle(){if(R.gzDin||!R.admin||!KDB.gizliSonDinle)return;R.gzDin=true;let ilk=true;KDB.gizliSonDinle(v=>{if(!v){R.gzDin=false;return}R.gizliSon=v;R.usersRaw=gizliIsle(R.usersRaw||[]);
+  if($("#adm.open")&&(ilk||ADM.tab==="uye")&&!document.activeElement.closest("#adm input,#adm textarea"))openAdminRemote();if(ilk&&typeof ypHaber==="function")ypHaber();ilk=false})}
+const GZ_YAZI='<em title="Son görülmesini diğer üyelere kapatmış">gizli</em>';
 function admUsers(){
   const posts={};(R.posts||[]).forEach(p=>{posts[p.uid]=(posts[p.uid]||0)+1});
-  return (R.usersRaw||[]).map(u=>({uid:u.id,n:u.n,c:u.c,s:u.s,g:u.g,age:u.age,av:u.av,prem:!!u.prem,dg:!!u.dg,resmi:!!u.resmi,guest:!!u.guest,created:u.createdAt||0,seen:Math.max(u.lastSeen||0,u.createdAt||0),posts:(posts[u.id]||0)+((R.anonSay||{})[u.id]||0),anon:(R.anonSay||{})[u.id]||0,me:u.id===R.uid}));
+  return (R.usersRaw||[]).map(u=>({uid:u.id,n:u.n,c:u.c,s:u.s,g:u.g,age:u.age,av:u.av,prem:!!u.prem,dg:!!u.dg,resmi:!!u.resmi,guest:!!u.guest,gz:!!u.gz,created:u.createdAt||0,seen:Math.max(u.lastSeen||0,u.createdAt||0),posts:(posts[u.id]||0)+((R.anonSay||{})[u.id]||0),anon:(R.anonSay||{})[u.id]||0,me:u.id===R.uid}));
 }
 function openAdminRemote(){
+  gizliDinle();
   // Yeni görünüm (yonetim-yeni.js): açıkken bu panel sadece onun üstünde tek bölüm olarak (ADM.gom) çizilir
   if(ypYonlendir())return;
   if(KDB.tumUyeler&&!R.tumUyeIstendi){R.tumUyeIstendi=1;KDB.tumUyeler().then(l=>{R.usersEk=l;R.usersRaw=uyeBirlestir(R.usersRaw||[]);l.forEach(u=>{if(!U[u.id])putUser(u.id,u)});if($("#adm.open"))openAdminRemote()}).catch(()=>{R.tumUyeIstendi=0})}
@@ -108,7 +113,7 @@ function openAdminRemote(){
       const rozB=`<button data-audg="${u.uid}">${admSvg('<circle cx="12" cy="12" r="9"/><path d="M9 12l2 2 4-4"/>')}${((R.usersRaw||[]).find(x=>x.id===u.uid)||{}).dg?"Rozeti kaldır":"Rozet ver"}</button>`;
       return `<div class="au ${op?"op":""}"><button class="au-row" data-au="${u.uid}" aria-expanded="${op}">
         <span class="au-av" style="background:${esc(u.c||"#7CC4FF")}">${esc((u.n||"?").charAt(0).toLocaleUpperCase("tr"))}<i class="${on?"on":""}"></i></span>
-        <span class="au-main"><b>${esc(u.n||"?")}${u.me?" <em>sen</em>":""}${u.prem?` <em class="pr">Premium</em>`:""}${u.dg?` <span class="dg" title="Doğrulanmış">✓</span>`:""}${R.bans&&R.bans.has(u.uid)?`<span class="adm-ban">Banlı${banKalan(u.uid)?" · "+banKalan(u.uid):""}</span>`:""}${bdVar(u.uid)===null?"":bdVar(u.uid)?` <span class="au-bd on" title="Bildirim ${esc(bdYazi(u.uid))}">🔔</span>`:` <span class="au-bd" title="Bildirim kapalı">🔕</span>`}</b><small>${z.g} ${z.n} · ${esc(u.g||"—")} · <span style="white-space:nowrap">${esc(u.age||"—")}</span></small></span>
+        <span class="au-main"><b>${esc(u.n||"?")}${u.me?" <em>sen</em>":""}${u.gz?" "+GZ_YAZI:""}${u.prem?` <em class="pr">Premium</em>`:""}${u.dg?` <span class="dg" title="Doğrulanmış">✓</span>`:""}${R.bans&&R.bans.has(u.uid)?`<span class="adm-ban">Banlı${banKalan(u.uid)?" · "+banKalan(u.uid):""}</span>`:""}${bdVar(u.uid)===null?"":bdVar(u.uid)?` <span class="au-bd on" title="Bildirim ${esc(bdYazi(u.uid))}">🔔</span>`:` <span class="au-bd" title="Bildirim kapalı">🔕</span>`}</b><small>${z.g} ${z.n} · ${esc(u.g||"—")} · <span style="white-space:nowrap">${esc(u.age||"—")}</span></small></span>
         <span class="au-side"><span class="${on?"au-on":""}">${on?"Şu an sitede":relTime(u.seen)}</span><small>${u.posts} itiraf${u.anon?` <span title="Anonim itiraf sayısı">(${u.anon} anonim)</span>`:""}</small>${msjSatir(u.uid,srt)}</span></button>
         ${op?`<div class="au-det">${uyeDenetHTML(u.uid,u.me)}
           <dl class="${ADM.gzAc===u.uid||u.me?"":"ym-gizli"}"><div><dt>Kayıt</dt><dd>${fmtDate(u.created)}</dd></div><div><dt>Son görülme</dt><dd>${on?"Şu an sitede":fmtDate(u.seen)}</dd></div>

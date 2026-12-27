@@ -90,7 +90,7 @@ function yeniPanelAc(v){
   if(!R.admin){toast("Yeni görünüm sadece yöneticilere açık");return}
   if(typeof YONETIM_YENI_HTML!=="string")return;
   v=v==="1"||v==="2"?v:ypTercih()?ypSurum():"1";
-  ypKopru();ADM.gom=null;ADM.hzDuz=false;
+  gizliDinle();ypKopru();ADM.gom=null;ADM.hzDuz=false;
   if(ADM.dm){ADM.dm=null;try{KDB.stopEkipMsgs()}catch(e){}}
   const a=$("#adm");if(a){a.classList.remove("open","hzc-genis","as-odak","as-genis");a.innerHTML=""}
   let f=$("#admYeni");
@@ -176,13 +176,14 @@ function cihazYazi(id){const d=(R.bdDurum||{})[id];if(!d)return R.bdHata?"Alına
    Yönetici ya da moderatör Akış'ta, yorumda, sohbette birinin profilini açınca altta "Yönetim" butonu görür. Kart sitenin içinde açılır,
    banladıktan sonra kaldığı yerde kalır. Ad, e-posta ve cihaz sadece yöneticiye görünür. */
 function yonetimKart(id){
+  gizliDinle();
   if(!(R.admin||R.isMod)||!id)return;
   const u0=()=>(R.usersRaw||[]).find(x=>x.id===id)||{},ekip=()=>(R.owners||[]).includes(id)||(R.mods||[]).includes(id)||(R.moderators||[]).includes(id);
   let pv;const ac=()=>$("#yonKart")&&$("#scrim").classList.contains("open");
   const ciz=ilk=>{if(!ilk&&!ac())return;const u=u0(),ban=R.bans&&R.bans.has(id),ms=v=>v&&v.toMillis?v.toMillis():+v||0,son=ms(u.lastSeen),
     sk=(R.reports||[]).filter(r=>r.target===id),bk=sk.filter(r=>!skKapali(r)).length,
     gz=f=>pv===undefined?"Yükleniyor…":pv?f(pv)||"—":"Okunamadı";
-    const sat=[["Üye olduğu tarih",ms(u.createdAt)?fmtDate(ms(u.createdAt)):"—"],["Siteye son girişi",son?(Date.now()-son<3e5?"Şu an sitede":fmtDate(son)):"—"],
+    const sat=[["Üye olduğu tarih",ms(u.createdAt)?fmtDate(ms(u.createdAt)):"—"],["Siteye son girişi",son?(Date.now()-son<3e5?"Şu an sitede":fmtDate(son))+(u.gz?" (üyelere gizli)":""):"—"],
       ...(R.admin?[["Nereden giriyor",cihazYazi(id)],["Ad soyad",gz(p=>`${p.ad||""} ${p.soyad||""}`.trim())],["E-posta",gz(p=>p.email)]]:[]),
       ["Hakkındaki şikâyet",sk.length?`${sk.length}${bk?` (${bk} açık)`:""}`:"Yok"],["Hesap durumu",ban?`Banlı${banKalan(id)?` (${banKalan(id)} kaldı)`:""}`:ekip()?"Ekip üyesi":"Normal, banlı değil"]];
     const h=`<div class="sheet-head"><h2>${esc(u.n||admName(id))}</h2></div><p class="muted" style="font-size:13px;margin:-6px 0 10px">Yönetim kartı. Üyeler bunu görmez.</p>
