@@ -97,4 +97,4 @@ if __name__=='__main__':
         for i in range(B,N):
             ff.stdin.write(son(i/30).tobytes())
             if i%60==0:print(i,N,round(time.time()-a),flush=True)
-        ff.stdin.close();ff.wait()==0 and os.rename('son_.mp4','gor.mp4');print('bitti')
+        ff.stdin.close();ff.wait()==0 and os.rename('son_.mp4','son.mp4' if B else 'gor.mp4');print('bitti')
