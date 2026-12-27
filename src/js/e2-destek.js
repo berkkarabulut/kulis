@@ -204,7 +204,7 @@ function dsMesajHTML(m,i,son){
 }
 function dsSohbetHTML(){
   const l=DS.gecmis;const sonA=l.map(x=>x.k).lastIndexOf("a");
-  const ilk=`<div class="ds-asistan"><img src="icons/logo.svg" alt="" width="28" height="28"><div class="ds-a-ic"><small><b>Kulis Asistanı</b> · otomatik yanıt</small><div class="ds-m ds-o"><p>Selam! Sorununu yaz, hemen yardımcı olayım. Birkaç mesajda çözemezsek seni canlı desteğe bağlarım.</p></div></div></div>`;
+  const ilk=`<div class="ds-asistan"><img src="icons/logo.svg" alt="" width="28" height="28"><div class="ds-a-ic"><small><b>Kulis Asistanı</b> · otomatik yanıt</small><div class="ds-m ds-o"><p>Selam! Sorununu yaz, hemen yardımcı olayım. Birkaç mesajda çözemezsek seni canlı desteğe bağlarım.</p><p>Cevapları yapay zekâ hazırlıyor, yanılabilir. Şifre, kart ya da kimlik bilgini yazma.</p></div></div></div>`;
   const hizli=l.length?"":`<div class="ds-hizli">${(DS.sss||DESTEK_VITRIN).filter(x=>x.vitrin!==false).slice(0,4).map(x=>`<button type="button" class="ds-hap mavi" data-dsss="${esc(x.id)}">${esc(x.s)}</button>`).join("")}</div>`;
   return `${dsSohbetUst()}<div class="ds-akis" id="dsAkis">${ilk}${hizli}${l.map((m,i)=>dsMesajHTML(m,i,i===sonA&&i>=l.length-2)).join("")}${DS.bekle?`<div class="ds-asistan"><img src="icons/logo.svg" alt="" width="28" height="28"><div class="ds-yaziyor"><i></i><i></i><i></i></div></div>`:""}</div>
     ${dsYazHTML("Mesajını yaz…","dsSor")}`;

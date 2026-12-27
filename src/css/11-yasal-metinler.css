@@ -19,3 +19,7 @@
 .yo-list{margin:0 0 4px 18px;padding:0;font-size:13.5px;line-height:1.5;color:var(--soluk)}
 .yo-list li{margin:3px 0}
 .yo-cf .check{margin-top:12px}
+.lg-tab{width:100%;border-collapse:collapse;margin:12px 0;font-size:14px;line-height:1.45}
+.lg-tab th,.lg-tab td{text-align:left;vertical-align:top;padding:9px 10px 9px 0;border-bottom:1px solid var(--cizgi);overflow-wrap:anywhere}
+.lg-tab th{color:var(--soluk);font-size:12.5px}.lg-tab td:first-child{font-weight:700}
+@media(max-width:560px){.lg-tab thead{display:none}.lg-tab,.lg-tab tbody,.lg-tab tr,.lg-tab td{display:block}.lg-tab tr{padding:10px 0;border-bottom:1px solid var(--cizgi)}.lg-tab td{border:0;padding:2px 0}.lg-tab td:not(:first-child)::before{content:attr(data-b) ": ";color:var(--soluk)}}

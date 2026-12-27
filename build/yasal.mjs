@@ -7,7 +7,11 @@ import { readFileSync, writeFileSync } from "node:fs";
 const L = JSON.parse(readFileSync("build/yasal-metinler.json", "utf8"));
 const MAIL = "kulistrinfo@gmail.com";
 const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#x27;");
-const NAV = [["kosullar.html", "Kullanım Koşulları"], ["gizlilik.html", "KVKK ve gizlilik"], ["kurallar.html", "Topluluk Kuralları"]];
+const NAV = [["kosullar.html", "Kullanım Koşulları"], ["gizlilik.html", "KVKK ve gizlilik"], ["kurallar.html", "Topluluk Kuralları"], ["acik-riza.html", "Açık rıza"], ["cerez-politikasi.html", "Çerezler"], ["kvkk-basvuru.html", "KVKK başvurusu"]];
+// Metin içinde [yazı](dosya.html) bağlantı olur. Bölüm düz metin ya da {once, tablo: [başlıklar, ...satırlar], sonra} olabilir.
+const met = s => esc(s).replace(/\[([^\]]+)\]\(([a-z0-9\-/]+\.html)\)/g, (m, a, f) => `<a href="/${f}">${a}</a>`);
+const tablo = r => `<table><thead><tr>${r[0].map(h => `<th scope="col">${esc(h)}</th>`).join("")}</tr></thead><tbody>${r.slice(1).map(x => `<tr>${x.map((c, i) => `<td data-b="${esc(r[0][i])}">${met(c)}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
+const govde = t => typeof t === "string" ? `<p>${met(t)}</p>` : `${t.once ? `<p>${met(t.once)}</p>` : ""}${tablo(t.tablo)}${t.sonra ? `<p>${met(t.sonra)}</p>` : ""}`;
 
 for (const d of L.docs) {
   const nav = NAV.map(([f, t]) => `<a href="${f}"${f === d.file ? ' aria-current="page"' : ""}>${t}</a>`).join("");
@@ -25,11 +29,13 @@ h1{font-family:Georgia,serif;font-weight:400;font-size:34px;line-height:1.15;mar
 .meta{color:rgba(238,243,255,.55);font-size:14px;margin:6px 0 10px}
 h2{font-size:17px;margin:26px 0 6px}p{color:rgba(238,243,255,.86);margin:0}a{color:#7CC4FF}
 .ozet{background:rgba(238,243,255,.06);border:1px solid rgba(238,243,255,.1);border-radius:16px;padding:4px 16px 14px;margin-top:16px}.ozet h2{margin-top:12px}
+table{width:100%;border-collapse:collapse;margin:12px 0;font-size:14.5px;line-height:1.45}th,td{text-align:left;vertical-align:top;padding:9px 10px 9px 0;border-bottom:1px solid rgba(238,243,255,.14);overflow-wrap:anywhere}th{color:rgba(238,243,255,.6);font-size:13px}td{color:rgba(238,243,255,.86)}td:first-child{font-weight:600;color:#EEF3FF}
+@media(max-width:560px){thead{display:none}table,tbody,tr,td{display:block}tr{padding:10px 0;border-bottom:1px solid rgba(238,243,255,.14)}td{border:0;padding:2px 0}td:not(:first-child)::before{content:attr(data-b) ": ";color:rgba(238,243,255,.55)}}
 </style></head><body><main>
 <a class="logo" href="./">Kulis<b>.</b></a>
 <nav>${nav}</nav>
 <h1>${esc(d.title)}</h1><p class="meta">Son güncelleme: ${esc(L.guncelleme)} <span style="white-space:nowrap">· Sürüm ${esc(L.surum)}</span></p>
-${d.sections.map(([h, t]) => h === "Kısaca" ? `<div class="ozet"><h2>${esc(h)}</h2><p>${esc(t)}</p></div>` : `<h2>${esc(h)}</h2><p>${esc(t)}</p>`).join("\n")}
+${d.sections.map(([h, t]) => h === "Kısaca" ? `<div class="ozet"><h2>${esc(h)}</h2>${govde(t)}</div>` : `<h2>${esc(h)}</h2>${govde(t)}`).join("\n")}
 <h2>İletişim</h2><p>${esc(L.sorumlu)}<br><a href="mailto:${MAIL}">${MAIL}</a></p>
 </main></body></html>
 `;

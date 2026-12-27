@@ -14,6 +14,7 @@ Sohbetin ayrıntısı `SOHBET-KURALLARI.md`'de, giriş `GIRIS-KURALLARI.md`'de.
 - Tikler: ✓ gitti, daha okunmadı. Mavi ✓✓ okundu. Gri ✓✓ gitti ama iki taraftan birinin okundu bilgisi kapalı. Ayar karşılıklı işler. <!-- kod: src/js/85-sohbet-listesi.js | function tikDurumu -->
 - Mesaj isteği sınırsız. İsteği açmak "görüldü" göndermez, reddedilince mesaj hemen silinir.
 - Mesaj 15 dakika içinde düzenlenir. Sohbet son 50 mesajla açılır, eskisi kaydırınca gelir.
+- Hesabını silen 90 gün gizli bekler; aynı hesapla girerse her şey (üye numarası, takma ad, itiraf, sohbet) geri açılır. Dönmezse her akşam 19:40 işi kalıcı siler. "Beklemeden kalıcı sil" hemen siler. Kendisi silenin giriş kaydı da gider, banlınınki durur. Bekleyen hesap üye sayısında kalır. <!-- kod: functions/silme-bekle.js | BEKLE_GUN = 90 -->
 - Mesaj geçmişi buluttan silinmez. Hesap silinirse mesajları 2 yıl saklanır.
 - Gerçek fotoğraf perde arkasında durur, iki taraf da açınca görünür. Sınırsız ve ücretsiz.
 - "Son görülmemi göster" kapalıysa diğer üyeler göremez, o da başkalarınınkini göremez. Kulis ekibi görür. <!-- kod: src/js/27-ayarlar.js | Kulis ekibi görür. -->
