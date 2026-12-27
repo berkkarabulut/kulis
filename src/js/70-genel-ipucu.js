@@ -59,15 +59,17 @@ setInterval(()=>{try{gipGoster()}catch(e){}},5000);
 
 /* ============ ŞEHİR SAYACI (8 Aralık 2026) ============
    Her cihaz günde bir kez sunucuya "buradayım" der; sunucu IP'den ili bulup sadece il toplamını artırır (IP saklanmaz).
-   Çerez gerektirmez, misafir ve üye herkes sayılır. Beta'da çalışmaz. */
+   Çerez gerektirmez, misafir ve üye herkes sayılır. Beta'da ve otomatik testte (SAYAC_GERCEK) çalışmaz.
+   tr: cihazın saati Türkiye mi (1/0). Sunucu yabancı adresi bununla sınar (functions/konum.js), saklamaz. */
 (function(){
   try{
-    if(!REMOTE||/^\/beta/.test(location.pathname))return;
+    if(!REMOTE||/^\/beta/.test(location.pathname)||(typeof SAYAC_GERCEK!=="undefined"&&!SAYAC_GERCEK))return;
     const gun=Math.floor((Date.now()+3*36e5)/864e5);
     if(localStorage.getItem("kulis_sehir_gun")===String(gun))return;
+    const saatTr=()=>{try{const z=Intl.DateTimeFormat().resolvedOptions().timeZone;return z?(/^(Europe|Asia)\/Istanbul$|^Turkey$/.test(z)?1:0):undefined}catch(e){return undefined}};
     setTimeout(()=>{try{
       const cid=typeof cihazId==="function"?cihazId():"";if(!cid)return;
-      fetch("https://europe-west1-kulis-1647d.cloudfunctions.net/sehirSay",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({data:{cid}}),keepalive:true})
+      fetch("https://europe-west1-kulis-1647d.cloudfunctions.net/sehirSay",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({data:{cid,tr:saatTr()}}),keepalive:true})
         .then(r=>{if(r.ok)localStorage.setItem("kulis_sehir_gun",String(gun))}).catch(()=>{});
     }catch(e){}},5000);
   }catch(e){}
