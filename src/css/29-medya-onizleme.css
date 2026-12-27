@@ -39,6 +39,7 @@
 /* beğenenler listesi: Geç + Geri beğen */
 .bg-s .bg-kar{display:flex;gap:6px;flex:none}
 .bg-s .bg-kar .btn{padding:0 12px}
+@media (max-width:374px){.bg-s{flex-wrap:wrap}.bg-s .bg-kar{flex:1 0 100%;justify-content:flex-end}}/* dar ekranda butonlar alt satıra iner, ad ve itiraf okunur kalır */
 /* tek görünümlük fotoğraf (12 Aralık 2026) */
 .md-tek{width:44px;height:44px;border-radius:50%;flex:none;display:grid;place-items:center;color:#fff;background:rgba(255,255,255,.12);transition:background .2s,color .2s}
 .md-tek svg{width:26px;height:26px}.md-tek.on{background:var(--nar);color:#1a0d0a}
