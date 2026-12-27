@@ -10,7 +10,7 @@ const NIC={dm:"dm",req:"dm",cm:"cm",react:"meToo",like:"spark",match:"spark",sys
 function notifRow(n){
   const ic=IC[NIC[n.type]]||IC.spark;
   const who=n.u&&U[n.u]?`${av(n.u,42,true)}`:`<span class="nf-sys">${ic}</span>`;
-  const txt=n.u&&U[n.u]?`<b>${esc(U[n.u].n)}</b> ${esc(n.text)}`:n.bas&&/^Merhaba/.test(n.text||"")?`<b>${esc(n.bas)}</b> ${esc(imzasiz(n.text))}`:esc(n.text);
+  const txt=n.u&&U[n.u]?`<b>${esc(U[n.u].n)}</b> ${esc(n.text)}`:n.bas&&["kaldirildi","uyari","rapor","ekipsoru"].includes(n.type)?`<b>${esc(n.bas)}</b> ${esc(imzasiz(n.text))}`:esc(n.text);
   return `<button class="nf ${n.read?"":"new"}" data-nf="${n.id}"><span class="nf-av">${who}${n.u&&U[n.u]?`<span class="nf-ic t-${n.type}">${ic}</span>`:""}</span><span class="nf-t">${txt}<small>${agoOf(n.ts)}</small></span></button>`;
 }
 function showNotifs(){
