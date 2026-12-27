@@ -39,7 +39,7 @@ jobs:
           node build/derle.mjs --out dist
           git worktree add -q ../eski origin/main && ln -s "$PWD/node_modules" ../eski/node_modules && (cd ../eski && node build/derle.mjs --out "$GITHUB_WORKSPACE/dist-eski")
           python3 - <<'PY'
-          o='''<script>(function(){try{localStorage.setItem("arcana_consent","no");localStorage.setItem("kulis_yenilik_gordu","2026-12-13");sessionStorage.setItem("t_yuk",String((+sessionStorage.getItem("t_yuk")||0)+1))}catch(e){}
+          o='''<style>*,*::before,*::after{animation:none!important;transition:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;filter:none!important;-webkit-mask:none!important;mask:none!important;background-image:none!important;box-shadow:none!important;border-radius:0!important;opacity:1!important}canvas,video,svg,img{visibility:hidden!important}</style><script>(function(){try{localStorage.setItem("arcana_consent","no");localStorage.setItem("kulis_yenilik_gordu","2026-12-13");sessionStorage.setItem("t_yuk",String((+sessionStorage.getItem("t_yuk")||0)+1))}catch(e){}
           var O=window.__o={is:0},N=function(){return Math.round(performance.now())},ot=IDBDatabase.prototype.transaction;IDBDatabase.prototype.transaction=function(){if(/^firestore/.test(this.name))O.is++;return ot.apply(this,arguments)};
           setInterval(function(){try{if(O.giris===undefined&&AKB.t){O.giris=N();O.isG=O.is}if(O.giris===undefined)return;if(O.depo===undefined&&AKB.depo){O.depo=N()-O.giris;O.isD=O.is-O.isG}if(!O.akis&&R.postsHam)O.akis=N()-O.giris;if(!O.sohbet&&state.chats&&state.chats.length)O.sohbet=N()-O.giris;if(!O.ekran&&document.querySelector("#view article.it")&&!document.querySelector(".ak-anlik"))O.ekran=N()-O.giris}catch(e){}},15)})()</script>'''
           for d in ('dist','dist-eski'):
@@ -50,7 +50,7 @@ jobs:
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules; sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
       - uses: reactivecircus/android-emulator-runner@v2
         with:
-          api-level: 33
+          api-level: 34
           target: google_apis
           arch: x86_64
           profile: pixel_6
