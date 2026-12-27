@@ -93,8 +93,8 @@ if __name__=='__main__':
             im.append(cv2.resize(a,(432,768),interpolation=cv2.INTER_AREA)[:,:,::-1])
         n=min(5,len(im));im+=[im[0]*0]*((-len(im))%n);cv2.imwrite(sys.argv[2],np.vstack([np.hstack(im[i:i+n]) for i in range(0,len(im),n)]))
     else:
-        N=int(SURE*30);ff=subprocess.Popen(f'ffmpeg -y -loglevel error -f rawvideo -pix_fmt rgb24 -s {W}x{H} -r 30 -i - -vf scale=out_color_matrix=bt709:out_range=tv,format=yuv420p -c:v libx264 -preset medium -crf 16 -colorspace bt709 -color_primaries bt709 -color_trc bt709 -color_range tv gor_.mp4'.split(),stdin=subprocess.PIPE);a=time.time()
-        for i in range(N):
+        N=int(SURE*30);B=int(sys.argv[2]) if len(sys.argv)>2 else 0;ff=subprocess.Popen(f'ffmpeg -y -loglevel error -f rawvideo -pix_fmt rgb24 -s {W}x{H} -r 30 -i - -vf scale=out_color_matrix=bt709:out_range=tv,format=yuv420p -c:v libx264 -preset medium -crf 16 -colorspace bt709 -color_primaries bt709 -color_trc bt709 -color_range tv son_.mp4'.split(),stdin=subprocess.PIPE);a=time.time()
+        for i in range(B,N):
             ff.stdin.write(son(i/30).tobytes())
             if i%60==0:print(i,N,round(time.time()-a),flush=True)
-        ff.stdin.close();ff.wait()==0 and os.rename('gor_.mp4','gor.mp4');print('bitti')
+        ff.stdin.close();ff.wait()==0 and os.rename('son_.mp4','gor.mp4');print('bitti')
