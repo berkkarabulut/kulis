@@ -89,13 +89,18 @@ self.addEventListener("push", e => {
     await self.registration.showNotification(d.title || "Kulis", {
       body: d.body || "", icon: "icons/icon-192.png", badge: "icons/bildirim-rozet.png",
       tag: d.tag || "kulis", renotify: true, data: { link: d.link || "./" },
-      ...(d.tag === "call" ? { requireInteraction: true, vibrate: [500, 300, 500, 300, 500, 300, 500] } : {})
+      ...(d.tag === "call" ? { requireInteraction: true, vibrate: [500, 300, 500, 300, 500, 300, 500],
+        // telefon rehberi gibi: yeşil Cevapla, kırmızı Reddet (iPhone tarayıcısı buton göstermez, bildirime dokununca arama açılır)
+        data: { link: d.link || "./", red: d.red || "" }, actions: [{ action: "cevap", title: "✅ Cevapla" }, ...(d.red ? [{ action: "red", title: "❌ Reddet" }] : [])] } : {})
     });
   })());
 });
 self.addEventListener("notificationclick", e => {
   e.notification.close();
-  const link = (e.notification.data && e.notification.data.link) || "./";
+  const nd = e.notification.data || {};
+  // Reddet: Kulis açılmadan arayana "cevap veremiyor" gider (functions aramaReddet, adres imzalı)
+  if (e.action === "red" && nd.red) { e.waitUntil(fetch(nd.red, { method: "POST", mode: "no-cors" }).catch(() => {})); return; }
+  const link = (nd.link || "./") + (e.action === "cevap" ? "&cevap=1" : "");
   e.waitUntil((async () => {
     const wins = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
     for (const w of wins) {

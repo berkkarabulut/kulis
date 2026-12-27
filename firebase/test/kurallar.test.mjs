@@ -55,6 +55,7 @@ await t("Aranan gelen aramaları listeler", () => getDocs(query(collection(B, "c
 await t("Başkasının gelen aramaları listelenemez", () => getDocs(query(collection(C, "calls"), where("to", "==", "ub"))), false);
 await t("Arayan kendi aramasını 'kabul' edemez", () => updateDoc(doc(A, "calls", ref.id), { status: "accept" }), false);
 await t("Arayan cevap (answer) yazamaz", () => updateDoc(doc(A, "calls", ref.id), { answer: { type: "answer", sdp: "x" } }), false);
+await t("Arayan 'meşgul' yazamaz", () => updateDoc(doc(A, "calls", ref.id), { status: "decline", answer: { mesgul: true } }), false);
 await t("Aranan 'cevapsız' işaretleyemez", () => updateDoc(doc(B, "calls", ref.id), { status: "miss" }), false);
 await t("Arama türü sonradan değiştirilemez", () => updateDoc(doc(B, "calls", ref.id), { type: "video" }), false);
 await t("Arayan bağlantı adayı (fc) ekler", () => addDoc(collection(A, "calls", ref.id, "fc"), { c: "{\"candidate\":\"x\"}" }), true);

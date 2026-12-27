@@ -90,7 +90,7 @@ async function sendPush(uid, data, ttlSec, ek) {
     tokens, data,
     webpush: { headers: { Urgency: "high", TTL: String(ttlSec || 86400) } },
     // android.notification sadece Capacitor uygulamasının native anahtarlarında görünür; web (ve eski TWA) anahtarları webpush ile devam eder
-    android: { priority: "high", ttl: (ttlSec || 86400) * 1000, notification: { title: String(data.title || "Kulis"), body: String(data.body || ""), tag: String(data.tag || "kulis"), icon: "ic_notification", color: "#FF8A65", notificationCount: adet } },
+    android: { priority: "high", ttl: (ttlSec || 86400) * 1000, notification: { title: String(data.title || "Kulis"), body: String(data.body || ""), tag: String(data.tag || "kulis"), icon: "ic_notification", color: "#FF8A65", notificationCount: adet, ...(ek && ek.kanal ? { channelId: ek.kanal, priority: "max", visibility: "public", defaultSound: true, defaultVibrateTimings: true } : {}) } },
     // iPhone uygulaması (22 Aralık 2026): apns.alert yoksa iPhone ekranda HİÇBİR ŞEY göstermez. Tarayıcı ve Android anahtarları bunu görmezden gelir.
     apns: {
       headers: { "apns-push-type": "alert", "apns-priority": "10", "apns-expiration": String(Math.floor(Date.now() / 1000) + (ttlSec || 86400)), "apns-collapse-id": String(data.tag || "kulis").slice(0, 60) },
@@ -1188,10 +1188,26 @@ exports.aramaBildirimi = onDocumentCreated("calls/{id}", async (event) => {
   if (inQuiet(st)) return;
   const f = await db.doc(`users/${c.from}`).get().catch(() => null);
   const who = f && f.exists && f.data().n ? f.data().n : "Biri";
+  const m = await db.doc("config/mail").get().catch(() => null), g = m && m.exists && m.data().gizli;
   await sendPush(c.to, {
     title: c.type === "video" ? "Görüntülü arama" : "Sesli arama",
-    body: `${who} seni arıyor`, link: SITE + "?call=" + event.params.id, tag: "call", call: event.params.id
-  }, 45);
+    body: `${who} seni arıyor`, link: SITE + "?call=" + event.params.id, tag: "call", call: event.params.id,
+    ...(g ? { red: `${REDDET_URL}?c=${event.params.id}&t=${aramaImza(g, event.params.id)}` } : {})
+  }, 45, { kanal: "kulis_arama" });
+});
+// Bildirimdeki "Reddet" butonu (28 Aralık 2026): Kulis açılmadan aramayı reddeder. Adres sadece aranan kişinin bildiriminde, o aramaya özel imzalı.
+// Sadece hâlâ çalan arama reddedilir; başka hiçbir şey değişmez. GET ile çalışmaz (bağlantı önizleyen programlar aramayı kapatmasın).
+const REDDET_URL = "https://europe-west1-kulis-1647d.cloudfunctions.net/aramaReddet";
+const aramaImza = (gizli, id) => crypto.createHmac("sha256", gizli).update("aramaRed:" + id).digest("hex").slice(0, 40);
+exports.aramaReddet = onRequest({ maxInstances: 3 }, async (req, res) => {
+  const id = String(req.query.c || ""), t = String(req.query.t || "");
+  if (req.method !== "POST") return res.status(405).send("");
+  if (!/^[A-Za-z0-9]{10,40}$/.test(id) || !/^[a-f0-9]{40}$/.test(t)) return res.status(400).send("");
+  const m = await db.doc("config/mail").get(), g = m.exists && m.data().gizli;
+  if (!g || !crypto.timingSafeEqual(Buffer.from(aramaImza(g, id)), Buffer.from(t))) return res.status(403).send("");
+  const ref = db.doc("calls/" + id);
+  await db.runTransaction(async tx => { const d = await tx.get(ref); if (d.exists && d.data().status === "ring") tx.update(ref, { status: "decline" }); });
+  res.status(204).send("");
 });
 
 // ---------------- 5651 erişim kaydı ----------------
@@ -1837,6 +1853,12 @@ exports.etkPerde = onDocumentWritten("perde/{id}", async (event) => {
 });
 exports.etkArama = onDocumentUpdated("calls/{id}", async (event) => {
   const once = event.data.before.data() || {}, sonra = event.data.after.data() || {};
+  // aranan kişi başka aramadaydı (28 Aralık 2026): "seni aradı" bildirimi. Kimliği aramanın kendisi, aynı arama için ikinci kez yazılamaz
+  if (once.status === "ring" && sonra.status === "decline" && sonra.answer && sonra.answer.mesgul === true && sonra.from && sonra.to) {
+    await db.doc(`users/${sonra.to}/notifs/arama_${event.params.id}`).create({ from: sonra.from, type: "call", text: `seni ${sonra.type === "video" ? "görüntülü" : "sesli"} aradı`, go: { chat: sonra.from }, read: false, ts: FV.serverTimestamp() })
+      .catch(e => { if (e && e.code !== 6) logger.warn("mesgulArama", String(e.message).slice(0, 160)); });
+    return;
+  }
   if (sonra.status !== "accept" || once.status === "accept") return;
   await etkSay([sonra.type === "video" ? "vidOk" : "sesOk"], zamanMs(sonra.ts) || olayMs(event)); // aramanın başladığı güne yazılır
 });

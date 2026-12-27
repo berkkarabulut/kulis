@@ -120,7 +120,7 @@ function remoteStartListeners(){
     try{const g="kulis_abt_"+KDB.uid,bugun=new Date().toDateString();if(ids.length&&KDB.anonBegenTara&&localStorage.getItem(g)!==bugun){localStorage.setItem(g,bugun);KDB.anonBegenTara().then(r=>{if(r&&r.eslesti)toast(r.eslesti>1?`${r.eslesti} yeni eşleşmen var 💞`:"Yeni bir eşleşmen var 💞")}).catch(e=>{try{localStorage.removeItem(g)}catch(x){}console.warn("anonBegenTara",e&&e.code)})}}catch(e){}if(R.posts&&R.posts.length){R.mapped=R.posts.map(mapPost);state.myPosts=benimBirlestir(R.mapped);rerender()}benimEskiYukle(ids)});
   KDB.listenPosts(list=>{R.postsHam=list;list=list.filter(p=>!askidaMi(p));R.posts=list;const mapped=list.map(mapPost);R.mapped=mapped;state.myPosts=benimBirlestir(mapped);refreshStats();
     if(!$("#scrim").classList.contains("open")||!R.cmPid)rerender();tepkilerimiYukle(list)});
-  if(KDB.listenIncoming)KDB.listenIncoming(list=>{const d=list.sort((a,b)=>b.ts-a.ts)[0];if(d)showIncoming(d)});
+  if(KDB.listenIncoming)KDB.listenIncoming(gelenAramalar);
   if(KDB.listenSettings)KDB.listenSettings(st=>{R.settings=st;R.settingsOk=true});
   KDB.listenNotifs(list=>{state.notifs=list.map(n=>({id:n.id,type:n.type,u:n.from,text:n.text,go:n.go,ts:n.ts,read:!!n.read,did:n.did,n:n.n||0,kal:n.kal||null,bas:n.bas||"",r:n.r||""}));hafifCiz();bildirimCanli()});
   KDB.listenBlocks(ids=>{R.blocks=ids;ids.forEach(id=>{(R.mapped||[]).filter(p=>p.uid===id).forEach(p=>state.hidden.add("p:"+p.id));state.hidden.add("u:"+id)});akisSuz()});
@@ -191,7 +191,7 @@ function remoteEnterApp(pub,priv){
   $("#onb").hidden=true;$("#remLoad")&&$("#remLoad").remove();
   remoteStartListeners();if(KDB.banDinle)KDB.banDinle(banGeldi);render();askGender();yasalOnayKontrol();iosInstallNudge();loadTurn();loadMyReal();
   if(KDB.logAccess)KDB.logAccess("giris",cihazAnahtar());
-  try{const cq=new URLSearchParams(location.search).get("call");if(cq&&KDB.getCall){history.replaceState(null,"",location.pathname);KDB.getCall(cq).then(d=>{if(d&&d.status==="ring"&&d.to===R.uid)showIncoming(d)}).catch(()=>{})}}catch(e){}
+  try{const cs=new URLSearchParams(location.search),cq=cs.get("call"),cv=cs.get("cevap")==="1";if(cq&&KDB.getCall){history.replaceState(null,"",location.pathname);KDB.getCall(cq).then(d=>{if(d&&d.status==="ring"&&d.to===R.uid)showIncoming(d,cv)}).catch(()=>{})}}catch(e){}
   if(KDB.pushSupported)KDB.pushSupported().then(ok=>{R.pushOk=ok;if(ok&&LS("kulis_push_on",false))KDB.refreshPush();if(state.tab==="ben")render()});
   // uygulamaya geri dönünce de (en fazla 20 dakikada bir) bildirim kaydını tazele: telefon kaydı düşürdüyse yenisi alınır
   if(!R.pushTazeOk){R.pushTazeOk=true;let son=Date.now();document.addEventListener("visibilitychange",()=>{if(document.visibilityState!=="visible"||Date.now()-son<12e5)return;son=Date.now();if(R.pushOk&&LS("kulis_push_on",false)&&KDB.refreshPush)KDB.refreshPush()})}

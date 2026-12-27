@@ -83,7 +83,8 @@
   "80-ses.css",
   "81-foto-koruma.css",
   "82-hafif.css",
-  "83-karar.css"
+  "83-karar.css",
+  "84-arama.css"
  ],
  "js": [
   "00-uyg-ilk.js",
