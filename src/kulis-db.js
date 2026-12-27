@@ -713,6 +713,12 @@ const KDB = {
   async unban(uid) { const r = await callFn("banKaldir", { uid }); return r.data; },
   listenBans(cb) { stop("bans"); unsubs.bans = onSnapshot(collection(db, "bans"), s => cb(s.docs.map(d => ({ id: d.id, ...d.data() }))), e => cb([])); },
   async myBan() { try { const s = await Promise.race([getDoc(doc(db, "bans", KDB.uid)), new Promise((_, rej) => setTimeout(() => rej(new Error("zaman aşımı")), 6000))]); if (!s.exists()) return null; const d = s.data(), u = d.until && d.until.toMillis ? d.until.toMillis() : null; if (u && u <= Date.now()) return null; return { ...d, untilMs: u }; } catch (e) { return null; } },
+  // Uygulama açıkken gelen ban (27 Aralık 2026). Cihazda kalmış eski kayda güvenilmez (ban kalkmış olabilir): sadece sunucudan gelen sayılır.
+  banDinle(cb) { stop("banim"); if (!KDB.uid) return; unsubs.banim = onSnapshot(doc(db, "bans", KDB.uid), { includeMetadataChanges: true }, s => {
+    if (s.metadata.fromCache || !s.exists()) return;
+    const d = s.data(), u = d.until && d.until.toMillis ? d.until.toMillis() : null; if (u && u <= Date.now()) return;
+    cb({ ...d, untilMs: u });
+  }, () => {}); },
   // sahip: config/admins. Yönetici: sahip + config/mods. Moderatör: config/moderators (isMod'da)
   async isOwner() { try { const s = await getDoc(doc(db, "config", "admins")); KDB.owners = s.exists() ? (s.data().uids || []) : []; return KDB.owners.includes(KDB.uid); } catch (e) { return false; } },
   async isAdmin() { if (await KDB.isOwner()) return true; try { const s = await getDoc(doc(db, "config", "mods")); return s.exists() && (s.data().uids || []).includes(KDB.uid); } catch (e) { return false; } },

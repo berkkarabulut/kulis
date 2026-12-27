@@ -1,19 +1,21 @@
 /* ============ KULİS HİKÂYELERİ (11 Aralık 2026) ============
    Akışın en üstünde Instagram'daki gibi hikâye çemberleri:
    - "Kulis": yöneticilerin attığı foto/video hikâyeler, 24 saat sonra kalkar (hikayeler koleksiyonu, dosya h/{uid}/...).
-   - "Nasıl yapılır?": 4 kalıcı SSS videosu. Sitenin kendi sunucusunda durur (icons/hikaye/), Firebase kotası harcamaz.
+   - Kalıcı videolar (İlk itiraf, Eşleşme, Perde, Oyunlar, Bildirim). Sitenin kendi sunucusunda durur (icons/hikaye/), Firebase kotası harcamaz.
    - Hikâye ekleme/silme ve "kimler gördü" Yönetici paneli > İletişim > Hikâyeler'den (gec/admin.js). Akışta herkes sadece izler.
    Görüntüleyici: üstte ilerleme çizgileri, sağa dokun sonraki, sola dokun önceki, basılı tut dur, aşağı kaydır kapat.
    Yönetici hikâyenin altında "X kişi gördü"yü görür, dokununca görenlerin takma adları listelenir; hikâyeyi silebilir.
    Görülme: kişi bir hikâyeyi ilk açtığında hikayeGor/{id}/k/{uid} kaydı bir kez yazılır (sadece yönetici okur).
    Görülenler bu cihazda da tutulur (kulis_hk_gor): halka mercandan griye döner. */
 const HK_NASIL=[
-  {id:"kulis_fm_noel",tur:"video",url:"icons/hikaye/kulis_fm_noel.mp4",kapak:"icons/hikaye/kulis_fm_noel.jpg",metin:"",ad:"Kulis FM"},// 12 Aralık: Noel gecesi canlı yayın hikâyesi (yeni kimlik: herkese yeniden "yeni" görünür)
+  // 27 Aralık 2026: videolar baştan yapıldı (Berk: "eski kaldılar çok"). Kulis FM Noel ve Profil kalktı, İlk itiraf, Perde ve Oyunlar geldi.
+  // Çekim araçları: pazarlama/hikaye/ (ekran değişince oradan yeniden çekilir). Yeni video = yeni kimlik, herkese yeniden "yeni" görünür.
   {id:"nasil_ana_ekran",tur:"video",url:"icons/hikaye/ana_ekran.mp4",kapak:"icons/hikaye/ana_ekran.jpg",metin:"",ad:"Ana ekran"},
-  {id:"nasil_bildirim2",tur:"video",url:"icons/hikaye/bildirim2.mp4",kapak:"icons/hikaye/bildirim.jpg",metin:"",ad:"Bildirim"},
-  {id:"nasil_profil2",tur:"video",url:"icons/hikaye/profil2.mp4",kapak:"icons/hikaye/profil.jpg",metin:"",ad:"Profil"},
-  // 13 Aralık 2026: Profil ve Bildirim videoları yeni Profilim düzenine ve sağ üstteki ayarlar düğmesine göre yenilendi (yeni kimlik: herkese yeniden "yeni" görünür)
-  {id:"nasil_eslesme",tur:"video",url:"icons/hikaye/eslesme.mp4",kapak:"icons/hikaye/eslesme.jpg",metin:"",ad:"Eşleşme"}];
+  {id:"hk_itiraf",tur:"video",url:"icons/hikaye/itiraf3.mp4",kapak:"icons/hikaye/itiraf3.jpg",metin:"",ad:"İlk itiraf"},
+  {id:"hk_eslesme",tur:"video",url:"icons/hikaye/eslesme3.mp4",kapak:"icons/hikaye/eslesme3.jpg",metin:"",ad:"Eşleşme"},
+  {id:"hk_perde",tur:"video",url:"icons/hikaye/perde3.mp4",kapak:"icons/hikaye/perde3.jpg",metin:"",ad:"Perde"},
+  {id:"hk_oyun",tur:"video",url:"icons/hikaye/oyun3.mp4",kapak:"icons/hikaye/oyun3.jpg",metin:"",ad:"Oyunlar"},
+  {id:"hk_bildirim",tur:"video",url:"icons/hikaye/bildirim3.mp4",kapak:"icons/hikaye/bildirim3.jpg",metin:"",ad:"Bildirim"}];
 let HK_LISTE=[];// Kulis grubunun canlı hikâyeleri
 const HK_IC={
   arti:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>',
@@ -29,9 +31,11 @@ function hkGruplar(){
   const g=[];const simdi=Date.now();
   const k=HK_LISTE.filter(h=>h.url&&(!h.bitis||h.bitis>simdi)).sort((a,b)=>(a.ts||0)-(b.ts||0));
   if(k.length)g.push({id:"kulis",ad:"Kulis",kapak:"icons/icon-192.png",ogeler:k});
-  // 4 nasıl yapılır videosu: her biri ayrı hikâye çemberi, kapakta videonun ilk karesi
+  // kalıcı videolar: her biri ayrı hikâye çemberi, kapakta kendi simgesi
   // "Ana ekran" videosu sadece iPhone'da tarayıcıdan girene (App Store açılana kadar); uygulamada, Android'de ve bilgisayarda yok
-  HK_NASIL.forEach(o=>{if(o.id==="nasil_ana_ekran"&&!(typeof anaEkranGerek==="function"&&anaEkranGerek()))return;g.push({id:o.id,ad:o.ad,kapak:o.kapak.replace(".jpg","_k.jpg"),ogeler:[o]})});
+  HK_NASIL.forEach(o=>{if(o.id==="nasil_ana_ekran"&&!(typeof anaEkranGerek==="function"&&anaEkranGerek()))return;
+    // iPhone'da tarayıcıdan bildirim açılamıyor (uygulama gerekiyor): videodaki yol orada yok, çember de çıkmaz
+    if(o.id==="hk_bildirim"&&isIOS()&&!isStandalone()&&!IS_CAP)return;g.push({id:o.id,ad:o.ad,kapak:o.kapak.replace(".jpg","_k.jpg"),ogeler:[o]})});
   return g}
 function hkSiraHTML(){
   const gor=hkGorOku(),g=hkGruplar();

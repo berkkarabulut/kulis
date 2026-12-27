@@ -304,6 +304,35 @@ try {
     if (var1) { await page.click('#msfDuvar [data-msf="kayit"]'); kaydet("Misafir penceresinden e-posta kod ekranı açılıyor", await page.evaluate(() => ob.provider === "eposta" && !!$("#kim"))); }
     await ctx.close();
   }
+
+  // 8) Banlı kişi (27 Aralık 2026): süreli banda kod gider, doğru kodu yazınca tarih ve sebep çıkar; kodu bilmeyen hiçbir şey öğrenemez
+  {
+    const BU = "banliUye000000000000000000001", mail = "banliuye@test.kulis", bitis = new Date(Date.now() + 3 * 864e5);
+    const r = await fetch(`${AUTH}/identitytoolkit.googleapis.com/v1/projects/${P}/accounts`, { method: "POST", headers: OWNER, body: JSON.stringify({ localId: BU, email: mail, emailVerified: true }) });
+    if (!r.ok) throw new Error("banlı hesap açılamadı: " + await r.text());
+    await yaz("users/" + BU, { n: "banliuye", c: "#FF8A65", s: "yengec", g: "Erkek", age: "25-29", bio: "", createdAt: new Date(), lastSeen: new Date() });
+    await yaz("bans/" + BU, { by: "gizliBanlayan", reason: "Spam / reklam", aciklama: "Sürekli link atıyor", sure: "3g", until: bitis, ts: new Date() });
+    const { ctx, page } = await sayfa();
+    await page.evaluate(() => { document.querySelectorAll("#msfDuvar,.cf-scrim").forEach(x => x.remove()); ob.provider = null; ob.kodRef = null; ob.step = 0; startOnb(); });
+    await kodSil();
+    await page.click('#onb [data-prov="eposta"]'); await page.fill("#kim", mail); await page.click("#obN");
+    kaydet("Süreli banlıya kod gidiyor", await page.waitForSelector("#epIn", { timeout: 15000 }).then(() => true).catch(() => false), await toast(page));
+    const k = await sonKod();
+    await yazKod(page, k.kod === "111111" ? "222222" : "111111"); await page.waitForTimeout(1800);
+    kaydet("Yanlış kodda ban bilgisi görünmüyor", await page.evaluate(() => !document.querySelector("#banOk")));
+    await yazKod(page, k.kod);
+    await page.waitForSelector("#banOk", { timeout: 15000 }).catch(() => {});
+    const t = await page.evaluate(() => { const e = document.querySelector("#banOk"); return e ? e.closest(".cf").innerText : ""; });
+    const gun = bitis.toLocaleString("tr-TR", { day: "numeric", month: "long", timeZone: await page.evaluate(() => Intl.DateTimeFormat().resolvedOptions().timeZone) });
+    kaydet("Doğru kodda bitiş tarihi ve sebep çıkıyor, içeri girmiyor", /askıya alındı/.test(t) && t.includes(gun) && t.includes("Spam / reklam") && t.includes("Sürekli link atıyor") && await page.evaluate(() => !KDB.uid), t);
+    await page.screenshot({ path: `${EKRAN}/10-banli-kod.png` });
+    const cevap = await fetch("http://127.0.0.1:5001/kulis-1647d/europe-west1/epostaKoduGonder", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ data: { kim: mail } }) }).then(x => x.text());
+    kaydet("Kod isterken ban sebebi sızmıyor", !/Spam|link at|gizliBanlayan/.test(cevap), cevap.slice(0, 200));
+    await yaz("bans/" + BU, { by: "gizliBanlayan", reason: "Spam / reklam", aciklama: "Sürekli link atıyor", sure: "sinirsiz", until: null, ts: new Date() });
+    const kalici = await fetch("http://127.0.0.1:5001/kulis-1647d/europe-west1/epostaKoduGonder", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ data: { kim: mail } }) }).then(x => x.text());
+    kaydet("Süresiz banlıya kod gitmiyor", /PERMISSION_DENIED/.test(kalici) && !/Spam/.test(kalici), kalici.slice(0, 200));
+    await ctx.close();
+  }
 } catch (e) {
   kaydet("Test beklenmedik şekilde durdu", false, String(e && e.stack || e).slice(0, 800));
 }
