@@ -58,10 +58,10 @@ function showEditProfile(focus){
   let avTab=curAv&&tabs.includes(curAv.g)?curAv.g:tabs[0];
   const nickYeniYasak=()=>draft.n!==me.n&&nickYasak(draft.n);
   const nickOk=()=>/^[a-zçğıöşü0-9._]{3,16}$/.test(draft.n)&&!nickYeniYasak();
-  const nickHata=()=>nickYeniYasak()?NICK_YASAK_YAZI:"Takma ad en az 3 karakter olmalı, sadece harf, rakam, nokta ve alt çizgi içerebilir.";
+  const nickHata=()=>nickYeniYasak()?nickSebep(draft.n):"Takma ad en az 3 karakter olmalı, sadece harf, rakam, nokta ve alt çizgi içerebilir.";
   const realDirty=()=>draft.rAv!==(real0.av||null)||draft.rBn!==(real0.banner||null);
   const dirty=()=>draft.photo!==me.photo||draft.banner!==me.banner||draft.bio.trim()!==(me.bio||"")||draft.c!==me.c||draft.n!==me.n||realDirty();
-  const commit=async()=>{if(!nickOk()){toast(nickYeniYasak()?NICK_YASAK_YAZI:"Takma ad en az 3 karakter olmalı, boşluk içeremez");return}
+  const commit=async()=>{if(!nickOk()){toast(nickYeniYasak()?nickSebep(draft.n):"Takma ad en az 3 karakter olmalı, boşluk içeremez");return}
     if(REMOTE&&draft.n!==me.n&&KDB.nickHak){try{const h=await KDB.nickHak();if(h.kalan<=0){toast(`Takma adını 15 gün içinde en fazla 2 kez değiştirebilirsin. ${new Date(h.acilis).toLocaleDateString("tr-TR",{day:"numeric",month:"long"})} tarihinden sonra tekrar değiştirebilirsin.`);return}}catch(e){}}
     me.n=draft.n;["photo","banner"].forEach(k=>{if(draft[k])me[k]=draft[k];else delete me[k]});me.bio=draft.bio.trim();me.c=draft.c;
     if(REMOTE){const rd=realDirty();save();closeSheet();if(rd)saveMyReal(draft.rAv,draft.rBn);else toast("Profilin kaydedildi");render();return}

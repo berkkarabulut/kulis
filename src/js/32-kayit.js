@@ -83,9 +83,11 @@ async function kodIleGir(){
     else{ob.kod="";const i=$("#epIn");if(i){i.value="";i.focus()}b.disabled=true}}}
 // Takma ad kutusu: boşluk, "/" ve "@" yazılamaz ("/" sunucuda kaydı en son adımda patlatıyordu, "@" olan adla girilemiyordu)
 const nickTemiz=v=>String(v||"").replace(/[\s\/\\@]/g,"").toLocaleLowerCase("tr");
-// Takma adda 31 ve 69 geçemez (Berk, 27 Aralık 2026). Aynısı sunucu kuralında (adBizden) ve KDB.nickFree'de. Eskiden alınmış adlara dokunulmaz.
-const nickYasak=v=>/31|69/.test(String(v||""));
-const NICK_YASAK_YAZI="Takma adında 31 ya da 69 olamaz. Başka bir ad dene.",NICK_BILGI="En az 3 karakter, boşluksuz. Herkes seni bu adla görür.";
+// Takma adda 31 ve 69 geçemez, en fazla 3 rakam olur, ad sadece rakamdan oluşamaz (Berk, 27 Aralık 2026). Aynısı sunucu kuralında (adBizden) ve KDB.nickFree'de.
+// Eskiden alınmış adlar durur, sahibi profilini düzenler. nickSebep: ad neden olmuyor (boşsa sorun yok).
+const nickSebep=v=>{v=String(v||"").trim();return /31|69/.test(v)?"Takma adında 31 ya da 69 olamaz. Başka bir ad dene.":v.length>=3&&/^[0-9._-]*[0-9][0-9._-]*$/.test(v)?"Takma ad sadece rakamdan oluşamaz. Harf de ekle.":/([0-9].*){4}/.test(v)?"Takma adında en fazla 3 rakam olabilir.":""};
+const nickYasak=v=>!!nickSebep(v);
+const NICK_BILGI="En az 3 karakter, en fazla 3 rakam, boşluksuz. Herkes seni bu adla görür.";
 const nickUygun=v=>{v=String(v||"").trim();return v.length>=3&&!/^\.+$|^__/.test(v)&&!nickYasak(v)};
 // Alınmış takma ad hemen bu adımda söylenir; eskiden bütün kayıt bitince söyleyip kişiyi geri atıyordu (22 Aralık 2026)
 async function nickKontrol(){const b=$("#obN"),n=ob.n.trim();if(!b||b.dataset.gid)return;b.disabled=true;b.dataset.gid=1;
@@ -166,7 +168,7 @@ function drawOnb(){
       else {cta="Devam";ok=nameOk&&emOk}
     }}
   if(s===1){body=`<h1>Söyleyemediklerin burada.</h1><p class="lead">Takma adınla itiraf et, başkalarının itiraflarını oku, seni anlayanla özelden yazış. Gerçek adın hiçbir yerde görünmez.</p>
-    <label class="lbl" for="nk">Takma adın</label><div class="nick"><input id="nk" maxlength="16" placeholder="Takma adını yaz" value="${esc(ob.n)}" autocomplete="off"></div><p class="hint${nickYasak(ob.n)?" nk-dolu":""}" id="nkBilgi" style="margin-top:6px" aria-live="polite">${nickYasak(ob.n)?NICK_YASAK_YAZI:NICK_BILGI}</p>
+    <label class="lbl" for="nk">Takma adın</label><div class="nick"><input id="nk" maxlength="16" placeholder="Takma adını yaz" value="${esc(ob.n)}" autocomplete="off"></div><p class="hint${nickYasak(ob.n)?" nk-dolu":""}" id="nkBilgi" style="margin-top:6px" aria-live="polite">${nickSebep(ob.n)||NICK_BILGI}</p>
     <label class="lbl">Profil rengin</label><div class="swatches">${COLORS.map(c=>`<button class="sw" style="background:${c}" data-c="${c}" aria-pressed="${ob.c===c}" aria-label="Renk"></button>`).join("")}</div>
     <p class="hint" style="margin-top:16px">Profil fotoğrafını ve kapak görselini kayıttan sonra Profilim'den seçebilirsin.</p>`;ok=nickUygun(ob.n);}
   if(s===2){const days=new Date(ob.y,ob.m,0).getDate();if(ob.d>days)ob.d=days;const sign=Z[signOf(ob.m,ob.d)];
@@ -214,7 +216,7 @@ function drawOnb(){
       $("#chg").onclick=()=>{ob.provider=null;drawOnb()};
       const gg=$("#girisGec");if(gg)gg.onclick=()=>{ob.provider="girisMail";drawOnb()};
       if(!ob.ad)setTimeout(()=>{const a=$("#ad");a&&a.focus()},120)}}
-  if(s===1){const n=$("#nk");n.oninput=()=>{ob.n=nickTemiz(n.value);if(n.value!==ob.n)n.value=ob.n;$("#obN").disabled=!nickUygun(ob.n);const h=$("#nkBilgi");if(h&&nickYasak(ob.n)){h.classList.add("nk-dolu");h.textContent=NICK_YASAK_YAZI;n.setAttribute("aria-invalid","true")}else if(h&&h.classList.contains("nk-dolu")){h.classList.remove("nk-dolu");h.textContent=NICK_BILGI;n.removeAttribute("aria-invalid")}};
+  if(s===1){const n=$("#nk");n.oninput=()=>{ob.n=nickTemiz(n.value);if(n.value!==ob.n)n.value=ob.n;$("#obN").disabled=!nickUygun(ob.n);const h=$("#nkBilgi");if(h&&nickYasak(ob.n)){h.classList.add("nk-dolu");h.textContent=nickSebep(ob.n);n.setAttribute("aria-invalid","true")}else if(h&&h.classList.contains("nk-dolu")){h.classList.remove("nk-dolu");h.textContent=NICK_BILGI;n.removeAttribute("aria-invalid")}};
     document.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>{ob.c=b.dataset.c;drawOnb()});if(!ob.n)setTimeout(()=>n.focus(),120)}
   if(s===2){const ds=$("#dgSaat"),di=$("#dgIl"),dy=$("#dgYok");
     const dgUpd=()=>{const nb=$("#obN");if(nb)nb.disabled=!(ageOf(ob.y,ob.m,ob.d)>=18)};
