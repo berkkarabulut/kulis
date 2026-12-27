@@ -34,6 +34,6 @@
 .callscr .c-kut.kapali .c-pp{display:grid}
 .callscr .c-kut.kapali video{visibility:hidden}
 @media (prefers-reduced-motion:reduce){.callscr .c-top,.callscr .c-alt{transition:none}}
-@media (max-height:480px){.callscr{padding-top:calc(14px + env(safe-area-inset-top))}.callscr .c-yuz{max-width:84px;max-height:84px}.callscr h2{margin-top:8px;font-size:24px}}
+@media (max-height:480px){.callscr{padding-top:calc(14px + env(safe-area-inset-top))}.callscr .c-halka .c-yz{width:84px!important;height:84px!important}.callscr h2{margin-top:8px;font-size:24px}}
 /* uyarılar arama butonlarının üstünü kapatmasın */
 body:has(.callscr.open) .toast,html.pc body:has(.callscr.open) .toast{bottom:calc(170px + env(safe-area-inset-bottom))}

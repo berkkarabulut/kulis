@@ -72,7 +72,7 @@ function callDraw(){
   // kişiye özel sahne: sadece kişi değişince yeniden çizilir, canlandırma baştan başlamasın
   let sh=el.querySelector(".c-sahne");if(!sh){sh=document.createElement("div");sh.className="c-sahne";sh.setAttribute("aria-hidden","true")}if(sh.parentNode!==el)el.prepend(sh);
   if(sh.dataset.u!==String(k.peer)){let s={k:"",html:""};try{s=arSahne(k.peer)}catch(e){}sh.dataset.u=k.peer;sh.dataset.k=s.k;sh.innerHTML=s.html}
-  el.classList.toggle("caliyor",!on);el.classList.toggle("goruntulu",vid);el.classList.add("open");
+  el.classList.toggle("caliyor",!on);el.classList.toggle("goruntulu",vid&&k.phase!=="incoming");el.classList.add("open");
   const lv=$("#cLocal");if(lv&&k.local&&lv.srcObject!==k.local){lv.srcObject=k.local;lv.play().catch(()=>{})}
   const rv=$("#cRemote")||$("#cRemoteA");if(rv&&k.remote){if(rv.srcObject!==k.remote)rv.srcObject=k.remote;rv.muted=false;rv.volume=1;arCikis(rv);rv.play().catch(()=>{})}
   const q=id=>el.querySelector(id);
