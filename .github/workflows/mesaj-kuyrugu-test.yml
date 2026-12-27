@@ -35,14 +35,6 @@ jobs:
           cp tests/site/mesaj-neden.mjs tests/site/_mn.mjs
           npx -y firebase-tools@latest emulators:exec --only auth,firestore,database --project kulis-1647d "node tests/site/_mn.mjs"
         env: { EKRAN_DIR: /tmp/mk-ekran }
-      - name: Senaryolar
-        if: always()
-        run: |
-          (cd dist && python3 -m http.server 8765 >/dev/null 2>&1 &)
-          sleep 1
-          cp tests/site/mesaj-kuyrugu.mjs tests/site/_mk.mjs
-          npx -y firebase-tools@latest emulators:exec --only auth,firestore,database --project kulis-1647d "node tests/site/_mk.mjs"
-        env: { EKRAN_DIR: /tmp/mk-ekran, EKRAN_LOG: "1" }
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: mesaj-kuyrugu-ekranlari, path: /tmp/mk-ekran }

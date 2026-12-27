@@ -122,6 +122,18 @@ for (const [cad, cihaz] of [["iphone", devices["iPhone 13"]], ["bilgisayar", { v
     kaydet(on + "Sunucudaki kelime süzgecine takılan: sebebi yazıyor", k.length === 1 && /süzgec|süzgeç/.test(k[0].msg) && !/karpuz/.test(k[0].msg), k.map(x => x.msg).join(" | "));
     await sil("config/moderation"); await bekle(p, () => !R.mod, 8000);
 
+    // DENEY (sadece bu dalda): BÜYÜK HARFLE yazılan masum kelimeyi sunucu küfür sanıyor mu
+    if (cad === "iphone") {
+      await temizle(); const kl = await p.evaluate(() => ({ w: DEFAULT_BANNED, re: sunucuKalip(DEFAULT_BANNED) }));
+      await yaz("config/moderation", { words: kl.w, re: kl.re, updatedAt: simdi() }); await bekle(p, () => R.mod && (R.mod.re || "").length > 60, 10000);
+      for (const t of ["trafikte sıkıştım", "TRAFİKTE SIKIŞTIM", "SIKIŞIK YER", "SIKILDIM YA", "İŞTE SIKIŞTIK"]) {
+        await hizAc(); const tel = await p.evaluate(t => modCheck(t, "mesaj"), t); await yazGonder(t);
+        const r = await Promise.race([gidemedi(t).then(x => x ? "SUNUCU REDDETTİ" : "belirsiz"), bekle(p, t => [...document.querySelectorAll("#msgs .m.me")].some(m => m.textContent.includes(t) && !m.querySelector(".m-bk") && !m.classList.contains("m-hatali")), 20000, t).then(x => x ? "gitti" : "belirsiz")]);
+        console.log(`DENEY "${t}" telefondaki süzgeç: ${tel ? "takıldı" : "geçirdi"} | sonuç: ${r}`); await temizle();
+      }
+      await sil("config/moderation"); await bekle(p, () => !R.mod, 8000);
+    }
+
     // ---- 6) yazarken karşı taraf sohbeti sildi: sebep yazıyor ----
     await temizle(); await hizKapat(); await sohbetAc(); await yazGonder(`${cad} silinen sohbet`);
     await p.waitForTimeout(1200); await sil("chats/" + CID); k = await kayitBekle(1, 25000);
