@@ -32,8 +32,15 @@
 
 ## Şikâyet ve destek
 
-- "Sorun yok, kapat": şikâyet edene "kurallara aykırı bir şey bulamadık" gider. Hata bildirimlerinde basma.
-- "Gerekeni yaptım, kapat": "gerekeni yaptık" gider.
+- Şikâyet, Bize anlat ve canlı destek ayrı ekranlar. Üçünün kapananı tek ekranda: Kapananlar. Şikâyete dokununca pencere açılır, üç panel ve moderatör aynı pencereyi kullanır. <!-- kod: src/js/gec/karar.js | function krAc(rid) -->
+- Uyarmak ya da banlamak şikâyeti kendiliğinden kapatır. İçerik silmek kapatmaz: "banlansın mı?" diye sorar, çarpıya basılırsa listede "Silindi, karar bekliyor" yazar. <!-- kod: src/js/gec/karar.js | function krBanSor(rid,seb) -->
+- "Sorun yok": şikâyet edene "aykırı bir durum bulamadık" gider. Hata bildirimlerinde basma. Diğer bütün kapanışlarda "gerekeni yaptık" gider, verilen ceza söylenmez. <!-- kod: functions/karar.js | const SONUC = -->
+- "Manuel kapat": nasıl çözüldüğü seçilir, ekip notu ve üyeye giden metin hazır gelir. Haber verme kapatılırsa bildirim gitmez.
+- Hazır metinler: ban ve uyarı `KR_SEB`, manuel kapatma `KR_NAS`, canlı destek kapatma `KR_DNAS` (gec/karar.js), silinen içerik `KAL_METIN` (e12-kaldirma-sebebi.js). İmzayı sunucu ekler.
+- Mesaj silmek iki kişinin konuşmasını kapatmaz, istenirse silme penceresinden kapatılır. O zaman şikâyet eden onu engellemiş gibi olur. <!-- kod: functions/index.js | şikâyet eden onu engellemiş gibi olur -->
+- Aktarılan işi herkes görmeye devam eder, seçilen kişiye bildirim gider. Canlı desteğin ekip notları `destekEkip/{uid}` içinde durur, üye okuyamaz. <!-- kod: functions/karar.js | if (is === "aktar") -->
+- Uyarı alan ya da içeriği silinen üye bildirimdeki "Desteğe yaz"dan yazınca asistana uğramadan ekibe düşer. Anonim yazısı silinen üyenin o yazının sahibi olduğu ekibe söylenmez. <!-- kod: functions/destek.js | bildirimdeki "Desteğe yaz"dan yazdı -->
+- Üyeye sorulan sorunun cevabı şikâyetin içine düşer, canlı desteğe karışmaz. <!-- kod: functions/karar.js | ex.sikayetCevap = -->
 - "Bize anlat"tan gelen her yazı otomatik "Acil" görünür.
 - Destek yazısını önce asistan cevaplar, 5 cevaptan sonra "Sorunun çözüldü mü?" sorar, çözülmediyse canlı desteğe düşer. Acil ve taciz konuları beklemez.
 - Üyelere görünen destek isimleri sırayla İpek, Vera, Aylin.

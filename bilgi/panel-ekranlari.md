@@ -9,6 +9,7 @@
 - **Canlı destek** (`destek`) Üyelerin destek yazışmaları. En uzun bekleyen en üstte.
 - **Şikâyetler** (`sikayet`) Üyelerin şikâyet ettiği mesaj, itiraf, yorum ve profiller.
 - **Bize anlat** (`anlat`) Kadın üyelerin bize yazdıkları. 24 saat içinde dönme sözümüz var.
+- **Kapananlar** (`kapanan`) Kapanan şikâyetler, Bize anlat konuları ve canlı destek yazışmaları. Dokununca açılır, istersen yeniden açabilirsin.
 - **Dikkat listesi** (`dikkat`) En az 2 farklı kadının engellediği üyeler. Kimlerin engellediği görünmez.
 - **Astrolog masası** (`astro`) Kulis Astroloğu'na gelen sorular. En uzun bekleyen en üstte.
 - **Rozet başvuruları** (`rozet`) Selfie'deki kişi profil fotoğrafıyla aynı mı, istenen pozu veriyor mu?

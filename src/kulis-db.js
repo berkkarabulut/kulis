@@ -710,7 +710,13 @@ const KDB = {
   async sikayetOzet(id) { return (await callFn("sikayetOzet", { id })).data; },
   // Ekip içerik kaldırır: siler ve yazan üyeye sebebiyle bildirim bırakır, ikisini de sunucu yapar (23 Aralık 2026).
   // o: {tur:"itiraf",pid} | {tur:"yorum",pid,cid} | {tur:"mesaj",cid,mids} | {tur:"foto",uid} | {tur:"astro",id}; s: {sebep, not}
-  async icerikKaldir(o, s) { return (await callFn("icerikKaldir", { ...o, sebep: s.sebep, not: s.not || "" })).data; },
+  // metin: üyenin okuyacağı hazır yazı (27 Aralık 2026). o.rid: hangi şikâyetten silindi, o.engelle: ikisinin konuşması da kapansın
+  async icerikKaldir(o, s) { return (await callFn("icerikKaldir", { ...o, sebep: s.sebep, not: s.not || "", ...(s.metin ? { metin: s.metin } : {}) })).data; },
+  // Şikâyet, Bize anlat ve canlı destek kararları (functions/karar.js)
+  async sikayetIslem(is, o) { return (await callFn("sikayetIslem", { is, ...o })).data; },
+  async sikayetOku(id) { const s = await getDoc(doc(db, "reports", id)); return s.exists() ? { id: s.id, ...s.data(), ts: ms(s.data().ts) } : null; },
+  async sikayetCevap(nid, t) { return (await callFn("sikayetCevap", { nid, t })).data; },
+  destekEkipDinle(cb) { stop("dsEk"); unsubs.dsEk = onSnapshot(collection(db, "destekEkip"), s => { const o = {}; s.docs.forEach(d => { o[d.id] = d.data(); }); cb(o); }, () => cb({})); },
   // Moderatör: bildirilen mesajları sil (yerine "moderatör tarafından silindi" yazısı çıkar)
   async modDeleteMsgs(cid, mids) {
     const b = writeBatch(db);

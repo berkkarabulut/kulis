@@ -45,7 +45,7 @@ function onCallK(ad, opts, fn) {
 }
 
 const SITE = "https://kulistr.com/";
-const TITLES = { ig: "Kulis Instagram'da 🎬", puan: "Kulis'i puanla ⭐", alkis: "Alkış 👏", astro: "Kulis Astroloğu 🔮", astromasa: "Kulis Astroloğu 🔮", mektup: "Geçmişten bir mektup 💌", kulissaati: "Kulis Saati 🔴", haftanin: "Haftanın itirafı 👑", soru: "Yeni anonim soru", super: "Süper beğeni", dogrula: "Profil doğrulama", seri: "Seri bozulmasın 🔥", cm: "Yeni yorum", react: "İtirafına tepki", req: "Mesaj isteği", dm: "Yeni mesaj", match: "Eşleştiniz", like: "Biri seni beğendi", call: "Cevapsız arama", perde: "Perde", rapor: "Şikâyetin sonuçlandı", kaldirildi: "Kulis Ekibi", kilometre: "İtirafın ilgi görüyor", duyuru: "Kulis", fm: "🔴 Kulis FM canlı", hatirla: "Kulis'te seni bekleyenler var" };
+const TITLES = { ig: "Kulis Instagram'da 🎬", puan: "Kulis'i puanla ⭐", alkis: "Alkış 👏", astro: "Kulis Astroloğu 🔮", astromasa: "Kulis Astroloğu 🔮", mektup: "Geçmişten bir mektup 💌", kulissaati: "Kulis Saati 🔴", haftanin: "Haftanın itirafı 👑", soru: "Yeni anonim soru", super: "Süper beğeni", dogrula: "Profil doğrulama", seri: "Seri bozulmasın 🔥", cm: "Yeni yorum", react: "İtirafına tepki", req: "Mesaj isteği", dm: "Yeni mesaj", match: "Eşleştiniz", like: "Biri seni beğendi", call: "Cevapsız arama", perde: "Perde", rapor: "Şikâyetiniz sonuçlandı", kaldirildi: "İçeriğiniz kaldırıldı", uyari: "Uyarı aldınız", ekipsoru: "Kulis Destek Ekibi size yazdı", kilometre: "İtirafın ilgi görüyor", duyuru: "Kulis", fm: "🔴 Kulis FM canlı", hatirla: "Kulis'te seni bekleyenler var" };
 // bazı bildirim türleri ayarlarda başka bir anahtarla açılıp kapanır
 const TUR_AYAR = { ig: "duyuru", puan: "duyuru", astromasa: "hatirla", alkis: "react", mektup: "hatirla", kilometre: "react", super: "like", seri: "hatirla", kulissaati: "hatirla", haftanin: "react" };
 
@@ -335,7 +335,7 @@ function kodMailHTML(kod, nick) {
       + posta.satir(`<span style="-webkit-user-select:all;user-select:all;font-family:'Courier New',monospace">${kod}</span>`, "font-size:38px;line-height:44px;font-weight:bold;letter-spacing:6px;color:#FF8A65;padding:4px 0 6px")
       + posta.satir("Kodu basılı tutup kopyalayabilirsin.", "font-size:13px;color:#9AA0AC;padding-bottom:20px")
       + (nick ? posta.satir(`Takma adın: <b style="color:#F4EEE6">${posta.kac(nick)}</b>`, "font-size:15px;line-height:1.5;color:#C9C3BA;padding-bottom:16px") : "")
-      + posta.satir("Bu kodu kimseyle paylaşma. Kulis Ekibi kodunu asla istemez.", "font-size:15px;line-height:1.5;color:#C9C3BA"),
+      + posta.satir("Bu kodu kimseyle paylaşma. Kulis Destek Ekibi kodunu asla istemez.", "font-size:15px;line-height:1.5;color:#C9C3BA"),
     alt: "Bu maili Kulis'e giriş yapmak istendiği için aldın. Bu isteği sen yapmadıysan maili yok sayabilirsin, kod kullanılmazsa kendiliğinden geçersiz olur."
   });
 }
@@ -418,7 +418,7 @@ exports.epostaKoduGonder = onCallK("epostaKoduGonder", { enforceAppCheck: false,
       await posta.postaGonder(m, {
         to: email, konu: `Kulis giriş kodun: ${kod}`, tur: "giris-kod",
         html: kodMailHTML(kod, nick),
-        text: `Kulis giriş kodun: ${kod}\n\nBu kodu Kulis'teki kod ekranına yaz. Kod 10 dakika geçerli ve tek kullanımlık.${nick ? `\nTakma adın: ${nick}` : ""}\n\nBu kodu kimseyle paylaşma. Kulis Ekibi kodunu asla istemez.\nBu isteği sen yapmadıysan maili yok sayabilirsin.\n\nKulis · kulistr.com`
+        text: `Kulis giriş kodun: ${kod}\n\nBu kodu Kulis'teki kod ekranına yaz. Kod 10 dakika geçerli ve tek kullanımlık.${nick ? `\nTakma adın: ${nick}` : ""}\n\nBu kodu kimseyle paylaşma. Kulis Destek Ekibi kodunu asla istemez.\nBu isteği sen yapmadıysan maili yok sayabilirsin.\n\nKulis · kulistr.com`
       }, logger);
     } catch (e) { await db.doc(`epostaKod/${ref}`).delete().catch(() => {}); logger.warn("kod-mail-hata", { hata: String(e.message || e).slice(0, 160) }); throw new HttpsError("internal", "gonderilemedi"); }
   }
@@ -1399,31 +1399,32 @@ exports.engelAynasi = onDocumentWritten("users/{uid}/blocks/{other}", async (eve
   const { uid, other } = event.params;
   if (uid === other) return;
   const ayna = db.doc(`users/${other}/engelleyen/${uid}`);
-  if ((await db.doc(`users/${uid}/blocks/${other}`).get()).exists) await ayna.set({ ts: FV.serverTimestamp() });
+  const en = await db.doc(`users/${uid}/blocks/${other}`).get();
+  if (en.exists) await ayna.set({ ts: FV.serverTimestamp(), ...(en.get("ekip") === true ? { ekip: true } : {}) }); // ekip: konuşmayı ekip kapattı (karar penceresi), "kaç kadın engelledi" sayısına girmez
   else await ayna.delete();
   await KADIN.dikkat(other).catch(e => logger.warn("dikkat", { err: String(e && e.message) })); // 2 farklı kadın engellediyse ekibe düşer (kadin.js)
 });
 // ---------------- Şikâyet sonucu ----------------
 // Yönetici/moderatör bir şikâyeti sonuçlandırınca şikâyet eden kişiye kısa bir bildirim gider (kimin ne yaptığı söylenmez).
+const KRR = require("./karar.js");
 exports.sikayetSonucu = onDocumentUpdated("reports/{rid}", async (event) => {
   const a = event.data.before.data() || {}, b = event.data.after.data() || {};
   // açık = bekliyor ya da inceleniyor. Haber sadece açıktan kapanışa geçince gider; yeniden açılıp aynı sonuçla kapanırsa ikinci kez gitmez.
   const acik = s => !s || s === "bekliyor" || s === "inceleniyor";
   if (a.status !== b.status && b.status) { // denetim kaydı: incelemeye alma, sonuç, yeniden açma
     const inc = b.status === "inceleniyor", kim = inc ? b.incBy : b.doneBy;
-    const SON = { kaldirildi: "İçerik kaldırıldı", banlandi: "Üye banlandı", kapandi: "Gereken yapıldı", yoksayildi: "Kural ihlali bulunmadı" };
-    await DN.kayit(inc ? (acik(a.status) ? "sikInc" : "sikAc") : "sikSonuc", { by: kim, he: b.target, id: "e_" + event.id, d: [["Sonuç", inc ? "" : SON[b.status] || b.status], ["Sebep", b.reason], ["Şikâyet eden", await db.doc(`users/${b.by || "yok"}`).get().then(x => x.exists ? x.data().n : "").catch(() => "")]] });
+    const SON = KRR.SONUC;
+    await DN.kayit(inc ? (acik(a.status) ? "sikInc" : "sikAc") : "sikSonuc", { by: kim, he: b.target, id: "e_" + event.id, d: [["Sonuç", inc ? "" : SON[b.status] || b.status], ["Sebep", b.reason], ["Nasıl çözüldü", inc ? "" : b.kapNas], ["Ekip notu", inc ? "" : b.kapNot], ["Şikâyet eden", await db.doc(`users/${b.by || "yok"}`).get().then(x => x.exists ? x.data().n : "").catch(() => "")]] });
     await DN.canli("denetim", inc ? "sikInc" : "sikSonuc", kim);
   }
   if (!acik(a.status) || acik(b.status) || !b.by || b.haber === b.status) return;
-  const text = {
-    kaldirildi: "Şikâyetini inceledik, içerik kaldırıldı. Kulis'i güvenli tuttuğun için teşekkürler.",
-    banlandi: "Şikâyetini inceledik, ilgili hesap uzaklaştırıldı. Teşekkürler.",
-    kapandi: "Şikâyetini inceledik ve gerekeni yaptık. Bildirdiğin için teşekkürler.",
-    yoksayildi: "Şikâyetini inceledik, kurallara aykırı bir şey bulamadık. Yine de bildirdiğin için teşekkürler."
-  }[b.status];
-  if (!text) return;
-  await db.collection(`users/${b.by}/notifs`).add({ type: "rapor", text, go: null, ts: FV.serverTimestamp(), read: false });
+  // Metni panel yollar (functions/karar.js). Yoksa (eski sürümdeki panel, birlikte kapatılan şikâyet) buradaki gider. Üyeye verilen ceza söylenmez (Berk, 27 Aralık 2026).
+  if (b.haberYok === true) return;
+  const anlat = b.konu === "Bize anlat", bas = anlat ? "Merhaba, bize yazdığınız konuyu inceledik" : "Merhaba, şikâyetinizi inceledik";
+  const text = b.edenMetin || KRR.imzala(b.status === "yoksayildi" ? `${bas}, Topluluk Kuralları'mıza aykırı bir durum bulamadık. Rahatsız olduğunuz kişiyi profilinden engelleyebilirsiniz.`
+    : anlat ? `${bas} ve gerekeni yaptık. Sizi yeniden rahatsız eden olursa hemen yazın, buradayız.` : `${bas} ve gerekeni yaptık. Bildirdiğiniz için teşekkür ederiz.`);
+  if (!Object.prototype.hasOwnProperty.call(KRR.SONUC, b.status)) return;
+  await db.collection(`users/${b.by}/notifs`).add({ type: "rapor", ...(anlat ? { bas: "Kulis Destek Ekibi" } : {}), text, tel: anlat ? "Size bir haberimiz var. Okumak için dokunun." : "Şikâyetinizi inceledik. Sonucu okumak için dokunun.", go: null, ts: FV.serverTimestamp(), read: false });
   await event.data.after.ref.update({ haber: b.status }).catch(() => {});
 });
 // ---------------- Ekip içerik kaldırınca üyeye sebebiyle haber (23 Aralık 2026) ----------------
@@ -1432,11 +1433,10 @@ exports.sikayetSonucu = onDocumentUpdated("reports/{rid}", async (event) => {
 // Üyeye kimin kaldırdığı ve kimin şikâyet ettiği söylenmez. Kilit ekranına sebep yazılmaz, sebep uygulamanın içinde okunur.
 // Sebep listesi sitedekiyle aynı olmalı: src/js/e12-kaldirma-sebebi.js (tests/sunucu/kaldirma.cjs karşılaştırır).
 const KALDIR_SEBEP = {
-  taciz: "Taciz, tehdit ya da zorbalık", hakaret: "Hakaret ya da nefret söylemi", cinsel: "Cinsel içerik", ifsa: "Başkasının kişisel bilgilerini paylaşma",
-  iletisim: "İletişim bilgisi paylaşma", para: "Para ya da kişisel bilgi isteme", sahte: "Sahte hesap ya da dolandırıcılık", reklam: "Spam ya da reklam",
-  cocuk: "Çocuk güvenliğine aykırı içerik", diger: "Topluluk Kuralları'na uymuyor"
+  taciz: "Taciz ya da rahatsız etme", tehdit: "Tehdit ya da şantaj", cinsel: "Cinsel içerik", ifsa: "Başkasını ifşa etme", iletisim: "İletişim bilgisi paylaşma",
+  hakaret: "Hakaret ya da nefret söylemi", para: "Para ya da kişisel bilgi isteme", sahte: "Sahte hesap ya da dolandırıcılık", reklam: "Spam ya da reklam",
+  uyus: "Uyuşturucuya özendirme", yas: "18 yaşından küçük olabilir", cocuk: "Çocuk güvenliği", diger: "Topluluk Kuralları'na uymuyor"
 };
-const KALDIR_NOT_MIN = 10;
 exports.icerikKaldir = onCallK("icerikKaldir", { enforceAppCheck: false, maxInstances: 5 }, async (req) => {
   const me = req.auth && req.auth.uid;
   if (!me) throw new HttpsError("unauthenticated", "giris");
@@ -1445,16 +1445,20 @@ exports.icerikKaldir = onCallK("icerikKaldir", { enforceAppCheck: false, maxInst
   const d = req.data || {}, tur = String(d.tur || ""), sebep = String(d.sebep || ""), not = String(d.not || "").replace(/\s+/g, " ").trim().slice(0, 300);
   const kimlik = (v, ad) => { const x = String(v || ""); if (!/^[A-Za-z0-9_-]{1,100}$/.test(x)) throw new HttpsError("invalid-argument", ad); return x; };
   if (!Object.prototype.hasOwnProperty.call(KALDIR_SEBEP, sebep)) throw new HttpsError("invalid-argument", "sebep");
-  if (sebep === "diger" && not.length < KALDIR_NOT_MIN) throw new HttpsError("invalid-argument", "aciklama");
+  // metin: panelin hazırladığı, üyenin okuyacağı yazı. Yoksa (eski sürüm) sebebin adıyla kısa bir metin kurulur.
+  const metin = d.metin == null ? "" : KRR.imzala(d.metin, 600);
+  if (d.metin != null && KRR.govde(metin).length < 10) throw new HttpsError("invalid-argument", "metin");
+  if (sebep === "diger" && !metin && not.length < 10) throw new HttpsError("invalid-argument", "aciklama");
+  const rid = d.rid == null ? null : kimlik(d.rid, "sikayet"), engelle = d.engelle === true;
   const kisa = t => { const x = String(t || "").replace(/\s+/g, " ").trim(), h = [...x]; return h.length > 160 ? h.slice(0, 159).join("").trim() + "…" : x; };
   // üyeye giden bildirim. ne: "İtirafın" gibi, cümlenin başı. Kendi içeriğini kaldıran ekip üyesine bildirim gitmez; hesabı silinmiş kişiye kayıt açılmaz.
-  const haber = async (tx, uid, ne, metin) => {
+  const haber = async (tx, uid, ne, yazi) => {
     if (!uid || uid === "anon" || uid === me) return null;
     const uref = db.doc(`users/${uid}`);
     if (!(await tx.get(uref)).exists) return null;
-    const n = { type: "kaldirildi", text: `${ne} kaldırıldı. Sebebi: ${KALDIR_SEBEP[sebep]}.`, tel: `${ne} kaldırıldı. Sebebini görmek için dokun.`,
-      kal: { tur, ne, sebep: KALDIR_SEBEP[sebep], ...(not ? { not } : {}), ...(metin && sebep !== "cocuk" ? { metin: kisa(metin) } : {}) }, go: null, ts: FV.serverTimestamp(), read: false };
-    return () => tx.set(uref.collection("notifs").doc(), n);
+    const n = { type: "kaldirildi", bas: "İçeriğiniz kaldırıldı", text: metin || KRR.imzala(`Merhaba, ${ne[0].toLocaleLowerCase("tr")}${ne.slice(1)} kaldırıldı. Sebebi: ${KALDIR_SEBEP[sebep]}.${not ? " " + not : ""}`, 700), tel: `${ne} kaldırıldı. Sebebini görmek için dokunun.`,
+      kal: { tur, ne, sebep: KALDIR_SEBEP[sebep], ...(not ? { not } : {}), ...(yazi && sebep !== "cocuk" ? { metin: kisa(yazi) } : {}) }, go: null, ts: FV.serverTimestamp(), read: false };
+    return () => { const nr = uref.collection("notifs").doc(); tx.set(nr, n); tx.set(db.doc(`itirazBag/${nr.id}`), { uid, rid, tur: "kaldirildi", ts: FV.serverTimestamp() }); };
   };
   let dn = []; // denetim kaydı satırları: [işlem, yazan, ayrıntı]. Anonimde yazan hep boş; ekip üyesi kendi anonimini kaldırdıysa satır açılmaz.
   const var_ = await db.runTransaction(async tx => {
@@ -1464,7 +1468,7 @@ exports.icerikKaldir = onCallK("icerikKaldir", { enforceAppCheck: false, maxInst
       const ref = db.doc(`posts/${kimlik(d.pid, "itiraf")}`), p = await tx.get(ref);
       if (!p.exists) return false;
       const x = p.data(), o = x.anon ? await tx.get(db.doc(`anonOwners/${ref.id}`)) : null;
-      const yaz = await haber(tx, x.anon ? (o.exists ? o.data().uid : null) : x.uid, x.cat === "soru" ? "Günün sorusuna cevabın" : x.anon ? "Anonim itirafın" : "İtirafın", x.t);
+      const yaz = await haber(tx, x.anon ? (o.exists ? o.data().uid : null) : x.uid, x.cat === "soru" ? "Günün sorusuna cevabınız" : x.anon ? "Anonim itirafınız" : "İtirafınız", x.t);
       dnAn(x, o, "itirafSil");
       tx.delete(ref); if (yaz) yaz();
       return true;
@@ -1474,7 +1478,7 @@ exports.icerikKaldir = onCallK("icerikKaldir", { enforceAppCheck: false, maxInst
       const [p, c] = await Promise.all([tx.get(pref), tx.get(ref)]);
       if (!c.exists) return false;
       const x = c.data(), o = x.anon ? await tx.get(db.doc(`anonCmOwners/${ref.id}`)) : null;
-      const yaz = await haber(tx, x.anon ? (o.exists ? o.data().uid : null) : x.uid, x.anon ? "Anonim yorumun" : "Yorumun", x.t);
+      const yaz = await haber(tx, x.anon ? (o.exists ? o.data().uid : null) : x.uid, x.anon ? "Anonim yorumunuz" : "Yorumunuz", x.t);
       dnAn(x, o, "yorumSil");
       tx.delete(ref); if (p.exists && (p.data().cm || 0) > 0) tx.update(pref, { cm: FV.increment(-1) }); if (yaz) yaz();
       return true;
@@ -1486,7 +1490,7 @@ exports.icerikKaldir = onCallK("icerikKaldir", { enforceAppCheck: false, maxInst
       if (!l.length) return false;
       const kisi = {}; l.forEach(m => { const u = m.data().uid; if (typeof u === "string" && u) (kisi[u] = kisi[u] || []).push(m.data()); });
       const yazlar = [];
-      for (const [u, ms] of Object.entries(kisi)) yazlar.push(await haber(tx, u, ms.length > 1 ? `${ms.length} mesajın` : "Bir mesajın", ms.map(m => m.t).filter(Boolean).join(" / ")));
+      for (const [u, ms] of Object.entries(kisi)) yazlar.push(await haber(tx, u, ms.length > 1 ? `${ms.length} mesajınız` : "Bir mesajınız", ms.map(m => m.t).filter(Boolean).join(" / ")));
       l.forEach(m => tx.update(m.ref, { t: "", mod: true, img: FV.delete(), aud: FV.delete(), dur: FV.delete() }));
       yazlar.forEach(y => y && y());
       Object.entries(kisi).forEach(([u, ms]) => dn.push(["mesajSil", u, [["Kaç mesaj", String(ms.length)], ["Nerede", "Şikâyet edilen sohbet"]]])); // içerik yazılmaz
@@ -1496,21 +1500,41 @@ exports.icerikKaldir = onCallK("icerikKaldir", { enforceAppCheck: false, maxInst
       const uid = kimlik(d.uid, "uye"), ref = db.doc(`users/${uid}/gizli/foto`);
       if (!rol.admin || (!rol.owner && (await rolesOf(uid)).owner)) throw new HttpsError("permission-denied", "yetki");
       if (!(await tx.get(ref)).exists) return false;
-      const yaz = await haber(tx, uid, "Gerçek fotoğrafın", null);
+      const yaz = await haber(tx, uid, "Gerçek fotoğrafınız", null);
       dn.push(["fotoSil", uid, []]);
       tx.delete(ref); if (yaz) yaz();
+      return true;
+    }
+    if (tur === "profil") { // "Hakkında" yazısı boşaltılır, hesap durur
+      const uid = kimlik(d.uid, "uye"), ref = db.doc(`users/${uid}`), u = await tx.get(ref);
+      if (!rol.owner && (await rolesOf(uid)).owner) throw new HttpsError("permission-denied", "yetki");
+      if (!u.exists || !u.data().bio) return false;
+      const yaz = await haber(tx, uid, "Hakkında yazınız", u.data().bio);
+      dn.push(["profilSil", uid, [["Metin", u.data().bio]]]);
+      tx.update(ref, { bio: "" }); if (yaz) yaz();
       return true;
     }
     if (tur === "astro") {
       const ref = db.doc(`astro/${kimlik(d.id, "soru")}`), a = await tx.get(ref);
       if (!a.exists) return false;
-      const yaz = await haber(tx, a.data().uid, "Astroloğa sorduğun soru", a.data().metin);
+      const yaz = await haber(tx, a.data().uid, "Astroloğa sorduğunuz soru", a.data().metin);
       dn.push(["astroSil", a.data().uid, []]);
       tx.delete(ref); if (yaz) yaz();
       return true;
     }
     throw new HttpsError("invalid-argument", "tur");
   });
+  // şikâyetten silindiyse şikâyet açık kalır, "silindi, karar bekliyor" görünür. İçerik zaten yoksa da işaretlenir ki ekip kapatabilsin.
+  if (rid) {
+    const rr = db.doc(`reports/${rid}`), ad = { itiraf: "İtiraf silindi", yorum: "Yorum silindi", foto: "Fotoğraf silindi", profil: "Profil yazısı silindi" }[tur] || `${(Array.isArray(d.mids) ? new Set(d.mids).size : 1)} mesaj silindi`;
+    await db.runTransaction(async tx => {
+      const r = await tx.get(rr); if (!r.exists || !KRR.ACIK(r.get("status"))) return;
+      const h = r.get("target"), by = r.get("by"), kes = engelle && tur === "mesaj" && by && h && by !== h && [by, h].sort().join("_") === String(d.cid);
+      const en = kes ? db.doc(`users/${by}/blocks/${h}`) : null, var2 = en ? (await tx.get(en)).exists : false;
+      tx.update(rr, { silindi: r.get("silindi") ? `${r.get("silindi")}, ${ad.toLocaleLowerCase("tr")}` : ad, silSebep: sebep, ...(metin ? { silMetin: metin } : {}), ...(tur === "mesaj" ? { silMids: FV.arrayUnion(...new Set(d.mids.map(String).slice(0, 30))) } : {}), ...(kes ? { konusKapali: true } : {}), ...(r.get("status") === "inceleniyor" ? {} : { status: "inceleniyor", incBy: me, incAt: FV.serverTimestamp() }) });
+      if (en && !var2) tx.set(en, { ts: FV.serverTimestamp(), ekip: true }); // şikâyet eden onu engellemiş gibi olur: ikisi de yazamaz
+    });
+  }
   logger.info("icerikKaldir", { tur, by: me, sebep, var: var_ });
   for (const [k, he, ay] of var_ ? dn : []) { await DN.kayit(k, { by: me, he, d: [["Sebep", KALDIR_SEBEP[sebep]], ["Not", not], ...ay] }); await DN.canli("denetim", k, me); }
   return { ok: true, yok: !var_ };
@@ -1521,7 +1545,7 @@ exports.sikayetOzet = onCallK("sikayetOzet", { enforceAppCheck: false, maxInstan
   if (!me) throw new HttpsError("unauthenticated", "giris");
   if (!(await rolesOf(me)).mod) throw new HttpsError("permission-denied", "yetki");
   const id = String((req.data && req.data.id) || "");
-  if (!/^[A-Za-z0-9]{1,40}$/.test(id)) throw new HttpsError("invalid-argument", "id");
+  if (!/^[A-Za-z0-9_]{1,60}$/.test(id)) throw new HttpsError("invalid-argument", "id");
   const r = await db.doc(`reports/${id}`).get();
   const hedef = r.exists && r.get("target");
   if (!hedef) return { istek: null };
@@ -1529,7 +1553,8 @@ exports.sikayetOzet = onCallK("sikayetOzet", { enforceAppCheck: false, maxInstan
   const sinir = Date.now() - 30 * 864e5;
   // eşleşmeyle açılan sohbet istek değildir
   const l = s.docs.map(d => d.data()).filter(c => c.reqBy === hedef && c.match !== true && c.lastAt && c.lastAt.toMillis() >= sinir);
-  return { istek: l.length, kabul: l.filter(c => c.status === "open").length };
+  const uy = await db.doc(`uyarilar/${hedef}`).get().catch(() => null);
+  return { istek: l.length, kabul: l.filter(c => c.status === "open").length, uyari: uy && uy.exists ? uy.get("n") || 0 : 0 };
 });
 
 // Misafirin huni adımları: üyelik penceresini gördü (duvar), kayıt ekranını açtı (kayitAc). Sadece bu iki sayı artırılabilir.
@@ -2126,7 +2151,7 @@ exports.banla = onCallK("banla", { enforceAppCheck: false }, async (req) => {
   if (!me) throw new HttpsError("unauthenticated", "giris");
   if (!(await rolesOf(me)).mod) throw new HttpsError("permission-denied", "yetki");
   const d = req.data || {}, uid = String(d.uid || ""), reason = String(d.reason || "Kural ihlali").slice(0, 80);
-  const aciklama = String(d.aciklama || "").replace(/\s+/g, " ").trim().slice(0, 300), sure = String(d.sure || "");
+  const aciklama = KRR.temiz(d.aciklama, 600), sure = String(d.sure || "");
   if (!/^[A-Za-z0-9]{10,40}$/.test(uid) || uid === me) throw new HttpsError("invalid-argument", "uid");
   if (!Object.prototype.hasOwnProperty.call(BAN_SURE, sure)) throw new HttpsError("invalid-argument", "sure");
   if (aciklama.length < BAN_ACIKLAMA_MIN) throw new HttpsError("invalid-argument", "aciklama");
@@ -2139,12 +2164,12 @@ exports.banla = onCallK("banla", { enforceAppCheck: false }, async (req) => {
   const mail = ms ? null : ayniBan ? "daha önce gitti" : await banMail(uid, reason, aciklama);
   if (mail === "gitti" || ayniBan) await db.doc(`bans/${uid}`).update({ mail: true }).catch(() => {});
   // telefon kayıtları silinmeden önce son haber (23 Aralık 2026). Süreli banda sebep giriş ekranında yazar; kapatılan hesaba sebep mail atılır, mail gitmediyse itiraz adresi verilir.
-  const banHaber = ms ? `Hesabın ${BAN_SURE_AD[sure]} süreyle askıya alındı. Sebebini görmek için dokun.` : mail === "gitti" ? "Hesabın Topluluk Kuralları'na uymadığı için kapatıldı. Sebebini mail adresine gönderdik." : "Hesabın Topluluk Kuralları'na uymadığı için kapatıldı. İtiraz etmek istersen info@kulistr.com adresine yazabilirsin.";
-  await sendPush(uid, { title: "Kulis Ekibi", body: banHaber, link: SITE, tag: "ban" }).catch(e => logger.warn("banla push", { uid, err: String(e && e.message) }));
+  const banHaber = ms ? `Hesabınız ${BAN_SURE_AD[sure]} süreyle kapatıldı. Sebebini görmek için dokunun.` : mail === "gitti" ? "Hesabınız Topluluk Kuralları'na uymadığı için kapatıldı. Sebebini mail adresinize gönderdik." : "Hesabınız Topluluk Kuralları'na uymadığı için kapatıldı. İtiraz etmek isterseniz info@kulistr.com adresine yazabilirsiniz.";
+  await sendPush(uid, { title: "Kulis Destek Ekibi", body: banHaber, link: SITE, tag: "ban" }).catch(e => logger.warn("banla push", { uid, err: String(e && e.message) }));
   const toks = await db.collection(`users/${uid}/push`).get();
   await Promise.all(toks.docs.map(x => x.ref.delete().catch(() => {})));
   logger.info("banla", { uid, by: me, reason, sure });
-  await DN.kayit("ban", { by: me, he: uid, heN: u.exists ? u.data().n : "", d: [["Süre", { "1s": "1 saat", "12s": "12 saat", "1g": "1 gün", "3g": "3 gün", "1h": "1 hafta", "1a": "1 ay", "1y": "1 yıl", sinirsiz: "Süresiz" }[sure]], ["Sebep", reason], ["Açıklama", aciklama], ...(mail ? [["Sebep maili", mail === "gitti" ? "Gitti" : mail === "daha önce gitti" ? "Aynı ban için tekrar atılmadı" : "Gitmedi, " + mail]] : [])] });
+  await DN.kayit("ban", { by: me, he: uid, heN: u.exists ? u.data().n : "", d: [["Süre", { "1s": "1 saat", "12s": "12 saat", "1g": "1 gün", "3g": "3 gün", "1h": "1 hafta", "1a": "1 ay", "1y": "1 yıl", sinirsiz: "Süresiz" }[sure]], ["Sebep", reason], ["Açıklama", KRR.govde(aciklama)], ...(mail ? [["Sebep maili", mail === "gitti" ? "Gitti" : mail === "daha önce gitti" ? "Aynı ban için tekrar atılmadı" : "Gitmedi, " + mail]] : [])] });
   await DN.canli("denetim", "ban", me);
   await YH.izYaz(uid, ms ? Date.now() + ms : null).catch(e => logger.error("banIz", { uid, err: String(e && e.message) }));
   if (!ms && !(onceki.exists && onceki.data().sure === "sinirsiz")) await YH.engelHaber(uid).catch(e => logger.warn("engelHaber", { uid, err: String(e && e.message) }));
@@ -2457,7 +2482,7 @@ exports.mektupAc = onSchedule({ schedule: "every 30 minutes", timeZone: "Europe/
 // Ekipten (yönetici/moderatör) kullanıcıya mesaj gelince telefonuna bildirim gönder
 exports.ekipMesaji = onDocumentCreated("ekip/{uid}/m/{mid}", async (event) => {
   const m = event.data && event.data.data();
-  if (!m || !m.staff) return;
+  if (!m || !m.staff || m.kapat) return; // kapanış yazısının haberini destekKapandi verir
   const uid = event.params.uid;
   await sendPush(uid, { title: "Kulis Destek Ekibi", body: String(m.t || "").slice(0, 160), link: SITE + "?ekip=1", tag: "ekip" }, undefined, { art: 1 });
 });
@@ -2495,6 +2520,7 @@ Object.assign(exports, ALARM.ex);
 // Kadın üyeleri koruyan işler (24 Aralık 2026): kadin.js
 const KADIN = require("./kadin.js")({ db, FV, FTS, logger, adminBildir, ekipListesi, banli });
 Object.assign(exports, KADIN.ex);
+Object.assign(exports, KRR.kur({ db, FV, HttpsError, onCallK, logger, sendPush, rolesOf, banli, DN, SITE, ekipListesi, adminBildir }).ex);
 const bekleyen = (q) => q.count().get().then(x => x.data().count).catch(() => null);
 exports.adminSikayet = onDocumentCreated("reports/{rid}", async (event) => {
   const r = event.data && event.data.data(); if (!r) return;
@@ -2685,11 +2711,12 @@ exports.hesapDosyaTemizle = onDocumentDeleted({ document: "users/{uid}", timeout
   await db.doc(`alkisKese/${uid}`).delete().catch(() => {});
   await ITD.sil(uid).catch(() => {});
   await db.doc(`cihazKim/${uid}`).delete().catch(() => {}); // cihaz numaraları (yeniden.js)
-  await Promise.all([`askida/${uid}`, `users/${uid}/private/silme`].map(p => db.doc(p).delete().catch(() => {})));
+  await Promise.all([`askida/${uid}`, `users/${uid}/private/silme`, `uyarilar/${uid}`, `destekEkip/${uid}`].map(p => db.doc(p).delete().catch(() => {})));
   // kendisi silenin e-postası giriş sisteminde kalmasın (27 Aralık 2026); banlının kaydı durur, yeniden üye olamasın
   if (kendisi && !(await banli(uid))) await admin.auth().deleteUser(uid).catch(e => { if (e.code !== "auth/user-not-found") logger.warn("hesapDosyaTemizle-giris", { uid, err: String(e && e.message) }); });
   // sohbetlerinin kopyası 2 yıl daha durur; şikâyete karıştıysa takma adı da saklanır
   try { await YS.hesapSilindi(uid, (event.data && event.data.data()) || {}); } catch (e) { logger.error("hesapDosyaTemizle-sakla", { uid, err: String(e && e.message) }); }
+  try { const l = await db.collection("itirazBag").where("uid", "==", uid).get(); for (let i = 0; i < l.docs.length; i += 400) { const b = db.batch(); l.docs.slice(i, i + 400).forEach(d => b.delete(d.ref)); await b.commit(); } } catch (e) { logger.warn("hesapDosyaTemizle-itiraz", { uid, err: String(e && e.message) }); }
   await db.doc(`tanitim/${uid}`).delete().catch(() => {});  // yeni üye tanıtım serisi kaydı
   // engel kayıtları iki yönde de gider (blocks silinince aynası engelAynasi ile kalkar)
   try { for (const ad of ["blocks", "engelleyen"]) { const ds = await db.collection(`users/${uid}/${ad}`).listDocuments(); await Promise.all(ds.map(d => d.delete())); } } catch (e) { logger.warn("hesapDosyaTemizle-engel", { uid, err: String(e && e.message) }); }

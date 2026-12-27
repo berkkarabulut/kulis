@@ -61,7 +61,7 @@ module.exports = ({ db, FV, admin, logger, BUCKET }) => {
     const a = ev.data.before.data() || {}, b = ev.data.after.data() || {};
     if (b.ekip !== true || !K.includes(b.fk) || a.status === b.status) return;
     const tr = db.doc(`fotoTarama/${b.target}`), t = await tr.get(); if (!t.exists || t.get(b.fk) !== b.fp) return;
-    const acik = b.status === "yoksayildi" || b.status === "kapandi";
+    const acik = b.status === "yoksayildi" || (b.status === "kapandi" && !b.silindi);
     await tr.set({ bekle: { [b.fk]: acik ? FV.delete() : b.fp } }, { merge: true });
   });
 

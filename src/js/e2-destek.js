@@ -131,7 +131,7 @@ function dsCiz(sadeceUst){
   if(DS.ekran==="sohbet"||DS.ekran==="talep")dsAltaKay();
   if(DS.ekran==="talep")dsTalepBasla();
 }
-const dsDurumHap=()=>`<span class="ds-durum${DS.cevrimici?" acik":""}"><i></i>${DS.cevrimici?"Ekip çevrimiçi":"Mesajını bırak, dönelim"}</span>`;
+const dsDurumHap=()=>`<span class="ds-durum${DS.cevrimici?" acik":""}"><i></i>${DS.cevrimici?"Kulis Destek Ekibi çevrimiçi":"Mesajınızı bırakın, dönelim"}</span>`;
 const dsLogo=(w=42)=>`<img class="ds-logo" src="icons/logo.svg" alt="Kulis" width="${w}" height="${w}">`;
 function dsSekmeler(){
   const ek=DS.ekran==="makale"?(DS.donus==="yardim"?"yardim":"ana"):DS.ekran;
@@ -147,7 +147,7 @@ function dsSSSListe(hepsi){
 }
 // Ana sayfanın üst kartları (Intercom'daki gibi): açık talep varsa en üstte o durur, "Bize mesaj gönder" altına iner.
 // Talep çözüldüyse "Bize mesaj gönder" üstte, son 7 gün içinde kapanan talep altında "Son talebin" olarak görünür.
-function dsTalepOzet(){const e=R.ekip||{},d=e.durum||(e.staffUnread?"bekl":"cevap");return {d,ad:d==="kapali"?"Çözüldü":d==="cevap"?"Yanıtlandı":"İnceleniyor",son:(e.lastStaff?"Ekip: ":"Sen: ")+(e.last||"")}}
+function dsTalepOzet(){const e=R.ekip||{},d=e.durum||(e.staffUnread?"bekl":"cevap");return {d,ad:d==="kapali"?"Çözüldü":d==="cevap"?"Yanıtlandı":"İnceleniyor",son:(e.lastStaff?"Kulis Destek Ekibi: ":"Sen: ")+(e.last||"")}}
 function dsUstKartlar(){
   const yaz=`<button type="button" class="ds-kart ds-mesaj" id="dsYaz"><span><b>Bize mesaj gönder</b><small>${dsAltYazi()}</small></span><i class="ds-yuvarlak">${dsIc("gonder",20)}</i></button>`;
   if(dsMisafir()||!R.ekip)return yaz;
@@ -236,7 +236,7 @@ function dsTalepKart(){
   if(d==="kapali")return `<div class="ds-talep kapali"><b>${dsIc("tik",17)} Talebin çözüldü ve kapandı</b><small>Sorun devam ediyorsa aşağıdan talebi yeniden açabilirsin.</small></div>`;
   const a=(ad,hal)=>`<div class="ds-adim2 ${hal}"><i>${hal==="ok"?dsIc("tik",13):""}</i>${ad}</div>`;
   return `<div class="ds-talep"><div class="ds-talep-ust"><b>${d==="cevap"?"Talebin yanıtlandı":"Talebin alındı"}</b><span class="ds-etiket ${d==="cevap"?"yesil":""}">${d==="cevap"?"Yanıtlandı":"İnceleniyor"}</span></div>
-    ${a("Alındı","ok")}${a("Ekip inceliyor",d==="cevap"?"ok":"simdi")}${a("Yanıtlandı",d==="cevap"?"ok":"")}
+    ${a("Alındı","ok")}${a("Kulis Destek Ekibi inceliyor",d==="cevap"?"ok":"simdi")}${a("Yanıtlandı",d==="cevap"?"ok":"")}
     <small>Cevap gelince bildirim gönderiyoruz. Bu pencereyi kapatabilirsin, yazışman Mesajlar'da durur.</small></div>`;
 }
 function dsTalepMesajlar(){
@@ -245,13 +245,13 @@ function dsTalepMesajlar(){
   return l.map(m=>{const g=new Date(m.ts).toLocaleDateString("tr-TR",{day:"numeric",month:"long"});const ay=g!==son?`<div class="ds-tarih">${g}</div>`:"";son=g;
     const saat=new Date(m.ts).toLocaleTimeString("tr-TR",{hour:"2-digit",minute:"2-digit"});
     if(!m.staff)return `${ay}<div class="ds-m ds-ben">${esc(m.t).replace(/\n/g,"<br>")}<time>${saat}</time></div>`;
-    return `${ay}<div class="ds-asistan ekip"><img src="icons/logo.svg" alt="" width="28" height="28"><div class="ds-a-ic"><small><b>Kulis Destek Ekibi</b> · ${esc(m.role||"Ekip")}</small><div class="ds-m ds-o">${esc(m.t).replace(/\n/g,"<br>")}<time>${saat}</time></div></div></div>`}).join("");
+    return `${ay}<div class="ds-asistan ekip"><img src="icons/logo.svg" alt="" width="28" height="28"><div class="ds-a-ic"><small><b>Kulis Destek Ekibi</b> · ${esc(m.role||"Destek")}</small><div class="ds-m ds-o">${esc(m.t).replace(/\n/g,"<br>")}<time>${saat}</time></div></div></div>`}).join("");
 }
 function dsTalepHTML(){
   if(dsMisafir()||!R.ekip)return `${dsSohbetUst()}<div class="ds-akis"><p class="ds-bos">Henüz ekiple bir yazışman yok. Bir sorun olursa <button type="button" class="ds-link" data-dsek="sohbet">bize mesaj gönder</button>.</p></div>${dsSekmeler()}`;
   const kapali=(R.ekip.durum||"")==="kapali";
   const alt=kapali?`<div class="ds-yaz ds-yaz-kapali"><button type="button" class="ds-git" id="dsYenidenAc">Talebi yeniden aç</button><button type="button" class="ds-link" data-dsek="sohbet">Başka bir sorun mu var? Asistana sor</button></div>`
-    :`${dsYazHTML("Ekibe yaz…","dsEkip")}`;
+    :`${dsYazHTML("Kulis Destek Ekibi'ne yazın…","dsEkip")}`;
   return `${dsSohbetUst()}<div class="ds-akis" id="dsAkis">${dsTalepKart()}<div id="dsTalepL">${dsTalepMesajlar()}</div>
     ${kapali?"":`<button type="button" class="ds-kapat-talep" id="dsTalepKapat">${dsIc("tik",16)} Sorunum çözüldü, talebi kapat</button>`}
     <div class="ds-eposta-not">Acelen varsa: <a href="mailto:info@kulistr.com">info@kulistr.com</a></div></div>${alt}`;

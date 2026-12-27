@@ -5,8 +5,8 @@
    Bunun için eski panelin denenmiş bölümü tek başına, çerçevenin üstünde açılır: ADM.gom doluyken #adm "ym-gom" sınıfıyla, menüsüz ve
    "‹ Geri" başlığıyla çizilir. Kod tek yerde kaldığı için iki görünüm hep aynı işi yapar.
    Sadece yöneticiler (R.admin) açabilir. Son kullanılan görünüm hatırlanır (kulis_yeni_gorunum). */
-const YP_AD={tahmin:"Bu hızla gidersek",ana:"Bugün",gelen:"Bekleyen",sikayet:"Şikâyetler",dogru:"Rozet istekleri",destek:"Canlı destek",astro:"Astrolog masası",uye:"Üye",mod:"Ekip",kelime:"Yasaklı kelimeler",silinen:"Silinen üyeler",duyuru:"Duyuru gönder",oto:"Otomatik bildirimler",gecmis:"Gönderilenler",rk_buyume:"Büyüme",ist_etk:"Etkileşim",rk_reklam:"Reklam ve kayıt",servis:"Abonelikler",durum:"Servis durumu",ayar:"Site ayarları",abildirim:"Bana gelen bildirimler",bot:"Güvenlik",gunluk:"Geliştirme günlüğü",istek:"İstekler"};
-function ypBaslik(){const g=ADM.gom||{};if(ADM.hzDuz)return "Hazır cevaplar";if(ADM.cdEkran==="egit"&&ADM.tab==="destek"&&!ADM.dm)return "Asistanı eğit";if(ADM.dm)return admName(ADM.dm);if(g.rep)return "Şikâyet";if(g.uye)return admName(g.uye);if(YP_AD[ADM.tab])return YP_AD[ADM.tab];
+const YP_AD={tahmin:"Bu hızla gidersek",ana:"Bugün",gelen:"Bekleyen",sikayet:"Şikâyetler",anlat:"Bize anlat",kapanan:"Kapananlar",dogru:"Rozet istekleri",destek:"Canlı destek",astro:"Astrolog masası",uye:"Üye",mod:"Ekip",kelime:"Yasaklı kelimeler",silinen:"Silinen üyeler",duyuru:"Duyuru gönder",oto:"Otomatik bildirimler",gecmis:"Gönderilenler",rk_buyume:"Büyüme",ist_etk:"Etkileşim",rk_reklam:"Reklam ve kayıt",servis:"Abonelikler",durum:"Servis durumu",ayar:"Site ayarları",abildirim:"Bana gelen bildirimler",bot:"Güvenlik",gunluk:"Geliştirme günlüğü",istek:"İstekler"};
+function ypBaslik(){const g=ADM.gom||{};if(ADM.hzDuz)return "Hazır cevaplar";if(ADM.cdEkran==="egit"&&ADM.tab==="destek"&&!ADM.dm)return "Asistanı eğit";if(ADM.dm)return admName(ADM.dm);if(g.uye)return admName(g.uye);if(YP_AD[ADM.tab])return YP_AD[ADM.tab];
   for(const x of ADM_GRUP){const y=x.alt.find(([k])=>k===ADM.tab);if(y)return y[1]}return "Yönetim"}
 // "1": V1 (yeni görünüm), "2": V2 (her ekran ayrı, 25 Aralık 2026), "0": eski panel
 const ypSurum=()=>{try{return localStorage.getItem("kulis_yeni_gorunum")||"0"}catch(e){return "0"}};
@@ -42,15 +42,15 @@ function ypYonlendir(){
     ADM.tab="ana";yeniPanelAc();if(t&&!["ana","gelen"].includes(t))ypGomAc(t);return true}
   if(!g){ypHaber();return true}
   // iş bitince pencere kendiliğinden kapanır, yönetici kaldığı listeye döner
-  if((g.dm&&!ADM.dm)||(g.astro&&ADM.tab==="astro"&&!ADM.asId)||(g.rep&&ADM.tab==="sikayet"&&!ADM.dm&&!g.repK&&(R.reports||[]).some(r=>r.id===g.rep&&skKapali(r)))||(g.hz&&!ADM.hzDuz)||(g.uye&&ADM.tab==="uye"&&!ADM.dm&&!(R.usersRaw||[]).some(u=>u.id===g.uye))){ypGomKapat();return true}
+  if((g.dm&&!ADM.dm)||(g.astro&&ADM.tab==="astro"&&!ADM.asId)||(g.hz&&!ADM.hzDuz)||(g.uye&&ADM.tab==="uye"&&!ADM.dm&&!(R.usersRaw||[]).some(u=>u.id===g.uye))){ypGomKapat();return true}
   return false}
 // Eski panelin bir bölümünü yeni görünümün üstünde açar. o: {rep: şikâyet, dm: üyeyle yazışma, uye: tek üye, astro: tek soru, bildirim: üyeye bildirim}
 function ypGomAc(tab,o){o=o||{};if(!$("#admYeni"))return;
+  if(o.rep){krAc(o.rep);if(typeof track==="function")try{track("yeni_panel_is",{b:tab})}catch(e){}return}// şikâyet ve Bize anlat kendi penceresinde açılır
   if(ADM.dm){ADM.dm=null;try{KDB.stopEkipMsgs()}catch(e){}}
-  ADM.hzDuz=false;ADM.gom={};if(o.v2)ADM.gom.v2=o.v2;ADM.cdEkran=null;if(o.egit){ADM.gom.egit=1;ADM.cdEkran="egit";ADM.cdForm=null}ADM.tab=tab;ADM.open=o.uye||null;ADM.confirm=null;ADM.ban=null;ADM.msecMod=null;ADM.msecSet=null;ADM.conv=null;
+  ADM.hzDuz=false;ADM.gom={};if(o.v2)ADM.gom.v2=o.v2;ADM.cdEkran=null;if(o.egit){ADM.gom.egit=1;ADM.cdEkran="egit";ADM.cdForm=null}ADM.tab=tab;ADM.open=o.uye||null;ADM.confirm=null;ADM.ban=null;
   const el=$("#adm");if(el){el.classList.remove("open");el.scrollTop=0}
   if(o.uye){ADM.gom.uye=o.uye;ADM.gzAc=o.uye;if(!(o.uye in ADM.priv))KDB.adminPrivate(o.uye).then(p=>{ADM.priv[o.uye]=p}).catch(()=>{ADM.priv[o.uye]=null}).then(()=>{if(ADM.gom&&ADM.gom.uye===o.uye)openAdminRemote()})}
-  ADM.skAc=null;if(o.rep){ADM.gom.rep=o.rep;ADM.conv=o.rep;ADM.gom.repK=skKapali((R.reports||[]).find(r=>r.id===o.rep))}// repK: kapanmış şikâyete bakılıyor, pencere kendiliğinden kapanmasın
   if(o.bildirim){ADM.kime="kisi";ADM.duyUid=o.bildirim}
   if(o.astro){ADM.asId=o.astro;ADM.gom.astro=o.astro;asAc(o.astro)}else{if(tab==="astro")ADM.asId=null;openAdminRemote()}
   if(o.hz){hzDuzenle();ADM.gom.hz=1}
@@ -61,14 +61,14 @@ function ypGomKapat(){const el=$("#adm");if(ADM.hzDuz&&ADM.gom){hzDuzGeri();retu
   if(ypV2Alt()){if(ADM.dm){ADM.dm=null;try{KDB.stopEkipMsgs()}catch(e){}}else ADM.cdEkran=null;openAdminRemote();if(el)el.scrollTop=0;return}
   if(ADM.dm){ADM.dm=null;try{KDB.stopEkipMsgs()}catch(e){}}
   if(ADM.asId){try{if(KDB.astroBirak)KDB.astroBirak(ADM.asId)}catch(e){}ADM.asId=null;ADM.asYzAcik=null}
-  ADM.gom=null;ADM.cdEkran=null;ADM.tab="ana";ADM.open=null;ADM.confirm=null;ADM.gzAc=null;ADM.msecMod=null;ADM.msecSet=null;ADM.conv=null;
+  ADM.gom=null;ADM.cdEkran=null;ADM.tab="ana";ADM.open=null;ADM.confirm=null;ADM.gzAc=null;
   if(el){el.classList.remove("open","ym-gom","hzc-genis","as-odak","as-genis","as-yaziyor","as-yarim","ypv");el.innerHTML=""}
   document.documentElement.classList.remove("as-yz-tam");
   const f=$("#admYeni");if(f)try{f.contentWindow.focus()}catch(e){}
   ypHaber()}
 function ypKopru(){if(window.YP_KOPRU)return;window.YP_KOPRU={glDuz,glSaat,
   get R(){return R},get ADM(){return ADM},get Z(){return Z},get KAYNAK_AD(){return KAYNAK_AD},
-  cihazYazi:(id)=>cihazYazi(id),skKapali:(r)=>skKapali(r),skSonuc:(r)=>SK_SONUC[r.status],skBaslik:(r)=>skBaslik(r),skListe:(r)=>skListe(r),admBekleyenler:(r)=>admBekleyenler(r),admName:(id)=>admName(id),banKalan:(id)=>banKalan(id),
+  cihazYazi:(id)=>cihazYazi(id),skKapali:(r)=>skKapali(r),skSonuc:(r)=>krSon(r),kapananlar:(f,q)=>krKapananlar(f,q),krAc:(id)=>krAc(id),skBaslik:(r)=>skBaslik(r),skListe:(r)=>skListe(r),admBekleyenler:(r)=>admBekleyenler(r),admName:(id)=>admName(id),banKalan:(id)=>banKalan(id),
   astroBekleyen:()=>astroBekleyen(),asBekleme:(x)=>asBekleme(x),asErken:(x)=>asErken(x),asKalanYaz:(x)=>asKalanYaz(x),asKilitli:(x)=>!!asKilitli(x),
   uyeVer:(l)=>{R.tumUyeIstendi=1;R.usersEk=l;R.usersRaw=uyeBirlestir(R.usersRaw||[]);l.forEach(u=>{if(!U[u.id])putUser(u.id,u)})},
   udIc:UD_IC,msjSay:(id)=>msjSay(id),msjYukle:()=>msjYukle(ypHaber),bdVar:(id)=>bdVar(id),bdYazi:(id)=>bdYazi(id),bdYukle:(f,k)=>bdYukle(f||ypHaber,k||"yeni"),fotoAc:(id)=>uyeFotoAc(id),profilAc:(id)=>uyeProfilAc(id),

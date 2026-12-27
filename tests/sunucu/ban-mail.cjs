@@ -17,7 +17,7 @@ const sorun=[]; const k=(ad,ok,not="")=>{console.log((ok?"✅ ":"❌ ")+ad+(not&
   r=await ban(u("A"),"sinirsiz"); let g=al(),b=(await db.doc(`bans/${u("A")}`).get()).data();
   k("Süresiz banda sebep maili kişinin kendi adresine gidiyor",r.ok&&g.length===1&&g[0].to==="ayla@ornek.org",JSON.stringify([r,g]));
   k("Mailde sebep, açıklama ve itiraz yolu var",g[0]&&["Taciz / tehdit","Üç kişiye tehdit mesajı attı","bu maili yanıtla"].every(x=>g[0].html.includes(x)&&g[0].text.includes(x)));
-  k("Konuda sebep yok, banlayan ve üyenin adı mailde yok",g[0]&&g[0].konu==="Kulis hesabın hakkında"&&![Y,"Yoneti","yonetici@","ayla"].some(x=>(g[0].html+g[0].text).includes(x)),g[0]&&g[0].text);
+  k("Konuda sebep yok, banlayan ve üyenin adı mailde yok",g[0]&&g[0].konu==="Kulis hesabınız hakkında"&&![Y,"Yoneti","yonetici@","ayla"].some(x=>(g[0].html+g[0].text).includes(x)),g[0]&&g[0].text);
   k("Hesap kapalı, ban kaydı tam",(await admin.auth().getUser(u("A"))).disabled&&b.until===null&&b.mail===true&&b.reason==="Taciz / tehdit",JSON.stringify(b)); k("Denetim kaydında mailin gittiği yazıyor",/Sebep maili.*Gitti/.test(await kayit(u("A"))),await kayit(u("A")));
   await ban(u("A"),"sinirsiz"); k("Aynı ban ikinci kez basılınca mail tekrarlanmıyor",!al().length); await ban(u("A"),"sinirsiz",{aciklama:"Yeni açıklama yazıldı buraya"}); k("Karar değişirse yeni mail gidiyor",al().length===1);
   for(const s of ["1s","3g","1y"]){r=await ban(u("B"),s);k(`Süreli banda mail gitmiyor (${s})`,r.ok&&!al().length,JSON.stringify(r))}

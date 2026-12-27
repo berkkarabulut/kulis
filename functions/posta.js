@@ -196,12 +196,14 @@ const metinSatir = t => satir(kac(t).replace(/\n/g, "<br><br>"), "font-size:16px
 
 // Süresiz kapatılan hesabın sebebi (24 Aralık 2026). Konu ve önizleme sade, sebep mailin içinde. Cevap info@'ya düşer.
 function banMaili(sebep, aciklama) {
-  const metin = `Kulis hesabını Topluluk Kuralları'na uymadığı için kapattık.\nSebebi: ${sebep}\nAçıklama: ${aciklama}\nBir yanlışlık olduğunu düşünüyorsan bu maili yanıtla, kararı yeniden inceleyelim.`;
-  const alt = "Bu maili hesabınla ilgili bir karar verildiği için gönderdik.", link = "https://kulistr.com/kurallar.html";
+  // Panelin hazır metni "Merhaba," ile başlar ve imzasını içinde taşır (27 Aralık 2026); eski kayıtlarda sadece kısa açıklama vardır.
+  const g = String(aciklama || "").replace(/\s*Kulis Destek Ekibi\.?\s*$/, "").trim();
+  const metin = `${/^Merhaba/.test(g) ? `${g}\nSebebi: ${sebep}` : `Merhaba, hesabınızı Topluluk Kuralları'na uymadığı için kapattık.\nSebebi: ${sebep}\nAçıklama: ${g}`}\nBir yanlışlık olduğunu düşünüyorsanız bu maili yanıtlayın, kararı yeniden inceleyelim.\nKulis Destek Ekibi`;
+  const alt = "Bu maili hesabınızla ilgili bir karar verildiği için gönderdik.", link = "https://kulistr.com/kurallar.html";
   return {
-    konu: "Kulis hesabın hakkında", tur: "ban",
-    html: kalip({ on: "Hesabınla ilgili bir bilgi var.", govde: baslikSatir("Hesabın kapatıldı") + metinSatir(metin) + satir(buton(link, "Kuralları oku"), "padding-bottom:4px"), alt }),
-    text: `Hesabın kapatıldı\n\n${metin.replace(/\n/g, "\n\n")}\n\nKuralları oku: ${link}\n\n${alt}\n\nKulis · kulistr.com`
+    konu: "Kulis hesabınız hakkında", tur: "ban",
+    html: kalip({ on: "Hesabınızla ilgili bir bilgi var.", govde: baslikSatir("Hesabınız kapatıldı") + metinSatir(metin.replace(/\n+/g, "\n")) + satir(buton(link, "Kuralları oku"), "padding-bottom:4px"), alt }),
+    text: `Hesabınız kapatıldı\n\n${metin.replace(/\n+/g, "\n\n")}\n\nKuralları oku: ${link}\n\n${alt}\n\nKulis · kulistr.com`
   };
 }
 
