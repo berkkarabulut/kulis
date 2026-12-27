@@ -44,7 +44,11 @@ const url=p=>`https://firebasestorage.googleapis.com/v0/b/${KOVA}/o/${encodeURIC
   k("Hesaplar açıkken kopyanın silinme günü yok",(await arsiv(AB)).every(x=>!x.get("sil")));
   await db.collection("reports").doc("s1").set({by:C,target:D,key:"k:"+D,reason:"Taciz",status:"kapandi",ts:T.now()});
   await db.collection("reports").doc("s2").set({ekip:true,target:F,key:"u:"+F,reason:"Fotoğraf",status:"yoksayildi",ts:T.now()});
+  for(const s of ["2026-12-25","2026-12-27"])await db.doc(`users/${B}/private/onay_${s}`).set({surum:s,ts:T.now(),yol:"kayit"});
   await sil(B);
+  const {adresOzet}=require(path.join(__dirname,"../../functions/posta.js"));
+  k("Onay kaydı 2 yıl saklanıyor: iki sürüm, tarih, e-postanın özeti; ad ve e-posta yok",await olana(async()=>{const x=(await db.doc(`onaySakla/${B}`).get()).data();return x&&x.onay.length===2&&x.onay.every(o=>o.ts)&&x.eposta===adresOzet("b@ornek.com")&&yakin(x.sil)&&!JSON.stringify(x).includes("b@ornek")&&!("ad" in x)}));
+  k("Onay belgeleri hesaptan silindi",await olana(async()=>!(await db.doc(`users/${B}/private/onay_2026-12-25`).get()).exists));
   k("Hesap silinince kopyalar duruyor, 2 yıl sonrasına tarih yazılıyor",await olana(async()=>{const l=await arsiv(AB);return l.length===2&&l.every(x=>x.get("sil")&&yakin(x.get("sil")))}));
   k("Mesajlar ve dosyalar yerinde",(await a.ref.collection("m").get()).size===453&&await dosyaVar(g("f1").imgYol)&&await dosyaVar(g("s1").audYol));
   const ilk=(await arsiv(AB))[0].get("sil").toMillis(); await sil(A); await new Promise(r=>setTimeout(r,6000));
@@ -63,11 +67,13 @@ const url=p=>`https://firebasestorage.googleapis.com/v0/b/${KOVA}/o/${encodeURIC
   const GK=await kur(G1,K1,"open",3),HK=await kur(H1,K1,"open",3);await db.doc(`chats/${GK}`).delete();await db.doc(`chats/${HK}`).delete();await olana(async()=>await bitti(GK)&&await bitti(HK));await sil(G1);await sil(H1);
   k("Reşit olmayanın mesaj kopyası siliniyor",await olana(async()=>(await arsiv(GK)).length===0));await new Promise(r=>setTimeout(r,5000));k("Reşit olmayanın kimliği saklanmıyor",!(await db.doc(`yasalSakla/${G1}`).get()).exists);
   k("Tacizden şikâyet edildiyse kanıt duruyor",await olana(async()=>{const l=await arsiv(HK);return l.length===1&&!!l[0].get("sil")&&(await db.doc(`yasalSakla/${H1}`).get()).exists}));
+  k("Reşit olmayanın onay kaydı saklanmıyor",!(await db.doc(`onaySakla/${G1}`).get()).exists);
   // süresi dolanlar
   await kova.file(`m/${A}/artik.jpg`).save(Buffer.from("x"),{resumable:false}); await db.doc("chats/duran").set({members:[E,"baskaUye000000000000000001"],status:"open"}); await kova.file(`m/${E}/duran.jpg`).save(Buffer.from("x"),{resumable:false});
   await YS.temizle(Date.now()); k("Süresi dolmadan hiçbir şey silinmiyor",(await arsiv(AB)).length===2&&(await db.doc(`yasalSakla/${D}`).get()).exists&&await dosyaVar(`m/${A}/artik.jpg`));
   await YS.temizle(Date.now()+3*G); k("Arşive girmeyen artık dosyalar 2 gün sonra gidiyor",!(await dosyaVar(`m/${A}/artik.jpg`))&&(await arsiv(AB)).length===2);
   k("Karşı tarafta duran sohbetin fotoğrafı silinmiyor",await dosyaVar(`m/${E}/duran.jpg`));
   await YS.temizle(Date.now()+YIL2+G); k("2 yıl dolunca kopya, dosyalar ve kimlik gidiyor",(await arsiv(AB)).length===0&&(await arsiv(DE)).length===0&&(await a.ref.collection("m").limit(1).get()).empty&&!(await kova.getFiles({prefix:"arsiv/"+a.id+"/"}))[0].length&&(await db.collection("yasalSakla").get()).empty);
+  k("2 yıl dolunca onay kaydı da gidiyor",(await db.collection("onaySakla").get()).empty);
   console.log(sorun.length?"SORUN: "+sorun.length:"HEPSİ TEMİZ"); process.exit(sorun.length?1:0);
 })().catch(e=>{console.error(e);process.exit(2)});

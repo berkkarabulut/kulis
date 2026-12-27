@@ -2673,8 +2673,8 @@ exports.hesapDosyaTemizle = onDocumentDeleted({ document: "users/{uid}", timeout
   for (const dir of ["p", "r"]) { // m/ (mesaj dosyaları) yasal-sakla.js: arşivleme bitince silinir
     try { await bucket.deleteFiles({ prefix: `${dir}/${uid}/`, force: true }); } catch (e) { logger.warn("hesapDosyaTemizle", { uid, dir, err: String(e && e.message) }); }
   }
-  // yasal metin onay kayıtları hesapla birlikte silinir (gizlilik metninde yazdığı gibi)
-  try { const ds = await db.collection(`users/${uid}/private`).listDocuments(); await Promise.all(ds.filter(d => d.id.startsWith("onay_") || d.id === "cihaz").map(d => d.delete())); } catch (e) { logger.warn("hesapDosyaTemizle-onay", { uid, err: String(e && e.message) }); }
+  // yasal metin onay kayıtları hesaptan silinir, sürüm ve tarihi onaySakla'da 2 yıl durur (gizlilik metninde yazdığı gibi)
+  try { const ds = await db.collection(`users/${uid}/private`).listDocuments(); await YS.onaySakla(uid, ds.filter(d => d.id.startsWith("onay_"))); await Promise.all(ds.filter(d => d.id.startsWith("onay_") || d.id === "cihaz").map(d => d.delete())); } catch (e) { logger.warn("hesapDosyaTemizle-onay", { uid, err: String(e && e.message) }); }
   // askıdayken hesabını sildiyse bekletilen anonim yazıları da gider; alkış sayaçları kalmaz (23 Aralık 2026)
   try { const ab = await db.collection("askidaAnon").where("uid", "==", uid).get(); await Promise.all(ab.docs.map(d => d.ref.delete())); } catch (e) { logger.warn("hesapDosyaTemizle-askida", { uid, err: String(e && e.message) }); }
   await db.doc(`alkisKese/${uid}`).delete().catch(() => {});
