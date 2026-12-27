@@ -2,6 +2,9 @@ name: Gelen arama bildirimi testi (Android emülatörü)
 # Uygulama kapalıyken gelen arama: zil sesi, Cevapla / Reddet, kilit ekranında tam ekran (capacitor/yamalar/KulisArama.java). Mağazaya bir şey göndermez.
 on:
   workflow_dispatch: {}
+  push:
+    branches: ["android-arama**"]
+    paths: [".github/workflows/arama-bildirim-test.yml", "tests/android/arama-bildirim.py", "tests/android/AramaDeneme.java"]
 permissions: { contents: read }
 concurrency: { group: "arama-bildirim-${{ github.ref }}", cancel-in-progress: true }
 jobs:
