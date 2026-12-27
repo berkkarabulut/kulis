@@ -4,7 +4,7 @@ name: Mesaj kuyruğu testi (emülatörde)
 on:
   workflow_dispatch: {}
   push:
-    paths: ["src/**", "firebase/firestore.rules", "tests/site/mesaj-kuyrugu.mjs", ".github/workflows/mesaj-kuyrugu-test.yml"]
+    paths: ["src/**", "firebase/firestore.rules", "tests/site/mesaj-kuyrugu.mjs", "tests/site/mesaj-neden.mjs", ".github/workflows/mesaj-kuyrugu-test.yml"]
 permissions: { contents: read }
 concurrency:
   group: mesaj-kuyrugu-${{ github.ref }}
@@ -12,7 +12,7 @@ concurrency:
 jobs:
   test:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 35
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -28,7 +28,15 @@ jobs:
         run: |
           npm i --no-save --no-audit --no-fund playwright@1.49.1
           npx playwright install --with-deps chromium
+      - name: Gidemeyen mesajın kaydı (engel, sebep)
+        run: |
+          (cd dist && python3 -m http.server 8765 >/dev/null 2>&1 &)
+          sleep 1
+          cp tests/site/mesaj-neden.mjs tests/site/_mn.mjs
+          npx -y firebase-tools@latest emulators:exec --only auth,firestore,database --project kulis-1647d "node tests/site/_mn.mjs"
+        env: { EKRAN_DIR: /tmp/mk-ekran }
       - name: Senaryolar
+        if: always()
         run: |
           (cd dist && python3 -m http.server 8765 >/dev/null 2>&1 &)
           sleep 1
