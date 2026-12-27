@@ -87,6 +87,7 @@ Sohbete dokunan her değişiklik en az şu testlerden geçer (hepsi gerçek güv
 - `tests/site/sohbet-dayaniklilik.mjs`: aynı hesap iki cihaz, arka plandan dönüş, mesaj silme, art arda 5 + büyük fotoğraf, yüklenirken kapanan fotoğraf, yavaş internet, 5 cihaz 3 dk rastgele kullanım.
 - `tests/site/sohbet-ekip.mjs`: 4 kişi aynı anda yazışma, fotoğraf, kopma, yenileme.
 - `tests/site/sohbet-hiz.mjs`: hız şartları (yukarıdaki 1b).
+- `tests/site/oldurulen-uygulama.mjs`: arka planda öldürülen Android uygulaması yeniden açılınca (`hizli-acilis-test.yml` içinde).
 - `tests/site/mesaj-kuyrugu.mjs`: eski cihaz kopyası + yavaş/takılı bağlantı + yeni mesajlar sunucuda, kısa sohbette kaydırma, art arda mesaj, bağlantı kopukken mesaj, gidemeyen mesaj (Tekrar dene / Sil), sayfa kapanınca kaybolmama, klavye geri yazma, taslak, kapalıyken gelen mesajların eksiksiz görünmesi.
 - `tests/site/whatsapp.mjs`: liste (saat, okunmamış sayısı, tik, yazıyor, taslak), sohbet (tikler, okunmamış ayracı, aşağı in, alıntı, bağlantı, emoji).
 - `tests/site/geri-kaydir.mjs`: iPhone'da sol kenardan çekince geri (gerçek simülatör: `ios-geri-test.yml`). Yeni tam ekran pencere ve yeni yatay hareket eklenince burada da denenir.
@@ -121,6 +122,12 @@ Yeni bir sohbet özelliği eklenince bu listeye testi de eklenir.
    Testler: `ses-whatsapp.mjs`, `ses-iki.mjs` (gerçek yükleme), `ios-ses-test.yml` (iPhone simülatörü, elle).
 21. **Durum kontrolü nesnenin kendisine değil alanına bakar.** `CALL` hep dolu bir nesne, "arama var mı" `CALL.id||CALL.busy` ile sorulur. Yanlış sorulduğu için
    "sessizde de ses çıksın" ayarı 26 Aralık'ta canlıya çalışmaz hâlde çıktı.
+22. **Uygulama düzgün kapanmaz, öldürülür (27 Aralık 2026 dersi).** Android arka plandaki uygulamayı haber vermeden kapatır. Testler hep düzgün kapattığı için
+   "itiraflar geç geldi"nin asıl sebebi üç gün bulunamadı: ölen oturum açık sayılıyor, yeni açılış onun işini de yapıyordu. Açılışa, veritabanı bağlantısına ya da
+   mesaj kuyruğuna dokunan her işte uygulama `kill -9` ile öldürülüp yeniden açılır (`oldurulen-uygulama.mjs`). Android uygulamasında veritabanı tek sekme kipindedir
+   (`TEK_SAYFA`, kulis-db.js), tarayıcıda çok sekmeli kalır; ikisi ayrı ayrı denenir.
+23. **Ses parçası boş çıkabilir (27 Aralık 2026 dersi).** Durdurup devam edip hemen gönderince ikinci parçaya ses düşmeyebilir. Boş parça dolu olanı yakmaz, atlanır.
+   Mikrofon ilk istekte verilmezse kısa aralarla iki kez daha istenir. Üyenin telefonunda çıkan hata panele düz Türkçe ve sebebiyle yazılır (`sesHata`).
 
 ## Silinen sohbetler (23 Aralık 2026)
 - Sohbet silinince iki ekrandan da kalkar, mesajlar `sohbetArsiv`'e taşınır. Kimse (üye, moderatör, yönetici paneli) okuyamaz.
