@@ -108,9 +108,9 @@ service cloud.firestore {
     function eslesSerbest(c) { return !exists(/databases/$(database)/documents/eslesBitis/$(c))
       || get(/databases/$(database)/documents/eslesBitis/$(c)).data.until <= request.time
       || 'kim' in get(/databases/$(database)/documents/eslesBitis/$(c)).data; }
-    function istekSerbest(c) { return !exists(/databases/$(database)/documents/eslesBitis/$(c))
-      || get(/databases/$(database)/documents/eslesBitis/$(c)).data.until <= request.time
-      || get(/databases/$(database)/documents/eslesBitis/$(c)).data.get('kim', request.auth.uid) != request.auth.uid; }
+    // istek: bekleme hiç yok, bitmiş ya da kaydı ret beklemesi olup reddedilen kişi başkası. Belge bir kez okunur
+    function istekSerbest(c) { return !exists(/databases/$(database)/documents/eslesBitis/$(c)) || istekBekleme(get(/databases/$(database)/documents/eslesBitis/$(c)).data); }
+    function istekBekleme(d) { return d.until <= request.time || ('kim' in d && d.kim != request.auth.uid); }
     function askida(u) { return exists(/databases/$(database)/documents/askida/$(u)); }
 
     // İtirafını silip yayında itirafı kalmayan üye (27 Aralık 2026): eşleşemez, istek atamaz ve alamaz, mesaj yazamaz (functions/itiraf-durum.js)
@@ -886,9 +886,10 @@ service cloud.firestore {
       function yasUygun(s) {
         let mn = s.get('yasMin', 18);
         let mx = s.get('yasMax', 60);
-        return (mn <= 18 && mx >= 60)
-          || (exists(/databases/$(database)/documents/users/$(request.auth.uid)/private/info)
-              && yasim() >= mn && (mx >= 60 || yasim() <= mx));
+        // yaş belgesi bir kez okunur; belge yoksa hata verir, istek yine reddedilir
+        return (mn <= 18 && mx >= 60) || yasArada(yasim(), mn, mx);
+      }
+      function yasArada(y, mn, mx) { return y >= mn && (mx >= 60 || y <= mx);
       }
       // yazıyor / görüldü: herkes sadece kendi alanını değiştirebilir, değer sayı (ms)
       function ownMap(k) { return !(k in changed())
@@ -916,10 +917,9 @@ service cloud.firestore {
         && request.resource.data.reqBy == request.auth.uid
         && !blockedBy(other(request.resource.data.members))
         && !askida(other(request.resource.data.members))
-        && eslesSerbest(cid)
         && ((request.resource.data.status == 'wait' && kilitsiz(request.auth.uid, other(request.resource.data.members)) && istekSerbest(cid) && stamped('chAt') && istekAcik(yasAra(other(request.resource.data.members))))
             // eşleşme: iki taraf da birbirini beğendiyse sohbet direkt açık başlar (itirafsız kilidi beğenide denetlenir, burada ikinci kez okunmaz)
-            || (request.resource.data.status == 'open' && request.resource.data.match == true
+            || (request.resource.data.status == 'open' && request.resource.data.match == true && eslesSerbest(cid)
                 && dmMode(other(request.resource.data.members)) != 'kimse'
                 && exists(/databases/$(database)/documents/likes/$(request.auth.uid + '_' + other(request.resource.data.members)))
                 && exists(/databases/$(database)/documents/likes/$(other(request.resource.data.members) + '_' + request.auth.uid))));
