@@ -1,10 +1,10 @@
 // Kulis service worker: sayfa her zaman ağdan taze gelir, internet yoksa son kopya açılır.
 // Ayrıca telefona/tarayıcıya gelen anlık bildirimleri (Firebase Cloud Messaging) gösterir.
-const CACHE = "kulis-5580f9def9";
+const CACHE = "kulis-803893e08b";
 // Hız: adı içeriğinden gelen dosyalar (assets/) ve yazı tipleri güncellemede silinmez, ayrı kutularda kalır.
 // Böylece bir güncellemede sadece gerçekten değişen dosya yeniden iner.
 const VARLIK_KUTU = "kulis-varlik", FONT_KUTU = "kulis-font";
-const VARLIK = ["assets/app.0682fe6c62.js","assets/kulis-db.86d9110124.js","assets/gec-gokyuzu.8425c7a599.js","assets/gec-admin.375fbac592.js","assets/gec-yasal.d0326deb44.js"];
+const VARLIK = ["assets/app.e2dd2ae3f3.js","assets/kulis-db.86d9110124.js","assets/gec-gokyuzu.8425c7a599.js","assets/gec-admin.375fbac592.js","assets/gec-yasal.d0326deb44.js"];
 const KALICI = [VARLIK_KUTU, FONT_KUTU];
 const CORE = ["./", "./index.html", "./manifest.webmanifest", "./icons/icon-192.png", "./icons/icon-512.png", "./icons/apple-touch-icon.png"];
 self.addEventListener("install", e => {
@@ -22,7 +22,7 @@ self.addEventListener("activate", e => {
     await self.clients.claim();
   })());
 });
-const SURUM = 'name="kulis-ver" content="5580f9def9"';
+const SURUM = 'name="kulis-ver" content="803893e08b"';
 async function kopyaYaz(res) { const t = await res.clone().text(); if (t.includes(SURUM)) await (await caches.open(CACHE)).put("./index.html", res); }
 async function kopyaHazir() {
   try {
@@ -89,13 +89,18 @@ self.addEventListener("push", e => {
     await self.registration.showNotification(d.title || "Kulis", {
       body: d.body || "", icon: "icons/icon-192.png", badge: "icons/bildirim-rozet.png",
       tag: d.tag || "kulis", renotify: true, data: { link: d.link || "./" },
-      ...(d.tag === "call" ? { requireInteraction: true, vibrate: [500, 300, 500, 300, 500, 300, 500] } : {})
+      ...(d.tag === "call" ? { requireInteraction: true, vibrate: [500, 300, 500, 300, 500, 300, 500],
+        // telefon rehberi gibi: yeşil Cevapla, kırmızı Reddet (iPhone tarayıcısı buton göstermez, bildirime dokununca arama açılır)
+        data: { link: d.link || "./", red: d.red || "" }, actions: [{ action: "cevap", title: "✅ Cevapla" }, ...(d.red ? [{ action: "red", title: "❌ Reddet" }] : [])] } : {})
     });
   })());
 });
 self.addEventListener("notificationclick", e => {
   e.notification.close();
-  const link = (e.notification.data && e.notification.data.link) || "./";
+  const nd = e.notification.data || {};
+  // Reddet: Kulis açılmadan arayana "cevap veremiyor" gider (functions aramaReddet, adres imzalı)
+  if (e.action === "red" && nd.red) { e.waitUntil(fetch(nd.red, { method: "POST", mode: "no-cors" }).catch(() => {})); return; }
+  const link = (nd.link || "./") + (e.action === "cevap" ? "&cevap=1" : "");
   e.waitUntil((async () => {
     const wins = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
     for (const w of wins) {
