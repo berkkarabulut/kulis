@@ -9,4 +9,4 @@ Siteyi değiştirmek için **sadece bu klasördeki** dosyalar düzenlenir. Kökt
 - `sw.js`: service worker. Önbellek adı derleme sürümünden gelir.
 
 Derleme: `node build/derle.mjs --out dist [--min]`. Bekçiler (sözdizimi, aynı isimli fonksiyon, stil çakışması, olmayan id) hata bulursa derleme durur.
-GitHub'a gönderilince `.github/workflows/derle.yml` önce **beta**'ya yayınlar ve gerçek tarayıcıyla test eder. Canlıya alma elle: Actions → "Derle ve yayınla" → hedef `canli`.
+GitHub'a gönderilince `.github/workflows/derle.yml` 15 betadan boş olanında gerçek tarayıcıyla test eder. Canlıya alma elle: Actions → "Derle ve yayınla" → hedef `canli`.

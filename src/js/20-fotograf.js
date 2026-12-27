@@ -56,10 +56,12 @@ function showEditProfile(focus){
   const curAv=AVATARS.find(a=>"preset:"+a.id===me.photo);
   const tabs=["Kadın","Erkek"].includes(me.g)?[me.g]:["Kadın","Erkek"];
   let avTab=curAv&&tabs.includes(curAv.g)?curAv.g:tabs[0];
-  const nickOk=()=>/^[a-zçğıöşü0-9._]{3,16}$/.test(draft.n);
+  const nickYeniYasak=()=>draft.n!==me.n&&nickYasak(draft.n);
+  const nickOk=()=>/^[a-zçğıöşü0-9._]{3,16}$/.test(draft.n)&&!nickYeniYasak();
+  const nickHata=()=>nickYeniYasak()?NICK_YASAK_YAZI:"Takma ad en az 3 karakter olmalı, sadece harf, rakam, nokta ve alt çizgi içerebilir.";
   const realDirty=()=>draft.rAv!==(real0.av||null)||draft.rBn!==(real0.banner||null);
   const dirty=()=>draft.photo!==me.photo||draft.banner!==me.banner||draft.bio.trim()!==(me.bio||"")||draft.c!==me.c||draft.n!==me.n||realDirty();
-  const commit=async()=>{if(!nickOk()){toast("Takma ad en az 3 karakter olmalı, boşluk içeremez");return}
+  const commit=async()=>{if(!nickOk()){toast(nickYeniYasak()?NICK_YASAK_YAZI:"Takma ad en az 3 karakter olmalı, boşluk içeremez");return}
     if(REMOTE&&draft.n!==me.n&&KDB.nickHak){try{const h=await KDB.nickHak();if(h.kalan<=0){toast(`Takma adını 15 gün içinde en fazla 2 kez değiştirebilirsin. ${new Date(h.acilis).toLocaleDateString("tr-TR",{day:"numeric",month:"long"})} tarihinden sonra tekrar değiştirebilirsin.`);return}}catch(e){}}
     me.n=draft.n;["photo","banner"].forEach(k=>{if(draft[k])me[k]=draft[k];else delete me[k]});me.bio=draft.bio.trim();me.c=draft.c;
     if(REMOTE){const rd=realDirty();save();closeSheet();if(rd)saveMyReal(draft.rAv,draft.rBn);else toast("Profilin kaydedildi");render();return}
@@ -94,7 +96,7 @@ function showEditProfile(focus){
 
     <div class="ed-sec"><div class="ed-h"><b>Takma ad</b><span class="muted" style="font-size:12px">3-16 karakter</span></div>
     <input class="city-search" id="nkIn" value="${esc(draft.n)}" maxlength="16" autocomplete="off" aria-label="Takma ad">
-    <p class="hint" id="nkErr" style="color:var(--nar-soft);${nickOk()?"display:none":""}">Takma ad en az 3 karakter olmalı, sadece harf, rakam, nokta ve alt çizgi içerebilir.</p><p class="hint" id="nkHak" style="margin-top:6px">Takma adını 15 gün içinde en fazla 2 kez değiştirebilirsin.</p></div>
+    <p class="hint" id="nkErr" style="color:var(--nar-soft);${nickOk()?"display:none":""}">${nickHata()}</p><p class="hint" id="nkHak" style="margin-top:6px">Takma adını 15 gün içinde en fazla 2 kez değiştirebilirsin.</p></div>
 
     <div class="ed-sec"><div class="ed-h"><b>Profil cümlen</b><span class="muted" id="bioCnt" style="font-size:12px">${draft.bio.length} / 80</span></div>
     <div class="box"><textarea id="bioIn" rows="2" maxlength="80" placeholder="Seni anlatan tek bir cümle" aria-label="Profil cümlen">${esc(draft.bio)}</textarea></div></div>
@@ -106,7 +108,7 @@ function showEditProfile(focus){
     <p class="hint" id="dirtyNote" style="color:var(--altin);${dirty()?"":"visibility:hidden"}">Kaydedilmemiş değişiklikler var.</p>
     <div class="ed-foot"><button class="btn line" style="flex:1" id="cn">Vazgeç</button><button class="btn" style="flex:2" id="sv" ${dirty()&&nickOk()?"":"disabled"}>Kaydet</button></div>`,true);
     sheetGuard=()=>{if(dirty()){askLeave();return true}return false};
-    const upd=()=>{$("#sv").disabled=!dirty()||!nickOk();$("#dirtyNote").style.visibility=dirty()?"visible":"hidden";$("#nkErr").style.display=nickOk()?"none":""};
+    const upd=()=>{$("#sv").disabled=!dirty()||!nickOk();$("#dirtyNote").style.visibility=dirty()?"visible":"hidden";$("#nkErr").textContent=nickHata();$("#nkErr").style.display=nickOk()?"none":""};
     if(REMOTE&&KDB.nickHak)KDB.nickHak().then(h=>{const e=$("#nkHak");if(!e)return;const tr=ms=>new Date(ms).toLocaleDateString("tr-TR",{day:"numeric",month:"long"});
       e.textContent=h.kalan>=2?"Takma adını 15 gün içinde en fazla 2 kez değiştirebilirsin.":h.kalan===1?`Takma adını 15 gün içinde 1 kez daha değiştirebilirsin.`:`Takma adını değiştirme hakkın ${tr(h.acilis)} tarihinde açılacak.`;
       if(h.kalan<=0){const i=$("#nkIn");if(i){i.disabled=true;i.title="15 günde en fazla 2 değişiklik"}}}).catch(()=>{});
