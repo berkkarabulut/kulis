@@ -16,7 +16,7 @@ Object.assign(OY_TUR,{
     sonucKart:o=>({rozet:`${(o.st.h||[]).length} TUR`,orta:`<div class="oy-sonuc-not">${(o.st.h||[]).filter(x=>x.k==="d").length} doğruluk, ${(o.st.h||[]).filter(x=>x.k==="c").length} cesaret</div>`})},
   dort:{ad:"4'lü Bağla",kisa:"taşları diz",bolum:"kap",renk:["#5CA8FF","#2563EB","#1A3F9E"],
     ikon:'<circle cx="14" cy="36" r="6"/><circle cx="26" cy="36" r="6"/><circle cx="38" cy="36" r="6"/><circle cx="26" cy="22" r="6"/><circle cx="38" cy="22" r="6"/><circle cx="38" cy="8" r="6"/>'},
-  emoji:{ad:"Emojiyle Bul",kisa:"film, dizi, şarkı",bolum:"gul",renk:["#FFD45C","#F2A516","#A86A00"],
+  emoji:{ad:"Emojiyle Bul",kisa:"film, dizi, şarkı, atasözü",bolum:"gul",renk:["#FFD45C","#F2A516","#A86A00"],
     ikon:'<circle cx="24" cy="24" r="17"/><path d="M17 28a8 8 0 0 0 14 0M18 19h.01M30 19h.01"/>'}
 });
 // menüde sıra: bölümler içinde bu sırayla
@@ -36,7 +36,7 @@ function taniSkor(o){const c=o.st.c||{},q=o.st.q||[],a=c[o.by]||"",b=c[o.to]||""
   bil[o.by]=0;bil[o.to]=0;
   for(let i=0;i<q.length;i++){const ka=a[2*i],ta=a[2*i+1],kb=b[2*i],tb=b[2*i+1];if(ta!=null&&kb!=null&&ta===kb)bil[o.by]++;if(tb!=null&&ka!=null&&tb===ka)bil[o.to]++}
   return {bil,uyum:Math.round((bil[o.by]+bil[o.to])/(2*(q.length||5))*100)}}
-OY_KURAL.tani={bas:()=>({st:{q:oyKaristir(TANI_SORU.map((x,i)=>i)).slice(0,5),c:{}},sira:""}),
+OY_KURAL.tani={bas:()=>({st:{q:oySec("tani",oySira(TANI_SORU),5),c:{}},sira:""}),
   hamle(o,ken,tah,n){const me=oyBen();if(o.du!=="aktif")return null;const q=o.st.q||[],c={...(o.st.c||{})},ben=c[me]||"";
     if(ben.length!==2*n||n>=q.length)return null;const ops=(TANI_SORU[q[n]]||[0,[]])[1].length;if(!(ken>=0&&ken<ops&&tah>=0&&tah<ops))return null;
     c[me]=ben+String(ken)+String(tah);const st={...o.st,c},ot=c[oyKarisi(o)]||"";
@@ -93,7 +93,7 @@ const DC_C=["Bir sonraki mesajını sadece emojiyle yaz.","Bana içten bir iltif
   "Bana bir tekerleme yaz.","En son aradığın şeyi söyle (kişisel bilgi değilse).","Bir ünlüye benziyor musun? Kime?","Şu an bulunduğun yeri 5 kelimeyle anlat (adres verme).","Bana en sevdiğin yemeğin tarifini tek cümleyle ver."];
 OY_KURAL.dc={bas:(by)=>({st:{k:"",p:-1,h:[]},sira:by}),
   sec(o,k){const me=oyBen();if(o.du!=="aktif"||o.sira!==me||o.st.k)return null;const L=k==="d"?DC_D:DC_C,son=(o.st.h||[]).slice(-12).filter(x=>x.k===k).map(x=>x.p);
-    const aday=L.map((x,i)=>i).filter(i=>!son.includes(i));return {st:{...o.st,k,p:aday[Math.floor(Math.random()*aday.length)]}}},
+    const aday=L.map((x,i)=>i).filter(i=>!son.includes(i));return {st:{...o.st,k,p:oySec("dc"+k,aday,1)[0]}}},
   cevap(o,t,pas){const me=oyBen();if(o.du!=="aktif"||o.sira!==me||!o.st.k)return null;const h=(o.st.h||[]).concat([{u:me,k:o.st.k,p:o.st.p,c:pas?"":String(t).slice(0,160),pas:!!pas}]).slice(-20);
     return {st:{...o.st,k:"",p:-1,h},sira:oyKarisi(o)}},
   bitir(o){if(o.du!=="aktif")return null;if(o.st.k)return null;return {du:"bitti",kaz:"b",sira:""}}};
@@ -147,7 +147,7 @@ const EMOJI_BUL=[["🦁👑🌅","Aslan Kral","Film"],["🚢🧊💔","Titanik",
   ["💍🌋🧙","Yüzüklerin Efendisi","Film"],["🏫📚😜","Hababam Sınıfı","Film"],["👽🛸🧔","G.O.R.A.","Film"],["📺🏔️👨‍👩‍👧","Vizontele","Film"],["🕷️🧑🏙️","Örümcek Adam","Film"],
   ["🧟‍♂️🔫🏚️","The Walking Dead","Dizi"],["🐉👑❄️","Game of Thrones","Dizi"],["🧪💰🚐","Breaking Bad","Dizi"],["🦑🎮💵","Squid Game","Dizi"],["🔴🎭💰","La Casa de Papel","Dizi"],
   ["☕👫🛋️","Friends","Dizi"],["🌉🏙️😂","Avrupa Yakası","Dizi"],["🍂🍂👨‍👩‍👧‍👧","Yaprak Dökümü","Dizi"],["🐺🏞️🕶️","Kurtlar Vadisi","Dizi"],["🧛‍♂️🌙❤️","Alacakaranlık","Film"]];
-OY_KURAL.emoji={bas:(by)=>{const sira=oyKaristir(EMOJI_BUL.map((x,i)=>i)).slice(0,6);return {st:{q:sira,i:0,s:[],p:{}},sira:by}},
+OY_KURAL.emoji={bas:(by)=>{const sira=oySec("emoji",oySira(EMOJI_BUL),6);return {st:{q:sira,i:0,s:[],p:{}},sira:by}},
   // s[i]: o turda seçilen şık metni (doğruysa puan); şıklar her tur için q[i]'den türetilir ve iki tarafta aynıdır
   cevap(o,secim,n){const me=oyBen();if(o.du!=="aktif"||o.sira!==me)return null;const i=o.st.i||0;if(i!==n)return null;const q=o.st.q||[];if(i>=q.length)return null;
     const E=EMOJI_BUL[q[i]],dogru=secim===E[1],p={...(o.st.p||{})};if(dogru)p[me]=(p[me]||0)+20;const s=(o.st.s||[]).concat([secim]);const st={...o.st,s,p,i:i+1};

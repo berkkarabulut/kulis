@@ -54,7 +54,7 @@ const J=JSON.stringify;
   await sil(`bans/${S}`);
 
   // --- anonim kart paylaşımı
-  for(const x of [22,-1,1.5,"3",{}]){r=await fn("anonimItiraf",B,{t:"geçersiz kart denemesi metni",cat:"kimse",kart:x});k("Geçersiz kart anonim gitmez: "+J(x),r.error&&/kart/.test(r.error.message),J(r))}
+  for(const x of [78,99,178,378,400,-1,1.5,"3",{}]){r=await fn("anonimItiraf",B,{t:"geçersiz kart denemesi metni",cat:"kimse",kart:x});k("Geçersiz kart anonim gitmez: "+J(x),r.error&&/kart/.test(r.error.message),J(r))}
   r=await fn("anonimItiraf",B,{t:"",cat:"kimse",kart:4}); k("Boş metinli kart gitmez",r.error&&/uzunluk/.test(r.error.message),J(r));
   r=await fn("anonimItiraf",B,{t:"Of",cat:"kimse",kart:21}); k("Kısa yazılı anonim kart gider",!!(r.result&&r.result.id),J(r));
   if(r.result){const x=(await db.doc("posts/"+r.result.id).get()).data(); k("Anonim kartta yazarın kimliği yok",x.kart===21&&x.uid==="anon"&&!J(x).includes(B),J(x))}

@@ -640,8 +640,8 @@ service cloud.firestore {
       allow read: if signedIn();
       allow create: if signedIn()
         && request.resource.data.keys().hasOnly(['uid','t','cat','q','r','cm','ts','a','kart'])
-        // günün kartı paylaşımı: kart 0-21, yazı kısa olabilir
-        && (!('kart' in request.resource.data) || (request.resource.data.kart is int && request.resource.data.kart >= 0 && request.resource.data.kart <= 21 && request.resource.data.cat == 'kimse'))
+        // günün kartı paylaşımı: kart kodu = kart (0-77) + 100 × söz (0-3), yazı kısa olabilir
+        && (!('kart' in request.resource.data) || (request.resource.data.kart is int && request.resource.data.kart >= 0 && request.resource.data.kart <= 377 && request.resource.data.kart % 100 <= 77 && request.resource.data.cat == 'kimse'))
         && request.resource.data.uid == request.auth.uid
         && str(request.resource.data.t, 'kart' in request.resource.data ? 1 : request.resource.data.cat == 'soru' ? 3 : 15, 500) && clean(request.resource.data.t)
         && request.resource.data.cat in ['ask','aile','arkadas','is','okul','kimse','soru']

@@ -44,7 +44,12 @@ const OKUL=[["Burç nedir?","Doğduğun anda Güneş'in gökyüzünde önünden 
  ["Gezegen saatleri","Eski bir gelenekte günün her saati bir gezegene ayrılır. Gün doğumundan batımına kadar olan süre 12'ye bölünür, gece de öyle. Her saatin gezegeni o saatte hangi işin daha kolay olacağını anlatır."],
  ["Numeroloji","Doğum tarihindeki rakamlar toplanıp tek haneye indirilir. Çıkan sayıya yaşam yolu sayısı denir. 11, 22 ve 33 indirgenmez, usta sayı kabul edilir."]];
 const gkGun=()=>Math.floor((Date.now()+3*36e5)/864e5);
-function gkKart(n){const k=(R.uid||"misafir")+":"+gkGun()+":"+n;return TAROT[hsh(k)%TAROT.length]}
+// n: 0 günün kartı, 1-3 Dün/Bugün/Yarın. Kart kişinin karılmış destesinden (h3a) sırayla gelir, sözü ve yorumu her turda değişir
+function gkKart(n){const kim=R.uid||"misafir",{i,tur}=destedenCek(kim,gkGun()*4+n),v=(tur+hsh(kim+":"+i))%SOZ_N,k=kartAl(i+100*v);return Object.assign(k.slice(),{kod:k.kod,cizim:k.cizim,tur})}
+/* Yorumların uzun kısmı geç parçada (gec/gokyuzu.js): pencere açılınca iner. İnmezse eski kısa yorum kalır, pencere yine çalışır. */
+const gkHazir=()=>window.gkyYorum!==__ilk.gkyYorum;
+const gkYukle=()=>gkHazir()?Promise.resolve():__yukle2("gokyuzu");
+const gkSoz=(ne,ad,yedek)=>gkHazir()?gkyGunluk(ne,ad,gkGun())||yedek:yedek;
 function gkSeri(){let s=LS("kulis_gk_seri",{g:0,n:0});const g=gkGun();if(s.g===g)return s.n;s={g,n:s.g===g-1?s.n+1:1};LSset("kulis_gk_seri",s);return s.n}
 function gkYasamYolu(){const b=state.me&&state.me.b;if(!b||!b.y)return null;const t=String(b.d).padStart(2,"0")+String(b.m).padStart(2,"0")+String(b.y);
   let n=[...t].reduce((a,c)=>a+(+c||0),0);while(n>9&&![11,22,33].includes(n))n=[...String(n)].reduce((a,c)=>a+(+c),0);return n}
@@ -80,23 +85,24 @@ function showGokyuzu(){
     <div class="gk-kutu" id="gkUc">${gkUcHTML()}</div>
     <h4 class="bs-h">Ankara'da bugün gökyüzü</h4>
     <div class="gk-kutu"><div class="gk-gun"><span style="left:${Math.round(gs.oran*100)}%"></span></div><div class="gk-gun-y"><span>Gün doğumu ${gs.dogus}</span><span>Gün batımı ${gs.batis}</span></div>
-      <div class="gk-satir"><span>Şu anki gezegen saati</span><b>${gs.ad} · ${gs.bitis}'e kadar</b></div><p class="gk-not">${esc(gs.not)}</p></div>
+      <div class="gk-satir"><span>Şu anki gezegen saati</span><b>${gs.ad} · ${gs.bitis}'e kadar</b></div><p class="gk-not" id="gkSaatNot">${esc(gkSoz("saat",gs.ad,gs.not))}</p></div>
     <p class="hint" style="text-align:center;margin-top:14px">Ay, gün doğumu ve gezegen saati hesaplanır. Kart ve sayı yorumları eğlence amaçlıdır.</p>`);
   $("#gkX").onclick=closeSheet;
   $("#gkKart").onclick=()=>gkGunCevir(k);
   $("#sheet").querySelectorAll("[data-gk]").forEach(b=>b.onclick=()=>gkDetay(b.dataset.gk));
   gkUcBagla();
   gkPaylasBagla(k);
+  if(!gkHazir())gkYukle().then(()=>{gkYorumDoldur(k);const n=$("#gkSaatNot");if(n)n.textContent=gkSoz("saat",gs.ad,gs.not)}).catch(e=>{console.warn("gökyüzü yorumları",e);gkYorumDoldur(k)});
 }
 function gkDetay(ne){
   const geri=`<button class="dice" id="gkGeri" type="button" style="margin-top:14px">Gökyüzü'ne dön</button>`;
   if(ne==="ay"){const a=bsAyEvresi();openSheet(`<div class="sheet-head"><h2>Ay</h2><button class="x" id="gkX" aria-label="Kapat">${IC.close}</button></div>
       <div class="gk-ay-buyuk">${bsAySvg(a.yas,120)}<b>${a.ad}</b><span>%${a.ill} aydınlık · Ay ${Math.floor(a.yas)} günlük</span></div>
-      <p class="bs-p">${a.not}</p><p class="bs-p">Dolunaya yaklaşık ${a.dolunay} gün var. Bir ay döngüsü yaklaşık 29,5 gün sürer.</p>${geri}`)}
+      <p class="bs-p">${a.not}${gkHazir()?" "+esc(gkSoz("ay",a.ad,"")):""}</p><p class="bs-p">Dolunaya yaklaşık ${a.dolunay} gün var. Bir ay döngüsü yaklaşık 29,5 gün sürer.</p>${geri}`)}
   else if(ne==="sayi"){const y=gkYasamYolu();openSheet(`<div class="sheet-head"><h2>Sayın</h2><button class="x" id="gkX" aria-label="Kapat">${IC.close}</button></div>
-      ${y?`<div class="gk-ay-buyuk"><b class="gk-sayi buyuk">${y}</b><b>${SAYI[y][0]}</b></div><p class="bs-p">${SAYI[y][1]}</p><p class="hint">Doğum tarihindeki bütün rakamlar toplanıp tek haneye indirilir. 11, 22 ve 33 usta sayıdır, indirgenmez.</p>`:`<p class="bs-p">Doğum tarihin bu cihazda bulunamadı.</p>`}${geri}`)}
+      ${y?`<div class="gk-ay-buyuk"><b class="gk-sayi buyuk">${y}</b><b>${SAYI[y][0]}</b></div><p class="bs-p">${SAYI[y][1]}</p>${gkHazir()?`<p class="bs-p"><b>Bugün sana:</b> ${esc(gkSoz("sayi",y,""))}</p>`:""}<p class="hint">Doğum tarihindeki bütün rakamlar toplanıp tek haneye indirilir. 11, 22 ve 33 usta sayıdır, indirgenmez.</p>`:`<p class="bs-p">Doğum tarihin bu cihazda bulunamadı.</p>`}${geri}`)}
   else if(ne==="saat"){const s=gkSaat();openSheet(`<div class="sheet-head"><h2>Gezegen saati</h2><button class="x" id="gkX" aria-label="Kapat">${IC.close}</button></div>
-      <div class="gk-ay-buyuk"><b class="gk-sayi">${s.ad}</b><span>${s.bitis}'e kadar</span></div><p class="bs-p">${esc(s.not)}</p>
+      <div class="gk-ay-buyuk"><b class="gk-sayi">${s.ad}</b><span>${s.bitis}'e kadar</span></div><p class="bs-p">${esc(s.not)}${gkHazir()?" "+esc(gkSoz("saat",s.ad,"")):""}</p>
       <p class="hint">Ankara'da bugün gün doğumu ${s.dogus}, gün batımı ${s.batis}. Gündüz ve gece 12'şer eşit parçaya bölünür, her parçanın bir gezegeni vardır.</p>${geri}`)}
   else if(ne==="nefes")gkNefes();
   else if(ne==="sessiz")gkSessiz();

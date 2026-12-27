@@ -73,11 +73,11 @@ OY_BAGLA.amiral=function(o,c){oyDavetBagla(o);oyRovansBagla(o,c);
   const at=$("#amAtes");if(at)at.onclick=()=>{const s=SOY.amSec;if(!s||s.gid!==o.id)return;at.disabled=true;SOY.amSec=null;oyYaz(o,x=>OY_KURAL.amiral.ates(x,s.c))}};
 
 /* ---------- Balon Patlat ---------- */
-const BL_HARF="ABCÇDEFGĞHIİJKLMNOÖPRSŞTUÜVYZ",BL_CAN=6;
+const BL_HARF="ABCÇDEFGĞHIİJKLMNOÖPRSŞTUÜVYZ",BL_CAN=6,BL_KELIME=/^[A-PR-VYZÇĞIİÖŞÜ]{3,12}$/;// klavyede olmayan Q, W, X'li kelime hiç bulunamazdı
 // iki tur: önce davet eden kelime seçer, karşı taraf bulur; sonra tersi. Puan: kalan balon sayısı.
 OY_KURAL.balon={bas:(by)=>({st:{r:[],p:{}},sira:by}),
   kelime(o,k,ip){const me=oyBen();if(o.du!=="aktif"||o.sira!==me)return null;const r=(o.st.r||[]).slice(),son=r[r.length-1];if(son&&!son.son)return null;if(r.length>=2)return null;
-    const w=oyBuyuk(k).replace(/\s+/g,"");if(!/^[A-ZÇĞIİÖŞÜ]{3,12}$/.test(w))return null;r.push({by:me,k:w,ip:String(ip||"").slice(0,40),t:""});return {st:{...o.st,r},sira:oyKarisi(o)}},
+    const w=oyBuyuk(k).replace(/\s+/g,"");if(!BL_KELIME.test(w))return null;r.push({by:me,k:w,ip:String(ip||"").slice(0,40),t:""});return {st:{...o.st,r},sira:oyKarisi(o)}},
   tahmin(o,h){const me=oyBen();if(o.du!=="aktif"||o.sira!==me)return null;const r=(o.st.r||[]).slice(),i=r.length-1,R0=r[i];if(!R0||R0.son||R0.by===me)return null;
     if(!BL_HARF.includes(h)||R0.t.includes(h))return null;const t=R0.t+h,yanlis=[...t].filter(x=>!R0.k.includes(x)).length,bitti=[...R0.k].every(x=>t.includes(x)),patti=yanlis>=BL_CAN;
     const yeni={...R0,t};const st={...o.st,r};r[i]=yeni;
@@ -100,7 +100,7 @@ OY_EKRAN.balon=function(o){const me=R.uid,ot=oyKarisi(o),st=o.st||{},r=st.r||[],
   // kelime seçme sırası
   if(!son||son.son){const onceki=son?ozet(son):"";
     if(o.sira===me)return ust+`${onceki}<div class="oy-ilerle">${turAd}</div><h3 class="oy-baslik kucuk">Bir kelime seç</h3><p class="oy-kucuk oy-ortala">${esc(oyAd(ot))} bulmaya çalışacak. 3–12 harf, boşluksuz.</p>
-      <div class="oy-balon-g"><input id="blK" maxlength="12" autocomplete="off" autocapitalize="characters" placeholder="Örn. KULİS"><input id="blI" maxlength="40" autocomplete="off" placeholder="İpucu (isteğe bağlı): Bir uygulama"></div><div class="oy-alt-b"><button type="button" class="oy-b3" id="blGo">Gönder</button></div>`;
+      <div class="oy-balon-g"><input id="blK" maxlength="12" autocomplete="off" autocapitalize="characters" placeholder="Örn. KULİS"><input id="blI" maxlength="40" autocomplete="off" placeholder="İpucu (isteğe bağlı): Bir uygulama"></div><div class="oy-alt-b iki"><button type="button" class="oy-b2" id="blOner">Bana kelime öner</button><button type="button" class="oy-b3" id="blGo">Gönder</button></div>`;
     return ust+`${onceki}<div class="oy-bekle"><p>${esc(oyAd(ot))} bir kelime seçiyor…</p></div>`}
   // tahmin
   const yanlis=[...son.t].filter(x=>!son.k.includes(x)).length,bulan=son.by!==me;
@@ -109,8 +109,10 @@ OY_EKRAN.balon=function(o){const me=R.uid,ot=oyKarisi(o),st=o.st||{},r=st.r||[],
   return ust+`<div class="oy-ilerle">${turAd}</div><p class="oy-kucuk oy-ortala">${bulan?`${esc(oyAd(ot))} bir kelime seçti`:`${esc(oyAd(ot))} senin kelimeni arıyor`}${son.ip?` · İpucu: <b>${esc(son.ip)}</b>`:""}</p>
     ${balonCiz(BL_CAN,yanlis)}<div class="oy-harfler">${slot}</div><div class="oy-klavye">${kl}</div>`};
 OY_BAGLA.balon=function(o,c){oyDavetBagla(o);oyRovansBagla(o,c);
+  const on=$("#blOner");if(on)on.onclick=()=>{const i=oySec("balon",oySira(BL_ONER),1)[0],[k,ip]=BL_ONER[i];$("#blK").value=oyBuyuk(k);$("#blI").value=ip;
+    const g=LS(OY_GOR,{})||{};g.balon=(g.balon||[]).filter(x=>x!==i).concat([i]);LSset(OY_GOR,g)};
   const g=$("#blGo");if(g)g.onclick=()=>{const k=oyBuyuk(($("#blK")||{}).value).replace(/\s+/g,""),ip=(($("#blI")||{}).value||"").trim();
-    if(!/^[A-ZÇĞIİÖŞÜ]{3,12}$/.test(k)){toast("3–12 harfli, sadece harflerden oluşan bir kelime yaz");return}
+    if(!BL_KELIME.test(k)){toast(/[QWX]/.test(k)?"Q, W ve X harfleri tahmin klavyesinde yok, başka bir kelime seç":"3–12 harfli, sadece harflerden oluşan bir kelime yaz");return}
     for(const v of [k,ip].filter(Boolean)){const mc=modCheck(v,"mesaj");if(mc){toast(mc);return}const bad=contactBlock(v);if(bad){toast(`${bad} paylaşılamaz`);return}}
     g.disabled=true;oyYaz(o,x=>OY_KURAL.balon.kelime(x,k,ip)).then(y=>{if(!y)g.disabled=false})};
   document.querySelectorAll("#oyEkran [data-bl]").forEach(b=>b.onclick=()=>{b.disabled=true;oyYaz(o,x=>OY_KURAL.balon.tahmin(x,b.dataset.bl))})};
@@ -118,7 +120,9 @@ OY_BAGLA.balon=function(o,c){oyDavetBagla(o);oyRovansBagla(o,c);
 /* ---------- Kelime Zinciri ---------- */
 const ZN_SURE=25,ZN_CAN=3;
 function znHarf(w){const k=oyKucuk(w);const s=k.slice(-1);return s==="ğ"?k.slice(-2,-1):s}
-OY_KURAL.zincir={bas:(by,to)=>({st:{w:[],s:by,can:{[by]:ZN_CAN,[to]:ZN_CAN},l:"",bt:0},sira:""}),
+// zincir her oyunda başka harfle başlar (hep aynı ilk kelimeyle açılmasın)
+const ZN_ILK="abcçdefghiklmnoöpsştuvyz";
+OY_KURAL.zincir={bas:(by,to)=>({st:{w:[],s:by,can:{[by]:ZN_CAN,[to]:ZN_CAN},l:ZN_ILK[Math.floor(Math.random()*ZN_ILK.length)],bt:0},sira:""}),
   // l: gereken ilk harf ("" = serbest), bt: sıranın başladığı an (bekleyen taraf süre dolunca turu geçirebilir)
   yaz(o,w){const me=oyBen();if(o.du!=="aktif"||o.st.s!==me)return null;const k=oyKucuk(w);if(!/^[a-zçğıöşü]{2,20}$/.test(k))return null;
     if(o.st.l&&k[0]!==o.st.l)return null;if((o.st.w||[]).some(x=>x.k===k))return null;
@@ -160,7 +164,7 @@ const CZ_KELIME=["ev","kedi","araba","güneş","ağaç","balık","çiçek","uça
 const CZ_RENK=["#2B1B7A","#FF6B4A","#FFC93C","#14B877","#3DB2FF","#FF6FAE"],CZ_SURE=90,CZ_TUR=4,CZ_SINIR=7000;
 // çizgiler: [renk, "x,y x,y ..."] (0–99 arası), hepsi en fazla 7000 karakter (sunucu kuralı: oyun durumu en fazla 8000)
 const czMetin=o=>JSON.stringify(o.st.c||[]).length;
-OY_KURAL.ciz={bas:(by,to)=>{const k=oyKaristir(CZ_KELIME.map((x,i)=>i)).slice(0,CZ_TUR);return {st:{q:k,i:0,c:[],g:[],p:{},bt:0,son:null},sira:""}},
+OY_KURAL.ciz={bas:(by,to)=>{const k=oySec("ciz",oySira(CZ_KELIME),CZ_TUR);return {st:{q:k,i:0,c:[],g:[],p:{},bt:0,son:null},sira:""}},
   cizen:(o,i)=>(i%2===0?o.by:o.to),
   basla(o){if(o.du!=="aktif"||o.st.bt)return null;return {st:{...o.st,bt:Date.now()}}},
   cizgi(o,cz){const me=oyBen(),i=o.st.i||0;if(o.du!=="aktif"||OY_KURAL.ciz.cizen(o,i)!==me)return null;const c=(o.st.c||[]).concat([cz]);if(JSON.stringify(c).length>CZ_SINIR)return null;return {st:{...o.st,c}}},

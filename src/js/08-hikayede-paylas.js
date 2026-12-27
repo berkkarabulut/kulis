@@ -43,7 +43,7 @@ async function storyCanvas(p){
   const cx=84,cw=W-168,pad=64;let fs=66,lines;
   x.font=`400 ${fs}px ${SERIF}`;
   for(;fs>=40;fs-=2){x.font=`400 ${fs}px ${SERIF}`;lines=wrapLines(x,"“"+p.t+"”",cw-pad*2);if(lines.length*fs*1.32<=760)break}
-  const kartli=p.kart!=null,yazili=kartli&&!kartOtoMu(p.kart,p.t);if(kartli){fs=48;x.font=`400 ${fs}px ${SERIF}`;lines=yazili?wrapLines(x,p.t,cw-pad*2).slice(0,5):[]}
+  const kartli=kartVar(p.kart),yazili=kartli&&!kartOtoMu(p.kart,p.t);if(kartli){fs=48;x.font=`400 ${fs}px ${SERIF}`;lines=yazili?wrapLines(x,p.t,cw-pad*2).slice(0,5):[]}
   const lh=fs*1.32,yh=lines.length*lh+(yazili?44:0),qh=kartli?yh+KART_TUVAL_H:lines.length*lh,ch=170+qh+150,cy=Math.max(490,(H-ch)/2+70);
   x.save();x.shadowColor="rgba(0,0,0,.5)";x.shadowBlur=60;x.shadowOffsetY=30;rr(x,cx,cy,cw,ch,56);x.fillStyle="#131D33";x.fill();x.restore();
   x.save();rr(x,cx,cy,cw,ch,56);x.clip();const g=x.createRadialGradient(cx+cw,cy,0,cx+cw,cy,cw*.9);g.addColorStop(0,acc+"55");g.addColorStop(1,"rgba(19,29,51,0)");x.fillStyle=g;x.fillRect(cx,cy,cw,ch);x.restore();

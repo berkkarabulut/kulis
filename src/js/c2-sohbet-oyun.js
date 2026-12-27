@@ -30,7 +30,21 @@ function oySkor(k){const s={};SOY.liste.filter(o=>o.k===k&&o.du==="bitti"&&o.kaz
 function oyKaristir(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function oyHata(e){const c=e&&e.code||"";if(c==="permission-denied")return "Olmadı. Sıra sende olmayabilir ya da oyun bitmiş olabilir.";if(c==="not-found")return "Bu oyun artık yok.";if(c==="aborted")return "Aynı anda hamle yapıldı, tekrar dene.";if(c==="yavas"||c==="unavailable")return "Bağlantı yavaş, hamlen gitmemiş olabilir. Tekrar dene.";return "Şu an olmadı, tekrar dene."}
 
-/* ---------- Soru havuzları ---------- */
+/* ---------- Aynı soru dönüp durmasın ----------
+   oySec: n soru seçer. Önce bu telefonda ve bu sohbetin oyunlarında hiç görülmeyenler, onlar bitince en eski görülenler gelir.
+   Görülenler ekranda çıktıkça yazılır (kulis_oyun_gor), iki taraf da kendi telefonunda tutar. */
+const OY_GOR="kulis_oyun_gor";
+function oyGorulen(k){const s=SOY.liste.slice().reverse().flatMap(o=>oyIcindeki(o).filter(x=>x[0]===k).map(x=>x[1])),l=(LS(OY_GOR,{})||{})[k];return s.concat(Array.isArray(l)?l:[])}
+// oyunda geçen sorular: [havuz adı, sıra numarası]
+function oyIcindeki(o){const st=o.st||{};if(o.k==="dc")return (st.h||[]).concat(st.k?[st]:[]).map(x=>["dc"+x.k,x.p]);
+  if(["bumu","acil","tani","emoji","ciz"].includes(o.k))return (st.q||[]).map(i=>[o.k,i]);return []}
+function oyGorYaz(o){try{const l=oyIcindeki(o);if(!l.length)return;const iz=o.id+JSON.stringify(l);if(SOY.gorIz===iz)return;SOY.gorIz=iz;
+  const g=LS(OY_GOR,{})||{};l.forEach(([k,i])=>{g[k]=(Array.isArray(g[k])?g[k]:[]).filter(x=>x!==i).concat([i]).slice(-400)});LSset(OY_GOR,g)}catch(e){}}
+function oySec(k,aday,n){const yer={};oyGorulen(k).forEach((i,s)=>{yer[i]=s});
+  return oyKaristir(aday).sort((a,b)=>(yer[a]==null?-1:yer[a])-(yer[b]==null?-1:yer[b])).slice(0,n)}
+const oySira=l=>l.map((x,i)=>i);
+
+/* ---------- Soru havuzları (yenileri c4a-oyun-havuz.js) ---------- */
 const BUMU_SORU=[["Deniz","Dağ"],["Gece","Sabah"],["Çay","Kahve"],["Kedi","Köpek"],["Film","Dizi"],["Yaz","Kış"],["Ev partisi","Kalabalık mekan"],["Mesaj","Sesli arama"],["Plan","Akışına bırak"],["Tatlı","Tuzlu"],
   ["Kitap","Podcast"],["Şehir","Kasaba"],["Erken yatmak","Sabaha kadar uyanık"],["Rap","Pop"],["Romantik komedi","Korku filmi"],["Pizza","Lahmacun"],["Sinema","Evde film"],["Uçak","Araba yolculuğu"],["Kalabalık arkadaş grubu","Bir iki yakın dost"],["Söylemek","Hissettirmek"],
   ["Sürpriz","Bilerek beklemek"],["Kıskanç","Rahat"],["İlk adımı atan","Bekleyen"],["Kavgada susan","Konuşup çözen"],["Eski sevgiliyle arkadaşlık","Tamamen silmek"],["Uzun mesaj","Kısa cevap"],["Fotoğraf çeken","Çekilen"],["Yemek yapan","Bulaşık yıkayan"],["Spontane gezi","Planlı tatil"],["Kahvaltı","Akşam yemeği"],
@@ -50,11 +64,11 @@ const OY_KURAL={
       const t=o.st.x===me?"X":"O",nb=b.slice(0,i)+t+b.slice(i+1),w=xoxKazanan(nb),st={...o.st,b:nb};
       if(w)return {st,du:"bitti",kaz:me,sira:""};if(!nb.includes("_"))return {st,du:"bitti",kaz:"b",sira:""};
       return {st,sira:oyKarisi(o)}}},
-  bumu:{bas:()=>({st:{q:oyKaristir(BUMU_SORU.map((x,i)=>i)).slice(0,10),c:{}},sira:""}),
+  bumu:{bas:()=>({st:{q:oySec("bumu",oySira(BUMU_SORU),10),c:{}},sira:""}),
     hamle(o,secim,n){const me=oyBen();if(o.du!=="aktif")return null;const c={...(o.st.c||{})},q=o.st.q||[],benim=c[me]||"";
       if(benim.length>=q.length||benim.length!==n||!/^[ab]$/.test(secim))return null;c[me]=benim+secim;const st={...o.st,c};
       const ot=c[oyKarisi(o)]||"";if(c[me].length>=q.length&&ot.length>=q.length)return {st,du:"bitti",kaz:"b"};return {st}}},
-  acil:{bas:()=>{const n=ACIL_SORU.map((x,i)=>i).filter(i=>!ACIL_SORU[i][1]),q=oyKaristir(n).slice(0,5);return {st:{q,i:0,c:{}},sira:""}},
+  acil:{bas:()=>{const n=ACIL_SORU.map((x,i)=>i).filter(i=>!ACIL_SORU[i][1]),q=oySec("acil",n,5);return {st:{q,i:0,c:{}},sira:""}},
     cevap(o,t,n){const me=oyBen();if(o.du!=="aktif")return null;const i=o.st.i||0;if(i!==n)return null;const c={...(o.st.c||{})},ben=(c[me]||[]).slice();if(ben[i]!=null)return null;
       ben[i]=t;c[me]=ben;const st={...o.st,c},ot=(c[oyKarisi(o)]||[]);
       if(ot[i]!=null&&i>=(o.st.q||[]).length-1)return {st,du:"bitti",kaz:"b"};return {st}},
@@ -63,7 +77,7 @@ const OY_KURAL={
     degistir(o,cesur,n){if(o.du!=="aktif")return null;const i=o.st.i||0,c=o.st.c||{};if(i!==n)return null;if([o.by,o.to].some(u=>c[u]&&c[u][i]!=null))return null;
       const q=(o.st.q||[]).slice(),kul=new Set(q),aday=ACIL_SORU.map((x,j)=>j).filter(j=>!kul.has(j)&&(cesur?ACIL_SORU[j][1]:!ACIL_SORU[j][1]));
       const havuz=aday.length?aday:ACIL_SORU.map((x,j)=>j).filter(j=>!kul.has(j));if(!havuz.length)return null;
-      q[i]=havuz[Math.floor(Math.random()*havuz.length)];return {st:{...o.st,q}}}},
+      q[i]=oySec("acil",havuz,1)[0];return {st:{...o.st,q}}}},
   yalan:{bas:()=>({st:{y:{},t:{}},sira:""}),
     yaz(o,s,l){const me=oyBen();if(o.du!=="aktif")return null;const y={...(o.st.y||{})};if(y[me])return null;y[me]={s,l};return {st:{...o.st,y}}},
     tahmin(o,i){const me=oyBen(),ot=oyKarisi(o);if(o.du!=="aktif")return null;const y=o.st.y||{},t={...(o.st.t||{})};if(!y[me]||!y[ot]||t[me]!=null)return null;
@@ -222,7 +236,7 @@ function oySohbetBagla(){
 function oyGeriSar(){if(SOY.ccSar)return;SOY.ccSar=1;const cc=closeChat;closeChat=function(){if(SOY.acik){oyEkranKapat();return}return cc.apply(this,arguments)}}
 function oyEkranAc(id){
   const o=oyBul(id);if(!o)return;oyFont();oyGeriSar();
-  SOY.acik=id;let e=$("#oyEkran");
+  oyGorYaz(o);SOY.acik=id;let e=$("#oyEkran");
   if(!e){e=document.createElement("div");e.id="oyEkran";e.className="oy-ekran";e.setAttribute("role","dialog");e.setAttribute("aria-modal","true");document.body.appendChild(e);
     // parmak ekrandayken gelen güncelleme, dokunulan butonu silip dokunuşu boşa çıkarmasın: bırakınca çizilir
     const bas=()=>{SOY.basili=true;SOY.basT=Date.now()},birak=()=>{SOY.basili=false;clearTimeout(SOY.ertT);if(SOY.ertele){SOY.ertele=false;setTimeout(()=>{if(SOY.basili)return;const o2=SOY.acik&&oyBul(SOY.acik);if(o2)oyEkranCiz(o2)},80)}};
@@ -233,6 +247,7 @@ function oyEkranAc(id){
 function oyEkranKapat(){SOY.acik=null;const e=$("#oyEkran");if(e){e.classList.remove("acik");e.innerHTML=""}document.documentElement.classList.remove("oyun-acik")}
 function oyEkranCiz(o){
   const e=$("#oyEkran");if(!e||!SOY.acik)return;
+  if(o.du==="aktif"||o.du==="bitti")oyGorYaz(o);
   const basLim=o.k==="ciz"?30000:1500;// çizerken parmak uzun süre ekranda kalabilir
   // Çiz Bakalım: çizgi ve tahminler ekran baştan kurulmadan yerinde güncellenir (çizerken parmak kesilmez, klavye kapanmaz)
   if(OY_YAMA[o.k]&&OY_YAMA[o.k](o))return;
