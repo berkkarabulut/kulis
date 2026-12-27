@@ -1,12 +1,12 @@
 /* Seni beğenenler, profiline bakanlar (liste ve bulanık kilit) */
 .bg-kilit{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:0 0 16px}
 .bg-bulanik{aspect-ratio:3/4;border-radius:16px;background:radial-gradient(60% 50% at 50% 38%,hsl(var(--h) 55% 70% / .75),transparent 70%),linear-gradient(160deg,hsl(var(--h) 35% 30%),var(--yuzey2));filter:blur(6px);opacity:.9}
-.bg-liste{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.bg-liste{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:minmax(0,1fr);gap:4px}
 .bg-s{display:flex;align-items:center;gap:12px;padding:10px 4px;border-bottom:1px solid var(--cizgi)}
 .bg-s:last-child{border-bottom:0}
 .bg-av{flex:none;border-radius:50%}
 .bg-m{flex:1;min-width:0}
-.bg-m b{display:block;font-size:15.5px}
+.bg-m b{display:block;font-size:15.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .bg-m small{display:block;color:var(--soluk);font-size:13px;margin-top:1px}
 .bg-m q{display:block;font-family:var(--display);font-size:14.5px;line-height:1.35;margin-top:4px;color:var(--kagit);opacity:.9;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .btn.sm{height:36px;padding:0 14px;font-size:14px}
