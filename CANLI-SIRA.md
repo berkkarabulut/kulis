@@ -81,7 +81,7 @@ Dosya duruyor, çünkü sohbetler birbirine mesaj atamıyor: kim hangi dosyaya d
 | 70 | Banlanan kişi doğru ekranı görsün: mail koduyla girende tarih ve sebep, Kulis açıkken anında pencere | ban-ekrani | yayında | Berk 27 Aralık 14:59: "2 ve 3ü canlıya al". 32-kayit.js, 38-perde.js, kulis-db.js, index.js. Yüklenecek: epostaKoduGonder, epostaKoduGir, appleSiteGir. Kural yok. Etkilenebilir: e-posta koduyla giriş, giriş kodum var, sitede Apple, açılış |
 
 Durumlar: `dalda, testte` → 
-| 69 | Hikâye videoları yenilendi: İlk itiraf, Eşleşme, Perde, Oyunlar, Bildirim; Kulis FM Noel ve Profil kalktı | hikaye-video | yayında | Berk 27 Aralık 15:36: "ok". 91-hikayeler.js, admin.js (video adları), icons/hikaye. Sunucu, kural yok. Etkilenebilir: akışın hikâye şeridi, hikâye penceresi, iki paneldeki Hikâyeler ekranı |
+| 69 | Hikâye videoları yenilendi: İlk itiraf, Eşleşme, Perde, Oyunlar, Bildirim; Kulis FM Noel ve Profil kalktı | hikaye-video | canlıda (sürüm e85cf9f528), uzun canlı test sürüyor | Berk 27 Aralık 15:36: "ok". 91-hikayeler.js, admin.js (video adları), icons/hikaye. Sunucu, kural yok. Etkilenebilir: akışın hikâye şeridi, hikâye penceresi, iki paneldeki Hikâyeler ekranı |
 `yayında` → `canlıda, bitti`
 
 ## Kurallar
