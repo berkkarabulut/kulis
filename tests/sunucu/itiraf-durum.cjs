@@ -11,13 +11,13 @@ const P="kulis-1647d", sorun=[], k=(ad,ok,not="")=>{console.log((ok?"✅ ":"❌ 
   for(const u of [A,B,E,S,H]){await admin.auth().createUser({uid:u,email:u.slice(0,7).toLowerCase()+"@ornek.com",emailVerified:true}).catch(()=>{});await db.doc(`users/${u}`).set({n:u.slice(0,6),g:u===A?"Kadın":"Erkek"});await db.doc(`users/${u}/private/info`).set({b:{d:1,m:1,y:1996}})}
   const tok=async uid=>{const r=await fetch(`http://127.0.0.1:9099/identitytoolkit.googleapis.com/v1/accounts:signInWithCustomToken?key=x`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({token:await admin.auth().createCustomToken(uid),returnSecureToken:true})});return (await r.json()).idToken};
   const fn=async(ad,uid,data)=>{const r=await fetch(`http://127.0.0.1:5001/${P}/europe-west1/${ad}`,{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+await tok(uid)},body:JSON.stringify({data:data||{}})});return r.json()};
-  const kilit=async u=>(await db.doc(`itirafDurum/${u}`).get()).exists, olana=async(u,ist)=>{for(let i=0;i<80;i++){if(await kilit(u)===ist)return true;await uyu(250)}return false};
+  const kilit=async u=>(await db.doc(`itirafDurum/${u}`).get()).exists, listede=async u=>!!((await db.doc("itirafDurum/_liste").get()).get("l")||{})[u], olana=async(u,ist)=>{for(let i=0;i<80;i++){if(await kilit(u)===ist&&await listede(u)===ist)return true;await uyu(250)}return false};
   const yaz=(id,u,anon)=>{const b=db.batch();b.set(db.doc("posts/"+id),{uid:anon?"anon":u,...(anon?{anon:true}:{}),t:"deneme itirafı metni",cat:"kimse",r:{},cm:0,ts:admin.firestore.Timestamp.now()});if(anon){b.set(db.doc("anonOwners/"+id),{uid:u});b.set(db.doc(`users/${u}/anon/${id}`),{ts:1})}return b.commit()}, sil=id=>db.doc("posts/"+id).delete();
   await yaz("pA00000000000001",A); await yaz("pA00000000000002",A,true); await yaz("pB00000000000001",B); await uyu(3000);
   k("İtirafı olan kilitlenmiyor",!(await kilit(A)));
   await sil("pA00000000000001"); await uyu(5000); k("Adlısını silince anonimi durduğu için kilit yok",!(await kilit(A)));
   await sil("pA00000000000002"); k("Son itirafı (anonim) silinince kilit geliyor",await olana(A,true));
-  let r=await fn("eslesYas",B,{uids:[A,H]}); k("Kilitli kişi Eşleş ve Uyumlu kişiler süzgecinden düşüyor, diğeri kalıyor",r.result&&r.result.u[A]===false&&r.result.u[H]===true,JSON.stringify(r));
+  await uyu(31000); /* eslesYas listeyi 30 sn bellekte tutar */ let r=await fn("eslesYas",B,{uids:[A,H]}); k("Kilitli kişi Eşleş ve Uyumlu kişiler süzgecinden düşüyor, diğeri kalıyor",r.result&&r.result.u[A]===false&&r.result.u[H]===true,JSON.stringify(r));
   await db.doc(`users/${B}/anonBegenen/${A}`).set({from:A,pid:"pB00000000000001",ts:1}); await db.doc(`users/${A}/anonBegenen/${B}`).set({from:B,pid:"x",ts:1});
   r=await fn("anonGeriBegen",B,{from:A}); k("Kilitli kişinin eski beğenisi geri beğenilince eşleşme açılmıyor",!!r.error&&!(await db.doc(`chats/${[A,B].sort().join("_")}`).get()).exists,JSON.stringify(r));
   r=await fn("anonGeriBegen",A,{from:B}); k("Kilitli kişi de geri beğenemiyor",!!r.error,JSON.stringify(r));
