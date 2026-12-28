@@ -119,7 +119,7 @@ function hzKoy(k){
   const v=ei.value,t=hzMetin(c.t);let on="";
   if(hzParca(v)!==null)on=v.replace(/\/[^\s/]*$/,"");else if(v.trim()&&v!==ADM.hzSon)on=v.replace(/\s*$/,"")+"\n";// elle yazılmış metin silinmez, altına eklenir
   if((on+t).length>1000){toast("Mesaj çok uzadı, en fazla 1000 harf olabilir");return}
-  ADM.hzI=0;ADM.hzNot={n:c.n,i:c.i};ADM.hzSon=on+t;hzYaz(on+t);hzCiz();if(!hzGenis())document.querySelector("#adm .hzc-kap").scrollIntoView({block:"nearest"})}
+  ADM.hzI=0;ADM.hzNot={n:c.n,i:c.i};ADM.hzSon=on+t;hzYaz(on+t);hzCiz();if(!hzGenis()){document.querySelector("#adm .hzc-kap").scrollIntoView({block:"nearest"});hzGor()/* alt menünün arkasında kalmasın */}}
 function hzYazildi(ei){// her harfte
   const v=ei.value,m=/(^|\s)\/([^\s/]+)\s$/.exec(v);ADM.hzGizle=false;ADM.hzI=0;
   if(m){const c=hzListe().find(x=>x.k===hzKod(m[2])&&hzKod(m[2])===hzDuz(m[2]));if(c){ei.value=v.replace(/\s$/,"");hzKoy(c.k);return}}
