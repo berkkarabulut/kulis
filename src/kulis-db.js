@@ -793,8 +793,8 @@ const KDB = {
   async adminItirafSayilari() { return (await callFn("adminAnonSayilari", { tam: true })).data; },
   // 1., 100., 500., 1000. itiraf: kim yazdı, ne yazdı, kat nasıl doldu. Anonimin yazanı dönmez.
   async adminItirafKat() { return (await callFn("adminItirafKat", {})).data || null; },
-  // anonim itirafın yazanı: sadece yöneticiye döner (moderatöre de kapalı)
-  async anonYazan(pid) { return ((await callFn("adminAnonYazan", { pid })).data || {}).uid || null; },
+  // anonim itirafın ya da (cid verilirse) altındaki anonim yorumun yazanı: sadece yöneticiye döner (moderatöre de kapalı)
+  async anonYazan(pid, cid) { return ((await callFn("adminAnonYazan", cid ? { pid, cid } : { pid })).data || {}).uid || null; },
   async mailPanel(d) { return (await callFn("mailPanel", d || {})).data; },
   // yönetici: Brevo anahtarını kaydet (config/mail istemciye okumaya kapalı), kendine deneme maili at
   async mailAyarla(key, gonderen) { await setDoc(doc(db, "config", "mail"), { key, gonderen, updatedAt: Date.now() }, { merge: true }); },

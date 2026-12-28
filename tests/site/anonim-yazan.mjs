@@ -55,8 +55,9 @@ for (const [cad, cihaz] of CIHAZLAR) {
     S.itiraf.unshift({ id: "anonbir", anon: true, uid: "anon", t: "anonim yazılmış itiraf", cat: "ask", r, cm: 2, ts: t - 1e5, a }, { id: "anonben", anon: true, uid: "anon", t: "kendi anonim itirafım", cat: "ask", r, cm: 0, ts: t - 2e5, a }, { id: "anonuzak", anon: true, uid: "anon", t: "listede olmayan üyenin itirafı", cat: "ask", r, cm: 0, ts: t - 3e5, a });
     R.myAnon = new Set(["anonben"]); window.itirafKapisiKapali = () => false; state.sort = "yeni"; yay("listenPosts");
     const uzak = { ...S.uye[0], id: "uUzak", n: "uzaktaki" }; const eskiPub = KDB.userPub; KDB.userPub = async u => u === "uUzak" ? uzak : eskiPub(u);
-    KDB.anonYazan = async id => { S.cagri.push("anonYazan:" + id); await uyu(30); if (S.yazanHata) throw Object.assign(new Error("x"), { code: "functions/unavailable" }); return { anonbir: "u5", anonuzak: "uUzak" }[id] || null };
+    KDB.anonYazan = async (id, cid) => { S.cagri.push("anonYazan:" + id + (cid ? "/" + cid : "")); if (cid) return cid === "yA" ? "u7" : null; await uyu(30); if (S.yazanHata) throw Object.assign(new Error("x"), { code: "functions/unavailable" }); return { anonbir: "u5", anonuzak: "uUzak" }[id] || null };
     KDB.ziyaret = async u => { S.cagri.push("ziyaret:" + u) };
+    S.yorum = [{ id: "yA", uid: "anon", anon: true, t: "anonim yorum", ts: t, up: 0, down: 0 }, { id: "yB", uid: "anon", anon: true, t: "kendi anonim yorumum", ts: t, up: 0, down: 0 }, { id: "yC", uid: "u3", t: "adıyla yorum", ts: t, up: 0, down: 0 }]; R.myAnonCm = new Set(["yB"]);
     window.bak = () => ({ ad: (document.querySelector("#scrim.open #sheet .kpr h2") || {}).textContent || "", acik: document.querySelector("#scrim").classList.contains("open"), soru: S.cagri.filter(x => /^anonYazan/.test(x)).length, iz: S.cagri.filter(x => /^ziyaret/.test(x)).join() });
     render();
   });
@@ -79,7 +80,14 @@ for (const [cad, cihaz] of CIHAZLAR) {
   await bas("#sheet .it-top .anon-av"); await p.waitForTimeout(700); d = await p.evaluate(() => bak()); kaydet(on + "İtirafın içindeki simge de açıyor", d.ad.includes("uye5"), js(d)); await temiz();
   const adli = await p.evaluate(() => { const b = [...document.querySelectorAll("#view article.it .who[data-prof]")].find(x => x.dataset.prof !== "me"); b.id = "adliT"; return U[b.dataset.prof].n });
   await bas("#adliT"); await p.waitForTimeout(500); d = await p.evaluate(() => bak()); kaydet(on + "Takma adlı itirafta profil eskisi gibi, iz düşüyor", d.ad.includes(adli) && !!d.iz, js(d)); await temiz();
-  const n = d.soru; await bas(simge("anonben")); await p.waitForTimeout(500); d = await p.evaluate(() => ({ ...bak(), tab: state.tab })); kaydet(on + "Kendi anonim itirafında kendi profili açılıyor", d.tab === "ben" && d.soru === n, js(d));
+  const yAc = () => p.evaluate(() => { showPost("anonbir"); return uyu(500) }), yS = i => `#cmListe .cm[data-cid="${i}"] .anon-cm-av`; let n = d.soru;
+  await p.evaluate(() => { R.admin = false; R.isMod = true }); await yAc(); await bas(yS("yA")); await p.waitForTimeout(400); d = await p.evaluate(() => bak()); kaydet(on + "Moderatör anonim yorumda bir şey açamıyor", !d.ad && d.soru === n, js(d));
+  kaydet(on + "Yorum kutusundaki söz doğru: diğer üyelere gösterilmez", await p.evaluate(() => /diğer üyelere gösterilmez/.test(document.querySelector("#cmKimNot").textContent)));
+  await p.evaluate(() => { R.admin = true }); const iz0 = d.iz; await bas(yS("yA")); await p.waitForTimeout(700); d = await p.evaluate(() => bak()); kaydet(on + "Yönetici anonim yorumun yazanına gidiyor, iz düşmüyor", d.ad.includes("uye7") && d.soru === n + 1 && d.iz === iz0, js(d)); await temiz();
+  await yAc(); await bas("#cmAv"); await p.waitForTimeout(300); d = await p.evaluate(() => bak()); kaydet(on + "Yazma kutusundaki maske hiçbir şey açmıyor", !d.ad && d.soru === n + 1, js(d));
+  await bas('#cmListe .cm[data-cid="yA"] [data-yan]'); kaydet(on + "Anonim yoruma cevap eskisi gibi", await p.evaluate(() => /Anonim/.test(document.querySelector("#cmReBox").textContent)));
+  await bas(yS("yB")); await p.waitForTimeout(500); d = await p.evaluate(() => ({ ...bak(), tab: state.tab })); kaydet(on + "Kendi anonim yorumunda kendi profili", d.tab === "ben" && d.soru === n + 1, js(d)); await p.evaluate(() => { state.tab = "akis"; render() }); await temiz();
+  n = d.soru; await bas(simge("anonben")); await p.waitForTimeout(500); d = await p.evaluate(() => ({ ...bak(), tab: state.tab })); kaydet(on + "Kendi anonim itirafında kendi profili açılıyor", d.tab === "ben" && d.soru === n, js(d));
   kaydet(on + "Sayfada hata yok", !p._hata.length, p._hata.join(" | ")); await ctx.close();
 }
 await browser.close();

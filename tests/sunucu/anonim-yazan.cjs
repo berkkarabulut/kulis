@@ -13,6 +13,11 @@ const U = { sahip: "sahipsahip01", yon: "yoneticiyon1", mod: "moderatorr01", a: 
   let r;
   for (const [ad, u] of [["Sahip", U.sahip], ["Yönetici", U.yon]]) { r = await cagir(u, { pid: "pA" }); k(ad + " yazanı görüyor", r.result && r.result.uid === U.b, r); }
   for (const [ad, u] of [["Girişsiz", null], ["Moderatör", U.mod], ["Normal üye", U.a], ["Yazanın kendisi", U.b]]) { r = await cagir(u, { pid: "pA" }); k(ad + " göremiyor, cevapta kimlik yok", !!r.error && !r.result && !JSON.stringify(r).includes(U.b), r); }
+  await db.doc("anonCmOwners/cA").set({ uid: U.a, pid: "pA" });
+  r = await cagir(U.yon, { pid: "pA", cid: "cA" }); k("Yönetici anonim yorumun yazanını görüyor", r.result && r.result.uid === U.a, r);
+  for (const [ad, u] of [["Girişsiz", null], ["Moderatör", U.mod], ["Normal üye", U.b]]) { r = await cagir(u, { pid: "pA", cid: "cA" }); k(ad + " yorumun yazanını göremiyor", !!r.error && !r.result && !JSON.stringify(r).includes(U.a), r); }
+  for (const [ad, d] of [["Başka itirafın yorumu", { pid: "pB", cid: "cA" }], ["Olmayan yorum", { pid: "pA", cid: "yok" }]]) { r = await cagir(U.yon, d); k(ad + " boş dönüyor", r.result && r.result.uid === null, r); }
+  r = await cagir(U.yon, { pid: "pA", cid: "a/b" }); k("Bozuk yorum numarası reddediliyor", !!r.error && r.error.status === "INVALID_ARGUMENT", r);
   r = await cagir(U.yon, { pid: "yok" }); k("Kaydı olmayan itirafta boş dönüyor", r.result && r.result.uid === null, r);
   for (const pid of [null, "", "a/b", { x: 1 }, "a".repeat(61)]) { r = await cagir(U.yon, { pid }); k("Bozuk numara reddediliyor: " + JSON.stringify(pid).slice(0, 12), !!r.error && r.error.status === "INVALID_ARGUMENT", r); }
   await db.doc("config/mods").set({ uids: [] }); r = await cagir(U.yon, { pid: "pA" }); k("Yöneticiliği alınan artık göremiyor", !!r.error && !r.result, r);
