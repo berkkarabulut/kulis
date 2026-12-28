@@ -16,3 +16,5 @@ Yapım: `ortak.py` (yazı ve doku), `sahne.py` (Blender yardımcıları), `gGG.p
 Kurallar: üst 220 piksel boş, önemli yazı 1700 pikselin üstünde, "Kulis" imzası şekilli K ile. Her görsel gerçek bir eşya gibi durur, düz renkli kart yapılmaz.
 
 Planlama: Meta Business Suite, Hikaye oluştur. En çok 9 sekme açılıyor. Dosyayı Berk seçer, tarih ve saati Claude girer.
+
+**Uzaktan yükleme olmuyor (28 Aralık, denendi):** Meta sayfası dışarıdan dosya çekmeyi engelliyor (Play Console yöntemi burada çalışmaz), masaüstündeki dosya penceresine de Claude erişemiyor. Berk bilgisayar başında değilse o günün hikâyelerini telefondan paylaşır ya da Meta Business Suite telefon uygulamasından planlar.
