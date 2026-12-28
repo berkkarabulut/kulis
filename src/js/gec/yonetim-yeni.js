@@ -114,7 +114,8 @@ function ypGeriTusu(){try{const w=ypPencere();if(w&&w.geriTusu&&w.geriTusu())ret
 const UD_IC={foto:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4.500" width="18" height="15" rx="3"/><circle cx="8.500" cy="10" r="1.800"/><path d="M21 15.500l-4.500-4.500L7 19.500"/></svg>',
   profil:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.800"/><path d="M4.500 20.500a7.500 7.500 0 0 1 15 0"/></svg>'};
 /* Üye listesindeki kutu (28 Aralık 2026): üye sitede nasıl görünüyorsa öyle. Avatar seçtiyse avatarı, seçmediyse kendi renginde baş harf kutusu.
-   Perde arkasındaki gerçek fotoğraf burada gösterilmez, üyenin kartındaki "Fotoğrafını gör" ile açılır (bakan denetim kaydına yazılır).
+   Gerçek fotoğraf yüklediyse kutuya o gelir (Berk, 28 Aralık: denetimde tek tek tıklamadan göze çarpsın). Sadece ekranda duran satırlar sorulur,
+   görülenler denetim kaydına yazılır. Fotoğraf cihaza kaydedilmez, sayfa kapanınca gider; gelmezse avatar durur.
    Çizim satıra değil sayfaya bir kez yazılır (stil sınıfı): 500 üyelik listede aynı çizim yüzlerce kez tekrar etmesin.
    belge: kutunun çizileceği sayfa (Klasik Panel'de site, panoda iframe). Dönen: {k: sınıf, h: içi} */
 function uyeKutu(u,belge){u=u||{};belge=belge||document;
@@ -122,7 +123,28 @@ function uyeKutu(u,belge){u=u||{};belge=belge||document;
   let st=belge.getElementById("ukStil");if(!st){st=belge.createElement("style");st.id="ukStil";st._v=new Set();belge.head.appendChild(st)}
   if(!st._v.has(k)){st._v.add(k);const t=ph?null:harfTon(c);
     st.appendChild(belge.createTextNode(ph?`.${k}{background:#1B2540 url("${presetURI(ph)}") center/cover}`:`.${k}{background:${harfGok(c,s,false)} center/cover;--k0:${t[0]};--k2:${t[2]};--k3:${t[3]}}`))}
-  return ph?{k,h:""}:{k:k+" harfli",h:harfYaz(u.n)}}
+  const f=u.id&&ukFoto(u.id);if(f)return{k,h:ukImg(f)};
+  let y="";if(u.id&&R.admin&&!UK.f.has(u.id)){y=`<s hidden data-ukf="${esc(u.id)}"></s>`;ukTara(belge)}
+  return ph?{k,h:y}:{k:k+" harfli",h:harfYaz(u.n)+y}}
+// f: üye → {u: adres ya da null (fotoğrafı yok), t: ne zaman}. b: sorulacaklar. Liste sık yeniden çizilir, aynı üye 30 dakikada bir sorulur.
+const UK={f:new Map(),b:new Set(),yol:false,dur:0,goz:new WeakMap(),zm:new WeakMap()},UK_TAZE=30*60e3,UK_PARCA=24;
+const ukImg=a=>`<img class="uk-f" src="${esc(a)}" alt="" draggable="false">`;
+function ukFoto(id){const x=UK.f.get(id);if(!x)return null;if(Date.now()-x.t>UK_TAZE){ukUnut(id);return null}return x.u}
+function ukUnut(id){const x=UK.f.get(id);if(x&&x.u)setTimeout(()=>URL.revokeObjectURL(x.u),5e3);UK.f.delete(id)}
+function ukAdres(v){const m=/^data:(image\/(?:jpeg|png|webp));base64,([A-Za-z0-9+/=]+)$/.exec(typeof v==="string"?v:"");if(!m)return null;
+  try{const s=atob(m[2]),a=new Uint8Array(s.length);for(let i=0;i<s.length;i++)a[i]=s.charCodeAt(i);return URL.createObjectURL(new Blob([a],{type:m[1]}))}catch(e){return null}}
+// liste sayfaya konduktan sonra ekranda görünen satırları izler; hızlı kaydırırken geçilen satırlar sorulmaz
+function ukTara(belge){if(!KDB.adminUyeFotolar||UK.zm.get(belge))return;UK.zm.set(belge,setTimeout(()=>{UK.zm.delete(belge);const w=belge.defaultView;if(!w||!w.IntersectionObserver)return;
+  const eski=UK.goz.get(belge);if(eski)eski.disconnect();
+  const g=new w.IntersectionObserver(l=>l.forEach(e=>{const k=e.target;clearTimeout(k._ukz);if(e.isIntersecting)k._ukz=setTimeout(()=>{const s=k.isConnected&&k.querySelector("[data-ukf]");if(s&&!UK.f.has(s.dataset.ukf)){UK.b.add(s.dataset.ukf);ukSor()}},250)}));
+  UK.goz.set(belge,g);belge.querySelectorAll("[data-ukf]").forEach(s=>g.observe(s.parentElement))},0))}
+function ukSor(){if(UK.yol||!UK.b.size||!R.admin||Date.now()<UK.dur)return;UK.yol=true;
+  setTimeout(()=>{const l=[...UK.b].slice(0,UK_PARCA);l.forEach(x=>UK.b.delete(x));
+    Promise.resolve().then(()=>KDB.adminUyeFotolar(l)).then(f=>{if(!f||typeof f!=="object"||Array.isArray(f))throw new Error("bos");l.forEach(id=>UK.f.set(id,{u:ukAdres(f[id]),t:Date.now()}));ukKoy(l)})
+      .catch(e=>{console.warn("uyeFotolar",e&&(e.code||e.message));UK.dur=Date.now()+30e3;UK.b.clear();setTimeout(()=>{const f=$("#admYeni");ukTara(document);if(f&&f.contentDocument)ukTara(f.contentDocument)},31e3)}).then(()=>{UK.yol=false;ukSor()})},60)}
+// gelen fotoğraf satırdaki kutuya konur, liste baştan çizilmez
+function ukKoy(l){const f=$("#admYeni"),s=new Set(l);[document,f&&f.contentDocument].forEach(b=>b&&b.querySelectorAll("[data-ukf]").forEach(x=>{if(!s.has(x.dataset.ukf))return;const k=x.parentElement,a=ukFoto(x.dataset.ukf);x.remove();
+  if(a){k.classList.remove("harfli");const h=k.querySelector(".harf");if(h)h.remove();k.insertAdjacentHTML("afterbegin",ukImg(a))}}))}
 // [attığı, gelen, konuştuğu kişi]. Sayılar gelene kadar R.msjSay boş kalır, ekranda "…" yazar.
 const msjSay=id=>(R.msjSay||{})[id]||[0,0,0];
 const udN=n=>Number(n||0).toLocaleString("tr-TR");
@@ -181,7 +203,7 @@ function uyeFotoAc(id){
   const yukle=()=>KDB.adminUyeFoto(id).then(d=>{const av=gorsel(d&&d.av),bn=gorsel(d&&d.banner);
     if(!av&&!bn){g.innerHTML=`<div class="ud-bos"><b>Gerçek fotoğraf yüklememiş</b>Üyeler onu hazır görseliyle görüyor.</div>`;return}
     g.innerHTML=`${av?`<img class="ud-av" src="${av}" alt="${esc(ad)}, profil fotoğrafı">`:`<div class="ud-bos kisa">Profil fotoğrafı yok, sadece kapak yüklemiş.</div>`}${bn?`<small class="ud-et">Kapak</small><img class="ud-kp" src="${bn}" alt="${esc(ad)}, kapak">`:""}<p class="ud-not">Bu fotoğrafı üyeler sadece perdeyi birlikte açınca görür. Baktığın denetim kaydına yazılır, üyeye haber gitmez.</p><button type="button" class="ud-sil" id="udSil">Fotoğrafı kaldır</button>`;
-    const s=g.querySelector("#udSil");s.onclick=()=>kaldirSor({tur:"foto"}).then(x=>{if(!x)return;s.disabled=true;return KDB.icerikKaldir({tur:"foto",uid:id},x).then(r=>{kapa();toast(r&&r.yok?"Silinecek fotoğraf yok":"Fotoğraf kaldırıldı, üyeye haber gitti")})}).catch(e=>{s.disabled=false;toast("Kaldırılamadı. "+hataNeden(e))})})
+    const s=g.querySelector("#udSil");s.onclick=()=>kaldirSor({tur:"foto"}).then(x=>{if(!x)return;s.disabled=true;return KDB.icerikKaldir({tur:"foto",uid:id},x).then(r=>{ukUnut(id);kapa();ypHaber();toast(r&&r.yok?"Silinecek fotoğraf yok":"Fotoğraf kaldırıldı, üyeye haber gitti")})}).catch(e=>{s.disabled=false;toast("Kaldırılamadı. "+hataNeden(e))})})
    .catch(e=>{g.innerHTML=`<div class="ud-bos"><b>Fotoğraf açılamadı</b>${esc(hataNeden(e))}<button type="button" class="ud-sil ud-tek" id="udTek">Tekrar dene</button></div>`;g.querySelector("#udTek").onclick=()=>{g.innerHTML='<div class="ud-bos" aria-busy="true">Fotoğraf yükleniyor…</div>';yukle()}});
   yukle()}
 

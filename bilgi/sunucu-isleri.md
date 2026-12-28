@@ -24,20 +24,20 @@ Saatler Türkiye saatidir.
 
 ## Veritabanında bir şey değişince kendiliğinden çalışan
 
-- **dnItiraf** (`denetim.js:59`) İtiraf
-- **dnItirafSil** (`denetim.js:64`)
-- **dnYorumSil** (`denetim.js:78`) Yorum
-- **dnTepki** (`denetim.js:95`)
-- **dnBegeni** (`denetim.js:96`)
-- **dnArama** (`denetim.js:97`)
-- **dnHata** (`denetim.js:100`) Hata: panelden silinse de telefon türü ve site sürümü burada kalır, sebebi sonradan bulunabilsin (27 Aralık 2026). Telefonun modeli ve hatanın metni yazılmaz. İkisi de üyenin cihazından gelir: tür…
-- **dnMesajSil** (`denetim.js:102`) Ekibin sildiği sohbet mesajı: içeriği ve kiminle konuşulduğu yazılmaz
-- **dnTakma** (`denetim.js:109`) Takma ad (üyelikte alınan ilk ad sayılmaz)
-- **dnDuyuru** (`denetim.js:117`) Duyuru
-- **dnHikaye** (`denetim.js:122`)
-- **dnRozet** (`denetim.js:128`) Rozet: selfie kararı ve elle verilen/alınan rozet users.dg üzerinden değil, karar belgesinden
-- **dnFotoSil** (`denetim.js:134`) Perde arkası fotoğrafı ekip silerse
-- **dnAyar** (`denetim.js:142`)
+- **dnItiraf** (`denetim.js:68`) İtiraf
+- **dnItirafSil** (`denetim.js:73`)
+- **dnYorumSil** (`denetim.js:87`) Yorum
+- **dnTepki** (`denetim.js:104`)
+- **dnBegeni** (`denetim.js:105`)
+- **dnArama** (`denetim.js:106`)
+- **dnHata** (`denetim.js:109`) Hata: panelden silinse de telefon türü ve site sürümü burada kalır, sebebi sonradan bulunabilsin (27 Aralık 2026). Telefonun modeli ve hatanın metni yazılmaz. İkisi de üyenin cihazından gelir: tür…
+- **dnMesajSil** (`denetim.js:111`) Ekibin sildiği sohbet mesajı: içeriği ve kiminle konuşulduğu yazılmaz
+- **dnTakma** (`denetim.js:118`) Takma ad (üyelikte alınan ilk ad sayılmaz)
+- **dnDuyuru** (`denetim.js:126`) Duyuru
+- **dnHikaye** (`denetim.js:131`)
+- **dnRozet** (`denetim.js:137`) Rozet: selfie kararı ve elle verilen/alınan rozet users.dg üzerinden değil, karar belgesinden
+- **dnFotoSil** (`denetim.js:143`) Perde arkası fotoğrafı ekip silerse
+- **dnAyar** (`denetim.js:151`)
 - **destekMesajDurum** (`destek.js:294`) yazışma durumu: üye yazınca "bekliyor", ekip yazınca "cevaplandı"
 - **destekKapandi** (`destek.js:316`) talep kapandı: üyeye haber
 - **fotoTara** (`icerik-denetim.js:57`)
@@ -146,10 +146,11 @@ Saatler Türkiye saatidir.
 - **seriKurtar** (`index.js:3690`)
 - **sikayetIslem** (`karar.js:25`)
 - **sikayetCevap** (`karar.js:163`) üye: ekibin sorusuna cevap
-- **adminMesajSayilari** (`uye-denetim.js:63`)
-- **adminKaynakKalan** (`uye-denetim.js:71`)
-- **adminKarsilik** (`uye-denetim.js:112`)
-- **adminUyeFoto** (`uye-denetim.js:119`)
+- **adminMesajSayilari** (`uye-denetim.js:65`)
+- **adminKaynakKalan** (`uye-denetim.js:73`)
+- **adminKarsilik** (`uye-denetim.js:114`)
+- **adminUyeFoto** (`uye-denetim.js:121`)
+- **adminUyeFotolar** (`uye-denetim.js:128`)
 
 ## Dışarıdan açılan adresler
 

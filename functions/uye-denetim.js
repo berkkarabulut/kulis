@@ -8,6 +8,8 @@
 // - adminKarsilik (25 Aralık 2026): beğeniler ve mesaj istekleri karşılık buluyor mu. SADECE toplam sayı döner (son 7 ve 30 gün, gönderenin cinsiyetine göre);
 //   kimin kimi beğendiği, kimin kimi cevapsız bıraktığı ya da reddettiği dönmez. Masraf düşük kalsın diye sonuç 3 saat saklanır. Anonim itirafa gelen beğeniler sayılmaz.
 // - adminUyeFoto: perde arkasındaki fotoğraf ve kapak. Bakan yönetici denetim kaydına yazılır (aynı kişiye aynı gün tek satır).
+// - adminUyeFotolar (28 Aralık 2026): üye listesinde görünen satırların gerçek profil fotoğrafı (kapak yok), bir istekte en fazla 24 üye.
+//   Görülen üyeler denetim kaydına yazılır (yönetici başına günde tek satır, fotoListe). Kayıt yazılamazsa fotoğraf dönmez.
 const crypto = require("crypto");
 const PARCA = 8, TAZE = 10 * 60e3, SURUM = 1;
 module.exports = ({ db, FTS, onCallK, HttpsError, logger, rolesOf, fotoOku, DN, gizliSon = async () => ({}) }) => {
@@ -122,6 +124,15 @@ module.exports = ({ db, FTS, onCallK, HttpsError, logger, rolesOf, fotoOku, DN, 
     const f = await fotoOku(uid);
     if (f.av || f.banner) { if (uid !== me) await DN.kayit("fotoBak", { by: me, he: uid, id: `fb_${new Date(Date.now() + 3 * 36e5).toISOString().slice(0, 10)}_${me}_${uid}` }); }
     return f;
+  });
+  ex.adminUyeFotolar = onCallK("adminUyeFotolar", { enforceAppCheck: false, maxInstances: 3, memory: "512MiB" }, async req => {
+    const me = await yetki(req), g = req.data && req.data.uids;
+    if (!Array.isArray(g) || !g.length || g.length > 24 || g.some(u => typeof u !== "string" || !/^[A-Za-z0-9]{10,40}$/.test(u))) throw new HttpsError("invalid-argument", "uids");
+    const l = [...new Set(g)], f = {};
+    (await Promise.all(l.map(u => fotoOku(u, ["av"])))).forEach((x, i) => { if (x.av) f[l[i]] = x.av; });
+    const gorulen = Object.keys(f).filter(u => u !== me);
+    if (gorulen.length) await DN.listeBak(me, gorulen);
+    return { f };
   });
   return ex;
 };

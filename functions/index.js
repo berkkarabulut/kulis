@@ -2129,11 +2129,11 @@ const BUCKET = "kulis-1647d.firebasestorage.app";
 // gizle: ekibin kararını bekleyen şüpheli fotoğraflar (icerik-denetim.js); sahibi ve yönetici yine görür
 const ICD = require("./icerik-denetim.js")({ db, FV, admin, logger, BUCKET });
 Object.assign(exports, ICD.ex);
-async function gercekFotoOku(uid, gizle) {
+async function gercekFotoOku(uid, gizle, alan = ["av", "banner"]) {
   const [g, bek] = await Promise.all([db.doc(`users/${uid}/gizli/foto`).get(), gizle ? ICD.bekleyen(uid) : {}]);
   if (!g.exists) return {};
   const bucket = admin.storage().bucket(BUCKET), out = {};
-  for (const k of ["av", "banner"]) {
+  for (const k of alan) {
     const path = g.data()[k];
     if (typeof path !== "string" || !path.startsWith(`r/${uid}/`) || bek[k] === path) continue;
     try {
@@ -3950,5 +3950,5 @@ exports.geriDonenler = onSchedule({ schedule: "every 60 minutes", timeZone: "Eur
 Object.assign(exports, require("./destek.js")({ db, FV, FTS, admin, onCallK, onDocumentCreated, onDocumentUpdated, HttpsError, logger, sendPush, gunId, banAktif, SITE }));
 // iPhone widget'ı: herkese açık toplam sayılar (kişisel bilgi yok)
 // Panel > Üyeler: mesaj sayıları ve gerçek fotoğraf denetimi (sadece yönetici)
-Object.assign(exports, require("./uye-denetim.js")({ db, FTS, onCallK, HttpsError, logger, rolesOf, fotoOku: uid => gercekFotoOku(uid), DN, gizliSon }));
+Object.assign(exports, require("./uye-denetim.js")({ db, FTS, onCallK, HttpsError, logger, rolesOf, fotoOku: (uid, alan) => gercekFotoOku(uid, false, alan), DN, gizliSon }));
 Object.assign(exports, require("./widget.js")({ db, FTS, onRequest, logger }));

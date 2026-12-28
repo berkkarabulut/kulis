@@ -44,6 +44,15 @@ module.exports = ({ db, FV, FTS, logger, RTDB_URL }) => {
       await sinirli(ref.create(v).catch(e => { if (!/ALREADY_EXISTS|already exists/i.test(String(e && (e.code + " " + e.message)))) throw e; }), 8000);
     } catch (e) { logger.warn("denetim-kayit", { k, err: String(e && e.message).slice(0, 160) }); }
   }
+  // Üye listesinde görülen gerçek fotoğraflar (28 Aralık 2026): yönetici başına günde tek satır, kimlerin göründüğü uy listesinde.
+  // Diğer kayıtların aksine hata yutulmaz: üyeye "bakışlar kayda geçer" sözü var, kayıt yazılamazsa fotoğraf da verilmez.
+  async function listeBak(by, uidler) {
+    const ref = db.collection("denetim").doc(`fl_${new Date(Date.now() + 3 * 36e5).toISOString().slice(0, 10)}_${by}`), byN = await adOf(by);
+    await db.runTransaction(async t => {
+      const o = await t.get(ref), uy = [...new Set([...((o.exists && o.get("uy")) || []), ...uidler])];
+      t.set(ref, { k: "fotoListe", by, byN, uy, d: [{ a: "Fotoğrafı görünen üye", v: String(uy.length) }], ts: FV.serverTimestamp(), sil: FTS.fromMillis(Date.now() + KAYIT_GUN * G) });
+    });
+  }
   // Silen / değiştiren kişi. Üretimde authId giriş yapan üyenin kimliğidir; sunucunun yaptığı işlerde hizmet hesabı adresi gelir (null döner).
   // Emülatör gerçek kimlik vermediği için testte _testKim/kim belgesine bakılır.
   const kimOf = async ev => {
@@ -177,5 +186,5 @@ module.exports = ({ db, FV, FTS, logger, RTDB_URL }) => {
   async function akistanSil(uid) {
     try { const r = rt(); if (!r || !uidMi(uid)) return; const s = await sinirli(r.ref("denetim/akis").orderByChild("u").equalTo(uid).get(), 10000); if (s && s.exists()) { const u = {}; s.forEach(c => { u[c.key] = null; }); await sinirli(r.ref("denetim/akis").update(u), 10000); } await sinirli(r.ref("nerede/" + uid).remove(), 4000); await sinirli(r.ref("gizliSon/" + uid).remove(), 4000); } catch (e) { logger.warn("denetim-akistanSil", String(e && e.message).slice(0, 160)); }
   }
-  return { ex, canli, kayit, temizle, akistanSil, kisa, tarih };
+  return { ex, canli, kayit, listeBak, temizle, akistanSil, kisa, tarih };
 };

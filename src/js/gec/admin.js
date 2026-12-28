@@ -103,7 +103,7 @@ function openAdminRemote(){
     if(q)list=list.filter(u=>lowTR(u.n||"").includes(q));
     const srt=ADM.sira||"seen";list=[...list].sort((a,b)=>srt==="yeni"?b.created-a.created:srt==="itiraf"?b.posts-a.posts||b.seen-a.seen:srt==="mesaj"?msjSay(b.uid)[0]-msjSay(a.uid)[0]||b.seen-a.seen:srt==="kisi"?msjSay(b.uid)[2]-msjSay(a.uid)[2]||b.seen-a.seen:b.seen-a.seen);
     if(gom&&gom.uye)list=all.filter(u=>u.uid===gom.uye);
-    const row=u=>{const on=now-u.seen<ONLINE_MS,z=Z[u.s]||{g:"",n:""},kt=uyeKutu(u),op=ADM.open===u.uid,pv=ADM.priv[u.uid];
+    const row=u=>{const on=now-u.seen<ONLINE_MS,z=Z[u.s]||{g:"",n:""},kt=uyeKutu({...u,id:u.uid}),op=ADM.open===u.uid,pv=ADM.priv[u.uid];
       // rozet butonu herkesin kartında: site sahiplerinde ve kendi kartında da (25 Aralık 2026). Ban ve silme onlarda kapalı kalır.
       const rozB=`<button data-audg="${u.uid}">${admSvg('<circle cx="12" cy="12" r="9"/><path d="M9 12l2 2 4-4"/>')}${((R.usersRaw||[]).find(x=>x.id===u.uid)||{}).dg?"Rozeti kaldır":"Rozet ver"}</button>`;
       return `<div class="au ${op?"op":""}"><button class="au-row" data-au="${u.uid}" aria-expanded="${op}">
@@ -279,7 +279,7 @@ function openAdminRemote(){
   el.querySelectorAll("[data-audg]").forEach(b=>b.onclick=()=>{const id=b.dataset.audg,x=(R.usersRaw||[]).find(z=>z.id===id),on=!(x&&x.dg);b.disabled=true;
     KDB.setVerified(id,on).then(()=>{if(x)x.dg=on;if(U[id])U[id].dg=on;toast(on?"Doğrulanmış rozeti verildi":"Rozet kaldırıldı");openAdminRemote()}).catch(e=>{b.disabled=false;toast("Olmadı: "+(e.code||e.message))})});
   el.querySelectorAll("[data-auunban]").forEach(b=>b.onclick=async()=>{const u=(R.usersRaw||[]).find(x=>x.id===b.dataset.auunban);if(!(await admOnay(`${u?u.n:"Bu kişinin"} banı kaldırılsın mı?`,"Hesabı yeniden açılır, giriş yapabilir.","Banı kaldır")))return;b.disabled=true;KDB.unban(b.dataset.auunban).then(()=>toast("Ban kaldırıldı")).catch(e=>{b.disabled=false;toast("Olmadı: "+(e.message||e.code))})});
-  el.querySelectorAll("[data-aureal]").forEach(b=>b.onclick=()=>kaldirSor({tur:"foto"}).then(s=>{if(!s)return;b.disabled=true;return KDB.icerikKaldir({tur:"foto",uid:b.dataset.aureal},s).then(r=>toast(r&&r.yok?"Silinecek fotoğraf yok":"Gerçek fotoğrafı silindi, üyeye haber gitti"))}).catch(e=>{b.disabled=false;toast("Silinemedi: "+(e.message||e.code))}));
+  el.querySelectorAll("[data-aureal]").forEach(b=>b.onclick=()=>kaldirSor({tur:"foto"}).then(s=>{if(!s)return;b.disabled=true;return KDB.icerikKaldir({tur:"foto",uid:b.dataset.aureal},s).then(r=>ukUnut(b.dataset.aureal)||toast(r&&r.yok?"Silinecek fotoğraf yok":"Gerçek fotoğrafı silindi, üyeye haber gitti"))}).catch(e=>{b.disabled=false;toast("Silinemedi: "+(e.message||e.code))}));
   el.querySelectorAll("[data-audel]").forEach(b=>b.onclick=()=>{ADM.confirm=b.dataset.audel;openAdminRemote();setTimeout(()=>{const i=$("#auDelIn");i&&i.focus()},30)});
   const dx=$("#auDelX");if(dx)dx.onclick=()=>{ADM.confirm=null;openAdminRemote()};
   const di=$("#auDelIn"),dg=$("#auDelGo");

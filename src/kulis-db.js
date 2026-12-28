@@ -787,6 +787,8 @@ const KDB = {
   async adminKarsilik() { return (await callFn("adminKarsilik", {})).data || null; },
   // yönetici denetimi: perde arkasındaki gerçek fotoğraf ve kapak. Her açılış denetim kaydına yazılır.
   async adminUyeFoto(uid) { return (await callFn("adminUyeFoto", { uid })).data || {}; },
+  // üye listesi için gerçek profil fotoğrafları: { uid: veri }. Fotoğrafı olmayan listede yok. Görülenler denetim kaydına yazılır.
+  async adminUyeFotolar(uids) { return (await callFn("adminUyeFotolar", { uids })).data.f; },
   // üye başına yayındaki itiraf sayısı: { adli: {uid: n}, anon: {uid: n} }. Sadece sayı; hangi anonim itirafı kimin yazdığı dönmez.
   async adminItirafSayilari() { return (await callFn("adminAnonSayilari", { tam: true })).data; },
   async mailPanel(d) { return (await callFn("mailPanel", d || {})).data; },
@@ -905,7 +907,7 @@ const KDB = {
   // Denetim kaydı: son 100 satır canlı, eskisi sayfa sayfa
   denetimKayit(cb) { return onSnapshot(query(collection(db, "denetim"), orderBy("ts", "desc"), limit(100)), s => cb(s.docs.map(d => ({ id: d.id, ...d.data(), ts: ms(d.data().ts) }))), e => { console.warn("denetim", e && e.code); cb(null); }); },
   async denetimEski(once, n = 200) { const s = await getDocs(query(collection(db, "denetim"), where("ts", "<", Timestamp.fromMillis(once)), orderBy("ts", "desc"), limit(n))); return s.docs.map(d => ({ id: d.id, ...d.data(), ts: ms(d.data().ts) })); },
-  async denetimKayitKisi(uid) { const [a, b] = await Promise.all(["by", "he"].map(k => getDocs(query(collection(db, "denetim"), where(k, "==", uid), limit(300))))), o = {}; [...a.docs, ...b.docs].forEach(d => { o[d.id] = { id: d.id, ...d.data(), ts: ms(d.data().ts) }; }); return Object.values(o).sort((x, y) => y.ts - x.ts); },
+  async denetimKayitKisi(uid) { const l = await Promise.all([["by", "=="], ["he", "=="], ["uy", "array-contains"]].map(([k, i]) => getDocs(query(collection(db, "denetim"), where(k, i, uid), limit(300))))), o = {}; l.flatMap(s => s.docs).forEach(d => { o[d.id] = { id: d.id, ...d.data(), ts: ms(d.data().ts) }; }); return Object.values(o).sort((x, y) => y.ts - x.ts); },
   // Kulis FM: şu an dinliyorum kaydı (cihaz başına). Sadece sunucu okur; yöneticiye kaç kişi dinlediğini adminFmDinleyen söyler.
   async fmDinliyor(on) {
     try {
