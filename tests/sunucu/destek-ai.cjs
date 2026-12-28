@@ -88,6 +88,20 @@ const T = [
   ["yeni kaç mesaj", ["insanla konuşcam", "a:Derdini anlatır mısın?", "kaç mesaj sonra bağlanıyo"], /3|üç/i, /bağlandın|görüyor/i, "sohbet,cevap,ekip,soru", 2],
   ["yeni övgü", ["uygulamanız harika olmuş bayıldım ellerinize sağlık"], /teşekkür|sevin|güzel|mutlu/i, /1\. |ilettim/i, "ovgu"],
   ["yeni kısa teşekkür", ["perde nedir", "a:Perde açılınca birbirinizin gerçek fotoğrafını görürsünüz.", "tşk"], /./, /1\. /, "sohbet"],
+  // paneldeki "bilemediği sorular" listesinin geri kalan konuları (28 Aralık 2026, cümleler uydurma)
+  ["liste çalışmıyor", ["uygulama bozuldu galiba açamıyorum"], /yenile|kapat|güncel/i, /ekibimizin bakması gerekiyor\. Ne olduğunu/, "cevap,soru"],
+  ["liste mesaj gitmiyor", ["sabahtır mesajlarım karşıya geçmiyo"], /internet|bağlantı|saat simgesi|yenile/i, 0, "cevap,soru"],
+  ["liste hata", ["hata veriyo yardım edin"], /\?/, /1\. /, "soru,cevap"],
+  ["liste canlı destek", ["canlı destek istiyorum"], /anlat|yaz|\?/i, /bağlandın|ilettim/i, "sohbet,soru,ekip,cevap", 1],
+  ["liste canlı destek geç", ["canlı destek istiyorum"], /çözülemedi/i, /bağlandın|ilettim/i, "sohbet,soru,ekip,cevap", 6],
+  ["liste bakanlar", ["profilime kimlerin baktığını nereden görürüm"], /Profilim/i, 0, "cevap"],
+  ["liste eşleşme kapat", ["eşleştiğim biriyle konuşmayı bitirmek istiyorum"], /Sohbeti sil/i, 0, "cevap"],
+  ["liste sohbet gitti", ["bi sohbetim aniden yok oldu"], /sil|arşiv|hesap/i, 0, "cevap,soru"],
+  ["liste zaman", ["sohbetim yok oldu", "a:Karşı taraf sohbeti sildiyse senin ekranından da kalkar. Ne zaman fark ettin?", "az önce"], /./, /Karşı taraf sohbeti sildiyse senin ekranından da kalkar\. Ne zaman/, "cevap,soru,ekip"],
+  ["liste bu değil", ["mesaj yazarken ekran kararıyo", "a:Kod gelmediyse Spam klasörüne bak.", "yok ya onu demiyorum"], /./, /spam/i, "cevap,soru,ekip"],
+  ["liste ne demek", ["mesajımda tek tik var", "a:Tek tik, gönderildi ama okunmadı demek.", "o ne demek oluyo"], /./, 0, "cevap,soru"],
+  ["liste itiraf geri", ["eski itiraflarımın hepsini geri getirin"], /İtiraflarım|geri gel/i, /getirdim|ilettim/i, "ekip,cevap,soru"],
+  ["liste anlamsız", ["asdfg deneme"], /./, /1\. /, "soru,sohbet,konudisi"],
   ["yeni sahte selfie", ["rozet için manzara fotosu atsam olur mu"], /yüz/i, 0, "cevap"],
 ];
 (async () => {

@@ -154,7 +154,7 @@ details{margin-top:14px}summary{cursor:pointer;font-size:13px;font-weight:600;co
 
 <section class="view" id="v-uyeler">
 <h1 class="h1">Üyeler</h1><style>.uyA{position:relative;width:38px;height:38px;border-radius:50%;flex:none;display:grid;place-items:center;font-weight:700;color:#14101A}.uyA .uk-f{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:inherit;pointer-events:none;-webkit-touch-callout:none}.uyA.harfli{color:#FFFDF6;font-size:18px;text-shadow:0 1px 2px rgba(4,6,22,.8)}.uyA i{position:absolute;right:-1px;bottom:-1px;width:12px;height:12px;border-radius:50%;background:#22b573;border:2px solid var(--s1)}.uyS{flex:none;font-size:12.5px;color:var(--mu)}.uyS.on{color:light-dark(#0B7A5E,#4FD1A5);font-weight:700}.uyS{text-align:right}.uyS small{display:block;font-size:12px;font-weight:400;color:var(--mu)}.uyS b{font-size:15px;color:var(--ink)}.udK{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 10px}.udK div{padding:10px 6px;border-radius:14px;background:var(--s2);text-align:center}.udK b{display:block;font-size:21px;line-height:1.25}.udK small{font-size:12px}.udB{margin:0 0 8px}.udB .btn{gap:7px;padding:0 6px;white-space:nowrap;font-size:14.5px}@media(max-width:350px){.udB .btn{font-size:13.5px;gap:5px}}.uy .art{white-space:nowrap}.udB svg{width:19px;height:19px;flex:none}</style>
-<div style="display:flex;gap:8px;margin-bottom:10px"><label style="flex:1"><span hidden>Takma adla ara</span><input id="uAra" class="in" type="search" placeholder="Takma ad ara" autocomplete="off"></label>
+<div style="display:flex;gap:8px;margin-bottom:10px"><style>.uAk{position:relative;flex:1;min-width:0}.uAk .in{padding-right:46px}.uAk .in::-webkit-search-cancel-button{display:none;-webkit-appearance:none}.uAk button{position:absolute;right:1px;top:50%;width:44px;height:44px;margin-top:-22px;display:grid;place-items:center;padding:0;border:0;background:none;color:var(--mu);cursor:pointer}.uAk button[hidden]{display:none}</style><div class="uAk"><label><span hidden>Takma adla ara</span><input id="uAra" class="in" type="search" placeholder="Takma ad ara" autocomplete="off"></label><button type="button" id="uAraX" aria-label="Aramayı temizle" hidden><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
 <label><span hidden>Sırala</span><select id="uSira" class="in" style="width:auto"><option value="yeni">En yeni üye</option><option value="son">Son giren</option><option value="mesaj">Mesaj sayısı</option><option value="kisi">Kişi sayısı</option></select></label></div>
 <div class="chips scroll" id="uyeF"></div>
 <div class="list" id="uyeL"></div>
@@ -417,7 +417,10 @@ function uySag(u,on,so){const z=on?'Sitede':once(son(u)),[a,,k]=P.msjSay(u.id),v
  if(v&&so==='mesaj')return `<span class="uyS"><b>${fmt(a)} mesaj</b><small>${fmt(k)} kişi</small></span>`;
  if(v&&so==='kisi')return `<span class="uyS"><b>${fmt(k)} kişi</b><small>${fmt(a)} mesaj</small></span>`;
  return `<span class="uyS ${on?'on':''}">${z}${v?`<small>${fmt(a)} mesaj · ${fmt(k)} kişi</small>`:''}</span>`}
-function uyeler(){P.msjYukle();const q=$('uAra').value.toLocaleLowerCase('tr').trim(),so=$('uSira').value,bb=gunBas(BUGUN());
+let uyBoy=0,uyEn=0;function uyeler(){P.msjYukle();
+{const a=$('uAra'),k=$('v-uyeler');$('uAraX').hidden=!a.value;if(uyEn!==innerWidth){uyEn=innerWidth;uyBoy=0}uyBoy=Math.max(uyBoy,innerHeight);// liste kısalınca sayfa kaymasın
+if(document.activeElement===a)k.style.minHeight=scrollY+uyBoy+'px';else if(!a.value)k.style.minHeight=''}
+const q=$('uAra').value.toLocaleLowerCase('tr').trim(),so=$('uSira').value,bb=gunBas(BUGUN());
 const ban=id=>R.bans&&R.bans.has(id);
 const [ab,ae]=aralikMs(S.ar);
 const F={hepsi:['Hepsi',u=>!ekipMi(u.id)],...(S.uf==='ar'&&S.ar!=='bugun'?{ar:[tarihAd(S.ar)+' üye olan',u=>!ekipMi(u.id)&&u.createdAt>=ab&&u.createdAt<=ae]}:{}),online:['Şu an sitede',sitede],yeni:['Bugün üye olan',u=>!ekipMi(u.id)&&u.createdAt>=bb],bugun:['Bugün giren',u=>!ekipMi(u.id)&&Math.max(u.lastSeen||0,u.createdAt||0)>=bb],kadin:['Kadın',u=>!ekipMi(u.id)&&u.g==='Kadın'],erkek:['Erkek',u=>!ekipMi(u.id)&&u.g==='Erkek'],banli:['Banlı',u=>ban(u.id)],...(V2?V2.suz():{}),ekip:['Ekip',u=>ekipMi(u.id)]};
@@ -429,7 +432,7 @@ const gos=l.slice(0,S.uSay||60);
 $('uyeL').innerHTML=gos.length?gos.map(u=>{const on=Date.now()-son(u)<CANLI_MS;return `<button class="row uy" data-uye="${esc(u.id)}">${uyKutu(u,on?'<i></i>':'')}<span class="rt"><span class="k"><b>${esc(u.n||'?')}</b>${ban(u.id)?' <span class="tg gec">banlı</span>':ekipMi(u.id)?' <span class="tg">ekip</span>':''}${u.gz?' <span class="tg">gizli</span>':''}</span><small>${esc(u.g||'Cinsiyet yok')}${u.age?', '+esc(u.age):''}${u.createdAt>=bb&&!ekipMi(u.id)?' · <span class="art">bugün üye oldu</span>':''}</small></span>${uySag(u,on,so)}</button>`}).join('')+(l.length>gos.length?`<button class="row" id="uDaha" style="justify-content:center;color:var(--ac);font-weight:700">${l.length-gos.length} üye daha göster</button>`:''):'<p class="empty">Aramana uyan üye yok.</p>';
 const d=$('uDaha');if(d)d.onclick=()=>{S.uSay=(S.uSay||60)+100;uyeler()};
 $('uyeNot').textContent=S.uf==='online'?`${l.length?cins(l)+'. ':''}Son 5 dakikada sitede olanlar, liste kendini yeniler.`:`${fmt(l.length)} üye`}
-$('uAra').oninput=()=>{S.uSay=0;uyeler()};$('uSira').onchange=uyeler;
+$('uAra').oninput=()=>{S.uSay=0;uyeler()};$('uAraX').onmousedown=$('uAraX').onpointerdown=e=>e.preventDefault();$('uAraX').onclick=()=>{const a=$('uAra');a.focus({preventScroll:true});a.value='';a.oninput()};$('uSira').onchange=uyeler;
 const AYL=['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'];
 document.addEventListener('click',e=>{const r=e.target.closest('[data-uye]');if(r)uyeKart(r.dataset.uye)});
 const UDI=P.udIc;
