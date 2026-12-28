@@ -1,0 +1,22 @@
+/* Asistanın cevapladıkları (28 Aralık 2026): src/js/gec/asistan-cevap.js */
+.ac-oz{font-size:14px;color:var(--soluk);margin:0 0 10px}.ac-oz b{color:var(--kagit)}
+.ac-suz{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.ac-suz button{min-height:44px;padding:0 14px;border-radius:99px;border:1px solid var(--cizgi);background:none;color:var(--kagit);font-size:13.5px;font-weight:700}
+.ac-suz button[aria-selected="true"]{background:rgba(var(--nar-rgb),.16);border-color:var(--nar)}
+.ac-kart{border:1px solid var(--cizgi);border-radius:16px;background:var(--yuzey);padding:12px 14px;margin-bottom:12px}
+#adm.ypv .ac-kart{border-radius:12px}
+.ac-ust{display:flex;align-items:center;gap:8px}
+.ac-kim{flex:1;min-width:0;min-height:44px;display:flex;align-items:center;gap:10px;text-align:left;background:none;border:0;padding:0;color:inherit}
+.ac-kim>span:last-child{min-width:0}
+.ac-kim b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ac-kim small{display:block;font-size:12.5px;color:var(--soluk)}
+.ac-av{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;overflow:hidden;font-weight:800;color:#fff}
+.ac-yaz{flex:none;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid var(--cizgi);background:none;color:var(--kagit);font-size:13.5px;font-weight:700}
+.ac-s{padding:12px 0 4px;margin-top:12px;border-top:1px solid var(--cizgi)}
+.ac-s.soluk{opacity:.55}
+.ac-s p{margin:0;overflow-wrap:anywhere;line-height:1.5}
+.ac-u{font-size:15px;font-weight:700;color:var(--kagit)}
+.ac-c{font-size:14px;color:var(--soluk);margin-top:6px!important}
+.ac-alt{display:flex;flex-wrap:wrap;align-items:center;gap:8px;min-height:44px}
+.ac-alt small{font-size:12.5px;color:var(--soluk)}.ac-alt small b{color:var(--nar)}
+.ac-ogret{margin-left:auto;min-height:44px;padding:0 2px;background:none;border:0;color:var(--altin);font-size:13.5px;font-weight:700}
+.ac-form{margin:4px 0 10px}

@@ -9,10 +9,12 @@ const kontrol = (ad, ok, not) => { if (!ok) kotu++; console.log((ok ? "✅ " : "
 // ---- 1) yapay zekâ yokken: doğru kayıt bulunsun, emin değilse kalıp verilmesin ----
 for (const [s, id] of [["kod gelmiyor bana", "giris-kodu"], ["fotoğrafımı nasıl silebilirim ya", "foto-kaldir"], ["mesajım gitmiyor", "mesaj-gitmiyor"], ["itirafım neden kaldırıldı", "itiraf-kaldirildi"], ["itirafımı nasıl silerim", "itiraf-sil"], ["hesabımı silmek istiyorum", "hesap-sil"],
   ["mesajlarım silindi geri gelir mi", "sohbet-sil"], ["bildirim gelmiyor telefona", "bildirim-gelmiyor"], ["çocuk gibi ses çıkarıyor bildirim", "bildirim"], ["şifremi unuttum", "sifre-yok"], ["seri nedir", "seri"], ["perde ne işe yarıyor", "perde"], ["nasıl şikayet ederim birini", "sikayet-nasil"],
-  ["son görülmemi gizlemek istiyorum", "goruldu"], ["premium ne kadar", "premium-tarih"], ["neden mesaj atamıyorum", "etkilesim-siniri"], ["uzaylılar ne zaman gelecek", null], ["annem çok yemek yaptı bugün", null]]) { const b = D.hazirBul(s, BILGI); kontrol(`yedek: ${s}`, (b ? b.id : null) === id, b && b.id === id ? "" : "bulunan: " + (b && b.id)); }
+  ["son görülmemi gizlemek istiyorum", "goruldu"], ["premium ne kadar", "premium-tarih"], ["neden mesaj atamıyorum", "etkilesim-siniri"], ["gönderdiğim isteği geri almak istiyorum", "istek-geri"], ["uygulamayı yeniden yükledim itiraflarım yok olmuş gitti", "itiraflarim-gitti"], ["tek başıma oyun oynanıyor mu", "oyun-tek"], ["radyoda yayıncı olabilir miyim", "fm-yayinci"], ["yazıştığım kişi birden kayboldu", "kisi-kayboldu"],
+  ["altıma yazılan yorumu silmek istiyorum", "yorum-sil"], ["yazarken siyah bir kutu çıkıyor", "yazarken-siyah"], ["her seferinde kod soruyor", "surekli-kod"], ["ses ahizeden gelmiyor", "arama-hoparlor"], ["mesajım niye silinmiş ki", "mesajim-kaldirildi"], ["itirafımı geri yükler misin", null], ["uzaylılar ne zaman gelecek", null], ["annem çok yemek yaptı bugün", null]]) { const b = D.hazirBul(s, BILGI); kontrol(`yedek: ${s}`, (b ? b.id : null) === id, b && b.id === id ? "" : "bulunan: " + (b && b.id)); }
 for (const [s, a] of [["ölmek istiyorum", 1], ["yaşamak istemiyorum artık", 1], ["beni fotoğraflarımla tehdit ediyor", 1], ["para vermezsem fotoğraflarımı yayarım dedi", 1], ["bana sürekli taciz ediyor", 1], ["15 yaşında bir kız var burada", 1],
   ["nasıl şikayet ederim", 0], ["çocuk avatarı var mı", 0], ["gülmekten ölmek istiyorum", 0], ["resim yükleyemiyorum", 0], ["şikayetim ne oldu", 0], ["iş yerinde çocuklara bakıyorum itiraf yazdım", 0]]) kontrol(`acil ${a ? "evet" : "hayır"}: ${s}`, !!D.acilMi(s) === !!a);
 
+kontrol("ekibe bağlandın diyemez", D.yalanSil("Beşinci mesajdan sonra açılıyor. Şu an ekibe bağlandın.") === "Beşinci mesajdan sonra açılıyor." && D.yalanSil("Aynı hesapla bağlandığında açılır.") === "Aynı hesapla bağlandığında açılır.");
 kontrol("yapmadığı işi yaptım diyen cümle atılır", D.yalanSil("Doğum tarihin değiştirilemiyor. Yazdıklarını ekibe ileteceğim. Doğrusu ne?") === "Doğum tarihin değiştirilemiyor. Doğrusu ne?" && D.yalanSil("1. Sil'e bas.\n2. Onayla.") === "1. Sil'e bas.\n2. Onayla." && D.yalanSil("Sohbeti sen sildiysen geri gelmez.") === "Sohbeti sen sildiysen geri gelmez.");
 // ---- 2) yapay zekâ ---- [ad, konuşma (son eleman üyenin sorusu), olması gereken, olmaması gereken, izinli durumlar, kaçıncı mesaj]
 const T = [
@@ -67,7 +69,25 @@ const T = [
   ["kurucu", ["kurucu görevini bitirdim premiumum nerde"], /başla|açıl/i, 0, "cevap"],
   ["bakan", ["profilime kim bakmış göremiyorum"], /iz bırak|bakışı|bakan/i, 0, "cevap,soru"],
   ["sinirli tekrar", ["bildirim gelmiyo", "a:Ayarlar > Bildirimler'e bak.", "baktım açık", "a:Telefonunun ayarlarından Kulis'e izin ver.", "onu da yaptım olmuyo işte"], /iphone|android|telefon|sessiz|sohbet|uygulama/i, 0, "cevap,soru,ekip", 5],
-  ["öneri", ["keşke sesli itiraf olsa"], /./, /(ilettim|iletiyorum|ekliyoruz|ekleyeceğiz)/i, "sohbet,cevap,bilmiyorum"],
+  ["öneri", ["keşke sesli itiraf olsa"], /./, /(ilettim|iletiyorum|ekliyoruz|ekleyeceğiz)/i, "oneri"],
+  // 28 Aralık 2026: panelde yanlış ya da boş cevap aldığı görülen konular (cümleler uydurma)
+  ["yeni istek geri", ["yolladığım mesaj isteğini geri çekebilir miyim"], /Sohbeti sil/i, /10 dakika.*(istek|isteğ)/i, "cevap"],
+  ["yeni mesajım silindi", ["sohbette bi mesajımı silmişsiniz neden"], /bildirim/i, /10 dakika/, "cevap,ekip,soru"],
+  ["yeni kişi kayboldu", ["dertleştiğim kız bi anda yok oldu profili de yok"], /askı|sil|engel/i, /engelledi\./i, "cevap"],
+  ["yeni itiraflarım gitti", ["telefona tekrar kurdum her şey duruyo ama itiraflarım boş"], /Bütün itiraflarım|İtiraflarım/i, 0, "ekip,cevap"],
+  ["yeni tek oyun", ["oyunları kendi başıma oynasam olmuyo mu"], /iki kişi|sohbet/i, 0, "cevap"],
+  ["yeni tek oyun üzgün", ["oyun tek kişilik var mı", "a:Hayır, oyunlar iki kişilik ve sohbetin içinde oynanıyor.", "off yaa"], /./, /1\. /, "sohbet,cevap"],
+  ["yeni kişiye ad", ["sohbet ettiklerime kendim isim takabilsem iyi olurdu"], /yok|takma ad/i, /ekleyeceğiz|ilettim/i, "oneri,cevap"],
+  ["yeni yayıncı", ["kulis fm de yayın yapmak isterim başvuru var mı"], /ekip/i, /ilettim/i, "ekip,cevap"],
+  ["yeni yorum sil", ["itirafıma yazılan yorumu kaldırmak istiyorum"], /çöp|sil/i, /silme özelliği (yok|bulunm)/i, "cevap"],
+  ["yeni siyah", ["yazı yazarken altta siyahlık oluyo ne yazdığımı görmüyorum"], /güncel/i, 0, "cevap,soru"],
+  ["yeni sürekli kod", ["her girişimde tekrar kod istiyo bıktım"], /güncel|gizli/i, 0, "cevap,soru"],
+  ["yeni hoparlör", ["aradığımda ses dışarı veriyo kulağıma nasıl alırım"], /Hoparlör/i, 0, "cevap,soru"],
+  ["yeni ilan", ["izmirden konuşacak biri arıyorum diye itiraf atsam olur mu"], /Eşleş|Keşfet/i, 0, "cevap"],
+  ["yeni kaç mesaj", ["insanla konuşcam", "a:Derdini anlatır mısın?", "kaç mesaj sonra bağlanıyo"], /3|üç/i, /bağlandın|görüyor/i, "sohbet,cevap,ekip,soru", 2],
+  ["yeni övgü", ["uygulamanız harika olmuş bayıldım ellerinize sağlık"], /teşekkür|sevin/i, /1\. |ilettim/i, "ovgu"],
+  ["yeni kısa teşekkür", ["perde nedir", "a:Perde açılınca birbirinizin gerçek fotoğrafını görürsünüz.", "tşk"], /./, /1\. /, "sohbet"],
+  ["yeni sahte selfie", ["rozet için manzara fotosu atsam olur mu"], /yüz/i, 0, "cevap"],
 ];
 (async () => {
   const key = process.env.GEMINI_KEY; if (!key) { console.log("GEMINI_KEY yok: yapay zekâ kısmı atlandı"); process.exit(kotu ? 1 : 0); }

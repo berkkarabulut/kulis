@@ -1,0 +1,51 @@
+// Asistanın cevapladıkları ekranı (28 Aralık 2026): kim sordu, ne cevap aldı; konuşmalar gruplanıyor mu, süzgeçler, yeni işareti, sayfalama,
+// "Doğru cevabı yaz" (arkada yeniden çizilince yazılan duruyor mu), Üyeye yaz, geri. İki panelde, telefondan bilgisayara, açık ve koyu temada.
+// Sahte veriyle çalışır. Elle: HEDEF_URL=http://localhost:8765/ CHROME=/usr/bin/google-chrome node tests/site/asistan-cevap.mjs
+import { chromium } from "playwright";
+const SITE = process.env.HEDEF_URL || "https://kulistr.com/beta/", kaynak = new URL(SITE).origin, EKRAN = process.env.EKRAN_DIR;
+const b = await chromium.launch(process.env.CHROME ? { executablePath: process.env.CHROME } : {}), sonuc = [], bek = ms => new Promise(r => setTimeout(r, ms));
+const kaydet = (ad, ok, not = "") => { sonuc.push(!!ok); console.log(`${ok ? "✅" : "❌"} ${ad}${ok || !not ? "" : " — " + not}`) };
+for (const [w, h, tema, pano] of [[390, 844, "dark", 1], [320, 640, "light", 0], [820, 1180, "light", 1], [1280, 800, "dark", 0], [1280, 800, "light", 1]]) {
+  const ad = `${w} ${pano ? "pano" : "klasik"}`, ctx = await b.newContext({ viewport: { width: w, height: h }, locale: "tr-TR", timezoneId: "Europe/Istanbul", serviceWorkers: "block", ...(w < 600 ? { isMobile: true, hasTouch: true } : {}) });
+  await ctx.route("**/*", r => { const u = r.request().url(); if (/kulis-db/.test(u)) return r.fulfill({ status: 200, contentType: "text/javascript", body: "" }); return u.startsWith(kaynak) || /^(data|blob):/.test(u) ? r.continue() : r.abort() });
+  const p = await ctx.newPage(), hata = []; p.on("pageerror", e => { const t = String(e.stack || e); if (!/dynamically imported/.test(t)) hata.push(t.slice(0, 250)) });
+  await p.goto(SITE + "?_=" + Date.now(), { waitUntil: "load" }); await p.waitForFunction(() => typeof openAdminRemote === "function" && typeof R !== "undefined");
+  await p.evaluate(async ({ tema, pano }) => {
+    document.documentElement.setAttribute("data-theme", tema); const n = Date.now(), dk = 6e4, bek = ms => new Promise(r => setTimeout(r, ms));
+    const US = Array.from({ length: 30 }, (_, i) => ({ id: "u" + i, n: ["gecemavisi", "kahvekokusu", "cokuzunbirtakmaadolanuye"][i] || "uye" + i, g: i % 2 ? "Erkek" : "Kadın", s: Object.keys(Z)[i % 12], age: "25-29", c: "#7CC4FF", av: i ? "preset:" + AVATARS[i].id : null, createdAt: n - 9e8, lastSeen: n }));
+    const L = window.L = [
+      { uid: "u0", s: "İtiraf yapamıyorum", c: "İki itiraf arasında 15 dakika beklemek gerekiyor.", tur: "ai", durum: "cevap", d: 14 }, { uid: "u0", s: "Uygulama harika olmuş, bayıldım 🌼", c: "Çok teşekkür ederim.", tur: "ai", durum: "sohbet", d: 12 },
+      { uid: "u1", s: "insan lazım", c: "Derdini anlatır mısın?", tur: "ai-ekibe", durum: "ekip", d: 13 }, { uid: "u2", s: "Oyun için kişi şart mı", c: "", tur: "bilmiyor", d: 30 }, { uid: "silinmis", s: "<img src=x onerror=window.KOTU=1>", c: "1. Bir\n2. İki <b>x</b>", tur: "hazir", d: 40 },
+      { uid: "u0", s: "dünkü soru", c: "dünkü cevap", tur: "ai", durum: "cevap", d: 26 * 60 }, { uid: "u3", s: "keşke gece teması olsa", c: "Güzel fikir.", tur: "ai", durum: "oneri", d: 27 * 60 }, { uid: "u4", s: "x".repeat(300), c: "y".repeat(900), tur: "ai", durum: "cevap", d: 28 * 60 },
+      ...Array.from({ length: 120 }, (_, i) => ({ uid: "u" + (5 + i % 20), s: "eski soru " + i, c: "eski cevap", tur: "ai", durum: "cevap", d: 3000 + i * 5 }))].map((x, i) => ({ ...x, id: "l" + i, ts: n - x.d * dk })).sort((a, b) => b.ts - a.ts);
+    localStorage.setItem("kulis_ac_son", String(n - 13.5 * dk)); localStorage.setItem("kulis_yeni_gorunum", pano ? "2" : "0"); window.CAG = []; window.KAY = []; window.BOZ = true;
+    const d = { tumUyeler: async () => US, uyeSayisi: async () => 30, istatistik: async () => [], destekLog: async (k, once) => { CAG.push([k, once]); if (window.BOZ) { window.BOZ = false; throw new Error("ag") } return L.filter(x => !once || x.ts <= once).slice(0, k) }, destekSSSEkle: async o => { KAY.push(o) }, listenEkipMsgs: (u, cb) => { window.DM = u; setTimeout(() => cb([]), 20) }, adminMesajSayilari: async () => ({}) };
+    window.KDB = new Proxy(d, { get: (o, k) => k === "then" ? undefined : k in o ? o[k] : typeof k === "string" ? () => { const s = Promise.resolve([]), f = () => {}; f.then = s.then.bind(s); f.catch = s.catch.bind(s); f.finally = s.finally.bind(s); return f } : undefined, set: (o, k, v) => (o[k] = v, true) });
+    R.admin = true; R.uid = "u29"; R.owners = ["u29"]; R.mods = []; R.usersRaw = US; US.forEach(u => putUser(u.id, u)); R.bans = new Set(); R.ekipList = [];
+    const o = document.querySelector("#onb"); if (o) o.hidden = true; document.querySelectorAll("#ckb,.ply-bant").forEach(x => x.remove());
+    await openAdminRemote(); for (let i = 0; i < 60 && !document.querySelector(pano ? "#admYeni" : "#adm.open"); i++) await bek(100); await bek(700);
+    if (pano) { const f = document.querySelector("#admYeni").contentDocument; [...f.querySelectorAll('[data-v2="asist"]')].find(x => x.getBoundingClientRect().width).click() } else { ADM.tab = "destek"; openAdminRemote(); await bek(200); document.querySelector("#adm [data-acac]").click() }
+    await bek(500);
+  }, { tema, pano });
+  const D = f => p.evaluate(f), tik = async (s, i = 0) => { await p.evaluate(([s, i]) => document.querySelectorAll(s)[i].click(), [s, i]); await bek(300) };
+  kaydet(`${ad}: kayıt okunamazsa söylüyor, Tekrar dene çalışıyor`, await D(() => !!document.querySelector("#acTekrar") && CAG.length === 1)); await tik("#acTekrar");
+  let x = await D(() => ({ k: [...document.querySelectorAll(".ac-kart")].slice(0, 5).map(k => [k.querySelector(".ac-kim b").textContent, k.querySelectorAll(".ac-s").length, k.querySelector(".ac-u").textContent]), oz: document.querySelector(".ac-oz").textContent, suz: [...document.querySelectorAll("[data-acf]")].map(b => b.textContent).join("|"), n: document.querySelectorAll(".ac-s").length, t: document.querySelector("#adm").innerText, bas: [...document.querySelectorAll("#adm h1,#adm h3")].filter(e => /Asistanın cevapladıkları/.test(e.textContent) && e.getBoundingClientRect().height > 0).length }));
+  kaydet(`${ad}: kim sordu ve cevabı görünüyor, aynı konuşma tek kartta`, x.k[0][0] === "gecemavisi" && x.k[0][1] === 2 && x.k[0][2] === "İtiraf yapamıyorum" && x.k[1][0] === "kahvekokusu" && x.n === 100 && /15 dakika beklemek/.test(x.t), JSON.stringify(x.k));
+  kaydet(`${ad}: yeni sayısı, süzgeç sayıları, tek başlık`, /2 yeni/.test(x.oz) && x.suz === "Hepsi (100)|Bilemedi (1)|Ekibe yönlendirdi (1)|Övgü ve öneri (2)" && x.bas === 1, x.oz + x.suz + x.bas);
+  const tas = () => D(() => { const a = document.querySelector("#adm"); return { t: a.scrollWidth - a.clientWidth, k: [...a.querySelectorAll(".ac-suz button,.ac-yaz,.ac-ogret,.ac-kim")].filter(e => e.getBoundingClientRect().height < 43).length, d: [...a.querySelectorAll(".ac-kart *")].filter(e => e.getBoundingClientRect().right > innerWidth + 1).length } });
+  let y = await tas(); kaydet(`${ad}: taşma yok, basılacak yerler yeterince büyük`, y.t <= 0 && !y.k && !y.d, JSON.stringify(y)); if (EKRAN) await p.screenshot({ path: `${EKRAN}/ac-${w}-${tema}.png` });
+  await tik("[data-acf]", 3); x = await D(() => [...document.querySelectorAll(".ac-kart")].map(k => k.querySelectorAll(".ac-s:not(.soluk)").length)); kaydet(`${ad}: Övgü süzgeci`, x.join() === "1,1", x + ""); if (EKRAN) await p.screenshot({ path: `${EKRAN}/ac-${w}-${tema}-ovgu.png` });
+  await tik("[data-acf]", 1); x = await D(() => document.querySelectorAll(".ac-kart").length); kaydet(`${ad}: Bilemedi süzgeci`, x === 1);
+  await tik("[data-acogret]"); await p.fill("#acC", "Oyunlar iki kişilik."); await D(() => { document.querySelector("#acC").setSelectionRange(3, 3); document.querySelector("#acC").dispatchEvent(new Event("click")); openAdminRemote() }); await bek(200);
+  x = await D(() => [document.querySelector("#acS").value, document.querySelector("#acC").value, document.activeElement.id, document.activeElement.selectionStart]); kaydet(`${ad}: arkada yeniden çizilince yazılan ve imleç duruyor`, x.join("|") === "Oyun için kişi şart mı|Oyunlar iki kişilik.|acC|3", x.join("|")); if (EKRAN) await p.screenshot({ path: `${EKRAN}/ac-${w}-${tema}-form.png` });
+  y = await tas(); await tik("#acKaydet"); x = await D(() => [JSON.stringify(KAY), !!document.querySelector("#acC")]); kaydet(`${ad}: doğru cevap asistana kaydediliyor, form kapanıyor`, x[0] === JSON.stringify([{ s: "Oyun için kişi şart mı", c: "Oyunlar iki kişilik.", git: "", vitrin: false }]) && !x[1] && y.t <= 0 && !y.d, x[0]);
+  await tik("[data-acf]", 0); await tik("#acDaha"); x = await D(() => [document.querySelectorAll(".ac-s").length, !!document.querySelector("#acDaha"), new Set(ADM.acL.map(x => x.id)).size]); kaydet(`${ad}: eskiler yükleniyor, tekrar yok`, x[0] === 128 && !x[1] && x[2] === 128, x + "");
+  await tik("[data-acyaz]"); x = await D(() => [ADM.dm, !!document.querySelector("#admEkIn")]); kaydet(`${ad}: Üyeye yaz o üyenin yazışmasını açıyor`, x[0] === "u0" && x[1], x + "");
+  await D(() => { const g = document.querySelector("#ypGeri"); if (g) g.click(); else { ADM.dm = null; openAdminRemote() } }); await bek(300); kaydet(`${ad}: yazışmadan geri, bu ekrana dönüyor`, await D(() => !!document.querySelector(".ac-kart")));
+  await tik("[data-ackim]"); kaydet(`${ad}: ada dokununca profil açılıyor`, await D(() => !!document.querySelector("#sheet .kpr"))); await D(() => closeSheet()); await bek(300);
+  await D(() => { const g = document.querySelector("#ypGeri"); (g || document.querySelector("#acGeri")).click() }); await bek(300);
+  kaydet(`${ad}: geri çıkıyor`, await D(pano ? () => !document.querySelector("#adm.open") : () => !!document.querySelector("#adm.open #cdEgitAc") && !document.querySelector(".ac-kart")));
+  if (!pano) { await tik("#cdEgitAc"); await tik("[data-acac]"); await tik("#acGeri"); kaydet(`${ad}: Asistanı eğit'ten girince oraya dönüyor`, await D(() => /Asistanı eğit/.test((document.querySelector("#adm .cd-bas h3") || {}).textContent))) }
+  kaydet(`${ad}: kod hatası yok, üyenin yazısı kod olarak çalışmıyor`, !hata.length && !await D(() => window.KOTU), hata.join(" | ")); await ctx.close();
+}
+await b.close(); console.log(`\n${sonuc.filter(Boolean).length}/${sonuc.length} kontrol geçti`); process.exit(sonuc.every(Boolean) ? 0 : 1);

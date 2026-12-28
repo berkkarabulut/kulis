@@ -1558,7 +1558,7 @@ function cdNabiz(){// panel açıkken ve "Mesaidesin" açıkken 4 dakikada bir i
 }
 function canliDestekHTML(){
   cdVeriYukle();cdNabiz();cdEtkBasla();
-  if(ADM.cdEkran==="egit")return cdEgitHTML();
+  if(ADM.cdEkran==="egit")return cdEgitHTML();if(ADM.cdEkran==="cevap")return asistCevapHTML();
   const l=R.ekipList||[],grup={bekl:[],cevap:[],ben:[],it:[]};l.forEach(x=>{const d=cdDurum(x);if(d==="kapali")return;(grup[d]||grup.cevap).push(x);const e=krDmEk(x.id);if(e.kimde===R.uid)grup.ben.push(x);if(e.itiraz)grup.it.push(x)});
   grup.bekl.sort((a,b)=>cdDk(b)-cdDk(a));// en uzun bekleyen en üstte
   const df=ADM.dsf&&grup[ADM.dsf]?ADM.dsf:"bekl",nb=grup.bekl.length,mesai=cdCevrimici();
@@ -1578,6 +1578,7 @@ function canliDestekHTML(){
       <p><i>1</i><span>Mesaiye başlayınca sağ üstten <b>Mesaidesin</b>'i aç. Üyeler "Ekip çevrimiçi" görür.</span></p>
       <p><i>2</i><span>Bekleyen talebe <b>Cevapla</b> de. Kutuya <b>/</b> yazınca hazır cevaplar açılır, <b>/kod</b> gibi kısayol yazıp boşluğa basınca metin gelir.</span></p>
       <p><i>3</i><span>Sorun bitince <b>Kapat</b>'a bas. Üyeye gidecek metin hazır gelir, yazışma Kapananlar'a taşınır.</span></p></div>
+    <button type="button" class="cd-egit-k" data-acac><i><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12.500h5"/></svg></i><span><b>Asistanın cevapladıkları</b><small>Kim ne sordu, asistan ne dedi</small></span><em>›</em></button>
     <button class="cd-egit-k" id="cdEgitAc"><i><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7V16h8v-1.3A7 7 0 0 0 12 2z"/></svg></i><span><b>Asistanı eğit</b><small>${ADM.cdBil===undefined?"Yükleniyor…":bil?`Asistanın bilemediği ${bil} soru var`:"Sık sorulanlar, asistan kayıtları, hazır cevaplar"}</small></span><em>›</em></button>`;
 }
 function cdEgitHTML(){
@@ -1593,7 +1594,7 @@ function cdEgitHTML(){
       :`<div class="cd-bil"><span>${esc(x.t||"")}</span><em>${x.n||1} kişi</em><button class="dice" data-cdcev="${x.id}">Cevapla</button><button class="dice" data-cdgec="${x.id}">Atla</button></div>`).join("")
       :`<p class="cd-bos">Şimdilik bilinmeyen soru yok. Asistan bilemediği bir soru alınca burada görünür.</p>`}
     ${R.admin?`<p class="cd-ist">Bugün asistan <b>${asistan}</b> soruyu kendisi cevapladı${ort!==null?` · ekibin ortalama cevap süresi <b>${ort} dk</b>`:""}.</p>`:""}
-    <details class="cd-acilir" id="cdLog"${ADM.cdLogAcik?" open":""}><summary><span><b>Asistanın son cevapları</b><small>Ne cevap verdiğini kontrol et</small></span></summary><div id="cdLogIc">${ADM.cdLog?ADM.cdLog.map(x=>`<div class="cd-log-s"><small>${relTime(x.ts)} · ${esc({hazir:"Hazır cevap","hazir-zayif":"Hazır cevap",ai:"Yapay zekâ","ai-bilmiyor":"Bilemedi","ai-ekibe":"Ekibe yönlendirdi",bilmiyor:"Bilemedi",direkt:"Hemen ekibe",hassas:"Detay istedi"}[x.tur]||x.tur)}</small><b>${esc(x.s||"")}</b>${x.c?`<p>${esc(x.c).replace(/\n/g,"<br>")}</p>`:""}</div>`).join("")||`<p class="muted">Kayıt yok.</p>`:`<p class="hint">Yükleniyor…</p>`}</div></details>
+    <button type="button" class="cd-egit-k" data-acac><i><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12.500h5"/></svg></i><span><b>Asistanın cevapladıkları</b><small>Kim ne sordu, asistan ne dedi</small></span><em>›</em></button>
     ${R.admin?`<button type="button" class="cd-egit-k" data-hzduz><i>${HZ_IC.duzen}</i><span><b>Hazır cevapları düzenle</b><small>Kısayollar, metinler ve ekip notları</small></span><em>›</em></button>`:""}`;
 }
 function cdBagla(){
@@ -1613,7 +1614,7 @@ function cdBagla(){
     if(s.length<3||cv.length<3){toast("Soruyu ve cevabı yaz");return}k.disabled=true;
     KDB.destekSSSEkle({s:s.slice(0,120),c:cv.slice(0,1500),git:g,vitrin:false}).then(()=>KDB.destekBilinmeyenTamam(id)).then(()=>{ADM.cdForm=null;ADM.cdBil=(ADM.cdBil||[]).filter(x=>x.id!==id);toast("Kaydedildi. Asistan birkaç dakika içinde bunu da cevaplar.");openAdminRemote()})
       .catch(e=>{k.disabled=false;toast("Kaydedilemedi: "+(e.code||e.message))})};
-  const lg=$("#cdLog");if(lg)lg.ontoggle=()=>{ADM.cdLogAcik=lg.open;if(lg.open&&!ADM.cdLog&&KDB.destekLog)KDB.destekLog().then(l=>{ADM.cdLog=l;openAdminRemote()}).catch(()=>{ADM.cdLog=[]})};
+  document.querySelectorAll("[data-acac]").forEach(b=>b.onclick=()=>{acAc(ADM.cdEkran);openAdminRemote();$("#adm").scrollTop=0});
   const kp=$("#cdKapat");if(kp)kp.onclick=()=>{if(ADM.dm)krDmKapat(ADM.dm)};
   const ya=$("#cdYenidenAc");if(ya)ya.onclick=()=>{const uid=ADM.dm;if(!uid||!KDB.destekAc)return;ya.disabled=true;
     KDB.destekAc(uid).then(()=>{const th=(R.ekipList||[]).find(x=>x.id===uid);if(th)th.durum="bekl";toast("Talep yeniden açıldı");openAdminRemote()}).catch(e=>{ya.disabled=false;toast("Olmadı: "+(e.code||e.message))})};
