@@ -225,7 +225,8 @@ button.ym-sat:active{opacity:.7}
 .ym-uye4 .ym-k{padding:10px 8px;text-align:center}.ym-uye4 .ym-k b{font-size:20px}.ym-uye4 .ym-k small{font-size:11px}
 .ym-uye4 .ym-yes{color:#5BD6A0}
 .ym-uara{display:flex;gap:8px;margin:4px 0 8px}
-.ym-uara input{flex:1;min-width:0;margin:0!important}
+.ym-ara{position:relative;flex:1;min-width:0}.ym-uara input{margin:0!important;padding-right:46px}
+.ym-ara button{position:absolute;right:1px;top:50%;width:44px;height:44px;margin-top:-22px;display:grid;place-items:center;padding:0;border:0;background:none;color:var(--soluk);cursor:pointer}.ym-ara button[hidden]{display:none}.ym-ara button:hover{color:var(--kagit)}
 .ym-uara select{flex:none;max-width:42%;height:44px;padding:0 10px;border-radius:14px;border:1px solid var(--cizgi);background:var(--yuzey);color:var(--kagit);font:inherit;font-size:13px}
 .au-list .au{border-radius:16px;border:1px solid var(--cizgi);background:var(--yuzey);margin-bottom:8px;overflow:hidden}
 .au-list .au.op{border-color:rgba(var(--nar-rgb),.4)}
