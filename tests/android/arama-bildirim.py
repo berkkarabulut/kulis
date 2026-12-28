@@ -45,6 +45,14 @@ for tur in range(4):  # uygulamadan çıkar çıkmaz gelen arama
     sh("cmd", "statusbar", "collapse"); sh("am", "start", "-W", "-n", f"{P}/.MainActivity"); time.sleep(3); sh("input", "keyevent", "KEYCODE_HOME"); time.sleep(2); adb("logcat", "-c"); n = "bbbbbbbbbb%d" % (tur + 1); ara(n); v = bool(bildirim()); kontrol(f"Uygulamadan çıkınca gelen arama ({tur + 1})", v)
     if not v: print("  GÜNLÜK\n" + "\n".join("   G " + x[:260] for x in adb("logcat", "-d", "-b", "all").splitlines() if re.search(r"Notif|KulisArama|kulistr", x))[-7000:])
     sh("am", "broadcast", "-f", "0x10000020", "-n", f"{P}/.AramaDeneme", "--es", "bitti", n); time.sleep(1)
+# Cevapla art arda: her seferinde uygulama açılmalı (28 Aralık 2026, Android 14'te bir kez açmadı)
+for tur in range(6):
+    sh("cmd", "statusbar", "collapse"); sh("input", "keyevent", "KEYCODE_HOME"); time.sleep(3); n = "dddddddddd%d" % (tur + 1); adb("logcat", "-c"); ara(n); c = perdede(CEV); time.sleep(1); c2 = bul(CEV)
+    if c2: sh("input", "tap", *map(str, c2))
+    time.sleep(6); od = odak(); bl = bool(bildirim()); ok = P + "/.MainActivity" in od and not bl; kontrol(f"Cevapla art arda {tur + 1}: uygulama açılıyor", ok, (c, c2, bl, od[:200]))
+    if c != c2: print("   buton yer değiştirdi:", c, c2)
+    if not ok: print("  GÜNLÜK\n" + "\n".join("   G " + x[:240] for x in adb("logcat", "-d", "-b", "all").splitlines() if re.search(r"KulisArama|kulistr|ActivityTaskManager|Background activity|input_interaction", x))[-6000:])
+    sh("am", "broadcast", "-f", "0x10000020", "-n", f"{P}/.AramaDeneme", "--es", "bitti", n); time.sleep(1)
 # süreç öldürülmüşken (uygulama hiç açık değil)
 sh("cmd", "statusbar", "collapse"); sh("input", "keyevent", "KEYCODE_HOME"); time.sleep(2); sh("am", "kill", P); time.sleep(2); ara("aaaaaaaaaa4"); kontrol("Uygulama kapalıyken de bildirim geliyor", "kulis_cagri" in bildirim()); c = perdede(CEV); c and sh("input", "tap", *map(str, c)); time.sleep(10); u = bul("(ACILISTA|ACIKKEN) https://kulistr.com/.call=aaaaaaaaaa4&amp;cevap=1"); kontrol("Kapalı uygulamada Cevapla: uygulama açılıyor, bağlantı siteye gidiyor", bool(u) and not bildirim(), (c, odak(), re.findall(r'text="([^"]+)"', sh("cat", "/sdcard/u.xml"))[:10])); sh("input", "keyevent", "KEYCODE_HOME"); time.sleep(2); sh("am", "broadcast", "-f", "0x10000020", "-n", f"{P}/.AramaDeneme", "--es", "bitti", "aaaaaaaaaa4"); time.sleep(1)
 # ekran kapalıyken
