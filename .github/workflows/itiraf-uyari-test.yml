@@ -22,3 +22,6 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: ekran, path: /tmp/ekran, retention-days: 3 }
+      - name: Tek ekran görüntüsü (sahte veri), kayıttan bakılabilsin
+        if: always()
+        run: cd /tmp/ekran && python3 -m pip install -q pillow && python3 -c "from PIL import Image;i=Image.open('iu-iphone-dark-cizili.png').convert('RGB');i.resize((390,i.height*390//i.width)).save('k.jpg',quality=70)" && base64 -w 20000 k.jpg | sed 's/^/B64 /'
