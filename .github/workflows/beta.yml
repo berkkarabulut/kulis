@@ -54,6 +54,7 @@ jobs:
               bize-anlat
               kaldirma
               hazir-cevap
+              hata-gizli
           - ad: "Kaydırma ve akış"
             testler: |
               FARESIZ=1 BOLUM=site,akis fare

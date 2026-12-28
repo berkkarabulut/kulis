@@ -4,7 +4,8 @@
 import admin from "firebase-admin"; import { createRequire } from "node:module";
 admin.initializeApp({ projectId: "kulis-1647d", databaseURL: "https://kulis-1647d-default-rtdb.europe-west1.firebasedatabase.app" });
 const db = admin.firestore(), simdi = Date.now(), SA = 36e5, tr = t => new Date(t + 108e5).toISOString().slice(5, 16).replace("T", " ");
-const temiz = s => String(s || "").replace(/https?:\/\/\S+/g, "<adres>").replace(/[\w.+-]+@[\w-]+\.[\w.]+/g, "<eposta>").replace(/[A-Za-z0-9_-]{18,}/g, "<kimlik>").replace(/\s+/g, " ").trim();
+// yazar=...: 28 Aralık 2026'dan önceki site sürümü reddedilen itirafın kaydına üyenin bilgisini de yazıyordu, telefonunda eski sürüm açık olan yine gönderebilir
+const temiz = s => String(s || "").replace(/\s*yazar=.*/s, "").replace(/https?:\/\/\S+/g, "<adres>").replace(/[\w.+-]+@[\w-]+\.[\w.]+/g, "<eposta>").replace(/[A-Za-z0-9_-]{18,}/g, "<kimlik>").replace(/\s+/g, " ").trim();
 const cihaz = createRequire(import.meta.url)("../../functions/telefon-turu.js");
 const model = ua => (/Android [\d.]+; ([^;)]+?)(?: Build[^;)]*)?[;)]/.exec(ua) || [])[1] || "";
 const say = l => Object.entries(l.reduce((o, k) => (k && (o[k] = (o[k] || 0) + 1), o), {})).sort((a, b) => b[1] - a[1]).slice(0, 6).map(([k, n]) => k + (n > 1 ? " ×" + n : "")).join(", ");

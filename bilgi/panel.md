@@ -29,6 +29,7 @@
 - Karşı taraf engellediyse bu arıza değildir, kayıt düşmez (27 Aralık 2026 kuralı). <!-- kod: src/js/e8-mesaj-kuyrugu.js | R.engelleyen.has(c.u) --> <!-- kod: src/js/21-itiraf-detay.js | R.engelleyen.has(p.uid) -->
 - Yorumda "önceki yorumunun üstünden 8 saniye geçmemiş" yazıyorsa üye peş peşe yazmıştır, arıza değildir. <!-- kod: src/js/21-itiraf-detay.js | önceki yorumunun üstünden 8 saniye geçmemiş -->
 - Panelden silinen hata tamamen kaybolmaz: türü, saati, telefon türü ("Android 14 uygulama" gibi) ve site sürümü 7 gün daha denetim akışında durur, günlük hata denetimi oradan okur. Telefonun modeli ve hatanın metni silinince gider. <!-- kod: functions/denetim.js | c: telefonTuru(h.ua) --> <!-- kod: build/teshis/hata-denetim.mjs | son 24 sa telefon: -->
+- "itiraf reddedildi": sunucu itirafı iki denemede de almamış. Kayıtta sebep kodu, uzunluk ve son itiraftan geçen dakika yazar; üyenin adı, burcu, cinsiyeti, yaşı ve yazdığı yazmaz. Hata metnini yazdıran teşhisler, telefonda açık kalan eski sürümün gönderdiği üye bilgisini ayıklar, çünkü iş kayıtları herkese açık. Test: `tests/site/hata-gizli.mjs` <!-- kod: src/js/29-itiraf-et.js | kayda üyenin adı, burcu, cinsiyeti, yaşı ve yazdığı girmez --> <!-- kod: build/teshis/hata-denetim.mjs | yazar=.* -->
 - "Belli değil" yazıyorsa sunucu kuralına bakılır, bulunan sebep `mesajRedNeden` ya da `yorumRedNeden` içine eklenir. <!-- kod: src/js/21-itiraf-detay.js | async function yorumRedNeden( -->
 
 ## Şikâyet ve destek

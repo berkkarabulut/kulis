@@ -27,4 +27,4 @@ for (const m of l.slice(0, 60)) {
 }
 console.log("SES TOPLAM", JSON.stringify(say));
 const e = await db.collection("errors").orderBy("ts", "desc").limit(300).get();
-e.docs.forEach(d => { const v = d.data(), s = JSON.stringify([v.where, v.msg]); if (/ses|audio|mic|mikrofon|media|play/i.test(s)) console.log("SES HATAKAYDI", v.ts?.toDate?.().toISOString(), /iPhone|iPad/.test(v.ua) ? "iOS" : /Android/.test(v.ua) ? "Android" : "PC", s.slice(0, 240)); });
+e.docs.forEach(d => { const v = d.data(), s = JSON.stringify([v.where, String(v.msg || "").replace(/\s*yazar=.*/s, "")]); if (/ses|audio|mic|mikrofon|media|play/i.test(s)) console.log("SES HATAKAYDI", v.ts?.toDate?.().toISOString(), /iPhone|iPad/.test(v.ua) ? "iOS" : /Android/.test(v.ua) ? "Android" : "PC", s.slice(0, 240)); });
