@@ -211,7 +211,7 @@ const BILGI = [
   { id: "perde-istek", git: null, s: "Perde isteğim kabul edilmedi ya da perde açıldı ama fotoğraf yok",
     c: "Karşı taraf kabul etmezse perde kapalı kalır, senin fotoğrafın da görünmez. Bekleyen isteğini sohbetten geri çekebilirsin. Perde sadece sohbeti açılmış kişilerle çalışır. \"Önce fotoğrafını ekle\" yazıyorsa gerçek fotoğrafın yoktur; hazır avatar ve kapak yetmez, o pencereden fotoğrafını ekleyince devam edersin. Eskiden açılmış bir perdede fotoğraf çıkmıyorsa karşı taraf gerçek fotoğrafını eklememiştir.",
     k: ["perde istegi", "perde reddetti", "perde kabul"] },
-  { id: "arama-calismiyor", git: null, s: "Sesli ya da görüntülü arama çalışmıyor",
+  { id: "arama-calismiyor", git: null, s: "Sesli ya da görüntülü arama çalışmıyor, karşı tarafı duymuyorum ya da o beni duymuyor",
     c: "Önce Kulis'e mikrofon ve kamera izni ver: telefonunun ayarlarından ya da tarayıcının adres çubuğundan. Kamerayı kullanan başka bir uygulama açıksa kapat. Arama sadece sohbetin açık olduğu kişilerle yapılır; karşı taraf aramaları kapattıysa da bağlanmaz.",
     k: ["arama calismiyor", "kamera acilmiyor", "mikrofon", "ses gelmiyor", "arayamiyorum"] },
   { id: "arama-kayit", git: null, s: "Aramalar kaydediliyor mu?",
@@ -356,7 +356,7 @@ const BILGI = [
   { id: "surekli-kod", git: null, s: "Her açışta yeniden giriş kodu istiyor",
     c: "Bir kez girince oturumun açık kalmalı. Uygulamadaysan mağazadan güncelle. Tarayıcıdaysan gizli sekmede açmadığına ve çıkışta site verilerini silen bir ayar olmadığına bak, ikisi de oturumu kapatır. Bunlara rağmen istiyorsa uygulama mı tarayıcı mı kullandığını ve telefonunun modelini yaz.",
     k: ["surekli kod", "her seferinde kod", "hep kod istiyor", "oturum kapaniyor"] },
-  { id: "arama-hoparlor", git: null, s: "Aramada ses hoparlörden geliyor, ahizeden nasıl duyarım?",
+  { id: "arama-hoparlor", git: null, s: "Aramada ses geliyor ama hoparlörden, ahizeden (kulaktan) nasıl duyarım?",
     c: "Sesli arama kulaktan, görüntülü arama hoparlörden başlar. Arama ekranında Hoparlör butonu varsa ona dokunup değiştirebilirsin. Buton çıkmıyorsa telefonun ya da tarayıcın ses yolunu seçmeye izin vermiyordur, kulaklık takınca ses oradan gelir. Uygulamadaysan önce güncelleme var mı bak.",
     k: ["hoparlor", "ahize", "kulaktan duy"] },
   { id: "ilan", git: "kesfet", s: "İtirafta sohbet edecek birini arayabilir miyim?",
@@ -372,7 +372,7 @@ const BILGI = [
 // Metin Türkçe harfleri sadeleştirilmiş ve küçük harfli gelir (destek.js sade()).
 const ACIL = [
   { neden: "Acil durum", re: /intihar|kendime zarar|kendimi (oldur|kes)|canima kiy|(?<!gulmekten )(?<!utanctan )olmek ist|yasamak istemi/ },
-  { neden: "Tehdit ya da şantaj", re: /(beni|bana|bizi) .{0,24}(tehdit|santaj)|(tehdit|santaj) (ediyor|etti|yapiyor|yapti|aliyorum|edildim|ediliyorum)|(fotograf|video|resim|mesaj)\S* .{0,20}(yayarim|yayacagim|yaymakla|ifsa)/ },
+  { neden: "Tehdit ya da şantaj", re: /(beni|bana|bizi) .{0,24}(tehdit|santaj)|(tehdit|santaj) (ediyor|etti|yapiyor|yapti|aliyorum|edildim|ediliyorum)|(fotograf|video|resim|mesaj)\S* .{0,20}(yayarim|yayacagim|yaymakla|ifsa)|(foto|resim|resm|video)\S* .{0,60}para ist.{0,60}(herkese|yay|paylas|atacak|atar)/ },
   { neden: "Taciz", re: /(beni|bana) .{0,20}taciz|taciz (ediyor|etti|ediliyorum|edildim|ugr)/ },
   { neden: "18 yaşından küçük üye", re: /(resit degil|yasi (cok )?kucuk|18 yasindan kucuk|\b(9|1[0-7]) yasinda\b).{0,40}(biri|kisi|kullanici|uye|kiz|erkek|cocuk|var|yaziyor)|cocuk (istismar|pornosu)/ },
 ];
