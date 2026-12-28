@@ -27,6 +27,7 @@ jobs:
           (cd dist && python3 -m http.server 8765 --bind 127.0.0.1 >/dev/null 2>&1 &)
           for i in $(seq 1 30); do curl -sf -o /dev/null http://127.0.0.1:8765/ && break; sleep 1; done
           mkdir -p ekran; EKRAN_DIR=$PWD/ekran HEDEF_URL=http://127.0.0.1:8765/ MOTOR=webkit node tests/site/destek-uye.mjs
+          for t in sikayet-pencere bize-anlat; do EKRAN_DIR=$PWD/ekran HEDEF_URL=http://127.0.0.1:8765/ MOTOR=webkit node tests/site/$t.mjs || exit 1; done
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: destek-iphone, path: ekran, retention-days: 3 }

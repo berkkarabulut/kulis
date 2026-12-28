@@ -49,6 +49,7 @@ function krPen(o){R.krT=krTazele;const w=document.createElement("div");w.classNa
     if(f){const e=[...w.querySelectorAll("[data-krb],[id]")].find(x=>x.dataset.krb===f||x.id===f);if(e)e.focus({preventScroll:true})}
     if(o.bagla)o.bagla(w)};
   w.onclick=e=>{if(e.target===w){if(!o.kilit||!o.kilit())w._kapa(null);return}if(e.target.closest("[data-ympv]")){w._kapa(null);return}
+    const gb=e.target.closest("[data-krgor]");if(gb){zoomImg(gb.dataset.krgor);const z=[...document.querySelectorAll(".cf-scrim")].pop();if(z)z.style.zIndex=900;return}
     const b=e.target.closest("[data-krb]");if(!b||b.disabled)return;const i=b.dataset.krb.indexOf(":"),ad=i<0?b.dataset.krb:b.dataset.krb.slice(0,i);if(o.is[ad])o.is[ad](i<0?"":b.dataset.krb.slice(i+1),b)};
   w.oninput=e=>{const a=e.target.dataset.kry;if(a&&o.yaz&&o.yaz[a])o.yaz[a](e.target.value,w)};
   w._ciz();const d=w.querySelector(".kr-pn");if(d){d.tabIndex=-1;d.focus({preventScroll:true})}return w}
@@ -107,6 +108,7 @@ function krVakaHTML(rid,S){const r=krRep(rid);
     ${!kap&&r.silindi?`<div class="kr-kt ac"><b>${esc(r.silindi)}, üyeye haber gitti.</b>${r.konusKapali?" İkisi artık birbirine yazamıyor.":""} ${an?"Konu":"Şikâyet"} açık, kararını aşağıdan ver.</div>`:""}
     ${!kap&&r.kimde&&r.aktarNot?`<div class="kr-kt"><b>Aktarma notu:</b> ${esc(r.aktarNot)}</div>`:""}
     ${r.by||r.detay?krBol(r.by?esc(skIsim(r.by))+" ne diyor?":skDikkat(r)?"Neden burada?":"Neden işaretlendi?",r.detay?`<p class="kr-kt kr-det">“${esc(r.detay)}”</p>`:`<p class="kr-kt uy">Ne olduğunu yazmamış.${kap?"":" Karar vermeden önce ona sor."}</p>`):""}
+    ${(r.gor||[]).length?krBol("Eklediği görüntüler",`<div class="kr-gor">${r.gor.slice(0,3).map((u,i)=>`<button type="button" class="ek-gor" data-krgor="${esc(u)}" aria-label="${i+1}. görüntüyü büyüt"><img src="${esc(u)}" alt="Üyenin eklediği ${i+1}. görüntü" loading="lazy"></button>`).join("")}</div>`):""}
     ${yaz.length?krBol("Yazışma",`<div class="kr-bl">${yaz.map(m=>`<div class="kr-bal ${m.k==="ekip"?"sag":"sol"}">${esc(m.t)}<small>${m.k==="ekip"?`Kulis Destek Ekibi (${esc(m.by===R.uid?"sen":skIsim(m.by))})`:m.k==="hedef"&&!h?"Yazan kişi":esc(skIsim(m.k==="hedef"?h:r.by))}, ${relTime(m.ts)}</small></div>`).join("")}</div>${!kap&&r.bekCevap?`<p class="kr-kc" style="margin-top:8px">Cevabını bekliyoruz. Gelince telefonuna bildirim düşer.</p>`:""}`):""}
     ${krMesajlar(r,S.sec,!kap)}${ic?`<div class="kr-kanit">${ic}</div>`:""}
     ${h||r.by?krBol("Üyeler",`<div class="kr-ik">${h?krKisiKart(h,an?"Hakkında yazılan":r.by?"Şikâyet edilen":"Üye",r):""}${r.by?krKisiKart(r.by,an?"Yazan":"Şikâyet eden",r):""}</div>`):""}

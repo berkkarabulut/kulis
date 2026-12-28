@@ -88,7 +88,8 @@
   "85-arama-sahne.css",
   "86-asistan-cevap.css",
   "86-destek-uye.css",
-  "87-kadin-koltuk.css"
+  "87-kadin-koltuk.css",
+  "88-sikayet-uye.css"
  ],
  "js": [
   "00-uyg-ilk.js",

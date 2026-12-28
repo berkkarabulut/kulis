@@ -44,6 +44,7 @@
 - Aktarılan işi herkes görmeye devam eder, seçilen kişiye bildirim gider. Canlı desteğin ekip notları `destekEkip/{uid}` içinde durur, üye okuyamaz. <!-- kod: functions/karar.js | if (is === "aktar") -->
 - Uyarı alan ya da içeriği silinen üye bildirimdeki "Desteğe yaz"dan yazınca asistana uğramadan ekibe düşer. Anonim yazısı silinen üyenin o yazının sahibi olduğu ekibe söylenmez. <!-- kod: functions/destek.js | bildirimdeki "Desteğe yaz"dan yazdı -->
 - Üyeye sorulan sorunun cevabı şikâyetin içine düşer, canlı desteğe karışmaz. <!-- kod: functions/karar.js | ex.sikayetCevap = -->
+- Üye şikâyete ya da Bize anlat'a görüntü eklediyse şikâyet penceresinde "Eklediği görüntüler" başlığında çıkar, dokununca büyür. <!-- kod: src/js/gec/karar.js | Eklediği görüntüler -->
 - "Bize anlat"tan gelen her yazı otomatik "Acil" görünür.
 - Destek yazısını önce asistan cevaplar, 5 cevaptan sonra "Sorunun çözüldü mü?" sorar, çözülmediyse canlı desteğe düşer. Acil ve taciz konuları beklemez.
 - Asistanın cevapladıkları (`asist`): asistana yazan her üye, sorusu ve aldığı cevap; kişi kişi, 30 gün. "Yeni" cihaza göre sayılır (ekranı son açışından sonrası). "Doğru cevabı yaz" asistanın bilgisine ekler. Övgü ve öneriyi sunucu işaretler (`durum`: ovgu, oneri). <!-- kod: src/js/gec/asistan-cevap.js | function asistCevapHTML -->

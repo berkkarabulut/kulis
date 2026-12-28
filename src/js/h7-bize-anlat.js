@@ -21,32 +21,42 @@ function showKadinPencere(){
 }
 // seçilebilecek kişiler: önce bekleyen istekler, sonra en son yazışılanlar; aynı kişi bir kez
 function kdKisiler(){const l=[];[...(state.requests||[]),...(state.chats||[])].forEach(x=>{if(x&&x.u&&U[x.u]&&!l.includes(x.u))l.push(x.u)});return l}
+const KD_BAS=["Israrla yazıyor","Tehdit ediyor","Fotoğraf istiyor","İçime sinmedi"];// hazır başlangıçlar: seçilirse yazının başına eklenir, seçince yazı şart değil
+let KD_T=null;// yarım kalan yazı yarım saat durur (ekran görüntüsü almaya gidip dönünce de)
 function showBizeAnlat(o){
   o=o||{};const hepsi=kdKisiler();if(o.u&&U[o.u]&&!hepsi.includes(o.u))hepsi.unshift(o.u);
-  const s={u:o.u&&U[o.u]?o.u:null,engel:true,cok:hepsi.length<=6};
-  openSheet(`<div class="kd-form"><h2>Bize anlat</h2><p class="muted kd-alt">Bir üye seni rahatsız ettiyse, ısrarla yazıyorsa ya da bir konuşma içine sinmediyse buradan bize yaz. Ekipten biri okur, 24 saat içinde sana döner.</p>
-    <label class="kd-et" for="kdT">Ne oldu?</label><textarea id="kdT" rows="4" maxlength="500" placeholder="Birkaç cümle yeter"></textarea><p class="warn" id="kdU" role="alert" hidden></p>
-    <div id="kdK"></div>
-    <button class="btn wide" id="kdGo" type="button">Ekibe gönder</button>
-    <p class="hint kd-son">Bize yazdığını karşı tarafa söylemeyiz. Acil bir tehlike varsa 112'yi ara.</p></div>`);
-  const t=$("#kdT"),uyar=m=>{const e=$("#kdU");e.hidden=!m;e.textContent=m||"";if(m)setTimeout(()=>{if(e.isConnected)e.scrollIntoView({block:"nearest"})},60)};// kutunun hemen altında: butonun üstündeyken klavye açıkken görünmüyordu (29 Aralık 2026)
-  const kisi=()=>{const l=s.cok?hepsi:hepsi.slice(0,5),b=s.u&&(R.blocks||[]).includes(s.u),sohbet=s.u&&state.chats.some(c=>c.u===s.u);
-    $("#kdK").innerHTML=!hepsi.length?"":`<p class="kd-et" id="kdKb">Kiminle ilgili? <span class="muted">(istersen)</span></p><p class="muted kd-ip" id="kdKi">Seçersen kimden bahsettiğini hemen anlarız. Seçmeden de gönderebilirsin.</p><div class="kd-cips" role="group" aria-labelledby="kdKb" aria-describedby="kdKi">${l.map(k=>`<button type="button" class="kd-cip" data-kdk="${esc(k)}" aria-pressed="${s.u===k}">${av(k,28)}<span>${esc(U[k].n)}</span></button>`).join("")}${s.cok?"":`<button type="button" class="kd-cip kd-cok" id="kdCok">Hepsini göster</button>`}</div>
-      ${s.u?`${b?"":swHTML("kdE",s.engel,"Bu kişiyi şimdi engelle","Biz bakarken sana yazamasın")}${sohbet?`<p class="hint">Aranızdaki son mesajlar da ekibe gider.</p>`:""}`:""}`;
-    $("#kdK").querySelectorAll("[data-kdk]").forEach(x=>x.onclick=()=>{s.u=s.u===x.dataset.kdk?null:x.dataset.kdk;kisi()});
+  const s=KD_T&&KD_T.b===R.uid&&Date.now()-KD_T.t<18e5&&(!o.u||o.u===KD_T.s.u)?KD_T.s:{u:o.u&&U[o.u]?o.u:null,engel:true,cok:hepsi.length<=6,t:"",bas:[],gor:[],sebep:o.sebep};
+  if(o.sebep)s.sebep=o.sebep;const sakla=()=>{KD_T={s,t:Date.now(),b:R.uid}};sakla();
+  openSheet(`<div class="sk2 kd-form"><div class="sk2-orta" id="skOrta"><div class="kd-ust"><i>${KD_IC}</i><h2>Bize anlat</h2></div>
+    <p class="muted kd-alt">Bir üye sizi rahatsız ettiyse, ısrarla yazıyorsa ya da bir konuşma içinize sinmediyse buradan bize yazın. Ekipten biri okur, 24 saat içinde size döner.</p>
+    <label class="kd-et" for="kdT">Ne oldu?</label><div class="kd-bas" role="group" aria-label="Hazır başlangıçlar">${KD_BAS.map(b=>`<button type="button" data-kdb="${esc(b)}" aria-pressed="${s.bas.includes(b)}">${esc(b)}</button>`).join("")}</div>
+    <textarea id="kdT" rows="4" maxlength="400" placeholder="Birkaç cümle yeter" aria-label="Ne oldu?">${esc(s.t)}</textarea><p class="warn" id="kdU" role="alert" hidden></p>
+    <div id="kdG"></div><div id="kdK"></div><p class="sk2-not kd-son">Yazdığınızı karşı tarafa söylemeyiz. Acil bir tehlike varsa 112'yi arayın.</p></div>
+    <footer class="sk2-son"><button class="btn wide" id="kdGo" type="button">Ekibe gönder</button></footer></div>`);
+  const t=$("#kdT"),or=$("#skOrta"),uyar=m=>{const e=$("#kdU");e.hidden=!m;e.textContent=m||"";if(m)setTimeout(()=>{if(e.isConnected)e.scrollIntoView({block:"nearest"})},60)};// kutunun hemen altında: butonun üstündeyken klavye açıkken görünmüyordu (29 Aralık 2026)
+  const kay=()=>or.toggleAttribute("data-no-drag",or.scrollTop>4);or.onscroll=kay;
+  document.querySelectorAll("#sheet [data-kdb]").forEach(b=>b.onclick=()=>{const v=b.dataset.kdb,on=!s.bas.includes(v);s.bas=on?[...s.bas,v]:s.bas.filter(x=>x!==v);b.setAttribute("aria-pressed",on);uyar("");sakla()});
+  const gorCiz=()=>{const e=$("#kdG");if(!e)return;e.innerHTML=gorFormHTML(s.gor);gorFormBagla(e,s.gor,{kap:()=>document.querySelector("#sheet .kd-form"),kapat:closeSheet,don:()=>{sakla();showBizeAnlat()}},gorCiz)};gorCiz();
+  const kisi=()=>{const l=s.cok?hepsi:hepsi.slice(0,5),b=s.u&&(R.blocks||[]).includes(s.u),sohbet=s.u&&state.chats.some(c=>c.u===s.u),sol=($(".kd-cips")||{}).scrollLeft||0;
+    $("#kdK").innerHTML=!hepsi.length?"":`<p class="kd-et" id="kdKb">Kiminle ilgili?</p><p class="muted kd-ip" id="kdKi">Seçerseniz kimden bahsettiğinizi hemen anlarız. Seçmeseniz de olur.</p><div class="kd-cips" role="group" aria-labelledby="kdKb" aria-describedby="kdKi">${l.map(k=>`<button type="button" class="kd-cip" data-kdk="${esc(k)}" aria-pressed="${s.u===k}">${av(k,54)}<span>${esc(U[k].n)}</span></button>`).join("")}${s.cok?"":`<button type="button" class="kd-cip kd-cok" id="kdCok"><i>+${hepsi.length-5}</i><span>Hepsi</span></button>`}</div>
+      ${s.u?`${b?"":swHTML("kdE",s.engel,"Hemen engelle","Biz bakarken size yazamasın")}${sohbet?`<p class="hint">Aranızdaki son mesajlar da ekibe gider.</p>`:""}`:""}`;
+    const cp=$(".kd-cips");if(cp)cp.scrollLeft=sol;
+    $("#kdK").querySelectorAll("[data-kdk]").forEach(x=>x.onclick=()=>{s.u=s.u===x.dataset.kdk?null:x.dataset.kdk;kisi();sakla()});
     const c=$("#kdCok");if(c)c.onclick=()=>{s.cok=true;kisi()};
     const e=$("#kdK [data-set]");if(e)e.onclick=()=>{s.engel=!s.engel;e.setAttribute("aria-checked",s.engel)}};
-  kisi();t.oninput=()=>uyar("");
-  $("#kdGo").onclick=()=>{
-    const m=t.value.trim();if(sikKelime(m)<KD_EN_AZ){uyar(`Göndermek için en az ${KD_EN_AZ} farklı kelime yaz.`);t.focus();return}
-    const g=$("#kdGo");g.disabled=true;g.textContent="Gönderiliyor…";uyar("");
+  kisi();t.oninput=()=>{s.t=t.value;uyar("");sakla()};
+  $("#kdGo").onclick=async()=>{
+    const y=t.value.trim(),m=[s.bas.length?s.bas.join(", ")+".":"",y].filter(Boolean).join(" ");if(!s.bas.length&&sikKelime(y)<KD_EN_AZ){uyar(`Göndermek için yukarıdan birini seçin ya da en az ${KD_EN_AZ} farklı kelime yazın.`);t.focus();return}
+    const g=$("#kdGo");if(g.disabled)return;g.disabled=true;g.textContent="Gönderiliyor";uyar("");
     const key=s.u?(state.chats.some(c=>c.u===s.u)?"k:":"u:")+s.u:"b:anlat";
-    Promise.resolve(logReport(key,o.sebep||"Bize anlattı",{detay:m,konu:KD_KONU,...(s.u?{}:{pv:"Bize anlat: ? | "})})).then(()=>{
-      const eng=s.u&&s.engel&&!(R.blocks||[]).includes(s.u);
-      return (eng&&REMOTE?KDB.block(s.u).then(()=>1,()=>0):Promise.resolve(eng?1:-1)).then(d=>{
-        openSheet(`<div class="kd kd-bitti"><div class="kd-ic">${KD_IC}</div><h2>Bize ulaştı</h2><p>Ekipten biri okuyup 24 saat içinde sana dönecek.${d===1?` ${esc(U[s.u].n)} artık sana yazamaz.`:d===0?" Engelleme olmadı, profilinden yeniden deneyebilirsin.":""}</p><button class="btn wide" id="kdT2" type="button">Tamam</button></div>`);
-        $("#kdT2").onclick=closeSheet})
-    }).catch(()=>{const x=$("#kdGo");if(x){x.disabled=false;x.textContent="Tekrar gönder";uyar("Gönderilemedi, yazdıkların duruyor. İnternetine bakıp tekrar dene.")}});
+    try{const gor=await gorFormYukle(s.gor);await logReport(key,s.sebep||"Bize anlattı",{detay:m,konu:KD_KONU,...(gor.length?{gor}:{}),...(s.u?{}:{pv:"Bize anlat: ? | "})})}
+    catch(e){const x=$("#kdGo");if(x){x.disabled=false;x.textContent="Tekrar gönder";uyar("Gönderilemedi, yazdıklarınız duruyor. "+sikNeden(e))}return}
+    KD_T=null;s.gor.forEach(z=>URL.revokeObjectURL(z.src));
+    const eng=s.u&&s.engel&&!(R.blocks||[]).includes(s.u),d=eng?(REMOTE?await KDB.block(s.u).then(()=>1,()=>0):1):-1,ad=s.u&&U[s.u]?U[s.u].n:"";
+    if(!document.querySelector("#sheet .kd-form"))return;
+    openSheet(`<div class="sk2 kd-form"><div class="sk2-orta sk2-bitti"><i class="sk2-buyuk">${KD_IC}</i><h2>Yazdığınız bize ulaştı</h2>${sikYol([["Aldık",sikSimdi(),"ok"],...(d===1?[[ad+" engellendi","Artık size yazamaz ve arayamaz.","ok"]]:d===0?[["Engelleme olmadı","Profilinden yeniden deneyebilirsiniz.","son"]]:[]),["Ekip okuyor","24 saat içinde size döneriz.","simdi"],...(kadinMi()?[["Sonra bir daha sorarız","Konu kapandıktan 3 gün sonra, hâlâ sürüyor mu diye.","son"]]:[])])}</div>
+      <footer class="sk2-son"><button class="btn wide" id="kdT2" type="button">Tamam</button><button class="btn line wide" id="kdAy" type="button">Kimler bana yazabilir, ayarla</button></footer></div>`);
+    $("#kdT2").onclick=closeSheet;$("#kdAy").onclick=()=>{R.ayarAc="gizlilik";showSettings()};
   };
 }
 function showHalaSuruyor(g){

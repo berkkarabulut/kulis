@@ -288,6 +288,7 @@ Bütününü okuma, kelimeyle ara: `grep -i "perde" bilgi/harita.md`. Dosyayı b
 - `src/css/86-asistan-cevap.css` Asistanın cevapladıkları (28 Aralık 2026): src/js/gec/asistan-cevap.js
 - `src/css/86-destek-uye.css` CANLI DESTEK, ÜYENİN EKRANI (28 Aralık 2026) e2-destek.js talep bölümü ve h16-destek-gorsel.js
 - `src/css/87-kadin-koltuk.css` Kadınlara koltuk kartı (28 Aralık 2026). Kart iki temada da koyu mor. Sahnenin boyunu js verir. js: h16-kadin-koltuk.js
+- `src/css/88-sikayet-uye.css` ŞİKÂYET VE BİZE ANLAT, ÜYENİN EKRANI (29 Aralık 2026) 31-sikayet.js, h7-bize-anlat.js, h16-destek-gorsel.js (formdaki görüntüler)
 
 ## Sunucu
 

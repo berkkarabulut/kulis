@@ -189,6 +189,13 @@ const modDel = { t: "", mod: true, img: deleteField(), aud: deleteField(), dur: 
 await t("Konuşma şikâyeti sohbet ve mesaj bilgisiyle gönderilir", () => addDoc(collection(A, "reports"), { by: "ua", key: "k:ub", reason: "Tehdit veya şantaj", preview: "x", status: "bekliyor", ts: serverTimestamp(), target: "ub", cid: "ua_ub", mids: ["m1", "m2"], msgs: [{ w: "b", t: "selam", ts: 1 }, { w: "k", t: "kötü", ts: 2, id: "m1" }, { w: "k", t: "", img: "https://x/y.jpg", ts: 3, id: "m2" }] }), true);
 await t("Şikâyette 30'dan fazla mesaj kaydı reddedilir", () => addDoc(collection(A, "reports"), { by: "ua", key: "k:ub", reason: "Diğer", status: "bekliyor", ts: serverTimestamp(), msgs: Array.from({ length: 31 }, (_, i) => ({ w: "k", t: "m" + i })) }), false);
 await t("Şikâyete bilinmeyen alan eklenemez", () => addDoc(collection(A, "reports"), { by: "ua", key: "k:ub", reason: "Diğer", status: "bekliyor", ts: serverTimestamp(), hack: 1 }), false);
+const GU = (u, k = "d") => `https://firebasestorage.googleapis.com/v0/b/kulis-1647d.firebasestorage.app/o/${k}%2F${u}%2Fa1.jpg?alt=media&token=0a1b-2c`, gorlu = gor => () => addDoc(collection(A, "reports"), { by: "ua", key: "k:ub", reason: "Diğer", status: "bekliyor", ts: serverTimestamp(), gor });
+await t("Şikâyete kendi yüklediği 1 görüntü eklenir", gorlu([GU("ua")]), true);
+await t("Şikâyete 3 görüntü eklenir", gorlu([GU("ua"), GU("ua"), GU("ua")]), true);
+await t("Şikâyete 4 görüntü eklenemez", gorlu([GU("ua"), GU("ua"), GU("ua"), GU("ua")]), false);
+await t("Şikâyete başkasının klasöründen görüntü eklenemez", gorlu([GU("ua"), GU("ub")]), false);
+await t("Şikâyete dışarıdan adres eklenemez", gorlu([GU("ua"), GU("ua"), "https://x.com/a.jpg"]), false);
+await t("Şikâyette görüntü alanı liste olmak zorunda", gorlu(GU("ua")), false);
 await t("Şikâyet sonuçlanmış olarak gönderilemez", () => addDoc(collection(A, "reports"), { by: "ua", key: "k:ub", reason: "Diğer", status: "kaldirildi", ts: serverTimestamp() }), false);
 let rep; await env.withSecurityRulesDisabled(async c => { rep = await addDoc(collection(c.firestore(), "reports"), { by: "ua", key: "k:ub", reason: "Diğer", status: "bekliyor", ts: 1 }); });
 await t("Sıradan üye şikâyetleri okuyamaz", () => getDocs(collection(A, "reports")), false);

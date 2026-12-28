@@ -349,7 +349,7 @@ function dsBagla(){
   ic.querySelectorAll("[data-dstekrar]").forEach(b=>b.onclick=()=>{const g=DS.giden.find(x=>x.id===b.dataset.dstekrar);if(g)dsGonder(g)});
   ic.querySelectorAll("[data-dsvazgec]").forEach(b=>b.onclick=()=>{DS.giden=DS.giden.filter(x=>x.id!==b.dataset.dsvazgec);dsGidenSakla();dsTalepYenile()});
   const oz=ic.querySelector(".ds-ozet");if(oz)oz.ontoggle=()=>{DS.ozetKapali=!oz.open};
-  const gr=$("#dsGorEkle");if(gr)gr.onclick=dsGorSec;
+  const gr=$("#dsGorEkle");if(gr)gr.onclick=()=>dsGorSec();
   const mgi=$("#dsMsfGir");if(mgi)mgi.onclick=()=>dsMisafirGit("giris");const muy=$("#dsMsfUye");if(muy)muy.onclick=()=>dsMisafirGit("kayit");
   const y=$("#dsYaz");if(y)y.onclick=()=>{if(dsMisafir()){dsMisafirUyari();return}DS.ekran="sohbet";dsCiz()};// açık talep varsa "Ekiple yazışman" kartından girilir; yeni soru önce asistana
   const mg=$("#dsMakaleGeri");if(mg)mg.onclick=()=>{DS.ekran=DS.donus||"ana";DS.makale=null;dsCiz()};
