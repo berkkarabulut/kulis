@@ -25,4 +25,6 @@
 | Mail kuralları | `MAIL-KURALLARI.md` |
 | Şu an kim neye dokunuyor | `CANLI-SIRA.md` |
 
+**İtiraf, takma ad, sıra ya da gün sorulursa siteye girme:** gizli depo `kulis-kayit`, kuralları kendi `CLAUDE.md`'sinde. Resmi yazıda istenen dosya da oradan çıkar.
+
 Bu depo herkese açık: notlara şifre, anahtar, üye bilgisi, gerçek ad ve kötüye kullanılabilecek güvenlik sınırı yazılmaz.
