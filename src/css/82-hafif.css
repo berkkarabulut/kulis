@@ -10,7 +10,7 @@ html.anlik body::after,html.anlik .as-giris,html.anlik .as-giris::after,html.anl
 html.anlik .top,html.anlik .nav-in{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 /* HAFİF TELEFON (26 Aralık 2026): belleği 4 GB ve altı Android'lerde kar, yanıp sönen süsler ve buzlu cam telefonu sürekli yoruyordu, kaydırma takılıyordu.
    index.html ilk çizimden önce html'e "hafif" koyar. Kar yağmaz (77-kar.js), süsler durur ama görünür, buzlu cam yerine düz renk. Diğer cihazlarda hiçbir şey değişmez.
-   28 Aralık 2026: Android UYGULAMASINDA belleğe bakılmadan hep açık, üyeler uygulamada kaydırırken takılma bildirdi. Tarayıcı ve iPhone aynı.
+   28 Aralık 2026: Android uygulamasında üye Ayarlar'dan ya da çıkan karttan Hızlandır derse de gelir (js/h16-hizlandir.js).
    Denemek için adrese ?hafif=1 */
 html.hafif *,html.hafif *::before,html.hafif *::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 html.hafif .nav-in{background:var(--yuzey)}
@@ -18,3 +18,7 @@ html.hafif .top{background:var(--murekkep)}
 html.hafif.yilbasi body::after,html.hafif .ds-balon::before,html.hafif .fm-plak,html.hafif .fm-rozet i,html.hafif .as-saat,html.hafif .as-giris,html.hafif .as-giris::after{animation:none!important}
 /* Kulis FM yayındayken akıştaki şerit gölgeyi ve parlaklığı her karede yeniden çizdiriyordu */
 html.hafif #view .fm-akis,html.hafif .fm-akis-roz i{animation:none!important}
+/* Ayarlar'daki "Uygulama yavaş mı?" satırı */
+.hz-satir{display:flex;align-items:center;gap:12px;padding:14px}
+.hz-satir .ag-t{flex:1;min-width:0}
+.hz-satir .btn{flex:none;min-height:44px}

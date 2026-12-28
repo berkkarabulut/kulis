@@ -65,6 +65,7 @@ jobs:
               panel-avatar
               itiraf-kat
               anlik-akis
+              hizlandir
               mesaj-kilidi
               itiraf-uyari
               yasal-metin
@@ -101,7 +102,7 @@ jobs:
           while read -r satir; do
             [ -n "$satir" ] || continue
             t="${satir##* }"; ayar="${satir% *}"; [ "$ayar" = "$satir" ] && ayar=""
-            case "$t" in anlik-akis|giris-hata-sebep) ayar="$ayar DIST=/tmp/anlik-dist";; uyg-sayac) [ -n "${{ inputs.adres }}" ] || ayar="$ayar DIST=/tmp/beta-dist";; esac
+            case "$t" in anlik-akis|hizlandir|giris-hata-sebep) ayar="$ayar DIST=/tmp/anlik-dist";; uyg-sayac) [ -n "${{ inputs.adres }}" ] || ayar="$ayar DIST=/tmp/beta-dist";; esac
             echo "=== $satir"; b=$SECONDS
             kos() { timeout -k 10 600 env $ayar node "$t.mjs" </dev/null; }   # takılan test 10 dakikada kapanır (en uzunu 5 dakika sürüyor)
             kos || { echo "::warning::Bir kez daha deneniyor: $satir"; sleep 20; kos; } || { echo "::error::$satir kırmızı"; KIRMIZI="$KIRMIZI $t"; }

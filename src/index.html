@@ -28,8 +28,7 @@ window.KULIS_PC=function(){try{var n=navigator,u=n.userAgent,C=window.Capacitor;
 <meta name="theme-color" content="#0B1220" id="themeColor">
 <script>
 /* kod inene kadar tanıtım metni yerine yükleniyor kartları (22 Aralık 2026); 12 sn'de inmezse metin görünür */document.documentElement.classList.add("yukl");setTimeout(function(){document.documentElement.classList.remove("yukl")},12000);
-/* Android uygulaması (28 Aralık 2026) ve belleği az Android: süsler durur, telefon rahatlar (css/82-hafif.css). Uygulama, 02-veri.js'teki IS_CAP ile aynı üç izden anlaşılır */try{var uy=false;try{uy=!!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform())||/[?&]src=cap(&|$)/.test(location.search)||sessionStorage.getItem("kulis_cap")==="1"}catch(e){}
-if((/Android/.test(navigator.userAgent)&&(uy||(navigator.deviceMemory&&navigator.deviceMemory<=4)))||/[?&]hafif=1/.test(location.search))document.documentElement.classList.add("hafif")}catch(e){}
+/* belleği az Android ve Ayarlar'dan Hızlandır diyen (js/h16-hizlandir.js): süsler durur, telefon rahatlar (css/82-hafif.css) */try{if((/Android/.test(navigator.userAgent)&&((navigator.deviceMemory&&navigator.deviceMemory<=4)||localStorage.getItem("kulis_hizlandir")==="1"))||/[?&]hafif=1/.test(location.search))document.documentElement.classList.add("hafif")}catch(e){}
 (function(){try{var t=localStorage.getItem("kulis_tema")||"sistem";var l=t==="acik"||(t==="sistem"&&matchMedia("(prefers-color-scheme: light)").matches);if(l)document.documentElement.setAttribute("data-theme","light")}catch(e){}})();
 </script>
 

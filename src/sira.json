@@ -261,7 +261,8 @@
   "h12-foto-koruma.js",
   "h13-anlik-akis.js",
   "h14-mesaj-kilidi.js",
-  "h15-arama-sahne.js"
+  "h15-arama-sahne.js",
+  "h16-hizlandir.js"
  ],
  "gec": {
   "gokyuzu": [
