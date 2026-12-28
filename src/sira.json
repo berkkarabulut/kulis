@@ -87,7 +87,8 @@
   "84-arama.css",
   "85-arama-sahne.css",
   "86-asistan-cevap.css",
-  "86-destek-uye.css"
+  "86-destek-uye.css",
+  "87-kadin-koltuk.css"
  ],
  "js": [
   "00-uyg-ilk.js",
@@ -240,6 +241,7 @@
   "f1-hizli-acilis.js",
   "f2-ust-uste.js",
   "h10-akis-reklam.js",
+  "h16-kadin-koltuk.js",
   "f3-canli-ekran.js",
   "f4-senkron.js",
   "g1-ust-pencere.js",
@@ -263,7 +265,8 @@
   "h13-anlik-akis.js",
   "h14-mesaj-kilidi.js",
   "h15-arama-sahne.js",
-  "h16-destek-gorsel.js"
+  "h16-destek-gorsel.js",
+  "h16-hizlandir.js"
  ],
  "gec": {
   "gokyuzu": [

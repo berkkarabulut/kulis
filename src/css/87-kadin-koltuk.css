@@ -1,0 +1,26 @@
+/* Kadınlara koltuk kartı (28 Aralık 2026). Kart iki temada da koyu mor. Sahnenin boyunu js verir. js: h16-kadin-koltuk.js */
+.kltk{position:relative;margin:0 0 14px;border-radius:22px;overflow:hidden;background:#1a0626;border:1px solid rgba(201,160,255,.32);color:#FFF3E8}
+.kltk-s{position:relative;height:222px;background:#1d0528 url(icons/kadin/koltuk.webp) center bottom/cover no-repeat}
+.kltk-b{position:absolute;left:0;right:0;top:12%;margin:0;text-align:center;font-family:var(--display);font-style:italic;font-weight:500;font-size:clamp(24px,7.6vw,33px);line-height:1;color:#FFF6E9;text-shadow:0 2px 14px rgba(20,0,30,.85)}
+.kltk-b b{display:block;font-weight:500;font-size:2.3em;line-height:.86;margin-bottom:.08em;letter-spacing:-.03em;padding-right:.06em;font-feature-settings:"lnum";text-shadow:none;background:linear-gradient(180deg,#FFF6E9 30%,#FFC2A8 62%,#FF8A65 90%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.kltk-x{position:absolute;right:2px;top:2px;width:44px;height:44px;border:0;border-radius:50%;background:transparent;color:#FFE9F4;display:grid;place-items:center;cursor:pointer}
+.kltk-x svg{width:14px;height:14px}
+.kltk-m{padding:12px 16px 14px;text-align:center}
+.kltk-m p{margin:0;text-wrap:balance}
+.kltk-p{font-size:15px;line-height:1.45;color:#F1DFF0}.kltk-p span{white-space:nowrap}
+.kltk .kltk-v{margin:4px 0 12px;font-family:var(--display);font-style:italic;font-size:20px;line-height:1.25;color:#FFC9B0}
+.kltk-a{display:block;width:100%;min-height:46px;padding:8px;border:0;border-radius:14px;background:linear-gradient(90deg,#C9A0FF,#A873F2);color:#1d0633;font:inherit;font-weight:700;font-size:clamp(13px,3.9vw,15px);line-height:1.25;text-wrap:balance;cursor:pointer}
+.kltk-a:active{transform:scale(.99)}
+.kltk .kltk-g{margin-top:9px;font-size:12.5px;line-height:1.35;color:#CDB2D8}
+.kltk button:focus-visible{outline:2px solid #FFF3E8;outline-offset:-4px}
+/* yer daraldıkça: 1) başlık tek satır 2) sıkı aralık 3) ara cümle gider */
+.kltk-tek .kltk-b{top:22px;font-size:clamp(23px,7.2vw,29px);line-height:1.1;padding:0 34px}
+.kltk-tek .kltk-b b{display:inline;font-size:1.25em;line-height:1;margin:0;letter-spacing:0;padding:0;background:none;color:#FFB496}
+.kltk-dar .kltk-m{padding:9px 12px 10px}
+.kltk-dar .kltk-p{font-size:14px;line-height:1.35}
+.kltk-dar .kltk-v{margin:2px 0 8px;font-size:17px;line-height:1.2}
+.kltk-dar .kltk-a{min-height:44px;font-size:clamp(13px,3.8vw,14px)}
+.kltk-dar .kltk-g{margin-top:6px;font-size:12px}
+.kltk-oz .kltk-v{display:none}
+.kltk-oz .kltk-p{margin-bottom:8px}
+@media(min-width:900px){.kltk-b{font-size:33px}}

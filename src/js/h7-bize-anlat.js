@@ -1,5 +1,5 @@
 /* ============ HERKES İÇİN ÖZGÜR, KADINLAR İÇİN GÜVENLİ / BİZE ANLAT (24 Aralık 2026) ============
-   Sadece kadın üyelerde görünür. Üç giriş: kadınlara giden bildirim (go.anlat), Mesajlar'da "Mesaj istekleri"nin altındaki satır, Ayarlar > Gizlilik ve mesajlar > Güvenlik.
+   Kadın üyelerde ve yöneticilerde görünür. Üç giriş: kadınlara giden bildirim (go.anlat), Mesajlar'da "Mesaj istekleri"nin altındaki satır, Ayarlar > Gizlilik ve mesajlar > Güvenlik.
    "Bize anlat" ekibe şikâyet olarak düşer (reports): kişi seçilirse k:/u: anahtarıyla, seçilmezse "b:anlat". Robota uğramaz.
    Konu kapandıktan 3 gün sonra sunucu bir kez "Hâlâ devam ediyor mu?" diye sorar (go.sor3, functions/kadin.js).
    Pencerenin metni Berk'in, değiştirme. */
@@ -10,6 +10,8 @@ const KD_METIN=["Kulis'te herkesin kendini özgürce ifade edebildiği, yeni ins
 const KD_IC='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7.500 3v5.500c0 4.600-3.200 8-7.500 9.500-4.300-1.500-7.500-4.900-7.500-9.500V6z"/></svg>';
 const KD_KONU="Bize anlat",KD_EN_AZ=3;
 const kadinMi=()=>!!(state.me&&state.me.g==="Kadın");
+// "Bize anlat" girişleri: kadın üyeler ve yöneticiler (site sahibi, 28 Aralık 2026)
+const kdAcik=()=>kadinMi()||!!(REMOTE&&R.admin);
 function kdMesajlar(){if(openIdx>=0)closeChat();state.tab="mesajlar";render();scrollTo(0,0)}
 function showKadinPencere(){
   openSheet(`<div class="kd"><div class="kd-ic">${KD_IC}</div><h2>Herkes için özgür,<br>kadınlar için güvenli 💜</h2>${KD_METIN.map(p=>`<p>${esc(p)}</p>`).join("")}
@@ -55,11 +57,11 @@ function showHalaSuruyor(g){
 }
 // Mesajlar: "Mesaj istekleri" satırının altında
 {const vmH=vMesajlar;vMesajlar=function(){const r=vmH.apply(this,arguments);
-  try{const e=$("#istekRow");if(e&&kadinMi()&&!$("#kdRow")){e.insertAdjacentHTML("afterend",`<button class="row istek-row kd-row" id="kdRow" type="button"><span class="istek-ic">${KD_IC}</span><span class="t"><b>Bize anlat</b><div>Canını sıkan biri varsa ekibe yaz</div></span><span class="meta"><span class="istek-ok">${IC.chev}</span></span></button>`);$("#kdRow").onclick=()=>showBizeAnlat()}}catch(e){}
+  try{const e=$("#istekRow");if(e&&kdAcik()&&!$("#kdRow")){e.insertAdjacentHTML("afterend",`<button class="row istek-row kd-row" id="kdRow" type="button"><span class="istek-ic">${KD_IC}</span><span class="t"><b>Bize anlat</b><div>Canını sıkan biri varsa ekibe yaz</div></span><span class="meta"><span class="istek-ok">${IC.chev}</span></span></button>`);$("#kdRow").onclick=()=>showBizeAnlat()}}catch(e){}
   return r}}
 // Ayarlar > Gizlilik ve mesajlar > Güvenlik
 {const ssH=showSettings;showSettings=function(){const r=ssH.apply(this,arguments);
-  try{const e=$("#engList");if(e&&kadinMi()&&!$("#kdSet")){e.insertAdjacentHTML("beforebegin",`<button class="set-row" id="kdSet" type="button"><span><b>Bize anlat</b><small>Biri canını sıktıysa ekibe yaz, 24 saat içinde döneriz.</small></span></button>`);$("#kdSet").onclick=()=>showBizeAnlat()}}catch(e){}
+  try{const e=$("#engList");if(e&&kdAcik()&&!$("#kdSet")){e.insertAdjacentHTML("beforebegin",`<button class="set-row" id="kdSet" type="button"><span><b>Bize anlat</b><small>Biri canını sıktıysa ekibe yaz, 24 saat içinde döneriz.</small></span></button>`);$("#kdSet").onclick=()=>showBizeAnlat()}}catch(e){}
   return r}}
 // bildirime dokununca
 {const bgK=bildirimeGit;bildirimeGit=function(n){const g=n&&n.go||{};

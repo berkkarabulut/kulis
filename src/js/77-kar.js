@@ -25,8 +25,11 @@ function karBaslat(){
     // yeniden hesaplanıyordu), kar dururken (sohbet, pencere, arka plan) ekran döngüsü de durur, yarım saniyede bir bakılır.
     const DAMGA={};const damga=renk=>DAMGA[renk]||(DAMGA[renk]=(()=>{const s=document.createElement("canvas");s.width=s.height=32;const c=s.getContext("2d"),g=c.createRadialGradient(16,16,0,16,16,16);
       g.addColorStop(0,`rgba(${renk},1)`);g.addColorStop(.55,`rgba(${renk},.6)`);g.addColorStop(1,`rgba(${renk},0)`);c.fillStyle=g;c.fillRect(0,0,32,32);return s})());
-    let bekT=0;const uyan=()=>{clearTimeout(bekT);if(durmali()){bekT=setTimeout(uyan,500);return}son=performance.now();iz=requestAnimationFrame(ciz)};
+    // üye Hızlandır dedi (h16-hizlandir.js): kar kalkar, döngü biter
+    const hizli=()=>{if(!document.documentElement.classList.contains("hafif"))return false;clearTimeout(bekT);tv.remove();removeEventListener("resize",boyut);return true};
+    let bekT=0;const uyan=()=>{clearTimeout(bekT);if(hizli())return;if(durmali()){bekT=setTimeout(uyan,500);return}son=performance.now();iz=requestAnimationFrame(ciz)};
     const ciz=t=>{
+      if(hizli())return;
       if(durmali()){if(tv.style.opacity!=="0"){tv.style.opacity="0";cx.clearRect(0,0,G,Y)}bekT=setTimeout(uyan,500);return}
       iz=requestAnimationFrame(ciz);
       if(t-son<33)return;const dt=Math.min(3,(t-son)/16.7);son=t;
