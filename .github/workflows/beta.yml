@@ -61,6 +61,7 @@ jobs:
               FARESIZ=1 BOLUM=site,akis fare
               CIHAZ=iphone,safari geri-kaydir
               panel-bildirim
+              panel-avatar
               anlik-akis
               mesaj-kilidi
               itiraf-uyari

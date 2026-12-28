@@ -103,11 +103,11 @@ function openAdminRemote(){
     if(q)list=list.filter(u=>lowTR(u.n||"").includes(q));
     const srt=ADM.sira||"seen";list=[...list].sort((a,b)=>srt==="yeni"?b.created-a.created:srt==="itiraf"?b.posts-a.posts||b.seen-a.seen:srt==="mesaj"?msjSay(b.uid)[0]-msjSay(a.uid)[0]||b.seen-a.seen:srt==="kisi"?msjSay(b.uid)[2]-msjSay(a.uid)[2]||b.seen-a.seen:b.seen-a.seen);
     if(gom&&gom.uye)list=all.filter(u=>u.uid===gom.uye);
-    const row=u=>{const on=now-u.seen<ONLINE_MS,z=Z[u.s]||{g:"",n:""},op=ADM.open===u.uid,pv=ADM.priv[u.uid];
+    const row=u=>{const on=now-u.seen<ONLINE_MS,z=Z[u.s]||{g:"",n:""},kt=uyeKutu(u),op=ADM.open===u.uid,pv=ADM.priv[u.uid];
       // rozet butonu herkesin kartında: site sahiplerinde ve kendi kartında da (25 Aralık 2026). Ban ve silme onlarda kapalı kalır.
       const rozB=`<button data-audg="${u.uid}">${admSvg('<circle cx="12" cy="12" r="9"/><path d="M9 12l2 2 4-4"/>')}${((R.usersRaw||[]).find(x=>x.id===u.uid)||{}).dg?"Rozeti kaldır":"Rozet ver"}</button>`;
       return `<div class="au ${op?"op":""}"><button class="au-row" data-au="${u.uid}" aria-expanded="${op}">
-        <span class="au-av" style="background:${esc(u.c||"#7CC4FF")}">${esc((u.n||"?").charAt(0).toLocaleUpperCase("tr"))}<i class="${on?"on":""}"></i></span>
+        <span class="au-av ${kt.k}">${kt.h}<i class="${on?"on":""}"></i></span>
         <span class="au-main"><b>${esc(u.n||"?")}${u.me?" <em>sen</em>":""}${u.gz?" "+GZ_YAZI:""}${u.prem?` <em class="pr">Premium</em>`:""}${u.dg?` <span class="dg" title="Doğrulanmış">✓</span>`:""}${R.bans&&R.bans.has(u.uid)?`<span class="adm-ban">Banlı${banKalan(u.uid)?" · "+banKalan(u.uid):""}</span>`:""}${bdVar(u.uid)===null?"":bdVar(u.uid)?` <span class="au-bd on" title="Bildirim ${esc(bdYazi(u.uid))}">🔔</span>`:` <span class="au-bd" title="Bildirim kapalı">🔕</span>`}</b><small>${z.g} ${z.n} · ${esc(u.g||"—")} · <span style="white-space:nowrap">${esc(u.age||"—")}</span></small></span>
         <span class="au-side"><span class="${on?"au-on":""}">${on?"Şu an sitede":relTime(u.seen)}</span><small>${itYaz(u.uid)} itiraf${u.anon?` <span title="Anonim itiraf sayısı">(${u.anon} anonim)</span>`:""}</small>${msjSatir(u.uid,srt)}</span></button>
         ${op?`<div class="au-det">${uyeDenetHTML(u.uid,u.me)}

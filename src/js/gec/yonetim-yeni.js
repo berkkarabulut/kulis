@@ -69,7 +69,7 @@ function ypKopru(){if(window.YP_KOPRU)return;window.YP_KOPRU={glDuz,glSaat,
   cihazYazi:(id)=>cihazYazi(id),skKapali:(r)=>skKapali(r),skSonuc:(r)=>krSon(r),kapananlar:(f,q)=>krKapananlar(f,q),krAc:(id)=>krAc(id),skBaslik:(r)=>skBaslik(r),skListe:(r)=>skListe(r),admBekleyenler:(r)=>admBekleyenler(r),admName:(id)=>admName(id),banKalan:(id)=>banKalan(id),
   astroBekleyen:()=>astroBekleyen(),asBekleme:(x)=>asBekleme(x),asErken:(x)=>asErken(x),asKalanYaz:(x)=>asKalanYaz(x),asKilitli:(x)=>!!asKilitli(x),
   uyeVer:(l)=>{R.tumUyeIstendi=1;R.usersEk=l;R.usersRaw=uyeBirlestir(R.usersRaw||[]);l.forEach(u=>{if(!U[u.id])putUser(u.id,u)})},
-  udIc:UD_IC,msjSay:(id)=>msjSay(id),msjYukle:()=>msjYukle(ypHaber),bdVar:(id)=>bdVar(id),bdYazi:(id)=>bdYazi(id),bdYukle:(f,k)=>bdYukle(f||ypHaber,k||"yeni"),fotoAc:(id)=>uyeFotoAc(id),profilAc:(id)=>uyeProfilAc(id),
+  udIc:UD_IC,uyeKutu:(u,b)=>uyeKutu(u,b),msjSay:(id)=>msjSay(id),msjYukle:()=>msjYukle(ypHaber),bdVar:(id)=>bdVar(id),bdYazi:(id)=>bdYazi(id),bdYukle:(f,k)=>bdYukle(f||ypHaber,k||"yeni"),fotoAc:(id)=>uyeFotoAc(id),profilAc:(id)=>uyeProfilAc(id),
   gomAc:(t,o)=>ypGomAc(t,o),eskiGorunum:()=>yeniPanelKapat(),kapat:()=>ypTamKapat(),
   ban:async(id,s)=>{const v=await admBanPencere(id,s);ypHaber();return v},
   unban:async(id)=>{if(!(await admOnay(`${admName(id)} üyesinin banı kaldırılsın mı?`,"Hesabı yeniden açılır, giriş yapabilir.","Banı kaldır")))return false;
@@ -113,6 +113,16 @@ function ypGeriTusu(){try{const w=ypPencere();if(w&&w.geriTusu&&w.geriTusu())ret
 /* ---------- Üye denetimi (24 Aralık 2026): fotoğraf, profil, mesaj sayıları. İki panel de buradan kullanır ---------- */
 const UD_IC={foto:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4.500" width="18" height="15" rx="3"/><circle cx="8.500" cy="10" r="1.800"/><path d="M21 15.500l-4.500-4.500L7 19.500"/></svg>',
   profil:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.800"/><path d="M4.500 20.500a7.500 7.500 0 0 1 15 0"/></svg>'};
+/* Üye listesindeki kutu (28 Aralık 2026): üye sitede nasıl görünüyorsa öyle. Avatar seçtiyse avatarı, seçmediyse kendi renginde baş harf kutusu.
+   Perde arkasındaki gerçek fotoğraf burada gösterilmez, üyenin kartındaki "Fotoğrafını gör" ile açılır (bakan denetim kaydına yazılır).
+   Çizim satıra değil sayfaya bir kez yazılır (stil sınıfı): 500 üyelik listede aynı çizim yüzlerce kez tekrar etmesin.
+   belge: kutunun çizileceği sayfa (Klasik Panel'de site, panoda iframe). Dönen: {k: sınıf, h: içi} */
+function uyeKutu(u,belge){u=u||{};belge=belge||document;
+  const g=okGorsel(u.av),ph=g&&AVATARS.some(a=>"preset:"+a.id===g)?g:null,c=okRenk(u.c)||"#7CC4FF",s=typeof u.s==="string"&&Z[u.s]?u.s:"koc",k=ph?"uk-"+ph.slice(7):"uk-"+c.slice(1).toLowerCase()+"-"+s;
+  let st=belge.getElementById("ukStil");if(!st){st=belge.createElement("style");st.id="ukStil";st._v=new Set();belge.head.appendChild(st)}
+  if(!st._v.has(k)){st._v.add(k);const t=ph?null:harfTon(c);
+    st.appendChild(belge.createTextNode(ph?`.${k}{background:#1B2540 url("${presetURI(ph)}") center/cover}`:`.${k}{background:${harfGok(c,s,false)} center/cover;--k0:${t[0]};--k2:${t[2]};--k3:${t[3]}}`))}
+  return ph?{k,h:""}:{k:k+" harfli",h:harfYaz(u.n)}}
 // [attığı, gelen, konuştuğu kişi]. Sayılar gelene kadar R.msjSay boş kalır, ekranda "…" yazar.
 const msjSay=id=>(R.msjSay||{})[id]||[0,0,0];
 const udN=n=>Number(n||0).toLocaleString("tr-TR");
