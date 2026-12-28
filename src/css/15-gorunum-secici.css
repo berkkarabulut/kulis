@@ -51,6 +51,7 @@
 .it-q{font-size:13px;font-weight:700;color:var(--altin);margin:2px 0 -2px}
 .wk{position:relative}
 .wk-n{position:absolute;left:-6px;top:-6px;z-index:2;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:14px;background:var(--nar);color:var(--on-nar);box-shadow:0 2px 8px rgba(0,0,0,.25)}
+.cf-bilgi{margin:6px 2px 0;line-height:1.45}
 .anon-sw{display:flex;gap:10px;align-items:flex-start;margin:12px 2px 0;padding:10px 12px;border-radius:14px;background:var(--yuzey);cursor:pointer}
 .anon-sw input{margin-top:3px;width:18px;height:18px;accent-color:var(--nar)}
 .anon-sw span{display:flex;flex-direction:column;gap:2px}.anon-sw b{font-size:14px}.anon-sw small{font-size:12.5px;color:var(--soluk);line-height:1.35}

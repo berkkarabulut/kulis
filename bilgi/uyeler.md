@@ -3,6 +3,7 @@
 Sohbetin ayrıntısı `SOHBET-KURALLARI.md`'de, giriş `GIRIS-KURALLARI.md`'de.
 
 - İtiraf: iki itiraf arası 15 dakika, günlük sınır kapalı. Silince 15 dakika hakkı geri gelir. <!-- kod: src/js/29-itiraf-et.js | POST_LIMIT_ON=false, POST_GAP_MS=15*60e3 -->
+- İtiraf kutusunun altında ön uyarı yazar: tanışma ve arayış ilanı, hakaret, cinsel içerik, iletişim bilgisi kaldırılır. Günün sorusu'nda ve Gelecekteki bana'da çıkmaz. <!-- kod: src/js/29-itiraf-et.js | const ITIRAF_UYARI= -->
 - Düzenleme: kendi itirafının metnini değiştirir, sağ üstte "düzenlendi" yazar.
 - Yayında itirafı olmayan üye okur ve bakar ama tepki, yorum, mesaj ve kaydırma yapamaz, Mesajlar ekranı kapalıdır (Destek Ekibi ve Bize anlat açık). Akışta Gökyüzü kartı paylaşmak da sayılır. Ekip kilitlenmez. <!-- kod: src/js/h14-mesaj-kilidi.js | function mkKapali -->
 - İtirafını silip yayında itirafı kalmayana ek olarak istek de atılamaz, eşleşemez, Uyumlu kişiler'de çıkmaz; bunu sunucu ve kurallar da tutar (`itirafDurum/{uid}`, sadece sahibi okur). Hiç yazmayana istek gelir ama açamaz. Ekip itirafını kaldırdıysa da geçerli. Yeni itiraf yazınca birkaç saniyede açılır, sohbetler durur. <!-- kod: functions/itiraf-durum.js | async function yenile -->

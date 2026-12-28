@@ -1,6 +1,8 @@
 /* ============ İTİRAF ET ============ */
 // İtiraf sınırı: günlük sınır şimdilik kapalı, iki itiraf arası 15 dk. POST_LIMIT_ON=true yapınca normal üye günde 1, Premium sınırsız.
 const POST_LIMIT_ON=false, POST_GAP_MS=15*60e3;
+// Yazma kutusunun altındaki ön uyarı (28 Aralık 2026, metni Berk onayladı). Günün sorusu'nda ve Gelecekteki bana'da çıkmaz. Test: tests/site/itiraf-uyari.mjs
+const ITIRAF_UYARI="Bu alan kişisel itiraflar içindir. Tanışma ve arayış ilanları, hakaret, cinsel içerik ve iletişim bilgisi içeren paylaşımlar yayından kaldırılır, paylaşan kullanıcı Kulis'ten süresiz uzaklaştırılabilir.";
 function showConfess(opt={}){
   const QM=!!opt.q;
   const today=state.myPosts.filter(p=>p.today&&p.cat!=="soru").length, limit=!POST_LIMIT_ON||state.premium?Infinity:1;
@@ -12,8 +14,9 @@ function showConfess(opt={}){
   // itiraf türü seçimi kaldırıldı; sunucu bir tür istediği için hepsi "kimse" olarak kaydedilir
   let cat=QM?"soru":"kimse";const MIN=QM?3:15;
   openSheet(`<h2>${QM?"Günün sorusu":"İtiraf et"}</h2>${QM?`<p style="font-family:var(--display);font-style:italic;font-size:19px;margin:8px 0 6px">“${esc(opt.q)}”</p>`:""}<p class="muted" style="font-size:14px;margin:6px 0 12px">Takma adınla görünür: ${esc(state.me.n)}, ${Z[state.me.s].n}. Gerçek adın hiçbir yerde görünmez.</p>
-   <div class="box big"><textarea id="cfIn" maxlength="500" placeholder="${QM?"Cevabın…":"Kimseye söyleyemediğin şey…"}"></textarea></div>
+   <div class="box big"><textarea id="cfIn" maxlength="500"${QM?"":' aria-describedby="cfBilgi"'} placeholder="${QM?"Cevabın…":"Kimseye söyleyemediğin şey…"}"></textarea></div>
    <div class="row" style="border:0;padding:6px 2px 0"><span class="hint" style="margin:0" id="cnt">0 / 500</span></div>
+   ${QM?"":`<p class="hint cf-bilgi" id="cfBilgi">${ITIRAF_UYARI}</p>`}
    ${REMOTE&&!QM?`<label class="anon-sw"><input type="checkbox" id="cfAnon"><span><b>Anonim paylaş</b><small>Takma adın bile görünmez, kimse sana yazamaz. Silmek istersen sadece sen silebilirsin.</small></span></label>`:""}
    <div id="cfWarn"></div>
    <button class="btn wide" id="cfGo" disabled style="margin-top:12px">${QM?"Cevabı paylaş":"İtirafı paylaş"}</button>`);

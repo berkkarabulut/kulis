@@ -61,6 +61,7 @@ jobs:
               panel-bildirim
               anlik-akis
               mesaj-kilidi
+              itiraf-uyari
     steps:
       - uses: actions/checkout@v4
         with:
