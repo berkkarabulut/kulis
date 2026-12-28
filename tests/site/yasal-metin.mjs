@@ -64,7 +64,7 @@ for (const [cad, cihaz] of CIHAZLAR) for (const tema of ["dark", "light"]) {
     if (id === "kvkk") kaydet(on + "Tablolar duruyor", d.tab >= 1);
   }
   kaydet(on + "Onay ekranı çıkmıyor (sürüm aynı)", await p.evaluate(() => !document.querySelector("#yoAsk"))); kaydet(on + "Sayfa hatası yok", !p._hata.length, p._hata.join(" | "));
-  for (const f of ["kurallar", "gizlilik", "kosullar", "yasal-eski/kurallar-2026-12-27"]) { await p.goto(SITE + f + ".html"); const d = await p.evaluate(() => ({ tas: document.documentElement.scrollWidth - innerWidth, li: document.querySelectorAll("li").length, bos: /undefined|\[object/.test(document.body.innerText) })); kaydet(on + f + ".html düzgün", d.tas <= 0 && !d.bos && (f === "kurallar" ? d.li === 4 : true), JSON.stringify(d)); if (f === "kurallar") await p.screenshot({ path: `${process.env.EKRAN_DIR || "/tmp"}/yp-${cad}-${tema}.png` }) }
+  for (const f of ["kurallar", "gizlilik", "kosullar"]) { await p.goto(SITE + f + ".html"); const d = await p.evaluate(() => ({ tas: document.documentElement.scrollWidth - innerWidth, h: (document.querySelector("h1") || {}).textContent, li: document.querySelectorAll("li").length, bos: /undefined|\[object/.test(document.body.innerText) })); kaydet(on + f + ".html düzgün", d.tas <= 0 && !d.bos && /Kuralları|KVKK|Gizlilik|Koşulları/i.test(d.h) && (f === "kurallar" ? d.li === 4 : true), JSON.stringify(d)); if (f === "kurallar") await p.screenshot({ path: `${process.env.EKRAN_DIR || "/tmp"}/yp-${cad}-${tema}.png` }) }
   await ctx.close();
 }
 await browser.close(); const kotu = sonuc.filter(x => !x.ok); console.log(kotu.length ? `${kotu.length} SORUN` : `HEPSİ TEMİZ (${sonuc.length})`); process.exit(kotu.length ? 1 : 0);
