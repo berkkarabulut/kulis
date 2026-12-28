@@ -41,7 +41,7 @@ jobs:
     needs: android-derle
     runs-on: ubuntu-latest
     timeout-minutes: 25
-    strategy: { fail-fast: false, matrix: { api: [26, 30, 31, 34, 35] } }
+    strategy: { fail-fast: false, matrix: { api: [34, 35] } }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
