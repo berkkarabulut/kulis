@@ -24,14 +24,14 @@ function kdKisiler(){const l=[];[...(state.requests||[]),...(state.chats||[])].f
 function showBizeAnlat(o){
   o=o||{};const hepsi=kdKisiler();if(o.u&&U[o.u]&&!hepsi.includes(o.u))hepsi.unshift(o.u);
   const s={u:o.u&&U[o.u]?o.u:null,engel:true,cok:hepsi.length<=6};
-  openSheet(`<div class="kd-form"><h2>Bize anlat</h2><p class="muted kd-alt">Yazdığını ekipten biri okur, 24 saat içinde sana döner.</p>
+  openSheet(`<div class="kd-form"><h2>Bize anlat</h2><p class="muted kd-alt">Bir üye seni rahatsız ettiyse, ısrarla yazıyorsa ya da bir konuşma içine sinmediyse buradan bize yaz. Ekipten biri okur, 24 saat içinde sana döner.</p>
     <label class="kd-et" for="kdT">Ne oldu?</label><textarea id="kdT" rows="4" maxlength="500" placeholder="Birkaç cümle yeter"></textarea><p class="warn" id="kdU" role="alert" hidden></p>
     <div id="kdK"></div>
     <button class="btn wide" id="kdGo" type="button">Ekibe gönder</button>
     <p class="hint kd-son">Bize yazdığını karşı tarafa söylemeyiz. Acil bir tehlike varsa 112'yi ara.</p></div>`);
   const t=$("#kdT"),uyar=m=>{const e=$("#kdU");e.hidden=!m;e.textContent=m||"";if(m)setTimeout(()=>{if(e.isConnected)e.scrollIntoView({block:"nearest"})},60)};// kutunun hemen altında: butonun üstündeyken klavye açıkken görünmüyordu (29 Aralık 2026)
   const kisi=()=>{const l=s.cok?hepsi:hepsi.slice(0,5),b=s.u&&(R.blocks||[]).includes(s.u),sohbet=s.u&&state.chats.some(c=>c.u===s.u);
-    $("#kdK").innerHTML=!hepsi.length?"":`<p class="kd-et" id="kdKb">Kiminle ilgili? <span class="muted">(istersen)</span></p><div class="kd-cips" role="group" aria-labelledby="kdKb">${l.map(k=>`<button type="button" class="kd-cip" data-kdk="${esc(k)}" aria-pressed="${s.u===k}">${av(k,28)}<span>${esc(U[k].n)}</span></button>`).join("")}${s.cok?"":`<button type="button" class="kd-cip kd-cok" id="kdCok">Hepsini göster</button>`}</div>
+    $("#kdK").innerHTML=!hepsi.length?"":`<p class="kd-et" id="kdKb">Kiminle ilgili? <span class="muted">(istersen)</span></p><p class="muted kd-ip" id="kdKi">Seçersen kimden bahsettiğini hemen anlarız. Seçmeden de gönderebilirsin.</p><div class="kd-cips" role="group" aria-labelledby="kdKb" aria-describedby="kdKi">${l.map(k=>`<button type="button" class="kd-cip" data-kdk="${esc(k)}" aria-pressed="${s.u===k}">${av(k,28)}<span>${esc(U[k].n)}</span></button>`).join("")}${s.cok?"":`<button type="button" class="kd-cip kd-cok" id="kdCok">Hepsini göster</button>`}</div>
       ${s.u?`${b?"":swHTML("kdE",s.engel,"Bu kişiyi şimdi engelle","Biz bakarken sana yazamasın")}${sohbet?`<p class="hint">Aranızdaki son mesajlar da ekibe gider.</p>`:""}`:""}`;
     $("#kdK").querySelectorAll("[data-kdk]").forEach(x=>x.onclick=()=>{s.u=s.u===x.dataset.kdk?null:x.dataset.kdk;kisi()});
     const c=$("#kdCok");if(c)c.onclick=()=>{s.cok=true;kisi()};
