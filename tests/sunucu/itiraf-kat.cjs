@@ -15,9 +15,12 @@ const U = { yon: "yoneticiyon1", mod: "moderatorr01", a: "ayseayse0001", b: "bur
   // 1-99: 40 kadın, 40 erkek, 19 anonim; 100. itiraf anonim. İlk 10'u ekipten.
   const yaz = (i, d) => db.doc("posts/p" + i).set({ t: "itiraf " + i, cat: "kimse", r: { begen: 2 }, cm: 1, ts: FTS.fromMillis(n0 + i * 6e4), ...d });
   for (let i = 1; i <= 99; i++) await yaz(i, i > 80 ? { uid: "anon", anon: true } : { uid: i <= 10 ? U.yon : i % 2 ? U.a : U.b, a: { n: "eski ad", g: i % 2 ? "Kadın" : "Erkek" }, ...(i <= 20 ? { cat: "soru", q: "Soru?" } : {}) });
+  // Kulis'in kendi yazıları: biri en başta, ikisi arada (biri 100. itirafın hemen önünde). Hiçbiri sayılmaz.
+  for (const [i, dk] of [[1, 0], [2, 50.5], [3, 99.5]]) await db.doc("posts/resmi" + i).set({ t: "Kulis duyurusu", uid: "kulisresmi01", resmi: true, cat: "kimse", r: { begen: 500 }, cm: 90, a: { n: "Kulis", g: "Kadın" }, ts: FTS.fromMillis(n0 + dk * 6e4) });
   await yaz(100, { uid: "anon", anon: true, r: {}, cm: 0 }); await db.doc("anonOwners/p100").set({ uid: U.b });
   r = await cagir(U.yon); let [b, y] = (r.result || {}).katlar || [];
   k("1. ve 100. itiraf doğru sırada", b && b.n === 1 && b.pid === "p1" && y && y.n === 100 && y.t === "itiraf 100" && r.result.sonraki === 500 && r.result.toplam === 100, r);
+  k("Kulis'in kendi yazıları sırada, toplamda ve cevapta yok", !JSON.stringify(r).includes("duyurusu") && r.result && r.result.toplam === 100, r);
   k("Yazanın adı bugünkü takma adı, günün sorusu yanında", b && b.ad === "yon" && b.uid === U.yon && b.tur === "soru" && b.q === "Soru?", b);
   k("Anonim itirafın yazanı cevabın hiçbir yerinde yok", y && y.anon && y.uid === null && y.ad === null && !JSON.stringify(r).includes(U.b), y);
   k("Kat özeti doğru", y && JSON.stringify(y.o) === JSON.stringify({ n: 100, kadin: 50, ekip: 10, anon: 20, soru: 20, tepki: 2, yorum: 1, sessiz: 1 }), y && y.o);
