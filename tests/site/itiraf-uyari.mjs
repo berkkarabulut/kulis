@@ -1,5 +1,6 @@
 // İtiraf kutusunun altındaki ön uyarı (28 Aralık 2026, Berk): normal itirafta görünür, Günün sorusu'nda ve Gelecekteki bana'da görünmez; çarpıyla kapanır, sonrakinde yine çıkar; kırmızı kalem çizilir, yazınca durur. MOTOR=webkit ile Safari.
 // Sunucu gerekmez (mesaj-kilidi.mjs'teki sahte KDB). Kullanım: HEDEF_URL=http://localhost:8765/ node tests/site/itiraf-uyari.mjs
+import fs from "node:fs";
 import pw from "playwright";
 const { devices } = pw, MOTOR = process.env.MOTOR || "chromium";
 const SITE = process.env.HEDEF_URL || process.env.SITE || "http://localhost:8765/", BOL = (process.env.BOLUM || "").split(",").filter(Boolean);
