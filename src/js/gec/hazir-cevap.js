@@ -81,7 +81,7 @@ function hzCiz(){
   const ei=$("#admEkIn"),y=$("#hzList");if(y)y.innerHTML=hzListHTML();
   const kt=$("#hzKat");if(kt&&kt.options.length<2&&R.hazir){const g=document.createElement("div");g.innerHTML=hzYanHTML();kt.innerHTML=g.querySelector("#hzKat").innerHTML}
   const s=$("#hzSol");if(s){const h=hzSolHTML();if(s._h!==h){s._h=h;s.innerHTML=h;s.querySelectorAll("[data-hzdm]").forEach(b=>b.onclick=()=>{const id=b.dataset.hzdm;if(id===ADM.dm)return;if(ADM.gom)ADM.gom.dm=id;ADM.dmAc(id)})}}
-  const ad=$("#hzAd");if(ad){const h=hzAd()?`Üye seni <b>${esc(hzAd())}</b> olarak görüyor`:"";if(ad.innerHTML!==h)ad.innerHTML=h}
+  const ad=$("#hzAd");if(ad){const h=hzAd()?`Destek adın <b>${esc(hzAd())}</b>`:"";if(ad.innerHTML!==h)ad.innerHTML=h}
   if(!ei)return;
   const n=$("#hzNot"),x=ADM.hzNot;if(n){n.hidden=!(x&&(x.n||x.i));n.innerHTML=x&&(x.n||x.i)?`<span>${x.n?`<b>Ekip notu, üye görmez:</b> ${esc(x.n)}`:"<b>Bu cevabın yanında ban da gerekebilir.</b>"}</span>${x.i==="ban"?`<button type="button" id="hzBan">Üyeyi banla</button>`:""}`:"";
     const bn=$("#hzBan");if(bn)bn.onclick=()=>admBanPencere(ADM.dm)}
