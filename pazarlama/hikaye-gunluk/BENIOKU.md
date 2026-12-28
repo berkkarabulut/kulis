@@ -18,3 +18,5 @@ Kurallar: üst 220 piksel boş, önemli yazı 1700 pikselin üstünde, "Kulis" i
 Planlama: Meta Business Suite, Hikaye oluştur. En çok 9 sekme açılıyor. Dosyayı Berk seçer, tarih ve saati Claude girer.
 
 **Uzaktan yükleme olmuyor (28 Aralık, denendi):** Meta sayfası dışarıdan dosya çekmeyi engelliyor (Play Console yöntemi burada çalışmaz), masaüstündeki dosya penceresine de Claude erişemiyor. Berk bilgisayar başında değilse o günün hikâyelerini telefondan paylaşır ya da Meta Business Suite telefon uygulamasından planlar.
+
+**Planlama sırası (28 Aralık'ta böyle bitti):** her sekmede Hikaye oluştur açılır, Berk görselleri seçer, önizlemeden hangi görsel hangi sekmede bakılır. Bütün sekmelerde "Planla" seçilir, 3 saniye beklenir, sayfa en alta kaydırılır, ancak ondan sonra tarih ve saat girilir (beklemeden girilince yazılmıyor). Planla'ya basınca takvim yenilenip her saatin iki kere (Facebook ve Instagram) göründüğüne bakılır.
