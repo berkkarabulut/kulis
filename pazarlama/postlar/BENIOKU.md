@@ -10,3 +10,7 @@ Günde 1 post, saat 19:30, 7 kare, 1080x1350, Instagram ve Facebook. Son kare Ku
 | 1 Oca | Dün gece ne oldu? | etiketli poşet |
 
 Yapım: `doku.py d` dokular, `kur.py A0 22` sahne, `doku.py u A0 A1 ...` üst yazı ve son kare (`/tmp/h/p`). Harf post, rakam kare. Yeni post aynı eşyayı kullanmaz.
+
+## Meta'da resim sırası
+
+Klasörden 7 resim birden seçilince Meta sırayı karıştırıyor (28 Aralık'ta son kare başa geçti, ortadakiler de karıştı). Planlamadan önce her postta sıraya bakılır. Tarayıcıdaki tek hamlelik sürükleme güvenilir değil. İşe yarayan: listedeki `[draggable=true][data-key]` satırına sayfa içinden dragstart, ara adımlarla dragenter/dragover, drop ve dragend göndermek. Kareler 7'den 1'e doğru sırayla başa alınır, sonra resimler büyütülüp kontrol edilir.
