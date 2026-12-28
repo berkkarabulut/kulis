@@ -306,10 +306,27 @@
       "id": "kurallar",
       "file": "kurallar.html",
       "title": "Topluluk Kuralları",
+      "guncelleme": "28 Aralık 2026",
       "sections": [
         [
           "Kulis'in ruhu",
           "Burası içinden geçeni kimseyi incitmeden söyleyebildiğin bir yer. Herkes takma adla yazıyor, kimse yargılanmak için gelmiyor. Okuduğun itirafa nasıl yaklaşılmasını istersen sen de öyle yaklaş."
+        ],
+        [
+          "İtiraf alanının kullanımı",
+          {
+            "once": "İtiraf alanı, üyelerin yaşadıklarını, düşüncelerini ve duygularını paylaşması için ayrılmıştır. Aşağıdaki paylaşımlar bu amaca uymadığı için yayından kaldırılır:",
+            "liste": [
+              "“Sohbet edecek var mı”, “Ankara'dan biri yazsın” gibi tanışma, sohbet veya partner arayışı içeren ilanlar",
+              "Yalnızca selamlaşmadan, deneme yazısından veya anlamsız harflerden oluşan paylaşımlar",
+              "Aynı metnin tekrar tekrar paylaşılması",
+              "Reklam, tanıtım ve yönlendirme bağlantıları"
+            ],
+            "sonra": [
+              "Yeni kişilerle tanışmak için Eşleş bölümü ve mesaj istekleri kullanılabilir. Hakaret, cinsel içerik ve iletişim bilgisiyle ilgili kurallar itiraflar için de geçerlidir.",
+              "Bu kurallara aykırı paylaşımlar yayından kaldırılır ve üyeye sebebi bildirilir. İhlalin ağır olması veya tekrarlanması hâlinde üyenin hesabı süresiz olarak kapatılır. Üye, karara Kulis Destek Ekibi üzerinden itiraz edebilir."
+            ]
+          }
         ],
         [
           "Kimseyi ifşa etme",
@@ -413,7 +430,12 @@
                 "Çerez tercihini hatırlar",
                 "Sen silene kadar"
               ],
-              ["kulis_no", "Cihazının rastgele numarası; hesabı kapatılan kişinin yeniden hesap açmasını önler", "Sen silene kadar"], [
+              [
+                "kulis_no",
+                "Cihazının rastgele numarası; hesabı kapatılan kişinin yeniden hesap açmasını önler",
+                "Sen silene kadar"
+              ],
+              [
                 "kulis_ ile başlayan kayıtlar",
                 "Tema, taslak, görülen duyurular ve cihaz ayarları gibi tercihlerin; seni Kulis'e getiren bağlantı",
                 "Sen silene kadar"

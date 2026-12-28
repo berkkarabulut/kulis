@@ -38,7 +38,7 @@ Sohbetin ayrıntısı `SOHBET-KURALLARI.md`'de, giriş `GIRIS-KURALLARI.md`'de.
 - Mail koduyla girmeye çalışan süreli banlıya kod gider; tarih ve sebebi ancak doğru kodu yazınca görür. <!-- kod: functions/index.js | async function banHatasi -->
 - Süresiz ban: hesap kapanır, sebep bir kez maille gider, girişte sebepsiz "Hesabın kapatıldı" çıkar. İtirafları ban silmez.
 - Banlanan aynı cihazdan ya da aynı e-posta kutusundan yeni hesap açamaz; adı ve doğum tarihi aynı olan yeni üye ekibe düşer, otomatik ceza yok. Var olan üyeye dokunmaz. Ban kalkınca engel de kalkar. <!-- kod: functions/yeniden.js | async function kontrol -->
-- Yasal metinlerin kaynağı `build/yasal-metinler.json`, `node build/yasal.mjs` sayfaları ve uygulama içi pencereyi üretir. `surum` değişince her üyeye bir kez onay ekranı çıkar. Eski sürüm `yasal-eski/` klasörüne konur. <!-- kod: src/js/16-yasal-metinler.js | const YASAL_SURUM= -->
+- Yasal metinlerin kaynağı `build/yasal-metinler.json`, `node build/yasal.mjs` sayfaları ve uygulama içi pencereyi üretir. `surum` değişince her üyeye bir kez onay ekranı çıkar. Onay haftada en fazla bir kez, pazar günü alınır: hafta içi değişen metin hemen yayınlanır ama `surum` yükselmez, belgenin kendi `guncelleme`si yazılır; pazar günü birikmiş değişiklik varsa `surum` o günün tarihi olur. Eski sürüm `yasal-eski/` klasörüne konur. <!-- kod: src/js/16-yasal-metinler.js | const YASAL_SURUM= -->
 
 ## Aramalar
 
