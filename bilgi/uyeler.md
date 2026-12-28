@@ -13,6 +13,7 @@ Sohbetin ayrıntısı `SOHBET-KURALLARI.md`'de, giriş `GIRIS-KURALLARI.md`'de.
 - Akışta herkes herkesin itirafını görür. Eşleş sadece kadın ile erkek arasında.
 - Eşleş: kaydırılan itiraf 1 hafta çıkmaz, eşleşilen kişi bir daha çıkmaz, eşleşme silinirse 30 gün eşleşme ve istek yok.
 - Yaş aralığı mesaj isteğini ve Eşleş'i iki yönlü etkiler, akışı etkilemez.
+- Yönetici, akışta ya da itiraf penceresinde anonim itirafın simgesine dokununca yazanın profili açılır. Moderatör ve üyede açılmaz, sunucu da cevap vermez. Bu bakış "Profiline bakanlar"a düşmez. Anonim yorumlarda, Eşleş kartında ve panelin ekranlarında yoktur. <!-- kod: src/js/h17-anonim-yazan.js | R.admin!==true --> <!-- kod: functions/anonim-yazan.js | rolesOf(me)).admin --> Test: `tests/site/anonim-yazan.mjs`, `tests/sunucu/anonim-yazan.cjs`
 - Anonim itirafa gelen beğeni kendiliğinden eşleşme açmaz, yazan geri beğenirse açılır.
 - Takma ad 15 günde en fazla 2 kez değişir.
 - Takma adda 31 ve 69 geçemez (kayıtta ve ad değiştirirken, sunucu da reddeder). Eskiden alınmış adlar durur. <!-- kod: src/js/32-kayit.js | const nickYasak -->
