@@ -13,9 +13,9 @@ async function ac(w, h, tema, dokun = true) {
   const p = await x.newPage(); p.on("pageerror", e => HATA.push(`${w}px: ${String(e).slice(0, 200)}`));
   await p.goto(SITE + "?_=" + Date.now(), { waitUntil: "load" }); await p.waitForFunction(() => typeof showBizeAnlat === "function" && typeof seedDemo === "function");
   await p.evaluate(() => { const c = document.querySelector("#ckNo"); c && c.click(); state.me = { n: "yagmursesi", c: COLORS[1], s: signOf(5, 12), g: "Kadın", age: "25-34", bio: "", b: { d: 12, m: 5, y: 1998 }, ad: "T", soyad: "K", email: "t@ornek.com", provider: "email" }; document.querySelector("#onb").hidden = true; seedDemo(); state.tab = "mesajlar"; render(); window.LR = []; logReport = (...a) => { LR.push(a); return window.LRhata ? Promise.reject(new Error("ag")) : Promise.resolve() } });
-  await p.waitForTimeout(300); return { x, p };
+  await p.waitForTimeout(300); await p.evaluate(() => { window.TAS0 = document.documentElement.scrollWidth }); /* dar Safari'de üst çubuk pencereden önce de taşıyor, pencereye yazılmasın */ return { x, p };
 }
-const sig = p => p.evaluate(() => { const s = document.querySelector("#sheet"), g = innerWidth; return { yan: document.documentElement.scrollWidth <= g + 1 && s.scrollWidth <= s.clientWidth + 1, tas: [...s.querySelectorAll("button,h2,p,textarea")].filter(e => { if (e.closest(".kd-cips")) return false; const r = e.getBoundingClientRect(); return r.width && (r.left < -1 || r.right > g + 1) }).length, kucuk: [...s.querySelectorAll(".btn,.kd-cip,.kd-bas button,.sk2-ekle")].filter(e => e.getBoundingClientRect().height < 43).length } });
+const sig = p => p.evaluate(() => { const s = document.querySelector("#sheet"), g = innerWidth; return { yan: document.documentElement.scrollWidth <= Math.max(g, window.TAS0 || 0) + 1 && s.scrollWidth <= s.clientWidth + 1, tas: [...s.querySelectorAll("button,h2,p,textarea")].filter(e => { if (e.closest(".kd-cips")) return false; const r = e.getBoundingClientRect(); return r.width && (r.left < -1 || r.right > g + 1) }).length, kucuk: [...s.querySelectorAll(".btn,.kd-cip,.kd-bas button,.sk2-ekle")].filter(e => e.getBoundingClientRect().height < 43).length } });
 const iyi = s => s.yan && !s.tas && !s.kucuk;
 for (const [ad, w, h, d] of [["320", 320, 568, 1], ["360", 360, 740, 1], ["390", 390, 844, 1], ["430", 430, 932, 1], ["yatay", 844, 390, 1], ["iPad", 820, 1180, 1], ["iPad yatay", 1180, 820, 1], ["PC", 1440, 900, 0]]) for (const tema of ["dark", "light"]) {
   const { x, p } = await ac(w, h, tema, !!d), e = `${ad} ${tema === "dark" ? "koyu" : "açık"}`; let r;
@@ -25,6 +25,7 @@ for (const [ad, w, h, d] of [["320", 320, 568, 1], ["360", 360, 740, 1], ["390",
   r = await p.evaluate(() => ({ tab: state.tab, t: document.querySelector("#sheet").innerText })); const s = await sig(p);
   k(`${e}: bildirim Mesajlar'ı ve pencereyi açıyor, metin tam`, r.tab === "mesajlar" && /Herkes için özgür,\s*kadınlar için güvenli 💜/.test(r.t) && /Kulis'te herkesin/.test(r.t) && /Özellikle kadınların/.test(r.t) && /destek olmak için buradayız\. 💜/.test(r.t) && /karşılıklı saygıyla güzel\./.test(r.t), r.tab);
   k(`${e}: pencere taşmıyor`, iyi(s), JSON.stringify(s)); if (EKRAN) await p.screenshot({ path: `${EKRAN}/pencere-${ad}-${tema}.png` });
+  await p.waitForTimeout(250);
   k(`${e}: iki buton da erişilebiliyor`, await p.evaluate(() => { const q = document.querySelector("#kdAyar"); q.scrollIntoView({ block: "end" }); const r = q.getBoundingClientRect(), m = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return m === q || q.contains(m) }));
   await p.evaluate(() => document.querySelector("#kdAnlat").click()); await p.waitForTimeout(450);
   await p.evaluate(() => document.querySelector("[data-kdk]").click()); const s2 = await sig(p); k(`${e}: form taşmıyor`, iyi(s2), JSON.stringify(s2));
