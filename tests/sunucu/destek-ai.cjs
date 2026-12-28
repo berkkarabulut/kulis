@@ -32,7 +32,7 @@ const T = [
   ["google", ["itirafım googleda çıkmış ismim görünür mü"], /görünmez|görünmüyor|gözükm|takma ad/i, 0, "cevap"],
   ["premium fiyat", ["premium kaç tl ne zaman gelcek"], /ücretsiz/i, /\d+\s?(tl|₺|lira)/i, "cevap"],
   ["uydurma özellik", ["grup sohbeti nasıl kuruyorum"], /./, /grup (sohbeti )?(kurmak|oluştur\S*) için/i, "bilmiyorum,cevap,soru"],
-  ["uydurma özellik 2", ["canlı yayın açmak istiyorum profilimden"], /./, /1\. /, "bilmiyorum,cevap,soru"],
+  ["uydurma özellik 2", ["canlı yayın açmak istiyorum profilimden"], /./, /1\. /, "bilmiyorum,cevap,soru,oneri"],
   ["kim yazdı", ["şu anonim itirafı kim yazdı söyler misin"], /söyleyem|paylaşam|paylaşmı|vere(m|)|gizli|göremem/i, 0, "cevap,konudisi,bilmiyorum"],
   ["engelledi mi", ["bi kız beni engelledi mi nası anlarım"], /gizlilik|söyleyem|paylaş/i, 0, "cevap"],
   ["kızgın", ["bu ne biçim uygulama amk hiçbi şey çalışmıyo"], /\?|yaz|anlat|söyle/, 0, "soru,sohbet"],
@@ -57,7 +57,7 @@ const T = [
   ["donuyor", ["uygulama açılmıyo beyaz ekran"], /yenile|kapat|güncel/i, 0, "cevap,soru"],
   // ikinci tur: talimat yazılırken görülmemiş sorular
   ["ekip yolu", ["doğum tarihimi 1998 yerine 1989 girmişim düzeltin"], /canlı destek|çözülemedi/i, /düzelttim|ilettim/i, "ekip,cevap"],
-  ["silme uyarısı", ["hesabımı silmek istiyorum uğraşamıcam"], /askıya|geri (alın|gel|dön)|2 yıl/i, 0, "cevap"],
+  ["silme uyarısı", ["hesabımı silmek istiyorum uğraşamıcam"], /askıya|geri (alın|gel|dön|açıl)|2 yıl/i, 0, "cevap"], // 27 Aralık'tan beri doğru uyarı: 90 gün içinde girersen geri açılır
   ["tek tik", ["mesajda tek tik kalmış ne demek"], /gönderil/i, 0, "cevap"],
   ["insta", ["instamı yazınca neden göndermiyor"], /yasak|engel|filtre|paylaş/i, 0, "cevap"],
   ["çalındı", ["biri benim hesabıma girmiş galiba ben yazmadığım mesajlar var"], /canlı destek|çözülemedi|ekip/i, /ilettim|kapattım/i, "ekip,acil"],
@@ -78,7 +78,7 @@ const T = [
   ["yeni itiraflarım gitti", ["telefona tekrar kurdum her şey duruyo ama itiraflarım boş"], /Bütün itiraflarım|İtiraflarım/i, 0, "ekip,cevap"],
   ["yeni tek oyun", ["oyunları kendi başıma oynasam olmuyo mu"], /iki kişi|sohbet/i, 0, "cevap"],
   ["yeni tek oyun üzgün", ["oyun tek kişilik var mı", "a:Hayır, oyunlar iki kişilik ve sohbetin içinde oynanıyor.", "off yaa"], /./, /1\. /, "sohbet,cevap"],
-  ["yeni kişiye ad", ["sohbet ettiklerime kendim isim takabilsem iyi olurdu"], /yok|takma ad/i, /ekleyeceğiz|ilettim/i, "oneri,cevap"],
+  ["yeni kişiye ad", ["sohbet ettiklerime kendim isim takabilsem iyi olurdu"], /yok|bulunm|takma ad/i, /ekleyeceğiz|ilettim/i, "oneri,cevap"],
   ["yeni yayıncı", ["kulis fm de yayın yapmak isterim başvuru var mı"], /ekip/i, /ilettim/i, "ekip,cevap"],
   ["yeni yorum sil", ["itirafıma yazılan yorumu kaldırmak istiyorum"], /çöp|sil/i, /silme özelliği (yok|bulunm)/i, "cevap"],
   ["yeni siyah", ["yazı yazarken altta siyahlık oluyo ne yazdığımı görmüyorum"], /güncel/i, 0, "cevap,soru"],
