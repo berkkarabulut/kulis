@@ -1,7 +1,0 @@
-// Asistanın bilemediği sorular ve son kayıtlar. Sadece okur; içerik tek kullanımlık anahtarla şifrelenir, üye kimliği verilmez.
-import admin from "firebase-admin"; import { sifrele } from "../denetim/sifre.mjs";
-admin.initializeApp({ projectId: "kulis-1647d" }); const db = admin.firestore(), ms = v => v && v.toMillis ? v.toMillis() : 0;
-const bil = (await db.collection("destekBilinmeyen").limit(500).get()).docs.map(d => ({ t: d.data().t, n: d.data().n, son: ms(d.data().son), ok: !!d.data().cevaplandi }));
-const log = (await db.collection("destekLog").orderBy("ts", "desc").limit(60).get()).docs.map(d => { const v = d.data(); return { t: ms(v.ts), s: v.s, c: v.c, tur: v.tur, durum: v.durum || null, id: v.kaynak || v.id || null }; });
-console.log("KDT_SAYI", bil.length, bil.filter(x => !x.ok).length);
-(sifrele("MIIBojANBgkqhkiG9w0BAQEFAAOCAY8AMIIBigKCAYEAj91Q50gl1CxuB9xKerUVeNR+4ouIGE3MEMyn4TtaE+wgazCI4fr/EP8yilwDsUurTakS17eFUXTfa2UU0g6C650R/MHM24pxYpsRQC9SjkukYwJxHFfMg+awEvR4S+DLYIIiCTvV/fXSttaY7uu/b9SAxnJ53rOBbKiw6nSKUiYCpiliCwoXpRhX6EcqnJfPxm9AIB9GZSPBogqsQK4veaQF1wltMynvB85thijP3ZNayZekh5wnoQDugUjNJdkBFNaNVsyVwKyUEpCPlhgpq7Dd6B4SddQ4E7xds3mcMvqnVtbe3op2i5pTBVv5i11J/7t+Od+Uh0j4ki3WfXbhay7EG4h+iw5C3Pi8Gy36tVhxA+/XAni/PMaGuTM5q8vN6H4COHtTJ5hRAy9m0Pq68FdcltVvWMIsF2YrNR8Xc4RZZ04eQ3Ypw83pYnfeVLMdAfMjDHulvhXXXPH8qo3G37/740JNGJc5X11EBgnqmQ7nWtFb1OQFM1CYP1zUw+WFAgMBAAE=", { bil, log, an: Date.now() }).match(/.{1,4000}/g) || []).forEach((x, i) => console.log("KDT_P" + String(i).padStart(4, "0") + " " + x));
