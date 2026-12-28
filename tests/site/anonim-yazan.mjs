@@ -2,7 +2,7 @@
 // Bakış "Profiline bakanlar"a düşmez, kartın görünüşü aynı kalır, simge dışındaki dokunuşlar eskisi gibi. Kullanım: SITE=http://localhost:8765/ node tests/site/anonim-yazan.mjs
 import pw from "playwright";
 const { chromium, devices } = pw;
-const SITE = process.env.SITE || "http://localhost:8765/", BOL = (process.env.BOLUM || "").split(",").filter(Boolean);
+const SITE = process.env.HEDEF_URL || process.env.SITE || "http://localhost:8765/", BOL = (process.env.BOLUM || "").split(",").filter(Boolean);
 const browser = await chromium.launch(process.env.CHROME ? { executablePath: process.env.CHROME } : {});
 const sonuc = [];
 const kaydet = (ad, ok, not = "") => { sonuc.push({ ad, ok }); console.log(`${ok ? "✅" : "❌"} ${ad}${not !== "" ? " — " + not : ""}`); };
