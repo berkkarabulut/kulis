@@ -25,6 +25,11 @@ for (const x of a) (g2[x.w] = g2[x.w] || []).push(x);
 console.log(`HATA hepsi, panelden silinenler dahil (kayıt/kişi): son 8 saat ${kk(pen(a, 8))} | son 24 saat ${kk(pen(a, 24))} | önceki 24 saat ${kk(pen(a, 48, 24))} | 7 gün ${kk(a)}`);
 for (const [w, x] of Object.entries(g2).sort((p, q) => pen(q[1], 24).length - pen(p[1], 24).length)) console.log(`HATA geçmiş ${w} | son 8 sa ${kk(pen(x, 8))} | son 24 sa ${kk(pen(x, 24))} | önceki 24 sa ${kk(pen(x, 48, 24))} | ondan önceki ${kk(pen(x, 72, 48))} | 7 gün ${kk(x)} | son 24 sa telefon: ${say(pen(x, 24).map(y => y.c)) || "yok"}`);
 
+// Giriş yapamayan misafirler (28 Aralık 2026): Google, Apple ve e-posta kodu hatasının sebebi. Sebebi sunucu zaten temizleyip yazar.
+const gir = Object.values((await admin.database().ref("denetim/akis").orderByChild("t").equalTo("sorun").get()).val() || {}).filter(x => /^m_(g|a|kod)Hata$/.test(x.k)).map(x => ({ t: x.ts, k: { m_gHata: "Google", m_aHata: "Apple", m_kodHata: "e-posta kodu" }[x.k], x: String(x.x || "sebep yazmıyor").replace(/https?:\/\/\S+|\S+@\S+/g, "…").slice(0, 80), c: x.c || "telefon yazmıyor" }));
+console.log(`HATA giriş yapamayan (kayıt): son 8 saat ${pen(gir, 8).length} | son 24 saat ${pen(gir, 24).length} | önceki 24 saat ${pen(gir, 48, 24).length} | 7 gün ${gir.length}`);
+{ const g3 = {}; for (const x of pen(gir, 24)) { const a3 = x.k + " | " + x.x; (g3[a3] = g3[a3] || []).push(x); } for (const [a3, x] of Object.entries(g3).sort((p, q) => q[1].length - p[1].length).slice(0, 15)) console.log(`HATA giriş ${a3} | son 24 sa ${x.length} | son ${tr(Math.max(...x.map(y => y.t)))} | ${say(x.map(y => y.c))}`); }
+
 const al = await db.collection("alarm").get().catch(() => ({ docs: [] })); let calan = 0;
 al.docs.forEach(d => { const v = d.data(); if (v.son > simdi - 24 * SA) { calan++; console.log(`HATA alarm ${d.id.replace(/_.*/, "")} çaldı, ${tr(v.son)}${v.kapali ? " SİTE HÂLÂ KAPALI GÖRÜNÜYOR" : ""}`); } }); if (!calan) console.log("HATA alarm son 24 saatte çalmadı");
 const u = await db.collection("users").where("lastSeen", ">", new Date(simdi - 24 * SA)).count().get().catch(() => null); if (u) console.log("HATA son 24 saatte giren üye", u.data().count);

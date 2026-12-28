@@ -31,6 +31,7 @@ jobs:
               kayit-sonu
               surum-yenileme
               uyg-sayac
+              giris-hata-sebep
               bildirim-adim
               ekran-goruntusu
               hesap-silme
@@ -97,7 +98,7 @@ jobs:
           while read -r satir; do
             [ -n "$satir" ] || continue
             t="${satir##* }"; ayar="${satir% *}"; [ "$ayar" = "$satir" ] && ayar=""
-            case "$t" in anlik-akis) ayar="$ayar DIST=/tmp/anlik-dist";; uyg-sayac) [ -n "${{ inputs.adres }}" ] || ayar="$ayar DIST=/tmp/beta-dist";; esac
+            case "$t" in anlik-akis) ayar="$ayar DIST=/tmp/anlik-dist";; uyg-sayac|giris-hata-sebep) [ -n "${{ inputs.adres }}" ] || ayar="$ayar DIST=/tmp/beta-dist";; esac
             echo "=== $satir"; b=$SECONDS
             kos() { timeout -k 10 600 env $ayar node "$t.mjs" </dev/null; }   # takılan test 10 dakikada kapanır (en uzunu 5 dakika sürüyor)
             kos || { echo "::warning::Bir kez daha deneniyor: $satir"; sleep 20; kos; } || { echo "::error::$satir kırmızı"; KIRMIZI="$KIRMIZI $t"; }

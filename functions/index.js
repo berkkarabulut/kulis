@@ -1588,19 +1588,23 @@ exports.sikayetOzet = onCallK("sikayetOzet", { enforceAppCheck: false, maxInstan
 // Canlı akışta misafirin kayıt yolu. Herkese açık uç nokta: akışı doldurmasınlar diye dakikada en fazla 40 satır, aynı cihazdan aynı adım 1 dakikada bir.
 const MSF_CANLI = new Set(["kayitAc", "kodGitti", "kodHata", "gHata", "aHata", "obHata", "obGenc", "uygKurulum", "iosKurulum"]);
 let MSF_PEN = { t: 0, n: 0, son: new Map() };
-async function misafirCanli(o, cid) {
+// Giriş hatasında akış satırına sebep, telefon türü ve site sürümü de yazılır (28 Aralık 2026). Uç nokta herkese açık: adres, e-posta, numara ve kimliğe benzeyen parça ayıklanır, 80 harfte kesilir.
+const GIRIS_HATA = new Set(["gHata", "aHata", "kodHata"]);
+const telefonTuru = require("./telefon-turu");
+const girisNedeni = s => typeof s !== "string" ? "" : s.slice(0, 300).replace(/\w+:\/\/\S+/g, "…").replace(/\S+@\S+/g, "…").replace(/(?=[\w-]*\d)[\w-]{16,}/g, "…").replace(/\+?\d[\d ()-]{5,}\d/g, "…").replace(/[^\p{L}\p{N} .,:;/()_'…-]/gu, " ").replace(/\s+/g, " ").trim().slice(0, 80);
+async function misafirCanli(o, cid, req) {
   if (!MSF_CANLI.has(o)) return;
   const s = Date.now(), a = o + ":" + String(cid || "").slice(0, 40);
   if (s - MSF_PEN.t > 60e3) MSF_PEN = { t: s, n: 0, son: new Map() };
   if (MSF_PEN.n >= 40 || MSF_PEN.son.has(a)) return;
   MSF_PEN.n++; MSF_PEN.son.set(a, 1);
-  await DN.canli(/Hata$|Genc$/.test(o) ? "sorun" : "uyelik", "m_" + o);
+  await DN.canli(/Hata$|Genc$/.test(o) ? "sorun" : "uyelik", "m_" + o, null, ...(GIRIS_HATA.has(o) ? [girisNedeni(req.data.neden), { c: telefonTuru(String((req.rawRequest && req.rawRequest.headers["user-agent"]) || "").slice(0, 400)), v: typeof req.data.v === "string" ? req.data.v.replace(/[^\w.-]/g, "").slice(0, 20) : "" }] : []));
 }
 const ACILIS_RE = /^ac_(tel|tab|pc)_(h|n|m)_(1|2|3|5|8|15|99)$/;
 exports.misafirOlay = onCallK("misafirOlay", { enforceAppCheck: false, maxInstances: 5 }, async (req) => {
   const o = req.data && req.data.olay;
   if (["duvar", "kayitAc", "ilkTepki", "ilkItiraf", "ilkBegeni", "ilkBitti", "webview", "tarayiciAc", "tgGeldi", "uyumSayfa", "uyumKatil", "cevapSayfa", "gTik", "gOk", "gHata", "aTik", "aOk", "aHata", "kodIste", "kodGitti", "kodHata", "kodAg", "kodGirdi", "obAdim0", "obAdim1", "obAdim2", "obAdim3", "obAdim4", "obGenc", "obBitti", "obHata", "playEkran", "playBant", "playTik", "playWeb", "playTanit", "apsBant", "apsTanit", "apsTik", "uygKurulum", "uygActi", "iosKurulum", "iosActi", "igPop", "igTik", "igZaten", "puanPop", "puanTik", "puanNot", "puanVerdi", "rkGor", "rkTik", "rkTakip", "rkKapat", "bldGor", "bldAc", "bldRed", "bldSonra", "bldMagaza"].includes(o)
-    || (typeof o === "string" && o.startsWith("k_") && KAYNAK_RE.test(o.slice(2)))) await Promise.all([say(o), sayTekil(o, req.data.cid), misafirCanli(o, req.data.cid)]);
+    || (typeof o === "string" && o.startsWith("k_") && KAYNAK_RE.test(o.slice(2)))) await Promise.all([say(o), sayTekil(o, req.data.cid), misafirCanli(o, req.data.cid, req)]);
   // açılış süresi (20 Aralık 2026): cihaz türü + açılış şekli + saniye kovası, sadece sayı (tekil sayılmaz)
   else if (typeof o === "string" && ACILIS_RE.test(o)) await say(o);
   return { ok: true };

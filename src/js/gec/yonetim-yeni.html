@@ -522,7 +522,7 @@ function dKayit(){
 // aynı üyenin üst üste gelen aynı hareketi tek satırda toplanır (4 mesaj yazdı)
 function dcTopla(l){const o=[];for(const x of l){const t=DCT[x.k],y=t&&t[3]&&x.u&&o.find((z,i)=>i>=o.length-8&&z.k===x.k&&z.u===x.u&&z.son-x.ts<10*60e3);if(y){y.n++;y.son=x.ts}else o.push({...x,n:1,son:x.ts})}return o}
 function dcSat(x,yeni){const t=DCT[x.k]||['ayar','','bir işlem yaptı'],mis=/^m_/.test(x.k),kim=x.u?dAd(x.u):mis?(x.k==='m_kodYanlis'?'Giriş yapan biri':'Misafir'):/^anon/.test(x.k)?'Anonim üye':x.k==='kelime'?'Anonim yazan bir üye':'Sistem';
- const ek=x.k==='uye'&&x.x?(P.KAYNAK_AD&&P.KAYNAK_AD[x.x]||x.x):x.k==='sikayet'||x.k==='hata'?x.x:'',c=x.n>1?t[3].replace('{n}',x.n):t[2],tik=x.u&&UYE.some(z=>z.id===x.u),e=tik?'button':'div';
+ const ek=x.k==='uye'&&x.x?(P.KAYNAK_AD&&P.KAYNAK_AD[x.x]||x.x):x.k==='sikayet'||x.k==='hata'?x.x:/^m_(g|a|kod)Hata$/.test(x.k)?[x.x,x.c].filter(Boolean).join(' · '):'',c=x.n>1?t[3].replace('{n}',x.n):t[2],tik=x.u&&UYE.some(z=>z.id===x.u),e=tik?'button':'div';
  return `<${e} class="dnR${yeni?' dnyeni':''}" ${tik?`data-dc="${esc(x.u)}"`:''}>${dIk(t[0],t[1])}<span class="m"><b>${esc(kim)}</b> ${esc(c)}${ek?`<small>${esc(ek)}</small>`:''}</span><small>${dOnce(x.ts)}</small></${e}>`}
 const yerler=()=>{const o={},s=Date.now()-3*36e5;Object.entries(DN.yer||{}).forEach(([u,c])=>{if(ekipMi(u))return;const l=Object.values(c||{}).filter(x=>x&&x.ts>s).sort((a,b)=>b.ts-a.ts);if(l[0]&&YERAD[l[0].e])(o[l[0].e]=o[l[0].e]||[]).push(u)});return o};
 function dCanli(){

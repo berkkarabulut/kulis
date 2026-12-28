@@ -63,7 +63,7 @@ async function kodIste(yeniden){
   try{const r=await KDB.kodGonder(kim);Object.assign(ob,{kodRef:r.ref,kodHedef:r.hedef,kodBitis:Date.now()+(r.sure||600)*1000,kodGon:Date.now(),kod:""});kodKaydet();
     try{track("kod_istendi",{takma:!kim.includes("@")})}catch(e){}try{if(typeof msfSay==="function")msfSay("kodGitti")}catch(e){}
     drawOnb();if(yeniden)toast("Yeni kod gönderildi. En son gelen kodu yaz.")}
-  catch(e){if(b){b.disabled=false;delete b.dataset.gid}try{if(typeof msfSay==="function")msfSay(/zaman|ag$/.test(String(e&&e.message))?"kodAg":"kodHata")}catch(x){}toast(kodHata(e,true));
+  catch(e){if(b){b.disabled=false;delete b.dataset.gid}try{if(typeof msfSay==="function")msfSay(/zaman|ag$/.test(String(e&&e.message))?"kodAg":"kodHata",girisNeden(e))}catch(x){}toast(kodHata(e,true));
     if(!yeniden){const k=$("#kim");if(k)k.focus()}}}
 // "Giriş kodum var" kutusuna maile gelen kod yazılırsa da girsin: bu cihazda bekleyen mail kodu varsa o da denenir (22 Aralık 2026: uygulamada buraya yazılan kodların çoğu "yanlış" çıkıyordu)
 async function girisKoduDene(kod){

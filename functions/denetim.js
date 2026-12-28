@@ -1,6 +1,6 @@
 // Denetim merkezi (23 Aralık 2026): yönetim panelindeki "Denetim kaydı" ve "Canlı" sekmelerinin sunucu tarafı.
 // - Canlı akış: Realtime Database denetim/akis/{id} = { t: tür, k: olay, u: üye, x: kısa ek, ts }. 7 gün durur.
-//   Hata satırında ayrıca c: telefon türü, v: site sürümü.
+//   Hata satırında ayrıca c: telefon türü, v: site sürümü. Giriş hatasında (m_gHata, m_aHata, m_kodHata) x: hatanın temizlenmiş sebebi.
 // - Denetim kaydı: Firestore denetim/{id} = { k: işlem, by, byN, he, heN, d: [{a, v}], ts, sil }. 90 gün durur.
 // İkisini de sadece yöneticiler okur (moderatörler okumaz), sadece sunucu yazar.
 // GİZLİLİK KURALLARI (değiştirme):

@@ -412,7 +412,7 @@ function remoteInit(){
   function appleGiris(is,site){
       (is||KDB.apple()).then(u=>{try{if(typeof msfSay==="function")msfSay("aOk")}catch(x){}remoteAfterAuth(u,"apple")}).catch(err=>{const c=err&&err.code;if(c==="auth/popup-closed-by-user")return;
         if(c==="apple/hazirlaniyor"){toast("Apple penceresi hazırlanıyor, bir saniye sonra tekrar dokun.");return}
-        try{if(typeof msfSay==="function")msfSay("aHata")}catch(x){}
+        try{if(typeof msfSay==="function")msfSay("aHata",girisNeden(err))}catch(x){}
         if(c==="auth/popup-blocked"){toast("Apple penceresi engellendi. Tarayıcıda açılır pencerelere izin verip tekrar dene.");return}
         if(c==="auth/user-disabled"){showBanned(null);return}
         if(site){const m=c+" "+(err&&err.message||"");if(/permission-denied|\bban\b/.test(m)){showBanned(err&&err.details||null);return}
@@ -433,7 +433,7 @@ function remoteInit(){
           ob.provider="eposta";ob.kimMod="eposta";ob.codeSent=false;ob.kod="";ob.kodRef=null;ob.step=0;drawOnb();
           toast("Google'la olmadıysa e-postanı yaz, kod gönderelim, hemen girersin.");return}
         if(c==="auth/popup-closed-by-user"||c==="auth/cancelled-popup-request")return;
-        try{if(typeof msfSay==="function")msfSay("gHata")}catch(x){}
+        try{if(typeof msfSay==="function")msfSay("gHata",girisNeden(err))}catch(x){}
         if(c==="auth/user-disabled"){showBanned(null);return}
         if(c==="auth/popup-blocked"){toast("Giriş penceresi engellendi. Tarayıcıda açılır pencerelere izin verip tekrar dene.");return}
         if(c==="auth/operation-not-supported-in-this-environment"||c==="auth/web-storage-unsupported"){showWebviewHelp();return}
@@ -485,7 +485,7 @@ function remoteInit(){
     let gHata=null;
     if(gDonus&&KDB.googleDonus){try{sessionStorage.removeItem("kulis_gr");if(sessionStorage.getItem("kulis_kapi")==="giris")ob.kapi="giris"}catch(e){}
       const r=await KDB.googleDonus().catch(()=>null);
-      if(r&&r.hata&&r.hata!=="auth/redirect-cancelled-by-user"){gHata=r.hata;try{if(typeof msfSay==="function")msfSay("gHata")}catch(e){}}
+      if(r&&r.hata&&r.hata!=="auth/redirect-cancelled-by-user"){gHata=r.hata;try{if(typeof msfSay==="function")msfSay("gHata",girisNeden(r.hata))}catch(e){}}
       else if(r&&r.user){try{if(typeof msfSay==="function")msfSay("gOk")}catch(e){}}}
     let first=true;
     KDB.onAuth(u=>{if(!first)return;first=false;
