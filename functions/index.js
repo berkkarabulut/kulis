@@ -952,7 +952,12 @@ exports.adminAnonSayilari = onCallK("adminAnonSayilari", { enforceAppCheck: fals
     const postlar = await db.getAll(...parca.map(d => db.doc(`posts/${d.id}`)), { fieldMask: ["anon"] });
     postlar.forEach((p, j) => { const u = parca[j].get("uid"); if (p.exists && u) say[u] = (say[u] || 0) + 1; });
   }
-  return say;
+  // (28 Aralık 2026) Yeni panel takma adla yazılanları da buradan ister: panel onları akıştaki son 150 itiraftan sayıyordu, eskisi olan üye "0 itiraf" görünüyordu.
+  // Eski sürümü açık kalan panel tam=true göndermez, eskisi gibi düz liste alır.
+  if (!req.data || req.data.tam !== true) return say;
+  const adli = {};
+  (await db.collection("posts").select("uid", "anon").get()).docs.forEach(d => { const u = d.get("uid"); if (u && !d.get("anon")) adli[u] = (adli[u] || 0) + 1; });
+  return { adli, anon: say };
 });
 // Yönetici: kendi adresine deneme maili (koşullara bakmadan)
 exports.mailDeneme = onCallK("mailDeneme", { enforceAppCheck: false, maxInstances: 2 }, async (req) => {

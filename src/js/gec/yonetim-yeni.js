@@ -78,9 +78,7 @@ function ypKopru(){if(window.YP_KOPRU)return;window.YP_KOPRU={glDuz,glSaat,
   // V2'nin kendi çizdiği rapor ekranları için: harcama penceresi ve eski panelle ortak adlar
   harcamaForm:(h)=>harcamaForm(h),sabit:()=>({HR_KAT,SV_DURUM,GV_ADM,SIL_NEDEN,MAIL_SONUC,DUY_BAS:DUY_SAYAC_BAS}),
   gorunumSec:()=>gorunumSec(),fmAd:()=>R.fm?(typeof FM_KANAL!=="undefined"&&FM_KANAL[R.fm]||{}).ad||R.fm:"",
-  // itiraf sayısı: açık itiraflar + anonimler (anonim sayısını sunucu verir, kimin yazdığını değil kaç tane yazdığını)
-  itirafSay:(id)=>{const an=(R.anonSay||{})[id]||0;return{n:R.anonSay?(R.posts||[]).filter(p=>p.uid===id).length+an:null,an}},
-  anonYukle:(bitti)=>{if(R.anonSay||R.anonYuk||!KDB.adminAnonSayilari)return;R.anonYuk=true;KDB.adminAnonSayilari().then(d=>{R.anonSay=d||{}}).catch(()=>{R.anonSay={}}).then(()=>{R.anonYuk=false;bitti()})},
+  itirafSay:(id)=>itSay(id),itirafYukle:(bitti,kim)=>itYukle(bitti,kim),
   tema:()=>document.documentElement.getAttribute("data-theme")||"dark"
 }}
 function yeniPanelAc(v){
@@ -141,6 +139,18 @@ function bdYukle(bitti,kim,yeniUye){
   sor(2).then(d=>{R.bdDurum=d;R.bdAt=Date.now();R.bdHata=false},e=>{console.warn("bildirimDurum",e&&(e.code||e.message));R.bdHata=!R.bdDurum;R.bdTekrar=Date.now()+BD_TEKRAR;
       setTimeout(()=>{if($("#adm.open")||$("#admYeni"))bdYukle(bitti,kim)},BD_TEKRAR+500)})
     .then(()=>{R.bdYuk=false;const l=[...BD_BEKLE.values()];BD_BEKLE.clear();l.forEach(f=>{try{f()}catch(e){console.warn(e)}})})}
+/* Üyenin yayındaki itiraf sayısı (28 Aralık 2026): iki panel de buradan okur. Sunucu sayar.
+   Eskiden takma adla yazılanlar R.posts'tan sayılıyordu; orada sadece akışın son 150 itirafı var, daha eskisi olan üye "0 itiraf" görünüyordu.
+   itSay: {n: hepsi, an: anonim olanı}. Sayı gelene kadar n null: "0" yazılmaz, ekranda "…" (alınamadıysa "?") durur. */
+const itSay=id=>{const s=R.itSay;if(!s)return{n:null,an:0,hata:!!R.itHata};const an=s.anon[id]||0;
+  return{n:Math.max(s.adli[id]||0,(R.posts||[]).filter(p=>p.uid===id).length)+an,an}};// sayımdan sonra yazılan itiraf akıştan eklenir
+const itYaz=id=>{const s=itSay(id);return s.n===null?(s.hata?"?":"…"):udN(s.n)};
+const IT_BEKLE=new Map();
+function itYukle(bitti,kim){
+  if(!KDB.adminItirafSayilari||(!R.itYuk&&R.itAt&&Date.now()-R.itAt<10*60e3))return;
+  IT_BEKLE.set(kim||"eski",bitti);if(R.itYuk)return;// sayım sürerken başka ekran da sorduysa o da haber alır
+  R.itYuk=true;R.itAt=Date.now();
+  Promise.resolve().then(()=>KDB.adminItirafSayilari()).then(d=>{if(!d||!d.adli||!d.anon)throw new Error("bos");R.itSay=d;R.itHata=false}).catch(e=>{console.warn("itirafSay",e&&(e.code||e.message));R.itHata=!R.itSay;R.itAt=Date.now()-9*60e3}).then(()=>{R.itYuk=false;const l=[...IT_BEKLE.values()];IT_BEKLE.clear();l.forEach(f=>{try{f()}catch(e){console.warn(e)}})})}
 function msjSatir(id,sira){if(!R.msjSay)return "";const [a,,k]=msjSay(id);
   return `<small class="ud-sat">${sira==="mesaj"?`<b>${udN(a)} mesaj</b>`:`${udN(a)} mesaj`} · ${sira==="kisi"?`<b>${udN(k)} kişi</b>`:`${udN(k)} kişi`}</small>`}
 function uyeDenetHTML(id,ben){const s=msjSay(id),y=x=>R.msjSay?udN(x):R.msjHata?"—":"…";

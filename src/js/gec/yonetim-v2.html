@@ -200,9 +200,9 @@ yeniuye:['Yeni üyeler','<circle cx="10" cy="8" r="3.500"/><path d="M3.500 20a6.
  return TAR+cm(l.length?`<b>${fmt(l.length)} kişi</b> üye oldu.${m?` Siteye gelen her 100 ziyaretçiden ${sfr(l.length*100/m)} tanesi üye oluyor.`:''}`:'Bu tarihte üye olan yok.')
  +cub(GUN.slice(-14).map(g=>[+g.slice(8)+'',SERI[g].y||0,`${gAd(g)}, ${gHf(g)}`]),'Son 14 gün. Güne dokun, sayısı yazsın.')
  +bl('Ayrıntılar',mr([['Yeni üye',fmt(l.length),ky(l.length,q.y,q.ad),'m:yeni:yeniuye'],['Kadın erkek dengesi',l.length?`${fmt(k)} / ${fmt(l.length-k)}`:'—','Kadın / erkek','yeniuye/cins'],['Bir daha gelenler',b<20?`${fmt(a)} / ${fmt(b)}`:yz(a,b),'Üye olduktan sonra yeniden giren','yeniuye/donen'],['1 hafta sonra da gelenler',d<20?`${fmt(c)} / ${fmt(d)}`:yz(c,d),'','yeniuye/kalan'],['Hangi hafta gelenler kaldı?','','Hafta hafta','hafta'],['Nasıl üye oldular?','','Google, e-posta, Apple','yeniuye/giris'],['Nerede vazgeçiyorlar?','','Kayıt yolu, adım adım','yol']]))},'büyüme kayıt cinsiyet'],
-yol:['Kayıt yolu','<path d="M4 5h16l-6 8v6l-4 2v-8z"/>','Siteyi açan kişi üye olana kadar nerede vazgeçiyor.',()=>TAR+hd(hn(),s=>{const y=yeniler(),n=k=>+s[k]||0,itr=y.filter(u=>P.itirafSay(u.id).n>0).length,z=n('misafir'),k=n('kayitAc');
+yol:['Kayıt yolu','<path d="M4 5h16l-6 8v6l-4 2v-8z"/>','Siteyi açan kişi üye olana kadar nerede vazgeçiyor.',()=>TAR+hd(hn(),s=>{P.itirafYukle(()=>{if(V2.k==='yol')V2.yen()},'yol');const y=yeniler(),n=k=>+s[k]||0,itr=R.itSay?y.filter(u=>P.itirafSay(u.id).n>0).length:0,z=n('misafir'),k=n('kayitAc');
  return cm(z?`Siteye gelen <b>${fmt(z)}</b> kişiden <b>${fmt(y.length)} tanesi</b> üye oldu.${k>y.length?` Kayıt ekranını açan ${fmt(k)} kişinin ${fmt(k-y.length)} tanesi vazgeçti.`:''}`:'Bu tarihte ziyaretçi kaydı yok.')
- +adm([['Siteyi açan ziyaretçi',z],['Üyelik penceresini gören',n('duvar')],['Kayıt ekranını açan',k],['Üye olan',y.length],['İtiraf yazan yeni üye',itr]])
+ +adm([['Siteyi açan ziyaretçi',z],['Üyelik penceresini gören',n('duvar')],['Kayıt ekranını açan',k],['Üye olan',y.length],['İtiraf yazan yeni üye',itr,R.itSay?'':R.itHata?'Sayı alınamadı':'Sayılıyor…']])
  +bl('Ayrıntılar',li([gt('Kayıt formu','Hangi soruda bırakıyorlar','yol/form'),gt('Giriş yöntemleri','Google, Apple ve e-posta kodu','yol/giris'),gt('Bildirim izni','Soruyu gören, açan ve vazgeçenler','yol/bildirim'),gt('Instagram ve TikTok içinden gelenler','Uygulamanın içinde açanlar','yol/ici')]))+no('Kayıt ekranını açanların içinde yeniden giriş yapan eski üyeler de var. Ekibin kendi cihazları da sayılır.')}),'huni funnel'],
 ilk:['İlk adımlar','<path d="M4 6l1.500 1.500L8 5M4 12l1.500 1.500L8 11M4 18l1.500 1.500L8 17M12 6.500h8M12 12.500h8M12 18.500h8"/>','Yeni üye olan kişi ilk günlerinde ne yaptı.',()=>TAR+hd(hn(),s=>{const y=yeniler().length,b=(a,k)=>[a,s[k]||0,y?`${fmt(y)} yeni üyeden ${fmt(s[k]||0)} tanesi`:''];return cm(y?`${fmt(y)} yeni üyeden <b>${fmt(s.ilkItiraf||0)} tanesi</b> ilk itirafını yazdı.`:'Bu tarihte yeni üye yok.')+br([['Üye oldu',y],b('İlk tepkisini verdi','ilkTepki'),b('İlk itirafını yazdı','ilkItiraf'),b('Keşfet\'te ilk beğenisini yaptı','ilkBegeni'),b('Üçünü de bitirdi','ilkBitti')])+no('25 Kasım\'dan sonra üye olanlar için tutuluyor.')}),'başlangıç'],
 etkilesim:['Etkileşim','<path d="M3 4h12v8H8l-5 4zM18 9h3v11l-4-3h-7v-2"/>','Üyeler birbiriyle ne kadar konuşuyor.',()=>{const q=onceki(A()),m=et('mesaj'),k=et('mk'),tek=gunler(A()).length===1,b=(a,alt)=>[MT[a][0],fmt(gunler(A()).reduce((t,g)=>t+MT[a][2](g),0)),alt||'','m:'+a+':etkilesim'];
@@ -388,8 +388,8 @@ V2={k:'ana',
  suz:()=>{const bd=P.bdVar;P.bdYukle(()=>{if(V2.k==='uyeler'&&R.bdDurum)uyeler()},'v2uye');
   return{hafta:['Son 7 günde üye olan',u=>!ekipMi(u.id)&&u.createdAt>=bb()-6*864e5],uzak:['7 gündür girmeyen',u=>!ekipMi(u.id)&&Date.now()-son(u)>=HF],prem:['Premium',u=>!!u.prem],...(R.bdDurum?{bda:['Bildirimi açık',u=>!ekipMi(u.id)&&bd(u.id)===true],bdk:['Bildirimi kapalı',u=>!ekipMi(u.id)&&bd(u.id)===false]}:{}),dg:['Rozetli',u=>!!u.dg]}},
  // Üye kartına ekler
- BN:{},kv(u){const id=u.id,s=P.itirafSay(id),b=V2.BN[id];if(b===undefined&&KDB.denetimKayitKisi){V2.BN[id]=null;KDB.denetimKayitKisi(id).then(l=>{V2.BN[id]=l.filter(x=>x.k==='ban'&&x.he===id).length}).catch(()=>{V2.BN[id]='?'}).then(()=>{if(KART&&!$('ov').hidden)KART()})}
-  return[['İtiraf sayısı',s.n==null?'Yükleniyor…':`${fmt(s.n)}${s.an?`, ${fmt(s.an)} tanesi anonim`:''}`],['Son 90 günde ban',b==null?'Yükleniyor…':b==='?'?'Okunamadı':b?`${b} kez`:'Hiç'],['Premium',u.prem?'Var':'Yok'],['Kullanıcı kimliği',id]]}};
+ BN:{},kv(u){P.itirafYukle(()=>{if(KART&&!$('ov').hidden)KART()},'kart');const id=u.id,s=P.itirafSay(id),b=V2.BN[id];if(b===undefined&&KDB.denetimKayitKisi){V2.BN[id]=null;KDB.denetimKayitKisi(id).then(l=>{V2.BN[id]=l.filter(x=>x.k==='ban'&&x.he===id).length}).catch(()=>{V2.BN[id]='?'}).then(()=>{if(KART&&!$('ov').hidden)KART()})}
+  return[['İtiraf sayısı',s.n==null?(s.hata?'Okunamadı':'Yükleniyor…'):`${fmt(s.n)}${s.an?`, ${fmt(s.an)} tanesi anonim`:''}`],['Son 90 günde ban',b==null?'Yükleniyor…':b==='?'?'Okunamadı':b?`${b} kez`:'Hiç'],['Premium',u.prem?'Var':'Yok'],['Kullanıcı kimliği',id]]}};
 document.addEventListener('click',e=>{const c=s=>e.target.closest(s);let x;
  if(x=c('[data-v2f]')){const[k,v]=x.dataset.v2f.split(':');F[k]=v;V2.ic()}
  else if(x=c('[data-v2is]')){const i=LI[+x.dataset.v2is];if(i)isGit(i)}
@@ -406,7 +406,6 @@ document.addEventListener('click',e=>{const c=s=>e.target.closest(s);let x;
  else if(x=c('[data-v2]'))V2.git(x.dataset.v2)});
 document.addEventListener('input',e=>{const k=e.target.dataset&&e.target.dataset.v2ara;if(k){F['q_'+k]=e.target.value;V2.ic()}});
 window.geriTusu=()=>{if(!$('ov').hidden){kapat();return true}if(V2.k!=='ana'){V2.git((bul(V2.k)||[])[5]||'ana');return true}return false};
-P.anonYukle(()=>{if(KART&&!$('ov').hidden)KART()});
 $('yuk').hidden=false;$('yuk').textContent='Gerçek veriler yükleniyor…';
 window.V2T={E,GR,AY,MT,git:V2.git,bul,gun:()=>GUN};
 }

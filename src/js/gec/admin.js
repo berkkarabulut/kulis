@@ -58,8 +58,7 @@ function gizliDinle(){if(R.gzDin||!R.admin||!KDB.gizliSonDinle)return;R.gzDin=tr
   if($("#adm.open")&&(ilk||ADM.tab==="uye")&&!document.activeElement.closest("#adm input,#adm textarea"))openAdminRemote();if(ilk&&typeof ypHaber==="function")ypHaber();ilk=false})}
 const GZ_YAZI='<em title="Son görülmesini diğer üyelere kapatmış">gizli</em>';
 function admUsers(){
-  const posts={};(R.posts||[]).forEach(p=>{posts[p.uid]=(posts[p.uid]||0)+1});
-  return (R.usersRaw||[]).map(u=>({uid:u.id,n:u.n,c:u.c,s:u.s,g:u.g,age:u.age,av:u.av,prem:!!u.prem,dg:!!u.dg,resmi:!!u.resmi,guest:!!u.guest,gz:!!u.gz,created:u.createdAt||0,seen:Math.max(u.lastSeen||0,u.createdAt||0),posts:(posts[u.id]||0)+((R.anonSay||{})[u.id]||0),anon:(R.anonSay||{})[u.id]||0,me:u.id===R.uid}));
+  return (R.usersRaw||[]).map(u=>({uid:u.id,n:u.n,c:u.c,s:u.s,g:u.g,age:u.age,av:u.av,prem:!!u.prem,dg:!!u.dg,resmi:!!u.resmi,guest:!!u.guest,gz:!!u.gz,created:u.createdAt||0,seen:Math.max(u.lastSeen||0,u.createdAt||0),posts:itSay(u.id).n||0,anon:itSay(u.id).an,me:u.id===R.uid}));
 }
 function openAdminRemote(){
   gizliDinle();
@@ -92,7 +91,9 @@ function openAdminRemote(){
   if(!gruplar.some(g=>g.alt.some(([k])=>k===ADM.tab)))ADM.tab=gruplar[0].alt[0][0];
   const aktifG=gruplar.find(g=>g.alt.some(([k])=>k===ADM.tab));ADM.son[aktifG.k]=ADM.tab;
   let body="";
-  if(ADM.tab==="uye"&&R.admin&&!R.anonSay&&!R.anonYuk&&KDB.adminAnonSayilari){R.anonYuk=true;KDB.adminAnonSayilari().then(d=>{R.anonSay=d||{};R.anonYuk=false;if($("#adm.open")&&ADM.tab==="uye")openAdminRemote()}).catch(()=>{R.anonSay={};R.anonYuk=false})}
+  const itEkran=()=>ADM.tab==="uye"||ADM.tab==="astro"||ADM.tab.startsWith("rk_")||ADM.tab.startsWith("ist_");
+  // yazı yazılırken ekran yeniden çizilmez, sayı bir sonraki çizimde görünür
+  if(R.admin&&itEkran())itYukle(()=>{if($("#adm.open")&&itEkran()&&!document.activeElement.closest("#adm input,#adm textarea"))openAdminRemote()});
   if(ADM.tab==="uye"&&R.admin)bdYukle(()=>{if($("#adm.open")&&ADM.tab==="uye")openAdminRemote()},"eski",all.some(u=>u.created>(R.bdAt||0)&&bdVar(u.uid)===null));
   if(ADM.tab==="uye")msjYukle(()=>{if($("#adm.open")&&ADM.tab==="uye")openAdminRemote()});
   const bdAcik=all.filter(u=>bdVar(u.uid)===true),bdKapali=all.filter(u=>bdVar(u.uid)===false),bdN=l=>R.bdDurum?l.length:R.bdHata?"?":"…";
@@ -108,7 +109,7 @@ function openAdminRemote(){
       return `<div class="au ${op?"op":""}"><button class="au-row" data-au="${u.uid}" aria-expanded="${op}">
         <span class="au-av" style="background:${esc(u.c||"#7CC4FF")}">${esc((u.n||"?").charAt(0).toLocaleUpperCase("tr"))}<i class="${on?"on":""}"></i></span>
         <span class="au-main"><b>${esc(u.n||"?")}${u.me?" <em>sen</em>":""}${u.gz?" "+GZ_YAZI:""}${u.prem?` <em class="pr">Premium</em>`:""}${u.dg?` <span class="dg" title="Doğrulanmış">✓</span>`:""}${R.bans&&R.bans.has(u.uid)?`<span class="adm-ban">Banlı${banKalan(u.uid)?" · "+banKalan(u.uid):""}</span>`:""}${bdVar(u.uid)===null?"":bdVar(u.uid)?` <span class="au-bd on" title="Bildirim ${esc(bdYazi(u.uid))}">🔔</span>`:` <span class="au-bd" title="Bildirim kapalı">🔕</span>`}</b><small>${z.g} ${z.n} · ${esc(u.g||"—")} · <span style="white-space:nowrap">${esc(u.age||"—")}</span></small></span>
-        <span class="au-side"><span class="${on?"au-on":""}">${on?"Şu an sitede":relTime(u.seen)}</span><small>${u.posts} itiraf${u.anon?` <span title="Anonim itiraf sayısı">(${u.anon} anonim)</span>`:""}</small>${msjSatir(u.uid,srt)}</span></button>
+        <span class="au-side"><span class="${on?"au-on":""}">${on?"Şu an sitede":relTime(u.seen)}</span><small>${itYaz(u.uid)} itiraf${u.anon?` <span title="Anonim itiraf sayısı">(${u.anon} anonim)</span>`:""}</small>${msjSatir(u.uid,srt)}</span></button>
         ${op?`<div class="au-det">${uyeDenetHTML(u.uid,u.me)}
           <dl class="${ADM.gzAc===u.uid||u.me?"":"ym-gizli"}"><div><dt>Kayıt</dt><dd>${fmtDate(u.created)}</dd></div><div><dt>Son görülme</dt><dd>${on?"Şu an sitede":fmtDate(u.seen)}</dd></div>
           ${pv===undefined?`<div><dt>Gizli bilgiler</dt><dd class="muted">Yükleniyor…</dd></div>`:pv===null?`<div><dt>Gizli bilgiler</dt><dd class="muted">Görülemedi</dd></div>`:
@@ -376,7 +377,7 @@ function istHTML(all,errs){
       <div class="ym-k ym-ana"><span><small>Yeni üye</small><b>${H.yeni.length}</b>${fark(H.yeni.length,O&&O.yeni.length)}${O?`<em>önceki dönem ${O.yeni.length}</em>`:""}</span><span class="ym-sag"><small>Ziyaretçiden üyeye</small><b>${H.misafir?(oran(H)).toLocaleString("tr-TR",{maximumFractionDigits:1})+"%":"—"}</b>${O&&per!==1?fark(oran(H),oran(O),true):""}</span></div>
       ${kart("Tekil ziyaretçi <em>üye olmayan</em>",H.misafir,fark(H.misafir,O&&O.misafir,false,true))}
       ${kart("Kayıt ekranını açan",H.kayitAc,fark(H.kayitAc,O&&O.kayitAc,false,true))}
-      ${kart("İtiraf yazan yeni üye",H.itiraf.length,fark(H.itiraf.length,O&&O.itiraf.length))}
+      ${kart("İtiraf yazan yeni üye",R.itSay?H.itiraf.length:R.itHata?"?":"…",R.itSay?fark(H.itiraf.length,O&&O.itiraf.length):"")}
       ${kart("Ertesi gün dönen",H.uygun.length?Math.round(donO(H))+"%":"—",O&&O.uygun.length&&H.uygun.length?fark(donO(H),donO(O),true):"")}
       ${kart("Reklam linkinden gelen",H.reklam,fark(H.reklam,O&&O.reklam,false,true))}
       ${kart("Reklam linkinden üye",H.reklamUye,fark(H.reklamUye,O&&O.reklamUye))}</div>
@@ -424,7 +425,7 @@ function istHTML(all,errs){
       ["Kayıt ekranını açtı",top("kayitAc"),"Üyelik penceresinde bir butona bastı",4],
       ["Google'a bastı",top("gTik"),"Google ile devam et",5],["Google girişi tamamlandı",top("gOk"),"Google hesabını seçip geri döndü",6],["Google girişi hata verdi",top("gHata"),"Pencere engellendi ya da Google hata döndü",6],
       ["E-postaya kod istedi",top("kodIste"),"Kod gönder'e bastı",5],["Kod maili gitti",top("kodGitti"),"Sunucu maili gönderdi",9],["Kodu girdi",top("kodGirdi"),"Doğru kodu yazdı (kayıt ya da tekrar giriş)",10],
-      ["Üye oldu",H.yeni.length,`Bu dönemde açılan hesap · ${H.google} Google, ${H.eposta} e-posta`,5],["İtiraf yazdı",H.itiraf.length,"Yeni üyelerden (anonimler hariç)",12],
+      ["Üye oldu",H.yeni.length,`Bu dönemde açılan hesap · ${H.google} Google, ${H.eposta} e-posta`,5],["İtiraf yazdı",H.itiraf.length,R.itSay?"Yeni üyelerden (anonimler dahil)":R.itHata?"Sayı alınamadı":"Sayılıyor…",12],
       ["Android: Play tam ekranını gördü",top("playEkran"),"Reklamdan/Instagram'dan gelen Android'li (19 Aralık'tan beri)",0],["Android: Play bandını gördü",top("playBant"),"Google'dan ya da doğrudan gelen Android'li",0],
       ["Play'e gitti",top("playTik"),"Google Play'den indir'e bastı (tam ekran + bant)",14],["Web'den devam etti",top("playWeb"),"Tam ekranda Web'den devam et'e bastı",14],["Android üye: Play penceresini gördü",top("playTanit"),"Android'den web'e giren üyeye bir kez çıkan tanıtım penceresi",0],
       ["Android uygulaması: yeni kurulum",top("uygKurulum"),"Uygulamayı bu telefonda ilk kez açtı (19 Aralık akşamından beri; 22-23 Aralık'ta iPhone'lar da bu sayının içinde)",0],["Android uygulamasını açan",top("uygActi"),"Uygulamayı kullanan tekil telefon (web hariç)",0],
@@ -1424,7 +1425,7 @@ function asYaziHTML(x){
 }
 function asDetayHTML(x){
   const u=(R.usersRaw||[]).find(y=>y.id===x.uid)||{},gun=u.createdAt?Math.max(0,Math.floor((Date.now()-u.createdAt)/864e5)):null;
-  const itiraf=(R.posts||[]).filter(p=>p.uid===x.uid).length+((R.anonSay||{})[x.uid]||0);
+  const itiraf=itSay(x.uid).n;
   const once=(R.astroAdm||[]).filter(y=>y.uid===x.uid&&y.id!==x.id).sort((a,b)=>(b.ts||0)-(a.ts||0));
   const ms=asBekleme(x),kl=asKilitli(x),bekl=x.durum==="bekl",sek=ADM.asSek||"soru";
   const bl=(t,ust,cls)=>`<div class="as-blk ${cls||""}"><small>${ust}</small><p>${esc(t||"").replace(/\n/g,"<br>")}</p></div>`;

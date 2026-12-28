@@ -74,6 +74,17 @@ const eskit = () => db.doc("onbellek/uyeMesaj").update({ ts: Date.now() - 11 * 6
     await lk(K[1], E[2], n); r = await cagir("adminKarsilik", {}, U.sahip); k("3 saat saklanan sonuç dönüyor", r.result.ay.Erkek.begeni.var === 1, r);
     await db.doc("onbellek/karsilik").update({ ts: Date.now() - 4 * saat }); const [x1, x2] = await Promise.all([cagir("adminKarsilik", {}, U.sahip), cagir("adminKarsilik", {}, U.yon)]); k("Süre dolunca yeniden sayılıyor, iki yönetici aynı sonucu alıyor", x1.result.ay.Erkek.begeni.var === 2 && ay(x1.result.ay, x2.result.ay), [x1, x2]);
   }
+  { // itiraf sayıları (28 Aralık 2026): son 150'den eski itiraf da sayılır; eski sürüm düz liste almaya devam eder
+    const po = async (id, d) => db.doc("posts/" + id).set({ t: "itiraf", ts: FTS.fromMillis(Date.now() - 6 * 864e5), ...d });
+    for (let i = 0; i < 3; i++) await po("eskiA" + i, { uid: U.a });
+    await po("anA1", { anon: true }); await db.doc("anonOwners/anA1").set({ uid: U.a }); await db.doc("anonOwners/silinmis1").set({ uid: U.b });
+    for (let i = 0; i < 160; i++) await po("yeni" + i, { uid: U.d, ts: FTS.now() });
+    r = await cagir("adminAnonSayilari", { tam: true }, U.yon); const s = r.result || {};
+    k("İtiraf sayısı: üstüne 160 itiraf gelse de eskiler sayılıyor", s.adli && s.adli[U.a] === 3 && s.adli[U.d] === 160, r);
+    k("İtiraf sayısı: anonim ayrı, silinen sayılmıyor, hiç yazmayan listede yok", s.anon && s.anon[U.a] === 1 && !s.anon[U.b] && !s.adli[U.b] && !s.adli[U.c], r);
+    r = await cagir("adminAnonSayilari", {}, U.yon); k("Eski panel aynı düz listeyi alıyor", JSON.stringify(r.result) === JSON.stringify({ [U.a]: 1 }), r);
+    for (const [ad, u] of [["Girişsiz", null], ["Normal üye", U.a], ["Moderatör", U.mod]]) { r = await cagir("adminAnonSayilari", { tam: true }, u); k(ad + " itiraf sayılarını alamıyor", !!r.error && !r.result, r); }
+  }
   // fotoğraf
   const png = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==", "base64"), kova = admin.storage().bucket(BUCKET);
   await kova.file(`r/${U.a}/foto.png`).save(png, { contentType: "image/png" }); await db.doc(`users/${U.a}/gizli/foto`).set({ av: `r/${U.a}/foto.png`, banner: null, ts: FTS.now() });

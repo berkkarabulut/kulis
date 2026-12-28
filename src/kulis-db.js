@@ -787,7 +787,8 @@ const KDB = {
   async adminKarsilik() { return (await callFn("adminKarsilik", {})).data || null; },
   // yönetici denetimi: perde arkasındaki gerçek fotoğraf ve kapak. Her açılış denetim kaydına yazılır.
   async adminUyeFoto(uid) { return (await callFn("adminUyeFoto", { uid })).data || {}; },
-  async adminAnonSayilari() { return (await callFn("adminAnonSayilari", {})).data || {}; },
+  // üye başına yayındaki itiraf sayısı: { adli: {uid: n}, anon: {uid: n} }. Sadece sayı; hangi anonim itirafı kimin yazdığı dönmez.
+  async adminItirafSayilari() { return (await callFn("adminAnonSayilari", { tam: true })).data; },
   async mailPanel(d) { return (await callFn("mailPanel", d || {})).data; },
   // yönetici: Brevo anahtarını kaydet (config/mail istemciye okumaya kapalı), kendine deneme maili at
   async mailAyarla(key, gonderen) { await setDoc(doc(db, "config", "mail"), { key, gonderen, updatedAt: Date.now() }, { merge: true }); },
