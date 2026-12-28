@@ -38,8 +38,8 @@ Saatler Türkiye saatidir.
 - **dnRozet** (`denetim.js:137`) Rozet: selfie kararı ve elle verilen/alınan rozet users.dg üzerinden değil, karar belgesinden
 - **dnFotoSil** (`denetim.js:143`) Perde arkası fotoğrafı ekip silerse
 - **dnAyar** (`denetim.js:151`)
-- **destekMesajDurum** (`destek.js:297`) yazışma durumu: üye yazınca "bekliyor", ekip yazınca "cevaplandı"
-- **destekKapandi** (`destek.js:319`) talep kapandı: üyeye haber
+- **destekMesajDurum** (`destek.js:303`) yazışma durumu: üye yazınca "bekliyor", ekip yazınca "cevaplandı"
+- **destekKapandi** (`destek.js:325`) talep kapandı: üyeye haber
 - **fotoTara** (`icerik-denetim.js:57`)
 - **fotoKarar** (`icerik-denetim.js:60`) Ekip "sorun yok" ya da "gerekeni yaptım" deyip kapatınca fotoğraf yeniden görünür. Kaldırıldıysa dosya zaten silinir. Yeniden açılırsa yine gizlenir.
 - **rozetDuzelt** (`index.js:122`) Site sayıyı değiştirdi (üye okudu): iPhone uygulamasının simgesindeki sayı sessizce düzelir. Yazısı olmadığı için ekranda bildirim çıkmaz. Android'de sayı bekleyen bildirimlerden gelir (site…
@@ -76,11 +76,11 @@ Saatler Türkiye saatidir.
 
 ## Sitenin çağırdığı
 
-- **destekSor** (`destek.js:167`) üye: asistana soru
-- **destekBilgi** (`destek.js:222`) destek penceresi: sık sorulanlar listesi (misafir de görür; asistanla aynı bilgi)
-- **destekGeri** (`destek.js:228`) üye: "çözüldü mü" cevabı
-- **destekAktar** (`destek.js:235`) üye: talebi ekibe aktar
-- **destekTalep** (`destek.js:276`) üye: kendi talebini kapatır ya da yeniden açar
+- **destekSor** (`destek.js:172`) üye: asistana soru
+- **destekBilgi** (`destek.js:228`) destek penceresi: sık sorulanlar listesi (misafir de görür; asistanla aynı bilgi)
+- **destekGeri** (`destek.js:234`) üye: "çözüldü mü" cevabı
+- **destekAktar** (`destek.js:241`) üye: talebi ekibe aktar
+- **destekTalep** (`destek.js:282`) üye: kendi talebini kapatır ya da yeniden açar
 - **girisMaili** (`index.js:252`) Giriş bağlantısı maili: Firebase'in kendi gönderdiği mail (firebaseapp.com) Hotmail/Outlook'a çoğu zaman düşmüyor. Bağlantıyı Firebase üretir, maili Brevo kulistr.com adresinden gönderir. Kötüye…
 - **girisKoduAl** (`index.js:285`) Giriş kodu: girişli cihazdan 6 haneli kod al, başka cihaza (iPhone ana ekran uygulaması gibi) yazıp gir iPhone'da ana ekrandaki Kulis, Safari/Chrome'dan ayrı çalışıyor; Google ve mail girişi…
 - **girisKoduKullan** (`index.js:299`)

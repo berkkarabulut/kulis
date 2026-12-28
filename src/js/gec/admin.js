@@ -193,6 +193,8 @@ function openAdminRemote(){
     body=dogrulamaHTML();
   } else if(ADM.tab==="rekorlar"){
     body=rekorHTML(uyeS,online.length);
+  } else if(ADM.tab==="itirafkat"){
+    body=itKatHTML();
   } else if(ADM.tab.startsWith("rk_")||ADM.tab.startsWith("ist_")){
     body=istHTML(all,errs);
   } else if(ADM.tab==="hata"){
@@ -266,6 +268,7 @@ function openAdminRemote(){
   el.querySelectorAll("[data-auf]").forEach(b=>b.onclick=()=>{ADM.f=b.dataset.auf;openAdminRemote()});
   {const so=$("#auSrt");if(so)so.onchange=()=>{ADM.sira=so.value;openAdminRemote()}}
   el.querySelectorAll("[data-audu]").forEach(b=>b.onclick=()=>{ADM.tab="duyuru";ADM.kime="kisi";ADM.duyUid=b.dataset.audu;openAdminRemote();setTimeout(()=>{const t=$("#duyMetin");if(t)t.focus()},50)});
+  el.querySelectorAll("[data-ikuye]").forEach(b=>b.onclick=()=>{const id=b.dataset.ikuye,u=(R.usersRaw||[]).find(x=>x.id===id);ADM.tab="uye";ADM.f="hepsi";ADM.q=u&&u.n||"";ADM.open=null;openAdminRemote();const s=[...el.querySelectorAll("[data-au]")].find(x=>x.dataset.au===id);if(s)s.click();el.scrollTop=0});
   el.querySelectorAll("[data-au]").forEach(b=>b.onclick=()=>{const id=b.dataset.au;ADM.confirm=null;ADM.open=ADM.open===id?null:id;
     if(ADM.open&&!(id in ADM.priv))KDB.adminPrivate(id).then(p=>{ADM.priv[id]=p;if(ADM.open===id)openAdminRemote()}).catch(()=>{ADM.priv[id]=null;if(ADM.open===id)openAdminRemote()});
     openAdminRemote()});
@@ -515,7 +518,7 @@ const ADM_GRUP=[
   {k:"uyeler",n:"Topluluk",alt:[["uye","Üyeler"],["mod","Ekip"],["gorev","Kurucu görevleri"],["kelime","Kelimeler"],["silinen","Silinenler"]]},
   {k:"gelen",n:"Gelen",alt:[["gelen","Hepsi"],["sikayet","Şikâyet"],["anlat","Bize anlat"],["destek","Canlı destek"],["kapanan","Kapananlar"],["astro","Astrolog"],["dogru","Rozet"]]},
   {k:"duyuru",n:"Yayın",alt:[["duyuru","Duyuru"],["kural","Kural kartı"],["hikaye","Hikâyeler"],["fm","Kulis FM"],["oto","Otomatik"],["gecmis","Gönderilenler"]]},
-  {k:"rakam",n:"Rakamlar",alt:[["rk_buyume","Büyüme"],["rekorlar","Rekorlar"],["ist_etk","Etkileşim"],["rk_reklam","Reklam"],["harcama","Harcamalar"],["servis","Abonelikler"]]},
+  {k:"rakam",n:"Rakamlar",alt:[["rk_buyume","Büyüme"],["rekorlar","Rekorlar"],["itirafkat","İtiraf katları"],["ist_etk","Etkileşim"],["rk_reklam","Reklam"],["harcama","Harcamalar"],["servis","Abonelikler"]]},
   {k:"sistem",n:"Sistem",alt:[["durum","Durum"],["ayar","Ayarlar"],["abildirim","Bildirimler"],["bot","Güvenlik"],["eposta","E-posta"],["hata","Hatalar"],["hiz","Açılış hızı"],["gunluk","Geliştirme"],["istek","İstekler"]]}];
 // 13 Aralık 2026: panelin her yeri bütün yöneticilere açık (sahibe özel bölüm kalmadı). Sistem alt menüde değil, üstteki dişliden açılır.
 const ADM_SAHIP=new Set();
@@ -1162,6 +1165,21 @@ function rekorHTML(uyeler,o){
     gun("tel","En çok sesli arama yapılan gün","arama",top("sesOk")),
     gun("kam","En çok görüntülü arama yapılan gün","arama",top("vidOk")),
     gun("yildiz","Astroloğa en çok soru sorulan gün","soru",V.as)].join("")}</div>`}
+// İtiraf katları (28 Aralık 2026, Berk): 1., 100., 500., 1000. itirafı kim yazdı, ne yazdı. İki panel aynı yazıları buradan alır.
+// Anonim itirafın yazanını sunucu göndermez. Yazılar düz metindir, ekrana koyan kaçışını kendisi yapar.
+const itKatYazi=k=>{const f=n=>Number(n).toLocaleString("tr-TR"),g=k.sure/864e5,o=k.o,sil={silindi:"Bu itiraf sonradan silinmiş, yazısı artık yok.",gizli:"Yazan hesabını silmiş, itirafı gizli."}[k.durum];
+  return{bas:`${f(k.n)}. itiraf`,ne:new Date(k.ts).toLocaleString("tr-TR",{timeZone:"Europe/Istanbul",day:"numeric",month:"long",year:"numeric",weekday:"long",hour:"2-digit",minute:"2-digit"}),
+    kim:sil?"":k.anon?"Anonim":k.ad||"Adı bulunamadı",tur:sil?"":{soru:"Günün sorusuna cevap",kart:"Gökyüzü kartı paylaşımı"}[k.tur]||"İtiraf",q:!sil&&k.q||"",t:sil||k.t||"Yazısı yok",sil:!!sil,
+    ilgi:sil?"":`${f(k.tepki)} tepki, ${f(k.yorum)} yorum${k.ed?", sonradan düzenlendi":""}`,
+    sat:k.n===1?[]:[["Önceki kattan buraya",g<1?`${f(Math.max(1,Math.round(k.sure/36e5)))} saatte`:`${f(Math.round(g))} günde`],...(o?[...(o.kadin==null?[]:[["Yazanlar",`%${o.kadin} kadın, %${100-o.kadin} erkek`]]),["Ekibin yazdığı",`%${o.ekip}`],["Anonim",`%${o.anon}`],["Günün sorusuna cevap",`%${o.soru}`],["İtiraf başına",`${f(o.tepki)} tepki, ${f(o.yorum)} yorum`],["Hiç karşılık almayan",`%${o.sessiz}`]]:[["Katın özeti","24 saat dolunca"]])]}};
+const itKatYol=d=>{const f=n=>Number(n).toLocaleString("tr-TR"),kal=Math.max(0,d.sonraki-d.toplam),g=d.gunde>0?Math.ceil(kal/d.gunde):0;return{n:f(d.toplam),s:f(d.sonraki),oran:Math.min(100,Math.round(d.toplam*100/d.sonraki)),yz:`${f(d.sonraki)}. itirafa ${f(kal)} kaldı.${g?` Son 5 günün hızıyla yaklaşık ${f(g)} gün.`:""}`}};
+const IT_KAT_NOT="Kulis'in kendi duyuruları sayılmaz. Bir kat dolunca o itiraf kayda geçer, sonradan silinen itiraflar sırayı değiştirmez. Yazanlar satırı takma adla yazılanlardan sayılır. Anonim yazanın kim olduğu ekibe de görünmez.";
+function itKatHTML(){
+  if(!R.ikYuk&&window.KDB&&KDB.adminItirafKat&&(!R.ikV||Date.now()-R.ikAt>3e5)&&!(R.ikHata&&Date.now()-R.ikAt<6e4)){R.ikYuk=true;KDB.adminItirafKat().then(d=>{if(!d||!Array.isArray(d.katlar))throw 0;R.ikV=d;R.ikHata=false}).catch(()=>{R.ikHata=true}).then(()=>{R.ikYuk=false;R.ikAt=Date.now();if($("#adm.open")&&ADM.tab==="itirafkat")openAdminRemote()})}
+  const d=R.ikV;if(!d)return `<p class="hint ym-not">${R.ikHata?"Katlar okunamadı. Bir dakika sonra yeniden aç.":"Katlar yükleniyor…"}</p>`;
+  const y=itKatYol(d);
+  return `<p class="ym-ara">Kulis'in 1., 100., 500. ve 1000. itirafı. Kim yazdı, ne yazdı, o kat nasıl doldu.</p><div class="ym-rkl ym-ik"><div class="ym-rk al"><div class="ust">${admSvg(REKOR_IC.kalem)}<span><small>Üyelerin yayındaki itirafı</small><b>${y.n}</b></span></div><div class="cub"><u style="width:${y.oran}%"></u></div><p>${y.yz}</p></div>${d.katlar.slice().reverse().map(k=>{const z=itKatYazi(k),uv=k.uid&&(R.usersRaw||[]).some(u=>u.id===k.uid);
+    return `<div class="ym-rk" data-ik="${k.n}"><div class="ust"><span><b>${z.bas}</b><small>${z.ne}</small></span></div>${z.kim?`<div class="ik-kim">${uv?`<button type="button" data-ikuye="${esc(k.uid)}">${esc(z.kim)}</button>`:`<b>${esc(z.kim)}</b>`}<small>${z.tur}</small></div>`:""}${z.q?`<p class="ik-q">${esc(z.q)}</p>`:""}<p class="ik-t${z.sil?" sil":""}">${esc(z.t)}</p>${z.ilgi?`<p>${z.ilgi}</p>`:""}${z.sat.length?`<dl>${z.sat.map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join("")}</dl>`:""}</div>`}).join("")}</div><p class="hint ym-not">${IT_KAT_NOT}</p>`}
 function anaHTML(c){
   const istY=()=>{if(!R.ist&&!R.istYuk&&R.admin&&window.KDB&&KDB.istatistik){R.istYuk=true;KDB.istatistik(400).then(l=>{R.etkDurum=(l||[]).find(x=>x.gun==="etk_durum")||null;R.ist=(l||[]).filter(x=>/^\d{4}-\d\d-\d\d$/.test(x.gun));R.istYuk=false;if($("#adm.open")&&ADM.tab==="ana")openAdminRemote()}).catch(()=>{R.istYuk=false;R.ist=[]})}};istY();
   if(R.admin&&!R.dgBek&&!R.dgYuk&&window.KDB&&KDB.dogrulamaBekleyen){R.dgYuk=true;KDB.dogrulamaBekleyen().then(l=>{R.dgBek=l;R.dgYuk=false;if($("#adm.open")&&ADM.tab==="ana")openAdminRemote()}).catch(()=>{R.dgYuk=false;R.dgBek=[]})}
@@ -1558,7 +1576,7 @@ function cdNabiz(){// panel açıkken ve "Mesaidesin" açıkken 4 dakikada bir i
 }
 function canliDestekHTML(){
   cdVeriYukle();cdNabiz();cdEtkBasla();
-  if(ADM.cdEkran==="egit")return cdEgitHTML();if(ADM.cdEkran==="adlar")return cdAdlarHTML();
+  if(ADM.cdEkran==="egit")return cdEgitHTML();if(ADM.cdEkran==="cevap")return asistCevapHTML();if(ADM.cdEkran==="adlar")return cdAdlarHTML();
   const l=R.ekipList||[],grup={bekl:[],cevap:[],ben:[],it:[]};l.forEach(x=>{const d=cdDurum(x);if(d==="kapali")return;(grup[d]||grup.cevap).push(x);const e=krDmEk(x.id);if(e.kimde===R.uid)grup.ben.push(x);if(e.itiraz)grup.it.push(x)});
   grup.bekl.sort((a,b)=>cdDk(b)-cdDk(a));// en uzun bekleyen en üstte
   const df=ADM.dsf&&grup[ADM.dsf]?ADM.dsf:"bekl",nb=grup.bekl.length,mesai=cdCevrimici();
@@ -1578,6 +1596,7 @@ function canliDestekHTML(){
       <p><i>1</i><span>Mesaiye başlayınca sağ üstten <b>Mesaidesin</b>'i aç. Üyeler "Ekip çevrimiçi" görür.</span></p>
       <p><i>2</i><span>Bekleyen talebe <b>Cevapla</b> de. Kutuya <b>/</b> yazınca hazır cevaplar açılır, <b>/kod</b> gibi kısayol yazıp boşluğa basınca metin gelir.</span></p>
       <p><i>3</i><span>Sorun bitince <b>Kapat</b>'a bas. Üyeye gidecek metin hazır gelir, yazışma Kapananlar'a taşınır.</span></p></div>
+    <button type="button" class="cd-egit-k" data-acac><i><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12.500h5"/></svg></i><span><b>Asistanın cevapladıkları</b><small>Kim ne sordu, asistan ne dedi</small></span><em>›</em></button>
     <button class="cd-egit-k" id="cdEgitAc"><i><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7V16h8v-1.3A7 7 0 0 0 12 2z"/></svg></i><span><b>Asistanı eğit</b><small>${ADM.cdBil===undefined?"Yükleniyor…":bil?`Asistanın bilemediği ${bil} soru var`:"Sık sorulanlar, asistan kayıtları, hazır cevaplar"}</small></span><em>›</em></button>
     <button class="cd-egit-k" id="cdAdAc"><i><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></i><span><b>Destek adları</b><small>Üyelerin ekipte kimi hangi adla gördüğü</small></span><em>›</em></button>`;
 }
@@ -1594,7 +1613,7 @@ function cdEgitHTML(){
       :`<div class="cd-bil"><span>${esc(x.t||"")}</span><em>${x.n||1} kişi</em><button class="dice" data-cdcev="${x.id}">Cevapla</button><button class="dice" data-cdgec="${x.id}">Atla</button></div>`).join("")
       :`<p class="cd-bos">Şimdilik bilinmeyen soru yok. Asistan bilemediği bir soru alınca burada görünür.</p>`}
     ${R.admin?`<p class="cd-ist">Bugün asistan <b>${asistan}</b> soruyu kendisi cevapladı${ort!==null?` · ekibin ortalama cevap süresi <b>${ort} dk</b>`:""}.</p>`:""}
-    <details class="cd-acilir" id="cdLog"${ADM.cdLogAcik?" open":""}><summary><span><b>Asistanın son cevapları</b><small>Ne cevap verdiğini kontrol et</small></span></summary><div id="cdLogIc">${ADM.cdLog?ADM.cdLog.map(x=>`<div class="cd-log-s"><small>${relTime(x.ts)} · ${esc({hazir:"Hazır cevap","hazir-zayif":"Hazır cevap",ai:"Yapay zekâ","ai-bilmiyor":"Bilemedi","ai-ekibe":"Ekibe yönlendirdi",bilmiyor:"Bilemedi",direkt:"Hemen ekibe",hassas:"Detay istedi"}[x.tur]||x.tur)}</small><b>${esc(x.s||"")}</b>${x.c?`<p>${esc(x.c).replace(/\n/g,"<br>")}</p>`:""}</div>`).join("")||`<p class="muted">Kayıt yok.</p>`:`<p class="hint">Yükleniyor…</p>`}</div></details>
+    <button type="button" class="cd-egit-k" data-acac><i><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12.500h5"/></svg></i><span><b>Asistanın cevapladıkları</b><small>Kim ne sordu, asistan ne dedi</small></span><em>›</em></button>
     ${R.admin?`<button type="button" class="cd-egit-k" data-hzduz><i>${HZ_IC.duzen}</i><span><b>Hazır cevapları düzenle</b><small>Kısayollar, metinler ve ekip notları</small></span><em>›</em></button>`:""}`;
 }
 function cdBagla(){
@@ -1615,7 +1634,7 @@ function cdBagla(){
     if(s.length<3||cv.length<3){toast("Soruyu ve cevabı yaz");return}k.disabled=true;
     KDB.destekSSSEkle({s:s.slice(0,120),c:cv.slice(0,1500),git:g,vitrin:false}).then(()=>KDB.destekBilinmeyenTamam(id)).then(()=>{ADM.cdForm=null;ADM.cdBil=(ADM.cdBil||[]).filter(x=>x.id!==id);toast("Kaydedildi. Asistan birkaç dakika içinde bunu da cevaplar.");openAdminRemote()})
       .catch(e=>{k.disabled=false;toast("Kaydedilemedi: "+(e.code||e.message))})};
-  const lg=$("#cdLog");if(lg)lg.ontoggle=()=>{ADM.cdLogAcik=lg.open;if(lg.open&&!ADM.cdLog&&KDB.destekLog)KDB.destekLog().then(l=>{ADM.cdLog=l;openAdminRemote()}).catch(()=>{ADM.cdLog=[]})};
+  document.querySelectorAll("[data-acac]").forEach(b=>b.onclick=()=>{acAc(ADM.cdEkran);openAdminRemote();$("#adm").scrollTop=0});
   const kp=$("#cdKapat");if(kp)kp.onclick=()=>{if(ADM.dm)krDmKapat(ADM.dm)};
   const ya=$("#cdYenidenAc");if(ya)ya.onclick=()=>{const uid=ADM.dm;if(!uid||!KDB.destekAc)return;ya.disabled=true;
     KDB.destekAc(uid).then(()=>{const th=(R.ekipList||[]).find(x=>x.id===uid);if(th)th.durum="bekl";toast("Talep yeniden açıldı");openAdminRemote()}).catch(e=>{ya.disabled=false;toast("Olmadı: "+(e.code||e.message))})};

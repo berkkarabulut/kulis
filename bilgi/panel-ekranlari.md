@@ -15,6 +15,7 @@
 - **Rozet başvuruları** (`rozet`) Selfie'deki kişi profil fotoğrafıyla aynı mı, istenen pozu veriyor mu?
 - **Hazır cevaplar** (`hazir`) Destek yazışmasında / yazıp kısayolla çağırdığın mesajlar.
 - **Asistanı eğit** (`egit`) Asistanın bilemediği sorular. Cevabını yaz, bir dahakine kendisi cevaplasın.
+- **Asistanın cevapladıkları** (`asist`) Üyelerin destek asistanına sordukları ve aldıkları cevaplar.
 - **Üyeler** (`uyeler`) Bütün üyeler. Birine dokun, kartı ayrı ekranda açılsın.
 - **Banlı üyeler** (`banli`) Kim, neden, ne zamana kadar banlı.
 - **Silinen üyeler** (`silinen`) Hesabını kendisi silen ya da ekibin sildiği üyeler.
@@ -37,6 +38,7 @@
 - **Şehirler** (`sehir`) Ziyaretçiler nereden geliyor.
 - **Günlük döküm** (`tablo`) Bir güne dokun, o gün Kulis'te ne olduysa hepsi açılsın.
 - **Rekorlar** (`rekor`) Kulis'te bugüne kadarki en yüksek sayılar ve günü.
+- **İtiraf katları** (`itirafkat`) 1., 100., 500. ve 1000. itirafı kim yazdı, ne yazdı.
 - **Astrolog sayıları** (`astrosayi`) Kulis Astroloğu'na ilgi ve cevap hızı.
 - **Cevap alanlar** (`cevapalan`) Mesaj yazan üye karşılık buluyor mu. Cevap alamayan üye bir daha gelmez.
 - **Reklamdan kalanlar** (`reklamkalan`) Hangi reklamın getirdiği üye kalıyor. Çok üye getirip kimseyi tutamayan reklam parayı boşa harcar.

@@ -29,6 +29,7 @@ const bekle=ms=>new Promise(r=>setTimeout(r,ms));
   r=await fn("destekSor",A,{t:"benim mailim ali@ornek.com, telefonum 0532 111 22 33 nasıl silerim"});
   const log=(await db.collection("destekLog").get()).docs.map(x=>x.data().s).join(" ");
   k("Kayıtlarda e-posta ve telefon gizlenir",!/ali@ornek\.com|0532/.test(log)&&/\[e-posta\]/.test(log),log.slice(0,200));
+  {const h=(await db.collection("destekLog").get()).docs.map(x=>x.data());k("Her kayıtta soran üye ve üyenin gördüğü cevap var (panel: Asistanın cevapladıkları)",h.length>=6&&h.every(x=>x.uid===A&&x.s&&x.c&&x.ts),J(h.filter(x=>!x.c||!x.uid)))}
   r=await fn("destekSor",A,{t:"x"}); k("Çok kısa soru reddedilir",!!r.error);
   // dakikada 6 soru sınırı
   const sn=[];for(let i=0;i<6;i++)sn.push(await fn("destekSor",B,{t:"seri nedir"}));

@@ -6,7 +6,7 @@
    "‹ Geri" başlığıyla çizilir. Kod tek yerde kaldığı için iki görünüm hep aynı işi yapar.
    Sadece yöneticiler (R.admin) açabilir. Son kullanılan görünüm hatırlanır (kulis_yeni_gorunum). */
 const YP_AD={tahmin:"Bu hızla gidersek",ana:"Bugün",gelen:"Bekleyen",sikayet:"Şikâyetler",anlat:"Bize anlat",kapanan:"Kapananlar",dogru:"Rozet istekleri",destek:"Canlı destek",astro:"Astrolog masası",uye:"Üye",mod:"Ekip",kelime:"Yasaklı kelimeler",silinen:"Silinen üyeler",duyuru:"Duyuru gönder",oto:"Otomatik bildirimler",gecmis:"Gönderilenler",rk_buyume:"Büyüme",ist_etk:"Etkileşim",rk_reklam:"Reklam ve kayıt",servis:"Abonelikler",durum:"Servis durumu",ayar:"Site ayarları",abildirim:"Bana gelen bildirimler",bot:"Güvenlik",gunluk:"Geliştirme günlüğü",istek:"İstekler"};
-function ypBaslik(){const g=ADM.gom||{};if(ADM.hzDuz)return "Hazır cevaplar";if(ADM.cdEkran==="egit"&&ADM.tab==="destek"&&!ADM.dm)return "Asistanı eğit";if(ADM.cdEkran==="adlar"&&ADM.tab==="destek"&&!ADM.dm)return "Destek adları";if(ADM.dm)return admName(ADM.dm);if(g.uye)return admName(g.uye);if(YP_AD[ADM.tab])return YP_AD[ADM.tab];
+function ypBaslik(){const g=ADM.gom||{};if(ADM.hzDuz)return "Hazır cevaplar";if(ADM.cdEkran==="egit"&&ADM.tab==="destek"&&!ADM.dm)return "Asistanı eğit";if(ADM.cdEkran==="cevap"&&ADM.tab==="destek"&&!ADM.dm)return "Asistanın cevapladıkları";if(ADM.cdEkran==="adlar"&&ADM.tab==="destek"&&!ADM.dm)return "Destek adları";if(ADM.dm)return admName(ADM.dm);if(g.uye)return admName(g.uye);if(YP_AD[ADM.tab])return YP_AD[ADM.tab];
   for(const x of ADM_GRUP){const y=x.alt.find(([k])=>k===ADM.tab);if(y)return y[1]}return "Yönetim"}
 // "2": Detay Görünümlü Pano (V2), "0": Klasik Panel. "1" kaldırılan V1'in kaydı: onu kullananlar panoya geçer.
 // V1'in kabuğu artık hiçbir yerden açılmaz; ekranlarının kodu panonun içinde çalışır, testi (yeni-panel.mjs) o yüzden yeniPanelAc("1") der.
@@ -20,7 +20,7 @@ const YP_AD_PANO="Detay Görünümlü Pano",YP_AD_KLASIK="Klasik Panel";
 function gorunumSec(){$("#admYeni")?yeniPanelKapat():yeniPanelAc()}
 // V2'den açılan bölümün başlığı ve açıklaması (dm, tek şikâyet gibi alt ekranlarda yok)
 const ypV2=()=>{const f=$("#admYeni");return !!(f&&f.dataset.v==="2")};
-const ypV2Alt=()=>!!(ADM.gom&&(ADM.dm&&!ADM.gom.dm&&ADM.tab==="destek"||ADM.cdEkran==="egit"&&!ADM.gom.egit||ADM.cdEkran==="adlar"));
+const ypV2Alt=()=>!!(ADM.gom&&(ADM.dm&&!ADM.gom.dm&&ADM.tab==="destek"||ADM.cdEkran==="egit"&&!ADM.gom.egit||ADM.cdEkran==="cevap"&&!ADM.gom.cevap||ADM.cdEkran==="adlar"));
 // uzun açıklamalar ekranın başını kaplamasın: V2'de en alta, "Nasıl çalışıyor?" satırının içine iner
 function ypV2Sade(el){// otomatik mail kartları: kime ve ne sıklıkta gittiği dokununca açılır
   el.querySelectorAll(".oto-k").forEach(k=>{const p=[...k.querySelectorAll(":scope>p")];if(!p.length)return;const d=document.createElement("details");d.className="ypv-k";d.innerHTML="<summary>Kime, ne sıklıkta gidiyor?</summary>";p[0].before(d);p.forEach(x=>d.appendChild(x))});
@@ -46,7 +46,7 @@ function ypYonlendir(){
 function ypGomAc(tab,o){o=o||{};if(!$("#admYeni"))return;
   if(o.rep){krAc(o.rep);if(typeof track==="function")try{track("yeni_panel_is",{b:tab})}catch(e){}return}// şikâyet ve Bize anlat kendi penceresinde açılır
   if(ADM.dm){ADM.dm=null;try{KDB.stopEkipMsgs()}catch(e){}}
-  ADM.hzDuz=false;ADM.gom={};if(o.v2)ADM.gom.v2=o.v2;ADM.cdEkran=null;if(o.egit){ADM.gom.egit=1;ADM.cdEkran="egit";ADM.cdForm=null}ADM.tab=tab;ADM.open=o.uye||null;ADM.confirm=null;ADM.ban=null;
+  ADM.hzDuz=false;ADM.gom={};if(o.v2)ADM.gom.v2=o.v2;ADM.cdEkran=null;if(o.egit){ADM.gom.egit=1;ADM.cdEkran="egit";ADM.cdForm=null}if(o.cevap){ADM.gom.cevap=1;acAc()}ADM.tab=tab;ADM.open=o.uye||null;ADM.confirm=null;ADM.ban=null;
   const el=$("#adm");if(el){el.classList.remove("open");el.scrollTop=0}
   if(o.uye){ADM.gom.uye=o.uye;ADM.gzAc=o.uye;if(!(o.uye in ADM.priv))KDB.adminPrivate(o.uye).then(p=>{ADM.priv[o.uye]=p}).catch(()=>{ADM.priv[o.uye]=null}).then(()=>{if(ADM.gom&&ADM.gom.uye===o.uye)openAdminRemote()})}
   if(o.bildirim){ADM.kime="kisi";ADM.duyUid=o.bildirim}
@@ -56,7 +56,7 @@ function ypGomAc(tab,o){o=o||{};if(!$("#admYeni"))return;
   if(typeof track==="function")try{track("yeni_panel_is",{b:tab})}catch(e){}}
 function ypGomKapat(){const el=$("#adm");if(ADM.hzDuz&&ADM.gom){hzDuzGeri();return}
   // V2: destek listesinden girilen yazışmadan ve eğitim ekranından geri, listeye döner
-  if(ypV2Alt()){if(ADM.dm){ADM.dm=null;try{KDB.stopEkipMsgs()}catch(e){}}else ADM.cdEkran=null;openAdminRemote();if(el)el.scrollTop=0;return}
+  if(ypV2Alt()){if(ADM.dm){ADM.dm=null;try{KDB.stopEkipMsgs()}catch(e){}}else ADM.cdEkran=ADM.cdEkran==="cevap"&&ADM.acDon||null;openAdminRemote();if(el)el.scrollTop=0;return}
   if(ADM.dm){ADM.dm=null;try{KDB.stopEkipMsgs()}catch(e){}}
   if(ADM.asId){try{if(KDB.astroBirak)KDB.astroBirak(ADM.asId)}catch(e){}ADM.asId=null;ADM.asYzAcik=null}
   ADM.gom=null;ADM.cdEkran=null;ADM.tab="ana";ADM.open=null;ADM.confirm=null;ADM.gzAc=null;
@@ -64,7 +64,7 @@ function ypGomKapat(){const el=$("#adm");if(ADM.hzDuz&&ADM.gom){hzDuzGeri();retu
   document.documentElement.classList.remove("as-yz-tam");
   const f=$("#admYeni");if(f)try{f.contentWindow.focus()}catch(e){}
   ypHaber()}
-function ypKopru(){if(window.YP_KOPRU)return;window.YP_KOPRU={glDuz,glSaat,
+function ypKopru(){if(window.YP_KOPRU)return;window.YP_KOPRU={glDuz,glSaat,itKatYazi,itKatYol,itKatNot:IT_KAT_NOT,
   get R(){return R},get ADM(){return ADM},get Z(){return Z},get KAYNAK_AD(){return KAYNAK_AD},
   cihazYazi:(id)=>cihazYazi(id),skKapali:(r)=>skKapali(r),skSonuc:(r)=>krSon(r),kapananlar:(f,q)=>krKapananlar(f,q),krAc:(id)=>krAc(id),skBaslik:(r)=>skBaslik(r),skListe:(r)=>skListe(r),admBekleyenler:(r)=>admBekleyenler(r),admName:(id)=>admName(id),banKalan:(id)=>banKalan(id),
   astroBekleyen:()=>astroBekleyen(),asBekleme:(x)=>asBekleme(x),asErken:(x)=>asErken(x),asKalanYaz:(x)=>asKalanYaz(x),asKilitli:(x)=>!!asKilitli(x),

@@ -791,6 +791,8 @@ const KDB = {
   async adminUyeFotolar(uids) { return (await callFn("adminUyeFotolar", { uids })).data.f; },
   // üye başına yayındaki itiraf sayısı: { adli: {uid: n}, anon: {uid: n} }. Sadece sayı; hangi anonim itirafı kimin yazdığı dönmez.
   async adminItirafSayilari() { return (await callFn("adminAnonSayilari", { tam: true })).data; },
+  // 1., 100., 500., 1000. itiraf: kim yazdı, ne yazdı, kat nasıl doldu. Anonimin yazanı dönmez.
+  async adminItirafKat() { return (await callFn("adminItirafKat", {})).data || null; },
   async mailPanel(d) { return (await callFn("mailPanel", d || {})).data; },
   // yönetici: Brevo anahtarını kaydet (config/mail istemciye okumaya kapalı), kendine deneme maili at
   async mailAyarla(key, gonderen) { await setDoc(doc(db, "config", "mail"), { key, gonderen, updatedAt: Date.now() }, { merge: true }); },
@@ -1033,7 +1035,7 @@ const KDB = {
   destekEtiketYaz(uid, e) { const l = [...new Set((e || []).map(x => String(x).trim().slice(0, 30)).filter(Boolean))].slice(0, 6); return l.length ? setDoc(doc(db, "destekEtiket", uid), { e: l, by: KDB.uid, ts: serverTimestamp() }) : deleteDoc(doc(db, "destekEtiket", uid)); },
   destekSSSSil(id) { return deleteDoc(doc(db, "destekSSS", id)); },
   async destekIst(gun) { const s = await getDoc(doc(db, "istatistik", "destek_" + gun)); return s.exists() ? s.data() : {}; },
-  async destekLog() { const s = await getDocs(query(collection(db, "destekLog"), orderBy("ts", "desc"), limit(30))); return s.docs.map(d => ({ id: d.id, ...d.data(), ts: d.data().ts ? ms(d.data().ts) : 0 })); },
+  async destekLog(n = 30, once = 0) { const s = await getDocs(query(collection(db, "destekLog"), orderBy("ts", "desc"), ...(once ? [where("ts", "<=", Timestamp.fromMillis(once))] : []), limit(n))); return s.docs.map(d => ({ id: d.id, ...d.data(), ts: d.data().ts ? ms(d.data().ts) : 0 })); },
   // ---------- Perde ----------
   listenPerde(cb) {
     stop("perde");

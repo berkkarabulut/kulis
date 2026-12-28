@@ -55,6 +55,7 @@ jobs:
               bize-anlat
               kaldirma
               hazir-cevap
+              asistan-cevap
               hata-gizli
               destek-uye
           - ad: "Kaydırma ve akış"
@@ -63,6 +64,7 @@ jobs:
               CIHAZ=iphone,safari geri-kaydir
               panel-bildirim
               panel-avatar
+              itiraf-kat
               anlik-akis
               mesaj-kilidi
               itiraf-uyari

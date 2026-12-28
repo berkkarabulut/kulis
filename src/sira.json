@@ -86,6 +86,7 @@
   "83-karar.css",
   "84-arama.css",
   "85-arama-sahne.css",
+  "86-asistan-cevap.css",
   "86-destek-uye.css"
  ],
  "js": [
@@ -273,6 +274,7 @@
    "gec/hazir-liste.js",
    "gec/hazir-cevap.js",
    "gec/hazir-excel.js",
+   "gec/asistan-cevap.js",
    "gec/sikayet-kart.js",
    "gec/karar.js",
    "gec/yonetim-yeni.js",
