@@ -193,6 +193,8 @@ function openAdminRemote(){
     body=dogrulamaHTML();
   } else if(ADM.tab==="rekorlar"){
     body=rekorHTML(uyeS,online.length);
+  } else if(ADM.tab==="itirafkat"){
+    body=itKatHTML();
   } else if(ADM.tab.startsWith("rk_")||ADM.tab.startsWith("ist_")){
     body=istHTML(all,errs);
   } else if(ADM.tab==="hata"){
@@ -266,6 +268,7 @@ function openAdminRemote(){
   el.querySelectorAll("[data-auf]").forEach(b=>b.onclick=()=>{ADM.f=b.dataset.auf;openAdminRemote()});
   {const so=$("#auSrt");if(so)so.onchange=()=>{ADM.sira=so.value;openAdminRemote()}}
   el.querySelectorAll("[data-audu]").forEach(b=>b.onclick=()=>{ADM.tab="duyuru";ADM.kime="kisi";ADM.duyUid=b.dataset.audu;openAdminRemote();setTimeout(()=>{const t=$("#duyMetin");if(t)t.focus()},50)});
+  el.querySelectorAll("[data-ikuye]").forEach(b=>b.onclick=()=>{const id=b.dataset.ikuye,u=(R.usersRaw||[]).find(x=>x.id===id);ADM.tab="uye";ADM.f="hepsi";ADM.q=u&&u.n||"";ADM.open=null;openAdminRemote();const s=[...el.querySelectorAll("[data-au]")].find(x=>x.dataset.au===id);if(s)s.click();el.scrollTop=0});
   el.querySelectorAll("[data-au]").forEach(b=>b.onclick=()=>{const id=b.dataset.au;ADM.confirm=null;ADM.open=ADM.open===id?null:id;
     if(ADM.open&&!(id in ADM.priv))KDB.adminPrivate(id).then(p=>{ADM.priv[id]=p;if(ADM.open===id)openAdminRemote()}).catch(()=>{ADM.priv[id]=null;if(ADM.open===id)openAdminRemote()});
     openAdminRemote()});
@@ -515,7 +518,7 @@ const ADM_GRUP=[
   {k:"uyeler",n:"Topluluk",alt:[["uye","Üyeler"],["mod","Ekip"],["gorev","Kurucu görevleri"],["kelime","Kelimeler"],["silinen","Silinenler"]]},
   {k:"gelen",n:"Gelen",alt:[["gelen","Hepsi"],["sikayet","Şikâyet"],["anlat","Bize anlat"],["destek","Canlı destek"],["kapanan","Kapananlar"],["astro","Astrolog"],["dogru","Rozet"]]},
   {k:"duyuru",n:"Yayın",alt:[["duyuru","Duyuru"],["kural","Kural kartı"],["hikaye","Hikâyeler"],["fm","Kulis FM"],["oto","Otomatik"],["gecmis","Gönderilenler"]]},
-  {k:"rakam",n:"Rakamlar",alt:[["rk_buyume","Büyüme"],["rekorlar","Rekorlar"],["ist_etk","Etkileşim"],["rk_reklam","Reklam"],["harcama","Harcamalar"],["servis","Abonelikler"]]},
+  {k:"rakam",n:"Rakamlar",alt:[["rk_buyume","Büyüme"],["rekorlar","Rekorlar"],["itirafkat","İtiraf katları"],["ist_etk","Etkileşim"],["rk_reklam","Reklam"],["harcama","Harcamalar"],["servis","Abonelikler"]]},
   {k:"sistem",n:"Sistem",alt:[["durum","Durum"],["ayar","Ayarlar"],["abildirim","Bildirimler"],["bot","Güvenlik"],["eposta","E-posta"],["hata","Hatalar"],["hiz","Açılış hızı"],["gunluk","Geliştirme"],["istek","İstekler"]]}];
 // 13 Aralık 2026: panelin her yeri bütün yöneticilere açık (sahibe özel bölüm kalmadı). Sistem alt menüde değil, üstteki dişliden açılır.
 const ADM_SAHIP=new Set();
@@ -1162,6 +1165,21 @@ function rekorHTML(uyeler,o){
     gun("tel","En çok sesli arama yapılan gün","arama",top("sesOk")),
     gun("kam","En çok görüntülü arama yapılan gün","arama",top("vidOk")),
     gun("yildiz","Astroloğa en çok soru sorulan gün","soru",V.as)].join("")}</div>`}
+// İtiraf katları (28 Aralık 2026, Berk): 1., 100., 500., 1000. itirafı kim yazdı, ne yazdı. İki panel aynı yazıları buradan alır.
+// Anonim itirafın yazanını sunucu göndermez. Yazılar düz metindir, ekrana koyan kaçışını kendisi yapar.
+const itKatYazi=k=>{const f=n=>Number(n).toLocaleString("tr-TR"),g=k.sure/864e5,o=k.o,sil={silindi:"Bu itiraf sonradan silinmiş, yazısı artık yok.",gizli:"Yazan hesabını silmiş, itirafı gizli."}[k.durum];
+  return{bas:`${f(k.n)}. itiraf`,ne:new Date(k.ts).toLocaleString("tr-TR",{timeZone:"Europe/Istanbul",day:"numeric",month:"long",year:"numeric",weekday:"long",hour:"2-digit",minute:"2-digit"}),
+    kim:sil?"":k.anon?"Anonim":k.ad||"Adı bulunamadı",tur:sil?"":{resmi:"Kulis'in kendi hesabından",soru:"Günün sorusuna cevap",kart:"Gökyüzü kartı paylaşımı"}[k.tur]||"İtiraf",q:!sil&&k.q||"",t:sil||k.t||"Yazısı yok",sil:!!sil,
+    ilgi:sil?"":`${f(k.tepki)} tepki, ${f(k.yorum)} yorum${k.ed?", sonradan düzenlendi":""}`,
+    sat:k.n===1?[]:[["Önceki kattan buraya",g<1?`${f(Math.max(1,Math.round(k.sure/36e5)))} saatte`:`${f(Math.round(g))} günde`],...(o?[...(o.kadin==null?[]:[["Yazanlar",`%${o.kadin} kadın, %${100-o.kadin} erkek`]]),["Ekibin yazdığı",`%${o.ekip}`],["Anonim",`%${o.anon}`],["Günün sorusuna cevap",`%${o.soru}`],["İtiraf başına",`${f(o.tepki)} tepki, ${f(o.yorum)} yorum`],["Hiç karşılık almayan",`%${o.sessiz}`]]:[["Katın özeti","24 saat dolunca"]])]}};
+const itKatYol=d=>{const f=n=>Number(n).toLocaleString("tr-TR"),kal=Math.max(0,d.sonraki-d.toplam),g=d.gunde>0?Math.ceil(kal/d.gunde):0;return{n:f(d.toplam),s:f(d.sonraki),oran:Math.min(100,Math.round(d.toplam*100/d.sonraki)),yz:`${f(d.sonraki)}. itirafa ${f(kal)} kaldı.${g?` Son 5 günün hızıyla yaklaşık ${f(g)} gün.`:""}`}};
+const IT_KAT_NOT="Bir kat dolunca o itiraf kayda geçer, sonradan silinen itiraflar sırayı değiştirmez. Yazanlar satırı takma adla yazılanlardan sayılır. Anonim yazanın kim olduğu ekibe de görünmez.";
+function itKatHTML(){
+  if(!R.ikYuk&&window.KDB&&KDB.adminItirafKat&&(!R.ikV||Date.now()-R.ikAt>3e5)&&!(R.ikHata&&Date.now()-R.ikAt<6e4)){R.ikYuk=true;KDB.adminItirafKat().then(d=>{if(!d||!Array.isArray(d.katlar))throw 0;R.ikV=d;R.ikHata=false}).catch(()=>{R.ikHata=true}).then(()=>{R.ikYuk=false;R.ikAt=Date.now();if($("#adm.open")&&ADM.tab==="itirafkat")openAdminRemote()})}
+  const d=R.ikV;if(!d)return `<p class="hint ym-not">${R.ikHata?"Katlar okunamadı. Bir dakika sonra yeniden aç.":"Katlar yükleniyor…"}</p>`;
+  const y=itKatYol(d);
+  return `<p class="ym-ara">Kulis'in 1., 100., 500. ve 1000. itirafı. Kim yazdı, ne yazdı, o kat nasıl doldu.</p><div class="ym-rkl ym-ik"><div class="ym-rk al"><div class="ust">${admSvg(REKOR_IC.kalem)}<span><small>Yayındaki itiraf</small><b>${y.n}</b></span></div><div class="cub"><u style="width:${y.oran}%"></u></div><p>${y.yz}</p></div>${d.katlar.slice().reverse().map(k=>{const z=itKatYazi(k),uv=k.uid&&(R.usersRaw||[]).some(u=>u.id===k.uid);
+    return `<div class="ym-rk" data-ik="${k.n}"><div class="ust"><span><b>${z.bas}</b><small>${z.ne}</small></span></div>${z.kim?`<div class="ik-kim">${uv?`<button type="button" data-ikuye="${esc(k.uid)}">${esc(z.kim)}</button>`:`<b>${esc(z.kim)}</b>`}<small>${z.tur}</small></div>`:""}${z.q?`<p class="ik-q">${esc(z.q)}</p>`:""}<p class="ik-t${z.sil?" sil":""}">${esc(z.t)}</p>${z.ilgi?`<p>${z.ilgi}</p>`:""}${z.sat.length?`<dl>${z.sat.map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join("")}</dl>`:""}</div>`}).join("")}</div><p class="hint ym-not">${IT_KAT_NOT}</p>`}
 function anaHTML(c){
   const istY=()=>{if(!R.ist&&!R.istYuk&&R.admin&&window.KDB&&KDB.istatistik){R.istYuk=true;KDB.istatistik(400).then(l=>{R.etkDurum=(l||[]).find(x=>x.gun==="etk_durum")||null;R.ist=(l||[]).filter(x=>/^\d{4}-\d\d-\d\d$/.test(x.gun));R.istYuk=false;if($("#adm.open")&&ADM.tab==="ana")openAdminRemote()}).catch(()=>{R.istYuk=false;R.ist=[]})}};istY();
   if(R.admin&&!R.dgBek&&!R.dgYuk&&window.KDB&&KDB.dogrulamaBekleyen){R.dgYuk=true;KDB.dogrulamaBekleyen().then(l=>{R.dgBek=l;R.dgYuk=false;if($("#adm.open")&&ADM.tab==="ana")openAdminRemote()}).catch(()=>{R.dgYuk=false;R.dgBek=[]})}

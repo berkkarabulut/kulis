@@ -62,6 +62,7 @@ jobs:
               CIHAZ=iphone,safari geri-kaydir
               panel-bildirim
               panel-avatar
+              itiraf-kat
               anlik-akis
               mesaj-kilidi
               itiraf-uyari

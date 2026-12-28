@@ -3951,4 +3951,5 @@ Object.assign(exports, require("./destek.js")({ db, FV, FTS, admin, onCallK, onD
 // iPhone widget'ı: herkese açık toplam sayılar (kişisel bilgi yok)
 // Panel > Üyeler: mesaj sayıları ve gerçek fotoğraf denetimi (sadece yönetici)
 Object.assign(exports, require("./uye-denetim.js")({ db, FTS, onCallK, HttpsError, logger, rolesOf, fotoOku: (uid, alan) => gercekFotoOku(uid, false, alan), DN, gizliSon }));
+Object.assign(exports, require("./itiraf-kat.js")({ db, onCallK, HttpsError, logger, rolesOf }));
 Object.assign(exports, require("./widget.js")({ db, FTS, onRequest, logger }));
