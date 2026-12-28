@@ -118,6 +118,7 @@ Durumlar: `dalda, testte` →
 | 104 | Bize anlat ekranına ne işe yaradığını anlatan yazı | bize-anlat-metin | yayında | Berk 29 Aralık 00:02. h7-bize-anlat.js, 73-bize-anlat.css, bize-anlat testi. Sunucu, kural yok. Etkilenebilir: Bize anlat formu (Mesajlar, Ayarlar, koltuk kartı ve mesaj kilidinden açılan hâli) |
 | 105 | Yönetici anonim itirafın simgesine dokununca yazanın profili açılır | anonim-yazan | testte | Berk 28 Aralık 23:54. Yeni functions/anonim-yazan.js, h17-anonim-yazan.js, testleri; index.js ve kulis-db.js'e birer satır. Yüklenecek: adminAnonYazan. Kural yok. Etkilenebilir: akış ve itiraf penceresindeki anonim kart, profil penceresi, Profiline bakanlar |
 | 106 | Akıştaki Instagram şeridi: her gün başka üçlü, yeni Reels'ler, takılan kapak yeniden denenir | instagram-gunluk | yayında | Berk 29 Aralık 00:18. h10-akis-reklam.js, 78-akis-reklam.css, derle.mjs (Reels listesi kontrolü), icons/reklam. Etkilenebilir: Akış (telefon, bilgisayar) |
+| 107 | Topluluk Kuralları'na madde: 3 farklı üyenin engellediği hesap 1 ay kısıtlanır | engel-kurali | testte | Berk 29 Aralık 00:33. build/yasal-metinler.json ve üretilen kurallar sayfaları, gec/yasal.js, bilgi/uyeler.md. `surum` YÜKSELMEDİ, pazar günü onaya girer. Sunucu, kural yok. Etkilenebilir: Topluluk Kuralları sayfası ve uygulama içi metin penceresi. 31 Aralık yasal dalı (`yasal-31-aralik`) birleşirken bu cümle kalmalı |
 `yayında` → `canlıda, bitti`
 
 ## Kurallar
