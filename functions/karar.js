@@ -116,11 +116,12 @@ function kur(d) {
       const uid = String(q.uid || ""), haber = q.haber !== false, metin = haber ? metinAl(q.metin, "metin") : "", th = db.doc(`ekip/${uid}`);
       if (!UID.test(uid)) hata("invalid-argument", "uid");
       // önce not ve sessizlik yazılır: kapanınca çalışan destekKapandi bunu okur. Mesaj "kapat" işaretli: yazışmayı yeniden açmaz, ikinci bildirim atmaz.
+      const adB = haber ? await db.doc(`destekAd/${me}`).get().catch(() => null) : null, ad = adB && adB.exists ? String(adB.get("i") || "").slice(0, 20) : ""; // üyenin gördüğü destek adı
       await db.doc(`destekEkip/${uid}`).set({ uid, kapNas: temiz(q.nas, 60), kapNot: temiz(q.not, 300), kapBy: me, kapAt: FV.serverTimestamp(), sessiz: !haber, kimde: FV.delete(), aktarNot: FV.delete() }, { merge: true });
       await db.runTransaction(async tx => {
         const t = await tx.get(th); if (!t.exists) hata("not-found", "yazisma"); if (t.get("durum") === "kapali") return;
         tx.update(th, { durum: "kapali", kapAt: FV.serverTimestamp(), kapBy: me, bekAt: FV.delete(), staffUnread: false, ...(haber ? { last: govde(metin).slice(0, 120), lastAt: FV.serverTimestamp(), lastBy: me, lastStaff: true, userUnread: true } : {}) });
-        if (haber) tx.set(th.collection("m").doc(), { from: me, staff: true, role: rolAd(q.rol), t: metin, ts: FV.serverTimestamp(), kapat: true });
+        if (haber) tx.set(th.collection("m").doc(), { from: me, staff: true, role: rolAd(q.rol), ...(ad ? { ad } : {}), t: metin, ts: FV.serverTimestamp(), kapat: true });
       });
       return { ok: true };
     }

@@ -250,7 +250,9 @@ ${bilgi}`;
     // bağlı şikâyet ekibe yalnızca üye orada adıyla geçiyorsa gösterilir: anonim yazısı silinen üyenin o yazının sahibi olduğu anlaşılmasın
     const rp = itiraz && itiraz.rid ? await db.doc(`reports/${itiraz.rid}`).get() : null, bag = rp && rp.exists && rp.get("target") === uid ? itiraz.rid : null;
     const acil = hv.acil === true || gecmis.some(x => x.k === "u" && acilMi(x.t)) || acilMi(ilk);
-    if (soruSay < AKTAR_ESIK && !acil && !itiraz) throw new HttpsError("failed-precondition", "erken");
+    // (28 Aralık 2026) asistan cevap veremeyip çöktüyse üye 5 soruyu dolduramaz: günde bir kez beklemeden ekibe geçebilir
+    const cokme = req.data && req.data.hata === true && soruSay < AKTAR_ESIK && hv.hataAktar !== true;
+    if (soruSay < AKTAR_ESIK && !acil && !itiraz && !cokme) throw new HttpsError("failed-precondition", "erken");
     const neden = itiraz ? (itiraz.tur === "uyari" ? "Aldığı uyarıya itiraz etti" : "Kaldırılan içeriğine itiraz etti") : temizMetin(req.data && req.data.neden, 60) || "Asistan çözemedi";
     const kaynak = itiraz || (req.data && req.data.kaynak === "dogrudan") ? "dogrudan" : "asistan";
     const g = db.doc(`hiz/destekAktar_${uid}_${gunId()}`), th = db.doc(`ekip/${uid}`), m = db.collection(`ekip/${uid}/m`).doc();
@@ -265,6 +267,7 @@ ${bilgi}`;
       // ekibin göreceği bilgiler üyenin okuyabildiği ekip/{uid} belgesine değil buraya yazılır
       tx.set(db.doc(`destekEkip/${uid}`), { uid, bag: bag || FV.delete(), itiraz: !!itiraz, acil: acil === true, kapNas: FV.delete(), kapNot: FV.delete(), kapBy: FV.delete(), kapAt: FV.delete(), sessiz: FV.delete(), ...(eski.durum === "kapali" || !t.exists ? { kimde: FV.delete(), aktarNot: FV.delete() } : {}) }, { merge: true });
     });
+    if (cokme && !acil && !itiraz) await db.doc(`hiz/destek_${uid}_${gunId()}`).set({ hataAktar: true, sil: ttl(2) }, { merge: true }).catch(() => {});
     await say({ aktar: 1 });
     return { ok: true };
   });

@@ -259,8 +259,8 @@ await t("Sıradan üye ban listesini göremez", () => getDocs(collection(A, "ban
 
 // ---- Kulis Ekibi yazışması ----
 const ADM_ = ctx("uadmin");
-const ekipYaz = (d, from, uid, staff, role, t = "Merhaba, şikâyetin hakkında yazıyoruz") => {
-  const b = writeBatch(d), m = { from, staff, t, ts: serverTimestamp() }; if (role) m.role = role;
+const ekipYaz = (d, from, uid, staff, role, t = "Merhaba, şikâyetin hakkında yazıyoruz", ek = {}) => {
+  const b = writeBatch(d), m = { from, staff, t, ts: serverTimestamp(), ...ek }; if (role) m.role = role;
   b.set(doc(collection(d, "ekip", uid, "m")), m);
   b.set(doc(d, "ekip", uid), { uid, last: t.slice(0, 120), lastAt: serverTimestamp(), lastBy: from, lastStaff: staff, staffUnread: !staff, userUnread: staff }, { merge: true });
   if (!staff) b.set(rl(d, from), { msgAt: serverTimestamp() }, { merge: true });
@@ -362,6 +362,21 @@ await t("Destek: ekip asistan özetini değiştiremez", () => updateDoc(doc(MOD,
 await t("Destek: kapalı talepte üye yine yazabilir", () => ekipYaz(B, "ub", "ub", false, null, "Bir sorum daha var"), true);
 await t("Destek: sık sorulanları misafir de okur", () => getDocs(collection(UNA, "destekSSS")), true);
 await t("Destek: üye sık sorulan ekleyemez", () => setDoc(doc(B, "destekSSS/x1"), { s: "Soru nedir?", c: "Cevap budur.", git: "", vitrin: false, ekleyen: "ub", ts: serverTimestamp() }), false);
+// 28 Aralık 2026: destek adı, ekran görüntüsü, süzgeçsiz yazı
+const GOR = (u, k = "d") => `https://firebasestorage.googleapis.com/v0/b/kulis-1647d.firebasestorage.app/o/${k}%2F${u}%2Fabc_390x844.jpg?alt=media&token=0a1b2c-3d`;
+await t("Destek: ekip mesajı destek adıyla gider", () => ekipYaz(MOD, "umod", "ub", true, "Yönetici", "Merhaba", { ad: "Deneme" }), true);
+await t("Destek: tek harflik ad gitmez", () => ekipYaz(MOD, "umod", "ub", true, "Yönetici", "Merhaba", { ad: "D" }), false);
+await t("Destek: üye kendine destek adı koyamaz", () => ekipYaz(B, "ub", "ub", false, null, "Merhaba", { ad: "Deneme" }), false);
+await t("Destek: üye ekran görüntüsü gönderir", () => ekipYaz(B, "ub", "ub", false, null, "Ekran görüntüsü", { img: GOR("ub"), c: "iPhone, uygulama" }), true);
+await t("Destek: üye başkasının dosyasını gönderemez", () => ekipYaz(B, "ub", "ub", false, null, "Ekran görüntüsü", { img: GOR("ua") }), false);
+await t("Destek: üye başka klasörden dosya gönderemez", () => ekipYaz(B, "ub", "ub", false, null, "Ekran görüntüsü", { img: GOR("ub", "m") }), false);
+await t("Destek: üye dış bağlantıyı görüntü diye gönderemez", () => ekipYaz(B, "ub", "ub", false, null, "Ekran görüntüsü", { img: "https://ornek.com/a.jpg" }), false);
+await t("Destek: tanınmayan alan yazılamaz", () => ekipYaz(B, "ub", "ub", false, null, "Merhaba", { kapat: true }), false);
+await t("Destek adı: ekip kendininkini yazar", () => setDoc(doc(MOD, "destekAd/umod"), { i: "Deneme", by: "umod", ts: serverTimestamp() }), true);
+await t("Destek adı: başkası adına yazılmış gibi olmaz", () => setDoc(doc(MOD, "destekAd/umod"), { i: "Deneme", by: "uadmin", ts: serverTimestamp() }), false);
+await t("Destek adı: ekip listeyi okur", () => getDocs(collection(MOD, "destekAd")), true);
+await t("Destek adı: üye listeyi okuyamaz", () => getDocs(collection(B, "destekAd")), false);
+await t("Destek adı: üye yazamaz", () => setDoc(doc(B, "destekAd/ub"), { i: "Deneme", by: "ub", ts: serverTimestamp() }), false);
 await t("Destek: ekip sık sorulan ekler", () => setDoc(doc(MOD, "destekSSS/x1"), { s: "Soru nedir?", c: "Cevap budur.", git: "ayarlar", vitrin: true, ekleyen: "umod", ts: serverTimestamp() }), true);
 await t("Destek: sık sorulanda fazladan alan olamaz", () => setDoc(doc(MOD, "destekSSS/x2"), { s: "Soru nedir?", c: "Cevap budur.", hack: 1, ekleyen: "umod", ts: serverTimestamp() }), false);
 await t("Destek: üye bilinmeyen soruları göremez", () => getDocs(collection(B, "destekBilinmeyen")), false);

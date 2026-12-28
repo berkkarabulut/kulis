@@ -232,7 +232,7 @@ function openAdminRemote(){
       <div class="ek-box" id="admEkBox">${ekipMsgsHTML(ADM.dmMsgs||[],true,uid)}</div>
       ${d==="kapali"?`<div class="cd-kapali"><b>Bu yazışma kapandı.</b><small>Üye yeniden yazarsa kendiliğinden açılır.</small><button class="btn line" id="cdYenidenAc">Talebi yeniden aç</button></div>`:`<div class="cd-yaz">
       ${hzYazHTML()}
-      <p class="cd-not">Üye seni “Kulis Destek Ekibi · ${R.admin?"Yönetici":"Moderatör"}” olarak görür, takma adını görmez.</p></div>`}</div>${hzGenis()&&d!=="kapali"?`<aside class="hzc-yan" id="hzYan" aria-label="Hazır cevaplar">${hzYanHTML()}</aside>`:""}</div>`}
+      <p class="cd-not">Üye sadece destek adını görür, takma adını görmez.</p></div>`}</div>${hzGenis()&&d!=="kapali"?`<aside class="hzc-yan" id="hzYan" aria-label="Hazır cevaplar">${hzYanHTML()}</aside>`:""}</div>`}
   const hzOdak=hzOdakAl(),hzGoruk=hzYaziyor()&&hzTasan()<=1;
   const admY=el._admSekme===ADM.tab&&el.classList.contains("open")?el.scrollTop:0;el._admSekme=ADM.tab;// data-tab DEĞİL: o ad alt menü sekmeleri için ayrılmış
   el.innerHTML=gom?`<div class="adm-in"><div class="ym-gomb"><button type="button" id="ypGeri">${IC.back||"‹"}<span>${gom.v2&&!ypV2Alt()&&!(ADM.hzDuz&&ADM.hzF)?"Ana sayfa":"Geri"}</span></button><b>${esc(ypBaslik())}</b>${ADM.dm&&!ADM.hzDuz?`<button type="button" class="ym-gomu" id="ypUye">Üye bilgisi</button>`:"<i></i>"}</div>${ypV2Bas()}${body}</div>`:`<div class="adm-in"><div class="adm-top"><h2 class="ym-bas">Yönetim<i>.</i><small>Klasik Panel</small></h2><div class="adm-tus">${R.admin&&typeof yeniPanelAc==="function"?`<button class="ym-yeni" id="admYeniBtn" title="${YP_AD_PANO} açılır">${YP_AD_PANO}<i>Geç</i></button>`:""}<button class="icon-btn ${aktifG.k==="sistem"?"ym-akt":""}" id="admSistem" aria-label="Sistem: durum, ayarlar, güvenlik, geliştirme" title="Sistem">${ADM_IC.sistem}</button><button class="icon-btn" id="admYenile" aria-label="Yenile" title="Yenile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg></button><button class="icon-btn" id="admX" aria-label="Kapat">${IC.close}</button></div></div>
@@ -245,7 +245,7 @@ function openAdminRemote(){
   {const yb=$("#admYeniBtn");if(yb)yb.onclick=()=>gorunumSec()}
   {const sy=$("#admSistem");if(sy)sy.onclick=()=>{if(ADM.dm){ADM.dm=null;KDB.stopEkipMsgs()}ADM.tab=aktifG.k==="sistem"?"ana":(ADM.son.sistem||"durum");ADM.open=null;openAdminRemote();el.scrollTop=0}}
   {const y=$("#admYenile");if(y)y.onclick=()=>{y.classList.add("donuyor");try{sessionStorage.setItem("kulis_adm_ac",ADM.tab||"uye")}catch(e){}location.reload()}}
-  const openDm=uid=>{ADM.dm=uid;ADM.dmMsgs=[];ADM.dmDraft="";ADM.dmFocus=true;hzDmAcildi(uid);el.scrollTop=0;KDB.listenEkipMsgs(uid,l=>{if(ADM.dm!==uid)return;ADM.dmMsgs=l;const box=$("#admEkBox"),gor=hzYaziyor()&&hzTasan()<=1;if(box){box.innerHTML=ekipMsgsHTML(l,true,uid);box.scrollTop=box.scrollHeight}hzCiz();if(gor)hzGor();
+  const openDm=uid=>{ADM.dm=uid;ADM.dmMsgs=[];ADM.dmDraft="";ADM.dmFocus=true;hzDmAcildi(uid);el.scrollTop=0;KDB.listenEkipMsgs(uid,l=>{if(ADM.dm!==uid)return;ADM.dmMsgs=l;const box=$("#admEkBox"),gor=hzYaziyor()&&hzTasan()<=1;if(box){box.innerHTML=ekipMsgsHTML(l,true,uid);box.scrollTop=box.scrollHeight;cdAdBagla()}hzCiz();if(gor)hzGor();
     const th=(R.ekipList||[]).find(x=>x.id===uid);if(th&&th.staffUnread)KDB.ekipRead(uid,true)});openAdminRemote()};
   ADM.dmAc=openDm;
   el.querySelectorAll("[data-admdm]").forEach(b=>b.onclick=()=>openDm(b.dataset.admdm));
@@ -258,7 +258,7 @@ function openAdminRemote(){
   const ei=$("#admEkIn"),eg=$("#admEkGo");if(ei){ei.oninput=()=>{ADM.dmDraft=ei.value;hzYazildi(ei)};
     ei.onkeydown=e=>{if(hzTus(e))return;if(e.key==="Enter"&&!e.shiftKey&&!e.isComposing){e.preventDefault();eg.click()}};
     if(ADM.dmFocus){ADM.dmFocus=false;ei.focus()}
-    eg.onclick=()=>{const v=ei.value.trim();if(!v||hzGonderilmez(v))return;eg.disabled=true;KDB.ekipSend(ADM.dm,v,R.admin?"Yönetici":"Moderatör").then(()=>{ADM.dmDraft="";const x=$("#admEkIn");if(x){x.value="";x.focus()}hzGitti();const y=$("#admEkGo");if(y)y.disabled=false}).catch(e=>{eg.disabled=false;toast("Gönderilemedi: "+(e.code||e.message))})}}
+    eg.onclick=async()=>{const uid=ADM.dm;let v=ei.value.trim();if(!v||eg.disabled)return;eg.disabled=true;const a=await adHazir();v=hzMetin(v);if(!a||ADM.dm!==uid||hzGonderilmez(v)){const y=$("#admEkGo");if(y)y.disabled=false;return}KDB.ekipSend(uid,v,R.admin?"Yönetici":"Moderatör",a.ad?{ad:a.ad}:null).then(()=>{ADM.dmDraft="";const x=$("#admEkIn");if(x){x.value="";x.focus()}hzGitti();const y=$("#admEkGo");if(y)y.disabled=false}).catch(e=>{eg.disabled=false;toast("Gönderilemedi: "+(e.code||e.message))})}}
   el.querySelectorAll("[data-admgit]").forEach(b=>b.onclick=()=>{if(ADM.dm){ADM.dm=null;KDB.stopEkipMsgs()}const t=b.dataset.admgit;if(t.startsWith("dm:")){openDm(t.slice(3));return}ADM.tab=t;ADM.open=null;ADM.confirm=null;openAdminRemote();el.scrollTop=0});
   el.querySelectorAll("[data-admg]").forEach(b=>b.onclick=()=>{if(ADM.dm){ADM.dm=null;KDB.stopEkipMsgs()}const g=gruplar.find(x=>x.k===b.dataset.admg);const son=ADM.son[g.k];ADM.tab=g.k==="ana"||g.k==="gelen"?g.alt[0][0]:g.alt.some(([k])=>k===son)?son:g.alt[0][0];ADM.open=null;ADM.confirm=null;openAdminRemote();el.scrollTop=0});
   el.querySelectorAll("[data-admt]").forEach(b=>b.onclick=()=>{if(ADM.dm){ADM.dm=null;KDB.stopEkipMsgs()}ADM.tab=b.dataset.admt;ADM.open=null;ADM.confirm=null;openAdminRemote();el.scrollTop=0});
@@ -1558,7 +1558,7 @@ function cdNabiz(){// panel açıkken ve "Mesaidesin" açıkken 4 dakikada bir i
 }
 function canliDestekHTML(){
   cdVeriYukle();cdNabiz();cdEtkBasla();
-  if(ADM.cdEkran==="egit")return cdEgitHTML();
+  if(ADM.cdEkran==="egit")return cdEgitHTML();if(ADM.cdEkran==="adlar")return cdAdlarHTML();
   const l=R.ekipList||[],grup={bekl:[],cevap:[],ben:[],it:[]};l.forEach(x=>{const d=cdDurum(x);if(d==="kapali")return;(grup[d]||grup.cevap).push(x);const e=krDmEk(x.id);if(e.kimde===R.uid)grup.ben.push(x);if(e.itiraz)grup.it.push(x)});
   grup.bekl.sort((a,b)=>cdDk(b)-cdDk(a));// en uzun bekleyen en üstte
   const df=ADM.dsf&&grup[ADM.dsf]?ADM.dsf:"bekl",nb=grup.bekl.length,mesai=cdCevrimici();
@@ -1578,7 +1578,8 @@ function canliDestekHTML(){
       <p><i>1</i><span>Mesaiye başlayınca sağ üstten <b>Mesaidesin</b>'i aç. Üyeler "Ekip çevrimiçi" görür.</span></p>
       <p><i>2</i><span>Bekleyen talebe <b>Cevapla</b> de. Kutuya <b>/</b> yazınca hazır cevaplar açılır, <b>/kod</b> gibi kısayol yazıp boşluğa basınca metin gelir.</span></p>
       <p><i>3</i><span>Sorun bitince <b>Kapat</b>'a bas. Üyeye gidecek metin hazır gelir, yazışma Kapananlar'a taşınır.</span></p></div>
-    <button class="cd-egit-k" id="cdEgitAc"><i><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7V16h8v-1.3A7 7 0 0 0 12 2z"/></svg></i><span><b>Asistanı eğit</b><small>${ADM.cdBil===undefined?"Yükleniyor…":bil?`Asistanın bilemediği ${bil} soru var`:"Sık sorulanlar, asistan kayıtları, hazır cevaplar"}</small></span><em>›</em></button>`;
+    <button class="cd-egit-k" id="cdEgitAc"><i><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7V16h8v-1.3A7 7 0 0 0 12 2z"/></svg></i><span><b>Asistanı eğit</b><small>${ADM.cdBil===undefined?"Yükleniyor…":bil?`Asistanın bilemediği ${bil} soru var`:"Sık sorulanlar, asistan kayıtları, hazır cevaplar"}</small></span><em>›</em></button>
+    <button class="cd-egit-k" id="cdAdAc"><i><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></i><span><b>Destek adları</b><small>Üyelerin ekipte kimi hangi adla gördüğü</small></span><em>›</em></button>`;
 }
 function cdEgitHTML(){
   const bil=ADM.cdBil||[],fo=ADM.cdForm||(bil[0]&&bil[0].id),ist=ADM.cdIst||{};
@@ -1597,6 +1598,7 @@ function cdEgitHTML(){
     ${R.admin?`<button type="button" class="cd-egit-k" data-hzduz><i>${HZ_IC.duzen}</i><span><b>Hazır cevapları düzenle</b><small>Kısayollar, metinler ve ekip notları</small></span><em>›</em></button>`:""}`;
 }
 function cdBagla(){
+  cdAdBagla();
   document.querySelectorAll("[data-cdetf]").forEach(b=>b.onclick=()=>{ADM.cdEtf=b.dataset.cdetf||null;openAdminRemote()});
   document.querySelectorAll("[data-cdetk]").forEach(b=>b.onclick=()=>{const uid=ADM.dm;if(!uid)return;const e=b.dataset.cdetk,l=cdEtk(uid);cdEtkKaydet(uid,l.includes(e)?l.filter(x=>x!==e):l.concat(e))});
   const ey=$("#cdEtkYeni"),eyb=$("#cdEtkEkle");

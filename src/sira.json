@@ -85,7 +85,8 @@
   "82-hafif.css",
   "83-karar.css",
   "84-arama.css",
-  "85-arama-sahne.css"
+  "85-arama-sahne.css",
+  "86-destek-uye.css"
  ],
  "js": [
   "00-uyg-ilk.js",
@@ -260,7 +261,8 @@
   "h12-foto-koruma.js",
   "h13-anlik-akis.js",
   "h14-mesaj-kilidi.js",
-  "h15-arama-sahne.js"
+  "h15-arama-sahne.js",
+  "h16-destek-gorsel.js"
  ],
  "gec": {
   "gokyuzu": [

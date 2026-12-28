@@ -6,7 +6,7 @@
    "‹ Geri" başlığıyla çizilir. Kod tek yerde kaldığı için iki görünüm hep aynı işi yapar.
    Sadece yöneticiler (R.admin) açabilir. Son kullanılan görünüm hatırlanır (kulis_yeni_gorunum). */
 const YP_AD={tahmin:"Bu hızla gidersek",ana:"Bugün",gelen:"Bekleyen",sikayet:"Şikâyetler",anlat:"Bize anlat",kapanan:"Kapananlar",dogru:"Rozet istekleri",destek:"Canlı destek",astro:"Astrolog masası",uye:"Üye",mod:"Ekip",kelime:"Yasaklı kelimeler",silinen:"Silinen üyeler",duyuru:"Duyuru gönder",oto:"Otomatik bildirimler",gecmis:"Gönderilenler",rk_buyume:"Büyüme",ist_etk:"Etkileşim",rk_reklam:"Reklam ve kayıt",servis:"Abonelikler",durum:"Servis durumu",ayar:"Site ayarları",abildirim:"Bana gelen bildirimler",bot:"Güvenlik",gunluk:"Geliştirme günlüğü",istek:"İstekler"};
-function ypBaslik(){const g=ADM.gom||{};if(ADM.hzDuz)return "Hazır cevaplar";if(ADM.cdEkran==="egit"&&ADM.tab==="destek"&&!ADM.dm)return "Asistanı eğit";if(ADM.dm)return admName(ADM.dm);if(g.uye)return admName(g.uye);if(YP_AD[ADM.tab])return YP_AD[ADM.tab];
+function ypBaslik(){const g=ADM.gom||{};if(ADM.hzDuz)return "Hazır cevaplar";if(ADM.cdEkran==="egit"&&ADM.tab==="destek"&&!ADM.dm)return "Asistanı eğit";if(ADM.cdEkran==="adlar"&&ADM.tab==="destek"&&!ADM.dm)return "Destek adları";if(ADM.dm)return admName(ADM.dm);if(g.uye)return admName(g.uye);if(YP_AD[ADM.tab])return YP_AD[ADM.tab];
   for(const x of ADM_GRUP){const y=x.alt.find(([k])=>k===ADM.tab);if(y)return y[1]}return "Yönetim"}
 // "2": Detay Görünümlü Pano (V2), "0": Klasik Panel. "1" kaldırılan V1'in kaydı: onu kullananlar panoya geçer.
 // V1'in kabuğu artık hiçbir yerden açılmaz; ekranlarının kodu panonun içinde çalışır, testi (yeni-panel.mjs) o yüzden yeniPanelAc("1") der.
@@ -20,7 +20,7 @@ const YP_AD_PANO="Detay Görünümlü Pano",YP_AD_KLASIK="Klasik Panel";
 function gorunumSec(){$("#admYeni")?yeniPanelKapat():yeniPanelAc()}
 // V2'den açılan bölümün başlığı ve açıklaması (dm, tek şikâyet gibi alt ekranlarda yok)
 const ypV2=()=>{const f=$("#admYeni");return !!(f&&f.dataset.v==="2")};
-const ypV2Alt=()=>!!(ADM.gom&&(ADM.dm&&!ADM.gom.dm&&ADM.tab==="destek"||ADM.cdEkran==="egit"&&!ADM.gom.egit));
+const ypV2Alt=()=>!!(ADM.gom&&(ADM.dm&&!ADM.gom.dm&&ADM.tab==="destek"||ADM.cdEkran==="egit"&&!ADM.gom.egit||ADM.cdEkran==="adlar"));
 // uzun açıklamalar ekranın başını kaplamasın: V2'de en alta, "Nasıl çalışıyor?" satırının içine iner
 function ypV2Sade(el){// otomatik mail kartları: kime ve ne sıklıkta gittiği dokununca açılır
   el.querySelectorAll(".oto-k").forEach(k=>{const p=[...k.querySelectorAll(":scope>p")];if(!p.length)return;const d=document.createElement("details");d.className="ypv-k";d.innerHTML="<summary>Kime, ne sıklıkta gidiyor?</summary>";p[0].before(d);p.forEach(x=>d.appendChild(x))});

@@ -38,8 +38,8 @@ Saatler Türkiye saatidir.
 - **dnRozet** (`denetim.js:137`) Rozet: selfie kararı ve elle verilen/alınan rozet users.dg üzerinden değil, karar belgesinden
 - **dnFotoSil** (`denetim.js:143`) Perde arkası fotoğrafı ekip silerse
 - **dnAyar** (`denetim.js:151`)
-- **destekMesajDurum** (`destek.js:294`) yazışma durumu: üye yazınca "bekliyor", ekip yazınca "cevaplandı"
-- **destekKapandi** (`destek.js:316`) talep kapandı: üyeye haber
+- **destekMesajDurum** (`destek.js:297`) yazışma durumu: üye yazınca "bekliyor", ekip yazınca "cevaplandı"
+- **destekKapandi** (`destek.js:319`) talep kapandı: üyeye haber
 - **fotoTara** (`icerik-denetim.js:57`)
 - **fotoKarar** (`icerik-denetim.js:60`) Ekip "sorun yok" ya da "gerekeni yaptım" deyip kapatınca fotoğraf yeniden görünür. Kaldırıldıysa dosya zaten silinir. Yeniden açılırsa yine gizlenir.
 - **rozetDuzelt** (`index.js:122`) Site sayıyı değiştirdi (üye okudu): iPhone uygulamasının simgesindeki sayı sessizce düzelir. Yazısı olmadığı için ekranda bildirim çıkmaz. Android'de sayı bekleyen bildirimlerden gelir (site…
@@ -80,7 +80,7 @@ Saatler Türkiye saatidir.
 - **destekBilgi** (`destek.js:222`) destek penceresi: sık sorulanlar listesi (misafir de görür; asistanla aynı bilgi)
 - **destekGeri** (`destek.js:228`) üye: "çözüldü mü" cevabı
 - **destekAktar** (`destek.js:235`) üye: talebi ekibe aktar
-- **destekTalep** (`destek.js:273`) üye: kendi talebini kapatır ya da yeniden açar
+- **destekTalep** (`destek.js:276`) üye: kendi talebini kapatır ya da yeniden açar
 - **girisMaili** (`index.js:252`) Giriş bağlantısı maili: Firebase'in kendi gönderdiği mail (firebaseapp.com) Hotmail/Outlook'a çoğu zaman düşmüyor. Bağlantıyı Firebase üretir, maili Brevo kulistr.com adresinden gönderir. Kötüye…
 - **girisKoduAl** (`index.js:285`) Giriş kodu: girişli cihazdan 6 haneli kod al, başka cihaza (iPhone ana ekran uygulaması gibi) yazıp gir iPhone'da ana ekrandaki Kulis, Safari/Chrome'dan ayrı çalışıyor; Google ve mail girişi…
 - **girisKoduKullan** (`index.js:299`)
@@ -145,7 +145,7 @@ Saatler Türkiye saatidir.
 - **astroCevap** (`index.js:3611`)
 - **seriKurtar** (`index.js:3690`)
 - **sikayetIslem** (`karar.js:25`)
-- **sikayetCevap** (`karar.js:163`) üye: ekibin sorusuna cevap
+- **sikayetCevap** (`karar.js:164`) üye: ekibin sorusuna cevap
 - **adminMesajSayilari** (`uye-denetim.js:65`)
 - **adminKaynakKalan** (`uye-denetim.js:73`)
 - **adminKarsilik** (`uye-denetim.js:114`)

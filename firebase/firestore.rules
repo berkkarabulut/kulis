@@ -440,11 +440,15 @@ service cloud.firestore {
       match /m/{mid} {
         function msg() { return request.resource.data; }
         allow read: if isMe(uid) || isMod();
-        allow create: if msg().keys().hasOnly(['from','staff','role','t','ts']) && msg().ts == request.time
+        allow create: if msg().keys().hasOnly(['from','staff','role','t','ts','ad','img','c']) && msg().ts == request.time
           && str(msg().t, 1, 1000) && (
-            (isMod() && msg().from == request.auth.uid && msg().staff == true && (msg().role == 'Moderatör' || (msg().role == 'Yönetici' && isAdmin())))
-            || (isMe(uid) && msg().from == uid && msg().staff == false && !('role' in msg())
-                && exists(/databases/$(database)/documents/ekip/$(uid)) && clean(msg().t) && stamped('msgAt')));
+            // ad: destek adı (28 Aralık 2026), sadece ekip yazar. img: üyenin ekran görüntüsü, c: telefon türü ve ekran.
+            // Üyenin yazısında yasaklı kelime aranmaz: kendisine ne yazıldığını anlatabilsin.
+            (isMod() && msg().from == request.auth.uid && msg().staff == true && (msg().role == 'Moderatör' || (msg().role == 'Yönetici' && isAdmin()))
+                && str(msg().get('ad', 'yok'), 2, 20) && !('img' in msg()) && !('c' in msg()))
+            || (isMe(uid) && msg().from == uid && msg().staff == false && !('role' in msg()) && !('ad' in msg())
+                && (!('img' in msg()) || stUrl(msg().img, 'd')) && str(msg().get('c', ''), 0, 80)
+                && exists(/databases/$(database)/documents/ekip/$(uid)) && stamped('msgAt')));
         allow update, delete: if false;
       }
     }
@@ -480,6 +484,14 @@ service cloud.firestore {
         && request.resource.data.i in ['İpek','Vera','Aylin'] && request.resource.data.by == request.auth.uid && request.resource.data.ts == request.time;
       allow write: if isMod() && uid == '_sira' && request.resource != null && request.resource.data.keys().hasOnly(['n','ts'])
         && request.resource.data.n == (resource == null ? 0 : resource.data.n) + 1 && request.resource.data.ts == request.time;
+    }
+    // Ekip üyesinin üyelere görünen destek adı (28 Aralık 2026). Herkes kendininkini, yönetici herkesinkini yazar. Üye bu listeyi okuyamaz,
+    // adı sadece kendisine gelen mesajın üstünde görür. Yukarıdaki destekIsim eski sürümü açık olan ekip üyesi için duruyor.
+    match /destekAd/{uid} {
+      allow read: if isMod();
+      allow create, update: if isMod() && (isMe(uid) || isAdmin()) && request.resource.data.keys().hasOnly(['i','by','ts'])
+        && str(request.resource.data.i, 2, 20) && request.resource.data.by == request.auth.uid && request.resource.data.ts == request.time;
+      allow delete: if false;
     }
     // Canlı desteğin ekip notları: kime aktarıldı, neden kapandı, hangi şikâyete bağlı (27 Aralık 2026). Üye okuyamaz, sadece sunucu yazar (functions/karar.js)
     match /destekEkip/{uid} { allow read: if isMod(); allow write: if false; }

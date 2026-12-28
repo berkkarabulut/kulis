@@ -4,7 +4,8 @@
      Metin kendiliğinden GİTMEZ, son sözü gönderen kişi söyler.
    - Geniş ekranda sağda konu konu liste, solda bekleyenler. Telefonda kutunun yanındaki / butonu aynı listeyi açar.
    - Ekip notu (n) sadece ekibe görünür, üyeye giden metne asla karışmaz.
-   - {isim}: üyeye sırayla İpek, Vera, Aylin. Bir üyeye verilen isim değişmez (destekIsim/{uid}), cevabı kim yazarsa yazsın.
+   - {isim}: cevabı yazanın kendi destek adı (28 Aralık 2026: "her adminin kendi adı olsun"). Adlar destekAd/{uid} içinde, Canlı destek > Destek adları
+     ekranından seçilir. Üye mesajın üstünde bu adı görür. Adı olmayan ilk cevabında seçer. Önceden üyeye sırayla üç ad düşüyordu.
    Kayıt: config/hazirCevap {l:[{k kısayol, g konu, b ne zaman, t metin, n not, i işlem, p premium gelene kadar gizli}]}.
    Hiç kısayollu kayıt yoksa hazir-liste.js'teki başlangıç listesi kullanılır; ilk kayıtla birlikte hepsi veritabanına geçer. */
 const HZ_EN=300;
@@ -30,7 +31,7 @@ function hzBul(q,l){
   return l.map((c,n)=>[c,n,p(c)]).filter(x=>x[2]<9).sort((a,b)=>a[2]-b[2]||a[1]-b[1]).map(x=>x[0])}
 // Kutunun sonundaki yarım kısayol: "Merhaba /ko" → "ko". Adres (https://…/itiraf) ve 24/7 kısayol sayılmaz.
 const hzParca=s=>{const m=/(^|\s)\/([^\s/]*)$/.exec(s||"");return m?m[2]:null};
-const hzAd=()=>(R.dsIsim||{})[ADM.dm]||"";
+const hzAd=()=>(R.dsAd||{})[R.uid]||"";
 const hzMetin=t=>hzAd()?String(t).replace(/\{isim\}/g,hzAd()):String(t);
 
 /* ---------- üyenin mesajına uyanlar: yapay zekâ yok, kelime bakar ---------- */
@@ -80,7 +81,7 @@ function hzCiz(){
   const ei=$("#admEkIn"),y=$("#hzList");if(y)y.innerHTML=hzListHTML();
   const kt=$("#hzKat");if(kt&&kt.options.length<2&&R.hazir){const g=document.createElement("div");g.innerHTML=hzYanHTML();kt.innerHTML=g.querySelector("#hzKat").innerHTML}
   const s=$("#hzSol");if(s){const h=hzSolHTML();if(s._h!==h){s._h=h;s.innerHTML=h;s.querySelectorAll("[data-hzdm]").forEach(b=>b.onclick=()=>{const id=b.dataset.hzdm;if(id===ADM.dm)return;if(ADM.gom)ADM.gom.dm=id;ADM.dmAc(id)})}}
-  const ad=$("#hzAd");if(ad){const h=hzAd()?`Bu üyeye adın <b>${esc(hzAd())}</b>`:"";if(ad.innerHTML!==h)ad.innerHTML=h}
+  const ad=$("#hzAd");if(ad){const h=hzAd()?`Üye seni <b>${esc(hzAd())}</b> olarak görüyor`:"";if(ad.innerHTML!==h)ad.innerHTML=h}
   if(!ei)return;
   const n=$("#hzNot"),x=ADM.hzNot;if(n){n.hidden=!(x&&(x.n||x.i));n.innerHTML=x&&(x.n||x.i)?`<span>${x.n?`<b>Ekip notu, üye görmez:</b> ${esc(x.n)}`:"<b>Bu cevabın yanında ban da gerekebilir.</b>"}</span>${x.i==="ban"?`<button type="button" id="hzBan">Üyeyi banla</button>`:""}`:"";
     const bn=$("#hzBan");if(bn)bn.onclick=()=>admBanPencere(ADM.dm)}
@@ -134,14 +135,47 @@ function hzTus(e){// true dönerse tuş kullanıldı
 // Göndermeden önce son kontrol: yarım kısayol ya da boş kalmış {isim} üyeye gitmesin
 function hzGonderilmez(v){
   if(/^\/[^\s/]*$/.test(v)){toast("Kısayol tamamlanmadı, mesaj gönderilmedi");return true}
-  if(/\{isim\}/.test(v)){hzIsimAl(ADM.dm);toast("Destek adı daha gelmedi, birkaç saniye sonra tekrar gönder");return true}
+  if(/\{isim\}/.test(v)){hzIsimAl().catch(()=>{});toast("Destek adın daha gelmedi, birkaç saniye sonra tekrar gönder");return true}
   return false}
 function hzGitti(){ADM.hzNot=null;ADM.hzSon=null;ADM.hzI=0;const ei=$("#admEkIn");if(ei)hzBoyut(ei);hzCiz();if(hzYaziyor())hzGor()}
-function hzIsimAl(uid){
-  R.dsIsim=R.dsIsim||{};if(!uid||R.dsIsim[uid]||!KDB.destekIsim||(R.dsIsimY||(R.dsIsimY={}))[uid])return;R.dsIsimY[uid]=1;
-  KDB.destekIsim(uid).then(i=>{if(typeof i!=="string"||!i)return;R.dsIsim[uid]=i;if(ADM.dm!==uid)return;
-    if(/\{isim\}/.test(ADM.dmDraft||"")){const ei=$("#admEkIn");if(ei){const v=hzMetin(ei.value);if(ADM.hzSon===ei.value)ADM.hzSon=v;ei.value=v;ADM.dmDraft=v}}hzCiz()}).catch(()=>{}).then(()=>{delete R.dsIsimY[uid]})}
-function hzDmAcildi(uid){ADM.hzNot=null;ADM.hzSon=null;ADM.hzI=0;ADM.hzGizle=false;ADM.hzDuz=false;hzIsimAl(uid)}
+// Ekibin destek adları bir kez okunur, ad değişince elde güncellenir
+function hzIsimAl(){
+  if(R.dsAd)return Promise.resolve(R.dsAd);if(!KDB.destekAdlar)return Promise.resolve({});
+  return R.dsAdY||(R.dsAdY=Promise.resolve(KDB.destekAdlar()).then(o=>{R.dsAd=o&&typeof o==="object"&&!Array.isArray(o)?o:{};hzIsimKoy();return R.dsAd}).finally(()=>{R.dsAdY=null}))}
+function hzIsimKoy(){
+  if(hzAd()&&/\{isim\}/.test(ADM.dmDraft||"")){const ei=$("#admEkIn");if(ei){const v=hzMetin(ei.value);if(ADM.hzSon===ei.value)ADM.hzSon=v;ei.value=v;ADM.dmDraft=v}}
+  hzCiz();if(ADM.cdEkran==="adlar"&&!ADM.dm&&$("#adm.open"))openAdminRemote()}
+/* ---------- destek adları (28 Aralık 2026) ---------- */
+// Ad penceresi: kaydedince adı döndürür, vazgeçilirse boş
+function adPencere(uid,kisi){return new Promise(ok=>{
+  const e=document.createElement("div"),ben=uid===R.uid,eski=(R.dsAd||{})[uid]||"";e.className="cf-scrim ds-pen";e.setAttribute("role","dialog");e.setAttribute("aria-labelledby","adB");
+  e.innerHTML=`<div class="cf ds-adp"><b id="adB">${ben?"Destek adın ne olsun?":`${esc(kisi||"Admin")} için destek adı`}</b><p>Üyeler canlı destekte bu adı görür. ${ben?"Gerçek adını ya da Kulis takma adını yazma.":"Gerçek adı ya da Kulis takma adı olmasın."}</p><input class="city-search" id="adI" maxlength="20" autocomplete="off" value="${esc(eski)}" aria-label="Destek adı"><p class="hint" id="adN" style="min-height:1.4em"></p><div class="ds-adp-b"><button type="button" class="btn line" id="cfN">Vazgeç</button><button type="button" class="btn" id="adK">Kaydet</button></div></div>`;
+  document.body.appendChild(e);const i=e.querySelector("#adI"),n=e.querySelector("#adN"),k=e.querySelector("#adK"),bit=v=>{e.remove();ok(v)};
+  const oku=()=>i.value.replace(/\s+/g," ").trim();
+  const bak=()=>{const v=oku(),d=hzDuz(v),gecerli=/^[A-Za-zÇĞİÖŞÜçğıöşüâîû ]{2,20}$/.test(v),bas=Object.entries(R.dsAd||{}).some(([u,a])=>u!==uid&&hzDuz(a)===d),tk=(R.usersRaw||[]).some(u=>skEkip(u.id)&&hzDuz(u.n)===d);
+    n.textContent=!v?"":!gecerli?"Sadece harf kullan, en az 2 harf olsun.":bas?"Bu adı ekipten başka biri kullanıyor.":tk?"Bu, ekipten birinin takma adı. Başka bir ad seç.":"";k.disabled=!v||!!n.textContent;return !k.disabled};
+  i.oninput=bak;bak();i.onkeydown=x=>{if(x.key==="Enter"){x.preventDefault();if(!k.disabled)k.click()}};
+  e.querySelector("#cfN").onclick=()=>bit("");e.onclick=x=>{if(x.target===e)bit("")};
+  k.onclick=()=>{if(!bak())return;const v=oku().replace(/(^|\s)(\S)/g,(m,a,b)=>a+b.toLocaleUpperCase("tr"));k.disabled=true;
+    KDB.destekAdYaz(uid,v).then(()=>{(R.dsAd=R.dsAd||{})[uid]=v;hzIsimKoy();bit(v)}).catch(x=>{k.disabled=false;n.textContent="Kaydedilemedi: "+(x.code||x.message)})};
+  setTimeout(()=>i.focus(),50)})}
+// Göndermeden önce: adı varsa döner, yoksa sorar. Liste okunamadıysa cevap engellenmez, üye "Kulis Destek Ekibi" görür.
+async function adHazir(){let o;try{o=await hzIsimAl()}catch(e){return {ad:""}}if(o[R.uid])return {ad:o[R.uid]};if(!KDB.destekAdYaz)return {ad:""};const v=await adPencere(R.uid);return v?{ad:v}:null}
+function cdAdlarHTML(){
+  hzIsimAl().catch(()=>{});
+  if(!ADM.adEkip&&!ADM.adEkipY&&KDB.sikayetIslem){ADM.adEkipY=1;KDB.sikayetIslem("ekip",{}).then(r=>{ADM.adEkip=(r&&r.l)||[]}).catch(()=>{ADM.adEkip=[]}).then(()=>{ADM.adEkipY=0;if(ADM.cdEkran==="adlar"&&$("#adm.open"))openAdminRemote()})}
+  const l=[{uid:R.uid,n:(state.me||{}).n||"Sen",rol:"Sen"},...(ADM.adEkip||[])],a=R.dsAd||{};
+  return `<div class="cd-bas"><button class="cd-geri" id="cdAdGeri" aria-label="Geri">‹</button><h3>Destek adları</h3></div>
+    <p class="cd-acik">Canlı destekte üye bu adı görür, Kulis takma adınızı görmez. Ad değişince eski mesajlar eski adla kalır.</p>
+    ${l.map(k=>{const ad=a[k.uid]||"",[z,y]=dsRenk(ad),ay=ad&&l.find(x=>x.uid!==k.uid&&hzDuz(a[x.uid]||"")===hzDuz(ad)),deg=R.admin||k.uid===R.uid;
+      return `<div class="cd-ad"><span class="ds-kisi" style="${ad?`background:${z};color:${y}`:"background:var(--yuzey2)"}">${esc(ad?ad.charAt(0).toLocaleUpperCase("tr"):"?")}</span><span><b>${esc(k.n)}</b><small>${esc(k.rol)}</small></span>${deg?`<button type="button" data-cdad="${esc(k.uid)}" data-cdadn="${esc(k.n)}" aria-label="${esc(k.n)} için destek adını değiştir">${esc(ad||"Ad seç")}</button>`:`<b>${esc(ad||"Adı yok")}</b>`}</div>${ay?`<p class="cd-ad-ayni">Aynı ad ${esc(ay.n)} adlı kişide de var. Üye ikisini tek kişi sanır.</p>`:""}`}).join("")}
+    ${ADM.adEkip?"":`<p class="hint">Ekip yükleniyor…</p>`}`}
+function cdAdBagla(){
+  const g=$("#cdAdGeri");if(g)g.onclick=()=>{ADM.cdEkran=null;openAdminRemote();$("#adm").scrollTop=0};
+  const a=$("#cdAdAc");if(a)a.onclick=()=>{ADM.cdEkran="adlar";openAdminRemote();$("#adm").scrollTop=0};
+  document.querySelectorAll("#adm [data-cdad]").forEach(b=>b.onclick=async()=>{const v=await adPencere(b.dataset.cdad,b.dataset.cdadn);if(v)toast("Destek adı kaydedildi")});
+  document.querySelectorAll("#adm [data-ekfoto]").forEach(b=>b.onclick=()=>{zoomImg(b.dataset.ekfoto);const z=[...document.querySelectorAll(".cf-scrim")].pop();if(z)z.classList.add("ds-pen")})}
+function hzDmAcildi(uid){ADM.hzNot=null;ADM.hzSon=null;ADM.hzI=0;ADM.hzGizle=false;ADM.hzDuz=false;hzIsimAl().catch(()=>{})}
 // Geniş ekranda üç sütun ekrana tam otursun, sayfa değil sütunlar kaysın
 function hzBoy(){const k=document.querySelector("#adm .hzc-uc");if(!k)return;if(!hzGenis()){k.style.height="";return}
   const a=$("#adm"),alt=a.querySelector(".adm-alt");k.style.height=Math.max(460,innerHeight-(k.getBoundingClientRect().top+a.scrollTop)-(alt?alt.offsetHeight:0)-14)+"px"}
@@ -179,7 +213,7 @@ function hzDuzHTML(){
   <section class="hzc-form">${f?`<label>Kısayol<span class="hzc-kod"><i>/</i><input id="hzfK" maxlength="20" autocapitalize="none" autocorrect="off" autocomplete="off" spellcheck="false" value="${esc(f.k)}"></span><small id="hzfKB"></small></label>
     <label>Üye ne diyor, ne zaman kullanılır<input class="city-search" id="hzfB" maxlength="60" value="${esc(f.b)}"></label>
     <label>Konu<input class="city-search" id="hzfG" maxlength="40" list="hzKonu" value="${esc(f.g)}"><datalist id="hzKonu">${kl.map(k=>`<option value="${esc(k)}">`).join("")}</datalist></label>
-    <label>Üyeye gidecek mesaj<textarea class="city-search" id="hzfT" rows="6" maxlength="600">${esc(f.t)}</textarea><small>{isim} yazan yere sırayla İpek, Vera ya da Aylin gelir. Bir üye hep aynı ismi görür.</small></label>
+    <label>Üyeye gidecek mesaj<textarea class="city-search" id="hzfT" rows="6" maxlength="600">${esc(f.t)}</textarea><small>{isim} yazan yere, cevabı gönderen kişinin destek adı gelir.</small></label>
     <label class="hzc-sari">Ekip notu, üye görmez<textarea class="city-search" id="hzfN" rows="2" maxlength="300" placeholder="Cevap verene uyarı, örneğin: kart bilgisi isteme">${esc(f.n)}</textarea></label>
     <label class="hzc-tik"><input type="checkbox" id="hzfI"${f.i==="ban"?" checked":""}>Yanında "Üyeyi banla" butonu çıksın</label>
     <label class="hzc-tik"><input type="checkbox" id="hzfP"${f.p?" checked":""}>Premium satışı başlayana kadar gizle</label>

@@ -2748,7 +2748,7 @@ exports.hesapDosyaTemizle = onDocumentDeleted({ document: "users/{uid}", timeout
   } catch (e) { logger.warn("silinenler", { uid, err: String(e && e.message) }); }
   await ICD.hesapSil(uid);
   const bucket = admin.storage().bucket(BUCKET);
-  for (const dir of ["p", "r"]) { // m/ (mesaj dosyaları) yasal-sakla.js: arşivleme bitince silinir
+  for (const dir of ["p", "r", "d"]) { // d/: desteğe gönderdiği ekran görüntüleri. m/ (mesaj dosyaları) yasal-sakla.js: arşivleme bitince silinir
     try { await bucket.deleteFiles({ prefix: `${dir}/${uid}/`, force: true }); } catch (e) { logger.warn("hesapDosyaTemizle", { uid, dir, err: String(e && e.message) }); }
   }
   // yasal metin onay kayıtları hesapla birlikte silinir (gizlilik metninde yazdığı gibi)

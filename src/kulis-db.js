@@ -997,17 +997,22 @@ const KDB = {
   // ---------- Kulis Ekibi yazışması ----------
   listenEkipThread(cb) { stop("ekipT"); unsubs.ekipT = onSnapshot(doc(db, "ekip", KDB.uid), s => cb(s.exists() ? { ...s.data(), lastAt: s.data().lastAt ? ms(s.data().lastAt) : Date.now() } : null), e => cb(null)); },
   listenEkipThreads(cb) { stop("ekipL"); unsubs.ekipL = onSnapshot(query(collection(db, "ekip"), orderBy("lastAt", "desc"), limit(100)), s => cb(s.docs.map(d => ({ id: d.id, ...d.data(), lastAt: d.data().lastAt ? ms(d.data().lastAt) : Date.now() }))), e => cb([])); },
-  listenEkipMsgs(uid, cb) { stop("ekipM"); unsubs.ekipM = onSnapshot(query(collection(db, "ekip", uid, "m"), orderBy("ts", "asc"), limitToLast(300)), s => cb(s.docs.map(d => ({ id: d.id, ...d.data(), ts: d.data().ts ? ms(d.data().ts) : Date.now() }))), e => cb([])); },
+  listenEkipMsgs(uid, cb) { stop("ekipM"); unsubs.ekipM = onSnapshot(query(collection(db, "ekip", uid, "m"), orderBy("ts", "asc"), limitToLast(300)), s => cb(s.docs.map(d => ({ id: d.id, ...d.data(), bk: d.metadata.hasPendingWrites, ts: d.data().ts ? ms(d.data().ts) : Date.now() }))), e => cb([])); },
   stopEkipMsgs() { stop("ekipM"); },
   // staff: yönetici/moderatör olarak yaz; değilse kullanıcı kendi yazışmasına cevap verir
-  ekipSend(uid, t, role) {
-    const staff = !!role, b = writeBatch(db), m = { from: KDB.uid, staff, t, ts: serverTimestamp() };
-    if (staff) m.role = role;
-    b.set(doc(collection(db, "ekip", uid, "m")), m);
+  // o: { id belge kimliği (tekrar denemede aynı mesaj iki kez gitmesin), ad destek adı, img ekran görüntüsü, c telefon türü }
+  ekipSend(uid, t, role, o) {
+    o = o || {}; const staff = !!role, b = writeBatch(db), m = { from: KDB.uid, staff, t, ts: serverTimestamp() }, kol = collection(db, "ekip", uid, "m");
+    if (staff) { m.role = role; if (o.ad) m.ad = o.ad; } else { if (o.img) m.img = o.img; if (o.c) m.c = o.c; }
+    b.set(o.id ? doc(kol, o.id) : doc(kol), m);
     b.set(doc(db, "ekip", uid), { uid, last: t.slice(0, 120), lastAt: serverTimestamp(), lastBy: KDB.uid, lastStaff: staff, staffUnread: !staff, userUnread: staff }, { merge: true });
     if (!staff) stamp(b, "msgAt");
     return b.commit();
   },
+  yeniEkipId(uid) { return doc(collection(db, "ekip", uid, "m")).id; },
+  // destek adları (28 Aralık 2026): { uid: ad }
+  async destekAdlar() { const s = await getDocs(query(collection(db, "destekAd"), limit(60))), o = {}; s.docs.forEach(d => { o[d.id] = d.data().i; }); return o; },
+  destekAdYaz(uid, i) { return setDoc(doc(db, "destekAd", uid), { i, by: KDB.uid, ts: serverTimestamp() }); },
   ekipRead(uid, staff) { return updateDoc(doc(db, "ekip", uid), staff ? { staffUnread: false } : { userUnread: false }).catch(() => {}); },
   // ---------- Kulis Destek Ekibi (19 Aralık 2026) ----------
   async destekBilgi() { return (await callFn("destekBilgi", {})).data; },

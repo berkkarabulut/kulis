@@ -46,8 +46,9 @@ const bek=ms=>new Promise(r=>setTimeout(r,ms));
   r=await is(D,"aktar",{dm:B,kime:A});k("Ekip dışına aktarılamıyor",!!r.error);r=await is(D,"aktar",{dm:B,kime:D});k("Kendine aktarılamıyor",!!r.error);
   r=await is(D,"ekip",{});k("Ekip listesi: kendisi yok, üyeler yok",r.result&&r.result.l.some(x=>x.uid===Y)&&!r.result.l.some(x=>[D,A,B].includes(x.uid)),J(r));
   // canlı destek kapat
+  await db.doc("destekAd/"+Y).set({i:"Deneme",by:Y});
   r=await is(Y,"dmkapat",{uid:B,haber:true,metin:"Merhaba, talebinizi çözüldü olarak kapattık.",nas:"Sorun çözüldü",not:"Üyenin sorunu çözüldü."});await bek(2500);e=await oku("ekip/"+B);de=await oku("destekEkip/"+B);const ml=(await db.collection(`ekip/${B}/m`).orderBy("ts").get()).docs.map(d=>d.data());
-  k("Yazışma kapandı ve kapalı kaldı",r.result&&e.durum==="kapali"&&ml.some(m=>m.kapat&&/kapattık/.test(m.t)),J([r,e,ml]));k("Ekip notu üyenin okuduğu belgelerde yok",de.kapNot==="Üyenin sorunu çözüldü."&&!J([e,ml]).includes("Üyenin sorunu"),J([e,de]));
+  k("Yazışma kapandı ve kapalı kaldı",r.result&&e.durum==="kapali"&&ml.some(m=>m.kapat&&/kapattık/.test(m.t)&&m.ad==="Deneme"),J([r,e,ml]));k("Ekip notu üyenin okuduğu belgelerde yok",de.kapNot==="Üyenin sorunu çözüldü."&&!J([e,ml]).includes("Üyenin sorunu"),J([e,de]));
   // manuel kapat + yeniden aç
   await temizle();id=await sik();r=await is(D,"kapat",{rid:id,sonuc:"kapandi",metin:ED,nas:"Üyelerle konuştum"});k("Notsuz manuel kapatılamıyor",!!r.error);
   r=await is(D,"kapat",{rid:id,sonuc:"kapandi",haber:false,nas:"Üyelerle konuştum",not:"İki tarafla da konuşuldu."});await bek(2500);v=await oku("reports/"+id);k("Haber vermeden kapandı, bildirim gitmedi",v.status==="kapandi"&&v.kapNot==="İki tarafla da konuşuldu."&&!(await bild(A)).length,J(v));
