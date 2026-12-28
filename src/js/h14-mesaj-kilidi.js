@@ -12,7 +12,7 @@ function mkCiz(){
    <p class="muted">${!sil&&n?`${n} kişi sana yazmak istiyor. Okuyup cevaplamak için önce bir itiraf yaz.`:"Mesajlaşmak için yayında bir itirafın olmalı."} ${state.chats.length?"Sohbetlerin duruyor, itiraf yazınca geri açılır. ":""}İstersen anonim yaz, kimse senin olduğunu bilmez.</p>
    <button class="btn gold wide" type="button" id="mkYaz">İtirafımı yaz</button></div>
    ${REMOTE&&R.ekip?`<button class="row ekip-row" id="ekipRow"><span class="av ekip-av" style="width:46px;height:46px">🛡️</span><span class="t"><b>Kulis Destek Ekibi</b><div>${R.ekip.lastStaff?"":"Sen: "}${esc(R.ekip.last||"")}</div></span><span class="meta">${R.ekip.userUnread?'<span class="dot"></span>':""}</span></button>`:""}
-   ${kadinMi()?`<button class="row istek-row kd-row" id="kdRow" type="button"><span class="istek-ic">${KD_IC}</span><span class="t"><b>Bize anlat</b><div>Canını sıkan biri varsa ekibe yaz</div></span><span class="meta"><span class="istek-ok">${IC.chev}</span></span></button>`:""}`;
+   ${kdAcik()?`<button class="row istek-row kd-row" id="kdRow" type="button"><span class="istek-ic">${KD_IC}</span><span class="t"><b>Bize anlat</b><div>Canını sıkan biri varsa ekibe yaz</div></span><span class="meta"><span class="istek-ok">${IC.chev}</span></span></button>`:""}`;
   $("#mkYaz").onclick=()=>showConfess();
   const e=$("#ekipRow");if(e)e.onclick=openEkip;
   const k=$("#kdRow");if(k)k.onclick=()=>showBizeAnlat();

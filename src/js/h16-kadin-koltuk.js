@@ -1,7 +1,7 @@
 /* ============ KADINLARA KOLTUK KARTI (28 Aralık 2026) ============
    Site sahibi: "sadece kadınların önüne akışta çıksın, büyük dursun, her kadına 1 kez gözüksün, 48 saat canlıda kalsın sonra kalksın,
    küçük telefonda da tek sayfada tam görünsün".
-   - Sadece kadın üyede, "Senin için" ve "Yeni"de, 1. itirafın altında. Erkeğe, misafire, aramada ve kategoride çıkmaz.
+   - Kadın üyede ve yöneticide (aynı gün istendi, ona da 1 kez), "Senin için" ve "Yeni"de, 1. itirafın altında. Erkeğe, misafire, aramada ve kategoride çıkmaz.
    - 1 kez: kartın yarıdan fazlası 1 saniye ekranda kalınca görüldü sayılır. O an kaybolmaz; akıştan çıkınca, çarpıya ya da "Bize anlat"a basınca gider
      ve bir daha gelmez. Görüldü bilgisi izlenen hikâyeler listesine (hk) KK_ID ile yazılır, o yüzden başka cihazda da çıkmaz.
    - KK_BIT geçince hiç çıkmaz, açık duruyorsa kalkar.
@@ -11,7 +11,7 @@
 const KK_ID="kk-koltuk-16",KK_SAYI=16,KK_BIT=Date.parse("2026-12-31T00:30:00+03:00");
 const KK={el:null,bitti:false,goruldu:false,t:0,kur:0,bek:0};
 function kkGoster(){
-  if(KK.bitti||Date.now()>=KK_BIT||!REMOTE||!R.uid||!kadinMi()||state.tab!=="akis"||state.cat!=="hepsi"||state.sort==="hafta"||(typeof ARA==="string"&&ARA)||(typeof MSF!=="undefined"&&MSF.on))return false;
+  if(KK.bitti||Date.now()>=KK_BIT||!REMOTE||!R.uid||!kdAcik()||state.tab!=="akis"||state.cat!=="hepsi"||state.sort==="hafta"||(typeof ARA==="string"&&ARA)||(typeof MSF!=="undefined"&&MSF.on))return false;
   if(KK.goruldu)return true;// bu açılışta görüyor, okurken elinden alınmaz
   if(hkGorOku().has(KK_ID))return false;
   // öbür cihazda gördü mü: hesabın kaydı gelsin. Yeni üyede kayıt hiç yoktur, 4 saniye beklenir
@@ -46,6 +46,8 @@ function kkYerlestir(){try{
   if(!KK.el){KK.el=kkKur();setTimeout(kkYerlestir,Math.max(0,KK_BIT-Date.now())+500)}
   if(KK.el.previousElementSibling!==hedef){hedef.after(KK.el);kkSigdir()}
 }catch(e){console.warn("kadin-koltuk",e)}}
+// yöneticilik bilgisi akıştan sonra gelir, gelince yerleştir
+{let n=0;const t=setInterval(()=>{if(++n>40)return clearInterval(t);if(REMOTE&&R.uid&&R.admin){clearInterval(t);kkYerlestir()}},1000)}
 addEventListener("resize",()=>{clearTimeout(KK.kur);KK.kur=setTimeout(kkSigdir,120)});
 {const vAkisKk=vAkis;vAkis=function(){const r=vAkisKk.apply(this,arguments);kkYerlestir();return r}
  const renderKk=render;render=function(){if(KK.goruldu&&state.tab!=="akis")KK.bitti=true;return renderKk.apply(this,arguments)}}

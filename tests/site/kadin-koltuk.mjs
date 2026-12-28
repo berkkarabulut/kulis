@@ -9,6 +9,8 @@ const browser = await chromium.launch(process.env.CHROME ? { executablePath: pro
 const bas = kod.indexOf("async function ac("), sade = kod.slice(bas, kod.indexOf("\n}\n", bas) + 2), CIN = 'g: "Erkek", age: "25-34"';
 if (sade.split(CIN).length !== 2) throw new Error("akis-sira.mjs değişmiş, ac() içindeki üye bulunamadı");
 const kur = g => new Function("browser", "SITE", `${sade.replace(CIN, `g: "${g}", age: "25-34"`)};return ac`)(browser, SITE), acK = kur("Kadın"), acE = kur("Erkek");
+const YON = "isAdmin: async () => false"; if (sade.split(YON).length !== 2) throw new Error("akis-sira.mjs değişmiş, isAdmin bulunamadı");
+const acY = new Function("browser", "SITE", `${sade.replace(YON, "isAdmin: async () => true")};return ac`)(browser, SITE);
 const b64 = a => fs.readFileSync(new URL(`./yazi/figtree-${a}.woff2`, import.meta.url)).toString("base64");
 const YAZI = [["latin-ext", "U+0100-02BA,U+1E00-1E9F,U+20A0-20C0"], ["latin", "U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122"]].map(([a, u]) => `@font-face{font-family:Figtree;font-weight:300 900;unicode-range:${u};src:url(data:font/woff2;base64,${b64(a)}) format("woff2")}`).join("");
 let hata = 0; const say = (ad, ok, not = "") => { if (!ok) hata++; console.log(`${ok ? "✅" : "❌"} ${ad}${not !== "" ? " · " + not : ""}`) };
@@ -35,6 +37,10 @@ try {
     const o = await olcu(p); say(`${ad}: tek ekrana sığıyor`, o.sigdi && !o.tasan.length && o.yan <= 0 && o.bosluk >= -2 && o.kesik <= 20 && !p._hata.length, `boy ${o.boy}, yer ${o.yer}, ${o.sinif}, başlık-koltuk ${o.bosluk}, yandan kesilen ${o.kesik}${o.tasan.length ? ", taşan " + o.tasan : ""}${p._hata.length ? ", hata " + p._hata : ""}`);
     if (process.env.GORUNTU) await p.screenshot({ path: `${process.env.GORUNTU}/${ad.replace(/\W+/g, "-")}.png` }); await ctx.close() }
   { const { ctx, p } = await acE(cihaz(devices["iPhone 13"])); say("Erkek üyede çıkmıyor", !await bekleKart(p) && await p.evaluate(() => state.me.g === "Erkek" && !!document.querySelector("article.it"))); await ctx.close() }
+  { const { ctx, p } = await acY(cihaz(devices["iPhone 13"])); const v = await bekleKart(p); if (v) { await olcu(p); await p.waitForTimeout(2300) }
+    const r = await p.evaluate(async () => { const g = hkGorOku().has(KK_ID), m = state.me.g; state.tab = "mesajlar"; render(); const satir = !!document.querySelector("#kdRow"); showSettings(); const ayar = !!document.querySelector("#kdSet"); closeSheet(); state.tab = "akis"; render(); await new Promise(x => setTimeout(x, 400)); return { m, g, satir, ayar, yine: !!document.querySelector(".kltk") } });
+    say("Erkek yönetici: kart 1 kez, Bize anlat Mesajlar'da ve Ayarlar'da var", v && r.m === "Erkek" && r.g && r.satir && r.ayar && !r.yine && !p._hata.length, JSON.stringify(r)); await ctx.close() }
+  { const { ctx, p } = await acE(cihaz(devices["iPhone 13"])); say("Yönetici olmayan erkekte Bize anlat yok", await p.evaluate(() => { state.tab = "mesajlar"; render(); const a = !document.querySelector("#kdRow"); showSettings(); return a && !document.querySelector("#kdSet") })); await ctx.close() }
   { const { ctx, p } = await acK(cihaz(devices["iPhone 13"], BITTI)); say("48 saat dolunca çıkmıyor", !await bekleKart(p)); await ctx.close() }
   { const { ctx, p } = await acK(cihaz(devices["iPhone 13"], BITTI - 60e3 - 14e3)); const v = await bekleKart(p); await p.waitForTimeout(12000); say("Süre açıkken dolarsa ekrandan kalkıyor", v && await p.evaluate(() => !document.querySelector(".kltk"))); await ctx.close() }
   { const { ctx, p } = await acK(cihaz(devices["iPhone 13"])); await bekleKart(p); const d = () => p.evaluate(() => ({ n: document.querySelectorAll(".kltk").length, g: hkGorOku().has(KK_ID), s: (S.senkron && S.senkron.hk || []).includes(KK_ID), once: document.querySelector(".kltk")?.previousElementSibling?.className }));
