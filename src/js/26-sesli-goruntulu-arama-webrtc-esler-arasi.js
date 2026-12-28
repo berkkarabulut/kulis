@@ -161,8 +161,11 @@ async function flipCam(){
 /* Zil sesi (28 Aralık 2026'da yeniden yazıldı). Eskiden her aramada yeni bir ses motoru açılıyordu; iPhone parmak dokunuşu dışında açılan
    motoru susturduğu için gelen aramada zil hiç duyulmuyordu. Sıra: 1) ilk dokunuşta açılmış mesaj sesi motoru, 2) ses dosyası,
    3) yeni motor. Hiçbiri çalmazsa zil sürerken ekrana ilk dokunuşta başlar. iPhone'da telefonun sessiz anahtarına uyar (WhatsApp gibi). */
+// Android uygulamasının yeni sürümü (KulisArama.java) arkadayken kendi zil sesiyle çalar: ikisi birden çalmasın. Uygulama öne gelince zili site sürdürür
+const arTelefonCaliyor=()=>{try{return document.hidden&&!!window.KulisEkran&&typeof window.KulisEkran.arama==="function"&&window.KulisEkran.arama()>=1}catch(e){return false}};
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&CALL.phase==="incoming"&&!CALL.zil&&!CALL.hazir)ringStart(false)});
 function ringStart(out){
-  ringStop();const z=CALL.zil={bit:false,kapat:[],yol:""},ad=out?"giden":"gelen",aralik=out?4000:3200,ses=out?.7:1;
+  ringStop();if(!out&&arTelefonCaliyor())return;const z=CALL.zil={bit:false,kapat:[],yol:""},ad=out?"giden":"gelen",aralik=out?4000:3200,ses=out?.7:1;
   const surer=()=>!z.bit&&CALL.zil===z;
   const motorla=c=>{
     if(!surer()||z.yol)return;z.yol=c===(typeof SES_CTX!=="undefined"?SES_CTX:null)?"motor":"yeni";let dosya=null;const calan=new Set();
