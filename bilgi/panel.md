@@ -46,6 +46,8 @@
 - Üyeye sorulan sorunun cevabı şikâyetin içine düşer, canlı desteğe karışmaz. <!-- kod: functions/karar.js | ex.sikayetCevap = -->
 - "Bize anlat"tan gelen her yazı otomatik "Acil" görünür.
 - Destek yazısını önce asistan cevaplar, 5 cevaptan sonra "Sorunun çözüldü mü?" sorar, çözülmediyse canlı desteğe düşer. Acil ve taciz konuları beklemez.
+- Asistanın cevapladıkları (`asist`): asistana yazan her üye, sorusu ve aldığı cevap; kişi kişi, 30 gün. "Yeni" cihaza göre sayılır (ekranı son açışından sonrası). "Doğru cevabı yaz" asistanın bilgisine ekler. Övgü ve öneriyi sunucu işaretler (`durum`: ovgu, oneri). <!-- kod: src/js/gec/asistan-cevap.js | function asistCevapHTML -->
+- Asistanın bilgisi `functions/destek-bilgi.js`, davranışı `functions/destek.js` içinde (`talimat`). Değişince `destek-ai-test.yml` koşar, `destekSor` ve `destekBilgi` yüklenir. Gerçek soruları okumak için kayıt şifreli çekilir, depoya üye cümlesi yazılmaz. <!-- kod: functions/destek.js | function talimat(liste, n) -->
 - Üyelere görünen destek isimleri sırayla İpek, Vera, Aylin.
 - Şehirler ekranında yurt dışı: ülke IP'den bulunur, ama telefonun saati Türkiye'deyse yurt dışı sayılmaz ("VPN ya da yanlış konum"). Otomatik testler ve botlar sayılmaz. "Üye olan": kaydı biten ve o dönemde hiç Türkiye'den girmemiş cihaz. <!-- kod: functions/konum.js | function konumAdi -->
 - "Ülkesi belli değil": 27 Aralık 2026'dan önceki kayıtlar ve eski sürümler. O kayıtların çoğu bizim testler ve botlardı; sadece açıp hiçbir şey yapmayan sayılmaz. Bir kez bile Türkiye'den giren cihaz kendi iline yazılır. Kayıtlar duruyor, silinmedi. <!-- kod: functions/konum.js | function sehirTopla -->

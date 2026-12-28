@@ -55,6 +55,7 @@ jobs:
               bize-anlat
               kaldirma
               hazir-cevap
+              asistan-cevap
               hata-gizli
           - ad: "Kaydırma ve akış"
             testler: |

@@ -15,6 +15,7 @@
 - **Rozet başvuruları** (`rozet`) Selfie'deki kişi profil fotoğrafıyla aynı mı, istenen pozu veriyor mu?
 - **Hazır cevaplar** (`hazir`) Destek yazışmasında / yazıp kısayolla çağırdığın mesajlar.
 - **Asistanı eğit** (`egit`) Asistanın bilemediği sorular. Cevabını yaz, bir dahakine kendisi cevaplasın.
+- **Asistanın cevapladıkları** (`asist`) Üyelerin destek asistanına sordukları ve aldıkları cevaplar.
 - **Üyeler** (`uyeler`) Bütün üyeler. Birine dokun, kartı ayrı ekranda açılsın.
 - **Banlı üyeler** (`banli`) Kim, neden, ne zamana kadar banlı.
 - **Silinen üyeler** (`silinen`) Hesabını kendisi silen ya da ekibin sildiği üyeler.
