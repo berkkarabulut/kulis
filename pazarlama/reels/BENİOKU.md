@@ -31,7 +31,8 @@ Her sabah 09:00'a hazır olan Instagram Reels videoları bu araçlarla yapılır
 `gecmis.md`: yapılan videoların konusu, kancası ve açıklaması. Aynı kancayı tekrarlama.
 
 
-**Yeni Reels paylaşılınca (26 Aralık 2026):** Kulis akışındaki Instagram şeridine de eklenir. `src/js/h10-akis-reklam.js` içindeki `RK_REELS` listesinin en başına satırı konur (Instagram kodu, kapak adı, açıklamanın en fazla 85 harflik özeti), kapak 216x288 webp olarak `icons/reklam/` ve `beta/icons/reklam/` içine kaydedilir. Aynı satır `functions/index.js` içindeki `TANITIM_REELS` listesinin başına da eklenir (haftalık bildirim oradan gider), sunucuda `yeniUyeSeri` yeniden yüklenir.
+**Yeni Reels planlanınca (29 Aralık 2026):** aynı gün Kulis akışındaki Instagram şeridine de konur, paylaşılması beklenmez. `src/js/h10-akis-reklam.js` içindeki `RK_REELS` listesinin en başına satır eklenir: `["", kapak adı, en fazla 85 harflik özet, "2027-01-01T12:30+03:00"]`. Saati gelince akışta kendiliğinden görünür. Paylaşılınca baştaki `""` yerine Instagram kodu yazılır. Plan saati değişirse satırdaki saat de değişir. Kapak 216x288 webp, `icons/reklam/` ve `beta/icons/reklam/` içine; derleme eksik kapakta durur. Haftalık bildirimin listesi (`functions/index.js`, `TANITIM_REELS`) ayrı güncellenir, oraya sadece kodu belli olan Reels girer ve sunucuda `yeniUyeSeri` yeniden yüklenir.
+Her akşam 21:47'deki "Kulis akışı Instagram güncellemesi" görevi eksik kalanı ekler, kodları yazar.
 
 **Videoları Instagram ve Facebook'a planlama (27 Aralık 2026, 8 videoyla denendi):**
 - Yer: Meta Business Suite, menüden **Reels videosu oluştur** (tekli ekran). Instagram ve Facebook sayfası baştan seçili gelir, kapak ve saat burada ayarlanır.

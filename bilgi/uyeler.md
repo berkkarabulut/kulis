@@ -55,3 +55,9 @@ Sohbetin ayrıntısı `SOHBET-KURALLARI.md`'de, giriş `GIRIS-KURALLARI.md`'de.
 - Tam ekran arama beyanı Play'de "Diğer" (Berk, 28 Aralık): Android 14 ve sonrasında ekran kilitliyken telefon çalar ama ekran kendiliğinden yanmaz; daha eskilerde tam ekran açılır. <!-- kod: capacitor/yamalar/arama.py | USE_FULL_SCREEN_INTENT -->
 - "Uygulama yavaş mı?" satırı ve Hızlandır butonu sadece Android uygulamasında, Ayarlar'ın en üstünde: kar, yanıp sönen süsler ve buzlu cam kapanır, Geri al ile döner, seçim telefonda kalır. Kaydırırken saniyede 45 karenin altına düşen telefonda aynı soru bir kez kart olarak çıkar. <!-- kod: src/js/h16-hizlandir.js | const HZ_ESIK=45 -->
 - Belleği 4 GB ve altı görünen Android (tarayıcı da uygulama da) kendiliğinden hafif, orada satır ve kart çıkmaz. <!-- kod: src/js/h16-hizlandir.js | navigator.deviceMemory<=4 -->
+
+## Akıştaki Instagram şeridi
+
+- 3. itirafın altında üç Reels durur. Her gün başka üçlü gelir: hiç görülmeyen önce, sonra en eski görülen; dünküler bugün gelmez. Neyin görüldüğü telefonda tutulur. <!-- kod: src/js/h10-akis-reklam.js | function rkUclu -->
+- Planlanan Reels çıkış saatiyle listeye konur, saati gelince kendiliğinden görünür. <!-- kod: src/js/h10-akis-reklam.js | const rkListe -->
+- Kapak yüklenemezse sayfa yenilenmeden yeniden denenir. <!-- kod: src/js/h10-akis-reklam.js | function rkResim -->

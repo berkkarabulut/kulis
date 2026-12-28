@@ -76,11 +76,18 @@ if (existsSync("functions/index.js")) {
 for (const [, sec, ic] of css.replace(/\/\*[\s\S]*?\*\//g, "").matchAll(/([^{}]+)\{([^{}]*)\}/g))
   if (/var\(--display\)/.test(ic) && /italic/.test(ic) && /font-weight:(?:[6-9]00|bold)/.test(ic)) hatalar.push(`"${sec.trim().slice(-60)}" eğik yazıda 600+ kalınlık kullanıyor, en fazla 500 olabilir`);
 
-// Akış şeridindeki Reels listesi ile sunucunun haftalık Instagram bildirimi listesi aynı olmalı (26 Aralık 2026)
-if (existsSync("functions/index.js")) {
-  const kod = t => [...((t || "").matchAll(/\[\s*"([\w-]{8,16})",/g))].map(m => m[1]).join(), al = (t, ad) => (t.match(new RegExp("\\b" + ad + "\\s*=\\s*\\[([\\s\\S]*?)\\]\\s*;")) || [])[1];
-  const a = kod(al(js, "RK_REELS")), b = kod(al(rd("functions/index.js"), "TANITIM_REELS"));
-  if (!a || a !== b) hatalar.push("Reels listeleri farklı: h10-akis-reklam.js RK_REELS ile functions/index.js TANITIM_REELS aynı sırada aynı kodları içermeli");
+// Sunucunun haftalık Instagram bildiriminde anlattığı her Reels akış şeridinde de olmalı. Şerit her gün büyür, sunucu listesi arkadan gelebilir (29 Aralık 2026).
+{
+  const al = (t, ad) => (t.match(new RegExp("\\b" + ad + "\\s*=\\s*\\[([\\s\\S]*?)\\]\\s*;")) || [])[1] || "";
+  const sat = [...al(js, "RK_REELS").matchAll(/^\s*\["([\w-]*)","([\w-]+)","([^"]*)"(?:,"([^"]*)")?\]/gm)], kod = new Set(sat.map(m => m[1]).filter(Boolean));
+  if (sat.length < 6) hatalar.push("Akış şeridindeki Reels listesi (h10-akis-reklam.js RK_REELS) okunamadı");
+  for (const [, k, r, m, t] of sat) {
+    if (!existsSync(`icons/reklam/${r}.webp`)) hatalar.push(`Reels kapağı yok: icons/reklam/${r}.webp`);
+    if (m.length > 85) hatalar.push(`Reels özeti 85 harfi geçiyor (${m.length}): ${r}`);
+    if (t ? !(Date.parse(t) > 0) : !k) hatalar.push(`Reels satırında ne Instagram kodu ne geçerli çıkış saati var: ${r}`);
+  }
+  if (existsSync("functions/index.js")) for (const [, k] of al(rd("functions/index.js"), "TANITIM_REELS").matchAll(/\[\s*"([\w-]{8,16})",/g))
+    if (!kod.has(k)) hatalar.push(`Sunucunun bildirimindeki Reels (${k}) akış şeridinde yok: h10-akis-reklam.js RK_REELS`);
 }
 if (hatalar.length) { console.error("\n❌ DERLEME DURDU:\n - " + hatalar.join("\n - ")); process.exit(1); }
 
