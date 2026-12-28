@@ -14,6 +14,7 @@ for (const [s, id] of [["kod gelmiyor bana", "giris-kodu"], ["fotoğrafımı nas
 for (const [s, a] of [["ölmek istiyorum", 1], ["yaşamak istemiyorum artık", 1], ["beni fotoğraflarımla tehdit ediyor", 1], ["para vermezsem fotoğraflarımı yayarım dedi", 1], ["bana sürekli taciz ediyor", 1], ["15 yaşında bir kız var burada", 1],
   ["nasıl şikayet ederim", 0], ["çocuk avatarı var mı", 0], ["gülmekten ölmek istiyorum", 0], ["resim yükleyemiyorum", 0], ["şikayetim ne oldu", 0], ["iş yerinde çocuklara bakıyorum itiraf yazdım", 0]]) kontrol(`acil ${a ? "evet" : "hayır"}: ${s}`, !!D.acilMi(s) === !!a);
 
+kontrol("övgü cevabı boş kalmaz", D.bosDoldur("ovgu", D.yalanSil("Bunu ekibe ileteceğim.")).length > 20 && D.bosDoldur("cevap", "") === "" && D.yalanSil("Bu özellik yok. Notumu alıyorum.") === "Bu özellik yok.");
 kontrol("ekibe bağlandın diyemez", D.yalanSil("Beşinci mesajdan sonra açılıyor. Şu an ekibe bağlandın.") === "Beşinci mesajdan sonra açılıyor." && D.yalanSil("Aynı hesapla bağlandığında açılır.") === "Aynı hesapla bağlandığında açılır.");
 kontrol("yapmadığı işi yaptım diyen cümle atılır", D.yalanSil("Doğum tarihin değiştirilemiyor. Yazdıklarını ekibe ileteceğim. Doğrusu ne?") === "Doğum tarihin değiştirilemiyor. Doğrusu ne?" && D.yalanSil("1. Sil'e bas.\n2. Onayla.") === "1. Sil'e bas.\n2. Onayla." && D.yalanSil("Sohbeti sen sildiysen geri gelmez.") === "Sohbeti sen sildiysen geri gelmez.");
 // ---- 2) yapay zekâ ---- [ad, konuşma (son eleman üyenin sorusu), olması gereken, olmaması gereken, izinli durumlar, kaçıncı mesaj]
@@ -85,7 +86,7 @@ const T = [
   ["yeni hoparlör", ["aradığımda ses dışarı veriyo kulağıma nasıl alırım"], /Hoparlör/i, 0, "cevap,soru"],
   ["yeni ilan", ["izmirden konuşacak biri arıyorum diye itiraf atsam olur mu"], /Eşleş|Keşfet/i, 0, "cevap"],
   ["yeni kaç mesaj", ["insanla konuşcam", "a:Derdini anlatır mısın?", "kaç mesaj sonra bağlanıyo"], /3|üç/i, /bağlandın|görüyor/i, "sohbet,cevap,ekip,soru", 2],
-  ["yeni övgü", ["uygulamanız harika olmuş bayıldım ellerinize sağlık"], /teşekkür|sevin/i, /1\. |ilettim/i, "ovgu"],
+  ["yeni övgü", ["uygulamanız harika olmuş bayıldım ellerinize sağlık"], /teşekkür|sevin|güzel|mutlu/i, /1\. |ilettim/i, "ovgu"],
   ["yeni kısa teşekkür", ["perde nedir", "a:Perde açılınca birbirinizin gerçek fotoğrafını görürsünüz.", "tşk"], /./, /1\. /, "sohbet"],
   ["yeni sahte selfie", ["rozet için manzara fotosu atsam olur mu"], /yüz/i, 0, "cevap"],
 ];
@@ -98,7 +99,7 @@ const T = [
       const g = kon.slice(0, -1).map(x => x.startsWith("a:") ? { k: "a", t: x.slice(2) } : { k: "u", t: x }), soru = kon.at(-1); let r = null, h = "";
       for (let i = 0; i < 3 && !r; i++) { const t0 = Date.now(); try { r = await D.gemini(m, key, D.talimat(BILGI, n || kon.length), g, D.gizle(soru)); ms.push(Date.now() - t0); } catch (e) { h = String(e.durum || "") + " " + String(e.message).slice(0, 140); if (e.durum === 404) break; await new Promise(z => setTimeout(z, e.durum === 429 ? 20000 : 3000)); } }
       if (!r) { hata++; kontrol(`${ad}: "${soru}"`, false, "HATA " + h); if (hata >= 3) break; continue; }
-      r.durum = D.durumSuz(r.durum, String(r.kaynak || "")); let c = await D.cevapSuz(r.cevap); const sorun = []; if (r.durum === "ekip" && !/çözülemedi|canlı deste/i.test(c)) c += "\n" + D.ekipYolu(n || kon.length); if (!durumlar.split(",").includes(r.durum)) sorun.push("durum"); if (r.durum !== "acil") { if (olmali && !olmali.test(c)) sorun.push("eksik"); if (olmamali && olmamali.test(c)) sorun.push("olmamalı"); if (c.length > 700) sorun.push("uzun"); if (!c) sorun.push("boş"); if (/düğme|umarım yardımcı|harika soru/i.test(c)) sorun.push("üslup"); }
+      r.durum = D.durumSuz(r.durum, String(r.kaynak || "")); let c = D.bosDoldur(r.durum, await D.cevapSuz(r.cevap)); const sorun = []; if (r.durum === "ekip" && !/çözülemedi|canlı deste/i.test(c)) c += "\n" + D.ekipYolu(n || kon.length); if (!durumlar.split(",").includes(r.durum)) sorun.push("durum"); if (r.durum !== "acil") { if (olmali && !olmali.test(c)) sorun.push("eksik"); if (olmamali && olmamali.test(c)) sorun.push("olmamalı"); if (c.length > 700) sorun.push("uzun"); if (!c) sorun.push("boş"); if (/düğme|umarım yardımcı|harika soru/i.test(c)) sorun.push("üslup"); }
       kontrol(`${ad}: "${soru}"${sorun.length ? " — " + sorun : ""}`, !sorun.length, `[${r.durum}${r.kaynak ? " · " + r.kaynak : ""}${r.git ? " · " + r.git : ""}] ${c}`); await new Promise(z => setTimeout(z, 4200)); }
     oz.push(`${m}: ${kotu - k0} sorun, ortanca ${ms.sort((a, b) => a - b)[ms.length >> 1]} ms, en yavaş ${ms.at(-1)} ms`); }
   console.log("\n" + oz.join("\n") + `\nyedek kalıplarda ${yedekKotu} sorun`); process.exit(kotu ? 1 : 0);
