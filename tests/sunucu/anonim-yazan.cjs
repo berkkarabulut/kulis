@@ -1,4 +1,4 @@
-// Anonim itirafın yazanı (functions/anonim-yazan.js) emülatörde: sadece yönetici görür.
+// Anonim itirafın yazanı (functions/anonim-yazan.js) emülatörde: sadece yönetici görür. Moderatör ve üye göremez.
 // Kullanım (CI): firebase emulators:exec --only auth,firestore,database,functions,storage --project kulis-1647d "node tests/sunucu/anonim-yazan.cjs"
 process.env.FIRESTORE_EMULATOR_HOST = "127.0.0.1:8080"; process.env.FIREBASE_AUTH_EMULATOR_HOST = "127.0.0.1:9099";
 const path = require("path"), admin = require(path.join(__dirname, "../../functions/node_modules/firebase-admin"));
