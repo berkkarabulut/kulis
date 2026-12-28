@@ -51,5 +51,11 @@ sh("cmd", "statusbar", "collapse"); sh("input", "keyevent", "KEYCODE_HOME"); tim
 sh("input", "keyevent", "KEYCODE_SLEEP"); time.sleep(3); ara("aaaaaaaaaa5"); time.sleep(3); cek("3-kilit"); o = odak(); u = "mWakefulness=Awake" in sh("dumpsys", "power"); kontrol("Ekran kapalıyken: ekran açılıyor, tam ekran arama geliyor", u and "KulisArama$Ekran" in o, (u, o))
 r = bul(RED); kontrol("Kilit ekranında Reddet var ve çalışıyor", bool(r))
 if r: sh("input", "tap", *map(str, r)); time.sleep(3); kontrol("Kilit ekranında reddedince kapanıyor", not bildirim() and "KulisArama$Ekran" not in odak(), odak())
+# Google tam ekran iznini vermezse (Android 14+): zil ve butonlar yine çıkmalı
+if sdk >= 34:
+    sh("input", "keyevent", "KEYCODE_WAKEUP"); sh("wm", "dismiss-keyguard"); time.sleep(2); sh("appops", "set", "--uid", P, "USE_FULL_SCREEN_INTENT", "deny"); iz = sh("appops", "get", P, "USE_FULL_SCREEN_INTENT").strip(); print("  izin:", iz); kontrol("İzin gerçekten kapandı", "deny" in iz or "ignore" in iz, iz)
+    sh("input", "keyevent", "KEYCODE_HOME"); time.sleep(2); ara("cccccccccc1"); b = bildirim(); c, r = perdede(CEV), bul(RED); kontrol("Tam ekran izni yokken: bildirim, zil, Cevapla ve Reddet var", "kulis_cagri" in b and bool(c and r), (b[:300], c, r))
+    if r: sh("input", "tap", *map(str, r)); time.sleep(3); kontrol("Tam ekran izni yokken Reddet çalışıyor", not bildirim())
+    sh("cmd", "statusbar", "collapse"); sh("input", "keyevent", "KEYCODE_SLEEP"); time.sleep(3); ara("cccccccccc2"); time.sleep(2); kontrol("İzin yokken tam ekran açılmıyor (test gerçekten izinsiz)", "KulisArama$Ekran" not in odak(), odak()); u = "mWakefulness=Awake" in sh("dumpsys", "power"); print("  kilitliyken ekran açıldı mı:", u, "| bildirim:", bool(bildirim()), "| odak:", odak()[:120]); sh("input", "keyevent", "KEYCODE_WAKEUP"); time.sleep(2); c, r = bul(CEV), bul(RED); kontrol("Tam ekran izni yokken kilit ekranında Cevapla ve Reddet var", bool(c and r), (c, r, re.findall(r'(?:text|content-desc)="([^"]+)"', sh("cat", "/sdcard/u.xml"))[:25]))
 c = adb("logcat", "-d", "-b", "crash"); kontrol("Çökme yok", P not in c, c[-900:])
 print("SONUC", "temiz" if not hata else f"{hata} hata"); sys.exit(1 if hata else 0)
