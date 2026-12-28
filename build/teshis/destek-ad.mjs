@@ -6,8 +6,7 @@ import { readFileSync } from "node:fs";
 import { sifrele, coz, anahtarUret } from "../denetim/sifre.mjs";
 admin.initializeApp({ projectId: "kulis-1647d" });
 const db = admin.firestore(), g = JSON.parse(readFileSync("build/teshis/destek-ad.json", "utf8")), gec = db.doc("gecici/destekAd");
-const kural = readFileSync("firebase/firestore.rules", "utf8"), sahip = [...(kural.match(/function isOwner\(\)[\s\S]*?\}/)?.[0] || "").matchAll(/'([A-Za-z0-9]{20,40})'/g)].map(m => m[1]);
-const [a, b] = await Promise.all([db.doc("config/mods").get(), db.doc("config/moderators").get()]), ekip = [...new Set([...sahip, ...(a.get("uids") || []), ...(b.get("uids") || [])])];
+const [c, a, b] = await Promise.all([db.doc("config/admins").get(), db.doc("config/mods").get(), db.doc("config/moderators").get()]), sahip = c.get("uids") || [], ekip = [...new Set([...sahip, ...(a.get("uids") || []), ...(b.get("uids") || [])])];
 if (g.acik) {
   const l = await Promise.all(ekip.map(async u => { const [x, i] = await Promise.all([db.doc(`users/${u}`).get(), db.doc(`users/${u}/private/info`).get()]); return { u, n: x.get("n") || "", ad: String(i.get("ad") || "").trim().split(/\s+/)[0], s: sahip.includes(u) }; }));
   const k = anahtarUret(); await gec.set({ ozel: k.ozel });
