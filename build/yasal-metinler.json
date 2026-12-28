@@ -98,6 +98,7 @@
       "id": "kvkk",
       "file": "gizlilik.html",
       "title": "KVKK Aydınlatma Metni ve Gizlilik Politikası",
+      "guncelleme": "28 Aralık 2026",
       "sections": [
         [
           "Kısaca",
@@ -254,7 +255,7 @@
         ],
         [
           "Destek asistanı ve içerik denetimi",
-          "Destek asistanı: Kulis Asistanı'na yazdıkların cevap üretmesi için Google'ın Gemini hizmetine gider. Yazdığın e-posta adresi, telefon numarası, uzun sayılar ve bağlantılar gönderilmeden önce gizlenir. Adın ve e-postan eklenmez. Asistanla yazışman 30 gün saklanır. Ekibe bağlanırsan konuşman destek talebine de eklenir. İstemezsen asistana yazmak yerine bize e-posta atabilirsin. İçerik denetimi: itiraflar, yorumlar, takma adlar ve profil yazıları kurallara uygun mu diye Anthropic'in yapay zekâsıyla incelenir. Özel mesajların yapay zekâya gönderilmez."
+          "Destek asistanı: Kulis Asistanı'na yazdıkların cevap üretmesi için Google'ın Gemini hizmetine gider. Yazdığın e-posta adresi, telefon numarası, uzun sayılar ve bağlantılar gönderilmeden önce gizlenir. Adın ve e-postan eklenmez. Asistanla yazışman 30 gün saklanır. Bu sürede Kulis ekibi yazdıklarını ve aldığın cevapları takma adınla birlikte okuyabilir, amacı yanlış cevapları düzeltmek ve sana yardımcı olmaktır. Ekibe bağlanırsan konuşman destek talebine de eklenir. İstemezsen asistana yazmak yerine bize e-posta atabilirsin. İçerik denetimi: itiraflar, yorumlar, takma adlar ve profil yazıları kurallara uygun mu diye Anthropic'in yapay zekâsıyla incelenir. Özel mesajların yapay zekâya gönderilmez."
         ],
         [
           "Yurt dışına aktarım",
