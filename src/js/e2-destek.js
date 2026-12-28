@@ -108,7 +108,7 @@ function dsAc(ekran){
   openSheet(`<div class="ds" id="dsIc"></div>`);
   sheetGuard=()=>{dsTalepBirak();return false};
   dsCiz();
-  dsSSSYukle().then(()=>{if(DS.ekran!=="sohbet"&&$("#dsIc"))dsCiz()});
+  dsSSSYukle().then(()=>{if(!["sohbet","talep"].includes(DS.ekran)&&$("#dsIc"))dsCiz()});
   dsCevrimiciYukle().then(()=>{if($("#dsIc"))dsCiz(true)});
   try{track("destek_ac",{e:DS.ekran})}catch(e){}
 }
@@ -335,8 +335,9 @@ addEventListener("online",()=>DS.giden.filter(g=>g.durum==="hata").forEach(dsGon
 openEkip=function(){const t0=Date.now(),f=()=>{if(R.ekip||Date.now()-t0>3000)dsAc(R.ekip?"talep":"ana");else setTimeout(f,300)};f()};
 
 /* ---------- olaylar ---------- */
-const dsEnAltta=()=>{const a=$("#dsAkis");return !a||a.scrollHeight-a.scrollTop-a.clientHeight<80};
-function dsAltaKay(){const a=$("#dsAkis");if(a)requestAnimationFrame(()=>{a.scrollTop=a.scrollHeight})}
+// Altta mı: üye kendisi yukarı kaydırmadıysa altta sayılır. Yazı tipi ya da görüntü sonradan yerleşince boy uzar, o an ölçmek yanıltıyordu (iPhone).
+const dsEnAltta=()=>{const a=$("#dsAkis");return !a||a._altta!==false||a.scrollHeight-a.scrollTop-a.clientHeight<80};
+function dsAltaKay(){const a=$("#dsAkis");if(!a)return;a._altta=true;const f=()=>{if(a._altta&&a.isConnected)a.scrollTop=a.scrollHeight};requestAnimationFrame(f);setTimeout(f,150);setTimeout(f,500)}
 function dsBagla(){
   const ic=$("#dsIc");if(!ic)return;
   ic.querySelectorAll("[data-dsek]").forEach(b=>b.onclick=()=>{const k=b.dataset.dsek;if(k==="sohbet"&&dsMisafir()){dsMisafirUyari();return}DS.ekran=k;DS.arama="";dsCiz()});
@@ -364,7 +365,8 @@ function dsBagla(){
     t.oninput=()=>{grow(t);g.disabled=!t.value.trim();if(id==="dsEkip")DS.taslak=t.value};if(id==="dsEkip"&&t.value)grow(t);t.onkeydown=e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();if(!g.disabled)g.click()}};
     g.onclick=()=>{const v=t.value.trim();if(!v)return;t.value="";if(id==="dsEkip")DS.taslak="";grow(t);g.disabled=true;f(v)}}
   // mesaj listesi aşağı kaydırılmışken pencereyi sürüklemesin
-  const ak=$("#dsAkis");if(ak){const f=()=>ak.toggleAttribute("data-no-drag",ak.scrollTop>4);ak.onscroll=f;f()}
+  const ak=$("#dsAkis");if(ak){const f=()=>ak.toggleAttribute("data-no-drag",ak.scrollTop>4);ak.onscroll=f;f();
+    if(!ak._ozen){ak._ozen=1;const e=()=>setTimeout(()=>{ak._altta=ak.scrollHeight-ak.scrollTop-ak.clientHeight<80},120);["touchmove","wheel"].forEach(o=>ak.addEventListener(o,()=>{ak._altta=false;e()},{passive:true}));ak.addEventListener("keydown",e);ak.addEventListener("pointerup",e)}}
 }
 function dsTalepIslem(islem,b){
   if(!KDB.destekTalep)return;b.disabled=true;
