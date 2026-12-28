@@ -13,6 +13,7 @@ Sohbetin ayrıntısı `SOHBET-KURALLARI.md`'de, giriş `GIRIS-KURALLARI.md`'de.
 - Akışta herkes herkesin itirafını görür. Eşleş sadece kadın ile erkek arasında.
 - Eşleş: kaydırılan itiraf 1 hafta çıkmaz, eşleşilen kişi bir daha çıkmaz, eşleşme silinirse 30 gün eşleşme ve istek yok.
 - Yaş aralığı mesaj isteğini ve Eşleş'i iki yönlü etkiler, akışı etkilemez.
+- Yönetici, akışta ya da itiraf penceresinde anonim itirafın simgesine dokununca yazanın profili açılır. Moderatör ve üyede açılmaz, sunucu da cevap vermez. Bu bakış "Profiline bakanlar"a düşmez. Anonim yorumlarda, Eşleş kartında ve panelin ekranlarında yoktur. <!-- kod: src/js/h17-anonim-yazan.js | R.admin!==true --> <!-- kod: functions/anonim-yazan.js | rolesOf(me)).admin --> Test: `tests/site/anonim-yazan.mjs`, `tests/sunucu/anonim-yazan.cjs`
 - Anonim itirafa gelen beğeni kendiliğinden eşleşme açmaz, yazan geri beğenirse açılır.
 - Takma ad 15 günde en fazla 2 kez değişir.
 - Takma adda 31 ve 69 geçemez (kayıtta ve ad değiştirirken, sunucu da reddeder). Eskiden alınmış adlar durur. <!-- kod: src/js/32-kayit.js | const nickYasak -->
@@ -55,6 +56,10 @@ Sohbetin ayrıntısı `SOHBET-KURALLARI.md`'de, giriş `GIRIS-KURALLARI.md`'de.
 - Tam ekran arama beyanı Play'de "Diğer" (Berk, 28 Aralık): Android 14 ve sonrasında ekran kilitliyken telefon çalar ama ekran kendiliğinden yanmaz; daha eskilerde tam ekran açılır. <!-- kod: capacitor/yamalar/arama.py | USE_FULL_SCREEN_INTENT -->
 - "Uygulama yavaş mı?" satırı ve Hızlandır butonu sadece Android uygulamasında, Ayarlar'ın en üstünde: kar, yanıp sönen süsler ve buzlu cam kapanır, Geri al ile döner, seçim telefonda kalır. Kaydırırken saniyede 45 karenin altına düşen telefonda aynı soru bir kez kart olarak çıkar. <!-- kod: src/js/h16-hizlandir.js | const HZ_ESIK=45 -->
 - Belleği 4 GB ve altı görünen Android (tarayıcı da uygulama da) kendiliğinden hafif, orada satır ve kart çıkmaz. <!-- kod: src/js/h16-hizlandir.js | navigator.deviceMemory<=4 -->
+## Akıştaki Instagram şeridi
+- 3. itirafın altında üç Reels durur. Her gün başka üçlü gelir: hiç görülmeyen önce, sonra en eski görülen; dünküler bugün gelmez. Neyin görüldüğü telefonda tutulur. <!-- kod: src/js/h10-akis-reklam.js | function rkUclu -->
+- Planlanan Reels çıkış saatiyle listeye konur, saati gelince kendiliğinden görünür. <!-- kod: src/js/h10-akis-reklam.js | const rkListe -->
+- Kapak yüklenemezse sayfa yenilenmeden yeniden denenir. <!-- kod: src/js/h10-akis-reklam.js | function rkResim -->
 - Canlı destek (28 Aralık 2026): gitmeyen mesaj kırmızı çerçeveyle ekranda ve cihazda kalır, bağlantı gelince kendiliğinden gider. Asistan yazışması ekibe geçince de görünür. Asistan çökerse günde bir kez 5 soru beklemeden ekibe geçilir. <!-- kod: src/js/e2-destek.js | function dsGonder(g) -->
 - Desteğe ekran görüntüsü: "Sorunu ekranda göster" Kulis'in o anki ekranını yeniden çizer (telefonun ekranı değil, Google penceresini çekemez), başka üyelerin fotoğrafını gri kutu yapar; ikinci yol galeri. Göndermeden önce karalanır. Dosya `d/{uid}/`, hesap silinince silinir. <!-- kod: src/js/h16-destek-gorsel.js | async function gorCek() --> Test: `tests/site/destek-uye.mjs`
 - Üye olmayan destekte "Bize mesaj gönder"e basınca giriş için üç öneri, giriş butonu ve hazır mail görür. <!-- kod: src/js/e2-destek.js | function dsMisafirHTML() -->
