@@ -28,7 +28,7 @@ def dokular():
     cek(Z)
 U={'1':('31-1-takvim',H('Son yaprak',232)+imza(1560)+A(1632,'2026’dan aklında ne kaldı? Tek cümleyle yaz.')),
 '2':('31-2-yasak',H('Kapıda arama var.',228)+imza(1555)+A(1628,'Listeye ne eklerdin?')),
-'4':('31-4-saat',H('00:00’da ilk kime<br>yazacaksın?',250,96)+imza(1400)+A(1474,'Onun adını buraya yazma. Kulis’e takma adınla yaz,<br>gerçek adın görünmez.'))}
+'4':('31-4-saat',H('00:00’da ilk kime<br>yazacaksın?',250,96)+imza(1400)+A(1474,'Onun adını buraya yazma, Kulis’e yaz.<br>Takma adınla yazarsın, gerçek adın görünmez.'))}
 if __name__=='__main__':
     if sys.argv[1]=='d':dokular()
     else:[birlestir(*U[n]) for n in sys.argv[2:]]
