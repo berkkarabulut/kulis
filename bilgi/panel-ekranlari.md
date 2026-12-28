@@ -38,6 +38,7 @@
 - **Şehirler** (`sehir`) Ziyaretçiler nereden geliyor.
 - **Günlük döküm** (`tablo`) Bir güne dokun, o gün Kulis'te ne olduysa hepsi açılsın.
 - **Rekorlar** (`rekor`) Kulis'te bugüne kadarki en yüksek sayılar ve günü.
+- **İtiraf katları** (`itirafkat`) 1., 100., 500. ve 1000. itirafı kim yazdı, ne yazdı.
 - **Astrolog sayıları** (`astrosayi`) Kulis Astroloğu'na ilgi ve cevap hızı.
 - **Cevap alanlar** (`cevapalan`) Mesaj yazan üye karşılık buluyor mu. Cevap alamayan üye bir daha gelmez.
 - **Reklamdan kalanlar** (`reklamkalan`) Hangi reklamın getirdiği üye kalıyor. Çok üye getirip kimseyi tutamayan reklam parayı boşa harcar.
