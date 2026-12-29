@@ -130,6 +130,7 @@ Durumlar: `dalda, testte` →
 | 117 | Görüntülü arama çalarken arkada kendi ön kameran (FaceTime gibi) | gelen-kamera | yayında | Berk 29 Aralık 18:46, 18:47: "alalım canlıya, ikisinde de olsun". Sadece site: 26-sesli-goruntulu-arama, 84-arama.css, yeni test gelen-kamera.mjs. Sunucu, kural yok. Etkilenebilir: gelen arama ekranı, cevaplama, kamera izni |
 | 118 | Güvenlik: giriş kodu sınırı, üyeden üyeye bildirim, mail paketi | guvenlik-3 | canlıda, bitti (sadece sunucu ve kural) | Berk 29 Aralık 18:41. functions/index.js, posta.js, yeni kod-sinir.js, nodemailer 11, notifs kuralı. Yüklenecek: mail gönderen fonksiyonlar. Etkilenebilir: mail koduyla giriş, bütün mailler, yorum/tepki/istek/eşleşme/arama/perde bildirimi |
 | 119 | Günün sorusu: tarihe bağlı yeni liste (28 Şubat'a kadar), 2 ay dolmadan tekrar yok | gunun-sorusu | canlıda, bitti (19:20, sürüm feb3aa10e2; sadece site) | Berk 29 Aralık 18:59: "canlıya al". 12-gunun-sorusu.js, 29, 69, 70, a1'de birer satır, yeni gunun-sorusu testi. Sunucu, kural yok. Etkilenebilir: Akış'taki soru kartı, cevap penceresi, itiraf penceresi, ipucu balonları, bilgisayarda sağ sütun |
+| 120 | 29 Aralık 21:00 Kulis Saati bildirimi gitmez, yerine erken açılan soru için tek bildirim (metni Berk onaylayacak) | main | yükleniyor | Berk 29 Aralık 19:40. functions/index.js (kulisSaati). Yüklenecek: kulisSaati. Site, kural yok. Etkilenebilir: 21:00 bildirimi, sadece bu akşam |
 `yayında` → `canlıda, bitti`
 
 ## Kurallar

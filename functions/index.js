@@ -3273,7 +3273,9 @@ exports.haftaninItirafi = onSchedule({ schedule: "0 10 * * 1", timeZone: "Europe
 
 // Kulis Saati: her akşam 21:00'de bildirimi açık olanlara "şimdi herkes burada" bildirimi (ayarlardan "Hatırlatmalar" ile kapanır)
 const KS_METIN = ["Kulis Saati başladı. Şu an herkes burada, bugünün sorusuna sen ne diyorsun?", "Saat 21:00, perde açıldı. Bugün içinde ne var, yaz rahatla.", "Kulis Saati: akış şimdi en hareketli halinde. Bir itiraf oku, bir tane de sen bırak.", "Herkes kulise geldi. Bugünün sorusunu kaçırma.", "Kulis Saati 🔴 Biri tam şu an senin gibi düşünüyor olabilir."];
+const KS_ATLA = ["2026-12-29"];   // bu akşamlarda 21:00 bildirimi gitmez (29 Aralık: soru erken açıldı, Berk: "21.00'da bildirim atma bugün")
 exports.kulisSaati = onSchedule({ schedule: "0 21 * * *", timeZone: "Europe/Istanbul", region: "europe-west1", timeoutSeconds: 300 }, async () => {
+  if (KS_ATLA.includes(gunId())) { logger.info("kulisSaati", { atlandi: gunId() }); return; }
   if ((await db.doc("config/genel").get().catch(() => null))?.data()?.kulisSaati === false) return;
   const t = await db.collectionGroup("push").get();
   const uids = [...new Set(t.docs.map(d => d.ref.parent.parent && d.ref.parent.parent.id).filter(Boolean))];
