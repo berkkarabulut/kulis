@@ -22,3 +22,10 @@ html.hafif #view .fm-akis,html.hafif .fm-akis-roz i{animation:none!important}
 .hz-satir{display:flex;align-items:center;gap:12px;padding:14px}
 .hz-satir .ag-t{flex:1;min-width:0}
 .hz-satir .btn{flex:none;min-height:44px}
+
+/* ilk kez gelen misafir: kod inerken karşılama ve ilk itiraflar ekranda (30 Aralık 2026, index.html id=erkenKod) */
+.erken{display:contents}
+.erken~.seo-giris{display:none}
+html.erken #remLoad{display:none}
+.erken-alt{height:107px}
+.erken-bas{opacity:.65}
