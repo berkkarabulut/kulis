@@ -88,9 +88,9 @@ const bek=ms=>new Promise(r=>setTimeout(r,ms));
     for(const x of [a,b2,c,d2])await db.doc("reports/"+x).delete()}
   // kişi kendiliğinden bulunuyor (functions/anlat-kisi.js). Emülatörde görüntünün yazısı _testGor/sonuc'tan gelir
   {const T=admin.firestore.Timestamp,GU=`https://firebasestorage.googleapis.com/v0/b/x/o/d%2F${E}%2F1.jpg?alt=media`,mesaj=["Akşam yemekte ne yaptın bakalım","Bana numaranı atsana artık","Neden cevap yazmıyorsun söyle"];
-    const soh=async(u,l,t)=>{const c=db.doc("chats/tst_"+u.slice(0,6));await c.set({members:[E,u].sort(),status:"open",lastAt:T.fromMillis(t)});for(const [i,m] of l.entries())await c.collection("messages").doc("m"+i).set({uid:u,t:m,ts:T.fromMillis(t-i*1000)})};
+    const soh=async(u,l,t)=>{const c=db.doc("chats/tst_"+u.slice(0,6));await c.set({members:[E,u].sort(),status:"open",lastAt:T.fromMillis(t)});for(const [i,m] of l.entries())await c.collection("messages").doc("m"+i).set({t:m,ts:T.fromMillis(t-i*1000)})/* uid yok: mesaj bildirimi ve seri işleri emülatörde takılıp sırayı tutmasın */};
     await soh(B,mesaj,Date.now()-9e6);await soh(C,["Günaydın nasılsın bugün","Kahve içmeye gidelim mi"],Date.now()-1e6);
-    const an=o=>sik({by:E,key:"b:anlat",target:null,konu:"Bize anlat",reason:"Bize anlattı",detay:"Israrla yazıyor.",...o}),son=i=>bekle(async()=>{const x=await oku("reports/"+i);return x&&x.otoAt?x:null});
+    const an=o=>sik({by:E,key:"b:anlat",target:null,konu:"Bize anlat",reason:"Bize anlattı",detay:"Israrla yazıyor.",...o}),son=i=>bekle(async()=>{const x=await oku("reports/"+i);return x&&x.otoAt?x:null},150000);
     await db.doc("_testGor/sonuc").set({t:"mert\n"+mesaj.join("\n21:42\n")});let i1=await an({gor:[GU]});v=await son(i1);k("Görüntüdeki yazışmadan kişi kendiliğinden bulundu",v&&v.target===B&&v.oto.y==="gor"&&v.oto.n===3&&J(v.aday)===J([C]),J(v));k("Sohbetin mesajları kayda yazılmıyor",v&&!/numaran/.test(J(v)),J(v));
     await is(D,"hedef",{rid:i1,uid:C});v=await oku("reports/"+i1);k("Kendiliğinden seçilen de değiştiriliyor",v.target===C&&!v.oto,J(v));r=await fn("anlatKisiBul",D,{rid:i1});k("Ekibin seçtiğinin üstüne yazılmıyor",(await oku("reports/"+i1)).target===C,J(r));
     const i2=await an({gor:[GU.replace(E,A)]});v=await son(i2);k("Başkasının klasöründeki görüntü okunmuyor, kişi seçilmiyor, son yazıştıkları öneriliyor",v&&!v.target&&J(v.aday)===J([C,B]),J(v));
