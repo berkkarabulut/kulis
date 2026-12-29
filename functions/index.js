@@ -3304,10 +3304,10 @@ exports.kulisSaati = onSchedule({ schedule: "0 21 * * *", timeZone: "Europe/Ista
 });
 
 // Tek seferlik (29 Aralık 2026 akşamı; metni Berk 19:50'de onayladı): soru 21:00'den önce değişti, o akşamki Kulis Saati bildiriminin yerine gider (KS_ATLA).
-// Yüklenince ilk 2 dakikada bir kez gider. Kaydı: tanitim/_soru20261229, o varken tekrar gitmez. 20:45'ten sonra ve başka gün hiç gitmez. Sonra silinebilir.
+// Tam 20:00'de bir kez gider (Berk 19:54); yükleme gecikirse ilk dakikada. Kaydı: tanitim/_soru20261229, o varken tekrar gitmez. 20:45'ten sonra ve başka gün hiç gitmez. Sonra silinebilir.
 const SORU_ERKEN = "Soracak olursanız dünkü soruyu yazan arkadaş hâlâ ofiste, biraz da üzüldü. Bugünkü soruyu Hafize teyzeye danıştık. Bir ilişkide asla affetmeyeceğin şey ne?";
-exports.soruErken = onSchedule({ schedule: "*/2 19-20 29 12 *", timeZone: "Europe/Istanbul", region: "europe-west1", timeoutSeconds: 300, maxInstances: 1 }, async () => {
-  if (gunId() !== "2026-12-29" || Date.now() > Date.parse("2026-12-29T20:45:00+03:00")) return;
+exports.soruErken = onSchedule({ schedule: "* 20 29 12 *", timeZone: "Europe/Istanbul", region: "europe-west1", timeoutSeconds: 300, maxInstances: 1 }, async () => {
+  if (Date.now() < Date.parse("2026-12-29T20:00:00+03:00") || Date.now() > Date.parse("2026-12-29T20:45:00+03:00")) return;
   const kayit = db.doc("tanitim/_soru20261229");
   try { await kayit.create({ ts: Date.now() }); } catch (e) { logger.info("soruErken", { zaten: true }); return; }
   const t = await db.collectionGroup("push").get();

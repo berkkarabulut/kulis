@@ -11,7 +11,7 @@ Saatler Türkiye saatidir.
 - **mektupAc** · 30 dakikada bir (`index.js:2532`) Geleceğe mektup: açılış bildirimi (13 Aralık 2026) mektupSaati/{uid_mid}: açılış zamanı gelen mektuplar için sahibine bildirim gider, takvim kaydı silinir.
 - **haftaninItirafi** · pazartesi 10:00 (`index.js:3272`) Haftanın itirafı: her pazartesi 10:00'da son 7 günün en çok tepki alan itirafı seçilir. Yazarı Kadın ise "İtiraf Kraliçesi", Erkek ise "İtiraf Kralı" unvanı alır; config/haftanin'e yazılır, yazara haber gider.
 - **kulisSaati** · her gün 21:00 (`index.js:3291`)
-- **soruErken** · */2 19-20 29 12 * (`index.js:3309`)
+- **soruErken** · * 20 29 12 * (`index.js:3309`)
 - **astroMasa** · her gün 10:00 (`index.js:3329`)
 - **yeniUyeSeri** · her gün 18:30 (`index.js:3391`)
 - **reelsDuyuru** · sadece 25.12 tarihinde 09:00 (`index.js:3438`)
