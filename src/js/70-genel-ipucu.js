@@ -14,7 +14,7 @@ const GIP=[
   {k:"esles",t:"💘 Keşfet'te kaydır, eşleş",d:"Sana dokunan itirafı sağa kaydır. O da seni beğenirse sohbet kendiliğinden açılır.",
     uygun:()=>typeof sw==="undefined"||!sw.hist.length,git:()=>{state.tab="kesfet";render();scrollTo(0,0)}},
   {k:"soru",t:"❓ Günün sorusunu cevapladın mı?",d:"Her gün herkese aynı soru gelir. Cevabın akışta görünür, insanlar altına yazar.",
-    uygun:()=>{try{const q=todayQ().t;return !(state.myPosts||[]).some(p=>p.cat==="soru"&&p.q===q)}catch(e){return false}},git:()=>{showConfess({q:todayQ().t})}},
+    uygun:()=>{try{const q=todayQ().t;return !(state.myPosts||[]).some(p=>soruCevabi(p,q))}catch(e){return false}},git:()=>{showConfess({q:todayQ().t})}},
   {k:"anonim",t:"🕶️ Tamamen anonim de yazabilirsin",d:"İtiraf ederken \"Anonim paylaş\"ı aç: takma adın bile görünmez, kimse sana yazamaz.",
     uygun:()=>REMOTE,git:()=>{showConfess();setTimeout(()=>{const a=$("#cfAnon");if(a)gipParla(a.closest("label")||a)},350)}},
   {k:"perde",t:"🎭 Perdeyi aç",d:"Sohbette herkes hazır avatar görür. Perdeyi açarsanız ikiniz de birbirinizin gerçek fotoğrafını görürsünüz.",

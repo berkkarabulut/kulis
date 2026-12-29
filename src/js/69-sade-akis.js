@@ -50,7 +50,7 @@ document.addEventListener("click",e=>{if(!e.target.closest("#topBurc"))return;if
 // günün sorusu: tek satır (soru + Cevapla); cevap varsa altta küçük "N cevabı gör"
 qCard=function(){
   if(!state.me)return "";const q=todayQ();
-  const n=allPosts().filter(p=>p.cat==="soru"&&p.q===q.t).length;
+  const n=allPosts().filter(p=>soruCevabi(p,q.t)).length;
   const ks=typeof kulisSaatiAcik==="function"&&kulisSaatiAcik();
   return `<div class="qc qc-tek${ks?" qc-canli":""}"><div class="qc-tek-m"><small>${ks?`<span class="ks-nokta"></span>Kulis Saati · herkes burada`:"Günün sorusu"}${n?` · <button class="qc-see qc-tek-see" data-cat="soru">${n} cevabı gör</button>`:""}</small><b>${esc(q.t)}</b></div><button class="btn sm" id="qcGo">Cevapla</button></div>`;
 };

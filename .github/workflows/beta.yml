@@ -74,6 +74,7 @@ jobs:
               hizlandir
               mesaj-kilidi
               itiraf-uyari
+              gunun-sorusu
               yasal-metin
     steps:
       - uses: actions/checkout@v4
