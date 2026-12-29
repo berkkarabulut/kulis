@@ -126,7 +126,7 @@ final class KulisArama: NSObject, PKPushRegistryDelegate, CXProviderDelegate {
         if calacak {
             arama = Arama(id: id, uuid: uuid, link: KulisArama.adres(yazi("link")), red: yazi("red"), bas: Date())
         }
-        s.reportNewIncomingCall(with: uuid, update: g) { [weak self] hata in
+        ekranaBildir(uuid, g) { [weak self] hata in
             DispatchQueue.main.async {
                 guard let self = self else { bitti(); return }
                 if !calacak {
@@ -143,6 +143,19 @@ final class KulisArama: NSObject, PKPushRegistryDelegate, CXProviderDelegate {
                 bitti()
             }
         }
+    }
+
+    private func ekranaBildir(_ uuid: UUID, _ g: CXCallUpdate, _ son: @escaping (Error?) -> Void) {
+        #if targetEnvironment(simulator)
+        // Simülatörde Apple'ın arama ekranı yok: test ekranı atlar, butonun yaptığını doğrudan çağırır (KULIS_DENEME_BAS: "cevap", "red" ya da boş)
+        son(nil)
+        guard let s = saglayici, let b = ProcessInfo.processInfo.environment["KULIS_DENEME_BAS"], !b.isEmpty else { return }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 3) { [weak self] in
+            if b == "cevap" { self?.provider(s, perform: CXAnswerCallAction(call: uuid)) } else { self?.provider(s, perform: CXEndCallAction(call: uuid)) }
+        }
+        #else
+        saglayici?.reportNewIncomingCall(with: uuid, update: g, completion: son)
+        #endif
     }
 
     /// Sadece kendi adresimiz açılır.
