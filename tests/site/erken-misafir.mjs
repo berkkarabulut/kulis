@@ -32,7 +32,7 @@ const DURUM = [["android", {}], ["açık tema", { tema: "light" }], ["iPhone", {
 for (const [ad, o] of DURUM) {
   const p = await ac(o); const a = await olc(p).catch(() => null);
   kaydet(ad + ": kod inmeden itiraf ekranda", !!a && !!a.ilk && (await p.evaluate(() => typeof MSF === "undefined")));
-  if (ED) await p.screenshot({ path: `${ED}/erken-${ad}-1.png` });
+  if (ED && process.env.MOTOR !== "webkit") await p.screenshot({ path: `${ED}/erken-${ad}-1.png` }); // Safari motoru yüklemesi süren sayfanın fotoğrafını çekemiyor
   // geçişte "Kulis açılıyor" ya da boş ekran hiç görünmesin
   await p.evaluate(() => { window.BOS = 0; window.NE = []; const f = () => { const l = document.querySelector("#remLoad"); if ((l && getComputedStyle(l).display !== "none") || !document.querySelector(".msf-hero")) BOS++, NE.push((l ? "yükleniyor " : "") + document.querySelector("#view").innerHTML.slice(0, 120)); requestAnimationFrame(f) }; f() });
   await p.kod(); await p.waitForTimeout(600); const b = await olc(p);
