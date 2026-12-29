@@ -3303,6 +3303,26 @@ exports.kulisSaati = onSchedule({ schedule: "0 21 * * *", timeZone: "Europe/Ista
   logger.info("kulisSaati", { kisi: uids.length });
 });
 
+// Tek seferlik (29 Aralık 2026 akşamı; metni Berk 19:50'de onayladı): soru 21:00'den önce değişti, o akşamki Kulis Saati bildiriminin yerine gider (KS_ATLA).
+// Yüklenince ilk 2 dakikada bir kez gider. Kaydı: tanitim/_soru20261229, o varken tekrar gitmez. 20:45'ten sonra ve başka gün hiç gitmez. Sonra silinebilir.
+const SORU_ERKEN = "Soracak olursanız dünkü soruyu yazan arkadaş hâlâ ofiste, biraz da üzüldü. Bugünkü soruyu Hafize teyzeye danıştık. Bir ilişkide asla affetmeyeceğin şey ne?";
+exports.soruErken = onSchedule({ schedule: "*/2 19-20 29 12 *", timeZone: "Europe/Istanbul", region: "europe-west1", timeoutSeconds: 300, maxInstances: 1 }, async () => {
+  if (gunId() !== "2026-12-29" || Date.now() > Date.parse("2026-12-29T20:45:00+03:00")) return;
+  const kayit = db.doc("tanitim/_soru20261229");
+  try { await kayit.create({ ts: Date.now() }); } catch (e) { logger.info("soruErken", { zaten: true }); return; }
+  const t = await db.collectionGroup("push").get();
+  const uids = [...new Set(t.docs.map(d => d.ref.parent.parent && d.ref.parent.parent.id).filter(Boolean))];
+  let gitti = 0;
+  for (let i = 0; i < uids.length; i += 50) {
+    await Promise.all(uids.slice(i, i + 50).map(async uid => {
+      if (await db.doc(`bans/${uid}`).get().then(banAktif).catch(() => true)) return;
+      await db.collection(`users/${uid}/notifs`).add({ type: "kulissaati", bas: "Günün sorusu", text: SORU_ERKEN, go: null, ts: FV.serverTimestamp(), read: false }).then(() => { gitti++; }).catch(() => {});
+    }));
+  }
+  await kayit.set({ gitti }, { merge: true });
+  logger.info("soruErken", { gitti });
+});
+
 // Astrolog masası (her sabah 10:00): bildirimi açık üyelere "masa açıldı" bildirimi. Ayarlardan "Hatırlatmalar" ile kapanır.
 // Cevap bekleyen sorusu olana ya da bugünkü soru hakkını kullanmış olana gitmez. config/genel.astroMasa === false ise hiç gitmez.
 const AM_METIN = ["Astrolog masası açıldı ☕ Aklını kurcalayan ne varsa yaz, burcuna ve haritana bakıp sana özel yorumlayalım.", "Günaydın 🌙 Astrolog masası açık. Aşk, iş, aile… Derdini anlat, cevabı sadece sen gör.", "Yıldızlar bugün sana ne diyor? Kulis Astroloğu'na sor, sana özel yorum gelsin.", "Astrolog masası 10:00'da açıldı 🔮 Aşk mı, iş mi, aile mi? Sorunu yaz, haritana bakalım.", "Kimseye soramadığın bir şey mi var? Astrolog masası açık, burcuna ve haritana bakalım."];
