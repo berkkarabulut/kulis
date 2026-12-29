@@ -1,6 +1,6 @@
 # Yönetim paneli
 
-İki panel var: Klasik Panel (eskisi) ve Detay Görünümlü Pano (V2). Logoya 5 kez dokununca en son kullanılan açılır, üstteki buton öbürüne geçirir. İkisi aynı üye listesini okur, eklenen şey ikisinde de çalışmalı. V1 28 Aralık 2026'da kalktı; ekranlarının kodu (yonetim-yeni.html) panonun içinde çalıştığı için duruyor. <!-- kod: src/js/gec/yonetim-yeni.js | const YP_AD_PANO -->
+İki panel var: Klasik Panel (eskisi) ve Detay Görünümlü Pano (V2). Logoya (simge ya da yazı, arada en çok 1 saniye) 5 kez dokununca en son kullanılan açılır, üstteki buton öbürüne geçirir. İkisi aynı üye listesini okur, eklenen şey ikisinde de çalışmalı. V1 28 Aralık 2026'da kalktı; ekranlarının kodu (yonetim-yeni.html) panonun içinde çalıştığı için duruyor. <!-- kod: src/js/gec/yonetim-yeni.js | const YP_AD_PANO -->
 
 ## Kim online sayılır
 
