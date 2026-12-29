@@ -89,6 +89,38 @@ await t("Bilinmeyen bildirim türü reddedilir", () => {
   b.set(rl(A, "ua"), { ntAt: serverTimestamp() }, { merge: true });
   return b.commit();
 }, false);
+// Bildirim cümlesi (29 Aralık 2026): üye sadece sitenin kendi cümlelerini bırakabilir. ua-ub sohbeti var, ua-uh yok.
+{
+  const { readdirSync } = await import("node:fs"), { deleteDoc } = await import("firebase/firestore");
+  const D = env.authenticatedContext("uh", { email_verified: true }).firestore();
+  const bir = (d, kim, kime, type, text, go = null, ek = {}) => async () => {
+    await env.withSecurityRulesDisabled(c => deleteDoc(doc(c.firestore(), `users/${kim}/meta/rl`)));
+    const b = writeBatch(d);
+    b.set(doc(collection(d, `users/${kime}/notifs`)), { from: kim, type, text, go, read: false, ts: serverTimestamp(), ...ek });
+    b.set(rl(d, kim), { ntAt: serverTimestamp() }, { merge: true });
+    return b.commit();
+  };
+  const sohbetli = [["match", "ile eşleştin", { chat: "ua", kesfet: 1 }], ["dm", "mesaj isteğini kabul etti", { chat: "ua" }], ["call", "seni sesli aradı", { chat: "ua" }], ["call", "seni görüntülü aradı", { chat: "ua" }],
+    ["perde", "seninle perdeyi açmak istiyor", { chat: "ua" }], ["perde", "perdeyi açtı 🎭 Artık birbirinizi görüyorsunuz.", { chat: "ua" }],
+    ["req", "sana mesaj isteği gönderdi: “selam nasılsın”", { tab: "mesajlar" }], ["req", "sana mesaj isteği gönderdi: “" + "ş".repeat(80) + "…”", { tab: "mesajlar" }], ["req", "sana yeni mesaj gönderdi", { tab: "mesajlar" }]];
+  for (const [ty, tx, go] of sohbetli) {
+    await t(`Bildirim cümlesi geçer: ${ty} ${tx.slice(0, 30)}`, bir(A, "ua", "ub", ty, tx, go), true);
+    await t(`Bildirim cümlesi, sohbeti olmayana gitmez: ${ty} ${tx.slice(0, 30)}`, bir(D, "uh", "ub", ty, tx, go), false);
+  }
+  // tepki cümleleri sitenin kendi listesinden okunur: site değişip kural unutulursa bu test yanar
+  const src = readdirSync("src/js").filter(x => x.endsWith(".js")).map(x => readFileSync("src/js/" + x, "utf8")).join("\n");
+  const tepki = [...src.match(/const REACT_BILDIRIM=\{([^}]*)\}/)[1].matchAll(/:"([^"]+)"/g)].map(m => m[1]);
+  if (tepki.length < 6) { fail++; console.log("HATA tepki cümleleri okunamadı"); }
+  for (const tx of tepki) await t("Tepki bildirimi geçer: " + tx, bir(D, "uh", "ub", "react", tx, { post: "p1" }), true);
+  await t("Yorum bildirimi geçer", bir(D, "uh", "ub", "cm", "itirafına yorum yaptı: “çok haklısın\nbence de”", { post: "p1" }), true);
+  await t("Yoruma cevap bildirimi geçer", bir(D, "uh", "ub", "cm", "yorumuna cevap verdi: “aynen”", { post: "p1" }), true);
+  for (const [ty, tx] of [["cm", "hesabın kapanacak, hemen gir"], ["react", "hesabın kapanacak"], ["like", "hesabın kapanacak"], ["dm", "hesabın kapanacak"], ["match", "ile eşleştin. Hesabın kapanacak"], ["call", "hesabın kapanacak"], ["perde", "hesabın kapanacak"], ["req", "hesabın kapanacak"], ["cm", "hesabın kapanacak itirafına yorum yaptı: “x”"]])
+    await t(`Uydurma bildirim yazısı reddedilir: ${ty} ${tx.slice(0, 25)}`, bir(A, "ua", "ub", ty, tx), false);
+  await t("Bildirime bilinmeyen yönlendirme eklenemez", bir(A, "ua", "ub", "dm", "mesaj isteğini kabul etti", { link: "https://ornek.com" }), false);
+  await t("Bildirimde yönlendirme metin olmak zorunda", bir(A, "ua", "ub", "dm", "mesaj isteğini kabul etti", { chat: { a: 1 } }), false);
+  await t("Başkası adına bildirim bırakılamaz", bir(A, "ua", "ub", "dm", "mesaj isteğini kabul etti", null, { from: "uc" }), false);
+  await t("Engelleyene bildirim gitmez", bir(A, "ua", "ud", "react", "itirafını beğendi", { post: "p1" }), false);
+}
 await t("5651 erişim kayıtları okunamaz", () => getDoc(doc(A, "accessLogs/x")), false);
 await t("Üye kendi cihaz kaydını elle yazamaz", () => setDoc(doc(A, "users/ua/private/cihaz"), { son: "ios_uyg" }), false);
 await t("5651 erişim kaydı elle yazılamaz", () => setDoc(doc(A, "accessLogs/y"), { uid: "ua" }), false);
@@ -279,7 +311,12 @@ await t("Sıradan üye başkasına ekip olarak yazamaz", () => ekipYaz(C, "uc", 
 await t("Yönetici, Yönetici olarak yazabilir", () => ekipYaz(MOD, "umod", "ub", true, "Yönetici"), true);
 // 12 Aralık 2026: yetki verme, hesap silme, site ayarları, harcamalar, hatalar sadece sahipte
 await t("Yönetici moderatör listesini değiştirir", () => setDoc(doc(MOD, "config/moderators"), { uids: ["umdr", "uc"], updatedAt: 1 }), true);
-await t("Yönetici yönetici listesini değiştirir", () => setDoc(doc(MOD, "config/mods"), { uids: ["umod", "uc"], updatedAt: 1 }), true);
+// 29 Aralık 2026 (Berk): yönetici eklemek ve çıkarmak sadece sahipte
+await t("Yönetici yeni yönetici ekleyemez", () => setDoc(doc(MOD, "config/mods"), { uids: ["umod", "uc"], updatedAt: 1 }), false);
+await t("Yönetici başka yöneticiyi çıkaramaz", () => setDoc(doc(MOD, "config/mods"), { uids: [], updatedAt: 1 }), false);
+await t("Eski panel: yönetici listesi aynen yeniden yazılırsa geçer", () => setDoc(doc(MOD, "config/mods"), { uids: ["umod"], updatedAt: 1 }), true);
+await t("Yönetici sahip listesine dokunamaz", () => setDoc(doc(MOD, "config/admins"), { uids: ["umod"] }), false);
+await t("Sahip yönetici ekler", () => setDoc(doc(ADM_, "config/mods"), { uids: ["umod", "uc"], updatedAt: 1 }), true);
 await t("Sahip moderatör listesini değiştirir", () => setDoc(doc(ADM_, "config/moderators"), { uids: ["umdr"], updatedAt: 1 }), true);
 await t("Sahip yönetici listesini değiştirir", () => setDoc(doc(ADM_, "config/mods"), { uids: ["umod"], updatedAt: 1 }), true);
 await t("Yönetici sahibin hesabını silemez", () => deleteDoc(doc(MOD, "users/uadmin")), false);
@@ -1253,6 +1290,9 @@ await t("Profil düzenleme hâlâ çalışır", () => updateDoc(doc(A, "users/ua
   const acilis = v => async (x, a, b, m, cid) => { await setDoc(doc(x, "config/genel"), { acilis: v }, { merge: true }); await setDoc(doc(x, `users/${a}/private/premium`), { active: true, until: Date.now() + Y, tier: "tam" }); await setDoc(doc(x, "chats", cid), { members: m, status: "open", reqBy: b, n: 30 }); };
   await dene("mesaj, açılış dönemi", acilis(true), mesaj);
   // Süresi dolmuş banı olan Premium üye, açılış dönemi kapalıyken 12 denemenin 4'ünde takılıyor. Eski kuralda da böyleydi (27 Aralık ölçümü), açılış dönemi kapanmadan ayrı iş olarak düzeltilecek
+  const nb = (ty, tx) => (d, a, b) => { const w = writeBatch(d); w.set(doc(collection(d, "users", b, "notifs")), { from: a, type: ty, text: tx, go: null, read: false, ts: serverTimestamp() }); w.set(rl(d, a), { ntAt: serverTimestamp() }, { merge: true }); return w.commit(); };
+  await dene("bildirim, mesaj isteği", async (x, a, b, m, cid) => setDoc(doc(x, "chats", cid), { members: m, reqBy: a, status: "wait" }), nb("req", "sana mesaj isteği gönderdi: “selam”"));
+  await dene("bildirim, yorum", null, nb("cm", "itirafına yorum yaptı: “selam”"));
   await dene("mesaj, Premium üye", acilis(false), mesaj, ["olağan", "süresi dolmuş bekleme"]);
 }
 

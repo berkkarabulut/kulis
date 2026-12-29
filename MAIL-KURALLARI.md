@@ -47,9 +47,9 @@ Testler: `tests/sunucu/posta.cjs` ("Mail kuralları testi"), `tests/sunucu/hatir
 
 ## Miktar ve güvenlik
 
-26. **Son 24 saatte** en fazla 900 mail (Hostinger 1000'e bakar, gece yarısı sıfırlanmaz). Otomatik ve toplu mailler en fazla 400; giriş kodları için her zaman yer kalır.
+26. **Son 24 saatte** en fazla 900 mail (Hostinger 1000'e bakar, gece yarısı sıfırlanmaz). Otomatik ve toplu mailler en fazla 400. Üyelerin giriş kodu için ayrı pay durur, başka hiçbir mail onu harcayamaz (`functions/posta.js`, `kotaKur`).
 27. Toplu mailler arka arkaya basılmaz: her mailden sonra 1 saniye beklenir, "Precedence: bulk" eklenir. Seri ve hatırlatma turları en fazla 40 kişi.
-28. Giriş kodu: aynı adrese saatte en fazla 4, aynı IP'den saatte en fazla 10, **bütün sitede saatte en fazla 60**. IP, istemcinin değiştiremediği son X-Forwarded-For değerinden alınır.
+28. Giriş kodu: aynı adrese saatte en fazla 4, aynı IP'den saatte en fazla 10, bütün sitede saatlik sınır var ve **üye olanla olmayanın sınırı ayrıdır** (`functions/kod-sinir.js`): uydurma adresler üyelerin girişini kapatamaz. IP, istemcinin değiştiremediği son X-Forwarded-For değerinden alınır.
 29. Giriş kodu kayıtları 15 gün sonra kendiliğinden silinir (Firestore TTL, alan `sil`).
 30. Limit aşmak için mailler başka kutulara bölünmez. Satın alınmış ya da dışarıdan alınmış listeye mail atılmaz. Konuya "Re:/Fwd:" gibi hile konmaz.
 

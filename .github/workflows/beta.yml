@@ -67,6 +67,7 @@ jobs:
               panel-bildirim
               panel-avatar
               panel-ara
+              yetki-ekran
               logo-panel
               itiraf-kat
               anonim-yazan
@@ -74,6 +75,7 @@ jobs:
               hizlandir
               mesaj-kilidi
               itiraf-uyari
+              gunun-sorusu
               yasal-metin
     steps:
       - uses: actions/checkout@v4

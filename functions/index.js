@@ -185,6 +185,7 @@ exports.rozetDuzelt = onDocumentWritten("users/{uid}/senkron/rozet", async (even
 // Gizlilik: mailde kimin yazdığı ve ne yazdığı yer almaz. Tür başına günde en fazla 1 mail. Her mailde tek tıkla kapatma linki.
 // Ayar: config/mail { key: Brevo API anahtarı, gonderen: "bildirim@kulistr.com", gizli: kapatma linki imza anahtarı } (istemciye kapalı)
 const crypto = require("crypto");
+const kodSinir = require("./kod-sinir.js");
 const posta = require("./posta.js");
 posta.kur(db);
 const MAIL_TUR = { dm: "mesaj", req: "mesaj", match: "begeni", like: "begeni", super: "begeni", cm: "yorum", soru: "soru", call: "arama", perde: "perde" };
@@ -302,7 +303,7 @@ exports.girisMaili = onCallK("girisMaili", { enforceAppCheck: false, maxInstance
   const m = await mailAyari();
   if (!m) throw new HttpsError("failed-precondition", "ayarsiz");
   const saat = Math.floor(Date.now() / 36e5), oz = s => crypto.createHash("sha256").update(s).digest("hex").slice(0, 32);
-  const ip = ipOf(req);
+  const ip = ipSinir(req);
   const sayac = async (ad, tavan) => db.runTransaction(async tx => {
     const ref = db.doc(`girisLimit/${ad}_${saat}`), d = await tx.get(ref), n = d.exists ? d.data().n || 0 : 0;
     if (n >= tavan) return false;
@@ -311,8 +312,9 @@ exports.girisMaili = onCallK("girisMaili", { enforceAppCheck: false, maxInstance
   });
   if (!(await sayac("e" + oz(email), 4))) throw new HttpsError("resource-exhausted", "cok");
   if (ip && !(await sayac("i" + oz(ip), 10))) throw new HttpsError("resource-exhausted", "cok");
-  if (!(await sayac("tum", KOD_SITE_SAAT))) throw new HttpsError("resource-exhausted", "cok");
-  if (!(await mailKota("islem"))) throw new HttpsError("resource-exhausted", "kota");
+  const uyeMi = !!(await admin.auth().getUserByEmail(email).catch(() => null)), hv = kodSinir.havuz(uyeMi);
+  if (!(await sayac(hv.sayac, hv.saat))) { logger.error("kod-site-siniri", { havuz: hv.sayac }); throw new HttpsError("resource-exhausted", "cok"); }
+  if (!(await mailKota(hv.kota))) throw new HttpsError("resource-exhausted", "kota");
   const istenen = String((req.data && req.data.url) || "");
   const url = /^https:\/\/kulistr\.com\/(beta\/)?(\?app=1)?$/.test(istenen) ? istenen : SITE + (req.data && req.data.app === true ? "?app=1" : "");
   const link = await admin.auth().generateSignInWithEmailLink(email, { url, handleCodeInApp: true });
@@ -346,7 +348,7 @@ exports.girisKoduAl = onCallK("girisKoduAl", { enforceAppCheck: false, maxInstan
 exports.girisKoduKullan = onCallK("girisKoduKullan", { enforceAppCheck: false, maxInstances: 5 }, async (req) => {
   const kod = String((req.data && req.data.kod) || "").replace(/\D/g, "");
   if (kod.length !== 6) throw new HttpsError("invalid-argument", "kod");
-  const ip = ipOf(req);
+  const ip = ipSinir(req);
   const saat = Math.floor(Date.now() / 36e5), oz = crypto.createHash("sha256").update(ip || "yok").digest("hex").slice(0, 32);
   const lref = db.doc(`girisLimit/d${oz}_${saat}`);
   const izin = await db.runTransaction(async tx => { const d = await tx.get(lref), n = d.exists ? d.data().n || 0 : 0; if (n >= 15) return false; tx.set(lref, { n: n + 1, ts: FV.serverTimestamp() }, { merge: true }); return true; });
@@ -371,13 +373,15 @@ const ozet = s => crypto.createHash("sha256").update(String(s)).digest("hex");
 // IP: X-Forwarded-For'un İLK değerini istemci kendisi yazabilir (sahte IP ile sınır aşılır). Google en sona gerçek adresi ekler,
 // o yüzden SON değer alınır. (20 Aralık 2026)
 const ipOf = req => String((req.rawRequest && (req.rawRequest.headers["x-forwarded-for"] || req.rawRequest.ip)) || "").split(",").map(x => x.trim()).filter(Boolean).pop() || "";
+// Sınır sayaçları için adres: IPv6'da tek bağlantının milyarlarca adresi olur, o yüzden ilk 4 bölüm (/64) sayılır (29 Aralık 2026)
+const ipSinir = req => kodSinir.ipGrup(ipOf(req));
 const EMU_FN = process.env.FUNCTIONS_EMULATOR === "true";
 const maskele = e => {
   const [l, d] = String(e).split("@"), p = String(d || "").split("."), tld = p.length > 1 ? p.pop() : "";
   return `${(l || "")[0] || ""}•••@${(p.join(".") || "")[0] || ""}•••${tld ? "." + tld : ""}`;
 };
-// Bütün sitede saatte en fazla bu kadar giriş kodu maili (bot saldırısı günlük mail hakkını yakmasın). Kodlar 15 gün sonra kendiliğinden silinir (TTL: sil).
-const KOD_SITE_SAAT = 60, KOD_SAKLA = 15 * 864e5;
+// Bütün sitedeki saatlik giriş kodu sınırı kod-sinir.js'te. Kodlar 15 gün sonra kendiliğinden silinir (TTL: sil).
+const KOD_SAKLA = 15 * 864e5;
 const saatSayac = (ad, tavan) => db.runTransaction(async tx => {
   const ref = db.doc(`girisLimit/${ad}_${Math.floor(Date.now() / 36e5)}`), d = await tx.get(ref), n = d.exists ? d.data().n || 0 : 0;
   if (n >= tavan) return false;
@@ -434,7 +438,7 @@ async function incelemeKoduGir(v, kod) {
 exports.epostaKoduGonder = onCallK("epostaKoduGonder", { enforceAppCheck: false, maxInstances: 5 }, async (req) => {
   const kim = String((req.data && req.data.kim) || "").trim();
   if (kim.length < 3 || kim.length > 254) throw new HttpsError("invalid-argument", "bos");
-  const ip = ipOf(req);
+  const ip = ipSinir(req);
   if (ip && !(await saatSayac("i" + ozet(ip).slice(0, 32), 10))) throw new HttpsError("resource-exhausted", "cok");
   let email, maske = false;
   if (kim.includes("@")) {
@@ -455,10 +459,12 @@ exports.epostaKoduGonder = onCallK("epostaKoduGonder", { enforceAppCheck: false,
     return { ref: ozet("kod:" + email).slice(0, 40), hedef: maske ? maskele(email) : email, sure: KOD_SURE / 1000 };
   }
   if (!(await saatSayac("e" + ozet(email).slice(0, 32), 4))) throw new HttpsError("resource-exhausted", "cok");
-  if (!EMU_FN && !(await saatSayac("tum", KOD_SITE_SAAT))) { logger.error("kod-site-siniri", { saat: KOD_SITE_SAAT }); throw new HttpsError("resource-exhausted", "cok"); }
   // mailde takma adı da yazalım: takma adını unutan buradan öğrenir
   let nick = "";
   const var0 = await admin.auth().getUserByEmail(email).catch(() => null);
+  // üye olanla olmayanın sınırı ayrı: uydurma adreslerle dolan sınır üyelerin girişini kapatamaz
+  const hv = kodSinir.havuz(!!var0);
+  if (!(await saatSayac(hv.sayac, hv.saat))) { logger.error("kod-site-siniri", { havuz: hv.sayac }); throw new HttpsError("resource-exhausted", "cok"); }
   if (var0) {
     // Süreli banlıya kod gider: sebebi ve bitiş tarihini doğru kodu yazınca görür. Burada söylenmez, adresi herkes yazabilir.
     if (await banli(var0.uid) && (var0.disabled || !(await banSureli(var0.uid)))) throw new HttpsError("permission-denied", "ban");
@@ -467,7 +473,7 @@ exports.epostaKoduGonder = onCallK("epostaKoduGonder", { enforceAppCheck: false,
   }
   const m = EMU_FN ? null : await mailAyari();
   if (!EMU_FN && !m) throw new HttpsError("failed-precondition", "ayarsiz");
-  if (!EMU_FN && !(await mailKota("islem"))) throw new HttpsError("resource-exhausted", "kota");
+  if (!EMU_FN && !(await mailKota(hv.kota))) throw new HttpsError("resource-exhausted", "kota");
   const kod = String(crypto.randomInt(0, 1e6)).padStart(6, "0"), ref = ozet("kod:" + email).slice(0, 40);
   await db.doc(`epostaKod/${ref}`).set({ email, h: ozet(ref + ":" + kod), exp: Date.now() + KOD_SURE, deneme: 0, ts: FV.serverTimestamp(), sil: FTS.fromMillis(Date.now() + KOD_SAKLA) });
   if (EMU_FN) { await db.doc("_test/sonKod").set({ email, kod, nick }); }
@@ -487,7 +493,7 @@ exports.epostaKoduGir = onCallK("epostaKoduGir", { enforceAppCheck: false, maxIn
   const ref = String((req.data && req.data.ref) || "").replace(/[^a-f0-9]/g, "").slice(0, 40);
   const kod = String((req.data && req.data.kod) || "").replace(/\D/g, "");
   if (ref.length !== 40 || kod.length !== 6) throw new HttpsError("invalid-argument", "kod");
-  const ip = ipOf(req);
+  const ip = ipSinir(req);
   if (!(await saatSayac("v" + ozet(ip || "yok").slice(0, 32), 30))) throw new HttpsError("resource-exhausted", "cok");
   const inc = await incelemeAyari();
   if (inc && ref === ozet("kod:" + inc.email).slice(0, 40)) return incelemeKoduGir(inc, kod);
@@ -564,7 +570,7 @@ async function appleJetonDogrula(jeton, nonce) {
 exports.appleSiteGir = onCallK("appleSiteGir", { enforceAppCheck: false, maxInstances: 5 }, async (req) => {
   const jeton = req.data && req.data.jeton, nonce = req.data && req.data.nonce;
   if (typeof jeton !== "string" || jeton.length < 100 || jeton.length > 5000 || typeof nonce !== "string" || !/^[a-f0-9]{32,128}$/.test(nonce)) throw new HttpsError("invalid-argument", "jeton");
-  if (!(await saatSayac("a" + ozet(ipOf(req) || "yok").slice(0, 32), 30))) throw new HttpsError("resource-exhausted", "cok");
+  if (!(await saatSayac("a" + ozet(ipSinir(req) || "yok").slice(0, 32), 30))) throw new HttpsError("resource-exhausted", "cok");
   let v; try { v = await appleJetonDogrula(jeton, nonce); } catch (e) { logger.error("apple-site-anahtar", { hata: String(e.message || e).slice(0, 200) }); throw new HttpsError("unavailable", "apple"); }
   if (!v) { logger.warn("apple-site-gecersiz"); throw new HttpsError("invalid-argument", "gecersiz"); }
   // aynı jeton ikinci kez kullanılamaz
@@ -1667,8 +1673,22 @@ exports.misafirOlay = onCallK("misafirOlay", { enforceAppCheck: false, maxInstan
 // ---------------- Tepki rekorları ----------------
 // Bir itirafın toplam tepkisi 5, 10, 25, 50, 100, 250'yi geçince yazara bir kez haber verilir (anonim itiraflarda da).
 const ESIKLER = [5, 10, 25, 50, 100, 250];
+// Yorum sayısı (posts.cm) üyenin telefonundan artırılıp azaltılıyor: her değiştiğinde gerçek yorumlar sayılır, tutmuyorsa düzeltilir (29 Aralık 2026).
+// Askıdaki üyenin anonim yorumları askidaAnon'da bekler (hesap açılınca geri gelir), onlar da sayılır ki sayı oynamasın.
+async function yorumSayDuzelt(pid) {
+  const ref = db.doc(`posts/${pid}`), on = `posts/${pid}/comments/`;
+  return db.runTransaction(async tx => {
+    const [p, c, s] = await Promise.all([tx.get(ref), tx.get(ref.collection("comments").count()), tx.get(db.collection("askidaAnon").where("yol", ">=", on).where("yol", "<", on + "\uf8ff").count())]);
+    if (!p.exists) return null;
+    const n = c.data().count + s.data().count;
+    if ((p.data().cm || 0) === n) return null;
+    tx.update(ref, { cm: n });
+    return n;
+  });
+}
 exports.tepkiRekoru = onDocumentUpdated("posts/{pid}", async (event) => {
   const a = event.data.before.data() || {}, b = event.data.after.data() || {};
+  if ((a.cm || 0) !== (b.cm || 0)) await yorumSayDuzelt(event.params.pid).then(n => { if (n != null) logger.info("yorumSayDuzelt", { n }); }).catch(e => logger.warn("yorumSayDuzelt", { err: String(e && e.message).slice(0, 200) }));
   if (a.t !== b.t && b.ed) await DN.canli("itiraf", b.anon ? "anonDuzen" : "duzen", b.anon ? null : b.uid);
   const top = r => Object.values(r || {}).reduce((x, y) => x + (+y || 0), 0);
   const once = top(a.r), simdi = top(b.r);
@@ -3316,7 +3336,9 @@ exports.haftaninItirafi = onSchedule({ schedule: "0 10 * * 1", timeZone: "Europe
 
 // Kulis Saati: her akşam 21:00'de bildirimi açık olanlara "şimdi herkes burada" bildirimi (ayarlardan "Hatırlatmalar" ile kapanır)
 const KS_METIN = ["Kulis Saati başladı. Şu an herkes burada, bugünün sorusuna sen ne diyorsun?", "Saat 21:00, perde açıldı. Bugün içinde ne var, yaz rahatla.", "Kulis Saati: akış şimdi en hareketli halinde. Bir itiraf oku, bir tane de sen bırak.", "Herkes kulise geldi. Bugünün sorusunu kaçırma.", "Kulis Saati 🔴 Biri tam şu an senin gibi düşünüyor olabilir."];
+const KS_ATLA = ["2026-12-29"];   // bu akşamlarda 21:00 bildirimi gitmez (29 Aralık: soru erken açıldı, Berk: "21.00'da bildirim atma bugün")
 exports.kulisSaati = onSchedule({ schedule: "0 21 * * *", timeZone: "Europe/Istanbul", region: "europe-west1", timeoutSeconds: 300 }, async () => {
+  if (KS_ATLA.includes(gunId())) { logger.info("kulisSaati", { atlandi: gunId() }); return; }
   if ((await db.doc("config/genel").get().catch(() => null))?.data()?.kulisSaati === false) return;
   const t = await db.collectionGroup("push").get();
   const uids = [...new Set(t.docs.map(d => d.ref.parent.parent && d.ref.parent.parent.id).filter(Boolean))];
@@ -3328,6 +3350,26 @@ exports.kulisSaati = onSchedule({ schedule: "0 21 * * *", timeZone: "Europe/Ista
     }));
   }
   logger.info("kulisSaati", { kisi: uids.length });
+});
+
+// Tek seferlik (29 Aralık 2026 akşamı; metni Berk 19:50'de onayladı): soru 21:00'den önce değişti, o akşamki Kulis Saati bildiriminin yerine gider (KS_ATLA).
+// Tam 20:00'de bir kez gider (Berk 19:54); yükleme gecikirse ilk dakikada. Kaydı: tanitim/_soru20261229, o varken tekrar gitmez. 20:45'ten sonra ve başka gün hiç gitmez. Sonra silinebilir.
+const SORU_ERKEN = "Soracak olursanız dünkü soruyu yazan arkadaş hâlâ ofiste, biraz da üzüldü. Bugünkü soruyu Hafize teyzeye danıştık. Bir ilişkide asla affetmeyeceğin şey ne?";
+exports.soruErken = onSchedule({ schedule: "* 20 29 12 *", timeZone: "Europe/Istanbul", region: "europe-west1", timeoutSeconds: 300, maxInstances: 1 }, async () => {
+  if (Date.now() < Date.parse("2026-12-29T20:00:00+03:00") || Date.now() > Date.parse("2026-12-29T20:45:00+03:00")) return;
+  const kayit = db.doc("tanitim/_soru20261229");
+  try { await kayit.create({ ts: Date.now() }); } catch (e) { logger.info("soruErken", { zaten: true }); return; }
+  const t = await db.collectionGroup("push").get();
+  const uids = [...new Set(t.docs.map(d => d.ref.parent.parent && d.ref.parent.parent.id).filter(Boolean))];
+  let gitti = 0;
+  for (let i = 0; i < uids.length; i += 50) {
+    await Promise.all(uids.slice(i, i + 50).map(async uid => {
+      if (await db.doc(`bans/${uid}`).get().then(banAktif).catch(() => true)) return;
+      await db.collection(`users/${uid}/notifs`).add({ type: "kulissaati", bas: "Günün sorusu", text: SORU_ERKEN, go: null, ts: FV.serverTimestamp(), read: false }).then(() => { gitti++; }).catch(() => {});
+    }));
+  }
+  await kayit.set({ gitti }, { merge: true });
+  logger.info("soruErken", { gitti });
 });
 
 // Astrolog masası (her sabah 10:00): bildirimi açık üyelere "masa açıldı" bildirimi. Ayarlardan "Hatırlatmalar" ile kapanır.

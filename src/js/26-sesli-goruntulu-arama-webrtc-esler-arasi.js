@@ -75,8 +75,8 @@ function callDraw(){
   const b=(id,ad,yazi,ic,ek="")=>`<span class="cb-k"><button class="cb${ek.includes("end")?" end":ek.includes("ok")?" ok":""}" id="${id}" aria-label="${ad}"${/aria/.test(ek)?" "+ek:""}>${ic}</button><small>${yazi}</small></span>`;
   const mikRoz=!vid&&on&&uz.mik?arRozet(IC.mic,u.n+": mikrofon kapalı"):"";
   ui.innerHTML=`
-    <div class="c-top">${vid&&k.phase!=="incoming"?"":`<div class="c-halka${on?"":" calar"}">${arYuz(k.phase==="incoming"&&k.onKam?88:148,false,mikRoz)}</div>`}<h2>${esc(u.n)}</h2><div class="st">${st}</div>${k.phase==="incoming"&&k.onKam?`<div class="c-not">Cevaplayana kadar karşı taraf seni görmez</div>`:""}</div>
-    <div class="c-alt">${k.phase==="incoming"?`<div class="cbtns gelen">${b("cDec","Reddet","Reddet",IC.end,"end")}${b("cAcc","Cevapla","Cevapla",vid?IC.video:IC.phone,"ok")}</div>`:
+    <div class="c-top">${vid&&k.phase!=="incoming"?"":`<div class="c-halka${on?"":" calar"}">${arYuz(k.phase==="incoming"&&k.onKam?54:148,false,mikRoz)}</div>`}<h2>${esc(u.n)}</h2><div class="st">${st}</div></div>
+    <div class="c-alt">${k.phase==="incoming"?`${k.onKam?`<div class="c-not">Cevaplayana kadar karşı taraf seni görmez</div>`:""}<div class="cbtns gelen">${b("cDec","Reddet","Reddet",IC.end,"end")}${b("cAcc","Cevapla","Cevapla",vid?IC.video:IC.phone,"ok")}</div>`:
     `<div class="cbtns">${k.yol?b("cHop","Hoparlör","Hoparlör",AR_HOP,`aria-pressed="${k.yol==="hoparlor"}"`):""}${vid?b("cCam","Kamerayı kapat",k.camOff?"Kamera kapalı":"Kamera",IC.video+(k.camOff?AR_CIZIK:""),`aria-pressed="${!!k.camOff}"`)+b("cFlip","Kamerayı çevir","Çevir",IC.cam):""}${b("cMute","Sessize al",k.mute?"Ses kapalı":"Sessiz",IC.mic+(k.mute?AR_CIZIK:""),`aria-pressed="${!!k.mute}"`)}${b("cEnd","Aramayı bitir","Bitir",IC.end,"end")}</div>`}</div>`;
   // kişiye özel sahne: sadece kişi değişince yeniden çizilir, canlandırma baştan başlamasın
   let sh=el.querySelector(".c-sahne");if(!sh){sh=document.createElement("div");sh.className="c-sahne";sh.setAttribute("aria-hidden","true")}if(sh.parentNode!==el)el.prepend(sh);

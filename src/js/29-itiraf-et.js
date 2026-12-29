@@ -9,7 +9,7 @@ const ITIRAF_UYARI=`<div class="cf-bilgi" id="cfBilgi"><svg class="cf-ikon" view
 function showConfess(opt={}){
   const QM=!!opt.q;
   const today=state.myPosts.filter(p=>p.today&&p.cat!=="soru").length, limit=!POST_LIMIT_ON||state.premium?Infinity:1;
-  if(QM&&state.myPosts.some(p=>p.cat==="soru"&&p.q===opt.q)){toast("Bugünün sorusunu zaten cevapladın");return}
+  if(QM&&state.myPosts.some(p=>soruCevabi(p,opt.q))){toast("Bugünün sorusunu zaten cevapladın");return}
   // iki itiraf arasında 15 dakika (sunucu da aynı kuralı uygular)
   const lastTs=Math.max(0,...state.myPosts.map(p=>p.ts||0)),wait=POST_GAP_MS-(Date.now()-lastTs);
   if(REMOTE&&lastTs&&wait>0){toast(`15 dakikada bir itiraf atabilirsin. ${Math.ceil(wait/60000)} dakika sonra tekrar dene.`);return}

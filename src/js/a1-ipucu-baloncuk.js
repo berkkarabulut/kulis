@@ -29,7 +29,7 @@ const IPB=[
   {k:"bende",t:"“Ben de” de",d:"Sana tanıdık gelen itirafa dokun, yazan yalnız olmadığını görsün.",
     h:()=>state.tab==="akis"&&!Object.values(state.react||{}).some(Boolean)?document.querySelector('#view article.it [data-react$=":bende"]'):null},
   {k:"soru",t:"Günün sorusu",d:"Herkese aynı soru gelir, cevabın akışta görünür.",
-    h:()=>{if(state.tab!=="akis")return null;try{const q=todayQ().t;if((state.myPosts||[]).some(p=>p.cat==="soru"&&p.q===q))return null}catch(e){return null}return $("#qcGo")}},
+    h:()=>{if(state.tab!=="akis")return null;try{const q=todayQ().t;if((state.myPosts||[]).some(p=>soruCevabi(p,q)))return null}catch(e){return null}return $("#qcGo")}},
   {k:"istek",t:"Mesaj istekleri",d:"Tanımadığın kişilerin mesajları burada bekler. Açsan bile karşı taraf gördüğünü bilmez.",h:()=>state.tab==="mesajlar"?$("#istekRow"):null},
   {k:"avatar",t:"Avatarını seç",d:"Herkes bunu görür. Gerçek fotoğrafın perde arkasında kalır.",h:()=>state.tab==="ben"?($("#pfDuzenle")||$("#editPro")):null},
   {k:"perdekart",t:"Perde arkası",d:"Gerçek fotoğrafını buraya koy. Sadece perdeyi birlikte açtığın kişiler görür.",h:()=>state.tab==="ben"?($("#pfPerde")||$("#perdeCard")):null},

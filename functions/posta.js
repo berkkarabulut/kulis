@@ -12,7 +12,8 @@ const GONDEREN = "Bildirim@kulistr.com";
 const CEVAP = "info@kulistr.com";
 const SMTP_KULLANICI = "info@kulistr.com";
 // Hostinger: kutu başına son 24 saatte 1000 mail. Payı bırakıp 900'de dururuz; otomatik/toplu mailler en fazla 400 harcar.
-const TAVAN = 900, OTO_TAVAN = 400;
+// Üyenin giriş kodu dışındaki hiçbir mail son 100'ü harcayamaz; henüz üye olmayan adreslere giden kodlar da ayrıca sınırlıdır (29 Aralık 2026).
+const TAVAN = 900, OTO_TAVAN = 400, UYE_PAY = 100, YENI_TAVAN = 450;
 // İşlem mailleri (kişinin kendi isteğiyle giden: giriş kodu, giriş bağlantısı). Bunlarda abonelikten çıkma linki olmaz.
 const ISLEM = new Set(["giris", "giris-kod", "deneme-giris"]);
 // Hesap kararı mailleri (24 Aralık 2026): süresiz kapatılan hesabın sebebi. Kişi başına bir karar için bir kez gider, kapatılacak bir abonelik
@@ -81,12 +82,13 @@ function kotaKur(db) {
     return db.runTransaction(async tx => {
       const [k, g] = await Promise.all([tx.get(kRef), tx.get(gRef)]);
       const s = (k.exists && k.data().s) || {}, yeni = {};
-      let top = 0, oto = 0;
-      for (const [h, v] of Object.entries(s)) if (+h > saat - 24) { yeni[h] = v; top += v.t || 0; oto += v.o || 0; }
-      if (top >= TAVAN) return false;
+      let top = 0, oto = 0, yn = 0;
+      for (const [h, v] of Object.entries(s)) if (+h > saat - 24) { yeni[h] = v; top += v.t || 0; oto += v.o || 0; yn += v.y || 0; }
+      if (top >= (havuz === "uye" ? TAVAN : TAVAN - UYE_PAY)) return false;
+      if (havuz === "yeni" && yn >= YENI_TAVAN) return false;
       if (havuz === "oto" && oto >= OTO_TAVAN) return false;
-      const b = yeni[saat] || { t: 0, o: 0 };
-      yeni[saat] = { t: (b.t || 0) + 1, o: (b.o || 0) + (havuz === "oto" ? 1 : 0) };
+      const b = yeni[saat] || { t: 0, o: 0, y: 0 };
+      yeni[saat] = { t: (b.t || 0) + 1, o: (b.o || 0) + (havuz === "oto" ? 1 : 0), y: (b.y || 0) + (havuz === "yeni" ? 1 : 0) };
       tx.set(kRef, { s: yeni, son24: top + 1, son24oto: oto + (havuz === "oto" ? 1 : 0) });
       const gv = g.exists ? g.data() : {};
       tx.set(gRef, { top: (gv.top || 0) + 1, ...(havuz === "oto" ? { oto: (gv.oto || 0) + 1 } : {}) }, { merge: true });
