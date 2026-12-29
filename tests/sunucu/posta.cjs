@@ -87,10 +87,15 @@ sunucu.listen(2525, "127.0.0.1", async () => {
     await dene("son 24 saat sayacı: 900'de durur, gece yarısı sıfırlanmaz", async () => {
       const bellek = {}, sa = Math.floor(Date.now() / 36e5);
       const db = { doc: y => ({ y }), runTransaction: async fn => fn({ get: async r => ({ exists: !!bellek[r.y], data: () => bellek[r.y] }), set: (r, v, o) => { bellek[r.y] = o && o.merge ? { ...(bellek[r.y] || {}), ...v } : v; } }) };
-      bellek["mailSayac/kayan"] = { s: { [sa - 23]: { t: 899, o: 10 }, [sa - 30]: { t: 500, o: 0 } } };
+      bellek["mailSayac/kayan"] = { s: { [sa - 23]: { t: 799, o: 10 }, [sa - 30]: { t: 500, o: 0 } } };
       const kota = P.kotaKur(db);
       assert.equal(await kota("islem"), true);
-      assert.equal(await kota("islem"), false);
+      assert.equal(await kota("islem"), false, "son 100 üyenin giriş kodu için ayrılır");
+      assert.equal(await kota("yeni"), false); assert.equal(await kota("uye"), true, "üyenin giriş kodu ayrılan paydan gider");
+      bellek["mailSayac/kayan"] = { s: { [sa - 2]: { t: 899, o: 0 } } };
+      assert.equal(await kota("uye"), true); assert.equal(await kota("uye"), false, "900'de herkes durur");
+      bellek["mailSayac/kayan"] = { s: { [sa - 2]: { t: 460, o: 0, y: 449 } } };
+      assert.equal(await kota("yeni"), true); assert.equal(await kota("yeni"), false, "üye olmayanın payı dolar"); assert.equal(await kota("uye"), true); assert.equal(await kota("islem"), true);
       assert.ok(!bellek["mailSayac/kayan"].s[sa - 30], "24 saatten eski saat silinir");
       bellek["mailSayac/kayan"] = { s: { [sa - 2]: { t: 100, o: 400 } } };
       assert.equal(await kota("oto"), false); assert.equal(await kota("islem"), true);
@@ -115,7 +120,7 @@ sunucu.listen(2525, "127.0.0.1", async () => {
     await dene("süresiz ban maili: sebep içeride, konu sade, çıkış linki yok, Hostinger'dan", async () => {
       assert.equal(await P.postaGonder(m, { to: "a@gmail.com", ...P.banMaili("Taciz / tehdit", 'Üç kişiye "tehdit" <b>mesajı</b> attı') }, log), "hostinger");
       const g = gelen.pop(), t = g.m.text;
-      assert.equal(g.m.subject, "Kulis hesabın hakkında"); assert.equal(g.m.replyTo.value[0].address, "info@kulistr.com");
+      assert.equal(g.m.subject, "Kulis hesabınız hakkında"); assert.equal(g.m.replyTo.value[0].address, "info@kulistr.com");
       assert.ok(t.includes("Taciz / tehdit") && t.includes('"tehdit" <b>mesajı</b>')); assert.ok(!/<b>mesajı/.test(g.m.html) && /&lt;b&gt;mesajı/.test(g.m.html));
       assert.ok(!g.m.headerLines.some(l => l.key === "list-unsubscribe")); assert.equal(g.m.headers.get("auto-submitted"), "auto-generated");
       assert.ok(!/undefined|düğme/.test(g.m.html + t)); const on = g.m.html.match(/display:none[^>]*>([^&]*)/)[1]; assert.ok(!/tehdit|ban|kapat/i.test(on), on);

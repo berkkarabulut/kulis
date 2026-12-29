@@ -379,11 +379,25 @@ service cloud.firestore {
       match /notifs/{nid} {
         allow read, delete: if isMe(uid);
         allow update: if isMe(uid) && changed().hasOnly(['read']);
+        // Üyenin bıraktığı bildirim sadece sitenin kendi cümlelerinden biri olabilir (29 Aralık 2026): kimse başkasının telefonuna istediği yazıyı gönderemez.
+        // Tırnak içindeki alıntı yasaklı kelime süzgecinden geçer. Yorum ve tepki dışındakiler için iki kişinin sohbeti olmalı.
+        // Sitede bildirim cümlesi değişirse burası da değişir (test: kurallar.test.mjs "Bildirim cümlesi").
+        function nt() { return request.resource.data; }
+        function ntSohbet() { return exists(/databases/$(database)/documents/chats/$(request.auth.uid < uid ? request.auth.uid + '_' + uid : uid + '_' + request.auth.uid)); }
+        function ntYorum() { return nt().type == 'cm' && nt().text.matches('(?s)^(itirafına yorum yaptı|yorumuna cevap verdi): “.*') && clean(nt().text); }
+        function ntTepki() { return nt().type == 'react' && nt().text in ['itirafını beğendi','itirafına “Ben de” dedi','itirafına sarıldı','itirafına “Yok artık” dedi','itirafına güldü 😂','itirafına sevindi 🥰']; }
+        function ntKisi() { return (nt().type == 'match' && nt().text == 'ile eşleştin')
+          || (nt().type == 'dm' && nt().text == 'mesaj isteğini kabul etti')
+          || (nt().type == 'call' && nt().text in ['seni sesli aradı','seni görüntülü aradı'])
+          || (nt().type == 'perde' && nt().text in ['seninle perdeyi açmak istiyor','perdeyi açtı 🎭 Artık birbirinizi görüyorsunuz.'])
+          || (nt().type == 'req' && (nt().text == 'sana yeni mesaj gönderdi' || (nt().text.matches('(?s)^sana mesaj isteği gönderdi: “.*') && clean(nt().text)))); }
+        function ntGo() { return nt().get('go', null) == null || (nt().go is map && nt().go.keys().hasOnly(['post','chat','tab','kesfet'])
+          && str(nt().go.get('post', ''), 0, 60) && str(nt().go.get('chat', ''), 0, 128) && str(nt().go.get('tab', ''), 0, 20) && nt().go.get('kesfet', 1) == 1); }
         allow create: if signedIn() && request.auth.uid != uid
-          && request.resource.data.keys().hasOnly(['from','type','text','go','ts','read'])
-          && request.resource.data.from == request.auth.uid
-          && request.resource.data.type in ['cm','react','req','dm','match','like','call','perde']
-          && str(request.resource.data.text, 1, 200) && request.resource.data.ts == request.time
+          && nt().keys().hasOnly(['from','type','text','go','ts','read'])
+          && nt().from == request.auth.uid && nt().get('read', false) == false
+          && str(nt().text, 1, 200) && nt().ts == request.time
+          && ntGo() && (ntYorum() || ntTepki() || (ntKisi() && ntSohbet()))
           && !blockedBy(uid) && stamped('ntAt');
       }
     }
