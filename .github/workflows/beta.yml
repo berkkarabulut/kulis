@@ -64,6 +64,7 @@ jobs:
             testler: |
               FARESIZ=1 BOLUM=site,akis fare
               CIHAZ=iphone,safari geri-kaydir
+              fm-kilitli
               panel-bildirim
               panel-avatar
               panel-ara

@@ -8,3 +8,7 @@
 .fm-kim-k b em{font-style:normal;font-weight:400;color:var(--soluk)}
 .fm-kim-k small{color:var(--soluk);white-space:nowrap;font-variant-numeric:tabular-nums}
 .fm-kim-bos{color:var(--soluk);font-size:13px;padding:4px 0}
+.fm-kim-bas{flex-basis:100%;color:var(--soluk);font-size:12px;margin-top:4px;text-align:inherit}
+.fm-kim-k.kopuk{border-style:dashed}
+.fm-kim-k.kopuk .fm-kim-av{opacity:.55}
+.fm-kim-k.kopuk b{color:var(--soluk)}

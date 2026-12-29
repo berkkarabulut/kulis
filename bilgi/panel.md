@@ -60,3 +60,9 @@
 - İtiraf katları (iki panel): Kulis'in kendi duyuruları (`resmi`) sayılmaz. 1., 100., 500., 1000., 2000. ... itirafı kim yazmış, ne yazmış. Kat dolunca itirafın kimliği ve saati bir kez kaydedilir, eski itiraflar silinse de değişmez; yazı saklanmaz, itirafın kendisinden okunur. Silinen "silinmiş", hesabını silenin itirafı "gizli" yazar. Anonimin yazanı ekibe de dönmez. Katın özeti 24 saat sonra bir kez sayılır. <!-- kod: functions/itiraf-kat.js | onbellek/itirafKat --> Test: `tests/site/itiraf-kat.mjs`, `tests/sunucu/itiraf-kat.cjs` <!-- kod: src/js/gec/admin.js | const itKatYazi= -->
 - Üye arama kutusu (iki panel): yazarken kutu yeniden çizilmez, çevresi yenilenir; kutu silinip yeniden çizilirse telefonda klavye kapanıp açılır, ekran seker. Liste kısalınca sayfa boyu korunur. Çarpı hepsini siler, klavye açık kalır. Test: `tests/site/panel-ara.mjs` <!-- kod: src/js/gec/admin.js | function admAraKoru(el,html) --> <!-- kod: src/js/gec/yonetim-yeni.html | id="uAraX" -->
 - Yönetici eklemeyi ve çıkarmayı sadece site sahibi yapar. Yönetici, moderatör ekleyip çıkarabilir. <!-- kod: src/js/gec/admin.js | Yönetici eklemeyi ve çıkarmayı sadece site sahibi yapar -->
+
+## Kulis FM: kim dinliyor
+
+- İsimli liste: girişli ve Kulis'e bağlı dinleyenler. "Radyoya toplam X bağlantı" radyo sunucusunun kendi sayısı, ikisi tutmayabilir. <!-- kod: src/js/b7-fm-kim.js | function fmKimListe -->
+- Aradaki fark: ekranı kapalı üye, girişsiz dinleyen, radyo linkini direkt açan, kopmuş bağlantı. <!-- kod: src/js/c7-fm-sarki.js | tanesinin adı kesin değil -->
+- "Ekranı kapalı, dinliyor olabilir": Durdur'a basmadan bağlantısı kopan üye. Sadece yönetici görür, 90 dakikada düşer, isimsiz bağlantı sayısını geçmez. Kesin değildir, uygulamayı kapatmış da olabilir. <!-- kod: src/js/b7-fm-kim.js | function fmKimKopuk -->

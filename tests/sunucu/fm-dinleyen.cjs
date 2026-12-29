@@ -26,6 +26,8 @@ const NS="kulis-1647d-default-rtdb";
   k("E-postası doğrulanmamış listeyi okuyamıyor",await rt("dogrusuzUid00000000000000x",`fmDinle`,"GET")!==200);
   // eski (6 saati geçmiş) kayıt sayılmaz
   await admin.database().ref(`fmDinle/${C}/eski`).set(Date.now()-7*36e5);
+  // 29 Aralık 2026: ekranı kapanan telefonun kaydı eksi sayıdır; kural kabul eder, sayıya katılmaz
+  k("Kopuk kayıt (eksi sayı) yazılabiliyor",await rt(C,`fmDinle/${C}/kopuk`,"PUT",-Date.now())===200);
   const cagir=async uid=>{const r=await fetch(`http://127.0.0.1:5001/${P}/europe-west1/adminFmDinleyen`,{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+await tok(uid)},body:JSON.stringify({data:{}})});return r.json()};
   const y=await cagir(A); k("Normal üye sayıyı göremiyor",!!(y.error&&/PERMISSION/.test(y.error.status)),JSON.stringify(y));
   const r1=await cagir(ADM); k("Yönetici sayıyı görüyor: 2 kişi, 3 cihaz (eski kayıt hariç)",r1.result&&r1.result.kisi===2&&r1.result.cihaz===3,JSON.stringify(r1));
