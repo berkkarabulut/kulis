@@ -420,7 +420,10 @@ function remoteInit(){
           if(!/already-exists/.test(m)&&!/resource-exhausted/.test(m)){console.warn("apple-site",err);appleSiteVazgec();return}
           if(/resource-exhausted/.test(m)){toast("Çok fazla deneme oldu. Biraz sonra tekrar dene ya da e-postayla gir.");return}}
         if(c==="auth/account-exists-with-different-credential"||/already-exists/.test(c)){toast("Bu e-postayla zaten üyesin. Önceki yöntemle (Google ya da e-posta) gir.");return}
-        toast("Apple ile giriş olmadı: "+(c||err.message))});
+        if(c==="auth/network-request-failed"){toast("İnternet bağlantın koptu. Tekrar dene.");return}
+        // Apple'da takılan da Google'daki gibi e-postayla kod ekranına geçer, teknik yazıyla bırakılmaz (29 Ara 2026)
+        ob.provider="eposta";ob.kimMod="eposta";ob.codeSent=false;ob.kod="";ob.kodRef=null;ob.step=0;drawOnb();
+        toast(`Apple ile giriş olmadı. ${ob.kapi==="giris"?"E-postanı ya da takma adını":"E-postanı"} yaz, kod gönderelim, hemen girersin.`)});
   }
   function googleGiris(){
       KDB.google().then(u=>{try{if(typeof msfSay==="function")msfSay("gOk")}catch(x){}remoteAfterAuth(u,"google")}).catch(err=>{const c=err&&err.code;
@@ -429,10 +432,12 @@ function remoteInit(){
           toast("Bu sürümde Google açılmıyor. Gmail adresini yaz, kod gönderelim, aynı hesaba girersin.");return}
         // Uygulamada telefon, imza/ayar hatasını da "kişi kapattı" diye bildirebiliyor (19 Ara 2026: 12 kişi hiçbir şey görmeden kaldı).
         // O yüzden uygulamada kapanınca da e-postayla kod ekranına geç; gerçekten vazgeçen kişi Geri ile döner.
-        if((c==="auth/popup-closed-by-user"||c==="auth/cancelled-popup-request")&&typeof IS_CAP!=="undefined"&&IS_CAP){
+        if((c==="auth/popup-closed-by-user"||c==="auth/cancelled-popup-request"||c==="auth/user-cancelled")&&typeof IS_CAP!=="undefined"&&IS_CAP){
           ob.provider="eposta";ob.kimMod="eposta";ob.codeSent=false;ob.kod="";ob.kodRef=null;ob.step=0;drawOnb();
           toast("Google'la olmadıysa e-postanı yaz, kod gönderelim, hemen girersin.");return}
         if(c==="auth/popup-closed-by-user"||c==="auth/cancelled-popup-request")return;
+        // Google'ın izin ekranında İptal'e bastı: hata sayılmaz (29 Ara 2026)
+        if(c==="auth/user-cancelled"){toast("Google girişi tamamlanmadı. Tekrar dene ya da e-postayla devam et.");return}
         try{if(typeof msfSay==="function")msfSay("gHata",girisNeden(err))}catch(x){}
         if(c==="auth/user-disabled"){showBanned(null);return}
         if(c==="auth/popup-blocked"){toast("Giriş penceresi engellendi. Tarayıcıda açılır pencerelere izin verip tekrar dene.");return}
@@ -485,7 +490,7 @@ function remoteInit(){
     let gHata=null;
     if(gDonus&&KDB.googleDonus){try{sessionStorage.removeItem("kulis_gr");if(sessionStorage.getItem("kulis_kapi")==="giris")ob.kapi="giris"}catch(e){}
       const r=await KDB.googleDonus().catch(()=>null);
-      if(r&&r.hata&&r.hata!=="auth/redirect-cancelled-by-user"){gHata=r.hata;try{if(typeof msfSay==="function")msfSay("gHata",girisNeden(r.hata))}catch(e){}}
+      if(r&&r.hata&&r.hata!=="auth/redirect-cancelled-by-user"&&r.hata!=="auth/user-cancelled"){gHata=r.hata;try{if(typeof msfSay==="function")msfSay("gHata",girisNeden(r.hata))}catch(e){}}
       else if(r&&r.user){try{if(typeof msfSay==="function")msfSay("gOk")}catch(e){}}}
     let first=true;
     KDB.onAuth(u=>{if(!first)return;first=false;

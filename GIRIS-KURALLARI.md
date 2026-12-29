@@ -20,6 +20,8 @@ Berk: "girişlerde problem çıkmayacak bundan sonra", "bir şeyi yaparken her �
 ## 1. Kimse girişte takılıp kalmaz
 - Uygulamada (Android/iPhone) Google girişi patlarsa kişi hata yazısıyla bırakılmaz. Doğrudan "E-posta ile giriş" ekranına geçer.
 - Uygulamada Google penceresi "kapandı" diye dönerse de e-posta ekranına geçer (telefon gerçek hatayı bazen "kişi kapattı" diye bildiriyor).
+- iPhone uygulamasında Apple girişi patlarsa da kişi e-posta ekranına geçer (29 Ara 2026). Vazgeçerse, internet yoksa ya da mail başka yöntemle kayıtlıysa geçmez. Test: `tests/site/giris-hata-sebep.mjs`
+- Google'ın izin ekranında İptal'e basan hata sayılmaz, Türkçe yazı görür.
 - Web tarayıcıda kişi pencereyi kendisi kapattıysa hiçbir şey gösterilmez.
 - Test: `tests/site/google-hata-eposta.mjs`
 

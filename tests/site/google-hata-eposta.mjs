@@ -7,6 +7,7 @@ const durumlar = [
   { ad: "uygulama + kapandı (sessiz hata da böyle gelir)", cap: true, kod: "auth/popup-closed-by-user", mesaj: "iptal", bekle: "eposta2" },
   { ad: "iPhone uygulaması 1.2 ve öncesi (Google parçası yok)", cap: true, ios: true, kod: "kulis/ios-google-yok", mesaj: "yok", bekle: "eposta3" },
   { ad: "web + iptal", cap: false, kod: "auth/popup-closed-by-user", mesaj: "iptal", bekle: "sessiz" },
+  { ad: "uygulama + izin ekranında vazgeçti", cap: true, kod: "auth/user-cancelled", mesaj: "iptal", bekle: "eposta2" },
   { ad: "uygulama + internet yok", cap: true, kod: "auth/network-request-failed", mesaj: "net", bekle: "toast" },
   { ad: "web tarayıcı + hata", cap: false, kod: "auth/internal-error", mesaj: "x", bekle: "toast" },
 ];
