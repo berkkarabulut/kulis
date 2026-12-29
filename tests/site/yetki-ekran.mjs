@@ -18,6 +18,7 @@ for (const [w, h] of [[320, 640], [390, 844], [1280, 800]]) for (const kim of ["
     const o = document.querySelector("#onb"); if (o) o.hidden = true; document.querySelectorAll("#ckb,.ply-bant").forEach(x => x.remove());
     try { localStorage.setItem("kulis_yeni_gorunum", "0") } catch (e) {} ADM.tab = "mod"; await openAdminRemote(); await bek(900); ADM.tab = "mod"; openAdminRemote(); await bek(300);
   }, kim);
+  await p.addStyleTag({ content: "#ckb,.ply-bant{display:none!important}" }); // çerez kutusu geç çıkıp butonun üstüne geliyor, bu testin konusu değil
   const S = kim === "sahip", r = await p.evaluate(() => ({ yon: [...document.querySelectorAll('#adm [data-yetkix^="y:"]')].map(x => x.dataset.yetkix), mod: document.querySelectorAll('#adm [data-yetkix^="m:"]').length, ekle: !!document.querySelector("#yonAdd"), modEkle: !!document.querySelector("#modAdd"), yazi: document.querySelector("#adm").innerText, tasma: document.documentElement.scrollWidth - innerWidth }));
   k(`${E}: yönetici çıkarma butonu ${S ? "var" : "yok"}`, S ? r.yon.length === 2 : r.yon.length === 0, r.yon); k(`${E}: yönetici yap butonu ${S ? "var" : "yok"}`, r.ekle === S);
   k(`${E}: moderatör ekleme ve çıkarma var`, r.modEkle && r.mod === 1, r.mod); k(`${E}: iki liste de görünüyor`, /yon2/.test(r.yazi) && /mod1/.test(r.yazi)); k(`${E}: sağa taşma yok`, r.tasma <= 0, r.tasma);
