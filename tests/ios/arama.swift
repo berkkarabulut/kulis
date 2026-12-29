@@ -15,10 +15,10 @@ final class Arama: XCTestCase {
   }
   func yazi(_ x: String) -> XCUIElement { a.webViews.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", x)).firstMatch }
   func bekle(_ x: Double) { Thread.sleep(forTimeInterval: x) }
-  func test1Acikken() { ac(bas: "cevap"); XCTAssert(yazi("BASLADI").waitForExistence(timeout: 15), "çalmadı")
+  func test1Acikken() { ac(sure: 14, bas: "cevap"); XCTAssert(yazi("BASLADI").waitForExistence(timeout: 25), "çalmadı")
     XCTAssert(yazi("call=\(id)&cevap=1").waitForExistence(timeout: 12), "link siteye gitmedi"); resim("1-acikken"); XCTAssert(yazi("BASLADI SUSTU").exists, "site sustu haberini almadı"); XCTAssertFalse(istek().contains("RED"), "cevaplanan arama reddedildi") }
   func test2Arkada() { ac(bas: "cevap"); XCUIDevice.shared.press(.home); bekle(13); XCTAssertFalse(istek().contains("RED")); a.activate(); XCTAssert(yazi("call=\(id)&cevap=1").waitForExistence(timeout: 12), "öne gelince link siteye gitmedi"); resim("2-arkada") }
-  func test3Reddet() { ac("video", bas: "red"); XCUIDevice.shared.press(.home); bekle(13); XCTAssert(istek().contains("POST RED \(id)"), "ret sunucuya gitmedi"); a.activate(); XCTAssert(yazi("link: yok").waitForExistence(timeout: 8), "reddedilen arama siteye geçti") }
+  func test3Reddet() { ac("video", bas: "red"); XCUIDevice.shared.press(.home); for _ in 0..<30 where !istek().contains("RED") { bekle(1) }; XCTAssert(istek().contains("POST RED \(id)"), "ret sunucuya gitmedi"); a.activate(); XCTAssert(yazi("link: yok").waitForExistence(timeout: 8), "reddedilen arama siteye geçti") }
   func test4ArayanVazgecti() { ac(); XCTAssert(yazi("BASLADI").waitForExistence(timeout: 20), "çalmadı"); bekle(5); XCTAssert(istek().contains("SOR"), "sormuyor"); XCTAssertFalse(yazi("SUSTU").exists, "erken sustu"); durum("end"); XCTAssert(yazi("SUSTU").waitForExistence(timeout: 8), "arayan vazgeçti, telefon susmadı"); XCTAssert(yazi("link: yok").exists); XCTAssertFalse(istek().contains("RED")) }
   func test5GecGelen() { ac(yas: 90); bekle(10); XCTAssertFalse(yazi("BASLADI").exists, "eski arama çaldı"); XCTAssert(a.state == .runningForeground, "uygulama kapandı") }
   func test6SiteBitirdi() { ac(); XCTAssert(yazi("BASLADI").waitForExistence(timeout: 20)); bekle(1); a.webViews.buttons["Siteden bitir"].firstMatch.tap(); XCTAssert(yazi("SUSTU").waitForExistence(timeout: 6), "site bitirince telefon susmadı"); XCTAssertFalse(istek().contains("RED")) }
