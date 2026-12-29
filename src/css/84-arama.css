@@ -12,6 +12,11 @@
 .callscr .cb{position:relative;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
 .callscr.goruntulu .cb:not(.end):not(.ok):not([aria-pressed="true"]){background:rgba(40,34,48,.6)}
 .callscr .c-cizik{position:absolute;left:50%;top:50%;width:34px;height:2.5px;margin:-1px 0 0 -17px;border-radius:2px;background:currentColor;transform:rotate(45deg);box-shadow:0 2.5px 0 #fff}
+/* görüntülü çalarken arkada kendi ön kameram: yazılar okunsun diye üst ve alt kararır */
+.callscr.kendim .c-ben::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(14,10,18,.72),rgba(14,10,18,.12) 40%,rgba(14,10,18,0) 60%,rgba(14,10,18,.78))}
+.callscr.kendim .c-ben.buyuk video.sigdir{object-fit:cover}
+.callscr.kendim .c-top h2{text-shadow:0 1px 8px rgba(0,0,0,.5)}
+.callscr .c-not{margin-top:8px;font-size:13px;color:#fff;opacity:.85;text-shadow:0 1px 6px rgba(0,0,0,.6)}
 .callscr.sade .c-top,.callscr.sade .c-alt{opacity:0;pointer-events:none}
 .callscr.sade .c-alt{transform:translateY(16px)}
 .callscr .c-yz{position:relative;display:block;flex:none}

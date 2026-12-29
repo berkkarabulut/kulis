@@ -53,16 +53,17 @@ function callDraw(){
   const on=k.phase==="live"||k.phase==="connecting",uz=k.uzak||{};
   el.style.background=vid&&on?"#0E0B12":`linear-gradient(180deg,#2A2233,#14101A)`;
   // video/ses öğeleri sadece gerçekten değişince kurulur; butonlara basınca dokunulmaz (siyah ekran ve ses kesilmesi olmasın)
-  const imza=[vid,on,!!k.local].join();
+  const yerel=k.local||k.onKam;// onKam: görüntülü çalarken kendi ön kameram
+  const imza=[vid,on,!!yerel].join();
   let md=el.querySelector(".c-media");
   if(!md||md.dataset.imza!==imza){
     if(!md){md=document.createElement("div");md.className="c-media"}
     md.dataset.imza=imza;
-    md.innerHTML=vid?`${on?`<div class="c-kut c-uzak"><video id="cRemote" class="c-remote" autoplay playsinline></video><div class="c-pp"></div><div class="c-mk"></div></div>`:""}${k.local?`<div class="c-kut c-ben"><video id="cLocal" class="c-local" autoplay playsinline muted></video><div class="c-pp"></div><div class="c-mk"></div></div>`:""}`:`<audio id="cRemoteA" autoplay playsinline></audio>`;
+    md.innerHTML=vid?`${on?`<div class="c-kut c-uzak"><video id="cRemote" class="c-remote" autoplay playsinline></video><div class="c-pp"></div><div class="c-mk"></div></div>`:""}${yerel?`<div class="c-kut c-ben"><video id="cLocal" class="c-local" autoplay playsinline muted></video><div class="c-pp"></div><div class="c-mk"></div></div>`:""}`:`<audio id="cRemoteA" autoplay playsinline></audio>`;
     arKutular(md);
   }
   // büyük ekranda kim var: bağlanana kadar kendi kameram, sonra karşı taraf; küçük kutuya dokununca yer değişir
-  md.classList.toggle("ben-buyuk",vid&&!!k.local&&(!on||!!k.degis));
+  md.classList.toggle("ben-buyuk",vid&&!!yerel&&(!on||!!k.degis));
   md.querySelectorAll(".c-kut").forEach(x=>{const ben=x.classList.contains("c-ben"),kap=ben?!!k.camOff:!!uz.kam,buyuk=ben===md.classList.contains("ben-buyuk");
     x.classList.toggle("kapali",kap);x.classList.toggle("buyuk",buyuk);
     if(buyuk){x.style.left=x.style.top=x.style.right=""}
@@ -74,14 +75,14 @@ function callDraw(){
   const b=(id,ad,yazi,ic,ek="")=>`<span class="cb-k"><button class="cb${ek.includes("end")?" end":ek.includes("ok")?" ok":""}" id="${id}" aria-label="${ad}"${/aria/.test(ek)?" "+ek:""}>${ic}</button><small>${yazi}</small></span>`;
   const mikRoz=!vid&&on&&uz.mik?arRozet(IC.mic,u.n+": mikrofon kapalı"):"";
   ui.innerHTML=`
-    <div class="c-top">${vid&&k.phase!=="incoming"?"":`<div class="c-halka${on?"":" calar"}">${arYuz(148,false,mikRoz)}</div>`}<h2>${esc(u.n)}</h2><div class="st">${st}</div></div>
+    <div class="c-top">${vid&&k.phase!=="incoming"?"":`<div class="c-halka${on?"":" calar"}">${arYuz(k.phase==="incoming"&&k.onKam?88:148,false,mikRoz)}</div>`}<h2>${esc(u.n)}</h2><div class="st">${st}</div>${k.phase==="incoming"&&k.onKam?`<div class="c-not">Cevaplayana kadar karşı taraf seni görmez</div>`:""}</div>
     <div class="c-alt">${k.phase==="incoming"?`<div class="cbtns gelen">${b("cDec","Reddet","Reddet",IC.end,"end")}${b("cAcc","Cevapla","Cevapla",vid?IC.video:IC.phone,"ok")}</div>`:
     `<div class="cbtns">${k.yol?b("cHop","Hoparlör","Hoparlör",AR_HOP,`aria-pressed="${k.yol==="hoparlor"}"`):""}${vid?b("cCam","Kamerayı kapat",k.camOff?"Kamera kapalı":"Kamera",IC.video+(k.camOff?AR_CIZIK:""),`aria-pressed="${!!k.camOff}"`)+b("cFlip","Kamerayı çevir","Çevir",IC.cam):""}${b("cMute","Sessize al",k.mute?"Ses kapalı":"Sessiz",IC.mic+(k.mute?AR_CIZIK:""),`aria-pressed="${!!k.mute}"`)}${b("cEnd","Aramayı bitir","Bitir",IC.end,"end")}</div>`}</div>`;
   // kişiye özel sahne: sadece kişi değişince yeniden çizilir, canlandırma baştan başlamasın
   let sh=el.querySelector(".c-sahne");if(!sh){sh=document.createElement("div");sh.className="c-sahne";sh.setAttribute("aria-hidden","true")}if(sh.parentNode!==el)el.prepend(sh);
   if(sh.dataset.u!==String(k.peer)){let s={k:"",html:""};try{s=arSahne(k.peer)}catch(e){}sh.dataset.u=k.peer;sh.dataset.k=s.k;sh.innerHTML=s.html}
-  el.classList.toggle("caliyor",!on);el.classList.toggle("goruntulu",vid&&k.phase!=="incoming");el.classList.add("open");
-  const lv=$("#cLocal");if(lv&&k.local&&lv.srcObject!==k.local){lv.srcObject=k.local;lv.play().catch(()=>{})}
+  el.classList.toggle("caliyor",!on);el.classList.toggle("kendim",k.phase==="incoming"&&!!k.onKam);el.classList.toggle("goruntulu",vid&&k.phase!=="incoming");el.classList.add("open");
+  const lv=$("#cLocal");if(lv&&yerel&&lv.srcObject!==yerel){lv.srcObject=yerel;lv.play().catch(()=>{})}
   const rv=$("#cRemote")||$("#cRemoteA");if(rv&&k.remote){if(rv.srcObject!==k.remote)rv.srcObject=k.remote;rv.muted=false;rv.volume=1;arCikis(rv);rv.play().catch(()=>{})}
   const q=id=>el.querySelector(id);
   if(q("#cAcc"))q("#cAcc").onclick=acceptCall;
@@ -228,11 +229,32 @@ async function sesOturumuArama(on){
   try{if(navigator.audioSession)navigator.audioSession.type=on?"auto":"ambient"}catch(e){}
   try{if(typeof SES_CTX!=="undefined"&&SES_CTX){if(on&&SES_CTX.state==="running")await SES_CTX.suspend();else if(!on&&SES_CTX.state==="suspended")SES_CTX.resume().catch(()=>{})}}catch(e){}
 }
+/* Görüntülü arama çalarken arkada kendi ön kameram (29 Aralık 2026, Berk: FaceTime gibi). Görüntü telefondan çıkmaz, karşı taraf ancak cevaplayınca görür.
+   Kamera izni önceden verilmemişse hiç açılmaz: telefon çalarken izin sorusu çıkmaz. Kamera meşgulse ya da açılmazsa ekran eskisi gibi avatarla kalır. */
+const KAM_IZIN="kulis_kam_izin";
+async function kamIzinliMi(){
+  try{const p=await navigator.permissions.query({name:"camera"});if(p.state==="granted")return true;if(p.state==="denied")return false}catch(e){}
+  // iPhone uygulaması izni "sorulacak" diye bildiriyor; izin telefonda kalıcı, daha önce açıldıysa sormadan açılır. Safari her sayfada yeniden sorar, orada açılmaz
+  try{return !!window.Capacitor&&window.Capacitor.getPlatform()==="ios"&&localStorage.getItem(KAM_IZIN)==="1"}catch(e){return false}
+}
+async function onKamAc(){
+  const k=CALL,id=k.id,gecerli=()=>CALL.id===id&&CALL.phase==="incoming"&&!CALL.kabul&&!CALL.local&&!document.hidden;
+  try{if(document.hidden||!navigator.mediaDevices||!await kamIzinliMi()||!gecerli())return;
+    const s=await navigator.mediaDevices.getUserMedia({video:AR_KAM("user")});
+    if(!gecerli()||CALL.onKam){s.getTracks().forEach(t=>t.stop());return}
+    k.onKam=s;callDraw()}catch(e){}
+}
+function onKamBirak(){const s=CALL.onKam;if(s){delete CALL.onKam;s.getTracks().forEach(t=>t.stop())}}
+document.addEventListener("visibilitychange",()=>{if(CALL.phase!=="incoming"||CALL.type!=="video"||CALL.kabul)return;if(document.hidden){if(CALL.onKam){onKamBirak();callDraw()}}else if(!CALL.onKam)onKamAc()});
 async function getMedia(type){
   ringStop();if(AR_IOS.calan&&CALL.id){await arIos("bitir",{id:CALL.id});await new Promise(r=>setTimeout(r,500))}await sesOturumuArama(true);
   // arama başlayınca Kulis FM susar, yoksa radyo karşı tarafa gider ve sesi boğar
   try{if(FM.caliyor||FM.yukleniyor)fmDurdur()}catch(e){}
-  try{return await navigator.mediaDevices.getUserMedia({audio:AR_SES,video:type==="video"?AR_KAM("user"):false})}
+  // çalarken açılan kamera kapanıp yeniden açılmasın: sadece mikrofon istenir, görüntü kesilmeden sürer
+  const kam=type==="video"&&CALL.onKam&&CALL.onKam.getVideoTracks()[0];
+  if(kam&&kam.readyState==="live"&&!kam.muted){const a=await navigator.mediaDevices.getUserMedia({audio:AR_SES});if(kam.readyState==="live"){delete CALL.onKam;return new MediaStream([...a.getAudioTracks(),kam])}a.getTracks().forEach(t=>t.stop())}
+  onKamBirak();
+  try{const s=await navigator.mediaDevices.getUserMedia({audio:AR_SES,video:type==="video"?AR_KAM("user"):false});if(type==="video")try{localStorage.setItem(KAM_IZIN,"1")}catch(e){}return s}
   catch(e){
     // izin reddi dışındaki hatalarda (kısıt, donanım) en basit ayarla bir kez daha dene
     if(e&&(e.name==="NotAllowedError"||e.name==="SecurityError"))throw e;
@@ -361,14 +383,14 @@ function showIncoming(d,hemen){
   callDraw();arYuzHazirla();ringStart(false);
   gelenDinle(d);
   CALL.ringT=setTimeout(()=>{if(CALL.phase==="incoming")callCleanup()},RING_MS+3000);
-  if(hemen)acceptCall();
+  if(hemen)acceptCall();else if(d.type==="video")onKamAc();
 }
 async function acceptCall(){
-  const k=CALL;if(!k.id)return;ringStop();
+  const k=CALL;if(!k.id)return;ringStop();k.kabul=1;
   try{if(!k.hazir)k.local=await getMedia(k.type)}catch(e){
     const red=()=>{KDB.callUpdate(k.id,{status:"decline"}).catch(()=>{});callCleanup()};
     // izin sorusu kapatıldıysa aramayı hemen reddetme: çalmaya devam ederken "Tekrar dene" ile yeniden sorulur
-    if(izinKapandi(e)&&k.id&&k.phase==="incoming"){const id=k.id,tk=()=>{if(CALL.id===id&&CALL.phase==="incoming")acceptCall();else toast("Arama sona erdi")};tk.vazgec=()=>{if(CALL.id===id&&CALL.phase==="incoming")red()};medyaHata(e,k.type,tk);return}
+    if(izinKapandi(e)&&k.id&&k.phase==="incoming"){k.kabul=0;const id=k.id,tk=()=>{if(CALL.id===id&&CALL.phase==="incoming")acceptCall();else toast("Arama sona erdi")};tk.vazgec=()=>{if(CALL.id===id&&CALL.phase==="incoming")red()};medyaHata(e,k.type,tk);return}
     medyaHata(e,k.type);red();return}
   if(!k.id){k.local&&k.local.getTracks().forEach(t=>t.stop());delete k.local;return}// izin sorulurken arama bitti
   k.phase="connecting";callDraw();if(!k.hazir){const id=k.id;await sesYoluKur(k.type);if(CALL.id!==id)return}
@@ -387,9 +409,9 @@ function callCleanup(why){sesOturumuArama(false);
   const wasLive=k.phase==="live",sec=k.sec||0,out=k.role==="out",type=k.type,chat=k.chat;
   ringStop();clearTimeout(k.ringT);clearTimeout(k.dcT);clearTimeout(k.sadeT);clearInterval(k.iv);
   try{k.pc&&k.pc.close()}catch(e){}
-  k.local&&k.local.getTracks().forEach(t=>t.stop());
+  k.local&&k.local.getTracks().forEach(t=>t.stop());onKamBirak();
   KDB.stopCall&&KDB.stopCall();
-  const el=$("#callscr");if(el){el.classList.remove("open","sade","goruntulu");el.innerHTML=""}
+  const el=$("#callscr");if(el){el.classList.remove("open","sade","goruntulu","kendim");el.innerHTML=""}
   // aramayı yapan taraf sohbete kısa bir kayıt düşer
   if(out&&chat&&(wasLive||why==="cevapsiz")){const tn=type==="video"?"Görüntülü arama":"Sesli arama";KDB.sendMsg(chat.id,wasLive?`📞 ${tn}, ${fmt(sec)}`:`📞 Cevapsız ${tn.toLocaleLowerCase("tr")}`).catch(()=>{})}
   if(wasLive)toast(`Arama bitti, ${fmt(sec)}`);
