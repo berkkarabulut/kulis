@@ -79,5 +79,18 @@ const J=JSON.stringify;
   const bekle=async(f)=>{for(let i=0;i<40;i++){if(await f())return true;await new Promise(z=>setTimeout(z,500))}return false}, dam=async u=>!!((await admin.auth().getUser(u)).customClaims||{}).yon;
   await db.doc("config/mods").set({uids:[B]}); k("Yönetici yapılana damga konur",await bekle(()=>dam(B))); k("Üyede damga yok",!(await dam(S)));
   await db.doc("config/mods").set({uids:[]}); k("Yöneticilikten çıkınca damga kalkar",await bekle(async()=>!(await dam(B))));
+
+  // --- yorum sayısıyla oynanamaz (29 Aralık 2026)
+  {const p="gvSayac00000001", pr=db.doc("posts/"+p), cm=async()=>(await pr.get()).get("cm"), ol=n=>bekle(async()=>(await cm())===n), FV=require(path.join(__dirname,"../../functions/node_modules/firebase-admin/lib/firestore")).FieldValue, dur=ms=>new Promise(z=>setTimeout(z,ms));
+  const yorum=async(id,i=1)=>{const b=db.batch();b.set(pr.collection("comments").doc(id),{uid:B,t:"yorum",ts:FV.serverTimestamp()});b.update(pr,{cm:FV.increment(i)});await b.commit()}, yorumSil=async id=>{const b=db.batch();b.delete(pr.collection("comments").doc(id));b.update(pr,{cm:FV.increment(-1)});await b.commit()};
+  await pr.set({uid:Y,t:"sayaç denemesi itirafı burada",cat:"kimse",r:{},cm:0,ts:FV.serverTimestamp()});
+  await Promise.all(["a","b","c","d","e"].map(x=>yorum(x))); await dur(3000); k("Aynı anda 5 yorum: sayı 5",(await cm())===5,String(await cm()));
+  await yorumSil("a"); await dur(2500); k("Yorum silinince 4",(await cm())===4,String(await cm()));
+  await pr.update({cm:FV.increment(-1)}); k("Yorum silmeden düşürülen sayı geri düzeliyor",await ol(4),String(await cm()));
+  await pr.update({cm:FV.increment(1)}); k("Yorum yazmadan artırılan sayı geri düzeliyor",await ol(4),String(await cm()));
+  await db.doc("askidaAnon/c_z").set({uid:S,yol:`posts/${p}/comments/z`,veri:{t:"x"}}); await yorum("f"); await pr.update({cm:FV.increment(1)}); await dur(3000); k("Askıdaki üyenin bekleyen anonim yorumu sayıdan düşmüyor",(await cm())===6,String(await cm()));
+  await db.doc("askidaAnon/c_z").delete(); await db.doc("askidaAnon/c_y").set({uid:S,yol:"posts/gvSayac000000012/comments/y",veri:{t:"x"}}); await pr.update({cm:FV.increment(-1)}); await dur(2500); k("Başka itirafın bekleyen yorumu karışmıyor",(await cm())===5,String(await cm()));
+  await pr.update({"r.begen":FV.increment(1)}); await dur(1500); k("Tepki yorum sayısına dokunmuyor",(await cm())===5&&(await pr.get()).get("r").begen===1);
+  await pr.update({cm:FV.increment(-1)}); await pr.delete(); await dur(2000); k("Silinen itiraf geri oluşmuyor",!(await pr.get()).exists);}
   console.log(sorun.length?"SORUN: "+sorun.length:"HEPSİ TEMİZ"); process.exit(sorun.length?1:0);
 })().catch(e=>{console.error(e);process.exit(2)});

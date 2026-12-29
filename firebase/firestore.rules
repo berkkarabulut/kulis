@@ -148,9 +148,11 @@ service cloud.firestore {
         && request.resource.data.re is string && request.resource.data.re.size() <= 4000) // kural motorunun sınırı 4096; aşılırsa bütün yazmalar reddedilir
         || (doc == 'hazirCevap' && isAdmin() && request.resource.data.keys().hasOnly(['l','updatedAt'])
             && request.resource.data.l is list && request.resource.data.l.size() <= 300)
-        // yönetici ve moderatör listelerini sadece sahip değiştirir (sahip config/admins'te, oraya kimse dokunamaz)
+        // moderatör listesini yöneticiler, yönetici listesini sadece sahip değiştirir (29 Aralık 2026; sahip config/admins'te, oraya kimse dokunamaz).
+        // Eski panel moderatör eklerken yönetici listesini de aynen yeniden yazar: içindekiler değişmiyorsa geçer.
         || ((doc == 'mods' || doc == 'moderators') && isAdmin() && request.resource.data.keys().hasOnly(['uids','updatedAt'])
-            && request.resource.data.uids is list && request.resource.data.uids.size() <= 50);
+            && request.resource.data.uids is list && request.resource.data.uids.size() <= 50
+            && (doc == 'moderators' || isOwner() || request.resource.data.uids == resource.data.uids));
     }
 
     // Herkese açık profil (takma ad, burç, yaş aralığı, cinsiyet, renk, görseller)

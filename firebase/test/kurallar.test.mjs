@@ -311,7 +311,12 @@ await t("Sıradan üye başkasına ekip olarak yazamaz", () => ekipYaz(C, "uc", 
 await t("Yönetici, Yönetici olarak yazabilir", () => ekipYaz(MOD, "umod", "ub", true, "Yönetici"), true);
 // 12 Aralık 2026: yetki verme, hesap silme, site ayarları, harcamalar, hatalar sadece sahipte
 await t("Yönetici moderatör listesini değiştirir", () => setDoc(doc(MOD, "config/moderators"), { uids: ["umdr", "uc"], updatedAt: 1 }), true);
-await t("Yönetici yönetici listesini değiştirir", () => setDoc(doc(MOD, "config/mods"), { uids: ["umod", "uc"], updatedAt: 1 }), true);
+// 29 Aralık 2026 (Berk): yönetici eklemek ve çıkarmak sadece sahipte
+await t("Yönetici yeni yönetici ekleyemez", () => setDoc(doc(MOD, "config/mods"), { uids: ["umod", "uc"], updatedAt: 1 }), false);
+await t("Yönetici başka yöneticiyi çıkaramaz", () => setDoc(doc(MOD, "config/mods"), { uids: [], updatedAt: 1 }), false);
+await t("Eski panel: yönetici listesi aynen yeniden yazılırsa geçer", () => setDoc(doc(MOD, "config/mods"), { uids: ["umod"], updatedAt: 1 }), true);
+await t("Yönetici sahip listesine dokunamaz", () => setDoc(doc(MOD, "config/admins"), { uids: ["umod"] }), false);
+await t("Sahip yönetici ekler", () => setDoc(doc(ADM_, "config/mods"), { uids: ["umod", "uc"], updatedAt: 1 }), true);
 await t("Sahip moderatör listesini değiştirir", () => setDoc(doc(ADM_, "config/moderators"), { uids: ["umdr"], updatedAt: 1 }), true);
 await t("Sahip yönetici listesini değiştirir", () => setDoc(doc(ADM_, "config/mods"), { uids: ["umod"], updatedAt: 1 }), true);
 await t("Yönetici sahibin hesabını silemez", () => deleteDoc(doc(MOD, "users/uadmin")), false);

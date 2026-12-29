@@ -130,6 +130,7 @@ Durumlar: `dalda, testte` →
 | 117 | Görüntülü arama çalarken arkada kendi ön kameran (FaceTime gibi) | gelen-kamera | yayında | Berk 29 Aralık 18:46, 18:47: "alalım canlıya, ikisinde de olsun". Sadece site: 26-sesli-goruntulu-arama, 84-arama.css, yeni test gelen-kamera.mjs. Sunucu, kural yok. Etkilenebilir: gelen arama ekranı, cevaplama, kamera izni |
 | 118 | Güvenlik: giriş kodu sınırı, üyeden üyeye bildirim, mail paketi | guvenlik-3 | canlıda, bitti (sadece sunucu ve kural) | Berk 29 Aralık 18:41. functions/index.js, posta.js, yeni kod-sinir.js, nodemailer 11, notifs kuralı. Yüklenecek: mail gönderen fonksiyonlar. Etkilenebilir: mail koduyla giriş, bütün mailler, yorum/tepki/istek/eşleşme/arama/perde bildirimi |
 | 119 | Günün sorusu: tarihe bağlı yeni liste (28 Şubat'a kadar), 2 ay dolmadan tekrar yok | gunun-sorusu | yayında | Berk 29 Aralık 18:59: "canlıya al". 12-gunun-sorusu.js, 29, 69, 70, a1'de birer satır, yeni gunun-sorusu testi. Sunucu, kural yok. Etkilenebilir: Akış'taki soru kartı, cevap penceresi, itiraf penceresi, ipucu balonları, bilgisayarda sağ sütun |
+| 120 | Yönetici ekleme sadece sahipte, yorum sayısı kendini düzeltir | guvenlik-4 | testte | Berk 29 Aralık 19:19. config/mods kuralı, tepkiRekoru, admin.js (Ekip ekranı, iki panel). Yüklenecek: tepkiRekoru. Etkilenebilir: yorum yazma ve silme, Ekip ve yetkiler ekranı |
 `yayında` → `canlıda, bitti`
 
 ## Kurallar

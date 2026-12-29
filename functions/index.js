@@ -1624,8 +1624,22 @@ exports.misafirOlay = onCallK("misafirOlay", { enforceAppCheck: false, maxInstan
 // ---------------- Tepki rekorları ----------------
 // Bir itirafın toplam tepkisi 5, 10, 25, 50, 100, 250'yi geçince yazara bir kez haber verilir (anonim itiraflarda da).
 const ESIKLER = [5, 10, 25, 50, 100, 250];
+// Yorum sayısı (posts.cm) üyenin telefonundan artırılıp azaltılıyor: her değiştiğinde gerçek yorumlar sayılır, tutmuyorsa düzeltilir (29 Aralık 2026).
+// Askıdaki üyenin anonim yorumları askidaAnon'da bekler (hesap açılınca geri gelir), onlar da sayılır ki sayı oynamasın.
+async function yorumSayDuzelt(pid) {
+  const ref = db.doc(`posts/${pid}`), on = `posts/${pid}/comments/`;
+  return db.runTransaction(async tx => {
+    const [p, c, s] = await Promise.all([tx.get(ref), tx.get(ref.collection("comments").count()), tx.get(db.collection("askidaAnon").where("yol", ">=", on).where("yol", "<", on + "\uf8ff").count())]);
+    if (!p.exists) return null;
+    const n = c.data().count + s.data().count;
+    if ((p.data().cm || 0) === n) return null;
+    tx.update(ref, { cm: n });
+    return n;
+  });
+}
 exports.tepkiRekoru = onDocumentUpdated("posts/{pid}", async (event) => {
   const a = event.data.before.data() || {}, b = event.data.after.data() || {};
+  if ((a.cm || 0) !== (b.cm || 0)) await yorumSayDuzelt(event.params.pid).then(n => { if (n != null) logger.info("yorumSayDuzelt", { n }); }).catch(e => logger.warn("yorumSayDuzelt", { err: String(e && e.message).slice(0, 200) }));
   if (a.t !== b.t && b.ed) await DN.canli("itiraf", b.anon ? "anonDuzen" : "duzen", b.anon ? null : b.uid);
   const top = r => Object.values(r || {}).reduce((x, y) => x + (+y || 0), 0);
   const once = top(a.r), simdi = top(b.r);

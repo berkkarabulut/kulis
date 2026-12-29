@@ -155,18 +155,18 @@ function openAdminRemote(){
     body=canliDestekHTML();
   } else if(ADM.tab==="mod"){
     const nm=id=>{if(id===R.uid&&state.me)return state.me.n;const u=(R.usersRaw||[]).find(x=>x.id===id);return u?u.n:(U[id]&&U[id].n)||id.slice(0,8)+"…"};
-    const satir=(id,rol)=>`<div class="adm-rep" style="display:flex;align-items:center;gap:10px"><b style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis">${esc(nm(id))}</b>${id===R.uid?`<small class="muted">sen</small>`:`<button class="btn line" data-yetkix="${rol}:${id}" style="height:36px;font-size:13.5px">Çıkar</button>`}</div>`;
+    const satir=(id,rol)=>`<div class="adm-rep" style="display:flex;align-items:center;gap:10px"><b style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis">${esc(nm(id))}</b>${id===R.uid?`<small class="muted">sen</small>`:rol==="y"&&!sahip?"":`<button class="btn line" data-yetkix="${rol}:${id}" style="height:36px;font-size:13.5px">Çıkar</button>`}</div>`;
     const yon=R.mods||[],mdr=(R.moderators||[]).filter(x=>!yon.includes(x));
     body=`<h3 class="ym-h" style="margin-top:0">Yöneticiler</h3>
-    <p class="hint" style="margin:0 0 10px">Seninle birebir aynı yetkide: üyelerin gizli bilgileri, ban, hesap silme, bildirim ve mail gönderme, istatistikler, site ayarları, yönetici ve moderatör ekleyip çıkarma. Sadece site sahibini kimse banlayamaz ya da silemez.</p>
+    <p class="hint" style="margin:0 0 10px">Seninle birebir aynı yetkide: üyelerin gizli bilgileri, ban, hesap silme, bildirim ve mail gönderme, istatistikler, site ayarları, moderatör ekleyip çıkarma. Yönetici eklemeyi ve çıkarmayı sadece site sahibi yapar. Site sahibini kimse banlayamaz ya da silemez.</p>
     ${yon.length?yon.map(id=>satir(id,"y")).join(""):`<p class="muted" style="font-size:14px;padding:8px 4px">Henüz yönetici yok.</p>`}
     <h3 class="ym-h">Moderatörler</h3>
     <p class="hint" style="margin:0 0 10px">Yayındaki moderatör gibi: şikâyetlere bakar, itiraf, yorum ve bildirilen mesajları kaldırır, kural ihlali yapanı banlar, itirafı öne çıkarır, Kulis Ekibi yazışmalarına “Moderatör” olarak cevap verir. Gizli bilgileri (gerçek ad, e-posta, perde arkası fotoğraf), istatistikleri ve ayarları <b>göremez</b>; bildirim/mail gönderemez, hesap silemez.</p>
     ${mdr.length?mdr.map(id=>satir(id,"m")).join(""):`<p class="muted" style="font-size:14px;padding:8px 4px">Henüz moderatör yok.</p>`}
     <h3 class="ym-h">Yetki ver</h3>
     <div class="adm-add"><input class="city-search" id="modN" placeholder="Takma ad" maxlength="20" autocomplete="off"></div>
-    <div class="adm-add" style="margin-top:8px"><button class="btn" id="modAdd" data-rol="m" style="flex:1">Moderatör yap</button><button class="btn line" id="yonAdd" data-rol="y" style="flex:1">Yönetici yap</button></div>
-    <p class="hint" style="margin:8px 0 0">Paneli açmak için logoya 5 kez dokunurlar. Birini yönetici yaparsan moderatör listesinden kendiliğinden çıkar.</p>`;
+    <div class="adm-add" style="margin-top:8px"><button class="btn" id="modAdd" data-rol="m" style="flex:1">Moderatör yap</button>${sahip?`<button class="btn line" id="yonAdd" data-rol="y" style="flex:1">Yönetici yap</button>`:""}</div>
+    <p class="hint" style="margin:8px 0 0">Paneli açmak için logoya 5 kez dokunurlar.${sahip?" Birini yönetici yaparsan moderatör listesinden kendiliğinden çıkar.":""}</p>`;
   } else if(ADM.tab==="ana"){
     body=anaHTML({all:uyeS,online,activeToday,newToday,openReps,errs,rozetIst});
   } else if(ADM.tab==="gelen"){
@@ -306,8 +306,11 @@ function openAdminRemote(){
   const yetkiVer=rol=>{const n=lowTR(($("#modN")||{}).value?.trim()||"");if(!n)return;const u=(R.usersRaw||[]).find(x=>lowTR(x.n||"")===n);if(!u){toast("Bu takma adla kullanıcı yok");return}
     if((R.owners||[]).includes(u.id)){toast("Site sahibinin yetkisi zaten tam");return}
     const yon=(R.mods||[]).filter(x=>x!==u.id),mdr=(R.moderators||[]).filter(x=>x!==u.id);
+    // yönetici listesine sadece site sahibi dokunur (29 Aralık 2026): liste değişmiyorsa hiç yazılmaz
+    if(R.owner!==true&&(rol==="y"||yon.length!==(R.mods||[]).length)){toast("Yönetici eklemeyi ve çıkarmayı sadece site sahibi yapar");return}
     if(rol==="y")yon.push(u.id);else mdr.push(u.id);
-    Promise.all([KDB.setMods(yon),KDB.setModerators(mdr)]).then(()=>toast(`${u.n} artık ${rol==="y"?"yönetici":"moderatör"}`)).catch(e=>toast("Olmadı: "+(e.code||e.message)))};
+    const yonDegisti=yon.length!==(R.mods||[]).length||yon.some(x=>!(R.mods||[]).includes(x));
+    Promise.all([yonDegisti?KDB.setMods(yon):null,KDB.setModerators(mdr)]).then(()=>toast(`${u.n} artık ${rol==="y"?"yönetici":"moderatör"}`)).catch(e=>toast("Olmadı: "+(e.code||e.message)))};
   const ma=$("#modAdd");if(ma)ma.onclick=()=>yetkiVer("m");
   const ya=$("#yonAdd");if(ya)ya.onclick=()=>yetkiVer("y");
   el.querySelectorAll("[data-yetkix]").forEach(b=>b.onclick=()=>{const [rol,id]=b.dataset.yetkix.split(":");
