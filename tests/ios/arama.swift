@@ -14,9 +14,9 @@ final class Arama: XCTestCase {
     a.launch(); XCTAssert(yazi("eklenti: var").waitForExistence(timeout: 30), "eklenti sayfada yok")
   }
   func yazi(_ x: String) -> XCUIElement { a.webViews.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", x)).firstMatch }
-  func butonlar() -> String { [("sb", s), ("ics", cs)].map { "\($0.0)[\($0.1.state.rawValue)]: " + $0.1.buttons.allElementsBoundByIndex.prefix(25).map { $0.label }.joined(separator: "|") }.joined(separator: " ## ") }
+  func butonlar() -> String { [("sb", s), ("ics", cs)].map { "\($0.0)[\($0.1.state.rawValue)]: " + ($0.1.state.rawValue > 2 ? $0.1.buttons.allElementsBoundByIndex.prefix(25).map { $0.label }.joined(separator: "|") : "kapalı") }.joined(separator: " ## ") }
   func bul(_ adlar: [String], _ sn: Double) -> XCUIElement? { let son = Date().addingTimeInterval(sn); let p = NSPredicate(format: "label IN[c] %@ OR identifier IN[c] %@", adlar, adlar)
-    while Date() < son { for u in [s, cs] where u.state.rawValue > 1 { let b = u.buttons.matching(p).firstMatch; if b.exists { return b } }; Thread.sleep(forTimeInterval: 0.4) }; return nil }
+    while Date() < son { for u in [s, cs] where u.state.rawValue > 2 { let b = u.buttons.matching(p).firstMatch; if b.exists { return b } }; Thread.sleep(forTimeInterval: 0.4) }; return nil }
   let evet = ["Accept", "Answer", "Kabul Et", "Yanıtla", "Cevapla"], hayir = ["Decline", "Reddet", "End", "Bitir"]
   func basildi(_ ad: String, _ l: [String]) -> Bool { let b = bul(l, 20); resim(ad); print("ARAMA \(ad) butonlar:", butonlar()); guard let b = b else { XCTFail("\(ad): buton yok"); return false }; b.tap(); return true }
   func test1Acikken() { ac(); guard basildi("1-acikken", evet) else { return }

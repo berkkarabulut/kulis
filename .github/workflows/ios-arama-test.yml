@@ -10,7 +10,7 @@ permissions: { contents: write }
 concurrency: { group: ios-arama, cancel-in-progress: true }
 jobs:
   test:
-    strategy: { fail-fast: false, matrix: { mac: [macos-26, macos-15, macos-15-intel] } } # Mac sırası gelmeyebiliyor: hangisi önce gelirse
+    strategy: { fail-fast: false, matrix: { mac: [macos-26, macos-15] } } # Mac sırası gelmeyebiliyor: hangisi önce gelirse
     runs-on: ${{ matrix.mac }}
     timeout-minutes: 50
     steps:
@@ -51,11 +51,11 @@ jobs:
           which xcodegen || brew install xcodegen
           mkdir -p /tmp/parmak /tmp/ekran; cp tests/ios/arama.swift /tmp/parmak/; (node tests/ios/arama-sunucu.mjs > /tmp/sunucu.log 2>&1 &)
           xcrun simctl bootstatus "$UDID" -b | tail -1; xcrun simctl install "$UDID" /tmp/dd/Build/Products/Release-iphonesimulator/App.app
-          (xcrun simctl spawn "$UDID" log stream --predicate 'eventMessage CONTAINS "KulisArama"' > /tmp/kayit.txt 2>&1 &)
           cd /tmp/parmak
           printf 'name: Parmak\noptions: { bundleIdPrefix: com.kulistr }\ntargets:\n  Parmak:\n    type: bundle.ui-testing\n    platform: iOS\n    deploymentTarget: "16.4"\n    sources: [arama.swift]\n    settings: { GENERATE_INFOPLIST_FILE: YES, SWIFT_VERSION: "5.0" }\nschemes:\n  Parmak:\n    build: { targets: { Parmak: all } }\n    test: { targets: [Parmak] }\n' > project.yml
           xcodegen; H=0; xcodebuild -project Parmak.xcodeproj -scheme Parmak -destination "id=$UDID" -derivedDataPath /tmp/dp test > /tmp/ham.txt 2>&1 || H=1
-          grep -E "ARAMA|error:|Test Case.*(passed|failed)|TEST" /tmp/ham.txt | cut -c1-900 | head -80; echo ---; grep -v "^Filter\|^Timestamp" /tmp/kayit.txt | cut -c1-250 | tail -60; exit $H
+          grep -E "ARAMA|error:|Test Case.*(passed|failed)|TEST" /tmp/ham.txt | cut -c1-900 | head -80; echo ---; xcrun simctl spawn "$UDID" log show --last 12m --style compact --predicate 'eventMessage CONTAINS "KulisArama"' | cut -c1-330 | tail -60
+          echo "--- CallKit"; xcrun simctl spawn "$UDID" log show --last 12m --style compact --info --predicate '(process == "callservicesd" OR subsystem CONTAINS "calls" OR subsystem CONTAINS "callkit") AND (eventMessage CONTAINS[c] "kulis" OR eventMessage CONTAINS[c] "error" OR eventMessage CONTAINS[c] "incoming" OR eventMessage CONTAINS[c] "filter")' | cut -c1-420 | head -70; exit $H
       - name: Ekranları dala koy
         if: always()
         run: |
