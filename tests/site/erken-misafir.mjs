@@ -3,8 +3,8 @@
 // üyeye / bilgisayara / uygulamaya / özel bağlantıya karışıyor mu, ziyaret sayacı tek mi kalıyor.
 // Kullanım: HEDEF_URL=http://127.0.0.1:8765/ node tests/site/erken-misafir.mjs   (EKRAN_DIR verilirse ekran görüntüsü alır)
 import pw from "playwright";
-const { chromium } = pw, U = process.env.HEDEF_URL || "http://127.0.0.1:8765/", ED = process.env.EKRAN_DIR;
-const br = await chromium.launch(process.env.CHROME ? { executablePath: process.env.CHROME } : {});
+const motor = pw[process.env.MOTOR || "chromium"], U = process.env.HEDEF_URL || "http://127.0.0.1:8765/", ED = process.env.EKRAN_DIR;
+const br = await motor.launch(process.env.CHROME ? { executablePath: process.env.CHROME } : {});
 let gecen = 0, kalan = 0; const kaydet = (ad, ok, not = "") => { ok ? gecen++ : kalan++; if (!ok) console.log("❌ " + ad + (not ? " — " + not : "")) };
 const uzun = "Nasıl anlatayım bilmiyorum. Herkes kendi yolunda, ben ilk adımı atamamışım gibi. ", S = 36e5;
 const it = (id, t, r, o = {}) => ({ id, k: o.anon ? "anon" : "m" + id, anon: !!o.anon, t, cat: "ask", cm: 2, r: { bende: r, saril: 0, yok: 0, begen: 1 }, ts: Date.now() - (o.sa || 8) * S, a: o.anon ? { g: "Kadın" } : { n: "kisi" + id, c: "#7CC4FF", s: "aslan", g: "Kadın", age: "25", av: null }, ...(o.kart != null ? { kart: o.kart } : {}) });
