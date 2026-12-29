@@ -25,7 +25,7 @@ const skKonu=r=>r.konu||({k:"Yazdığı mesajlar",p:"İtirafı",c:"Yorumu",u:/fo
 const skAnon=r=>!skHedef(r)&&skTur(r)!=="b";
 function skOzet(r){const t=skTur(r),b=x=>`<b>${esc(x)}</b>`,eden=r.by?b(skIsim(r.by)):"Bir üye",kim=b(skBaslik(r).kim);
   if(skDikkat(r))return `${b((r.sayi||2)+" farklı kadın")} üye, ${kim} adlı üyeyi engelledi.`;
-  if(t==="b")return `${eden} “Bize anlat” ekranından yazdı, kimle ilgili olduğunu seçmedi.`;
+  if(t==="b"&&!skHedef(r))return `${eden} “Bize anlat” ekranından yazdı, kimle ilgili olduğunu seçmedi.`;
   if(skAnlat(r))return `${eden}, ${kim} hakkında “Bize anlat” ekranından yazdı.`;
   if(r.yeniden)return `Yeni üye ${kim}, banlı birine benziyor.`;
   if(r.ekip){const ne=t==="c"?"yorumu":t==="p"?"itirafı":r.fk==="banner"?"kapağı":r.fk?"profil fotoğrafı":"profil yazısı";return skAnon(r)?`Düzenli kontrolde anonim yazılmış bir ${t==="c"?"yorum":"itiraf"} işaretlendi.`:`Düzenli kontrolde ${kim} adlı üyenin ${ne} işaretlendi.`}
@@ -36,7 +36,7 @@ const skKisa=(t,n)=>{t=String(t||"").replace(/\s+/g," ").trim();return t.length>
 // açık işin hâli: listelerde satırın sonuna yazılır (üç panel de buradan okur)
 const skHal=r=>skKapali(r)?"":r.yeniCevap?"Cevap geldi":r.silindi?"Silindi, karar bekliyor":r.kimde?r.kimde===R.uid?"Sana aktarıldı":skIsim(r.kimde)+" bakıyor":r.bekCevap?"Cevap bekleniyor":"";
 const skListe=r=>{const x=skListe0(r),h=skHal(r);return h?{b:x.b,s:h+" · "+x.s}:x};
-const skListe0=r=>skDikkat(r)?{b:skBaslik(r).kim,s:`${r.sayi||2} farklı kadın engelledi · Kimlerin engellediği görünmez`}:skTur(r)==="b"?{b:`${skIsim(r.by)} bize yazdı`,s:`Bize anlat${r.detay?` · “${skKisa(r.detay,70)}”`:""}`}:({b:`${skAnon(r)?"Anonim yazar":skBaslik(r).kim} hakkında: ${r.reason||"Sebep yazılmamış"}`,s:`${r.yeniden?"Kayıt kontrolü · ":r.ekip?"Düzenli kontrol · ":r.by?skIsim(r.by)+" şikâyet etti · ":""}${skKonu(r)}${r.detay?` · “${skKisa(r.detay,70)}”`:" · Açıklama yok"}`});
+const skListe0=r=>skDikkat(r)?{b:skBaslik(r).kim,s:`${r.sayi||2} farklı kadın engelledi · Kimlerin engellediği görünmez`}:skTur(r)==="b"&&!skHedef(r)?{b:`${skIsim(r.by)} bize yazdı`,s:`Bize anlat${r.detay?` · “${skKisa(r.detay,70)}”`:""}`}:({b:`${skAnon(r)?"Anonim yazar":skBaslik(r).kim} hakkında: ${r.reason||"Sebep yazılmamış"}`,s:`${r.yeniden?"Kayıt kontrolü · ":r.ekip?"Düzenli kontrol · ":r.by?skIsim(r.by)+" şikâyet etti · ":""}${skKonu(r)}${r.detay?` · “${skKisa(r.detay,70)}”`:" · Açıklama yok"}`});
 /* İçeriğin tamamı ve sunucudaki sayılar kart açılınca bir kez okunur */
 function skYukle(r){ADM.skB=ADM.skB||{};if(ADM.skB[r.id])return ADM.skB[r.id];const b=ADM.skB[r.id]={};const t=skTur(r),[,pid]=String(r.key).split(":");
   const bitti=()=>krTazele();

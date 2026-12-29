@@ -714,6 +714,7 @@ const KDB = {
   async icerikKaldir(o, s) { return (await callFn("icerikKaldir", { ...o, sebep: s.sebep, not: s.not || "", ...(s.metin ? { metin: s.metin } : {}) })).data; },
   // Şikâyet, Bize anlat ve canlı destek kararları (functions/karar.js)
   async sikayetIslem(is, o) { return (await callFn("sikayetIslem", { is, ...o })).data; },
+  async anlatKisiBul(rid) { return (await callFn("anlatKisiBul", { rid })).data; },
   async sikayetOku(id) { const s = await getDoc(doc(db, "reports", id)); return s.exists() ? { id: s.id, ...s.data(), ts: ms(s.data().ts) } : null; },
   async sikayetCevap(nid, t) { return (await callFn("sikayetCevap", { nid, t })).data; },
   destekEkipDinle(cb) { stop("dsEk"); unsubs.dsEk = onSnapshot(collection(db, "destekEkip"), s => { const o = {}; s.docs.forEach(d => { o[d.id] = d.data(); }); cb(o); }, () => cb({})); },

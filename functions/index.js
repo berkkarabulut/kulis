@@ -2567,7 +2567,10 @@ Object.assign(exports, ALARM.ex);
 // Kadın üyeleri koruyan işler (24 Aralık 2026): kadin.js
 const KADIN = require("./kadin.js")({ db, FV, FTS, logger, adminBildir, ekipListesi, banli });
 Object.assign(exports, KADIN.ex);
-Object.assign(exports, KRR.kur({ db, FV, HttpsError, onCallK, logger, sendPush, rolesOf, banli, DN, SITE, ekipListesi, adminBildir }).ex);
+// Bize anlat: kiminle ilgili olduğu kendiliğinden bulunur (29 Aralık 2026): anlat-kisi.js
+const ANK = require("./anlat-kisi.js").kur({ db, FV, admin, logger, BUCKET, HttpsError, onCallK, rolesOf, banli });
+Object.assign(exports, ANK.ex);
+Object.assign(exports, KRR.kur({ anlatKisi: ANK, db, FV, HttpsError, onCallK, logger, sendPush, rolesOf, banli, DN, SITE, ekipListesi, adminBildir }).ex);
 const bekleyen = (q) => q.count().get().then(x => x.data().count).catch(() => null);
 exports.adminSikayet = onDocumentCreated("reports/{rid}", async (event) => {
   const r = event.data && event.data.data(); if (!r) return;

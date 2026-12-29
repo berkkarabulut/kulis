@@ -78,6 +78,26 @@ const bek=ms=>new Promise(r=>setTimeout(r,ms));
   r=await is(D,"cevir",{uid:E,kimi:C,sebep:"Taciz",detay:"Rahatsız ediyor"});v=r.result&&await oku("reports/"+r.result.rid);k("Şikâyete çevrildi, üye adına açıldı",v&&v.by===E&&v.target===C&&v.status==="bekliyor"&&(await oku("destekEkip/"+E)).bag===r.result.rid,J([r,v]));
   // Bize anlat: konu kilit ekranında anlaşılmıyor
   await temizle();id=await sik({by:E,key:"b:"+E,target:null,konu:"Bize anlat",reason:"Taciz"});r=await is(D,"hedef",{rid:id,uid:C});k("Bize anlat: kişi sonradan seçiliyor",r.result&&(await oku("reports/"+id)).target===C,J(r));
+  // yanlış seçilen kişi düzeltilir (29 Aralık 2026)
+  r=await is(D,"hedef",{rid:id,uid:C});k("Aynı kişi yeniden seçilemiyor",!!r.error);r=await is(Y,"hedef",{rid:id,uid:B});v=await oku("reports/"+id);
+  k("Yanlış seçilen kişi değiştiriliyor, kimin değiştirdiği yazıyor",r.result&&v.target===B&&v.hedefBy===Y&&v.hedefler.length===2&&v.hedefler[1].eski===C,J([r,v]));
+  r=await is(D,"hedef",{rid:id,uid:E});k("Yazanın kendisi seçilemiyor",!!r.error);
+  {const a=await sik(),b2=await sik({konu:"Bize anlat",key:"k:"+B,msgs:[{w:"k",t:"selam"}]}),c=await sik({by:C,key:"u:"+B,destek:true}),d2=await sik({konu:"Bize anlat"});
+    k("Sıradan şikâyette kişi değişmiyor",!!(await is(D,"hedef",{rid:a,uid:C})).error);k("Yazışması ekli kayıtta kişi değişmiyor",/kanit/.test(J(await is(D,"hedef",{rid:b2,uid:C}))));
+    k("Canlı destekten çevrilen şikâyette kişi değişiyor",!!(await is(D,"hedef",{rid:c,uid:E})).result);k("Üyenin seçtiği kişi, yazışma ekli değilse değişiyor",!!(await is(D,"hedef",{rid:d2,uid:C})).result);
+    for(const x of [a,b2,c,d2])await db.doc("reports/"+x).delete()}
+  // kişi kendiliğinden bulunuyor (functions/anlat-kisi.js). Emülatörde görüntünün yazısı _testGor/sonuc'tan gelir
+  {const T=admin.firestore.Timestamp,GU=`https://firebasestorage.googleapis.com/v0/b/x/o/d%2F${E}%2F1.jpg?alt=media`,mesaj=["Akşam yemekte ne yaptın bakalım","Bana numaranı atsana artık","Neden cevap yazmıyorsun söyle"];
+    const soh=async(u,l,t)=>{const c=db.doc("chats/tst_"+u.slice(0,6));await c.set({members:[E,u].sort(),status:"open",lastAt:T.fromMillis(t)});for(const [i,m] of l.entries())await c.collection("messages").doc("m"+i).set({uid:u,t:m,ts:T.fromMillis(t-i*1000)})};
+    await soh(B,mesaj,Date.now()-9e6);await soh(C,["Günaydın nasılsın bugün","Kahve içmeye gidelim mi"],Date.now()-1e6);
+    const an=o=>sik({by:E,key:"b:anlat",target:null,konu:"Bize anlat",reason:"Bize anlattı",detay:"Israrla yazıyor.",...o}),son=i=>bekle(async()=>{const x=await oku("reports/"+i);return x&&x.otoAt?x:null});
+    await db.doc("_testGor/sonuc").set({t:"mert\n"+mesaj.join("\n21:42\n")});let i1=await an({gor:[GU]});v=await son(i1);k("Görüntüdeki yazışmadan kişi kendiliğinden bulundu",v&&v.target===B&&v.oto.y==="gor"&&v.oto.n===3&&J(v.aday)===J([C]),J(v));k("Sohbetin mesajları kayda yazılmıyor",v&&!/numaran/.test(J(v)),J(v));
+    await is(D,"hedef",{rid:i1,uid:C});v=await oku("reports/"+i1);k("Kendiliğinden seçilen de değiştiriliyor",v.target===C&&!v.oto,J(v));r=await fn("anlatKisiBul",D,{rid:i1});k("Ekibin seçtiğinin üstüne yazılmıyor",(await oku("reports/"+i1)).target===C,J(r));
+    const i2=await an({gor:[GU.replace(E,A)]});v=await son(i2);k("Başkasının klasöründeki görüntü okunmuyor, kişi seçilmiyor, son yazıştıkları öneriliyor",v&&!v.target&&J(v.aday)===J([C,B]),J(v));
+    const i3=await an({detay:"mert'in yazdıklarından rahatsız oldum"});v=await son(i3);k("Yazısında adı geçen kişi bulundu",v&&v.target===B&&v.oto.y==="yazi",J(v));
+    await temizle();await is(D,"yaz",{rid:i2,kime:"eden",metin:"Merhaba, o kişinin takma adını yazar mısınız?"});n=await bild(E,"ekipsoru");r=await fn("sikayetCevap",E,{nid:n[0].id,t:"adı mert"});v=await oku("reports/"+i2);k("Ekibin sorusuna adla cevap verince kişi seçiliyor",v.target===B&&v.oto.y==="yazi",J([r,v]));
+    r=await fn("anlatKisiBul",A,{rid:i3});k("Sıradan üye aratamıyor",!!r.error);const i4=await sik();await bek(1500);k("Sıradan şikâyete dokunmuyor",!(await oku("reports/"+i4)).otoAt);
+    for(const x of [i1,i2,i3,i4])await db.doc("reports/"+x).delete();await temizle()}
   await is(D,"kapat",{rid:id,sonuc:"yoksayildi",metin:"Merhaba, bize yazdığınız konuyu inceledik."});h=await bekle(async()=>{const l=await bild(E,"rapor");return l.length?l:null});k("Bize anlat sonucu: kilit ekranında konu yok",h&&h[0].bas==="Kulis Destek Ekibi"&&!/şikâyet|anlat/i.test(h[0].tel),J(h));
   // eski sürümdeki panel
   await temizle();id=await sik();await db.doc("reports/"+id).update({status:"kapandi",doneBy:D});h=await bekle(async()=>{const l=await bild(A,"rapor");return l.length?l:null});k("Eski panelden kapatılınca da yeni metin gidiyor",h&&h.length===1&&/^Merhaba, şikâyetinizi inceledik ve gerekeni yaptık/.test(h[0].text)&&/Kulis Destek Ekibi$/.test(h[0].text),J(h));

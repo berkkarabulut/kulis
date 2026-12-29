@@ -14,7 +14,7 @@ const ACIK = s => !s || s === "bekliyor" || s === "inceleniyor";
 const SONUC = { uyarildi: "Üye uyarıldı", kaldirildi: "İçerik kaldırıldı", banlandi: "Üye banlandı", kapandi: "Elle kapatıldı", yoksayildi: "Kural ihlali bulunmadı" };
 const KIMLIK = /^[A-Za-z0-9_-]{1,100}$/, UID = /^[A-Za-z0-9]{10,64}$/;
 function kur(d) {
-  const { db, FV, HttpsError, onCallK, logger, sendPush, rolesOf, banli, DN, SITE, ekipListesi, adminBildir } = d;
+  const { anlatKisi, db, FV, HttpsError, onCallK, logger, sendPush, rolesOf, banli, DN, SITE, ekipListesi, adminBildir } = d;
   const ex = {}, hata = (k, m) => { throw new HttpsError(k, m); };
   const adi = async u => { const x = UID.test(u || "") ? await db.doc(`users/${u}`).get().catch(() => null) : null; return x && x.exists && x.get("n") || "Bir üye"; };
   const hedefi = r => { const [t, p] = String(r.key || "").split(":"); return r.target || ((t === "u" || t === "k") && UID.test(p || "") ? p : null); };
@@ -144,12 +144,18 @@ function kur(d) {
       return { l: k.filter(Boolean) };
     }
 
-    // "Bize anlat"ta kim olduğunu yazmayan üye sonradan adını söylerse
+    // "Bize anlat"ta kiminle ilgili olduğu: ekip seçer ya da yanlış seçileni düzeltir (29 Aralık 2026). Yazışması kanıt olarak ekli kayıtta kişi değişmez, kanıt başkasına kalırdı.
     if (is === "hedef") {
       const uid = String(q.uid || ""), r = await oku();
-      if (!UID.test(uid) || uid === r.by || hedefi(r)) hata("invalid-argument", "uid"); if (!ACIK(r.status)) hata("failed-precondition", "kapali");
+      const eski = hedefi(r); if (!UID.test(uid) || uid === r.by || uid === eski) hata("invalid-argument", "uid");
+      if (eski && !((anlatMi(r) || r.destek === true) && !(Array.isArray(r.msgs) && r.msgs.length))) hata("failed-precondition", "kanit"); if (!ACIK(r.status)) hata("failed-precondition", "kapali");
       if (!(await db.doc(`users/${uid}`).get()).exists) hata("not-found", "uye");
-      await ref.update({ target: uid }); return { ok: true };
+      await db.runTransaction(async tx => {
+        const s = await tx.get(ref); if (!s.exists || !ACIK(s.get("status"))) hata("failed-precondition", "kapali");
+        const g = Array.isArray(s.get("hedefler")) ? s.get("hedefler") : [];
+        tx.update(ref, { target: uid, hedefBy: me, oto: FV.delete(), hedefler: [...g, { by: me, u: uid, eski: hedefi(s.data()) || null, ts: Date.now() }].slice(-20) });
+      });
+      return { ok: true };
     }
 
     if (is === "uye") {
@@ -175,6 +181,7 @@ function kur(d) {
       if (yaz.length >= 60 || yaz.filter(x => x.k !== "ekip").length >= 20) hata("resource-exhausted", "cok");
       tx.update(ref, { yaz: [...yaz, { k: b.get("kime") === "hedef" ? "hedef" : "eden", t, ts: Date.now() }], bekCevap: false, yeniCevap: true });
     });
+    if (b.get("kime") !== "hedef" && anlatKisi) await anlatKisi.yazidan(b.get("rid"), t); // "kim?" sorusuna adla cevap verdiyse kişi kendiliğinden seçilir
     // anonim yazının sahibi cevap verdiyse adı bildirimde de yazmaz
     const gizli = b.get("kime") === "hedef" && !hedefi(r);
     await adminBildir("sikayet", `${gizli ? "Anonim yazan üye" : await adi(me)} sorduğunuza cevap yazdı: “${t.length > 90 ? t.slice(0, 88).trim() + "…" : t}”`);

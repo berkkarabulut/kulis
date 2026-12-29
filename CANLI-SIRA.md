@@ -123,6 +123,7 @@ Durumlar: `dalda, testte` →
 | 109 | Yönetici anonim yorumun simgesinden yazanın profiline girer | anonim-yorum-yazan | canlıda, bitti (sürüm 4c422ae0e4; adminAnonYazan yüklü) | Berk 29 Aralık 01:00. anonim-yazan.js, h17-anonim-yazan.js, kulis-db.js, 21-itiraf-detay.js (yorum kutusunda tek cümle). Yüklenecek: adminAnonYazan. Kural yok. Etkilenebilir: yorum penceresi, profil penceresi |
 | 110 | Üyenin gördüğü Şikâyet et ve Bize anlat ekranları, görüntü ekleme | sikayet-uye | canlıda, bitti (29 Aralık 02:23, sürüm 26d7161e74; kurallar yüklü) | 31-sikayet.js, h7-bize-anlat.js, h16-destek-gorsel.js, 88-sikayet-uye.css, karar.js, reports kuralı. Sunucu işi değişmiyor |
 | 111 | Logoya basınca "Kulis" yazısı seçilip kopyalama açılıyor, yönetime girilemiyor | logo-dokunma | canlıda, bitti (08:29, sürüm 6b2f6b497e; sadece site) | Berk 29 Aralık 08:06. 35-kalici-kayit-bu-cihazda.js, 13-logo-ikonu.css, beta.yml, yeni logo-panel testi. Sunucu, kural yok. Etkilenebilir: üst çubuktaki logo (telefon), sol menüdeki logo (bilgisayar), iki panelin açılışı |
+| 112 | Bize anlat: kiminle ilgili olduğu kendiliğinden bulunur, yanlış seçilen kişi değiştirilir | anlat-kisi | testte | Berk 29 Aralık 11:34. Yeni functions/anlat-kisi.js (paket: tesseract.js), karar.js (sunucu ve panel), sikayet-kart.js, kulis-db.js, index.js. Yüklenecek: anlatKisi, anlatKisiBul, sikayetIslem, sikayetCevap. Kural yok. Etkilenebilir: üç panelde şikâyet ve Bize anlat penceresi ve listeleri, canlı desteği şikâyete çevirme, üyenin ekibe cevabı |
 `yayında` → `canlıda, bitti`
 
 ## Kurallar
