@@ -479,6 +479,13 @@ button,a,input,textarea,select,label{touch-action:manipulation}
 .chat-h .who-ch small{font-size:12px}
 .chat-h .who-ch small:empty{display:none}
 .chat-h .hb{width:36px}
+.chat-h .who-ch.uzun>span:not(.av){position:relative}
+.chat-h .who-ch.uzun .burc{display:none}
+.chat-h .who-ch.uzun .sseri{position:absolute;left:0;bottom:-2px;margin:0;font-size:12px}
+.chat-h .who-ch.uzun small{padding-left:var(--seri-en,0)}
+.chat-h .who-ch.uzun2{gap:5px}.chat-h .who-ch.uzun2 .av{zoom:.84}
+.chat-h .who-ch.uzun2 .ad{font-size:12px;letter-spacing:-.3px}
+.chat-h .who-ch.uzun3 .ad{font-size:12px;line-height:1.15;white-space:normal;overflow-wrap:anywhere;overflow:visible}
 .chat-h .who-ch .burc.sim{font-size:0}
 .chat-h .who-ch .burc.sim::after{content:attr(data-g);font-size:13px}
 @media (min-width:700px){.chat-in{max-width:560px}}

@@ -1,12 +1,12 @@
 // "Bize anlat"ta kiminle ilgili olduğunu seçmeyen üyenin kimden bahsettiğini bulur (29 Aralık 2026).
 // İstek (Berk): "bana anlatta gelen şikayette ilgili kişi direkt çıkmıyor biz seçiyoruz, otomatik gelsin."
-// - Eklediği ekran görüntüsündeki yazı BURADA okunur (tesseract, dışarıya hiçbir yere gitmez, ücreti yok) ve sadece yazan üyenin KENDİ sohbetleriyle karşılaştırılır.
+// - Eklediği ekran görüntüsündeki yazı BURADA okunur (tesseract, dışarıya hiçbir yere gitmez, ücreti yok) ve sadece yazan üyenin KENDİ sohbetleriyle (sildikleri dahil) karşılaştırılır.
 // - Emin olunca reports/{rid}.target yazılır; oto = { y: "gor" | "yazi", n: uyuşan mesaj }. Emin değilse sadece aday (son yazıştıkları) yazılır, kararı ekip verir.
 // - Sohbetteki mesajlar şikâyete KOPYALANMAZ, kayda da yazılmaz: sadece kim olduğu. Ceza kendiliğinden verilmez.
 // - anlatKisi: yeni kayıtta. anlatKisiBul: panel eski ya da yarım kalmış kaydı açınca. yazidan: üye ekibin sorusuna adla cevap verince (karar.js).
 const { onDocumentCreated } = require("firebase-functions/v2/firestore");
 const path = require("path");
-const SOHBET = 15, MESAJ = 150, ADAY = 8;
+const SOHBET = 30, MESAJ = 150, ADAY = 8;
 const duz = s => String(s || "").toLocaleLowerCase("tr").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/ı/g, "i").replace(/[^a-z0-9]+/g, " ").trim();
 const bitisik = s => duz(s).replace(/ /g, "");
 // günlük dilde de geçen takma adlar: yazıda geçmesi o kişiyi anlattığı anlamına gelmez, sadece önerilir
@@ -57,24 +57,30 @@ function kur({ db, FV, admin, logger, BUCKET, HttpsError, onCallK, rolesOf, banl
     for (const p of y) { const [b] = await k.file(p).download(); if (b.length < 12e6) l.push(b); }
     return l.length ? oku(l) : [];
   }
-  // yazan üyenin sohbetleri, en son yazışılan başta
+  // yazan üyenin sohbetleri, en son yazışılan başta. Silinenler de sayılır: rahatsız olan üye çoğu zaman önce sohbeti siliyor (sohbetArsiv, şikâyette kanıt için durur)
   async function sohbetleri(by) {
-    const s = await db.collection("chats").where("members", "array-contains", by).select("members", "lastAt").limit(500).get(), t = d => { const x = d.get("lastAt"); return x && x.toMillis ? x.toMillis() : 0; };
-    const l = s.docs.sort((a, b) => t(b) - t(a)).map(d => ({ ref: d.ref, u: (d.get("members") || []).find(x => x !== by) })).filter(x => x.u).slice(0, 100); if (!l.length) return [];
-    const k = await db.getAll(...l.map(x => db.doc(`users/${x.u}`)), { fieldMask: ["n"] });
-    return l.map((x, i) => ({ ...x, n: k[i].exists ? String(k[i].get("n") || "") : "", var: k[i].exists })).filter(x => x.var);
+    const an = v => v && v.toMillis ? v.toMillis() : typeof v === "number" ? v : 0;
+    const [s, a] = await Promise.all([db.collection("chats").where("members", "array-contains", by).select("members", "lastAt").limit(500).get(), db.collection("sohbetArsiv").where("members", "array-contains", by).select("members", "sonMesaj", "silindi").limit(500).get()]);
+    const k = new Map();
+    for (const [d, ref, t] of [...s.docs.map(d => [d, d.ref.collection("messages"), an(d.get("lastAt"))]), ...a.docs.map(d => [d, d.ref.collection("m"), an(d.get("sonMesaj")) || an(d.get("silindi"))])]) {
+      const u = (d.get("members") || []).find(x => x !== by); if (!u) continue;
+      const x = k.get(u) || { u, t: 0, yer: [] }; x.t = Math.max(x.t, t); x.yer.push(ref); k.set(u, x);
+    }
+    const l = [...k.values()].sort((x, y) => y.t - x.t).slice(0, 100); if (!l.length) return [];
+    const uy = await db.getAll(...l.map(x => db.doc(`users/${x.u}`)), { fieldMask: ["n"] });
+    return l.map((x, i) => ({ ...x, n: uy[i].exists ? String(uy[i].get("n") || "") : "", var: uy[i].exists })).filter(x => x.var);
   }
   async function yaz(rid, alan) {
     return db.runTransaction(async tx => { const ref = db.doc(`reports/${rid}`), s = await tx.get(ref); if (!s.exists || !uygun(s.data())) return null; tx.update(ref, { ...alan, otoAt: FV.serverTimestamp() }); return alan; });
   }
   const yazidanBul = (metin, l) => { const g = adiGecen(metin, l); return { g, u: g.length === 1 && !SIRADAN.has(duz(g[0].n)) ? g[0].u : null }; };
-  async function bul(rid) {
-    const s = await db.doc(`reports/${rid}`).get(), r = s.exists ? s.data() : null; if (!uygun(r)) return null;
+  // sadece arar, hiçbir şey yazmaz (teşhis de bunu çağırır)
+  async function ara(r, rid) {
     const l = await sohbetleri(r.by); let hedef = null, oto = null, once = [];
     if (l.length) {
       let okunan = []; try { okunan = await gorOku(r); } catch (e) { logger.warn("anlatKisi: görüntü okunamadı", { rid, err: String(e && e.message).slice(0, 160) }); }
       if (okunan.some(t => bitisik(t).length >= 12)) {
-        const y = l.slice(0, SOHBET); await Promise.all(y.map(async x => { x.m = (await x.ref.collection("messages").orderBy("ts", "desc").limit(MESAJ).select("t").get()).docs.map(d => d.get("t")).filter(Boolean); }));
+        const y = l.slice(0, SOHBET); await Promise.all(y.map(async x => { x.m = (await Promise.all(x.yer.slice(0, 5).map(c => c.orderBy("ts", "desc").limit(MESAJ).select("t").get()))).flatMap(q => q.docs.map(d => d.get("t"))).filter(Boolean); }));
         // her görüntü ayrı bakılır: iki görüntü iki ayrı kişiyi gösteriyorsa kendiliğinden seçilmez
         const p = okunan.map(t => gorPuan(t, y)), k = p.filter(kesinMi).map(x => x[0]), tek = new Set(k.map(x => x.u));
         once = [...new Set(p.flatMap(x => x.filter(z => z.puan > 0).slice(0, 3).map(z => z.u)))];
@@ -84,8 +90,12 @@ function kur({ db, FV, admin, logger, BUCKET, HttpsError, onCallK, rolesOf, banl
       if (!hedef && u && !once.some(x => x !== u)) { hedef = u; oto = { y: "yazi", n: 0 }; }
     }
     const aday = [...new Set([...once, ...l.map(x => x.u)])].filter(u => u !== hedef).slice(0, ADAY);
-    const v = await yaz(rid, { aday, ...(hedef ? { target: hedef, oto } : {}) });
-    logger.info("anlatKisi", { rid, sohbet: l.length, buldu: oto ? oto.y : "yok" });
+    return { hedef, oto, aday, sohbet: l.length };
+  }
+  async function bul(rid) {
+    const s = await db.doc(`reports/${rid}`).get(), r = s.exists ? s.data() : null; if (!uygun(r)) return null;
+    const { hedef, oto, aday, sohbet } = await ara(r, rid), v = await yaz(rid, { aday, ...(hedef ? { target: hedef, oto } : {}) });
+    logger.info("anlatKisi", { rid, sohbet, buldu: oto ? oto.y : "yok" });
     return v;
   }
   // ekibin "kim?" sorusuna gelen cevap
@@ -101,6 +111,6 @@ function kur({ db, FV, admin, logger, BUCKET, HttpsError, onCallK, rolesOf, banl
     const rid = String((req.data && req.data.rid) || ""); if (!/^[A-Za-z0-9_-]{1,100}$/.test(rid)) throw new HttpsError("invalid-argument", "rid");
     return (await bul(rid)) || {};
   });
-  return { ex, yazidan };
+  return { ex, yazidan, ara };
 }
 module.exports = { kur, oku, gorPuan, kesinMi, adiGecen, duz };

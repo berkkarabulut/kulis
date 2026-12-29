@@ -59,7 +59,12 @@ function durumSigdir(){
   const bb=$("#chatIn .chat-h .who-ch b"),bz=bb&&bb.querySelector(".burc"),ad=bb&&bb.querySelector(".ad");
   if(bz){bz.classList.remove("sim");const r=bz.getBoundingClientRect().right,br=bb.getBoundingClientRect().right;
     if(r>br+1||bb.scrollWidth>bb.clientWidth+1||(ad&&ad.scrollWidth>ad.clientWidth+1))bz.classList.add("sim")}
-  const sm=$("#chatIn .chat-h .who-ch small");if(!sm)return;
+  const sm=$("#chatIn .chat-h .who-ch small");
+  // isim yine sığmıyorsa ilk satır tamamen isme kalır: seri alt satıra iner, burç kalkar (avatarın köşesinde zaten var); yetmezse yazı küçülür, en son iki satıra bölünür (29 Aralık 2026)
+  const wh=bb&&bb.closest(".who-ch");
+  if(wh&&ad){const sg=()=>ad.scrollWidth<=ad.clientWidth;wh.classList.remove("uzun","uzun2","uzun3");wh.style.removeProperty("--seri-en");
+    if(!sg()){wh.classList.add("uzun");const se=bb.querySelector(".sseri");if(se)wh.style.setProperty("--seri-en",Math.ceil(se.offsetWidth+6)+"px");if(!sg())wh.classList.add("uzun2");if(!sg())wh.classList.add("uzun3")}}
+  if(!sm)return;
   const tam=sm.dataset.tam||sm.textContent;if(sm.dataset.tam)sm.textContent=tam;
   sm.title=tam;
   if(tam&&sm.scrollWidth>sm.clientWidth+1){const k=durumKisa(tam);if(k!==tam){sm.dataset.tam=tam;sm.textContent=k}}
