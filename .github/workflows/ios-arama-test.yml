@@ -1,6 +1,6 @@
 name: iPhone gelen arama testi (simülatör)
 # Mağaza paketinin kendi adımlarıyla üretilen uygulama, deneme sayfasıyla (tests/ios/arama.html) açılır; arama gelir, butonlara basılır.
-# Ekranlar "ios-arama-ekran" dalına konur. Apple'a bir şey göndermez.
+# Ekranlar "ios-arama-ekran-..." dallarına konur. Apple'a bir şey göndermez.
 on:
   workflow_dispatch: {}
   push:
@@ -10,7 +10,8 @@ permissions: { contents: write }
 concurrency: { group: ios-arama, cancel-in-progress: true }
 jobs:
   test:
-    runs-on: macos-26
+    strategy: { fail-fast: false, matrix: { mac: [macos-26, macos-15, macos-15-intel] } } # Mac sırası gelmeyebiliyor: hangisi önce gelirse
+    runs-on: ${{ matrix.mac }}
     timeout-minutes: 50
     steps:
       - uses: actions/checkout@v4
@@ -60,4 +61,4 @@ jobs:
         run: |
           mkdir -p /tmp/dal /tmp/ekran && cd /tmp/dal && git init -q; for f in /tmp/ekran/*.png; do [ -f "$f" ] && sips -Z 900 -s format jpeg -s formatOptions 70 "$f" --out "/tmp/dal/$(basename "$f" .png).jpg" >/dev/null; done
           git add -A && git -c user.name=ci -c user.email=ci@kulistr.com commit -qm "iphone arama testi [skip ci]" || exit 0
-          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" HEAD:refs/heads/ios-arama-ekran
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" HEAD:refs/heads/ios-arama-ekran-${{ matrix.mac }}
