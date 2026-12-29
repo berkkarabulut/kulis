@@ -520,6 +520,7 @@ Bütününü okuma, kelimeyle ara: `grep -i "perde" bilgi/harita.md`. Dosyayı b
 - `build/teshis/ses-olc.mjs` Kopyaların süresi mesajda yazan süreyle tutuyor mu, ses düzeyi sıfır mı (sessiz dosya var mı). İçerik dinlenmez/yazdırılmaz.
 - `build/teshis/ses.mjs` Sesli mesajlar: dosya biçimi, adres açılıyor mu (salt okur). Mesaj metni, ses içeriği, üye adı ya da numarası yazdırmaz.
 - `build/teshis/sikayet.mjs` Şikâyetlerin yapısı: hangi tür, hangi durum, hangi alanlar dolu. Sadece okur; metin, isim ve kimlik yazmaz.
+- `build/teshis/soru-erken.mjs` Salt okunur: 29 Aralık 2026 soruErken bildirimi gitti mi, kaç kişiye. Sadece sayı yazdırır.
 - `build/teshis/tekil.mjs` 
 - `build/teshis/uyeler.mjs` Son 21 günde her gün kaç yeni üye katıldı (sadece sayı, kişisel bilgi yazdırmaz). Türkiye saatine göre gün.
 - `build/teshis/uyum.mjs` Salt okunur: gerçek üyelerde uyum gökyüzü puanı nasıl dağılıyor. Ad, kimlik ve doğum tarihi yazmaz, sadece sayı.
