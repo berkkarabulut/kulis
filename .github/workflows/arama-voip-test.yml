@@ -3,6 +3,9 @@ name: iPhone arama sinyali testi (emülatörde)
 # "BadDeviceToken" cevabı imzanın kabul edildiğini gösterir, kimseye bir şey gitmez.
 on:
   workflow_dispatch: {}
+  push:
+    branches: ["iphone-arama**"]
+    paths: ["functions/index.js", "tests/sunucu/arama-voip.cjs", ".github/workflows/arama-voip-test.yml"]
 permissions: { contents: read }
 concurrency: { group: "arama-voip-test-${{ github.ref }}", cancel-in-progress: true }
 jobs:

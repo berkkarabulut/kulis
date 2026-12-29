@@ -3,6 +3,9 @@ name: iPhone gelen arama testi (simülatör)
 # Ekranlar "ios-arama-ekran" dalına konur. Apple'a bir şey göndermez.
 on:
   workflow_dispatch: {}
+  push:
+    branches: ["iphone-arama**"]
+    paths: ["capacitor/ios-kaynak/**", "tests/ios/arama*", ".github/workflows/ios-arama-test.yml"]
 permissions: { contents: write }
 concurrency: { group: ios-arama, cancel-in-progress: true }
 jobs:
