@@ -14,8 +14,8 @@ d["NSPhotoLibraryUsageDescription"] = "Profil fotoğrafı ve sohbette fotoğraf 
 d["NSPhotoLibraryAddUsageDescription"] = "İtiraf kartını galerine kaydedebilmen için izin gerekiyor."
 # Sadece standart HTTPS şifrelemesi: ihracat beyanı gerekmez
 d["ITSAppUsesNonExemptEncryption"] = False
-# Bildirimler arka planda gelsin; Kulis FM uygulamadan çıkınca da çalsın
-bg = set(d.get("UIBackgroundModes", [])) | {"remote-notification", "audio"}
+# voip: gelen aramada telefon çalsın (KulisArama.swift). Bildirimler arka planda gelsin; Kulis FM uygulamadan çıkınca da çalsın
+bg = set(d.get("UIBackgroundModes", [])) | {"remote-notification", "audio", "voip"}
 d["UIBackgroundModes"] = sorted(bg)
 # iPhone sadece dikey; iPad (sürüm 1.1) dört yön: klavyeli iPad yatay kullanılıyor, bölünmüş ekran da dört yönü istiyor
 d["UISupportedInterfaceOrientations"] = ["UIInterfaceOrientationPortrait"]

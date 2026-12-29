@@ -86,5 +86,10 @@ if "ekranGoruntusuBagla" not in s:
 '''
     i = s.index("    func applicationDidBecomeActive(")
     s = s[:i] + ek.lstrip("\n") + s[i:]
+# Gelen arama ekranı (29 Aralık 2026): uygulama arka planda sinyalle açılınca da hazır olmalı, o yüzden en başta kurulur (KulisArama.swift)
+if "KulisArama.ortak" not in s:
+    bas = "didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {\n"
+    assert bas in s, "AppDelegate şablonu değişmiş"
+    s = s.replace(bas, bas + "        KulisArama.ortak.baslat()\n", 1)
 open(p, "w").write(s)
 print("AppDelegate hazır")

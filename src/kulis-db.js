@@ -89,6 +89,9 @@ async function capAppleSonuc() {
 const SITE_SURUM = (() => { try { return String(document.querySelector('meta[name="kulis-ver"]').content).slice(0, 20); } catch (e) { return ""; } })();
 const IS_CAP_DB = () => { try { return !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()); } catch (e) { return false; } };
 const capPush = () => { try { return !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform() && window.Capacitor.Plugins && window.Capacitor.Plugins.FirebaseMessaging); } catch (e) { return false; } };
+// iPhone 1.4: telefonun arama anahtarı (KulisArama.swift). Bildirim kaydının yanında durur; yoksa ya da eski sürümse kayıt eskisi gibi yazılır
+const voipAnahtar = async () => { try { const P = window.Capacitor.getPlatform() === "ios" && window.Capacitor.isPluginAvailable("KulisArama") && window.Capacitor.Plugins.KulisArama; if (!P) return {};
+  const r = await Promise.race([P.durum(), new Promise(r => setTimeout(r, 2500))]), v = r && r.anahtar; return /^[a-f0-9]{64,200}$/.test(v || "") ? { voip: v } : {}; } catch (e) { return {}; } };
 // Sadece https://kulistr.com adresine git (javascript: vb. şemaları ve başka alan adlarını reddet)
 const guvenliKulisUrl = u => { try { const x = new URL(u); return x.origin === "https://kulistr.com" ? x.href : ""; } catch (e) { return ""; } };
 // Uygulamada bildirime dokununca ilgili yere git. Sayfa YENİDEN YÜKLENMEZ (23 Aralık 2026): açılırken yeniden yüklenince iPhone'da veri deposu
@@ -1276,7 +1279,7 @@ const KDB = {
       if (!p || p.receive !== "granted") { try { localStorage.setItem("kulis_push_red", "true"); } catch (e) {} throw new Error("bildirim izni verilmedi"); }
       const { token } = await M.getToken();
       if (!token) throw new Error("anahtar alınamadı");
-      await setDoc(doc(db, "users", KDB.uid, "push", token), { ts: serverTimestamp(), ua: "kulis-app " + (window.KulisEkran && typeof window.KulisEkran.arama === "function" ? "ar1 " : "") + navigator.userAgent.slice(0, 140) });
+      await setDoc(doc(db, "users", KDB.uid, "push", token), { ts: serverTimestamp(), ua: "kulis-app " + (window.KulisEkran && typeof window.KulisEkran.arama === "function" ? "ar1 " : "") + navigator.userAgent.slice(0, 140), ...(await voipAnahtar()) });
       try { localStorage.setItem("kulis_push", token); } catch (e) {}
       return token;
     }

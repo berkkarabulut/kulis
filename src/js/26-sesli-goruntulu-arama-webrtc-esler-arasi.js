@@ -10,6 +10,14 @@ const CALL={id:null};
 // Android uygulaması: aramaların kendi bildirim kanalı (ekranın üstüne düşer, ses çıkarır ve titretir). Sunucu bu kanaldan yollar.
 try{if(window.Capacitor&&window.Capacitor.getPlatform&&window.Capacitor.getPlatform()==="android"&&window.Capacitor.Plugins.FirebaseMessaging)Promise.resolve(window.Capacitor.Plugins.FirebaseMessaging.createChannel({id:"kulis_arama",name:"Aramalar",description:"Gelen sesli ve görüntülü aramalar",importance:5,visibility:1,vibration:true,lights:true})).catch(()=>{})}catch(e){}
 const RING_MS=40000;
+// iPhone uygulaması 1.4 (KulisArama.swift): telefon kendi arama ekranıyla çalar. O çalarken sitenin zili susar; arama burada cevaplanır, biter ya da
+// konuşma başlarsa telefona söylenir ki Apple'ın arama ekranı kapansın (açık kalırsa mikrofon Kulis'e gelmez).
+const AR_IOS={calan:"",p:null};
+try{const C=window.Capacitor;if(C&&C.getPlatform&&C.getPlatform()==="ios"&&C.isPluginAvailable&&C.isPluginAvailable("KulisArama")){
+  const P=AR_IOS.p=C.Plugins.KulisArama,al=d=>{const c=String(d&&d.calan||"");if(c===AR_IOS.calan)return;AR_IOS.calan=c;if(c&&CALL.phase==="incoming"&&CALL.zil)ringStop()};
+  P.addListener("durum",al);P.addListener("anahtar",d=>{al(d);if(d&&d.anahtar&&window.KDB&&KDB.uid&&KDB.refreshPush)KDB.refreshPush()});P.konusuyor({v:false}).catch(()=>{});Promise.resolve(P.durum()).then(al).catch(()=>{});
+}}catch(e){}
+function arIos(ne,o){if(AR_IOS.p)try{return Promise.resolve(AR_IOS.p[ne](o)).catch(()=>{})}catch(e){}return Promise.resolve()}
 // paket kilidi: Sohbet paketinde arama yok, Sohbet + Ses'te sadece sesli, Kulis Tam'da hepsi
 function hasFeat(f){
   if(!state.premium)return false;
@@ -162,7 +170,7 @@ async function flipCam(){
    motoru susturduğu için gelen aramada zil hiç duyulmuyordu. Sıra: 1) ilk dokunuşta açılmış mesaj sesi motoru, 2) ses dosyası,
    3) yeni motor. Hiçbiri çalmazsa zil sürerken ekrana ilk dokunuşta başlar. iPhone'da telefonun sessiz anahtarına uyar (WhatsApp gibi). */
 // Android uygulamasının yeni sürümü (KulisArama.java) arkadayken kendi zil sesiyle çalar: ikisi birden çalmasın. Uygulama öne gelince zili site sürdürür
-const arTelefonCaliyor=()=>{try{return document.hidden&&!!window.KulisEkran&&typeof window.KulisEkran.arama==="function"&&window.KulisEkran.arama()>=1}catch(e){return false}};
+const arTelefonCaliyor=()=>{try{return !!AR_IOS.calan||document.hidden&&!!window.KulisEkran&&typeof window.KulisEkran.arama==="function"&&window.KulisEkran.arama()>=1}catch(e){return false}};
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&CALL.phase==="incoming"&&!CALL.zil&&!CALL.hazir)ringStart(false)});
 function ringStart(out){
   ringStop();if(!out&&arTelefonCaliyor())return;const z=CALL.zil={bit:false,kapat:[],yol:""},ad=out?"giden":"gelen",aralik=out?4000:3200,ses=out?.7:1;
@@ -203,6 +211,7 @@ addEventListener("pointerdown",()=>{try{if(typeof SES_CTX!=="undefined"&&SES_CTX
 // aktarma kotası dolmasın: görüntü saniyede en çok 1,2 Mbit
 function arHiz(pc){try{pc.getSenders().forEach(s=>{if(!s.track||s.track.kind!=="video")return;const p=s.getParameters();if(p.encodings&&p.encodings.length){p.encodings[0].maxBitrate=1200000;Promise.resolve(s.setParameters(p)).catch(()=>{})}})}catch(e){}}
 function newPC(side){
+  arIos("konusuyor",{v:true});// süren konuşmayı ikinci aramanın zili bölmesin
   const k=CALL,pc=new RTCPeerConnection(ICE);k.pc=pc;k.remote=new MediaStream();k.pend=[];
   pc.ontrack=e=>{setTimeout(sesCal,0);e.streams[0]?e.streams[0].getTracks().forEach(t=>{if(!k.remote.getTracks().includes(t))k.remote.addTrack(t)}):k.remote.addTrack(e.track);const rv=$("#cRemote")||$("#cRemoteA");if(rv&&rv.srcObject!==k.remote)rv.srcObject=k.remote};
   pc.onicecandidate=e=>{if(!e.candidate)return;if(k.pc&&k.pc!==pc)return;const c=e.candidate.toJSON();if(k.id)KDB.addCand(k.id,side,c);else k.pend.push(c)};
@@ -220,7 +229,7 @@ async function sesOturumuArama(on){
   try{if(typeof SES_CTX!=="undefined"&&SES_CTX){if(on&&SES_CTX.state==="running")await SES_CTX.suspend();else if(!on&&SES_CTX.state==="suspended")SES_CTX.resume().catch(()=>{})}}catch(e){}
 }
 async function getMedia(type){
-  ringStop();await sesOturumuArama(true);
+  ringStop();if(AR_IOS.calan&&CALL.id){await arIos("bitir",{id:CALL.id});await new Promise(r=>setTimeout(r,500))}await sesOturumuArama(true);
   // arama başlayınca Kulis FM susar, yoksa radyo karşı tarafa gider ve sesi boğar
   try{if(FM.caliyor||FM.yukleniyor)fmDurdur()}catch(e){}
   try{return await navigator.mediaDevices.getUserMedia({audio:AR_SES,video:type==="video"?AR_KAM("user"):false})}
@@ -374,7 +383,7 @@ async function acceptCall(){
 }
 function hangUp(){if(CALL.id)KDB.callUpdate(CALL.id,{status:"end"}).catch(()=>{});callCleanup()}
 function callCleanup(why){sesOturumuArama(false);
-  const k=CALL;if(!k.id&&!k.busy&&!k.pc)return;
+  const k=CALL;if(AR_IOS.p){arIos("konusuyor",{v:false});if(k.id)arIos("bitir",{id:k.id})}if(!k.id&&!k.busy&&!k.pc)return;
   const wasLive=k.phase==="live",sec=k.sec||0,out=k.role==="out",type=k.type,chat=k.chat;
   ringStop();clearTimeout(k.ringT);clearTimeout(k.dcT);clearTimeout(k.sadeT);clearInterval(k.iv);
   try{k.pc&&k.pc.close()}catch(e){}

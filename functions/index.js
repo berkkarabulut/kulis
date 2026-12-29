@@ -78,6 +78,45 @@ async function aramaVeri(tokens, data, ttl) {
   const r = await admin.messaging().sendEachForMulticast({ tokens, data: Object.fromEntries(Object.entries(data).map(([k, v]) => [k, String(v == null ? "" : v)])), android: { priority: "high", ttl: ttl * 1000 } });
   logger.info("push", { tag: data.tag, uygulama: 1, sent: r.successCount, failed: r.failureCount });
 }
+// ---- iPhone'da gelen arama (29 Aralık 2026): Apple'ın arama ekranı sadece Apple'a doğrudan giden "voip" sinyaliyle açılıyor, Firebase bunu taşımıyor ----
+// Telefon anahtarı push kaydındaki "voip" alanında (KulisArama.swift). Sinyal gitmezse o telefona eskisi gibi düz bildirim düşer, arama kaybolmaz.
+// Gizli anahtar GitHub gizlisinden (APNS_KEY_P8) functions/.env'e base64 yazılır; Key ID ve Team ID gizli değildir.
+const APNS = { kid: "9MZ5328VC8", team: "4P74N46L9B", konu: "com.kulistr.app.voip" };
+let apnsJeton = { t: 0, v: "" };
+function apnsJetonu() {
+  if (apnsJeton.v && Date.now() - apnsJeton.t < 40 * 60e3) return apnsJeton.v;   // Apple 20 dakikadan sık yenilemeyi, 60 dakikadan eskiyi kabul etmiyor
+  const p8 = Buffer.from(process.env.APNS_KEY_P8_B64 || "", "base64").toString();
+  if (!/PRIVATE KEY/.test(p8)) return "";
+  const b = o => Buffer.from(JSON.stringify(o)).toString("base64url"), g = b({ alg: "ES256", kid: APNS.kid }) + "." + b({ iss: APNS.team, iat: Math.floor(Date.now() / 1000) });
+  apnsJeton = { t: Date.now(), v: g + "." + crypto.sign("sha256", Buffer.from(g), { key: p8, dsaEncoding: "ieee-p1363" }).toString("base64url") };
+  return apnsJeton.v;
+}
+// l: [{ id: push kaydı, voip: telefon anahtarı }] → { gitti: [push kaydı], olu: [push kaydı] }
+async function voipYolla(l, veri, ttl) {
+  const sonuc = { gitti: [], olu: [] }, jeton = apnsJetonu();
+  if (!jeton) { logger.warn("voip", { hata: "anahtar yok" }); return sonuc; }
+  const c = require("http2").connect(EMU_FN && process.env.APNS_DENEME ? process.env.APNS_DENEME : "https://api.push.apple.com");
+  c.on("error", e => logger.warn("voip", { hata: String(e && e.message).slice(0, 120) }));
+  const govde = JSON.stringify({ aps: {}, ...veri }), hatalar = [];
+  await Promise.all(l.map(x => new Promise(bitti => {
+    let kod = 0, y = "", r; const son = () => {
+      clearTimeout(sure);
+      if (kod === 200) sonuc.gitti.push(x.id);
+      else { let n = ""; try { n = JSON.parse(y).reason; } catch (e) {} hatalar.push(kod + " " + n); if (kod === 410 || n === "BadDeviceToken" || n === "DeviceTokenNotForTopic") sonuc.olu.push(x.id); }
+      bitti();
+    };
+    const sure = setTimeout(() => { kod = 0; try { r && r.close(); } catch (e) {} son(); }, 5000);
+    try {
+      r = c.request({ ":method": "POST", ":path": "/3/device/" + x.voip, authorization: "bearer " + jeton, "apns-topic": APNS.konu, "apns-push-type": "voip", "apns-priority": "10", "apns-expiration": String(Math.floor(Date.now() / 1000) + ttl) });
+      let bir = 0; const tek = () => { if (!bir++) son(); };
+      r.on("response", h => { kod = h[":status"]; }); r.setEncoding("utf8"); r.on("data", d => { y += d; }); r.on("end", tek); r.on("error", () => { kod = 0; tek(); }); r.on("close", tek);
+      r.end(govde);
+    } catch (e) { son(); }
+  })));
+  try { c.close(); } catch (e) {}
+  logger.info("voip", { sent: sonuc.gitti.length, failed: l.length - sonuc.gitti.length, ...(hatalar.length ? { hata: [...new Set(hatalar)].slice(0, 4) } : {}) });
+  return sonuc;
+}
 async function sendPush(uid, data, ttlSec, ek) {
   const toks = await db.collection(`users/${uid}/push`).get();
   if (toks.empty) return;
@@ -95,6 +134,14 @@ async function sendPush(uid, data, ttlSec, ek) {
   if (ar.length) {
     await aramaVeri(ar, { ...data, ...(ek.arama || {}) }, ttlSec || 45);
     ar.forEach(t => tokens.splice(tokens.indexOf(t), 1));
+    if (!tokens.length) return;
+  }
+  // iPhone'un kendi arama ekranını açabilen sürüm (1.4, "voip" anahtarı var)
+  const vo = ek && ek.arama ? toks.docs.filter(d => tokens.includes(d.id) && uaOf(d).startsWith("kulis-app") && /^[a-f0-9]{64,200}$/.test(String(d.get("voip") || ""))).map(d => ({ id: d.id, voip: d.get("voip") })) : [];
+  if (vo.length) {
+    const v = await voipYolla(vo, { call: data.call, link: data.link, red: data.red || "", ...ek.arama, ts: Date.now() }, 30).catch(e => { logger.warn("voip", { hata: String(e && e.message).slice(0, 160) }); return { gitti: [], olu: [] }; });
+    v.gitti.forEach(t => tokens.splice(tokens.indexOf(t), 1));
+    await Promise.all(v.olu.map(t => db.doc(`users/${uid}/push/${t}`).update({ voip: FV.delete() }).catch(() => {})));
     if (!tokens.length) return;
   }
   const res = await admin.messaging().sendEachForMulticast({
@@ -1227,6 +1274,8 @@ exports.aramaReddet = onRequest({ maxInstances: 3 }, async (req, res) => {
   const m = await db.doc("config/mail").get(), g = m.exists && m.data().gizli;
   if (!g || !crypto.timingSafeEqual(Buffer.from(aramaImza(g, id)), Buffer.from(t))) return res.status(403).send("");
   const ref = db.doc("calls/" + id);
+  // iPhone'un arama ekranı "hâlâ çalıyor mu" diye sorar (d=1): sadece durum döner, hiçbir şey değişmez
+  if (String(req.query.d || "") === "1") { const d = await ref.get(); return res.status(200).type("text/plain").send(d.exists ? String(d.data().status || "") : "end"); }
   await db.runTransaction(async tx => { const d = await tx.get(ref); if (d.exists && d.data().status === "ring") tx.update(ref, { status: "decline" }); });
   res.status(204).send("");
 });

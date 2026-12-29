@@ -9,12 +9,16 @@ unless t.resources_build_phase.files_references.any? { |f| f && f.path.to_s.end_
   ref = grup.new_reference("GoogleService-Info.plist")
   t.resources_build_phase.add_file_reference(ref)
 end
+# Gelen arama ekranı (KulisArama.swift) derlemeye girsin
+unless t.source_build_phase.files_references.any? { |f| f && f.path.to_s.end_with?("KulisArama.swift") }
+  t.source_build_phase.add_file_reference(grup.new_reference("KulisArama.swift"))
+end
 grup.new_reference("App.entitlements") unless grup.files.any? { |f| f.path.to_s.end_with?("App.entitlements") }
 t.build_configurations.each do |c|
   s = c.build_settings
   s["PRODUCT_BUNDLE_IDENTIFIER"] = "com.kulistr.app"
   s["CODE_SIGN_ENTITLEMENTS"] = "App/App.entitlements"
-  s["MARKETING_VERSION"] = "1.3"
+  s["MARKETING_VERSION"] = "1.4"
   s["CURRENT_PROJECT_VERSION"] = no
   s["TARGETED_DEVICE_FAMILY"] = "1,2"        # iPhone + iPad (1.1). Apple bir kez iPad'e açılınca geri almaya izin vermiyor
   s["ASSETCATALOG_COMPILER_APPICON_NAME"] = "AppIcon"

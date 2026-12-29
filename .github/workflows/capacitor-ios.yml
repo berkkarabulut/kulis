@@ -130,6 +130,11 @@ jobs:
           REV=$(/usr/libexec/PlistBuddy -c "Print :REVERSED_CLIENT_ID" ios/App/App/GoogleService-Info.plist 2>/dev/null || true)
           REV="$REV" python3 ios-kaynak/info-plist.py ios/App/App/Info.plist
           npx cap sync ios
+          # Gelen arama ekranı: kod, simge ve siteyle konuşan eklenti. Eklenti listesi SYNC'te baştan yazılıyor, o yüzden sonra eklenir
+          cp ios-kaynak/KulisArama.swift ios/App/App/KulisArama.swift
+          S=ios/App/App/Assets.xcassets/KulisAramaSimge.imageset; mkdir -p $S; cp ios-kaynak/arama-simge.png $S/simge.png
+          echo '{"images":[{"idiom":"universal","filename":"simge.png","scale":"3x"}],"info":{"version":1,"author":"xcode"}}' > $S/Contents.json
+          python3 -c "import json;p='ios/App/App/capacitor.config.json';c=json.load(open(p));l=c['packageClassList'];l.append('KulisAramaPlugin');json.dump(c,open(p,'w'),indent=1,ensure_ascii=False)"
           # Google girişi: eklentinin Google parçası da eklenir. İki tuzak (26 Ara 2026, ikisi de yaşandı):
           # 1) "cap sync" Podfile'ı baştan yazıyor, o yüzden SYNC'TEN SONRA. 2) Asıl satır DEĞİŞTİRİLMEZ, Google satırı YANINA eklenir:
           #    sadece "/Google" yazılınca eklentinin kendi kodu pakete girmiyor, Apple ile giriş de ölüyor.
@@ -153,7 +158,7 @@ jobs:
             -derivedDataPath /tmp/dd CODE_SIGNING_ALLOWED=NO build | tail -40
           ls /tmp/dd/Build/Products/Release-iphonesimulator/
           # Giriş eklentisi, Google, Apple ve bildirim gerçekten pakette mi: biri yoksa buton ölü kalır, derleme burada dursun
-          for s in FirebaseAuthenticationPlugin AppleAuthProviderHandler GoogleAuthProviderHandler GIDSignIn FirebaseMessagingPlugin; do
+          for s in FirebaseAuthenticationPlugin AppleAuthProviderHandler GoogleAuthProviderHandler GIDSignIn FirebaseMessagingPlugin KulisAramaPlugin; do
             n=$(strings -a /tmp/dd/Build/Products/Release-iphonesimulator/App.app/App | grep -c "$s" || true); echo "PAKETTE $s: $n"; [ "$n" -gt 0 ] || { echo "::error::$s pakette yok"; exit 1; }; done
           cd /tmp/dd/Build/Products/Release-iphonesimulator && zip -qr /tmp/Kulis-simulator.zip App.app
       - name: Simülatörde aç, ekran görüntüsü al
@@ -221,7 +226,7 @@ jobs:
           cd /tmp && rm -rf kontrol && mkdir kontrol && cd kontrol && unzip -q /tmp/ipa/*.ipa
           codesign -d --entitlements :- Payload/App.app 2>/dev/null | tee /tmp/yetkiler.plist | grep -E "aps-environment|applesignin|associated-domains|team-identifier" -A2 || true
           codesign --verify --strict Payload/App.app && echo "İMZA TAMAM"
-          for s in FirebaseAuthenticationPlugin GIDSignIn; do n=$(strings -a Payload/App.app/App | grep -c "$s" || true); [ "$n" -gt 0 ] || { echo "::error::$s imzalı pakette yok"; exit 1; }; done
+          for s in FirebaseAuthenticationPlugin GIDSignIn KulisAramaPlugin; do n=$(strings -a Payload/App.app/App | grep -c "$s" || true); [ "$n" -gt 0 ] || { echo "::error::$s imzalı pakette yok"; exit 1; }; done
           echo "### iPhone derlemesi ${{ github.run_number }}: imzalı .ipa hazır" >> $GITHUB_STEP_SUMMARY
       - name: TestFlight'a yükle
         if: steps.apple.outcome == 'success' && steps.apple.outputs.uygulama == 'var' && github.ref == 'refs/heads/main'  # dal denemesi Apple'a gitmesin
