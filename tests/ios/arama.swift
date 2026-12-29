@@ -22,7 +22,11 @@ final class Arama: XCTestCase {
   func test4ArayanVazgecti() { ac(); XCTAssert(yazi("BASLADI").waitForExistence(timeout: 20), "çalmadı"); bekle(5); XCTAssert(istek().contains("SOR"), "sormuyor"); XCTAssertFalse(yazi("SUSTU").exists, "erken sustu"); durum("end"); XCTAssert(yazi("SUSTU").waitForExistence(timeout: 8), "arayan vazgeçti, telefon susmadı"); XCTAssert(yazi("link: yok").exists); XCTAssertFalse(istek().contains("RED")) }
   func test5GecGelen() { ac(yas: 90); bekle(10); XCTAssertFalse(yazi("BASLADI").exists, "eski arama çaldı"); XCTAssert(a.state == .runningForeground, "uygulama kapandı") }
   func test6SiteBitirdi() { ac(); XCTAssert(yazi("BASLADI").waitForExistence(timeout: 20)); bekle(1); a.webViews.buttons["Siteden bitir"].firstMatch.tap(); XCTAssert(yazi("SUSTU").waitForExistence(timeout: 6), "site bitirince telefon susmadı"); XCTAssertFalse(istek().contains("RED")) }
-  func test7ArkadaVazgecti() { ac(bas: "cevap"); XCUIDevice.shared.press(.home); bekle(11); durum("end"); bekle(5); a.activate(); bekle(4); XCTAssert(yazi("link: yok").exists, "biten arama siteye geçti") }
+  func test7ArkadaVazgecti() { ac(bas: "cevap"); XCUIDevice.shared.press(.home); bekle(11); durum("end")
+    // uygulama "end" cevabını gerçekten aldı mı: simülatör arka planda uyutabiliyor, yeni bir soru gelene kadar beklenir
+    let once = istek().components(separatedBy: "SOR").count; for _ in 0..<25 where istek().components(separatedBy: "SOR").count == once { bekle(1) }; bekle(2)
+    print("ARAMA yeni soru:", istek().components(separatedBy: "SOR").count - once); a.activate(); bekle(4)
+    XCTAssert(yazi("link: yok").exists, "biten arama siteye geçti") }
   func test8Suresi() { ac(); XCTAssert(yazi("BASLADI").waitForExistence(timeout: 20)); XCTAssert(yazi("SUSTU").waitForExistence(timeout: 55), "45 saniyede susmadı") }
   func test9KonusurkenCalmaz() { ac(sure: 9); a.webViews.buttons["Konusuyor"].firstMatch.tap(); bekle(12); XCTAssertFalse(yazi("BASLADI").exists, "konuşurken çaldı") }
 }
