@@ -18,3 +18,4 @@ Türkiye saati. Tam liste `bilgi/sunucu-isleri.md`, mail kuralları `MAIL-KURALL
 - Süresiz ban: son 30 günde o üyeyi engelleyenlere kim olduğu yazmayan tek bildirim. Açık şikâyeti olana gitmez, ona şikâyet sonucu gider. Süreli banda gitmez. <!-- kod: functions/yeniden.js | async function engelHaber -->
 - Şikâyet, uyarı, silinen içerik ve ban metinleri "siz" diliyle yazılır, "Kulis Destek Ekibi" ile biter. Kilit ekranında sebep ve konu yazmaz. <!-- kod: functions/karar.js | const IMZA = -->
 - Şikâyet edene tek bildirim gider, o da şikâyet kapanınca. Silmek kapatmadığı için silince gitmez. <!-- kod: functions/index.js | exports.sikayetSonucu = onDocumentUpdated -->
+- Üyenin başkasına bıraktığı bildirim (yorum, tepki, istek, eşleşme, arama, perde) sadece sitenin kendi cümlelerinden biri olabilir. Sitede bu cümlelerden biri değişecekse önce kural değişir. <!-- kod: firebase/firestore.rules | function ntKisi() -->
