@@ -24,7 +24,7 @@ Saatler Türkiye saatidir.
 
 ## Veritabanında bir şey değişince kendiliğinden çalışan
 
-- **anlatKisi** (`anlat-kisi.js:97`)
+- **anlatKisi** (`anlat-kisi.js:107`)
 - **dnItiraf** (`denetim.js:68`) İtiraf
 - **dnItirafSil** (`denetim.js:73`)
 - **dnYorumSil** (`denetim.js:87`) Yorum
@@ -77,7 +77,7 @@ Saatler Türkiye saatidir.
 
 ## Sitenin çağırdığı
 
-- **anlatKisiBul** (`anlat-kisi.js:98`)
+- **anlatKisiBul** (`anlat-kisi.js:108`)
 - **destekSor** (`destek.js:172`) üye: asistana soru
 - **destekBilgi** (`destek.js:228`) destek penceresi: sık sorulanlar listesi (misafir de görür; asistanla aynı bilgi)
 - **destekGeri** (`destek.js:234`) üye: "çözüldü mü" cevabı

@@ -35,6 +35,7 @@ jobs:
               bildirim-adim
               ekran-goruntusu
               hesap-silme
+              uzun-isim
           - ad: "Kayıt ve paneller"
             testler: |
               kayit-ekran
