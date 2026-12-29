@@ -73,6 +73,7 @@ final class KulisArama: NSObject, PKPushRegistryDelegate, CXProviderDelegate {
         // Simülatör testi (tests/ios/arama.swift): sinyal gelmiş gibi yap. Telefona giden pakette bu satırlar yoktur.
         let o = ProcessInfo.processInfo.environment
         if let v = o["KULIS_DENEME_ARAMA"]?.data(using: .utf8), let d = try? JSONSerialization.jsonObject(with: v) as? [String: Any] {
+            UIApplication.shared.beginBackgroundTask(expirationHandler: nil) // gerçek aramada iPhone uygulamayı ayakta tutuyor
             DispatchQueue.main.asyncAfter(deadline: .now() + (Double(o["KULIS_DENEME_SURE"] ?? "") ?? 6)) { [weak self] in
                 self?.geldi(d) { NSLog("KulisArama deneme bitti") }
             }
