@@ -53,4 +53,4 @@ setTimeout(fmSarkiSor,3000);
 // Yöneticiye radyo sunucusunun gerçek bağlantı sayısı da görünsün: üye olmadan dinleyenler (misafir, KulisFM sayfası) listede adıyla çıkmaz.
 {const y0=fmDinleyenYaz;fmDinleyenYaz=function(d){FMSR.son_d=d;y0.apply(this,arguments);
   try{if(!d||R.fm!=="kendi"||typeof FMSR.ice!=="number")return;const fark=Math.max(0,FMSR.ice-(d.cihaz||d.kisi||0));
-    document.querySelectorAll("#fmDinleyen span,#fmAdmDinleyen span").forEach(e=>{e.insertAdjacentHTML("beforeend",` <small class="fm-ice">· radyoya toplam ${FMSR.ice} bağlantı var${fark?`, ${fark} tanesi listede görünmüyor (giriş yapmamış ya da sayfası eski)`:""}</small>`)})}catch(e){}}}
+    document.querySelectorAll("#fmDinleyen span,#fmAdmDinleyen span").forEach(e=>{e.insertAdjacentHTML("beforeend",` <small class="fm-ice">· radyoya toplam ${FMSR.ice} bağlantı var${fark?`, ${fark} tanesinin adı kesin değil (ekranı kapalı üye, girişsiz dinleyen ya da kopmuş bağlantı)`:""}</small>`)})}catch(e){}}}

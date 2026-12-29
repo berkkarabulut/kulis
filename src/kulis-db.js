@@ -917,7 +917,10 @@ const KDB = {
   denetimKayit(cb) { return onSnapshot(query(collection(db, "denetim"), orderBy("ts", "desc"), limit(100)), s => cb(s.docs.map(d => ({ id: d.id, ...d.data(), ts: ms(d.data().ts) }))), e => { console.warn("denetim", e && e.code); cb(null); }); },
   async denetimEski(once, n = 200) { const s = await getDocs(query(collection(db, "denetim"), where("ts", "<", Timestamp.fromMillis(once)), orderBy("ts", "desc"), limit(n))); return s.docs.map(d => ({ id: d.id, ...d.data(), ts: ms(d.data().ts) })); },
   async denetimKayitKisi(uid) { const l = await Promise.all([["by", "=="], ["he", "=="], ["uy", "array-contains"]].map(([k, i]) => getDocs(query(collection(db, "denetim"), where(k, i, uid), limit(300))))), o = {}; l.flatMap(s => s.docs).forEach(d => { o[d.id] = { id: d.id, ...d.data(), ts: ms(d.data().ts) }; }); return Object.values(o).sort((x, y) => y.ts - x.ts); },
-  // Kulis FM: şu an dinliyorum kaydı (cihaz başına). Sadece sunucu okur; yöneticiye kaç kişi dinlediğini adminFmDinleyen söyler.
+  // Kulis FM: şu an dinliyorum kaydı (cihaz başına). Artı sayı = dinlemeye başladığı an.
+  // 29 Aralık 2026: telefon kilitlenince bağlantı kopuyor ama müzik çalıyor. Kopunca kayıt silinmez, EKSİ sayıya döner (= son görüldüğü an, dakikada bir tazelenir).
+  // Eski sürümler ve sunucu eksi sayıyı saymaz. Durdur'a basınca ya da sayfa kapanınca kayıt tamamen silinir.
+  _fmIz(m, r) { return m.onDisconnect(r).set(-Date.now()); },
   async fmDinliyor(on) {
     try {
       const x = await rt(); if (!x) return; const { m, d } = x;
@@ -926,16 +929,20 @@ const KDB = {
       KDB._fmOn = !!on;
       if (on) {
         if (!KDB._fmBas) KDB._fmBas = Date.now() - 6000; // başlama zamanı (yeniden yazarken korunur; kural "şimdiden ileri olamaz" der)
-        await m.onDisconnect(r).remove(); await m.set(r, m.serverTimestamp());
-        // 16 Aralık 2026: telefon kilitlenince ya da başka uygulamaya geçince bağlantı kopar, sunucu kaydı siler, müzik ise çalmaya devam eder.
+        await KDB._fmIz(m, r); await m.set(r, m.serverTimestamp());
+        // 16 Aralık 2026: telefon kilitlenince ya da başka uygulamaya geçince bağlantı kopar, sunucu kaydı eksiye çevirir, müzik ise çalmaya devam eder.
         // Bağlantı geri gelince hâlâ dinliyorsa kaydı yeniden yaz (başlama zamanını koruyarak).
         if (!KDB._fmBagli) {
           KDB._fmBagli = true; let ilk = true;
           m.onValue(m.ref(d, ".info/connected"), async sn => {
             if (ilk) { ilk = false; return; }
             if (sn.val() !== true || !KDB._fmOn || !KDB.uid) return;
-            try { const r2 = m.ref(d, "fmDinle/" + KDB.uid + "/" + KDB._fmId); await m.onDisconnect(r2).remove(); await m.set(r2, Math.min(KDB._fmBas, Date.now() - 6000)); } catch (e) {}
+            try { const r2 = m.ref(d, "fmDinle/" + KDB.uid + "/" + KDB._fmId); await KDB._fmIz(m, r2); await m.set(r2, Math.min(KDB._fmBas, Date.now() - 6000)); } catch (e) {}
           });
+          setInterval(() => { if (KDB._fmOn && KDB.uid) try { KDB._fmIz(m, m.ref(d, "fmDinle/" + KDB.uid + "/" + KDB._fmId)).catch(() => {}); } catch (e) {} }, 60000);
+          addEventListener("pagehide", e => { if (e.persisted || !KDB._fmOn || !KDB.uid) return; try { const r3 = m.ref(d, "fmDinle/" + KDB.uid + "/" + KDB._fmId); m.onDisconnect(r3).remove().catch(() => {}); m.remove(r3).catch(() => {}); } catch (h) {} });
+          // bu üyenin eskiden kalmış, süresi geçmiş kopuk kayıtlarını temizle
+          m.get(m.ref(d, "fmDinle/" + KDB.uid)).then(sn => sn.forEach(c => { const v = c.val(); if (c.key !== KDB._fmId && typeof v === "number" && v < 0 && -v < Date.now() - 54e5) m.remove(c.ref).catch(() => {}); })).catch(() => {});
         }
       }
       else { KDB._fmBas = 0; await m.onDisconnect(r).cancel().catch(() => {}); await m.remove(r); }
