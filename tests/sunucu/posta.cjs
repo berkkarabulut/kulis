@@ -120,7 +120,7 @@ sunucu.listen(2525, "127.0.0.1", async () => {
     await dene("süresiz ban maili: sebep içeride, konu sade, çıkış linki yok, Hostinger'dan", async () => {
       assert.equal(await P.postaGonder(m, { to: "a@gmail.com", ...P.banMaili("Taciz / tehdit", 'Üç kişiye "tehdit" <b>mesajı</b> attı') }, log), "hostinger");
       const g = gelen.pop(), t = g.m.text;
-      assert.equal(g.m.subject, "Kulis hesabın hakkında"); assert.equal(g.m.replyTo.value[0].address, "info@kulistr.com");
+      assert.equal(g.m.subject, "Kulis hesabınız hakkında"); assert.equal(g.m.replyTo.value[0].address, "info@kulistr.com");
       assert.ok(t.includes("Taciz / tehdit") && t.includes('"tehdit" <b>mesajı</b>')); assert.ok(!/<b>mesajı/.test(g.m.html) && /&lt;b&gt;mesajı/.test(g.m.html));
       assert.ok(!g.m.headerLines.some(l => l.key === "list-unsubscribe")); assert.equal(g.m.headers.get("auto-submitted"), "auto-generated");
       assert.ok(!/undefined|düğme/.test(g.m.html + t)); const on = g.m.html.match(/display:none[^>]*>([^&]*)/)[1]; assert.ok(!/tehdit|ban|kapat/i.test(on), on);
