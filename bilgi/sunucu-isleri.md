@@ -78,6 +78,7 @@ Saatler Türkiye saatidir.
 ## Sitenin çağırdığı
 
 - **anlatKisiBul** (`anlat-kisi.js:108`)
+- **anlatKisiler** (`anlat-kisi.js:115`) formdaki "Kiminle ilgili?" listesi: üyenin yazıştığı kişiler, sildiği sohbetler dahil. Sadece kendi sohbetleri, sadece kimlik döner; mesaj ve silme bilgisi dönmez.
 - **destekSor** (`destek.js:172`) üye: asistana soru
 - **destekBilgi** (`destek.js:228`) destek penceresi: sık sorulanlar listesi (misafir de görür; asistanla aynı bilgi)
 - **destekGeri** (`destek.js:234`) üye: "çözüldü mü" cevabı

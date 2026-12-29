@@ -111,6 +111,12 @@ function kur({ db, FV, admin, logger, BUCKET, HttpsError, onCallK, rolesOf, banl
     const rid = String((req.data && req.data.rid) || ""); if (!/^[A-Za-z0-9_-]{1,100}$/.test(rid)) throw new HttpsError("invalid-argument", "rid");
     return (await bul(rid)) || {};
   });
+  // formdaki "Kiminle ilgili?" listesi: üyenin yazıştığı kişiler, sildiği sohbetler dahil. Sadece kendi sohbetleri, sadece kimlik döner; mesaj ve silme bilgisi dönmez.
+  ex.anlatKisiler = onCallK("anlatKisiler", { enforceAppCheck: false, maxInstances: 5 }, async req => {
+    const me = req.auth && req.auth.uid; if (!me) throw new HttpsError("unauthenticated", "giris");
+    if (await banli(me)) throw new HttpsError("permission-denied", "ban");
+    return { l: (await sohbetleri(me)).slice(0, 24).map(x => x.u) };
+  });
   return { ex, yazidan, ara };
 }
 module.exports = { kur, oku, gorPuan, kesinMi, adiGecen, duz };

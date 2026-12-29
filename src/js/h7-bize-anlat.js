@@ -21,6 +21,12 @@ function showKadinPencere(){
 }
 // seçilebilecek kişiler: önce bekleyen istekler, sonra en son yazışılanlar; aynı kişi bir kez
 function kdKisiler(){const l=[];[...(state.requests||[]),...(state.chats||[])].forEach(x=>{if(x&&x.u&&U[x.u]&&!l.includes(x.u))l.push(x.u)});return l}
+// sildiği sohbetlerdeki kişiler telefonda yok, sunucudan gelir (functions/anlat-kisi.js, 29 Aralık 2026). 10 dakika yeniden sorulmaz. Gelmezse form eskisi gibi çalışır.
+let KD_ES=null;
+function kdEskiler(){
+  if(!window.KDB||!KDB.anlatKisiler||!KDB.userPub)return Promise.resolve([]);
+  if(!KD_ES||KD_ES.b!==R.uid||Date.now()-KD_ES.t>6e5)KD_ES={b:R.uid,t:Date.now(),p:Promise.resolve(KDB.anlatKisiler()).then(async v=>{const l=(v&&v.l||[]).filter(u=>u&&u!==R.uid);await Promise.all(l.filter(u=>!U[u]).map(async u=>{const d=await KDB.userPub(u);if(d)putUser(u,d)}));return l.filter(u=>U[u])}).catch(()=>{KD_ES=null;return []})};
+  return KD_ES.p}
 const KD_BAS=["Israrla yazıyor","Tehdit ediyor","Fotoğraf istiyor","İçime sinmedi"];// hazır başlangıçlar: seçilirse yazının başına eklenir, seçince yazı şart değil
 let KD_T=null;// yarım kalan yazı yarım saat durur (ekran görüntüsü almaya gidip dönünce de)
 function showBizeAnlat(o){
@@ -37,17 +43,22 @@ function showBizeAnlat(o){
   const kay=()=>or.toggleAttribute("data-no-drag",or.scrollTop>4);or.onscroll=kay;
   document.querySelectorAll("#sheet [data-kdb]").forEach(b=>b.onclick=()=>{const v=b.dataset.kdb,on=!s.bas.includes(v);s.bas=on?[...s.bas,v]:s.bas.filter(x=>x!==v);b.setAttribute("aria-pressed",on);uyar("");sakla()});
   const gorCiz=()=>{const e=$("#kdG");if(!e)return;e.innerHTML=gorFormHTML(s.gor);gorFormBagla(e,s.gor,{kap:()=>document.querySelector("#sheet .kd-form"),kapat:closeSheet,don:()=>{sakla();showBizeAnlat()}},gorCiz)};gorCiz();
-  const kisi=()=>{const l=s.cok?hepsi:hepsi.slice(0,5),b=s.u&&(R.blocks||[]).includes(s.u),sohbet=s.u&&state.chats.some(c=>c.u===s.u),sol=($(".kd-cips")||{}).scrollLeft||0;
-    $("#kdK").innerHTML=!hepsi.length?"":`<p class="kd-et" id="kdKb">Kiminle ilgili?</p><p class="muted kd-ip" id="kdKi">Seçerseniz kimden bahsettiğinizi hemen anlarız. Seçmeseniz de olur.</p><div class="kd-cips" role="group" aria-labelledby="kdKb" aria-describedby="kdKi">${l.map(k=>`<button type="button" class="kd-cip" data-kdk="${esc(k)}" aria-pressed="${s.u===k}">${av(k,54)}<span>${esc(U[k].n)}</span></button>`).join("")}${s.cok?"":`<button type="button" class="kd-cip kd-cok" id="kdCok"><i>+${hepsi.length-5}</i><span>Hepsi</span></button>`}</div>
+  const kisi=()=>{const l=s.cok?hepsi:hepsi.slice(0,5),b=s.u&&(R.blocks||[]).includes(s.u),sor=s.sor&&!s.u,sohbet=s.u&&state.chats.some(c=>c.u===s.u),sol=($(".kd-cips")||{}).scrollLeft||0;
+    $("#kdK").innerHTML=!hepsi.length?"":`<p class="kd-et" id="kdKb">Kiminle ilgili?</p>${sor?`<p class="warn kd-ip" id="kdKi" role="alert">Kim olduğunu seçmediniz. Seçerseniz hemen bakarız. Listede yoksa seçmeden de gönderebilirsiniz.</p>`:`<p class="muted kd-ip" id="kdKi">Seçerseniz kimden bahsettiğinizi hemen anlarız. Seçmeseniz de olur.</p>`}<div class="kd-cips${s.sor?" kd-hep":""}" role="group" aria-labelledby="kdKb" aria-describedby="kdKi">${l.map(k=>`<button type="button" class="kd-cip" data-kdk="${esc(k)}" aria-pressed="${s.u===k}">${av(k,54)}<span>${esc(U[k].n)}</span></button>`).join("")}${s.cok?"":`<button type="button" class="kd-cip kd-cok" id="kdCok"><i>+${hepsi.length-5}</i><span>Hepsi</span></button>`}</div>
       ${s.u?`${b?"":swHTML("kdE",s.engel,"Hemen engelle","Biz bakarken size yazamasın")}${sohbet?`<p class="hint">Aranızdaki son mesajlar da ekibe gider.</p>`:""}`:""}`;
+    const go=$("#kdGo");if(go&&!go.disabled)go.textContent=sor?"Seçmeden gönder":"Ekibe gönder";
     const cp=$(".kd-cips");if(cp)cp.scrollLeft=sol;
     $("#kdK").querySelectorAll("[data-kdk]").forEach(x=>x.onclick=()=>{s.u=s.u===x.dataset.kdk?null:x.dataset.kdk;kisi();sakla()});
     const c=$("#kdCok");if(c)c.onclick=()=>{s.cok=true;kisi()};
     const e=$("#kdK [data-set]");if(e)e.onclick=()=>{s.engel=!s.engel;e.setAttribute("aria-checked",s.engel)}};
+  let geldi=false;const eski=kdEskiler().then(l=>{geldi=true;const y=l.filter(u=>!hepsi.includes(u));if(!y.length||t!==$("#kdT"))return;hepsi.push(...y);if(!s.sor)s.cok=hepsi.length<=6;kisi()});
   kisi();t.oninput=()=>{s.t=t.value;uyar("");sakla()};
   $("#kdGo").onclick=async()=>{
     const y=t.value.trim(),m=[s.bas.length?s.bas.join(", ")+".":"",y].filter(Boolean).join(" ");if(!s.bas.length&&sikKelime(y)<KD_EN_AZ){uyar(`Göndermek için yukarıdan birini seçin ya da en az ${KD_EN_AZ} farklı kelime yazın.`);t.focus();return}
     const g=$("#kdGo");if(g.disabled)return;g.disabled=true;g.textContent="Gönderiliyor";uyar("");
+    // ne kişi ne görüntü varsa bir kere sorulur; ikinci basışta seçmeden de gider (Berk, 29 Aralık 2026)
+    if(!s.u&&!s.gor.length&&!s.sor){if(!geldi)await Promise.race([eski,new Promise(r=>setTimeout(r,2500))]);if(!g.isConnected)return;
+      if(hepsi.length&&!s.u){s.sor=true;s.cok=true;sakla();g.disabled=false;t.blur();kisi();setTimeout(()=>{const e=$("#kdKb");if(e)e.scrollIntoView({block:"start",behavior:"smooth"})},80);return}}
     const key=s.u?(state.chats.some(c=>c.u===s.u)?"k:":"u:")+s.u:"b:anlat";
     try{const gor=await gorFormYukle(s.gor);await logReport(key,s.sebep||"Bize anlattı",{detay:m,konu:KD_KONU,...(gor.length?{gor}:{}),...(s.u?{}:{pv:"Bize anlat: ? | "})})}
     catch(e){const x=$("#kdGo");if(x){x.disabled=false;x.textContent="Tekrar gönder";uyar("Gönderilemedi, yazdıklarınız duruyor. "+sikNeden(e))}return}
