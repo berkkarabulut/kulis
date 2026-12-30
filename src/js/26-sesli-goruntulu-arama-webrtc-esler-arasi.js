@@ -226,7 +226,7 @@ function newPC(side){
 // iPhone: mesaj sesi ses oturumunu "ambient" yapıyor; bu modda iOS mikrofonu açmıyor (InvalidStateError).
 // Aramadan önce oturumu "kayıt + çalma" moduna al, mesaj sesi motorunu dondur; arama bitince geri bırak.
 async function sesOturumuArama(on){
-  try{if(navigator.audioSession)navigator.audioSession.type=on?"auto":"ambient"}catch(e){}
+  try{if(navigator.audioSession)navigator.audioSession.type=on?"auto":sesBos()}catch(e){}
   try{if(typeof SES_CTX!=="undefined"&&SES_CTX){if(on&&SES_CTX.state==="running")await SES_CTX.suspend();else if(!on&&SES_CTX.state==="suspended")SES_CTX.resume().catch(()=>{})}}catch(e){}
 }
 /* Görüntülü arama çalarken arkada kendi ön kameram (29 Aralık 2026, Berk: FaceTime gibi). Görüntü telefondan çıkmaz, karşı taraf ancak cevaplayınca görür.

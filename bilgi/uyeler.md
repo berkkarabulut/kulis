@@ -72,3 +72,6 @@ Sohbetin ayrıntısı `SOHBET-KURALLARI.md`'de, giriş `GIRIS-KURALLARI.md`'de.
 - Üye olmayan destekte "Bize mesaj gönder"e basınca giriş için üç öneri, giriş butonu ve hazır mail görür. <!-- kod: src/js/e2-destek.js | function dsMisafirHTML() -->
 - İtirafın yorum sayısı her değiştiğinde sunucu gerçek yorumları sayar, tutmuyorsa düzeltir. <!-- kod: functions/index.js | async function yorumSayDuzelt -->
 - Telefondan ilk kez gelen misafir karşılamayı ve ilk itirafları kod inmeden görür: `index.html` içindeki `erkenKod` çizer, asıl kod inince aynı ekran onun yerine geçer. Karşılama yazısı ya da kart düzeni değişirse orası da değişir, `erken-misafir` testi bakar. Üyede, bilgisayarda, uygulamada ve özel bağlantıda çalışmaz; ziyaret sayacına eklenmez. <!-- kod: src/index.html | id="erkenKod" -->
+
+## Kulis FM
+- Kulis FM ekran kilitlenince de çalar. iPhone'da ses oturumu "ambient" olursa kilitte susar; radyo çalarken "playback" kalır, bunu `sesBos()` seçer. Oturumu değiştiren yeni kod da onu kullanmalı. <!-- kod: src/js/72-mesaj-sesi.js | const sesBos -->

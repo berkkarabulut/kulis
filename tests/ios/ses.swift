@@ -72,4 +72,22 @@ final class Ses: XCTestCase {
     XCUIDevice.shared.press(.home); bek(4); a.activate(); bek(3); let z2 = js(cal); print("SES \(ad) ana ekrandan dönünce zil:", z2); a.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap(); bek(1); _ = js("closeSheet()"); let z3 = js(cal); kontrol("\(ad): ana ekrandan dönüp dokununca zil çalıyor", !z3.contains("yol\\\":\\\"\\\"") , z3) }
   func testZil() { let a = XCUIApplication(bundleIdentifier: "com.kulistr.kenartest"); a.launch(); zil(a, "uygulama"); a.terminate(); XCTAssert(kalan.isEmpty, kalan.joined(separator: "; ")) }
   func testZilSafari() { let a = XCUIApplication(bundleIdentifier: "com.apple.mobilesafari"); a.activate(); zil(a, "safari"); a.terminate(); XCTAssert(kalan.isEmpty, kalan.joined(separator: "; ")) }
+  // 30 Aralık 2026: Kulis FM ekran kilitlenince de çalsın. Eski hâl ("ambient") da ölçülür: orada durduğunu görmezsek test bir şey kanıtlamıyor demektir
+  func radyo(_ a: XCUIApplication, _ ad: String) {
+    hazirla(); ayarla(a); print("SES \(ad) oturum:", js("return navigator.audioSession?navigator.audioSession.type:'yok'"))
+    _ = js("closeSheet();FM_KANAL.kendi.url=location.origin+'/__yayin';R.fm='kendi';state.tab='akis';render();fmAkisHap();document.querySelector('.fm-akis-i').scrollIntoView({block:'center'})"); bek(1)
+    yer(a, "'.fm-akis-i'").tap(); bek(4); resim(ad + "-radyo")
+    kontrol("\(ad): radyo parmakla açılıyor", js("return FM.caliyor") == "true", js("return JSON.stringify([FM.caliyor,FM.yukleniyor,FM.ses&&FM.ses.error&&FM.ses.error.code])"))
+    func olc(_ kilit: Bool) -> Double {
+      _ = js("window.B0=[Date.now(),FM.ses.currentTime]"); bek(0.3)
+      if kilit { XCUIDevice.shared.perform(NSSelectorFromString("pressLockButton")) } else { XCUIDevice.shared.press(.home) }
+      bek(25); resim(ad + (kilit ? "-kilit" : "-ana-ekran"))
+      if kilit { XCUIDevice.shared.press(.home); bek(1.5); XCUIDevice.shared.press(.home); bek(1.5) }
+      a.activate(); bek(2)
+      let t = js("return String(((FM.ses.currentTime-B0[1])/((Date.now()-B0[0])/1000)).toFixed(2))").replacingOccurrences(of: "\"", with: ""); print("SES \(ad) kilit=\(kilit) çalma oranı:", t, js("return navigator.audioSession?navigator.audioSession.type:'yok'")); return Double(t) ?? -1 }
+    let o1 = olc(false); kontrol("\(ad): ana ekrana çıkınca radyo sürüyor", o1 > 0.85, "\(o1)")
+    let o2 = olc(true); kontrol("\(ad): ekran kilitlenince radyo sürüyor", o2 > 0.85, "\(o2)")
+    _ = js("if(navigator.audioSession)navigator.audioSession.type='ambient';if(FM.ses.paused)FM.ses.play()"); bek(2); print("SES \(ad) ESKİ HÂL kilitte (düşük çıkmalı):", olc(true)) }
+  func testRadyo() { let a = XCUIApplication(bundleIdentifier: "com.kulistr.kenartest"); a.launch(); radyo(a, "uygulama"); a.terminate(); XCTAssert(kalan.isEmpty, kalan.joined(separator: "; ")) }
+  func testRadyoSafari() { let a = XCUIApplication(bundleIdentifier: "com.apple.mobilesafari"); a.activate(); radyo(a, "safari"); a.terminate(); XCTAssert(kalan.isEmpty, kalan.joined(separator: "; ")) }
 }
