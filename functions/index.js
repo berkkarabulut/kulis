@@ -3337,19 +3337,48 @@ exports.haftaninItirafi = onSchedule({ schedule: "0 10 * * 1", timeZone: "Europe
 // Kulis Saati: her akşam 21:00'de bildirimi açık olanlara "şimdi herkes burada" bildirimi (ayarlardan "Hatırlatmalar" ile kapanır)
 const KS_METIN = ["Kulis Saati başladı. Şu an herkes burada, bugünün sorusuna sen ne diyorsun?", "Saat 21:00, perde açıldı. Bugün içinde ne var, yaz rahatla.", "Kulis Saati: akış şimdi en hareketli halinde. Bir itiraf oku, bir tane de sen bırak.", "Herkes kulise geldi. Bugünün sorusunu kaçırma.", "Kulis Saati 🔴 Biri tam şu an senin gibi düşünüyor olabilir."];
 const KS_ATLA = ["2026-12-29"];   // bu akşamlarda 21:00 bildirimi gitmez (29 Aralık: soru erken açıldı, Berk: "21.00'da bildirim atma bugün")
+const KS_OZEL = { "2026-12-31": { bas: "Yılın son sorusu", text: "2026'da geride bırakmak istediğin tek şey ne? Cevabını Kulis'e yaz." } };   // o akşama özel 21:00 bildirimi (Berk 31 Aralık 00:08)
 exports.kulisSaati = onSchedule({ schedule: "0 21 * * *", timeZone: "Europe/Istanbul", region: "europe-west1", timeoutSeconds: 300 }, async () => {
   if (KS_ATLA.includes(gunId())) { logger.info("kulisSaati", { atlandi: gunId() }); return; }
   if ((await db.doc("config/genel").get().catch(() => null))?.data()?.kulisSaati === false) return;
   const t = await db.collectionGroup("push").get();
   const uids = [...new Set(t.docs.map(d => d.ref.parent.parent && d.ref.parent.parent.id).filter(Boolean))];
-  const metin = KS_METIN[new Date().getUTCDate() % KS_METIN.length];
+  const ozel = KS_OZEL[gunId()] || null, metin = ozel ? ozel.text : KS_METIN[new Date().getUTCDate() % KS_METIN.length];
   for (let i = 0; i < uids.length; i += 50) {
     await Promise.all(uids.slice(i, i + 50).map(async uid => {
       if (await db.doc(`bans/${uid}`).get().then(banAktif).catch(() => true)) return;
-      await db.collection(`users/${uid}/notifs`).add({ type: "kulissaati", text: metin, go: null, ts: FV.serverTimestamp(), read: false }).catch(() => {});
+      await db.collection(`users/${uid}/notifs`).add({ type: "kulissaati", ...(ozel ? { bas: ozel.bas } : {}), text: metin, go: null, ts: FV.serverTimestamp(), read: false }).catch(() => {});
     }));
   }
   logger.info("kulisSaati", { kisi: uids.length });
+});
+
+// Tek seferlik: 31 Aralık 2026 20:30, bütün üyelere yılbaşı kutlaması (metni Berk 31 Aralık 00:08'de onayladı). Uzun metin uygulamadaki bildirimde,
+// kısası (tel, en fazla 180 karakter) telefonda görünür. Mail gitmez. Yükleme ya da çalışma gecikirse 20:49'a kadar yeniden dener, kaydı tanitim/_yilbasi20261231:
+// o varken tekrar gitmez. Durdurmak için config/genel.yilbasi = false. Sonra silinebilir. Test: tests/sunucu/yilbasi.cjs
+const YILBASI_BAS = "🎭 Kulis'te yeni bir sayfa açılıyor!";
+const YILBASI_TEL = "Bir yıl daha geride kalıyor. Kimi güldü, kimi sustu, kimi anlatamadıklarını içinde biriktirdi. 2027 hepimize iyi gelsin ❤️ Gece 12'den sonra uğra, perde açılıyor.";
+const YILBASI_METIN = "Bir yıl daha geride kalıyor. Kimi güldü, kimi sustu, kimi anlatamadıklarını içinde biriktirdi...\n\nBelki bu yıl aradığını bulamadın, belki de hiç beklemediğin güzelliklerle karşılaştın.\n\nYeni yılda daha çok tanışmak, daha çok gülmek ve daha güzel hikâyeler biriktirmek dileğiyle...\n\n2027 hepimize iyi gelsin! ❤️\n\nHerkesin bir kulisi var. Gece 12'den sonra uğra, perde açılıyor. 🎭";
+const YILBASI_AN = process.env.YILBASI_TEST ? Date.now() - 1000 : Date.parse("2026-12-31T20:30:00+03:00");
+exports.yilbasiKutlama = onSchedule({ schedule: "30-49 20 31 12 *", timeZone: "Europe/Istanbul", region: "europe-west1", timeoutSeconds: 540, maxInstances: 1 }, async () => {
+  if (Date.now() < YILBASI_AN || Date.now() > YILBASI_AN + 20 * 6e4) return;
+  if ((await db.doc("config/genel").get().catch(() => null))?.data()?.yilbasi === false) return;
+  const kayit = db.doc("tanitim/_yilbasi20261231");
+  try { await kayit.create({ ts: Date.now() }); } catch (e) { logger.info("yilbasiKutlama", { zaten: true }); return; }
+  const us = await db.collection("users").get();
+  let gitti = 0;
+  for (let i = 0; i < us.docs.length; i += 25) {
+    await Promise.all(us.docs.slice(i, i + 25).map(async u => {
+      try {
+        const v = u.data();
+        if (v.guest || v.askida || v.resmi || await banli(u.id)) return;
+        await db.collection(`users/${u.id}/notifs`).add({ type: "duyuru", bas: YILBASI_BAS, text: YILBASI_METIN, tel: YILBASI_TEL, go: null, ts: FV.serverTimestamp(), read: false });
+        gitti++;
+      } catch (e) { logger.warn("yilbasiKutlama", { uid: u.id, err: String(e && e.message) }); }
+    }));
+  }
+  await kayit.set({ gitti }, { merge: true });
+  logger.info("yilbasiKutlama", { gitti });
 });
 
 // Tek seferlik (29 Aralık 2026 akşamı; metni Berk 19:50'de onayladı): soru 21:00'den önce değişti, o akşamki Kulis Saati bildiriminin yerine gider (KS_ATLA).
