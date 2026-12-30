@@ -1,0 +1,3 @@
+import {createRequire} from "module";const {chromium}=createRequire("/opt/npm-tools/node_modules/")("playwright");
+const b=await chromium.launch({executablePath:"/usr/bin/google-chrome",args:["--use-gl=angle","--use-angle=swiftshader","--enable-unsafe-swiftshader"]});
+const p=await b.newPage({viewport:{width:540,height:675},deviceScaleFactor:2});p.on("pageerror",e=>console.log("HATA",e.message));await p.goto("http://localhost:8790/post.html");await p.waitForFunction("window.kare");await p.waitForTimeout(700);await p.evaluate(()=>{document.documentElement.style.setProperty("--x","1");kare(12)});await p.screenshot({path:"/tmp/w/Kulis-1-Ocak-tesekkur.png"});await b.close();
