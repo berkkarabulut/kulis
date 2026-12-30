@@ -10,12 +10,16 @@ main button{font:700 16px/1 var(--body);min-height:48px;padding:0 24px;border:0;
 .ad{display:block;margin:0 0 14px;font-weight:600}.ad input{display:block;width:100%;height:48px;margin-top:6px;padding:0 16px;border-radius:14px;border:1px solid #34425F;background:#131D33;color:#EEF3FF;font:500 16px var(--body)}
 .bl{display:grid;grid-template-columns:42px 1fr;gap:12px;padding:14px;border-radius:22px;background:#26304A}.bl img{width:42px;border-radius:10px}.bl b{display:block;line-height:1.3}.bl span{display:block;font-size:15px;line-height:1.4;color:#DCE4F5;margin-top:2px}
 .pg{display:block;width:100%;max-width:300px;aspect-ratio:9/16;border-radius:18px;background:#131D33}
-iframe{display:block;width:100%;height:600px;border:1px solid #26334F;border-radius:18px;background:#0B1220}.kn{margin:0 0 10px;font-size:15px}.kn b{color:#EEF3FF}</style></head><body><main>
-<h1>Doğum günü ekranı</h1><p>Doğum günü olan üye o gün Kulis'e girince bunu görür. Perde açılınca mumu üfle.</p>
-<label class="ad">Takma ad<input id="ad" maxlength="20" value="geceyolcusu" autocomplete="off"></label><button id="tekrar">Baştan izle</button>
+iframe{display:block;width:100%;height:600px;border:1px solid #26334F;border-radius:18px;background:#0B1220}.kn{margin:0 0 10px;font-size:15px}.kn b{color:#EEF3FF}.tk{display:flex;gap:8px;margin:0 0 12px}.tk button{flex:1;padding:0 8px;background:#1D2942;color:#EEF3FF}.tk button[aria-pressed=true]{background:#FBEFD9;color:#3A0A10}</style></head><body><main>
+<h1>Doğum günü ekranı</h1><p>Doğum günü olan üye o gün Kulis'e girince bunu görür. Üç metin takımı var, birine basınca baştan oynar.</p>
+<label class="ad">Takma ad<input id="ad" maxlength="20" value="geceyolcusu" autocomplete="off"></label><div class="tk" role="group" aria-label="Metin takımı"><button data-s="neseli">Neşeli</button><button data-s="sir">Sır</button><button data-s="sicak">Sıcak</button></div><button id="tekrar">Baştan izle</button>
 <h2>Paylaşılacak görsel</h2><img class="pg" id="pg" alt="Doğum günü paylaşma görseli">
 <h2>Telefona gelen bildirim</h2>
-<div class="bl"><img src="simge.png" alt=""><div><b>İyi ki doğdun 🎂</b><span>Kulis'te perde bugün senin için açılıyor. Pastan sahnede hazır, mumu sen üfleyeceksin.</span></div></div>
+<div class="bl"><img src="simge.png" alt=""><div><b>İyi ki doğdun 🎂</b><span id="bl"></span></div></div>
 <h2>Mail</h2><p class="kn">Konu: <b>Doğum günün kutlu olsun</b></p><iframe src="mail.html" title="Doğum günü maili" sandbox></iframe>
-</main><script src="dg.js"></script><script>{const el=document.getElementById("ad"),ac=()=>dogumGunuEkrani({ad:el.value.trim(),deneme:1});document.getElementById("tekrar").onclick=ac;
-if(location.hash==="#k")window.dgKare=1;ac();dgGorsel({}).then(c=>{document.getElementById("pg").src=c.toDataURL("image/jpeg",.9)}).catch(e=>console.error(e))}</script></body></html>
+</main><script src="dg.js"></script><script>{
+const $=i=>document.getElementById(i),BL={neseli:"Pasta hazır, üfleyen lazım. Kulis'te seni bekliyoruz.",sir:"Şşş, dilek vakti. Kulis'te bir mum yaktık, gel üfle.",sicak:"Kulis'te pastan hazır, seni bekliyoruz. Gel, mumu üfle."};
+let soz="neseli";const ac=()=>dogumGunuEkrani({ad:$("ad").value.trim(),deneme:1,soz});
+const sec=k=>{soz=k;document.querySelectorAll(".tk button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.s===k));$("bl").textContent=BL[k];dgGorsel({soz:k}).then(c=>{if(soz===k)$("pg").src=c.toDataURL("image/jpeg",.9)}).catch(e=>console.error(e))};
+document.querySelectorAll(".tk button").forEach(b=>b.onclick=()=>{sec(b.dataset.s);ac()});$("tekrar").onclick=ac;
+if(location.hash==="#k")window.dgKare=1;sec(soz);ac()}</script></body></html>

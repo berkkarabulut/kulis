@@ -112,12 +112,18 @@ function dgAlevGL(cv){
 const DG_YER={"dik": {"w": 1080, "h": 1920, "alev": [0.5044, 0.5387], "alt": 0.8912, "birim": 0.1227}, "yatay": {"w": 1920, "h": 1200, "alev": [0.7337, 0.345], "alt": 0.9089, "birim": 0.1962}};
 const DG_IK={pay:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4m0 0L8 8m4-4 4 4M5 13v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/></svg>',x:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>'};
 const dgKac=s=>String(s||"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c]);
+// Metin takımları (31 Aralık 2026). a: perde açılınca, b: mum sönünce, c: paylaşılan görsel. Canlıya seçilen tek takım gider.
+const DG_SOZ={
+  neseli:{a:["Pasta hazır,","üfleyen lazım"],a2:"Tek mum koyduk, yaşını karıştırmayalım.",b2:"Tek nefeste söndü, dileğin tuttu say.",c:["Pastam Kulis'ten,","dileğim benden"],c2:"Bugün benim doğum günüm."},
+  sir:{a:["Şşş,","dilek vakti"],a2:"İçinden söyle, kimse duymaz. Sonra mumu üfle.",b2:"Dileğini duymadık. İyi ki aramızdasın.",c:["Doğum günümü","Kulis'te kutladım"],c2:"Dileğimi onlara bile söylemedim."},
+  sicak:{a:["Biz de seni","bekliyorduk"],a2:"Pastan hazır. Bir dilek tut, mumu üfle.",b2:"İyi ki aramızdasın.",c:["Bugün Kulis'te","benim günüm"],c2:"Pastam geldi, mumu üfledim."}
+};
 function dogumGunuEkrani(o){
-  o=o||{};if(document.getElementById("dgOv"))return;
+  o=o||{};if(document.getElementById("dgOv"))return;const sz=DG_SOZ[o.soz]||DG_SOZ.neseli;
   const yol=o.yol||"",ov=document.createElement("div");ov.id="dgOv";ov.setAttribute("role","dialog");ov.setAttribute("aria-modal","true");ov.setAttribute("aria-label","Doğum günün kutlu olsun");
   ov.innerHTML=`<img class="dg-im dg-isik" alt=""><img class="dg-im dg-mum" alt=""><div class="dg-karart"></div><canvas class="dg-toz"></canvas><canvas class="dg-alev"></canvas>
-   <div class="dg-yazi dg-y1"><b>Perde bugün<br>senin için açıldı</b><span>İçinden bir dilek tut, sonra mumu üfle.</span></div>
-   <div class="dg-yazi dg-y2" aria-live="polite"><b>İyi ki doğdun${o.ad?`,<br>${dgKac(o.ad)}`:""}</b><span>Kulis'te her şeyi itiraf edebilirsin, dileğin hariç.</span></div>
+   <div class="dg-yazi dg-y1"><b>${sz.a.join("<br>")}</b><span>${sz.a2}</span></div>
+   <div class="dg-yazi dg-y2" aria-live="polite"><b>İyi ki doğdun${o.ad?`,<br>${dgKac(o.ad)}`:""}</b><span>${sz.b2}</span></div>
    <canvas class="dg-perde"></canvas>
    <div class="dg-alt dg-b1"><button type="button" class="dg-dolu dg-ufle">Mumu üfle</button></div>
    <div class="dg-alt dg-b2"><button type="button" class="dg-dolu dg-pay">${DG_IK.pay}Paylaş</button><button type="button" class="dg-bos dg-gir">Kulis'e gir</button></div>
@@ -178,7 +184,7 @@ function dogumGunuEkrani(o){
 /* ---- Paylaşma görseli: 1080x1920. Yazılar Instagram'ın üst çubuğu ile alt cevap kutusunun dışında kalır ---- */
 if(typeof rr==="undefined"){window.rr=function rr(ctx,x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath()}}
 async function dgGorsel(o){
-  o=o||{};const yol=o.yol||"",W=1080,H=1920,cv=document.createElement("canvas");cv.width=W;cv.height=H;const x=cv.getContext("2d");
+  o=o||{};const sz=DG_SOZ[o.soz]||DG_SOZ.neseli;const yol=o.yol||"",W=1080,H=1920,cv=document.createElement("canvas");cv.width=W;cv.height=H;const x=cv.getContext("2d");
   try{await Promise.all(["italic 500 100px Newsreader","600 34px Figtree","700 34px Figtree"].map(f=>document.fonts.load(f,"İşğ")))}catch(e){}
   const yukle=s=>new Promise((r,e)=>{const i=new Image();i.onload=()=>r(i);i.onerror=e;i.src=s});
   const [isik,mum]=await Promise.all([yukle(yol+"dik-isik.webp"),yukle(yol+"dik-mum.webp")]);
@@ -198,11 +204,11 @@ async function dgGorsel(o){
   x.translate(430,214);x.scale(.55,.55);x.fillStyle="#E25C8F";x.fill(new Path2D("M0 22s-22-13-22-29a12 12 0 0 1 22-6 12 12 0 0 1 22 6c0 16-22 29-22 29z"));x.restore();
   x.textAlign="left";x.fillStyle="#FFF6EC";x.fillText("ulis",x0+kg+4,ty);x.textAlign="center";
   x.fillStyle="#FFC59B";x.font=`700 40px ${SN}`;x.fillText("İtiraf & Sohbet",W/2,440);
-  const sat=o.adYaz&&o.ad?["İyi ki doğdun,",o.ad]:["Bugün benim","doğum günüm"];
+  const sat=o.adYaz&&o.ad?["İyi ki doğdun,",o.ad]:sz.c;
   let fs=112;for(;fs>60;fs-=4){x.font=`italic 500 ${fs}px ${SR}`;if(Math.max(...sat.map(t=>x.measureText(t).width))<=W-150)break}
   const lh=fs*1.1,y0=640-lh/2+fs*.1;x.shadowColor="rgba(8,2,4,.6)";x.shadowBlur=24;
   sat.forEach((t,i)=>{const w=x.measureText(t).width,gr=x.createLinearGradient(W/2-w/2,0,W/2+w/2,60);gr.addColorStop(0,"#FFF1D6");gr.addColorStop(.55,"#FFC59B");gr.addColorStop(1,"#FF8A65");x.fillStyle=gr;x.fillText(t,W/2,y0+i*lh)});
-  x.fillStyle="#FBEFD9";x.font=`600 38px ${SN}`;x.fillText("Her şeyi itiraf ederim, dileğimi söylemem.",W/2,y0+lh+84);
+  x.fillStyle="#FBEFD9";x.font=`600 38px ${SN}`;x.fillText(sz.c2,W/2,y0+lh+84);
   x.shadowBlur=0;x.font=`800 42px ${SN}`;const uw=x.measureText("kulistr.com").width+84;rr(x,W/2-uw/2,y0+lh+116,uw,80,40);x.fillStyle="#FF8A65";x.fill();x.fillStyle="#2A0F05";x.fillText("kulistr.com",W/2,y0+lh+170);
   return cv;
 }
