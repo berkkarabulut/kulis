@@ -21,3 +21,4 @@ const u=x=>("yb"+x).padEnd(24,"0"), al=async x=>(await db.collection(`users/${u(
   await git("2027-01-01T21:00:00+03:00"); q=(await al("ayse")).filter(z=>z.type==="kulissaati"&&!z.bas); k("1 Ocak 21:00: her zamanki Kulis Saati",q.length===1&&!/geride/.test(q[0].text),JSON.stringify(q));
   console.log(sorun.length?"SORUN: "+sorun.length:"HEPSİ TEMİZ"); process.exit(sorun.length?1:0);
 })().catch(e=>{console.error(e);process.exit(2)});
+// son: 31 Aralık 2026
