@@ -116,8 +116,8 @@ function dogumGunuEkrani(o){
   o=o||{};if(document.getElementById("dgOv"))return;
   const yol=o.yol||"",ov=document.createElement("div");ov.id="dgOv";ov.setAttribute("role","dialog");ov.setAttribute("aria-modal","true");ov.setAttribute("aria-label","Doğum günün kutlu olsun");
   ov.innerHTML=`<img class="dg-im dg-isik" alt=""><img class="dg-im dg-mum" alt=""><div class="dg-karart"></div><canvas class="dg-toz"></canvas><canvas class="dg-alev"></canvas>
-   <div class="dg-yazi dg-y1"><b>Bugün senin günün</b><span>İçinden bir dilek tut.</span></div>
-   <div class="dg-yazi dg-y2" aria-live="polite"><b>İyi ki doğdun${o.ad?`,<br>${dgKac(o.ad)}`:""}</b><span>Bugün sahne senin. Dileğini kimseye söyleme.</span></div>
+   <div class="dg-yazi dg-y1"><b>Perde bugün<br>senin için açıldı</b><span>İçinden bir dilek tut, sonra mumu üfle.</span></div>
+   <div class="dg-yazi dg-y2" aria-live="polite"><b>İyi ki doğdun${o.ad?`,<br>${dgKac(o.ad)}`:""}</b><span>Kulis'te her şeyi itiraf edebilirsin, dileğin hariç.</span></div>
    <canvas class="dg-perde"></canvas>
    <div class="dg-alt dg-b1"><button type="button" class="dg-dolu dg-ufle">Mumu üfle</button></div>
    <div class="dg-alt dg-b2"><button type="button" class="dg-dolu dg-pay">${DG_IK.pay}Paylaş</button><button type="button" class="dg-bos dg-gir">Kulis'e gir</button></div>
@@ -177,19 +177,6 @@ function dogumGunuEkrani(o){
 }
 /* ---- Paylaşma görseli: 1080x1920. Yazılar Instagram'ın üst çubuğu ile alt cevap kutusunun dışında kalır ---- */
 if(typeof rr==="undefined"){window.rr=function rr(ctx,x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath()}}
-if(typeof drawLogo==="undefined"){window.drawLogo=function drawLogo(x,px,py,size){
-  x.save();x.translate(px,py);x.scale(size/512,size/512);
-  rr(x,0,0,512,512,112);x.clip();x.fillStyle="#0B1220";x.fillRect(0,0,512,512);
-  const g=x.createRadialGradient(400,92,0,400,92,435);g.addColorStop(0,"#3B2B3D");g.addColorStop(1,"rgba(11,18,32,0)");x.fillStyle=g;x.fillRect(0,0,512,512);
-  x.lineCap="round";x.lineJoin="round";
-  const line=(d,c,w)=>{x.strokeStyle=c;x.lineWidth=w;x.stroke(new Path2D(d))};
-  line("M140 112V396","#EEF3FF",38);line("M152 292L272 132","#EEF3FF",38);line("M200 244C232 300 262 350 300 380C332 404 372 400 392 372","#EEF3FF",38);
-  [[404,334,13,1],[410,300,10,.8],[412,270,8,.6]].forEach(([cx,cy,r,o])=>{x.globalAlpha=o;x.fillStyle="#FF8A65";x.beginPath();x.arc(cx,cy,r,0,7);x.fill()});x.globalAlpha=1;
-  line("M372 238C368 196 392 164 426 166C462 168 478 206 466 236C456 258 440 266 436 286","#FF8A65",22);
-  x.translate(430,214);x.scale(.55,.55);x.fillStyle="#E25C8F";x.fill(new Path2D("M0 22s-22-13-22-29a12 12 0 0 1 22-6 12 12 0 0 1 22 6c0 16-22 29-22 29z"));
-  x.restore();
-}}
-
 async function dgGorsel(o){
   o=o||{};const yol=o.yol||"",W=1080,H=1920,cv=document.createElement("canvas");cv.width=W;cv.height=H;const x=cv.getContext("2d");
   try{await Promise.all(["italic 500 100px Newsreader","600 34px Figtree","700 34px Figtree"].map(f=>document.fonts.load(f,"İşğ")))}catch(e){}
@@ -201,14 +188,22 @@ async function dgGorsel(o){
   try{const f=dgAlevGL(ac);if(f){f(1.2,0,-1);x.drawImage(ac,Y.alev[0]*W-b*1.6,Y.alev[1]*H-b*5.4,b*3.2,b*6.4)}}catch(e){}
   let g=x.createLinearGradient(0,0,0,1000);g.addColorStop(0,"rgba(8,2,4,.62)");g.addColorStop(.6,"rgba(8,2,4,.34)");g.addColorStop(1,"rgba(8,2,4,0)");x.fillStyle=g;x.fillRect(0,0,W,1000);
   const SR='Newsreader, Georgia, serif',SN='Figtree, system-ui, sans-serif';x.textAlign="center";x.textBaseline="alphabetic";
-  // logo + ad
-  x.font=`italic 500 64px ${SR}`;const kw=x.measureText("Kulis").width,tw=76+18+kw;drawLogo(x,(W-tw)/2,262,76);x.textAlign="left";x.fillStyle="#FFF6EC";x.fillText("Kulis",(W-tw)/2+94,320);x.textAlign="center";
+  // marka: şekilli K + "ulis" büyük, altında ne sitesi olduğu
+  x.font=`italic 500 150px ${SR}`;const uw0=x.measureText("ulis").width,kh=126,kg=kh*350/326,x0=(W-kg-4-uw0)/2,ty=372;
+  x.save();x.translate(x0,ty-kh+3);x.scale(kh/326,kh/326);x.translate(-112,-90);x.lineCap="round";x.lineJoin="round";
+  const cz=(p,c,w)=>{x.strokeStyle=c;x.lineWidth=w;x.stroke(new Path2D(p))};
+  cz("M140 112V396","#FFF6EC",38);cz("M152 292L272 132","#FFF6EC",38);cz("M200 244C232 300 262 350 300 380C332 404 372 400 392 372","#FFF6EC",38);
+  [[404,334,13,1],[410,300,10,.8],[412,270,8,.6]].forEach(([a,b,r,g])=>{x.globalAlpha=g;x.fillStyle="#FF8A65";x.beginPath();x.arc(a,b,r,0,7);x.fill()});x.globalAlpha=1;
+  cz("M372 238C368 196 392 164 426 166C462 168 478 206 466 236C456 258 440 266 436 286","#FF8A65",22);
+  x.translate(430,214);x.scale(.55,.55);x.fillStyle="#E25C8F";x.fill(new Path2D("M0 22s-22-13-22-29a12 12 0 0 1 22-6 12 12 0 0 1 22 6c0 16-22 29-22 29z"));x.restore();
+  x.textAlign="left";x.fillStyle="#FFF6EC";x.fillText("ulis",x0+kg+4,ty);x.textAlign="center";
+  x.fillStyle="#FFC59B";x.font=`700 40px ${SN}`;x.fillText("İtiraf & Sohbet",W/2,440);
   const sat=o.adYaz&&o.ad?["İyi ki doğdun,",o.ad]:["Bugün benim","doğum günüm"];
-  let fs=136;for(;fs>60;fs-=4){x.font=`italic 500 ${fs}px ${SR}`;if(Math.max(...sat.map(t=>x.measureText(t).width))<=W-150)break}
-  const lh=fs*1.1,y0=616-lh/2+fs*.1;x.shadowColor="rgba(8,2,4,.6)";x.shadowBlur=24;
+  let fs=112;for(;fs>60;fs-=4){x.font=`italic 500 ${fs}px ${SR}`;if(Math.max(...sat.map(t=>x.measureText(t).width))<=W-150)break}
+  const lh=fs*1.1,y0=640-lh/2+fs*.1;x.shadowColor="rgba(8,2,4,.6)";x.shadowBlur=24;
   sat.forEach((t,i)=>{const w=x.measureText(t).width,gr=x.createLinearGradient(W/2-w/2,0,W/2+w/2,60);gr.addColorStop(0,"#FFF1D6");gr.addColorStop(.55,"#FFC59B");gr.addColorStop(1,"#FF8A65");x.fillStyle=gr;x.fillText(t,W/2,y0+i*lh)});
-  x.fillStyle="#FBEFD9";x.font=`600 40px ${SN}`;x.fillText("Dileğimi tuttum, kimseye söylemem.",W/2,y0+lh+100);
-  x.shadowBlur=0;x.font=`700 34px ${SN}`;const uw=x.measureText("kulistr.com").width+76;rr(x,W/2-uw/2,y0+lh+136,uw,72,36);x.fillStyle="rgba(8,2,4,.42)";x.fill();x.strokeStyle="rgba(255,197,155,.55)";x.lineWidth=2;x.stroke();x.fillStyle="#FFF1D6";x.fillText("kulistr.com",W/2,y0+lh+184);
+  x.fillStyle="#FBEFD9";x.font=`600 38px ${SN}`;x.fillText("Her şeyi itiraf ederim, dileğimi söylemem.",W/2,y0+lh+84);
+  x.shadowBlur=0;x.font=`800 42px ${SN}`;const uw=x.measureText("kulistr.com").width+84;rr(x,W/2-uw/2,y0+lh+116,uw,80,40);x.fillStyle="#FF8A65";x.fill();x.fillStyle="#2A0F05";x.fillText("kulistr.com",W/2,y0+lh+170);
   return cv;
 }
 function dgPaylas(o){
@@ -224,6 +219,6 @@ function dgPaylas(o){
     url&&URL.revokeObjectURL(url);url=URL.createObjectURL(bl);dosya=new File([bl],"kulis-dogum-gunu.jpg",{type:"image/jpeg"});q(".dg-on").src=url;const d=q(".dg-dl");d.href=url;
     const v=!!(navigator.canShare&&navigator.canShare({files:[dosya]}));q(".dg-go").hidden=!v;q(".dg-go").style.display=v?"":"none";d.className="dg-dl "+(v?"dg-bos":"dg-dolu")};
   ciz();if(ch)ch.onchange=ciz;
-  if(o.deneme)[q(".dg-go"),q(".dg-dl")].forEach(b=>b.addEventListener("click",e=>{e.preventDefault();e.stopImmediatePropagation();b.textContent="Önizlemede kapalı, sitede çalışacak"},true));q(".dg-go").onclick=()=>{navigator.share({files:[dosya]}).catch(()=>{})};
+  if(o.deneme)[q(".dg-go"),q(".dg-dl")].forEach(b=>b.addEventListener("click",e=>{e.preventDefault();e.stopImmediatePropagation();b.textContent="Önizlemede kapalı, sitede çalışacak"},true));q(".dg-go").onclick=()=>{navigator.share({files:[dosya],text:"Doğum günümü Kulis'te kutladım: https://kulistr.com"}).catch(()=>{})};
   q(".dg-vz").onclick=kapa;p.onclick=e=>{if(e.target===p)kapa()};
 }

@@ -15,7 +15,7 @@ iframe{display:block;width:100%;height:600px;border:1px solid #26334F;border-rad
 <label class="ad">Takma ad<input id="ad" maxlength="20" value="geceyolcusu" autocomplete="off"></label><button id="tekrar">Baştan izle</button>
 <h2>Paylaşılacak görsel</h2><img class="pg" id="pg" alt="Doğum günü paylaşma görseli">
 <h2>Telefona gelen bildirim</h2>
-<div class="bl"><img src="simge.png" alt=""><div><b>İyi ki doğdun 🎂</b><span>Perdenin arkasında sana bir pasta var. Gel, dileğini tut, mumu üfle.</span></div></div>
+<div class="bl"><img src="simge.png" alt=""><div><b>İyi ki doğdun 🎂</b><span>Kulis'te perde bugün senin için açılıyor. Pastan sahnede hazır, mumu sen üfleyeceksin.</span></div></div>
 <h2>Mail</h2><p class="kn">Konu: <b>Doğum günün kutlu olsun</b></p><iframe src="mail.html" title="Doğum günü maili" sandbox></iframe>
 </main><script src="dg.js"></script><script>{const el=document.getElementById("ad"),ac=()=>dogumGunuEkrani({ad:el.value.trim(),deneme:1});document.getElementById("tekrar").onclick=ac;
 if(location.hash==="#k")window.dgKare=1;ac();dgGorsel({}).then(c=>{document.getElementById("pg").src=c.toDataURL("image/jpeg",.9)}).catch(e=>console.error(e))}</script></body></html>
