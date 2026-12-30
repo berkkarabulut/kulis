@@ -112,14 +112,10 @@ function dgAlevGL(cv){
 const DG_YER={"dik": {"w": 1080, "h": 1920, "alev": [0.5044, 0.5387], "alt": 0.8912, "birim": 0.1227}, "yatay": {"w": 1920, "h": 1200, "alev": [0.7337, 0.345], "alt": 0.9089, "birim": 0.1962}};
 const DG_IK={pay:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4m0 0L8 8m4-4 4 4M5 13v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/></svg>',x:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>'};
 const dgKac=s=>String(s||"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c]);
-// Metin takımları (31 Aralık 2026). a: perde açılınca, b: mum sönünce, c: paylaşılan görsel. Canlıya seçilen tek takım gider.
-const DG_SOZ={
-  neseli:{a:["Pasta hazır,","üfleyen lazım"],a2:"Tek mum koyduk, yaşını karıştırmayalım.",b2:"Tek nefeste söndü, dileğin tuttu say.",c:["Pastam Kulis'ten,","dileğim benden"],c2:"Bugün benim doğum günüm."},
-  sir:{a:["Şşş,","dilek vakti"],a2:"İçinden söyle, kimse duymaz. Sonra mumu üfle.",b2:"Dileğini duymadık. İyi ki aramızdasın.",c:["Doğum günümü","Kulis'te kutladım"],c2:"Dileğimi onlara bile söylemedim."},
-  sicak:{a:["Biz de seni","bekliyorduk"],a2:"Pastan hazır. Bir dilek tut, mumu üfle.",b2:"İyi ki aramızdasın.",c:["Bugün Kulis'te","benim günüm"],c2:"Pastam geldi, mumu üfledim."}
-};
+// Metinler (Berk 31 Aralık 2026'da "Sır" takımını seçti, görselin yazısını kendisi verdi). a: perde açılınca, b: mum sönünce, c: paylaşılan görsel
+const DG_SOZ={a:["Şşş,","dilek vakti"],a2:"İçinden söyle, kimse duymaz. Sonra mumu üfle.",b2:"Dileğini duymadık. İyi ki aramızdasın.",c:["Doğum günümü","Kulis unutmadı"],c2:"Ama dileğimi onlar dahi bilmiyor."};
 function dogumGunuEkrani(o){
-  o=o||{};if(document.getElementById("dgOv"))return;const sz=DG_SOZ[o.soz]||DG_SOZ.neseli;
+  o=o||{};if(document.getElementById("dgOv"))return;const sz=DG_SOZ;
   const yol=o.yol||"",ov=document.createElement("div");ov.id="dgOv";ov.setAttribute("role","dialog");ov.setAttribute("aria-modal","true");ov.setAttribute("aria-label","Doğum günün kutlu olsun");
   ov.innerHTML=`<img class="dg-im dg-isik" alt=""><img class="dg-im dg-mum" alt=""><div class="dg-karart"></div><canvas class="dg-toz"></canvas><canvas class="dg-alev"></canvas>
    <div class="dg-yazi dg-y1"><b>${sz.a.join("<br>")}</b><span>${sz.a2}</span></div>
@@ -184,7 +180,7 @@ function dogumGunuEkrani(o){
 /* ---- Paylaşma görseli: 1080x1920. Yazılar Instagram'ın üst çubuğu ile alt cevap kutusunun dışında kalır ---- */
 if(typeof rr==="undefined"){window.rr=function rr(ctx,x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath()}}
 async function dgGorsel(o){
-  o=o||{};const sz=DG_SOZ[o.soz]||DG_SOZ.neseli;const yol=o.yol||"",W=1080,H=1920,cv=document.createElement("canvas");cv.width=W;cv.height=H;const x=cv.getContext("2d");
+  o=o||{};const sz=DG_SOZ;const yol=o.yol||"",W=1080,H=1920,cv=document.createElement("canvas");cv.width=W;cv.height=H;const x=cv.getContext("2d");
   try{await Promise.all(["italic 500 100px Newsreader","600 34px Figtree","700 34px Figtree"].map(f=>document.fonts.load(f,"İşğ")))}catch(e){}
   const yukle=s=>new Promise((r,e)=>{const i=new Image();i.onload=()=>r(i);i.onerror=e;i.src=s});
   const [isik,mum]=await Promise.all([yukle(yol+"dik-isik.webp"),yukle(yol+"dik-mum.webp")]);
@@ -225,6 +221,6 @@ function dgPaylas(o){
     url&&URL.revokeObjectURL(url);url=URL.createObjectURL(bl);dosya=new File([bl],"kulis-dogum-gunu.jpg",{type:"image/jpeg"});q(".dg-on").src=url;const d=q(".dg-dl");d.href=url;
     const v=!!(navigator.canShare&&navigator.canShare({files:[dosya]}));q(".dg-go").hidden=!v;q(".dg-go").style.display=v?"":"none";d.className="dg-dl "+(v?"dg-bos":"dg-dolu")};
   ciz();if(ch)ch.onchange=ciz;
-  if(o.deneme)[q(".dg-go"),q(".dg-dl")].forEach(b=>b.addEventListener("click",e=>{e.preventDefault();e.stopImmediatePropagation();b.textContent="Önizlemede kapalı, sitede çalışacak"},true));q(".dg-go").onclick=()=>{navigator.share({files:[dosya],text:"Doğum günümü Kulis'te kutladım: https://kulistr.com"}).catch(()=>{})};
+  if(o.deneme)[q(".dg-go"),q(".dg-dl")].forEach(b=>b.addEventListener("click",e=>{e.preventDefault();e.stopImmediatePropagation();b.textContent="Önizlemede kapalı, sitede çalışacak"},true));q(".dg-go").onclick=()=>{navigator.share({files:[dosya],text:"Doğum günümü Kulis unutmadı: https://kulistr.com"}).catch(()=>{})};
   q(".dg-vz").onclick=kapa;p.onclick=e=>{if(e.target===p)kapa()};
 }
