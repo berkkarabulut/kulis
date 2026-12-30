@@ -204,7 +204,7 @@ async function dgGorsel(o){
   let fs=112;for(;fs>60;fs-=4){x.font=`italic 500 ${fs}px ${SR}`;if(Math.max(...sat.map(t=>x.measureText(t).width))<=W-150)break}
   const lh=fs*1.1,y0=640-lh/2+fs*.1;x.shadowColor="rgba(8,2,4,.6)";x.shadowBlur=24;
   sat.forEach((t,i)=>{const w=x.measureText(t).width,gr=x.createLinearGradient(W/2-w/2,0,W/2+w/2,60);gr.addColorStop(0,"#FFF1D6");gr.addColorStop(.55,"#FFC59B");gr.addColorStop(1,"#FF8A65");x.fillStyle=gr;x.fillText(t,W/2,y0+i*lh)});
-  x.fillStyle="#FBEFD9";x.font=`600 38px ${SN}`;x.fillText(sz.c2,W/2,y0+lh+84);
+  x.fillStyle="#FBEFD9";x.font=`600 38px ${SN}`;x.fillText(o.adYaz&&o.ad?sz.c.join(" ")+".":sz.c2,W/2,y0+lh+84);
   x.shadowBlur=0;x.font=`800 42px ${SN}`;const uw=x.measureText("kulistr.com").width+84;rr(x,W/2-uw/2,y0+lh+116,uw,80,40);x.fillStyle="#FF8A65";x.fill();x.fillStyle="#2A0F05";x.fillText("kulistr.com",W/2,y0+lh+170);
   return cv;
 }
