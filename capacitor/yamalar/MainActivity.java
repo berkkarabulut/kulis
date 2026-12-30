@@ -39,6 +39,7 @@ public class MainActivity extends BridgeActivity {
         if (getBridge() == null) return;
         WebView wv = getBridge().getWebView();
         if (wv == null) return;
+        KulisRadyo.bagla(wv);
         ViewCompat.setOnApplyWindowInsetsListener(wv, (v, ins) -> {
             Insets bars = ins.getInsets(WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout());
             Insets ime = Build.VERSION.SDK_INT >= 35 ? ins.getInsets(WindowInsetsCompat.Type.ime()) : Insets.NONE;
@@ -62,6 +63,10 @@ public class MainActivity extends BridgeActivity {
 
     @Override
     public void onPause() { KulisArama.ekranda = false; super.onPause(); }
+
+    // Site kapanıyor: radyo bildirimi ortada kalmasın (KulisRadyo.java)
+    @Override
+    public void onDestroy() { KulisRadyo.bitir(); super.onDestroy(); }
 
     @Override
     protected void onNewIntent(android.content.Intent i) { super.onNewIntent(i); aramaBildirimiKalksin(i); }
@@ -88,6 +93,10 @@ public class MainActivity extends BridgeActivity {
         /** Site, bu sürümün aramayı kendi zil sesiyle gösterebildiğini buradan bilir (bildirim kaydına "ar1" yazar). */
         @JavascriptInterface
         public int arama() { return 1; }
+
+        /** Kulis FM'in durumu: 2 çalıyor, 1 duraklatıldı, 0 kapandı. Kilit ekranında da çalması için (KulisRadyo.java). */
+        @JavascriptInterface
+        public void radyo(int durum, String yazi) { KulisRadyo.ayarla(ekran, durum, yazi); }
 
         @JavascriptInterface
         public void koru(final boolean acik) {

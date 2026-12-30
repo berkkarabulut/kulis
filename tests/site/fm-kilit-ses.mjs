@@ -31,4 +31,22 @@ for (const [ad, vp] of [["iphone", { viewport: { width: 390, height: 844 }, hasT
   await p.evaluate(() => { if (!FM.caliyor && !FM.yukleniyor) fmCal() }); await caliyor(); await p.evaluate(() => FM.ses.pause()); await uyku(300); await denk("telefon radyoyu duraklatınca eski hâli", "ambient");
   k(`${ad}: sayfa hatası yok`, !hata.length, hata); await ctx.close();
 }
+// Android uygulaması: radyonun durumu telefona doğru söyleniyor mu (KulisEkran sahte). Eski sürümde köprü yok, hiçbir şey bozulmamalı.
+for (const yeni of [true, false]) {
+  const ad = yeni ? "android" : "eski android", ctx = await b.newContext({ viewport: { width: 390, height: 844 }, locale: "tr-TR", serviceWorkers: "block" });
+  await ctx.route("**/*", r => { const u = r.request().url(); if (/kulis-db/.test(u)) return r.fulfill({ status: 200, contentType: "text/javascript", body: "" }); if (/radyo\.kulistr\.online\/kulis/.test(u)) return r.fulfill({ status: 200, contentType: "audio/wav", body: wav }); return u.startsWith(kaynak) || /^(data|blob):/.test(u) ? r.continue() : r.abort(); });
+  await ctx.addInitScript(y => { window.AN = []; window.KulisEkran = { arama: () => 1, koru: () => {} }; if (y) window.KulisEkran.radyo = (d, t) => AN.push([d, t]) }, yeni);
+  const p = await ctx.newPage(), hata = []; p.on("pageerror", e => { const t = String(e.stack || e); if (!/dynamically imported/.test(t)) hata.push(t.slice(0, 250)); });
+  await p.goto(SITE + "?_=" + Date.now(), { waitUntil: "load" }); await p.waitForFunction(() => typeof fmCal === "function" && typeof kulisRadyoKomut === "function");
+  const an = () => p.evaluate(() => AN.map(x => x[0]).join()), sifir = () => p.evaluate(() => { AN.length = 0 }), cal = () => p.waitForFunction(() => FM.caliyor, null, { timeout: 10000 }).then(() => true, () => false);
+  const ist = async (yazi, x) => { await uyku(300); const v = await an(); k(`${ad}: ${yazi}`, v === (yeni ? x : ""), v); await sifir() };
+  await ist("sayfa açılınca eskiden kalan bildirim kaldırılıyor", "0");
+  await p.evaluate(() => { R.fm = "kendi"; fmCal() }); k(`${ad}: çalıyor`, await cal()); k(`${ad}: bildirim yazısı dolu`, !yeni || await p.evaluate(() => AN[0][1].length > 3)); await ist("Oynat'ta bir kez 'çalıyor'", "2");
+  await p.evaluate(() => kulisRadyoKomut("dur")); k(`${ad}: kilit ekranından durdurunca susuyor`, await p.evaluate(() => !FM.caliyor && !FM.ses.getAttribute("src"))); await ist("kilit ekranında 'duraklatıldı' kalıyor", "1");
+  await p.evaluate(() => kulisRadyoKomut("cal")); k(`${ad}: kilit ekranından yeniden çalıyor`, await cal()); await ist("yeniden 'çalıyor'", "2");
+  await p.evaluate(() => FM.ses.pause()); await ist("telefon araya girince 'duraklatıldı'", "1"); await p.evaluate(() => FM.ses.play()); await cal(); await ist("kendiliğinden sürünce 'çalıyor'", "2");
+  await p.evaluate(() => fmDurdur()); await ist("Durdur'da bildirim kalkıyor", "0");
+  await p.evaluate(() => fmCal()); await cal(); await sifir(); await p.evaluate(() => fmAyarGeldi("")); await ist("yönetici yayını kapatınca bildirim kalkıyor", "0");
+  k(`${ad}: sayfa hatası yok`, !hata.length, hata); await ctx.close();
+}
 await b.close(); const kotu = sonuc.filter(x => !x).length; console.log(kotu ? `${kotu} sorun` : `Hepsi temiz (${sonuc.length})`); process.exit(kotu ? 1 : 0);

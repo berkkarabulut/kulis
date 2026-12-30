@@ -75,3 +75,4 @@ Sohbetin ayrıntısı `SOHBET-KURALLARI.md`'de, giriş `GIRIS-KURALLARI.md`'de.
 
 ## Kulis FM
 - Kulis FM ekran kilitlenince de çalar. iPhone'da ses oturumu "ambient" olursa kilitte susar; radyo çalarken "playback" kalır, bunu `sesBos()` seçer. Oturumu değiştiren yeni kod da onu kullanmalı. <!-- kod: src/js/72-mesaj-sesi.js | const sesBos -->
+- Android uygulamasında (30 Aralık 2026 sonrası sürüm) radyo çalarken bildirimde ve kilit ekranında oynatıcı çıkar, oradan durdurulup başlatılır; duraklatılırsa 10 dakika sonra kalkar. Eski sürümde yok. <!-- kod: capacitor/yamalar/KulisRadyo.java | static final long BEKLE -->
