@@ -23,6 +23,10 @@ def servis(): return adb("shell", "dumpsys", "activity", "services", P)
 def onplanda(): t = servis(); return "KulisRadyo" in t and "isForeground=true" in t
 def oturum():  # 3 çalıyor, 2 duraklatıldı
     t = adb("shell", "dumpsys", "media_session"); i = t.find("KulisFM"); m = re.search(r"PlaybackState \{state=(?:[A-Z]+\()?(\d)", t[i:i + 2500]) if i >= 0 else None; return m and m[1]
+def gunluk(ad):  # kırmızıda sebep kayıttan okunabilsin
+    print("--", ad); t = adb("logcat", "-d", "-b", "all", "-t", "4000")
+    print("\n".join(x[:260] for x in t.splitlines() if re.search(r"KulisRadyo|MediaSessionService|MediaFocus|wm_(relaunch|destroy|finish|create|on_)|am_(kill|proc_died|proc_start|destroy|low)|lowmemory|config_changed|chromium", x) and "FGS: Allowed" not in x)[-6000:])
+    m = adb("shell", "dumpsys", "media_session"); i = m.find("Sessions Stack"); print(m[i:i + 1800])
 def ac(): adb("shell", "input", "keyevent", "KEYCODE_WAKEUP"); adb("shell", "wm", "dismiss-keyguard"); adb("shell", "am", "start", "-W", "-n", P + "/.MainActivity"); time.sleep(2)
 print("Android", adb("shell", "getprop", "ro.build.version.release").strip(), adb("install", "-r", "-g", apk).strip())
 adb("shell", "settings", "put", "global", "hide_error_dialogs", "1"); adb("shell", "settings", "put", "secure", "immersive_mode_confirmations", "confirmed"); adb("logcat", "-c")
@@ -37,13 +41,15 @@ adb("shell", "input", "keyevent", "KEYCODE_SLEEP"); time.sleep(5); adb("shell", 
 kontrol("Kilitliyken 2,5 dakika sonra servis duruyor", onplanda(), servis()); adb("shell", "dumpsys", "deviceidle", "unforce"); adb("shell", "dumpsys", "battery", "reset")
 adb("shell", "input", "keyevent", "KEYCODE_WAKEUP"); time.sleep(1); cek("4-kilit-ekrani"); ac(); s = cek("5-kilitten-donus"); kontrol("Ekran kilitliyken müzik hiç durmadı", s == "yesil", s)
 adb("shell", "input", "keyevent", "KEYCODE_HOME"); time.sleep(60); ac(); s = cek("6-baska-uygulama"); kontrol("Başka uygulamadayken müzik hiç durmadı", s == "yesil", s)
-adb("shell", "input", "keyevent", "KEYCODE_SLEEP"); time.sleep(3); adb("shell", "input", "keyevent", "KEYCODE_MEDIA_PAUSE"); time.sleep(3); kontrol("Kilitliyken durdurma tuşu çalışıyor", oturum() == "2", oturum())
+adb("shell", "input", "keyevent", "KEYCODE_SLEEP"); time.sleep(3); adb("shell", "input", "keyevent", "KEYCODE_MEDIA_PAUSE"); time.sleep(3); o = oturum(); kontrol("Kilitliyken durdurma tuşu çalışıyor", o == "2", o)
+if o != "2": gunluk("durdurma tuşu")
 adb("shell", "input", "keyevent", "KEYCODE_MEDIA_PLAY"); time.sleep(4); kontrol("Kilitliyken yeniden başlatma çalışıyor", oturum() == "3" and onplanda(), oturum())
 adb("shell", "input", "keyevent", "KEYCODE_MEDIA_PAUSE"); time.sleep(2); ac(); s = cek("7-kilitte-durdu"); kontrol("Site de durduğunu biliyor", s == "sari", s)
 bas(True); time.sleep(2); bas(False); s = bekle("8-kapali", ["beyaz"]); time.sleep(3); kontrol("Kapatınca bildirim ve servis kalkıyor", s == "beyaz" and "KulisRadyo" not in servis(), servis())
 for _ in range(4): bas(True); bas(False)
 time.sleep(4); kontrol("Hızlı aç kapa: servis ortada kalmıyor", "KulisRadyo" not in servis(), servis())
 bas(True); time.sleep(3); adb("shell", "input", "keyevent", "KEYCODE_HOME"); time.sleep(1); t = adb("shell", "am", "stack", "list") + adb("shell", "dumpsys", "activity", "recents"); m = re.search(r"taskId=(\d+): " + re.escape(P), t)
-if m: adb("shell", "am", "stack", "remove", m[1]); time.sleep(4); kontrol("Uygulama listeden atılınca servis kalkıyor", "isForeground=true" not in servis(), servis())
+if m: adb("shell", "am", "stack", "remove", m[1]); time.sleep(4); t = servis(); kontrol("Uygulama listeden atılınca servis kalkıyor", "isForeground=true" not in t, t)
+if m and "isForeground=true" in t: gunluk("listeden atma"); print(t[:2500])
 c = adb("logcat", "-d", "-b", "crash"); kontrol("Çökme yok", P not in c, c[-700:])
 print("\n".join(x for x in adb("logcat", "-d").splitlines() if "KulisRadyo" in x)[-1500:]); print("SONUC", "temiz" if not hata else f"{hata} hata"); sys.exit(1 if hata else 0)

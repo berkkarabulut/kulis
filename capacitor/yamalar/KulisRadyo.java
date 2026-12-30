@@ -66,6 +66,7 @@ public final class KulisRadyo extends Service {
 
     private static void komut(String k) {
         WebView w = site.get();
+        Log.i("KulisRadyo", "tuş: " + k + (w == null ? ", site yok" : ""));
         if (w != null) w.evaluateJavascript("window.kulisRadyoKomut&&window.kulisRadyoKomut('" + k + "')", null);
     }
 
