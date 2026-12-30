@@ -27,7 +27,9 @@ for (const [ad, c] of EKRAN) await git(ad, { ...c, _an: GECE }, async p => {
 await git("bir kez", { ...iP, _an: GECE }, async p => { const v = await cik(p); await p.waitForTimeout(900);
   const y = await p.evaluate(() => ({ c: hkGorOku().has("yy-2027"), h: (SNK.son && SNK.son.hk || S.senkron && S.senkron.hk || []).includes("yy-2027") })); say("Görüldüğü cihaza ve hesaba yazılıyor", v && y.c && y.h, JSON.stringify(y));
   await p.mouse.click(180, 300); await p.waitForTimeout(1300); const k = await yok(p); await p.waitForTimeout(4000); say("Dokununca geçiyor, ikinci kez çıkmıyor", k && await yok(p)) });
-await git("geri", { ...iP, _an: GECE }, async p => { await cik(p); const u = p.url(); await p.evaluate(() => ustKapat("geri")); await p.waitForTimeout(1300); say("Geri tuşu perdeyi kapatıyor, siteden çıkarmıyor", await yok(p) && p.url() === u) });
+await git("geri", { ...iP, _an: GECE }, async p => { await cik(p); const u = p.url(), v = await p.evaluate(() => { const v = !!document.querySelector("#perdeOv.yy"), b = Date.now(); ustKapat("geri"); return { v, kapaniyor: document.querySelector("#perdeOv.yy").classList.contains("yy-git"), b } });
+  // yavaş makinede kareler geç çizilir: sabit süre yerine perdenin gitmesi beklenir
+  const g = await p.waitForSelector("#perdeOv", { state: "detached", timeout: 15000 }).then(() => true).catch(() => false), ms = await p.evaluate(b => Date.now() - b, v.b); say("Geri tuşu perdeyi kapatıyor, siteden çıkarmıyor", v.v && v.kapaniyor && g && p.url() === u, JSON.stringify({ ...v, g, ms, ayni: p.url() === u })) });
 await git("başka cihaz", { ...iP, _an: GECE, _yer: { kulis_hk_gor: '["yy-2027"]' } }, async p => say("İzleyene çıkmıyor", !await cik(p, 7000)));
 for (const [ad, an] of [["31 Aralık 23:30'da", "2026-12-31T23:30:00"], ["3 Ocak 00:01'de", "2027-01-03T00:01:00"]]) await git(ad, { ...iP, _an: T(an) }, async p => say(ad + " çıkmıyor", !await cik(p, 7000)));
 await git("2 Ocak", { ...iP, _an: T("2027-01-02T23:00:00") }, async p => say("2 Ocak 23:00'te hâlâ çıkıyor", await cik(p)));
