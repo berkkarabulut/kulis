@@ -17,8 +17,8 @@ const RK_NOT="Bazı hikâyeler itiraf olarak kalmıyor, Reels oluyor. Instagram'
 const RK_ETIKET="Kulis'ten",RK_REELS=[
   ["","son-on","“Ona bu gece yazmayacağım.” Karar geri sayımda betondan sabun köpüğüne döndü.","2026-12-31T21:30+03:00"],
   ["","tombala","Şarj aleti soran, 22:30'da uyuyakalan, toplu mesaj atan… Birinci çinko kimde?","2026-12-31T12:30+03:00"],
-  ["","bahane","“Kedim hasta” diyor, kedisi yok. “Canım istemiyor” topu makinede tozlanmış.","2026-12-30T20:30+03:00"],
-  ["","odul","En iyi kurgu ödülü ekran görüntüsünü kırpıp atana gitti. Almaya kimse çıkmadı.","2026-12-30T12:30+03:00"],
+  ["DhlMVhTE8bW","bahane","“Kedim hasta” diyor, kedisi yok. “Canım istemiyor” topu makinede tozlanmış."],
+  ["DhkVaroCc_c","odul","En iyi kurgu ödülü ekran görüntüsünü kırpıp atana gitti. Almaya kimse çıkmadı."],
   ["DhiniMgCMJ-","tabela","Gece 02:00, gar tabelası: Gurur iptal, mantık 3 yıl geç, eskisine yazmak zamanında."],
   ["DhhwmcPlGm3","yalan","Sevgilini yalan makinesine bağladık. “Kuzenim o” deyince iğne yerinden fırladı."],
   ["DhgCy3FEXyo","mars","“Napıyon” yazdık. Mars 15 dakikada döndü, 4 kilometre ötedeki Emre hâlâ yok."],
