@@ -1,4 +1,4 @@
-// Doğum günü bildirimi, maili ve paylaşma sayfası (31 Aralık 2026), emülatörde. Canlı veriye dokunmaz, gerçek mail gitmez.
+// Doğum günü bildirimi, maili ve paylaşma sayfası (31 Aralık 2026), emülatörde. Canlı veriye dokunmaz, gerçek mail gitmez. Paylaşma sayfası da burada.
 // firebase emulators:exec --only auth,firestore --project kulis-1647d "node tests/sunucu/dogum-gunu.cjs"
 process.env.FIRESTORE_EMULATOR_HOST="127.0.0.1:8080"; process.env.FIREBASE_AUTH_EMULATOR_HOST="127.0.0.1:9099";
 process.env.GCLOUD_PROJECT="kulis-1647d"; process.env.FIREBASE_CONFIG=JSON.stringify({projectId:"kulis-1647d"});
