@@ -2,6 +2,9 @@ name: Radyo kilit ekranı testi (Android emülatörü)
 # Kulis FM ekran kilitliyken de çalıyor mu: ön plan servisi, kilit ekranı tuşları, uzun kilit (capacitor/yamalar/KulisRadyo.java). Mağazaya bir şey göndermez.
 on:
   workflow_dispatch: {}
+  push:
+    branches: ["fm-kilit**"]
+    paths: [".github/workflows/radyo-kilit-test.yml", "tests/android/radyo-kilit.py", "tests/android/sayfa-radyo/**", "capacitor/yamalar/KulisRadyo.java", "capacitor/yamalar/radyo.py"]
 permissions: { contents: read }
 concurrency: { group: "radyo-kilit-${{ github.ref }}", cancel-in-progress: true }
 jobs:
