@@ -123,8 +123,9 @@ service cloud.firestore {
     // Kilitliler tek belgede durur ki iki kişi tek okumayla denetlensin: kural başına belge okuma sınırı var, istek kuralı sınıra yakın.
     // Liste belgesi hiç yoksa herkes serbest.
     function kilitListe() { return /databases/$(database)/documents/itirafDurum/_liste; }
-    function kilitsiz(a, b) { return kilitYok(get(kilitListe()).data.l, a, b) || !exists(kilitListe()); }
-    function kilitYok(l, a, b) { return !(a in l) && !(b in l); }
+    function kilitsiz(a, b) { return kilitYok(get(kilitListe()).data, a, b) || !exists(kilitListe()); }
+    // d.l: yazıp silenler (iki yön de kapalı). d.y: hiç yazmamış olanlar, sadece kendileri yapamaz (a: işi yapan)
+    function kilitYok(d, a, b) { return !(a in d.l) && !(b in d.l) && !(a in d.get('y', {})); }
 
     // Ayarlar: yönetici listesi sadece Firebase panelinden; yasaklı kelimeler yönetici panelinden
     match /config/{doc} {

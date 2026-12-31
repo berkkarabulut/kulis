@@ -30,5 +30,27 @@ const P="kulis-1647d", sorun=[], k=(ad,ok,not="")=>{console.log((ok?"✅ ":"❌ 
   await yaz("pE00000000000001",E); await sil("pE00000000000001"); await yaz("pS00000000000001",S); await db.doc(`users/${S}`).update({askida:true}); await sil("pS00000000000001"); await uyu(6000);
   k("Ekip kilitlenmiyor",!(await kilit(E))); k("Askıdaki hesap kilitlenmiyor",!(await kilit(S))); k("Hiç yazmamış üyeye kayıt yazılmıyor",!(await kilit(H)));
   await sil("pA00000000000004"); await olana(A,true); await db.doc(`users/${A}`).delete(); k("Hesap silinince kilit kaydı da gidiyor",await olana(A,false));
+  // --- Hiç yazmamış ya da hesabını silip dönmüş üye (31 Aralık 2026) ---
+  const Y=async()=>(await db.doc("itirafDurum/_liste").get()).get("y"), hicMi=async u=>!!((await Y())||{})[u]&&(await db.doc(`itirafDurum/${u}`).get()).get("hic")===true, bekleHic=async(u,ist)=>{for(let i=0;i<80;i++){if(await hicMi(u)===ist&&(ist||!(await kilit(u))))return true;await uyu(250)}return false};
+  const uye=u=>db.doc(`users/${u}`).set({n:u.slice(0,6),g:"Erkek",createdAt:admin.firestore.Timestamp.now()});
+  k("Kurulum yapılmadan hiç yazmayan kısmı kapalı",(await Y())===undefined,JSON.stringify(await Y()));
+  await db.doc("itirafDurum/_liste").update({y:{}});
+  const N="yeniUid0000000000000000000n", M="modaUid0000000000000000000m", R1="resmUid0000000000000000000r";
+  await admin.auth().createUser({uid:N,email:"yeni@ornek.com",emailVerified:true}); await db.doc(`users/${N}/private/info`).set({b:{d:1,m:1,y:1996}}); await uye(N);
+  k("Yeni üye itiraf yazana kadar kilitli (hic)",await bekleHic(N,true)); k("Hiç yazmayan 'silen' listesinde değil",!(await listede(N)));
+  await uyu(31000); r=await fn("eslesYas",B,{uids:[N]}); k("Hiç yazmayan başkalarına görünmeye devam ediyor",r.result&&r.result.u[N]===true,JSON.stringify(r));
+  r=await fn("anonBegen",N,{pid:"pB00000000000002"}); k("Hiç yazmayan anonim itirafı beğenemiyor",!!r.error&&r.error.message==="itirafsiz",JSON.stringify(r));
+  r=await fn("superBegen",N,{to:B}); k("Hiç yazmayan süper beğeni atamıyor",!!r.error&&r.error.message==="itirafsiz",JSON.stringify(r));
+  await yaz("pN00000000000001",N,true); k("İlk itirafını (anonim) yazınca açılıyor",await bekleHic(N,false));
+  // xalıd hâli: itiraf yazmış, hesabını silmiş, aynı hesapla yeniden üye olmuş; eski itirafının izi (anon listesi, postAt) duruyor
+  await db.doc(`users/${N}/meta/rl`).set({postAt:admin.firestore.Timestamp.now()}); await sil("pN00000000000001"); await db.doc(`users/${N}`).delete(); await uyu(6000); k("Hesap silinince kayıt kalmıyor",!(await kilit(N))&&!(await hicMi(N)));
+  await uye(N); k("Hesabını silip dönen, eski izi dursa da kilitli",await bekleHic(N,true));
+  await db.doc(`users/${N}`).delete(); await uye(N); await uyu(9000); k("Silip hemen dönenin kilidi de yerinde",await bekleHic(N,true));
+  await db.doc("config/mods").set({uids:[E,N]}); k("Ekibe alınan açılıyor",await bekleHic(N,false));
+  await db.doc("config/mods").set({uids:[E]}); k("Ekipten çıkan, itirafı yoksa yeniden kilitleniyor",await bekleHic(N,true));
+  await yaz("pN00000000000002",N); k("Adıyla yazınca açılıyor",await bekleHic(N,false)); await sil("pN00000000000002"); k("Sonra silerse 'silen' kilidi geliyor",await olana(N,true)&&!(await hicMi(N)));
+  await uye(M); await yaz("pM00000000000001",M); await uyu(6000); k("Üye olup hemen yazan kilitli kalmıyor",await bekleHic(M,false));
+  await db.doc(`users/${M}`).update({askida:true}); await sil("pM00000000000001"); k("Askıdayken itirafı kalmayan, dönünce mesaj atamasın diye kilitleniyor",await bekleHic(M,true));
+  await db.doc(`users/${R1}`).set({n:"resmi",resmi:true}); await uyu(5000); k("Resmi hesap kilitlenmiyor",!(await kilit(R1)));
   console.log(sorun.length?"SORUN: "+sorun.length:"HEPSİ TEMİZ"); process.exit(sorun.length?1:0);
 })().catch(e=>{console.error(e);process.exit(2)});
