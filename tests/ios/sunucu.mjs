@@ -11,6 +11,14 @@ window.__hata=[];addEventListener("error",e=>{if(e.message)__hata.push(e.message
 const don=async()=>{try{const k=await(await f("/__komut")).json();if(k.id){let s;try{s=await(0,eval)("(async()=>{"+k.js+"})()")}catch(e){s="HATA "+(e.stack||e)}await f("/__sonuc",{method:"POST",body:JSON.stringify({id:k.id,s:s===undefined?null:s})})}}catch(e){}setTimeout(don,150)};don()})()</script>`;
 let no = 0, bekleyen = null; const cevap = {};
 const govde = r => new Promise(c => { let b = ""; r.on("data", x => b += x).on("end", () => c(b)) });
+// bir kez üretilir: iPhone aynı sesi onlarca parça hâlinde istiyor
+let YAYIN = null;
+function yayinSesi() {
+  if (YAYIN) return YAYIN;
+  const n = 8000 * 300, w = Buffer.alloc(44 + n * 2); w.write("RIFF", 0); w.writeUInt32LE(36 + n * 2, 4); w.write("WAVEfmt ", 8); w.writeUInt32LE(16, 16); w.writeUInt16LE(1, 20); w.writeUInt16LE(1, 22); w.writeUInt32LE(8000, 24); w.writeUInt32LE(16000, 28); w.writeUInt16LE(2, 32); w.writeUInt16LE(16, 34); w.write("data", 36); w.writeUInt32LE(n * 2, 40);
+  for (let i = 0; i < n; i++) w.writeInt16LE(Math.round(Math.sin(i / 8) * 9000), 44 + i * 2);
+  return YAYIN = w;
+}
 http.createServer(async (q, r) => {
   const y = decodeURIComponent(new URL(q.url, "http://x").pathname);
   const js = (o) => { r.writeHead(200, { "Content-Type": "application/json", "Cache-Control": "no-store" }); r.end(JSON.stringify(o)) };
@@ -19,8 +27,7 @@ http.createServer(async (q, r) => {
   if (y === "/__calistir") { const kod = await govde(q), id = ++no; const s = await new Promise(c => { cevap[id] = c; bekleyen = { id, js: kod }; setTimeout(() => c("ZAMAN AŞIMI"), 20000) }); return js(s) }
   // Kulis FM yerine geçen 5 dakikalık ses (testRadyo): iPhone parça parça ister
   if (y === "/__yayin") {
-    const n = 8000 * 300, w = Buffer.alloc(44 + n * 2); w.write("RIFF", 0); w.writeUInt32LE(36 + n * 2, 4); w.write("WAVEfmt ", 8); w.writeUInt32LE(16, 16); w.writeUInt16LE(1, 20); w.writeUInt16LE(1, 22); w.writeUInt32LE(8000, 24); w.writeUInt32LE(16000, 28); w.writeUInt16LE(2, 32); w.writeUInt16LE(16, 34); w.write("data", 36); w.writeUInt32LE(n * 2, 40);
-    for (let i = 0; i < n; i++) w.writeInt16LE(Math.round(Math.sin(i / 8) * 9000), 44 + i * 2);
+    const w = yayinSesi();
     const a = /bytes=(\d+)-(\d*)/.exec(q.headers.range || ""), H = { "Content-Type": "audio/wav", "Accept-Ranges": "bytes" };
     if (!a) { r.writeHead(200, { ...H, "Content-Length": w.length }); return r.end(w) }
     const s = +a[1], e = Math.min(a[2] ? +a[2] : w.length - 1, w.length - 1); r.writeHead(206, { ...H, "Content-Range": `bytes ${s}-${e}/${w.length}`, "Content-Length": e - s + 1 }); return r.end(w.subarray(s, e + 1))
