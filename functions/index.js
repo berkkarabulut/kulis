@@ -665,7 +665,7 @@ exports.anonBegen = onCallK("anonBegen", { enforceAppCheck: false, maxInstances:
   const pid = String((req.data && req.data.pid) || "");
   if (!/^[A-Za-z0-9]{10,40}$/.test(pid)) throw new HttpsError("invalid-argument", "pid");
   if (await banli(a.uid)) throw new HttpsError("permission-denied", "ban");
-  if (await ITD.kilitli(a.uid)) throw new HttpsError("failed-precondition", "itirafsiz");
+  if (await ITD.yazamaz(a.uid)) throw new HttpsError("failed-precondition", "itirafsiz");
   const p = await db.doc(`posts/${pid}`).get();
   if (!p.exists || !p.data().anon) throw new HttpsError("not-found", "yok");
   const o = await db.doc(`anonOwners/${pid}`).get();
@@ -799,7 +799,7 @@ exports.anonGeriBegen = onCallK("anonGeriBegen", { enforceAppCheck: false, maxIn
   const me = a.uid, from = String((req.data && req.data.from) || "");
   if (!/^[A-Za-z0-9]{10,40}$/.test(from) || from === me) throw new HttpsError("invalid-argument", "kisi");
   if (await banli(me)) throw new HttpsError("permission-denied", "ban");
-  if (await ITD.kilitli(me) || await ITD.kilitli(from)) throw new HttpsError("failed-precondition", "itirafsiz");
+  if (await ITD.yazamaz(me) || await ITD.kilitli(from)) throw new HttpsError("failed-precondition", "itirafsiz");
   const ab = await db.doc(`users/${me}/anonBegenen/${from}`).get();
   if (!ab.exists) throw new HttpsError("not-found", "yok");
   if (!(await db.doc(`users/${from}`).get()).exists) { await ab.ref.delete(); throw new HttpsError("not-found", "silinmis"); }
@@ -856,8 +856,8 @@ async function yonDamga(event) {
     } catch (e) { logger.warn("yonDamga", { err: String(e && e.message).slice(0, 120) }); }
   }
 }
-exports.fmYetkiSahip = onDocumentWritten({ document: "config/admins", timeoutSeconds: 60 }, async (event) => { await yonDamga(event); await fmYetkiYenile(); });
-exports.fmYetkiYonetici = onDocumentWritten({ document: "config/mods", timeoutSeconds: 60 }, async (event) => { await yonDamga(event); await fmYetkiYenile(); });
+exports.fmYetkiSahip = onDocumentWritten({ document: "config/admins", timeoutSeconds: 60 }, async (event) => { await yonDamga(event); await fmYetkiYenile(); await ITD.ekipDegisti(event); });
+exports.fmYetkiYonetici = onDocumentWritten({ document: "config/mods", timeoutSeconds: 60 }, async (event) => { await yonDamga(event); await fmYetkiYenile(); await ITD.ekipDegisti(event); });
 
 // ---------------- Kulis FM canlı yayın: konu + herkese bildirim (15 Aralık 2026) ----------------
 // Yönetici "benim yayınım"ı açarken konuyu yazar. Konu config/genel.fmKonu'ya, yayının açıldığı an fmBas'a yazılır
@@ -3068,7 +3068,7 @@ exports.superBegen = onCallK("superBegen", { enforceAppCheck: false }, async (re
   if (!/^[A-Za-z0-9]{10,40}$/.test(to) || to === me) throw new HttpsError("invalid-argument", "kisi");
   if (await banli(me)) throw new HttpsError("permission-denied", "ban");
   if (await db.doc(`users/${to}/blocks/${me}`).get().then(x => x.exists)) throw new HttpsError("permission-denied", "engel");
-  if (await ITD.kilitli(me) || await ITD.kilitli(to)) throw new HttpsError("failed-precondition", "itirafsiz");
+  if (await ITD.yazamaz(me) || await ITD.kilitli(to)) throw new HttpsError("failed-precondition", "itirafsiz");
   const kaynak = await krediHarca(me, "superBegeni", "sonSuper");
   await db.doc(`likes/${me}_${to}`).set({ from: me, to, pid, super: true, ts: FV.serverTimestamp() });
   await db.collection(`users/${to}/notifs`).add({ type: "super", from: me, text: "sana süper beğeni gönderdi ⭐ İtirafın ona çok dokunmuş.", go: { tab: "kesfet" }, ts: FV.serverTimestamp(), read: false });

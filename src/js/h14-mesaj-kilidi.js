@@ -27,5 +27,5 @@ function mkDegisti(){try{
 }catch(e){console.warn("mesajKilidi",e)}}
 {const y=itkYenile;itkYenile=function(){const r=y.apply(this,arguments);try{if(state.tab==="mesajlar"&&!!$("#mkKilit")!==mkKapali()){if(mkKapali()&&openIdx>=0)closeChat();render()}}catch(e){}return r}}
 if(REMOTE){const g=remoteEnterApp;remoteEnterApp=function(){const r=g.apply(this,arguments);try{
-  if(KDB.listenItirafDurum&&KDB.uid){const u=KDB.uid;KDB.listenItirafDurum(v=>{if(KDB.uid!==u)return;const yeni=v===true?u:false;if(ITK.silmis===yeni)return;ITK.silmis=yeni;if(!yeni)ITK.durum=null,ITK.sor=false;mkDegisti()})}
+  if(KDB.listenItirafDurum&&KDB.uid){const u=KDB.uid;KDB.listenItirafDurum(v=>{if(KDB.uid!==u)return;const yeni=v===true?u:false,hic=v==="hic"?u:false;if(ITK.silmis===yeni&&ITK.hic===hic)return;ITK.silmis=yeni;ITK.hic=hic;if(!yeni&&!hic)ITK.durum=null,ITK.sor=false;mkDegisti()})}
 }catch(e){console.warn("mesajKilidi",e)}return r}}

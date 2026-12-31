@@ -1,13 +1,13 @@
 /* ============ İTİRAF KAPISI (12 Aralık 2026) ============
    Hiç itiraf yazmamış ya da yazıp silmiş, yayında itirafı kalmamış üye (normal ya da anonim).
-   Silen üyeyi sunucu bilir (itirafDurum/{uid}, 27 Aralık 2026, Berk: "itiraf atıp silen ve mesajlaşanları engelle"); hiç yazmayanı itirafVarMi söyler:
+   Silen üyeyi sunucu bilir (itirafDurum/{uid}, 27 Aralık 2026, Berk: "itiraf atıp silen ve mesajlaşanları engelle"); hiç yazmayanı da o söyler (hic, 31 Aralık 2026). Sunucudan haber gelmeden önce itirafVarMi'ye bakılır:
    - itirafları okuyabilir, profillere bakabilir, Keşfet'e girip kartları görebilir;
    - ama beğenemez/tepki veremez, yorum yazamaz ve yorumlara oy veremez, yeni sohbet başlatamaz,
      anonim soru soramaz, Keşfet'te kaydıramaz (sağ/sol, tuşlar, butonlar), beğenenleri geri beğenemez.
    - Mesajlar ekranı da kapalıdır: h14-mesaj-kilidi.js (27 Aralık 2026). Kulis FM sohbetine dokunulmaz.
    - Yönetim ekibi (yönetici/moderatör) ve misafirler (onların kendi duvarı var) bu kapıya takılmaz.
    - Emin olamadığımız sürece (sunucu cevabı gelmedi, hata) kimse engellenmez. */
-const ITK={durum:null,uid:null,sor:false,silmis:false};
+const ITK={durum:null,uid:null,sor:false,silmis:false,hic:false};
 const itkAnahtar=()=>"kulis_itiraf_var_"+(REMOTE?KDB.uid:"yerel");
 function itkTest(){try{return localStorage.getItem("kulis_kapi_test")==="1"}catch(e){return false}}
 function itirafKapisiKapali(){
@@ -18,6 +18,7 @@ function itirafKapisiKapali(){
     if(typeof MSF!=="undefined"&&MSF.on)return false;
     if(!KDB.uid||KDB.isTest&&!itkTest())return false;
     if(R.admin===true||R.isMod===true)return false;
+    if(ITK.hic&&ITK.hic===KDB.uid)return true; // cihazdaki eski iz ya da silinmiş itirafın saati bunu geçemez
     try{if(localStorage.getItem(itkAnahtar())==="1")return false}catch(e){}
     if(ITK.uid!==KDB.uid){ITK.uid=KDB.uid;ITK.durum=null;ITK.sor=false}
     if(ITK.durum===null){itkSor();return false}
@@ -36,7 +37,7 @@ function itkSor(){
     else itkYenile();
   }).catch(e=>{ITK.sor=false;console.warn("itirafVarMi",e&&e.code)});
 }
-function itkAcildi(){ITK.durum=true;try{localStorage.setItem(itkAnahtar(),"1")}catch(e){}itkYenile()}
+function itkAcildi(){ITK.durum=true;ITK.hic=false;try{localStorage.setItem(itkAnahtar(),"1")}catch(e){}itkYenile()}
 function itkYenile(){try{if(state.tab==="kesfet"&&sw.mode==="eslesme"&&typeof vEsles==="function")vEsles()}catch(e){}}
 function itkPencere(neden){
   track("itiraf_kapisi_"+neden);
