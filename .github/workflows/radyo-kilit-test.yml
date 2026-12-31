@@ -41,7 +41,7 @@ jobs:
     needs: android-derle
     runs-on: ubuntu-latest
     timeout-minutes: 30
-    strategy: { fail-fast: false, matrix: { api: [26, 30, 33, 34, 35, 36] } }
+    strategy: { fail-fast: false, matrix: { api: [26, 30, 33, 34, 35, 36], tur: [1, 2] } }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
@@ -61,4 +61,4 @@ jobs:
           script: bash -c 'python3 tests/android/radyo-kilit.py /tmp/p/radyo.apk /tmp/s; A=$?; [ $A = 0 ] || python3 tests/android/resim-yaz.py /tmp/s; exit $A'
       - uses: actions/upload-artifact@v4
         if: always()
-        with: { name: "radyo-${{ matrix.api }}", path: /tmp/s, retention-days: 7 }
+        with: { name: "radyo-${{ matrix.api }}-${{ matrix.tur }}", path: /tmp/s, retention-days: 7 }
