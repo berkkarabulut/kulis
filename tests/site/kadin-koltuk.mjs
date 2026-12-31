@@ -18,7 +18,7 @@ let hata = 0; const say = (ad, ok, not = "") => { if (!ok) hata++; console.log(`
 const YAYIN = Date.parse("2026-12-30T00:30:00+03:00"), BITTI = Date.parse("2026-12-31T00:31:00+03:00");
 const cihaz = (c, an = YAYIN, cihazda) => ({ ...c, _an: an, _yer: cihazda });
 const yeniCtx = browser.newContext.bind(browser);
-browser.newContext = async o => { const { _an, _yer, ...k } = o, c = await yeniCtx(k); await c.addInitScript(([an, yer]) => { const f = an - Date.now(), D = Date; window.Date = class extends D { constructor(...a) { a.length ? super(...a) : super(D.now() + f) } static now() { return D.now() + f } }; for (const [x, y] of Object.entries(yer || {})) if (!localStorage.getItem(x)) localStorage.setItem(x, y) }, [_an, _yer]); return c };
+browser.newContext = async o => { const { _an, _yer, ...k } = o, c = await yeniCtx(k); await c.addInitScript(([an, yer]) => { const f = an - Date.now(), D = Date; window.Date = class extends D { constructor(...a) { a.length ? super(...a) : super(D.now() + f) } static now() { return D.now() + f } }; for (const [x, y] of Object.entries(yer || {})) if (!Object.hasOwn(localStorage, x)) localStorage.setItem(x, y) }, [_an, _yer]); return c };
 const tel = (w, h) => ({ viewport: { width: w, height: h }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
 const bekleKart = p => p.waitForSelector("#view .kltk", { timeout: 9000 }).then(() => true).catch(() => false);
 const olcu = p => p.evaluate(async () => {
