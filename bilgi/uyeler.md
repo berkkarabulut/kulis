@@ -78,5 +78,9 @@ Sohbetin ayrıntısı `SOHBET-KURALLARI.md`'de, giriş `GIRIS-KURALLARI.md`'de.
 ## Kulis FM
 - Kulis FM ekran kilitlenince de çalar. iPhone'da ses oturumu "ambient" olursa kilitte susar; radyo çalarken "playback" kalır, bunu `sesBos()` seçer. Oturumu değiştiren yeni kod da onu kullanmalı. <!-- kod: src/js/72-mesaj-sesi.js | const sesBos -->
 - Android uygulamasında (30 Aralık 2026 sonrası sürüm) radyo çalarken bildirimde ve kilit ekranında oynatıcı çıkar, oradan durdurulup başlatılır; duraklatılırsa 10 dakika sonra kalkar. Eski sürümde yok. <!-- kod: capacitor/yamalar/KulisRadyo.java | static final long BEKLE -->
+<<<<<<< HEAD
 - Doğum günü ekranı: doğum gününde (Türkiye saati) giren üyeye yılda 1 kez. Perde açılır, üye mumu üfler, görselini paylaşabilir; takma ad görselde sadece üye açarsa yazar. Sohbeti, aramayı, açık pencereyi bölmez. Bildirimine dokunan o gün yeniden izler. <!-- kod: src/js/i2-dogum-gunu.js | function dguBugun( -->
 - Android uygulamasının içindeki tarayıcı dosya paylaşamaz ve indiremez. Doğum günü görseli bu yüzden telefonun kendi tarayıcısında açılan sayfadan paylaşılır. <!-- kod: functions/dogum-gorsel.js | const SAYFA = -->
+=======
+- Yılbaşı perdesinde "Paylaş": hazır görsel telefonun paylaşma ekranına gider. Android uygulamasında dış tarayıcıda açılan sayfadan (yilbasiGorsel) paylaşılır. <!-- kod: src/js/gec/yeni-yil.js | function yyPaylas(ov) -->
+>>>>>>> origin/main

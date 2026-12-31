@@ -82,7 +82,7 @@ async function yeniYilPerdesi(uygunMu){
   const ov=document.createElement("div");ov.id="perdeOv";ov.className="yy";ov.setAttribute("role","dialog");ov.setAttribute("aria-label","Mutlu yıllar, 2027");
   const rk=(d,i,k)=>`<div class="yy-r" data-k="${k||""}" style="left:calc(var(--yg)*${(.023+i*.2145).toFixed(4)})"><img src="${yol}${d}.webp" alt=""></div>`;
   ov.innerHTML=`<div class="yy-sahne"></div><div class="yy-karart"></div><canvas class="yy-toz"></canvas><div class="yy-top" aria-hidden="true">${rk(2,0)}${rk(0,1)}${rk(2,2)}${rk(6,3,"6")}${rk(7,3,"7")}</div>
-   <div class="yy-yazi"><b>Mutlu yıllar</b><span>İyi ki aramızdasın. 2027'nin perdesi senin için açıldı.</span></div><canvas class="yy-perde"></canvas><div class="yy-gec"><button type="button">Kulis'e gir</button></div>`;
+   <div class="yy-yazi"><b>Mutlu yıllar</b><span>İyi ki aramızdasın. 2027'nin perdesi senin için açıldı.</span></div><canvas class="yy-perde"></canvas><div class="yy-gec"><button type="button" class="yy-pay">${YY_IK}Paylaş</button><button type="button" class="yy-gir">Kulis'e gir</button></div>`;
   document.body.appendChild(ov);ov.querySelector(".yy-sahne").style.backgroundImage=`url(${yol}sahne.webp)`;
   const q=s=>ov.querySelector(s),pc=q(".yy-perde"),tc=q(".yy-toz"),sah=q(".yy-sahne"),R=[...ov.querySelectorAll(".yy-r")],c2=tc.getContext("2d");
   const az=matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -99,7 +99,7 @@ async function yeniYilPerdesi(uygunMu){
       const gr=c2.createRadialGradient(x*W,y*H,0,x*W,y*H,r*4);gr.addColorStop(0,`rgba(255,226,168,${a})`);gr.addColorStop(.22,`rgba(255,180,96,${a*.5})`);gr.addColorStop(1,"rgba(255,140,60,0)");c2.fillStyle=gr;c2.fillRect(x*W-r*4,y*H-r*4,r*8,r*8)})};
   const cl=x=>Math.max(0,Math.min(1,x)),ez=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2,son=t=>1-Math.pow(1-t,3);
   // zaman çizelgesi (sn): 0,9 perde açılmaya başlar · 4,6 açık · 5,2 altı çekilir · 6,3 yedi iner · 8,2 yazı
-  const Z=az?{a:.2,b:.9,c:.9,d:.9,s:1.2,x:9}:{a:.9,b:3.8,c:5.1,d:6.1,s:8.1,x:18};
+  const Z=az?{a:.2,b:.9,c:.9,d:.9,s:1.2,x:9}:{a:.9,b:3.8,c:5.1,d:6.1,s:8.1,x:26};
   let bit=false,raf=0,t0=null;
   const bitir=()=>{if(bit)return;bit=true;ov.classList.add("yy-git");setTimeout(()=>{cancelAnimationFrame(raf);removeEventListener("resize",boy);ov.remove();try{const x=pcv.getContext("webgl");x&&x.getExtension("WEBGL_lose_context").loseContext()}catch(e){}},900)};
   const kare=t=>{
@@ -110,8 +110,29 @@ async function yeniYilPerdesi(uygunMu){
       if(k==="7"){const p=cl((t-Z.d)/1.5);y=-H*.95*(1-son(p))}
       const sar=k==="7"?Math.exp(-Math.max(0,t-Z.d-1)*.8)*1.1:.0,a=az?0:Math.sin(t*1.15+i*.9)*.28+Math.sin((t-Z.d)*3.1)*sar*(t>Z.d?1:0);
       r.style.transform=`translateY(${y}px) rotate(${a*.32}deg)`;r.style.visibility=(k==="7"&&t<Z.d)||(k==="6"&&t>Z.c+1.25)?"hidden":""});
-    ov.classList.toggle("yy-soz",t>Z.s);if(t>Z.x)bitir()};
+    ov.classList.toggle("yy-soz",t>Z.s);if(t>Z.x&&!ov.querySelector(".yy-pay2"))bitir()};
   const dng=n=>{if(t0===null)t0=n;if(!ov.isConnected){removeEventListener("resize",boy);return}kare((n-t0)/1000);raf=requestAnimationFrame(dng)};
   requestAnimationFrame(()=>{ov.classList.add("yy-gor");raf=requestAnimationFrame(dng)});
-  ov.onclick=bitir;return true;
+  q(".yy-pay").onclick=e=>{e.stopPropagation();yyPaylas(ov)};
+  // geri tuşu (g1-ust-pencere.js) bu kutuya "tıklar": önce paylaşma penceresi, sonra perde kapanır
+  ov.onclick=()=>{const p=q(".yy-pay2");if(p)p.kapat();else bitir()};return true;
+}
+/* ---- Paylaşma (31 Aralık 2026, Berk 07:12) ----
+   Görsel hazır resim: icons/yeniyil/paylas.jpg (1080x1920, herkese aynı; içinde takma ad yok). Telefonun paylaşma ekranı dosya alıyorsa "Paylaş", yoksa "Görseli indir".
+   Android uygulamasının içindeki tarayıcıda ikisi de yok: telefonun kendi tarayıcısında açılan sayfadan paylaşılır (functions/index.js yilbasiGorsel). */
+const YY_IK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4m0 0L8 8m4-4 4 4M5 13v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/></svg>';
+const YY_SAYFA="https://europe-west1-kulis-1647d.cloudfunctions.net/yilbasiGorsel";
+function yyPaylas(ov){
+  if(ov.querySelector(".yy-pay2"))return;
+  let and=false;try{and=IS_CAP&&!!window.Capacitor&&window.Capacitor.getPlatform()==="android"}catch(e){}
+  const yol="icons/yeniyil/paylas.jpg",p=document.createElement("div");p.className="yy-pay2";p.setAttribute("role","dialog");p.setAttribute("aria-modal","true");p.setAttribute("aria-label","Yeni yılı paylaş");
+  p.innerHTML=`<div class="yy-kart"><h2>Hikâyende paylaş</h2><img src="${yol}" alt="2027, Mutlu yıllar. 2026'da ne olduysa kuliste kaldı. Kulis, kulistr.com"><p>Görselde takma adın görünmez.</p>
+    <div class="yy-bt">${and?`<a class="yy-dolu" href="${YY_SAYFA}" target="_blank" rel="noopener">${YY_IK}Paylaş</a>`:`<button type="button" class="yy-dolu yy-go" hidden>${YY_IK}Paylaş</button><a class="yy-dolu yy-dl" href="${yol}" download="kulis-2027.jpg">Görseli indir</a>`}<button type="button" class="yy-bos">Kapat</button></div></div>`;
+  ov.appendChild(p);const q=s=>p.querySelector(s);
+  p.kapat=()=>p.remove();p.onclick=e=>{e.stopPropagation();if(e.target===p)p.kapat()};q(".yy-bos").onclick=p.kapat;
+  if(and){q(".yy-dolu").onclick=()=>track("yeni_yil_paylas");return}
+  q(".yy-dl").onclick=()=>track("yeni_yil_paylas");
+  fetch(yol).then(r=>{if(!r.ok)throw 0;return r.blob()}).then(b=>{const f=new File([b],"kulis-2027.jpg",{type:"image/jpeg"});
+    if(!(navigator.canShare&&navigator.canShare({files:[f]})))return;const g=q(".yy-go");g.hidden=false;q(".yy-dl").className="yy-bos yy-dl";
+    g.onclick=()=>{track("yeni_yil_paylas");navigator.share({files:[f],text:"Mutlu yıllar! https://kulistr.com"}).catch(()=>{})}}).catch(()=>{});
 }
