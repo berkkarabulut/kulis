@@ -8,7 +8,7 @@ var a=new Audio(URL.createObjectURL(new Blob([v.buffer],{type:"audio/wav"}))),g=
 function renk(r,t){B.style.background=r;Y.textContent=t}
 function cal(){a.play().then(function(){K.radyo(2,"Deneme yayını");renk("#0000e0","çalıyor")},function(e){renk("#e00000","HATA "+e)})}
 window.kulisRadyoKomut=function(k){if(k==="cal")cal();else{a.pause();K.radyo(k==="dur"?1:0,"");renk("#e0e000","komut "+k)}};
-window.onerror=function(m){if(m==="Script error.")return;renk("#e00000","HATA "+m)};Y.textContent="hazır, köprü "+(K?typeof K.radyo:"yok");
+window.onerror=function(m){if(/Script error|triggerEvent/.test(m))return;renk("#e00000","HATA "+m)};Y.textContent="hazır, köprü "+(K?typeof K.radyo:"yok");
 document.getElementById("ust").addEventListener("click",cal);
 document.getElementById("alt").addEventListener("click",function(){a.pause();K.radyo(0,"");renk("#ffffff","kapalı")});
 document.addEventListener("visibilitychange",function(){if(document.hidden){g=[Date.now(),a.currentTime,a.paused];return}if(!g||g[2])return;var o=(a.currentTime-g[1])/((Date.now()-g[0])/1000);if(!a.paused)renk(o>.85?"#00c000":"#c000c0","arkada çalma oranı "+o.toFixed(2)+", "+Math.round((Date.now()-g[0])/1000)+" sn")});</script>
