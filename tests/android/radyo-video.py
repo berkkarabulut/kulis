@@ -15,8 +15,9 @@ def hazir():
         v = js(H)
         if v is True: return
         time.sleep(2)
-    subprocess.run(["bash", "-c", f"adb exec-out screencap -p > {cikis}/takildi.png"]); raise SystemExit("site açılmadı: " + str(v))
-sh("am", "start", "-W", "-n", P + "/.MainActivity"); H = "return typeof misafirKayit==='function'&&typeof state!=='undefined'&&document.readyState==='complete'"
+    subprocess.run(["bash", "-c", f"adb shell input keyevent KEYCODE_WAKEUP; sleep 1; adb exec-out screencap -p > {cikis}/takildi.png"]); raise SystemExit("site açılmadı: " + str(v))
+def uyan(): tus("KEYCODE_WAKEUP"); time.sleep(1); sh("wm", "dismiss-keyguard"); time.sleep(2)
+uyan(); sh("am", "start", "-W", "-n", P + "/.MainActivity"); H = "return typeof misafirKayit==='function'&&typeof state!=='undefined'&&document.readyState==='complete'"
 hazir()
 js("localStorage.setItem('kulis_remote','0');localStorage.setItem('kulis_yenilik_gordu','2026-12-13');localStorage.setItem('kulis_cerez','0');localStorage.setItem('arcana_consent','no');localStorage.setItem('kulis_push_asked','true');localStorage.setItem('kulis_ds_karsila','1');setTimeout(()=>location.reload(),50)"); time.sleep(6)
 hazir()
