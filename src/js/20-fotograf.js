@@ -1,9 +1,38 @@
 /* ============ FOTOĞRAF ============ */
+/* Net profil fotoğrafı (31 Aralık 2026): eskiden 320 piksel saklanıyordu, büyütünce bulanıktı. Artık PP_BOY piksele kadar saklanır.
+   Listeler ve sohbet yavaşlamasın diye oralarda küçük kopya kullanılır (fotoIkiBoy), büyüğü sadece fotoğraf büyütülünce ve perde açılırken görünür. */
+const PP_BOY=800,PP_KUCUK=384,PP_AGIR=36e4;// PP_AGIR: yazıya çevrilmiş hâli bundan uzunsa sıkıştırma artar
+// kare tuvale fotoğrafın bulanık hâli: uzaklaştırınca kenarda kalan boşluğu doldurur (Safari'de filter yok, küçültüp büyüterek bulanıklaşır)
+function fotoZemin(img){let k=null;for(const b of [12,36,110,330]){const c=document.createElement("canvas");c.width=c.height=b;const x=c.getContext("2d");x.imageSmoothingQuality="high";
+  if(k)x.drawImage(k,0,0,b,b);else{const s=Math.max(b/img.width,b/img.height);x.drawImage(img,(b-img.width*s)/2,(b-img.height*s)/2,img.width*s,img.height*s)}k=c}
+  const x=k.getContext("2d");x.fillStyle="rgba(15,10,20,.35)";x.fillRect(0,0,k.width,k.height);return k}
+// sunucudan gelen büyük fotoğrafın küçük kopyası: av küçük, avB asıl. Küçültülemezse olduğu gibi kalır
+function fotoIkiBoy(d){if(!d||!d.av||d.av.length<7e4)return Promise.resolve(d);
+  return new Promise(ok=>{const son=setTimeout(()=>ok(d),4000),bit=v=>{clearTimeout(son);ok(v)},i=new Image();
+    i.onload=()=>{try{if(i.naturalWidth<=PP_KUCUK)return bit(d);const c=document.createElement("canvas");c.width=c.height=PP_KUCUK;const x=c.getContext("2d");x.imageSmoothingQuality="high";x.drawImage(i,0,0,PP_KUCUK,PP_KUCUK);
+      const k=c.toDataURL("image/jpeg",.86);bit(k.length>1000?{...d,av:k,avB:d.av}:d)}catch(e){bit(d)}};
+    i.onerror=()=>bit(d);i.src=d.av})}
+// büyütülen profil fotoğrafı: iki parmakla (bilgisayarda tekerlekle) yakınlaş uzaklaş, yakınken sürükle. Tek dokunuş yine kapatır
+function fotoYakinlas(g,im){let s=1,x=0,y=0,p=null,d=null,oynadi=0;const pts=new Map();
+  g.style.touchAction="none";g.style.overflow="hidden";im.draggable=false;
+  const ciz=()=>{const mx=Math.max(0,(im.offsetWidth*s-Math.min(innerWidth,im.offsetWidth))/2),my=Math.max(0,(im.offsetHeight*s-Math.min(innerHeight,im.offsetHeight))/2);x=Math.min(mx,Math.max(-mx,x));y=Math.min(my,Math.max(-my,y));
+    im.style.transform=s===1?"":`translate(${x}px,${y}px) scale(${s})`;if(s>1)g.dataset.noDrag="1";else delete g.dataset.noDrag};// yakınken kenardan çekiş geri sayılmaz (h8)
+  const boy=(n,cx,cy)=>{n=Math.min(4,Math.max(1,n));cx-=innerWidth/2;cy-=innerHeight/2;const k=n/s;x=cx-(cx-x)*k;y=cy-(cy-y)*k;s=n;ciz()};
+  const iki=()=>{const [a,b]=[...pts.values()];return {m:Math.hypot(a.x-b.x,a.y-b.y)||1,x:(a.x+b.x)/2,y:(a.y+b.y)/2}};
+  const tut=()=>{p=d=null;if(pts.size===2)p={...iki(),s};else if(pts.size===1){const a=[...pts.values()][0];d={sx:a.x,sy:a.y,ox:x,oy:y}}};
+  g.addEventListener("pointerdown",e=>{if(e.button>0)return;if(!pts.size)oynadi=0;pts.set(e.pointerId,{x:e.clientX,y:e.clientY});tut()});
+  g.addEventListener("pointermove",e=>{if(!pts.has(e.pointerId))return;pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    if(p){const i=iki();oynadi=Date.now();boy(p.s*i.m/p.m,i.x,i.y)}
+    else if(d&&s>1&&(oynadi||Math.hypot(e.clientX-d.sx,e.clientY-d.sy)>6)){oynadi=Date.now();x=d.ox+e.clientX-d.sx;y=d.oy+e.clientY-d.sy;ciz()}});
+  const birak=e=>{if(!pts.delete(e.pointerId))return;if(oynadi)oynadi=Date.now();if(s<1.05){s=1;x=y=0;ciz()}tut()};
+  for(const t of ["pointerup","pointercancel"])g.addEventListener(t,birak);
+  g.addEventListener("click",e=>{if(e.isTrusted&&Date.now()-oynadi<400)e.stopImmediatePropagation()},true);// sürükleyip bırakmak kapatma sayılmasın
+  g.addEventListener("wheel",e=>{e.preventDefault();boy(s*(e.deltaY<0?1.12:1/1.12),e.clientX,e.clientY)},{passive:false})}
 function openCropper(img,kind,onDone,onCancel){
-  const isB=kind==="banner",OW=isB?900:320,OH=isB?300:320;
+  const isB=kind==="banner",OW=isB?900:PP_BOY,OH=isB?300:PP_BOY;
   const g=document.createElement("div");g.className="cf-scrim";g.setAttribute("role","dialog");g.setAttribute("aria-modal","true");
   g.innerHTML=`<div class="cf crop"><h2>${isB?"Kapağı ayarla":"Fotoğrafı ayarla"}</h2>
-    <p class="muted" style="font-size:13.5px;margin:6px 0 14px">Sürükleyerek konumunu, alttaki çubukla yakınlığını ayarla.</p>
+    <p class="muted" style="font-size:13.5px;margin:6px 0 14px">${isB?"Sürükleyerek konumunu, alttaki çubukla yakınlığını ayarla.":"Sürükleyerek konumunu ayarla. İki parmakla ya da alttaki çubukla yakınlaştır, uzaklaştır."}</p>
     <div class="crop-frame ${isB?"":"round"}" id="cfr"><img alt="" draggable="false"><div class="crop-grid"></div></div>
     <div class="zoom-row"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="6"/><path d="M8 11h6M20 20l-4-4"/></svg>
       <input type="range" id="zm" min="1" max="3" step="0.01" value="1" aria-label="Yakınlaştır">
@@ -13,11 +42,14 @@ function openCropper(img,kind,onDone,onCancel){
   const fr=g.querySelector("#cfr"),im=fr.querySelector("img"),zm=g.querySelector("#zm");
   im.src=img.src;
   let FW,FH,s0,z=1,x=0,y=0;
+  // profil fotoğrafı tamamı görünene kadar uzaklaşır, kapakta en uzağı çerçeveyi doldurduğu yer
+  const zMin=isB?1:Math.max(.2,Math.min(img.width,img.height)/Math.max(img.width,img.height)),zemin=zMin<1?fotoZemin(img):null;
+  zm.min=zMin;zm.value=1;if(zemin)fr.style.background=`#000 url(${zemin.toDataURL("image/jpeg",.8)}) center/cover`;
   const layout=()=>{FW=fr.clientWidth;FH=fr.clientHeight;s0=Math.max(FW/img.width,FH/img.height)};
-  const clamp=()=>{const dw=img.width*s0*z,dh=img.height*s0*z;x=Math.min(0,Math.max(FW-dw,x));y=Math.min(0,Math.max(FH-dh,y))};
+  const clamp=()=>{const dw=img.width*s0*z,dh=img.height*s0*z;x=dw<FW?(FW-dw)/2:Math.min(0,Math.max(FW-dw,x));y=dh<FH?(FH-dh)/2:Math.min(0,Math.max(FH-dh,y))};
   const paint=()=>{clamp();im.style.width=img.width*s0*z+"px";im.style.height=img.height*s0*z+"px";im.style.transform=`translate(${x}px,${y}px)`};
   layout();x=(FW-img.width*s0)/2;y=(FH-img.height*s0)/2;paint();
-  const setZoom=(nz,cx=FW/2,cy=FH/2)=>{nz=Math.min(3,Math.max(1,nz));const k=nz/z;x=cx-(cx-x)*k;y=cy-(cy-y)*k;z=nz;zm.value=z;paint()};
+  const setZoom=(nz,cx=FW/2,cy=FH/2)=>{nz=Math.min(3,Math.max(zMin,nz));const k=nz/z;x=cx-(cx-x)*k;y=cy-(cy-y)*k;z=nz;zm.value=z;paint()};
   zm.oninput=()=>setZoom(+zm.value);
   let drag=null;const pts=new Map();let pinch=null;
   fr.addEventListener("pointerdown",e=>{fr.setPointerCapture(e.pointerId);pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
@@ -33,8 +65,12 @@ function openCropper(img,kind,onDone,onCancel){
   const close=()=>{g.remove();removeEventListener("resize",onRs)};
   const onRs=()=>{const cx=(FW/2-x)/(s0*z),cy=(FH/2-y)/(s0*z);layout();x=FW/2-cx*s0*z;y=FH/2-cy*s0*z;paint()};addEventListener("resize",onRs);
   g.querySelector("#crN").onclick=()=>{close();onCancel&&onCancel()};
-  g.querySelector("#crY").onclick=()=>{const c=document.createElement("canvas");c.width=OW;c.height=OH;const r=OW/FW;
-    c.getContext("2d").drawImage(img,x*r,y*r,img.width*s0*z*r,img.height*s0*z*r);close();onDone(c.toDataURL("image/jpeg",.85))};
+  g.querySelector("#crY").onclick=()=>{const c=document.createElement("canvas");
+    // küçük fotoğraf boşuna şişirilmesin: çerçeveye düşen gerçek piksel kadar, en az 320
+    const ow=isB?OW:Math.min(OW,Math.max(320,Math.round(FW/(s0*z)))),oh=isB?OH:ow;c.width=ow;c.height=oh;const r=ow/FW,cx=c.getContext("2d");
+    cx.imageSmoothingQuality="high";if(zemin&&z<1)cx.drawImage(zemin,0,0,ow,oh);
+    cx.drawImage(img,x*r,y*r,img.width*s0*z*r,img.height*s0*z*r);close();
+    let v=c.toDataURL("image/jpeg",.85);if(!isB)for(const q of [.75,.62])if(v.length>PP_AGIR)v=c.toDataURL("image/jpeg",q);onDone(v)};
 }
 let photoInput=null;
 function pickPhoto(done,target,kind){

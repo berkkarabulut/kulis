@@ -44,7 +44,7 @@ function arAvatar(kim,u,boy){const e=U[kim],g=e&&e.realAv;try{if(g)e.realAv=null
 function arYuzHazirla(){
   const k=CALL,p=k.peer;if(!p||typeof perdeState!=="function"||perdeState(p)!=="acik"||!KDB.perdeFoto)return;
   const ciz=()=>{if(CALL.peer===p&&$("#callscr.open"))callDraw()};
-  if(!(U[p]||{}).realAv)Promise.resolve(KDB.perdeFoto(p)).then(d=>{if(d&&d.av){setReal(p,d);ciz()}}).catch(()=>{});
+  if(!(U[p]||{}).realAv)Promise.resolve(KDB.perdeFoto(p)).then(fotoIkiBoy).then(d=>{if(d&&d.av){setReal(p,d);ciz()}}).catch(()=>{});
   if(!(state.me.real||{}).av)Promise.resolve(KDB.perdeFoto(R.uid)).then(d=>{if(d&&d.av){state.me.real={av:d.av,banner:d.banner||null};ciz()}}).catch(()=>{});
 }
 function callDraw(){

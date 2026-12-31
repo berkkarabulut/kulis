@@ -124,7 +124,7 @@ showProfile=function(k){
   // profil fotoğrafı dokununca büyür (perde açıksa gerçeği, değilse hazır görsel); harfli avatarda büyütülecek resim yok
   const bf=u.realAv||avTemiz(u.photo),ba=sh.querySelector(".kpr .ust>.av");
   if(bf&&ba){ba.classList.add("kpr-buyur");ba.setAttribute("role","button");ba.tabIndex=0;ba.setAttribute("aria-label","Fotoğrafı büyüt");
-    ba.onclick=()=>zoomImg(presetURI(bf),true);ba.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();ba.onclick()}}}
+    ba.onclick=()=>zoomImg(presetURI((u.realAv&&R.real&&(R.real[k]||{}).avB)||bf),true);ba.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();ba.onclick()}}}
   const yk=$("#ykAc");if(yk)yk.onclick=()=>{yk.disabled=true;yonetimKart(k)};
   const pb2=$("#pkPerde");if(pb2)pb2.onclick=()=>{const i=state.chats.findIndex(c=>c.u===k);
     if(ps==="acik"){PK.sekme="perde";const L=$("#pkListe");if(L){L.innerHTML=pkItirafBolum(k,false);bagla();L.scrollIntoView({block:"start",behavior:"smooth"})}return}

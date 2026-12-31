@@ -3,7 +3,7 @@ name: Kamera testi (iPhone motoru)
 on:
   workflow_dispatch: {}
   push:
-    paths: ["src/js/g5-kamera.js", "src/js/20-fotograf.js", "src/js/87-medya-onizleme.js", "src/js/91-hikayeler.js", "tests/site/kamera.mjs", ".github/workflows/kamera-test.yml"]
+    paths: ["src/js/g5-kamera.js", "src/js/20-fotograf.js", "src/js/87-medya-onizleme.js", "src/js/91-hikayeler.js", "tests/site/kamera.mjs", "tests/site/foto-net.mjs", ".github/workflows/kamera-test.yml"]
 permissions: { contents: read }
 concurrency:
   group: kamera-${{ github.ref }}
@@ -26,3 +26,4 @@ jobs:
           (cd dist && python3 -m http.server 8765 --bind 127.0.0.1 >/dev/null 2>&1 &)
           for i in $(seq 1 30); do curl -sf -o /dev/null http://127.0.0.1:8765/ && break; sleep 1; done
           SITE=http://127.0.0.1:8765/ MOTOR=webkit node tests/site/kamera.mjs
+          HEDEF_URL=http://127.0.0.1:8765/ MOTOR=webkit node tests/site/foto-net.mjs
