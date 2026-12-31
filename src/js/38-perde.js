@@ -306,7 +306,7 @@ async function obKayitYap(){
     // Sunucu "olmaz" dediyse (31 Aralık 2026) sorun internet değildir, neredeyse hep takma addır: ad adımına dönülür. Ad kayda yazılmaz.
     if(kod==="permission-denied"){let bos=true;try{bos=await KDB.nickFree(n)}catch(e){}
       yaz(bos===false?"takma ad kayıt sırasında başkası tarafından alınmış":"sunucu kabul etmedi, takma adla ilgili olabilir");
-      ob.step=1;drawOnb();$("#onb").scrollTop=0;if(bos===false)nickAlinmis();else nickUyar("Bu takma adla kayıt açılamadı. Başka bir ad dene.");return}
+      ob.step=1;drawOnb();$("#onb").scrollTop=0;const m=bos===false?"Bu takma ad alınmış. Sonuna bir şey ekle ya da başka bir ad dene.":"Bu takma adla kayıt açılamadı. Başka bir ad dene.";nickUyar(m);toast(m);return}
     yaz(`sunucudan cevap gelmedi, internet kopmuş olabilir (${kod})`);toast("Kayıt tamamlanamadı. İnternetini kontrol edip tekrar dene.");return}
   // hesap açıldı: buradan sonra çıkan hata kişiye "kayıt olmadı" dedirtmesin, sebebi panele düşsün
   const adim=(ad,f)=>{try{f()}catch(e){console.warn("kayit-sonrasi",ad,e);reportError(`kayıt sonrası ${ad}: `+String(e&&(e.stack||e.message)||e).slice(0,300),"kayit")}};

@@ -34,7 +34,11 @@ for (const ort of ["web", "and", "ios", "ios12"]) {
   p = await ac(ort); await p.evaluate(() => { const e = ilkBasla; ilkBasla = () => { ilkBasla = e; throw new Error("bozuk") }; return remoteFinishOnb() }); r = await son(p);
   k(`${ort}: kayıttan sonraki bir parça bozulsa da içeride, sebebi panele düşüyor`, r.ic && r.say.join() === "obBitti" && !r.yazi.some(x => /tamamlanamadı/.test(x)) && r.hata.some(x => /kayıt sonrası/.test(x)), r); await p.context().close();
   p = await ac(ort); await p.evaluate(() => { KIP = "red"; return remoteFinishOnb() }); r = await son(p);
-  k(`${ort}: hesap gerçekten açılmadıysa söyleniyor, sebebi panele düşüyor`, !r.ic && r.say.join() === "obHata" && r.yazi.some(x => /tamamlanamadı/.test(x)) && r.hata.some(x => /permission-denied/.test(x)) && !r.yuk, r);
+  // 31 Aralık 2026 (Berk: "ok"): sunucu "olmaz" dediyse sebep internet değil, takma addır. Kişi ad adımına döner, adını değiştirip aynı yerden üye olabilir.
+  k(`${ort}: sunucu adı kabul etmediyse ad adımında söyleniyor, internet demiyor, sebebi panele düşüyor`, !r.ic && r.say.join() === "obHata" && r.yazi.some(x => /Başka bir ad dene/.test(x)) && !r.yazi.some(x => /nternet/.test(x)) && r.hata.length === 1 && /Bir kişi üye olamadı\. Sebep: sunucu kabul etmedi/.test(r.hata[0]) && !r.yuk && await p.evaluate(() => ob.step === 1 && !document.querySelector("#onb").hidden && !!document.querySelector("#nk")), r);
+  await p.evaluate(() => { KIP = "tamam"; ob.n = "baskaad"; return remoteFinishOnb() }); r = await son(p); k(`${ort}: reddedilen kişi adını değiştirince üye oluyor`, r.ic && r.say.join() === "obHata,obBitti" && r.yazi.some(x => /Hoş geldin baskaad/.test(x)), r); await p.context().close();
+  p = await ac(ort); await p.evaluate(() => { KIP = "kopuk"; return remoteFinishOnb() }); r = await son(p);
+  k(`${ort}: internet koptuysa hesap açılmadı diye söyleniyor, sebebi panele düşüyor`, !r.ic && r.say.join() === "obHata" && r.yazi.some(x => /tamamlanamadı.*nternet/.test(x)) && r.hata.some(x => /sunucudan cevap gelmedi/.test(x)) && !r.yuk, r);
   await p.evaluate(() => { KIP = "tamam"; return remoteFinishOnb() }); r = await son(p); k(`${ort}: tekrar basınca kayıt tamamlanıyor`, r.ic && r.istek === 2, r); await p.context().close();
 }
 // Gerçek kulis-db.js içindeki kural: 1.2 ve öncesi iPhone paketinde Google eklentisi çağrılmaz, hemen e-posta koduna düşülür
