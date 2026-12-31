@@ -45,6 +45,9 @@ const al=async(a,tur)=>(await db.collection(`users/${u(a)}/notifs`).get()).docs.
   k("Görseli çizen kod sitede ve sayfada aynı",g1.length>1000&&g1===g2);
   const c={h:{}},res={status(x){c.s=x;return this},set(a,v){c.h[a]=v;return this},send(x){c.b=x;return this}};await F.dogumGorsel({method:"GET",headers:{},query:{},on(){}},Object.assign(res,{on(){},setHeader(a,v){c.h[a]=v},getHeader(){},end(){}}));
   k("Sayfa geliyor, kodu bozuk değil",/Doğum gününü paylaş/.test(c.b||"")&&(()=>{try{new Function(c.b.match(/<script>([\s\S]*)<\/script>/)[1]);return true}catch(e){return false}})());
+  // sayfadaki takma ad: harf eksilmesin (31 Aralık: "s" harfleri yutuluyordu)
+  { const kod=(c.b.match(/<script>([\s\S]*)<\/script>/)||[])[1]||"",dene=async ad=>{let gelen=null;const el={style:{}},f=new Function("document","location","URL","File","navigator",kod.replace(/async function dguGorsel\(kok,ad\)\{/,"async function dguGorsel(kok,ad){globalThis.__ad=ad;throw 1;"));f({getElementById:()=>el},{hash:"#"+encodeURIComponent(ad)},URL,class{},{});await new Promise(r=>setTimeout(r,20));gelen=globalThis.__ad;return gelen};
+    const adlar=["geceyolcusu","sessiz_Şule","İğdeSs","a  b","\\s+"],son=[];for(const a of adlar)son.push(await dene(a));k("Sayfa takma adı harf harf doğru yazıyor",JSON.stringify(son)===JSON.stringify(["geceyolcusu","sessiz_Şule","İğdeSs","a b","\\s+"]),JSON.stringify(son)) }
   console.log(sorun.length?`❌ ${sorun.length} sorun: ${sorun.join(" | ")}`:"✅ hepsi temiz");process.exit(sorun.length?1:0);
 })().catch(e=>{console.error(e);process.exit(1)});
 // Berk 31 Aralık 00:50'de onayladı.

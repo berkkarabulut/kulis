@@ -30,7 +30,7 @@ button,a{display:flex;align-items:center;justify-content:center;width:100%;min-h
 a.bos{background:#26304A;color:#EEF3FF}p{margin:0;color:#B9C4DC}[hidden]{display:none!important}</style></head><body><main><h1>Doğum gününü paylaş</h1><img id="g" alt="Doğum günü görseli"><p id="d">Görsel hazırlanıyor…</p>
 <button id="p" type="button" hidden>Paylaş</button><a id="i" download="kulis-dogum-gunu.jpg" hidden>Görseli indir</a></main>
 <script>${KOD.replace(/<\/script/gi, "<\\/script")}
-(async()=>{const $=i=>document.getElementById(i);let ad="";try{ad=decodeURIComponent(location.hash.slice(1)).replace(/\s+/g," ").trim().slice(0,20)}catch(e){}
+(async()=>{const $=i=>document.getElementById(i);let ad="";try{ad=decodeURIComponent(location.hash.slice(1)).replace(/\\s+/g," ").trim().slice(0,20)}catch(e){}
 try{const cv=await dguGorsel("https://kulistr.com/",ad),bl=await new Promise(r=>cv.toBlob(r,"image/jpeg",.92)),f=new File([bl],"kulis-dogum-gunu.jpg",{type:"image/jpeg"}),u=URL.createObjectURL(bl);
 $("g").src=u;$("i").href=u;$("i").hidden=false;$("d").hidden=true;let v=false;try{v=!!(navigator.canShare&&navigator.canShare({files:[f]}))}catch(e){}
 if(v){$("p").hidden=false;$("i").className="bos";$("p").onclick=()=>navigator.share({files:[f],text:"Doğum günümü Kulis unutmadı: https://kulistr.com"}).catch(()=>{})}
