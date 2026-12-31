@@ -1,0 +1,8 @@
+import sys,math;sys.path.insert(0,'/home/claude/kulis/pazarlama/hikaye-gunluk')
+import ortak;from ortak import *
+O='/home/claude/is/fal';ortak.O=O
+def g(n,r,s):return ''.join(f'<g transform="rotate({i*360/n:.3f}) translate(0 {-r})">{s}</g>' for i in range(n))
+R,M,Y_='#a8231c','#1f4e79','#d79a2b'
+des=g(12,398,f'<path d="M0 -58C34 -40 34 6 0 40C-34 6 -34 -40 0 -58Z" fill="{R}"/><path d="M0 -36C16 -24 16 4 0 22C-16 4 -16 -24 0 -36Z" fill="#f4e7d3"/><circle r=7 cy=-6 fill="{M}"/>')+g(12,398,'').replace('x','')+f'<g transform="rotate(15)">{g(12,392,f"<path d=\'M0 30C-10 0 -36 -10 -44 -34C-20 -36 -6 -22 0 -4C6 -22 20 -36 44 -34C36 -10 10 0 0 30Z\' fill=\'{M}\'/><circle cy=-44 r=9 fill=\'{Y_}\'/>")}</g>'+f'<circle r=470 fill=none stroke="{M}" stroke-width=7 /><circle r=326 fill=none stroke="{M}" stroke-width=5 /><circle r=316 fill=none stroke="{Y_}" stroke-width=3 />'
+dan=''.join(g(n,r,f'<circle r={q} fill=none stroke="#efe4d0" stroke-width=5 />') for n,r,q in((24,560,52),(48,505,24),(24,440,46),(48,380,20),(24,330,34)))+''.join(f'<circle r={r} fill=none stroke="#efe4d0" stroke-width=7 />' for r in(300,365,400,480,530))+'<circle r=300 fill="#efe4d0"/>'
+cek([(f'<svg width=1000 height=1000 viewBox="-500 -500 1000 1000">{des}</svg>',1000,1000,O+'/desen.png',True,1.6),(f'<svg width=400 height=400 viewBox="-500 -500 1000 1000"><g transform="scale(.9)">{g(8,230,f"<path d=\'M0 -120C60 -70 60 40 0 110C-60 40 -60 -70 0 -120Z\' fill=\'{R}\'/>")}<circle r=70 fill="{Y_}"/><circle r=430 fill=none stroke="{M}" stroke-width=26 /></g></svg>',400,400,O+'/desen2.png',True,2),(f'<svg width=1240 height=1240 viewBox="-620 -620 1240 1240">{dan}</svg>',1240,1240,O+'/dantel.png',True,1.4)])

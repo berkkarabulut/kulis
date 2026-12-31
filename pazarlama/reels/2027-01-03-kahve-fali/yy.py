@@ -1,0 +1,5 @@
+import json
+def b(t,p=60):return f"<div style='position:absolute;left:0;width:1080px;top:368px;text-align:center'><div style='display:inline-block;position:relative;background:#FFF5E8;border-radius:44px;padding:24px 40px 30px;font:700 {p}px/{p+6}px FG;color:#2a1510;white-space:nowrap;box-shadow:0 14px 40px #0008'>{t}<div style='position:absolute;right:-13px;top:44px;width:34px;height:34px;background:#FFF5E8;transform:rotate(45deg);border-radius:4px'></div></div></div>"
+Y=dict(t0=b('Neyse halin, çıksın falin.'),t1=b('Bir yol görünüyor.'),t2=b('Yolun ucunda biri var.'),t3=b('Elinde de telefon.'),t4=b('Sana yazacak!'),t5=b('Yalnız biraz yavaş.'),t6=b('Emre bu kızım.'),t7=b('Üç gündür çevrimiçi.'),t8=b('Kapat kızım o fincanı.'),
+s1="<div class=c style='top:380px;font-size:104px'>İçini ona değil,</div>",s2="<div class=c style='top:380px;font-size:112px'>Kulis’e dök.</div><div class=d style='top:1330px;font-size:46px'>Takma adınla yazarsın,<br>gerçek adın görünmez.</div>",s3="<div class=c style='top:1330px;font-size:70px'>Herkesin bir kulisi var.</div>")
+json.dump(Y,open('y.json','w'),ensure_ascii=False)
