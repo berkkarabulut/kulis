@@ -8,7 +8,7 @@ def js(k):
     except Exception as e: return "HATA " + str(e)
 def sh(*a): return adb("shell", *a)
 def tus(k): sh("input", "keyevent", k)
-sh("settings", "put", "global", "hide_error_dialogs", "1"); sh("locksettings", "set-disabled", "false"); sh("settings", "put", "system", "show_touches", "1"); sh("settings", "put", "system", "screen_off_timeout", "1800000"); time.sleep(200)  # yeni emülatörde Play Hizmetleri kendini güncelleyip bağlı uygulamaları kapatıyor: bitmesini bekle
+sh("settings", "put", "global", "hide_error_dialogs", "1"); sh("locksettings", "set-disabled", "false"); sh("settings", "put", "system", "show_touches", "1"); sh("settings", "put", "system", "screen_off_timeout", "1800000"); time.sleep(25)
 sh("cmd", "uimode", "night", "no"); print(adb("install", "-r", "-g", apk)); adb("reverse", "tcp:8765", "tcp:8765")
 def hazir():
     for _ in range(8):
