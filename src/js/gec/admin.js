@@ -278,6 +278,7 @@ function openAdminRemote(){
   el.querySelectorAll("[data-auf]").forEach(b=>b.onclick=()=>{ADM.f=b.dataset.auf;openAdminRemote()});
   {const so=$("#auSrt");if(so)so.onchange=()=>{ADM.sira=so.value;openAdminRemote()}}
   el.querySelectorAll("[data-audu]").forEach(b=>b.onclick=()=>{ADM.tab="duyuru";ADM.kime="kisi";ADM.duyUid=b.dataset.audu;openAdminRemote();setTimeout(()=>{const t=$("#duyMetin");if(t)t.focus()},50)});
+  uyeSehirBagla(el);
   el.querySelectorAll("[data-ikuye]").forEach(b=>b.onclick=()=>{const id=b.dataset.ikuye,u=(R.usersRaw||[]).find(x=>x.id===id);ADM.tab="uye";ADM.f="hepsi";ADM.q=u&&u.n||"";ADM.open=null;openAdminRemote();const s=[...el.querySelectorAll("[data-au]")].find(x=>x.dataset.au===id);if(s)s.click();el.scrollTop=0});
   el.querySelectorAll("[data-au]").forEach(b=>b.onclick=()=>{const id=b.dataset.au;ADM.confirm=null;ADM.open=ADM.open===id?null:id;
     if(ADM.open&&!(id in ADM.priv))KDB.adminPrivate(id).then(p=>{ADM.priv[id]=p;if(ADM.open===id)openAdminRemote()}).catch(()=>{ADM.priv[id]=null;if(ADM.open===id)openAdminRemote()});
@@ -319,12 +320,19 @@ function openAdminRemote(){
   const ec=$("#errClr");if(ec)ec.onclick=async()=>{ec.disabled=true;for(const e of errs)await KDB.deleteError(e.id).catch(()=>{});toast("Hata kayıtları temizlendi")};
 }
 // Üyelerin kendi seçtiği şehir (31 Aralık 2026): 5 dakika saklanır, tarih seçiminden etkilenmez
-const USH={d:undefined,at:0,y:false};
+// Şehre dokununca altında o şehri seçen üyeler açılır, üyeye dokununca kartına gidilir (data-ikuye)
+const USH={d:undefined,at:0,y:false,ac:"",n:60};
+function uyeSehirKim(il){
+  const g=new Map(((USH.d.kim||{})[il])||[]),ms=u=>{const v=u.lastSeen;return v&&v.toMillis?v.toMillis():+v||0},l=(R.usersRaw||[]).filter(u=>g.has(u.id)).sort((a,b)=>ms(b)-ms(a)),y=g.size-l.length;
+  return `<div class="ush-l">${l.slice(0,USH.n).map(u=>`<button type="button" class="ym-sat" data-ikuye="${esc(u.id)}"><span class="ym-st"><b>${esc(u.n||"?")}</b><small>${esc(u.g||"Cinsiyet yok")} · ${g.get(u.id)?"Profilinde gözüküyor":"Üyelere gizli"}</small></span><span class="ym-ok" aria-hidden="true">›</span></button>`).join("")}${l.length>USH.n?`<button type="button" class="btn line wide" data-ushn style="margin:8px 0">Daha fazla göster (${l.length-USH.n})</button>`:""}${y>0?`<p class="hint ym-not">${R.usersEk?`${y} üye listede yok, hesabını dondurmuş ya da silmiş olabilir.`:"Üyeler yükleniyor…"}</p>`:""}</div>`}
+function uyeSehirBagla(el){
+  el.querySelectorAll("[data-ush]").forEach(b=>b.onclick=()=>{USH.ac=USH.ac===b.dataset.ush?"":b.dataset.ush;USH.n=60;openAdminRemote()});
+  const n=el.querySelector("[data-ushn]");if(n)n.onclick=()=>{USH.n+=60;openAdminRemote()}}
 function uyeSehirHTML(){
   if(!USH.y&&KDB.sehirListe&&Date.now()-USH.at>3e5){USH.y=true;USH.at=Date.now();Promise.resolve().then(()=>KDB.sehirListe()).then(d=>{USH.d=d&&d.l?d:null}).catch(()=>{if(!USH.d)USH.d=null}).then(()=>{USH.y=false;if($("#adm.open")&&/^(rk_reklam|ist_sehir)$/.test(ADM.tab))openAdminRemote()})}
   const d=USH.d,bas='<h3 class="ym-h">Üyelerin seçtiği şehir</h3>',not=t=>`<p class="hint ym-not">${t}</p>`;
   if(!d)return bas+not(d===null?"Bu bilgi şu an okunamadı.":"Yükleniyor…");if(!d.toplam)return bas+not("Daha şehrini seçen üye yok.");
-  return bas+`<div class="ym-kart">${d.l.map(([k,v])=>`<div class="ym-sat ym-pas"><span class="ym-st"><b>${esc(k)}</b></span><span class="ym-sn"><b>${v}</b><small>${Math.round(v*100/d.toplam)}%</small></span></div>`).join("")}</div>`+not(`Şehrini seçen ${d.toplam} üye var, ${d.gor} tanesi profilinde gösteriyor. Üye bunu Profili düzenle ekranında kendisi seçer, tarih seçimi bu listeyi değiştirmez.`)}
+  return bas+`<div class="ym-kart">${d.l.map(([k,v])=>`<button type="button" class="ym-sat" data-ush="${esc(k)}" aria-expanded="${USH.ac===k}"><span class="ym-st"><b>${esc(k)}</b></span><span class="ym-sn"><b>${v}</b><small>${Math.round(v*100/d.toplam)}%</small></span><span class="ym-ok" aria-hidden="true"${USH.ac===k?' style="transform:rotate(90deg)"':""}>›</span></button>${USH.ac===k?uyeSehirKim(k):""}`).join("")}</div>`+not(`Şehrini seçen ${d.toplam} üye var, ${d.gor} tanesi profilinde gösteriyor. Şehre dokununca üyeler açılır. Üye şehrini kayıtta, girişte çıkan kartta ya da profilinde kendisi seçer. Tarih seçimi bu listeyi değiştirmez.`)}
 // ---- İstatistik: dönem seçimi (24 saat / 7 / 15 / 30 / 30+ gün) ve sekmeler (Özet, Kayıt hunisi, Reklam kaynakları, Şehirler, İlk adımlar, Gün gün) ----
 const IST_DONEM=[[1,"24 saat"],[7,"7 gün"],[15,"15 gün"],[30,"30 gün"],[0,"30+ gün"]];
 const istGunKey=t=>new Date(t+3*36e5).toISOString().slice(0,10);

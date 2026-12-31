@@ -85,6 +85,7 @@ jobs:
               yasal-metin
               sehir
               sehir-kart
+              panel-sehir
               gokyuzu-sehir
               gokyuzu-sahne
     steps:
