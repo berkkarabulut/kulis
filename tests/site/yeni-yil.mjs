@@ -20,8 +20,8 @@ for (const [ad, c] of EKRAN) await git(ad, { ...c, _an: GECE }, async p => {
   if (!await cik(p)) return say(ad + ": perde çıkıyor", false);
   await p.waitForSelector("#perdeOv.yy-soz", { timeout: 60000 }); await p.waitForTimeout(1900);
   const r = await p.evaluate(() => { const k = s => { const e = document.querySelector("#perdeOv " + s), b = e.getBoundingClientRect(); return { u: b.top, a: b.bottom, l: b.left, r: b.right } }, y = k(".yy-yazi b"), s = k(".yy-yazi span"), g = k(".yy-gec button"), d = k('[data-k="7"] img'), alt = Math.max(y.a, s.a);
-    return { sirali: d.a <= y.u + 14 && alt <= g.u && g.a <= innerHeight, icte: d.r <= innerWidth && y.l >= 0 && y.r <= innerWidth, alti: getComputedStyle(document.querySelector('#perdeOv [data-k="6"]')).visibility, d: Math.round(d.a), y: Math.round(y.u), alt: Math.round(alt), g: Math.round(g.u), ustte: !!document.elementFromPoint(innerWidth / 2, innerHeight / 2).closest("#perdeOv") } });
-  say(ad + ": 2027, yazı ve buton üst üste binmiyor", r.sirali && r.icte && r.alti === "hidden" && r.ustte, JSON.stringify(r));
+    return { sirali: d.a <= y.u + 14 && alt <= g.u && g.a <= innerHeight, icte: d.r <= innerWidth && y.l >= 0 && y.r <= innerWidth, alti: getComputedStyle(document.querySelector('#perdeOv [data-k="6"]')).visibility, d: Math.round(d.a), y: Math.round(y.u), alt: Math.round(alt), g: Math.round(g.u), kutlama: document.querySelector("#perdeOv .yy-yazi b").textContent === "Mutlu yıllar", ustte: !!document.elementFromPoint(innerWidth / 2, innerHeight / 2).closest("#perdeOv") } });
+  say(ad + ": 2027, yazı ve buton üst üste binmiyor", r.sirali && r.icte && r.alti === "hidden" && r.kutlama && r.ustte, JSON.stringify(r));
   if (process.env.GORUNTU) await p.screenshot({ path: `${process.env.GORUNTU}/yy-${ad.replace(/\W+/g, "-")}.png` });
   await p.click("#perdeOv .yy-gec button"); await p.waitForTimeout(1300); say(ad + ": butonla kapanıyor, akış yerinde", await yok(p) && await p.evaluate(() => !!document.querySelector("article.it"))) });
 await git("bir kez", { ...iP, _an: GECE }, async p => { const v = await cik(p); await p.waitForTimeout(900);
