@@ -13,7 +13,7 @@ const u=x=>("yb"+x).padEnd(24,"0"), al=async x=>(await db.collection(`users/${u(
   await db.doc("config/genel").set({yilbasi:false}); await F.yilbasiKutlama.run({}); k("Kapatılabiliyor",Object.values(await say("duyuru")).every(x=>!x));
   await db.doc("config/genel").set({}); await F.yilbasiKutlama.run({}); await F.yilbasiKutlama.run({}); const s=await say("duyuru");
   k("Her üyeye bir kez, bildirimi kapalı olana da uygulama içinde",s.ayse===1&&s.mert===1,JSON.stringify(s)); k("Banlı, askıdaki, misafir ve resmî hesap almıyor",!s.ban&&!s.askida&&!s.misafir&&!s.resmi,JSON.stringify(s));
-  const n=(await al("ayse"))[0]; k("Telefon metni 180 karakteri geçmiyor, uzunu uygulamada tam",n.tel.length<=180&&n.tel.endsWith("perde açılıyor.")&&n.text.length>300&&n.bas.length<=60,n.tel.length+"/"+n.bas.length);
+  const n=(await al("ayse"))[0]; k("Telefon metni 180 karakteri geçmiyor, uzunu uygulamada tam",n.tel.length<=180&&n.tel.endsWith("perde açılıyor.")&&n.text.length>300&&n.bas.length<=60&&/^Mutlu yıllar/.test(n.bas),n.tel.length+"/"+n.bas.length);
   k("Kaç kişiye gittiği yazılıyor",(await db.doc("tanitim/_yilbasi20261231").get()).get("gitti")===2);
   // 21:00: o akşam özel soru, başka akşam her zamanki metin
   const D=Date, git=async t=>{const f=D.parse(t)-D.now();global.Date=class extends D{constructor(...a){a.length?super(...a):super(D.now()+f)}static now(){return D.now()+f}};try{await F.kulisSaati.run({})}finally{global.Date=D}};

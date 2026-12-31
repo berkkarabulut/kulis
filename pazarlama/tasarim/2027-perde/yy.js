@@ -69,7 +69,7 @@ function yeniYilPerdesi(o){
   o=o||{};const yol=o.yol||"",ov=document.createElement("div");ov.id="yyOv";ov.setAttribute("role","dialog");ov.setAttribute("aria-label","Mutlu yıllar, 2027");
   const rk=(d,i,k)=>`<div class="yy-r" data-k="${k||""}" style="left:calc(var(--yg)*${(.023+i*.2145).toFixed(4)})"><img src="${yol}r${d}.webp" alt=""></div>`;
   ov.innerHTML=`<div class="yy-sahne"></div><div class="yy-karart"></div><canvas class="yy-toz"></canvas><div class="yy-top" aria-hidden="true">${rk(2,0)}${rk(0,1)}${rk(2,2)}${rk(6,3,"6")}${rk(7,3,"7")}</div>
-   <div class="yy-yazi"><b>İyi ki aramızdasın</b><span>Yeni yılın kutlu olsun. Perde senin için açıldı.</span></div><canvas class="yy-perde"></canvas><div class="yy-gec"><button type="button">Kulis'e gir</button></div>`;
+   <div class="yy-yazi"><b>Mutlu yıllar</b><span>İyi ki aramızdasın. 2027'nin perdesi senin için açıldı.</span></div><canvas class="yy-perde"></canvas><div class="yy-gec"><button type="button">Kulis'e gir</button></div>`;
   document.body.appendChild(ov);
   const q=s=>ov.querySelector(s),pc=q(".yy-perde"),tc=q(".yy-toz"),sah=q(".yy-sahne"),R=[...ov.querySelectorAll(".yy-r")],c2=tc.getContext("2d");
   const az=matchMedia("(prefers-reduced-motion: reduce)").matches;
