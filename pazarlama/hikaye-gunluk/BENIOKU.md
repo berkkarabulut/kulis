@@ -10,6 +10,11 @@ Saatler: 10:00, 15:00, 18:00, 22:30. Reels 12:30 ve 20:30'da, hikâye onların a
 | 29 Ara | Kayıp ilanı | Yalan testi kartı | Hediye sözlüğü | Gece treni bileti |
 | 30 Ara | Çamaşır makinesi programı | Başarı belgesi | 2026'dan 2027'ye koli | Perde tabelası |
 | 31 Ara | Son takvim yaprağı | Yanına alma tabelası | Tombala kartı (27 Aralık'ta planlandı) | (22:45) 23:59 saati |
+| 1 Oca | Çalar saat 13.20 | Boş son kullanma etiketi | Kazı kazan | Kavanozdaki sır |
+| 2 Oca | Buzdolabı notu | "Bir şey yok" tutanağı | Pizza: hangisi kim | Yastık |
+| 3 Oca | Pazar bulmacası | Boş fincan, falını çiz | Anahtarlık | Kilitli günlük |
+| 4 Oca | Yaka etiketi | Kaset: en uzun ses kaydı | Priz çoklayıcı | Radyo istek kartı |
+| 5 Oca | Diyet çikolatası | Sır senedi | Dört çorap | Buğulu cam (`cam0105.py`) |
 
 Yapım: `ortak.py` (yazı ve doku), `sahne.py` (Blender yardımcıları), `gGG.py d` dokuları, `sGG.py N 40` sahneyi, `gGG.py u N` üst yazıyı yapar. `pip install bpy`, yazı tipleri `npm pack @fontsource/...` ile `/tmp/h/f` içine açılır. Mars için `/tmp/h/o/dunya.png` o günün Reels'inin ilk karesidir.
 
