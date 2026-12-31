@@ -1,7 +1,7 @@
 /* ============ KAYIT ============ */
 const ADJ=["gece","sessiz","mavi","yorgun","kırmızı","eski","yarım","uykusuz","gizli","son"],NOUN=["kuşu","limon","plak","kaptan","mektup","vapur","fener","defter","sokak","bilet"];
 const rndNick=()=>ADJ[Math.floor(Math.random()*ADJ.length)]+NOUN[Math.floor(Math.random()*NOUN.length)];
-const ob={step:0,provider:null,kapi:"kaydol",kimMod:"eposta",email:"",ad:"",soyad:"",tel:"",kod:"",codeSent:false,n:"",c:COLORS[0],d:12,m:3,y:1997,g:null,ok:false,inst:true,saat:"",saatYok:false,il:""};
+const ob={step:0,provider:null,kapi:"kaydol",kimMod:"eposta",email:"",ad:"",soyad:"",tel:"",kod:"",codeSent:false,n:"",c:COLORS[0],d:0,m:0,y:0,g:null,ok:false,inst:true,saat:"",saatYok:false,il:""};
 // Doğum ili listesi (13 Aralık 2026): yükselen burç için il merkezinin konumu sunucuda tutulur. Yurt dışı seçilirse yükselen hesaplanmaz.
 const DOGUM_IL=["Adana","Adıyaman","Afyonkarahisar","Ağrı","Aksaray","Amasya","Ankara","Antalya","Ardahan","Artvin","Aydın","Balıkesir","Bartın","Batman","Bayburt","Bilecik","Bingöl","Bitlis","Bolu","Burdur","Bursa","Çanakkale","Çankırı","Çorum","Denizli","Diyarbakır","Düzce","Edirne","Elazığ","Erzincan","Erzurum","Eskişehir","Gaziantep","Giresun","Gümüşhane","Hakkari","Hatay","Iğdır","Isparta","İstanbul","İzmir","Kahramanmaraş","Karabük","Karaman","Kars","Kastamonu","Kayseri","Kırıkkale","Kırklareli","Kırşehir","Kilis","Kocaeli","Konya","Kütahya","Malatya","Manisa","Mardin","Mersin","Muğla","Muş","Nevşehir","Niğde","Ordu","Osmaniye","Rize","Sakarya","Samsun","Siirt","Sinop","Sivas","Şanlıurfa","Şırnak","Tekirdağ","Tokat","Trabzon","Tunceli","Uşak","Van","Yalova","Yozgat","Zonguldak","KKTC","Yurt dışı"];
 const DOGUM_NOT="Doğum saatini ve ilini yükselen burcunu, Ay burcunu ve burç haritanı çıkarmak için kullanıyoruz. Kulis Astroloğu da yorumlarını buna göre yazıyor. Profilinde görünmez, kimseyle paylaşılmaz.";
@@ -103,6 +103,12 @@ function bindWheel(id,cb){const w=document.getElementById(id);if(!w)return;const
   w.addEventListener("scroll",()=>{const i=Math.min(bs.length-1,Math.max(0,Math.round(w.scrollTop/40)));bs.forEach((b,j)=>b.classList.toggle("sel",j===i));clearTimeout(tm);tm=setTimeout(()=>cb(+bs[i].dataset.v),90)},{passive:true});
   bs.forEach((b,j)=>b.onclick=()=>w.scrollTo({top:j*40,behavior:"smooth"}));
   w.addEventListener("keydown",e=>{const i=Math.round(w.scrollTop/40);if(e.key==="ArrowDown"){e.preventDefault();w.scrollTo({top:(i+1)*40,behavior:"smooth"})}if(e.key==="ArrowUp"){e.preventDefault();w.scrollTo({top:(i-1)*40,behavior:"smooth"})}})}
+// Doğum tarihi boş gelir (31 Aralık 2026): hazır gelen 12 Mart 1997'ye dokunmadan geçenler yanlış burç ve yanlış doğum günüyle üye oluyordu. 0 = seçilmedi.
+const tarihTam=()=>!!(ob.d&&ob.m&&ob.y),yasTamam=()=>tarihTam()&&ageOf(ob.y,ob.m,ob.d)>=18;
+const tarihGun=()=>new Date(ob.y||2000,ob.m||1,0).getDate();// ay ya da yıl seçilmediyse en uzun hâli (31 gün, 29 Şubat)
+function tarihEksik(){const l=[!ob.d&&"günü",!ob.m&&"ayı",!ob.y&&"yılı"].filter(Boolean),t=l.length>1?l.slice(0,-1).join(", ")+" ve "+l[l.length-1]:l[0]||"";return t?t[0].toLocaleUpperCase("tr")+t.slice(1)+" seç":""}
+function burcKutu(){if(!ob.d||!ob.m)return `<div class="g glyph sb-yok">?</div><div><b style="font-size:17px">Burcun</b><div class="muted" style="font-size:13px">Günü ve ayı seçince burada görünecek</div></div>`;
+  const sign=Z[signOf(ob.m,ob.d)];return `<div class="g glyph">${sign.g}</div><div><b style="font-size:17px">${sign.n}</b><div class="muted" style="font-size:13px">${EL[sign.e]} grubu</div></div>`}
 function ageOf(y,m,d){const n=new Date();let a=n.getFullYear()-y;if(n.getMonth()+1<m||(n.getMonth()+1===m&&n.getDate()<d))a--;return a}
 const ageBand=a=>a<20?"18-19":a<25?"20-24":a<30?"25-29":a<35?"30-34":a<40?"35-39":"40+";
 function startOnb(edit){ob.editing=!!(edit&&state.me);if(edit&&state.me)Object.assign(ob,{step:1,n:state.me.n,c:state.me.c,g:state.me.g,ok:true,ad:state.me.ad||"",soyad:state.me.soyad||"",email:state.me.email||"",provider:state.me.provider||"email",codeSent:true,kod:"000000",photo:state.me.photo},state.me.b);$("#onb").hidden=false;drawOnb()}
@@ -172,13 +178,13 @@ function drawOnb(){
     <label class="lbl" for="nk">Takma adın</label><div class="nick"><input id="nk" maxlength="16" placeholder="Takma adını yaz" value="${esc(ob.n)}" autocomplete="off"></div><p class="hint${nickYasak(ob.n)?" nk-dolu":""}" id="nkBilgi" style="margin-top:6px" aria-live="polite">${nickSebep(ob.n)||NICK_BILGI}</p>
     <label class="lbl">Profil rengin</label><div class="swatches">${COLORS.map(c=>`<button class="sw" style="background:${c}" data-c="${c}" aria-pressed="${ob.c===c}" aria-label="Renk"></button>`).join("")}</div>
     <p class="hint" style="margin-top:16px">Profil fotoğrafını ve kapak görselini kayıttan sonra Profilim'den seçebilirsin.</p>`;ok=nickUygun(ob.n);}
-  if(s===2){const days=new Date(ob.y,ob.m,0).getDate();if(ob.d>days)ob.d=days;const sign=Z[signOf(ob.m,ob.d)];
+  if(s===2){const days=tarihGun();if(ob.d>days)ob.d=0;const SEC=[0,"Seç"];
     body=`<h1>Doğum tarihin</h1><p class="lead">Burcun profilinde görünür. Doğum tarihin ve yaşın kimseye gösterilmez.</p>
-    <div class="wheels" style="grid-template-columns:1fr 2fr 1.3fr">${wheel("gun",range(1,days),ob.d)}${wheel("ay",range(1,12,i=>AYLAR[i-1]),ob.m)}${wheel("yil",range(1950,new Date().getFullYear()-18),ob.y)}</div>
+    <div class="wheels" style="grid-template-columns:1fr 2fr 1.3fr">${wheel("gun",[SEC,...range(1,days)],ob.d)}${wheel("ay",[SEC,...range(1,12,i=>AYLAR[i-1])],ob.m)}${wheel("yil",[SEC,...range(1950,new Date().getFullYear()-18).reverse()],ob.y)}</div>
     <div class="wlab" style="grid-template-columns:1fr 2fr 1.3fr"><span>Gün</span><span>Ay</span><span>Yıl</span></div>
-    <div class="sign-big" id="sb"><div class="g glyph">${sign.g}</div><div><b style="font-size:17px">${sign.n}</b><div class="muted" style="font-size:13px">${EL[sign.e]} grubu</div></div></div>
-    <p class="warn" id="ageWarn" ${ageOf(ob.y,ob.m,ob.d)>=18?"hidden":""} style="margin-top:12px">Kulis'i kullanmak için 18 yaşını doldurmuş olman gerekiyor.</p>
-    `;ok=ageOf(ob.y,ob.m,ob.d)>=18;}
+    <div class="sign-big" id="sb">${burcKutu()}</div>
+    <p class="warn" id="ageWarn" ${!tarihTam()||yasTamam()?"hidden":""} style="margin-top:12px">Kulis'i kullanmak için 18 yaşını doldurmuş olman gerekiyor.</p>
+    `;ok=yasTamam();cta=tarihEksik()||cta;}// neyin eksik olduğu butonda yazar: küçük ekranda da görünür
   if(s===3){body=`<h1>Biraz daha</h1><p class="lead">Profilinde görünür, sohbet önerilerinde kullanılır.</p>
     <label class="lbl">Cinsiyet</label><div class="choice">${["Kadın","Erkek"].map(g=>`<button data-g="${g}" aria-pressed="${ob.g===g}">${g}</button>`).join("")}</div>`;ok=!!ob.g;}
   if(s===4){body=`<h1>Burada kurallar kısa</h1>
@@ -220,16 +226,16 @@ function drawOnb(){
   if(s===1){const n=$("#nk");n.oninput=()=>{ob.n=nickTemiz(n.value);if(n.value!==ob.n)n.value=ob.n;$("#obN").disabled=!nickUygun(ob.n);const h=$("#nkBilgi");if(h&&nickYasak(ob.n)){h.classList.add("nk-dolu");h.textContent=nickSebep(ob.n);n.setAttribute("aria-invalid","true")}else if(h&&h.classList.contains("nk-dolu")){h.classList.remove("nk-dolu");h.textContent=NICK_BILGI;n.removeAttribute("aria-invalid")}};
     document.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>{ob.c=b.dataset.c;drawOnb()});if(!ob.n)setTimeout(()=>n.focus(),120)}
   if(s===2){const ds=$("#dgSaat"),di=$("#dgIl"),dy=$("#dgYok");
-    const dgUpd=()=>{const nb=$("#obN");if(nb)nb.disabled=!(ageOf(ob.y,ob.m,ob.d)>=18)};
+    const dgUpd=()=>{const nb=$("#obN");if(nb)nb.disabled=!yasTamam()};
     if(ds){ds.oninput=ds.onchange=()=>{ob.saat=ds.value;dgUpd()}}
     if(di)di.onchange=()=>{ob.il=di.value;dgUpd()};
     if(dy)dy.onclick=()=>{ob.saatYok=!ob.saatYok;if(ob.saatYok)ob.saat="";drawOnb()};
-    const upd=()=>{if(!$("#sb"))return;const ad=ageOf(ob.y,ob.m,ob.d)>=18;const w=$("#ageWarn");if(w)w.hidden=ad;const nb=$("#obN");if(nb)nb.disabled=!ad;const sign=Z[signOf(ob.m,ob.d)];$("#sb").innerHTML=`<div class="g glyph">${sign.g}</div><div><b style="font-size:17px">${sign.n}</b><div class="muted" style="font-size:13px">${EL[sign.e]} grubu</div></div>`};
+    const upd=()=>{if(!$("#sb"))return;const w=$("#ageWarn");if(w)w.hidden=!tarihTam()||yasTamam();const nb=$("#obN");if(nb){nb.disabled=!yasTamam();nb.textContent=tarihEksik()||"Devam"}$("#sb").innerHTML=burcKutu()};
     bindWheel("gun",v=>{ob.d=v;upd()});bindWheel("ay",v=>{ob.m=v;fixDays();upd()});bindWheel("yil",v=>{ob.y=v;fixDays();upd()})}
   if(s===3)document.querySelectorAll("[data-g]").forEach(b=>b.onclick=()=>{ob.g=b.dataset.g;drawOnb()});
   if(s===4){$("#ck").onclick=()=>{ob.ok=!ob.ok;drawOnb()};const ci=$("#ckI");if(ci)ci.onclick=()=>{ob.inst=!ob.inst;drawOnb()}}
 }
-function fixDays(){const days=new Date(ob.y,ob.m,0).getDate();const w=$("#gun");if(w&&w.querySelectorAll("button").length!==days){if(ob.d>days)ob.d=days;drawOnb()}}
+function fixDays(){const days=tarihGun(),w=$("#gun");if(w&&w.querySelectorAll("button").length!==days+1){if(ob.d>days)ob.d=0;drawOnb()}}
 function confirmIdentity(){
   const g=document.createElement("div");g.className="cf-scrim";g.setAttribute("role","dialog");g.setAttribute("aria-modal","true");
   g.innerHTML=`<div class="cf"><div class="cf-ic">${IC.lock}</div><h2>Bilgilerin doğru mu?</h2>
@@ -269,6 +275,7 @@ function obNext(){
   if(REMOTE&&ob.step===1&&!ob.editing&&window.KDB&&KDB.uid){nickKontrol();return}
   if(ob.step<STEPS-1){ob.step++;drawOnb();$("#onb").scrollTop=0;return}
   const bio=state.me?state.me.bio:"";
+  if(!tarihTam()){ob.step=2;ob.confirmed=false;drawOnb();toast("Doğum tarihini seç");return}
   if(ageOf(ob.y,ob.m,ob.d)<18){try{msfSay("obGenc")}catch(e){}ob.step=2;drawOnb();toast("18 yaşından küçükler kayıt olamaz");return}
   if(!ob.editing&&ob.inst&&!isStandalone()){
     if(instEvt){const ev=instEvt;instEvt=null;try{ev.prompt();ev.userChoice.then(r=>{if(r&&r.outcome==="accepted")toast("Kulis ana ekranına ekleniyor")}).catch(()=>{})}catch(e){}}
