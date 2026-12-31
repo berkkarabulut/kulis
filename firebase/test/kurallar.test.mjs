@@ -1298,7 +1298,7 @@ await t("Profil düzenleme hâlâ çalışır", () => updateDoc(doc(A, "users/ua
   await t("İtirafsız kilidi: kişi kilidini kendisi kaldıramaz", () => setDoc(doc(S, "itirafDurum/ukil"), {}), false);
   // hiç yazmamış üye (_liste.y, 31 Aralık 2026): kendisi yazamaz, ama ona istek ve beğeni gelir
   await env.withSecurityRulesDisabled(async c => { const d = c.firestore(); await setDoc(doc(d, "itirafDurum/_liste"), { l: {}, y: { ukil: true } }); await setDoc(doc(d, "itirafDurum/ukil"), { ts: 1, hic: true });
-    for (const k of ["udig_unor", "ukil_unor", "udig_ukil"]) await deleteDoc(doc(d, "chats", k)); await deleteDoc(doc(d, "likes/unor_udig")); await deleteDoc(doc(d, "users/unor/meta/rl")); });
+    for (const k of ["udig_unor", "ukil_unor", "udig_ukil"]) await deleteDoc(doc(d, "chats", k)); await deleteDoc(doc(d, "likes/unor_udig")); for (const x of ["unor", "uw"]) await deleteDoc(doc(d, `users/${x}/meta/rl`)); }); // hız sınırı sayaçları
   await t("Hiç yazmamış: mesaj isteği atamaz", () => istek(S, "ukil", "udig"), false);
   await t("Hiç yazmamış: eski sohbetine yazamaz", () => mesaj(S, "ukil", "ukil_uw"), false);
   await t("Hiç yazmamış: isteği kabul edemez", () => updateDoc(doc(S, "chats/ukil_uz"), { status: "open" }), false);
