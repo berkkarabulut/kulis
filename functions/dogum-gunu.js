@@ -1,11 +1,11 @@
 // ---------------- Doğum günü kutlaması (31 Aralık 2026) ----------------
 // Berk: "doğum günü olanlara doğum günü olduğu gün mail, bildirim ve siteye girdiğinde de bu görsel çıkacak". Ekran: src/js/i2-dogum-gunu.js.
-// Her sabah 10:00 (Türkiye). 2 Ocak 2027'de başlar: tarihini uydurup 1 Ocak seçenler olabilir. 29 Şubat doğumlular artık yıl değilse 28 Şubat'ta.
+// Her sabah 10:00 (Türkiye). 31 Aralık 2026'da başladı (Berk, o sabah 07:55). 29 Şubat doğumlular artık yıl değilse 28 Şubat'ta.
 // Bildirim: her üyeye yılda bir ("Kulis duyuruları"nı kapatana uygulama içinde kalır, telefona gitmez). O gün 10:00'daki Astrolog masası bildirimi ona gitmez (index.js astroMasa).
 // Mail: seri maillerinin şartlarıyla (mailleri ya da haber maillerini kapatana, ekibe, doğrulanmamış adrese gitmez), yılda bir.
 // Kim aldı: tanitim/{uid}.dogum = yıl (bildirim), mailDurum/{uid}.dogum<yıl> (mail). Durdurmak için: config/genel.dogumGunu = false.
 // Test: tests/sunucu/dogum-gunu.cjs
-const BAS = +process.env.DOGUM_BAS_TEST || Date.parse("2027-01-02T00:00:00+03:00");
+const BAS = +process.env.DOGUM_BAS_TEST || Date.parse("2026-12-31T00:00:00+03:00");
 const simdiOku = () => +process.env.DOGUM_SIMDI_TEST || Date.now();
 const trGun = t => new Date(t + 3 * 36e5);
 function bugunMu(b, t) {

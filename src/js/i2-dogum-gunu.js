@@ -1,12 +1,12 @@
 /* ============ DOĞUM GÜNÜ EKRANI, NE ZAMAN ÇIKAR (31 Aralık 2026) ============
    Site sahibi: "doğum günü olanlara doğum günün olduğu gün bir ekran yapalım, sosyal medyasında paylaşabilsin".
    - Doğum gününde (Türkiye saatiyle 00:00-24:00) siteye giren üyeye yılda 1 kez. 29 Şubat doğumlular artık yıl değilse 28 Şubat'ta.
-   - 2 Ocak 2027'de başlar: tarihini uydurup 1 Ocak seçenler olabilir, o gün yılbaşı perdesi de var.
+   - 31 Aralık 2026'da başladı (Berk, o sabah 07:55). 1-2 Ocak'ta önce yılbaşı perdesi, kapanınca bu ekran çıkar.
    - Açık sohbeti, aramayı, pencereyi, yazı yazanı bölmez; o iş bitince çıkar. Ekran açıkken arama gelirse ekran kalkar.
    - İzlendiği, izlenen hikâyeler listesine (hk) yazılır: başka cihazda yeniden çıkmaz.
    - Bildirimine dokunan o gün içinde yeniden izler.
    Çizim gec/dogum-gunu.js'te, sadece gerekince iner. Bildirim ve mail: functions/dogum-gunu.js. Test: tests/site/dogum-gunu.mjs */
-const DGU_BAS=Date.parse("2027-01-02T00:00:00+03:00"),DGD={is:false,bek:0,ara:0};
+const DGU_BAS=Date.parse("2026-12-31T00:00:00+03:00"),DGD={is:false,bek:0,ara:0};
 const dguGun=t=>new Date(t+108e5);// Türkiye günü (UTC alanlarından okunur)
 function dguBugun(b,t){
   if(!b||!b.d||!b.m||t<DGU_BAS)return false;const x=dguGun(t),y=x.getUTCFullYear();let d=+b.d;
