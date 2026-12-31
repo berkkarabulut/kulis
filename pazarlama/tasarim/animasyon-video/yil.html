@@ -1,0 +1,245 @@
+<!doctype html><html lang=tr><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><style>
+@font-face{font-family:Newsreader;font-style:italic;font-weight:500;src:url(yz/n1.woff2)}@font-face{font-family:Newsreader;font-style:italic;font-weight:500;src:url(yz/n2.woff2);unicode-range:U+0100-02BA,U+1E00-1E9F,U+20A0-20C0}
+@font-face{font-family:Figtree;font-weight:300 900;src:url(yz/figtree-latin.woff2)}@font-face{font-family:Figtree;font-weight:300 900;src:url(yz/figtree-latin-ext.woff2);unicode-range:U+0100-02BA,U+1E00-1E9F,U+20A0-20C0}
+:root{--display:"Newsreader",Georgia,serif;--body:"Figtree",system-ui,sans-serif;--murekkep:#0B1220}*{box-sizing:border-box;margin:0}body{background:#0B0406;font-family:var(--body)}button{border:0}
+#perdeOv{position:fixed;inset:0;z-index:10}/* ============ DOĞUM GÜNÜ EKRANI (31 Aralık 2026) ============ kod: gec/dogum-gunu.js, ne zaman çıkacağı: i2-dogum-gunu.js.
+   Kimliği perdeOv: geri tuşu, ipuçları, destek balonu ve kendiliğinden yenileme perdeyi zaten tanıyor. */
+#perdeOv.dgu{position:fixed;inset:0;cursor:default;overflow:hidden;background:#080204;opacity:0;transition:opacity .5s;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+#perdeOv.dgu.dgu-gor{opacity:1}#perdeOv.dgu.dgu-git{opacity:0;transition:opacity .7s}
+#perdeOv.dgu .dgu-im{position:absolute;max-width:none;transform-origin:0 0;pointer-events:none}
+#perdeOv.dgu .dgu-karart{position:absolute;inset:0;background:#060103;opacity:0;pointer-events:none}
+#perdeOv.dgu canvas{position:absolute;pointer-events:none;display:block}
+#perdeOv.dgu .dgu-toz,#perdeOv.dgu .dgu-perde{inset:0;width:100%;height:100%}
+#perdeOv.dgu .dgu-yazi{position:absolute;text-align:center;left:11%;right:11%;color:#FBEFD9;opacity:0;transform:translateY(10px);transition:opacity .9s,transform .9s;pointer-events:none}
+#perdeOv.dgu .dgu-yazi b{display:block;font-family:var(--display);font-style:italic;font-weight:500;font-size:clamp(34px,9.6vw,60px);line-height:1.16;letter-spacing:-.01em;background:linear-gradient(100deg,#FFF1D6,#FFC59B 55%,#FF8A65);-webkit-background-clip:text;background-clip:text;color:transparent;padding:.08em .1em;text-wrap:balance}
+#perdeOv.dgu .dgu-yazi span{display:block;font:500 clamp(16px,4.3vw,20px)/1.45 var(--body);margin:6px auto 0;max-width:20em;text-wrap:balance;text-shadow:0 1px 10px #080204}
+#perdeOv.dgu.dgu-a1 .dgu-y1,#perdeOv.dgu.dgu-a2 .dgu-y2{opacity:1;transform:none}
+#perdeOv.dgu .dgu-alt{position:absolute;left:16px;right:16px;bottom:calc(26px + env(safe-area-inset-bottom));display:flex;gap:10px;justify-content:center;opacity:0;visibility:hidden;transition:opacity .8s,visibility 0s .8s}
+#perdeOv.dgu.dgu-a1:not(.dgu-a2) .dgu-b1,#perdeOv.dgu.dgu-a2 .dgu-b2{opacity:1;visibility:visible;transition:opacity .8s .5s}
+#perdeOv.dgu button,#perdeOv.dgu .dgu-pay2 a{font:700 16px/1 var(--body);min-height:48px;padding:0 24px;border:0;border-radius:99px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;-webkit-tap-highlight-color:transparent}
+#perdeOv.dgu button:focus-visible,#perdeOv.dgu .dgu-pay2 :focus-visible{outline:3px solid #7CC4FF;outline-offset:3px}
+#perdeOv.dgu .dgu-dolu{background:#FF8A65!important;color:#2A0F05!important}
+#perdeOv.dgu .dgu-bos{background:rgba(251,239,217,.14)!important;color:#FBEFD9!important}
+#perdeOv.dgu .dgu-kapat{position:absolute;top:calc(12px + env(safe-area-inset-top));right:12px;width:44px;min-height:44px;height:44px;padding:0;background:rgba(8,2,4,.45);color:#FBEFD9;opacity:0;visibility:hidden;transition:opacity .6s}
+#perdeOv.dgu.dgu-a1 .dgu-kapat{opacity:1;visibility:visible}
+#perdeOv.dgu svg,#perdeOv.dgu .dgu-pay2 svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+/* yatay ekran: pasta sağda, yazı solda */
+#perdeOv.dgu.dgu-yatay .dgu-yazi{left:14%;right:auto;width:38%;text-align:left}
+#perdeOv.dgu.dgu-yatay .dgu-yazi b{font-size:clamp(32px,4.9vw,76px)}
+#perdeOv.dgu.dgu-yatay .dgu-yazi span{margin-left:0;font-size:clamp(15px,1.6vw,21px)}
+#perdeOv.dgu.dgu-yatay .dgu-alt{left:14%;right:auto;bottom:auto;justify-content:flex-start}
+/* paylaşma penceresi */
+#perdeOv.dgu .dgu-pay2{position:absolute;inset:0;z-index:5;cursor:default;background:rgba(6,2,4,.72);display:flex;align-items:flex-end;justify-content:center;opacity:0;transition:opacity .25s}
+#perdeOv.dgu .dgu-pay2.dgu-gor2{opacity:1}
+#perdeOv.dgu .dgu-pay2 .dgu-kart{width:100%;max-width:440px;max-height:100%;overflow:auto;background:#131D33;color:#EEF3FF;border-radius:26px 26px 0 0;padding:20px 20px calc(20px + env(safe-area-inset-bottom));transform:translateY(24px);transition:transform .3s;box-sizing:border-box}
+#perdeOv.dgu .dgu-pay2.dgu-gor2 .dgu-kart{transform:none}
+@media(min-width:700px){#perdeOv.dgu .dgu-pay2{align-items:center}#perdeOv.dgu .dgu-pay2 .dgu-kart{border-radius:26px}}
+#perdeOv.dgu .dgu-pay2 h2{font:italic 500 28px/1.2 var(--display);margin:0 0 14px;text-align:center}
+#perdeOv.dgu .dgu-pay2 .dgu-on{display:block;width:auto;height:min(46vh,440px);aspect-ratio:9/16;margin:0 auto;border-radius:16px;background:#080204}
+#perdeOv.dgu .dgu-pay2 label{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:52px;margin:10px 0 0;font:600 16px/1.3 var(--body);cursor:pointer}
+#perdeOv.dgu .dgu-pay2 label small{display:block;font:400 14px/1.4 var(--body);color:#B9C4DC;margin-top:2px}
+#perdeOv.dgu .dgu-pay2 input{appearance:none;-webkit-appearance:none;flex:none;width:50px;height:30px;border-radius:99px;background:#34425F;position:relative;margin:0;transition:background .2s;cursor:pointer}
+#perdeOv.dgu .dgu-pay2 input::after{content:"";position:absolute;left:3px;top:3px;width:24px;height:24px;border-radius:50%;background:#EEF3FF;transition:transform .2s}
+#perdeOv.dgu .dgu-pay2 input:checked{background:#FF8A65}#perdeOv.dgu .dgu-pay2 input:checked::after{transform:translateX(20px)}
+#perdeOv.dgu .dgu-pay2 .dgu-bt{display:grid;gap:8px;margin-top:12px}
+@media(max-height:480px){#perdeOv.dgu.dgu-yatay .dgu-yazi b{font-size:34px}}
+@media(prefers-reduced-motion:reduce){#perdeOv.dgu *,#perdeOv.dgu .dgu-pay2 *{transition-duration:.01s!important;transition-delay:0s!important}}
+#perdeOv.dgu .dgu-onk{display:block;margin:0;padding:0;min-height:0;background:none;border:0}
+#perdeOv.dgu .dgu-on{pointer-events:auto;-webkit-touch-callout:default;-webkit-user-select:auto;user-select:auto}
+#perdeOv.dgu .dgu-yok{font:500 15px/1.4 var(--body);color:#FFC7B5;margin:12px 0 0;text-align:center}
+#perdeOv.dgu [hidden]{display:none!important}
+@media(max-width:700px){#perdeOv.dgu.dgu-yatay .dgu-alt{gap:8px}#perdeOv.dgu.dgu-yatay .dgu-alt button{padding:0 15px;font-size:15px}}
+/* ============ 2027 AÇILIŞ PERDESİ (31 Aralık 2026) ============ kod: gec/yeni-yil.js, ne zaman çıkacağı: i1-yeni-yil.js.
+   Kimliği perdeOv: geri tuşu, ipuçları, destek balonu ve kendiliğinden yenileme perdeyi zaten tanıyor. 3 Ocak 2027'den sonra silinebilir. */
+#perdeOv.yy{position:fixed;inset:0;overflow:hidden;background:#0B0406;cursor:pointer;opacity:0;transition:opacity .6s;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+#perdeOv.yy.yy-gor{opacity:1}#perdeOv.yy.yy-git{opacity:0;transition:opacity .9s}
+#perdeOv.yy .yy-sahne{position:absolute;inset:0;background:50% 100%/cover;transform-origin:50% 80%}
+#perdeOv.yy .yy-karart{position:absolute;inset:0;background:radial-gradient(70% 45% at 50% 44%,rgba(12,4,6,.12),rgba(12,4,6,.62) 85%)}
+#perdeOv.yy canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#perdeOv.yy .yy-top{position:absolute;left:50%;top:var(--yt);width:var(--yg);height:0;transform:translateX(-50%)}
+#perdeOv.yy .yy-r{position:absolute;top:0;width:calc(var(--yg)*.31);transform-origin:50% -120vh;will-change:transform}
+#perdeOv.yy .yy-r img{display:block;width:100%;filter:drop-shadow(0 10px 14px rgba(0,0,0,.55))}
+#perdeOv.yy .yy-r::before,#perdeOv.yy .yy-r::after{content:"";position:absolute;bottom:80%;height:130vh;width:2px;background:repeating-linear-gradient(180deg,#E9C77A 0 3px,#8A6A2A 3px 6px);opacity:.85}
+#perdeOv.yy .yy-r::before{left:40%}#perdeOv.yy .yy-r::after{left:58%}
+#perdeOv.yy .yy-yazi{position:absolute;left:24px;right:24px;top:calc(var(--yt) + var(--yg)*.31*1.36 + 6px);text-align:center;color:#FBEFD9}
+#perdeOv.yy .yy-yazi b,#perdeOv.yy .yy-yazi span{display:block;opacity:0;transform:translateY(10px);transition:opacity 1.1s,transform 1.1s}
+#perdeOv.yy .yy-yazi b{font-family:var(--display);font-style:italic;font-weight:500;font-size:clamp(32px,9vw,50px);line-;letter-spacing:-.01em;background:linear-gradient(100deg,#FFF1D6,#FFC59B 55%,#FF8A65);-webkit-background-clip:text;background-clip:text;color:transparent;padding:.12em .1em .1em}
+#perdeOv.yy .yy-yazi span{font-size:clamp(16px,4.2vw,19px);line-height:1.45;margin:8px auto 0;max-width:19em;text-wrap:balance;transition-delay:.45s;text-shadow:0 1px 8px #0B0406}
+#perdeOv.yy.yy-soz .yy-yazi b,#perdeOv.yy.yy-soz .yy-yazi span{opacity:1;transform:none}
+#perdeOv.yy .yy-gec{position:absolute;left:0;right:0;bottom:calc(30px + env(safe-area-inset-bottom));z-index:5;display:flex;justify-content:center;opacity:0;transition:opacity .8s}
+#perdeOv.yy.yy-soz .yy-gec{opacity:1;transition-delay:1.1s}
+#perdeOv.yy .yy-gec button{min-height:48px;padding:0 28px;border:0;border-radius:99px;background:#FBEFD9;color:#3A0A10;font:700 16px/1 var(--body);cursor:pointer}
+@media(max-height:480px){#perdeOv.yy .yy-yazi{top:calc(var(--yt) + var(--yg)*.31*1.36 - 4px)}#perdeOv.yy .yy-yazi b{font-size:30px}#perdeOv.yy .yy-yazi span{display:none}#perdeOv.yy .yy-gec{bottom:calc(12px + env(safe-area-inset-bottom))}}
+#perdeOv.yy .yy-gec{gap:10px;padding:0 16px}#perdeOv.yy .yy-gec button{display:inline-flex;align-items:center;gap:8px;padding:0 24px}
+#perdeOv.yy .yy-gec .yy-pay,#perdeOv.yy .yy-dolu{background:#FF8A65;color:#2A0F05}#perdeOv.yy svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+#perdeOv.yy .yy-pay2{position:absolute;inset:0;z-index:6;display:flex;align-items:center;justify-content:center;padding:calc(12px + env(safe-area-inset-top)) 16px calc(12px + env(safe-area-inset-bottom));background:rgba(8,2,4,.78);cursor:default}
+#perdeOv.yy .yy-kart{width:100%;max-width:340px;max-height:100%;display:flex;flex-direction:column;align-items:center;padding:18px;border-radius:24px;background:#241014;color:#FBEFD9;text-align:center;overflow:auto}
+#perdeOv.yy .yy-kart h2{margin:0 0 12px;font:italic 500 25px/1.15 var(--display);color:#FBEFD9}#perdeOv.yy .yy-kart img{flex:0 1 auto;min-height:90px;height:min(46vh,420px);width:auto;max-width:100%;object-fit:contain;border-radius:14px}
+#perdeOv.yy .yy-kart p{margin:10px 0 14px;font:500 14px/1.4 var(--body);color:#E6CFC0}#perdeOv.yy .yy-bt{display:grid;gap:8px;width:100%;flex:none}
+#perdeOv.yy .yy-bt>*{display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;border:0;border-radius:99px;font:700 16px/1 var(--body);text-decoration:none;cursor:pointer}#perdeOv.yy .yy-bt>[hidden]{display:none}#perdeOv.yy .yy-bos{background:rgba(251,239,217,.13);color:#FBEFD9}
+@media(max-height:480px) and (min-aspect-ratio:5/4){#perdeOv.yy .yy-kart{max-width:560px;display:grid;grid-template-columns:auto 1fr;column-gap:18px;text-align:left}#perdeOv.yy .yy-kart img{grid-row:1/4;height:min(72vh,300px)}#perdeOv.yy .yy-kart h2,#perdeOv.yy .yy-kart p{margin:0 0 6px}}
+body:has(#perdeOv.yy) #ustOrt{background:#3A060C}
+/* ===== Hikâyede paylaş ===== */
+.sh-prev{display:grid;place-items:center;background:var(--murekkep);border-radius:18px;padding:12px;min-height:200px}
+.sh-prev img{width:min(100%,250px);aspect-ratio:9/16;border-radius:14px;box-shadow:0 14px 30px rgba(0,0,0,.4)}
+.sh-load{color:var(--soluk);font-size:14px}
+a.btn{display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
+.btn svg{width:18px;height:18px}
+.mini-sh{display:inline-flex;align-items:center;gap:6px;margin-left:10px;font-size:12.5px;font-weight:700;color:var(--altin)}
+.mini-sh svg{width:15px;height:15px}
+
+/* paylaş butonu eklenince alt satır sığsın */
+.it-foot .r{padding:0 8px 0 7px;gap:4px}
+.it-foot .reacts{gap:4px}
+.acts2 .ib{min-width:30px;padding:0 5px}
+@media (max-width:390px){.it-foot{gap:3px}.it-foot .reacts{gap:3px}.it-foot .r{padding:0 6px 0 5px;gap:3px;font-size:12px}.it-foot .r svg{width:15px;height:15px}.acts2{gap:0}.acts2 .ib{padding:0 3px;min-width:27px;gap:3px}.acts2 .ib svg{width:16px;height:16px}}
+@media (max-width:350px){.it-foot .r{padding:0 4px;gap:2px}.it-foot .r svg{width:14px;height:14px}.acts2 .ib{min-width:24px;padding:0 2px}}
+
+#prm{position:fixed;z-index:99;width:58px;height:58px;margin:-29px 0 0 -29px;border-radius:50%;background:rgba(255,255,255,.55);box-shadow:0 0 0 2px rgba(255,255,255,.75),0 6px 20px rgba(0,0,0,.4);opacity:0;pointer-events:none}
+#tam{position:fixed;inset:0;z-index:90;width:100%;height:100%;object-fit:cover;opacity:0;pointer-events:none}#kara{position:fixed;inset:0;z-index:100;background:#000;opacity:0;pointer-events:none}</style><body><img id=tam><div id=prm></div><div id=kara></div><script>
+let Q=[];window.requestAnimationFrame=f=>{Q.push(f);return Q.length};window.cancelAnimationFrame=()=>{};
+const esc=s=>String(s),track=()=>{},IS_CAP=false,REMOTE=true,toast=()=>{};navigator.canShare=()=>true;navigator.share=async()=>{};
+let T=0;const AN=new Map();
+window.adim=t=>{T=t;const q=Q;Q=[];q.forEach(f=>f(t*1000));document.body.offsetWidth;document.getAnimations().forEach(a=>{if(!AN.has(a)){AN.set(a,t);a.pause()}const e=a.effect.getComputedTiming(),s=(t-AN.get(a))*1000;if(s>=e.endTime)a.finish();else a.currentTime=s})};
+const cl=x=>Math.max(0,Math.min(1,x)),yu=x=>{x=cl(x);return x*x*(3-2*x)};
+// parmak: tm anında dokunur
+window.parmak=(t,tm,sec)=>{const p=document.getElementById("prm");if(t<tm-.75||t>tm+.45){return}const e=document.querySelector(sec);if(e){const b=e.getBoundingClientRect();p._x=b.left+b.width*.62;p._y=b.top+b.height*.6}const g=yu((t-tm+.75)/.6);p.style.left=p._x+(1-g)*46+"px";p.style.top=p._y+(1-g)*70+"px";p.style.opacity=yu((t-tm+.75)/.3)*(1-yu((t-tm-.15)/.3));p.style.transform=`scale(${1-.22*yu((t-tm+.1)/.1)*(1-yu((t-tm-.05)/.2))})`};
+</script><script>/* ============ 2027 AÇILIŞ PERDESİ, ÇİZİM (31 Aralık 2026) ============
+   Sadece gösterileceği an indirilir. Ne zaman çıkacağı i1-yeni-yil.js'te.
+   Kadife perde iki yana toplanır, sahnede ipe asılı 2026 durur; 6 yukarı çekilir, yerine 7 iner, "Mutlu yıllar" yazısı gelir.
+   Perde WebGL ile çizilir. WebGL yoksa yyPerdeDuz aynı hareketi düz çizer. Rakamlar ve sahne: icons/yeniyil (kaynağı pazarlama/tasarim/2027-perde).
+   Test: tests/site/yeni-yil.mjs */
+const YY_VS="attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}";
+const YY_FS=`#ifdef GL_FRAGMENT_PRECISION_HIGH
+precision highp float;
+#else
+precision mediump float;
+#endif
+uniform vec2 R;uniform float P,T,D;
+float h1(float n){return fract(sin(n*12.9898)*4375.54);}
+float n1(float x){float i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(h1(i),h1(i+1.),f);}
+float ez(float t){t=clamp(t,0.,1.);return t<.5?4.*t*t*t:1.-pow(-2.*t+2.,3.)/2.;}
+const float BY=.60;
+float kenar(float y,float ac){ // acik hâlin sınırı (0..1, yarım ekranın payı)
+  float ust=mix(.80,.17,pow(smoothstep(0.,1.,y/BY),.72)),alt=mix(.17,.40,pow(clamp((y-BY)/(1.-BY),0.,1.),.6));
+  float s=y<BY?ust:alt;return mix(1.04,s*D,ac);}
+void main(){
+  vec2 q=gl_FragCoord.xy/R;q.y=1.-q.y;float yan=q.x<.5?0.:1.;
+  float x=(yan<.5?q.x:1.-q.x)*2.,y=q.y;
+  float gec=.10*pow(y,1.6)*(1.-P);float ac=ez((P-gec)/(1.-.10));
+  float sal=sin(T*1.7+y*3.+yan*2.)*.004*(1.+2.*y)+sin((P)*9.)*.02*y*P*(1.-P)*4.;
+  float e=kenar(y,ac)+sal;
+  float px=2./R.x;float al=1.-smoothstep(e-px,e+px,x);
+  float en=R.x/R.y;float K=mix(6.,15.,smoothstep(.5,1.7,en));
+  float u=x/e;
+  float w=u*K+(n1(u*K*.7+yan*31.)-.5)*1.1+.10*sin(y*5.+u*9.+T*.6)*(1.-.5*ac);
+  // kıvrım yüksekliği ve eğimi
+  float f=w*6.2832,hh=.5+.5*sin(f),dh=cos(f)*K/e/2.2;
+  dh+=cos(f*2.3+1.7+y*2.)*.35*K/e/2.2;
+  float sk=mix(.30,.15,smoothstep(.5,1.7,en));vec3 N=normalize(vec3(-dh*sk*(yan<.5?1.:-1.)*.62,.10*sin(y*7.+w*2.)*ac,1.));
+  vec3 L=normalize(vec3(yan<.5?.55:-.55,-.35,.75));float dl=max(dot(N,L),0.);
+  float rim=pow(1.-N.z,1.6);
+  vec3 koyu=vec3(.085,.006,.014),orta=vec3(.50,.035,.062),acik=vec3(.96,.30,.24);
+  vec3 c=mix(koyu,orta,smoothstep(.02,.95,dl)*(.35+.65*hh));
+  c+=acik*rim*dl*.62+acik*pow(dl,9.)*.13*hh;
+  float tuy=h1(floor(gl_FragCoord.x*.7)+floor(gl_FragCoord.y*.35)*57.);c*=.95+.10*tuy; // kadife dokusu
+  c*=.62+.5*smoothstep(1.,.25,abs(y-.42)*1.5);c*=mix(1.,.72,smoothstep(.75,1.,y));
+  // bağ: kıvrımlar bağda sıkışır, altında gölge
+  float by=(y-BY)*R.y/R.x;float bw=mix(.026,.010,smoothstep(.6,1.6,en));float bag=smoothstep(.80,.97,ac);
+  float gol=exp(-pow((by-bw*2.2)/(bw*2.2),2.));c*=1.-.6*gol*bag;
+  // etek ve kenar sırması
+  float kp=(e-x)*R.x*.5/min(R.x,R.y*.75);float s1=smoothstep(.0,.002,kp)*(1.-smoothstep(.017,.019,kp));
+  vec3 altin=mix(vec3(.36,.20,.05),vec3(1.,.80,.42),.5+.5*sin(y*R.y*.42));altin*=.55+.6*dl;
+  c=mix(c,altin,s1);c*=1.-.45*smoothstep(.034,.019,kp)*(1.-s1)*step(.019,kp);
+  float bb=(1.-smoothstep(bw*.85,bw,abs(by+.018*sin(u*3.1416))))*bag;
+  float bur=.5+.5*sin((x*R.x*.5+ by*R.x)*.36);vec3 ip=mix(vec3(.34,.18,.04),vec3(1.,.82,.46),bur)*(1.-.55*pow(abs(by+.018*sin(u*3.1416))/bw,2.));
+  c=mix(c,ip,bb);
+  // üst saçak
+  float gx=q.x*R.x/(min(R.x,R.y)*.26);float gi=fract(gx)-.5;float derin=(.074+.034*(1.-4.*gi*gi))*(1.+.0*T);
+  float yy=y*R.y/min(R.y,R.x*2.1);float sac=1.-smoothstep(derin-.0015,derin,yy);
+  float sf=sin((gi*(1.+yy*5.))*42.+yy*30.*sign(gi)*(1.-abs(gi)*2.));vec3 sc=mix(vec3(.10,.006,.016),vec3(.60,.05,.075),.5+.5*sf)*(.55+yy*6.)*(1.-.5*pow(abs(gi)*2.,6.));
+  float sir=smoothstep(derin-.013,derin-.011,yy);sc=mix(sc,mix(vec3(.38,.21,.05),vec3(1.,.82,.45),.5+.5*sin(gl_FragCoord.x*.9)),sir);
+  float golg=(1.-smoothstep(derin,derin+.05,yy));c*=1.-.6*golg;
+  // yumuşak gölge: perdenin sahneye düşen gölgesi
+  float ga=(1.-smoothstep(e,e+.10,x))*.55*(1.-al)+.5*golg*(1.-al);
+  vec4 o=vec4(c*al,al+ga*(1.-al));o=mix(o,vec4(sc,1.),sac);
+  gl_FragColor=o;}`;
+function yyPerdeGL(cv){
+  const gl=cv.getContext("webgl",{alpha:true,premultipliedAlpha:true,antialias:false,preserveDrawingBuffer:true});if(!gl)return null;
+  const sh=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(o)||"gl");return o};
+  const p=gl.createProgram();gl.attachShader(p,sh(gl.VERTEX_SHADER,YY_VS));gl.attachShader(p,sh(gl.FRAGMENT_SHADER,YY_FS));gl.linkProgram(p);gl.useProgram(p);
+  gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);gl.enableVertexAttribArray(0);gl.bindAttribLocation(p,0,"a");gl.linkProgram(p);gl.useProgram(p);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);
+  const U=n=>gl.getUniformLocation(p,n),r=U("R"),pp=U("P"),t=U("T"),d=U("D");
+  return (P,T)=>{gl.viewport(0,0,cv.width,cv.height);gl.uniform2f(r,cv.width,cv.height);gl.uniform1f(pp,P);gl.uniform1f(t,T);
+    gl.uniform1f(d,cv.width/cv.height>1?.62:.56);gl.drawArrays(gl.TRIANGLES,0,3)};
+}
+// WebGL açılmazsa: aynı süre ve hareketle, düz çizilmiş kıvrımlı perde
+function yyPerdeDuz(cv){
+  const c=cv.getContext("2d");if(!c)return null;
+  return P=>{const W=cv.width,H=cv.height,e=P<.5?4*P*P*P:1-Math.pow(-2*P+2,3)/2,w=W*(.51-.36*e),n=9;c.clearRect(0,0,W,H);
+    [0,1].forEach(s=>{for(let i=0;i<n;i++){const x=(s?W-w:0)+i*w/n,g=c.createLinearGradient(x,0,x+w/n,0);g.addColorStop(0,"#3E0710");g.addColorStop(.45,"#B02338");g.addColorStop(1,"#3E0710");c.fillStyle=g;c.fillRect(x,0,w/n+1,H)}
+      c.fillStyle="#D4AF5A";c.fillRect(s?W-w:w-W*.008,0,W*.008,H)});
+    c.fillStyle="#6E1020";c.fillRect(0,0,W,H*.075);c.fillStyle="#D4AF5A";c.fillRect(0,H*.075,W,H*.006)}}
+// Resimler inmeden ekrana hiçbir şey konmaz. Dönen söz: true = gösterildi, false = resimler gelmedi, daha sonra yeniden denenir.
+async function yeniYilPerdesi(uygunMu){
+  const yol="icons/yeniyil/",ad=["2","0","6","7","sahne"];
+  const indi=await Promise.race([Promise.all(ad.map(a=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>(i.decode?i.decode():Promise.resolve()).then(ok,ok);i.onerror=no;i.src=yol+a+".webp"}))).then(()=>true,()=>false),new Promise(r=>setTimeout(()=>r(false),15e3))]);
+  if(!indi||(uygunMu&&!uygunMu()))return false;
+  const ov=document.createElement("div");ov.id="perdeOv";ov.className="yy";ov.setAttribute("role","dialog");ov.setAttribute("aria-label","Mutlu yıllar, 2027");
+  const rk=(d,i,k)=>`<div class="yy-r" data-k="${k||""}" style="left:calc(var(--yg)*${(.023+i*.2145).toFixed(4)})"><img src="${yol}${d}.webp" alt=""></div>`;
+  ov.innerHTML=`<div class="yy-sahne"></div><div class="yy-karart"></div><canvas class="yy-toz"></canvas><div class="yy-top" aria-hidden="true">${rk(2,0)}${rk(0,1)}${rk(2,2)}${rk(6,3,"6")}${rk(7,3,"7")}</div>
+   <div class="yy-yazi"><b>Mutlu yıllar</b><span>İyi ki aramızdasın. 2027'nin perdesi senin için açıldı.</span></div><canvas class="yy-perde"></canvas><div class="yy-gec"><button type="button" class="yy-pay">${YY_IK}Paylaş</button><button type="button" class="yy-gir">Kulis'e gir</button></div>`;
+  document.body.appendChild(ov);ov.querySelector(".yy-sahne").style.backgroundImage=`url(${yol}sahne.webp)`;
+  const q=s=>ov.querySelector(s),pc=q(".yy-perde"),tc=q(".yy-toz"),sah=q(".yy-sahne"),R=[...ov.querySelectorAll(".yy-r")],c2=tc.getContext("2d");
+  const az=matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let ciz=null,pcv=pc;try{ciz=yyPerdeGL(pc)}catch(e){console.warn("perde",e)}
+  if(!ciz){const y=document.createElement("canvas");y.className="yy-perde";pc.replaceWith(y);pcv=y;ciz=yyPerdeDuz(y)}
+  const boy=()=>{const w=innerWidth,h=innerHeight,k=2.5;[pcv,tc].forEach(c=>{c.width=Math.round(w*k);c.height=Math.round(h*k)});
+    const g=Math.min(w*.84,h*.62,620);ov.style.setProperty("--yg",g+"px");ov.style.setProperty("--yt",Math.max(h*.20,h*.43-g*.24)+"px")};
+  boy();addEventListener("resize",boy);
+  // altın toz: yavaşça süzülür
+  let s=7;const rs=()=>(s=(s*16807)%2147483647)/2147483647;
+  const toz=Array.from({length:90},()=>({x:rs(),y:rs(),r:.5+rs()*rs()*2.4,v:.006+rs()*.018,f:rs()*6.28,p:.6+rs()*1.8}));
+  const tozCiz=(t,g)=>{const W=tc.width,H=tc.height,k=W/innerWidth;c2.clearRect(0,0,W,H);c2.globalCompositeOperation="lighter";
+    toz.forEach(d=>{const y=1-((d.y+t*d.v)%1),x=d.x+Math.sin(t*.35+d.f)*.02,a=g*(.25+.75*Math.pow(.5+.5*Math.sin(t*d.p+d.f),2)),r=d.r*k;
+      const gr=c2.createRadialGradient(x*W,y*H,0,x*W,y*H,r*4);gr.addColorStop(0,`rgba(255,226,168,${a})`);gr.addColorStop(.22,`rgba(255,180,96,${a*.5})`);gr.addColorStop(1,"rgba(255,140,60,0)");c2.fillStyle=gr;c2.fillRect(x*W-r*4,y*H-r*4,r*8,r*8)})};
+  const cl=x=>Math.max(0,Math.min(1,x)),ez=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2,son=t=>1-Math.pow(1-t,3);
+  // zaman çizelgesi (sn): 0,9 perde açılmaya başlar · 4,6 açık · 5,2 altı çekilir · 6,3 yedi iner · 8,2 yazı
+  const Z=az?{a:.2,b:.9,c:.9,d:.9,s:1.2,x:9}:{a:.9,b:3.8,c:5.1,d:6.1,s:8.1,x:26};
+  let bit=false,raf=0,t0=null;
+  const bitir=()=>{if(bit)return;bit=true;ov.classList.add("yy-git");setTimeout(()=>{cancelAnimationFrame(raf);removeEventListener("resize",boy);ov.remove();try{const x=pcv.getContext("webgl");x&&x.getExtension("WEBGL_lose_context").loseContext()}catch(e){}},900)};
+  const kare=t=>{
+    const P=cl((t-Z.a)/Z.b);if(ciz)ciz(P,az?0:t);
+    const isi=cl((t-Z.a-.8)/2.6);tozCiz(t,isi);sah.style.transform=`scale(${1.12-.10*ez(cl((t-Z.a)/6))})`;sah.style.opacity=.25+.75*isi;
+    R.forEach((r,i)=>{const k=r.dataset.k;let y=0;const H=innerHeight;
+      if(k==="6"){const p=cl((t-Z.c)/1.25);y=-H*.95*p*p*p+(p>0&&p<.35?Math.sin(p/.35*3.14)*8:0)}
+      if(k==="7"){const p=cl((t-Z.d)/1.5);y=-H*.95*(1-son(p))}
+      const sar=k==="7"?Math.exp(-Math.max(0,t-Z.d-1)*.8)*1.1:.0,a=az?0:Math.sin(t*1.15+i*.9)*.28+Math.sin((t-Z.d)*3.1)*sar*(t>Z.d?1:0);
+      r.style.transform=`translateY(${y}px) rotate(${a*.32}deg)`;r.style.visibility=(k==="7"&&t<Z.d)||(k==="6"&&t>Z.c+1.25)?"hidden":""});
+    ov.classList.toggle("yy-soz",t>Z.s);if(t>Z.x&&!ov.querySelector(".yy-pay2"))bitir()};
+  const dng=n=>{if(t0===null)t0=n;if(!ov.isConnected){removeEventListener("resize",boy);return}kare((n-t0)/1000);raf=requestAnimationFrame(dng)};
+  requestAnimationFrame(()=>{ov.classList.add("yy-gor");raf=requestAnimationFrame(dng)});
+  q(".yy-pay").onclick=e=>{e.stopPropagation();yyPaylas(ov)};
+  // geri tuşu (g1-ust-pencere.js) bu kutuya "tıklar": önce paylaşma penceresi, sonra perde kapanır
+  ov.onclick=()=>{const p=q(".yy-pay2");if(p)p.kapat();else bitir()};return true;
+}
+/* ---- Paylaşma (31 Aralık 2026, Berk 07:12) ----
+   Görsel hazır resim: icons/yeniyil/paylas.jpg (1080x1920, herkese aynı; içinde takma ad yok). Telefonun paylaşma ekranı dosya alıyorsa "Paylaş", yoksa "Görseli indir".
+   Android uygulamasının içindeki tarayıcıda ikisi de yok: telefonun kendi tarayıcısında açılan sayfadan paylaşılır (functions/index.js yilbasiGorsel). */
+const YY_IK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4m0 0L8 8m4-4 4 4M5 13v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/></svg>';
+const YY_SAYFA="https://europe-west1-kulis-1647d.cloudfunctions.net/yilbasiGorsel";
+function yyPaylas(ov){
+  if(ov.querySelector(".yy-pay2"))return;
+  let and=false;try{and=IS_CAP&&!!window.Capacitor&&window.Capacitor.getPlatform()==="android"}catch(e){}
+  const yol="icons/yeniyil/paylas.jpg",p=document.createElement("div");p.className="yy-pay2";p.setAttribute("role","dialog");p.setAttribute("aria-modal","true");p.setAttribute("aria-label","Yeni yılı paylaş");
+  p.innerHTML=`<div class="yy-kart"><h2>Hikâyende paylaş</h2><img src="${yol}" alt="2027, Mutlu yıllar. 2026'da ne olduysa kuliste kaldı. Kulis, kulistr.com"><p>Görselde takma adın görünmez.</p>
+    <div class="yy-bt">${and?`<a class="yy-dolu" href="${YY_SAYFA}" target="_blank" rel="noopener">${YY_IK}Paylaş</a>`:`<button type="button" class="yy-dolu yy-go" hidden>${YY_IK}Paylaş</button><a class="yy-dolu yy-dl" href="${yol}" download="kulis-2027.jpg">Görseli indir</a>`}<button type="button" class="yy-bos">Kapat</button></div></div>`;
+  ov.appendChild(p);const q=s=>p.querySelector(s);
+  p.kapat=()=>p.remove();p.onclick=e=>{e.stopPropagation();if(e.target===p)p.kapat()};q(".yy-bos").onclick=p.kapat;
+  if(and){q(".yy-dolu").onclick=()=>track("yeni_yil_paylas");return}
+  q(".yy-dl").onclick=()=>track("yeni_yil_paylas");
+  fetch(yol).then(r=>{if(!r.ok)throw 0;return r.blob()}).then(b=>{const f=new File([b],"kulis-2027.jpg",{type:"image/jpeg"});
+    if(!(navigator.canShare&&navigator.canShare({files:[f]})))return;const g=q(".yy-go");g.hidden=false;q(".yy-dl").className="yy-bos yy-dl";
+    g.onclick=()=>{track("yeni_yil_paylas");navigator.share({files:[f],text:"Mutlu yıllar! https://kulistr.com"}).catch(()=>{})}}).catch(()=>{});
+}
+</script></body></html>

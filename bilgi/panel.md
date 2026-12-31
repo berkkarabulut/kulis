@@ -1,6 +1,6 @@
 # Yönetim paneli
 
-Üç panel var: eski, V1, V2. Logoya 5 kez dokununca açılır. Üçü aynı üye listesini okur, eklenen şey üçünde de çalışmalı.
+İki panel var: Klasik Panel (eskisi) ve Detay Görünümlü Pano (V2). Logoya (simge ya da yazı, arada en çok 1 saniye) 5 kez dokununca en son kullanılan açılır, üstteki buton öbürüne geçirir. İkisi aynı üye listesini okur, eklenen şey ikisinde de çalışmalı. V1 28 Aralık 2026'da kalktı; ekranlarının kodu (yonetim-yeni.html) panonun içinde çalıştığı için duruyor. <!-- kod: src/js/gec/yonetim-yeni.js | const YP_AD_PANO -->
 
 ## Kim online sayılır
 
@@ -10,7 +10,7 @@
 - Gizleyenin hangi ekranda olduğu tutulmaz, gizlilik metninde söz verildi. <!-- kod: src/js/h2-nerede.js | songor===false)return "" -->
 - Üye yazdı ama online değilse: yazıp çıkmıştır (5 dakikada düşer) ya da uygulaması eski sürümdedir.
 - Sohbetin üstündeki "çevrimiçi" yazısı ayrıdır: anlık bağlantıdan gelir, panelin 5 dakikasıyla aynı olmak zorunda değil. <!-- kod: src/kulis-db.js | m.ref(d, "durum/" + KDB.uid) -->
-- V1 ve V2 açıkken üye listesi 15 saniyede bir, günlük sayaçlar 5 dakikada bir tazelenir.
+- Pano açıkken üye listesi 15 saniyede bir, günlük sayaçlar 5 dakikada bir tazelenir.
 - Rekor (aynı anda en çok üye) sunucuda ölçülür, gizleyenler de sayılır. <!-- kod: functions/rekor.js | await gizliSon(simdi - PENCERE) -->
 
 ## Sayılar ne demek
@@ -21,20 +21,48 @@
 - Siteyi açan ziyaretçi: üye girişi yapmadan açan cihaz, seçilen sürede bir kez sayılır.
 - Reklam linkinden üye: `?k=` kodlu linkle gelip üye olan.
 - Gün hep Türkiye saatiyle başlar.
+- Yaş ortalaması panelde yok: `gh workflow run teshis.yml --ref main -f konu=yas` sayar (kadın, erkek, yaş grupları). Ekip, misafir ve resmi hesap girmez. Kayıtta tarih çarkı 12 Mart 1997'de hazır gelir, dokunmadan geçen o tarihte kalır. (31 Aralık 2026 sabahından beri tarih boş geliyor, üye kendisi seçiyor.) <!-- kod: build/teshis/yas.mjs | çarka dokunmayan (12.3.1997) -->
 
 ## Hatalar ekranı
 
 - "Bir üyenin mesajı gitmedi" ve "Bir üyenin yorumu gitmedi": sunucu yazıyı geri çevirmiş, sebebi yanında yazar. Üyenin ne yazdığı kayda girmez. <!-- kod: src/js/e8-mesaj-kuyrugu.js | reportError("Bir üyenin mesajı gitmedi. Sebep: " --> <!-- kod: src/js/21-itiraf-detay.js | reportError("Bir üyenin yorumu gitmedi. Sebep: " -->
 - Karşı taraf engellediyse bu arıza değildir, kayıt düşmez (27 Aralık 2026 kuralı). <!-- kod: src/js/e8-mesaj-kuyrugu.js | R.engelleyen.has(c.u) --> <!-- kod: src/js/21-itiraf-detay.js | R.engelleyen.has(p.uid) -->
 - Yorumda "önceki yorumunun üstünden 8 saniye geçmemiş" yazıyorsa üye peş peşe yazmıştır, arıza değildir. <!-- kod: src/js/21-itiraf-detay.js | önceki yorumunun üstünden 8 saniye geçmemiş -->
+- Panelden silinen hata tamamen kaybolmaz: türü, saati, telefon türü ("Android 14 uygulama" gibi) ve site sürümü 7 gün daha denetim akışında durur, günlük hata denetimi oradan okur. Telefonun modeli ve hatanın metni silinince gider. <!-- kod: functions/denetim.js | c: telefonTuru(h.ua) --> <!-- kod: build/teshis/hata-denetim.mjs | son 24 sa telefon: -->
+- Giriş yapamayan misafirin hatası (Google, Apple, e-posta kodu) canlı akışta sebebi ve telefon türüyle yazar, 7 gün durur. Sebep hata kodudur; e-posta, adres, numara sunucuda ayıklanır, kim olduğu yazmaz. Hata denetimi de okur ("giriş yapamayan" satırları). Eski panelde canlı akış yok, orada sadece sayısı görünür. Kişinin penceresini kendisi kapatması ya da Google'ın izin ekranında İptal'e basması (auth/user-cancelled) hata sayılmaz. <!-- kod: src/js/38-perde.js | r.hata!=="auth/user-cancelled" --> Apple'ın hata numarası kayıtta tam yazar. Test: `tests/site/giris-hata-sebep.mjs`, `tests/sunucu/denetim.cjs` <!-- kod: functions/index.js | const girisNedeni = --> <!-- kod: src/js/41-misafir.js | function girisNeden(e) -->
+- "itiraf reddedildi": sunucu itirafı iki denemede de almamış. Kayıtta sebep kodu, uzunluk ve son itiraftan geçen dakika yazar; üyenin adı, burcu, cinsiyeti, yaşı ve yazdığı yazmaz. Hata metnini yazdıran teşhisler, telefonda açık kalan eski sürümün gönderdiği üye bilgisini ayıklar, çünkü iş kayıtları herkese açık. Test: `tests/site/hata-gizli.mjs` <!-- kod: src/js/29-itiraf-et.js | kayda üyenin adı, burcu, cinsiyeti, yaşı ve yazdığı girmez --> <!-- kod: build/teshis/hata-denetim.mjs | yazar=.* -->
 - "Belli değil" yazıyorsa sunucu kuralına bakılır, bulunan sebep `mesajRedNeden` ya da `yorumRedNeden` içine eklenir. <!-- kod: src/js/21-itiraf-detay.js | async function yorumRedNeden( -->
 
 ## Şikâyet ve destek
 
-- "Sorun yok, kapat": şikâyet edene "kurallara aykırı bir şey bulamadık" gider. Hata bildirimlerinde basma.
-- "Gerekeni yaptım, kapat": "gerekeni yaptık" gider.
+- Şikâyet, Bize anlat ve canlı destek ayrı ekranlar. Üçünün kapananı tek ekranda: Kapananlar. Şikâyete dokununca pencere açılır, üç panel ve moderatör aynı pencereyi kullanır. <!-- kod: src/js/gec/karar.js | function krAc(rid) -->
+- Uyarmak ya da banlamak şikâyeti kendiliğinden kapatır. İçerik silmek kapatmaz: "banlansın mı?" diye sorar, çarpıya basılırsa listede "Silindi, karar bekliyor" yazar. <!-- kod: src/js/gec/karar.js | function krBanSor(rid,seb) -->
+- "Sorun yok": şikâyet edene "aykırı bir durum bulamadık" gider. Hata bildirimlerinde basma. Diğer bütün kapanışlarda "gerekeni yaptık" gider, verilen ceza söylenmez. <!-- kod: functions/karar.js | const SONUC = -->
+- "Manuel kapat": nasıl çözüldüğü seçilir, ekip notu ve üyeye giden metin hazır gelir. Haber verme kapatılırsa bildirim gitmez.
+- Hazır metinler: ban ve uyarı `KR_SEB`, manuel kapatma `KR_NAS`, canlı destek kapatma `KR_DNAS` (gec/karar.js), silinen içerik `KAL_METIN` (e12-kaldirma-sebebi.js). İmzayı sunucu ekler.
+- Mesaj silmek iki kişinin konuşmasını kapatmaz, istenirse silme penceresinden kapatılır. O zaman şikâyet eden onu engellemiş gibi olur. <!-- kod: functions/index.js | şikâyet eden onu engellemiş gibi olur -->
+- Aktarılan işi herkes görmeye devam eder, seçilen kişiye bildirim gider. Canlı desteğin ekip notları `destekEkip/{uid}` içinde durur, üye okuyamaz. <!-- kod: functions/karar.js | if (is === "aktar") -->
+- Uyarı alan ya da içeriği silinen üye bildirimdeki "Desteğe yaz"dan yazınca asistana uğramadan ekibe düşer. Anonim yazısı silinen üyenin o yazının sahibi olduğu ekibe söylenmez. <!-- kod: functions/destek.js | bildirimdeki "Desteğe yaz"dan yazdı -->
+- Üyeye sorulan sorunun cevabı şikâyetin içine düşer, canlı desteğe karışmaz. <!-- kod: functions/karar.js | ex.sikayetCevap = -->
+- Üye şikâyete ya da Bize anlat'a görüntü eklediyse şikâyet penceresinde "Eklediği görüntüler" başlığında çıkar, dokununca büyür. <!-- kod: src/js/gec/karar.js | Eklediği görüntüler -->
 - "Bize anlat"tan gelen her yazı otomatik "Acil" görünür.
+- "Bize anlat"ta üye kişiyi seçmediyse sunucu kendisi bulur: eklediği görüntüdeki yazıyı üyenin kendi sohbetleriyle (sildikleri dahil) karşılaştırır, görüntü yoksa yazısında geçen ada bakar. Görüntü kendi sunucumuzda okunur, dışarı gitmez, ücreti yok. Üye ne kişi ne görüntü eklediyse form göndermeden bir kere "Kiminle ilgili?" diye sorar, listede sildiği sohbetlerdeki kişiler de çıkar; ikinci basışta seçmeden de gider. Emin değilse kişiyi seçmez, "Kişiyi seç" penceresinde son yazıştıklarını önerir. Ceza kendiliğinden verilmez. <!-- kod: functions/anlat-kisi.js | function kesinMi(p) -->
+- Seçilen kişi yanlışsa "Üyeler" başlığının altındaki "Kişiyi değiştir" ile düzeltilir, kimin değiştirdiği geçmişte yazar. Yazışması kanıt olarak ekli kayıtta kişi değişmez. Kapanmış kayıt önce yeniden açılır. <!-- kod: src/js/gec/karar.js | const krDegisir=r -->
 - Destek yazısını önce asistan cevaplar, 5 cevaptan sonra "Sorunun çözüldü mü?" sorar, çözülmediyse canlı desteğe düşer. Acil ve taciz konuları beklemez.
-- Üyelere görünen destek isimleri sırayla İpek, Vera, Aylin.
+- Asistanın cevapladıkları (`asist`): asistana yazan her üye, sorusu ve aldığı cevap; kişi kişi, 30 gün. "Yeni" cihaza göre sayılır (ekranı son açışından sonrası). "Doğru cevabı yaz" asistanın bilgisine ekler. Övgü ve öneriyi sunucu işaretler (`durum`: ovgu, oneri). <!-- kod: src/js/gec/asistan-cevap.js | function asistCevapHTML -->
+- Asistanın bilgisi `functions/destek-bilgi.js`, davranışı `functions/destek.js` içinde (`talimat`). Değişince `destek-ai-test.yml` koşar, `destekSor` ve `destekBilgi` yüklenir. Gerçek soruları okumak için kayıt şifreli çekilir, depoya üye cümlesi yazılmaz. <!-- kod: functions/destek.js | function talimat(liste, n) -->
+- Destek adı: her ekip üyesinin kendi adı var, üye mesajın üstünde onu görür. Canlı destek > Destek adları ekranından seçilir (moderatör sadece kendininkini, yönetici herkesinkini). Adı olmayana ilk cevabında sorulur. Hazır cevaptaki `{isim}` de bu ad. Adların kime ait olduğu depoya yazılmaz. <!-- kod: src/js/gec/hazir-cevap.js | function cdAdlarHTML() -->
+- Üyenin destek yazısında yasaklı kelime süzgeci yok: kendisine ne yazıldığını anlatabilsin (28 Aralık 2026). <!-- kod: src/js/e2-destek.js | Destekte yasaklı kelime süzgeci yok -->
 - Şehirler ekranında yurt dışı: ülke IP'den bulunur, ama telefonun saati Türkiye'deyse yurt dışı sayılmaz ("VPN ya da yanlış konum"). Otomatik testler ve botlar sayılmaz. "Üye olan": kaydı biten ve o dönemde hiç Türkiye'den girmemiş cihaz. <!-- kod: functions/konum.js | function konumAdi -->
 - "Ülkesi belli değil": 27 Aralık 2026'dan önceki kayıtlar ve eski sürümler. O kayıtların çoğu bizim testler ve botlardı; sadece açıp hiçbir şey yapmayan sayılmaz. Bir kez bile Türkiye'den giren cihaz kendi iline yazılır. Kayıtlar duruyor, silinmedi. <!-- kod: functions/konum.js | function sehirTopla -->
+- Üye listesindeki kutu (iki panel): gerçek fotoğraf yüklediyse o, yoksa seçtiği avatar, o da yoksa sitedeki baş harf kutusu. Gerçek fotoğraf denetim için gösterilir (Berk, 28 Aralık 2026): sadece ekranda duran satırlar sorulur, görülen üyeler denetim kaydına yönetici başına günde tek satır yazılır, kayıt yazılamazsa fotoğraf gelmez; koşullarda üyeye "bakışlar kayda geçer" sözü var. Büyüğü karttaki "Fotoğrafını gör"de. <!-- kod: functions/denetim.js | async function listeBak --> Test: `tests/site/panel-avatar.mjs` <!-- kod: src/js/gec/yonetim-yeni.js | function uyeKutu(u,belge) -->
+- "X itiraf" (iki panelde üye satırı ve kartı): yayındaki bütün itirafları, sunucu sayar, 10 dakikada bir tazelenir. Anonim olanlar ayrıca yazar. "…" sayılıyor, "?" alınamadı demek. 28 Aralık 2026'dan önce takma adla yazılanlar akıştaki son 150 itiraftan sayılıyordu, eski itirafı olan üye "0 itiraf" görünüyordu; mesajlaşmasına bakıp kilit kaçağı sanma. <!-- kod: src/js/gec/yonetim-yeni.js | const itSay= -->
+- İtiraf katları (iki panel): Kulis'in kendi duyuruları (`resmi`) sayılmaz. 1., 100., 500., 1000., 2000. ... itirafı kim yazmış, ne yazmış. Kat dolunca itirafın kimliği ve saati bir kez kaydedilir, eski itiraflar silinse de değişmez; yazı saklanmaz, itirafın kendisinden okunur. Silinen "silinmiş", hesabını silenin itirafı "gizli" yazar. Anonimin yazanı ekibe de dönmez. Katın özeti 24 saat sonra bir kez sayılır. <!-- kod: functions/itiraf-kat.js | onbellek/itirafKat --> Test: `tests/site/itiraf-kat.mjs`, `tests/sunucu/itiraf-kat.cjs` <!-- kod: src/js/gec/admin.js | const itKatYazi= -->
+- Üye arama kutusu (iki panel): yazarken kutu yeniden çizilmez, çevresi yenilenir; kutu silinip yeniden çizilirse telefonda klavye kapanıp açılır, ekran seker. Liste kısalınca sayfa boyu korunur. Çarpı hepsini siler, klavye açık kalır. Test: `tests/site/panel-ara.mjs` <!-- kod: src/js/gec/admin.js | function admAraKoru(el,html) --> <!-- kod: src/js/gec/yonetim-yeni.html | id="uAraX" -->
+- Yönetici eklemeyi ve çıkarmayı sadece site sahibi yapar. Yönetici, moderatör ekleyip çıkarabilir. <!-- kod: src/js/gec/admin.js | Yönetici eklemeyi ve çıkarmayı sadece site sahibi yapar -->
+
+## Kulis FM: kim dinliyor
+
+- İsimli liste: girişli ve Kulis'e bağlı dinleyenler. "Radyoya toplam X bağlantı" radyo sunucusunun kendi sayısı, ikisi tutmayabilir. <!-- kod: src/js/b7-fm-kim.js | function fmKimListe -->
+- Aradaki fark: ekranı kapalı üye, girişsiz dinleyen, radyo linkini direkt açan, kopmuş bağlantı. <!-- kod: src/js/c7-fm-sarki.js | tanesinin adı kesin değil -->
+- "Ekranı kapalı, dinliyor olabilir": Durdur'a basmadan bağlantısı kopan üye. Sadece yönetici görür, 90 dakikada düşer, isimsiz bağlantı sayısını geçmez. Kesin değildir, uygulamayı kapatmış da olabilir. <!-- kod: src/js/b7-fm-kim.js | function fmKimKopuk -->

@@ -60,8 +60,7 @@ tanışma,arkadaşlık,chat,dertleşme,gizli,sır,mesajlaşma,eşleşme,burç,yo
 
 ## Bu sürümdeki yenilikler (What's New)
 
-Google ile giriş artık çalışıyor.
-Sohbette biri ekran görüntüsü alırsa sohbette yazıyor, karşı tarafa da haber gidiyor.
+Biri aradığında iPhone'un artık zil sesiyle çalıyor. Kulis kapalıyken ya da telefon kilitliyken de cevaplayabilir ya da reddedebilirsin.
 
 ## Yaş sınırı (Age Rating) anketi cevapları
 
@@ -120,7 +119,7 @@ For review, please use the demo account above: on the welcome screen tap "E-post
 
 Moderation: every confession, comment, profile and message has a "Report" (Şikâyet et) action, users can block others (Engelle), there is a content filter, and our moderator team reviews reports from the admin panel. Users can delete their account in-app: Profilim → Ayarlar → Hesap → Hesabımı sil.
 
-This version adds native iPad support (all orientations) and hardware keyboard fixes.
+This version adds incoming call screens. Members who already have an open chat can call each other (voice or video). PushKit VoIP pushes are used only for these incoming calls, and every VoIP push is reported to CallKit. CallKit is used to ring, answer and decline; after answering, the conversation continues on the in-app call screen. CallKit and PushKit are disabled when the device region is China mainland.
 
 Premium subscriptions are not offered in the iOS app in this version.
 

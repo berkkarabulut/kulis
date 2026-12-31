@@ -153,8 +153,8 @@ details{margin-top:14px}summary{cursor:pointer;font-size:13px;font-weight:600;co
 <div class="yaz" id="asYaz" hidden></div>
 
 <section class="view" id="v-uyeler">
-<h1 class="h1">Üyeler</h1><style>.uyA{position:relative;width:38px;height:38px;border-radius:50%;flex:none;display:grid;place-items:center;font-weight:700;color:#14101A}.uyA i{position:absolute;right:-1px;bottom:-1px;width:12px;height:12px;border-radius:50%;background:#22b573;border:2px solid var(--s1)}.uyS{flex:none;font-size:12.5px;color:var(--mu)}.uyS.on{color:light-dark(#0B7A5E,#4FD1A5);font-weight:700}.uyS{text-align:right}.uyS small{display:block;font-size:12px;font-weight:400;color:var(--mu)}.uyS b{font-size:15px;color:var(--ink)}.udK{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 10px}.udK div{padding:10px 6px;border-radius:14px;background:var(--s2);text-align:center}.udK b{display:block;font-size:21px;line-height:1.25}.udK small{font-size:12px}.udB{margin:0 0 8px}.udB .btn{gap:7px;padding:0 6px;white-space:nowrap;font-size:14.5px}@media(max-width:350px){.udB .btn{font-size:13.5px;gap:5px}}.uy .art{white-space:nowrap}.udB svg{width:19px;height:19px;flex:none}</style>
-<div style="display:flex;gap:8px;margin-bottom:10px"><label style="flex:1"><span hidden>Takma adla ara</span><input id="uAra" class="in" type="search" placeholder="Takma ad ara" autocomplete="off"></label>
+<h1 class="h1">Üyeler</h1><style>.uyA{position:relative;width:38px;height:38px;border-radius:50%;flex:none;display:grid;place-items:center;font-weight:700;color:#14101A}.uyA .uk-f{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:inherit;pointer-events:none;-webkit-touch-callout:none}.uyA.harfli{color:#FFFDF6;font-size:18px;text-shadow:0 1px 2px rgba(4,6,22,.8)}.uyA i{position:absolute;right:-1px;bottom:-1px;width:12px;height:12px;border-radius:50%;background:#22b573;border:2px solid var(--s1)}.uyS{flex:none;font-size:12.5px;color:var(--mu)}.uyS.on{color:light-dark(#0B7A5E,#4FD1A5);font-weight:700}.uyS{text-align:right}.uyS small{display:block;font-size:12px;font-weight:400;color:var(--mu)}.uyS b{font-size:15px;color:var(--ink)}.udK{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 10px}.udK div{padding:10px 6px;border-radius:14px;background:var(--s2);text-align:center}.udK b{display:block;font-size:21px;line-height:1.25}.udK small{font-size:12px}.udB{margin:0 0 8px}.udB .btn{gap:7px;padding:0 6px;white-space:nowrap;font-size:14.5px}@media(max-width:350px){.udB .btn{font-size:13.5px;gap:5px}}.uy .art{white-space:nowrap}.udB svg{width:19px;height:19px;flex:none}</style>
+<div style="display:flex;gap:8px;margin-bottom:10px"><style>.uAk{position:relative;flex:1;min-width:0}.uAk .in{padding-right:46px}.uAk .in::-webkit-search-cancel-button{display:none;-webkit-appearance:none}.uAk button{position:absolute;right:1px;top:50%;width:44px;height:44px;margin-top:-22px;display:grid;place-items:center;padding:0;border:0;background:none;color:var(--mu);cursor:pointer}.uAk button[hidden]{display:none}</style><div class="uAk"><label><span hidden>Takma adla ara</span><input id="uAra" class="in" type="search" placeholder="Takma ad ara" autocomplete="off"></label><button type="button" id="uAraX" aria-label="Aramayı temizle" hidden><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
 <label><span hidden>Sırala</span><select id="uSira" class="in" style="width:auto"><option value="yeni">En yeni üye</option><option value="son">Son giren</option><option value="mesaj">Mesaj sayısı</option><option value="kisi">Kişi sayısı</option></select></label></div>
 <div class="chips scroll" id="uyeF"></div>
 <div class="list" id="uyeL"></div>
@@ -308,9 +308,9 @@ const kaydet=()=>{if(V2)return;try{localStorage.setItem('kulisYeniPanel',JSON.st
 const ADMIN=()=>!!R.admin;
 // bekleyenler: eski paneldeki "Gelen" listesiyle aynı hesap (admBekleyenler), astrolog ayrı sekmede
 function acikIsler(){const reps=(R.reports||[]).map(r=>Object.assign({},r,{status:r.status||'bekliyor'})).filter(r=>!P.skKapali(r));
-  return P.admBekleyenler(reps).filter(x=>x.tur!=='ASTROLOG').map(x=>({...x,t:x.tur==='ROZET'?'rozet':x.tur==='DESTEK'?'destek':x.tur==='DİKKAT'?'dikkat':'sikayet',acil:x.tur==='ACİL'}))}
+  return P.admBekleyenler(reps).filter(x=>x.tur!=='ASTROLOG').map(x=>({...x,t:x.an?'anlat':x.tur==='ROZET'?'rozet':x.tur==='DESTEK'?'destek':x.tur==='DİKKAT'?'dikkat':'sikayet',acil:x.tur==='ACİL'}))}
 const asBek=()=>P.astroBekleyen();
-const TUR={sikayet:'Şikâyet',dikkat:'Dikkat',destek:'Canlı destek',rozet:'Rozet'};
+const TUR={sikayet:'Şikâyet',anlat:'Bize anlat',dikkat:'Dikkat',destek:'Canlı destek',rozet:'Rozet'};
 const sureYaz=ms=>{const m=Math.floor(ms/6e4);return m<60?Math.max(1,m)+' dk':m<1440?Math.floor(m/60)+' sa':Math.floor(m/1440)+' gün'};
 const once=t=>t?(Date.now()-t<6e4?'az önce':sureYaz(Date.now()-t)+' önce'):'—';
 const tarihYaz=t=>t?new Date(t).toLocaleString('tr-TR',{timeZone:'Europe/Istanbul',day:'numeric',month:'long',year:'numeric',hour:'2-digit',minute:'2-digit'}):'—';
@@ -319,6 +319,7 @@ const tarihYaz=t=>t?new Date(t).toLocaleString('tr-TR',{timeZone:'Europe/Istanbu
 const yuk='<span class="yk">…</span>';
 const renk=u=>/^#[0-9a-f]{6}$/i.test(u&&u.c||'')?u.c:'#7CC4FF';
 const harf=u=>esc(String(u.n||'?').charAt(0).toLocaleUpperCase('tr'));
+const uyKutu=(u,ek)=>{const k=P.uyeKutu(u,document);return `<span class="uyA ${k.k}">${k.h}${ek||''}</span>`};
 const cins=l=>{const k=l.filter(u=>u.g==='Kadın').length,e=l.filter(u=>u.g==='Erkek').length;return [k?k+' kadın':'',e?e+' erkek':''].filter(Boolean).join(', ')};
 // kıyas: bugün için dünün aynı saati, geçmiş bir gün için ondan önceki gün
 const fark=(a,b,ne)=>b==null?'':!a&&!b?'':a===b?`<em>${ne} aynı</em>`:`<em class="${a>b?'art':'azl'}">${a>b?'▲':'▼'} ${ne} ${fmt(b)}</em>`;
@@ -340,7 +341,7 @@ const o=online();
 $('onl').innerHTML=`<button class="onl ${o.length?'':'bos'}" data-git="uyeler:online"><i></i><span class="t"><b>${o.length?`${fmt(o.length)} üye şu an sitede`:'Şu an sitede üye yok'}</b><small>${o.length?cins(o):'Son 5 dakikada giren olmadı'}</small></span>${o.length?`<span class="avs" aria-hidden="true">${o.slice(0,4).map(u=>`<span style="background:${renk(u)}">${harf(u)}</span>`).join('')}</span>`:''}<span class="ok" aria-hidden="true">›</span></button>`;
 rekorCiz(o.length);
 const a=acikIsler(),n=t=>a.filter(x=>x.t===t).length,ab=asBek().length;
-const KB={sikayet:'şikâyet',dikkat:'dikkat edilecek üye',destek:'canlı destek',rozet:'rozet'};
+const KB={sikayet:'şikâyet',anlat:'Bize anlat yazısı',dikkat:'dikkat edilecek üye',destek:'canlı destek',rozet:'rozet'};
 const dnk=`<button data-git="denet" class="dnk">${DIK('goz')}<span>denetim merkezi</span></button>`;
 $('bekleyen').innerHTML=(a.length||ab)?`<div class="bk">${Object.keys(KB).filter(n).map(t=>(t==='rozet'?'<div class="dnC2">':'')+`<button data-git="gelen:${t}" class="${a.some(x=>x.t===t&&x.acil)?'acil':''}"><b>${n(t)}${(z=>z?` <small>${z} acil</small>`:'')(a.filter(x=>x.t===t&&x.acil).length)}</b><span>${KB[t]}</span></button>`+(t==='rozet'?dnk+'</div>':'')).join('')}${n('rozet')?'':dnk}${ab?`<button data-git="astro"><b>${ab}</b><span>astrolog</span></button>`:''}</div>`:`<div class="bkS"><p class="bkY">Bekleyen iş yok ✓</p><div class="bk">${dnk}</div></div>`;
 const A=S.ar,t=k=>top(A,k),h=huni(A,()=>{if(S.v==='ozet'&&S.ar===A)ozet()}),var_=h&&h.say,hs=k=>var_?fmt(h.say[k]||0):h&&h.hata?'?':yuk;
@@ -385,17 +386,16 @@ $('sayiNot').innerHTML=[yk?`${h.yaklasik.map(gy).join(', ')} için kişi kişi s
 $('yenile').onclick=async()=>{for(const k in HUNI)delete HUNI[k];await basla(true)}}
 
 // Bekleyen
-function gelen(){const a=acikIsler(),kp=(R.reports||[]).filter(r=>P.skKapali(r));chips('gelenF',[['hepsi','Hepsi ('+a.length+')'],...Object.keys(TUR).map(t=>[t,TUR[t]+' ('+a.filter(x=>x.t===t).length+')'])],S.gf,'data-gf');
+function gelen(){const a=acikIsler();chips('gelenF',[['hepsi','Hepsi ('+a.length+')'],...Object.keys(TUR).map(t=>[t,TUR[t]+' ('+a.filter(x=>x.t===t).length+')'])],S.gf,'data-gf');
 $('gelenF').insertAdjacentHTML('beforeend','<button class="chip" data-git="denet">Denetim merkezi ›</button>');
 $('gelenF').onclick=e=>{const c=e.target.closest('[data-gf]');if(c){S.gf=c.dataset.gf;gelen()}};
-const msT=v=>v&&v.toMillis?v.toMillis():+v||0;
 const l=a.filter(x=>S.gf==='hepsi'||x.t===S.gf).sort((x,y)=>x.o-y.o||y.ts-x.ts);
 $('gelenL').innerHTML=l.length?l.map((x,i)=>row(`${x.acil?'<span class="bad">Acil · </span>':''}${x.t==='sikayet'?x.b:TUR[x.t]+' · '+x.b}`,x.s,'','',`data-is="${i}"`).replace('class="row"',x.t==='sikayet'?'class="row skr"':'class="row"')).join(''):'<p class="empty">Bu filtrede bekleyen yok.</p>';
 $('gelenL').onclick=e=>{const r=e.target.closest('[data-is]');if(r){const x=l[+r.dataset.is];x.git.startsWith('dm:')?isAc('destek',{dm:x.git.slice(3)}):x.git==='sikayet'&&x.id?isAc('sikayet',{rep:x.id}):isAc(x.git)}};
-// kapanan şikâyetler listenin en altında, soluk (22 Aralık 2026)
-const kl=S.gf==='hepsi'||S.gf==='sikayet'?kp.sort((x,y)=>msT(y.doneAt)-msT(x.doneAt)):[],kn=S.kpAc?100:5;
-$('gelenK').innerHTML=kl.length?`<h2 class="kpB">Kapanan şikâyetler</h2><div class="list kpL">${kl.slice(0,kn).map(r=>{const s=P.skListe(r);return row(esc(s.b),`${P.skSonuc(r)}${msT(r.doneAt)?' · '+once(msT(r.doneAt)):''}`,'','',`data-kp="${r.id}"`)}).join('')}</div>${kl.length>kn?`<button class="lnk kpH" id="kpHep">Hepsini göster (${kl.length})</button>`:''}`:'';
-$('gelenK').onclick=e=>{const r=e.target.closest('[data-kp]');if(r)isAc('sikayet',{rep:r.dataset.kp});else if(e.target.id==='kpHep'){S.kpAc=1;gelen()}}}
+// kapanan her şey (şikâyet, Bize anlat, canlı destek) listenin en altında, soluk (22 Aralık 2026)
+const kl=P.kapananlar({hepsi:'hepsi',sikayet:'s',dikkat:'s',anlat:'a',destek:'d'}[S.gf]||'yok').l,kn=S.kpAc?200:5;
+$('gelenK').innerHTML=kl.length?`<h2 class="kpB">Kapananlar</h2><div class="list kpL">${kl.slice(0,kn).map((x,i)=>row(esc(x.b),esc(x.s)+' · '+esc(x.son)+(x.ts?' · '+once(x.ts):''),'','',`data-kp="${i}"`)).join('')}</div>${kl.length>kn?`<button class="lnk kpH" id="kpHep">Hepsini göster (${kl.length})</button>`:''}`:'';
+$('gelenK').onclick=e=>{const r=e.target.closest('[data-kp]');if(r){const x=kl[+r.dataset.kp];x.rep?isAc('sikayet',{rep:x.rep}):isAc('destek',{dm:x.dm})}else if(e.target.id==='kpHep'){S.kpAc=1;gelen()}}}
 
 // Astrolog: liste burada, soruya dokununca masa o soruyla üstte açılır
 function astro(){const all=R.astroAdm||[],bek=asBek(),gec=bek.filter(x=>P.asBekleme(x)>=864e5).length;
@@ -417,7 +417,10 @@ function uySag(u,on,so){const z=on?'Sitede':once(son(u)),[a,,k]=P.msjSay(u.id),v
  if(v&&so==='mesaj')return `<span class="uyS"><b>${fmt(a)} mesaj</b><small>${fmt(k)} kişi</small></span>`;
  if(v&&so==='kisi')return `<span class="uyS"><b>${fmt(k)} kişi</b><small>${fmt(a)} mesaj</small></span>`;
  return `<span class="uyS ${on?'on':''}">${z}${v?`<small>${fmt(a)} mesaj · ${fmt(k)} kişi</small>`:''}</span>`}
-function uyeler(){P.msjYukle();const q=$('uAra').value.toLocaleLowerCase('tr').trim(),so=$('uSira').value,bb=gunBas(BUGUN());
+let uyBoy=0,uyEn=0;function uyeler(){P.msjYukle();
+{const a=$('uAra'),k=$('v-uyeler');$('uAraX').hidden=!a.value;if(uyEn!==innerWidth){uyEn=innerWidth;uyBoy=0}uyBoy=Math.max(uyBoy,innerHeight);// liste kısalınca sayfa kaymasın
+if(document.activeElement===a)k.style.minHeight=scrollY+uyBoy+'px';else if(!a.value)k.style.minHeight=''}
+const q=$('uAra').value.toLocaleLowerCase('tr').trim(),so=$('uSira').value,bb=gunBas(BUGUN());
 const ban=id=>R.bans&&R.bans.has(id);
 const [ab,ae]=aralikMs(S.ar);
 const F={hepsi:['Hepsi',u=>!ekipMi(u.id)],...(S.uf==='ar'&&S.ar!=='bugun'?{ar:[tarihAd(S.ar)+' üye olan',u=>!ekipMi(u.id)&&u.createdAt>=ab&&u.createdAt<=ae]}:{}),online:['Şu an sitede',sitede],yeni:['Bugün üye olan',u=>!ekipMi(u.id)&&u.createdAt>=bb],bugun:['Bugün giren',u=>!ekipMi(u.id)&&Math.max(u.lastSeen||0,u.createdAt||0)>=bb],kadin:['Kadın',u=>!ekipMi(u.id)&&u.g==='Kadın'],erkek:['Erkek',u=>!ekipMi(u.id)&&u.g==='Erkek'],banli:['Banlı',u=>ban(u.id)],...(V2?V2.suz():{}),ekip:['Ekip',u=>ekipMi(u.id)]};
@@ -426,10 +429,10 @@ chips('uyeF',Object.entries(F).map(([k,[a,f]])=>[k,a+' ('+UYE.filter(f).length+'
 $('uyeF').onclick=e=>{const c=e.target.closest('[data-uf]');if(c){S.uf=c.dataset.uf;uyeler()}};
 const l=UYE.filter(F[S.uf][1]).filter(u=>!q||String(u.n||'').toLocaleLowerCase('tr').includes(q)).sort((a,b)=>so==='mesaj'||so==='kisi'?P.msjSay(b.id)[so==='kisi'?2:0]-P.msjSay(a.id)[so==='kisi'?2:0]||son(b)-son(a):so==='son'||S.uf==='online'?Math.max(b.lastSeen||0,b.createdAt||0)-Math.max(a.lastSeen||0,a.createdAt||0):(b.createdAt||0)-(a.createdAt||0));
 const gos=l.slice(0,S.uSay||60);
-$('uyeL').innerHTML=gos.length?gos.map(u=>{const on=Date.now()-son(u)<CANLI_MS;return `<button class="row uy" data-uye="${esc(u.id)}"><span class="uyA" style="background:${renk(u)}">${harf(u)}${on?'<i></i>':''}</span><span class="rt"><span class="k"><b>${esc(u.n||'?')}</b>${ban(u.id)?' <span class="tg gec">banlı</span>':ekipMi(u.id)?' <span class="tg">ekip</span>':''}${u.gz?' <span class="tg">gizli</span>':''}</span><small>${esc(u.g||'Cinsiyet yok')}${u.age?', '+esc(u.age):''}${u.createdAt>=bb&&!ekipMi(u.id)?' · <span class="art">bugün üye oldu</span>':''}</small></span>${uySag(u,on,so)}</button>`}).join('')+(l.length>gos.length?`<button class="row" id="uDaha" style="justify-content:center;color:var(--ac);font-weight:700">${l.length-gos.length} üye daha göster</button>`:''):'<p class="empty">Aramana uyan üye yok.</p>';
+$('uyeL').innerHTML=gos.length?gos.map(u=>{const on=Date.now()-son(u)<CANLI_MS;return `<button class="row uy" data-uye="${esc(u.id)}">${uyKutu(u,on?'<i></i>':'')}<span class="rt"><span class="k"><b>${esc(u.n||'?')}</b>${ban(u.id)?' <span class="tg gec">banlı</span>':ekipMi(u.id)?' <span class="tg">ekip</span>':''}${u.gz?' <span class="tg">gizli</span>':''}</span><small>${esc(u.g||'Cinsiyet yok')}${u.age?', '+esc(u.age):''}${u.createdAt>=bb&&!ekipMi(u.id)?' · <span class="art">bugün üye oldu</span>':''}</small></span>${uySag(u,on,so)}</button>`}).join('')+(l.length>gos.length?`<button class="row" id="uDaha" style="justify-content:center;color:var(--ac);font-weight:700">${l.length-gos.length} üye daha göster</button>`:''):'<p class="empty">Aramana uyan üye yok.</p>';
 const d=$('uDaha');if(d)d.onclick=()=>{S.uSay=(S.uSay||60)+100;uyeler()};
 $('uyeNot').textContent=S.uf==='online'?`${l.length?cins(l)+'. ':''}Son 5 dakikada sitede olanlar, liste kendini yeniler.`:`${fmt(l.length)} üye`}
-$('uAra').oninput=()=>{S.uSay=0;uyeler()};$('uSira').onchange=uyeler;
+$('uAra').oninput=()=>{S.uSay=0;uyeler()};$('uAraX').onmousedown=$('uAraX').onpointerdown=e=>e.preventDefault();$('uAraX').onclick=()=>{const a=$('uAra');a.focus({preventScroll:true});a.value='';a.oninput()};$('uSira').onchange=uyeler;
 const AYL=['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'];
 document.addEventListener('click',e=>{const r=e.target.closest('[data-uye]');if(r)uyeKart(r.dataset.uye)});
 const UDI=P.udIc;
@@ -468,10 +471,10 @@ const DIK=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-
 // denetim kaydı: işlem → [grup, simge, renk, cümle]. H: karşı üye
 const H='\u0001',DKT={ban:['ban','ban','k',H+' adlı üyeyi banladı'],banKaldir:['ban','kilit','y',H+' adlı üyenin banını kaldırdı'],banBitti:['ban','kilit','y',H+' adlı üyenin ban süresi doldu'],
 sikayet:['sikayet','bayrak','s',H+' adlı üyeyi şikâyet etti'],sikInc:['sikayet','bayrak','',H+' hakkındaki şikâyeti incelemeye aldı'],sikAc:['sikayet','bayrak','s',H+' hakkındaki şikâyeti yeniden açtı'],sikSonuc:['sikayet','bayrak','y',H+' hakkındaki şikâyeti sonuçlandırdı'],
-itirafSil:['silinen','cop','k',H+' adlı üyenin itirafını sildi'],yorumSil:['silinen','cop','k',H+' adlı üyenin yorumunu sildi'],yorumSilS:['silinen','cop','',H+' adlı üyenin yorumunu kendi itirafından sildi'],mesajSil:['silinen','cop','k',H+' adlı üyenin mesajını sildi'],fotoSil:['silinen','cop','k',H+' adlı üyenin perde fotoğrafını sildi'],astroSil:['silinen','cop','k',H+' adlı üyenin astrolog sorusunu sildi'],itirafSilK:['silinen','cop','','kendi itirafını sildi'],yorumSilK:['silinen','cop','','kendi yorumunu sildi'],
+itirafSil:['silinen','cop','k',H+' adlı üyenin itirafını sildi'],yorumSil:['silinen','cop','k',H+' adlı üyenin yorumunu sildi'],yorumSilS:['silinen','cop','',H+' adlı üyenin yorumunu kendi itirafından sildi'],mesajSil:['silinen','cop','k',H+' adlı üyenin mesajını sildi'],fotoSil:['silinen','cop','k',H+' adlı üyenin perde fotoğrafını sildi'],profilSil:['silinen','cop','k',H+' adlı üyenin hakkında yazısını sildi'],uyar:['ban','uyari','s',H+' adlı üyeyi uyardı'],aktar:['sikayet','bayrak','',H+' adlı admine iş aktardı'],astroSil:['silinen','cop','k',H+' adlı üyenin astrolog sorusunu sildi'],itirafSilK:['silinen','cop','','kendi itirafını sildi'],yorumSilK:['silinen','cop','','kendi yorumunu sildi'],
 kelime:['kelime','uyari','s','yasaklı bir kelime yazmaya çalıştı'],
 hesapSil:['hesap','kisi','k','hesabını sildi'],hesapSilY:['hesap','kisi','k',H+' adlı üyenin hesabını sildi'],aski:['hesap','kisi','s','hesabını askıya aldı'],askiAc:['hesap','kisi','y','hesabını yeniden açtı'],takmaAd:['hesap','kalem','','takma adını değiştirdi'],
-fotoBak:['foto','goz','',H+' adlı üyenin gerçek fotoğrafına baktı'],
+fotoBak:['foto','goz','',H+' adlı üyenin gerçek fotoğrafına baktı'],fotoListe:['foto','goz','','üye listesinde gerçek fotoğraflara baktı'],
 yetkiVer:['yetki','kalkan','y',H+' adlı üyeye yetki verdi'],yetkiAl:['yetki','kalkan','k',H+' adlı üyenin yetkisini aldı'],
 duyuru:['duyuru','ses','','duyuru gönderdi'],hikaye:['duyuru','ses','','hikâye paylaştı'],rozetVer:['rozet','kalkan','y',H+' adlı üyeye rozet verdi'],rozetRet:['rozet','kalkan','k',H+' adlı üyenin rozet isteğini reddetti'],ayar:['ayar','ayar','','site ayarını değiştirdi'],astroCevap:['astro','yildiz','',H+' adlı üyenin astrolog sorusunu cevapladı']};
 const DKG=[['','Bütün işlemler'],['ban','Ban'],['sikayet','Şikâyet'],['silinen','Silinenler'],['kelime','Yasaklı kelime'],['hesap','Hesap ve takma ad'],['yetki','Yetki'],['foto','Fotoğraf denetimi'],['rozet','Rozet'],['duyuru','Duyuru ve hikâye'],['ayar','Site ayarı'],['astro','Astrolog cevabı']];
@@ -482,7 +485,7 @@ mesaj:['balon','','bir mesaj yazdı','{n} mesaj yazdı'],oyun:['balon','','sohbe
 begeni:['kalp','',"Eşleş'te birini beğendi","Eşleş'te {n} kişiyi beğendi"],eslesti:['kalp','y','biriyle eşleşti'],soru:['yildiz','','astroloğa soru sordu'],ekSoru:['yildiz','','astroloğa ek soru sordu'],astroCevap:['yildiz','y','bir astrolog sorusunu cevapladı'],
 sikayet:['bayrak','s','birini şikâyet etti'],destek:['balon','s','destek ekibine yazdı'],kelime:['uyari','s','yasaklı bir kelime yazmaya çalıştı'],hata:['uyari','s','sitede bir hatayla karşılaştı'],
 m_kayitAc:['kisi','','kayıt ekranını açtı'],m_kodGitti:['kisi','','e-postasına giriş kodu istedi'],m_kodYanlis:['uyari','k','giriş kodunu yanlış girdi'],m_kodHata:['uyari','k','giriş kodu isteyemedi, hata aldı'],m_gHata:['uyari','k','Google ile giremedi, hata aldı'],m_aHata:['uyari','k','Apple ile giremedi, hata aldı'],m_obHata:['uyari','k','kaydı tamamlayamadı, hata aldı'],m_obGenc:['uyari','s','18 yaşından küçük olduğu için kayıt olamadı'],m_uygKurulum:['kisi','y','Android uygulamasını kurdu'],m_iosKurulum:['kisi','y','iPhone uygulamasını kurdu'],
-ban:['ban','k','bir üyeyi banladı'],banKaldir:['kilit','y','bir ban kaldırdı'],itirafSil:['cop','k','bir itirafı sildi'],yorumSil:['cop','k','bir yorumu sildi'],mesajSil:['cop','k','bir sohbet mesajını sildi'],fotoSil:['cop','k','bir perde fotoğrafını sildi'],astroSil:['cop','k','bir astrolog sorusunu sildi'],sikInc:['bayrak','','bir şikâyeti incelemeye aldı'],sikSonuc:['bayrak','y','bir şikâyeti sonuçlandırdı'],yetkiVer:['kalkan','y','birine yetki verdi'],yetkiAl:['kalkan','k','birinin yetkisini aldı'],duyuru:['ses','','duyuru gönderdi'],hikaye:['ses','','hikâye paylaştı'],rozetVer:['kalkan','y','bir üyeye rozet verdi'],rozetRet:['kalkan','k','bir rozet isteğini reddetti'],ayar:['ayar','','site ayarını değiştirdi']};
+ban:['ban','k','bir üyeyi banladı'],banKaldir:['kilit','y','bir ban kaldırdı'],itirafSil:['cop','k','bir itirafı sildi'],yorumSil:['cop','k','bir yorumu sildi'],mesajSil:['cop','k','bir sohbet mesajını sildi'],fotoSil:['cop','k','bir perde fotoğrafını sildi'],profilSil:['cop','k','bir hakkında yazısını sildi'],uyar:['uyari','s','bir üyeyi uyardı'],astroSil:['cop','k','bir astrolog sorusunu sildi'],sikInc:['bayrak','','bir şikâyeti incelemeye aldı'],sikSonuc:['bayrak','y','bir şikâyeti sonuçlandırdı'],yetkiVer:['kalkan','y','birine yetki verdi'],yetkiAl:['kalkan','k','birinin yetkisini aldı'],duyuru:['ses','','duyuru gönderdi'],hikaye:['ses','','hikâye paylaştı'],rozetVer:['kalkan','y','bir üyeye rozet verdi'],rozetRet:['kalkan','k','bir rozet isteğini reddetti'],ayar:['ayar','','site ayarını değiştirdi']};
 const DCG=[['','Hepsi'],['uyelik','Üyelik'],['itiraf','İtiraf'],['sohbet','Sohbet'],['esles','Eşleş'],['astro','Astrolog'],['sorun','Sorunlar'],['denetim','Ekip']];
 const YERAD={akis:'Akış',mesajlar:'Mesajlar',sohbet:'Sohbette',kesfet:'Keşfet',arama:'Aramada',fm:'Kulis FM',astro:'Astrolog',ben:'Profil'};
 const DN={sek:'kayit',akis:null,yer:null,kayit:null,eski:[],bitti:false,yuk:false,q:'',g:'',cg:'',ac:new Set(),dur:false,gor:null,say:60,off:[]};
@@ -506,7 +509,7 @@ function dkSat(x,ack){const t=DKT[x.k]||['','ayar','','bir işlem yaptı'],he=x.
  let c=esc(t[3]);if(c.includes(H))c=he?c.replace(H,he):({itirafSil:'anonim bir itirafı sildi',yorumSil:'anonim bir yorumu sildi',yorumSilS:'itirafının altındaki anonim bir yorumu sildi',sikayet:'bir içeriği şikâyet etti',sikInc:'bir şikâyeti incelemeye aldı',sikAc:'bir şikâyeti yeniden açtı',sikSonuc:'bir şikâyeti sonuçlandırdı',mesajSil:'bir sohbet mesajını sildi',astroCevap:'bir astrolog sorusunu cevapladı'}[x.k]||c.replace(H,'<b>bir üye</b>'));
  const kim=x.k==='banBitti'?'':x.by||x.byN?dAd(x.by,x.byN):x.k==='kelime'?'Anonim yazan bir üye':x.k==='yorumSilS'?'Anonim itirafın sahibi':'Sistem';
  const kis=[x.by,x.he].filter((u,i,a)=>u&&a.indexOf(u)===i&&UYE.some(z=>z.id===u));
- return `<button class="dnR" data-dk="${esc(x.id)}" aria-expanded="${ack}">${dIk(t[1],t[2])}<span class="m">${kim?`<b>${esc(kim)}</b>${c.startsWith('<b>')?',':''} `:''}${c}</span><small>${dSaat(x.ts)}</small></button>${ack?`<div class="dnD">${d.map(z=>`<div><span>${esc(z.a)}</span><p>${esc(z.v)}</p></div>`).join('')}<div><span>Zaman</span><p>${esc(tarihYaz(x.ts))}</p></div>${kis.length?`<div><span>Üye kartı</span><p>${kis.map(u=>`<button data-uye="${esc(u)}">${esc(dAd(u))}</button>`).join(' &nbsp; ')}</p></div>`:''}</div>`:''}`}
+ return `<button class="dnR" data-dk="${esc(x.id)}" aria-expanded="${ack}">${dIk(t[1],t[2])}<span class="m">${kim?`<b>${esc(kim)}</b>${c.startsWith('<b>')?',':''} `:''}${c}</span><small>${dSaat(x.ts)}</small></button>${ack?`<div class="dnD">${d.map(z=>`<div><span>${esc(z.a)}</span><p>${esc(z.v)}</p></div>`).join('')}<div><span>Zaman</span><p>${esc(tarihYaz(x.ts))}</p></div>${x.uy&&x.uy.length?`<div><span>Kimler</span><p>${x.uy.map(u=>esc(dAd(u))).join(', ')}</p></div>`:''}${kis.length?`<div><span>Üye kartı</span><p>${kis.map(u=>`<button data-uye="${esc(u)}">${esc(dAd(u))}</button>`).join(' &nbsp; ')}</p></div>`:''}</div>`:''}`}
 const dkListe=l=>{let g='',h='';l.forEach(x=>{const n=dGun(x.ts);if(n!==g){h+=(g?'</div>':'')+`<div class="lbl">${n}</div><div class="list">`;g=n}h+=dkSat(x,DN.ac.has(x.id))});return h?h+'</div>':''};
 function dKayit(){
  if(!$('dnQ')){$('dnK').innerHTML=`<div class="dnF"><label><span hidden>Kişi ara</span><input id="dnQ" class="in" type="search" placeholder="Kişi ara" autocomplete="off"></label><label><span hidden>İşlem</span><select id="dnG" class="in">${DKG.map(([k,a])=>`<option value="${k}">${a}</option>`).join('')}</select></label></div>`;
@@ -514,7 +517,7 @@ function dKayit(){
  const C=$('dnC');if(DN.kayit===null){C.innerHTML='<p class="empty">Yükleniyor…</p>';return}
  if(DN.kayit===false){C.innerHTML='<p class="empty">Kayıtlar okunamadı. Paneli kapatıp yeniden aç.</p>';return}
  const m=new Map();[...DN.kayit,...DN.eski].forEach(x=>m.set(x.id,x));const hep=[...m.values()].sort((a,b)=>b.ts-a.ts);
- const q=DN.q.toLocaleLowerCase('tr').trim(),u=x=>[dAd(x.by,x.byN),x.byN,dAd(x.he,x.heN),x.heN].some(n=>String(n||'').toLocaleLowerCase('tr').includes(q));
+ const q=DN.q.toLocaleLowerCase('tr').trim(),u=x=>[dAd(x.by,x.byN),x.byN,dAd(x.he,x.heN),x.heN,...(x.uy||[]).map(z=>dAd(z))].some(n=>String(n||'').toLocaleLowerCase('tr').includes(q));
  const l=hep.filter(x=>(!DN.g||(DKT[x.k]||[])[0]===DN.g)&&(!q||u(x))),gos=l.slice(0,DN.say),eskiVar=!DN.bitti&&DN.kayit.length>=100;
  C.innerHTML=(gos.length?dkListe(gos):`<p class="empty">${hep.length?(eskiVar?'Son kayıtlarda yok, daha eskilere bakabilirsin.':'Bu seçimde kayıt yok.'):'Henüz kayıt yok. Bundan sonra yapılan her işlem buraya düşer.'}</p>`)+(l.length>gos.length||eskiVar?`<button class="btn" id="dnE" style="width:100%;margin-top:12px" ${DN.yuk?'disabled':''}>${DN.yuk?'Yükleniyor…':'Daha eskileri göster'}</button>`:'')+'<p class="note">Kayıtlar 90 gün durur. Anonim yazanın adı burada da görünmez.</p>';
  C.onclick=e=>{const r=e.target.closest('[data-dk]');if(r){const i=r.dataset.dk;DN.ac.has(i)?DN.ac.delete(i):DN.ac.add(i);dKayit();const y=C.querySelector(`[data-dk="${CSS.escape(i)}"]`);if(y)y.focus({preventScroll:true})}};
@@ -523,7 +526,7 @@ function dKayit(){
 // aynı üyenin üst üste gelen aynı hareketi tek satırda toplanır (4 mesaj yazdı)
 function dcTopla(l){const o=[];for(const x of l){const t=DCT[x.k],y=t&&t[3]&&x.u&&o.find((z,i)=>i>=o.length-8&&z.k===x.k&&z.u===x.u&&z.son-x.ts<10*60e3);if(y){y.n++;y.son=x.ts}else o.push({...x,n:1,son:x.ts})}return o}
 function dcSat(x,yeni){const t=DCT[x.k]||['ayar','','bir işlem yaptı'],mis=/^m_/.test(x.k),kim=x.u?dAd(x.u):mis?(x.k==='m_kodYanlis'?'Giriş yapan biri':'Misafir'):/^anon/.test(x.k)?'Anonim üye':x.k==='kelime'?'Anonim yazan bir üye':'Sistem';
- const ek=x.k==='uye'&&x.x?(P.KAYNAK_AD&&P.KAYNAK_AD[x.x]||x.x):x.k==='sikayet'||x.k==='hata'?x.x:'',c=x.n>1?t[3].replace('{n}',x.n):t[2],tik=x.u&&UYE.some(z=>z.id===x.u),e=tik?'button':'div';
+ const ek=x.k==='uye'&&x.x?(P.KAYNAK_AD&&P.KAYNAK_AD[x.x]||x.x):x.k==='sikayet'||x.k==='hata'?x.x:/^m_(g|a|kod)Hata$/.test(x.k)?[x.x,x.c].filter(Boolean).join(' · '):'',c=x.n>1?t[3].replace('{n}',x.n):t[2],tik=x.u&&UYE.some(z=>z.id===x.u),e=tik?'button':'div';
  return `<${e} class="dnR${yeni?' dnyeni':''}" ${tik?`data-dc="${esc(x.u)}"`:''}>${dIk(t[0],t[1])}<span class="m"><b>${esc(kim)}</b> ${esc(c)}${ek?`<small>${esc(ek)}</small>`:''}</span><small>${dOnce(x.ts)}</small></${e}>`}
 const yerler=()=>{const o={},s=Date.now()-3*36e5;Object.entries(DN.yer||{}).forEach(([u,c])=>{if(ekipMi(u))return;const l=Object.values(c||{}).filter(x=>x&&x.ts>s).sort((a,b)=>b.ts-a.ts);if(l[0]&&YERAD[l[0].e])(o[l[0].e]=o[l[0].e]||[]).push(u)});return o};
 function dCanli(){
@@ -541,7 +544,7 @@ function dCanli(){
  C.innerHTML=(l.length?`<div class="list">${l.map(x=>dcSat(x,eski&&!eski.has(x.id))).join('')}</div>`:`<p class="empty">${DN.cg?'Bu süzgeçte hareket yok.':'Henüz hareket yok. Biri bir şey yapınca burada belirir.'}</p>`)+'<p class="note">Mesajın içi ve kime yazıldığı görünmez. Son görülmesini kapatanın hangi ekranda olduğu tutulmaz, ekran sayılarına girmez.</p>';
  DN.gor=new Set(K.map(x=>x.id));
  C.onclick=e=>{const r=e.target.closest('[data-dc]');if(r)uyeHareket(r.dataset.dc)}}
-function yerKart(k){const l=yerler()[k]||[];sheet(shh(YERAD[k])+(l.length?`<div class="list">${l.map(u=>{const z=UYE.find(x=>x.id===u);return `<button class="row uy" data-uh="${esc(u)}"><span class="uyA" style="background:${renk(z)}">${harf(z||{})}</span><span class="rt"><span class="k"><b>${esc(dAd(u))}</b></span></span><span class="ok" aria-hidden="true">›</span></button>`}).join('')}</div>`:'<p class="empty">Şu an burada kimse yok.</p>'));
+function yerKart(k){const l=yerler()[k]||[];sheet(shh(YERAD[k])+(l.length?`<div class="list">${l.map(u=>{const z=UYE.find(x=>x.id===u);return `<button class="row uy" data-uh="${esc(u)}">${uyKutu(z)}<span class="rt"><span class="k"><b>${esc(dAd(u))}</b></span></span><span class="ok" aria-hidden="true">›</span></button>`}).join('')}</div>`:'<p class="empty">Şu an burada kimse yok.</p>'));
  KART=null;$('sh').querySelectorAll('[data-uh]').forEach(b=>b.onclick=()=>uyeHareket(b.dataset.uh))}
 // bir üyenin bütün hareketleri: canlı akıştaki son 7 gün + denetim kaydı
 async function uyeHareket(id){KART=null;const no=uyeHareket.no=(uyeHareket.no||0)+1,ad=dAd(id),yer=Object.entries(yerler()).find(([,l])=>l.includes(id));

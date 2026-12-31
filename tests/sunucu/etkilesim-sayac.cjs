@@ -72,5 +72,12 @@ const gun=t=>new Date(t+3*36e5).toISOString().slice(0,10);
   kontrol("Geçmiş alanlar canlı sayımla bozulmadı",Y.g_esles===1&&Y.g_istek===1);
   const tk=(await db.collection(`istatistik/${gun(now)}/tekil`).get()).docs.map(d=>d.id);
   kontrol("Tekil kayıtta hesap kimliği yok (özet)",tk.length===2&&tk.every(x=>/^mk_[0-9a-f]{24}$/.test(x)),tk.join(","));
+  // aramadayken gelen arama: "seni aradı" bir kez, bağlanan sayılmaz
+  await db.doc("calls/m1").set({from:A,to:B,type:"video",status:"ring",ts:TS.now()});await bekle(500);
+  await db.doc("calls/m1").update({status:"decline",answer:{mesgul:true}});
+  let mb;for(let i=0;i<60;i++){await bekle(1000);mb=await db.doc(`users/${B}/notifs/arama_m1`).get();if(mb.exists)break}
+  await db.doc("calls/m1").update({status:"end"});await bekle(4000);
+  const hep=(await db.collection(`users/${B}/notifs`).where("type","==","call").get()).docs;Y=await oku(now);
+  kontrol("Meşgulken arama: 'seni aradı' bir kez, arayanla sohbete gider, bağlanan sayılmaz",mb.exists&&mb.data().from===A&&mb.data().text==="seni görüntülü aradı"&&hep.length===1&&Y.e_vidOk===1,hep.length+" "+JSON.stringify(mb.data()||{}));
   console.log(sorun.length?"SORUN: "+sorun.length:"HEPSİ TEMİZ"); process.exit(sorun.length?1:0);
 })().catch(e=>{console.error(e);process.exit(2)});

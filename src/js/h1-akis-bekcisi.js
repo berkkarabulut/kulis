@@ -35,7 +35,7 @@ function bildirimAc(link){
     clearInterval(BLINK_T);blinkSil();
     try{if(al("yonetim")){if(/^[a-z_]{2,20}$/.test(al("yonetim"))){ADM.tab=al("yonetim");openAdminRemote()}}
       else if(al("ekip")){if(openIdx>=0)closeChat();state.tab="mesajlar";render();openEkip()}
-      else if(al("call")){if(KDB.getCall)KDB.getCall(al("call")).then(d=>{if(d&&d.status==="ring"&&d.to===R.uid)showIncoming(d)}).catch(()=>{})}
+      else if(al("call")){if(KDB.getCall)KDB.getCall(al("call")).then(d=>{if(d&&d.status==="ring"&&d.to===R.uid)showIncoming(d,al("cevap")==="1")}).catch(()=>{})}
       else bildirimLinki(u.href)}catch(e){console.warn("bildirimAc",e)}};
   BLINK_T=setInterval(git,200);git();
 }

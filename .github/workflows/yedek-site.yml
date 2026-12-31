@@ -1,0 +1,72 @@
+name: Yedek site
+
+# GitHub çökerse diye sitenin kopyası Google'da (Firebase Hosting) hazır durur: https://kulis-yedek.web.app (Berk, 30 Aralık 2026).
+# Haftada bir, pazartesi 04:17'de kendiliğinden güncellenir (Berk, 31 Aralık 2026: "sürekli güncellemezsin, haftalık"). kulistr.com'a, girişe ve sunucuya dokunmaz: ayrı site (kulis-yedek), sadece --only hosting.
+# Google'da çıkmasın diye bütün sayfalar noindex. Adres gerçekten buraya çevrilirse: gh workflow run yedek-site.yml --ref main -f asil=evet
+on:
+  schedule:
+    - cron: "17 1 * * 1"   # pazartesi 04:17, Türkiye saati
+  workflow_dispatch:
+    inputs:
+      asil:
+        description: "kulistr.com artık buradan mı açılıyor (evet: Google'a kapatma kaldırılır)"
+        default: "hayir"
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: yedek-site
+  cancel-in-progress: false
+
+env:
+  P: kulis-1647d
+  S: kulis-yedek
+
+jobs:
+  yukle:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: main }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      # Sitede ne varsa o. Kaynak kod, test, not ve telefon paketi gitmez; __ klasörünü Firebase kendisi verir.
+      - name: Dosyaları hazırla
+        env: { ASIL: "${{ inputs.asil }}" }
+        run: |
+          mkdir -p /tmp/y/site
+          rsync -a --exclude='/.git*' --exclude='/*.md' --exclude='/CNAME' --exclude='/.nojekyll' --exclude='/firebase.json' --exclude='/__' \
+            --exclude='/android' --exclude='/beta' --exclude='/bilgi' --exclude='/build' --exclude='/capacitor' --exclude='/firebase' --exclude='/functions' \
+            --exclude='/magaza' --exclude='/pazarlama' --exclude='/src' --exclude='/tests' ./ /tmp/y/site/
+          for f in index.html 404.html sw.js manifest.webmanifest .well-known/assetlinks.json itiraf/index.html; do [ -s "/tmp/y/site/$f" ] || { echo "Eksik: $f"; exit 1; }; done
+          node -e '
+            const h=[{key:"Cache-Control",value:"max-age=600"}];
+            if(process.env.ASIL!=="evet")h.push({key:"X-Robots-Tag",value:"noindex"});
+            require("fs").writeFileSync("/tmp/y/firebase.json",JSON.stringify({hosting:{site:process.env.S,public:"site",ignore:[],cleanUrls:false,headers:[{source:"**",headers:h}]}}))'
+          echo "$(find /tmp/y/site -type f | wc -l) dosya, $(du -sh /tmp/y/site | cut -f1)"
+      - uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: projects/165708007413/locations/global/workloadIdentityPools/github/providers/github
+          service_account: github-deploy@kulis-1647d.iam.gserviceaccount.com
+      - name: Yedek siteyi aç (yoksa) ve sadece son 5 yayını tut
+        run: |
+          gcloud services list --enabled --project $P --format='value(config.name)' 2>/dev/null | grep -qx firebasehosting.googleapis.com || { gcloud services enable firebasehosting.googleapis.com --project $P; sleep 30; }
+          T=$(gcloud auth print-access-token); B=https://firebasehosting.googleapis.com/v1beta1
+          iste() { curl -s -o /tmp/c -w '%{http_code}' -H "Authorization: Bearer $T" -H "x-goog-user-project: $P" -H 'Content-Type: application/json' "$@"; }
+          K=$(iste "$B/projects/$P/sites/$S"); echo "site: $K"
+          if [ "$K" = 404 ]; then K=$(iste -X POST -d '{}' "$B/projects/$P/sites?siteId=$S"); echo "açılış: $K"; fi
+          [ "$K" = 200 ] || { head -c 500 /tmp/c; exit 1; }
+          K=$(iste -X PATCH -d '{"maxVersions":"5"}' "$B/sites/$S/config?updateMask=maxVersions"); echo "son 5 yayın ayarı: $K"
+          [ "$K" = 200 ] || { head -c 500 /tmp/c; exit 1; }
+      - name: Yükle
+        run: cd /tmp/y && npx -y firebase-tools@latest deploy --only hosting --project $P --non-interactive -c /tmp/y/firebase.json
+      - name: Yedek gerçekten açılıyor mu
+        run: |
+          sleep 5; U=https://$S.web.app; A=$(grep -o 'assets/app\.[0-9a-f]*\.js' index.html | head -1); I=$(ls -d itiraf/*/ | head -1)
+          for f in index.html:/ "$A:/$A" sw.js:/sw.js "${I}index.html:/$I" .well-known/assetlinks.json:/.well-known/assetlinks.json; do
+            curl -s --compressed --max-time 30 "$U/${f#*:/}" -o /tmp/g; cmp "${f%%:*}" /tmp/g && echo "aynı: ${f%%:*}" || exit 1; done
+          curl -sI "$U/" | grep -iE '^(HTTP|x-robots|cache-control)'; echo "olmayan sayfa: $(curl -s -o /dev/null -w '%{http_code}' "$U/yok-boyle-bir-sayfa")"
+          echo "ilk açılışta inen ana dosyalar (sıkışmış): $(for x in $(grep -oE '(src|href)="/?assets/[^"]+"' index.html | sed 's/.*"\/\?\(assets[^"]*\)"/\1/' | sort -u) ''; do curl -s -H 'Accept-Encoding: br,gzip' -o /dev/null -w '%{size_download}\n' "$U/$x"; done | paste -sd+ | bc) bayt"

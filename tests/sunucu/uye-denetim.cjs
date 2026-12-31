@@ -22,7 +22,7 @@ const eskit = () => db.doc("onbellek/uyeMesaj").update({ ts: Date.now() - 11 * 6
   const ar = db.doc("sohbetArsiv/x_1"); await ar.set({ members: [U.a, U.d], mesaj: 3 }); await yaz(ar.collection("m"), U.a, 1); await yaz(ar.collection("m"), U.d, 2);
   const yarim = db.doc("sohbetArsiv/x_2"); await yarim.set({ members: [U.b, U.d] }); await yaz(yarim.collection("m"), U.b, 5);
   // yetki
-  for (const [ad, u] of [["Girişsiz", null], ["Normal üye", U.a], ["Moderatör", U.mod]]) for (const f of ["adminMesajSayilari", "adminUyeFoto", "adminKaynakKalan", "adminKarsilik"]) { const r = await cagir(f, { uid: U.a }, u); k(`${ad} ${f} çağıramıyor`, !!r.error, r); }
+  for (const [ad, u] of [["Girişsiz", null], ["Normal üye", U.a], ["Moderatör", U.mod]]) for (const f of ["adminMesajSayilari", "adminUyeFoto", "adminUyeFotolar", "adminKaynakKalan", "adminKarsilik"]) { const r = await cagir(f, { uid: U.a, uids: [U.a] }, u); k(`${ad} ${f} çağıramıyor`, !!r.error, r); }
   let r = await cagir("adminMesajSayilari", {}, U.yon), s = r.result && r.result.say || {};
   k("Attığı, gelen ve konuştuğu kişi doğru; silinen sohbet dahil, arama kaydı hariç", JSON.stringify(s[U.a]) === "[8,5,2]", r);
   k("Cevap vermeyen kişi konuştuğu kişi sayılmıyor", JSON.stringify(s[U.c]) === "[0,4,0]", s[U.c]);
@@ -74,6 +74,17 @@ const eskit = () => db.doc("onbellek/uyeMesaj").update({ ts: Date.now() - 11 * 6
     await lk(K[1], E[2], n); r = await cagir("adminKarsilik", {}, U.sahip); k("3 saat saklanan sonuç dönüyor", r.result.ay.Erkek.begeni.var === 1, r);
     await db.doc("onbellek/karsilik").update({ ts: Date.now() - 4 * saat }); const [x1, x2] = await Promise.all([cagir("adminKarsilik", {}, U.sahip), cagir("adminKarsilik", {}, U.yon)]); k("Süre dolunca yeniden sayılıyor, iki yönetici aynı sonucu alıyor", x1.result.ay.Erkek.begeni.var === 2 && ay(x1.result.ay, x2.result.ay), [x1, x2]);
   }
+  { // itiraf sayıları (28 Aralık 2026): son 150'den eski itiraf da sayılır; eski sürüm düz liste almaya devam eder
+    const po = async (id, d) => db.doc("posts/" + id).set({ t: "itiraf", ts: FTS.fromMillis(Date.now() - 6 * 864e5), ...d });
+    for (let i = 0; i < 3; i++) await po("eskiA" + i, { uid: U.a });
+    await po("anA1", { anon: true }); await db.doc("anonOwners/anA1").set({ uid: U.a }); await db.doc("anonOwners/silinmis1").set({ uid: U.b });
+    for (let i = 0; i < 160; i++) await po("yeni" + i, { uid: U.d, ts: FTS.now() });
+    r = await cagir("adminAnonSayilari", { tam: true }, U.yon); const s = r.result || {};
+    k("İtiraf sayısı: üstüne 160 itiraf gelse de eskiler sayılıyor", s.adli && s.adli[U.a] === 3 && s.adli[U.d] === 160, r);
+    k("İtiraf sayısı: anonim ayrı, silinen sayılmıyor, hiç yazmayan listede yok", s.anon && s.anon[U.a] === 1 && !s.anon[U.b] && !s.adli[U.b] && !s.adli[U.c], r);
+    r = await cagir("adminAnonSayilari", {}, U.yon); k("Eski panel aynı düz listeyi alıyor", JSON.stringify(r.result) === JSON.stringify({ [U.a]: 1 }), r);
+    for (const [ad, u] of [["Girişsiz", null], ["Normal üye", U.a], ["Moderatör", U.mod]]) { r = await cagir("adminAnonSayilari", { tam: true }, u); k(ad + " itiraf sayılarını alamıyor", !!r.error && !r.result, r); }
+  }
   // fotoğraf
   const png = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==", "base64"), kova = admin.storage().bucket(BUCKET);
   await kova.file(`r/${U.a}/foto.png`).save(png, { contentType: "image/png" }); await db.doc(`users/${U.a}/gizli/foto`).set({ av: `r/${U.a}/foto.png`, banner: null, ts: FTS.now() });
@@ -85,6 +96,20 @@ const eskit = () => db.doc("onbellek/uyeMesaj").update({ ts: Date.now() - 11 * 6
   r = await cagir("adminUyeFoto", { uid: U.c }, U.yon); k("Fotoğrafı olmayan boş dönüyor, kayda yazılmıyor", r.result && !Object.keys(r.result).length && (await dk()).length === 2, r);
   r = await cagir("adminUyeFoto", { uid: U.b }, U.yon); k("Başkasının dosyasını gösteren kayıt açılmıyor", r.result && !r.result.av, r);
   r = await cagir("adminUyeFoto", { uid: "../x" }, U.yon); k("Geçersiz kimlik reddediliyor", !!r.error, r);
+  // üye listesi: toplu fotoğraf
+  { const say0 = (await dk()).length, fl = async () => (await db.collection("denetim").where("k", "==", "fotoListe").get()).docs.map(d => d.data());
+    k("Yetkisiz denemeler liste kaydı açmadı", !(await fl()).length);
+    await kova.file(`r/${U.yon}/ben.png`).save(png, { contentType: "image/png" }); await db.doc(`users/${U.yon}/gizli/foto`).set({ av: `r/${U.yon}/ben.png`, banner: null, ts: FTS.now() });
+    await kova.file(`r/${U.d}/kapak.png`).save(png, { contentType: "image/png" }); await db.doc(`users/${U.d}/gizli/foto`).set({ av: null, banner: `r/${U.d}/kapak.png`, ts: FTS.now() });
+    r = await cagir("adminUyeFotolar", { uids: [U.a, U.b, U.c, U.d, U.yon, U.a] }, U.yon); let f = (r.result || {}).f || {}, l = await fl();
+    k("Liste: fotoğrafı olan geliyor; olmayan, başkasının dosyasını gösteren ve sadece kapağı olan gelmiyor", Object.keys(f).sort().join() === [U.a, U.yon].sort().join() && /^data:image\/png;base64,/.test(f[U.a]), r);
+    k("Liste: görülen üye kayda yazıldı, yöneticinin kendisi yazılmadı", l.length === 1 && l[0].by === U.yon && l[0].uy.join() === U.a && l[0].d[0].v === "1" && !!l[0].sil, l);
+    await kova.file(`r/${U.c}/c.png`).save(png, { contentType: "image/png" }); await db.doc(`users/${U.c}/gizli/foto`).set({ av: `r/${U.c}/c.png`, banner: null, ts: FTS.now() });
+    await cagir("adminUyeFotolar", { uids: [U.c, U.a] }, U.yon); l = await fl(); k("Liste: aynı gün tek satır, yeni görülen ekleniyor", l.length === 1 && l[0].uy.length === 2 && l[0].d[0].v === "2", l);
+    await cagir("adminUyeFotolar", { uids: [U.a] }, U.sahip); k("Liste: başka yönetici ayrı satır", (await fl()).length === 2);
+    k("Liste: tek tek bakış kaydı şişmiyor", (await dk()).length === say0);
+    for (const u of [[], "x", ["../x"], Array(25).fill(U.a), [5]]) { r = await cagir("adminUyeFotolar", { uids: u }, U.yon); k("Liste: bozuk istek reddediliyor " + JSON.stringify(u).slice(0, 20), !!r.error, r); }
+    await db.doc(`users/${U.c}/gizli/foto`).delete(); }
   // perde eskisi gibi (aynı dosya okuma işini kullanıyor)
   await admin.auth().createUser({ uid: U.c, email: "c@ornek.com", emailVerified: true }); await db.doc("perde/" + cid(U.a, U.c)).set({ members: [U.a, U.c].sort(), status: "istek", ts: FTS.now() });
   r = await cagir("perdeFoto", { uid: U.a }, U.c); k("Perde kapalıyken üye göremiyor", !!r.error, r);

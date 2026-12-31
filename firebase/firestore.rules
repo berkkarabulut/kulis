@@ -38,12 +38,18 @@ service cloud.firestore {
     // TAKMA AD (23 Aralık 2026): ad ancak aynı pakette nicks/{küçük harfli ad} kaydı kişinin kendisine aitse alınır; başkasının adı alınamaz.
     // Küçük harfe çevirme sitedeki toLocaleLowerCase("tr") ile aynı. Bilinmeyen harf (emoji, başka alfabe) varsa bu kontrol atlanır, üyelik takılmaz.
     function nickId(n) { return n.replace('İ','i').replace('I','ı').replace('Ç','ç').replace('Ğ','ğ').replace('Ö','ö').replace('Ş','ş').replace('Ü','ü').lower(); }
-    // 31 ve 69 (27 Aralık 2026): yeni alınan adda geçemez. Eskiden alınmış ad durur, sahibi profilini düzenlemeye devam eder.
-    function adBizden(n) { return !nickId(n).matches('(?s).*(kul[iı]s|moderat|yönetici|yonetici|yönetim|yonetim|destek ekib|31|69).*|admin') || isMod(); }
+    // 31 ve 69 geçemez, en fazla 3 rakam, sadece rakam olamaz (27 Aralık 2026): yeni alınan adda geçerli. Eskiden alınmış ad durur, sahibi profilini düzenlemeye devam eder.
+    function adBizden(n) { return !nickId(n).matches('(?s).*(kul[iı]s|moderat|yönetici|yonetici|yönetim|yonetim|destek ekib|31|69|([0-9].*){4}).*|admin|[0-9._-]*[0-9][0-9._-]*') || isMod(); }
     function adBenim(n) {
       return !n.matches('^[A-Za-z0-9çğıöşüÇĞİÖŞÜ._ -]+$')
         || (existsAfter(/databases/$(database)/documents/nicks/$(nickId(n)))
             && getAfter(/databases/$(database)/documents/nicks/$(nickId(n))).data.uid == request.auth.uid);
+    }
+    // i ile ı aynı harf sayılır (31 Aralık 2026): efedemir varken efedemır alınamaz. adIz kaydını sunucu yazar (functions/benzer-ad.js). Eski benzer adlar durur.
+    function adIzYol(n) { return /databases/$(database)/documents/adIz/$(nickId(n).replace('ı','i')); }
+    function adBenzer(n) {
+      return !nickId(n).matches('^[a-z0-9çğıöşü._ -]*[iı][a-z0-9çğıöşü._ -]*$')
+        || !exists(adIzYol(n)) || request.auth.uid in get(adIzYol(n)).data.u;
     }
     function changed() { return request.resource.data.diff(resource.data).affectedKeys(); }
     // Premium: satın alma doğrulamasının yazdığı users/{uid}/private/premium belgesi (sunucu yazar, kullanıcı yazamaz).
@@ -92,7 +98,8 @@ service cloud.firestore {
     // ---- Hız sınırı: her kullanıcının users/{uid}/meta/rl belgesinde son yazma zamanları durur.
     // Bir itiraf/yorum/mesaj yazılırken aynı işlemde ilgili alan "şimdi" yapılmak zorunda; kural bir öncekiyle arada süre arar.
     function rlPath() { return /databases/$(database)/documents/users/$(request.auth.uid)/meta/rl; }
-    function stamped(k) { return existsAfter(rlPath()) && getAfter(rlPath()).data.get(k, null) == request.time; }
+    // belge yoksa getAfter hata verir, yazma yine reddedilir; ayrıca existsAfter sormak okuma sınırını boşa harcıyordu (27 Aralık 2026)
+    function stamped(k) { return getAfter(rlPath()).data.get(k, null) == request.time; }
 
     // ---- Küfür / yasaklı kelime filtresi: yönetici panelinden yönetilen config/moderation.re
     function modPath() { return /databases/$(database)/documents/config/moderation; }
@@ -107,10 +114,17 @@ service cloud.firestore {
     function eslesSerbest(c) { return !exists(/databases/$(database)/documents/eslesBitis/$(c))
       || get(/databases/$(database)/documents/eslesBitis/$(c)).data.until <= request.time
       || 'kim' in get(/databases/$(database)/documents/eslesBitis/$(c)).data; }
-    function istekSerbest(c) { return !exists(/databases/$(database)/documents/eslesBitis/$(c))
-      || get(/databases/$(database)/documents/eslesBitis/$(c)).data.until <= request.time
-      || get(/databases/$(database)/documents/eslesBitis/$(c)).data.get('kim', request.auth.uid) != request.auth.uid; }
+    // istek: bekleme hiç yok, bitmiş ya da kaydı ret beklemesi olup reddedilen kişi başkası. Belge bir kez okunur
+    function istekSerbest(c) { return !exists(/databases/$(database)/documents/eslesBitis/$(c)) || istekBekleme(get(/databases/$(database)/documents/eslesBitis/$(c)).data); }
+    function istekBekleme(d) { return d.until <= request.time || ('kim' in d && d.kim != request.auth.uid); }
     function askida(u) { return exists(/databases/$(database)/documents/askida/$(u)); }
+
+    // İtirafını silip yayında itirafı kalmayan üye (27 Aralık 2026): eşleşemez, istek atamaz ve alamaz, mesaj yazamaz (functions/itiraf-durum.js)
+    // Kilitliler tek belgede durur ki iki kişi tek okumayla denetlensin: kural başına belge okuma sınırı var, istek kuralı sınıra yakın.
+    // Liste belgesi hiç yoksa herkes serbest.
+    function kilitListe() { return /databases/$(database)/documents/itirafDurum/_liste; }
+    function kilitsiz(a, b) { return kilitYok(get(kilitListe()).data.l, a, b) || !exists(kilitListe()); }
+    function kilitYok(l, a, b) { return !(a in l) && !(b in l); }
 
     // Ayarlar: yönetici listesi sadece Firebase panelinden; yasaklı kelimeler yönetici panelinden
     match /config/{doc} {
@@ -140,9 +154,11 @@ service cloud.firestore {
         && request.resource.data.re is string && request.resource.data.re.size() <= 4000) // kural motorunun sınırı 4096; aşılırsa bütün yazmalar reddedilir
         || (doc == 'hazirCevap' && isAdmin() && request.resource.data.keys().hasOnly(['l','updatedAt'])
             && request.resource.data.l is list && request.resource.data.l.size() <= 300)
-        // yönetici ve moderatör listelerini sadece sahip değiştirir (sahip config/admins'te, oraya kimse dokunamaz)
+        // moderatör listesini yöneticiler, yönetici listesini sadece sahip değiştirir (29 Aralık 2026; sahip config/admins'te, oraya kimse dokunamaz).
+        // Eski panel moderatör eklerken yönetici listesini de aynen yeniden yazar: içindekiler değişmiyorsa geçer.
         || ((doc == 'mods' || doc == 'moderators') && isAdmin() && request.resource.data.keys().hasOnly(['uids','updatedAt'])
-            && request.resource.data.uids is list && request.resource.data.uids.size() <= 50);
+            && request.resource.data.uids is list && request.resource.data.uids.size() <= 50
+            && (doc == 'moderators' || isOwner() || request.resource.data.uids == resource.data.uids));
     }
 
     // Herkese açık profil (takma ad, burç, yaş aralığı, cinsiyet, renk, görseller)
@@ -150,7 +166,7 @@ service cloud.firestore {
       allow read: if signedIn();
       allow create: if isMe(uid)
         && request.resource.data.keys().hasOnly(['n','c','s','g','age','bio','av','banner','guest','createdAt','lastSeen'])
-        && str(request.resource.data.n, 3, 20) && clean(request.resource.data.n) && adBizden(request.resource.data.n) && adBenim(request.resource.data.n)
+        && str(request.resource.data.n, 3, 20) && clean(request.resource.data.n) && adBizden(request.resource.data.n) && adBenim(request.resource.data.n) && adBenzer(request.resource.data.n)
         && request.resource.data.g in ['Kadın','Erkek']
         && (!('c' in request.resource.data) || hexC(request.resource.data.c))
         && img(request.resource.data.get('av', null)) && img(request.resource.data.get('banner', null))
@@ -179,7 +195,7 @@ service cloud.firestore {
               && (request.resource.data.niyet.size() < 2 || request.resource.data.niyet[1] in ['sirdas','gonul','muhabbet','pusula','kulak'])))
         && (!('sarki' in changed()) || (str(request.resource.data.sarki, 0, 60) && clean(request.resource.data.sarki)))
         && (!('g' in changed()) || (resource.data.g == 'Belirtmeyeyim' && request.resource.data.g in ['Kadın','Erkek']))
-        && (!('n' in changed()) || (str(request.resource.data.n, 3, 20) && clean(request.resource.data.n) && adBizden(request.resource.data.n) && adBenim(request.resource.data.n)))
+        && (!('n' in changed()) || (str(request.resource.data.n, 3, 20) && clean(request.resource.data.n) && adBizden(request.resource.data.n) && adBenim(request.resource.data.n) && adBenzer(request.resource.data.n)))
         && (!('c' in changed()) || hexC(request.resource.data.c))
         && (!('bio' in changed()) || (str(request.resource.data.bio, 0, 120) && clean(request.resource.data.bio)))
         && (!('av' in changed()) || img(request.resource.data.av))
@@ -371,11 +387,25 @@ service cloud.firestore {
       match /notifs/{nid} {
         allow read, delete: if isMe(uid);
         allow update: if isMe(uid) && changed().hasOnly(['read']);
+        // Üyenin bıraktığı bildirim sadece sitenin kendi cümlelerinden biri olabilir (29 Aralık 2026): kimse başkasının telefonuna istediği yazıyı gönderemez.
+        // Tırnak içindeki alıntı yasaklı kelime süzgecinden geçer. Yorum ve tepki dışındakiler için iki kişinin sohbeti olmalı.
+        // Sitede bildirim cümlesi değişirse burası da değişir (test: kurallar.test.mjs "Bildirim cümlesi").
+        function nt() { return request.resource.data; }
+        function ntSohbet() { return exists(/databases/$(database)/documents/chats/$(request.auth.uid < uid ? request.auth.uid + '_' + uid : uid + '_' + request.auth.uid)); }
+        function ntYorum() { return nt().type == 'cm' && nt().text.matches('(?s)^(itirafına yorum yaptı|yorumuna cevap verdi): “.*') && clean(nt().text); }
+        function ntTepki() { return nt().type == 'react' && nt().text in ['itirafını beğendi','itirafına “Ben de” dedi','itirafına sarıldı','itirafına “Yok artık” dedi','itirafına güldü 😂','itirafına sevindi 🥰']; }
+        function ntKisi() { return (nt().type == 'match' && nt().text == 'ile eşleştin')
+          || (nt().type == 'dm' && nt().text == 'mesaj isteğini kabul etti')
+          || (nt().type == 'call' && nt().text in ['seni sesli aradı','seni görüntülü aradı'])
+          || (nt().type == 'perde' && nt().text in ['seninle perdeyi açmak istiyor','perdeyi açtı 🎭 Artık birbirinizi görüyorsunuz.'])
+          || (nt().type == 'req' && (nt().text == 'sana yeni mesaj gönderdi' || (nt().text.matches('(?s)^sana mesaj isteği gönderdi: “.*') && clean(nt().text)))); }
+        function ntGo() { return nt().get('go', null) == null || (nt().go is map && nt().go.keys().hasOnly(['post','chat','tab','kesfet'])
+          && str(nt().go.get('post', ''), 0, 60) && str(nt().go.get('chat', ''), 0, 128) && str(nt().go.get('tab', ''), 0, 20) && nt().go.get('kesfet', 1) == 1); }
         allow create: if signedIn() && request.auth.uid != uid
-          && request.resource.data.keys().hasOnly(['from','type','text','go','ts','read'])
-          && request.resource.data.from == request.auth.uid
-          && request.resource.data.type in ['cm','react','req','dm','match','like','call','perde']
-          && str(request.resource.data.text, 1, 200) && request.resource.data.ts == request.time
+          && nt().keys().hasOnly(['from','type','text','go','ts','read'])
+          && nt().from == request.auth.uid && nt().get('read', false) == false
+          && str(nt().text, 1, 200) && nt().ts == request.time
+          && ntGo() && (ntYorum() || ntTepki() || (ntKisi() && ntSohbet()))
           && !blockedBy(uid) && stamped('ntAt');
       }
     }
@@ -432,11 +462,15 @@ service cloud.firestore {
       match /m/{mid} {
         function msg() { return request.resource.data; }
         allow read: if isMe(uid) || isMod();
-        allow create: if msg().keys().hasOnly(['from','staff','role','t','ts']) && msg().ts == request.time
+        allow create: if msg().keys().hasOnly(['from','staff','role','t','ts','ad','img','c']) && msg().ts == request.time
           && str(msg().t, 1, 1000) && (
-            (isMod() && msg().from == request.auth.uid && msg().staff == true && (msg().role == 'Moderatör' || (msg().role == 'Yönetici' && isAdmin())))
-            || (isMe(uid) && msg().from == uid && msg().staff == false && !('role' in msg())
-                && exists(/databases/$(database)/documents/ekip/$(uid)) && clean(msg().t) && stamped('msgAt')));
+            // ad: destek adı (28 Aralık 2026), sadece ekip yazar. img: üyenin ekran görüntüsü, c: telefon türü ve ekran.
+            // Üyenin yazısında yasaklı kelime aranmaz: kendisine ne yazıldığını anlatabilsin.
+            (isMod() && msg().from == request.auth.uid && msg().staff == true && (msg().role == 'Moderatör' || (msg().role == 'Yönetici' && isAdmin()))
+                && str(msg().get('ad', 'yok'), 2, 20) && !('img' in msg()) && !('c' in msg()))
+            || (isMe(uid) && msg().from == uid && msg().staff == false && !('role' in msg()) && !('ad' in msg())
+                && (!('img' in msg()) || stUrl(msg().img, 'd')) && str(msg().get('c', ''), 0, 80)
+                && exists(/databases/$(database)/documents/ekip/$(uid)) && stamped('msgAt')));
         allow update, delete: if false;
       }
     }
@@ -473,6 +507,16 @@ service cloud.firestore {
       allow write: if isMod() && uid == '_sira' && request.resource != null && request.resource.data.keys().hasOnly(['n','ts'])
         && request.resource.data.n == (resource == null ? 0 : resource.data.n) + 1 && request.resource.data.ts == request.time;
     }
+    // Ekip üyesinin üyelere görünen destek adı (28 Aralık 2026). Herkes kendininkini, yönetici herkesinkini yazar. Üye bu listeyi okuyamaz,
+    // adı sadece kendisine gelen mesajın üstünde görür. Yukarıdaki destekIsim eski sürümü açık olan ekip üyesi için duruyor.
+    match /destekAd/{uid} {
+      allow read: if isMod();
+      allow create, update: if isMod() && (isMe(uid) || isAdmin()) && request.resource.data.keys().hasOnly(['i','by','ts'])
+        && str(request.resource.data.i, 2, 20) && request.resource.data.by == request.auth.uid && request.resource.data.ts == request.time;
+      allow delete: if false;
+    }
+    // Canlı desteğin ekip notları: kime aktarıldı, neden kapandı, hangi şikâyete bağlı (27 Aralık 2026). Üye okuyamaz, sadece sunucu yazar (functions/karar.js)
+    match /destekEkip/{uid} { allow read: if isMod(); allow write: if false; }
     match /destekEtiket/{uid} {
       allow read: if isMod();
       allow create, update: if isMod() && request.resource.data.keys().hasOnly(['e','by','ts'])
@@ -602,6 +646,8 @@ service cloud.firestore {
       allow update: if false;
     }
 
+    match /adIz/{iz} { allow get: if signedIn(); allow list, write: if false; }
+
     // İtiraflar
     // Günlük seri: kişinin kendi sayacı (hile yapsa bile sadece kendi rozetini etkiler). Akşam hatırlatmasını sunucu okur.
     match /seriler/{uid} {
@@ -720,7 +766,12 @@ service cloud.firestore {
     // Şikâyetler: herkes gönderebilir, sadece yönetici görür
     match /reports/{rid} {
       allow create: if signedIn() && request.resource.data.by == request.auth.uid
-        && request.resource.data.keys().hasOnly(['by','key','reason','detay','konu','sec','preview','status','ts','target','cid','mids','msgs'])
+        && request.resource.data.keys().hasOnly(['by','key','reason','detay','konu','sec','preview','status','ts','target','cid','mids','msgs','gor'])
+        // gor: eklediği ekran görüntüleri, en fazla 3 ve sadece kendi d/ klasöründen (29 Aralık 2026)
+        && (!('gor' in request.resource.data) || (request.resource.data.gor is list && request.resource.data.gor.size() in [1,2,3]
+          && stUrl(request.resource.data.gor[0], 'd')
+          && (request.resource.data.gor.size() < 2 || stUrl(request.resource.data.gor[1], 'd'))
+          && (request.resource.data.gor.size() < 3 || stUrl(request.resource.data.gor[2], 'd'))))
         && (!('detay' in request.resource.data) || str(request.resource.data.detay, 1, 500))
         // konu: neyi şikâyet ettiği; sec: rahatsız olduğu mesajların kimlikleri (23 Aralık 2026)
         && (!('konu' in request.resource.data) || str(request.resource.data.konu, 2, 60))
@@ -781,6 +832,11 @@ service cloud.firestore {
       allow write: if false;
     }
     // silinen eşleşme beklemesi: sadece iki taraf okur, sadece sunucu yazar
+    // sadece sahibi okur: başkası görseydi kilidin kalktığı an, yazılan anonim itirafın sahibini ele verirdi
+    match /itirafDurum/{uid} {
+      allow read: if isMe(uid);
+      allow write: if false;
+    }
     match /eslesBitis/{cid} {
       allow read: if signedIn() && request.auth.uid in resource.data.members;
       allow write: if false;
@@ -790,6 +846,7 @@ service cloud.firestore {
       allow create: if signedIn() && request.resource.data.from == request.auth.uid
         && lid == request.auth.uid + '_' + request.resource.data.to
         && request.resource.data.ts == request.time
+        && kilitsiz(request.auth.uid, request.resource.data.to)
         && eslesSerbest(request.auth.uid < request.resource.data.to ? request.auth.uid + '_' + request.resource.data.to : request.resource.data.to + '_' + request.auth.uid);
       allow delete: if signedIn() && resource.data.from == request.auth.uid;
       allow update: if false;
@@ -808,6 +865,7 @@ service cloud.firestore {
         && request.resource.data.from == request.auth.uid
         && request.resource.data.to is string && request.resource.data.to != request.auth.uid
         && request.resource.data.members == [request.auth.uid, request.resource.data.to]
+        && kilitsiz(request.auth.uid, '')
         && request.resource.data.type in ['voice','video'] && request.resource.data.status == 'ring'
         && request.resource.data.offer is map && request.resource.data.ts == request.time
         && tierOk(request.resource.data.type == 'video' ? 'tam' : 'ses')
@@ -866,13 +924,15 @@ service cloud.firestore {
         let y = request.time.year() - int(b.y);
         return (request.time.month() < int(b.m) || (request.time.month() == int(b.m) && request.time.day() < int(b.d))) ? y - 1 : y;
       }
-      function yasUygun(u) {
-        let s = yasAra(u);
+      // s: karşı tarafın ayarları (bir kez okunur): herkes yazabiliyor mu, yaş uygun mu
+      function istekAcik(s) { return s.get('dm', 'herkes') == 'herkes' && yasUygun(s); }
+      function yasUygun(s) {
         let mn = s.get('yasMin', 18);
         let mx = s.get('yasMax', 60);
-        return (mn <= 18 && mx >= 60)
-          || (exists(/databases/$(database)/documents/users/$(request.auth.uid)/private/info)
-              && yasim() >= mn && (mx >= 60 || yasim() <= mx));
+        // yaş belgesi bir kez okunur; belge yoksa hata verir, istek yine reddedilir
+        return (mn <= 18 && mx >= 60) || yasArada(yasim(), mn, mx);
+      }
+      function yasArada(y, mn, mx) { return y >= mn && (mx >= 60 || y <= mx);
       }
       // yazıyor / görüldü: herkes sadece kendi alanını değiştirebilir, değer sayı (ms)
       function ownMap(k) { return !(k in changed())
@@ -900,10 +960,9 @@ service cloud.firestore {
         && request.resource.data.reqBy == request.auth.uid
         && !blockedBy(other(request.resource.data.members))
         && !askida(other(request.resource.data.members))
-        && eslesSerbest(cid)
-        && ((request.resource.data.status == 'wait' && istekSerbest(cid) && stamped('chAt') && dmMode(other(request.resource.data.members)) == 'herkes' && yasUygun(other(request.resource.data.members)))
-            // eşleşme: iki taraf da birbirini beğendiyse sohbet direkt açık başlar
-            || (request.resource.data.status == 'open' && request.resource.data.match == true
+        && ((request.resource.data.status == 'wait' && kilitsiz(request.auth.uid, other(request.resource.data.members)) && istekSerbest(cid) && stamped('chAt') && istekAcik(yasAra(other(request.resource.data.members))))
+            // eşleşme: iki taraf da birbirini beğendiyse sohbet direkt açık başlar (itirafsız kilidi beğenide denetlenir, burada ikinci kez okunmaz)
+            || (request.resource.data.status == 'open' && request.resource.data.match == true && eslesSerbest(cid)
                 && dmMode(other(request.resource.data.members)) != 'kimse'
                 && exists(/databases/$(database)/documents/likes/$(request.auth.uid + '_' + other(request.resource.data.members)))
                 && exists(/databases/$(database)/documents/likes/$(other(request.resource.data.members) + '_' + request.auth.uid))));
@@ -911,8 +970,9 @@ service cloud.firestore {
       allow update: if member()
         && changed().hasOnly(['status','last','lastAt','lastBy','seen','ty','n','ltp'])
         && ownMap('seen') && ownMap('ty') && ltpOk()
-        && (!('n' in changed()) || request.resource.data.n == resource.data.get('n', 0) + 1)
-        && (!('status' in changed()) || (request.resource.data.status == 'open' && resource.data.reqBy != request.auth.uid));
+        // her mesaj n'yi artırmak zorunda (messages kuralı): itirafsız kilidi mesaj için burada denetlenir, mesaj kuralı okuma sınırına yakın
+        && (!('n' in changed()) || (request.resource.data.n == resource.data.get('n', 0) + 1 && kilitsiz(request.auth.uid, '')))
+        && (!('status' in changed()) || (request.resource.data.status == 'open' && resource.data.reqBy != request.auth.uid && kilitsiz(request.auth.uid, '')));
       allow delete: if member();
 
       // ---- Sohbet oyunları: chats/{cid}/oyunlar/{gid} ----

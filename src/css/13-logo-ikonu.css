@@ -1,5 +1,7 @@
 /* ===== Logo ikonu ===== */
 .brand{display:flex;align-items:center;gap:10px}
+/* logoya art arda dokununca telefon yazıyı seçip kopyalama menüsü açmasın (29 Aralık 2026) */
+.brand,.brand *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 .brand-ic{width:40px;height:40px;border-radius:12px;flex:none;box-shadow:0 0 0 1px rgba(var(--kagit-rgb),.10),0 6px 16px rgba(0,0,0,.35)}
 .wel-logo{align-items:center!important;gap:12px!important}
 .wel-ic{width:54px;height:54px;border-radius:16px;box-shadow:0 0 0 1px rgba(var(--kagit-rgb),.10),0 10px 24px rgba(0,0,0,.4)}

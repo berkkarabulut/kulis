@@ -1,0 +1,8 @@
+<!doctype html><html lang="tr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><body style="font:20px sans-serif;padding:80px 16px;background:#14101A;color:#fff">
+<p>Kulis deneme sayfası</p><p id="var">eklenti: ?</p><p id="hal">calan: -</p><p id="gecmis">gecmis:</p><p id="link">link: yok</p><button id="bitir" style="font-size:24px">Siteden bitir</button> <button id="kon" style="font-size:24px">Konusuyor</button>
+<script>const $=i=>document.getElementById(i),C=window.Capacitor,P=C&&C.Plugins&&C.Plugins.KulisArama;
+$("var").textContent="eklenti: "+(C&&C.isPluginAvailable&&C.isPluginAvailable("KulisArama")&&P?"var":"yok");
+let son="";const al=d=>{const c=d&&d.calan||"";$("hal").textContent="calan: "+(c||"-");if(c!==son){son=c;$("gecmis").textContent+=" "+(c?"BASLADI":"SUSTU")}};
+if(P){P.addListener("durum",al);P.addListener("anahtar",d=>{$("var").textContent+=" anahtar:"+(d.anahtar||"").length});P.durum().then(al);$("kon").onclick=()=>P.konusuyor({v:true});$("bitir").onclick=()=>P.bitir({id:son})}
+if(C&&C.Plugins.App){const l=u=>{if(u)$("link").textContent="link: "+u};C.Plugins.App.addListener("appUrlOpen",e=>l(e.url));C.Plugins.App.getLaunchUrl().then(r=>l(r&&r.url))}
+</script></body></html>

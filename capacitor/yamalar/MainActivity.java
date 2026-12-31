@@ -34,9 +34,12 @@ public class MainActivity extends BridgeActivity {
     protected void onCreate(Bundle savedInstanceState) {
         registerPlugin(EkranEklentisi.class); // super'den önce: site yüklenirken KulisEkran hazır olsun
         super.onCreate(savedInstanceState);
+        KulisArama.kanal(this);
+        aramaBildirimiKalksin(getIntent());
         if (getBridge() == null) return;
         WebView wv = getBridge().getWebView();
         if (wv == null) return;
+        KulisRadyo.bagla(wv);
         ViewCompat.setOnApplyWindowInsetsListener(wv, (v, ins) -> {
             Insets bars = ins.getInsets(WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout());
             Insets ime = Build.VERSION.SDK_INT >= 35 ? ins.getInsets(WindowInsetsCompat.Type.ime()) : Insets.NONE;
@@ -54,6 +57,22 @@ public class MainActivity extends BridgeActivity {
         ViewCompat.requestApplyInsets(wv);
     }
 
+    // Gelen arama (KulisArama.java): uygulama ekrandayken zili ve arama ekranını site gösterir, telefonun bildirimi kalkar
+    @Override
+    public void onResume() { super.onResume(); KulisArama.ekranda = true; KulisArama.bitir(this, null); }
+
+    @Override
+    public void onPause() { KulisArama.ekranda = false; super.onPause(); }
+
+    // Site kapanıyor: radyo bildirimi ortada kalmasın (KulisRadyo.java)
+    @Override
+    public void onDestroy() { KulisRadyo.bitir(); super.onDestroy(); }
+
+    @Override
+    protected void onNewIntent(android.content.Intent i) { super.onNewIntent(i); aramaBildirimiKalksin(i); }
+
+    private void aramaBildirimiKalksin(android.content.Intent i) { if (i != null && i.getBooleanExtra("kulisArama", false)) KulisArama.bitir(this, null); }
+
     /**
      * KulisEkran'ı siteye takar. Eklenti olarak duruyor, çünkü Capacitor eklentileri siteyi açmadan ÖNCE yüklüyor.
      * Android, sayfa yüklendikten sonra takılan köprüyü o sayfaya göstermiyor (addJavascriptInterface belgesi).
@@ -70,6 +89,14 @@ public class MainActivity extends BridgeActivity {
     private static final class Ekran {
         private final Activity ekran;
         Ekran(Activity ekran) { this.ekran = ekran; }
+
+        /** Site, bu sürümün aramayı kendi zil sesiyle gösterebildiğini buradan bilir (bildirim kaydına "ar1" yazar). */
+        @JavascriptInterface
+        public int arama() { return 1; }
+
+        /** Kulis FM'in durumu: 2 çalıyor, 1 duraklatıldı, 0 kapandı. Kilit ekranında da çalması için (KulisRadyo.java). */
+        @JavascriptInterface
+        public void radyo(int durum, String yazi) { KulisRadyo.ayarla(ekran, durum, yazi); }
 
         @JavascriptInterface
         public void koru(final boolean acik) {

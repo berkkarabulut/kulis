@@ -155,6 +155,8 @@ try {
       kaydet("Takma ada boşluk, / ve @ yazılamıyor, uyarı kayboluyor", await page.evaluate(() => $("#nk").value === "yeniuye" && !/alınmış/.test($("#nkBilgi").textContent)));
       await page.click("#obN"); await page.waitForFunction(() => ob.step === 2, null, { timeout: 8000 }); });
     await ad("doğum tarihi", async () => {
+      kaydet("Doğum tarihi boş geliyor, seçilmeden Devam kapalı", await page.evaluate(() => !ob.d && !ob.m && !ob.y && $("#obN").disabled));
+      await (async (p, g = 14, a = 3, y = 1998) => { for (const [i, v] of [["ay", a], ["yil", y], ["gun", g]]) { await p.evaluate(([i, v]) => { const w = document.getElementById(i), n = [...w.querySelectorAll("button")].findIndex(b => +b.dataset.v === v); w.scrollTop = n * 40 }, [i, v]); await p.waitForTimeout(260) } })(page);
       kaydet("Doğum adımında saat ve il sorulmuyor, sadece tarihle ilerlenebiliyor", await page.evaluate(() => !$("#dgIl") && !$("#dgSaat") && !$("#obN").disabled));
       await page.click("#obN"); });
     await ad("cinsiyet", async () => { await page.click('[data-g="Erkek"]'); await page.click("#obN"); });
@@ -324,7 +326,7 @@ try {
     await page.waitForSelector("#banOk", { timeout: 15000 }).catch(() => {});
     const t = await page.evaluate(() => { const e = document.querySelector("#banOk"); return e ? e.closest(".cf").innerText : ""; });
     const gun = bitis.toLocaleString("tr-TR", { day: "numeric", month: "long", timeZone: await page.evaluate(() => Intl.DateTimeFormat().resolvedOptions().timeZone) });
-    kaydet("Doğru kodda bitiş tarihi ve sebep çıkıyor, içeri girmiyor", /askıya alındı/.test(t) && t.includes(gun) && t.includes("Spam / reklam") && t.includes("Sürekli link atıyor") && await page.evaluate(() => !KDB.uid), t);
+    kaydet("Doğru kodda bitiş tarihi ve sebep çıkıyor, içeri girmiyor", /Hesabınız kapatıldı/.test(t) && t.includes(gun) && t.includes("Spam / reklam") && t.includes("Sürekli link atıyor") && await page.evaluate(() => !KDB.uid), t);
     await page.screenshot({ path: `${EKRAN}/10-banli-kod.png` });
     const cevap = await fetch("http://127.0.0.1:5001/kulis-1647d/europe-west1/epostaKoduGonder", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ data: { kim: mail } }) }).then(x => x.text());
     kaydet("Kod isterken ban sebebi sızmıyor", !/Spam|link at|gizliBanlayan/.test(cevap), cevap.slice(0, 200));

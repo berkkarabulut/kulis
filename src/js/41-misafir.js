@@ -9,7 +9,10 @@ const MSF={on:false,hazir:false,gozuktu:false,sayildi:{}};
 function cihazId(){try{let c=localStorage.getItem("kulis_cid");if(!c||!/^[a-z0-9]{8,32}$/.test(c)){c=(Math.random().toString(36).slice(2)+Date.now().toString(36)).slice(0,20);localStorage.setItem("kulis_cid",c)}return c}catch(e){return ""}}
 // Sadece gerçek ziyaretçi sayılır (21 Ara 2026): otomatik testler (localhost, webdriver) canlı sayaçları şişiriyordu
 const SAYAC_GERCEK=/^(www\.)?kulistr\.com$/.test(location.hostname)&&!navigator.webdriver;
-function msfSay(olay){if(!SAYAC_GERCEK||MSF.sayildi[olay]||/^\/beta/.test(location.pathname))return;MSF.sayildi[olay]=1;try{fetch(MSF_URL.replace("misafirAkis","misafirOlay"),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({data:{olay,cid:cihazId()}}),keepalive:true}).catch(()=>{})}catch(e){}}
+// Giriş hatasının sebebi (28 Aralık 2026): hata sayacıyla birlikte sadece hatanın kodu ve kısa metni ile site sürümü gider. Üyenin adı, e-postası, yazdığı gitmez; sunucu ayrıca temizler (girisNedeni, functions/index.js).
+// Apple'ın uzun hata adı kısaltılır: sunucu 80 harfte kesiyor, sondaki hata numarası kayda girmiyordu (29 Aralık 2026).
+function girisNeden(e){try{const c=String(e&&e.code||""),m=String(e&&e.message||(typeof e==="string"?e:"")).replace(/^Firebase:\s*/,"").replace(/com\.apple\.(?:\w+\.)*(?=\w+Error)/,"");return (c&&(!m||m.includes(c))?c:[c,m].filter(Boolean).join(": ")).slice(0,160)}catch(x){return ""}}
+function msfSay(olay,neden){if(!SAYAC_GERCEK||MSF.sayildi[olay]||/^\/beta/.test(location.pathname))return;MSF.sayildi[olay]=1;try{fetch(MSF_URL.replace("misafirAkis","misafirOlay"),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({data:neden?{olay,cid:cihazId(),neden,v:(document.querySelector('meta[name="kulis-ver"]')||{}).content||""}:{olay,cid:cihazId()}}),keepalive:true}).catch(()=>{})}catch(e){}}
 function misafirBasla(){
   if(MSF.on||state.me||R.started)return;
   MSF.on=true;MSF.hazir=false;

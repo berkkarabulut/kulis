@@ -18,6 +18,10 @@ await t("Üye sohbet sesi yükler", koy(U, "m/ua/a.webm", { contentType: "audio/
 await t("Başkası sohbet dosyasını kuralla okuyamaz", () => getBytes(ref(B, "m/ua/a.jpg")), false);
 await t("Üye perde arkası fotoğrafını yükler", koy(U, "r/ua/a.jpg", foto), true);
 await t("Başkası perde arkası fotoğrafı okuyamaz", () => getBytes(ref(B, "r/ua/a.jpg")), false);
+await t("Üye desteğe ekran görüntüsü yükler", koy(U, "d/ua/a.jpg", foto), true);
+await t("Üye başkasının destek klasörüne yükleyemez", koy(B, "d/ua/b.jpg", foto), false);
+await t("Destek klasörüne video yüklenemez", koy(U, "d/ua/a.mp4", vid), false);
+await t("Başkası destek görüntüsünü kuralla okuyamaz", () => getBytes(ref(B, "d/ua/a.jpg")), false);
 await t("Selfie yüklenir", koy(U, "v/ua/a.jpg", foto), true);
 await t("Selfie okunamaz", () => getBytes(ref(U, "v/ua/a.jpg")), false);
 await t("Bilinmeyen klasöre yazılamaz", koy(Y, "x/uy/a.jpg", foto), false);

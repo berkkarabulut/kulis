@@ -6,12 +6,14 @@
    (o zaman telefonun kendi bildirimi çalar), aramadayken, kişi sesi ayarlardan kapattıysa, kendi mesajında.
    Art arda gelen mesajlarda en fazla 1,5 saniyede bir çalar. iPhone'da telefonun sessiz anahtarına uyar.
    Ayar bu cihaza özel tutulur (sunucuya yazılmaz). */
+// iPhone: "ambient" oturumdaki her ses ekran kilitlenince kesilir. Kulis FM çalarken boştaki hal "playback" kalır, yoksa radyo kilitte susar (30 Aralık 2026)
+const sesBos=()=>{try{return FM.caliyor||FM.yukleniyor?"playback":"ambient"}catch(e){return "ambient"}};
 const SES_LS="kulis_mesaj_sesi";
 const sesAcik=()=>LS(SES_LS,true)!==false;
 let SES_CTX=null,SES_SON=0,SES_ILK=true;const SES_GOR={};
 function sesCtx(){
   const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;
-  if(!SES_CTX){try{if(navigator.audioSession)navigator.audioSession.type="ambient"}catch(e){}try{SES_CTX=new C()}catch(e){return null}}
+  if(!SES_CTX){try{if(navigator.audioSession)navigator.audioSession.type=sesBos()}catch(e){}try{SES_CTX=new C()}catch(e){return null}}
   if(SES_CTX.state==="suspended")SES_CTX.resume().catch(()=>{});
   return SES_CTX;
 }

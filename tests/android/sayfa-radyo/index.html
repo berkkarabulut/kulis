@@ -1,0 +1,16 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><style>html,body{margin:0;height:100%}body{background:#e00000;color:#fff;font:15px sans-serif}button{position:fixed;left:0;width:100%;height:50%;opacity:0}p{position:fixed;top:40px;left:8px;right:8px;margin:0}</style>
+<p id="yazi">betik çalışmadı</p><button style="top:0" id="ust"></button><button style="bottom:0" id="alt"></button>
+<script>// Radyo kilit testi. Üst yarı: çal (mavi). Alt yarı: kapat (beyaz). Arkadan dönünce: müzik arkada da ilerlediyse yeşil, durduysa mor.
+// Kilit ekranından durdurulunca sarı. Ses 20 dakikalık, sayfada üretilir.
+var K=window.KulisEkran,Y=document.getElementById("yazi"),B=document.body,n=8000*1200,v=new DataView(new ArrayBuffer(44+n));
+function s(o,t){for(var i=0;i<t.length;i++)v.setUint8(o+i,t.charCodeAt(i))}s(0,"RIFF");v.setUint32(4,36+n,true);s(8,"WAVEfmt ");v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,8000,true);v.setUint32(28,8000,true);v.setUint16(32,1,true);v.setUint16(34,8,true);s(36,"data");v.setUint32(40,n,true);for(var i=0;i<n;i++)v.setUint8(44+i,128+Math.round(40*Math.sin(i/6)));
+var a=new Audio(URL.createObjectURL(new Blob([v.buffer],{type:"audio/wav"}))),g=null,BAS=null;
+function renk(r,t){B.style.background=r;Y.textContent=t}
+function cal(){a.play().then(function(){BAS=[Date.now(),a.currentTime];K.radyo(2,"Deneme yayını");renk("#0000e0","çalıyor")},function(e){renk("#e00000","HATA "+e)})}
+window.kulisRadyoKomut=function(k){if(k==="cal")cal();else{a.pause();K.radyo(k==="dur"?1:0,"");renk("#e0e000","komut "+k)}};
+window.onerror=function(m){if(/Script error|triggerEvent/.test(m))return;renk("#e00000","HATA "+m)};Y.textContent="hazır, köprü "+(K?typeof K.radyo:"yok");
+document.getElementById("ust").addEventListener("click",cal);
+document.getElementById("alt").addEventListener("click",function(){a.pause();K.radyo(0,"");renk("#ffffff","kapalı")});
+// Android 8'in tarayıcısı ekran kapanınca sayfaya haber vermiyor: baştan beri geride kaldıysa her durumda mor
+setInterval(function(){if(!BAS||a.paused)return;var s=(Date.now()-BAS[0])/1000,o=(a.currentTime-BAS[1])/s;if(s>20&&o<.85)renk("#c000c0","baştan beri çalma oranı "+o.toFixed(2)+", "+Math.round(s)+" sn")},1000);
+document.addEventListener("visibilitychange",function(){if(document.hidden){g=[Date.now(),a.currentTime,a.paused];return}if(!g||g[2])return;var o=(a.currentTime-g[1])/((Date.now()-g[0])/1000);if(!a.paused)renk(o>.85?"#00c000":"#c000c0","arkada çalma oranı "+o.toFixed(2)+", "+Math.round((Date.now()-g[0])/1000)+" sn")});</script>

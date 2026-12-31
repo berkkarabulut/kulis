@@ -1,0 +1,42 @@
+name: iPhone arama sinyali testi (emülatörde)
+# Sunucunun iPhone'a yolladığı arama sinyalini sahte Apple sunucusuyla dener. "anahtar" işi gerçek Apple'a UYDURMA bir telefon anahtarıyla sorar:
+# "BadDeviceToken" cevabı imzanın kabul edildiğini gösterir, kimseye bir şey gitmez.
+on:
+  workflow_dispatch: {}
+  push:
+    branches: ["iphone-arama**"]
+    paths: ["functions/index.js", "tests/sunucu/arama-voip.cjs", ".github/workflows/arama-voip-test.yml"]
+permissions: { contents: read }
+concurrency: { group: "arama-voip-test-${{ github.ref }}", cancel-in-progress: true }
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 25 }
+      - run: npm install --prefix functions --no-audit --no-fund
+      - name: Senaryolar
+        run: |
+          openssl genpkey -algorithm EC -pkeyopt ec_paramgen_curve:P-256 -out /tmp/apns.pem; openssl pkey -in /tmp/apns.pem -pubout -out /tmp/apns-acik.pem
+          printf 'APNS_KEY_P8_B64=%s\nAPNS_DENEME=http://127.0.0.1:9443\n' "$(base64 -w0 /tmp/apns.pem)" > functions/.env
+          npx -y firebase-tools@latest emulators:exec --only firestore,functions --project kulis-1647d "node tests/sunucu/arama-voip.cjs"
+  anahtar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Gerçek anahtarı Apple kabul ediyor mu
+        env: { P8: "${{ secrets.APNS_KEY_P8 }}" }
+        run: |
+          node - <<'J'
+          const c = require("crypto"), h2 = require("http2"), b = o => Buffer.from(JSON.stringify(o)).toString("base64url");
+          if (!/PRIVATE KEY/.test(process.env.P8 || "")) { console.log("❌ anahtar yok ya da eksik yapıştırılmış"); process.exit(1); }
+          const g = b({ alg: "ES256", kid: "9MZ5328VC8" }) + "." + b({ iss: "4P74N46L9B", iat: Math.floor(Date.now() / 1000) }), t = g + "." + c.sign("sha256", Buffer.from(g), { key: process.env.P8, dsaEncoding: "ieee-p1363" }).toString("base64url");
+          const s = h2.connect("https://api.push.apple.com"), r = s.request({ ":method": "POST", ":path": "/3/device/" + "ab".repeat(32), authorization: "bearer " + t, "apns-topic": "com.kulistr.app.voip", "apns-push-type": "voip", "apns-priority": "10", "apns-expiration": "0" });
+          let k, y = ""; r.on("response", h => { k = h[":status"]; }); r.on("data", d => { y += d; }); r.on("end", () => { console.log("Apple:", k, y); s.close(); const ok = k === 400 && /BadDeviceToken/.test(y); console.log(ok ? "✅ Anahtar geçerli" : "❌ Anahtar kabul edilmedi"); process.exit(ok ? 0 : 1); }); r.end('{"aps":{}}');
+          J

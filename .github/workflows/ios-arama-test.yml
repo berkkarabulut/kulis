@@ -1,0 +1,64 @@
+name: iPhone gelen arama testi (simülatör)
+# Mağaza paketinin kendi adımlarıyla üretilen uygulama, deneme sayfasıyla (tests/ios/arama.html) açılır; arama gelir, butonlara basılır.
+# Ekranlar "ios-arama-ekran-..." dallarına konur. Apple'a bir şey göndermez.
+on:
+  workflow_dispatch: {}
+  push:
+    branches: ["iphone-arama**"]
+    paths: ["capacitor/ios-kaynak/**", "tests/ios/arama*", ".github/workflows/ios-arama-test.yml"]
+permissions: { contents: write }
+concurrency: { group: ios-arama, cancel-in-progress: true }
+jobs:
+  test:
+    strategy: { fail-fast: false, matrix: { mac: [macos-26, macos-15] } } # Mac sırası gelmeyebiliyor: hangisi önce gelirse
+    runs-on: ${{ matrix.mac }}
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Simülatör
+        run: |
+          X=$(ls -d /Applications/Xcode_26*.app | grep -viE "beta|rc" | sort -V | tail -1); sudo xcode-select -s "$X/Contents/Developer"; xcodebuild -version
+          UDID=$(xcrun simctl list devices available -j | python3 -c "
+          import json,sys,re
+          d=json.load(sys.stdin)['devices'];s=lambda k:[int(x) for x in re.findall(r'\d+',k.split('iOS')[-1])]
+          l=[(s(k),x['name'],x['udid']) for k in d if 'iOS' in k for x in d[k] if re.fullmatch(r'iPhone 1[5-7]( Pro)?',x['name'])]
+          m=max(l);print(m,file=sys.stderr);print(m[2])")
+          echo "UDID=$UDID" >> $GITHUB_ENV; xcrun simctl boot "$UDID"
+      - name: Uygulamayı üret ve derle
+        run: |
+          cd capacitor && npm install --no-audit --no-fund
+          mkdir -p /tmp/fb; cat > /tmp/fb/GoogleService-Info.plist <<'P'
+          <?xml version="1.0" encoding="UTF-8"?>
+          <plist version="1.0"><dict><key>REVERSED_CLIENT_ID</key><string>com.googleusercontent.apps.deneme</string><key>CLIENT_ID</key><string>deneme.apps.googleusercontent.com</string><key>API_KEY</key><string>AIzaSyA0000000000000000000000000000000A</string><key>GCM_SENDER_ID</key><string>165708007413</string><key>BUNDLE_ID</key><string>com.kulistr.app</string><key>PROJECT_ID</key><string>deneme</string><key>GOOGLE_APP_ID</key><string>1:165708007413:ios:0000000000000000000000</string></dict></plist>
+          P
+          python3 -m venv /tmp/yv; /tmp/yv/bin/pip install -q pyyaml
+          /tmp/yv/bin/python - <<'PY'
+          import yaml,re
+          a=yaml.safe_load(open('../.github/workflows/capacitor-ios.yml'))['jobs']['derle']['steps']
+          s=next(x['run'] for x in a if x.get('name')=='iOS projesini üret')
+          open('/tmp/uret.sh','w').write(re.sub(r'[$][{]{2} *github[.]run_number *[}]{2}','9',s))
+          PY
+          bash -e /tmp/uret.sh
+          cp ../tests/ios/arama.html ios/App/App/public/index.html
+          python3 -c "import json;p='ios/App/App/capacitor.config.json';c=json.load(open(p));c.pop('server',None);json.dump(c,open(p,'w'))"
+          /usr/libexec/PlistBuddy -c "Add :NSAppTransportSecurity dict" -c "Add :NSAppTransportSecurity:NSAllowsLocalNetworking bool true" ios/App/App/Info.plist
+          cd ios/App && set -o pipefail && xcodebuild -workspace App.xcworkspace -scheme App -configuration Release -sdk iphonesimulator -destination "id=$UDID" -derivedDataPath /tmp/dd CODE_SIGNING_ALLOWED=NO build > /tmp/derle.txt 2>&1 || { grep -E "error:|BUILD" /tmp/derle.txt | head -30; tail -5 /tmp/derle.txt; exit 1; }
+          grep -E "KulisArama.*warning:" /tmp/derle.txt | head || true
+      - name: Test
+        run: |
+          which xcodegen || brew install xcodegen
+          mkdir -p /tmp/parmak /tmp/ekran; cp tests/ios/arama.swift /tmp/parmak/; (node tests/ios/arama-sunucu.mjs > /tmp/sunucu.log 2>&1 &)
+          xcrun simctl bootstatus "$UDID" -b | tail -1; xcrun simctl install "$UDID" /tmp/dd/Build/Products/Release-iphonesimulator/App.app
+          cd /tmp/parmak
+          printf 'name: Parmak\noptions: { bundleIdPrefix: com.kulistr }\ntargets:\n  Parmak:\n    type: bundle.ui-testing\n    platform: iOS\n    deploymentTarget: "16.4"\n    sources: [arama.swift]\n    settings: { GENERATE_INFOPLIST_FILE: YES, SWIFT_VERSION: "5.0" }\nschemes:\n  Parmak:\n    build: { targets: { Parmak: all } }\n    test: { targets: [Parmak] }\n' > project.yml
+          xcodegen; H=0; xcodebuild -project Parmak.xcodeproj -scheme Parmak -destination "id=$UDID" -derivedDataPath /tmp/dp test > /tmp/ham.txt 2>&1 || H=1
+          grep -E "ARAMA|error:|Test Case.*(passed|failed)|TEST" /tmp/ham.txt | cut -c1-900 | head -80; echo ---; xcrun simctl spawn "$UDID" log show --last 12m --style compact --predicate 'eventMessage CONTAINS "KulisArama"' | cut -c1-330 | tail -60
+          echo "--- CallKit"; xcrun simctl spawn "$UDID" log show --last 12m --style compact --info --predicate '(process == "callservicesd" OR subsystem CONTAINS "calls" OR subsystem CONTAINS "callkit") AND (eventMessage CONTAINS[c] "kulis" OR eventMessage CONTAINS[c] "error" OR eventMessage CONTAINS[c] "incoming" OR eventMessage CONTAINS[c] "filter")' | cut -c1-420 | head -70; exit $H
+      - name: Ekranları dala koy
+        if: always()
+        run: |
+          mkdir -p /tmp/dal /tmp/ekran && cd /tmp/dal && git init -q; for f in /tmp/ekran/*.png; do [ -f "$f" ] && sips -Z 900 -s format jpeg -s formatOptions 70 "$f" --out "/tmp/dal/$(basename "$f" .png).jpg" >/dev/null; done
+          git add -A && git -c user.name=ci -c user.email=ci@kulistr.com commit -qm "iphone arama testi [skip ci]" || exit 0
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" HEAD:refs/heads/ios-arama-ekran-${{ matrix.mac }}

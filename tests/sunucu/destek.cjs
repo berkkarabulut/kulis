@@ -29,6 +29,7 @@ const bekle=ms=>new Promise(r=>setTimeout(r,ms));
   r=await fn("destekSor",A,{t:"benim mailim ali@ornek.com, telefonum 0532 111 22 33 nasıl silerim"});
   const log=(await db.collection("destekLog").get()).docs.map(x=>x.data().s).join(" ");
   k("Kayıtlarda e-posta ve telefon gizlenir",!/ali@ornek\.com|0532/.test(log)&&/\[e-posta\]/.test(log),log.slice(0,200));
+  {const h=(await db.collection("destekLog").get()).docs.map(x=>x.data());k("Her kayıtta soran üye ve üyenin gördüğü cevap var (panel: Asistanın cevapladıkları)",h.length>=6&&h.every(x=>x.uid===A&&x.s&&x.c&&x.ts),J(h.filter(x=>!x.c||!x.uid)))}
   r=await fn("destekSor",A,{t:"x"}); k("Çok kısa soru reddedilir",!!r.error);
   // dakikada 6 soru sınırı
   const sn=[];for(let i=0;i<6;i++)sn.push(await fn("destekSor",B,{t:"seri nedir"}));
@@ -38,6 +39,8 @@ const bekle=ms=>new Promise(r=>setTimeout(r,ms));
   r=await fn("destekSor",B,{t:"perde ne işe yarıyor"}); k("Günde 20'den fazla soru sorulamaz",!!r.error&&/gunluk/.test(J(r)),J(r));
   // 5 mesaj kuralı: asistanla konuşmadan ekibe aktarılamaz
   r=await fn("destekAktar",C,{g:[{k:"u",t:"direkt ekibe yazmak istiyorum"}]}); k("5 soru sormadan ekibe aktarılamaz",!!r.error&&/erken/.test(J(r)),J(r));
+  r=await fn("destekAktar",M,{hata:true,g:[{k:"u",t:"mesajlarım gitmiyor"}]}); k("Asistan çökünce 5 soru beklenmeden ekibe geçilir",r.result&&r.result.ok,J(r));
+  r=await fn("destekAktar",M,{hata:true,g:[{k:"u",t:"yine ben"}]}); k("Bu yol günde bir kez açık",!!r.error&&/erken/.test(J(r)),J(r)); await db.doc(`ekip/${M}`).delete();
   r=await fn("destekAktar",C,{g:[{k:"u",t:"biri beni tehdit ediyor"}]}); k("Tehdit/taciz beklemeden ekibe aktarılır",r.result&&r.result.ok,J(r));
   r=await fn("destekSor",A,{t:"perde ne işe yarıyor"}); k("Cevapta bugünkü soru sayısı gelir",r.result&&r.result.n>=5,J(r));
   // ekibe aktar
@@ -63,7 +66,7 @@ const bekle=ms=>new Promise(r=>setTimeout(r,ms));
   await db.doc(`ekip/${A}`).update({durum:"kapali",kapBy:M,kapAt:admin.firestore.FieldValue.serverTimestamp()});
   await bekle(2500);
   const ist=(await db.doc(`istatistik/destek_${new Date(Date.now()+3*36e5).toISOString().slice(0,10)}`).get()).data()||{};
-  k("Günlük destek sayıları tutulur",ist.hazir>=1&&ist.direkt>=1&&ist.aktar===2&&ist.yanitN===1&&ist.kapandi===1,J(ist));
+  k("Günlük destek sayıları tutulur",ist.hazir>=1&&ist.direkt>=1&&ist.aktar===3&&ist.yanitN===1&&ist.kapandi===1,J(ist));
   r=await fn("destekTalep",A,{islem:"ac"}); await bekle(1500); th=(await db.doc(`ekip/${A}`).get()).data()||{};
   k("Üye kapanan talebini yeniden açar",r.result&&r.result.ok&&th.durum==="bekl"&&th.staffUnread===true,J(th));
   r=await fn("destekTalep",A,{islem:"kapat"}); await bekle(1500); th=(await db.doc(`ekip/${A}`).get()).data()||{};

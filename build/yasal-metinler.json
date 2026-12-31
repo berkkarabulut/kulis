@@ -1,6 +1,6 @@
 {
   "surum": "2026-12-27",
-  "guncelleme": "31 Aralık 2026",
+  "guncelleme": "27 Aralık 2026",
   "sorumlu": "Veri sorumlusu ve hizmet sağlayıcı: KulisTR",
   "docs": [
     {
@@ -92,12 +92,14 @@
           "20. Uygulanacak hukuk ve yetkili yer",
           "Bu sözleşme Türkiye Cumhuriyeti hukukuna tabidir. Uyuşmazlıklarda tüketici işlemleri bakımından yerleşim yerindeki Tüketici Hakem Heyetleri ve Tüketici Mahkemeleri, diğer hallerde Ankara Mahkemeleri ve İcra Daireleri yetkilidir."
         ]
-      ]
+      ],
+      "guncelleme": "31 Aralık 2026"
     },
     {
       "id": "kvkk",
       "file": "gizlilik.html",
       "title": "KVKK Aydınlatma Metni ve Gizlilik Politikası",
+      "guncelleme": "31 Aralık 2026",
       "sections": [
         [
           "Kısaca",
@@ -145,6 +147,11 @@
                 "Burç haritanı ve Kulis Astroloğu yorumlarını hazırlamak",
                 "Doğum tarihi, saati ve ili, cinsiyet, takma ad, sorduğun sorular",
                 "Sözleşme (5/2-c)"
+              ],
+              [
+                "Doğum gününü kutlamak",
+                "Doğum tarihi, takma ad, e-posta",
+                "Meşru menfaat (5/2-f)"
               ],
               [
                 "Destek vermek",
@@ -254,7 +261,7 @@
         ],
         [
           "Destek asistanı ve içerik denetimi",
-          "Destek asistanı: Kulis Asistanı'na yazdıkların cevap üretmesi için Google'ın Gemini hizmetine gider. Yazdığın e-posta adresi, telefon numarası, uzun sayılar ve bağlantılar gönderilmeden önce gizlenir. Adın ve e-postan eklenmez. Asistanla yazışman 30 gün saklanır. Ekibe bağlanırsan konuşman destek talebine de eklenir. İstemezsen asistana yazmak yerine bize e-posta atabilirsin. İçerik denetimi: itiraflar, yorumlar, takma adlar ve profil yazıları kurallara uygun mu diye Anthropic'in yapay zekâsıyla incelenir. Özel mesajların yapay zekâya gönderilmez."
+          "Destek asistanı: Kulis Asistanı'na yazdıkların cevap üretmesi için Google'ın Gemini hizmetine gider. Yazdığın e-posta adresi, telefon numarası, uzun sayılar ve bağlantılar gönderilmeden önce gizlenir. Adın ve e-postan eklenmez. Asistanla yazışman 30 gün saklanır. Bu sürede Kulis ekibi yazdıklarını ve aldığın cevapları takma adınla birlikte okuyabilir, amacı yanlış cevapları düzeltmek ve sana yardımcı olmaktır. Ekibe bağlanırsan konuşman destek talebine de eklenir. İstemezsen asistana yazmak yerine bize e-posta atabilirsin. İçerik denetimi: itiraflar, yorumlar, takma adlar ve profil yazıları kurallara uygun mu diye Anthropic'in yapay zekâsıyla incelenir. Özel mesajların yapay zekâya gönderilmez."
         ],
         [
           "Yurt dışına aktarım",
@@ -306,10 +313,27 @@
       "id": "kurallar",
       "file": "kurallar.html",
       "title": "Topluluk Kuralları",
+      "guncelleme": "29 Aralık 2026",
       "sections": [
         [
           "Kulis'in ruhu",
           "Burası içinden geçeni kimseyi incitmeden söyleyebildiğin bir yer. Herkes takma adla yazıyor, kimse yargılanmak için gelmiyor. Okuduğun itirafa nasıl yaklaşılmasını istersen sen de öyle yaklaş."
+        ],
+        [
+          "İtiraf alanının kullanımı",
+          {
+            "once": "İtiraf alanı, üyelerin yaşadıklarını, düşüncelerini ve duygularını paylaşması için ayrılmıştır. Aşağıdaki paylaşımlar bu amaca uymadığı için yayından kaldırılır:",
+            "liste": [
+              "“Sohbet edecek var mı”, “Ankara'dan biri yazsın” gibi tanışma, sohbet veya partner arayışı içeren ilanlar",
+              "Yalnızca selamlaşmadan, deneme yazısından veya anlamsız harflerden oluşan paylaşımlar",
+              "Aynı metnin tekrar tekrar paylaşılması",
+              "Reklam, tanıtım ve yönlendirme bağlantıları"
+            ],
+            "sonra": [
+              "Yeni kişilerle tanışmak için Eşleş bölümü ve mesaj istekleri kullanılabilir. Hakaret, cinsel içerik ve iletişim bilgisiyle ilgili kurallar itiraflar için de geçerlidir.",
+              "Bu kurallara aykırı paylaşımlar yayından kaldırılır ve üyeye sebebi bildirilir. İhlalin ağır olması veya tekrarlanması hâlinde üyenin hesabı süresiz olarak kapatılır. Üye, karara Kulis Destek Ekibi üzerinden itiraz edebilir."
+            ]
+          }
         ],
         [
           "Kimseyi ifşa etme",
@@ -341,7 +365,7 @@
         ],
         [
           "Şikâyet ve engelleme",
-          "Rahatsız olduğun her içeriği ve kullanıcıyı tek dokunuşla şikâyet edebilir ya da engelleyebilirsin. Kimin şikâyet ettiği gösterilmez. Şikâyetler en geç 24 saat içinde incelenir. Asılsız şikâyetleri bilerek tekrarlamak da kural ihlalidir."
+          "Rahatsız olduğun her içeriği ve kullanıcıyı tek dokunuşla şikâyet edebilir ya da engelleyebilirsin. Kimin şikâyet ettiği gösterilmez. Şikâyetler en geç 24 saat içinde incelenir. 3 farklı üye seni engellerse ekibimiz hesabını inceler ve 1 ay süreyle kısıtlar. Seni kimlerin engellediğini söylemeyiz. Asılsız şikâyetleri bilerek tekrarlamak da kural ihlalidir."
         ],
         [
           "Kurallar çiğnenirse",
@@ -382,7 +406,8 @@
           "Bu metnin kapsamadıkları",
           "Diğer işlemler açık rızana değil, [KVKK Aydınlatma Metni](gizlilik.html)'ndeki tabloda yazan sebeplere dayanır. Meta Pikseli de bu izne bağlı değildir, nasıl çalıştığı [Çerez Politikası](cerez-politikasi.html)'nda anlatılıyor."
         ]
-      ]
+      ],
+      "guncelleme": "31 Aralık 2026"
     },
     {
       "id": "cerez",
@@ -486,7 +511,8 @@
           "Tercihini nasıl değiştirirsin?",
           "Ayarlar'da Hesap bölümündeki “Çerez tercihleri”ne dokun. Daha önce yerleşmiş çerezleri silmek için tarayıcının ayarlarından kulistr.com'un site verilerini temizle. Bunu yaparsan Kulis'ten de çıkış yapmış olursun."
         ]
-      ]
+      ],
+      "guncelleme": "31 Aralık 2026"
     },
     {
       "id": "basvuru",

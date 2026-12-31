@@ -82,7 +82,14 @@
   "79-fare.css",
   "80-ses.css",
   "81-foto-koruma.css",
-  "82-hafif.css"
+  "82-hafif.css",
+  "83-karar.css",
+  "84-arama.css",
+  "85-arama-sahne.css",
+  "86-asistan-cevap.css",
+  "86-destek-uye.css",
+  "87-kadin-koltuk.css",
+  "88-sikayet-uye.css", "89-yeni-yil.css", "90-dogum-gunu.css"
  ],
  "js": [
   "00-uyg-ilk.js",
@@ -235,6 +242,7 @@
   "f1-hizli-acilis.js",
   "f2-ust-uste.js",
   "h10-akis-reklam.js",
+  "h16-kadin-koltuk.js",
   "f3-canli-ekran.js",
   "f4-senkron.js",
   "g1-ust-pencere.js",
@@ -255,9 +263,15 @@
   "h9-ekran-goruntusu.js",
   "h11-ses.js",
   "h12-foto-koruma.js",
-  "h13-anlik-akis.js"
+  "h13-anlik-akis.js",
+  "h14-mesaj-kilidi.js",
+  "h15-arama-sahne.js",
+  "h16-hizlandir.js",
+  "h17-anonim-yazan.js",
+  "h16-destek-gorsel.js", "i1-yeni-yil.js",
+  "h18-fm-android.js", "i2-dogum-gunu.js"
  ],
- "gec": {
+ "gec": {"dogumgunu": ["gec/dogum-gunu.js"], "yeniyil": ["gec/yeni-yil.js"], 
   "gokyuzu": [
    "gec/gokyuzu.js"
   ],
@@ -266,7 +280,9 @@
    "gec/hazir-liste.js",
    "gec/hazir-cevap.js",
    "gec/hazir-excel.js",
+   "gec/asistan-cevap.js",
    "gec/sikayet-kart.js",
+   "gec/karar.js",
    "gec/yonetim-yeni.js",
    "gec/yonetim-yeni.html",
    "gec/yonetim-v2.html"

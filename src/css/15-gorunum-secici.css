@@ -51,6 +51,20 @@
 .it-q{font-size:13px;font-weight:700;color:var(--altin);margin:2px 0 -2px}
 .wk{position:relative}
 .wk-n{position:absolute;left:-6px;top:-6px;z-index:2;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:14px;background:var(--nar);color:var(--on-nar);box-shadow:0 2px 8px rgba(0,0,0,.25)}
+.cf-bilgi{position:relative;display:flex;gap:10px;margin:10px 0 0;padding:12px 13px 24px;border-radius:14px;background:rgba(var(--altin-rgb),.13);border:1px solid rgba(var(--altin-rgb),.45);color:var(--kagit);font-size:13.5px;line-height:1.5}
+.cf-ikon{flex:none;width:20px;height:20px;margin-top:1px;color:rgb(var(--altin-rgb))}
+.cf-bilgi b{display:block;font-size:14.5px;margin:0 30px 2px 0}
+.cf-bilgi strong{position:relative;display:inline-block;white-space:nowrap;font-weight:800;font-size:15px}
+.cf-bilgi button{position:absolute;top:0;right:0;width:44px;height:44px;display:grid;place-items:center;color:var(--kagit);opacity:.8}.cf-bilgi button svg{width:17px;height:17px}
+.cf-kalem{position:absolute;left:-4px;top:calc(100% - 3px);width:calc(100% + 16px);height:auto;aspect-ratio:200/16;overflow:visible;pointer-events:none;fill:#FF4040;transform-origin:45% 40%;animation:cfSal 1.5s ease-in-out 1.5s infinite alternate both}
+[data-theme="light"] .cf-kalem{fill:#DB241B}
+.cf-ciz{stroke-dasharray:1.02 2;animation:cfCiz .95s cubic-bezier(.45,.1,.4,1) .55s both}
+.cf-k{opacity:0;animation:cfKare .66s step-end infinite}.cf-k1{animation-delay:.22s}.cf-k2{animation-delay:.44s}
+.cf-bilgi.dur .cf-kalem{animation-play-state:paused}.cf-bilgi.dur .cf-k{animation:none}.cf-bilgi.dur .cf-k0{opacity:1}
+@keyframes cfCiz{from{stroke-dashoffset:1.03}to{stroke-dashoffset:0}}
+@keyframes cfKare{0%{opacity:1}33.34%,100%{opacity:0}}
+@keyframes cfSal{from{transform:rotate(-3.2deg) translate(-2px,1px)}to{transform:rotate(-.6deg) translate(4px,-.5px)}}
+@media (prefers-reduced-motion:reduce){.cf-kalem,.cf-ciz,.cf-k{animation:none}.cf-k0{opacity:1}}
 .anon-sw{display:flex;gap:10px;align-items:flex-start;margin:12px 2px 0;padding:10px 12px;border-radius:14px;background:var(--yuzey);cursor:pointer}
 .anon-sw input{margin-top:3px;width:18px;height:18px;accent-color:var(--nar)}
 .anon-sw span{display:flex;flex-direction:column;gap:2px}.anon-sw b{font-size:14px}.anon-sw small{font-size:12.5px;color:var(--soluk);line-height:1.35}

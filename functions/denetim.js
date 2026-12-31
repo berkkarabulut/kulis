@@ -1,5 +1,6 @@
 // Denetim merkezi (23 Aralık 2026): yönetim panelindeki "Denetim kaydı" ve "Canlı" sekmelerinin sunucu tarafı.
 // - Canlı akış: Realtime Database denetim/akis/{id} = { t: tür, k: olay, u: üye, x: kısa ek, ts }. 7 gün durur.
+//   Hata satırında ayrıca c: telefon türü, v: site sürümü. Giriş hatasında (m_gHata, m_aHata, m_kodHata) x: hatanın temizlenmiş sebebi.
 // - Denetim kaydı: Firestore denetim/{id} = { k: işlem, by, byN, he, heN, d: [{a, v}], ts, sil }. 90 gün durur.
 // İkisini de sadece yöneticiler okur (moderatörler okumaz), sadece sunucu yazar.
 // GİZLİLİK KURALLARI (değiştirme):
@@ -10,6 +11,7 @@
 // Kayıt yazılamazsa asıl iş durmaz: bütün yazmalar hatayı yutar ve süreyle sınırlıdır.
 const { onDocumentCreatedWithAuthContext, onDocumentDeletedWithAuthContext, onDocumentUpdatedWithAuthContext, onDocumentWrittenWithAuthContext, onDocumentCreated } = require("firebase-functions/v2/firestore");
 module.exports = ({ db, FV, FTS, logger, RTDB_URL }) => {
+  const telefonTuru = require("./telefon-turu");
   const AKIS_GUN = 7, KAYIT_GUN = 90, G = 864e5;
   const EMU = process.env.FUNCTIONS_EMULATOR === "true";
   const rt = () => (EMU && !process.env.FIREBASE_DATABASE_EMULATOR_HOST) ? null : require("firebase-admin/database").getDatabaseWithUrl(RTDB_URL);
@@ -21,12 +23,13 @@ module.exports = ({ db, FV, FTS, logger, RTDB_URL }) => {
   // {sahip/yönetici/moderatör} mi: sadece "metin saklansın mı" ve "kim sildi" kararı için
   const ekipMi = async u => { if (!uidMi(u)) return false; const l = await Promise.all(["admins", "mods", "moderators"].map(k => db.doc("config/" + k).get().catch(() => null))); return l.some(d => d && d.exists && (d.data().uids || []).includes(u)); };
 
-  async function canli(t, k, u, x) {
+  async function canli(t, k, u, x, ek) {
     try {
       const r = rt(); if (!r) return;
       const o = { t, k, ts: { ".sv": "timestamp" } };
       if (uidMi(u)) o.u = u;
       if (x) o.x = kisa(x, 80);
+      if (ek) for (const a of ["c", "v"]) if (ek[a]) o[a] = ek[a];
       await sinirli(r.ref("denetim/akis").push().set(o), 5000);
     } catch (e) { logger.warn("denetim-canli", { k, err: String(e && e.message).slice(0, 160) }); }
   }
@@ -40,6 +43,15 @@ module.exports = ({ db, FV, FTS, logger, RTDB_URL }) => {
       const c = db.collection("denetim"), ref = o.id ? c.doc(String(o.id).replace(/[^A-Za-z0-9_-]/g, "").slice(0, 80) || c.doc().id) : c.doc();
       await sinirli(ref.create(v).catch(e => { if (!/ALREADY_EXISTS|already exists/i.test(String(e && (e.code + " " + e.message)))) throw e; }), 8000);
     } catch (e) { logger.warn("denetim-kayit", { k, err: String(e && e.message).slice(0, 160) }); }
+  }
+  // Üye listesinde görülen gerçek fotoğraflar (28 Aralık 2026): yönetici başına günde tek satır, kimlerin göründüğü uy listesinde.
+  // Diğer kayıtların aksine hata yutulmaz: üyeye "bakışlar kayda geçer" sözü var, kayıt yazılamazsa fotoğraf da verilmez.
+  async function listeBak(by, uidler) {
+    const ref = db.collection("denetim").doc(`fl_${new Date(Date.now() + 3 * 36e5).toISOString().slice(0, 10)}_${by}`), byN = await adOf(by);
+    await db.runTransaction(async t => {
+      const o = await t.get(ref), uy = [...new Set([...((o.exists && o.get("uy")) || []), ...uidler])];
+      t.set(ref, { k: "fotoListe", by, byN, uy, d: [{ a: "Fotoğrafı görünen üye", v: String(uy.length) }], ts: FV.serverTimestamp(), sil: FTS.fromMillis(Date.now() + KAYIT_GUN * G) });
+    });
   }
   // Silen / değiştiren kişi. Üretimde authId giriş yapan üyenin kimliğidir; sunucunun yaptığı işlerde hizmet hesabı adresi gelir (null döner).
   // Emülatör gerçek kimlik vermediği için testte _testKim/kim belgesine bakılır.
@@ -92,7 +104,9 @@ module.exports = ({ db, FV, FTS, logger, RTDB_URL }) => {
   ex.dnTepki = onDocumentCreated("posts/{pid}/reactions/{uid}", ev => canli("itiraf", "tepki", ev.params.uid));
   ex.dnBegeni = onDocumentCreated("likes/{lid}", ev => { const l = ev.data && ev.data.data(); return l && l.from ? canli("esles", "begeni", l.from) : null; });
   ex.dnArama = onDocumentCreated("calls/{id}", ev => { const c = ev.data && ev.data.data(); return c ? canli("sohbet", c.type === "video" ? "goruntulu" : "sesli", c.from) : null; });
-  ex.dnHata = onDocumentCreated("errors/{eid}", ev => { const h = ev.data && ev.data.data(); return h ? canli("sorun", "hata", h.uid, h.where) : null; });
+  // Hata: panelden silinse de telefon türü ve site sürümü burada kalır, sebebi sonradan bulunabilsin (27 Aralık 2026). Telefonun modeli ve hatanın metni yazılmaz.
+  // İkisi de üyenin cihazından gelir: tür sabit kelimelerden seçilir, sürümde sadece harf ve rakam kalır.
+  ex.dnHata = onDocumentCreated("errors/{eid}", ev => { const h = ev.data && ev.data.data(); return h ? canli("sorun", "hata", h.uid, h.where, { c: telefonTuru(h.ua), v: typeof h.v === "string" ? h.v.replace(/[^\w.-]/g, "").slice(0, 20) : "" }) : null; });
   // ---- Ekibin sildiği sohbet mesajı: içeriği ve kiminle konuşulduğu yazılmaz ----
   ex.dnMesajSil = onDocumentUpdatedWithAuthContext("chats/{cid}/messages/{mid}", async ev => {
     const b = ev.data.before.data() || {}, a = ev.data.after.data() || {}; if (b.mod === true || a.mod !== true) return;
@@ -172,5 +186,5 @@ module.exports = ({ db, FV, FTS, logger, RTDB_URL }) => {
   async function akistanSil(uid) {
     try { const r = rt(); if (!r || !uidMi(uid)) return; const s = await sinirli(r.ref("denetim/akis").orderByChild("u").equalTo(uid).get(), 10000); if (s && s.exists()) { const u = {}; s.forEach(c => { u[c.key] = null; }); await sinirli(r.ref("denetim/akis").update(u), 10000); } await sinirli(r.ref("nerede/" + uid).remove(), 4000); await sinirli(r.ref("gizliSon/" + uid).remove(), 4000); } catch (e) { logger.warn("denetim-akistanSil", String(e && e.message).slice(0, 160)); }
   }
-  return { ex, canli, kayit, temizle, akistanSil, kisa, tarih };
+  return { ex, canli, kayit, listeBak, temizle, akistanSil, kisa, tarih };
 };

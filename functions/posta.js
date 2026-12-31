@@ -12,7 +12,8 @@ const GONDEREN = "Bildirim@kulistr.com";
 const CEVAP = "info@kulistr.com";
 const SMTP_KULLANICI = "info@kulistr.com";
 // Hostinger: kutu başına son 24 saatte 1000 mail. Payı bırakıp 900'de dururuz; otomatik/toplu mailler en fazla 400 harcar.
-const TAVAN = 900, OTO_TAVAN = 400;
+// Üyenin giriş kodu dışındaki hiçbir mail son 100'ü harcayamaz; henüz üye olmayan adreslere giden kodlar da ayrıca sınırlıdır (29 Aralık 2026).
+const TAVAN = 900, OTO_TAVAN = 400, UYE_PAY = 100, YENI_TAVAN = 450;
 // İşlem mailleri (kişinin kendi isteğiyle giden: giriş kodu, giriş bağlantısı). Bunlarda abonelikten çıkma linki olmaz.
 const ISLEM = new Set(["giris", "giris-kod", "deneme-giris"]);
 // Hesap kararı mailleri (24 Aralık 2026): süresiz kapatılan hesabın sebebi. Kişi başına bir karar için bir kez gider, kapatılacak bir abonelik
@@ -81,12 +82,13 @@ function kotaKur(db) {
     return db.runTransaction(async tx => {
       const [k, g] = await Promise.all([tx.get(kRef), tx.get(gRef)]);
       const s = (k.exists && k.data().s) || {}, yeni = {};
-      let top = 0, oto = 0;
-      for (const [h, v] of Object.entries(s)) if (+h > saat - 24) { yeni[h] = v; top += v.t || 0; oto += v.o || 0; }
-      if (top >= TAVAN) return false;
+      let top = 0, oto = 0, yn = 0;
+      for (const [h, v] of Object.entries(s)) if (+h > saat - 24) { yeni[h] = v; top += v.t || 0; oto += v.o || 0; yn += v.y || 0; }
+      if (top >= (havuz === "uye" ? TAVAN : TAVAN - UYE_PAY)) return false;
+      if (havuz === "yeni" && yn >= YENI_TAVAN) return false;
       if (havuz === "oto" && oto >= OTO_TAVAN) return false;
-      const b = yeni[saat] || { t: 0, o: 0 };
-      yeni[saat] = { t: (b.t || 0) + 1, o: (b.o || 0) + (havuz === "oto" ? 1 : 0) };
+      const b = yeni[saat] || { t: 0, o: 0, y: 0 };
+      yeni[saat] = { t: (b.t || 0) + 1, o: (b.o || 0) + (havuz === "oto" ? 1 : 0), y: (b.y || 0) + (havuz === "yeni" ? 1 : 0) };
       tx.set(kRef, { s: yeni, son24: top + 1, son24oto: oto + (havuz === "oto" ? 1 : 0) });
       const gv = g.exists ? g.data() : {};
       tx.set(gRef, { top: (gv.top || 0) + 1, ...(havuz === "oto" ? { oto: (gv.oto || 0) + 1 } : {}) }, { merge: true });
@@ -196,12 +198,14 @@ const metinSatir = t => satir(kac(t).replace(/\n/g, "<br><br>"), "font-size:16px
 
 // Süresiz kapatılan hesabın sebebi (24 Aralık 2026). Konu ve önizleme sade, sebep mailin içinde. Cevap info@'ya düşer.
 function banMaili(sebep, aciklama) {
-  const metin = `Kulis hesabını Topluluk Kuralları'na uymadığı için kapattık.\nSebebi: ${sebep}\nAçıklama: ${aciklama}\nBir yanlışlık olduğunu düşünüyorsan bu maili yanıtla, kararı yeniden inceleyelim.`;
-  const alt = "Bu maili hesabınla ilgili bir karar verildiği için gönderdik.", link = "https://kulistr.com/kurallar.html";
+  // Panelin hazır metni "Merhaba," ile başlar ve imzasını içinde taşır (27 Aralık 2026); eski kayıtlarda sadece kısa açıklama vardır.
+  const g = String(aciklama || "").replace(/\s*Kulis Destek Ekibi\.?\s*$/, "").trim();
+  const metin = `${/^Merhaba/.test(g) ? `${g}\nSebebi: ${sebep}` : `Merhaba, hesabınızı Topluluk Kuralları'na uymadığı için kapattık.\nSebebi: ${sebep}\nAçıklama: ${g}`}\nBir yanlışlık olduğunu düşünüyorsanız bu maili yanıtlayın, kararı yeniden inceleyelim.\nKulis Destek Ekibi`;
+  const alt = "Bu maili hesabınızla ilgili bir karar verildiği için gönderdik.", link = "https://kulistr.com/kurallar.html";
   return {
-    konu: "Kulis hesabın hakkında", tur: "ban",
-    html: kalip({ on: "Hesabınla ilgili bir bilgi var.", govde: baslikSatir("Hesabın kapatıldı") + metinSatir(metin) + satir(buton(link, "Kuralları oku"), "padding-bottom:4px"), alt }),
-    text: `Hesabın kapatıldı\n\n${metin.replace(/\n/g, "\n\n")}\n\nKuralları oku: ${link}\n\n${alt}\n\nKulis · kulistr.com`
+    konu: "Kulis hesabınız hakkında", tur: "ban",
+    html: kalip({ on: "Hesabınızla ilgili bir bilgi var.", govde: baslikSatir("Hesabınız kapatıldı") + metinSatir(metin.replace(/\n+/g, "\n")) + satir(buton(link, "Kuralları oku"), "padding-bottom:4px"), alt }),
+    text: `Hesabınız kapatıldı\n\n${metin.replace(/\n+/g, "\n\n")}\n\nKuralları oku: ${link}\n\n${alt}\n\nKulis · kulistr.com`
   };
 }
 

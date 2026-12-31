@@ -127,7 +127,7 @@ try {
     await page.waitForTimeout(2500);
     kaydet(`[${ad}] süresi dolmuş ban içeriden atmıyor`, await page.evaluate(() => !document.querySelector("#banOk") && !!KDB.uid));
     await yaz("bans/" + B.uid, { reason: "Spam / reklam", aciklama: "deneme", until: new Date(Date.now() + 864e5), ts: new Date() });
-    kaydet(`[${ad}] açıkken banlanan pencereyi hemen görüyor`, await pencere() && await page.evaluate(() => /askıya alındı/.test(document.querySelector("#banOk").closest(".cf").innerText) && document.querySelectorAll("#banOk").length === 1));
+    kaydet(`[${ad}] açıkken banlanan pencereyi hemen görüyor`, await pencere() && await page.evaluate(() => /Hesabınız kapatıldı/.test(document.querySelector("#banOk").closest(".cf").innerText) && document.querySelectorAll("#banOk").length === 1));
     await page.waitForTimeout(800);
     await page.screenshot({ path: `${EKRAN}/${ad}-2-acikken-ban.png` });
     kaydet(`[${ad}] açıkken banlananın oturumu kapandı`, await page.evaluate(() => !localStorage.getItem("kulis_hizli") && !KDB.uid));
@@ -138,7 +138,7 @@ try {
     await page.goto("about:blank");
     await yaz("bans/" + B.uid, { reason: "test", aciklama: "", ts: new Date() });
     await page.goto(SITE, { waitUntil: "commit" });
-    const ban = await page.waitForFunction(() => /Hesabın (kapatıldı|askıya alındı)/.test(document.body.innerText), null, { timeout: 20000 }).then(() => true).catch(() => false);
+    const ban = await page.waitForFunction(() => /Hesabınız kapatıldı/.test(document.body.innerText), null, { timeout: 20000 }).then(() => true).catch(() => false);
     await page.screenshot({ path: `${EKRAN}/${ad}-2-ban.png` });
     kaydet(`[${ad}] banlı üye anında açılışta da engelleniyor`, ban);
     await page.waitForTimeout(800);

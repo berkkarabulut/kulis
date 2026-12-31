@@ -120,9 +120,9 @@ function remoteStartListeners(){
     try{const g="kulis_abt_"+KDB.uid,bugun=new Date().toDateString();if(ids.length&&KDB.anonBegenTara&&localStorage.getItem(g)!==bugun){localStorage.setItem(g,bugun);KDB.anonBegenTara().then(r=>{if(r&&r.eslesti)toast(r.eslesti>1?`${r.eslesti} yeni eşleşmen var 💞`:"Yeni bir eşleşmen var 💞")}).catch(e=>{try{localStorage.removeItem(g)}catch(x){}console.warn("anonBegenTara",e&&e.code)})}}catch(e){}if(R.posts&&R.posts.length){R.mapped=R.posts.map(mapPost);state.myPosts=benimBirlestir(R.mapped);rerender()}benimEskiYukle(ids)});
   KDB.listenPosts(list=>{R.postsHam=list;list=list.filter(p=>!askidaMi(p));R.posts=list;const mapped=list.map(mapPost);R.mapped=mapped;state.myPosts=benimBirlestir(mapped);refreshStats();
     if(!$("#scrim").classList.contains("open")||!R.cmPid)rerender();tepkilerimiYukle(list)});
-  if(KDB.listenIncoming)KDB.listenIncoming(list=>{const d=list.sort((a,b)=>b.ts-a.ts)[0];if(d)showIncoming(d)});
+  if(KDB.listenIncoming)KDB.listenIncoming(gelenAramalar);
   if(KDB.listenSettings)KDB.listenSettings(st=>{R.settings=st;R.settingsOk=true});
-  KDB.listenNotifs(list=>{state.notifs=list.map(n=>({id:n.id,type:n.type,u:n.from,text:n.text,go:n.go,ts:n.ts,read:!!n.read,did:n.did,n:n.n||0,kal:n.kal||null,r:n.r||""}));hafifCiz();bildirimCanli()});
+  KDB.listenNotifs(list=>{state.notifs=list.map(n=>({id:n.id,type:n.type,u:n.from,text:n.text,go:n.go,ts:n.ts,read:!!n.read,did:n.did,n:n.n||0,kal:n.kal||null,bas:n.bas||"",r:n.r||""}));hafifCiz();bildirimCanli()});
   KDB.listenBlocks(ids=>{R.blocks=ids;ids.forEach(id=>{(R.mapped||[]).filter(p=>p.uid===id).forEach(p=>state.hidden.add("p:"+p.id));state.hidden.add("u:"+id)});akisSuz()});
   {let lkIn=[],lkAnon=[];const tsMs=x=>x&&x.toMillis?x.toMillis():(+x||0);
    const birlestir=()=>{const hepsi=[...lkIn,...lkAnon];LIKED_ME.clear();hepsi.forEach(l=>LIKED_ME.add(l.from));BEGENENLER=hepsi.map(l=>({from:l.from,pid:l.pid||null,ts:tsMs(l.ts)}));
@@ -162,7 +162,7 @@ function remoteStartListeners(){
   });
   setPremiumFrom(null);KDB.listenPremium(setPremiumFrom);playRestore();
   if(KDB.listenModeration)KDB.listenModeration(d=>{R.mod=d;if($("#adm.open")&&ADM.tab==="kelime")openAdminRemote()});
-  const onReps=r=>{R.reports=r;if($("#adm.open")&&ADM.tab==="sikayet")openAdminRemote()};
+  const onReps=r=>{R.reports=r;if($("#adm.open")&&["sikayet","anlat","kapanan"].includes(ADM.tab))openAdminRemote();if(R.krT)R.krT()};
   const onEkL=l=>{R.ekipList=l;if($("#adm.open")&&ADM.tab==="destek"&&!ADM.dm)openAdminRemote()};
   const onBans=l=>{const sim=Date.now();l=(l||[]).filter(x=>!(x.until&&x.until.toMillis&&x.until.toMillis()<=sim));R.bans=new Set(l.map(x=>x.id));R.banList=l;if($("#adm.open"))openAdminRemote()};
   if(KDB.isMod)KDB.isMod().then(m=>{R.isMod=m;if(m)akisSuz();setPremiumFrom(R.lastPrem);if(m&&!R.admin){KDB.listenReports(onReps);if(KDB.listenBans)KDB.listenBans(onBans);if(KDB.listenEkipThreads)KDB.listenEkipThreads(onEkL)}});
@@ -191,7 +191,7 @@ function remoteEnterApp(pub,priv){
   $("#onb").hidden=true;$("#remLoad")&&$("#remLoad").remove();
   remoteStartListeners();if(KDB.banDinle)KDB.banDinle(banGeldi);render();askGender();yasalOnayKontrol();iosInstallNudge();loadTurn();loadMyReal();
   if(KDB.logAccess)KDB.logAccess("giris",cihazAnahtar());
-  try{const cq=new URLSearchParams(location.search).get("call");if(cq&&KDB.getCall){history.replaceState(null,"",location.pathname);KDB.getCall(cq).then(d=>{if(d&&d.status==="ring"&&d.to===R.uid)showIncoming(d)}).catch(()=>{})}}catch(e){}
+  try{const cs=new URLSearchParams(location.search),cq=cs.get("call"),cv=cs.get("cevap")==="1";if(cq&&KDB.getCall){history.replaceState(null,"",location.pathname);KDB.getCall(cq).then(d=>{if(d&&d.status==="ring"&&d.to===R.uid)showIncoming(d,cv)}).catch(()=>{})}}catch(e){}
   if(KDB.pushSupported)KDB.pushSupported().then(ok=>{R.pushOk=ok;if(ok&&LS("kulis_push_on",false))KDB.refreshPush();if(state.tab==="ben")render()});
   // uygulamaya geri dönünce de (en fazla 20 dakikada bir) bildirim kaydını tazele: telefon kaydı düşürdüyse yenisi alınır
   if(!R.pushTazeOk){R.pushTazeOk=true;let son=Date.now();document.addEventListener("visibilitychange",()=>{if(document.visibilityState!=="visible"||Date.now()-son<12e5)return;son=Date.now();if(R.pushOk&&LS("kulis_push_on",false)&&KDB.refreshPush)KDB.refreshPush()})}
@@ -224,7 +224,8 @@ function remoteLoading(on){
 async function banGeldi(b){if(typeof hizliSil==="function")hizliSil();showBanned(b);await KDB.signOut().catch(()=>{})}
 function showBanned(b){remoteLoading(false);if($("#banOk"))return;const g=document.createElement("div");g.className="cf-scrim";g.setAttribute("role","alertdialog");
   const bit=b&&b.untilMs?new Date(b.untilMs).toLocaleString("tr-TR",{day:"numeric",month:"long",year:"numeric",hour:"2-digit",minute:"2-digit"}):null;
-  g.innerHTML=`<div class="cf"><h2>${bit?"Hesabın askıya alındı":"Hesabın kapatıldı"}</h2><p class="muted" style="font-size:14px;margin:8px 0 10px">Hesabın Kulis Topluluk Kuralları'na aykırılık nedeniyle ${bit?`<b>${esc(bit)}</b> tarihine kadar askıya alındı. Bu tarihten sonra yeniden giriş yapabilirsin`:"kapatıldı"}.</p>${b&&(b.aciklama||b.reason)?`<p class="muted" style="font-size:13.5px;margin:0 0 10px"><b>Sebep:</b> ${esc(b.reason||"")}${b.aciklama?` · ${esc(b.aciklama)}`:""}</p>`:""}<p class="muted" style="font-size:13px;margin:0 0 14px">Bir hata olduğunu düşünüyorsan ${CONTACT_EMAIL} adresine yazabilirsin.</p><button class="btn wide" id="banOk">Tamam</button></div>`;
+  const ac=String(b&&b.aciklama||""),hazir=/^Merhaba/.test(ac);
+  g.innerHTML=`<div class="cf"><h2>Hesabınız kapatıldı</h2>${hazir?`<p class="ban-yazi">${esc(ac)}</p>`:`<p class="muted" style="font-size:14px;margin:8px 0 10px">Hesabınız Kulis Topluluk Kuralları'na uymadığı için kapatıldı.</p>`}${b&&(b.reason||ac)&&!hazir?`<p class="muted" style="font-size:13.5px;margin:0 0 10px"><b>Sebep:</b> ${esc(b.reason||"")}${ac?` · ${esc(ac)}`:""}</p>`:""}${bit?`<p class="muted" style="font-size:14px;margin:0 0 10px"><b>${esc(bit)}</b> tarihinden sonra yeniden giriş yapabilirsiniz.</p>`:""}<p class="muted" style="font-size:13px;margin:0 0 14px">Bir yanlışlık olduğunu düşünüyorsanız ${CONTACT_EMAIL} adresine yazabilirsiniz.</p><button class="btn wide" id="banOk">Tamam</button></div>`;
   document.body.appendChild(g);$("#banOk").onclick=()=>{g.remove();location.reload()}}
 // Benim tepkilerim sunucudan: tepki (Sarıl / Bende de / Yok artık) sunucuya kaydediliyordu ama hangisine benim bastığım
 // sadece bu cihazda tutuluyordu; tekrar girişte ya da başka cihazda düğme seçili görünmüyordu. Her itiraf için oturumda bir kez okunur.
@@ -411,7 +412,7 @@ function remoteInit(){
   function appleGiris(is,site){
       (is||KDB.apple()).then(u=>{try{if(typeof msfSay==="function")msfSay("aOk")}catch(x){}remoteAfterAuth(u,"apple")}).catch(err=>{const c=err&&err.code;if(c==="auth/popup-closed-by-user")return;
         if(c==="apple/hazirlaniyor"){toast("Apple penceresi hazırlanıyor, bir saniye sonra tekrar dokun.");return}
-        try{if(typeof msfSay==="function")msfSay("aHata")}catch(x){}
+        try{if(typeof msfSay==="function")msfSay("aHata",girisNeden(err))}catch(x){}
         if(c==="auth/popup-blocked"){toast("Apple penceresi engellendi. Tarayıcıda açılır pencerelere izin verip tekrar dene.");return}
         if(c==="auth/user-disabled"){showBanned(null);return}
         if(site){const m=c+" "+(err&&err.message||"");if(/permission-denied|\bban\b/.test(m)){showBanned(err&&err.details||null);return}
@@ -419,7 +420,10 @@ function remoteInit(){
           if(!/already-exists/.test(m)&&!/resource-exhausted/.test(m)){console.warn("apple-site",err);appleSiteVazgec();return}
           if(/resource-exhausted/.test(m)){toast("Çok fazla deneme oldu. Biraz sonra tekrar dene ya da e-postayla gir.");return}}
         if(c==="auth/account-exists-with-different-credential"||/already-exists/.test(c)){toast("Bu e-postayla zaten üyesin. Önceki yöntemle (Google ya da e-posta) gir.");return}
-        toast("Apple ile giriş olmadı: "+(c||err.message))});
+        if(c==="auth/network-request-failed"){toast("İnternet bağlantın koptu. Tekrar dene.");return}
+        // Apple'da takılan da Google'daki gibi e-postayla kod ekranına geçer, teknik yazıyla bırakılmaz (29 Ara 2026)
+        ob.provider="eposta";ob.kimMod="eposta";ob.codeSent=false;ob.kod="";ob.kodRef=null;ob.step=0;drawOnb();
+        toast(`Apple ile giriş olmadı. ${ob.kapi==="giris"?"E-postanı ya da takma adını":"E-postanı"} yaz, kod gönderelim, hemen girersin.`)});
   }
   function googleGiris(){
       KDB.google().then(u=>{try{if(typeof msfSay==="function")msfSay("gOk")}catch(x){}remoteAfterAuth(u,"google")}).catch(err=>{const c=err&&err.code;
@@ -428,11 +432,13 @@ function remoteInit(){
           toast("Bu sürümde Google açılmıyor. Gmail adresini yaz, kod gönderelim, aynı hesaba girersin.");return}
         // Uygulamada telefon, imza/ayar hatasını da "kişi kapattı" diye bildirebiliyor (19 Ara 2026: 12 kişi hiçbir şey görmeden kaldı).
         // O yüzden uygulamada kapanınca da e-postayla kod ekranına geç; gerçekten vazgeçen kişi Geri ile döner.
-        if((c==="auth/popup-closed-by-user"||c==="auth/cancelled-popup-request")&&typeof IS_CAP!=="undefined"&&IS_CAP){
+        if((c==="auth/popup-closed-by-user"||c==="auth/cancelled-popup-request"||c==="auth/user-cancelled")&&typeof IS_CAP!=="undefined"&&IS_CAP){
           ob.provider="eposta";ob.kimMod="eposta";ob.codeSent=false;ob.kod="";ob.kodRef=null;ob.step=0;drawOnb();
           toast("Google'la olmadıysa e-postanı yaz, kod gönderelim, hemen girersin.");return}
         if(c==="auth/popup-closed-by-user"||c==="auth/cancelled-popup-request")return;
-        try{if(typeof msfSay==="function")msfSay("gHata")}catch(x){}
+        // Google'ın izin ekranında İptal'e bastı: hata sayılmaz (29 Ara 2026)
+        if(c==="auth/user-cancelled"){toast("Google girişi tamamlanmadı. Tekrar dene ya da e-postayla devam et.");return}
+        try{if(typeof msfSay==="function")msfSay("gHata",girisNeden(err))}catch(x){}
         if(c==="auth/user-disabled"){showBanned(null);return}
         if(c==="auth/popup-blocked"){toast("Giriş penceresi engellendi. Tarayıcıda açılır pencerelere izin verip tekrar dene.");return}
         if(c==="auth/operation-not-supported-in-this-environment"||c==="auth/web-storage-unsupported"){showWebviewHelp();return}
@@ -484,7 +490,7 @@ function remoteInit(){
     let gHata=null;
     if(gDonus&&KDB.googleDonus){try{sessionStorage.removeItem("kulis_gr");if(sessionStorage.getItem("kulis_kapi")==="giris")ob.kapi="giris"}catch(e){}
       const r=await KDB.googleDonus().catch(()=>null);
-      if(r&&r.hata&&r.hata!=="auth/redirect-cancelled-by-user"){gHata=r.hata;try{if(typeof msfSay==="function")msfSay("gHata")}catch(e){}}
+      if(r&&r.hata&&r.hata!=="auth/redirect-cancelled-by-user"&&r.hata!=="auth/user-cancelled"){gHata=r.hata;try{if(typeof msfSay==="function")msfSay("gHata",girisNeden(r.hata))}catch(e){}}
       else if(r&&r.user){try{if(typeof msfSay==="function")msfSay("gOk")}catch(e){}}}
     let first=true;
     KDB.onAuth(u=>{if(!first)return;first=false;

@@ -6,151 +6,162 @@ Saatler Türkiye saatidir.
 
 ## Saatli çalışanlar
 
-- **mailOtomatik** · pazartesi, çarşamba, cuma 20:30 (`index.js:1035`)
-- **senYokken** · her gün 19:40 (`index.js:1595`) Sen yokken: geri çağırma Her akşam 19:40 (Türkiye): 2-6 gündür girmeyen ve okumadığı bildirimi olan ya da akışta yeni itiraf birikmiş kişilere tek bir hatırlatma gider. Aynı kişiye en fazla 5 günde bir. Ayarlardan "Hatırlatmalar" kapatılabilir; sessiz saatlere uyar.
-- **mektupAc** · 30 dakikada bir (`index.js:2435`) Geleceğe mektup: açılış bildirimi (13 Aralık 2026) mektupSaati/{uid_mid}: açılış zamanı gelen mektuplar için sahibine bildirim gider, takvim kaydı silinir.
-- **haftaninItirafi** · pazartesi 10:00 (`index.js:3168`) Haftanın itirafı: her pazartesi 10:00'da son 7 günün en çok tepki alan itirafı seçilir. Yazarı Kadın ise "İtiraf Kraliçesi", Erkek ise "İtiraf Kralı" unvanı alır; config/haftanin'e yazılır, yazara haber gider.
-- **kulisSaati** · her gün 21:00 (`index.js:3186`)
-- **astroMasa** · her gün 10:00 (`index.js:3203`)
-- **yeniUyeSeri** · her gün 18:30 (`index.js:3265`)
-- **reelsDuyuru** · sadece 25.12 tarihinde 09:00 (`index.js:3312`)
-- **perdeHatirlat** · her gün 20:00 (`index.js:3342`) Perde hatırlatması (her akşam 20:00): - 24 saattir cevaplanmamış perde isteği: karşı tarafa bir kez "perde sırası sende" - 3 günden eski, en az 30 mesajlı ama perdesi hiç açılmamış sohbet: iki tarafa bir kez "perdeyi açmaya ne dersiniz?"
-- **seriHatirlat** · her gün 20:10 (`index.js:3637`) Akşam hatırlatması: dün sayılmış (seri canlı) ama bugün henüz tamamlanmamış, en az 3 günlük serilerde bugün yazmamış tarafa tek bildirim. Ayarlardaki "hatırlatmalar" kapalıysa ya da sessiz saatteyse gitmez.
-- **kayitHatirlat** · 30 dakikada bir (`index.js:3734`)
-- **mailGunluk** · her gün 19:10 (`index.js:3848`)
-- **geriDonenler** · saatte bir (`index.js:3862`) Geri dönen mailler (20 Aralık 2026) Hostinger'ın "teslim edilemedi" mailleri info@kulistr.com'a düşer. Saatte bir info@ kutusu (IMAP) okunur: - teslim edilemedi raporu: kesin hata (5.x.x, adres yok) -> adres ölü; geçici hata (4.x.x ya da kutu dolu 5.2.2) -> 3 kez olunca ölü. Ölü adrese işlem maili (giriş kodu) dışında hiçbir şey gitmez (posta.js adresOlu). - "unsubscribe" konulu mail (List-Unsubscribe mailto):…
+- **mailOtomatik** · pazartesi, çarşamba, cuma 20:30 (`index.js:1111`)
+- **senYokken** · her gün 19:40 (`index.js:1732`) Sen yokken: geri çağırma Her akşam 19:40 (Türkiye): 2-6 gündür girmeyen ve okumadığı bildirimi olan ya da akışta yeni itiraf birikmiş kişilere tek bir hatırlatma gider. Aynı kişiye en fazla 5 günde bir. Ayarlardan "Hatırlatmalar" kapatılabilir; sessiz saatlere uyar.
+- **mektupAc** · 30 dakikada bir (`index.js:2583`) Geleceğe mektup: açılış bildirimi (13 Aralık 2026) mektupSaati/{uid_mid}: açılış zamanı gelen mektuplar için sahibine bildirim gider, takvim kaydı silinir.
+- **haftaninItirafi** · pazartesi 10:00 (`index.js:3323`) Haftanın itirafı: her pazartesi 10:00'da son 7 günün en çok tepki alan itirafı seçilir. Yazarı Kadın ise "İtiraf Kraliçesi", Erkek ise "İtiraf Kralı" unvanı alır; config/haftanin'e yazılır, yazara haber gider.
+- **kulisSaati** · her gün 21:00 (`index.js:3343`)
+- **yilbasiKutlama** · 30-49 20 31 12 * (`index.js:3365`)
+- **soruErken** · * 20 29 12 * (`index.js:3394`)
+- **astroMasa** · her gün 10:00 (`index.js:3414`)
+- **yeniUyeSeri** · her gün 18:30 (`index.js:3478`)
+- **reelsDuyuru** · sadece 25.12 tarihinde 09:00 (`index.js:3525`)
+- **perdeHatirlat** · her gün 20:00 (`index.js:3555`) Perde hatırlatması (her akşam 20:00): - 24 saattir cevaplanmamış perde isteği: karşı tarafa bir kez "perde sırası sende" - 3 günden eski, en az 30 mesajlı ama perdesi hiç açılmamış sohbet: iki tarafa bir kez "perdeyi açmaya ne dersiniz?"
+- **seriHatirlat** · her gün 20:10 (`index.js:3850`) Akşam hatırlatması: dün sayılmış (seri canlı) ama bugün henüz tamamlanmamış, en az 3 günlük serilerde bugün yazmamış tarafa tek bildirim. Ayarlardaki "hatırlatmalar" kapalıysa ya da sessiz saatteyse gitmez.
+- **kayitHatirlat** · 30 dakikada bir (`index.js:3947`)
+- **mailGunluk** · her gün 19:10 (`index.js:4062`)
+- **geriDonenler** · saatte bir (`index.js:4076`) Geri dönen mailler (20 Aralık 2026) Hostinger'ın "teslim edilemedi" mailleri info@kulistr.com'a düşer. Saatte bir info@ kutusu (IMAP) okunur: - teslim edilemedi raporu: kesin hata (5.x.x, adres yok) -> adres ölü; geçici hata (4.x.x ya da kutu dolu 5.2.2) -> 3 kez olunca ölü. Ölü adrese işlem maili (giriş kodu) dışında hiçbir şey gitmez (posta.js adresOlu). - "unsubscribe" konulu mail (List-Unsubscribe mailto):…
 - **kadinSor** · her gün 14:00 (`kadin.js:60`) Her gün 14:00: 3 gün önce kapanan kişi şikâyetleri. Üye banlandıysa sorulmaz. Kilit ekranında konu belli olmaz.
 - **kadinDuyuru** · sadece 25.12 tarihinde 19:30 (`kadin.js:81`)
 
 ## Veritabanında bir şey değişince kendiliğinden çalışan
 
-- **dnItiraf** (`denetim.js:56`) İtiraf
-- **dnItirafSil** (`denetim.js:61`)
-- **dnYorumSil** (`denetim.js:75`) Yorum
-- **dnTepki** (`denetim.js:92`)
-- **dnBegeni** (`denetim.js:93`)
-- **dnArama** (`denetim.js:94`)
-- **dnHata** (`denetim.js:95`)
-- **dnMesajSil** (`denetim.js:97`) Ekibin sildiği sohbet mesajı: içeriği ve kiminle konuşulduğu yazılmaz
-- **dnTakma** (`denetim.js:104`) Takma ad (üyelikte alınan ilk ad sayılmaz)
-- **dnDuyuru** (`denetim.js:112`) Duyuru
-- **dnHikaye** (`denetim.js:117`)
-- **dnRozet** (`denetim.js:123`) Rozet: selfie kararı ve elle verilen/alınan rozet users.dg üzerinden değil, karar belgesinden
-- **dnFotoSil** (`denetim.js:129`) Perde arkası fotoğrafı ekip silerse
-- **dnAyar** (`denetim.js:137`)
-- **destekMesajDurum** (`destek.js:285`) yazışma durumu: üye yazınca "bekliyor", ekip yazınca "cevaplandı"
-- **destekKapandi** (`destek.js:307`) talep kapandı: üyeye haber
+- **anlatKisi** (`anlat-kisi.js:107`)
+- **dnItiraf** (`denetim.js:68`) İtiraf
+- **dnItirafSil** (`denetim.js:73`)
+- **dnYorumSil** (`denetim.js:87`) Yorum
+- **dnTepki** (`denetim.js:104`)
+- **dnBegeni** (`denetim.js:105`)
+- **dnArama** (`denetim.js:106`)
+- **dnHata** (`denetim.js:109`) Hata: panelden silinse de telefon türü ve site sürümü burada kalır, sebebi sonradan bulunabilsin (27 Aralık 2026). Telefonun modeli ve hatanın metni yazılmaz. İkisi de üyenin cihazından gelir: tür…
+- **dnMesajSil** (`denetim.js:111`) Ekibin sildiği sohbet mesajı: içeriği ve kiminle konuşulduğu yazılmaz
+- **dnTakma** (`denetim.js:118`) Takma ad (üyelikte alınan ilk ad sayılmaz)
+- **dnDuyuru** (`denetim.js:126`) Duyuru
+- **dnHikaye** (`denetim.js:131`)
+- **dnRozet** (`denetim.js:137`) Rozet: selfie kararı ve elle verilen/alınan rozet users.dg üzerinden değil, karar belgesinden
+- **dnFotoSil** (`denetim.js:143`) Perde arkası fotoğrafı ekip silerse
+- **dnAyar** (`denetim.js:151`)
+- **destekMesajDurum** (`destek.js:303`) yazışma durumu: üye yazınca "bekliyor", ekip yazınca "cevaplandı"
+- **destekKapandi** (`destek.js:325`) talep kapandı: üyeye haber
 - **fotoTara** (`icerik-denetim.js:57`)
 - **fotoKarar** (`icerik-denetim.js:60`) Ekip "sorun yok" ya da "gerekeni yaptım" deyip kapatınca fotoğraf yeniden görünür. Kaldırıldıysa dosya zaten silinir. Yeniden açılırsa yine gizlenir.
-- **rozetDuzelt** (`index.js:111`) Site sayıyı değiştirdi (üye okudu): iPhone uygulamasının simgesindeki sayı sessizce düzelir. Yazısı olmadığı için ekranda bildirim çıkmaz. Android'de sayı bekleyen bildirimlerden gelir (site…
-- **fmYetkiSahip** (`index.js:788`)
-- **fmYetkiYonetici** (`index.js:789`)
-- **bildirimTelefona** (`index.js:1099`) Telefona bildirim
-- **mesajBildirimi** (`index.js:1144`)
-- **aramaBildirimi** (`index.js:1182`) Gelen arama bildirimi
-- **engelAynasi** (`index.js:1393`) Engel (23 Aralık 2026) users/{engelleyen}/blocks/{engellenen} belgesinin aynası: users/{engellenen}/engelleyen/{engelleyen}. Site bununla, engelleyenin itiraf ve yorumlarını engellenene göstermez.…
-- **sikayetSonucu** (`index.js:1403`) Şikâyet sonucu Yönetici/moderatör bir şikâyeti sonuçlandırınca şikâyet eden kişiye kısa bir bildirim gider (kimin ne yaptığı söylenmez).
-- **tepkiRekoru** (`index.js:1555`)
-- **anonimYorumBildirimi** (`index.js:1570`) Anonim itirafa yorum gelince sahibine bildirim. Tarayıcı anonim itirafın sahibini bilmediği (bilmemesi gerektiği) için bu bildirimi sunucu bırakır; sahibin kim olduğu yorumu yazana hiçbir şekilde…
-- **etkSohbet** (`index.js:1798`)
-- **etkPerde** (`index.js:1804`)
-- **etkArama** (`index.js:1813`)
-- **davetOdulu** (`index.js:1960`)
-- **premiumBankaUygula** (`index.js:2014`) Açılış dönemi kapanınca biriken Premium günlerini hesaplara ekle
-- **ekipMesaji** (`index.js:2453`) Kulis Ekibi mesajı Ekipten (yönetici/moderatör) kullanıcıya mesaj gelince telefonuna bildirim gönder
-- **adminSikayet** (`index.js:2494`)
-- **adminAstro** (`index.js:2504`)
-- **adminEkipMesaji** (`index.js:2514`)
-- **adminSatinAlma** (`index.js:2520`)
-- **adminBan** (`index.js:2525`)
-- **mesajDosyaTemizle** (`index.js:2570`) moderatör bildirilen fotoğraflı/sesli mesajı kaldırınca dosyası da silinir
-- **sohbetTemizle** (`index.js:2600`)
-- **perdeDosyaTemizle** (`index.js:2635`) perde fotoğrafı değişince ya da kaldırılınca eskisi silinir
-- **hesapDosyaTemizle** (`index.js:2648`) hesap silinince kullanıcının bütün dosyaları silinir
-- **tekGorunumTemizle** (`index.js:2696`) Tek görünümlük fotoğraf açılınca (img alanı kalkınca) dosyası depodan silinir; kimse tekrar açamaz
-- **hikayeTemizle** (`index.js:2703`) Hikâye silinince (elle ya da süresi dolunca) dosyası ve görenler listesi de silinir
-- **dogrulamaSonuc** (`index.js:2984`)
-- **sohbetSeri** (`index.js:3593`)
+- **rozetDuzelt** (`index.js:169`) Site sayıyı değiştirdi (üye okudu): iPhone uygulamasının simgesindeki sayı sessizce düzelir. Yazısı olmadığı için ekranda bildirim çıkmaz. Android'de sayı bekleyen bildirimlerden gelir (site…
+- **benzerAd** (`index.js:745`) Benzer takma ad: i ile ı aynı sayılır (functions/benzer-ad.js). Ad alınınca ya da bırakılınca adIz kaydı yenilenir.
+- **fmYetkiSahip** (`index.js:859`)
+- **fmYetkiYonetici** (`index.js:860`)
+- **bildirimTelefona** (`index.js:1175`) Telefona bildirim
+- **mesajBildirimi** (`index.js:1220`)
+- **aramaBildirimi** (`index.js:1258`) Gelen arama bildirimi
+- **engelAynasi** (`index.js:1487`) Engel (23 Aralık 2026) users/{engelleyen}/blocks/{engellenen} belgesinin aynası: users/{engellenen}/engelleyen/{engelleyen}. Site bununla, engelleyenin itiraf ve yorumlarını engellenene göstermez.…
+- **sikayetSonucu** (`index.js:1499`)
+- **tepkiRekoru** (`index.js:1691`)
+- **anonimYorumBildirimi** (`index.js:1707`) Anonim itirafa yorum gelince sahibine bildirim. Tarayıcı anonim itirafın sahibini bilmediği (bilmemesi gerektiği) için bu bildirimi sunucu bırakır; sahibin kim olduğu yorumu yazana hiçbir şekilde…
+- **etkSohbet** (`index.js:1935`)
+- **etkPerde** (`index.js:1941`)
+- **etkArama** (`index.js:1950`)
+- **davetOdulu** (`index.js:2108`)
+- **premiumBankaUygula** (`index.js:2162`) Açılış dönemi kapanınca biriken Premium günlerini hesaplara ekle
+- **ekipMesaji** (`index.js:2601`) Kulis Ekibi mesajı Ekipten (yönetici/moderatör) kullanıcıya mesaj gelince telefonuna bildirim gönder
+- **adminSikayet** (`index.js:2646`)
+- **adminAstro** (`index.js:2656`)
+- **adminEkipMesaji** (`index.js:2666`)
+- **adminSatinAlma** (`index.js:2672`)
+- **adminBan** (`index.js:2677`)
+- **mesajDosyaTemizle** (`index.js:2722`) moderatör bildirilen fotoğraflı/sesli mesajı kaldırınca dosyası da silinir
+- **sohbetTemizle** (`index.js:2752`)
+- **perdeDosyaTemizle** (`index.js:2787`) perde fotoğrafı değişince ya da kaldırılınca eskisi silinir
+- **hesapDosyaTemizle** (`index.js:2800`) hesap silinince kullanıcının bütün dosyaları silinir
+- **tekGorunumTemizle** (`index.js:2850`) Tek görünümlük fotoğraf açılınca (img alanı kalkınca) dosyası depodan silinir; kimse tekrar açamaz
+- **hikayeTemizle** (`index.js:2857`) Hikâye silinince (elle ya da süresi dolunca) dosyası ve görenler listesi de silinir
+- **dogrulamaSonuc** (`index.js:3139`)
+- **sohbetSeri** (`index.js:3806`)
 - **istekRed** (`kadin.js:23`)
-- **kimlikSakla** (`yasal-sakla.js:47`)
+- **kimlikSakla** (`yasal-sakla.js:56`)
 
 ## Sitenin çağırdığı
 
-- **destekSor** (`destek.js:167`) üye: asistana soru
-- **destekBilgi** (`destek.js:222`) destek penceresi: sık sorulanlar listesi (misafir de görür; asistanla aynı bilgi)
-- **destekGeri** (`destek.js:228`) üye: "çözüldü mü" cevabı
-- **destekAktar** (`destek.js:235`) üye: talebi ekibe aktar
-- **destekTalep** (`destek.js:264`) üye: kendi talebini kapatır ya da yeniden açar
-- **girisMaili** (`index.js:241`) Giriş bağlantısı maili: Firebase'in kendi gönderdiği mail (firebaseapp.com) Hotmail/Outlook'a çoğu zaman düşmüyor. Bağlantıyı Firebase üretir, maili Brevo kulistr.com adresinden gönderir. Kötüye…
-- **girisKoduAl** (`index.js:274`) Giriş kodu: girişli cihazdan 6 haneli kod al, başka cihaza (iPhone ana ekran uygulaması gibi) yazıp gir iPhone'da ana ekrandaki Kulis, Safari/Chrome'dan ayrı çalışıyor; Google ve mail girişi…
-- **girisKoduKullan** (`index.js:288`)
-- **epostaKoduGonder** (`index.js:376`)
-- **epostaKoduGir** (`index.js:428`)
-- **appleSiteGir** (`index.js:506`)
-- **bitenEslesmeler** (`index.js:562`) Kişinin eski, silinmiş eşleşmelerini kapatır (uygulama açılışında günde bir): karşılıklı beğeni var, sohbet yok -> bekleme + beğeniler silinir
-- **eslesmeBitir** (`index.js:578`) Sohbet silme (eşleşme sohbetleri): bekleme kaydı + aradaki bütün beğeniler (anonim dahil) silinir, sonra sohbet belgesi silinir. Mesajları sohbetTemizle sohbetArsiv'e taşır (sohbet geçmişi…
-- **anonBegen** (`index.js:598`) Keşfet'te anonim itirafa sağa kaydırma: beğeni yazara bildirim olarak gider. Yazarın kimliği beğenene asla dönmez, kendiliğinden eşleşme olmaz.
-- **anonTanidik** (`index.js:629`) 23 Aralık 2026: eskiden sohbetin olan kişilerin anonim itiraf numaraları dönüyordu; tek bir mesaj isteği atmak yazarı bulmaya yetiyordu. Artık hep boş döner (eski sürümler çağırmaya devam ettiği…
-- **eslesYas** (`index.js:679`) Eşleş kartları ve "Seni beğenenler" için toplu kontrol: kişiler (uids) ve anonim itiraflar (pids). Anonim itirafın sahibi asla dönmez.
-- **anonBegenTara** (`index.js:697`) Eski anonim beğenileri "Seni beğenenler"e taşır (uygulama açılışında, günde bir). Eşleşme açmaz: yazar isterse geri beğenir.
-- **anonGeriBegen** (`index.js:726`) Anonim itirafını beğenen birini geri beğenme: beğeni gerçekten varsa eşleşme ve sohbet açılır
-- **adminFmDinleyen** (`index.js:749`) Yönetici paneli: kimin kaç anonim itirafı var (anonOwners istemciye kapalı; sadece sayı döner) Kulis FM: şu an kaç kişi dinliyor (sadece yöneticiler). Üyeler fmDinle/{uid}/{cihaz} kaydını dinlerken…
-- **fmYayin** (`index.js:798`)
-- **fmSohbetYaz** (`index.js:839`)
-- **fmSohbetSil** (`index.js:871`) Moderatör / yönetici: tek mesajı sil, bir kişinin bütün mesajlarını sil ya da sohbeti tamamen temizle
-- **fmTepki** (`index.js:891`)
-- **fmSustur** (`index.js:914`) Moderatör / yönetici: bir kişiyi sohbetten sustur (dk dakika; 0 = susturmayı kaldır). Yönetici susturulamaz.
-- **adminAnonSayilari** (`index.js:927`)
-- **mailDeneme** (`index.js:942`) Yönetici: kendi adresine deneme maili (koşullara bakmadan)
-- **mailPanel** (`index.js:1041`) Yönetici paneli: mail durumu, otomatik mail anahtarları ve "bana örnek gönder"
-- **erisimKaydi** (`index.js:1219`)
-- **anonimItiraf** (`index.js:1297`)
-- **anonimYorum** (`index.js:1335`) Anonim yorum (11 Aralık 2026) Yorumu sunucu yazar: herkese "Anonim" görünür (uid: "anon"), gerçek yazan sadece anonCmOwners/{cid} içinde durur (istemciye kapalı; şikâyet/ban için yönetici panelinden…
-- **icerikKaldir** (`index.js:1435`)
-- **sikayetOzet** (`index.js:1514`) Şikâyet kartı: şikâyet edilen üyenin son 30 günde attığı mesaj isteği sayısı. Sadece sayı döner, sohbetlerin içeriği ve kiminle olduğu dönmez.
-- **misafirOlay** (`index.js:1543`)
-- **huniHesap** (`index.js:1709`)
-- **etkGecmis** (`index.js:1819`) Bir kerelik geçmiş sayımı. Yönetici paneli Etkileşim sekmesi ilk açılışta çağırır; tekrar çağrılırsa aynı sonucu yeniden yazar (çift saymaz).
-- **sehirSay** (`index.js:1881`)
-- **misafirAkis** (`index.js:1931`)
-- **turnAl** (`index.js:2034`) Arama aktarma sunucusu (TURN) TURN bilgisi herkese açık ayar belgesinden değil, buradan verilir: sadece doğrulanmış, banlı olmayan, karşı tarafla açık sohbeti olan ve engellenmemiş kişiye, arama…
-- **perdeFoto** (`index.js:2071`)
-- **banla** (`index.js:2119`)
-- **kayitKontrol** (`index.js:2149`) kayda başlayan kişi: banlı biri mi (yeniden.js). Hata olursa kayıt durmaz.
-- **banKaldir** (`index.js:2168`)
-- **hesapAskiya** (`index.js:2229`)
-- **hesapAc** (`index.js:2248`)
-- **sahneDurum** (`index.js:2281`)
-- **sahneRolTak** (`index.js:2334`) Açtığı rollerden birini profiline takar (rol: null ise çıkarır). Sadece sahneDurum'un açık saydığı roller takılabilir.
-- **alkisVer** (`index.js:2346`) Hediye alkış artık profilden değil itiraflardan gönderiliyor (15 Aralık 2026). Eski sürümler için kapalı tutulur.
-- **itirafAlkis** (`index.js:2355`)
-- **alkisSirasi** (`index.js:2416`)
-- **adminBildirimAyar** (`index.js:2532`) Panel: ayarları oku / kaydet. Okumayı bütün ekip yapabilir, değiştirmeyi sadece site sahibi.
-- **duyuruGonder** (`index.js:2712`) Yöneticiden duyuru (toplu bildirim) Sadece yönetici. "deneme": yalnızca gönderene; "herkes": bütün üyelere. Her kişiye bir bildirim kaydı yazılır, telefona gönderimi bildirimTelefona yapar (kişinin…
-- **duyuruAcildi** (`index.js:2794`) Duyuru açılma sayacı Duyuru bildirimine dokunan ya da maildeki "Kulis'i aç" linkine basan kişi sayılır. Kişi başı kanal başına bir kez. Kimin açtığı panelde gösterilmez, sadece toplam sayı tutulur.
-- **kelimeYakala** (`index.js:2809`) Yasaklı kelime sayacı Bir üyenin yazısı yasaklı bir kelimeye takılınca o kelimenin günlük sayısı bir artar (kişi başı kelime başı günde bir kez). Yazının kendisi ve kimin yazdığı tutulmaz.
-- **anonimSoru** (`index.js:2828`) Anonim soru linki kulistr.com/?soru=takmaad: üye olmayan biri de o kişiye anonim soru sorabilir. Soran kişinin kimliği tutulmaz; kötüye kullanıma karşı IP'nin tek yönlü özeti ile saatlik sınır…
-- **oneCikar** (`index.js:2892`)
-- **superBegen** (`index.js:2910`)
-- **dogrulamaFoto** (`index.js:2967`) Selfie ile profil doğrulama Kullanıcı uygulama içinden o an çekilmiş bir selfie gönderir (v/{uid}/...). Selfie herkese açık olmaz; moderatör, selfie ile kişinin perde arkasındaki fotoğrafını yan…
-- **gifAra** (`index.js:2997`) GIF arama (GIPHY) Anahtar GitHub secret'ından (GIPHY_KEY) yüklemede functions/.env'e yazılır. Beta anahtar saatte 100 istekle sınırlı: sonuçlar Firestore'da önbelleğe alınır (arama 6 saat, popüler 1…
-- **gorevDurum** (`index.js:3039`)
-- **adminGorevDurum** (`index.js:3109`) Yönetici: Kurucu görevleri tablosu Sadece yönetici. Her üyenin 6 görevden kaçını bitirdiği, hangilerinin eksik olduğu ve Premium'u hak edip etmediği. Sadece okur; üyenin kaydına bir şey yazmaz (gün…
-- **adminBildirimDurum** (`index.js:3132`) Yönetici: kimin telefon bildirimi açık Sadece yönetici. Her üye için: bildirim kaydı var mı, hangi cihaz türleri. Token'ların kendisi gönderilmez.
-- **itirafOzet** (`index.js:3155`) Büyüme ve tutundurma (Aralık 2026) İtiraf cevap linki sayfası: linke gelen (üye olmayan) kişiye itirafın metnini gösterir. Sadece adı görünen, gizlenmemiş itiraflar; yazarın kimliği yerine sadece…
-- **tanitimTik** (`index.js:3332`) Üye "Takip et"e bastı ya da mağazaya puana gitti (veya "zaten yaptım" dedi): o konuda bir daha bildirim gitmez
-- **adminAppCheck** (`index.js:3377`) Yönetici: App Check durumu ve zorunluluk anahtarı { zorla: true/false } gelirse ayarı değiştirir. Her durumda son 7 günün sayılarını döner.
-- **astroSor** (`index.js:3472`)
-- **astroEk** (`index.js:3511`)
-- **astroCevap** (`index.js:3530`)
-- **seriKurtar** (`index.js:3609`)
-- **adminMesajSayilari** (`uye-denetim.js:63`)
-- **adminKaynakKalan** (`uye-denetim.js:71`)
-- **adminKarsilik** (`uye-denetim.js:112`)
-- **adminUyeFoto** (`uye-denetim.js:119`)
+- **anlatKisiBul** (`anlat-kisi.js:108`)
+- **anlatKisiler** (`anlat-kisi.js:115`) formdaki "Kiminle ilgili?" listesi: üyenin yazıştığı kişiler, sildiği sohbetler dahil. Sadece kendi sohbetleri, sadece kimlik döner; mesaj ve silme bilgisi dönmez.
+- **destekSor** (`destek.js:172`) üye: asistana soru
+- **destekBilgi** (`destek.js:228`) destek penceresi: sık sorulanlar listesi (misafir de görür; asistanla aynı bilgi)
+- **destekGeri** (`destek.js:234`) üye: "çözüldü mü" cevabı
+- **destekAktar** (`destek.js:241`) üye: talebi ekibe aktar
+- **destekTalep** (`destek.js:282`) üye: kendi talebini kapatır ya da yeniden açar
+- **girisMaili** (`index.js:300`) Giriş bağlantısı maili: Firebase'in kendi gönderdiği mail (firebaseapp.com) Hotmail/Outlook'a çoğu zaman düşmüyor. Bağlantıyı Firebase üretir, maili Brevo kulistr.com adresinden gönderir. Kötüye…
+- **girisKoduAl** (`index.js:334`) Giriş kodu: girişli cihazdan 6 haneli kod al, başka cihaza (iPhone ana ekran uygulaması gibi) yazıp gir iPhone'da ana ekrandaki Kulis, Safari/Chrome'dan ayrı çalışıyor; Google ve mail girişi…
+- **girisKoduKullan** (`index.js:348`)
+- **epostaKoduGonder** (`index.js:438`)
+- **epostaKoduGir** (`index.js:492`)
+- **appleSiteGir** (`index.js:570`)
+- **bitenEslesmeler** (`index.js:626`) Kişinin eski, silinmiş eşleşmelerini kapatır (uygulama açılışında günde bir): karşılıklı beğeni var, sohbet yok -> bekleme + beğeniler silinir
+- **eslesmeBitir** (`index.js:642`) Sohbet silme (eşleşme sohbetleri): bekleme kaydı + aradaki bütün beğeniler (anonim dahil) silinir, sonra sohbet belgesi silinir. Mesajları sohbetTemizle sohbetArsiv'e taşır (sohbet geçmişi…
+- **anonBegen** (`index.js:662`) Keşfet'te anonim itirafa sağa kaydırma: beğeni yazara bildirim olarak gider. Yazarın kimliği beğenene asla dönmez, kendiliğinden eşleşme olmaz.
+- **anonTanidik** (`index.js:694`) 23 Aralık 2026: eskiden sohbetin olan kişilerin anonim itiraf numaraları dönüyordu; tek bir mesaj isteği atmak yazarı bulmaya yetiyordu. Artık hep boş döner (eski sürümler çağırmaya devam ettiği…
+- **eslesYas** (`index.js:749`) Eşleş kartları ve "Seni beğenenler" için toplu kontrol: kişiler (uids) ve anonim itiraflar (pids). Anonim itirafın sahibi asla dönmez.
+- **anonBegenTara** (`index.js:767`) Eski anonim beğenileri "Seni beğenenler"e taşır (uygulama açılışında, günde bir). Eşleşme açmaz: yazar isterse geri beğenir.
+- **anonGeriBegen** (`index.js:796`) Anonim itirafını beğenen birini geri beğenme: beğeni gerçekten varsa eşleşme ve sohbet açılır
+- **adminFmDinleyen** (`index.js:820`) Yönetici paneli: kimin kaç anonim itirafı var (anonOwners istemciye kapalı; sadece sayı döner) Kulis FM: şu an kaç kişi dinliyor (sadece yöneticiler). Üyeler fmDinle/{uid}/{cihaz} kaydını dinlerken…
+- **fmYayin** (`index.js:869`)
+- **fmSohbetYaz** (`index.js:910`)
+- **fmSohbetSil** (`index.js:942`) Moderatör / yönetici: tek mesajı sil, bir kişinin bütün mesajlarını sil ya da sohbeti tamamen temizle
+- **fmTepki** (`index.js:962`)
+- **fmSustur** (`index.js:985`) Moderatör / yönetici: bir kişiyi sohbetten sustur (dk dakika; 0 = susturmayı kaldır). Yönetici susturulamaz.
+- **adminAnonSayilari** (`index.js:998`)
+- **mailDeneme** (`index.js:1018`) Yönetici: kendi adresine deneme maili (koşullara bakmadan)
+- **mailPanel** (`index.js:1117`) Yönetici paneli: mail durumu, otomatik mail anahtarları ve "bana örnek gönder"
+- **erisimKaydi** (`index.js:1313`)
+- **anonimItiraf** (`index.js:1391`)
+- **anonimYorum** (`index.js:1429`) Anonim yorum (11 Aralık 2026) Yorumu sunucu yazar: herkese "Anonim" görünür (uid: "anon"), gerçek yazan sadece anonCmOwners/{cid} içinde durur (istemciye kapalı; şikâyet/ban için yönetici panelinden…
+- **icerikKaldir** (`index.js:1529`)
+- **sikayetOzet** (`index.js:1632`) Şikâyet kartı: şikâyet edilen üyenin son 30 günde attığı mesaj isteği sayısı. Sadece sayı döner, sohbetlerin içeriği ve kiminle olduğu dönmez.
+- **misafirOlay** (`index.js:1666`)
+- **huniHesap** (`index.js:1846`)
+- **etkGecmis** (`index.js:1967`) Bir kerelik geçmiş sayımı. Yönetici paneli Etkileşim sekmesi ilk açılışta çağırır; tekrar çağrılırsa aynı sonucu yeniden yazar (çift saymaz).
+- **sehirSay** (`index.js:2029`)
+- **misafirAkis** (`index.js:2079`)
+- **turnAl** (`index.js:2182`) Arama aktarma sunucusu (TURN) TURN bilgisi herkese açık ayar belgesinden değil, buradan verilir: sadece doğrulanmış, banlı olmayan, karşı tarafla açık sohbeti olan ve engellenmemiş kişiye, arama…
+- **perdeFoto** (`index.js:2219`)
+- **banla** (`index.js:2267`)
+- **kayitKontrol** (`index.js:2297`) kayda başlayan kişi: banlı biri mi (yeniden.js). Hata olursa kayıt durmaz.
+- **banKaldir** (`index.js:2316`)
+- **hesapAskiya** (`index.js:2377`)
+- **hesapAc** (`index.js:2396`)
+- **sahneDurum** (`index.js:2429`)
+- **sahneRolTak** (`index.js:2482`) Açtığı rollerden birini profiline takar (rol: null ise çıkarır). Sadece sahneDurum'un açık saydığı roller takılabilir.
+- **alkisVer** (`index.js:2494`) Hediye alkış artık profilden değil itiraflardan gönderiliyor (15 Aralık 2026). Eski sürümler için kapalı tutulur.
+- **itirafAlkis** (`index.js:2503`)
+- **alkisSirasi** (`index.js:2564`)
+- **adminBildirimAyar** (`index.js:2684`) Panel: ayarları oku / kaydet. Okumayı bütün ekip yapabilir, değiştirmeyi sadece site sahibi.
+- **duyuruGonder** (`index.js:2866`) Yöneticiden duyuru (toplu bildirim) Sadece yönetici. "deneme": yalnızca gönderene; "herkes": bütün üyelere. Her kişiye bir bildirim kaydı yazılır, telefona gönderimi bildirimTelefona yapar (kişinin…
+- **duyuruAcildi** (`index.js:2948`) Duyuru açılma sayacı Duyuru bildirimine dokunan ya da maildeki "Kulis'i aç" linkine basan kişi sayılır. Kişi başı kanal başına bir kez. Kimin açtığı panelde gösterilmez, sadece toplam sayı tutulur.
+- **kelimeYakala** (`index.js:2963`) Yasaklı kelime sayacı Bir üyenin yazısı yasaklı bir kelimeye takılınca o kelimenin günlük sayısı bir artar (kişi başı kelime başı günde bir kez). Yazının kendisi ve kimin yazdığı tutulmaz.
+- **anonimSoru** (`index.js:2982`) Anonim soru linki kulistr.com/?soru=takmaad: üye olmayan biri de o kişiye anonim soru sorabilir. Soran kişinin kimliği tutulmaz; kötüye kullanıma karşı IP'nin tek yönlü özeti ile saatlik sınır…
+- **oneCikar** (`index.js:3046`)
+- **superBegen** (`index.js:3064`)
+- **dogrulamaFoto** (`index.js:3122`) Selfie ile profil doğrulama Kullanıcı uygulama içinden o an çekilmiş bir selfie gönderir (v/{uid}/...). Selfie herkese açık olmaz; moderatör, selfie ile kişinin perde arkasındaki fotoğrafını yan…
+- **gifAra** (`index.js:3152`) GIF arama (GIPHY) Anahtar GitHub secret'ından (GIPHY_KEY) yüklemede functions/.env'e yazılır. Beta anahtar saatte 100 istekle sınırlı: sonuçlar Firestore'da önbelleğe alınır (arama 6 saat, popüler 1…
+- **gorevDurum** (`index.js:3194`)
+- **adminGorevDurum** (`index.js:3264`) Yönetici: Kurucu görevleri tablosu Sadece yönetici. Her üyenin 6 görevden kaçını bitirdiği, hangilerinin eksik olduğu ve Premium'u hak edip etmediği. Sadece okur; üyenin kaydına bir şey yazmaz (gün…
+- **adminBildirimDurum** (`index.js:3287`) Yönetici: kimin telefon bildirimi açık Sadece yönetici. Her üye için: bildirim kaydı var mı, hangi cihaz türleri. Token'ların kendisi gönderilmez.
+- **itirafOzet** (`index.js:3310`) Büyüme ve tutundurma (Aralık 2026) İtiraf cevap linki sayfası: linke gelen (üye olmayan) kişiye itirafın metnini gösterir. Sadece adı görünen, gizlenmemiş itiraflar; yazarın kimliği yerine sadece…
+- **tanitimTik** (`index.js:3545`) Üye "Takip et"e bastı ya da mağazaya puana gitti (veya "zaten yaptım" dedi): o konuda bir daha bildirim gitmez
+- **adminAppCheck** (`index.js:3590`) Yönetici: App Check durumu ve zorunluluk anahtarı { zorla: true/false } gelirse ayarı değiştirir. Her durumda son 7 günün sayılarını döner.
+- **astroSor** (`index.js:3685`)
+- **astroEk** (`index.js:3724`)
+- **astroCevap** (`index.js:3743`)
+- **seriKurtar** (`index.js:3822`)
+- **sikayetIslem** (`karar.js:25`)
+- **sikayetCevap** (`karar.js:170`) üye: ekibin sorusuna cevap
+- **adminMesajSayilari** (`uye-denetim.js:65`)
+- **adminKaynakKalan** (`uye-denetim.js:73`)
+- **adminKarsilik** (`uye-denetim.js:114`)
+- **adminUyeFoto** (`uye-denetim.js:121`)
+- **adminUyeFotolar** (`uye-denetim.js:128`)
 
 ## Dışarıdan açılan adresler
 
-- **mailKapat** (`index.js:958`) Maildeki "bu mailleri bir daha gönderme" linki: imza doğruysa e-posta bildirimlerini kapatır. k=haber: sadece Kulis Saati davet maillerini kapatır, mesaj ve eşleşme mailleri devam eder. GET (linke…
-- **verifyPurchase** (`index.js:1260`)
-- **verifyProduct** (`index.js:2932`)
+- **mailKapat** (`index.js:1034`) Maildeki "bu mailleri bir daha gönderme" linki: imza doğruysa e-posta bildirimlerini kapatır. k=haber: sadece Kulis Saati davet maillerini kapatır, mesaj ve eşleşme mailleri devam eder. GET (linke…
+- **aramaReddet** (`index.js:1278`)
+- **verifyPurchase** (`index.js:1354`)
+- **verifyProduct** (`index.js:3087`)
+- **yilbasiGorsel** (`index.js:3386`) Android uygulamasında yılbaşı görselini paylaşma sayfası (yilbasi-gorsel.js)

@@ -24,6 +24,7 @@ function loadData(){
   }catch(e){}
 }
 LS("arcana_removed",[]).forEach(k=>state.hidden.add(k));
-{let taps=0,tt=0;document.querySelector(".logo").addEventListener("click",()=>{const n=Date.now();taps=n-tt<700?taps+1:1;tt=n;if(taps>=5){taps=0;if(state.me)openAdmin()}})}
+// Yönetim girişi: logonun tamamı (simge, Kulis yazısı, alt yazı) sayılır; yazı seçilmesin diye stili 13-logo-ikonu.css'te. Test: tests/site/logo-panel.mjs
+{let taps=0,tt=0;document.querySelector(".brand").addEventListener("click",()=>{const n=Date.now();taps=n-tt<1000?taps+1:1;tt=n;if(taps>=5){taps=0;if(state.me)openAdmin()}})}
 {const r0=render,d0=drawChat,e0=vEsles;render=function(){r0();saveData()};drawChat=function(){d0();saveData()};vEsles=function(){e0();saveData()}}
 addEventListener("pagehide",saveData);document.addEventListener("visibilitychange",()=>{if(document.hidden)saveData()});

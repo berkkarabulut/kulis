@@ -1,0 +1,23 @@
+name: Yılbaşı bildirimi testi (emülatörde)
+# 31 Aralık 20:30 kutlaması ve 21:00 sorusu kime gidiyor, emülatörde dener. Canlı veriye dokunmaz.
+on:
+  workflow_dispatch: {}
+  push:
+    paths: ["functions/index.js", "firebase/firestore.rules", "tests/sunucu/yilbasi.cjs", ".github/workflows/yilbasi-test.yml"]
+permissions: { contents: read }
+concurrency:
+  group: yilbasi-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 25 }
+      - run: npm install --prefix functions --no-audit --no-fund
+      - name: Senaryolar
+        run: npx -y firebase-tools@latest emulators:exec --only auth,firestore --project kulis-1647d "node tests/sunucu/yilbasi.cjs"

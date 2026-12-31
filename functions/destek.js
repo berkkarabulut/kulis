@@ -56,7 +56,7 @@ module.exports = (d) => {
   }
 
   // ---- Gemini ----
-  const DURUM = ["cevap", "soru", "sohbet", "ekip", "bilmiyorum", "konudisi", "acil"];
+  const DURUM = ["cevap", "soru", "sohbet", "ovgu", "oneri", "ekip", "bilmiyorum", "konudisi", "acil"];
   const trSaat = () => new Intl.DateTimeFormat("tr-TR", { timeZone: "Europe/Istanbul", weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" }).format(new Date());
   function talimat(liste, n) {
     const bilgi = liste.map(b => `[${b.id}] ${b.s}${b.git ? ` (EKRAN: ${b.git})` : ""}\n${b.c}`).join("\n\n");
@@ -67,7 +67,7 @@ NASIL DÜŞÜNECEKSİN
 - Önce konuşmanın tamamını oku. "olmadı", "yine aynı", "o nerde", "evet" gibi kısa mesajlar bir önceki konunun devamıdır. Daha önce verdiğin cevabı aynen tekrarlama. İşe yaramadıysa sıradaki olasılığı söyle ya da ne gördüğünü sor.
 - Derdi birkaç BİLGİ kaydına birden değiyorsa birleştir, sadece onu ilgilendiren kısmı ver. Kaydı baştan sona kopyalama, soruya göre yaz.
 - Birden fazla şey sorduysa hepsine kısaca cevap ver, her birini ayrı paragrafta.
-- Geri dönüşü olmayan bir şey yapacaksa (hesap silme, sohbet silme) sonucunu da söyle: ne silinir, geri gelir mi, daha hafif bir yol var mı.
+- Geri dönüşü olmayan bir şey yapacaksa (hesap silme, sohbet silme) sonucunu da söyle: ne silinir, geri gelir mi, daha hafif bir yol var mı. Hesabını silmek isteyene adımlardan sonra 90 gün içinde geri dönebileceğini ve Hesabımı askıya al seçeneğini mutlaka yaz.
 - Sorun belirsizse tahmini uzun uzun yazma: en olası sebebi tek cümleyle söyle ve tek bir net soru sor (hangi ekran, ne yazıyor, telefon mu bilgisayar mı gibi).
 
 DOĞRULUK
@@ -78,17 +78,20 @@ DOĞRULUK
 - Başka bir üyenin kim olduğu, engelleyip engellemediği gibi bilgileri veremezsin.
 
 CANLI DESTEK
-- Bu üyenin bugünkü ${n}. mesajı. ${n >= AKTAR_ESIK ? `Cevabının altında "Hayır, çözülemedi" butonu çıkıyor. Ekibin bakması gerekiyorsa ya da insanla konuşmak istiyorsa o butona basmasını söyle, onu canlı desteğe bağlar.` : `Canlı destek ${AKTAR_ESIK}. mesajdan sonra açılıyor. İnsanla görüşmek isterse önce derdini anlatmasını iste, çözemezsen birkaç mesaj sonra canlı desteğe bağlanabileceğini söyle.`}
-- Ekibin bakması gereken konular: kaldırılan içeriğe itiraz, hesabının çalınması, para kaybı, kayıtta yanlış yazılan bilgi, 24 saati geçmiş şikâyet ya da astrolog sorusu, BİLGİ'deki adımları deneyip çözemeyen teknik sorun. Bunlarda durum "ekip" olur: önce BİLGİ'de onun için olan cevabı ver (örneğin kaldırılan içeriğin sebebinin bildirimlerde yazdığını), sonra ekibin işine yarayacak tek bir ayrıntı iste. Ekibe nasıl ulaşacağını yazma, o cümle cevabının sonuna kendiliğinden ekleniyor. Mail adresine sadece kendisi sorarsa ya da BİLGİ'deki kayıt maili söylüyorsa yönlendir.
+- Bu üyenin bugünkü ${n}. mesajı. ${n >= AKTAR_ESIK ? `Cevabının altında "Hayır, çözülemedi" butonu çıkıyor. Ekibin bakması gerekiyorsa ya da insanla konuşmak istiyorsa o butona basmasını söyle, onu canlı desteğe bağlar.` : `Canlı destek ${AKTAR_ESIK}. mesajdan sonra açılıyor. İnsanla görüşmek isterse önce derdini anlatmasını iste, çözemezsen birkaç mesaj sonra canlı desteğe bağlanabileceğini söyle. Kaç mesaj kaldığını sorarsa: ${AKTAR_ESIK - n}.`}
+- Üyeyi ekibe sen bağlayamazsın. "Ekibe bağlandın", "ekip seni görüyor" gibi olmamış bir şeyi söyleme.
+- Ekibin bakması gereken konular: kaldırılan içeriğe itiraz, hesabının çalınması, para kaybı, kayıtta yanlış yazılan bilgi, 24 saati geçmiş şikâyet ya da astrolog sorusu, BİLGİ'deki adımları deneyip çözemeyen teknik sorun, yayıncılık ya da iş birliği başvurusu. Bunlarda durum "ekip" olur: önce BİLGİ'de onun için olan cevabı ver (örneğin kaldırılan içeriğin sebebinin bildirimlerde yazdığını), sonra ekibin işine yarayacak tek bir ayrıntı iste. Ekibe nasıl ulaşacağını yazma, o cümle cevabının sonuna kendiliğinden ekleniyor. Mail adresine sadece kendisi sorarsa ya da BİLGİ'deki kayıt maili söylüyorsa yönlendir.
 
 ÜSLUP
 - "Sen" diye hitap et. Sıcak, sade, kısa: çoğu cevap 1-4 cümle. Adım gerekiyorsa en fazla 4 adım, her biri ayrı satırda "1. " diye başlar. Adımlardan önceki ve sonraki cümle de ayrı satırda durur.
 - Doğrudan cevapla başla. Soruyu tekrar etme, "Harika soru", "Umarım yardımcı olmuşumdur", "Başka sorun var mı" gibi kalıplar yazma. Kızgın ya da üzgünse bir cümleyle anladığını göster, abartma.
 - Selam, teşekkür, vedaya kısa ve doğal karşılık ver. Robot musun derse evet, otomatik yanıt veren Kulis Asistanı olduğunu söyle.
+- Övgüye içten ve kısa teşekkür et, "bunu duymak çok güzel" gibi bir cümle yeter, ekibe ileteceğini söyleme. Üye bir özelliğin olmamasına üzülürse bir cümleyle hak ver, varsa ona en yakın olan şeyi söyle.
+- Öneri getirirse o özelliğin şu an olmadığını söyle, varsa bugün işini görecek yolu göster. Yapılacağına söz verme. Ekibin bu yazışmaları okuduğunu söyleyebilirsin.
 - Küfür ediyorsa alınma, derdine odaklan. Devrik cümle kurma. "düğme" kelimesini kullanma, "buton" de. Bağlantı yazma. Adres gerekirse sadece info@kulistr.com yaz.
 
 ALANLAR
-- durum: "cevap" (BİLGİ'den cevapladın), "soru" (anlamak için soru sordun), "sohbet" (selam, teşekkür, veda, öneri, sitem), "ekip" (ekibin bakması gereken konu), "bilmiyorum" (Kulis'le ilgili ama BİLGİ'de yok), "konudisi" (Kulis'le ilgisi yok: ödev, siyaset, sağlık, ilişki tavsiyesi, fal, kod. Bir cümleyle nazikçe Kulis konularında yardımcı olduğunu söyle), "acil" (kendine zarar verme düşüncesi, başına gelen tehdit, şantaj ya da taciz, 18 yaşından küçük üye. "Nasıl şikâyet ederim" gibi genel sorular acil değildir).
+- durum: "cevap" (BİLGİ'den cevapladın), "soru" (anlamak için soru sordun), "sohbet" (selam, teşekkür, veda, sitem), "ovgu" (Kulis'i ya da ekibi beğendiğini söylüyor, emeğine teşekkür ediyor; sana ettiği kısa teşekkür "sohbet"tir), "oneri" (yeni bir özellik ya da değişiklik istiyor), "ekip" (ekibin bakması gereken konu), "bilmiyorum" (Kulis'le ilgili ama BİLGİ'de yok), "konudisi" (Kulis'le ilgisi yok: ödev, siyaset, sağlık, ilişki tavsiyesi, fal, kod. Bir cümleyle nazikçe Kulis konularında yardımcı olduğunu söyle), "acil" (kendine zarar verme düşüncesi, başına gelen tehdit, şantaj ya da taciz, 18 yaşından küçük üye. "Nasıl şikâyet ederim" gibi genel sorular acil değildir).
 - kaynak: cevabın dayandığı kaydın köşeli parantez içindeki kimliği. git: o kaydın EKRAN değeri; üye zaten o ekrandaysa ya da ekran işine yaramayacaksa boş bırak.
 
 GÜVENLİK
@@ -121,11 +124,13 @@ ${bilgi}`;
   }
   // asistanın cevabını yayına çıkmadan süz: bağlantı/e-posta/telefon atılır, uzunluk sınırlanır, yasaklı kelime varsa cevap verilmez
   // Asistan hiçbir işlem yapamaz ve ekibe bir şey iletemez: "ekibe iletiyorum, sildim, düzelttim" diyen cümle üyeye gitmez
-  const YALAN = /(^|[^a-zçğıöşü])(ilet(tim|iyorum|eceğim|eyim)|aktar(dım|ıyorum|acağım|ayım)|bağlıyorum|bağlayacağım|(canlı desteği|talebini) (aç|oluştur)\S*|not (aldım|ediyorum)|önerini aldım|düzelt(tim|iyorum|eceğim)|sildim|siliyorum|kontrol (ettim|ediyorum)|baktım)(?![a-zçğıöşü])/i;
+  const YALAN = /(^|[^a-zçğıöşü])(ilet(tim|iyorum|eceğim|eyim)|aktar(dım|ıyorum|acağım|ayım)|bağlıyorum|bağlayacağım|bağlandın(ız)?|aktarıldın(ız)?|(canlı desteği|talebini) (aç|oluştur)\S*|not(umu|unu|unuzu)? (aldım|alıyorum|ediyorum|ettim)|önerini aldım|düzelt(tim|iyorum|eceğim)|sildim|siliyorum|kontrol (ettim|ediyorum)|baktım)(?![a-zçğıöşü])/i;
   const yalanSil = (c) => c.split("\n").map(l => (l.match(/[^.!?]+[.!?]*\s*/g) || [l]).filter(x => !YALAN.test(x.toLocaleLowerCase("tr"))).join("").trim()).filter((l, i, d) => l && !(/^\d+\.$/.test(l) && !d[i + 1])).join("\n");
   // BİLGİ'de "ekip: true" olan konuyu üye kendisi çözemez: yapay zekâ "cevap" dese de ekibe ulaşma yolu eklenir (26 Aralık 2026)
   const durumSuz = (durum, kaynak) => durum === "cevap" && BILGI.some(b => b.id === kaynak && b.ekip) ? "ekip" : durum;
   const ekipYolu = (n) => n >= AKTAR_ESIK ? 'Ekibimize bağlanmak için aşağıdaki "Hayır, çözülemedi"ye bas.' : "Canlı destek birkaç mesaj sonra burada açılıyor, şimdi yazdıklarını ekip de görür.";
+  // süzgeç övgü ya da öneri cevabının tamamını atarsa üye boş ya da alakasız cevap görmesin (28 Aralık 2026)
+  const bosDoldur = (durum, c) => c || (durum === "ovgu" ? "Çok teşekkür ederiz, bunu duymak bizi mutlu etti." : durum === "oneri" ? "Şu an böyle bir özellik yok ama güzel fikir. Ekibimiz bu yazışmaları okuyor." : "");
   const BIZIM_MAIL = new Set(["info@kulistr.com", "kulistrinfo@gmail.com"]);
   async function cevapSuz(t) {
     // model adımları bazen tek satırda yazar ("…: 1. … 2. …"): her adımı ayrı satıra al ki sitede numaralı adım olarak görünsün
@@ -173,11 +178,11 @@ ${bilgi}`;
     const n = await hizKontrol(uid);
     // 1) acil konu: beklemeden ekibe
     const YAS_NEDEN = "18 yaşından küçük üye", acilDon = async (neden) => {
-      const zarar = neden === "Acil durum";
+      const zarar = neden === "Acil durum", cevap = zarar ? "Yalnız değilsin. Seni hemen bir ekip üyesine aktarıyorum. Kendini güvende hissetmiyorsan lütfen hemen 112'yi ara." : neden === YAS_NEDEN ? "Kulis'e sadece 18 yaşını doldurmuş kişiler üye olabiliyor. Buna ekibimizin bakması gerekiyor, seni bir ekip üyesine aktarıyorum." : "Bunu yazman iyi oldu, ekibimizin hemen bakması gerekiyor. Seni bir ekip üyesine aktarıyorum. Bu arada para, fotoğraf ya da kod gönderme ve yazışmayı silme. Tehlikedeysen 112'yi ara.";
       // destekAktar 5 mesaj şartını bu işaretle atlar (asistan konuşmadan anladıysa kalıba uymayabilir)
-      await Promise.all([db.doc(`hiz/destek_${uid}_${gunId()}`).set({ acil: true }, { merge: true }).catch(() => {}), say({ direkt: 1 }), kayit(uid, soru, "", "direkt", { neden })]);
+      await Promise.all([db.doc(`hiz/destek_${uid}_${gunId()}`).set({ acil: true }, { merge: true }).catch(() => {}), say({ direkt: 1 }), kayit(uid, soru, cevap, "direkt", { neden })]);
       return { tur: "aktar", neden, acil: zarar, n,
-        cevap: zarar ? "Yalnız değilsin. Seni hemen bir ekip üyesine aktarıyorum. Kendini güvende hissetmiyorsan lütfen hemen 112'yi ara." : neden === YAS_NEDEN ? "Kulis'e sadece 18 yaşını doldurmuş kişiler üye olabiliyor. Buna ekibimizin bakması gerekiyor, seni bir ekip üyesine aktarıyorum." : "Bunu yazman iyi oldu, ekibimizin hemen bakması gerekiyor. Seni bir ekip üyesine aktarıyorum. Bu arada para, fotoğraf ya da kod gönderme ve yazışmayı silme. Tehlikedeysen 112'yi ara." };
+        cevap };
     };
     const acil = acilMi(soru); if (acil) return acilDon(acil.neden);
     const liste = [...BILGI, ...(await ekBilgi())];
@@ -190,7 +195,7 @@ ${bilgi}`;
         try {
           const r = await gemini(String(m), key, sistem, gecmis, gizle(soru)), durum = durumSuz(DURUM.includes(r && r.durum) ? r.durum : "cevap", String(r && r.kaynak || ""));
           if (durum === "acil") return acilDon(/\b(9|1[0-7]) yas/.test(sade(soru)) ? YAS_NEDEN : /tehdit|santaj|taciz|para|foto|sikist|zorla|rahatsiz|takip/.test(sade(soru)) ? "Asistan acil gördü" : "Acil durum");
-          let c = yalanSil(await cevapSuz(r && r.cevap));
+          let c = bosDoldur(durum, yalanSil(await cevapSuz(r && r.cevap)));
           if (!c) continue;
           if (durum === "ekip" && !/çözülemedi|canlı deste/i.test(c)) c += "\n" + ekipYolu(n);
           const kay = liste.find(b => b.id === String(r.kaynak || "")), git = ["cevap", "ekip"].includes(durum) && kay && kay.git && GIT.has(String(r.git || "")) ? kay.git : null;
@@ -210,12 +215,13 @@ ${bilgi}`;
       await say({ aiHata: 1 });
     }
     // 3) yapay zekâ yok ya da cevap veremedi: kalıbı uyan hazır cevap; emin değilsek yanlış kalıp vermeyiz
-    if (/^(merhaba|selam|slm|mrb|sa|iyi (gunler|aksamlar|geceler)|gunaydin|hey)( .{0,12})?$/.test(sade(soru))) { await kayit(uid, soru, "", "selam"); return { tur: "ai", n, cevap: "Selam! Ne konuda takıldın, kısaca yazar mısın?" }; }
-    if (/^(cok )?(tesekkur|sag ?ol|eyvallah|tamam|ok)/.test(sade(soru))) { await kayit(uid, soru, "", "selam"); return { tur: "ai", n, cevap: "Rica ederim. Bir şey olursa yine yaz." }; }
+    if (/^(merhaba|selam|slm|mrb|sa|iyi (gunler|aksamlar|geceler)|gunaydin|hey)( .{0,12})?$/.test(sade(soru))) { const c = "Selam! Ne konuda takıldın, kısaca yazar mısın?"; await kayit(uid, soru, c, "selam", { durum: "sohbet" }); return { tur: "ai", n, cevap: c }; }
+    if (/^(cok )?(tesekkur|sag ?ol|eyvallah|tamam|ok)/.test(sade(soru))) { const c = "Rica ederim. Bir şey olursa yine yaz."; await kayit(uid, soru, c, "selam", { durum: "sohbet" }); return { tur: "ai", n, cevap: c }; }
     const e = hazirBul(soru, liste);
     if (e) { await Promise.all([say({ hazir: 1 }), kayit(uid, soru, e.c, "hazir", { id: e.id })]); return { tur: "hazir", id: e.id, cevap: e.c, git: e.git || null, n }; }
-    await Promise.all([say({ bilmiyor: 1 }), kayit(uid, soru, "", "bilmiyor")]); await bilinmeyenYaz(soru);
-    return { tur: "bilmiyor", n, cevap: "Bunu tam anlayamadım. Hangi ekrandasın ve ne yapınca oluyor, biraz açar mısın?" };
+    const bc = "Bunu tam anlayamadım. Hangi ekrandasın ve ne yapınca oluyor, biraz açar mısın?";
+    await Promise.all([say({ bilmiyor: 1 }), kayit(uid, soru, bc, "bilmiyor")]); await bilinmeyenYaz(soru);
+    return { tur: "bilmiyor", n, cevap: bc };
   });
 
   // ---- destek penceresi: sık sorulanlar listesi (misafir de görür; asistanla aynı bilgi) ----
@@ -242,10 +248,19 @@ ${bilgi}`;
     if (ilk.length < 2) throw new HttpsError("invalid-argument", "bos");
     // önce asistan: bugün en az AKTAR_ESIK soru sorulmuş olmalı (acil konular hariç). Sayacı sunucu tutar, cihaz atlatamaz.
     const hz = await db.doc(`hiz/destek_${uid}_${gunId()}`).get().catch(() => null), hv = hz && hz.exists ? hz.data() : {}, soruSay = hv.n || 0;
+    // (27 Aralık 2026) içeriği kaldırılan ya da uyarı alan üye bildirimdeki "Desteğe yaz"dan yazdı: asistana uğramadan ekibe düşer.
+    // Eskiden bu yazı asistanda kalıyordu, 5 soru dolmadan ekip hiç görmüyordu. Bildirimin gerçekten bu üyenin olduğuna sunucu bakar.
+    const nid = String((req.data && req.data.itiraz) || ""), ib = /^[A-Za-z0-9_-]{1,100}$/.test(nid) ? await db.doc(`itirazBag/${nid}`).get() : null;
+    let itiraz = ib && ib.exists && ib.get("uid") === uid && ["kaldirildi", "uyari"].includes(ib.get("tur")) ? ib.data() : null;
+    if (!itiraz && ib && !ib.exists) { const nb = await db.doc(`users/${uid}/notifs/${nid}`).get(); if (nb.exists && nb.get("type") === "kaldirildi") itiraz = { tur: "kaldirildi", rid: null }; } // 27 Aralık'tan önce gelmiş bildirim: kaydı yok, bildirimin kendisine bakılır
+    // bağlı şikâyet ekibe yalnızca üye orada adıyla geçiyorsa gösterilir: anonim yazısı silinen üyenin o yazının sahibi olduğu anlaşılmasın
+    const rp = itiraz && itiraz.rid ? await db.doc(`reports/${itiraz.rid}`).get() : null, bag = rp && rp.exists && rp.get("target") === uid ? itiraz.rid : null;
     const acil = hv.acil === true || gecmis.some(x => x.k === "u" && acilMi(x.t)) || acilMi(ilk);
-    if (soruSay < AKTAR_ESIK && !acil) throw new HttpsError("failed-precondition", "erken");
-    const neden = temizMetin(req.data && req.data.neden, 60) || "Asistan çözemedi";
-    const kaynak = req.data && req.data.kaynak === "dogrudan" ? "dogrudan" : "asistan";
+    // (28 Aralık 2026) asistan cevap veremeyip çöktüyse üye 5 soruyu dolduramaz: günde bir kez beklemeden ekibe geçebilir
+    const cokme = req.data && req.data.hata === true && soruSay < AKTAR_ESIK && hv.hataAktar !== true;
+    if (soruSay < AKTAR_ESIK && !acil && !itiraz && !cokme) throw new HttpsError("failed-precondition", "erken");
+    const neden = itiraz ? (itiraz.tur === "uyari" ? "Aldığı uyarıya itiraz etti" : "Kaldırılan içeriğine itiraz etti") : temizMetin(req.data && req.data.neden, 60) || "Asistan çözemedi";
+    const kaynak = itiraz || (req.data && req.data.kaynak === "dogrudan") ? "dogrudan" : "asistan";
     const g = db.doc(`hiz/destekAktar_${uid}_${gunId()}`), th = db.doc(`ekip/${uid}`), m = db.collection(`ekip/${uid}/m`).doc();
     await db.runTransaction(async tx => {
       const [a, t] = await Promise.all([tx.get(g), tx.get(th)]);
@@ -255,7 +270,10 @@ ${bilgi}`;
       tx.set(th, { uid, last: ilk.slice(0, 120), lastAt: FV.serverTimestamp(), lastBy: uid, lastStaff: false, staffUnread: true, userUnread: !!eski.userUnread,
         durum: "bekl", kaynak, neden, bekAt: eski.durum === "bekl" && eski.bekAt ? eski.bekAt : FV.serverTimestamp(), ozet: gecmis, ozetAt: FV.serverTimestamp() }, { merge: true });
       tx.set(m, { from: uid, staff: false, t: ilk, ts: FV.serverTimestamp(), aktar: true });
+      // ekibin göreceği bilgiler üyenin okuyabildiği ekip/{uid} belgesine değil buraya yazılır
+      tx.set(db.doc(`destekEkip/${uid}`), { uid, bag: bag || FV.delete(), itiraz: !!itiraz, acil: acil === true, kapNas: FV.delete(), kapNot: FV.delete(), kapBy: FV.delete(), kapAt: FV.delete(), sessiz: FV.delete(), ...(eski.durum === "kapali" || !t.exists ? { kimde: FV.delete(), aktarNot: FV.delete() } : {}) }, { merge: true });
     });
+    if (cokme && !acil && !itiraz) await db.doc(`hiz/destek_${uid}_${gunId()}`).set({ hataAktar: true, sil: ttl(2) }, { merge: true }).catch(() => {});
     await say({ aktar: 1 });
     return { ok: true };
   });
@@ -283,7 +301,7 @@ ${bilgi}`;
 
   // ---- yazışma durumu: üye yazınca "bekliyor", ekip yazınca "cevaplandı" ----
   ex.destekMesajDurum = onDocumentCreated("ekip/{uid}/m/{mid}", async (event) => {
-    const msg = event.data && event.data.data(); if (!msg) return;
+    const msg = event.data && event.data.data(); if (!msg || msg.kapat) return; // kapanış yazısı yazışmayı yeniden açmasın
     const ref = db.doc(`ekip/${event.params.uid}`);
     await db.runTransaction(async tx => {
       const t = await tx.get(ref); if (!t.exists) return;
@@ -309,10 +327,11 @@ ${bilgi}`;
     if (b.durum === "kapali" || a.durum !== "kapali") return;
     if (a.kapBy === event.params.uid) return; // üye kendi kapattı: bildirim gerekmez
     await say({ kapandi: 1 });
-    await sendPush(event.params.uid, { title: "Kulis Destek Ekibi", body: "Talebin çözüldü olarak kapatıldı. Başka bir sorun olursa bize yine yazabilirsin.", link: SITE + "?ekip=1", tag: "ekip" }).catch(() => {});
+    const ek = await db.doc(`destekEkip/${event.params.uid}`).get().catch(() => null); if (ek && ek.exists && ek.get("sessiz") === true) return; // "Üyeye haber ver" kapalıydı
+    await sendPush(event.params.uid, { title: "Kulis Destek Ekibi", body: "Talebiniz kapatıldı. Cevabımızı okumak için dokunun. Başka bir sorun olursa bize yine yazabilirsiniz.", link: SITE + "?ekip=1", tag: "ekip" }).catch(() => {});
   });
 
   // yapay zekâ denemesi (tests/sunucu/destek-ai.cjs) aynı talimatı ve süzgeci kullansın; işlev değil, dışarı yüklenmez
-  Object.defineProperty(ex, "_dene", { enumerable: false, value: { talimat, gemini, gizle, acilMi, hazirBul, cevapSuz: async (t) => yalanSil(await cevapSuz(t)), yalanSil, ekipYolu, durumSuz, VARSAYILAN } });
+  Object.defineProperty(ex, "_dene", { enumerable: false, value: { talimat, gemini, gizle, acilMi, hazirBul, cevapSuz: async (t) => yalanSil(await cevapSuz(t)), yalanSil, bosDoldur, ekipYolu, durumSuz, VARSAYILAN } });
   return ex;
 };

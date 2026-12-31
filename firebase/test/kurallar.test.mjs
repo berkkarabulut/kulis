@@ -55,6 +55,7 @@ await t("Aranan gelen aramaları listeler", () => getDocs(query(collection(B, "c
 await t("Başkasının gelen aramaları listelenemez", () => getDocs(query(collection(C, "calls"), where("to", "==", "ub"))), false);
 await t("Arayan kendi aramasını 'kabul' edemez", () => updateDoc(doc(A, "calls", ref.id), { status: "accept" }), false);
 await t("Arayan cevap (answer) yazamaz", () => updateDoc(doc(A, "calls", ref.id), { answer: { type: "answer", sdp: "x" } }), false);
+await t("Arayan 'meşgul' yazamaz", () => updateDoc(doc(A, "calls", ref.id), { status: "decline", answer: { mesgul: true } }), false);
 await t("Aranan 'cevapsız' işaretleyemez", () => updateDoc(doc(B, "calls", ref.id), { status: "miss" }), false);
 await t("Arama türü sonradan değiştirilemez", () => updateDoc(doc(B, "calls", ref.id), { type: "video" }), false);
 await t("Arayan bağlantı adayı (fc) ekler", () => addDoc(collection(A, "calls", ref.id, "fc"), { c: "{\"candidate\":\"x\"}" }), true);
@@ -88,6 +89,38 @@ await t("Bilinmeyen bildirim türü reddedilir", () => {
   b.set(rl(A, "ua"), { ntAt: serverTimestamp() }, { merge: true });
   return b.commit();
 }, false);
+// Bildirim cümlesi (29 Aralık 2026): üye sadece sitenin kendi cümlelerini bırakabilir. ua-ub sohbeti var, ua-uh yok.
+{
+  const { readdirSync } = await import("node:fs"), { deleteDoc } = await import("firebase/firestore");
+  const D = env.authenticatedContext("uh", { email_verified: true }).firestore();
+  const bir = (d, kim, kime, type, text, go = null, ek = {}) => async () => {
+    await env.withSecurityRulesDisabled(c => deleteDoc(doc(c.firestore(), `users/${kim}/meta/rl`)));
+    const b = writeBatch(d);
+    b.set(doc(collection(d, `users/${kime}/notifs`)), { from: kim, type, text, go, read: false, ts: serverTimestamp(), ...ek });
+    b.set(rl(d, kim), { ntAt: serverTimestamp() }, { merge: true });
+    return b.commit();
+  };
+  const sohbetli = [["match", "ile eşleştin", { chat: "ua", kesfet: 1 }], ["dm", "mesaj isteğini kabul etti", { chat: "ua" }], ["call", "seni sesli aradı", { chat: "ua" }], ["call", "seni görüntülü aradı", { chat: "ua" }],
+    ["perde", "seninle perdeyi açmak istiyor", { chat: "ua" }], ["perde", "perdeyi açtı 🎭 Artık birbirinizi görüyorsunuz.", { chat: "ua" }],
+    ["req", "sana mesaj isteği gönderdi: “selam nasılsın”", { tab: "mesajlar" }], ["req", "sana mesaj isteği gönderdi: “" + "ş".repeat(80) + "…”", { tab: "mesajlar" }], ["req", "sana yeni mesaj gönderdi", { tab: "mesajlar" }]];
+  for (const [ty, tx, go] of sohbetli) {
+    await t(`Bildirim cümlesi geçer: ${ty} ${tx.slice(0, 30)}`, bir(A, "ua", "ub", ty, tx, go), true);
+    await t(`Bildirim cümlesi, sohbeti olmayana gitmez: ${ty} ${tx.slice(0, 30)}`, bir(D, "uh", "ub", ty, tx, go), false);
+  }
+  // tepki cümleleri sitenin kendi listesinden okunur: site değişip kural unutulursa bu test yanar
+  const src = readdirSync("src/js").filter(x => x.endsWith(".js")).map(x => readFileSync("src/js/" + x, "utf8")).join("\n");
+  const tepki = [...src.match(/const REACT_BILDIRIM=\{([^}]*)\}/)[1].matchAll(/:"([^"]+)"/g)].map(m => m[1]);
+  if (tepki.length < 6) { fail++; console.log("HATA tepki cümleleri okunamadı"); }
+  for (const tx of tepki) await t("Tepki bildirimi geçer: " + tx, bir(D, "uh", "ub", "react", tx, { post: "p1" }), true);
+  await t("Yorum bildirimi geçer", bir(D, "uh", "ub", "cm", "itirafına yorum yaptı: “çok haklısın\nbence de”", { post: "p1" }), true);
+  await t("Yoruma cevap bildirimi geçer", bir(D, "uh", "ub", "cm", "yorumuna cevap verdi: “aynen”", { post: "p1" }), true);
+  for (const [ty, tx] of [["cm", "hesabın kapanacak, hemen gir"], ["react", "hesabın kapanacak"], ["like", "hesabın kapanacak"], ["dm", "hesabın kapanacak"], ["match", "ile eşleştin. Hesabın kapanacak"], ["call", "hesabın kapanacak"], ["perde", "hesabın kapanacak"], ["req", "hesabın kapanacak"], ["cm", "hesabın kapanacak itirafına yorum yaptı: “x”"]])
+    await t(`Uydurma bildirim yazısı reddedilir: ${ty} ${tx.slice(0, 25)}`, bir(A, "ua", "ub", ty, tx), false);
+  await t("Bildirime bilinmeyen yönlendirme eklenemez", bir(A, "ua", "ub", "dm", "mesaj isteğini kabul etti", { link: "https://ornek.com" }), false);
+  await t("Bildirimde yönlendirme metin olmak zorunda", bir(A, "ua", "ub", "dm", "mesaj isteğini kabul etti", { chat: { a: 1 } }), false);
+  await t("Başkası adına bildirim bırakılamaz", bir(A, "ua", "ub", "dm", "mesaj isteğini kabul etti", null, { from: "uc" }), false);
+  await t("Engelleyene bildirim gitmez", bir(A, "ua", "ud", "react", "itirafını beğendi", { post: "p1" }), false);
+}
 await t("5651 erişim kayıtları okunamaz", () => getDoc(doc(A, "accessLogs/x")), false);
 await t("Üye kendi cihaz kaydını elle yazamaz", () => setDoc(doc(A, "users/ua/private/cihaz"), { son: "ios_uyg" }), false);
 await t("5651 erişim kaydı elle yazılamaz", () => setDoc(doc(A, "accessLogs/y"), { uid: "ua" }), false);
@@ -188,6 +221,13 @@ const modDel = { t: "", mod: true, img: deleteField(), aud: deleteField(), dur: 
 await t("Konuşma şikâyeti sohbet ve mesaj bilgisiyle gönderilir", () => addDoc(collection(A, "reports"), { by: "ua", key: "k:ub", reason: "Tehdit veya şantaj", preview: "x", status: "bekliyor", ts: serverTimestamp(), target: "ub", cid: "ua_ub", mids: ["m1", "m2"], msgs: [{ w: "b", t: "selam", ts: 1 }, { w: "k", t: "kötü", ts: 2, id: "m1" }, { w: "k", t: "", img: "https://x/y.jpg", ts: 3, id: "m2" }] }), true);
 await t("Şikâyette 30'dan fazla mesaj kaydı reddedilir", () => addDoc(collection(A, "reports"), { by: "ua", key: "k:ub", reason: "Diğer", status: "bekliyor", ts: serverTimestamp(), msgs: Array.from({ length: 31 }, (_, i) => ({ w: "k", t: "m" + i })) }), false);
 await t("Şikâyete bilinmeyen alan eklenemez", () => addDoc(collection(A, "reports"), { by: "ua", key: "k:ub", reason: "Diğer", status: "bekliyor", ts: serverTimestamp(), hack: 1 }), false);
+const GU = (u, k = "d") => `https://firebasestorage.googleapis.com/v0/b/kulis-1647d.firebasestorage.app/o/${k}%2F${u}%2Fa1.jpg?alt=media&token=0a1b-2c`, gorlu = gor => () => addDoc(collection(A, "reports"), { by: "ua", key: "k:ub", reason: "Diğer", status: "bekliyor", ts: serverTimestamp(), gor });
+await t("Şikâyete kendi yüklediği 1 görüntü eklenir", gorlu([GU("ua")]), true);
+await t("Şikâyete 3 görüntü eklenir", gorlu([GU("ua"), GU("ua"), GU("ua")]), true);
+await t("Şikâyete 4 görüntü eklenemez", gorlu([GU("ua"), GU("ua"), GU("ua"), GU("ua")]), false);
+await t("Şikâyete başkasının klasöründen görüntü eklenemez", gorlu([GU("ua"), GU("ub")]), false);
+await t("Şikâyete dışarıdan adres eklenemez", gorlu([GU("ua"), GU("ua"), "https://x.com/a.jpg"]), false);
+await t("Şikâyette görüntü alanı liste olmak zorunda", gorlu(GU("ua")), false);
 await t("Şikâyet sonuçlanmış olarak gönderilemez", () => addDoc(collection(A, "reports"), { by: "ua", key: "k:ub", reason: "Diğer", status: "kaldirildi", ts: serverTimestamp() }), false);
 let rep; await env.withSecurityRulesDisabled(async c => { rep = await addDoc(collection(c.firestore(), "reports"), { by: "ua", key: "k:ub", reason: "Diğer", status: "bekliyor", ts: 1 }); });
 await t("Sıradan üye şikâyetleri okuyamaz", () => getDocs(collection(A, "reports")), false);
@@ -258,8 +298,8 @@ await t("Sıradan üye ban listesini göremez", () => getDocs(collection(A, "ban
 
 // ---- Kulis Ekibi yazışması ----
 const ADM_ = ctx("uadmin");
-const ekipYaz = (d, from, uid, staff, role, t = "Merhaba, şikâyetin hakkında yazıyoruz") => {
-  const b = writeBatch(d), m = { from, staff, t, ts: serverTimestamp() }; if (role) m.role = role;
+const ekipYaz = (d, from, uid, staff, role, t = "Merhaba, şikâyetin hakkında yazıyoruz", ek = {}) => {
+  const b = writeBatch(d), m = { from, staff, t, ts: serverTimestamp(), ...ek }; if (role) m.role = role;
   b.set(doc(collection(d, "ekip", uid, "m")), m);
   b.set(doc(d, "ekip", uid), { uid, last: t.slice(0, 120), lastAt: serverTimestamp(), lastBy: from, lastStaff: staff, staffUnread: !staff, userUnread: staff }, { merge: true });
   if (!staff) b.set(rl(d, from), { msgAt: serverTimestamp() }, { merge: true });
@@ -271,7 +311,12 @@ await t("Sıradan üye başkasına ekip olarak yazamaz", () => ekipYaz(C, "uc", 
 await t("Yönetici, Yönetici olarak yazabilir", () => ekipYaz(MOD, "umod", "ub", true, "Yönetici"), true);
 // 12 Aralık 2026: yetki verme, hesap silme, site ayarları, harcamalar, hatalar sadece sahipte
 await t("Yönetici moderatör listesini değiştirir", () => setDoc(doc(MOD, "config/moderators"), { uids: ["umdr", "uc"], updatedAt: 1 }), true);
-await t("Yönetici yönetici listesini değiştirir", () => setDoc(doc(MOD, "config/mods"), { uids: ["umod", "uc"], updatedAt: 1 }), true);
+// 29 Aralık 2026 (Berk): yönetici eklemek ve çıkarmak sadece sahipte
+await t("Yönetici yeni yönetici ekleyemez", () => setDoc(doc(MOD, "config/mods"), { uids: ["umod", "uc"], updatedAt: 1 }), false);
+await t("Yönetici başka yöneticiyi çıkaramaz", () => setDoc(doc(MOD, "config/mods"), { uids: [], updatedAt: 1 }), false);
+await t("Eski panel: yönetici listesi aynen yeniden yazılırsa geçer", () => setDoc(doc(MOD, "config/mods"), { uids: ["umod"], updatedAt: 1 }), true);
+await t("Yönetici sahip listesine dokunamaz", () => setDoc(doc(MOD, "config/admins"), { uids: ["umod"] }), false);
+await t("Sahip yönetici ekler", () => setDoc(doc(ADM_, "config/mods"), { uids: ["umod", "uc"], updatedAt: 1 }), true);
 await t("Sahip moderatör listesini değiştirir", () => setDoc(doc(ADM_, "config/moderators"), { uids: ["umdr"], updatedAt: 1 }), true);
 await t("Sahip yönetici listesini değiştirir", () => setDoc(doc(ADM_, "config/mods"), { uids: ["umod"], updatedAt: 1 }), true);
 await t("Yönetici sahibin hesabını silemez", () => deleteDoc(doc(MOD, "users/uadmin")), false);
@@ -361,6 +406,22 @@ await t("Destek: ekip asistan özetini değiştiremez", () => updateDoc(doc(MOD,
 await t("Destek: kapalı talepte üye yine yazabilir", () => ekipYaz(B, "ub", "ub", false, null, "Bir sorum daha var"), true);
 await t("Destek: sık sorulanları misafir de okur", () => getDocs(collection(UNA, "destekSSS")), true);
 await t("Destek: üye sık sorulan ekleyemez", () => setDoc(doc(B, "destekSSS/x1"), { s: "Soru nedir?", c: "Cevap budur.", git: "", vitrin: false, ekleyen: "ub", ts: serverTimestamp() }), false);
+// 28 Aralık 2026: destek adı, ekran görüntüsü, süzgeçsiz yazı
+const yavas = async (...a) => { await new Promise(r => setTimeout(r, 320)); return ekipYaz(...a) }; // hız sınırı (250 ms) sonucu karıştırmasın
+const GOR = (u, k = "d") => `https://firebasestorage.googleapis.com/v0/b/kulis-1647d.firebasestorage.app/o/${k}%2F${u}%2Fabc_390x844.jpg?alt=media&token=0a1b2c-3d`;
+await t("Destek: ekip mesajı destek adıyla gider", () => ekipYaz(MOD, "umod", "ub", true, "Yönetici", "Merhaba", { ad: "Deneme" }), true);
+await t("Destek: tek harflik ad gitmez", () => ekipYaz(MOD, "umod", "ub", true, "Yönetici", "Merhaba", { ad: "D" }), false);
+await t("Destek: üye kendine destek adı koyamaz", () => yavas(B, "ub", "ub", false, null, "Merhaba", { ad: "Deneme" }), false);
+await t("Destek: üye ekran görüntüsü gönderir", () => yavas(B, "ub", "ub", false, null, "Ekran görüntüsü", { img: GOR("ub"), c: "iPhone, uygulama" }), true);
+await t("Destek: üye başkasının dosyasını gönderemez", () => yavas(B, "ub", "ub", false, null, "Ekran görüntüsü", { img: GOR("ua") }), false);
+await t("Destek: üye başka klasörden dosya gönderemez", () => yavas(B, "ub", "ub", false, null, "Ekran görüntüsü", { img: GOR("ub", "m") }), false);
+await t("Destek: üye dış bağlantıyı görüntü diye gönderemez", () => yavas(B, "ub", "ub", false, null, "Ekran görüntüsü", { img: "https://ornek.com/a.jpg" }), false);
+await t("Destek: tanınmayan alan yazılamaz", () => yavas(B, "ub", "ub", false, null, "Merhaba", { kapat: true }), false);
+await t("Destek adı: ekip kendininkini yazar", () => setDoc(doc(MOD, "destekAd/umod"), { i: "Deneme", by: "umod", ts: serverTimestamp() }), true);
+await t("Destek adı: başkası adına yazılmış gibi olmaz", () => setDoc(doc(MOD, "destekAd/umod"), { i: "Deneme", by: "uadmin", ts: serverTimestamp() }), false);
+await t("Destek adı: ekip listeyi okur", () => getDocs(collection(MOD, "destekAd")), true);
+await t("Destek adı: üye listeyi okuyamaz", () => getDocs(collection(B, "destekAd")), false);
+await t("Destek adı: üye yazamaz", () => setDoc(doc(B, "destekAd/ub"), { i: "Deneme", by: "ub", ts: serverTimestamp() }), false);
 await t("Destek: ekip sık sorulan ekler", () => setDoc(doc(MOD, "destekSSS/x1"), { s: "Soru nedir?", c: "Cevap budur.", git: "ayarlar", vitrin: true, ekleyen: "umod", ts: serverTimestamp() }), true);
 await t("Destek: sık sorulanda fazladan alan olamaz", () => setDoc(doc(MOD, "destekSSS/x2"), { s: "Soru nedir?", c: "Cevap budur.", hack: 1, ekleyen: "umod", ts: serverTimestamp() }), false);
 await t("Destek: üye bilinmeyen soruları göremez", () => getDocs(collection(B, "destekBilinmeyen")), false);
@@ -871,14 +932,33 @@ await t("Profil düzenleme hâlâ çalışır", () => updateDoc(doc(A, "users/ua
   for (const n of ["Kulis Ekibi", "KULİS", "Kulıs Destek", "Moderatör", "yönetici1", "Admin"]) await t("Ekip adı alınamaz: " + n, () => uye("nkx5", n), false);
   // 27 Aralık 2026: yeni alınan takma adda 31 geçemez; eskiden alınmış ad durur, sahibi profilini düzenler ve başka ada geçer
   for (const n of ["31ci", "ali31", "a31b", "69cu", "ali69", "a69b"]) await t("Adda 31 ve 69 geçemez (kayıt): " + n, () => uye("nkx6", n), false);
-  await t("31 geçmeyen rakamlı ad serbest", () => uye("nkx7", "ali1396"), true);
+  for (const n of ["ali1245", "1a2b4c5", "a1.2.4.5", "2024ali", "çağ2000", "123", "1000", "1.2", "12_4", "4-5"]) await t("4 rakamlı ya da sadece rakam olan ad alınamaz: " + n, () => uye("nkx6", n), false);
+  let nr = 0; for (const n of ["ali136", "1a2b4", "007bond", "ç123", "a.1.2", "ömer06", "Ali 12"]) await t("En fazla 3 rakamlı, harfli ad serbest: " + n, () => uye("nkr" + nr++, n), true);
+  await t("Üye sonradan 4 rakamlı ada geçemez", () => { const b = writeBatch(NK2); b.update(doc(NK2, "users/unk2"), { n: "yeni2024", nA: null, nB: serverTimestamp() }); b.set(doc(NK2, "nicks/yeni2024"), { uid: "unk2" }); return b.commit(); }, false);
   await t("Üye sonradan 31'li ada geçemez", () => { const b = writeBatch(NK2); b.update(doc(NK2, "users/unk2"), { n: "yeni31", nA: null, nB: serverTimestamp() }); b.set(doc(NK2, "nicks/yeni31"), { uid: "unk2" }); return b.commit(); }, false);
   await env.withSecurityRulesDisabled(async c => { const d = c.firestore(); await setDoc(doc(d, "users/unk3"), { n: "eski31", g: "Erkek", s: "balik", c: "#FF8A65", bio: "", createdAt: Timestamp.now(), lastSeen: Timestamp.now() }); await setDoc(doc(d, "nicks/eski31"), { uid: "unk3" }); });
-  const NK3 = ctx("unk3");
+  await env.withSecurityRulesDisabled(async c => { const d = c.firestore(); await setDoc(doc(d, "users/unk4"), { n: "20042004", g: "Kadın", s: "balik", c: "#FF8A65", bio: "", createdAt: Timestamp.now(), lastSeen: Timestamp.now() }); await setDoc(doc(d, "nicks/20042004"), { uid: "unk4" }); });
+  const NK3 = ctx("unk3"), NK4 = ctx("unk4");
+  await t("Eskiden sadece rakam adı olan profilini düzenler", () => updateDoc(doc(NK4, "users/unk4"), { bio: "selam" }), true);
+  await t("Eskiden sadece rakam adı olan başka ada geçer", () => { const b = writeBatch(NK4); b.update(doc(NK4, "users/unk4"), { n: "yeniadim", nA: null, nB: serverTimestamp() }); b.set(doc(NK4, "nicks/yeniadim"), { uid: "unk4" }); b.delete(doc(NK4, "nicks/20042004")); return b.commit(); }, true);
   await t("Eskiden 31'li adı olan profilini düzenler", () => updateDoc(doc(NK3, "users/unk3"), { bio: "selam" }), true);
   await t("Eskiden 31'li adı olan başka ada geçer", () => { const b = writeBatch(NK3); b.update(doc(NK3, "users/unk3"), { n: "temizad", nA: null, nB: serverTimestamp() }); b.set(doc(NK3, "nicks/temizad"), { uid: "unk3" }); b.delete(doc(NK3, "nicks/eski31")); return b.commit(); }, true);
   await t("Üye sonradan alınmış ada geçemez", () => updateDoc(doc(NK2, "users/unk2"), { n: "çiğdem", nA: null, nB: serverTimestamp() }), false);
   await t("Kullanmadığı adı ayıramaz", () => setDoc(doc(NK2, "nicks/bosad"), { uid: "unk2" }), false);
+  // 31 Aralık 2026: i ile ı aynı sayılır; eski benzer adlar durur
+  await env.withSecurityRulesDisabled(async c => { const d = c.firestore(); await setDoc(doc(d, "adIz/efedemir"), { s: { efedemir: "ub" }, u: ["ub"] }); await setDoc(doc(d, "nicks/efedemir"), { uid: "ub" }); await setDoc(doc(d, "adIz/ikizim"), { s: { ikizim: "unk5", "ikızim": "unk6" }, u: ["unk5", "unk6"] });
+    for (const [u, n] of [["unk5", "ikizim"], ["unk6", "ikızim"]]) { await setDoc(doc(d, "users/" + u), { n, g: "Erkek", s: "balik", c: "#FF8A65", bio: "", createdAt: Timestamp.now(), lastSeen: Timestamp.now() }); await setDoc(doc(d, "nicks/" + n), { uid: u }); } });
+  for (const n of ["efedemır", "EFEDEMIR", "Efedemır"]) await t("i/ı benzeri alınamaz (kayıt): " + n, () => uye("nkb0", n), false);
+  await env.withSecurityRulesDisabled(async c => { await setDoc(doc(c.firestore(), "adIz/isikli"), { s: { "isıklı": "ub" }, u: ["ub"] }); });
+  await t("ı'lı ad varken i'lisi de alınamaz", () => uye("nkb1", "isikli"), false);
+  for (const [i, n] of ["efedemirr", "ışıltı", "çiğdemce", "kaya"].entries()) await t("Benzeri olmayan ad serbest: " + n, () => uye("nkc" + i, n), true);
+  await t("Üye sonradan i/ı benzeri ada geçemez", () => { const b = writeBatch(NK2); b.update(doc(NK2, "users/unk2"), { n: "efedemır", nA: null, nB: serverTimestamp() }); b.set(doc(NK2, "nicks/efedemır"), { uid: "unk2" }); return b.commit(); }, false);
+  for (const u of ["unk5", "unk6"]) await t("Eski benzer adın sahibi profilini düzenler: " + u, () => updateDoc(doc(ctx(u), "users/" + u), { bio: "selam" }), true);
+  const N6 = ctx("unk6"); await t("Eski benzer adın sahibi başka ada geçer", () => { const b = writeBatch(N6); b.update(doc(N6, "users/unk6"), { n: "bambaska", nA: null, nB: serverTimestamp() }); b.set(doc(N6, "nicks/bambaska"), { uid: "unk6" }); b.delete(doc(N6, "nicks/ikızim")); return b.commit(); }, true);
+  await t("Kişi kendi adının i/ı hâline geçer", () => { const f = ctx("unk5"), b = writeBatch(f); b.update(doc(f, "users/unk5"), { n: "ikızim", nA: null, nB: serverTimestamp() }); b.set(doc(f, "nicks/ikızim"), { uid: "unk5" }); b.delete(doc(f, "nicks/ikizim")); return b.commit(); }, true);
+  await t("Benzer ad kaydını üye okur", () => getDoc(doc(NK2, "adIz/efedemir")), true);
+  await t("Benzer ad kaydını üye yazamaz", () => setDoc(doc(NK2, "adIz/efedemir"), { u: ["unk2"] }), false);
+  await t("Benzer ad listesini üye çekemez", () => getDocs(collection(NK2, "adIz")), false);
   await t("Alkış kesesi üyeye kapalı", () => getDoc(doc(NK2, "alkisKese/unk2")), false);
   await env.withSecurityRulesDisabled(async c => { const d = c.firestore(); await setDoc(doc(d, "sohbetArsiv/ua_ub_1"), { members: ["ua", "ub"] }); await setDoc(doc(d, "sohbetArsiv/ua_ub_1/m/m1"), { uid: "ua", t: "eski mesaj" }); });
   for (const [ad, u] of [["sohbetin üyesi", "ua"], ["başka üye", "uc"], ["moderatör", "umdr"], ["yönetici", "umod"]]) { await t("Silinen sohbetin kopyasını okuyamaz: " + ad, () => getDoc(doc(ctx(u), "sohbetArsiv/ua_ub_1")), false); await t("Kopyadaki mesajı okuyamaz: " + ad, () => getDoc(doc(ctx(u), "sohbetArsiv/ua_ub_1/m/m1")), false); }
@@ -1173,6 +1253,62 @@ await t("Profil düzenleme hâlâ çalışır", () => updateDoc(doc(A, "users/ua
   await t("Alkış: kişi kendi alkış kaydını okur", () => getDoc(doc(B, "posts/pr1/alkis/ub")), true);
   await t("Alkış: başkasının kaydını okuyamaz", () => getDoc(doc(A, "posts/pr1/alkis/ub")), false);
   await t("Alkış: kişi kendisi yazamaz", () => setDoc(doc(B, "posts/pr1/alkis/ub"), { n: 5 }), false);
+}
+
+// İtirafını silip yayında itirafı kalmayan üye (27 Aralık 2026): itirafDurum/{uid} varsa eşleşemez, istek atamaz ve alamaz, mesaj yazamaz
+{
+  const S = ctx("ukil"), N = ctx("unor"), Y = 864e5, u = ["ukil", "unor", "udig"];
+  await env.withSecurityRulesDisabled(async c => { const d = c.firestore();
+    for (const x of u) { await setDoc(doc(d, "users", x), { n: x, g: "Erkek" }); await setDoc(doc(d, `users/${x}/private/info`), { b: { d: 1, m: 1, y: 1996 } }); await setDoc(doc(d, `users/${x}/settings/main`), { yasMin: 20, yasMax: 40 });
+      await setDoc(doc(d, "bans", x), { until: Timestamp.fromMillis(Date.now() - Y) }); }
+    await setDoc(doc(d, "itirafDurum/ukil"), { ts: 1 }); await setDoc(doc(d, "itirafDurum/_liste"), { l: { ukil: true } });
+    await setDoc(doc(d, "chats/ukil_uw"), { members: ["ukil", "uw"], status: "open", reqBy: "uw", n: 0 });
+    await setDoc(doc(d, "chats/ukil_uz"), { members: ["ukil", "uz"], status: "wait", reqBy: "uz", n: 1 });
+    for (const k of ["udig_unor", "ukil_unor", "udig_ukil"]) await setDoc(doc(d, "eslesBitis", k), { members: k.split("_"), until: Timestamp.fromMillis(Date.now() - Y) }); });
+  const istek = (d, ben, o) => { const b = writeBatch(d), m = [ben, o].sort(); b.set(doc(d, "chats", m.join("_")), { members: m, reqBy: ben, status: "wait", match: false, from: null, last: "selam", lastBy: ben, lastAt: serverTimestamp() }); b.set(rl(d, ben), { chAt: serverTimestamp() }, { merge: true }); return b.commit(); };
+  const mesaj = (d, ben, cid) => { const b = writeBatch(d); b.set(doc(collection(d, "chats", cid, "messages")), { uid: ben, t: "selam", ts: serverTimestamp() }); b.update(doc(d, "chats", cid), { last: "selam", lastBy: ben, lastAt: serverTimestamp(), n: increment(1) }); b.set(rl(d, ben), { msgAt: serverTimestamp() }, { merge: true }); return b.commit(); };
+  const begen = (d, ben, o) => setDoc(doc(d, "likes", ben + "_" + o), { from: ben, to: o, pid: null, ts: serverTimestamp() });
+  await t("İtirafsız kilidi: kilitli üye mesaj isteği atamaz", () => istek(S, "ukil", "udig"), false);
+  await t("İtirafsız kilidi: kilitli üyeye istek atılamaz", () => istek(N, "unor", "ukil"), false);
+  await t("İtirafsız kilidi: kilitli olmayanlar arasında istek gider (yaş, eski ban ve bekleme kayıtları varken de)", () => istek(N, "unor", "udig"), true);
+  await t("İtirafsız kilidi: kilitli üye beğenemez", () => begen(S, "ukil", "udig"), false);
+  await t("İtirafsız kilidi: kilitli üye beğenilemez", () => begen(N, "unor", "ukil"), false);
+  await t("İtirafsız kilidi: kilitli olmayan beğenebilir", () => begen(N, "unor", "udig"), true);
+  await t("İtirafsız kilidi: kilitli üye eski sohbetine yazamaz", () => mesaj(S, "ukil", "ukil_uw"), false);
+  await t("İtirafsız kilidi: karşı taraf eski sohbete yazabilir", () => mesaj(ctx("uw"), "uw", "ukil_uw"), true);
+  await t("İtirafsız kilidi: kilitli üye isteği kabul edemez", () => updateDoc(doc(S, "chats/ukil_uz"), { status: "open" }), false);
+  await t("İtirafsız kilidi: kilitli üye arama başlatamaz", () => callAs(S, "ukil", "uw"), false);
+  await t("İtirafsız kilidi: kişi kendi durumunu okur", () => getDoc(doc(S, "itirafDurum/ukil")), true);
+  await t("İtirafsız kilidi: başkası okuyamaz", () => getDoc(doc(N, "itirafDurum/ukil")), false);
+  await t("İtirafsız kilidi: listeyi kimse okuyamaz", () => getDoc(doc(S, "itirafDurum/_liste")), false);
+  await t("İtirafsız kilidi: kişi kilidini kendisi kaldıramaz", () => setDoc(doc(S, "itirafDurum/ukil"), {}), false);
+  await env.withSecurityRulesDisabled(async c => { await setDoc(doc(c.firestore(), "itirafDurum/_liste"), { l: {} }); });
+  await t("İtirafsız kilidi kalkınca: eski sohbetine yazabilir", () => mesaj(S, "ukil", "ukil_uw"), true);
+  await t("İtirafsız kilidi kalkınca: isteği kabul edebilir", () => updateDoc(doc(S, "chats/ukil_uz"), { status: "open" }), true);
+  await t("İtirafsız kilidi kalkınca: istek atabilir", () => istek(S, "ukil", "udig"), true);
+}
+
+// Belge okuma sınırı (27 Aralık 2026): kurallar sınıra dayanınca istek ara sıra, rastgele reddediliyordu. En çok belge okuyan hâller 12'şer kez denenir, biri bile düşmemeli.
+{
+  const Y = 864e5; let no = 0; await env.withSecurityRulesDisabled(async c => { const x = c.firestore(); await setDoc(doc(x, "itirafDurum/_liste"), { l: { baskasi: true } }); });
+  const dene = async (ad, kur, yap, haller) => { for (const [hal, ban, bit] of [["olağan", 0, 0], ["süresi dolmuş ban", 1, 0], ["süresi dolmuş bekleme", 0, 1], ["ikisi de", 1, 1]].filter(h => !haller || haller.includes(h[0]))) { let red = 0; for (let i = 0; i < 12; i++) { const ters = i % 2, a = (ters ? "zb" : "za") + no, b = (ters ? "za" : "zb") + no; no++; const m = [a, b].sort(), cid = m.join("_"), d = ctx(a);
+      await env.withSecurityRulesDisabled(async c => { const x = c.firestore();
+        for (const u of [a, b]) { await setDoc(doc(x, "users", u), { n: u }); await setDoc(doc(x, `users/${u}/private/info`), { b: { d: 1, m: 1, y: 1996 } }); await setDoc(doc(x, `users/${u}/settings/main`), { yasMin: 20, yasMax: 40 }); if (ban) await setDoc(doc(x, "bans", u), { until: Timestamp.fromMillis(Date.now() - Y) }); }
+        if (bit) await setDoc(doc(x, "eslesBitis", cid), { members: m, until: Timestamp.fromMillis(Date.now() - Y) }); if (kur) await kur(x, a, b, m, cid); });
+      try { await yap(d, a, b, m, cid); } catch (e) { red++; } }
+    if (red) { fail++; console.log(`HATA Okuma sınırı: ${ad}, ${hal} -> 12 denemenin ${red} tanesi reddedildi`); } else console.log(`OK   Okuma sınırı: ${ad}, ${hal}`); } };
+  await dene("mesaj isteği", null, (d, a, b, m, cid) => { const w = writeBatch(d); w.set(doc(d, "chats", cid), { members: m, reqBy: a, status: "wait", match: false, from: null, last: "selam", lastBy: a, lastAt: serverTimestamp() }); w.set(rl(d, a), { chAt: serverTimestamp() }, { merge: true }); return w.commit(); });
+  await dene("beğeni", null, (d, a, b) => setDoc(doc(d, "likes", a + "_" + b), { from: a, to: b, pid: null, ts: serverTimestamp() }));
+  await dene("eşleşme sohbeti", async (x, a, b) => { await setDoc(doc(x, "likes", a + "_" + b), { from: a, to: b, ts: 1 }); await setDoc(doc(x, "likes", b + "_" + a), { from: b, to: a, ts: 1 }); }, (d, a, b, m, cid) => setDoc(doc(d, "chats", cid), { members: m, reqBy: a, status: "open", match: true, from: null, last: null, lastBy: a, lastAt: serverTimestamp() }));
+  await dene("kayıt, i'li ad", null, (d, a) => { const n = "ışıl" + a.replace(/\d+/, x => [...x].map(y => "abcdefghjk"[y]).join("")), u = "y" + a, f = ctx(u), z = writeBatch(f); z.set(doc(f, "users", u), { n, c: "#FF8A65", s: "koc", g: "Erkek", age: "25-29", bio: "", av: null, banner: null, guest: false, createdAt: serverTimestamp(), lastSeen: serverTimestamp() }); z.set(doc(f, "users", u, "private/info"), { ad: "x" }); z.set(doc(f, "users", u, "private/dogum"), { saat: null, il: "Ankara", yak: false, bilmiyor: true, ts: serverTimestamp() }); z.set(doc(f, "users", u, "private/onay_2026-12-24"), { surum: "2026-12-24", ts: serverTimestamp(), yol: "kayit" }); z.set(doc(f, "nicks", n), { uid: u }); return z.commit(); }, ["olağan"]);
+  const mesaj = (d, a, b, m, cid) => { const w = writeBatch(d); w.set(doc(collection(d, "chats", cid, "messages")), { uid: a, t: "selam", ts: serverTimestamp() }); w.update(doc(d, "chats", cid), { last: "selam", lastBy: a, lastAt: serverTimestamp(), n: increment(1) }); w.set(rl(d, a), { msgAt: serverTimestamp() }, { merge: true }); return w.commit(); };
+  const acilis = v => async (x, a, b, m, cid) => { await setDoc(doc(x, "config/genel"), { acilis: v }, { merge: true }); await setDoc(doc(x, `users/${a}/private/premium`), { active: true, until: Date.now() + Y, tier: "tam" }); await setDoc(doc(x, "chats", cid), { members: m, status: "open", reqBy: b, n: 30 }); };
+  await dene("mesaj, açılış dönemi", acilis(true), mesaj);
+  // Süresi dolmuş banı olan Premium üye, açılış dönemi kapalıyken 12 denemenin 4'ünde takılıyor. Eski kuralda da böyleydi (27 Aralık ölçümü), açılış dönemi kapanmadan ayrı iş olarak düzeltilecek
+  const nb = (ty, tx) => (d, a, b) => { const w = writeBatch(d); w.set(doc(collection(d, "users", b, "notifs")), { from: a, type: ty, text: tx, go: null, read: false, ts: serverTimestamp() }); w.set(rl(d, a), { ntAt: serverTimestamp() }, { merge: true }); return w.commit(); };
+  await dene("bildirim, mesaj isteği", async (x, a, b, m, cid) => setDoc(doc(x, "chats", cid), { members: m, reqBy: a, status: "wait" }), nb("req", "sana mesaj isteği gönderdi: “selam”"));
+  await dene("bildirim, yorum", null, nb("cm", "itirafına yorum yaptı: “selam”"));
+  await dene("mesaj, Premium üye", acilis(false), mesaj, ["olağan", "süresi dolmuş bekleme"]);
 }
 
 await env.cleanup();

@@ -89,6 +89,9 @@ async function capAppleSonuc() {
 const SITE_SURUM = (() => { try { return String(document.querySelector('meta[name="kulis-ver"]').content).slice(0, 20); } catch (e) { return ""; } })();
 const IS_CAP_DB = () => { try { return !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()); } catch (e) { return false; } };
 const capPush = () => { try { return !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform() && window.Capacitor.Plugins && window.Capacitor.Plugins.FirebaseMessaging); } catch (e) { return false; } };
+// iPhone 1.4: telefonun arama anahtarı (KulisArama.swift). Bildirim kaydının yanında durur; yoksa ya da eski sürümse kayıt eskisi gibi yazılır
+const voipAnahtar = async () => { try { const P = window.Capacitor.getPlatform() === "ios" && window.Capacitor.isPluginAvailable("KulisArama") && window.Capacitor.Plugins.KulisArama; if (!P) return {};
+  const r = await Promise.race([P.durum(), new Promise(r => setTimeout(r, 2500))]), v = r && r.anahtar; return /^[a-f0-9]{64,200}$/.test(v || "") ? { voip: v } : {}; } catch (e) { return {}; } };
 // Sadece https://kulistr.com adresine git (javascript: vb. şemaları ve başka alan adlarını reddet)
 const guvenliKulisUrl = u => { try { const x = new URL(u); return x.origin === "https://kulistr.com" ? x.href : ""; } catch (e) { return ""; } };
 // Uygulamada bildirime dokununca ilgili yere git. Sayfa YENİDEN YÜKLENMEZ (23 Aralık 2026): açılırken yeniden yüklenince iPhone'da veri deposu
@@ -98,9 +101,9 @@ try { if (capPush()) window.Capacitor.Plugins.FirebaseMessaging.addListener("not
 // Uygulamada kulistr.com linkleri (ör. e-postadaki giriş linki) uygulamanın içinde açılsın
 try { if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App) {
   const CA = window.Capacitor.Plugins.App;
-  CA.addListener("appUrlOpen", e => { try { const u = guvenliKulisUrl(e && e.url); if (u) { try { sessionStorage.setItem("kulis_acilan", u); } catch (y) {} location.href = u; } } catch (x) {} });
+  CA.addListener("appUrlOpen", e => { try { const u = guvenliKulisUrl(e && e.url); if (u) { try { sessionStorage.setItem("kulis_acilan", u); } catch (y) {} if (/[?&]call=/.test(u)) bildirimdenAc(u); else location.href = u; } } catch (x) {} });
   // Uygulama kapalıyken linkle açıldıysa (ör. e-posta giriş linki) o adrese git; aynı linki bir kez işle
-  CA.getLaunchUrl().then(r => { try { const u = guvenliKulisUrl(r && r.url); let once = ""; try { once = sessionStorage.getItem("kulis_acilan") || ""; } catch (y) {} if (u && once !== u && location.href !== u) { try { sessionStorage.setItem("kulis_acilan", u); } catch (y) {} location.href = u; } } catch (x) {} }).catch(() => {});
+  CA.getLaunchUrl().then(r => { try { const u = guvenliKulisUrl(r && r.url); let once = ""; try { once = sessionStorage.getItem("kulis_acilan") || ""; } catch (y) {} if (u && once !== u && location.href !== u) { try { sessionStorage.setItem("kulis_acilan", u); } catch (y) {} if (/[?&]call=/.test(u)) bildirimdenAc(u); else location.href = u; } } catch (x) {} }).catch(() => {});
 } } catch (e) {}
 
 // /beta/ adresi ayrı test veritabanını kullanır; canlı kullanıcıların verisine dokunmaz
@@ -388,7 +391,10 @@ const KDB = {
     if (!r.ok) throw Object.assign(new Error("rest " + r.status), { code: "rest-" + r.status });
     return true;
   },
-  async nickFree(n) { if (/kul[iı]s|moderat|y[öo]netici|y[öo]netim|destek ekib|^admin$|31|69/.test(n.toLocaleLowerCase("tr"))) return false; const s = await getDoc(doc(db, "nicks", n.toLocaleLowerCase("tr"))); return !s.exists() || s.data().uid === KDB.uid; },
+  async nickFree(n) { if (/kul[iı]s|moderat|y[öo]netici|y[öo]netim|destek ekib|^admin$|31|69|([0-9].*){4}|^[0-9._-]*[0-9][0-9._-]*$/.test(n.toLocaleLowerCase("tr"))) return false; const s = await getDoc(doc(db, "nicks", n.toLocaleLowerCase("tr"))); if (s.exists() && s.data().uid !== KDB.uid) return false;
+    // i ile ı aynı sayılır (functions/benzer-ad.js). Kayıt okunamazsa üyelik takılmaz, son sözü sunucu kuralı söyler.
+    const iz = n.toLocaleLowerCase("tr").replace(/ı/g, "i"); if (!iz.includes("i")) return true;
+    const a = await getDoc(doc(db, "adIz", iz)).catch(() => null); return !(a && a.exists()) || (a.data().u || []).includes(KDB.uid); },
   // kayda başlarken: bu cihaz ya da e-posta banlı birinin mi (functions/yeniden.js). {engel} dönerse kayıt durur.
   async kayitKontrol() { return (await callFn("kayitKontrol", { no: cihazNo() }, { timeout: 7000 })).data || {}; },
   async createProfile(pub, priv, surum) {
@@ -564,6 +570,8 @@ const KDB = {
     ]);
     return !a.empty || !b.empty;
   },
+  // yayında itirafım kalmadı mı (sunucu yazar: functions/itiraf-durum.js). Okunamazsa kimse kilitlenmez
+  listenItirafDurum(cb) { stop("itirafDurum"); unsubs.itirafDurum = onSnapshot(doc(db, "itirafDurum", KDB.uid), s => cb(s.exists()), e => { console.warn("itirafDurum", e && e.code); cb(false); }); },
   async addPost(p, author) {
     const b = writeBatch(db), ref = doc(collection(db, "posts"));
     b.set(ref, {
@@ -692,7 +700,7 @@ const KDB = {
   // ---------- Şikâyet, engel ----------
   report(key, reason, preview, extra) {
     const d = { by: KDB.uid, key, reason, preview: preview || null, status: "bekliyor", ts: serverTimestamp() };
-    if (extra) { if (extra.target) d.target = extra.target; if (extra.detay) d.detay = String(extra.detay).trim().slice(0, 500); if (extra.konu) d.konu = String(extra.konu).slice(0, 60); if (extra.sec && extra.sec.length) d.sec = extra.sec.slice(0, 10).map(String); if (extra.cid) d.cid = extra.cid; if (extra.mids && extra.mids.length) d.mids = extra.mids.slice(-20); if (extra.msgs && extra.msgs.length) d.msgs = extra.msgs.slice(-30); }
+    if (extra) { if (extra.target) d.target = extra.target; if (extra.detay) d.detay = String(extra.detay).trim().slice(0, 500); if (extra.konu) d.konu = String(extra.konu).slice(0, 60); if (extra.sec && extra.sec.length) d.sec = extra.sec.slice(0, 10).map(String); if (extra.gor && extra.gor.length) d.gor = extra.gor.slice(0, 3); if (extra.cid) d.cid = extra.cid; if (extra.mids && extra.mids.length) d.mids = extra.mids.slice(-20); if (extra.msgs && extra.msgs.length) d.msgs = extra.msgs.slice(-30); }
     return addDoc(collection(db, "reports"), d);
   },
   listenReports(cb) {
@@ -708,7 +716,15 @@ const KDB = {
   async sikayetOzet(id) { return (await callFn("sikayetOzet", { id })).data; },
   // Ekip içerik kaldırır: siler ve yazan üyeye sebebiyle bildirim bırakır, ikisini de sunucu yapar (23 Aralık 2026).
   // o: {tur:"itiraf",pid} | {tur:"yorum",pid,cid} | {tur:"mesaj",cid,mids} | {tur:"foto",uid} | {tur:"astro",id}; s: {sebep, not}
-  async icerikKaldir(o, s) { return (await callFn("icerikKaldir", { ...o, sebep: s.sebep, not: s.not || "" })).data; },
+  // metin: üyenin okuyacağı hazır yazı (27 Aralık 2026). o.rid: hangi şikâyetten silindi, o.engelle: ikisinin konuşması da kapansın
+  async icerikKaldir(o, s) { return (await callFn("icerikKaldir", { ...o, sebep: s.sebep, not: s.not || "", ...(s.metin ? { metin: s.metin } : {}) })).data; },
+  // Şikâyet, Bize anlat ve canlı destek kararları (functions/karar.js)
+  async sikayetIslem(is, o) { return (await callFn("sikayetIslem", { is, ...o })).data; },
+  async anlatKisiler() { return (await callFn("anlatKisiler", {})).data; },
+  async anlatKisiBul(rid) { return (await callFn("anlatKisiBul", { rid })).data; },
+  async sikayetOku(id) { const s = await getDoc(doc(db, "reports", id)); return s.exists() ? { id: s.id, ...s.data(), ts: ms(s.data().ts) } : null; },
+  async sikayetCevap(nid, t) { return (await callFn("sikayetCevap", { nid, t })).data; },
+  destekEkipDinle(cb) { stop("dsEk"); unsubs.dsEk = onSnapshot(collection(db, "destekEkip"), s => { const o = {}; s.docs.forEach(d => { o[d.id] = d.data(); }); cb(o); }, () => cb({})); },
   // Moderatör: bildirilen mesajları sil (yerine "moderatör tarafından silindi" yazısı çıkar)
   async modDeleteMsgs(cid, mids) {
     const b = writeBatch(db);
@@ -779,7 +795,14 @@ const KDB = {
   async adminKarsilik() { return (await callFn("adminKarsilik", {})).data || null; },
   // yönetici denetimi: perde arkasındaki gerçek fotoğraf ve kapak. Her açılış denetim kaydına yazılır.
   async adminUyeFoto(uid) { return (await callFn("adminUyeFoto", { uid })).data || {}; },
-  async adminAnonSayilari() { return (await callFn("adminAnonSayilari", {})).data || {}; },
+  // üye listesi için gerçek profil fotoğrafları: { uid: veri }. Fotoğrafı olmayan listede yok. Görülenler denetim kaydına yazılır.
+  async adminUyeFotolar(uids) { return (await callFn("adminUyeFotolar", { uids })).data.f; },
+  // üye başına yayındaki itiraf sayısı: { adli: {uid: n}, anon: {uid: n} }. Sadece sayı; hangi anonim itirafı kimin yazdığı dönmez.
+  async adminItirafSayilari() { return (await callFn("adminAnonSayilari", { tam: true })).data; },
+  // 1., 100., 500., 1000. itiraf: kim yazdı, ne yazdı, kat nasıl doldu. Anonimin yazanı dönmez.
+  async adminItirafKat() { return (await callFn("adminItirafKat", {})).data || null; },
+  // anonim itirafın ya da (cid verilirse) altındaki anonim yorumun yazanı: sadece yöneticiye döner (moderatöre de kapalı)
+  async anonYazan(pid, cid) { return ((await callFn("adminAnonYazan", cid ? { pid, cid } : { pid })).data || {}).uid || null; },
   async mailPanel(d) { return (await callFn("mailPanel", d || {})).data; },
   // yönetici: Brevo anahtarını kaydet (config/mail istemciye okumaya kapalı), kendine deneme maili at
   async mailAyarla(key, gonderen) { await setDoc(doc(db, "config", "mail"), { key, gonderen, updatedAt: Date.now() }, { merge: true }); },
@@ -896,8 +919,11 @@ const KDB = {
   // Denetim kaydı: son 100 satır canlı, eskisi sayfa sayfa
   denetimKayit(cb) { return onSnapshot(query(collection(db, "denetim"), orderBy("ts", "desc"), limit(100)), s => cb(s.docs.map(d => ({ id: d.id, ...d.data(), ts: ms(d.data().ts) }))), e => { console.warn("denetim", e && e.code); cb(null); }); },
   async denetimEski(once, n = 200) { const s = await getDocs(query(collection(db, "denetim"), where("ts", "<", Timestamp.fromMillis(once)), orderBy("ts", "desc"), limit(n))); return s.docs.map(d => ({ id: d.id, ...d.data(), ts: ms(d.data().ts) })); },
-  async denetimKayitKisi(uid) { const [a, b] = await Promise.all(["by", "he"].map(k => getDocs(query(collection(db, "denetim"), where(k, "==", uid), limit(300))))), o = {}; [...a.docs, ...b.docs].forEach(d => { o[d.id] = { id: d.id, ...d.data(), ts: ms(d.data().ts) }; }); return Object.values(o).sort((x, y) => y.ts - x.ts); },
-  // Kulis FM: şu an dinliyorum kaydı (cihaz başına). Sadece sunucu okur; yöneticiye kaç kişi dinlediğini adminFmDinleyen söyler.
+  async denetimKayitKisi(uid) { const l = await Promise.all([["by", "=="], ["he", "=="], ["uy", "array-contains"]].map(([k, i]) => getDocs(query(collection(db, "denetim"), where(k, i, uid), limit(300))))), o = {}; l.flatMap(s => s.docs).forEach(d => { o[d.id] = { id: d.id, ...d.data(), ts: ms(d.data().ts) }; }); return Object.values(o).sort((x, y) => y.ts - x.ts); },
+  // Kulis FM: şu an dinliyorum kaydı (cihaz başına). Artı sayı = dinlemeye başladığı an.
+  // 29 Aralık 2026: telefon kilitlenince bağlantı kopuyor ama müzik çalıyor. Kopunca kayıt silinmez, EKSİ sayıya döner (= son görüldüğü an, dakikada bir tazelenir).
+  // Eski sürümler ve sunucu eksi sayıyı saymaz. Durdur'a basınca ya da sayfa kapanınca kayıt tamamen silinir.
+  _fmIz(m, r) { return m.onDisconnect(r).set(-Date.now()); },
   async fmDinliyor(on) {
     try {
       const x = await rt(); if (!x) return; const { m, d } = x;
@@ -906,16 +932,20 @@ const KDB = {
       KDB._fmOn = !!on;
       if (on) {
         if (!KDB._fmBas) KDB._fmBas = Date.now() - 6000; // başlama zamanı (yeniden yazarken korunur; kural "şimdiden ileri olamaz" der)
-        await m.onDisconnect(r).remove(); await m.set(r, m.serverTimestamp());
-        // 16 Aralık 2026: telefon kilitlenince ya da başka uygulamaya geçince bağlantı kopar, sunucu kaydı siler, müzik ise çalmaya devam eder.
+        await KDB._fmIz(m, r); await m.set(r, m.serverTimestamp());
+        // 16 Aralık 2026: telefon kilitlenince ya da başka uygulamaya geçince bağlantı kopar, sunucu kaydı eksiye çevirir, müzik ise çalmaya devam eder.
         // Bağlantı geri gelince hâlâ dinliyorsa kaydı yeniden yaz (başlama zamanını koruyarak).
         if (!KDB._fmBagli) {
           KDB._fmBagli = true; let ilk = true;
           m.onValue(m.ref(d, ".info/connected"), async sn => {
             if (ilk) { ilk = false; return; }
             if (sn.val() !== true || !KDB._fmOn || !KDB.uid) return;
-            try { const r2 = m.ref(d, "fmDinle/" + KDB.uid + "/" + KDB._fmId); await m.onDisconnect(r2).remove(); await m.set(r2, Math.min(KDB._fmBas, Date.now() - 6000)); } catch (e) {}
+            try { const r2 = m.ref(d, "fmDinle/" + KDB.uid + "/" + KDB._fmId); await KDB._fmIz(m, r2); await m.set(r2, Math.min(KDB._fmBas, Date.now() - 6000)); } catch (e) {}
           });
+          setInterval(() => { if (KDB._fmOn && KDB.uid) try { KDB._fmIz(m, m.ref(d, "fmDinle/" + KDB.uid + "/" + KDB._fmId)).catch(() => {}); } catch (e) {} }, 60000);
+          addEventListener("pagehide", e => { if (e.persisted || !KDB._fmOn || !KDB.uid) return; try { const r3 = m.ref(d, "fmDinle/" + KDB.uid + "/" + KDB._fmId); m.onDisconnect(r3).remove().catch(() => {}); m.remove(r3).catch(() => {}); } catch (h) {} });
+          // bu üyenin eskiden kalmış, süresi geçmiş kopuk kayıtlarını temizle
+          m.get(m.ref(d, "fmDinle/" + KDB.uid)).then(sn => sn.forEach(c => { const v = c.val(); if (c.key !== KDB._fmId && typeof v === "number" && v < 0 && -v < Date.now() - 54e5) m.remove(c.ref).catch(() => {}); })).catch(() => {});
         }
       }
       else { KDB._fmBas = 0; await m.onDisconnect(r).cancel().catch(() => {}); await m.remove(r); }
@@ -986,17 +1016,22 @@ const KDB = {
   // ---------- Kulis Ekibi yazışması ----------
   listenEkipThread(cb) { stop("ekipT"); unsubs.ekipT = onSnapshot(doc(db, "ekip", KDB.uid), s => cb(s.exists() ? { ...s.data(), lastAt: s.data().lastAt ? ms(s.data().lastAt) : Date.now() } : null), e => cb(null)); },
   listenEkipThreads(cb) { stop("ekipL"); unsubs.ekipL = onSnapshot(query(collection(db, "ekip"), orderBy("lastAt", "desc"), limit(100)), s => cb(s.docs.map(d => ({ id: d.id, ...d.data(), lastAt: d.data().lastAt ? ms(d.data().lastAt) : Date.now() }))), e => cb([])); },
-  listenEkipMsgs(uid, cb) { stop("ekipM"); unsubs.ekipM = onSnapshot(query(collection(db, "ekip", uid, "m"), orderBy("ts", "asc"), limitToLast(300)), s => cb(s.docs.map(d => ({ id: d.id, ...d.data(), ts: d.data().ts ? ms(d.data().ts) : Date.now() }))), e => cb([])); },
+  listenEkipMsgs(uid, cb) { stop("ekipM"); unsubs.ekipM = onSnapshot(query(collection(db, "ekip", uid, "m"), orderBy("ts", "asc"), limitToLast(300)), s => cb(s.docs.map(d => ({ id: d.id, ...d.data(), bk: d.metadata.hasPendingWrites, ts: d.data().ts ? ms(d.data().ts) : Date.now() }))), e => cb([])); },
   stopEkipMsgs() { stop("ekipM"); },
   // staff: yönetici/moderatör olarak yaz; değilse kullanıcı kendi yazışmasına cevap verir
-  ekipSend(uid, t, role) {
-    const staff = !!role, b = writeBatch(db), m = { from: KDB.uid, staff, t, ts: serverTimestamp() };
-    if (staff) m.role = role;
-    b.set(doc(collection(db, "ekip", uid, "m")), m);
+  // o: { id belge kimliği (tekrar denemede aynı mesaj iki kez gitmesin), ad destek adı, img ekran görüntüsü, c telefon türü }
+  ekipSend(uid, t, role, o) {
+    o = o || {}; const staff = !!role, b = writeBatch(db), m = { from: KDB.uid, staff, t, ts: serverTimestamp() }, kol = collection(db, "ekip", uid, "m");
+    if (staff) { m.role = role; if (o.ad) m.ad = o.ad; } else { if (o.img) m.img = o.img; if (o.c) m.c = o.c; }
+    b.set(o.id ? doc(kol, o.id) : doc(kol), m);
     b.set(doc(db, "ekip", uid), { uid, last: t.slice(0, 120), lastAt: serverTimestamp(), lastBy: KDB.uid, lastStaff: staff, staffUnread: !staff, userUnread: staff }, { merge: true });
     if (!staff) stamp(b, "msgAt");
     return b.commit();
   },
+  yeniEkipId(uid) { return doc(collection(db, "ekip", uid, "m")).id; },
+  // destek adları (28 Aralık 2026): { uid: ad }
+  async destekAdlar() { const s = await getDocs(query(collection(db, "destekAd"), limit(60))), o = {}; s.docs.forEach(d => { o[d.id] = d.data().i; }); return o; },
+  destekAdYaz(uid, i) { return setDoc(doc(db, "destekAd", uid), { i, by: KDB.uid, ts: serverTimestamp() }); },
   ekipRead(uid, staff) { return updateDoc(doc(db, "ekip", uid), staff ? { staffUnread: false } : { userUnread: false }).catch(() => {}); },
   // ---------- Kulis Destek Ekibi (19 Aralık 2026) ----------
   async destekBilgi() { return (await callFn("destekBilgi", {})).data; },
@@ -1017,7 +1052,7 @@ const KDB = {
   destekEtiketYaz(uid, e) { const l = [...new Set((e || []).map(x => String(x).trim().slice(0, 30)).filter(Boolean))].slice(0, 6); return l.length ? setDoc(doc(db, "destekEtiket", uid), { e: l, by: KDB.uid, ts: serverTimestamp() }) : deleteDoc(doc(db, "destekEtiket", uid)); },
   destekSSSSil(id) { return deleteDoc(doc(db, "destekSSS", id)); },
   async destekIst(gun) { const s = await getDoc(doc(db, "istatistik", "destek_" + gun)); return s.exists() ? s.data() : {}; },
-  async destekLog() { const s = await getDocs(query(collection(db, "destekLog"), orderBy("ts", "desc"), limit(30))); return s.docs.map(d => ({ id: d.id, ...d.data(), ts: d.data().ts ? ms(d.data().ts) : 0 })); },
+  async destekLog(n = 30, once = 0) { const s = await getDocs(query(collection(db, "destekLog"), orderBy("ts", "desc"), ...(once ? [where("ts", "<=", Timestamp.fromMillis(once))] : []), limit(n))); return s.docs.map(d => ({ id: d.id, ...d.data(), ts: d.data().ts ? ms(d.data().ts) : 0 })); },
   // ---------- Perde ----------
   listenPerde(cb) {
     stop("perde");
@@ -1254,7 +1289,7 @@ const KDB = {
       if (!p || p.receive !== "granted") { try { localStorage.setItem("kulis_push_red", "true"); } catch (e) {} throw new Error("bildirim izni verilmedi"); }
       const { token } = await M.getToken();
       if (!token) throw new Error("anahtar alınamadı");
-      await setDoc(doc(db, "users", KDB.uid, "push", token), { ts: serverTimestamp(), ua: "kulis-app " + navigator.userAgent.slice(0, 140) });
+      await setDoc(doc(db, "users", KDB.uid, "push", token), { ts: serverTimestamp(), ua: "kulis-app " + (window.KulisEkran && typeof window.KulisEkran.arama === "function" ? "ar1 " : "") + navigator.userAgent.slice(0, 140), ...(await voipAnahtar()) });
       try { localStorage.setItem("kulis_push", token); } catch (e) {}
       return token;
     }

@@ -1,0 +1,41 @@
+/* ============ Doğum günü ekranı ============ */
+#dgOv{position:fixed;inset:0;z-index:9998;overflow:hidden;background:#080204;opacity:0;transition:opacity .5s;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+#dgOv.dg-gor{opacity:1}#dgOv.dg-git{opacity:0;transition:opacity .7s}
+#dgOv .dg-im{position:absolute;max-width:none;transform-origin:0 0;pointer-events:none}
+#dgOv .dg-karart{position:absolute;inset:0;background:#060103;opacity:0;pointer-events:none}
+#dgOv canvas{position:absolute;pointer-events:none;display:block}
+#dgOv .dg-toz,#dgOv .dg-perde{inset:0;width:100%;height:100%}
+#dgOv .dg-yazi{position:absolute;text-align:center;left:11%;right:11%;color:#FBEFD9;opacity:0;transform:translateY(10px);transition:opacity .9s,transform .9s;pointer-events:none}
+#dgOv .dg-yazi b{display:block;font-family:var(--display);font-style:italic;font-weight:500;font-size:clamp(34px,9.6vw,60px);line-height:1.16;letter-spacing:-.01em;background:linear-gradient(100deg,#FFF1D6,#FFC59B 55%,#FF8A65);-webkit-background-clip:text;background-clip:text;color:transparent;padding:.08em .1em;text-wrap:balance}
+#dgOv .dg-yazi span{display:block;font:500 clamp(16px,4.3vw,20px)/1.45 var(--body);margin:6px auto 0;max-width:20em;text-wrap:balance;text-shadow:0 1px 10px #080204}
+#dgOv.dg-a1 .dg-y1,#dgOv.dg-a2 .dg-y2{opacity:1;transform:none}
+#dgOv .dg-alt{position:absolute;left:16px;right:16px;bottom:calc(26px + env(safe-area-inset-bottom));display:flex;gap:10px;justify-content:center;opacity:0;visibility:hidden;transition:opacity .8s,visibility 0s .8s}
+#dgOv.dg-a1:not(.dg-a2) .dg-b1,#dgOv.dg-a2 .dg-b2{opacity:1;visibility:visible;transition:opacity .8s .5s}
+#dgOv button,#dgPay button,#dgPay a{font:700 16px/1 var(--body);min-height:48px;padding:0 24px;border:0;border-radius:99px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;-webkit-tap-highlight-color:transparent}
+#dgOv button:focus-visible,#dgPay :focus-visible{outline:3px solid #7CC4FF;outline-offset:3px}
+.dg-dolu{background:#FF8A65!important;color:#2A0F05!important}
+.dg-bos{background:rgba(251,239,217,.14)!important;color:#FBEFD9!important}
+#dgOv .dg-kapat{position:absolute;top:calc(12px + env(safe-area-inset-top));right:12px;width:44px;min-height:44px;height:44px;padding:0;background:rgba(8,2,4,.45);color:#FBEFD9;opacity:0;visibility:hidden;transition:opacity .6s}
+#dgOv.dg-a1 .dg-kapat{opacity:1;visibility:visible}
+#dgOv svg,#dgPay svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+/* yatay ekran: pasta sağda, yazı solda */
+#dgOv.dg-yatay .dg-yazi{left:14%;right:auto;width:38%;text-align:left}
+#dgOv.dg-yatay .dg-yazi b{font-size:clamp(32px,4.9vw,76px)}
+#dgOv.dg-yatay .dg-yazi span{margin-left:0;font-size:clamp(15px,1.6vw,21px)}
+#dgOv.dg-yatay .dg-alt{left:14%;right:auto;bottom:auto;justify-content:flex-start}
+/* paylaşma penceresi */
+#dgPay{position:fixed;inset:0;z-index:9999;background:rgba(6,2,4,.72);display:flex;align-items:flex-end;justify-content:center;opacity:0;transition:opacity .25s}
+#dgPay.dg-gor{opacity:1}
+#dgPay .dg-kart{width:100%;max-width:440px;max-height:100%;overflow:auto;background:#131D33;color:#EEF3FF;border-radius:26px 26px 0 0;padding:20px 20px calc(20px + env(safe-area-inset-bottom));transform:translateY(24px);transition:transform .3s;box-sizing:border-box}
+#dgPay.dg-gor .dg-kart{transform:none}
+@media(min-width:700px){#dgPay{align-items:center}#dgPay .dg-kart{border-radius:26px}}
+#dgPay h2{font:italic 500 28px/1.2 var(--display);margin:0 0 14px;text-align:center}
+#dgPay .dg-on{display:block;height:min(46vh,440px);aspect-ratio:9/16;margin:0 auto;border-radius:16px;background:#080204}
+#dgPay label{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:52px;margin:10px 0 0;font:600 16px/1.3 var(--body);cursor:pointer}
+#dgPay label small{display:block;font:400 14px/1.4 var(--body);color:#B9C4DC;margin-top:2px}
+#dgPay input{appearance:none;-webkit-appearance:none;flex:none;width:50px;height:30px;border-radius:99px;background:#34425F;position:relative;margin:0;transition:background .2s;cursor:pointer}
+#dgPay input::after{content:"";position:absolute;left:3px;top:3px;width:24px;height:24px;border-radius:50%;background:#EEF3FF;transition:transform .2s}
+#dgPay input:checked{background:#FF8A65}#dgPay input:checked::after{transform:translateX(20px)}
+#dgPay .dg-bt{display:grid;gap:8px;margin-top:12px}
+@media(max-height:480px){#dgOv.dg-yatay .dg-yazi b{font-size:34px}}
+@media(prefers-reduced-motion:reduce){#dgOv *,#dgPay *{transition-duration:.01s!important;transition-delay:0s!important}}

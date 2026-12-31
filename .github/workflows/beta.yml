@@ -31,9 +31,11 @@ jobs:
               kayit-sonu
               surum-yenileme
               uyg-sayac
+              giris-hata-sebep
               bildirim-adim
               ekran-goruntusu
               hesap-silme
+              uzun-isim
           - ad: "Kayıt ve paneller"
             testler: |
               kayit-ekran
@@ -43,6 +45,7 @@ jobs:
               panel-v2
               gizli-son
               yonetim-kart
+              karar
           - ad: "Fare ve destek"
             testler: |
               fare
@@ -51,14 +54,35 @@ jobs:
               begenenler
               sikayet-pencere
               bize-anlat
+              kadin-koltuk
               kaldirma
               hazir-cevap
+              asistan-cevap
+              hata-gizli
+              destek-uye
+              SADE=2 dogum-gunu
           - ad: "Kaydırma ve akış"
             testler: |
               FARESIZ=1 BOLUM=site,akis fare
               CIHAZ=iphone,safari geri-kaydir
+              fm-kilitli
+              fm-kilit-ses
               panel-bildirim
+              panel-avatar
+              panel-ara
+              yetki-ekran
+              logo-panel
+              itiraf-kat
+              anonim-yazan
               anlik-akis
+              erken-misafir
+              hizlandir
+              mesaj-kilidi
+              itiraf-uyari
+              gunun-sorusu
+              yeni-yil
+              SADE=1 dogum-gunu
+              yasal-metin
     steps:
       - uses: actions/checkout@v4
         with:
@@ -92,7 +116,7 @@ jobs:
           while read -r satir; do
             [ -n "$satir" ] || continue
             t="${satir##* }"; ayar="${satir% *}"; [ "$ayar" = "$satir" ] && ayar=""
-            case "$t" in anlik-akis) ayar="$ayar DIST=/tmp/anlik-dist";; uyg-sayac) [ -n "${{ inputs.adres }}" ] || ayar="$ayar DIST=/tmp/beta-dist";; esac
+            case "$t" in anlik-akis|hizlandir|giris-hata-sebep) ayar="$ayar DIST=/tmp/anlik-dist";; uyg-sayac) [ -n "${{ inputs.adres }}" ] || ayar="$ayar DIST=/tmp/beta-dist";; esac
             echo "=== $satir"; b=$SECONDS
             kos() { timeout -k 10 600 env $ayar node "$t.mjs" </dev/null; }   # takılan test 10 dakikada kapanır (en uzunu 5 dakika sürüyor)
             kos || { echo "::warning::Bir kez daha deneniyor: $satir"; sleep 20; kos; } || { echo "::error::$satir kırmızı"; KIRMIZI="$KIRMIZI $t"; }

@@ -28,7 +28,7 @@ window.KULIS_PC=function(){try{var n=navigator,u=n.userAgent,C=window.Capacitor;
 <meta name="theme-color" content="#0B1220" id="themeColor">
 <script>
 /* kod inene kadar tanıtım metni yerine yükleniyor kartları (22 Aralık 2026); 12 sn'de inmezse metin görünür */document.documentElement.classList.add("yukl");setTimeout(function(){document.documentElement.classList.remove("yukl")},12000);
-/* belleği az Android: süsler durur, telefon rahatlar (css/82-hafif.css) */try{if((/Android/.test(navigator.userAgent)&&navigator.deviceMemory&&navigator.deviceMemory<=4)||/[?&]hafif=1/.test(location.search))document.documentElement.classList.add("hafif")}catch(e){}
+/* belleği az Android ve Ayarlar'dan Hızlandır diyen (js/h16-hizlandir.js): süsler durur, telefon rahatlar (css/82-hafif.css) */try{if((/Android/.test(navigator.userAgent)&&((navigator.deviceMemory&&navigator.deviceMemory<=4)||localStorage.getItem("kulis_hizlandir")==="1"))||/[?&]hafif=1/.test(location.search))document.documentElement.classList.add("hafif")}catch(e){}
 (function(){try{var t=localStorage.getItem("kulis_tema")||"sistem";var l=t==="acik"||(t==="sistem"&&matchMedia("(prefers-color-scheme: light)").matches);if(l)document.documentElement.setAttribute("data-theme","light")}catch(e){}})();
 </script>
 
@@ -37,6 +37,21 @@ window.KULIS_PC=function(){try{var n=navigator,u=n.userAgent,C=window.Capacitor;
 (function(){try{if(!localStorage.getItem("kulis_hizli"))return;["{{DB_JS}}"].concat(["app","auth","firestore","app-check"].map(function(m){return "https://www.gstatic.com/firebasejs/12.8.0/firebase-"+m+".js"})).forEach(function(h){var l=document.createElement("link");l.rel="modulepreload";l.href=h;document.head.appendChild(l)});
 // hesap doğrulaması bu adreslere gidiyor: bağlantı baştan açılır, sıra gelince beklenmez
 ["https://identitytoolkit.googleapis.com","https://securetoken.googleapis.com"].forEach(function(h){var l=document.createElement("link");l.rel="preconnect";l.crossOrigin="anonymous";l.href=h;document.head.appendChild(l)})}catch(e){}})();
+</script>
+<script>
+/* İLK KEZ GELEN MİSAFİR (30 Aralık 2026): itiraflar büyük kod dosyasını beklemeden istenir, aşağıdaki küçük kod (id=erkenKod) inince çizer.
+   Sadece telefon ve tablet tarayıcısı, düz açılış, oturum izi yok. Koşullar 38-perde.js'teki "yeni ziyaretçi" kararıyla aynı; emin olunamazsa hiç çalışmaz, site eskisi gibi açılır.
+   Sayaç bozulmasın diye test:true ile sorulur; ziyaret eskisi gibi asıl kodun kendi isteğiyle sayılır (41-misafir.js). */
+(function(){var L,uyeBag=function(){["https://www.gstatic.com","https://firestore.googleapis.com"].forEach(function(h){var l=document.createElement("link");l.rel="preconnect";l.crossOrigin="anonymous";l.href=h;document.head.appendChild(l)})};
+try{L=localStorage;var iz=L.getItem("kulis_hizli")||L.getItem("kulis_remote")==="0"||Object.keys(L).some(function(k){return k.indexOf("firebase:authUser")===0});
+if(iz||!indexedDB.databases){uyeBag();return}
+var db=indexedDB.databases().then(function(l){if(l.some(function(d){return d.name==="firebaseLocalStorageDb"})){uyeBag();return false}return true});
+var S=sessionStorage,tb=null;try{tb=JSON.parse(S.getItem("kulis_tab")||"null")}catch(e){}var oturum=S.getItem("kulis_gr")||S.getItem("kulis_blink")||(tb&&tb.tab&&tb.tab!=="akis");
+var C=window.Capacitor,q=new URLSearchParams(location.search),duz=true;q.forEach(function(v,k){if(!/^(k|kt|utm_\w+|fbclid|gclid|gbraid|wbraid|ttclid|igsh|igshid)$/.test(k))duz=false});
+if(!duz||location.hash||document.documentElement.classList.contains("pc")||C||/KulisIOS/.test(navigator.userAgent)||!/^\/(beta\/)?(index\.html)?$/.test(location.pathname)||oturum||L.getItem("kulis_kodBekle")){db.catch(function(){});return}
+var o=null;try{o=JSON.parse(L.getItem("kulis_vitrin")||"null")}catch(e){}
+var liste=o&&Array.isArray(o.list)&&o.list.length&&Date.now()-o.at<864e5?Promise.resolve(o.list):db.then(function(m){return m?fetch("https://europe-west1-kulis-1647d.cloudfunctions.net/misafirAkis",{method:"POST",headers:{"Content-Type":"application/json"},body:'{"data":{"test":true}}'}).then(function(r){return r.json()}).then(function(j){var l=j.result.list;/* asıl kod da aynı listeyle açılsın, ekran arada boşalmasın */if(l&&l.length)try{L.setItem("kulis_vitrin",JSON.stringify({at:Date.now(),list:l.slice(0,5)}))}catch(e){}return l}):null});
+liste.catch(function(){});window.__erken={misafir:db,liste:liste}}catch(e){}})();
 </script>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
@@ -47,8 +62,6 @@ window.KULIS_PC=function(){try{var n=navigator,u=n.userAgent,C=window.Capacitor;
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="preconnect" href="https://www.gstatic.com" crossorigin>
-<link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,wght@0,400;0,600;1,400;1,500&family=Figtree:wght@400;500;600;700;800&display=swap" onload="this.onload=null;this.rel='stylesheet'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,wght@0,400;0,600;1,400;1,500&family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet"></noscript>
 <style>{{CSS}}</style>
@@ -56,7 +69,7 @@ window.KULIS_PC=function(){try{var n=navigator,u=n.userAgent,C=window.Capacitor;
 <body>
 <div class="shell">
   <header class="top">
-    <div class="brand"><img class="brand-ic" src="icons/icon-192.png" width="40" height="40" alt=""><div class="brand-wrap"><div class="logo">Kulis<b>.</b></div><div class="tagline">İtiraf &amp; Sohbet</div></div></div>
+    <div class="brand"><img class="brand-ic" src="icons/logo-128.webp" width="40" height="40" alt=""><div class="brand-wrap"><div class="logo">Kulis<b>.</b></div><div class="tagline">İtiraf &amp; Sohbet</div></div></div>
     <div class="top-r"><button class="prem-pill" id="premPill" aria-label="Premium"></button><button class="icon-btn" id="topAyar" aria-label="Ayarlar" title="Ayarlar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button><button class="icon-btn burc-btn" id="topBurc" aria-label="Burç yorumu" title="Burç yorumu" hidden><span class="burc-g glyph" aria-hidden="true"></span></button><button class="icon-btn" id="topBell" aria-label="Bildirimler"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg><span class="bell-pip" id="bellPip" hidden></span></button></div>
   </header>
   <main id="view"><div class="ak-ilk" aria-hidden="true"><div class="ak-bk"><i></i><i></i><i></i></div><div class="ak-bk"><i></i><i></i><i></i></div><div class="ak-bk"><i></i><i></i><i></i></div><div class="ak-bk"><i></i><i></i><i></i></div></div><section class="seo-giris"><h1>Kulis: İtiraf &amp; Sohbet</h1><p>Kulis'te takma adınla ya da tamamen anonim itiraf edersin, seni anlayanlarla tanışır ve sohbete başlarsın. Üyelik ücretsiz.</p><ul><li>Takma adla veya anonim itiraf</li><li>İtiraflara yorum ve tepki</li><li>Eşleş: itiraflardan yeni insanlarla tanış</li><li>Günlük, haftalık ve aylık burç yorumu</li><li>Kulis FM: canlı radyo</li></ul><p><a href="/itiraf/">Kulis itiraflarını oku</a> · <a href="/kurallar.html">Topluluk kuralları</a> · <a href="/gizlilik.html">Gizlilik</a></p></section></main>
@@ -82,6 +95,26 @@ if(!h||!a||a.v!==1||a.uid!==h.uid||n<a.t||n-a.t>864e5||(k&&k.tab&&k.tab!=="akis"
 document.getElementById("view").innerHTML='<div class="ak-anlik" inert>'+a.bas+a.kart+'</div>';document.documentElement.classList.add("anlik");
 if(a.pcs&&document.documentElement.classList.contains("pc"))document.documentElement.classList.add("pc-sagli");var q=document.getElementById("premPill"),t=document.createElement("template");t.innerHTML=a.pil||"";if(q&&t.content.firstElementChild){q.innerHTML=t.content.firstElementChild.innerHTML;q.className=t.content.firstElementChild.className}
 var b=document.querySelector('.nb[data-tab="akis"]');if(b)b.setAttribute("aria-current","page")}catch(e){}})();</script>
+<script id="erkenKod">/* ilk kez gelen misafir: karşılama ve ilk itiraflar kod inmeden ekranda (30 Aralık 2026). Yazılar 41-misafir.js, 05-cizim.js ve c9-reklam-karsilama.js ile aynı kalmalı, tests/site/erken-misafir.mjs bakar */
+(function(){var E=window.__erken,D=document,H=D.documentElement;if(!E)return;
+E.misafir.then(function(m){var v=D.getElementById("view");if(!m||typeof MSF!=="undefined"||!v||!v.querySelector(".ak-ilk"))return;
+var esc=function(s){return String(s).replace(/[&<>"']/g,function(c){return"&#"+c.charCodeAt(0)+";"})};
+var r5=false;try{var q=(new URLSearchParams(location.search).get("k")||"").toLowerCase(),e=JSON.parse(localStorage.getItem("kulis_kaynak")||"null");if(e&&Date.now()-e.t<2592e6)q=e.k;r5=/^r[5-7]$/.test(q)}catch(x){}
+var bk='<div class="ak-bk"><i></i><i></i><i></i></div>',k=D.createElement("div");k.className="erken";
+k.innerHTML='<section class="msf-hero"><h1>'+(r5?"Seni bekleyen biri <em>var.</em>":"Herkesin bir <em>kulisi</em> var.")+"</h1><p>"+(r5?"Takma adınla katıl, itiraflara göz at, kartları kaydır. İkiniz de beğenirseniz eşleşirsiniz, sohbet açılır.":"Kimseye anlatamadığını takma adınla yaz. Seni anlayan biri mutlaka çıkar.")+'</p><button class="btn wide msf-hero-btn" data-erken="hero">'+(r5?"Ücretsiz katıl, eşleşmeye başla":"Ücretsiz katıl")+'</button><button class="btn line wide msf-uye" data-erken="uye">Zaten üyeyim</button><ul class="msf-guven"><li>Adın görünmez</li><li>Şifre yok</li><li>30 saniye</li></ul></section><div class="msf-ust"><b>Bugün en çok konuşulanlar</b><span>İlk 5 itiraf herkese açık. Kaydır, oku.</span></div><div class="erken-l" inert>'+bk+bk+"</div>";
+var s=Date.now();if(s>=1796936400000&&s<=1799355600000){H.classList.add("yilbasi");var sec="";try{sec=localStorage.getItem("kulis_yb_arka")||""}catch(x){}H.dataset.yb=/^[1-4]$/.test(sec)?sec:((Math.floor((s+108e5)/864e5)-Math.floor((Date.UTC(2026,11,18)+108e5)/864e5)+1)%4+4)%4+1;var t=D.querySelector("header.top");if(t)H.style.setProperty("--yb-ust",Math.round(t.getBoundingClientRect().height)+"px")}
+v.replaceChild(k,v.querySelector(".ak-ilk"));D.body.classList.add("misafir");H.classList.add("erken");
+/* kod inmeden basılan buton boşa gitmez: ekran hazır olunca aynı butona basılmış gibi açılır */
+var bas="",y=0,kay=function(){y=scrollY};addEventListener("scroll",kay,{passive:true});k.addEventListener("click",function(e){var b=e.target.closest("[data-erken]");if(b){bas=b.dataset.erken;b.classList.add("erken-bas")}});
+new MutationObserver(function(l,mo){if(k.isConnected)return;mo.disconnect();H.classList.remove("erken");removeEventListener("scroll",kay);/* okuduğu yerde kalsın */if(y>0&&v.querySelector(".msf-hero"))scrollTo({top:y,behavior:"instant"});if(!bas)return;var n=0,z=setInterval(function(){var b=v.querySelector("[data-msf-"+bas+"]");if(b||++n>100)clearInterval(z);if(b&&D.getElementById("onb").hidden)b.click()},100)}).observe(v,{childList:true});
+E.liste.then(function(l){if(!k.isConnected||!Array.isArray(l)||!l.length)return;l=l.slice(0,5);
+var top=function(p){var n=0,r=p.r||{};for(var x in r)n+=r[x];return n},n=Date.now(),pop=function(p){return top(p)+(p.ts&&n-p.ts<216e5?6*(1-(n-p.ts)/216e5):0)};
+l.sort(function(a,b){return pop(b)-pop(a)});var f=null;if(l.length>2){var i=-1;l.forEach(function(p,j){if(i<0||top(p)>top(l[i]))i=j});if(top(l[i])>0)f=l.splice(i,1)[0]}
+var once=function(ts){var m=Math.floor((n-ts)/6e4);if(!ts||m<1)return"Şimdi";if(m<60)return m+" dk";var h=Math.floor(m/60);if(h<24)return h+" sa";var d=Math.floor(h/24);return d===1?"Dün":d+" gün"};
+var Z={koc:"Koç",boga:"Boğa",ikizler:"İkizler",yengec:"Yengeç",aslan:"Aslan",basak:"Başak",terazi:"Terazi",akrep:"Akrep",yay:"Yay",oglak:"Oğlak",kova:"Kova",balik:"Balık"};
+var kart=function(p,st){if(p.kart!=null)return bk;var a=p.a||{},ad=p.anon?"Anonim":a.n||"",t=String(p.t);
+return'<article class="it"'+(st||"")+'><div class="it-top"><span class="who'+(p.anon?" anon-who":"")+'"><span class="av'+(p.anon?" anon-av":"")+'" style="width:36px;height:36px'+(p.anon?"":";background:"+(/^#[0-9a-f]{3,8}$/i.test(a.c)?a.c:"#FF8A65"))+'">'+(p.anon?"?":esc(ad.charAt(0).toLocaleUpperCase("tr")))+"</span><span><b>"+esc(ad)+"</b><small>"+(p.anon?"":(Z[a.s]||"Koç")+", ")+once(p.ts)+'</small></span></span><span class="ib"></span></div><blockquote class="'+(t.length>150?"long ":"")+(t.length>330?"cok":"")+'">'+esc(t)+'</blockquote><div class="erken-alt"></div></article>'};
+k.lastChild.innerHTML=(f?'<div class="feat"><div class="it" style="padding-top:12px"><div class="feat-tag"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l1.9 6.1L20 10l-6.1 1.9L12 18l-1.9-6.1L4 10l6.1-1.9z"/></svg>Bugün en çok sarılan</div>'+kart(f,' style="background:none;border:0;padding:0;margin:0"')+"</div></div>":"")+l.slice(0,2).map(function(p){return kart(p)}).join("")}).catch(function(){})}).catch(function(){})})();</script>
 <script src="{{APP_JS}}"></script>
 <script type="module">
 // Sunucu bağlantısı (Firebase, ~180 KB): oturumu olan hemen yükler; yeni gelen misafir için sayfa açıldıktan sonra

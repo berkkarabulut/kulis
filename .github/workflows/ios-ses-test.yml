@@ -3,6 +3,8 @@ name: iPhone'da sesli mesaj testi (simülatör)
 # Ekranlar "ios-ses-..." dallarına konur. App Store'a bir şey göndermez.
 on:
   workflow_dispatch:
+    inputs:
+      sadece: { description: "zil ya da radyo yazılırsa sadece o denenir", default: "" }
 permissions:
   contents: write
 concurrency: { group: ios-ses, cancel-in-progress: true }
@@ -40,6 +42,8 @@ jobs:
           /usr/libexec/PlistBuddy -c "Add :NSAppTransportSecurity dict" -c "Add :NSAppTransportSecurity:NSAllowsArbitraryLoads bool true" ios/App/App/Info.plist
           # mikrofon izni metni olmayan uygulamada iPhone sayfaya mikrofonu hiç göstermez (asıl uygulamada var: capacitor/ios-kaynak/info-plist.py)
           /usr/libexec/PlistBuddy -c "Add :NSMicrophoneUsageDescription string test" -c "Add :NSCameraUsageDescription string test" ios/App/App/Info.plist
+          # Kulis FM kilitte de çalsın: asıl uygulamadaki ayar (info-plist.py)
+          /usr/libexec/PlistBuddy -c "Add :UIBackgroundModes array" -c "Add :UIBackgroundModes:0 string audio" ios/App/App/Info.plist
           cd ios/App && xcodebuild -workspace App.xcworkspace -scheme App -configuration Debug -sdk iphonesimulator -destination "id=$UDID" -derivedDataPath /tmp/dd CODE_SIGNING_ALLOWED=NO build | tail -3
       - name: Parmak testini derle
         run: |
@@ -53,7 +57,15 @@ jobs:
           xcrun simctl bootstatus "$UDID" -b | tail -1
           xcrun simctl install "$UDID" /tmp/dd/Build/Products/Debug-iphonesimulator/App.app
           cd /tmp/parmak; K(){ xcodebuild -project Parmak.xcodeproj -scheme Parmak -destination "id=$UDID" -derivedDataPath /tmp/dp test-without-building -only-testing:Parmak/Ses/$1 2>&1 | tee -a /tmp/ham.txt | grep -E "SES |error:|TEST" ; return ${PIPESTATUS[0]}; }
-          K testUygulama
+          D=0
+          S="${{ inputs.sadece }}"
+          if [ -z "$S" ]; then K testUygulama || D=1; fi
+          if [ "$S" != radyo ]; then K testZil || D=1; fi
+          if [ "$S" != zil ]; then K testRadyo || D=1; fi
+          xcrun simctl openurl "$UDID" http://localhost:8765/; sleep 12
+          if [ "$S" != radyo ]; then K testZilSafari || D=1; fi
+          if [ "$S" != zil ]; then K testRadyoSafari || D=1; fi
+          exit $D
       - name: Ekranları dala koy
         if: always()
         run: |
