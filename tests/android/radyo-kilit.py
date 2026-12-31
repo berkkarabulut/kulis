@@ -30,11 +30,20 @@ def gunluk(ad):  # kırmızıda sebep kayıttan okunabilsin
 def sebep():  # Android uygulamayı neden kapattı (11 ve sonrası söylüyor)
     print("-- kapanma sebebi:", adb("shell", "dumpsys", "activity", "exit-info", P)[:2500])
 # Tuşlar gerçek kulaklıktaki yoldan gider. "input keyevent" uyuyan telefonda tuşu medyaya değil pencereye yolluyor, 5 saniye sonra da "yanıt vermiyor" diye uygulamayı kapattırıyor
+def oturumBekle(ist):  # yavaş makinede tuşun işlemesi birkaç saniye sürebiliyor
+    for _ in range(15):
+        o = oturum()
+        if o == ist: break
+        time.sleep(1)
+    return o
 def medya(k): adb("shell", *(["cmd", "media_session"] if SDK >= 30 else ["media"]), "dispatch", k)
 SDK = int(adb("shell", "getprop", "ro.build.version.sdk") or 0); CALIYOR = ("yesil", "mavi") if SDK < 28 else ("yesil",)  # mavi: durma görülmedi (durursa sayfa mor olur)
 def ac(): adb("shell", "input", "keyevent", "KEYCODE_WAKEUP"); adb("shell", "wm", "dismiss-keyguard"); adb("shell", "am", "start", "-W", "-n", P + "/.MainActivity"); time.sleep(2)
 print("Android", adb("shell", "getprop", "ro.build.version.release").strip(), adb("install", "-r", "-g", apk).strip())
-adb("shell", "settings", "put", "global", "hide_error_dialogs", "1"); adb("shell", "settings", "put", "secure", "immersive_mode_confirmations", "confirmed"); adb("logcat", "-c")
+# Yeni açılan emülatörde Play Hizmetleri kendini güncelleyip yeniden başlıyor ve ona bağlı bütün uygulamaları kapatıyor (exit-info: DEPENDENCY DIED).
+# Radyoyla ilgisi yok, ölçümü bozuyor: testte kapatılır. Emülatörün kendi "yanıt vermiyor" pencereleri de ekranı kapatmasın.
+adb("shell", "settings", "put", "global", "hide_error_dialogs", "1"); print(adb("shell", "pm", "disable-user", "--user", "0", "com.google.android.gms").strip()); time.sleep(20); adb("shell", "am", "broadcast", "-a", "android.intent.action.CLOSE_SYSTEM_DIALOGS")
+adb("shell", "settings", "put", "secure", "immersive_mode_confirmations", "confirmed"); adb("logcat", "-c")
 adb("shell", "am", "start", "-W", "-n", P + "/.MainActivity"); s = bekle("1-acilis", ["kirmizi"], 60); kontrol("Uygulama açıldı", s == "kirmizi", s); time.sleep(3)
 w, h = [int(x) for x in adb("shell", "wm", "size").split(":")[-1].strip().split("x")]
 bas = lambda ust: adb("shell", "input", "tap", str(w // 2), str(int(h * (.3 if ust else .7))))
@@ -48,10 +57,10 @@ if not v: sebep(); gunluk("kilitliyken kapandı")
 adb("shell", "dumpsys", "deviceidle", "unforce"); adb("shell", "dumpsys", "battery", "reset")
 adb("shell", "input", "keyevent", "KEYCODE_WAKEUP"); time.sleep(1); cek("4-kilit-ekrani"); ac(); s = cek("5-kilitten-donus"); kontrol("Ekran kilitliyken müzik hiç durmadı", s in CALIYOR, s)
 adb("shell", "input", "keyevent", "KEYCODE_HOME"); time.sleep(60); ac(); s = cek("6-baska-uygulama"); kontrol("Başka uygulamadayken müzik hiç durmadı", s in CALIYOR, s)
-adb("shell", "input", "keyevent", "KEYCODE_SLEEP"); time.sleep(3); medya("pause"); time.sleep(3); o = oturum(); kontrol("Kilitliyken durdurma tuşu çalışıyor", o == "2", o)
+adb("shell", "input", "keyevent", "KEYCODE_SLEEP"); time.sleep(3); medya("pause"); o = oturumBekle("2"); kontrol("Kilitliyken durdurma tuşu çalışıyor", o == "2", o)
 if o != "2": gunluk("durdurma tuşu")
-medya("play"); time.sleep(4); kontrol("Kilitliyken yeniden başlatma çalışıyor", oturum() == "3" and onplanda(), oturum())
-medya("pause"); time.sleep(2); ac(); s = cek("7-kilitte-durdu"); kontrol("Site de durduğunu biliyor", s == "sari", s)
+medya("play"); kontrol("Kilitliyken yeniden başlatma çalışıyor", oturumBekle("3") == "3" and onplanda(), oturum())
+medya("pause"); oturumBekle("2"); ac(); s = cek("7-kilitte-durdu"); kontrol("Site de durduğunu biliyor", s == "sari", s)
 bas(True); time.sleep(2); bas(False); s = bekle("8-kapali", ["beyaz"]); time.sleep(3); kontrol("Kapatınca bildirim ve servis kalkıyor", s == "beyaz" and "KulisRadyo" not in servis(), servis())
 for _ in range(4): bas(True); bas(False)
 time.sleep(4); kontrol("Hızlı aç kapa: servis ortada kalmıyor", "KulisRadyo" not in servis(), servis())

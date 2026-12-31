@@ -76,7 +76,7 @@ final class Ses: XCTestCase {
   func radyo(_ a: XCUIApplication, _ ad: String) {
     hazirla(); ayarla(a); print("SES \(ad) oturum:", js("return navigator.audioSession?navigator.audioSession.type:'yok'"))
     _ = js("closeSheet();closeChat();FM_KANAL.kendi.url=location.origin+'/__yayin';R.fm='kendi';state.tab='akis';render();fmAkisHap();document.querySelector('.fm-akis-i').scrollIntoView({block:'center'})"); bek(1)
-    yer(a, "'.fm-akis-i'").tap(); bek(4); resim(ad + "-radyo")
+    yer(a, "'.fm-akis-i'").tap(); for _ in 0..<20 { bek(2); if js("return FM.caliyor") == "true" { break } }; bek(2); resim(ad + "-radyo")
     kontrol("\(ad): radyo parmakla açılıyor", js("return FM.caliyor") == "true", js("return JSON.stringify([FM.caliyor,FM.yukleniyor,FM.ses&&FM.ses.error&&FM.ses.error.code])"))
     func olc(_ kilit: Bool) -> Double {
       _ = js("window.B0=[Date.now(),FM.ses.currentTime]"); bek(0.3)
