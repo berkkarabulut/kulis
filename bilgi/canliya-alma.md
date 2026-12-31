@@ -11,6 +11,11 @@ Kuralların tamamı `CANLI-SIRA.md`'nin sonunda.
 7. Ana dala birleştir. Sunucu değiştiyse ÖNCE `gh workflow run sunucu.yml --ref main -f sadece="functions:a,functions:b"`. Kuralları her seferinde yükler. Bütün fonksiyonları birden yükleme, dakikalık sınır doluyor.
 8. Site: `gh workflow run derle.yml --ref main -f hedef=canli`. Önce çekirdek testler koşar, kırmızıysa yayın durur (`gh run view`). Geri alırken ya da Berk "test yapma" derse `-f acil=evet`. <!-- kod: .github/workflows/derle.yml | uses: ./.github/workflows/bozmama.yml -->
 
+## GitHub çökerse: yedek site
+
+- Sitenin kopyası Google'da hazır durur: `https://kulis-yedek.web.app`. Her canlı yayından sonra kendiliğinden güncellenir, elle: `gh workflow run yedek-site.yml --ref main`. Son 5 yayını tutar, Google aramasına kapalıdır. <!-- kod: .github/workflows/yedek-site.yml | S: kulis-yedek -->
+- kulistr.com GitHub'da durur, uygulamalar da orayı açar. GitHub giderse alan adı Hostinger'dan yedeğe çevrilir, önce Firebase'de alan adı eklenir. Yayılması 4 saati bulabilir.
+
 ## Tuzaklar
 
 - Gönderirken ana dala başka iş girerse gönderim sessizce olmaz. Sonra `git merge-base --is-ancestor HEAD origin/main` ile bak.
