@@ -4,20 +4,22 @@ import subprocess, sys, time, urllib.request, json
 apk, cikis = sys.argv[1], sys.argv[2]; subprocess.run(["mkdir", "-p", cikis]); P = "com.kulistr.app"
 def adb(*a): r = subprocess.run(["adb", *a], capture_output=True, timeout=120); return r.stdout.decode("utf8", "ignore").strip()
 def js(k):
-    try: return json.loads(urllib.request.urlopen(urllib.request.Request("http://127.0.0.1:8765/__calistir", k.encode(), method="POST"), timeout=30).read())
+    try: return json.loads(urllib.request.urlopen(urllib.request.Request("http://127.0.0.1:8765/__calistir", k.encode(), method="POST"), timeout=25).read())
     except Exception as e: return "HATA " + str(e)
 def sh(*a): return adb("shell", *a)
 def tus(k): sh("input", "keyevent", k)
 sh("settings", "put", "global", "hide_error_dialogs", "1"); sh("pm", "disable-user", "--user", "0", "com.google.android.gms"); sh("settings", "put", "system", "show_touches", "1"); sh("settings", "put", "system", "screen_off_timeout", "600000"); time.sleep(20)
 sh("cmd", "uimode", "night", "no"); print(adb("install", "-r", "-g", apk)); adb("reverse", "tcp:8765", "tcp:8765")
+def hazir():
+    for _ in range(8):
+        v = js(H)
+        if v is True: return
+        time.sleep(2)
+    subprocess.run(["bash", "-c", f"adb exec-out screencap -p > {cikis}/takildi.png"]); raise SystemExit("site açılmadı: " + str(v))
 sh("am", "start", "-W", "-n", P + "/.MainActivity"); H = "return typeof misafirKayit==='function'&&typeof state!=='undefined'&&document.readyState==='complete'"
-for _ in range(40):
-    if js(H) is True: break
-    time.sleep(2)
+hazir()
 js("localStorage.setItem('kulis_remote','0');localStorage.setItem('kulis_yenilik_gordu','2027-12-13');localStorage.setItem('kulis_cerez','0');localStorage.setItem('arcana_consent','no');localStorage.setItem('kulis_push_asked','true');localStorage.setItem('kulis_ds_karsila','1');setTimeout(()=>location.reload(),50)"); time.sleep(6)
-for _ in range(40):
-    if js(H) is True: break
-    time.sleep(2)
+hazir()
 time.sleep(3); print("hazırlık", js("""document.querySelectorAll('#ckb').forEach(e=>e.remove());state.me={n:'testci',c:COLORS[1],s:signOf(5,12),g:'Erkek',age:'25-34',bio:'',b:{d:12,m:5,y:1996},ad:'Test',soyad:'K',email:'t@ornek.com',provider:'email'};save();$('#onb').hidden=true;render();seedDemo();render();closeSheet();
 FM_KANAL.kendi.url=location.origin+'/__yayin';R.fm='kendi';state.tab='akis';render();fmAkisHap();window.DOK=null;addEventListener('pointerdown',e=>{DOK=[e.clientX,e.clientY]},{once:true,capture:true});return [innerWidth,innerHeight,devicePixelRatio,!!document.querySelector('.fm-akis-i'),typeof (window.KulisEkran||{}).radyo]"""))
 time.sleep(8); w, h = [int(x) for x in sh("wm", "size").split(":")[-1].strip().split("x")]

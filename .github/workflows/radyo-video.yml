@@ -34,7 +34,7 @@ jobs:
           PY
           bash -e /tmp/hazirla.sh
           V=android/app/src/main/assets
-          python3 -c "import json;p='$V/capacitor.config.json';c=json.load(open(p));c['server']={'url':'http://localhost:8765/?src=cap','cleartext':True};json.dump(c,open(p,'w'))"
+          python3 -c "import json;p='$V/capacitor.config.json';c=json.load(open(p));c['server']={'url':'http://127.0.0.1:8765/?src=cap','cleartext':True};json.dump(c,open(p,'w'))"
           sed -i 's/<application/<application android:usesCleartextTraffic="true"/' android/app/src/main/AndroidManifest.xml
           cd android; chmod +x gradlew; ./gradlew --no-daemon -q assembleRelease
           BT=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1)
