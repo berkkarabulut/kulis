@@ -68,3 +68,5 @@
 **27 Aralık akşam (Berk, revize):** Artık seçenek yok, günde 2 paylaşım var: 12:30 ve 20:30 (31 Aralık akşamı 21:30). Dosya adında A öğlen, B akşam. O gün için hazırlanan iki video da birbirine benzemez. 50 videoluk takvim Berk'in Claude hesabında, "Kulis Reels takvimi" tablosunda (28 Aralık – 21 Ocak). Ortak araçlar `ortak/` (saydam yazı katmanı, ses karıştırma).
 
 **30 Aralık 20:30:** Avokado 27 Aralık akşamına çekildi, yerine Bahane Makinesi yapıldı.
+
+**31 Aralık:** 1-5 Ocak hazırlandı (hepsi Berk'in onayında). Takvimden çıkan ama kullanılmamış fikirler yedekte: Size özel fabrika ("mutlu yıllar" kolileri), Süpürgenin raporu (robot süpürge toka buluyor), Pazar hava durumu, 12 burç tek asansör. `ortak/skiaort.py`: skia ile kurulan videoların ortak balon, kapanış ve render parçaları.
