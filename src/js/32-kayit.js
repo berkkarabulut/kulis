@@ -84,6 +84,7 @@ async function kodIleGir(){
 // Takma ad kutusu: boşluk, "/" ve "@" yazılamaz ("/" sunucuda kaydı en son adımda patlatıyordu, "@" olan adla girilemiyordu)
 const nickTemiz=v=>String(v||"").replace(/[\s\/\\@]/g,"").toLocaleLowerCase("tr");
 // Takma adda 31 ve 69 geçemez, en fazla 3 rakam olur, ad sadece rakamdan oluşamaz (Berk, 27 Aralık 2026). Aynısı sunucu kuralında (adBizden) ve KDB.nickFree'de.
+// i ile ı aynı sayılır, benzeri olan ad "alınmış" der (31 Aralık 2026, KDB.nickFree ve functions/benzer-ad.js).
 // Eskiden alınmış adlar durur, sahibi profilini düzenler. nickSebep: ad neden olmuyor (boşsa sorun yok).
 const nickSebep=v=>{v=String(v||"").trim();return /31|69/.test(v)?"Takma adında 31 ya da 69 olamaz. Başka bir ad dene.":v.length>=3&&/^[0-9._-]*[0-9][0-9._-]*$/.test(v)?"Takma ad sadece rakamdan oluşamaz. Harf de ekle.":/([0-9].*){4}/.test(v)?"Takma adında en fazla 3 rakam olabilir.":""};
 const nickYasak=v=>!!nickSebep(v);

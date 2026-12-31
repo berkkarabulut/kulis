@@ -45,6 +45,12 @@ service cloud.firestore {
         || (existsAfter(/databases/$(database)/documents/nicks/$(nickId(n)))
             && getAfter(/databases/$(database)/documents/nicks/$(nickId(n))).data.uid == request.auth.uid);
     }
+    // i ile ı aynı harf sayılır (31 Aralık 2026): efedemir varken efedemır alınamaz. adIz kaydını sunucu yazar (functions/benzer-ad.js). Eski benzer adlar durur.
+    function adIzYol(n) { return /databases/$(database)/documents/adIz/$(nickId(n).replace('ı','i')); }
+    function adBenzer(n) {
+      return !nickId(n).matches('^[a-z0-9çğıöşü._ -]*[iı][a-z0-9çğıöşü._ -]*$')
+        || !exists(adIzYol(n)) || request.auth.uid in get(adIzYol(n)).data.u;
+    }
     function changed() { return request.resource.data.diff(resource.data).affectedKeys(); }
     // Premium: satın alma doğrulamasının yazdığı users/{uid}/private/premium belgesi (sunucu yazar, kullanıcı yazamaz).
     // Yönetici/moderatör ve Google Play inceleme hesabında her şey açık.
@@ -160,7 +166,7 @@ service cloud.firestore {
       allow read: if signedIn();
       allow create: if isMe(uid)
         && request.resource.data.keys().hasOnly(['n','c','s','g','age','bio','av','banner','guest','createdAt','lastSeen'])
-        && str(request.resource.data.n, 3, 20) && clean(request.resource.data.n) && adBizden(request.resource.data.n) && adBenim(request.resource.data.n)
+        && str(request.resource.data.n, 3, 20) && clean(request.resource.data.n) && adBizden(request.resource.data.n) && adBenim(request.resource.data.n) && adBenzer(request.resource.data.n)
         && request.resource.data.g in ['Kadın','Erkek']
         && (!('c' in request.resource.data) || hexC(request.resource.data.c))
         && img(request.resource.data.get('av', null)) && img(request.resource.data.get('banner', null))
@@ -189,7 +195,7 @@ service cloud.firestore {
               && (request.resource.data.niyet.size() < 2 || request.resource.data.niyet[1] in ['sirdas','gonul','muhabbet','pusula','kulak'])))
         && (!('sarki' in changed()) || (str(request.resource.data.sarki, 0, 60) && clean(request.resource.data.sarki)))
         && (!('g' in changed()) || (resource.data.g == 'Belirtmeyeyim' && request.resource.data.g in ['Kadın','Erkek']))
-        && (!('n' in changed()) || (str(request.resource.data.n, 3, 20) && clean(request.resource.data.n) && adBizden(request.resource.data.n) && adBenim(request.resource.data.n)))
+        && (!('n' in changed()) || (str(request.resource.data.n, 3, 20) && clean(request.resource.data.n) && adBizden(request.resource.data.n) && adBenim(request.resource.data.n) && adBenzer(request.resource.data.n)))
         && (!('c' in changed()) || hexC(request.resource.data.c))
         && (!('bio' in changed()) || (str(request.resource.data.bio, 0, 120) && clean(request.resource.data.bio)))
         && (!('av' in changed()) || img(request.resource.data.av))
@@ -639,6 +645,8 @@ service cloud.firestore {
       allow delete: if (signedIn() && resource.data.uid == request.auth.uid) || isAdmin();
       allow update: if false;
     }
+
+    match /adIz/{iz} { allow get: if signedIn(); allow list, write: if false; }
 
     // İtiraflar
     // Günlük seri: kişinin kendi sayacı (hile yapsa bile sadece kendi rozetini etkiler). Akşam hatırlatmasını sunucu okur.

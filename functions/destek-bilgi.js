@@ -125,7 +125,7 @@ const BILGI = [
     c: "Hayır, herkes tek hesap açabiliyor. Eski hesabına giremediğin için yenisini açmak istiyorsan söyle, girişi birlikte çözelim.",
     k: ["ikinci hesap", "iki hesap", "yeni hesap"] },
   { id: "ad-olmuyor", git: "duzenle", s: "Takma adım kabul edilmiyor",
-    c: "Bu ad alınmış olabilir ya da 15 günde 2 değişiklik hakkın dolmuştur. Takma ad en az 3 karakter olmalı, boşluk içermemeli, içinde en fazla 3 rakam olmalı ve sadece rakamdan oluşmamalı. Ekip adına benzeyen adlar da alınamıyor.",
+    c: "Bu ad alınmış olabilir ya da 15 günde 2 değişiklik hakkın dolmuştur. Takma ad en az 3 karakter olmalı, boşluk içermemeli, içinde en fazla 3 rakam olmalı ve sadece rakamdan oluşmamalı. Ekip adına benzeyen adlar da alınamıyor. i ile ı aynı harf sayılır: başkasında efedemir varsa efedemır alınamaz.",
     k: ["takma ad kabul", "takma ad alinmis", "nick olmuyor"] },
   { id: "foto-ekle", git: "duzenle", s: "Fotoğrafımı nasıl eklerim, kim görür?",
     c: "Profilim > Düzenle'den ekliyorsun. İki ayrı yer var:\n1. Profil görselin: hazır avatar seçersin, herkes bunu görür.\n2. Perde arkası: gerçek fotoğrafın. Bunu sadece perdeyi birlikte açtığın kişiler görür.\nYeni fotoğraf yayına girmeden kısa bir otomatik kontrolden geçer.",
