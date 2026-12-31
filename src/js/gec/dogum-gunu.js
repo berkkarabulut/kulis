@@ -165,7 +165,9 @@ async function dogumGunuEkrani(o){
     if(kip==="dik")yz.forEach(y=>{y.style.top="auto";y.style.bottom=h-ay+b*1.25+Math.max(12,h*.03)+"px";
       // saçağın altında ve iki perdenin arasında kalsın
       const m=y.querySelector("b"),r=document.createRange();r.selectNodeContents(m);
-      for(let f=y._f;f>17;f-=1){const ust=h-parseFloat(y.style.bottom)-y.offsetHeight,en=w*(1-dguKenar(Math.max(0,(ust+f*.6)/h),false))-14;if(ust>=dguSacak(w,h)+2&&r.getBoundingClientRect().width<=en)break;m.style.fontSize=f-1+"px"}});
+      for(let f=y._f;f>16;f-=1){const ust=h-parseFloat(y.style.bottom)-y.offsetHeight,en=w*(1-dguKenar(Math.max(0,(ust+f*.6)/h),false))-14;if(ust>=dguSacak(w,h)+2&&r.getBoundingClientRect().width<=en)break;m.style.fontSize=f-1+"px"}
+      // geniş yazı tipinde başlık küçülmesi yetmezse alt yazı da küçülür
+      const sp=y.querySelector("span");sp.style.fontSize="";for(let f=parseFloat(getComputedStyle(sp).fontSize);f>12&&h-parseFloat(y.style.bottom)-y.offsetHeight<dguSacak(w,h)+2;f-=.5)sp.style.fontSize=f-.5+"px"});
     else{const m=h*.46;yz.forEach(y=>{y.style.bottom="auto";y.style.top=m-y.offsetHeight/2-24+"px"});ov.querySelectorAll(".dgu-alt").forEach((a,i)=>{a.style.top=m+yz[i].offsetHeight/2+"px"})}
     if(kip==="dik")ov.querySelectorAll(".dgu-alt").forEach(a=>a.style.top="");
   };
