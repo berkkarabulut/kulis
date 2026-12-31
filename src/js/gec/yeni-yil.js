@@ -1,6 +1,6 @@
 /* ============ 2027 AÇILIŞ PERDESİ, ÇİZİM (31 Aralık 2026) ============
    Sadece gösterileceği an indirilir. Ne zaman çıkacağı i1-yeni-yil.js'te.
-   Kadife perde iki yana toplanır, sahnede ipe asılı 2026 durur; 6 yukarı çekilir, yerine 7 iner, "İyi ki aramızdasın" yazısı gelir.
+   Kadife perde iki yana toplanır, sahnede ipe asılı 2026 durur; 6 yukarı çekilir, yerine 7 iner, "Mutlu yıllar" yazısı gelir.
    Perde WebGL ile çizilir. WebGL yoksa yyPerdeDuz aynı hareketi düz çizer. Rakamlar ve sahne: icons/yeniyil (kaynağı pazarlama/tasarim/2027-perde).
    Test: tests/site/yeni-yil.mjs */
 const YY_VS="attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}";
@@ -82,7 +82,7 @@ async function yeniYilPerdesi(uygunMu){
   const ov=document.createElement("div");ov.id="perdeOv";ov.className="yy";ov.setAttribute("role","dialog");ov.setAttribute("aria-label","Mutlu yıllar, 2027");
   const rk=(d,i,k)=>`<div class="yy-r" data-k="${k||""}" style="left:calc(var(--yg)*${(.023+i*.2145).toFixed(4)})"><img src="${yol}${d}.webp" alt=""></div>`;
   ov.innerHTML=`<div class="yy-sahne"></div><div class="yy-karart"></div><canvas class="yy-toz"></canvas><div class="yy-top" aria-hidden="true">${rk(2,0)}${rk(0,1)}${rk(2,2)}${rk(6,3,"6")}${rk(7,3,"7")}</div>
-   <div class="yy-yazi"><b>İyi ki aramızdasın</b><span>Yeni yılın kutlu olsun. Perde senin için açıldı.</span></div><canvas class="yy-perde"></canvas><div class="yy-gec"><button type="button">Kulis'e gir</button></div>`;
+   <div class="yy-yazi"><b>Mutlu yıllar</b><span>İyi ki aramızdasın. 2027'nin perdesi senin için açıldı.</span></div><canvas class="yy-perde"></canvas><div class="yy-gec"><button type="button">Kulis'e gir</button></div>`;
   document.body.appendChild(ov);ov.querySelector(".yy-sahne").style.backgroundImage=`url(${yol}sahne.webp)`;
   const q=s=>ov.querySelector(s),pc=q(".yy-perde"),tc=q(".yy-toz"),sah=q(".yy-sahne"),R=[...ov.querySelectorAll(".yy-r")],c2=tc.getContext("2d");
   const az=matchMedia("(prefers-reduced-motion: reduce)").matches;

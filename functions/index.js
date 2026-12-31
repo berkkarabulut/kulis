@@ -3356,7 +3356,7 @@ exports.kulisSaati = onSchedule({ schedule: "0 21 * * *", timeZone: "Europe/Ista
 // Tek seferlik: 31 Aralık 2026 20:30, bütün üyelere yılbaşı kutlaması (metni Berk 31 Aralık 00:08'de onayladı). Uzun metin uygulamadaki bildirimde,
 // kısası (tel, en fazla 180 karakter) telefonda görünür. Mail gitmez. Yükleme ya da çalışma gecikirse 20:49'a kadar yeniden dener, kaydı tanitim/_yilbasi20261231:
 // o varken tekrar gitmez. Durdurmak için config/genel.yilbasi = false. Sonra silinebilir. Test: tests/sunucu/yilbasi.cjs
-const YILBASI_BAS = "🎭 Kulis'te yeni bir sayfa açılıyor!";
+const YILBASI_BAS = "Mutlu yıllar! Kulis'te yeni bir sayfa açılıyor 🎭";
 const YILBASI_TEL = "Bir yıl daha geride kalıyor. Kimi güldü, kimi sustu, kimi anlatamadıklarını içinde biriktirdi. 2027 hepimize iyi gelsin ❤️ Gece 12'den sonra uğra, perde açılıyor.";
 const YILBASI_METIN = "Bir yıl daha geride kalıyor. Kimi güldü, kimi sustu, kimi anlatamadıklarını içinde biriktirdi...\n\nBelki bu yıl aradığını bulamadın, belki de hiç beklemediğin güzelliklerle karşılaştın.\n\nYeni yılda daha çok tanışmak, daha çok gülmek ve daha güzel hikâyeler biriktirmek dileğiyle...\n\n2027 hepimize iyi gelsin! ❤️\n\nHerkesin bir kulisi var. Gece 12'den sonra uğra, perde açılıyor. 🎭";
 const YILBASI_AN = process.env.YILBASI_TEST ? Date.now() - 1000 : Date.parse("2026-12-31T20:30:00+03:00");
