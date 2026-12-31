@@ -21,7 +21,7 @@ Kuralların tamamı `CANLI-SIRA.md`'nin sonunda.
 - Gönderirken ana dala başka iş girerse gönderim sessizce olmaz. Sonra `git merge-base --is-ancestor HEAD origin/main` ile bak.
 - Sığ kopyada birleştirme yapma: önce `git fetch --unshallow origin`.
 - Pano ve günlük hep çakışır: ana daldakini al, kendi satırını yeniden ekle.
-- 1-3 Ocak 2027 arası yılbaşı perdesi testin ekranını örter. Beta ve yayın kilidi `perde-yok.mjs` ile koşar; testi elle koşarken de `node --import ./perde-yok.mjs TEST.mjs` yaz. <!-- kod: tests/site/perde-yok.mjs | yy-2027 -->
+- 1-3 Ocak 2027 arası yılbaşı perdesi, 1 Ocak'ta da sahte üyelerin doğum günü ekranı testin ekranını örter. Beta ve yayın kilidi `perde-yok.mjs` ile koşar; testi elle koşarken de `node --import ./perde-yok.mjs TEST.mjs` yaz. <!-- kod: tests/site/perde-yok.mjs | yy-2027 -->
 - Testte Google kapalı, yazılar makinenin kendi yazı tipiyle çizilir ve GitHub'da daha geniş çıkar. Boy ölçen test önce `tests/site/yazi/` içindeki Figtree'yi yükler. <!-- kod: tests/site/akis-sira.mjs | async function yaziTipi -->
 - Sunucuyu okuyan teşhis: `teshis.yml -f konu=...`. Kayıtlar herkese açık, sadece sayı yazdır.
 - Geçmişte ne yapıldı: `grep -o '\["[^]]*kelime[^]]*\]' veri/gelistirme.json`
