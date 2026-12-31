@@ -47,7 +47,7 @@ jobs:
               s=open(d+'/index.html',encoding='utf8').read();assert s.count('<head>')==1;open(d+'/index.html','w',encoding='utf8').write(s.replace('<head>','<head>'+o))
           PY
           npm install --prefix functions --no-audit --no-fund; npm i -g firebase-tools@latest >/dev/null
-          (cd dist && python3 -m http.server 8765 >/dev/null 2>&1 &);
+          cp -r icons veri dist/; (cd dist && python3 -m http.server 8765 >/dev/null 2>&1 &);
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules; sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
       - uses: reactivecircus/android-emulator-runner@v2
         with:
