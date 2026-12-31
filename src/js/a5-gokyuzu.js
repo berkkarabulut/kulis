@@ -1,6 +1,6 @@
 /* ============ GÖKYÜZÜ PANELİ (13 Aralık 2026) ============
    Günün kartı (tarot, kişiye ve güne özel), üç kart açılımı, ay evresi, yaşam yolu sayısı, gezegen saati
-   (Ankara gün doğumuna göre hesaplanır), 4-7-8 nefes, sessizlik (meditasyon) ve Gökyüzü okulu.
+   (üyenin yaşadığı şehre göre; seçmeyende ve yurt dışında Ankara), 4-7-8 nefes, sessizlik (meditasyon) ve Gökyüzü okulu.
    Kart ve sayı yorumları Kulis'in kendi yazısıdır; hepsi eğlence amaçlıdır. */
 const TAROT=[
  ["Deli","0","Bilmediğin yola adım atmak cesaret ister, plan değil.","Kalbin bir maceraya hazır, kendini tutma.","Yeni bir şeye başlamak için mükemmel bir boşluk var.","En son ne zaman sonunu bilmeden bir şeye başladın?"],
@@ -53,8 +53,13 @@ const gkSoz=(ne,ad,yedek)=>gkHazir()?gkyGunluk(ne,ad,gkGun())||yedek:yedek;
 function gkSeri(){let s=LS("kulis_gk_seri",{g:0,n:0});const g=gkGun();if(s.g===g)return s.n;s={g,n:s.g===g-1?s.n+1:1};LSset("kulis_gk_seri",s);return s.n}
 function gkYasamYolu(){const b=state.me&&state.me.b;if(!b||!b.y)return null;const t=String(b.d).padStart(2,"0")+String(b.m).padStart(2,"0")+String(b.y);
   let n=[...t].reduce((a,c)=>a+(+c||0),0);while(n>9&&![11,22,33].includes(n))n=[...String(n)].reduce((a,c)=>a+(+c),0);return n}
-// Gün doğumu/batımı (NOAA yaklaşık hesabı), Ankara 39.93 K, 32.86 D
-function gkGunes(t){const lat=39.93*Math.PI/180,lng=32.86,d=new Date(t),J=Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate())/864e5+2440587.5,n=Math.round(J-2451545+0.0008);
+// ŞEHRİNİN GÖKYÜZÜ (31 Aralık 2026): gün doğumu, batımı ve gezegen saati üyenin yaşadığı şehre göre. Şehir a2b-sehir.js'ten gelir, burada da seçilir.
+// Enlem ve boylam DOGUM_IL sırasıyla, functions/index.js ASTRO_IL ile aynı (tests/site/gokyuzu-sehir.mjs karşılaştırır)
+const GK_YER="37,35.32;37.76,38.28;38.76,30.54;39.72,43.05;38.37,34.03;40.65,35.83;39.93,32.86;36.89,30.71;41.11,42.7;41.18,41.82;37.85,27.85;39.65,27.88;41.63,32.34;37.88,41.13;40.26,40.23;40.14,29.98;38.88,40.5;38.4,42.11;40.74,31.61;37.72,30.29;40.19,29.06;40.15,26.41;40.6,33.62;40.55,34.95;37.78,29.09;37.91,40.24;40.84,31.16;41.68,26.56;38.67,39.22;39.75,39.49;39.9,41.27;39.78,30.52;37.07,37.38;40.91,38.39;40.46,39.48;37.58,43.74;36.2,36.16;39.92,44.05;37.76,30.55;41.01,28.98;38.42,27.14;37.58,36.94;41.2,32.63;37.18,33.22;40.6,43.1;41.38,33.78;38.73,35.48;39.85,33.51;41.73,27.22;39.15,34.16;36.72,37.12;40.77,29.92;37.87,32.48;39.42,29.98;38.35,38.31;38.61,27.43;37.31,40.74;36.81,34.64;37.22,28.36;38.74,41.49;38.62,34.71;37.97,34.68;40.98,37.88;37.07,36.25;41.02,40.52;40.78,30.4;41.29,36.33;37.93,41.94;42.03,35.15;39.75,37.02;37.16,38.79;37.52,42.46;40.98,27.51;40.31,36.55;41,39.72;39.11,39.55;38.68,29.41;38.49,43.38;40.65,29.27;39.82,34.81;41.45,31.79;35.19,33.36".split(";").map(x=>x.split(",").map(Number));
+const gkIl=()=>{const i=sehrim().il;return i&&GK_YER[DOGUM_IL.indexOf(i)]?i:"Ankara"};
+// bulunma eki: Van'da, İzmir'de, Muş'ta, Gaziantep'te
+const gkEk=i=>{if(i==="KKTC")return i+"'de";const k=i.toLocaleLowerCase("tr"),u=(k.match(/[aeıioöuü]/g)||["e"]).pop();return i+"'"+("fstkçşhp".includes(k.at(-1))?"t":"d")+("aıou".includes(u)?"a":"e")};
+function gkGunes(t){const y=GK_YER[DOGUM_IL.indexOf(gkIl())],lat=y[0]*Math.PI/180,lng=y[1],d=new Date(t),J=Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate())/864e5+2440587.5,n=Math.round(J-2451545+0.0008);
   const Js=n-lng/360,M=(357.5291+0.98560028*Js)%360,Mr=M*Math.PI/180,C=1.9148*Math.sin(Mr)+0.02*Math.sin(2*Mr)+0.0003*Math.sin(3*Mr),L=(M+C+180+102.9372)%360,Lr=L*Math.PI/180;
   const Jt=2451545+Js+0.0053*Math.sin(Mr)-0.0069*Math.sin(2*Lr),dec=Math.asin(Math.sin(Lr)*Math.sin(23.44*Math.PI/180));
   const w=Math.acos((Math.sin(-0.833*Math.PI/180)-Math.sin(lat)*Math.sin(dec))/(Math.cos(lat)*Math.cos(dec)))*180/Math.PI;
@@ -66,16 +71,40 @@ function gkSaat(t){t=t||Date.now();let g=gkGunes(t);if(t<g.dogus){const o=gkGune
   else{const u=(g.sonraki-g.batis)/12;sira=12+Math.floor((t-g.batis)/u);bas=g.batis+(sira-12)*u;son=bas+u}
   const gz=GEZ[(gunGezegeni+sira)%7];const hh=x=>{const d=new Date(x+3*36e5);return String(d.getUTCHours()).padStart(2,"0")+":"+String(d.getUTCMinutes()).padStart(2,"0")};
   const bg=gkGunes(t);return {ad:gz[0],not:gz[1],bitis:hh(son),dogus:hh(bg.dogus),batis:hh(bg.batis),oran:Math.max(0,Math.min(1,(t-bg.dogus)/(bg.batis-bg.dogus)))}}
+// en üstte: şehrini seçmemiş üyeye. Kayıt okunmadan çıkmaz, seçmiş üyeye bir an görünüp kaybolmasın
+const gkSorHTML=()=>!REMOTE||!R.uid||!state.me||!SHR.v||SHR.uid!==R.uid||sehrim().il?"":`<button type="button" class="gk-sor" data-gksehir><span><b>Sen hangi şehirdesin?</b><small>Şu an Ankara'nın gökyüzüne bakıyorsun. Şehrini seç, saatler sana göre değişsin.</small></span><em>Seç</em></button>`;
+function gkYerHTML(){const gs=gkSaat(),il=gkIl(),s=sehrim().il,uye=REMOTE&&R.uid&&state.me;
+  return `<div class="gk-yer-b"><h4 class="bs-h">${gkEk(il)} bugün gökyüzü</h4>${uye?`<button type="button" data-gksehir>${s?"Şehri değiştir":"Şehrini seç"}</button>`:""}</div>
+    <div class="gk-kutu"><div class="gk-gun"><span style="left:${Math.round(gs.oran*100)}%"></span></div><div class="gk-gun-y"><span>Gün doğumu ${gs.dogus}</span><span>Gün batımı ${gs.batis}</span></div>
+      <div class="gk-satir"><span>Şu anki gezegen saati</span><b>${gs.ad} · ${gs.bitis}'e kadar</b></div><p class="gk-not" id="gkSaatNot">${esc(gkSoz("saat",gs.ad,gs.not))}</p>${s==="Yurt dışı"?`<p class="gk-not">Yurt dışındaki şehirleri henüz hesaplayamıyoruz, saatler Ankara'ya göre.</p>`:""}</div>`}
+const gkSaatKutu=()=>{const gs=gkSaat();return `<small>Gezegen saati</small><b>${gs.ad} saati</b><span>${gs.bitis}'e kadar · ${gkIl()}</span>`};
+// şehre bağlı üç yeri çizer, pencerenin kalanına (dönen kartlara) dokunmaz
+function gkYerCiz(){const a=$("#gkSor"),b=$("#gkYer"),c=$("#gkSaatK");if(!a||!b||!c)return;a.innerHTML=gkSorHTML();b.innerHTML=gkYerHTML();c.innerHTML=gkSaatKutu();
+  $("#sheet").querySelectorAll("[data-gksehir]").forEach(x=>x.onclick=gkSehirSec);if(gkHazir())gokKur()}
+function gkSehirSec(){
+  const t={...sehrim()},ilk=JSON.stringify([t.il,t.gor]),degisti=()=>{const o=$("#gkSOk");if(o)o.disabled=!t.il||JSON.stringify([t.il,t.gor])===ilk};
+  try{track("gk_sehir",{o:"acti"})}catch(e){}
+  openSheet(`<div class="sheet-head"><h2>Hangi şehirdesin?</h2><button class="x" id="gkX" aria-label="Kapat">${IC.close}</button></div>
+    <p class="muted" style="margin:0 0 14px;line-height:1.5">Gün doğumu, gün batımı ve gezegen saati seçtiğin şehre göre hesaplanır. Şehrin profiline de kaydedilir.</p>
+    ${sehirBolum(t)}
+    <div class="ed-foot"><button type="button" class="btn line" style="flex:1" id="gkGeri">Vazgeç</button><button type="button" class="btn" style="flex:1" id="gkSOk" disabled>Kaydet</button></div>`);
+  const ok=$("#gkSOk");sehirBagla(t,degisti);$("#gkX").onclick=closeSheet;$("#gkGeri").onclick=()=>showGokyuzu();
+  ok.onclick=()=>{if(!t.il||ok.disabled)return;ok.disabled=true;ok.textContent="Kaydediliyor…";
+    sehirYaz({il:t.il,gor:!!t.gor}).then(()=>{try{track("gk_sehir",{o:"kaydetti"})}catch(e){}if(state.tab==="ben")render();if(ok.isConnected)showGokyuzu();toast("Şehrin kaydedildi")})
+      .catch(e=>{toast("Şehrin kaydedilemedi. "+hataNeden(e));if(ok.isConnected){ok.disabled=false;ok.textContent="Kaydet"}})};
+}
 function showGokyuzu(){
-  const d=new Date(),ay=bsAyEvresi(),yy=gkYasamYolu(),gs=gkSaat(),k=gkKart(0),acti=LS("kulis_gk_acik",0)===gkGun(),seri=gkSeri();
+  const d=new Date(),ay=bsAyEvresi(),yy=gkYasamYolu(),k=gkKart(0),acti=LS("kulis_gk_acik",0)===gkGun(),seri=gkSeri();
   openSheet(`<div class="sheet-head"><h2 class="gk-bas">Gökyüzü</h2><button class="x" id="gkX" aria-label="Kapat">${IC.close}</button></div>
     <p class="muted" style="font-size:13px;margin:-4px 0 14px">${d.getDate()} ${AYLAR[d.getMonth()]} ${GUNLER[d.getDay()]} · her sabah yenilenir</p>
+    <div id="gokUst" class="gok-yer"></div>
+    <div id="gkSor">${gkSorHTML()}</div>
     <div class="gk-izgara">
       <button class="gk-t gk-kartt" id="gkKart" type="button"><small>Günün kartı</small>${gkKartHTML(k,acti)}<b>${acti?esc(k[0]):"Kartını çevir"}</b><span>${acti?esc(k[2]):"Dokun, bugünün sözünü oku."}</span></button>
       <button class="gk-t" type="button" data-gk="ay"><small>Ay</small><span class="gk-ay">${bsAySvg(ay.yas,34)}<b>${ay.ad}</b></span><span>%${ay.ill} aydınlık · dolunaya ${ay.dolunay} gün</span></button>
       <button class="gk-t" type="button" data-gk="sayi"><small>Sayın</small><b class="gk-sayi">${yy||"?"}</b><span>${yy?esc(SAYI[yy][0])+" · yaşam yolu":"Doğum tarihinden hesaplanır"}</span></button>
       <div id="gkKartAlan">${acti?gkAcikHTML(k):""}</div>
-      <button class="gk-t" type="button" data-gk="saat"><small>Gezegen saati</small><b>${gs.ad} saati</b><span>${gs.bitis}'e kadar · Ankara</span></button>
+      <button class="gk-t" type="button" data-gk="saat" id="gkSaatK">${gkSaatKutu()}</button>
       <button class="gk-t" type="button" data-gk="nefes"><small>Nefes</small><b>4 · 7 · 8</b><span>Uyumadan önce 1 dakika</span></button>
       <button class="gk-t" type="button" data-gk="sessiz"><small>Sessizlik</small><b>Meditasyon</b><span>5, 10 ya da 15 dakika</span></button>
       <button class="gk-t" type="button" data-gk="okul"><small>Gökyüzü okulu</small><b>${OKUL.length} kısa ders</b><span>Yükselen nedir, ev nedir…</span></button>
@@ -83,16 +112,16 @@ function showGokyuzu(){
     <div class="gk-kutu gk-seri"><div><b>${seri} gündür kart çekiyorsun</b><small>${seri>=7?"Gizli kartın açıldı: üç kart açılımı her gün senin.":"7. günde üç kart açılımı her gün açık olur."}</small></div><span aria-label="7 günden ${Math.min(7,seri)}">${[1,2,3,4,5,6,7].map(i=>`<i class="${i<=seri?"dolu":""}"></i>`).join("")}</span></div>
     <h4 class="bs-h">Üç kart açılımı</h4>
     <div class="gk-kutu" id="gkUc">${gkUcHTML()}</div>
-    <h4 class="bs-h">Ankara'da bugün gökyüzü</h4>
-    <div class="gk-kutu"><div class="gk-gun"><span style="left:${Math.round(gs.oran*100)}%"></span></div><div class="gk-gun-y"><span>Gün doğumu ${gs.dogus}</span><span>Gün batımı ${gs.batis}</span></div>
-      <div class="gk-satir"><span>Şu anki gezegen saati</span><b>${gs.ad} · ${gs.bitis}'e kadar</b></div><p class="gk-not" id="gkSaatNot">${esc(gkSoz("saat",gs.ad,gs.not))}</p></div>
+    <div id="gkYer"></div>
+    <div id="gokAlt"></div>
     <p class="hint" style="text-align:center;margin-top:14px">Ay, gün doğumu ve gezegen saati hesaplanır. Kart ve sayı yorumları eğlence amaçlıdır.</p>`);
   $("#gkX").onclick=closeSheet;
   $("#gkKart").onclick=()=>gkGunCevir(k);
   $("#sheet").querySelectorAll("[data-gk]").forEach(b=>b.onclick=()=>gkDetay(b.dataset.gk));
   gkUcBagla();
   gkPaylasBagla(k);
-  if(!gkHazir())gkYukle().then(()=>{gkYorumDoldur(k);const n=$("#gkSaatNot");if(n)n.textContent=gkSoz("saat",gs.ad,gs.not)}).catch(e=>{console.warn("gökyüzü yorumları",e);gkYorumDoldur(k)});
+  gkYerCiz();if(REMOTE&&R.uid&&state.me&&(!SHR.v||SHR.uid!==R.uid))sehirYukle().then(ok=>{if(ok)gkYerCiz()});
+  if(!gkHazir())gkYukle().then(()=>{gokKur();gkYorumDoldur(k);const n=$("#gkSaatNot"),s=gkSaat();if(n)n.textContent=gkSoz("saat",s.ad,s.not)}).catch(e=>{console.warn("gökyüzü yorumları",e);gkYorumDoldur(k)});
 }
 function gkDetay(ne){
   const geri=`<button class="dice" id="gkGeri" type="button" style="margin-top:14px">Gökyüzü'ne dön</button>`;
@@ -103,7 +132,7 @@ function gkDetay(ne){
       ${y?`<div class="gk-ay-buyuk"><b class="gk-sayi buyuk">${y}</b><b>${SAYI[y][0]}</b></div><p class="bs-p">${SAYI[y][1]}</p>${gkHazir()?`<p class="bs-p"><b>Bugün sana:</b> ${esc(gkSoz("sayi",y,""))}</p>`:""}<p class="hint">Doğum tarihindeki bütün rakamlar toplanıp tek haneye indirilir. 11, 22 ve 33 usta sayıdır, indirgenmez.</p>`:`<p class="bs-p">Doğum tarihin bu cihazda bulunamadı.</p>`}${geri}`)}
   else if(ne==="saat"){const s=gkSaat();openSheet(`<div class="sheet-head"><h2>Gezegen saati</h2><button class="x" id="gkX" aria-label="Kapat">${IC.close}</button></div>
       <div class="gk-ay-buyuk"><b class="gk-sayi">${s.ad}</b><span>${s.bitis}'e kadar</span></div><p class="bs-p">${esc(s.not)}${gkHazir()?" "+esc(gkSoz("saat",s.ad,"")):""}</p>
-      <p class="hint">Ankara'da bugün gün doğumu ${s.dogus}, gün batımı ${s.batis}. Gündüz ve gece 12'şer eşit parçaya bölünür, her parçanın bir gezegeni vardır.</p>${geri}`)}
+      <p class="hint">${gkEk(gkIl())} bugün gün doğumu ${s.dogus}, gün batımı ${s.batis}. Gündüz ve gece 12'şer eşit parçaya bölünür, her parçanın bir gezegeni vardır.</p>${geri}`)}
   else if(ne==="nefes")gkNefes();
   else if(ne==="sessiz")gkSessiz();
   else if(ne==="okul"){openSheet(`<div class="sheet-head"><h2>Gökyüzü okulu</h2><button class="x" id="gkX" aria-label="Kapat">${IC.close}</button></div>

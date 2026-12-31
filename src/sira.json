@@ -273,7 +273,7 @@
  ],
  "gec": {"dogumgunu": ["gec/dogum-gunu.js"], "yeniyil": ["gec/yeni-yil.js"], 
   "gokyuzu": [
-   "gec/gokyuzu.js"
+   "gec/gokyuzu.js", "gec/gok-veri.js", "gec/gok.js"
   ],
   "admin": [
    "gec/admin.js",
