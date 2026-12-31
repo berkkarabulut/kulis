@@ -142,6 +142,7 @@ Durumlar: `dalda, testte` →
 | 129 | Yılbaşı perdesine Paylaş butonu | yilbasi-paylas | canlıda, bitti (08:03, canli sürüm 244e120021) | Berk 31 Aralık 07:17: "süper al canlıya". gec/yeni-yil.js, 89-yeni-yil.css, icons/yeniyil/paylas.jpg, yeni functions/yilbasi-gorsel.js. Yüklenecek: yilbasiGorsel. Etkilenebilir: perdenin alt butonları, geri tuşu |
 | 130 | Doğum günü ekranı, bildirimi ve maili (perde, mumu üfleme, paylaşma görseli) | dogum-gunu-ekrani | canlıda, bitti (08:43, sürüm 4ac5907750; dogumGunu, dogumGorsel, astroMasa, bildirimTelefona yüklü) | Berk 31 Aralık 00:50: "al canlıya". Yeni: gec/dogum-gunu.js, i2-dogum-gunu.js, 90-dogum-gunu.css, functions/dogum-gunu.js, functions/dogum-gorsel.js, icons/dogumgunu. Dokunduğu: functions/index.js (astroMasa, seriGonder, TITLES), h9-ekran-goruntusu.js (tek seçici), gizlilik tablosu (bir satır). Etkilenebilir: Astrolog bildirimi, seri mailleri, perde ve geri tuşu, ekran görüntüsü koruması, yılbaşı perdesi (yilbasi-perde) |
 | 131 | Yedek site: GitHub çökerse diye kopyası Google'da | main | canlıda, bitti (09:13; kulis-yedek.web.app) | Berk 30 Aralık 23:07: "ok". Yeni yedek-site.yml, bilgi/canliya-alma.md. Etkilenebilir: yok, ayrı Firebase Hosting sitesi; site, sunucu ve kurallar değişmedi |
+| 132 | Kayıtta doğum tarihi boş gelsin | dogum-tarihi-bos | testte | Berk 31 Aralık 08:46: "ok". 32-kayit.js (doğum tarihi adımı), 01-giris.css (iki renk kuralı). Etkilenebilir: kayıt, kodla giriş, hesap bilgisi düzenleme. Sunucuya dokunmuyor |
 `yayında` → `canlıda, bitti`
 
 ## Kurallar
