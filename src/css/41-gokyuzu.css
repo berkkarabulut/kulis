@@ -78,3 +78,10 @@
 .gok-dogum canvas{display:block;width:100%;aspect-ratio:1;max-width:460px;margin:0 auto}.gok-dilek canvas{display:block;width:130px;height:130px;margin:14px auto 6px}
 .gok-buyuk,.gok-dogum,.gok-dilek{margin-left:-16px;margin-right:-16px}
 @media (prefers-reduced-motion:reduce){.gok-gelen{animation:none}}
+/* Gökyüzü sorusunun cevabı: Günün sorusu cevabıyla aynı düzen, rengi gün batımı (i5-gokyuzu-cevap.js) */
+.it-q.gs-q,.gs-kucuk{width:fit-content;max-width:100%;color:#c9a5f5;background:linear-gradient(95deg,#a99bff,#d795e6 45%,#ff9f7d);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.it-cat.gs-e{color:#c9a5f5}:root[data-theme="light"] .it-cat.gs-e{color:#7a3fb0}
+:root[data-theme="light"] .it-q.gs-q,:root[data-theme="light"] .gs-kucuk{color:#7a3fb0;background-image:linear-gradient(95deg,#5a43c9,#93369f 50%,#b8402f)}
+.gs-kucuk{display:block;margin-bottom:4px;font-size:13px;font-style:normal;font-weight:700;line-height:1.4}
+.swc .gs-q{margin:10px 0 0;flex:none}.swc .gs-q+.swq{margin-top:8px}
+@media (max-height:600px) and (max-width:899px){.swc .gs-q{margin-top:6px;font-size:12.5px;line-height:1.3}.swc .gs-q+.swq{margin:4px 0 0;font-size:16px}.swc .gs-q+.swq.uz,.swc .gs-q+.swq.cuz{font-size:14.5px}.swc .gs-e{font-size:11px;padding-left:6px;padding-right:6px}}

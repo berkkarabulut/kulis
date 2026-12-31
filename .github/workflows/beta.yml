@@ -90,6 +90,7 @@ jobs:
               gokyuzu-sehir
               gokyuzu-sahne
               gokyuzu-bildirim
+              gokyuzu-cevap
     steps:
       - uses: actions/checkout@v4
         with:

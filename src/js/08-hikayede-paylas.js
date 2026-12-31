@@ -41,10 +41,12 @@ async function storyCanvas(p){
   x.fillStyle="#7CC4FF";x.font=`700 34px ${SANS}`;x.fillText("İtiraf & Sohbet",W/2,315);x.translate(0,-110);
   // kart
   const cx=84,cw=W-168,pad=64;let fs=66,lines;
+  // Gökyüzü sorusunun cevabı: soru üstte, ayrı renkte
+  x.font=`italic 400 44px ${SERIF}`;const soruL=p.gs?wrapLines(x,p.q,cw-pad*2):[],soruH=soruL.length?soruL.length*56+30:0;
   x.font=`400 ${fs}px ${SERIF}`;
-  for(;fs>=40;fs-=2){x.font=`400 ${fs}px ${SERIF}`;lines=wrapLines(x,"“"+p.t+"”",cw-pad*2);if(lines.length*fs*1.32<=760)break}
+  for(;fs>=40;fs-=2){x.font=`400 ${fs}px ${SERIF}`;lines=wrapLines(x,"“"+p.t+"”",cw-pad*2);if(lines.length*fs*1.32<=760-soruH)break}
   const kartli=kartVar(p.kart),yazili=kartli&&!kartOtoMu(p.kart,p.t);if(kartli){fs=48;x.font=`400 ${fs}px ${SERIF}`;lines=yazili?wrapLines(x,p.t,cw-pad*2).slice(0,5):[]}
-  const lh=fs*1.32,yh=lines.length*lh+(yazili?44:0),qh=kartli?yh+KART_TUVAL_H:lines.length*lh,ch=170+qh+150,cy=Math.max(490,(H-ch)/2+70);
+  const lh=fs*1.32,yh=lines.length*lh+(yazili?44:0),qh=kartli?yh+KART_TUVAL_H:lines.length*lh,ch=170+soruH+qh+150,cy=Math.max(490,(H-ch)/2+70);
   x.save();x.shadowColor="rgba(0,0,0,.5)";x.shadowBlur=60;x.shadowOffsetY=30;rr(x,cx,cy,cw,ch,56);x.fillStyle="#131D33";x.fill();x.restore();
   x.save();rr(x,cx,cy,cw,ch,56);x.clip();const g=x.createRadialGradient(cx+cw,cy,0,cx+cw,cy,cw*.9);g.addColorStop(0,acc+"55");g.addColorStop(1,"rgba(19,29,51,0)");x.fillStyle=g;x.fillRect(cx,cy,cw,ch);x.restore();
   rr(x,cx,cy,cw,ch,56);x.strokeStyle="rgba(238,243,255,.12)";x.lineWidth=2;x.stroke();
@@ -54,12 +56,13 @@ async function storyCanvas(p){
   x.textAlign="left";x.textBaseline="alphabetic";x.fillStyle="#EEF3FF";x.font=`800 36px ${SANS}`;
   x.fillText(mine?u.n:`Bir ${Z[u.s].n} itiraf etti`,cx+pad+96,hy-4);
   x.fillStyle="rgba(238,243,255,.6)";x.font=`600 28px ${SANS}`;x.fillText(mine?`${Z[u.s].n}`:"Takma adı gizli",cx+pad+96,hy+36);
-  const cat=CATN[p.cat]&&p.cat!=="hepsi"?CATN[p.cat]:"";// sadece Günün sorusu etiketi çizilir
+  const cat=p.gs?"Gökyüzü sorusu":CATN[p.cat]&&p.cat!=="hepsi"?CATN[p.cat]:"";// sadece Günün sorusu etiketi çizilir
   if(cat){x.font=`800 26px ${SANS}`;const tw=x.measureText(cat).width+40;rr(x,cx+cw-pad-tw,hy-26,tw,52,26);x.fillStyle="rgba(238,243,255,.08)";x.fill();
   x.fillStyle="rgba(238,243,255,.8)";x.textAlign="center";x.fillText(cat,cx+cw-pad-tw/2,hy+9)}
   // itiraf
   x.textAlign="left";x.fillStyle="#EEF3FF";x.font=`400 ${fs}px ${SERIF}`;
-  lines.forEach((l,i)=>x.fillText(l,cx+pad,cy+170+fs+i*lh));
+  lines.forEach((l,i)=>x.fillText(l,cx+pad,cy+170+soruH+fs+i*lh));
+  if(soruH){x.fillStyle="#FFC59B";x.font=`italic 400 44px ${SERIF}`;soruL.forEach((l,i)=>x.fillText(l,cx+pad,cy+170+44+i*56))}
   if(kartli)kartTuval(x,p.kart,cx+pad,cy+170+yh,cw-pad*2,SERIF,SANS);
   // alt satır
   const fy=cy+ch-pad-6;x.strokeStyle="rgba(238,243,255,.10)";x.beginPath();x.moveTo(cx+pad,fy-58);x.lineTo(cx+cw-pad,fy-58);x.stroke();
