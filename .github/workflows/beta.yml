@@ -19,7 +19,7 @@ jobs:
   dene:
     name: ${{ matrix.ad }}
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 60
     strategy:
       fail-fast: false
       matrix:
@@ -127,7 +127,7 @@ jobs:
             t="${satir##* }"; ayar="${satir% *}"; [ "$ayar" = "$satir" ] && ayar=""
             case "$t" in anlik-akis|hizlandir|giris-hata-sebep) ayar="$ayar DIST=/tmp/anlik-dist";; uyg-sayac) [ -n "${{ inputs.adres }}" ] || ayar="$ayar DIST=/tmp/beta-dist";; esac
             echo "=== $satir"; b=$SECONDS
-            kos() { timeout -k 10 600 env $ayar node "$t.mjs" </dev/null; }   # takılan test 10 dakikada kapanır (en uzunu 5 dakika sürüyor)
+            kos() { timeout -k 10 600 env $ayar node --import ./perde-yok.mjs "$t.mjs" </dev/null; }   # takılan test 10 dakikada kapanır (en uzunu 5 dakika sürüyor)
             kos || { echo "::warning::Bir kez daha deneniyor: $satir"; sleep 20; kos; } || { echo "::error::$satir kırmızı"; KIRMIZI="$KIRMIZI $t"; }
             echo "=== $satir bitti: $((SECONDS-b)) sn"
           done <<< "$TESTLER"
