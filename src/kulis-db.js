@@ -500,8 +500,8 @@ const KDB = {
     b.update(doc(db, "users", KDB.uid), { sehir: x && x.il && x.gor ? x.il : "" });
     await b.commit();
   },
-  // yönetim: şehir şehir üye sayısı { toplam, gor, l: [[il, sayı]] }
-  async sehirListe() { const s = await getDocs(collection(db, "uyeSehir")), m = {}; let gor = 0; s.docs.forEach(d => { const x = d.data(); m[x.il] = (m[x.il] || 0) + 1; if (x.gor) gor++; }); return { toplam: s.size, gor, l: Object.entries(m).sort((a, b) => b[1] - a[1]) }; },
+  // yönetim: şehir şehir üye sayısı { toplam, gor, l: [[il, sayı]], kim: { il: [[uid, gözüküyor mu]] } }
+  async sehirListe() { const s = await getDocs(collection(db, "uyeSehir")), m = {}, kim = {}; let gor = 0; s.docs.forEach(d => { const x = d.data(); m[x.il] = (m[x.il] || 0) + 1; (kim[x.il] = kim[x.il] || []).push([d.id, x.gor === true]); if (x.gor) gor++; }); return { toplam: s.size, gor, kim, l: Object.entries(m).sort((a, b) => b[1] - a[1]) }; },
   // "son görülme" zamanını güncelle
   touch() { if (KDB.uid) return updateDoc(doc(db, "users", KDB.uid), { lastSeen: serverTimestamp() }).catch(() => {}); },
   // Son görülmesini kapatan üyenin giriş saati (27 Aralık 2026): herkesin okuduğu users belgesine değil, sadece yöneticilerin okuduğu yere yazılır

@@ -37,6 +37,7 @@
 .ym-kart{background:var(--yuzey);border-radius:16px;padding:4px 14px}
 .ym-sat{display:flex;align-items:center;gap:12px;width:100%;padding:11px 0;border-top:1px solid var(--cizgi);text-align:left;color:inherit;font:inherit}
 .ym-kart>.ym-sat:first-child{border-top:0}
+.ush-l{margin:0 0 6px;padding-left:14px;border-left:2px solid var(--cizgi)}
 .ym-st{flex:1;min-width:0}.ym-st b{display:block;font-size:14.5px}.ym-st small{display:block;color:var(--soluk);font-size:12px;margin-top:1px}
 .ym-sn{text-align:right;flex:none}.ym-sn b{display:block;font-size:15px}.ym-sn small{display:block;color:var(--soluk);font-size:11.5px}
 .ym-y{color:#2CA98A}.ym-s{color:var(--soluk)}.ym-k2,.ym-sn b.ym-k{color:#E5534B}

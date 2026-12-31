@@ -85,6 +85,7 @@ jobs:
               yasal-metin
               sehir
               sehir-kart
+              panel-sehir
     steps:
       - uses: actions/checkout@v4
         with:
