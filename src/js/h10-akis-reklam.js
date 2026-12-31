@@ -15,8 +15,8 @@
 // üstteki not: metni Berk seçti (26 Aralık), aynen kalır.
 const RK_NOT="Bazı hikâyeler itiraf olarak kalmıyor, Reels oluyor. Instagram'a da bekliyoruz 🧡";
 const RK_ETIKET="Kulis'ten",RK_REELS=[
-  ["","son-on","“Ona bu gece yazmayacağım.” Karar geri sayımda betondan sabun köpüğüne döndü.","2026-12-31T21:30+03:00"],
-  ["","tombala","Şarj aleti soran, 22:30'da uyuyakalan, toplu mesaj atan… Birinci çinko kimde?","2026-12-31T12:30+03:00"],
+  ["Dhn4DyugSt7","son-on","“Ona bu gece yazmayacağım.” Karar geri sayımda betondan sabun köpüğüne döndü.","2026-12-31T21:30+03:00"],
+  ["Dhm6Pt4gKT2","tombala","Şarj aleti soran, 22:30'da uyuyakalan, toplu mesaj atan… Birinci çinko kimde?","2026-12-31T12:30+03:00"],
   ["DhlMVhTE8bW","bahane","“Kedim hasta” diyor, kedisi yok. “Canım istemiyor” topu makinede tozlanmış."],
   ["DhkVaroCc_c","odul","En iyi kurgu ödülü ekran görüntüsünü kırpıp atana gitti. Almaya kimse çıkmadı."],
   ["DhiniMgCMJ-","tabela","Gece 02:00, gar tabelası: Gurur iptal, mantık 3 yıl geç, eskisine yazmak zamanında."],
