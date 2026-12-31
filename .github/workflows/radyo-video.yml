@@ -9,6 +9,7 @@ permissions: { contents: write }
 concurrency: { group: radyo-video, cancel-in-progress: true }
 jobs:
   cek:
+    strategy: { fail-fast: false, matrix: { api: [33, 34, 35], gpu: [swiftshader_indirect, swangle_indirect] } }
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:
@@ -46,17 +47,17 @@ jobs:
           (node tests/ios/sunucu.mjs > /tmp/sunucu.log 2>&1 &)
       - uses: reactivecircus/android-emulator-runner@v2
         with:
-          api-level: 34
+          api-level: ${{ matrix.api }}
           target: default
           arch: x86_64
           profile: pixel_4
           cores: 4
           ram-size: 4096M
-          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
+          emulator-options: -no-window -gpu ${{ matrix.gpu }} -noaudio -no-boot-anim
           script: python3 tests/android/radyo-video.py /tmp/video.apk /tmp/v
       - name: Çıktıyı dala koy
         if: always()
         run: |
           mkdir -p /tmp/dal && cd /tmp/dal && git init -q; cp /tmp/v/* .; dmesg 2>/dev/null | tail -30 > dmesg.txt; sudo dmesg | grep -iE "oom|killed|segfault|qemu" | tail -20 > cekirdek.txt; free -m > bellek.txt; ls || echo yok > yok.txt
           git -c user.name=ci -c user.email=ci@kulistr.com add -A && git -c user.name=ci -c user.email=ci@kulistr.com commit -qm "radyo videosu"
-          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" HEAD:refs/heads/radyo-video-cikti
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" HEAD:refs/heads/radyo-video-cikti-${{ matrix.api }}-${{ matrix.gpu }}
