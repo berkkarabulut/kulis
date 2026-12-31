@@ -53,6 +53,7 @@ function showEditProfile(focus){
   const me=state.me;
   const real0=me.real||{};
   const draft={photo:me.photo,banner:me.banner,bio:me.bio||"",c:me.c,n:me.n,rAv:real0.av||null,rBn:real0.banner||null};
+  const sh={...sehrim()},shDirty=()=>REMOTE&&!!sh.el&&(sh.il!==sehrim().il||sh.gor!==sehrim().gor);// a2b-sehir.js
   const curAv=AVATARS.find(a=>"preset:"+a.id===me.photo);
   const tabs=["Kadın","Erkek"].includes(me.g)?[me.g]:["Kadın","Erkek"];
   let avTab=curAv&&tabs.includes(curAv.g)?curAv.g:tabs[0];
@@ -60,11 +61,12 @@ function showEditProfile(focus){
   const nickOk=()=>/^[a-zçğıöşü0-9._]{3,16}$/.test(draft.n)&&!nickYeniYasak();
   const nickHata=()=>nickYeniYasak()?nickSebep(draft.n):"Takma ad en az 3 karakter olmalı, sadece harf, rakam, nokta ve alt çizgi içerebilir.";
   const realDirty=()=>draft.rAv!==(real0.av||null)||draft.rBn!==(real0.banner||null);
-  const dirty=()=>draft.photo!==me.photo||draft.banner!==me.banner||draft.bio.trim()!==(me.bio||"")||draft.c!==me.c||draft.n!==me.n||realDirty();
+  const dirty=()=>draft.photo!==me.photo||draft.banner!==me.banner||draft.bio.trim()!==(me.bio||"")||draft.c!==me.c||draft.n!==me.n||realDirty()||shDirty();
   const commit=async()=>{if(!nickOk()){toast(nickYeniYasak()?nickSebep(draft.n):"Takma ad en az 3 karakter olmalı, boşluk içeremez");return}
     if(REMOTE&&draft.n!==me.n&&KDB.nickHak){try{const h=await KDB.nickHak();if(h.kalan<=0){toast(`Takma adını 15 gün içinde en fazla 2 kez değiştirebilirsin. ${new Date(h.acilis).toLocaleDateString("tr-TR",{day:"numeric",month:"long"})} tarihinden sonra tekrar değiştirebilirsin.`);return}}catch(e){}}
     me.n=draft.n;["photo","banner"].forEach(k=>{if(draft[k])me[k]=draft[k];else delete me[k]});me.bio=draft.bio.trim();me.c=draft.c;
-    if(REMOTE){const rd=realDirty();save();closeSheet();if(rd)saveMyReal(draft.rAv,draft.rBn);else toast("Profilin kaydedildi");render();return}
+    if(REMOTE){const rd=realDirty(),sd=shDirty();save();closeSheet();const sy=sd&&sehirYaz({il:sh.il,gor:sh.gor});if(rd)saveMyReal(draft.rAv,draft.rBn);else if(!sd)toast("Profilin kaydedildi");
+      if(sy)sy.then(()=>{if(!rd)toast("Profilin kaydedildi")}).catch(e=>{toast("Şehrin kaydedilemedi. "+hataNeden(e));if(state.tab==="ben")render()});render();return}
     try{localStorage.setItem("itiraf_me",JSON.stringify(me))}catch(e){toast("Görsel çok büyük, kaydedilemedi. Daha küçük bir görsel dene.");return}
     closeSheet();toast("Profilin kaydedildi");render()};
   const askLeave=()=>{openSheet(`<h2>Değişiklikler kaydedilmedi</h2><p class="muted" style="font-size:14px;margin:8px 0 16px">Profilinde yaptığın değişiklikleri kaydetmeden çıkarsan hepsi kaybolur.</p>
@@ -100,6 +102,7 @@ function showEditProfile(focus){
 
     <div class="ed-sec"><div class="ed-h"><b>Profil cümlen</b><span class="muted" id="bioCnt" style="font-size:12px">${draft.bio.length} / 80</span></div>
     <div class="box"><textarea id="bioIn" rows="2" maxlength="80" placeholder="Seni anlatan tek bir cümle" aria-label="Profil cümlen">${esc(draft.bio)}</textarea></div></div>
+    ${REMOTE?sehirBolum(sh):""}
 
     <div class="ed-sec"><div class="ed-h"><b>Profil rengi</b></div><div class="swatches" style="margin-top:0">${COLORS.map(x=>`<button class="sw" style="background:${x}" data-sc="${x}" aria-pressed="${draft.c===x}" aria-label="Renk"></button>`).join("")}</div>
     <p class="hint">Profilindeki vurgular bu renkte görünür: avatar halkası, sayılar, sekmeler ve butonlar. Kapak seçmezsen kapak da bu renkte olur.</p></div>
@@ -124,11 +127,13 @@ function showEditProfile(focus){
     $("#sheet").querySelectorAll("[data-av]").forEach(b=>b.onclick=()=>{draft.photo=b.dataset.av;draw()});
     $("#sheet").querySelectorAll("[data-avt]").forEach(b=>b.onclick=()=>{avTab=b.dataset.avt;draw()});
     $("#sheet").querySelectorAll("[data-bn]").forEach(b=>b.onclick=()=>{draft.banner=b.dataset.bn;draw()});
+    if(REMOTE)sehirBagla(sh,upd);
     const t=$("#bioIn");t.oninput=()=>{draft.bio=t.value;$("#bioCnt").textContent=`${t.value.length} / 80`;upd()};
     $("#sheet").querySelectorAll("[data-sc]").forEach(b=>b.onclick=()=>{draft.c=b.dataset.sc;draw()});
     $("#sv").onclick=commit;};
   draw();
   if(focus==="banner")setTimeout(()=>{const e=$("#secBanner");e&&e.scrollIntoView({block:"start",behavior:"smooth"})},60);
   if(focus==="photo")setTimeout(()=>{const e=$("#secPhoto");e&&e.scrollIntoView({block:"start",behavior:"smooth"})},60);
+  if(focus==="sehir")setTimeout(()=>{const e=$("#secSehir");e&&e.scrollIntoView({block:"center",behavior:"smooth"})},60);
   if(focus==="perde")setTimeout(()=>{const e=$("#secPerde");e&&e.scrollIntoView({block:"start",behavior:"smooth"})},60);
 }

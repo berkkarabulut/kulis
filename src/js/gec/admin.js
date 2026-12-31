@@ -119,7 +119,7 @@ function openAdminRemote(){
         ${op?`<div class="au-det">${uyeDenetHTML(u.uid,u.me)}
           <dl class="${ADM.gzAc===u.uid||u.me?"":"ym-gizli"}"><div><dt>Kayıt</dt><dd>${fmtDate(u.created)}</dd></div><div><dt>Son görülme</dt><dd>${on?"Şu an sitede":fmtDate(u.seen)}</dd></div>
           ${pv===undefined?`<div><dt>Gizli bilgiler</dt><dd class="muted">Yükleniyor…</dd></div>`:pv===null?`<div><dt>Gizli bilgiler</dt><dd class="muted">Görülemedi</dd></div>`:
-          `<div><dt>Ad soyad</dt><dd>${esc((pv.ad||"")+" "+(pv.soyad||""))||"—"}</dd></div><div><dt>E-posta</dt><dd>${esc(pv.email||"—")}</dd></div><div><dt>Doğum tarihi</dt><dd>${pv.b?`${pv.b.d} ${AYLAR[pv.b.m-1]} ${pv.b.y}`:"—"}</dd></div><div><dt>Giriş</dt><dd>${{google:"Google",email:"E-posta bağlantısı",apple:"Apple"}[pv.provider]||esc(pv.provider||"—")}</dd></div>`}
+          `<div><dt>Ad soyad</dt><dd>${esc((pv.ad||"")+" "+(pv.soyad||""))||"—"}</dd></div><div><dt>E-posta</dt><dd>${esc(pv.email||"—")}</dd></div><div><dt>Doğum tarihi</dt><dd>${pv.b?`${pv.b.d} ${AYLAR[pv.b.m-1]} ${pv.b.y}`:"—"}</dd></div><div><dt>Yaşadığı şehir</dt><dd>${esc(sehirYazi(pv))}</dd></div><div><dt>Giriş</dt><dd>${{google:"Google",email:"E-posta bağlantısı",apple:"Apple"}[pv.provider]||esc(pv.provider||"—")}</dd></div>`}
           <div><dt>Telefon bildirimi</dt><dd>${esc(bdYazi(u.uid))}</dd></div>
           <div><dt>Nereden giriyor</dt><dd>${esc(cihazYazi(u.uid))}</dd></div>
           <div><dt>Hakkındaki şikâyet</dt><dd>${(()=>{const l=(R.reports||[]).filter(r=>(r.target||"")===u.uid);const b=l.filter(r=>!skKapali(r)).length;return l.length?`${l.length}${b?` (${b} açık)`:""}`:"Yok"})()}</dd></div>
@@ -318,6 +318,13 @@ function openAdminRemote(){
     b.disabled=true;job.then(()=>toast(rol==="y"?"Yöneticilikten çıkarıldı":"Moderatörlükten çıkarıldı")).catch(e=>{b.disabled=false;toast("Olmadı: "+(e.code||e.message))})});
   const ec=$("#errClr");if(ec)ec.onclick=async()=>{ec.disabled=true;for(const e of errs)await KDB.deleteError(e.id).catch(()=>{});toast("Hata kayıtları temizlendi")};
 }
+// Üyelerin kendi seçtiği şehir (31 Aralık 2026): 5 dakika saklanır, tarih seçiminden etkilenmez
+const USH={d:undefined,at:0,y:false};
+function uyeSehirHTML(){
+  if(!USH.y&&KDB.sehirListe&&Date.now()-USH.at>3e5){USH.y=true;USH.at=Date.now();Promise.resolve().then(()=>KDB.sehirListe()).then(d=>{USH.d=d&&d.l?d:null}).catch(()=>{if(!USH.d)USH.d=null}).then(()=>{USH.y=false;if($("#adm.open")&&/^(rk_reklam|ist_sehir)$/.test(ADM.tab))openAdminRemote()})}
+  const d=USH.d,bas='<h3 class="ym-h">Üyelerin seçtiği şehir</h3>',not=t=>`<p class="hint ym-not">${t}</p>`;
+  if(!d)return bas+not(d===null?"Bu bilgi şu an okunamadı.":"Yükleniyor…");if(!d.toplam)return bas+not("Daha şehrini seçen üye yok.");
+  return bas+`<div class="ym-kart">${d.l.map(([k,v])=>`<div class="ym-sat ym-pas"><span class="ym-st"><b>${esc(k)}</b></span><span class="ym-sn"><b>${v}</b><small>${Math.round(v*100/d.toplam)}%</small></span></div>`).join("")}</div>`+not(`Şehrini seçen ${d.toplam} üye var, ${d.gor} tanesi profilinde gösteriyor. Üye bunu Profili düzenle ekranında kendisi seçer, tarih seçimi bu listeyi değiştirmez.`)}
 // ---- İstatistik: dönem seçimi (24 saat / 7 / 15 / 30 / 30+ gün) ve sekmeler (Özet, Kayıt hunisi, Reklam kaynakları, Şehirler, İlk adımlar, Gün gün) ----
 const IST_DONEM=[[1,"24 saat"],[7,"7 gün"],[15,"15 gün"],[30,"30 gün"],[0,"30+ gün"]];
 const istGunKey=t=>new Date(t+3*36e5).toISOString().slice(0,10);
@@ -469,7 +476,7 @@ function istHTML(all,errs){
       ic=`<p class="ym-ara" style="margin-top:-4px">${sehirTop} ziyaret · ${sehirL.length} şehir</p><div class="ym-kpi">${kart("En çok gelen",esc(sehirL[0][0]),O&&per!==1?fark(sehirL[0][1],onceS[sehirL[0][0]]||0):"","ym-sehir")}${kart("Bu dönem yeni şehir",yeniS==null?"—":yeniS,`<i class="ym-eq">önceki dönemde hiç gelmeyen</i>`)}</div>
       <h3 class="ym-h">Şehir şehir</h3><div class="ym-kart">${sehirSat(ust,sehirL[0][1])}${kalan.length?`<div class="ym-sat ym-pas"><span class="ym-st"><b class="ym-soluk">Diğer ${kalan.length} şehir</b></span><span class="ym-sn"><b>${kalanT}</b><small>${Math.round(kalanT*100/sehirTop)}%</small></span></div>`:""}</div>
       <p class="hint ym-not">Herkes sayılır (çerez gerekmez), her cihaz günde bir kez. Şehir IP adresinden tahmin edilir; mobil hatlarda operatörün merkezi (çoğunlukla İstanbul ya da Ankara) çıkabilir. IP saklanmaz.</p>`}
-    ic+=ydH;
+    ic+=ydH+uyeSehirHTML();
   } else if(t==="ist_ilk"){
     const top=H.top,ilkA=[["Üye oldu",H.yeni.length,"Bu dönemde açılan hesap"],["İlk tepkisini verdi",top("ilkTepki"),"Bir itirafa tepki bıraktı"],["İlk itirafını yazdı",top("ilkItiraf"),"İlk adımlar listesinden"],["Keşfet'te ilk beğeni",top("ilkBegeni"),"Birini sağa kaydırdı"],["Üç adımı bitirdi",top("ilkBitti"),"Listenin tamamı"]];
     const ilkEn=Math.max(1,...ilkA.map(a=>a[1]));

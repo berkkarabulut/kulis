@@ -2832,7 +2832,7 @@ exports.hesapDosyaTemizle = onDocumentDeleted({ document: "users/{uid}", timeout
   await db.doc(`alkisKese/${uid}`).delete().catch(() => {});
   await ITD.sil(uid).catch(() => {});
   await db.doc(`cihazKim/${uid}`).delete().catch(() => {}); // cihaz numaraları (yeniden.js)
-  await Promise.all([`askida/${uid}`, `users/${uid}/private/silme`, `uyarilar/${uid}`, `destekEkip/${uid}`].map(p => db.doc(p).delete().catch(() => {})));
+  await Promise.all([`askida/${uid}`, `users/${uid}/private/silme`, `uyarilar/${uid}`, `destekEkip/${uid}`, `uyeSehir/${uid}`].map(p => db.doc(p).delete().catch(() => {})));
   // kendisi silenin e-postası giriş sisteminde kalmasın (27 Aralık 2026); banlının kaydı durur, yeniden üye olamasın
   if (kendisi && !(await banli(uid))) await admin.auth().deleteUser(uid).catch(e => { if (e.code !== "auth/user-not-found") logger.warn("hesapDosyaTemizle-giris", { uid, err: String(e && e.message) }); });
   // sohbetlerinin kopyası 2 yıl daha durur; şikâyete karıştıysa takma adı da saklanır

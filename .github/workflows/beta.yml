@@ -83,6 +83,7 @@ jobs:
               yeni-yil
               SADE=1 dogum-gunu
               yasal-metin
+              sehir
     steps:
       - uses: actions/checkout@v4
         with:

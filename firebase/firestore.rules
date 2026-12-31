@@ -161,6 +161,15 @@ service cloud.firestore {
             && (doc == 'moderators' || isOwner() || request.resource.data.uids == resource.data.uids));
     }
 
+    // Yaşadığı şehir (31 Aralık 2026): {il, gor, ts}. Gizli şehir herkesin okuduğu users belgesine yazılmaz; burayı sahibi ve yönetim okur.
+    function sehirAdi(v) { return v is string && v.size() <= 20 && v.matches('[A-Za-zÇĞİÖŞÜçğıöşü]{2,}( [a-zçğıöşü]{2,})?'); }
+    match /uyeSehir/{uid} {
+      allow read: if isMe(uid) || isAdmin();
+      allow create, update: if isMe(uid) && request.resource.data.keys().hasOnly(['il','gor','ts'])
+        && sehirAdi(request.resource.data.il) && request.resource.data.gor is bool && request.resource.data.ts == request.time;
+      allow delete: if isMe(uid);
+    }
+
     // Herkese açık profil (takma ad, burç, yaş aralığı, cinsiyet, renk, görseller)
     match /users/{uid} {
       allow read: if signedIn();
@@ -175,7 +184,7 @@ service cloud.firestore {
         && request.resource.data.createdAt == request.time;
       // burç ve yaş aralığı sonradan değiştirilemez; cinsiyet sadece "Belirtmeyeyim"den bir kez seçilebilir
       allow update: if isMe(uid)
-        && changed().hasOnly(['n','c','bio','av','banner','lastSeen','g','ilgi','sarki','nA','nB','niyet'])
+        && changed().hasOnly(['n','c','bio','av','banner','lastSeen','g','ilgi','sarki','nA','nB','niyet','sehir'])
         // takma ad 15 günde en fazla 2 kez değişir: nB = son değişiklik, nA = ondan önceki. Üçüncü değişiklik için nA 15 günden eski olmalı.
         && (('n' in changed())
               ? (request.resource.data.nB == request.time
@@ -193,6 +202,8 @@ service cloud.firestore {
         && (!('niyet' in changed()) || (request.resource.data.niyet is list && request.resource.data.niyet.size() <= 2
               && (request.resource.data.niyet.size() < 1 || request.resource.data.niyet[0] in ['sirdas','gonul','muhabbet','pusula','kulak'])
               && (request.resource.data.niyet.size() < 2 || request.resource.data.niyet[1] in ['sirdas','gonul','muhabbet','pusula','kulak'])))
+        // yaşadığı şehir: sadece üye "Profilimde gözüksün" derse burada durur, demezse boştur (asıl kayıt: uyeSehir)
+        && (!('sehir' in changed()) || request.resource.data.sehir == '' || sehirAdi(request.resource.data.sehir))
         && (!('sarki' in changed()) || (str(request.resource.data.sarki, 0, 60) && clean(request.resource.data.sarki)))
         && (!('g' in changed()) || (resource.data.g == 'Belirtmeyeyim' && request.resource.data.g in ['Kadın','Erkek']))
         && (!('n' in changed()) || (str(request.resource.data.n, 3, 20) && clean(request.resource.data.n) && adBizden(request.resource.data.n) && adBenim(request.resource.data.n) && adBenzer(request.resource.data.n)))

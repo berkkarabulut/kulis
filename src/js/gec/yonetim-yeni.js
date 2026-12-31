@@ -66,7 +66,7 @@ function ypGomKapat(){const el=$("#adm");if(ADM.hzDuz&&ADM.gom){hzDuzGeri();retu
   ypHaber()}
 function ypKopru(){if(window.YP_KOPRU)return;window.YP_KOPRU={glDuz,glSaat,itKatYazi,itKatYol,itKatNot:IT_KAT_NOT,
   get R(){return R},get ADM(){return ADM},get Z(){return Z},get KAYNAK_AD(){return KAYNAK_AD},
-  cihazYazi:(id)=>cihazYazi(id),skKapali:(r)=>skKapali(r),skSonuc:(r)=>krSon(r),kapananlar:(f,q)=>krKapananlar(f,q),krAc:(id)=>krAc(id),skBaslik:(r)=>skBaslik(r),skListe:(r)=>skListe(r),admBekleyenler:(r)=>admBekleyenler(r),admName:(id)=>admName(id),banKalan:(id)=>banKalan(id),
+  sehirYazi:(p)=>sehirYazi(p),cihazYazi:(id)=>cihazYazi(id),skKapali:(r)=>skKapali(r),skSonuc:(r)=>krSon(r),kapananlar:(f,q)=>krKapananlar(f,q),krAc:(id)=>krAc(id),skBaslik:(r)=>skBaslik(r),skListe:(r)=>skListe(r),admBekleyenler:(r)=>admBekleyenler(r),admName:(id)=>admName(id),banKalan:(id)=>banKalan(id),
   astroBekleyen:()=>astroBekleyen(),asBekleme:(x)=>asBekleme(x),asErken:(x)=>asErken(x),asKalanYaz:(x)=>asKalanYaz(x),asKilitli:(x)=>!!asKilitli(x),
   uyeVer:(l)=>{R.tumUyeIstendi=1;R.usersEk=l;R.usersRaw=uyeBirlestir(R.usersRaw||[]);l.forEach(u=>{if(!U[u.id])putUser(u.id,u)})},
   udIc:UD_IC,uyeKutu:(u,b)=>uyeKutu(u,b),msjSay:(id)=>msjSay(id),msjYukle:()=>msjYukle(ypHaber),bdVar:(id)=>bdVar(id),bdYazi:(id)=>bdYazi(id),bdYukle:(f,k)=>bdYukle(f||ypHaber,k||"yeni"),fotoAc:(id)=>uyeFotoAc(id),profilAc:(id)=>uyeProfilAc(id),
@@ -207,6 +207,8 @@ function uyeFotoAc(id){
    .catch(e=>{g.innerHTML=`<div class="ud-bos"><b>Fotoğraf açılamadı</b>${esc(hataNeden(e))}<button type="button" class="ud-sil ud-tek" id="udTek">Tekrar dene</button></div>`;g.querySelector("#udTek").onclick=()=>{g.innerHTML='<div class="ud-bos" aria-busy="true">Fotoğraf yükleniyor…</div>';yukle()}});
   yukle()}
 
+// Üyenin kendi seçtiği şehir (a2b-sehir.js); gizlediyse yanında yazar
+const sehirYazi=p=>{const s=p&&p.sehir,il=sehirTemiz(s&&s.il);return il?il+(s.gor?"":" (üyelere gizli)"):"Seçmemiş"};
 /* ---------- Üyenin nereden girdiği ---------- */
 const CIHAZ_YAZI={android_uyg:"Android uygulaması",ios_uyg:"iPhone uygulaması",android_ana:"Android, ana ekrana eklenmiş",ios_ana:"iPhone, ana ekrana eklenmiş",android_sosyal:"Android, Instagram gibi bir uygulamanın içi",ios_sosyal:"iPhone, Instagram gibi bir uygulamanın içi",android:"Android tarayıcı",ios:"iPhone tarayıcı",bilgisayar:"Bilgisayar"};
 function cihazYazi(id){const d=(R.bdDurum||{})[id];if(!d)return R.bdHata?"Alınamadı, yeniden deneniyor":"Yükleniyor…";const g=d&&d.giris;
@@ -223,7 +225,7 @@ function yonetimKart(id){
     sk=(R.reports||[]).filter(r=>r.target===id),bk=sk.filter(r=>!skKapali(r)).length,
     gz=f=>pv===undefined?"Yükleniyor…":pv?f(pv)||"—":"Okunamadı";
     const sat=[["Üye olduğu tarih",ms(u.createdAt)?fmtDate(ms(u.createdAt)):"—"],["Siteye son girişi",son?(Date.now()-son<3e5?"Şu an sitede":fmtDate(son))+(u.gz?" (üyelere gizli)":""):"—"],
-      ...(R.admin?[["Nereden giriyor",cihazYazi(id)],["Ad soyad",gz(p=>`${p.ad||""} ${p.soyad||""}`.trim())],["E-posta",gz(p=>p.email)]]:[]),
+      ...(R.admin?[["Nereden giriyor",cihazYazi(id)],["Ad soyad",gz(p=>`${p.ad||""} ${p.soyad||""}`.trim())],["E-posta",gz(p=>p.email)],["Yaşadığı şehir",gz(sehirYazi)]]:[]),
       ["Hakkındaki şikâyet",sk.length?`${sk.length}${bk?` (${bk} açık)`:""}`:"Yok"],["Hesap durumu",ban?`Banlı${banKalan(id)?` (${banKalan(id)} kaldı)`:""}`:ekip()?"Ekip üyesi":"Normal, banlı değil"]];
     const h=`<div class="sheet-head"><h2>${esc(u.n||admName(id))}</h2></div><p class="muted" style="font-size:13px;margin:-6px 0 10px">Yönetim kartı. Üyeler bunu görmez.</p>
       <dl class="yk" id="yonKart">${sat.map(([a,b])=>`<div><dt>${a}</dt><dd>${esc(b)}</dd></div>`).join("")}</dl>

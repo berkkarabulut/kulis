@@ -111,7 +111,7 @@
         ],
         [
           "İşlenen veriler",
-          "Kimlik ve iletişim: ad, soyad, e-posta adresi (Google ile ya da e-postayla üyelikte). Profil: takma ad, doğum tarihi, doğum saati ve doğum ili (doğum saatini bilmiyorsan boş kalır; burç haritan, yükselen ve Ay burcun, Kulis Astroloğu yorumları ve diğer üyelerle uyum yüzdeniz için; doğum tarihin karşı tarafa gösterilmez), cinsiyet, burç, profil rengi, isteğe bağlı profil ve kapak görseli, kısa tanıtım yazısı. Kullanıcı içeriği: itiraflar, yorumlar, tepkiler, Günün sorusu cevapları, Kulis Astroloğu'na sorduğun sorular ve aldığın cevaplar, mesajlar, gönderilen fotoğraf, ses ve videolar, Eşleş'te sağa ya da sola kaydırdığın itiraflar. Sesli ve görüntülü aramalar: aramanın kimle, ne zaman yapıldığı ve süresi. Görüşmenin sesi ve görüntüsü kaydedilmez. Destek: Kulis Asistanı'na ve destek ekibine yazdıkların, aldığın cevaplar. İşlem güvenliği: giriş kayıtları ve giriş kodları, IP adresi, cihaz ve tarayıcı bilgisi, hata kayıtları, şikâyet ve engelleme kayıtları. İşlem kayıtları: Kulis'te yaptığın işlemin türü ve saati (itiraf paylaşmak, yorum yazmak, eşleşmek, mesaj göndermek, arama başlatmak gibi) ve o sırada Kulis'in hangi bölümünde olduğun (Akış, Keşfet, Mesajlar gibi). Bu kayıtlara mesajının içeriği, kime yazdığın ve anonim yazdıklarının sahibi girmez. Pazarlama ve büyüme: seni davet eden kişi ve Kulis'e hangi bağlantı ya da reklamdan geldiğin. Hukuki işlem: yasal metinleri hangi tarihte ve hangi sürümüyle onayladığın. Bildirim: bildirimleri açtıysan cihazının bildirim anahtarı. Ödeme: Premium satın alımlarında mağazanın ilettiği abonelik durumu. Kart bilgin Kulis'e ulaşmaz."
+          "Kimlik ve iletişim: ad, soyad, e-posta adresi (Google ile ya da e-postayla üyelikte). Profil: takma ad, doğum tarihi, doğum saati ve doğum ili (doğum saatini bilmiyorsan boş kalır; burç haritan, yükselen ve Ay burcun, Kulis Astroloğu yorumları ve diğer üyelerle uyum yüzdeniz için; doğum tarihin karşı tarafa gösterilmez), cinsiyet, burç, profil rengi, isteğe bağlı profil ve kapak görseli, kısa tanıtım yazısı ve yaşadığın şehir. Kullanıcı içeriği: itiraflar, yorumlar, tepkiler, Günün sorusu cevapları, Kulis Astroloğu'na sorduğun sorular ve aldığın cevaplar, mesajlar, gönderilen fotoğraf, ses ve videolar, Eşleş'te sağa ya da sola kaydırdığın itiraflar. Sesli ve görüntülü aramalar: aramanın kimle, ne zaman yapıldığı ve süresi. Görüşmenin sesi ve görüntüsü kaydedilmez. Destek: Kulis Asistanı'na ve destek ekibine yazdıkların, aldığın cevaplar. İşlem güvenliği: giriş kayıtları ve giriş kodları, IP adresi, cihaz ve tarayıcı bilgisi, hata kayıtları, şikâyet ve engelleme kayıtları. İşlem kayıtları: Kulis'te yaptığın işlemin türü ve saati (itiraf paylaşmak, yorum yazmak, eşleşmek, mesaj göndermek, arama başlatmak gibi) ve o sırada Kulis'in hangi bölümünde olduğun (Akış, Keşfet, Mesajlar gibi). Bu kayıtlara mesajının içeriği, kime yazdığın ve anonim yazdıklarının sahibi girmez. Pazarlama ve büyüme: seni davet eden kişi ve Kulis'e hangi bağlantı ya da reklamdan geldiğin. Hukuki işlem: yasal metinleri hangi tarihte ve hangi sürümüyle onayladığın. Bildirim: bildirimleri açtıysan cihazının bildirim anahtarı. Ödeme: Premium satın alımlarında mağazanın ilettiği abonelik durumu. Kart bilgin Kulis'e ulaşmaz."
         ],
         [
           "Hangi veri, hangi amaçla?",
@@ -152,6 +152,11 @@
                 "Doğum gününü kutlamak",
                 "Doğum tarihi, takma ad, e-posta",
                 "Meşru menfaat (5/2-f)"
+              ],
+              [
+                "Şehrini istersen profilinde göstermek, aynı şehirdeki üyeleri bir araya getirmek, üyelerin şehirlere dağılımını toplam sayı olarak görmek",
+                "Seçtiğin şehir, profilinde gözüksün tercihin",
+                "Sözleşme (5/2-c), meşru menfaat (5/2-f)"
               ],
               [
                 "Destek vermek",
@@ -208,7 +213,7 @@
         [
           "Kimlerle paylaşılır?",
           {
-            "once": "Takma adın, burcun, cinsiyetin, seçtiğin görseller ve paylaştığın içerikler diğer kullanıcılara görünür. Adın, soyadın, e-postan, doğum tarihin, doğum saatin, doğum ilin ve yaşın hiçbir kullanıcıya gösterilmez; Kulis Astroloğu sorularını ve cevaplarını diğer üyeler görmez. Perde arkasındaki gerçek fotoğrafını ve kapağını, perdeyi birlikte açtığın kişiler dışında yalnızca denetim için Kulis yöneticileri görebilir. Verilerin, yanında yazan iş için aşağıdaki şirketlerle paylaşılabilir. Aramaların sesi ve görüntüsü hiçbirinde kaydedilmez. Özel mesajların içerik denetimine gönderilmez.",
+            "once": "Takma adın, burcun, cinsiyetin, seçtiğin görseller ve paylaştığın içerikler diğer kullanıcılara görünür. Yaşadığın şehri yazarsan diğer üyeler yalnızca “Profilimde gözüksün” seçeneğini açtığında görür. Adın, soyadın, e-postan, doğum tarihin, doğum saatin, doğum ilin ve yaşın hiçbir kullanıcıya gösterilmez; Kulis Astroloğu sorularını ve cevaplarını diğer üyeler görmez. Perde arkasındaki gerçek fotoğrafını ve kapağını, perdeyi birlikte açtığın kişiler dışında yalnızca denetim için Kulis yöneticileri görebilir. Verilerin, yanında yazan iş için aşağıdaki şirketlerle paylaşılabilir. Aramaların sesi ve görüntüsü hiçbirinde kaydedilmez. Özel mesajların içerik denetimine gönderilmez.",
             "tablo": [
               [
                 "Şirket",
@@ -289,7 +294,7 @@
         ],
         [
           "Güvenlik",
-          "Verilerin erişim kurallarıyla korunan sunucularda tutulur. Gizli bilgilerini (ad, soyad, e-posta, doğum tarihi, doğum saati ve ili) yalnızca sen ve yetkili yöneticiler görebilir. Özel mesajlarını sen ve yazıştığın kişi görür. Mesajlar düzenli olarak denetlenmez, yönetim panelinde de açılmaz. Biri seni ya da sen birini sohbetten şikâyet edersen, aranızdaki son mesajlar incelenmek üzere ekibe gider. Sunucuya teknik erişimi olan yöneticiler sohbet kayıtlarına ve silinen sohbetlerin kopyasına yalnızca şikâyet incelemesi, arıza giderme ya da yasal bir talep olduğunda bakar. Bir veri ihlali olursa KVKK'ya uygun olarak seni ve Kişisel Verileri Koruma Kurulu'nu bilgilendiririz."
+          "Verilerin erişim kurallarıyla korunan sunucularda tutulur. Gizli bilgilerini (ad, soyad, e-posta, doğum tarihi, doğum saati ve ili, gizlediğin şehir) yalnızca sen ve yetkili yöneticiler görebilir. Özel mesajlarını sen ve yazıştığın kişi görür. Mesajlar düzenli olarak denetlenmez, yönetim panelinde de açılmaz. Biri seni ya da sen birini sohbetten şikâyet edersen, aranızdaki son mesajlar incelenmek üzere ekibe gider. Sunucuya teknik erişimi olan yöneticiler sohbet kayıtlarına ve silinen sohbetlerin kopyasına yalnızca şikâyet incelemesi, arıza giderme ya da yasal bir talep olduğunda bakar. Bir veri ihlali olursa KVKK'ya uygun olarak seni ve Kişisel Verileri Koruma Kurulu'nu bilgilendiririz."
         ],
         [
           "Hakların",

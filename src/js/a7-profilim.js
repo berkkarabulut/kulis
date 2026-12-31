@@ -32,7 +32,7 @@ function pfDuzen(){
   const yeni=document.createElement("div");yeni.className="pf-icerik";
   yeni.innerHTML=`<div class="pf-bas"><div class="pf-av">${av("me",92,true)}<button class="cam" id="pfCam" aria-label="Profil görselini değiştir">${IC.camera}</button></div>
       <div class="pf-ad"><h2>${esc(me.n)}${pb("me")}${dgb("me")}</h2><small>${R.acilis?"Kurucu üye":"Kulis üyesi"}</small></div></div>
-    <div class="pf-etiket">${z.n?`<span>${z.g} ${z.n}</span>`:""}<span>${esc(me.g||"")}</span>${sahne?`<button type="button" class="nar" id="pfSahneEt">${sahne}</button>`:""}${niy.map(k=>`<button type="button" class="mavi" data-pfniyet>${esc(NIYET_AD[k][3])}</button>`).join("")}${niy.length?"":(REMOTE&&typeof niyetDuzenle==="function"?`<button type="button" class="kesik" data-pfniyet>Niyetini seç</button>`:"")}</div>
+    <div class="pf-etiket">${z.n?`<span>${z.g} ${z.n}</span>`:""}<span>${esc(me.g||"")}</span>${sahne?`<button type="button" class="nar" id="pfSahneEt">${sahne}</button>`:""}${niy.map(k=>`<button type="button" class="mavi" data-pfniyet>${esc(NIYET_AD[k][3])}</button>`).join("")}${niy.length?"":(REMOTE&&typeof niyetDuzenle==="function"?`<button type="button" class="kesik" data-pfniyet>Niyetini seç</button>`:"")}${REMOTE&&SHR.v&&SHR.uid===R.uid?(SHR.v.il?`<button type="button" data-pfsehir>${esc(SHR.v.il)}${SHR.v.gor?"":" (gizli)"}</button>`:`<button type="button" class="kesik" data-pfsehir>Şehrini seç</button>`):""}</div>
     <p class="pf-bio">${me.bio?esc(me.bio):'<span class="muted">Profiline kendini anlatan tek bir cümle ekle.</span>'}</p>
     <div class="pf-ilgi">${ilgi}</div>
     ${REMOTE?`<button type="button" class="pf-perde" id="pfPerde"><span class="pf-p-ic">${PERDE_IC}</span><span><b>Perde arkası</b><small>${perdeVar?"Gerçek fotoğrafını sadece perdeyi birlikte açtığın kişiler görür":"Gerçek fotoğrafını ekle, sadece perdeyi açtıkların görsün"}</small></span>${perdeVar?`<img src="${me.real.av}" alt="">`:`<em>Ekle</em>`}</button>`:""}
@@ -57,6 +57,7 @@ function pfDuzen(){
   const q=s=>yeni.querySelector(s);
   q("#pfCam").onclick=()=>showEditProfile("photo");
   q("#pfDuzenle").onclick=()=>showEditProfile();
+  const ps=q("[data-pfsehir]");if(ps)ps.onclick=()=>showEditProfile("sehir");
   q("#pfPaylas").onclick=()=>{if(typeof uyumPaylas==="function")uyumPaylas();else if(typeof profilPaylas==="function")profilPaylas()};
   const pp=q("#pfPerde");if(pp)pp.onclick=()=>showEditProfile("perde");
   yeni.querySelectorAll("[data-pfniyet]").forEach(b=>b.onclick=()=>niyetDuzenle());

@@ -489,7 +489,17 @@ const KDB = {
     if (nick) await deleteDoc(doc(db, "nicks", nick.toLocaleLowerCase("tr"))).catch(() => {});
     await deleteDoc(doc(db, "users", uid));
   },
-  async adminPrivate(uid) { const s = await getDoc(doc(db, "users", uid, "private", "info")); return s.exists() ? s.data() : null; },
+  async adminPrivate(uid) { const [s, c] = await Promise.all([getDoc(doc(db, "users", uid, "private", "info")), getDoc(doc(db, "uyeSehir", uid)).catch(() => null)]); return s.exists() ? { ...s.data(), sehir: c && c.exists() ? c.data() : null } : null; },
+  // Yaşadığı şehir (31 Aralık 2026): asıl kayıt uyeSehir/{uid} (sahibi ve yönetim okur). users.sehir sadece üye gözüksün derse dolar.
+  async sehirOku() { const s = await getDoc(doc(db, "uyeSehir", KDB.uid)); return s.exists() ? { il: s.data().il, gor: s.data().gor === true } : null; },
+  async sehirKaydet(x) {
+    const b = writeBatch(db), r = doc(db, "uyeSehir", KDB.uid);
+    if (x && x.il) b.set(r, { il: x.il, gor: !!x.gor, ts: serverTimestamp() }); else b.delete(r);
+    b.update(doc(db, "users", KDB.uid), { sehir: x && x.il && x.gor ? x.il : "" });
+    await b.commit();
+  },
+  // yönetim: şehir şehir üye sayısı { toplam, gor, l: [[il, sayı]] }
+  async sehirListe() { const s = await getDocs(collection(db, "uyeSehir")), m = {}; let gor = 0; s.docs.forEach(d => { const x = d.data(); m[x.il] = (m[x.il] || 0) + 1; if (x.gor) gor++; }); return { toplam: s.size, gor, l: Object.entries(m).sort((a, b) => b[1] - a[1]) }; },
   // "son görülme" zamanını güncelle
   touch() { if (KDB.uid) return updateDoc(doc(db, "users", KDB.uid), { lastSeen: serverTimestamp() }).catch(() => {}); },
   // Son görülmesini kapatan üyenin giriş saati (27 Aralık 2026): herkesin okuduğu users belgesine değil, sadece yöneticilerin okuduğu yere yazılır
