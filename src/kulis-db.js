@@ -814,6 +814,10 @@ const KDB = {
   // 1., 100., 500., 1000. itiraf: kim yazdı, ne yazdı, kat nasıl doldu. Anonimin yazanı dönmez.
   async adminItirafKat() { return (await callFn("adminItirafKat", {})).data || null; },
   // anonim itirafın ya da (cid verilirse) altındaki anonim yorumun yazanı: sadece yöneticiye döner (moderatöre de kapalı)
+  // Admin modu (functions/admin-modu.js): is = ben | karne | ad | yorum | fm | duyuruKaldir. Sadece yönetici
+  async adminModu(is, d) { return (await callFn("adminModu", { ...(d || {}), is })).data || {}; },
+  async akisDuyuru(d) { return (await callFn("akisDuyuru", d, { timeout: 540000 })).data || {}; },
+  listenDuyuru(cb) { stop("duyuru"); unsubs.duyuru = onSnapshot(doc(db, "config", "duyuru"), s => cb(s.exists() ? s.data() : null), () => cb(null)); },
   async anonYazan(pid, cid) { return ((await callFn("adminAnonYazan", cid ? { pid, cid } : { pid })).data || {}).uid || null; },
   async mailPanel(d) { return (await callFn("mailPanel", d || {})).data; },
   // yönetici: Brevo anahtarını kaydet (config/mail istemciye okumaya kapalı), kendine deneme maili at

@@ -68,3 +68,13 @@
 - İsimli liste: girişli ve Kulis'e bağlı dinleyenler. "Radyoya toplam X bağlantı" radyo sunucusunun kendi sayısı, ikisi tutmayabilir. <!-- kod: src/js/b7-fm-kim.js | function fmKimListe -->
 - Aradaki fark: ekranı kapalı üye, girişsiz dinleyen, radyo linkini direkt açan, kopmuş bağlantı. <!-- kod: src/js/c7-fm-sarki.js | tanesinin adı kesin değil -->
 - "Ekranı kapalı, dinliyor olabilir": Durdur'a basmadan bağlantısı kopan üye. Sadece yönetici görür, 90 dakikada düşer, isimsiz bağlantı sayısını geçmez. Kesin değildir, uygulamayı kapatmış da olabilir. <!-- kod: src/js/b7-fm-kim.js | function fmKimKopuk -->
+
+## Admin modu (31 Aralık 2026)
+
+- Yönetici Profilim'in üstündeki Admin anahtarıyla "Kulis Admini - Ad" hesabına geçer. Moderatörde ve üyede anahtar yoktur, sunucu da kabul etmez. <!-- kod: src/js/j1-admin-modu.js | const amMi= --> <!-- kod: functions/admin-modu.js | const adminMi = -->
+- Açıkken yorum ve Kulis FM mesajı o adla gider. İtiraf, tepki, alkış, özel mesaj ve Eşleş kapalıdır, "Admin'i kapat" uyarısı çıkar. Profile bakınca iz düşmez. <!-- kod: src/js/j1-admin-modu.js | const AM_NOT= -->
+- Üye adminin şahsi takma adını göremez: yazıda uid yazmaz, sadece herkese açık kimlik ve ad durur. Adlar `adminKimlik/{uid}`'de, üye okuyamaz, depoya yazılmaz. Canlı destekteki destek adı ayrıdır, değişmez. <!-- kod: functions/admin-modu.js | tx.set(ref, { id }, { merge: true }) -->
+- Üye admin adına dokununca sadece adı görür. Yönetici ban, uyarı, silinen, şikâyet sayılarını, ban sebeplerini ve son 8 işlemi de görür. <!-- kod: src/js/j1-admin-modu.js | function amPencere(id,n) -->
+- Sayılar denetim kaydından gelir ama kalıcıdır (`adminSayac`), 90 günde silinmez. Sayım 24 Aralık 2026'da başlar, öncesi yok. <!-- kod: functions/admin-sayac.js | const TUR = -->
+- Akış duyurusu: `config/duyuru`, aynı anda tek duyuru, 1, 3 ya da 7 gün. Üye çarpıyla gizler, yönetici herkesten kaldırır. Telefona bildirim kapalı gelir, açılırsa Gönderilenler'e de düşer. <!-- kod: functions/admin-modu.js | akisDuyuru: onCallK( -->
+- Test: `tests/site/admin-modu.mjs`, `tests/sunucu/admin-modu.cjs`. <!-- kod: build/teshis/admin-sayac-kur.mjs | const { sayaca, TUR } -->

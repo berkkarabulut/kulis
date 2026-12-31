@@ -17,7 +17,7 @@ function cmListeHTML(p){const cms=cmListe(p);
 function cmReCiz(){const k=$("#cmReBox");if(!k||!CM_DUR)return;const re=CM_DUR.re;
   k.innerHTML=re?`<div class="cm-rechip"><span>↳ <b>${esc(re.n)}</b> kişisine cevap yazıyorsun</span><button class="ib" id="cmReX" aria-label="Cevabı iptal et">${IC.close}</button></div>`:"";const x=$("#cmReX");if(x)x.onclick=()=>{CM_DUR.re=null;cmReCiz()}}
 function cmListeBagla(p){
-  $("#sheet").querySelectorAll("[data-yan]").forEach(b=>b.onclick=()=>{const c=p.cm[+b.dataset.yan];if(!c||!CM_DUR)return;CM_DUR.re={id:String(c.id||b.dataset.yan),n:c.anon?"Anonim":(U[c.u]&&U[c.u].n||"kullanıcı").slice(0,20),uid:c.anon?null:(c.uid||c.u)};cmReCiz();const t=$("#cmIn");if(t)t.focus()});
+  $("#sheet").querySelectorAll("[data-yan]").forEach(b=>b.onclick=()=>{const c=p.cm[+b.dataset.yan];if(!c||!CM_DUR)return;CM_DUR.re={id:String(c.id||b.dataset.yan),n:c.adm?"Kulis Admini":c.anon?"Anonim":(U[c.u]&&U[c.u].n||"kullanıcı").slice(0,20),uid:c.anon?null:(c.uid||c.u)};cmReCiz();const t=$("#cmIn");if(t)t.focus()});
   yorumOyBagla(p);
   $("#sheet").querySelectorAll("[data-cmsil]").forEach(b=>b.onclick=()=>yorumSilSor(p,+b.dataset.cmsil));
 }
