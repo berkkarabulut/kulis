@@ -305,6 +305,7 @@ async function obKayitYap(){
   adim("onay",()=>yasalOnayKaydet());adim("sayaç",()=>{track("kayit",{yontem:ob.provider});msfSay("obBitti")});adim("ilk adımlar",()=>ilkBasla());
   adim("giriş",()=>remoteEnterApp(pub,priv));
   if(!state.me){location.reload();return}
+  adim("şehir",()=>sehirKayitta(ob.sh));
   remoteLoading(false);toast(`Hoş geldin ${n}`);adim("bildirim",()=>bildirimAdimi());
 }
 // iPhone'da bazı uygulama içi tarayıcılar kendini tanıtmaz: "Safari/" imzası olmayan WebKit (ana ekrana eklenmiş Kulis hariç) de uygulama içi sayılır

@@ -159,7 +159,7 @@ try {
       await (async (p, g = 14, a = 3, y = 1998) => { for (const [i, v] of [["ay", a], ["yil", y], ["gun", g]]) { await p.evaluate(([i, v]) => { const w = document.getElementById(i), n = [...w.querySelectorAll("button")].findIndex(b => +b.dataset.v === v); w.scrollTop = n * 40 }, [i, v]); await p.waitForTimeout(260) } })(page);
       kaydet("Doğum adımında saat ve il sorulmuyor, sadece tarihle ilerlenebiliyor", await page.evaluate(() => !$("#dgIl") && !$("#dgSaat") && !$("#obN").disabled));
       await page.click("#obN"); });
-    await ad("cinsiyet", async () => { await page.click('[data-g="Erkek"]'); await page.click("#obN"); });
+    await ad("cinsiyet", async () => { await page.click('[data-g="Erkek"]'); await page.selectOption("#shIl", "Ankara"); await page.click("#obN"); });
     await ad("kurallar", async () => { await page.click("#ck .bx"); await page.click("#obN"); });
     await ad("onay", () => page.click("#cfY"));
     kaydet("Yeni üye kaydı tamamlayıp içeri girdi", await icerde(page));

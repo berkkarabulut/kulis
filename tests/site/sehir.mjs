@@ -28,8 +28,9 @@ for (const [cad, c, tema] of [["iPhone 13", devices["iPhone 13"], "dark"], ["320
     await p.click("#pfDuzenle"); await p.waitForSelector("#bioIn"); await p.fill("#bioIn", "başka cümle"); await p.click("#sv"); await b(600); say(on + "Şehre dokunmadan kaydeden için şehir yeniden yazılmıyor", (await p.evaluate(() => __y)).length === 2);
     await p.evaluate(() => { __bozuk = true }); await p.click("[data-pfsehir]"); await p.waitForSelector("#shIl"); await b(600); await p.selectOption("#shIl", "Ankara"); await p.click("#sv"); await b(700);
     say(on + "Kaydedilemezse haber veriyor, eski şehir duruyor", await p.textContent("[data-pfsehir]") === "Kahramanmaraş" && /kaydedilemedi/i.test(await p.evaluate(() => document.body.innerText)));
-    await p.evaluate(() => { __bozuk = false }); await p.click("[data-pfsehir]"); await p.waitForSelector("#shIl"); await b(600); await p.selectOption("#shIl", ""); await p.click("#sv"); await b(700); y = await p.evaluate(() => __y);
-    say(on + "Şehrini kaldırabiliyor", y.at(-1).il === "" && y.at(-1).gor === false && await p.textContent("[data-pfsehir]") === "Şehrini seç", JSON.stringify(y.at(-1)));
+    await p.evaluate(() => { __bozuk = false }); await p.click("[data-pfsehir]"); await p.waitForSelector("#shIl"); await b(600); await p.selectOption("#shIl", "Yurt dışı"); await p.click("#sv"); await b(700); y = await p.evaluate(() => __y);
+    say(on + "Şehrini değiştirebiliyor", y.at(-1).il === "Yurt dışı" && await p.textContent("[data-pfsehir]") === "Yurt dışı", JSON.stringify(y.at(-1)));
+    await p.click("[data-pfsehir]"); await p.waitForSelector("#shIl"); await b(500); say(on + "Seçilmiş şehir boşaltılamıyor", await p.evaluate(() => document.querySelector("#shIl").options[0].disabled)); await p.evaluate(() => { sheetGuard = null; closeSheet() }); await b(400);
     // başka üyenin profili
     const bak = s => p.evaluate(async s => { putUser("u5", { ...S.uye[5], sehir: s }); showProfile("u5"); await uyu(400); return [...document.querySelectorAll("#sheet .cips>span")].map(x => x.textContent) }, s);
     const v1 = await bak("İzmir"); await R("baskasi"); const v2 = await bak(""), v3 = await bak("<img src=x onerror=alert(1)>");
