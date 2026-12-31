@@ -55,8 +55,8 @@ jobs:
         run: |
           mkdir -p /tmp/ekran
           kos() {
-            if [ -n "$EMU" ]; then cp "tests/site/$1.mjs" "tests/site/_$1.mjs"; npx -y firebase-tools@latest emulators:exec --only "$EMU" --project kulis-1647d "node tests/site/_$1.mjs"
-            else (cd tests/site && HEDEF_URL=http://localhost:8765/ YEREL=1 node "$1.mjs"); fi
+            if [ -n "$EMU" ]; then cp "tests/site/$1.mjs" "tests/site/_$1.mjs"; npx -y firebase-tools@latest emulators:exec --only "$EMU" --project kulis-1647d "node --import ./tests/site/perde-yok.mjs tests/site/_$1.mjs"
+            else (cd tests/site && HEDEF_URL=http://localhost:8765/ YEREL=1 node --import ./perde-yok.mjs "$1.mjs"); fi
           }
           for t in $TESTLER; do
             echo "=== $t"
