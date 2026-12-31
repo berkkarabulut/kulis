@@ -65,6 +65,7 @@ jobs:
               FARESIZ=1 BOLUM=site,akis fare
               CIHAZ=iphone,safari geri-kaydir
               fm-kilitli
+              fm-kilit-ses
               panel-bildirim
               panel-avatar
               panel-ara
@@ -78,6 +79,7 @@ jobs:
               mesaj-kilidi
               itiraf-uyari
               gunun-sorusu
+              yeni-yil
               yasal-metin
     steps:
       - uses: actions/checkout@v4

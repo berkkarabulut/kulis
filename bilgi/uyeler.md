@@ -73,3 +73,8 @@ Sohbetin ayrıntısı `SOHBET-KURALLARI.md`'de, giriş `GIRIS-KURALLARI.md`'de.
 - Üye olmayan destekte "Bize mesaj gönder"e basınca giriş için üç öneri, giriş butonu ve hazır mail görür. <!-- kod: src/js/e2-destek.js | function dsMisafirHTML() -->
 - İtirafın yorum sayısı her değiştiğinde sunucu gerçek yorumları sayar, tutmuyorsa düzeltir. <!-- kod: functions/index.js | async function yorumSayDuzelt -->
 - Telefondan ilk kez gelen misafir karşılamayı ve ilk itirafları kod inmeden görür: `index.html` içindeki `erkenKod` çizer, asıl kod inince aynı ekran onun yerine geçer. Karşılama yazısı ya da kart düzeni değişirse orası da değişir, `erken-misafir` testi bakar. Üyede, bilgisayarda, uygulamada ve özel bağlantıda çalışmaz; ziyaret sayacına eklenmez. <!-- kod: src/index.html | id="erkenKod" -->
+- 2027 açılış perdesi: 1 Ocak 00:00 ile 3 Ocak 00:00 arası her üyeye 1 kez. Sohbeti, aramayı, açık pencereyi bölmez. <!-- kod: src/js/i1-yeni-yil.js | const YY_ID="yy-2027" -->
+
+## Kulis FM
+- Kulis FM ekran kilitlenince de çalar. iPhone'da ses oturumu "ambient" olursa kilitte susar; radyo çalarken "playback" kalır, bunu `sesBos()` seçer. Oturumu değiştiren yeni kod da onu kullanmalı. <!-- kod: src/js/72-mesaj-sesi.js | const sesBos -->
+- Android uygulamasında (30 Aralık 2026 sonrası sürüm) radyo çalarken bildirimde ve kilit ekranında oynatıcı çıkar, oradan durdurulup başlatılır; duraklatılırsa 10 dakika sonra kalkar. Eski sürümde yok. <!-- kod: capacitor/yamalar/KulisRadyo.java | static final long BEKLE -->

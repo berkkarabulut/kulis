@@ -36,6 +36,7 @@ jobs:
           echo "android.suppressUnsupportedCompileSdk=36" >> android/gradle.properties
           yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager "platforms;android-36" >/dev/null || true
           cp yamalar/MainActivity.java android/app/src/main/java/com/kulistr/app/MainActivity.java
+          python3 yamalar/arama.py && python3 yamalar/radyo.py
           cd android && chmod +x gradlew && ./gradlew --no-daemon assembleDebug
           cp app/build/outputs/apk/debug/app-debug.apk /tmp/kulis-debug.apk
       - name: KVM
