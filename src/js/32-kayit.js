@@ -86,17 +86,21 @@ const nickTemiz=v=>String(v||"").replace(/[\s\/\\@]/g,"").toLocaleLowerCase("tr"
 // Takma adda 31 ve 69 geçemez, en fazla 3 rakam olur, ad sadece rakamdan oluşamaz (Berk, 27 Aralık 2026). Aynısı sunucu kuralında (adBizden) ve KDB.nickFree'de.
 // i ile ı aynı sayılır, benzeri olan ad "alınmış" der (31 Aralık 2026, KDB.nickFree ve functions/benzer-ad.js).
 // Eskiden alınmış adlar durur, sahibi profilini düzenler. nickSebep: ad neden olmuyor (boşsa sorun yok).
-const nickSebep=v=>{v=String(v||"").trim();return /31|69/.test(v)?"Takma adında 31 ya da 69 olamaz. Başka bir ad dene.":v.length>=3&&/^[0-9._-]*[0-9][0-9._-]*$/.test(v)?"Takma ad sadece rakamdan oluşamaz. Harf de ekle.":/([0-9].*){4}/.test(v)?"Takma adında en fazla 3 rakam olabilir.":""};
+// Yasaklı kelimeli ad (31 Aralık 2026): sunucu son adımda reddediyordu, kişi sebebini göremiyordu. Liste kayda başlarken gelir (kayitSur); gelmezse sitedeki hazır liste bakar.
+// Hesap bilgisini düzenleyen kişinin değişmeyen adına karışılmaz.
+const nickKelime=v=>{if(!v||ob.editing&&state.me&&v===state.me.n)return false;if(bannedHit(v))return true;try{return !!(REMOTE&&R.mod&&R.mod.re&&new RegExp(R.mod.re,"s").test(v.toLowerCase()))}catch(e){return false}};
+const nickSebep=v=>{v=String(v||"").trim();return nickKelime(v)?"Bu takma ad kullanılamaz. Başka bir ad dene.":/31|69/.test(v)?"Takma adında 31 ya da 69 olamaz. Başka bir ad dene.":v.length>=3&&/^[0-9._-]*[0-9][0-9._-]*$/.test(v)?"Takma ad sadece rakamdan oluşamaz. Harf de ekle.":/([0-9].*){4}/.test(v)?"Takma adında en fazla 3 rakam olabilir.":""};
 const nickYasak=v=>!!nickSebep(v);
 const NICK_BILGI="En az 3 karakter, en fazla 3 rakam, boşluksuz. Herkes seni bu adla görür.";
 const nickUygun=v=>{v=String(v||"").trim();return v.length>=3&&!/^\.+$|^__/.test(v)&&!nickYasak(v)};
 // Alınmış takma ad hemen bu adımda söylenir; eskiden bütün kayıt bitince söyleyip kişiyi geri atıyordu (22 Aralık 2026)
-async function nickKontrol(){const b=$("#obN"),n=ob.n.trim();if(!b||b.dataset.gid)return;b.disabled=true;b.dataset.gid=1;
+async function nickKontrol(){const b=$("#obN"),n=ob.n.trim();if(!b||b.dataset.gid)return;if(nickYasak(n)){nickUyar(nickSebep(n));b.disabled=true;return}b.disabled=true;b.dataset.gid=1;
   let bos=true;try{bos=await Promise.race([KDB.nickFree(n),new Promise(r=>setTimeout(()=>r(true),4000))])}catch(e){}
   if(ob.step!==1||!$("#nk"))return;delete b.dataset.gid;b.disabled=!nickUygun(ob.n);if(ob.n.trim()!==n)return;
   if(bos===false){nickAlinmis();return}
   ob.step=2;drawOnb();$("#onb").scrollTop=0}
-function nickAlinmis(){if(nickYasak(ob.n))return;const h=$("#nkBilgi"),i=$("#nk");if(h){h.textContent="Bu takma ad alınmış. Sonuna bir şey ekle ya da başka bir ad dene.";h.classList.add("nk-dolu")}if(i){i.setAttribute("aria-invalid","true");i.focus()}}
+function nickAlinmis(){if(nickYasak(ob.n))return;nickUyar("Bu takma ad alınmış. Sonuna bir şey ekle ya da başka bir ad dene.")}
+function nickUyar(m){const h=$("#nkBilgi"),i=$("#nk");if(h){h.textContent=m;h.classList.add("nk-dolu")}if(i){i.setAttribute("aria-invalid","true");i.focus()}}
 const range=(a,b,f=x=>x)=>Array.from({length:b-a+1},(_,i)=>[a+i,f(a+i)]);
 function wheel(id,items,sel){return `<div class="wheel" id="${id}" tabindex="0" aria-label="${id}"><div class="pad"></div>${items.map(([v,l])=>`<button data-v="${v}" class="${v==sel?"sel":""}" tabindex="-1">${l}</button>`).join("")}<div class="pad"></div></div>`}
 function bindWheel(id,cb){const w=document.getElementById(id);if(!w)return;const bs=[...w.querySelectorAll("button")];w.scrollTop=Math.max(0,bs.findIndex(b=>b.classList.contains("sel")))*40;let tm;

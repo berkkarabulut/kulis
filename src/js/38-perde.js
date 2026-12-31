@@ -279,6 +279,7 @@ async function yeniHesapKontrol(){
   g.innerHTML=`<div class="cf"><h2>Yeni hesap açamazsın</h2><p class="muted" style="font-size:14px;margin:8px 0 10px">${r.engel==="cihaz"?"Bu cihazda kullanılan":"Bu e-postayla açılan"} bir hesap, Topluluk Kuralları'na uymadığı için kapatıldı ya da askıya alındı. Bu yüzden yeni üyelik açılmıyor.</p><p class="muted" style="font-size:13px;margin:0 0 14px">Bir yanlışlık olduğunu düşünüyorsan ${CONTACT_EMAIL} adresine yaz, ekipten biri bakar.</p><button class="btn wide" id="banOk">Tamam</button></div>`;
   document.body.appendChild(g);$("#banOk").onclick=()=>{g.remove();location.reload()};return false}
 function kayitSur(){
+  if(KDB.kelimeListe)Promise.resolve(KDB.kelimeListe()).then(d=>{if(d&&!R.mod)R.mod=d}).catch(()=>{});// takma ad yazılırken bakılır (nickKelime)
   OB_KNT=ob.provider!=="guest"&&KDB.kayitKontrol?yeniHesapKontrol():null;
   // Google bilgileri hazırsa bilgi ekranını atla, direkt takma ada geç
   ob.step=(ob.provider==="guest"||(ob.provider==="google"&&ob.ad&&ob.email))?1:0;$("#onb").hidden=false;drawOnb();$("#onb").scrollTop=0;
@@ -290,6 +291,7 @@ async function remoteFinishOnb(){if(OB_KAYIT)return;OB_KAYIT=true;try{await obKa
 async function obKayitYap(){
   if(OB_KNT&&!(await OB_KNT))return;
   const n=ob.n.trim();
+  if(nickYasak(n)){ob.step=1;drawOnb();return}
   try{if(!(await KDB.nickFree(n))){ob.step=1;drawOnb();nickAlinmis();return}}catch(e){}
   const pub={n,c:ob.c,s:signOf(ob.m,ob.d),g:ob.g,age:ageBand(ageOf(ob.y,ob.m,ob.d)),bio:"",av:null,banner:null,guest:ob.provider==="guest"};
   const priv={ad:ob.ad.trim(),soyad:ob.soyad.trim(),email:ob.email.trim(),b:{d:ob.d,m:ob.m,y:ob.y},provider:ob.provider,dogum:{saat:ob.saatYok?null:ob.saat,il:ob.il}};
@@ -299,7 +301,13 @@ async function obKayitYap(){
   let hata=null;
   try{await KDB.createProfile(pub,priv,YASAL_SURUM)}
   catch(e){hata=e;for(let i=0;i<2&&hata;i++)try{const v=await KDB.getProfile(KDB.uid);if(v&&v.n===n)hata=null;break}catch(x){await new Promise(r=>setTimeout(r,800))}}
-  if(hata){try{msfSay("obHata")}catch(x){}remoteLoading(false);console.warn("kayit",hata);reportError("kayıt: "+String(hata.code||hata.message||hata),"kayit");toast("Kayıt tamamlanamadı. İnternetini kontrol edip tekrar dene.");return}
+  if(hata){try{msfSay("obHata")}catch(x){}remoteLoading(false);console.warn("kayit",hata);
+    const kod=String(hata.code||hata.message||hata),yaz=s=>reportError("Bir kişi üye olamadı. Sebep: "+s,"kayit");
+    // Sunucu "olmaz" dediyse (31 Aralık 2026) sorun internet değildir, neredeyse hep takma addır: ad adımına dönülür. Ad kayda yazılmaz.
+    if(kod==="permission-denied"){let bos=true;try{bos=await KDB.nickFree(n)}catch(e){}
+      yaz(bos===false?"takma ad kayıt sırasında başkası tarafından alınmış":"sunucu kabul etmedi, takma adla ilgili olabilir");
+      ob.step=1;drawOnb();$("#onb").scrollTop=0;if(bos===false)nickAlinmis();else nickUyar("Bu takma adla kayıt açılamadı. Başka bir ad dene.");return}
+    yaz(`sunucudan cevap gelmedi, internet kopmuş olabilir (${kod})`);toast("Kayıt tamamlanamadı. İnternetini kontrol edip tekrar dene.");return}
   // hesap açıldı: buradan sonra çıkan hata kişiye "kayıt olmadı" dedirtmesin, sebebi panele düşsün
   const adim=(ad,f)=>{try{f()}catch(e){console.warn("kayit-sonrasi",ad,e);reportError(`kayıt sonrası ${ad}: `+String(e&&(e.stack||e.message)||e).slice(0,300),"kayit")}};
   adim("onay",()=>yasalOnayKaydet());adim("sayaç",()=>{track("kayit",{yontem:ob.provider});msfSay("obBitti")});adim("ilk adımlar",()=>ilkBasla());

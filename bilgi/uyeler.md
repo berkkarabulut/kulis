@@ -3,6 +3,8 @@
 Sohbetin ayrıntısı `SOHBET-KURALLARI.md`'de, giriş `GIRIS-KURALLARI.md`'de.
 
 - İtiraf: iki itiraf arası 15 dakika, günlük sınır kapalı. Silince 15 dakika hakkı geri gelir. <!-- kod: src/js/29-itiraf-et.js | POST_LIMIT_ON=false, POST_GAP_MS=15*60e3 -->
+- Anonim itirafın cevabı yolda kaybolursa site itirafın akışa düşüp düşmediğine bakar, düştüyse "akışta" der. <!-- kod: src/kulis-db.js | async anonDustuMu( -->
+- Yasaklı kelime geçen takma ad kayıtta ve profilde daha yazarken geri çevrilir. Eskiden alınmış ad durur. <!-- kod: src/js/32-kayit.js | const nickKelime= -->
 - İtiraf kutusunun altında ön uyarı yazar: tanışma ve arayış ilanı, hakaret, cinsel içerik, iletişim bilgisi kaldırılır. Günün sorusu'nda ve Gelecekteki bana'da çıkmaz. Çarpıyla kapanır, sonraki itirafta yeniden çıkar; kırmızı çizgi yazmaya başlayınca durur. <!-- kod: src/js/29-itiraf-et.js | const ITIRAF_UYARI= -->
 - Günün sorusu: liste tarihe bağlı, 29 Aralık 2026'dan 28 Şubat 2027'ye kadar yazılı, her akşam 21:00'de değişir. Bir soru 2 ay dolmadan tekrar gelmez, sıra aynı olmaz, dönenler en çok cevap alanlardan seçilir, aile sorusu konmaz. Yeni liste Berk'e gösterilmeden çıkmaz, sona eklenir. Liste biterse yedek sıra döner. <!-- kod: src/js/12-gunun-sorusu.js | const SORU_ILK= -->
 - Düzenleme: kendi itirafının metnini değiştirir, sağ üstte "düzenlendi" yazar.

@@ -65,14 +65,14 @@ let YORUM_SON=0;// bu cihazdan giden son yorumun anı: sunucu iki yorum arasınd
 async function yorumRedNeden(p,v,re,kod,hizli){
   if(kod!=="not-found"&&MESAJ_RED[kod])return MESAJ_RED[kod];
   if(kod==="not-found"||!postBul(p.id)&&!(await KDB.getPost(p.id)))return "itiraf o sırada silinmiş";
-  if(hizli)return "önceki yorumunun üstünden 8 saniye geçmemiş";
+  if(hizli)return "";// peş peşe yazmış (sunucu iki yorum arasında 8 saniye ister): arıza değil, üye uyarıyı görüyor, panele yazılmaz (31 Aralık 2026)
   try{if(R.mod&&R.mod.re&&new RegExp(R.mod.re,"s").test(v.toLowerCase()))return "sunucudaki kelime süzgecine takıldı, telefondaki süzgeç geçirmişti"}catch(x){}
   return `belli değil, sunucu kabul etmedi (${v.length} harf${re?", cevap":""})`}
 function yorumRed(p,v,re,e){
   const kod=String(e&&e.code||""),engelli=()=>!!(p.uid&&R.engelleyen&&R.engelleyen.has(p.uid)),hizli=Date.now()-YORUM_SON<1e4;
   if(kod!=="permission-denied"&&!MESAJ_RED[kod]||engelli())return;
   setTimeout(async()=>{
-    if(engelli())return;const neden=await yorumRedNeden(p,v,re,kod,hizli),tur="yorum "+neden.replace(/ \(.*/,"");
+    if(engelli())return;const neden=await yorumRedNeden(p,v,re,kod,hizli);if(!neden)return;const tur="yorum "+neden.replace(/ \(.*/,"");
     if(MESAJ_RED_YAZILDI.has(tur)||Date.now()-errLast<25e3)return;MESAJ_RED_YAZILDI.add(tur);reportError("Bir üyenin yorumu gitmedi. Sebep: "+neden,"yorum")},5000)}
 /* Yorum silme (13 Aralık 2026): yorumu ve alt yorumu (cevabı) yazan kişi, itirafın sahibi ve moderatör/yönetici silebilir.
    Silinen yorumun altındaki cevaplar yerinde kalır. Kural tarafı: firestore.rules > posts/comments delete. */

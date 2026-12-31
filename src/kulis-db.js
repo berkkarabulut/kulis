@@ -395,6 +395,8 @@ const KDB = {
     // i ile ı aynı sayılır (functions/benzer-ad.js). Kayıt okunamazsa üyelik takılmaz, son sözü sunucu kuralı söyler.
     const iz = n.toLocaleLowerCase("tr").replace(/ı/g, "i"); if (!iz.includes("i")) return true;
     const a = await getDoc(doc(db, "adIz", iz)).catch(() => null); return !(a && a.exists()) || (a.data().u || []).includes(KDB.uid); },
+  // yasaklı kelime listesi, kayıtta takma ad yazılırken bakılır (listenModeration üyelikten sonra başlar)
+  async kelimeListe() { const s = await getDoc(doc(db, "config", "moderation")); return s.exists() ? s.data() : null; },
   // kayda başlarken: bu cihaz ya da e-posta banlı birinin mi (functions/yeniden.js). {engel} dönerse kayıt durur.
   async kayitKontrol() { return (await callFn("kayitKontrol", { no: cihazNo() }, { timeout: 7000 })).data || {}; },
   async createProfile(pub, priv, surum) {
@@ -1314,7 +1316,26 @@ const KDB = {
   },
 
   // ---------- Anonim itiraf (sunucu yazar) ----------
-  async anonPost(t, cat, kart) { const r = await callFn("anonimItiraf", { t, cat, ...(Number.isInteger(kart) ? { kart } : {}) }); return r.data.id; },
+  // (31 Aralık 2026) İtiraf akışa düşüp cevabı yolda kaybolunca üyeye "gönderilemedi" yazıyordu. Hata gelince önce düşmüş mü diye bakılır;
+  // yeniden basınca gelen "15 dakika" cevabında da bakılır. Aynı metin son 15 dakikada düşmüşse gönderilmiş sayılır. Test: tests/site/mesaj-neden.mjs
+  async anonPost(t, cat, kart) {
+    try { const r = await callFn("anonimItiraf", { t, cat, ...(Number.isInteger(kart) ? { kart } : {}) }); return r.data.id; }
+    catch (e) {
+      const hiz = /hiz/.test(String(e && e.message)), kopuk = /internal|unavailable|deadline|cancelled|unknown/.test(String(e && e.code));
+      if (hiz || kopuk) for (const ms of hiz ? [0] : [300, 2500]) {
+        await new Promise(r => setTimeout(r, ms));
+        const id = await Promise.race([KDB.anonDustuMu(t, kart).catch(() => null), new Promise(r => setTimeout(() => r(null), 5000))]);
+        if (id) return id;
+      }
+      throw e;
+    }
+  },
+  async anonDustuMu(t, kart) {
+    const s = await getDocsFromServer(query(collection(db, "users", KDB.uid, "anon"), orderBy("ts", "desc"), limit(1))), d = s.docs[0];
+    if (!d || !d.data().ts || Date.now() - d.data().ts.toMillis() > 15 * 60e3) return null;
+    const p = await getDocFromServer(doc(db, "posts", d.id));
+    return p.exists() && p.data().t === String(t).trim() && (p.data().kart ?? null) === (Number.isInteger(kart) ? kart : null) ? d.id : null;
+  },
   listenMyAnon(cb) { stop("anon"); unsubs.anon = onSnapshot(collection(db, "users", KDB.uid, "anon"), s => cb(s.docs.map(d => d.id)), e => cb([])); },
 
   // ---------- Davet ----------

@@ -152,15 +152,13 @@ for (const [cad, cihaz] of [["iphone", devices["iPhone 13"]], ["bilgisayar", { v
     await temizle(); await p.evaluate(u => { try { localStorage.setItem("kulis_itiraf_var_" + u, "1") } catch (e) {} }, A.uid);
     kaydet(on + "Yorum: itiraf akışta", await bekle(p, id => !!postBul(id), 15000, PID));
 
-    // ---- Y1) yorum gider; hemen ardından ikincisi (sunucu 8 sn ister) gitmez: sebebi yazar ----
+    // ---- Y1) yorum gider; hemen ardından ikincisi (sunucu 8 sn ister) gitmez: üye uyarı görür, panele DÜŞMEZ (31 Aralık 2026, Berk: arıza değil, paneli dolduruyordu) ----
     await yorumAc(); await yorumYaz(`${cad} ilk yorumum`);
     kaydet(on + "Yorum: normal yorum sunucuya ulaştı", await yorumSunucuda(PID, `${cad} ilk yorumum`, 10000)); await bekle(p, () => !document.querySelector("#cmIn").value, 5000);
-    await yorumYaz(`${cad} aceleci lafım`); const sonYorum = Date.now(); k = await kayitBekle(1, 14000, yorumKaydi); const ym = (k[0] || {}).msg || "";
+    await yorumYaz(`${cad} aceleci lafım`); const sonYorum = Date.now(); await bekle(p, () => /yavaş ol/.test((document.querySelector("#toast") || {}).textContent || ""), 6000);
     kaydet(on + "Yorum: hız sınırına takılan ikinci yorum gitmedi", !(await yorumSunucuda(PID, `${cad} aceleci lafım`, 300)));
     kaydet(on + "Yorum: üyenin ekranındaki uyarı aynı (biraz yavaş ol)", /yavaş ol/.test(await bildirim()), await bildirim());
-    kaydet(on + "Yorum: tek kayıt düştü, türü yorum", k.length === 1 && k[0].where === "yorum", JSON.stringify(k));
-    kaydet(on + "Yorum: hız sınırı sebebi Türkçe yazıyor", /^Bir üyenin yorumu gitmedi\. Sebep: .*8 saniye/.test(ym), ym);
-    kaydet(on + "Yorum: kayıtta İngilizce kod, metin, ad ve kimlik yok", !!ym && !/permission|denied|undefined|null/.test(ym) && !["aceleci", "lafım", A.uid, B.uid, A.n, B.n].some(x => ym.includes(x)), ym);
+    await p.waitForTimeout(9000); k = await yorumKaydi(); kaydet(on + "Yorum: hız sınırı panele hata diye düşmüyor", k.length === 0, JSON.stringify(k));
 
     // ---- Y2) yorum yazarken itirafın sahibi engelledi: panele kayıt DÜŞMEZ ----
     await temizle(); await yorumAc(); await p.waitForTimeout(Math.max(0, 11000 - (Date.now() - sonYorum)));
@@ -184,6 +182,29 @@ for (const [cad, cihaz] of [["iphone", devices["iPhone 13"]], ["bilgisayar", { v
     await temizle(); await yorumAc(); await yorumDoldur(`${cad} silinen itiraf`); await sil("posts/" + PID); await p.click("#cmGo", { timeout: 4000 }).catch(() => {}); k = await kayitBekle(1, 14000, yorumKaydi);
     kaydet(on + "Yorum: itiraf o sırada silindiyse öyle yazıyor", k.length === 1 && /itiraf o sırada silinmiş/.test(k[0].msg), k.map(x => x.msg).join(" | "));
     await p.screenshot({ path: `${EKRAN}/${cad}-yorum-son.png` });
+
+    // ==== ANONİM İTİRAF (31 Aralık 2026): itiraf akışa düşmüş, cevabı telefona ulaşmamıştı; üyeye "gönderilemedi" yazdı ====
+    // Sunucu işlevi burada taklit edilir: yaz=true ise itirafı gerçek işlev gibi kaydeder; sonra bağlantı kopar ya da "15 dakika" cevabı döner.
+    let mod = "kopar", yazsin = true, cagri = 0, sayac = 0;
+    await ctx.route(/anonimItiraf/, async r => { if (r.request().method() === "OPTIONS") return r.fulfill({ status: 204, headers: { "access-control-allow-origin": "*", "access-control-allow-headers": "*", "access-control-allow-methods": "POST" } });
+      cagri++; const { t } = JSON.parse(r.request().postData()).data;
+      if (yazsin) { const id = `anon${cad}${++sayac}`; await yaz("posts/" + id, { uid: "anon", anon: true, t: t.trim(), cat: "kimse", r: { bende: 0, saril: 0, yok: 0 }, cm: 0, ts: simdi(), a: { n: "Anonim", g: A.g } }); await yaz(`users/${A.uid}/anon/${id}`, { ts: simdi() }); }
+      return mod === "kopar" ? r.abort() : r.fulfill({ status: 429, contentType: "application/json", headers: { "access-control-allow-origin": "*" }, body: JSON.stringify({ error: { status: "RESOURCE_EXHAUSTED", message: "hiz" } }) }); });
+    const anonYaz = async t => { await temizle(); await bosalt(`users/${A.uid}/anon`); await p.evaluate(() => { closeSheet(); document.querySelector("#toast").textContent = ""; state.myPosts.length = 0 }); await p.waitForTimeout(500);
+      await p.evaluate(() => { state.myPosts.length = 0; showConfess() }); await p.waitForSelector("#cfIn"); await p.fill("#cfIn", t); await p.evaluate(() => { document.querySelector("#cfAnon").checked = true }); await p.locator("#cfGo").scrollIntoViewIfNeeded(); };
+    const itirafKaydi = async () => (await kayitlar()).filter(x => x.where === "itiraf"), bas = async () => { await p.click("#cfGo"); await bekle(p, () => /itiraf/i.test(document.querySelector("#toast").textContent), 20000); return bildirim() };
+    const kutu = () => p.evaluate(() => { const i = document.querySelector("#sheet #cfIn"); return document.querySelector("#scrim").classList.contains("open") && i ? { yazi: i.value, acik: !document.querySelector("#cfGo").disabled } : null });
+    await anonYaz(`${cad} cevabı yolda kalan anonim itiraf`); let b1 = await bas(); await p.waitForTimeout(1500);
+    kaydet(on + "Anonim: itiraf düştü, cevabı kayboldu: üyeye akışta diyor", /akışta/.test(b1), b1);
+    kaydet(on + "Anonim: pencere kapandı, tek istek gitti, panele hata düşmedi", !(await kutu()) && cagri === 1 && !(await itirafKaydi()).length, JSON.stringify([await kutu(), cagri, await itirafKaydi()]));
+    yazsin = false; await anonYaz(`${cad} sunucuya hiç varmayan itiraf`); b1 = await bas(); await p.waitForTimeout(1500); let kt = await kutu();
+    kaydet(on + "Anonim: gerçekten gitmediyse gönderilemedi diyor, kod yazmıyor", /gönderilemedi/.test(b1) && !/functions|internal/.test(b1), b1);
+    kaydet(on + "Anonim: yazdığı duruyor, yeniden basabiliyor, panele bir kayıt düşüyor", !!kt && /hiç varmayan/.test(kt.yazi) && kt.acik && (await itirafKaydi()).length === 1, JSON.stringify([kt, await itirafKaydi()]));
+    mod = "hiz"; yazsin = true; await anonYaz(`${cad} yeniden denenen itiraf`); b1 = await bas(); await p.waitForTimeout(1500);
+    kaydet(on + "Anonim: ilk denemesi düşmüş olan yeniden basınca akışta diyor", /akışta/.test(b1) && !(await kutu()), b1);
+    yazsin = false; await anonYaz(`${cad} on beş dakika dolmadan yazılan`); await yaz("posts/anonEski" + cad, { uid: "anon", anon: true, t: "başka bir anonim itiraf metni", cat: "kimse", r: { bende: 0, saril: 0, yok: 0 }, cm: 0, ts: once(3), a: { n: "Anonim", g: A.g } }); await yaz(`users/${A.uid}/anon/anonEski${cad}`, { ts: once(3) }); b1 = await bas(); await p.waitForTimeout(1500); kt = await kutu();
+    kaydet(on + "Anonim: başka itirafı varsa 15 dakika kuralı aynen söyleniyor", /15 dakika/.test(b1) && !!kt && /dolmadan/.test(kt.yazi), b1);
+    await p.screenshot({ path: `${EKRAN}/${cad}-anonim-son.png` });
     kaydet(on + "Sayfada kod hatası yok", !sayfaHata.length, sayfaHata.join(" | "));
   } catch (e) { kaydet(on + "Senaryo yarıda kesildi", false, String(e.message || e).replace(/\s+/g, " ").slice(0, 500)); await p.screenshot({ path: `${EKRAN}/${cad}-HATA.png` }).catch(() => {}); }
   await ctx.close();
