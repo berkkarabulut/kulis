@@ -7,9 +7,10 @@ def P(xc,yc,w,h,m,z=.04,rot=0,**k):return kagit((X(xc),Y(yc),z),w/B,h/B,m,rot,**
 def ka(f,r=.6,**k):return doku(mat(f,Roughness=r,Specular_IOR_Level=.3),O+f+'.png',**k)
 kr=mat('kr',Metallic=1,Base_Color=(.86,.85,.84),Roughness=.13);al=mat('al',Metallic=1,Base_Color=(.95,.64,.28),Roughness=.2)
 CTF='/usr/share/fonts/truetype/google-fonts/ofl/crimsontext/CrimsonText-SemiBoldItalic.ttf';DMF='/home/claude/is/ortak/dm700n.ttf'  # dm700, üst üste binen çizgiler birleştirilmiş (fontTools removeOverlaps)
-def yaz(t,loc,sz,m,f=DMF,ex=.02,bv=.02,rot=(0,0,0),ara=1.,bos=False,krema=False):
+def yaz(t,loc,sz,m,f=DMF,ex=.02,bv=.02,rot=(0,0,0),ara=1.,bos=False,krema=False,ince=0):
   cu=bpy.data.curves.new('t','FONT');cu.body=t;cu.size=sz;cu.extrude=0 if bos else ex;cu.bevel_depth=bv;cu.bevel_resolution=5;cu.align_x='CENTER';cu.align_y='CENTER';cu.space_line=ara;cu.font=bpy.data.fonts.load(f)
   if bos:cu.fill_mode='NONE'
+  else:cu.offset=-bv*ince
   o=bpy.data.objects.new('t',cu);sc.collection.objects.link(o);o.location=loc;o.rotation_euler=rot;cu.materials.append(m)
   if krema:
     bpy.ops.object.select_all(action='DESELECT');bpy.context.view_layer.objects.active=o;o.select_set(True);bpy.ops.object.convert(target='MESH');o=bpy.context.object;q=o.modifiers.new('r','REMESH');q.mode='VOXEL';q.voxel_size=.010;q=o.modifiers.new('s','SMOOTH');q.factor=.6;q.iterations=5;o.data.shade_smooth();q=o.modifiers.new('w','WEIGHTED_NORMAL') if 0 else None
@@ -122,7 +123,7 @@ if s=='G':
   for k in range(34):a=k/34*2*math.pi;top(((R+.06)*math.cos(a),cy+(R+.06)*math.sin(a),-.01),.15,kr2,(1,1,.8))
   YZ=['Özür\nPastanesi','Özür dilerim\nama','Öyle\nhissettiysen\nüzgünüm','Tamam özür.\nOldu mu?','Özür dilerim\nda sen de','Özür dilerim.',''][i];ic={0:(.62,.05,.12),1:(.55,.03,.10),2:(.30,.12,.05),3:(.10,.05,.22),4:(.92,.70,.42),5:(.50,.04,.09),6:(.62,.05,.10)}[i]
   im_=mat('im',Base_Color=ic,Roughness=.25,Coat_Weight=.7)
-  if YZ:yaz(YZ,(0,cy+(.0 if YZ.count('\n')<2 else .02),TT+.03),{0:.70,1:.56,2:.50,3:.52,4:.54,5:.54}[i],im_,DMF,.045,.016,(0,0,.05 if i!=5 else 0),.98)
+  if YZ:yaz(YZ,(0,cy+(.0 if YZ.count('\n')<2 else .02),TT+.03),{0:.70,1:.56,2:.50,3:.52,4:.54,5:.54}[i],im_,DMF,.050,.012,(0,0,.05 if i!=5 else 0),.98,ince=.7)
   random.seed(i)
   ki=mat('ki',Base_Color=(.55,.012,.02),Roughness=.12,Coat_Weight=1);ye=mat('ye',Base_Color=(.10,.30,.05),Roughness=.5)
   if i in(0,1):
