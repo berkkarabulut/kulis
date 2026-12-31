@@ -25,5 +25,5 @@ jobs:
       - name: Simge sayısı kayıtları
         run: |
           U=$(cat /tmp/uid); echo "::add-mask::$U"
-          gcloud logging read 'resource.type="cloud_run_revision" AND jsonPayload.uid="'$U'" AND (jsonPayload.message="rozet" OR jsonPayload.message="push") AND timestamp>="'$(date -u -d '-14 hours' +%Y-%m-%dT%H:%M:%SZ)'"' --project kulis-1647d --limit 300 --format='value(timestamp,jsonPayload.message,jsonPayload.n,jsonPayload.sent,jsonPayload.failed,jsonPayload.hata,jsonPayload.err)' | sed 's/^/KAYIT /'
-          gcloud logging read 'resource.type="cloud_run_revision" AND resource.labels.service_name="rozetduzelt" AND severity>=WARNING AND timestamp>="'$(date -u -d '-14 hours' +%Y-%m-%dT%H:%M:%SZ)'"' --project kulis-1647d --limit 10 --format='value(timestamp,textPayload)' | sed -E 's/[A-Za-z0-9]{28}/<uid>/g;s/^/HATA /'
+          gcloud logging read 'resource.type="cloud_run_revision" AND jsonPayload.uid="'$U'" AND (jsonPayload.message="rozet" OR jsonPayload.message="push") AND timestamp>="'$(date -u -d '-9 days' +%Y-%m-%dT%H:%M:%SZ)'"' --project kulis-1647d --limit 3000 --format='value(timestamp,jsonPayload.message,jsonPayload.n,jsonPayload.sent,jsonPayload.failed,jsonPayload.hata,jsonPayload.err)' | sed 's/^/KAYIT /'
+          gcloud logging read 'resource.type="cloud_run_revision" AND resource.labels.service_name="rozetduzelt" AND severity>=WARNING AND timestamp>="'$(date -u -d '-9 days' +%Y-%m-%dT%H:%M:%SZ)'"' --project kulis-1647d --limit 10 --format='value(timestamp,textPayload)' | sed -E 's/[A-Za-z0-9]{28}/<uid>/g;s/^/HATA /'
