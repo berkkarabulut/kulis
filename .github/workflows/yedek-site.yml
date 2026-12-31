@@ -1,13 +1,11 @@
 name: Yedek site
 
 # GitHub çökerse diye sitenin kopyası Google'da (Firebase Hosting) hazır durur: https://kulis-yedek.web.app (Berk, 30 Aralık 2026).
-# Her canlı yayından sonra kendiliğinden güncellenir. kulistr.com'a, girişe ve sunucuya dokunmaz: ayrı site (kulis-yedek), sadece --only hosting.
+# Haftada bir, pazartesi 04:17'de kendiliğinden güncellenir (Berk, 31 Aralık 2026: "sürekli güncellemezsin, haftalık"). kulistr.com'a, girişe ve sunucuya dokunmaz: ayrı site (kulis-yedek), sadece --only hosting.
 # Google'da çıkmasın diye bütün sayfalar noindex. Adres gerçekten buraya çevrilirse: gh workflow run yedek-site.yml --ref main -f asil=evet
 on:
-  workflow_run:
-    workflows: ["Derle ve yayınla"]
-    branches: [main]
-    types: [completed]
+  schedule:
+    - cron: "17 1 * * 1"   # pazartesi 04:17, Türkiye saati
   workflow_dispatch:
     inputs:
       asil:
@@ -28,7 +26,6 @@ env:
 
 jobs:
   yukle:
-    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:

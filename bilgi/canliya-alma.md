@@ -13,7 +13,7 @@ Kuralların tamamı `CANLI-SIRA.md`'nin sonunda.
 
 ## GitHub çökerse: yedek site
 
-- Sitenin kopyası Google'da hazır durur: `https://kulis-yedek.web.app`. Her canlı yayından sonra kendiliğinden güncellenir, elle: `gh workflow run yedek-site.yml --ref main`. Son 5 yayını tutar, Google aramasına kapalıdır. <!-- kod: .github/workflows/yedek-site.yml | S: kulis-yedek -->
+- Sitenin kopyası Google'da hazır durur: `https://kulis-yedek.web.app`. Haftada bir, pazartesi 04:17'de kendiliğinden güncellenir. Adres yedeğe çevrilmeden önce ya da istenince elle: `gh workflow run yedek-site.yml --ref main`. Son 5 yayını tutar, Google aramasına kapalıdır. <!-- kod: .github/workflows/yedek-site.yml | cron: "17 1 * * 1" -->
 - kulistr.com GitHub'da durur, uygulamalar da orayı açar. GitHub giderse alan adı Hostinger'dan yedeğe çevrilir, önce Firebase'de alan adı eklenir. Yayılması 4 saati bulabilir.
 
 ## Tuzaklar
