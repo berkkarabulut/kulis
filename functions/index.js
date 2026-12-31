@@ -742,7 +742,7 @@ async function yasUyumlu(x, y, cache, dilim) {
 const ITD = require("./itiraf-durum.js")({ db, FV, logger });
 Object.assign(exports, ITD.ex);
 // Benzer takma ad: i ile ı aynı sayılır (functions/benzer-ad.js). Ad alınınca ya da bırakılınca adIz kaydı yenilenir.
-exports.benzerAd = onDocumentWritten({ document: "nicks/{nick}", retry: true }, ev => ev.time && Date.now() - Date.parse(ev.time) > 864e5 ? null : require("./benzer-ad.js")({ db }).yenile(ev.params.nick));
+exports.benzerAd = onDocumentWritten({ document: "nicks/{nick}", retry: true }, ev => ev.time && Date.now() - Date.parse(ev.time) > 864e5 ? null : require("./benzer-ad.js")({ db }).yenile((ev.data.after.exists ? ev.data.after : ev.data.before).ref.id)); // ev.params Türkçe harfi bozuk veriyor, ad belgenin kendisinden okunur
 // g: kişiye özel uyumun gökyüzü puanı (functions/uyum.js). Anonim itiraflar için dönmez.
 const gokUyum = require("./uyum.js")({ astroUtc: (...x) => astroUtc(...x), logger });
 // Eşleş kartları ve "Seni beğenenler" için toplu kontrol: kişiler (uids) ve anonim itiraflar (pids). Anonim itirafın sahibi asla dönmez.
