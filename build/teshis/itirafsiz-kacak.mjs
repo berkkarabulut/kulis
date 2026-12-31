@@ -1,7 +1,7 @@
-// Yayında itirafı olmayıp kilitten (28 Aralık 2026 00:55 TR) SONRA mesaj atabilen üyeler. Salt okunur: kimlik, ad, mesaj içeriği yazdırmaz, sadece sayı ve saat.
+// Yayında itirafı olmayıp kilitten (31 Aralık 2026 23:43 TR) SONRA mesaj atabilen üyeler. Salt okunur: kimlik, ad, mesaj içeriği yazdırmaz, sadece sayı ve saat.
 import admin from "firebase-admin";
 admin.initializeApp({ projectId: "kulis-1647d" });
-const db = admin.firestore(), ms = v => v && v.toMillis ? v.toMillis() : (typeof v === "number" ? v : 0), T0 = Date.parse("2026-12-27T21:55:00Z");
+const db = admin.firestore(), ms = v => v && v.toMillis ? v.toMillis() : (typeof v === "number" ? v : 0), T0 = Date.parse(process.env.T0 || "2026-12-31T20:43:00Z");
 const tr = t => t ? new Date(t + 3 * 36e5).toISOString().slice(5, 16) : "-";
 const [us, ps, ao, ch, dn, bs, dur, ls, ...ek] = await Promise.all([db.collection("users").get(), db.collection("posts").select("uid").get(), db.collection("anonOwners").get(), db.collection("chats").select("members").get(), db.collection("denetim").where("k", "==", "itirafSilK").select("by", "ts").get(), db.collection("bans").get(), db.collection("itirafDurum").select().get(), db.doc("itirafDurum/_liste").get(), ...["admins", "mods", "moderators"].map(k => db.doc("config/" + k).get())]);
 const ekip = new Set(ek.flatMap(d => d.exists ? d.data().uids || [] : [])), pid = new Set(ps.docs.map(d => d.id)), var_ = new Set(ps.docs.map(d => d.data().uid)), anonY = new Set(ao.docs.map(d => d.data().uid)), silY = new Set(dn.docs.map(d => d.data().by)), D = new Set(dur.docs.map(d => d.id)), L = new Set(Object.keys(ls.get("l") || {}));
