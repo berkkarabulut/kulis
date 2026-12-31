@@ -47,3 +47,4 @@ const al=async(a,tur)=>(await db.collection(`users/${u(a)}/notifs`).get()).docs.
   k("Sayfa geliyor, kodu bozuk değil",/Doğum gününü paylaş/.test(c.b||"")&&(()=>{try{new Function(c.b.match(/<script>([\s\S]*)<\/script>/)[1]);return true}catch(e){return false}})());
   console.log(sorun.length?`❌ ${sorun.length} sorun: ${sorun.join(" | ")}`:"✅ hepsi temiz");process.exit(sorun.length?1:0);
 })().catch(e=>{console.error(e);process.exit(1)});
+// Berk 31 Aralık 00:50'de onayladı.
