@@ -4,7 +4,7 @@ process.env.FIRESTORE_EMULATOR_HOST = "127.0.0.1:8080"; process.env.FIREBASE_DAT
 const path = require("path"), admin = require(path.join(__dirname, "../../functions/node_modules/firebase-admin"));
 admin.initializeApp({ projectId: "kulis-1647d" }); const db = admin.firestore();
 const sorun = []; const k = (ad, ok, not = "") => { console.log((ok ? "✅ " : "❌ ") + ad + (!ok && not !== "" ? " — " + JSON.stringify(not).slice(0, 500) : "")); if (!ok) sorun.push(ad); };
-const tok = async uid => (await (await fetch("http://127.0.0.1:9099/identitytoolkit.googleapis.com/v1/accounts:signInWithCustomToken?key=x", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ token: await admin.auth().createCustomToken(uid, { email_verified: uid !== "dogrulanmamis1" }), returnSecureToken: true }) })).json()).idToken;
+const tok = async uid => (await (await fetch("http://127.0.0.1:9099/identitytoolkit.googleapis.com/v1/accounts:signInWithCustomToken?key=x", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ token: await admin.auth().createCustomToken(uid), returnSecureToken: true }) })).json()).idToken;
 const cagirF = async (f, uid, data) => (await fetch("http://127.0.0.1:5001/kulis-1647d/europe-west1/" + f, { method: "POST", headers: { "Content-Type": "application/json", ...(uid ? { Authorization: "Bearer " + await tok(uid) } : {}) }, body: JSON.stringify({ data }) })).json();
 const am = (uid, is, d) => cagirF("adminModu", uid, { is, ...(d || {}) }), bek = t => new Promise(r => setTimeout(r, t)), kod = r => r.error && r.error.status, js = JSON.stringify;
 const olana = async (f, ms = 25000) => { const b = Date.now(); while (Date.now() - b < ms) { const v = await f(); if (v) return v; await bek(400); } return null; };
@@ -13,6 +13,7 @@ const U = { sahip: "sahipsahip01", yon: "yoneticiyon1", mod: "moderatorr01", a: 
   await db.doc("config/admins").set({ uids: [U.sahip] }); await db.doc("config/mods").set({ uids: [U.yon] }); await db.doc("config/moderators").set({ uids: [U.mod] }); await db.doc("config/moderation").set({ re: ".*yasakli.*", words: ["yasakli"] }); await db.doc("config/genel").set({ fm: "kendi" });
   for (const x in U) await db.doc("users/" + U[x]).set({ n: NICK[x], g: "Kadın", s: "koc", c: "#7CC4FF", createdAt: new Date() });
   await db.doc("posts/postpostpost1").set({ t: "itiraf", uid: U.a, a: { n: "ayse" }, cm: 0, ts: new Date() }); await db.doc("posts/anonanonanon1").set({ t: "itiraf", uid: "anon", anon: true, cm: 0, ts: new Date() }); await db.doc("anonOwners/anonanonanon1").set({ uid: U.b });
+  for (const x in U) await admin.auth().createUser({ uid: U[x], email: x + "@ornek.com", emailVerified: true }).catch(() => {});
   let r, d; const P = "postpostpost1";
   // yetki: her iş, her rol
   for (const [ad, u] of [["Girişsiz", null], ["Moderatör", U.mod], ["Üye", U.a]]) { const s = []; for (const [is, v] of [["ben"], ["karne", { id: "kulisadmin00000000" }], ["ad", { ad: "Ali" }], ["yorum", { pid: P, t: "deneme" }], ["fm", { t: "selam" }], ["duyuruKaldir", { id: "x" }]]) { r = await am(u, is, v); if (!r.error || r.result) s.push(is); } r = await cagirF("akisDuyuru", u, { m: "duyuru metni", gun: 1 }); if (!r.error) s.push("duyuru"); k(ad + " hiçbirini kullanamıyor", !s.length, s); }
