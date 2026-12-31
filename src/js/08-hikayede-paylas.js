@@ -62,7 +62,7 @@ async function storyCanvas(p){
   // itiraf
   x.textAlign="left";x.fillStyle="#EEF3FF";x.font=`400 ${fs}px ${SERIF}`;
   lines.forEach((l,i)=>x.fillText(l,cx+pad,cy+170+soruH+fs+i*lh));
-  if(soruH){x.fillStyle="#FFC59B";x.font=`italic 400 44px ${SERIF}`;soruL.forEach((l,i)=>x.fillText(l,cx+pad,cy+170+44+i*56))}
+  if(soruH){x.fillStyle="#FF9F7D";x.font=`italic 400 44px ${SERIF}`;soruL.forEach((l,i)=>x.fillText(l,cx+pad,cy+170+44+i*56))}
   if(kartli)kartTuval(x,p.kart,cx+pad,cy+170+yh,cw-pad*2,SERIF,SANS);
   // alt satır
   const fy=cy+ch-pad-6;x.strokeStyle="rgba(238,243,255,.10)";x.beginPath();x.moveTo(cx+pad,fy-58);x.lineTo(cx+cw-pad,fy-58);x.stroke();
