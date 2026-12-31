@@ -100,8 +100,8 @@ function gokGeceAc(){
 // ---- 2) Gün batımı Türkiye'yi geziyor
 const gokTR=()=>GOK_TR.split("/").map(h=>h.split(" ").map(p=>p.split(",").map(Number)));
 function gokBatisSira(t){const l=DOGUM_IL.slice(0,-1).map((il,i)=>({il,k:GK_YER[i],b:gokBatisSaat(GK_YER[i],t)})).filter(x=>x.il!=="KKTC").sort((a,b)=>a.b-b.b);return {l,ilk:l[0],son:l.at(-1)}}
-// gkGunes'in şehir verilebilen hâli: sadece batış
-function gokBatisSaat(k,t){const g=Math.floor((t+108e5)/864e5)*864e5-108e5;let a=g+12*36e5,b=g+22*36e5;for(let i=0;i<18;i++){const o=(a+b)/2;gokBak("Güneş",o,k).yuk>-.833?a=o:b=o}return a}
+// bugünün (Türkiye günü) gün batımı
+const gokBatisSaat=(k,t)=>gkGunes(Math.floor((t+108e5)/864e5)*864e5+9*36e5,k).batis;
 function gokHaritaCiz(c,t){
   const {x,W,H}=gokTuval(c),L=[25.4,45.1],B=[35.6,42.4],cf=Math.cos(39*GD),o=Math.min((W-20)/((L[1]-L[0])*cf),(H-20)/(B[1]-B[0])),ox=(W-(L[1]-L[0])*cf*o)/2,oy=(H-(B[1]-B[0])*o)/2,P=(b,e)=>[ox+(b-L[0])*cf*o,oy+(B[1]-e)*o],yol=new Path2D();
   for(const h of gokTR()){h.forEach((p,i)=>{const [a,b]=P(p[0],p[1]);i?yol.lineTo(a,b):yol.moveTo(a,b)});yol.closePath()}

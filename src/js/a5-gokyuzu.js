@@ -59,11 +59,13 @@ const GK_YER="37,35.32;37.76,38.28;38.76,30.54;39.72,43.05;38.37,34.03;40.65,35.
 const gkIl=()=>{const i=sehrim().il;return i&&GK_YER[DOGUM_IL.indexOf(i)]?i:"Ankara"};
 // bulunma eki: Van'da, İzmir'de, Muş'ta, Gaziantep'te
 const gkEk=i=>{if(i==="KKTC")return i+"'de";const k=i.toLocaleLowerCase("tr"),u=(k.match(/[aeıioöuü]/g)||["e"]).pop();return i+"'"+("fstkçşhp".includes(k.at(-1))?"t":"d")+("aıou".includes(u)?"a":"e")};
-function gkGunes(t){const y=GK_YER[DOGUM_IL.indexOf(gkIl())],lat=y[0]*Math.PI/180,lng=y[1],d=new Date(t),J=Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate())/864e5+2440587.5,n=Math.round(J-2451545+0.0008);
-  const Js=n-lng/360,M=(357.5291+0.98560028*Js)%360,Mr=M*Math.PI/180,C=1.9148*Math.sin(Mr)+0.02*Math.sin(2*Mr)+0.0003*Math.sin(3*Mr),L=(M+C+180+102.9372)%360,Lr=L*Math.PI/180;
-  const Jt=2451545+Js+0.0053*Math.sin(Mr)-0.0069*Math.sin(2*Lr),dec=Math.asin(Math.sin(Lr)*Math.sin(23.44*Math.PI/180));
-  const w=Math.acos((Math.sin(-0.833*Math.PI/180)-Math.sin(lat)*Math.sin(dec))/(Math.cos(lat)*Math.cos(dec)))*180/Math.PI;
-  const ms=j=>(j-2440587.5)*864e5;return {dogus:ms(Jt-w/360),batis:ms(Jt+w/360)}}
+// Gün doğumu ve batımı, t'nin UTC gününde. y: [enlem, boylam], verilmezse üyenin şehri. Sitede güneş saati yazan her yer bunu kullanır.
+// Güneş'in o andaki yeri hesaplanır, ufka değdiği an yarılayarak bulunur; astronomi tablolarından farkı birkaç saniye
+function gkGunes(t,y){const [la,lo]=y||GK_YER[DOGUM_IL.indexOf(gkIl())],D=Math.PI/180,gun=Math.floor(t/864e5)*864e5,
+  yuk=x=>{const n=x/864e5-10957.5,g=(357.529+.98560028*n)*D,l=(280.459+.98564736*n+1.915*Math.sin(g)+.02*Math.sin(2*g))*D,e=23.439*D,ra=Math.atan2(Math.cos(e)*Math.sin(l),Math.cos(l)),dec=Math.asin(Math.sin(e)*Math.sin(l)),h=(280.46061837+360.98564736629*n+lo)*D-ra;
+    return Math.asin(Math.sin(la*D)*Math.sin(dec)+Math.cos(la*D)*Math.cos(dec)*Math.cos(h))/D},
+  bul=(a,b,artan)=>{for(let i=0;i<20;i++){const o=(a+b)/2;(yuk(o)>-.833)===artan?b=o:a=o}return a},ogle=gun+(12-lo/15)*36e5;
+  return {dogus:bul(ogle-9*36e5,ogle,true),batis:bul(ogle,ogle+9*36e5,false)}}
 function gkSaat(t){t=t||Date.now();let g=gkGunes(t);if(t<g.dogus){const o=gkGunes(t-864e5);g={dogus:o.dogus,batis:o.batis,sonraki:gkGunes(t).dogus,gece:true}}
   else if(t>=g.batis){g={...g,sonraki:gkGunes(t+864e5).dogus,gece:true}}
   const gunGezegeni=GEZ_GUN[new Date(g.dogus+3*36e5).getUTCDay()];
