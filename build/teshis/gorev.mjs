@@ -1,0 +1,8 @@
+// Salt okunur: bu sabahki doğum günü ve Astrolog görevleri çalıştı mı (son 3 saatin günlüğü) ve bugün üye olanların doğum tarihi dolu mu. Kişisel bilgi yazmaz, sadece sayı.
+import { execFileSync } from "node:child_process"; import admin from "firebase-admin";
+const o = execFileSync("gcloud", ["logging", "read", `resource.type="cloud_run_revision" AND (resource.labels.service_name="dogumgunu" OR resource.labels.service_name="astromasa") AND timestamp>="${new Date(Date.now() - 3 * 36e5).toISOString()}"`, "--project", "kulis-1647d", "--limit", "40", "--format=value(timestamp,resource.labels.service_name,severity,jsonPayload.message,jsonPayload.bildirim,jsonPayload.mail,jsonPayload.kisi,jsonPayload.atlanan,jsonPayload.err)"], { encoding: "utf8" });
+o.trim().split("\n").reverse().forEach(l => console.log("GOREV", l.replace(/[A-Za-z0-9]{28}/g, "<uid>")));
+admin.initializeApp({ projectId: "kulis-1647d" }); const db = admin.firestore(), g0 = new Date(new Date(Date.now() + 3 * 36e5).toISOString().slice(0, 10) + "T00:00:00+03:00");
+const us = (await db.collection("users").where("createdAt", ">=", admin.firestore.Timestamp.fromDate(g0)).get()).docs.filter(d => !d.get("guest")), sinir = Date.parse("2026-12-31T06:28:00Z"), say = { once: 0, sonra: 0, tarihsiz: 0, hazir: 0 };
+for (const u of us) { const b = ((await u.ref.collection("private").doc("info").get()).data() || {}).b, yeni = u.get("createdAt").toMillis() >= sinir; say[yeni ? "sonra" : "once"]++; if (!b || !b.d || !b.m || !b.y) say.tarihsiz++; else if (yeni && b.d === 12 && b.m === 3 && b.y === 1997) say.hazir++; }
+console.log("KAYIT bugün | yeni ekrandan önce", say.once, "| sonra", say.sonra, "| tarihi eksik", say.tarihsiz, "| hâlâ 12.3.1997", say.hazir);

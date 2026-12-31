@@ -517,6 +517,7 @@ Bütününü okuma, kelimeyle ara: `grep -i "perde" bilgi/harita.md`. Dosyayı b
 - `build/teshis/engel-tasi.mjs` Bir kerelik (23 Aralık 2026): eski engeller için users/{engellenen}/engelleyen/{engelleyen} aynasını yazar (yenilerini engelAynasi işlevi yazar). Tekrar çalıştırmak…
 - `build/teshis/filtre-kontrol.mjs` Salt okunur: canlı kural motorunda (Firebase Rules test API) küfür kalıbı çalışıyor mu, yazmalar ne zaman durdu. Kelime, ad ve metin yazdırmaz.
 - `build/teshis/giriskodu.mjs` "Başka cihazda giriş kodu" teşhisi: işlevlerin son günlerdeki istekleri. Sadece okur, kişisel bilgi yazmaz.
+- `build/teshis/gorev.mjs` Salt okunur: bu sabahki doğum günü ve Astrolog görevleri çalıştı mı (son 3 saatin günlüğü) ve bugün üye olanların doğum tarihi dolu mu. Kişisel bilgi yazmaz, sadece sayı.
 - `build/teshis/gunhuni.mjs` Bugünkü ziyaretçi hunisi: istatistik sayaçları (sadece sayı), bugün açılan hesaplar, kod isteyip girmeyenler. Kişisel bilgi yazmaz.
 - `build/teshis/guvenlik.mjs` Güvenlik denetimi için durum okuma (kişisel bilgi yazdırmaz, hiçbir şeyi değiştirmez)
 - `build/teshis/hata-denetim.mjs` Günde 4 kez hata denetimi (27 Aralık 2026, site sahibi: "günde 4 kere hata kayıtlarını denetle, bundan sonra görevin"). Sadece okur, hiçbir şeyi değiştirmez. Deponun iş…
