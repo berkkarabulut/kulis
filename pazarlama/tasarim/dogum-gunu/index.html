@@ -1,0 +1,21 @@
+<!DOCTYPE html><html lang="tr"><head><meta charset="utf-8"><title>Kulis doğum günü ekranı</title>
+<meta name="claude:search" content="Kulis doğum günü tasarımının önizlemesi: perde açılır, üye mumu üfler, kutlama yazısı ve paylaşma görseli çıkar. Bildirim ve mail örnekleri de sayfada.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,wght@0,400;0,600;1,400;1,500&family=Figtree:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="dg.css">
+<style>:root{--display:"Newsreader",Georgia,serif;--body:"Figtree",system-ui,sans-serif}*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#0B1220;color:#EEF3FF;color-scheme:dark;font:16px/1.5 var(--body)}main{max-width:520px;margin:0 auto;padding:32px 18px 60px}
+h1{font:italic 500 38px/1.1 var(--display);margin:0 0 8px}h2{font:600 17px/1.3 var(--body);margin:38px 0 12px}p{margin:0 0 16px;color:#B9C4DC}
+main button{font:700 16px/1 var(--body);min-height:48px;padding:0 24px;border:0;border-radius:99px;background:#FF8A65;color:#2A0F05;cursor:pointer}main :focus-visible{outline:3px solid #7CC4FF;outline-offset:3px}
+.ad{display:block;margin:0 0 14px;font-weight:600}.ad input{display:block;width:100%;height:48px;margin-top:6px;padding:0 16px;border-radius:14px;border:1px solid #34425F;background:#131D33;color:#EEF3FF;font:500 16px var(--body)}
+.bl{display:grid;grid-template-columns:42px 1fr;gap:12px;padding:14px;border-radius:22px;background:#26304A}.bl img{width:42px;border-radius:10px}.bl b{display:block;line-height:1.3}.bl span{display:block;font-size:15px;line-height:1.4;color:#DCE4F5;margin-top:2px}
+.pg{display:block;width:100%;max-width:300px;aspect-ratio:9/16;border-radius:18px;background:#131D33}
+iframe{display:block;width:100%;height:600px;border:1px solid #26334F;border-radius:18px;background:#0B1220}.kn{margin:0 0 10px;font-size:15px}.kn b{color:#EEF3FF}</style></head><body><main>
+<h1>Doğum günü ekranı</h1><p>Doğum günü olan üye o gün Kulis'e girince bunu görür. Perde açılınca mumu üfle.</p>
+<label class="ad">Takma ad<input id="ad" maxlength="20" value="geceyolcusu" autocomplete="off"></label><button id="tekrar">Baştan izle</button>
+<h2>Paylaşılacak görsel</h2><img class="pg" id="pg" alt="Doğum günü paylaşma görseli">
+<h2>Telefona gelen bildirim</h2>
+<div class="bl"><img src="simge.png" alt=""><div><b>İyi ki doğdun 🎂</b><span>Şşş, dilek vakti. Kulis'te bir mum yaktık, gel üfle.</span></div></div>
+<h2>Mail</h2><p class="kn">Konu: <b>Doğum günün kutlu olsun</b></p><iframe src="mail.html" title="Doğum günü maili" sandbox></iframe>
+</main><script src="dg.js"></script><script>{const $=i=>document.getElementById(i),ac=()=>dogumGunuEkrani({ad:$("ad").value.trim(),deneme:1});$("tekrar").onclick=ac;
+if(location.hash==="#k")window.dgKare=1;ac();dgGorsel({}).then(c=>{$("pg").src=c.toDataURL("image/jpeg",.9)}).catch(e=>console.error(e))}</script></body></html>

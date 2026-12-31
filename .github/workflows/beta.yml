@@ -60,6 +60,7 @@ jobs:
               asistan-cevap
               hata-gizli
               destek-uye
+              SADE=2 dogum-gunu
           - ad: "Kaydırma ve akış"
             testler: |
               FARESIZ=1 BOLUM=site,akis fare
@@ -80,6 +81,7 @@ jobs:
               itiraf-uyari
               gunun-sorusu
               yeni-yil
+              SADE=1 dogum-gunu
               yasal-metin
     steps:
       - uses: actions/checkout@v4

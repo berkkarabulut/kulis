@@ -26,7 +26,7 @@ function ssSatir(m){const c=state.chats[openIdx],u=c&&U[c.u];
   let son=null,plan=0;
   const acik=s=>{const e=document.querySelector(s);return !!e&&!e.hidden};
   // #rpPhoto sadece perdesi açık (gerçek fotoğrafı görünen) kişinin profilinde vardır
-  const gizli=()=>acik("#chat.open")||acik("#callscr.open")||acik("#tekV")||acik("#perdeOv")||(acik("#scrim.open")&&acik("#sheet #rpPhoto"));
+  const gizli=()=>acik("#chat.open")||acik("#callscr.open")||acik("#tekV")||acik("#perdeOv:not(.dgu)")||(acik("#scrim.open")&&acik("#sheet #rpPhoto"));
   const izli=new Set(),izle=()=>["chat","callscr","scrim"].forEach(i=>{const e=document.getElementById(i);if(e&&!izli.has(e)){izli.add(e);go.observe(e,{attributes:true,attributeFilter:["class","hidden"]})}});// arama ekranı ilk aramada oluşur
   const bak=()=>{plan=0;izle();const g=gizli();if(g===son)return;son=g;try{K.koru(g)}catch(e){son=null}};
   const planla=()=>{if(!plan)plan=setTimeout(bak,0)};

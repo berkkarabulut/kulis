@@ -140,6 +140,7 @@ Durumlar: `dalda, testte` →
 | 127 | Yılbaşı perdesi ve 20:30 bildirimine "Mutlu yıllar" | mutlu-yillar | canlıda, bitti (07:09, canli sürüm 4e0f610396) | Berk 31 Aralık 06:03 istedi. gec/yeni-yil.js (tek yazı), functions/index.js (YILBASI_BAS). Yüklenecek: yilbasiKutlama. Etkilenebilir: perde yazısının yeri, bildirim başlığı |
 | 128 | Takma adda i ile ı aynı sayılsın, benzer ad alınamasın | benzer-ad | testte | Berk 31 Aralık 00:55. kulis-db.js (nickFree), firestore.rules (adBenzer, adIz), yeni functions/benzer-ad.js. Yüklenecek: benzerAd, sonra ad-iz-kur teşhisi. Etkilenebilir: kayıtta takma ad adımı, kayıt sonu, profil düzenlemede ad değiştirme, hesap silme (nicks) |
 | 129 | Yılbaşı perdesine Paylaş butonu | yilbasi-paylas | yayında | Berk 31 Aralık 07:17: "süper al canlıya". gec/yeni-yil.js, 89-yeni-yil.css, icons/yeniyil/paylas.jpg, yeni functions/yilbasi-gorsel.js. Yüklenecek: yilbasiGorsel. Etkilenebilir: perdenin alt butonları, geri tuşu |
+| 130 | Doğum günü ekranı, bildirimi ve maili (perde, mumu üfleme, paylaşma görseli) | dogum-gunu-ekrani | testte | Berk 31 Aralık 00:50: "al canlıya". Yeni: gec/dogum-gunu.js, i2-dogum-gunu.js, 90-dogum-gunu.css, functions/dogum-gunu.js, functions/dogum-gorsel.js, icons/dogumgunu. Dokunduğu: functions/index.js (astroMasa, seriGonder, TITLES), h9-ekran-goruntusu.js (tek seçici), gizlilik tablosu (bir satır). Etkilenebilir: Astrolog bildirimi, seri mailleri, perde ve geri tuşu, ekran görüntüsü koruması, yılbaşı perdesi (yilbasi-perde) |
 `yayında` → `canlıda, bitti`
 
 ## Kurallar

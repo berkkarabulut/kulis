@@ -89,7 +89,7 @@
   "86-asistan-cevap.css",
   "86-destek-uye.css",
   "87-kadin-koltuk.css",
-  "88-sikayet-uye.css", "89-yeni-yil.css"
+  "88-sikayet-uye.css", "89-yeni-yil.css", "90-dogum-gunu.css"
  ],
  "js": [
   "00-uyg-ilk.js",
@@ -269,9 +269,9 @@
   "h16-hizlandir.js",
   "h17-anonim-yazan.js",
   "h16-destek-gorsel.js", "i1-yeni-yil.js",
-  "h18-fm-android.js"
+  "h18-fm-android.js", "i2-dogum-gunu.js"
  ],
- "gec": {"yeniyil": ["gec/yeni-yil.js"], 
+ "gec": {"dogumgunu": ["gec/dogum-gunu.js"], "yeniyil": ["gec/yeni-yil.js"], 
   "gokyuzu": [
    "gec/gokyuzu.js"
   ],

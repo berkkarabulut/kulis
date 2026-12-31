@@ -45,9 +45,9 @@ function onCallK(ad, opts, fn) {
 }
 
 const SITE = "https://kulistr.com/";
-const TITLES = { ig: "Kulis Instagram'da 🎬", puan: "Kulis'i puanla ⭐", alkis: "Alkış 👏", astro: "Kulis Astroloğu 🔮", astromasa: "Kulis Astroloğu 🔮", mektup: "Geçmişten bir mektup 💌", kulissaati: "Kulis Saati 🔴", haftanin: "Haftanın itirafı 👑", soru: "Yeni anonim soru", super: "Süper beğeni", dogrula: "Profil doğrulama", seri: "Seri bozulmasın 🔥", cm: "Yeni yorum", react: "İtirafına tepki", req: "Mesaj isteği", dm: "Yeni mesaj", match: "Eşleştiniz", like: "Biri seni beğendi", call: "Cevapsız arama", perde: "Perde", rapor: "Şikâyetiniz sonuçlandı", kaldirildi: "İçeriğiniz kaldırıldı", uyari: "Uyarı aldınız", ekipsoru: "Kulis Destek Ekibi size yazdı", kilometre: "İtirafın ilgi görüyor", duyuru: "Kulis", fm: "🔴 Kulis FM canlı", hatirla: "Kulis'te seni bekleyenler var" };
+const TITLES = { ig: "Kulis Instagram'da 🎬", puan: "Kulis'i puanla ⭐", alkis: "Alkış 👏", astro: "Kulis Astroloğu 🔮", astromasa: "Kulis Astroloğu 🔮", dogum: "İyi ki doğdun 🎂", mektup: "Geçmişten bir mektup 💌", kulissaati: "Kulis Saati 🔴", haftanin: "Haftanın itirafı 👑", soru: "Yeni anonim soru", super: "Süper beğeni", dogrula: "Profil doğrulama", seri: "Seri bozulmasın 🔥", cm: "Yeni yorum", react: "İtirafına tepki", req: "Mesaj isteği", dm: "Yeni mesaj", match: "Eşleştiniz", like: "Biri seni beğendi", call: "Cevapsız arama", perde: "Perde", rapor: "Şikâyetiniz sonuçlandı", kaldirildi: "İçeriğiniz kaldırıldı", uyari: "Uyarı aldınız", ekipsoru: "Kulis Destek Ekibi size yazdı", kilometre: "İtirafın ilgi görüyor", duyuru: "Kulis", fm: "🔴 Kulis FM canlı", hatirla: "Kulis'te seni bekleyenler var" };
 // bazı bildirim türleri ayarlarda başka bir anahtarla açılıp kapanır
-const TUR_AYAR = { ig: "duyuru", puan: "duyuru", astromasa: "hatirla", alkis: "react", mektup: "hatirla", kilometre: "react", super: "like", seri: "hatirla", kulissaati: "hatirla", haftanin: "react" };
+const TUR_AYAR = { dogum: "duyuru", ig: "duyuru", puan: "duyuru", astromasa: "hatirla", alkis: "react", mektup: "hatirla", kilometre: "react", super: "like", seri: "hatirla", kulissaati: "hatirla", haftanin: "react" };
 
 // ---------------- Kullanıcı ayarları ----------------
 // users/{uid}/settings/main: n (bildirim türü -> açık/kapalı), quiet + qFrom/qTo (Türkiye saatiyle sessiz saatler)
@@ -3413,11 +3413,13 @@ exports.soruErken = onSchedule({ schedule: "* 20 29 12 *", timeZone: "Europe/Ist
 const AM_METIN = ["Astrolog masası açıldı ☕ Aklını kurcalayan ne varsa yaz, burcuna ve haritana bakıp sana özel yorumlayalım.", "Günaydın 🌙 Astrolog masası açık. Aşk, iş, aile… Derdini anlat, cevabı sadece sen gör.", "Yıldızlar bugün sana ne diyor? Kulis Astroloğu'na sor, sana özel yorum gelsin.", "Astrolog masası 10:00'da açıldı 🔮 Aşk mı, iş mi, aile mi? Sorunu yaz, haritana bakalım.", "Kimseye soramadığın bir şey mi var? Astrolog masası açık, burcuna ve haritana bakalım."];
 exports.astroMasa = onSchedule({ schedule: "0 10 * * *", timeZone: "Europe/Istanbul", region: "europe-west1", timeoutSeconds: 300 }, async () => {
   if ((await db.doc("config/genel").get().catch(() => null))?.data()?.astroMasa === false) return;
-  const [t, bek, yakin] = await Promise.all([
+  // bugün doğum günü olana 10:00'da sadece kutlama gider (dogum-gunu.js)
+  const [dogan, t, bek, yakin] = await Promise.all([
+    require("./dogum-gunu.js").bugunDoganlar(db).catch(() => []),
     db.collectionGroup("push").get(),
     db.collection("astro").where("durum", "==", "bekl").limit(2000).get(),
     db.collection("astroGun").where("gun", "==", ackGun()).limit(5000).get()]);
-  const atla = new Set([...bek.docs.map(d => d.get("uid")), ...yakin.docs.map(d => d.id)].filter(Boolean));
+  const atla = new Set([...dogan.map(d => d.uid), ...bek.docs.map(d => d.get("uid")), ...yakin.docs.map(d => d.id)].filter(Boolean));
   const uids = [...new Set(t.docs.map(d => d.ref.parent.parent && d.ref.parent.parent.id).filter(Boolean))].filter(u => !atla.has(u));
   const metin = AM_METIN[new Date().getUTCDate() % AM_METIN.length];
   for (let i = 0; i < uids.length; i += 50) {
@@ -3976,7 +3978,8 @@ async function ekipSeti() {
   return { ekip, incMail };
 }
 // kişiye seri maili: uygunsa gönderir, mailDurum'a bayrak yazar. Dönen: true gitti / false gitmedi / "kota"
-async function seriGonder(m, uid, anahtar, metinAnahtari, ek) {
+// oz: listede olmayan, kişiye özel metin (doğum günü)
+async function seriGonder(m, uid, anahtar, metinAnahtari, ek, oz) {
   const { ekip, incMail } = ek;
   if (ekip.has(uid) || await banli(uid)) return false;
   const st = await settingsOf(uid);
@@ -3989,10 +3992,10 @@ async function seriGonder(m, uid, anahtar, metinAnahtari, ek) {
   const ok = await db.runTransaction(async tx => { const d = await tx.get(dref); if (d.exists && d.data()[anahtar]) return false; tx.set(dref, { [anahtar]: Date.now() }, { merge: true }); return true; });
   if (!ok) return false;
   if (!(await mailKota("oto"))) { await dref.set({ [anahtar]: FV.delete() }, { merge: true }); return "kota"; }
-  const t = SERI_METIN[metinAnahtari];
+  const t = oz || SERI_METIN[metinAnahtari];
   try {
     await mailGonder(m, au.email, t.konu, t.metin, kapatLinki(m, uid, "haber"), { etiket: anahtar, baslik: t.baslik, on: t.on, buton: t.buton, toplu: true,
-      link: t.buton ? PLAY_LINK : null, alt: "Bu maili Kulis üyesi olduğun için aldın.", kapatYazi: "Bu tür mailleri bir daha gönderme" });
+      link: t.link || (t.buton ? PLAY_LINK : null), alt: t.alt || "Bu maili Kulis üyesi olduğun için aldın.", kapatYazi: "Bu tür mailleri bir daha gönderme" });
     return true;
   } catch (er) {
     logger.warn("seri-mail-hata", { anahtar, hata: String(er.message || er).slice(0, 120) });
@@ -4083,4 +4086,5 @@ Object.assign(exports, require("./destek.js")({ db, FV, FTS, admin, onCallK, onD
 Object.assign(exports, require("./uye-denetim.js")({ db, FTS, onCallK, HttpsError, logger, rolesOf, fotoOku: (uid, alan) => gercekFotoOku(uid, false, alan), DN, gizliSon }));
 Object.assign(exports, require("./itiraf-kat.js")({ db, onCallK, HttpsError, logger, rolesOf }));
 Object.assign(exports, require("./anonim-yazan.js")({ db, onCallK, HttpsError, rolesOf }));
+Object.assign(exports, require("./dogum-gunu.js")({ db, FV, logger, onSchedule, onRequest, banli, mailAyari, otoAcik, seriGonder, ekipSeti }));
 Object.assign(exports, require("./widget.js")({ db, FTS, onRequest, logger }));
