@@ -26,3 +26,4 @@ Kuralların tamamı `CANLI-SIRA.md`'nin sonunda.
 - Geçmişte ne yapıldı: `grep -o '\["[^]]*kelime[^]]*\]' veri/gelistirme.json`
 - Veritabanı kuralı istek başına en fazla 10 belge okuyabilir. Aşılınca istek rastgele, ara sıra reddedilir; aynı belge için `exists` ve `get` ayrı sayılabiliyor. Kurala okuma ekleyen iş `kurallar.test.mjs` içindeki "Okuma sınırı" denemelerini geçmeli. <!-- kod: firebase/test/kurallar.test.mjs | Okuma sınırı -->
 - `set({ l: {} }, { merge: true })` dolu bir haritayı boşaltır. Belge yoksa `create` kullan.
+- Ana dala `functions/` ya da `firebase/` değiştiren bir şey gönderirken commit mesajına `[skip ci]` yaz. Yazılmazsa `sunucu.yml` kendiliğinden bütün fonksiyonları birden yükler ve Google sınırına takılır (31 Aralık 08:06, 60 kadar fonksiyon). Takılan fonksiyon bir önceki sürümle çalışmayı sürdürür; hangisi takılmış: `teshis.yml -f konu=fonksiyon`. <!-- kod: .github/workflows/sunucu.yml | "functions/**" -->
