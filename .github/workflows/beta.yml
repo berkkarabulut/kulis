@@ -85,6 +85,8 @@ jobs:
               yasal-metin
               sehir
               sehir-kart
+              gokyuzu-sehir
+              gokyuzu-sahne
     steps:
       - uses: actions/checkout@v4
         with:

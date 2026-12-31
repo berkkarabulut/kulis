@@ -3387,6 +3387,11 @@ exports.yilbasiGorsel = onRequest({ region: "europe-west1", maxInstances: 3 }, (
   if (req.method !== "GET" && req.method !== "HEAD") { res.status(405).end(); return; }
   res.set("Cache-Control", "public, max-age=600").set("X-Content-Type-Options", "nosniff").type("html").send(require("./yilbasi-gorsel.js").SAYFA);
 });
+// Android uygulamasında "Doğduğun gecenin göğü" görselini paylaşma sayfası (gok-gorsel.js). Veritabanına dokunmaz
+exports.gokGorsel = onRequest({ region: "europe-west1", maxInstances: 3 }, (req, res) => {
+  if (req.method !== "GET" && req.method !== "HEAD") { res.status(405).end(); return; }
+  res.set("Cache-Control", "public, max-age=3600").set("Referrer-Policy", "no-referrer").set("X-Content-Type-Options", "nosniff").type("html").send(require("./gok-gorsel.js").SAYFA);
+});
 
 // Tek seferlik (29 Aralık 2026 akşamı; metni Berk 19:50'de onayladı): soru 21:00'den önce değişti, o akşamki Kulis Saati bildiriminin yerine gider (KS_ATLA).
 // Tam 20:00'de bir kez gider (Berk 19:54); yükleme gecikirse ilk dakikada. Kaydı: tanitim/_soru20261229, o varken tekrar gitmez. 20:45'ten sonra ve başka gün hiç gitmez. Sonra silinebilir.

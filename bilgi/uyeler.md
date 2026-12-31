@@ -38,6 +38,10 @@ Sohbetin ayrıntısı `SOHBET-KURALLARI.md`'de, giriş `GIRIS-KURALLARI.md`'de.
 ## Gökyüzü kartları ve sohbet oyunları
 
 - Gökyüzü destesi 78 kart, kart başına 4 söz. Deste kişiye özel karılır, günde 4 kart çekilir; aynı kart ortalama 19 günde bir gelir ve yorumu değişmiş olur. <!-- kod: src/js/h3a-kart-deste.js | function destedenCek -->
+- Gökyüzü'nün saatleri ve manzarası üyenin yaşadığı şehre göre; seçmeyende ve yurt dışında Ankara. Şehir burada da seçilir, profile işler, gizli gelir. <!-- kod: src/js/a5-gokyuzu.js | const gkIl= -->
+- Gökyüzü sorusu üyenin şehrinde güneş batınca açılır, gece yarısı kapanır. Cevap normal itiraftır (15 dakika kuralı geçerli), soru metnin ilk satırında durur. 60 soru, hepsi gökle ilgili; dolunay, yeni ay ve kayan yıldız gecelerinin ayrı soruları var. Aile sorusu konmaz. <!-- kod: src/js/gec/gok.js | function gokSoruBugun -->
+- Doğduğun gecenin göğü doğum ilini ve saatini alır, Kulis Astroloğu ile aynı kayda yazar. Gündüz doğana o günün 23:00 göğü çizilir. <!-- kod: src/js/gec/gok.js | function gokDogum( -->
+- Yeni ay dileği yeni aydan sonraki 4 gün yazılır, dolunay akşamı 20:00'de açılır. Geleceğe mektup altyapısını kullanır, bildirimi de oradan gider. <!-- kod: src/js/gec/gok.js | function gokDilekHal -->
 - İtirafta `kart` alanı kart kodudur: kart (0-77) + 100 × söz (0-3). Kural ve anonimItiraf en fazla 377 kabul eder. <!-- kod: firebase/firestore.rules | kart <= 377 -->
 - Oyunlarda önce görülmemiş sorular gelir, bitince en eski görülenler. Yeni soru hep `c4a-oyun-havuz.js`'e ve sona eklenir. <!-- kod: src/js/c2-sohbet-oyun.js | function oySec -->
 - XOX sınırsız: kişi başı 3 taş, dördüncüde en eskisi kalkar; hamle 8 saniye, dolunca sıra geçer; 30 hamlede berabere. <!-- kod: src/js/c2-sohbet-oyun.js | XOX_SURE=8 -->

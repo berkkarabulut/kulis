@@ -1,8 +1,10 @@
 /* ============ GÖKYÜZÜ SAHNESİ VE BEŞ YENİ BÖLÜM (geç parça, 31 Aralık 2026) ============
    1) Bu gece göğünde ne var  2) Gün batımı Türkiye'yi geziyor  3) Gökyüzü sorusu  4) Doğduğun gecenin göğü  5) Yeni ay dileği
+   SAYFA işaretli parçalar functions/gok-gorsel-kod.js'e kopyalanır (node build/gok-sayfa.mjs): Android uygulamasının paylaşma sayfası aynı görseli çizer.
    Hepsi üyenin yaşadığı şehre göre (gkIl, a5-gokyuzu.js); seçmeyende Ankara. Konumlar burada hesaplanır, dışarıya istek gitmez.
    Gezegen: JPL'in yaklaşık yörünge değerleri (1800-2050). Ay: Astronomical Almanac'ın kısa formülü, hata yarım dereceden az.
    Doğum yeri ve saati Kulis Astroloğu ile aynı kayıtta (users/{uid}/private/dogum). Dilek, Geleceğe mektup altyapısını kullanır (a6-mektup.js). */
+/*SAYFA*/
 const GD=Math.PI/180,g360=x=>((x%360)+360)%360,gokGun=t=>t/864e5-10957.5;
 const GOK_YOR={Merkür:[.38709927,3.7e-7,.20563593,1.906e-5,7.00497902,-.00594749,252.2503235,149472.67411175,77.45779628,.16047689,48.33076593,-.12534081],Venüs:[.72333566,3.9e-6,.00677672,-4.107e-5,3.39467605,-.0007889,181.9790995,58517.81538729,131.60246718,.00268329,76.67984255,-.27769418],
  Dünya:[1.00000261,5.62e-6,.01671123,-4.392e-5,-.00001531,-.01294668,100.46457166,35999.37244981,102.93768193,.32327364,0,0],Mars:[1.52371034,1.847e-5,.0933941,7.882e-5,1.84969142,-.00813131,-4.55343205,19140.30268499,-23.94362959,.44441088,49.55953891,-.29257343],
@@ -22,11 +24,14 @@ function gokYer(ad,t){if(ad==="Ay"){const m=gokTut(t);return gokEk(m.lo,m.la)}if
 function gokUfuk(q,t,k){const H=(280.46061837+360.98564736629*gokGun(t)+k[1]-q.ra)*GD,f=k[0]*GD,d=q.dec*GD,s=Math.sin(d)*Math.sin(f)+Math.cos(d)*Math.cos(f)*Math.cos(H);
   return {yuk:Math.asin(s)/GD,yon:g360(Math.atan2(-Math.cos(d)*Math.sin(H),Math.sin(d)*Math.cos(f)-Math.cos(d)*Math.sin(f)*Math.cos(H))/GD)}}
 function gokBak(ad,t,k){const u=gokUfuk(gokYer(ad,t),t,k);if(ad==="Ay")u.yuk-=.95*Math.cos(u.yuk*GD);return u}
+/*SAYFA-SON*/
 const gokKonum=il=>GK_YER[DOGUM_IL.indexOf(il||gkIl())]||GK_YER[6];
 const gokSS=t=>{const d=new Date(t+108e5);return String(d.getUTCHours()).padStart(2,"0")+":"+String(d.getUTCMinutes()).padStart(2,"0")};
 const GOK_YON=["kuzeyde","kuzeydoğuda","doğuda","güneydoğuda","güneyde","güneybatıda","batıda","kuzeybatıda"],gokYonAd=y=>GOK_YON[Math.round(y/45)%8];
 // Ay'ın Güneş'ten uzaklığı (0 yeni ay, 180 dolunay) ve sıradaki evre anı
+/*SAYFA*/
 const gokEvre=t=>g360(gokTut(t).lo-gokGunesLo(t));
+/*SAYFA-SON*/
 function gokEvreAni(hedef,t){let a=t+g360(hedef-gokEvre(t))/12.19*864e5;for(let i=0;i<8;i++){let f=g360(gokEvre(a)-hedef);if(f>180)f-=360;a-=f/12.19*864e5}return a}
 // bu gece: gün batımından gün doğumuna. Gece yarısından sonra bakan o anki geceyi görür
 function gokGece(t){const g=gkGunes(t);if(t<g.dogus)return {bas:gkGunes(t-864e5).batis,son:g.dogus};return {bas:g.batis,son:gkGunes(t+864e5).dogus}}
@@ -47,10 +52,13 @@ function gokOlay(t){const d=new Date(t+108e5),l=[];for(const y of [d.getUTCFullY
   const dl=gokEvreAni(180,t-864e5/2),yn=gokEvreAni(0,t-864e5/2),e=dl<yn?["Dolunay",dl]:["Yeni ay",yn],x=new Date(e[1]+108e5);l.push({f:99,b:e[0],n:`${x.getUTCDate()} ${AYLAR[x.getUTCMonth()]}, saat ${gokSS(e[1])} sularında.`});return l.sort((a,b)=>a.f-b.f)}
 
 // ---- görseller
+/*SAYFA*/
 const GOK_G={};
-const gokResim=a=>GOK_G[a]||(GOK_G[a]=new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>{delete GOK_G[a];no(new Error("görsel inmedi: "+a))};i.src=`icons/gok/${a}.webp`}));
+const gokResim=a=>GOK_G[a]||(GOK_G[a]=new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>{delete GOK_G[a];no(new Error("görsel inmedi: "+a))};if(window.GOK_KOK)i.crossOrigin="anonymous";i.src=`${window.GOK_KOK||""}icons/gok/${a}.webp`}));
+/*SAYFA-SON*/
 const gokHava=y=>y>5?"gunduz":y>-4.5?"batis":y>-12?"alaca":"gece";
 function gokTuval(c){const r=c.getBoundingClientRect(),d=Math.min(3,window.devicePixelRatio||1),W=Math.max(1,r.width),H=Math.max(1,r.height);if(c.width!==Math.round(W*d))c.width=Math.round(W*d);if(c.height!==Math.round(H*d))c.height=Math.round(H*d);const x=c.getContext("2d");x.setTransform(d,0,0,d,0,0);x.clearRect(0,0,W,H);return {x,W,H}}
+/*SAYFA*/
 // Ay'ı evresiyle çizer: gölgeli yarı üstüne koyulur, kenarı yumuşak
 function gokAyCiz(x,img,cx,cy,r,evre,soluk,hale=r*4.2){
   const c=document.createElement("canvas"),S=Math.ceil(r*6);c.width=c.height=S;const y=c.getContext("2d"),R=S/2,k=Math.cos(evre*GD),art=evre<180;
@@ -60,6 +68,7 @@ function gokAyCiz(x,img,cx,cy,r,evre,soluk,hale=r*4.2){
   const il=(1-k)/2;x.save();if(!soluk){const g=x.createRadialGradient(cx,cy,r*.6,cx,cy,hale);g.addColorStop(0,`rgba(214,226,255,${.34*il+.04})`);g.addColorStop(1,"rgba(214,226,255,0)");x.fillStyle=g;x.fillRect(cx-hale,cy-hale,hale*2,hale*2)}
   x.globalAlpha=soluk?.7:1;x.drawImage(c,cx-r,cy-r,r*2,r*2);x.restore()}
 function gokParla(x,cx,cy,r,renk){const g=x.createRadialGradient(cx,cy,0,cx,cy,r*5);g.addColorStop(0,renk);g.addColorStop(.16,renk+"99");g.addColorStop(1,renk+"00");x.fillStyle=g;x.fillRect(cx-r*5,cy-r*5,r*10,r*10);x.fillStyle="#fff";x.beginPath();x.arc(cx,cy,r*.62,0,7);x.fill()}
+/*SAYFA-SON*/
 // sahnenin göğüne Ay, Güneş ve gezegenleri gerçek yerine koyar. Güneye bakılıyor: solda doğu, sağda batı
 async function gokSahne(kap,t){
   const k=gokKonum(),gy=gokBak("Güneş",t,k).yuk,h=gokHava(gy);kap.dataset.t=t;
@@ -108,8 +117,15 @@ function gokBatisOyna(){const c=$("#gokHarita"),b=$("#gokIzle"),y=$("#gokHaritaS
   const k=n=>{if(!c.isConnected)return;const o=Math.min(1,(n-t0)/T),t=a+(z-a)*o;gokHaritaCiz(c,t);y.textContent=gokSS(t);if(o<1)GOK_OYN=requestAnimationFrame(k);else{b.disabled=false;b.textContent="Yeniden izle"}};GOK_OYN=requestAnimationFrame(k)}
 
 // ---- 3) Gökyüzü sorusu: üyenin şehrinde güneş batınca açılır, gece yarısına kadar durur. Cevap normal itiraf olarak gider
-const GOK_SORU=["Güneş batarken yanında kimin olmasını isterdin?","Bugünden aklında kalan tek an hangisi?","Hangi şehrin akşamını özlüyorsun?","Bugün kime mesaj atacaktın da atmadın?","Bu akşamın bir şarkısı olsa hangisi olurdu?","Bugün seni en son ne güldürdü?","Şu an pencerenden ne görünüyor?","Bugünü bir kelimeyle anlat desem?","En güzel gün batımını nerede izledin?","Bugün neye boşuna canın sıkıldı?","Bu akşam kapın çalsa kimi görmek isterdin?","Yarın sabah ilk ne yapmak istiyorsun?","Bugün kendine bir teşekkür borcun var mı?","Hava kararınca aklına ilk kim geliyor?","Bugün yarım bıraktığın şey ne?","Şu an yola çıksan yönün neresi?","Bugün duyduğun en güzel söz neydi?","Akşamları seni ne rahatlatır?","Bugün bir dakikayı geri alabilsen hangisini alırdın?","Kiminle aynı göğe bakmak isterdin?","Bu akşam telefonunu kapatsan kim merak eder?","Bugün neyi içine attın?","Geçen yıl bu akşam nasıl biriydin?","Gün batımı mı, gün doğumu mu, neden?","Bugün kimi affetmeye biraz yaklaştın?","Bu akşam tek bir şey dileyebilsen ne olurdu?","Bugün sana iyi gelen küçük şey neydi?","Eve dönerken en çok ne düşünürsün?","Kimin sesini şu an duymak isterdin?","Bugün cesaret edemediğin şey ne?"];
-const gokSoruBugun=t=>GOK_SORU[(Math.floor((t+108e5)/864e5)*7+3)%GOK_SORU.length];
+// Günün sorusu'ndan ayrı durur: her soru gökle ilgilidir. 60 soru, aynı soru 2 ay dolmadan gelmez ve sıra tekrar etmez. Aile sorusu konmaz.
+// Dolunay, yeni ay ve kayan yıldız gecelerinin kendi soruları var, o gece gerçekten gökte ne varsa o sorulur.
+const GOK_SORU=["Şu an başını kaldırsan ne görüyorsun?", "En son ne zaman yıldızlara uzun uzun baktın?", "Bir yıldıza birinin adını verecek olsan kimin adını verirdin?", "Samanyolu'nu çıplak gözle gördün mü? Neredeydi?", "Bu akşamki gün batımını kiminle izlemek isterdin?", "Gördüğün en güzel gün batımı hangi şehirdeydi?", "Gün doğumu mu, gün batımı mı?", "Ay'a bir not bıraksan ne yazardın?", "Ay'a bakınca aklına kim geliyor?", "Bir geceliğine başka bir şehrin göğüne baksan hangisini seçerdin?", "Bulutları en son neye benzettin?", "Gece yağmur sesi mi, açık gök mü?", "Başka bir gezegene taşınsan yanına kimi alırdın?", "Yıldızların altında uyudun mu hiç? Nasıldı?", "Uzayda bizden başka birileri var mı sence?", "Ay'a tek yön bilet verseler gider miydin?", "Gökyüzünün en çok hangi rengini seviyorsun?", "Uçak penceresinden gördüğün en güzel şey neydi?", "Şimşek çakınca korkar mısın, pencereye mi koşarsın?", "Bütün şehrin ışıkları sönse de yıldızlar görünse, o gece ne yapardın?", "Göğe bakınca kendini küçük mü hissediyorsun, rahatlıyor musun?", "Hoşlandığın kişi bir gezegen olsa hangisi olurdu?", "Şu an seninle aynı Ay'a bakmasını istediğin biri var mı?", "Çatıda bir akşam geçirecek olsan yanında ne olurdu?", "Gökkuşağını en son nerede gördün?", "Bu akşamın göğüne bir şarkı seçsen hangisi olurdu?", "Sis mi, kar mı, yıldızlı gece mi?", "Gökte şekil çizebilsen neyin takımyıldızını yapardın?", "Güneş bugün bir saat geç batsa o saati neye harcardın?", "Bugün hava senin ruh hâline benziyor muydu?", "Pencerenden gök mü görünüyor, karşı apartman mı?", "Balkonda geçirdiğin en güzel gece hangisiydi?", "Göğe bakmak için en iyi yer neresi sence?", "Astronot olsan yukarıda en çok neyi özlerdin?", "Uzaydan tek bir fotoğraf çekme hakkın olsa nereyi çekerdin?", "Ay mı olmak isterdin, Güneş mi?", "Geçen bir uçak görünce nereye gittiğini merak eder misin?", "Karanlıktan korkar mıydın? Şimdi nasıl?", "Yıldızlı bir gecede yola çıksan nereye sürerdin?", "Hangi mevsimin göğünü seviyorsun?", "Kar yağarken gecenin kızıllaştığını fark ettin mi hiç?", "Uzaylılar gelse onları ilk nereye götürürdün?", "Kutup ışıklarını görmek için soğukta kaç saat beklerdin?", "Yeni bir gezegen bulsan adını ne koyardın?", "Güneş batarken genelde neredesin?", "Gün batımı deniz kenarında mı güzel, dağ başında mı?", "Teleskobun olsa ilk neye bakardın?", "Ay'a ilk sen çıksaydın ilk cümlen ne olurdu?", "Gökte gördüğün en garip şey neydi?", "Fırtınada dışarıda olmayı mı seversin, battaniyenin altını mı?", "Şehir ışıkları mı, yıldızlar mı?", "Bir gün hava hiç kararmasa ne yapardın?", "Gün doğumunu en son ne zaman gördün? Uyumamış mıydın, erken mi kalkmıştın?", "Geceyi mi daha çok yaşıyorsun, gündüzü mü?", "Doğduğun gecenin göğüne baktın mı? Sana ne çıktı?", "Telefonunda kaç tane gün batımı fotoğrafı var?", "Burcunun takımyıldızını gökte bulabilir misin?", "Bulutların üstünde bir gün geçirsen yanına ne alırdın?", "Hilal mi, dolunay mı?", "Göğe bakıp birine mesaj attığın oldu mu?"];
+const GOK_SORU_OZEL={"dolunay": ["Bu gece dolunay var. Uykun kaçıyor mu?", "Ay bu gece tam yuvarlak. Kime göstermek isterdin?", "Dolunay gecesi yaptığın en garip şey neydi?"], "yeniay": ["Bu gece Ay görünmüyor. Karanlıkta en çok ne düşünürsün?", "Yeni ay başladı. Ay büyürken hayatında ne büyüsün istersin?"], "yagmur": ["Bu gece kayan yıldızlar var. Bir tane görsen ne dilerdin?", "Kayan yıldız görünce tuttuğun bir dilek gerçekleşti mi?"]};
+const gokTrGun=t=>Math.floor((t+108e5)/864e5),GOK_SORU_ILK=gokTrGun(Date.UTC(2026,11,31));
+function gokSoruBugun(t){
+  const g=gokTrGun(t),d=new Date(t+108e5),og=g*864e5-108e5,ev=h=>gokTrGun(gokEvreAni(h,og))===g,n=Math.max(0,g-GOK_SORU_ILK),oz=k=>GOK_SORU_OZEL[k][Math.floor(g/29.53)%GOK_SORU_OZEL[k].length];
+  if(ev(180))return oz("dolunay");if(ev(0))return oz("yeniay");if(GOK_YAGMUR.some(y=>y[0]===d.getUTCMonth()+1&&y[1]===d.getUTCDate()))return oz("yagmur");
+  const N=GOK_SORU.length,x=n%N,tur=Math.floor(n/N);return GOK_SORU[((tur%2?x^1:x)*7+4)%N]}
 const gokSoruAcik=t=>t>=gokBatisSaat(gokKonum(),t);
 // son bir gündeki itirafı bugünün sorusuyla başlıyorsa cevaplamıştır
 const gokSoruCevap=()=>state.myPosts.some(p=>String(p.t||"").startsWith(gokSoruBugun(Date.now())+"\n")&&(p.ts||0)>Date.now()-864e5);
@@ -122,6 +138,7 @@ function gokSoruCevapla(){
     g.onclick=()=>{const v=t.value;t.value=q+"\n"+v.trim();try{at()}finally{t.value=v}}},220)}
 
 // ---- 4) Doğduğun gecenin göğü: başının üstündeki gök, gerçek yıldızlarla. Kuzey yukarıda, doğu solda (göğe yatarak bakar gibi)
+/*SAYFA*/
 function gokDisk(x,cx,cy,R,t,k,ay,buyuk){
   const pr=u=>{const r=R*(90-u.yuk)/90,a=u.yon*GD;return [cx-r*Math.sin(a),cy-r*Math.cos(a)]},g=x.createRadialGradient(cx,cy-R*.2,R*.1,cx,cy,R);g.addColorStop(0,"#1b2c66");g.addColorStop(.7,"#0c1638");g.addColorStop(1,"#0a1230");
   x.save();x.beginPath();x.arc(cx,cy,R,0,7);x.fillStyle=g;x.fill();x.clip();const o=R/170;
@@ -132,6 +149,7 @@ function gokDisk(x,cx,cy,R,t,k,ay,buyuk){
   for(const a of ["Venüs","Jüpiter","Mars","Satürn","Merkür"]){const u=gokBak(a,t,k);if(u.yuk<0)continue;const q=pr(u);gokParla(x,q[0],q[1],GOK_BOY[a]*.85*o,GOK_RENK[a]);yz(a,q,10,"#fff",15*o)}
   if(buyuk)for(const [a,p,q] of ad)yz(a,[p,q],8.5,"rgba(176,201,255,.72)",0);
   x.restore();x.strokeStyle="rgba(255,214,170,.55)";x.lineWidth=1.4*o;x.beginPath();x.arc(cx,cy,R,0,7);x.stroke();x.font=`700 ${10*o}px Figtree, system-ui, sans-serif`;x.textAlign="center";x.textBaseline="middle";x.fillStyle="rgba(255,224,190,.9)";for(const [h,a,b] of [["K",0,-1],["G",0,1],["D",-1,0],["B",1,0]])x.fillText(h,cx+a*(R+10*o),cy+b*(R+10*o));x.textBaseline="alphabetic"}
+/*SAYFA-SON*/
 // Türkiye yerel saatini o günün yaz saatiyle çevirir
 function gokYerelUtc(b,s){const [h,m]=s.split(":").map(Number),u=Date.UTC(b.y,b.m-1,b.d,h,m),f=new Intl.DateTimeFormat("en-GB",{timeZone:"Europe/Istanbul",year:"numeric",month:"numeric",day:"numeric",hour:"numeric",minute:"numeric",hourCycle:"h23"}),o=x=>{const p=Object.fromEntries(f.formatToParts(x).map(q=>[q.type,+q.value]));return Date.UTC(p.year,p.month-1,p.day,p.hour,p.minute)-x};return u-o(u-o(u))}
 function gokDogum(dg){const b=state.me&&state.me.b;if(!b||!b.y||!dg||!dg.il)return null;let s=dg.saat||"23:00",t=gokYerelUtc(b,s);const k=GK_YER[DOGUM_IL.indexOf(dg.il)]||GK_YER[6];let gece=!dg.saat,gy=gokBak("Güneş",t,k).yuk;
@@ -161,14 +179,19 @@ function gokDogumForm(dg){
   const il=$("#gokIl"),sa=$("#gokSa"),yk=$("#gokYok"),kd=$("#gokKaydet"),bak=()=>{sa.disabled=f.yok;yk.setAttribute("aria-checked",f.yok);kd.disabled=!(f.il&&(f.yok||dogumSaatGecerli(f.saat)))};bak();
   il.onchange=()=>{f.il=il.value;bak()};sa.oninput=sa.onchange=()=>{f.saat=sa.value;bak()};yk.onclick=()=>{f.yok=!f.yok;if(f.yok){f.saat="";sa.value=""}bak()};{const kx=$("#gkX");if(kx)kx.onclick=closeSheet}$("#gkGeri").onclick=()=>showGokyuzu();
   kd.onclick=()=>{const x={saat:f.yok?null:f.saat,il:f.il};kd.disabled=true;kd.textContent="Kaydediliyor…";(asGercek()?KDB.dogumKaydet(x):Promise.resolve()).then(()=>{AS.dg=x;try{track("dogum_kaydet",{y:"gokyuzu"})}catch(e){}if(kd.isConnected)gokDogumAc()}).catch(()=>{toast("Kaydedilemedi, tekrar dene");if(kd.isConnected){kd.disabled=false;kd.textContent="Göğümü göster"}})}}
+/*SAYFA*/
 async function gokDogumTuval(d,ay){
   try{await Promise.all(['italic 400 90px Newsreader','700 34px Figtree'].map(f=>document.fonts.load(f)))}catch(e){}const bg=await gokResim("gece"),W=1080,H=1920,c=document.createElement("canvas");c.width=W;c.height=H;const x=c.getContext("2d");
   x.fillStyle="#040818";x.fillRect(0,0,W,H);const h=1310,w=bg.width*h/bg.height;x.drawImage(bg,(W-w)/2,H-h,w,h);const g=x.createLinearGradient(0,H-h,0,H-h+620);g.addColorStop(0,"#040818");g.addColorStop(1,"rgba(4,8,24,0)");x.fillStyle=g;x.fillRect(0,H-h-2,W,640);
   const S="Newsreader, Georgia, serif",F="Figtree, system-ui, sans-serif";drawLogo(x,W/2-44,150,88);x.textAlign="center";x.fillStyle="#fff";x.font=`italic 400 84px ${S}`;x.fillText("Doğduğum gecenin göğü",W/2,350);x.fillStyle="#FFD9B0";x.font=`700 36px ${F}`;x.fillText(d.il,W/2,415);
   gokDisk(x,W/2,880,400,d.t,d.k,ay,true);x.textAlign="center";x.shadowColor="rgba(0,0,0,.6)";x.shadowBlur=18;x.fillStyle="#fff";x.font=`italic 400 58px ${S}`;x.fillText("Seninki nasıldı?",W/2,1545);x.font=`700 34px ${F}`;x.fillText("kulistr.com",W/2,1610);return c}
+/*SAYFA-SON*/
+// adresin # kısmı sunucuya gitmez
+const GOK_SAYFA="https://europe-west1-kulis-1647d.cloudfunctions.net/gokGorsel";
 async function gokDogumPaylas(d,ay){const b=$("#gokPay");if(b){b.disabled=true;b.textContent="Hazırlanıyor…"}let blob;try{blob=await new Promise(async r=>(await gokDogumTuval(d,ay)).toBlob(r,"image/jpeg",.9))}catch(e){toast("Görsel hazırlanamadı, tekrar dene");if(b){b.disabled=false;b.textContent="Görselini hazırla"}return}
-  if(!b||!b.isConnected)return;const file=new File([blob],"kulis-dogdugum-gece.jpg",{type:"image/jpeg"}),url=URL.createObjectURL(blob),can=!!(navigator.canShare&&navigator.canShare({files:[file]}));
-  openSheet(`<div class="sheet-head"><h2>Görselin hazır</h2></div><div class="sh-prev"><img src="${url}" alt="Doğduğum gecenin göğü görseli"></div><div style="display:grid;gap:8px;margin-top:12px">${can?`<button class="btn wide" id="gokGo">${IC.share}Paylaş</button>`:""}<a class="btn ${can?"line":""} wide" href="${url}" download="kulis-dogdugum-gece.jpg">Görseli indir</a></div>`);
+  if(!b||!b.isConnected)return;const file=new File([blob],"kulis-dogdugum-gece.jpg",{type:"image/jpeg"}),url=URL.createObjectURL(blob),can=!!(navigator.canShare&&navigator.canShare({files:[file]}));let and=false;try{and=IS_CAP&&!!window.Capacitor&&window.Capacitor.getPlatform()==="android"}catch(e){}
+  openSheet(`<div class="sheet-head"><h2>Görselin hazır</h2></div><div class="sh-prev"><img src="${url}" alt="Doğduğum gecenin göğü görseli"></div><div style="display:grid;gap:8px;margin-top:12px">${and?`<a class="btn wide" id="gokDis" target="_blank" rel="noopener" href="${GOK_SAYFA}#${encodeURIComponent([d.t,d.k[0],d.k[1],d.il].join("|"))}">${IC.share}Paylaş</a>`:`${can?`<button class="btn wide" id="gokGo">${IC.share}Paylaş</button>`:""}<a class="btn ${can?"line":""} wide" href="${url}" download="kulis-dogdugum-gece.jpg">Görseli indir</a>`}</div>`);
+  const dis=$("#gokDis");if(dis)dis.onclick=()=>{try{track("gk_gok",{n:"dogum_paylas"})}catch(e){}};
   const g=$("#gokGo");if(g)g.onclick=()=>{try{track("gk_gok",{n:"dogum_paylas"})}catch(e){}navigator.share({files:[file],text:"Doğduğum gecenin göğü: https://kulistr.com"}).catch(()=>{})}}
 
 // ---- 5) Yeni ay dileği: yeni aydan sonraki 4 gün yazılır, dolunayda açılır
