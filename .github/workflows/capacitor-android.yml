@@ -70,6 +70,8 @@ jobs:
           grep -o 'windowSoftInputMode="[a-zA-Z|]*"' android/app/src/main/AndroidManifest.xml
           # Gelen arama WhatsApp gibi: zil sesi, Cevapla / Reddet, kilit ekranı
           python3 yamalar/arama.py ${ARAMA_DENEME:+--deneme}
+          # Kulis FM telefon kilitliyken de çalsın
+          python3 yamalar/radyo.py
           # Kod sıkıştırma (R8): Google Play Şubat 2027 şartı
           python3 yamalar/sikistir.py
           # Sürüm numarası: TWA 1.0.6 (6) üstünde kalsın

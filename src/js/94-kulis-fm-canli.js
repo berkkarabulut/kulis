@@ -20,13 +20,13 @@ function fmSes(){
   let v=+LS("kulis_fm_ses",0.8);if(!(v>=0&&v<=1))v=0.8;a.volume=v;
   a.addEventListener("playing",()=>{FM.caliyor=true;FM.yukleniyor=false;fmCiz();fmKayit(true)});
   a.addEventListener("waiting",()=>{if(FM.caliyor){FM.yukleniyor=true;fmCiz()}});
-  a.addEventListener("pause",()=>{if(FM.caliyor){FM.caliyor=false;FM.yukleniyor=false;fmCiz()}});
+  a.addEventListener("pause",()=>{if(FM.caliyor){FM.caliyor=false;FM.yukleniyor=false;if(!KYT)sesOturumu("ambient");fmCiz()}});
   a.addEventListener("error",()=>{if(!a.getAttribute("src"))return;const vardi=FM.caliyor||FM.yukleniyor;fmKes();if(vardi)toast("Kulis FM'e şu an ulaşılamadı, birazdan yeniden dene")});
   FM.ses=a;return a;
 }
 function fmCal(){
   const k=fmKanal();if(!k)return;const a=fmSes();
-  FM.yukleniyor=true;fmCiz();
+  FM.yukleniyor=true;sesOturumu("playback");fmCiz();// iPhone: ekran kilitlenince de çalsın
   a.src=k.url+(k.url.includes("?")?"&":"?")+"kulis="+Date.now();// her seferinde yayının o anına bağlan
   const p=a.play();if(p&&p.catch)p.catch(e=>{if(e&&e.name==="AbortError")return;fmKes();toast("Kulis FM başlatılamadı, bir daha dokun")});
   try{if("mediaSession" in navigator){navigator.mediaSession.metadata=new MediaMetadata({title:"Kulis FM",artist:k.ad,album:"Kulis",artwork:[{src:"icons/icon-192.png",sizes:"192x192",type:"image/png"},{src:"icons/icon-512.png",sizes:"512x512",type:"image/png"}]});
@@ -36,7 +36,8 @@ function fmCal(){
 // dinleyici sayısı için: dinlerken kayıt (yönetici panelinde "şu an X kişi dinliyor")
 let FM_KAYITLI=false;
 function fmKayit(on){if(on===FM_KAYITLI)return;FM_KAYITLI=on;try{if(REMOTE&&window.KDB&&KDB.fmDinliyor)KDB.fmDinliyor(on)}catch(e){}}
-function fmKes(){fmKayit(false);const a=FM.ses;FM.caliyor=false;FM.yukleniyor=false;if(a){try{a.pause()}catch(e){}a.removeAttribute("src");try{a.load()}catch(e){}}
+function fmKes(){fmKayit(false);const a=FM.ses,vardi=FM.caliyor||FM.yukleniyor;FM.caliyor=false;FM.yukleniyor=false;if(a){try{a.pause()}catch(e){}a.removeAttribute("src");try{a.load()}catch(e){}}
+  if(vardi&&!KYT)sesOturumu("ambient");
   try{if("mediaSession" in navigator)navigator.mediaSession.playbackState="none"}catch(e){}fmCiz()}
 function fmDurdur(){fmKes()}
 function fmDegistir(){if(FM.caliyor||FM.yukleniyor)fmDurdur();else fmCal()}
