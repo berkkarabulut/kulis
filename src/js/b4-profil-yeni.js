@@ -104,7 +104,7 @@ showProfile=function(k){
     <div class="ust"><span class="av">${av(k,92,true)}${cevrimici?'<i class="on" aria-label="Çevrimiçi"></i>':""}</span>${sayiHTML()}</div>
     <h2>${esc(u.n)}${pb(k)}${dgb(k)}</h2><div class="alt-ad">${esc(alt)}</div>
     ${u.bio?`<p class="bio">${esc(u.bio)}</p>`:""}
-    <div class="cips">${zU?`<span>${zU.g} ${zU.n}</span>`:""}${u.g&&u.g!=="Belirtmeyeyim"?`<span>${esc(u.g)}</span>`:""}${sahne?`<span class="nar" id="pkSahne" role="button" tabindex="0">${sahne}</span>`:""}${rol?`<span>${rol[2]} ${esc(rol[1])}</span>`:""}${niy.map(n=>`<span>${esc(NIYET_AD[n][3])}</span>`).join("")}</div>
+    <div class="cips">${zU?`<span>${zU.g} ${zU.n}</span>`:""}${u.g&&u.g!=="Belirtmeyeyim"?`<span>${esc(u.g)}</span>`:""}${REMOTE&&u.sehir?`<span>${esc(u.sehir)}</span>`:""}${sahne?`<span class="nar" id="pkSahne" role="button" tabindex="0">${sahne}</span>`:""}${rol?`<span>${rol[2]} ${esc(rol[1])}</span>`:""}${niy.map(n=>`<span>${esc(NIYET_AD[n][3])}</span>`).join("")}</div>
     ${ilgi?`<div class="pf-ilgi">${ilgi}</div>`:""}
     <div class="eylem">${chatIdx>=0?`<button class="btn" data-chat="${chatIdx}">${PK_MSJ}Sohbete git</button>`:`<button class="btn" data-dm="${k}" data-from="">${PK_MSJ}Özelden yaz</button>`}${REMOTE?`<button type="button" class="kpr-ikon ${ps==="acik"?"acik":"nar"}" id="pkPerde" aria-label="${perdeAd}" title="${perdeAd}">${PK_PERDE_IC}</button>`:""}<button type="button" class="kpr-ikon" data-block="${k}" aria-label="Engelle ya da şikâyet et">${PK_DAHA}</button></div>
     ${p!=null?uyumKart(k):""}

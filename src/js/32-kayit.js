@@ -1,7 +1,7 @@
 /* ============ KAYIT ============ */
 const ADJ=["gece","sessiz","mavi","yorgun","kırmızı","eski","yarım","uykusuz","gizli","son"],NOUN=["kuşu","limon","plak","kaptan","mektup","vapur","fener","defter","sokak","bilet"];
 const rndNick=()=>ADJ[Math.floor(Math.random()*ADJ.length)]+NOUN[Math.floor(Math.random()*NOUN.length)];
-const ob={step:0,provider:null,kapi:"kaydol",kimMod:"eposta",email:"",ad:"",soyad:"",tel:"",kod:"",codeSent:false,n:"",c:COLORS[0],d:0,m:0,y:0,g:null,ok:false,inst:true,saat:"",saatYok:false,il:""};
+const ob={step:0,provider:null,kapi:"kaydol",kimMod:"eposta",email:"",ad:"",soyad:"",tel:"",kod:"",codeSent:false,n:"",c:COLORS[0],d:0,m:0,y:0,g:null,ok:false,inst:true,saat:"",saatYok:false,il:"",sh:{il:"",gor:false}};
 // Doğum ili listesi (13 Aralık 2026): yükselen burç için il merkezinin konumu sunucuda tutulur. Yurt dışı seçilirse yükselen hesaplanmaz.
 const DOGUM_IL=["Adana","Adıyaman","Afyonkarahisar","Ağrı","Aksaray","Amasya","Ankara","Antalya","Ardahan","Artvin","Aydın","Balıkesir","Bartın","Batman","Bayburt","Bilecik","Bingöl","Bitlis","Bolu","Burdur","Bursa","Çanakkale","Çankırı","Çorum","Denizli","Diyarbakır","Düzce","Edirne","Elazığ","Erzincan","Erzurum","Eskişehir","Gaziantep","Giresun","Gümüşhane","Hakkari","Hatay","Iğdır","Isparta","İstanbul","İzmir","Kahramanmaraş","Karabük","Karaman","Kars","Kastamonu","Kayseri","Kırıkkale","Kırklareli","Kırşehir","Kilis","Kocaeli","Konya","Kütahya","Malatya","Manisa","Mardin","Mersin","Muğla","Muş","Nevşehir","Niğde","Ordu","Osmaniye","Rize","Sakarya","Samsun","Siirt","Sinop","Sivas","Şanlıurfa","Şırnak","Tekirdağ","Tokat","Trabzon","Tunceli","Uşak","Van","Yalova","Yozgat","Zonguldak","KKTC","Yurt dışı"];
 const DOGUM_NOT="Doğum saatini ve ilini yükselen burcunu, Ay burcunu ve burç haritanı çıkarmak için kullanıyoruz. Kulis Astroloğu da yorumlarını buna göre yazıyor. Profilinde görünmez, kimseyle paylaşılmaz.";
@@ -189,8 +189,8 @@ function drawOnb(){
     <div class="sign-big" id="sb">${burcKutu()}</div>
     <p class="warn" id="ageWarn" ${!tarihTam()||yasTamam()?"hidden":""} style="margin-top:12px">Kulis'i kullanmak için 18 yaşını doldurmuş olman gerekiyor.</p>
     `;ok=yasTamam();cta=tarihEksik()||cta;}// neyin eksik olduğu butonda yazar: küçük ekranda da görünür
-  if(s===3){body=`<h1>Biraz daha</h1><p class="lead">Profilinde görünür, sohbet önerilerinde kullanılır.</p>
-    <label class="lbl">Cinsiyet</label><div class="choice">${["Kadın","Erkek"].map(g=>`<button data-g="${g}" aria-pressed="${ob.g===g}">${g}</button>`).join("")}</div>`;ok=!!ob.g;}
+  if(s===3){body=`<h1>Biraz daha</h1><p class="lead">Cinsiyetin profilinde görünür, sohbet önerilerinde kullanılır.</p>
+    <label class="lbl">Cinsiyet</label><div class="choice">${["Kadın","Erkek"].map(g=>`<button data-g="${g}" aria-pressed="${ob.g===g}">${g}</button>`).join("")}</div>${ob.editing||!REMOTE?"":sehirBolum(ob.sh)}`;ok=obUcTamam();cta=obUcEksik()||cta;}
   if(s===4){body=`<h1>Burada kurallar kısa</h1>
     <div class="rules"><div>${IC.chk}<span>Numara, Instagram ve benzeri iletişim bilgileri otomatik engellenir.</span></div>
     <div>${IC.chk}<span>Kimsenin gerçek adını, okulunu, iş yerini yazma. Başkasını ifşa eden itiraf silinir.</span></div>
@@ -236,9 +236,12 @@ function drawOnb(){
     if(dy)dy.onclick=()=>{ob.saatYok=!ob.saatYok;if(ob.saatYok)ob.saat="";drawOnb()};
     const upd=()=>{if(!$("#sb"))return;const w=$("#ageWarn");if(w)w.hidden=!tarihTam()||yasTamam();const nb=$("#obN");if(nb){nb.disabled=!yasTamam();nb.textContent=tarihEksik()||"Devam"}$("#sb").innerHTML=burcKutu()};
     bindWheel("gun",v=>{ob.d=v;upd()});bindWheel("ay",v=>{ob.m=v;fixDays();upd()});bindWheel("yil",v=>{ob.y=v;fixDays();upd()})}
-  if(s===3)document.querySelectorAll("[data-g]").forEach(b=>b.onclick=()=>{ob.g=b.dataset.g;drawOnb()});
+  if(s===3){document.querySelectorAll("[data-g]").forEach(b=>b.onclick=()=>{ob.g=b.dataset.g;drawOnb()});
+    if(!ob.editing&&REMOTE)sehirBagla(ob.sh,()=>{const n=$("#obN");n.disabled=!obUcTamam();n.textContent=obUcEksik()||"Devam"},true)}
   if(s===4){$("#ck").onclick=()=>{ob.ok=!ob.ok;drawOnb()};const ci=$("#ckI");if(ci)ci.onclick=()=>{ob.inst=!ob.inst;drawOnb()}}
 }
+// cinsiyet ve şehir ekranı: ikisi de seçilmeden geçilmez (31 Aralık 2026, Berk); hesap bilgisi düzenlerken şehir sorulmaz
+const obUcTamam=()=>!!ob.g&&(ob.editing||!REMOTE||!!ob.sh.il),obUcEksik=()=>ob.g&&!obUcTamam()?"Şehrini seç":"";
 function fixDays(){const days=tarihGun(),w=$("#gun");if(w&&w.querySelectorAll("button").length!==days+1){if(ob.d>days)ob.d=0;drawOnb()}}
 function confirmIdentity(){
   const g=document.createElement("div");g.className="cf-scrim";g.setAttribute("role","dialog");g.setAttribute("aria-modal","true");
