@@ -79,6 +79,7 @@ jobs:
               mesaj-kilidi
               itiraf-uyari
               gunun-sorusu
+              yeni-yil
               yasal-metin
     steps:
       - uses: actions/checkout@v4

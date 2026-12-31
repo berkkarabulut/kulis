@@ -10,16 +10,17 @@ Saatler Türkiye saatidir.
 - **senYokken** · her gün 19:40 (`index.js:1730`) Sen yokken: geri çağırma Her akşam 19:40 (Türkiye): 2-6 gündür girmeyen ve okumadığı bildirimi olan ya da akışta yeni itiraf birikmiş kişilere tek bir hatırlatma gider. Aynı kişiye en fazla 5 günde bir. Ayarlardan "Hatırlatmalar" kapatılabilir; sessiz saatlere uyar.
 - **mektupAc** · 30 dakikada bir (`index.js:2581`) Geleceğe mektup: açılış bildirimi (13 Aralık 2026) mektupSaati/{uid_mid}: açılış zamanı gelen mektuplar için sahibine bildirim gider, takvim kaydı silinir.
 - **haftaninItirafi** · pazartesi 10:00 (`index.js:3321`) Haftanın itirafı: her pazartesi 10:00'da son 7 günün en çok tepki alan itirafı seçilir. Yazarı Kadın ise "İtiraf Kraliçesi", Erkek ise "İtiraf Kralı" unvanı alır; config/haftanin'e yazılır, yazara haber gider.
-- **kulisSaati** · her gün 21:00 (`index.js:3340`)
-- **soruErken** · * 20 29 12 * (`index.js:3358`)
-- **astroMasa** · her gün 10:00 (`index.js:3378`)
-- **yeniUyeSeri** · her gün 18:30 (`index.js:3440`)
-- **reelsDuyuru** · sadece 25.12 tarihinde 09:00 (`index.js:3487`)
-- **perdeHatirlat** · her gün 20:00 (`index.js:3517`) Perde hatırlatması (her akşam 20:00): - 24 saattir cevaplanmamış perde isteği: karşı tarafa bir kez "perde sırası sende" - 3 günden eski, en az 30 mesajlı ama perdesi hiç açılmamış sohbet: iki tarafa bir kez "perdeyi açmaya ne dersiniz?"
-- **seriHatirlat** · her gün 20:10 (`index.js:3812`) Akşam hatırlatması: dün sayılmış (seri canlı) ama bugün henüz tamamlanmamış, en az 3 günlük serilerde bugün yazmamış tarafa tek bildirim. Ayarlardaki "hatırlatmalar" kapalıysa ya da sessiz saatteyse gitmez.
-- **kayitHatirlat** · 30 dakikada bir (`index.js:3909`)
-- **mailGunluk** · her gün 19:10 (`index.js:4023`)
-- **geriDonenler** · saatte bir (`index.js:4037`) Geri dönen mailler (20 Aralık 2026) Hostinger'ın "teslim edilemedi" mailleri info@kulistr.com'a düşer. Saatte bir info@ kutusu (IMAP) okunur: - teslim edilemedi raporu: kesin hata (5.x.x, adres yok) -> adres ölü; geçici hata (4.x.x ya da kutu dolu 5.2.2) -> 3 kez olunca ölü. Ölü adrese işlem maili (giriş kodu) dışında hiçbir şey gitmez (posta.js adresOlu). - "unsubscribe" konulu mail (List-Unsubscribe mailto):…
+- **kulisSaati** · her gün 21:00 (`index.js:3341`)
+- **yilbasiKutlama** · 30-49 20 31 12 * (`index.js:3363`)
+- **soruErken** · * 20 29 12 * (`index.js:3387`)
+- **astroMasa** · her gün 10:00 (`index.js:3407`)
+- **yeniUyeSeri** · her gün 18:30 (`index.js:3469`)
+- **reelsDuyuru** · sadece 25.12 tarihinde 09:00 (`index.js:3516`)
+- **perdeHatirlat** · her gün 20:00 (`index.js:3546`) Perde hatırlatması (her akşam 20:00): - 24 saattir cevaplanmamış perde isteği: karşı tarafa bir kez "perde sırası sende" - 3 günden eski, en az 30 mesajlı ama perdesi hiç açılmamış sohbet: iki tarafa bir kez "perdeyi açmaya ne dersiniz?"
+- **seriHatirlat** · her gün 20:10 (`index.js:3841`) Akşam hatırlatması: dün sayılmış (seri canlı) ama bugün henüz tamamlanmamış, en az 3 günlük serilerde bugün yazmamış tarafa tek bildirim. Ayarlardaki "hatırlatmalar" kapalıysa ya da sessiz saatteyse gitmez.
+- **kayitHatirlat** · 30 dakikada bir (`index.js:3938`)
+- **mailGunluk** · her gün 19:10 (`index.js:4052`)
+- **geriDonenler** · saatte bir (`index.js:4066`) Geri dönen mailler (20 Aralık 2026) Hostinger'ın "teslim edilemedi" mailleri info@kulistr.com'a düşer. Saatte bir info@ kutusu (IMAP) okunur: - teslim edilemedi raporu: kesin hata (5.x.x, adres yok) -> adres ölü; geçici hata (4.x.x ya da kutu dolu 5.2.2) -> 3 kez olunca ölü. Ölü adrese işlem maili (giriş kodu) dışında hiçbir şey gitmez (posta.js adresOlu). - "unsubscribe" konulu mail (List-Unsubscribe mailto):…
 - **kadinSor** · her gün 14:00 (`kadin.js:60`) Her gün 14:00: 3 gün önce kapanan kişi şikâyetleri. Üye banlandıysa sorulmaz. Kilit ekranında konu belli olmaz.
 - **kadinDuyuru** · sadece 25.12 tarihinde 19:30 (`kadin.js:81`)
 
@@ -72,7 +73,7 @@ Saatler Türkiye saatidir.
 - **tekGorunumTemizle** (`index.js:2848`) Tek görünümlük fotoğraf açılınca (img alanı kalkınca) dosyası depodan silinir; kimse tekrar açamaz
 - **hikayeTemizle** (`index.js:2855`) Hikâye silinince (elle ya da süresi dolunca) dosyası ve görenler listesi de silinir
 - **dogrulamaSonuc** (`index.js:3137`)
-- **sohbetSeri** (`index.js:3768`)
+- **sohbetSeri** (`index.js:3797`)
 - **istekRed** (`kadin.js:23`)
 - **kimlikSakla** (`yasal-sakla.js:47`)
 
@@ -142,12 +143,12 @@ Saatler Türkiye saatidir.
 - **adminGorevDurum** (`index.js:3262`) Yönetici: Kurucu görevleri tablosu Sadece yönetici. Her üyenin 6 görevden kaçını bitirdiği, hangilerinin eksik olduğu ve Premium'u hak edip etmediği. Sadece okur; üyenin kaydına bir şey yazmaz (gün…
 - **adminBildirimDurum** (`index.js:3285`) Yönetici: kimin telefon bildirimi açık Sadece yönetici. Her üye için: bildirim kaydı var mı, hangi cihaz türleri. Token'ların kendisi gönderilmez.
 - **itirafOzet** (`index.js:3308`) Büyüme ve tutundurma (Aralık 2026) İtiraf cevap linki sayfası: linke gelen (üye olmayan) kişiye itirafın metnini gösterir. Sadece adı görünen, gizlenmemiş itiraflar; yazarın kimliği yerine sadece…
-- **tanitimTik** (`index.js:3507`) Üye "Takip et"e bastı ya da mağazaya puana gitti (veya "zaten yaptım" dedi): o konuda bir daha bildirim gitmez
-- **adminAppCheck** (`index.js:3552`) Yönetici: App Check durumu ve zorunluluk anahtarı { zorla: true/false } gelirse ayarı değiştirir. Her durumda son 7 günün sayılarını döner.
-- **astroSor** (`index.js:3647`)
-- **astroEk** (`index.js:3686`)
-- **astroCevap** (`index.js:3705`)
-- **seriKurtar** (`index.js:3784`)
+- **tanitimTik** (`index.js:3536`) Üye "Takip et"e bastı ya da mağazaya puana gitti (veya "zaten yaptım" dedi): o konuda bir daha bildirim gitmez
+- **adminAppCheck** (`index.js:3581`) Yönetici: App Check durumu ve zorunluluk anahtarı { zorla: true/false } gelirse ayarı değiştirir. Her durumda son 7 günün sayılarını döner.
+- **astroSor** (`index.js:3676`)
+- **astroEk** (`index.js:3715`)
+- **astroCevap** (`index.js:3734`)
+- **seriKurtar** (`index.js:3813`)
 - **sikayetIslem** (`karar.js:25`)
 - **sikayetCevap** (`karar.js:170`) üye: ekibin sorusuna cevap
 - **adminMesajSayilari** (`uye-denetim.js:65`)
