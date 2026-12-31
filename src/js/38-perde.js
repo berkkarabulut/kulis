@@ -15,7 +15,7 @@ const perdeOf=uid=>R.perde[uid]||null;
 function perdeState(uid){const p=perdeOf(uid);if(!p)return "yok";if(p.status==="acik")return "acik";return p.by===R.uid?"bende":"onda"}
 function setReal(uid,d){R.real[uid]=d;const u=U[uid];if(u){u.realAv=d?d.av||null:null;u.realBn=d?d.banner||null:null}}
 function loadReal(uid,anim){const oyna=anim?perdeOynasinMi(anim):Promise.resolve(false);
-  KDB.perdeFoto(uid).then(d=>setReal(uid,d)).catch(()=>{}).then(()=>oyna).then(ok=>{if(ok&&perdeState(uid)==="acik")playPerde(uid);else{render();if(openIdx>=0)drawChat()}})}
+  KDB.perdeFoto(uid).then(fotoIkiBoy).then(d=>setReal(uid,d)).catch(()=>{}).then(()=>oyna).then(ok=>{if(ok&&perdeState(uid)==="acik")playPerde(uid);else{render();if(openIdx>=0)drawChat()}})}
 function onPerde(list){
   // görülen perde açılışları: {perdeId: açılış zamanı}. Zaman birebir eşleşmez (kabul eden telefonda önce kendi saati,
   // sonra sunucu saati gelir), o yüzden 10 dakikalık farka kadar "aynı açılış" sayılır: siteye tekrar girince animasyon oynamaz.
@@ -80,7 +80,7 @@ const PERDE_IC='<svg class="pd-ic" viewBox="0 0 24 24" fill="none" stroke="curre
 // Perde animasyonu: kadife perde yavaşça iki yana toplanır, spot ışığında karşı tarafın gerçek fotoğrafı belirir
 function playPerde(uid){
   const u=U[uid]||{n:"",c:"#C79AF2"};$("#perdeOv")&&$("#perdeOv").remove();
-  const ph=u.realAv?`<img src="${u.realAv}" alt="">`:`<span style="font-size:50px;font-weight:700;color:#14101A">${esc((u.n||"?").charAt(0).toLocaleUpperCase("tr"))}</span>`;
+  const ph=u.realAv?`<img src="${(R.real[uid]||{}).avB||u.realAv}" alt="">`:`<span style="font-size:50px;font-weight:700;color:#14101A">${esc((u.n||"?").charAt(0).toLocaleUpperCase("tr"))}</span>`;
   const ov=document.createElement("div");ov.id="perdeOv";ov.setAttribute("role","dialog");ov.setAttribute("aria-label","Perde açılıyor");
   ov.innerHTML=`<div class="po-stg"></div><div class="po-beam"></div><div class="po-rv"><div class="po-big" style="background:${u.c}">${ph}</div><div class="po-n">${esc(u.n)}</div><div class="po-s">Perde açıldı</div></div>
    <div class="po-cu po-l"></div><div class="po-cu po-r"></div><div class="po-tie" style="left:2px"></div><div class="po-tie" style="right:2px"></div><div class="po-sw"></div><div class="po-fr"></div><div class="po-rod"></div>`;
