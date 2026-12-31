@@ -149,6 +149,7 @@ Durumlar: `dalda, testte` →
 | 136 | Eski üyelere "Nerede yaşıyorsun?" kartı | sehir-karti | canlıda, bitti (14:51, sürüm dfe2ab90c3) | Berk 31 Aralık 13:34, 14:27: zorunlu. Yeni i3-sehir-kart.js, ortak koda dokunmaz. Sunucu, kural yok. Etkilenebilir: Kulis'e ilk giriş, yılbaşı perdesi ve doğum günü ekranının sırası, Profilim'deki şehir |
 | 137 | Panelde şehre dokununca o şehrin üyeleri | sehir-uyeleri | canlıda, bitti (15:50, sürüm 42a7c94e55) | Berk 31 Aralık 15:37. kulis-db.js (sehirListe), admin.js, yonetim-v2.html, 27-yonetim.css. Sunucu, kural yok. Etkilenebilir: iki panelin Şehirler ekranı |
 | 138 | Gökyüzü'nün yeni hâli: şehir seçme, manzara, bu gece, gün batımı haritası, Gökyüzü sorusu, doğduğun gecenin göğü, yeni ay dileği | gokyuzu-sehir | canlıda, bitti (16:24, sürüm 996f550b96; gokGorsel yüklü) | Berk 31 Aralık 14:30 istedi, 15:13: "ok". a5-gokyuzu.js, yeni gec/gok.js ve gok-veri.js, icons/gok, 41-gokyuzu.css, functions (yeni gokGorsel), gizlilik metni (`surum` YÜKSELMEDİ, pazar günü onaya girer). Kural yok. Etkilenebilir: Gökyüzü kartları ve kart paylaşma, itiraf penceresi, Gelecekteki bana, Astrolog doğum bilgisi, Profilim'deki şehir |
+| 139 | Gün batımında zilde "Gökyüzü sorusu açıldı" | gokyuzu-bildirim | betada | Berk 31 Aralık 17:05: "sadece site içinde gitsin". Yeni i4-gokyuzu-bildirim.js, ortak dosyaya dokunmaz. Sunucu, kural yok. Etkilenebilir: zil listesi ve sayısı, okundu işareti, simgedeki sayı, bildirime dokunma, Gökyüzü |
 `yayında` → `canlıda, bitti`
 
 ## Kurallar

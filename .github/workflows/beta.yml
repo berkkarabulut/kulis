@@ -88,6 +88,7 @@ jobs:
               panel-sehir
               gokyuzu-sehir
               gokyuzu-sahne
+              gokyuzu-bildirim
     steps:
       - uses: actions/checkout@v4
         with:

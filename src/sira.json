@@ -269,7 +269,7 @@
   "h16-hizlandir.js",
   "h17-anonim-yazan.js",
   "h16-destek-gorsel.js", "i1-yeni-yil.js",
-  "h18-fm-android.js", "i2-dogum-gunu.js", "i3-sehir-kart.js"
+  "h18-fm-android.js", "i2-dogum-gunu.js", "i3-sehir-kart.js", "i4-gokyuzu-bildirim.js"
  ],
  "gec": {"dogumgunu": ["gec/dogum-gunu.js"], "yeniyil": ["gec/yeni-yil.js"], 
   "gokyuzu": [
