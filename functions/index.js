@@ -1447,7 +1447,7 @@ exports.anonimYorum = onCallK("anonimYorum", { enforceAppCheck: false, maxInstan
       const rd = rc.data();
       let sahip = rd.uid;
       if (rd.anon) { const o = await db.doc(`anonCmOwners/${rid}`).get(); sahip = o.exists ? o.data().uid : null; }
-      cevap = { id: rid, n: rd.anon ? "Anonim" : String((rd.a && rd.a.n) || "kullanıcı").slice(0, 20), sahip };
+      cevap = { id: rid, n: rd.adm ? "Kulis Admini" : rd.anon ? "Anonim" : String((rd.a && rd.a.n) || "kullanıcı").slice(0, 20), sahip };
     }
   }
   let post = null;
@@ -1714,7 +1714,7 @@ exports.anonimYorumBildirimi = onDocumentCreated("posts/{pid}/comments/{cid}", a
     if (rc && rc.exists && rc.data().anon) {
       const ao = await db.doc(`anonCmOwners/${c.re.id}`).get().catch(() => null), as = ao && ao.exists ? ao.data().uid : null;
       if (as && as !== c.uid && !(await db.doc(`users/${as}/blocks/${c.uid}`).get().then(x => x.exists).catch(() => false)))
-        await db.collection(`users/${as}/notifs`).add({ from: c.uid, type: "cm", text: `anonim yorumuna cevap verdi: “${String(c.t || "").slice(0, 60)}”`, go: { post: event.params.pid }, ts: FV.serverTimestamp(), read: false });
+        await db.collection(`users/${as}/notifs`).add({ from: c.uid, type: "cm", text: `${rc.data().adm ? "admin" : "anonim"} yorumuna cevap verdi: “${String(c.t || "").slice(0, 60)}”`, go: { post: event.params.pid }, ts: FV.serverTimestamp(), read: false });
     }
   }
   const p = await db.doc(`posts/${event.params.pid}`).get().catch(() => null);
@@ -4091,5 +4091,6 @@ Object.assign(exports, require("./destek.js")({ db, FV, FTS, admin, onCallK, onD
 Object.assign(exports, require("./uye-denetim.js")({ db, FTS, onCallK, HttpsError, logger, rolesOf, fotoOku: (uid, alan) => gercekFotoOku(uid, false, alan), DN, gizliSon }));
 Object.assign(exports, require("./itiraf-kat.js")({ db, onCallK, HttpsError, logger, rolesOf }));
 Object.assign(exports, require("./anonim-yazan.js")({ db, onCallK, HttpsError, rolesOf }));
+Object.assign(exports, require("./admin-modu.js")({ db, FV, onCallK, HttpsError, logger, rolesOf, banli, fmRt, FM_SOHBET_MAX, DN }));
 Object.assign(exports, require("./dogum-gunu.js")({ db, FV, logger, onSchedule, onRequest, banli, mailAyari, otoAcik, seriGonder, ekipSeti }));
 Object.assign(exports, require("./widget.js")({ db, FTS, onRequest, logger }));
