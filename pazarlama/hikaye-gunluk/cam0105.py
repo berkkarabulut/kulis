@@ -42,4 +42,4 @@ for i in range(1500):
   x,y=int(r.integers(0,W)),int(r.integers(0,H));R=float(r.gamma(1.5,1.6)+1)
   if m[y,x]>.3 or R>11:continue
   a=int(R)+3;y0,y1,x0,x1=max(0,y-a),min(H,y+a),max(0,x-a),min(W,x+a);Y,X=np.mgrid[y0:y1,x0:x1];dd=np.sqrt((X-x)**2+((Y-y)/1.1)**2)/R;al=np.clip((1-dd)*R,0,1)[...,None];sh=((Y-y)/R)[...,None];base=bug[y0:y1,x0:x1];out[y0:y1,x0:x1]=out[y0:y1,x0:x1]*(1-al*.55)+(base*(.55+.55*sh)+.02)*al*.55;cv2.circle(out,(int(x-R*.3),int(y-R*.4)),max(1,int(R*.18)),(.75,.7,.68),-1,cv2.LINE_AA) if R>4 else None
-g=np.linspace(0,1,H)[:,None,None];out*=1-.45*np.clip((g-.58)/.3,0,1);out=np.clip(out,0,1)**(1/1.45);cv2.imwrite(O+'05-4-cam-z.png',(out*255).astype(np.uint8))
+g=np.linspace(0,1,H)[:,None,None];out*=1-.80*np.clip((g-.50)/.14,0,1);out=np.clip(out,0,1)**(1/1.45);cv2.imwrite(O+'05-4-cam-z.png',(out*255).astype(np.uint8))
