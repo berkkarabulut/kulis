@@ -1,5 +1,5 @@
 // Admin modu (functions/admin-modu.js, admin-sayac.js) emülatörde: sadece yönetici kullanır; yazılarda adminin uid'i ve takma adı hiçbir yerde görünmez; sayaç bir kez sayar.
-// Kullanım (CI): firebase emulators:exec --only auth,firestore,database,functions,storage --project kulis-1647d "node tests/sunucu/admin-modu.cjs"
+// Kullanım (CI): firebase emulators:exec --only auth,firestore,database,functions,storage --project kulis-1647d "node tests/sunucu/admin-modu.cjs".
 process.env.FIRESTORE_EMULATOR_HOST = "127.0.0.1:8080"; process.env.FIREBASE_DATABASE_EMULATOR_HOST = "127.0.0.1:9000"; process.env.FIREBASE_AUTH_EMULATOR_HOST = "127.0.0.1:9099";
 const path = require("path"), admin = require(path.join(__dirname, "../../functions/node_modules/firebase-admin"));
 admin.initializeApp({ projectId: "kulis-1647d" }); const db = admin.firestore();
