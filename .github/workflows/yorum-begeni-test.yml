@@ -3,7 +3,7 @@ name: Yorum beğenisi bildirimi testi (emülatörde)
 on:
   workflow_dispatch: {}
   push:
-    paths: ["functions/yorum-begeni.js", "tests/sunucu/yorum-begeni.cjs", ".github/workflows/yorum-begeni-test.yml"]
+    paths: ["functions/yorum-begeni.js", "functions/yanit.js", "tests/sunucu/yorum-begeni.cjs", ".github/workflows/yorum-begeni-test.yml"]
 permissions: { contents: read }
 concurrency:
   group: yorum-begeni-${{ github.ref }}

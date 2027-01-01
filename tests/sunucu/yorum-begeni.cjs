@@ -56,5 +56,23 @@ const A = "ayseayse0001", B = "burakburak01", C = "cemcemcem001", D = "denizdeni
   l = await begeniler(D); k("Engellediği kişinin beğenisi bildirilmiyor", l.length === 0, l);
   l = await begeniler(A); k("Kendi yorumunu beğenene bildirim yok", !l.some(x => x.from === A), l);
   k("Sahibi bilinmeyen anonim yorum kimseye gitmiyor", !(await db.doc("users/anon/notifs/cb_sahipsiz_" + B).get()).exists);
+
+  // ---- Yanıt: her yolda haber gidiyor, telefonda ve mailde "Yorumuna yanıt geldi" yazıyor
+  const yanit = require(path.join(__dirname, "../../functions/yanit.js")), BAS = { cm: "Yeni yorum", react: "İtirafına tepki" };
+  const cmler = async u => (await db.collection(`users/${u}/notifs`).get()).docs.map(d => d.data()).filter(x => x.type === "cm");
+  const cmGelsin = async u => { let y; for (let i = 0; i < 60; i++) { y = await cmler(u); if (y.length) break; await bekle(500); } return y; };
+  await db.doc("posts/p2").set({ t: "itiraf", uid: D, ts: T, cm: 1 }); await db.doc("posts/p2/comments/an2").set({ t: "yorum", ts: T, a: { n: "Anonim" }, uid: "anon", anon: true }); await db.doc("anonCmOwners/an2").set({ uid: C, pid: "p2" });
+  await db.doc("posts/p2/comments/y1").set({ t: "aynen öyle", ts: T, a: { n: "burak" }, uid: B, re: { id: "an2", n: "Anonim" } }); l = await cmGelsin(C);
+  k("Anonim yoruma takma adla yanıt: sahibine geldi, yanıt sayılıyor", l.length === 1 && l[0].from === B && yanit.yanitMi(l[0]), l);
+  await db.doc("posts/p2/comments/ad2").set({ t: "yorum", ts: T, a: { n: "yon" }, uid: Y });
+  const ay = await (await fetch("http://127.0.0.1:5001/kulis-1647d/europe-west1/anonimYorum", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + await tok(B) }, body: JSON.stringify({ data: { pid: "p2", t: "bence de", re: { id: "ad2" } } }) })).json();
+  l = ay.result ? await cmGelsin(Y) : [];
+  k("Adlı yoruma anonim yanıt: sahibine geldi, kimin yazdığı yok, yanıt sayılıyor", l.length === 1 && !l[0].from && yanit.yanitMi(l[0]) && !JSON.stringify(l[0]).includes(B), [ay, l]);
+  const cm1 = text => ({ type: "cm", text });
+  for (const t of ["yorumuna cevap verdi: “x”", "anonim yorumuna cevap verdi: “x”", "admin yorumuna cevap verdi: “x”", "Anonim biri yorumuna cevap verdi: “x”", "Kulis Admini - Berk yorumuna cevap verdi: “x”"])
+    k("Başlık 'Yorumuna yanıt geldi': " + t, yanit.telBaslik(cm1(t), BAS) === "Yorumuna yanıt geldi" && yanit.mailYazi(cm1(t), "a", "b").baslik === "Yorumuna yanıt geldi");
+  for (const t of ["itirafına yorum yaptı: “x”", "anonim itirafına yorum yaptı: “yorumuna cevap verdi: “x””", "Anonim biri itirafına yorum yaptı: “yorumuna cevap verdi”"])
+    k("Yorumun başlığı aynı kaldı: " + t, yanit.telBaslik(cm1(t), BAS) === "Yeni yorum" && yanit.mailYazi(cm1(t), "a", "b").baslik === "a");
+  k("Öbür türlerin başlığı aynı", yanit.telBaslik({ type: "react", text: "itirafını beğendi" }, BAS) === "İtirafına tepki" && yanit.telBaslik({ type: "yok" }, BAS) === "Kulis");
   console.log(sorun.length ? `\n${sorun.length} sorun: ` + sorun.join(", ") : "\nHepsi geçti"); process.exit(sorun.length ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(1); });
