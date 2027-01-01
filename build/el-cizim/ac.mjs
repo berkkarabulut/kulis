@@ -1,0 +1,3 @@
+import {createRequire} from 'module';const r=createRequire('/opt/npm-tools/node_modules/');const {chromium}=r('playwright');
+export async function ac(){const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});const p=await b.newPage({viewport:{width:1500,height:900}});p.on('pageerror',e=>console.log('HATA',e.message));p.on('console',m=>['error','warning'].includes(m.type())&&!/GPU stall/.test(m.text())&&console.log(m.text().slice(0,600)));
+await p.goto('http://127.0.0.1:8790/sahne.html');await p.waitForFunction('window.hazir');return{b,p}}

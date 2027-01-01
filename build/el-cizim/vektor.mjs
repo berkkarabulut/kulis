@@ -1,0 +1,9 @@
+import {ac} from './ac.mjs';import fs from 'fs';import {createRequire} from 'module';const r=createRequire(import.meta.url);const {Potrace}=r('potrace');
+const {PZ}=await import('./pozlar.mjs');const sec=process.argv[2]?.split(',');const {b,p}=await ac();
+// birim: 1 = 0.25 çizim birimi; 26 cm = 187 birim = 748
+const OL=374/1400;
+function kisalt(d){const t=d.match(/[MLCZ]|-?[\d.]+/gi);let o='',i=0,x=0,y=0,c='',son='';const R=v=>Math.round(v*OL)-187;const say=a=>{let s='';for(const v of a)s+=(v<0||!s)?v:' '+v;return s};const ek=(k,a)=>{const s=say(a);o+=(k===son&&k!=='m'?(s[0]==='-'?'':' '):k)+s;son=k};
+ while(i<t.length){if(/[MLCZ]/i.test(t[i]))c=t[i++];if(c==='Z'||c==='z'){continue}if(c==='M'){x=R(+t[i++]);y=R(+t[i++]);if(o)o+='z';o+='M'+say([x,y]);son='M'}else if(c==='L'){const X=R(+t[i++]),Y=R(+t[i++]);if(X!==x||Y!==y)ek('l',[X-x,Y-y]);x=X;y=Y}else if(c==='C'){const a=[];for(let k=0;k<6;k+=2)a.push(R(+t[i++])-x,R(+t[i++])-y);if(a.some(v=>v))ek('c',a);x+=a[4];y+=a[5]}}return o&&o+'z'}
+const AY={d:[200,3],go:[1200,4],ko:[500,2.6],pa:[1600,4],ic:[260,3.6],ti:[160,2],ki:[70,4]};const out={};
+for(const[k,s]of Object.entries(PZ)){if(sec&&!sec.includes(k))continue;const m=await p.evaluate(s=>maske(s),s);out[k]={};const yy=await p.evaluate(s=>yer(s),s);console.log(k,JSON.stringify(yy));for(const q in m){if(q==='w'){out[k].w=m.w;console.log(k,m.w.join(' '));continue}if(q==='ko')continue;const P=new Potrace({turdSize:AY[q][0],optTolerance:AY[q][1],alphaMax:1.3333});await new Promise((ok,no)=>P.loadImage(Buffer.from(m[q].split(',')[1],'base64'),e=>e?no(e):ok()));const d=(P.getPathTag().match(/ d="([^"]*)"/)||[])[1];if(d)out[k][q]=kisalt(d)}console.log(k,Object.entries(out[k]).map(([a,v])=>a+v.length).join(' '),'toplam',JSON.stringify(out[k]).length)}
+const e=fs.existsSync('EL.json')?JSON.parse(fs.readFileSync('EL.json')):{};fs.writeFileSync('EL.json',JSON.stringify(Object.assign(e,out)));await b.close();

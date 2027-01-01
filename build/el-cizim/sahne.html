@@ -1,0 +1,71 @@
+<!DOCTYPE html><meta charset=utf-8><link rel=icon href=data:,><body style="margin:0;background:#fff"><script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js","three/addons/":"/node_modules/three/examples/jsm/"}}</script>
+<script type=module>
+import * as T from 'three';import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+const g=await new GLTFLoader().loadAsync('/right.glb');const sc=new T.Scene(),grup=new T.Group();sc.add(grup);grup.add(g.scene);g.scene.updateMatrixWorld(true);
+const J={},ilk={};let mesh;g.scene.traverse(o=>{J[o.name]=o;if(o.isSkinnedMesh)mesh=o});
+for(const k of ['thumb','index-finger','middle-finger','ring-finger','pinky-finger']){const z=['metacarpal','phalanx-proximal','phalanx-intermediate','phalanx-distal','tip'].map(q=>J[k+'-'+q]).filter(Boolean);z.forEach((b,i)=>(i?z[i-1]:J.wrist).attach(b))}
+for(const n in J)if(J[n].isBone)ilk[n]=J[n].quaternion.clone();mesh.frustumCulled=false;
+const P={t:'thumb',i:'index-finger',m:'middle-finger',r:'ring-finger',p:'pinky-finger'},uc=[],ek=[];
+for(const k of 'timrp'){const b=J[P[k]+'-tip'];uc.push(b.matrixWorld.clone().invert())}
+const ekm=[];for(const k of 'timrp')for(const q of (k=='t'?['-phalanx-distal','-phalanx-proximal']:['-phalanx-distal','-phalanx-intermediate']))ekm.push(J[P[k]+q].matrixWorld.clone().invert());
+const mat=new T.ShaderMaterial({side:T.DoubleSide,uniforms:{ekm:{value:ekm},mod:{value:0},uc:{value:uc},isik:{value:new T.Vector3(-.55,.6,.6).normalize()},nb:{value:[.0062,.0052,.0054,.0050,.0042]}},
+vertexShader:`#include <common>
+#include <skinning_pars_vertex>
+varying vec3 vB,vBN,vN,vP;void main(){vB=position;vBN=normal;
+#include <beginnormal_vertex>
+#include <skinbase_vertex>
+#include <skinnormal_vertex>
+#include <defaultnormal_vertex>
+#include <begin_vertex>
+#include <skinning_vertex>
+#include <project_vertex>
+vN=transformedNormal;vP=mvPosition.xyz;}`,
+fragmentShader:`uniform float mod;uniform mat4 uc[5];uniform mat4 ekm[10];
+float sg(vec2 p,vec2 a,vec2 b){vec2 d=b-a;return length(p-a-d*clamp(dot(p-a,d)/dot(d,d),0.,1.));}
+uniform float nb[5];uniform vec3 isik;varying vec3 vB,vBN,vN,vP;
+void main(){vec3 n=normalize(vN);if(!gl_FrontFacing)n=-n;float tir=0.;for(int i=0;i<5;i++){vec3 q=(uc[i]*vec4(vB,1.)).xyz;vec3 m=mat3(uc[i])*normalize(vBN);float a=q.x/nb[i],b=(q.z+.001)/(nb[i]*1.35);if(abs(q.z)<.03&&abs(q.x)<.02&&m.y>.25&&pow(abs(a),2.6)+pow(abs(b),2.6)<1.&&length(q)<.02)tir=1.;}
+ float kir=0.;for(int i=0;i<10;i++){vec3 q=(ekm[i]*vec4(vB,1.)).xyz;vec3 m=mat3(ekm[i])*normalize(vBN);if(abs(q.x)>.011||abs(q.y)>.014)continue;
+  if(m.y>.35){float e=q.z+q.x*q.x*60.;if(abs(q.x)<.0048&&(abs(e-.0012)<.00042||abs(e+.0016)<.00036))kir=1.;}
+  else if(m.y<-.35&&abs(q.x)<.0066&&abs(q.z-.001)<.00045)kir=1.;}
+ if(vBN.x<-.35){vec2 p=vB.yz*100.;float d=min(min(sg(p,vec2(-1.3,-2.),vec2(-.5,-.9)),sg(p,vec2(-.5,-.9),vec2(1.2,-.3))),sg(p,vec2(1.2,-.3),vec2(3.4,-.2)));
+  d=min(d,min(sg(p,vec2(-1.2,-1.8),vec2(-.4,.4)),sg(p,vec2(-.4,.4),vec2(.7,2.9))));d=min(d,min(sg(p,vec2(-.5,4.4),vec2(-1.3,2.2)),sg(p,vec2(-1.3,2.2),vec2(-2.4,.2))));if(d<.05)kir=1.;}
+ float l=dot(n,isik);
+ if(mod<.5){vec3 c=mix(vec3(.72,.48,.36),vec3(.97,.80,.68),smoothstep(-.3,.9,l));if(tir>.5)c=mix(c,vec3(1.,.8,.78),.75);gl_FragColor=vec4(c,1.);}
+ else if(mod<1.5)gl_FragColor=vec4(n*.5+.5,1.);
+ else {float d=clamp((vP.z+1.)/2.*1.,0.,1.);if(!gl_FrontFacing){tir=0.;kir=0.;}float h=floor(d*65535.);gl_FragColor=vec4(floor(h/256.)/255.,mod1(h)/255.,!gl_FrontFacing?.25:(tir>.5?1.:(kir>.5?.5:0.)),1.);}
+}`.replace('void main','float mod1(float h){return h-256.*floor(h/256.);}\nvoid main')});mesh.material=mat;
+const R=new T.WebGLRenderer({antialias:false,preserveDrawingBuffer:true});R.outputColorSpace=T.LinearSRGBColorSpace;document.body.append(R.domElement);
+const cam=new T.OrthographicCamera(-.13,.13,.13,-.13,-1,1);
+const taban=new T.Matrix4().makeBasis(new T.Vector3(0,0,-1),new T.Vector3(0,-1,0),new T.Vector3(1,0,0));// model ekseni -> ekran: -Y yukarı, -X bize, -Z sağa
+const r=Math.PI/180;
+window.poz=(s,mod,boy=420)=>{for(const k in ilk)J[k].quaternion.copy(ilk[k]);
+ for(const k of 'imrp'){const [a=0,b=0,c=0,y=0,z=0]=s[k]||[];const on=P[k]+'-phalanx-';J[on+'proximal'].rotateY(y*r).rotateX(-a*r).rotateZ(z*r);J[on+'intermediate'].rotateX(-b*r);J[on+'distal'].rotateX(-c*r)}
+ const t=s.t||[];[['thumb-metacarpal',t[0]],['thumb-phalanx-proximal',t[1]],['thumb-phalanx-distal',t[2]]].forEach(([n,v])=>{if(v){J[n].rotateY((v[1]||0)*r).rotateX(-(v[0]||0)*r).rotateZ((v[2]||0)*r)}});
+ // model -> ekran: x=-z, y=-y, z=-x
+ const M=new T.Matrix4().set(0,0,-1,0, 0,-1,0,0, -1,0,0,0, 0,0,0,1);const e=s.e||[0,0,0];
+ const E=new T.Matrix4().makeRotationZ(e[2]*r).multiply(new T.Matrix4().makeRotationX(e[0]*r)).multiply(new T.Matrix4().makeRotationY(e[1]*r));
+ const ayna=new T.Matrix4().makeScale(s.ayna?-1:1,1,1);const O=new T.Matrix4().makeTranslation(-.035,.03,0);
+ grup.matrixAutoUpdate=false;grup.matrix.copy(ayna.multiply(E).multiply(M).multiply(O));grup.updateMatrixWorld(true);
+ mat.uniforms.mod.value=mod;R.setPixelRatio(1);R.setSize(boy,boy);R.setClearColor(mod==2?0x000000:mod==1?0x000000:0x35586a,mod?0:1);R.render(sc,cam);return R.domElement.toDataURL()};
+window.yer=s=>{poz(s,0,100);const o={};for(const n of['wrist','index-finger-tip','thumb-tip','middle-finger-tip']){const v=new T.Vector3();J[n].getWorldPosition(v);o[n]=[v.x/.26*187,-v.y/.26*187].map(q=>+q.toFixed(1))}return o};
+window.maske=s=>{const B=1400,oku=m=>{poz(s,m,B);const gl=R.getContext(),a=new Uint8Array(B*B*4);gl.readPixels(0,0,B,B,gl.RGBA,gl.UNSIGNED_BYTE,a);return a};
+ const n=oku(1),d=oku(2),N=B*B,Z=new Float32Array(N),S=new Uint8Array(N),F=new Float32Array(N),L=[-.55,.6,.6].map(v=>v/Math.hypot(.55,.6,.6));
+ for(let y=0;y<B;y++)for(let x=0;x<B;x++){const i=y*B+x,q=((B-1-y)*B+x)*4;S[i]=d[q]+d[q+1]>0?1:0;Z[i]=S[i]?(d[q]*256+d[q+1])/65535*2000-1000:-1e3;/* mm */
+  F[i]=((n[q]/127.5-1)*L[0]+(n[q+1]/127.5-1)*L[1]+(n[q+2]/127.5-1)*L[2])}
+ // yumuşatma (kutu) ve kapanma gölgesi
+ const kutu=(A,r)=>{const T1=new Float32Array(N),T2=new Float32Array(N);for(let y=0;y<B;y++){let t=0,c=0;for(let x=-r;x<B;x++){if(x+r<B&&S[y*B+x+r]){t+=A[y*B+x+r];c++}if(x-r-1>=0&&S[y*B+x-r-1]){t-=A[y*B+x-r-1];c--}if(x>=0)T1[y*B+x]=c?t/c:0}}
+  for(let x=0;x<B;x++){let t=0,c=0;for(let y=-r;y<B;y++){if(y+r<B&&S[(y+r)*B+x]){t+=T1[(y+r)*B+x];c++}if(y-r-1>=0&&S[(y-r-1)*B+x]){t-=T1[(y-r-1)*B+x];c--}if(y>=0)T2[y*B+x]=c?t/c:0}}return T2};
+ const zy=kutu(Z,26),f=kutu(kutu(F,7),7),m={d:0,go:0,ko:0,pa:0,ic:0,ti:0,ki:0};for(const k in m)m[k]=new Uint8Array(N);
+ const hal=[];for(let a=0;a<16;a++)hal.push([Math.round(6*Math.cos(a*Math.PI/8)),Math.round(6*Math.sin(a*Math.PI/8))]);
+ for(let y=8;y<B-8;y++)for(let x=8;x<B-8;x++){const i=y*B+x;if(!S[i])continue;const q=((B-1-y)*B+x)*4;m.d[i]=1;if(d[q+2]>40&&d[q+2]<90)continue;const kap=Math.max(0,Math.min(1,(zy[i]-Z[i])/9)),v=f[i]-kap*.55;if(v<.36)m.go[i]=1;if(v<-.05)m.ko[i]=1;if(v>.83)m.pa[i]=1;if(d[q+2]>200)m.ti[i]=1;else if(d[q+2]>90)m.ki[i]=1;
+  for(const[a,b]of hal){const j=i+a+b*B;if(!S[j])continue;{const u=((B-1-y-b)*B+x+a)*4;if(d[u+2]>40&&d[u+2]<90)continue}if(Z[j]-Z[i]>3.2){m.ic[i]=1;break}const w=((B-1-y-b)*B+x+a)*4,dt=(n[q]/127.5-1)*(n[w]/127.5-1)+(n[q+1]/127.5-1)*(n[w+1]/127.5-1)+(n[q+2]/127.5-1)*(n[w+2]/127.5-1);if(dt<.1&&Z[j]-Z[i]>-1.2&&S[i+2*a+2*b*B]&&S[i-2*a-2*b*B]){m.ic[i]=1;break}}}
+ const yum=(A,r)=>{const t=new Float32Array(N),o=new Uint8Array(N);for(let y=0;y<B;y++){let q=0;for(let x=-r;x<B;x++){if(x+r<B)q+=A[y*B+x+r];if(x-r-1>=0)q-=A[y*B+x-r-1];if(x>=0)t[y*B+x]=q}}const e=(2*r+1)**2/2;for(let x=0;x<B;x++){let q=0;for(let y=-r;y<B;y++){if(y+r<B)q+=t[(y+r)*B+x];if(y-r-1>=0)q-=t[(y-r-1)*B+x];if(y>=0)o[y*B+x]=q>e?1:0}}return o};
+ m.d=yum(m.d,5);m.go=yum(m.go,11);m.ko=yum(m.ko,9);m.pa=yum(m.pa,11);m.ic=yum(m.ic,3);m.ti=yum(m.ti,4);
+ const o={};{const v=n=>{const q=new T.Vector3();J[n].getWorldPosition(q);return[(q.x/.26+.5)*B,(.5-q.y/.26)*B]},a=v('wrist'),m1=v('middle-finger-metacarpal');
+  // bilek ekseni: el kökünden bileğe; derinlik kısalırsa gene yön kalır
+  let dx=a[0]-m1[0],dy=a[1]-m1[1],L=Math.hypot(dx,dy)||1;dx/=L;dy/=L;const X=a[0]+dx*B*.02,Y=a[1]+dy*B*.02;const git=k=>{let t=0;while(t<300&&S[Math.round(Y+dx*k*t)*B+Math.round(X-dy*k*t)])t++;return t};const p1=git(1),p2=git(-1),e=(p1-p2)/2;
+  /* bilek ötesi: kesik izi çizilmez */for(const k of['ic','go','pa','ki'])for(let y=0;y<B;y++)for(let x=0;x<B;x++)if((x-X)*dx+(y-Y)*dy>-14)m[k][y*B+x]=0;
+  o.w=[(X-dy*e)/B*187-93.5,(Y+dx*e)/B*187-93.5,dx,dy,(p1+p2)/B*187].map(q=>+q.toFixed(2))}
+ const c=document.createElement('canvas');c.width=c.height=B;const g2=c.getContext('2d');for(const k in m){const im=g2.createImageData(B,B);for(let i=0;i<N;i++){const v=m[k][i]?0:255;im.data[i*4]=im.data[i*4+1]=im.data[i*4+2]=v;im.data[i*4+3]=255}g2.putImageData(im,0,0);o[k]=c.toDataURL()}return o};
+window.hazir=1;
+</script>
