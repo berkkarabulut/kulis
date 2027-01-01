@@ -52,10 +52,10 @@ const hesap = (x, y, son = Infinity) => { const g = gok(x.b, y.b), b = burc(x.s,
     hareketDengesi: x.hareket && y.hareket ? 100 * Math.min(x.hareket, y.hareket) / Math.max(x.hareket, y.hareket) : null, ikisiAktif: Math.sqrt((x.hareket || 0) * (y.hareket || 0)), yasYakin: pay(x.b) && pay(y.b) ? 100 - Math.min(100, Math.abs(pay(x.b) - pay(y.b)) * 5) : null, sehir: x.sh && y.sh ? (x.sh === y.sh ? 100 : 0) : null } };
 // önerilen hesap: soru yok, etkileşim ağırlıklı
 const ara = (v, l) => { if (v <= l[0][0]) return l[0][1]; for (let i = 1; i < l.length; i++) if (v <= l[i][0]) { const [x0, y0] = l[i - 1], [x1, y1] = l[i]; return y0 + (v - x0) / (x1 - x0) * (y1 - y0) } return l.at(-1)[1] };
-const oneri = h => { const L = []; if (h.burc != null) L.push([h.burc * .5 + (h.gok ?? 60) * .5, 25]);
-  L.push([h.saat == null ? 50 : ara(h.saat, [[10, 28], [35, 45], [57, 60], [75, 76], [90, 92]]), 25]);
-  const z = h.tepki == null ? null : ara(h.tepki, [[0, 45], [3, 60], [8, 80], [15, 96]]); L.push([z == null ? (h.ilgi == null ? 50 : (50 * 3 + h.ilgi) / 4) : h.ilgi == null ? z : (z * 3 + h.ilgi) / 4, 20]);
-  L.push([ara(h.izIki, [[0, 45], [1, 62], [3, 78], [6, 90], [12, 98]]), 20]); L.push([h.niyet ?? 50, 10]); return ort(L) };
+const oneri = h => { const L = []; if (h.burc != null) L.push([h.burc * .5 + (h.gok ?? 60) * .5, 30]);
+  L.push([h.saat == null ? 50 : ara(h.saat, [[10, 28], [35, 45], [57, 60], [75, 76], [90, 92]]), 20]);
+  const z = h.tepki == null ? null : ara(h.tepki, [[0, 45], [3, 60], [8, 80], [15, 96]]); L.push([z == null ? (h.ilgi == null ? 50 : (50 * 3 + h.ilgi) / 4) : h.ilgi == null ? z : (z * 3 + h.ilgi) / 4, 25]);
+  L.push([ara(h.izIki, [[0, 45], [1, 62], [3, 78], [6, 90], [12, 98]]), 15]); L.push([h.niyet ?? 50, 10]); return ort(L) };
 { const eski = hesap; globalThis.hesap2 = (x, y, s) => { const h = eski(x, y, s); h.oneri = oneri(h); return h } }
 // dağılım: aktif kadın-erkek çiftleri
 const K = aktif.filter(x => x.g === "Kadın" && x.h), E = aktif.filter(x => x.g === "Erkek" && x.h), yz = (l, q) => { const s = [...l].sort((a, b) => a - b); return s.length ? Math.round(s[Math.min(s.length - 1, Math.floor(s.length * q))]) : null };
