@@ -61,11 +61,11 @@ const A = "ayseayse0001", B = "burakburak01", C = "cemcemcem001", D = "denizdeni
   const yanit = require(path.join(__dirname, "../../functions/yanit.js")), BAS = { cm: "Yeni yorum", react: "İtirafına tepki" };
   const cmler = async u => (await db.collection(`users/${u}/notifs`).get()).docs.map(d => d.data()).filter(x => x.type === "cm");
   const cmGelsin = async u => { let y; for (let i = 0; i < 60; i++) { y = await cmler(u); if (y.length) break; await bekle(500); } return y; };
-  await db.doc("posts/p2").set({ t: "itiraf", uid: D, ts: T, cm: 1 }); await db.doc("posts/p2/comments/an2").set({ t: "yorum", ts: T, a: { n: "Anonim" }, uid: "anon", anon: true }); await db.doc("anonCmOwners/an2").set({ uid: C, pid: "p2" });
-  await db.doc("posts/p2/comments/y1").set({ t: "aynen öyle", ts: T, a: { n: "burak" }, uid: B, re: { id: "an2", n: "Anonim" } }); l = await cmGelsin(C);
+  await db.doc("posts/itiraf000002").set({ t: "itiraf", uid: D, ts: T, cm: 1 }); await db.doc("posts/itiraf000002/comments/an2").set({ t: "yorum", ts: T, a: { n: "Anonim" }, uid: "anon", anon: true }); await db.doc("anonCmOwners/an2").set({ uid: C, pid: "itiraf000002" });
+  await db.doc("posts/itiraf000002/comments/y1").set({ t: "aynen öyle", ts: T, a: { n: "burak" }, uid: B, re: { id: "an2", n: "Anonim" } }); l = await cmGelsin(C);
   k("Anonim yoruma takma adla yanıt: sahibine geldi, yanıt sayılıyor", l.length === 1 && l[0].from === B && yanit.yanitMi(l[0]), l);
-  await db.doc("posts/p2/comments/ad2").set({ t: "yorum", ts: T, a: { n: "yon" }, uid: Y });
-  const ay = await (await fetch("http://127.0.0.1:5001/kulis-1647d/europe-west1/anonimYorum", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + await tok(B) }, body: JSON.stringify({ data: { pid: "p2", t: "bence de", re: { id: "ad2" } } }) })).json();
+  await db.doc("posts/itiraf000002/comments/adliyorum02").set({ t: "yorum", ts: T, a: { n: "yon" }, uid: Y });
+  const ay = await (await fetch("http://127.0.0.1:5001/kulis-1647d/europe-west1/anonimYorum", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + await tok(B) }, body: JSON.stringify({ data: { pid: "itiraf000002", t: "bence de", re: { id: "adliyorum02" } } }) })).json();
   l = ay.result ? await cmGelsin(Y) : [];
   k("Adlı yoruma anonim yanıt: sahibine geldi, kimin yazdığı yok, yanıt sayılıyor", l.length === 1 && !l[0].from && yanit.yanitMi(l[0]) && !JSON.stringify(l[0]).includes(B), [ay, l]);
   const cm1 = text => ({ type: "cm", text });
