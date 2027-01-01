@@ -13,29 +13,26 @@ css=''.join(re.findall(r'<style>(.*?)</style>',h,re.S))+rd('ekler.css')
 css=css.replace(':root{',':host{').replace('html,body{height:100%}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow:hidden}','').replace('#uyg{position:relative;max-width:480px;height:100dvh;margin:auto;overflow:hidden;background:var(--bg)}','#uyg{position:fixed;inset:0;max-width:480px;margin:auto;overflow:hidden;color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;text-align:left}')
 css=css.replace('calc(64px + env(safe-area-inset-bottom))}','env(safe-area-inset-bottom)}')
 css+='''
-.skc{border-radius:16px 16px 4px 4px;background:linear-gradient(140deg,#20164A,#6B2F5E);color:#fff;padding:14px 18px;text-align:center}.skc small{color:#DCCBEF;font-size:13.5px}.skc b{display:block;font:italic 500 23px/1.25 Newsreader,serif;text-wrap:balance}
 .cvz{width:262px;border-radius:20px;overflow:hidden;background:#fff;box-shadow:0 8px 26px #0004;white-space:normal;text-align:center}.cvz small{display:block;background:linear-gradient(90deg,#E8505B,#8A3B8F);color:#fff;font-size:14.5px;font-weight:600;padding:9px 14px}.cvz b{display:block;padding:15px 16px 18px;font:500 23px/1.28 Newsreader,serif;color:#14201C;overflow-wrap:anywhere}
 .cvk{border-radius:18px;background:#fff;border:1px solid var(--ciz);padding:14px;margin-bottom:10px}.cvk header{display:flex;gap:9px;align-items:center;justify-content:flex-start;margin:0 0 8px}.cvk header i{width:30px;height:30px;border-radius:50%;overflow:hidden}.cvk header button{width:auto;height:auto;background:none;display:flex;gap:9px;align-items:center;font-weight:700;font-size:14.5px}.cvk p{font:500 20px/1.32 Newsreader,serif;margin:0 0 10px;overflow-wrap:anywhere}.cvk>button{min-height:44px;padding:0 15px;border-radius:99px;background:#E1F3EC;color:#0E6B53;font-weight:700;font-size:14.5px}
 '''
 w('kare-stil.html',css)
 L=lambda a,b:'\n'.join(js[a:b])
 k=L(4,7)+'\nlet kim="me",d={poz:0,ifade:0,yer:0,fil:0,x:0,y:0,z:1,ayna:0},sure=0,sek="Hazır",foto=null,mesgul=false;\n'+js[8]+'\n'+js[9]+'\n'+L(13,49)
-k=k.replace("const tam=(k,o)=>{","const tam=(k,o)=>{o=NO(o);")
+k=k.replace("const tam=(k,o)=>{","const tam=(k,o,g)=>{o=NO(o);if(g)o={...o,z:Math.min(1.1,o.z)*(POZ[o.poz][0]===\"Şemsiyeli\"?.47:POZ[o.poz][0]===\"Yorgan altında\"?.71:.63),x:o.x*.66,y:Math.min(40,o.y*.5)};")
+# akıştaki yatay kadraj (16:9): kişi küçülür, mekânın alt yarısı görünür; kafa ve eldeki eşya kesilmez
+a="+isk(o,n),'preserveAspectRatio=\"xMidYMid slice\"')};";assert k.count(a)==1
+k=k.replace(a,"+isk(o,n),'preserveAspectRatio=\"xMidYMid slice\"').replace('viewBox=\"0 0 360 450\"',g?'viewBox=\"0 236 360 202.5\"':'viewBox=\"0 0 360 450\"')};")
 k=k.replace('addEventListener(\'resize\',()=>$(\'#kam\').hidden||boy());','addEventListener("resize",()=>$("#kam").hidden||boy());')
 k+='\n'+js[50]+'\nconst kacan=t=>String(t==null?"":t).replace(/[&<>"\']/g,c=>`&#${c.charCodeAt()};`),yuz=k=>A.ciz({...KISI[k],agiz:1},true).replace(/^/,\'<svg viewBox="0 0 200 200">\')+"</svg>";\n'+js[55]
 IS=L(58,61);i=IS.index(',paylas(){')
-IS=IS[:i]+''',paylas(){if(nere==="h"){$("#pay").hidden=true;EK.duzenle(foto);return}const o=foto.o,y=$("#yazi").value.trim(),q=soru;$("#pay").hidden=true;soru=null;krGonderi({o,y,q})}};'''
-IS=IS.replace('kapat(){$("#kam").hidden=true}','kapat(){$("#kam").hidden=true;soru=null}')
+IS=IS[:i]+''',paylas(){if(nere==="h"){$("#pay").hidden=true;EK.duzenle(foto);return}const o=foto.o,y=$("#yazi").value.trim();$("#pay").hidden=true;krGonderi({o,y})}};'''
 k+='\n'+IS
 t=L(61,65)
 i=t.index('if(b.id==="ac"){');j=t.index('}else if(b.id==="cek")');t=t[:i]+'if(b.id==="cek")'+t[j+len('}else if(b.id==="cek")'):]
 i=t.index('else if(t.kim){');j=t.index('else if(t.on)');t=t[:i]+t[j:]
 k+='\n'+t.replace('document.addEventListener("click"','KOK.addEventListener("click"')
 k=k.replace('document.querySelectorAll','KOK.querySelectorAll').replace('$("#kam").hidden=false;','goster();$("#kam").hidden=false;')
-# soruya cevap sadece gönderi
-a='$("#pay").hidden=false;$("#pay").scrollTop=0;';assert a in k
-k=k.replace(a,a+'$(".nere").hidden=!!soru;$(".skc").hidden=!soru;$(".skc").innerHTML=soru?`<small>Günün sorusu</small><b>${kacan(soru)}</b>`:"";$("#pay h2").textContent=soru?"Cevabın hazır":"Güzel çıktın";$("#yazi").placeholder=soru?"Cevabını yaz ya da boş bırak":"İstersen boş bırak";$("#gonder").textContent=soru?"Cevabı paylaş":"Akışta paylaş";')
-k=k.replace('$(".onr").innerHTML=(ONERI[o.yer]||[])','$(".onr").innerHTML=(soru?[]:ONERI[o.yer]||[])')
 e=rd('ekler.js')
 def q(a,b,n=1):
     global e
@@ -92,7 +89,7 @@ q('const sig=a=>{','const sig=a=>{goster();')
 e=e.replace('document.addEventListener("click"','KOK.addEventListener("click"').replace('document.addEventListener("submit"','KOK.addEventListener("submit"').replace('document.addEventListener("keydown",e=>{if(e.key!=="Escape")return;','document.addEventListener("keydown",e=>{if(e.key!=="Escape"||!acikMi())return;').replace('document.querySelectorAll','KOK.querySelectorAll')
 i=e.index('/* akışın parçaları');e=e[:i]+'return{kur,duzenle,izle:k=>izle(k==="me"?"ben":k),meydan,cikart,CS,disari,sakla:()=>V}})();'
 e=e.replace('"Kahve içen"],["Uykusuz"','"Kahve içen"],["Uykusuz"')
-i=h.index('<section id="kam"');kam=h[i:h.index('</section>',i)+10];i=h.index('<section id="pay"');pay=h[i:h.index('</section>',i)+10].replace('<div class="bas">','<div class="skc" hidden></div><div class="bas">',1)
+i=h.index('<section id="kam"');kam=h[i:h.index('</section>',i)+10];i=h.index('<section id="pay"');pay=h[i:h.index('</section>',i)+10].replace('<div class="bas">','<div class="bas">',1)
 out='''/* ============ AVATAR SELFİE, HİKÂYE, ÇIKARTMA, MEYDAN (1 Ocak 2027) ============
    Kendi gölge ağacında (shadow DOM) durur: sitenin stilleri buraya, buranınki siteye karışmaz. Sitedeki parçalar: j3-kare.js.
    Selfie resim değil kısa bilgi olarak durur ({poz, ifade, yer, fil, x, y, z, ayna}), her telefonda çizilir. Poz, ifade ve mekân sıra numarasıdır: yenisi hep SONA.
@@ -104,15 +101,15 @@ const $=s=>KOK.querySelector(s),A=AVY,S=n=>A.SAC.findIndex(x=>x[0]===n);
 const acikMi=()=>["kam","pay","sus","izl","myd","kgt"].some(i=>{const e=$("#"+i);return e&&!e.hidden});
 new MutationObserver(()=>{const a=acikMi();if((KUTU.style.display!=="none")===a)return;KUTU.style.display=a?"block":"none";KUTU.style.background=a?"rgba(5,8,10,.82)":"";document.documentElement.style.overflow=a?"hidden":""}).observe(KOK,{subtree:true,attributes:true,attributeFilter:["hidden"]});
 const KISI=new Proxy({},{get:(_,k)=>{const u=typeof k==="string"?userOf(k):null,f=u&&String(u.photo||"");return f&&f.startsWith("preset:y1")?A.coz(f.slice(7)):k==="me"?{...A.TABAN}:undefined}});
-const{POZ,IFADE,HAZIR}=SFC;let soru=null;const UYELER=()=>krAvatarli(),goster=()=>{KUTU.style.display="block";KUTU.style.background="rgba(5,8,10,.82)"};
+const{POZ,IFADE,HAZIR}=SFC;const UYELER=()=>krAvatarli(),goster=()=>{KUTU.style.display="block";KUTU.style.background="rgba(5,8,10,.82)"};
 const NO=o=>{if(!o.hz)return o;const{ad,...z}=HAZIR.find(z=>z.ad===o.hz)||HAZIR[0];return{fil:0,x:0,y:0,z:1,ayna:0,...z,...(o.iz?{ifade:IFADE.findIndex(x=>x[0]===o.iz)}:{})}};
 '''+k+'\n'+e+'''
 EK.kur({$,sv,tam,govde,renkF,SM,POZ,IFADE,KISI,yuz,kacan,ik,hkG,kim:"me",kamera,nereSec,kare});
-return kareKur.x={gonderi(o){soru=null;nereSec("g");kamera(o?(({poz,ifade,yer,fil})=>({poz,ifade,yer,fil}))(NO(o)):{})},hikaye(){soru=null;nereSec("h");kamera({})},soru(q){nereSec("g");soru=q;kamera({})},izle:EK.izle,meydan:EK.meydan,
- resim:(k,o)=>KISI[k]?tam(k,o):"",fil:o=>fcss(NO(o).fil),cikart:(k,i)=>KISI[k]?EK.cikart(k,i):Promise.resolve(""),sayi:EK.CS.length,disari:p=>kare(NO(p.kare)).then(g=>EK.disari(g,p.t,false,p.q))};
+return kareKur.x={gonderi(o){nereSec("g");kamera(o?(({poz,ifade,yer,fil})=>({poz,ifade,yer,fil}))(NO(o)):{})},hikaye(){nereSec("h");kamera({})},izle:EK.izle,meydan:EK.meydan,
+ resim:(k,o,g)=>KISI[k]?tam(k,o,g):"",fil:o=>fcss(NO(o).fil),cikart:(k,i)=>KISI[k]?EK.cikart(k,i):Promise.resolve(""),sayi:EK.CS.length,disari:p=>kare(NO(p.kare)).then(g=>EK.disari(g,p.t,false))};
 }
 function kareAc(ne,v){kareKur()[ne](v)}
-function kareResim(k,o){const x=kareKur();return{h:x.resim(k,o),f:x.fil(o)}}
+function kareResim(k,o,g){const x=kareKur();return{h:x.resim(k,o,g),f:x.fil(o)}}
 function kareCikart(k,i){return kareKur().cikart(k,i)}
 '''
 w('kare.js',out)
