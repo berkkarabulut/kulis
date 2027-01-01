@@ -35,7 +35,7 @@ function vUyumlu(){
   const people=(DEMO||REMOTE)?Object.keys(U).filter(k=>(DEMO||genderOk(k))&&yasOk(k)&&!askidaMi({uid:k})).map(k=>({k,d:uyumDetay(k)})).map(x=>({...x,p:x.d?x.d.p:uyum(me.s,U[x.k].s)})).sort((a,b)=>b.p-a.p||(U[b.k].ls||0)-(U[a.k].ls||0)):[];
   if(!people.length){$("#ksBody").innerHTML=`<p class="empty">Henüz başka üye yok. Arkadaşlarını davet et, burcuna en uyumlu kişiler burada sıralansın.</p><button class="btn wide" id="invK" style="margin-top:12px">${IC.share}Arkadaşını davet et</button>`;$("#invK").onclick=()=>showInvite();return}
   const sameSign=Object.keys(U).filter(k=>U[k].s===me.s&&(DEMO||genderOk(k))&&yasOk(k)&&!askidaMi({uid:k}));
-  $("#ksBody").innerHTML=`<p class="muted" style="font-size:14px;margin-bottom:14px">Burcuna, gökyüzüne ve ortak yanlarınıza göre sana en uyumlu kişiler. Profiline girip itiraflarını okuyabilir, özelden yazabilirsin.</p>
+  $("#ksBody").innerHTML=`<p class="muted" style="font-size:14px;margin-bottom:14px">Kulis'teki hareketlerinize, ortak yanlarınıza ve burçlarınıza göre sana en uyumlu kişiler. Profiline girip itiraflarını okuyabilir, özelden yazabilirsin.</p>
    ${people.map(({k,p,d})=>{const u=U[k];return `<button class="row uy-satir" data-prof="${k}">${av(k,46)}<span class="t"><b>${esc(u.n)}${pb(k)}${dgb(k)}</b><div>${Z[u.s].n}${u.bio?", "+esc(u.bio):""}</div>${d?`<small class="uy-neden">${esc(d.neden[0])}</small>`:""}</span><span class="meta"><b>%${p}</b><span>uyum</span></span></button>`}).join("")}
    <p class="hint" style="margin-top:14px">${sameSign.length?`${Z[me.s].n} burcundan ${sameSign.length} kişi aktif.`:`Şu an ${Z[me.s].n} burcundan aktif kimse yok.`}</p>`;
 }

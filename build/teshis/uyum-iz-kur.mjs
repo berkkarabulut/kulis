@@ -1,0 +1,7 @@
+// Uyum izlerini hemen kurar (her gece 05:20'deki işin aynısı) ve aktif kadın-erkek çiftlerinde puanların doluluğunu basar. Sadece toplam sayı yazar.
+import admin from "firebase-admin"; import { createRequire } from "node:module"; admin.initializeApp({ projectId: "kulis-1647d" }); const db = admin.firestore(), req = createRequire(import.meta.url);
+const Z = req("../../functions/uyum-iz.js")({ db, FV: admin.firestore.FieldValue, logger: console, onSchedule: (a, f) => f });
+console.log("UYUMIZ kişi", await Z.kur()); const iz = await Z.oku(), B = (await db.collection("uyumIz").get()).docs; console.log("UYUMIZ parça", B.length, "| en büyük", Math.round(Math.max(...B.map(d => d.get("v").length)) / 1024), "KB");
+const U = (await db.collection("users").select("g", "lastSeen").get()).docs.filter(d => d.get("lastSeen") && Date.now() - d.get("lastSeen").toMillis() < 7 * 864e5), K = U.filter(d => d.get("g") === "Kadın"), E = U.filter(d => d.get("g") === "Erkek");
+let n = 0, c = { s: 0, z: 0, i: 0, k: 0 }, ters = 0; for (const a of K) for (const b of E) { const p = Z.puan(a.id, b.id, iz[a.id], iz[b.id]), q = Z.puan(b.id, a.id, iz[b.id], iz[a.id]); n++; if (JSON.stringify(p) !== JSON.stringify(q)) ters++; for (const k in c) if (p[k]) c[k]++ }
+console.log("UYUMIZ çift", n, "| iki tarafta farklı çıkan", ters, "| dolu:", Object.entries(c).map(([k, v]) => k + " %" + (v / n * 100).toFixed(1)).join(" "));

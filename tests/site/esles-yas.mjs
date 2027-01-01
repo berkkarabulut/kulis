@@ -55,7 +55,7 @@ await ayar(B.uid, 25, 35);
 r = await fn("eslesYas", B.uid, { uids: [A.uid, C.uid, D.uid], pids: [PX] });
 kaydet("B 25–35 seçince: A (27) uygun, C (41) ve D (22) değil", r.result && r.result.u[A.uid] === true && r.result.u[C.uid] === false && r.result.u[D.uid] === false, JSON.stringify(r));
 kaydet("C'nin anonim itirafı da süzülüyor", r.result && r.result.p[PX] === false, JSON.stringify(r));
-kaydet("Cevapta yaş ya da itiraf sahibi yok, sadece uygun/değil", r.result && Object.keys(r.result).sort().join() === "acik,g,p,u" && [...Object.values(r.result.u), ...Object.values(r.result.p)].every(v => typeof v === "boolean") && !JSON.stringify(r.result.p).includes(C.uid), JSON.stringify(r));
+kaydet("Cevapta yaş ya da itiraf sahibi yok, sadece uygun/değil", r.result && Object.keys(r.result).sort().join() .replace("acik,e,", "acik,") === "acik,g,p,u" && [...Object.values(r.result.u), ...Object.values(r.result.p)].every(v => typeof v === "boolean") && !JSON.stringify(r.result.p).includes(C.uid), JSON.stringify(r));
 // kişiye özel uyum (24 Aralık 2026): gökyüzü puanı iki taraftan aynı, 4'er adımlı, doğum tarihi sızmıyor, anonim itiraf için dönmüyor
 { const g = r.result.g || {}, ters = (await fn("eslesYas", A.uid, { uids: [B.uid], pids: [PX] })).result;
   kaydet("Uyum: iki taraf da aynı gökyüzü puanını alıyor", Array.isArray(g[A.uid]) && JSON.stringify(g[A.uid]) === JSON.stringify(ters.g[B.uid]), JSON.stringify([g, ters]));

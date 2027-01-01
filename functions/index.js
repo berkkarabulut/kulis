@@ -747,6 +747,9 @@ Object.assign(exports, require("./cihaz.js")({ db, admin, FV, logger }).ex); // 
 // Benzer takma ad: i ile ı aynı sayılır (functions/benzer-ad.js). Ad alınınca ya da bırakılınca adIz kaydı yenilenir.
 exports.benzerAd = onDocumentWritten({ document: "nicks/{nick}", retry: true }, ev => ev.time && Date.now() - Date.parse(ev.time) > 864e5 ? null : require("./benzer-ad.js")({ db }).yenile((ev.data.after.exists ? ev.data.after : ev.data.before).ref.id)); // ev.params Türkçe harfi bozuk veriyor, ad belgenin kendisinden okunur
 // g: kişiye özel uyumun gökyüzü puanı (functions/uyum.js). Anonim itiraflar için dönmez.
+// e: etkileşim puanları (functions/uyum-iz.js); iz hiç kurulmadıysa dönmez.
+const UIZ = require("./uyum-iz.js")({ db, FV, logger, onSchedule });
+Object.assign(exports, UIZ.ex);
 const gokUyum = require("./uyum.js")({ astroUtc: (...x) => astroUtc(...x), logger });
 // Eşleş kartları ve "Seni beğenenler" için toplu kontrol: kişiler (uids) ve anonim itiraflar (pids). Anonim itirafın sahibi asla dönmez.
 exports.eslesYas = onCallK("eslesYas", { enforceAppCheck: false, maxInstances: 5 }, async (req) => {
@@ -755,16 +758,16 @@ exports.eslesYas = onCallK("eslesYas", { enforceAppCheck: false, maxInstances: 5
   const me = a.uid, ok = v => typeof v === "string" && /^[A-Za-z0-9]{10,40}$/.test(v);
   const uids = [...new Set((Array.isArray(req.data && req.data.uids) ? req.data.uids : []).filter(ok))].filter(x => x !== me).slice(0, 300);
   const pids = [...new Set((Array.isArray(req.data && req.data.pids) ? req.data.pids : []).filter(ok))].slice(0, 300);
-  const cache = new Map(), u = {}, p = {}, g = {};
-  const [ben, kilitli] = await Promise.all([yasBilgi(me, cache), ITD.kilitliler()]);
-  for (let i = 0; i < uids.length; i += 40) await Promise.all(uids.slice(i, i + 40).map(async x => { u[x] = !kilitli.has(x) && await yasUyumlu(me, x, cache); g[x] = gokUyum(ben.b, (await yasBilgi(x, cache)).b); }));
+  const cache = new Map(), u = {}, p = {}, g = {}, e = {};
+  const [ben, kilitli, iz] = await Promise.all([yasBilgi(me, cache), ITD.kilitliler(), uids.length ? UIZ.oku() : null]);
+  for (let i = 0; i < uids.length; i += 40) await Promise.all(uids.slice(i, i + 40).map(async x => { u[x] = !kilitli.has(x) && await yasUyumlu(me, x, cache); g[x] = gokUyum(ben.b, (await yasBilgi(x, cache)).b); if (iz) e[x] = UIZ.puan(me, x, iz[me], iz[x]); }));
   const sahip = {};
   for (let i = 0; i < pids.length; i += 30) {
     const q = await db.getAll(...pids.slice(i, i + 30).map(x => db.doc(`anonOwners/${x}`)));
     q.forEach(d => { if (d.exists && d.get("uid")) sahip[d.id] = d.get("uid"); });
   }
   for (let i = 0; i < pids.length; i += 40) await Promise.all(pids.slice(i, i + 40).map(async x => { const s = sahip[x]; p[x] = !s || s === me ? false : await yasUyumlu(me, s, cache, YAS_DILIM_ANON); }));
-  return { u, p, g, acik: aralikAcik(ben.st) };
+  return { u, p, g, ...(iz ? { e } : {}), acik: aralikAcik(ben.st) };
 });
 // Eski anonim beğenileri "Seni beğenenler"e taşır (uygulama açılışında, günde bir). Eşleşme açmaz: yazar isterse geri beğenir.
 exports.anonBegenTara = onCallK("anonBegenTara", { enforceAppCheck: false, maxInstances: 3 }, async (req) => {

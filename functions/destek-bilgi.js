@@ -203,7 +203,7 @@ const BILGI = [
     c: "Hemen değil. Eşleşme sohbeti silinince 30 gün boyunca yeniden eşleşemez ve birbirinize istek gönderemezsiniz. Süre dolunca tekrar karşılaşabilirsiniz.",
     k: ["eslesmeyi sildim", "tekrar esles", "yanlislikla sildim eslesme"] },
   { id: "uyumlu", git: "kesfet", s: "Uyum yüzdesi neye göre hesaplanıyor?",
-    c: "İki burca, ikinizin doğum tarihinden Ay, Venüs ve Mars'ın yerine, ortak ilgi alanlarına ve Kulis'e geliş nedeninize bakılıyor. İkiniz de aynı yüzdeyi görürsünüz. Doğum tarihin karşı tarafa gitmez. Keşfet'teki Uyumlu kişiler'de listelenir, eğlence amaçlıdır.",
+    c: "Burçlarınıza, ikinizin doğum tarihinden Ay, Venüs ve Mars'ın yerine, aynı itiraflara verdiğiniz tepkilere, Kulis'te olduğunuz saatlere, birbirinizin itirafına tepki ve yorumlarınıza, ortak ilgi alanlarınıza ve geliş nedeninize bakılıyor. Özel mesajlar ve anonim yazdıkların hesaba girmez. İkiniz de aynı yüzdeyi görürsünüz. Yüzde her gece yenilenir. Keşfet'teki Uyumlu kişiler'de listelenir, eğlence amaçlıdır.",
     k: ["uyum yuzdesi", "uyumlu kisiler", "burc uyumu"] },
   { id: "perde-guven", git: null, s: "Perdeyi açmak güvenli mi?",
     c: "Perde sadece ikinizin arasında açılır, başka kimse görmez ve istediğin an kapatırsın. Yalnız ekran görüntüsünü her cihazda engelleyemiyoruz, o yüzden güvendiğin kişilerle aç. İzinsiz paylaşan olursa şikâyet et, hesabı kapatılır.",

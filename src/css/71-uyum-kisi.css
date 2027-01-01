@@ -9,3 +9,22 @@
 .kpr .uyum2 .uyk i{height:6px;border-radius:9px;background:rgba(var(--kagit-rgb),.08);overflow:hidden;display:block}
 .kpr .uyum2 .uyk s{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,#8d6be0,#d9a6f2);text-decoration:none}
 .kpr .uyum2 .uyk b{text-align:right;color:var(--kagit);font-weight:600;font-variant-numeric:tabular-nums}
+/* Etkileşimden uyum kartı (1 Ocak 2027) */
+.kpr .uyd .uyd-ust{display:flex;align-items:center;gap:14px}
+.kpr .uyd .ring{width:72px;height:72px;flex:none;--acc:#B98BEB}
+.kpr .uyd .uyd-ust b{display:block;font-family:var(--display);font-style:italic;font-size:20px;line-height:1.2;color:var(--kagit)}
+.kpr .uyd .uyd-ust small{display:block;margin-top:4px;font-size:13px;color:var(--soluk)}
+.kpr .uyd .uyk{margin-top:16px;gap:11px}
+.kpr .uyd .uyk>div{grid-template-columns:128px 1fr 50px}
+.kpr .uyd .uyk b{font-size:12.5px}
+.kpr .uyd .t-saat s{background:linear-gradient(90deg,#5B8DEF,#8FC1FF)}
+.kpr .uyd .t-zevk s{background:linear-gradient(90deg,#F0765A,#FFB08F)}
+.kpr .uyd .t-ilgi s{background:linear-gradient(90deg,#E0558A,#FF9DBF)}
+.kpr .uyd .t-niyet s{background:linear-gradient(90deg,#3FAF8C,#8FE0C0)}
+.kpr .uyd-not{margin-top:16px;padding-top:14px;border-top:1px solid var(--cizgi)}
+.kpr .uyd-not>b{font-size:13px;color:#d9bdf7}
+.kpr .uyd-not.zor{margin-top:12px}
+.kpr .uyd-not.zor>b{color:var(--soluk)}
+.kpr .uyd-not ul{margin:6px 0 0;padding:0;list-style:none;display:grid;gap:5px;font-size:14px;line-height:1.4;color:var(--kagit)}
+.kpr .uyd-not.zor ul{color:var(--soluk)}
+:root[data-theme="light"] .kpr .uyd-not:not(.zor)>b{color:#6E46C2}
