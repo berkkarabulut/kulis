@@ -78,3 +78,14 @@
 - Sayılar denetim kaydından gelir ama kalıcıdır (`adminSayac`), 90 günde silinmez. Sayım 24 Aralık 2026'da başlar, öncesi yok. <!-- kod: functions/admin-sayac.js | const TUR = -->
 - Akış duyurusu: `config/duyuru`, aynı anda tek duyuru, 1, 3 ya da 7 gün. Üye çarpıyla gizler, yönetici herkesten kaldırır. Telefona bildirim kapalı gelir, açılırsa Gönderilenler'e de düşer. <!-- kod: functions/admin-modu.js | akisDuyuru: onCallK( -->
 - Test: `tests/site/admin-modu.mjs`, `tests/sunucu/admin-modu.cjs`. <!-- kod: build/teshis/admin-sayac-kur.mjs | const { sayaca, TUR } -->
+
+## Paylaşım takvimi (1 Ocak 2027)
+
+- Hangi gün hangi Reels, hikâye ve post var, dokununca oynar. İki panelde aynı çizim. Sadece yöneticiler görür. <!-- kod: src/js/gec/paylasim.js | function ptHTML -->
+- Saatler plandan gelir, Instagram'dan okunmaz. Panel paylaşımın gerçekten çıktığını bilmez. <!-- kod: src/js/gec/paylasim.js | gerçekten çıkıp çıkmadığını -->
+- Liste `pazarlama/takvim.json`. Dosyalar depoya konmaz (herkese açık), Google deposunda `paylasim/` altında durur; adresini sadece `adminPaylasim` verir. <!-- kod: functions/paylasim-takvim.js | paylasim/takvim.json -->
+- **Yeni Reels, hikâye ya da post planlanınca, günü değişince ya da iptal olunca takvim de güncellenir:**
+  1. `pazarlama/takvim.json`'a satır: `g` gün, `s` saat, `t` reels / hikaye / post, `b` ad, `y` paylaşım yazısı, `d` dosyalar, `k` kapak, `ig` Instagram kodu. Saat boşsa `bos:1`. `guncel` tarihini değiştir.
+  2. Video 720 piksel genişlik, crf 27, `+faststart`; görsel 1080 webp, kapak 300-360 webp. Ad: `20270106-1230-reels.mp4`, `20270106-1230-reels-k.webp`.
+  3. `node build/paylasim-kilitle.mjs KAYNAK GEÇİCİ/dosya`, `GEÇİCİ`yi ayrı, geçmişsiz bir dala gönder, `gh workflow run paylasim-yukle.yml --ref main -f is=yukle -f dal=DAL`, bitince dalı sil. <!-- kod: build/paylasim-kilitle.mjs | publicEncrypt -->
+  4. Liste ana daldayken `gh workflow run paylasim-yukle.yml --ref main -f is=takvim`. Sadece saat ya da ad değiştiyse tek bu adım yeter. Site derlemesi gerekmez. <!-- kod: build/paylasim-yukle.mjs | Takvim yazıldı -->

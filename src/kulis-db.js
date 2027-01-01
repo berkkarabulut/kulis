@@ -812,6 +812,7 @@ const KDB = {
   // üye başına yayındaki itiraf sayısı: { adli: {uid: n}, anon: {uid: n} }. Sadece sayı; hangi anonim itirafı kimin yazdığı dönmez.
   async adminItirafSayilari() { return (await callFn("adminAnonSayilari", { tam: true })).data; },
   // 1., 100., 500., 1000. itiraf: kim yazdı, ne yazdı, kat nasıl doldu. Anonimin yazanı dönmez.
+  async adminPaylasim() { return (await callFn("adminPaylasim", {})).data || null; },// Paylaşım takvimi: liste ve dosya adresleri (functions/paylasim-takvim.js), sadece yönetici
   async adminItirafKat() { return (await callFn("adminItirafKat", {})).data || null; },
   // anonim itirafın ya da (cid verilirse) altındaki anonim yorumun yazanı: sadece yöneticiye döner (moderatöre de kapalı)
   // Admin modu (functions/admin-modu.js): is = ben | karne | ad | yorum | fm | duyuruKaldir. Sadece yönetici

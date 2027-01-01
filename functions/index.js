@@ -4091,6 +4091,7 @@ Object.assign(exports, require("./destek.js")({ db, FV, FTS, admin, onCallK, onD
 Object.assign(exports, require("./uye-denetim.js")({ db, FTS, onCallK, HttpsError, logger, rolesOf, fotoOku: (uid, alan) => gercekFotoOku(uid, false, alan), DN, gizliSon }));
 Object.assign(exports, require("./itiraf-kat.js")({ db, onCallK, HttpsError, logger, rolesOf }));
 Object.assign(exports, require("./anonim-yazan.js")({ db, onCallK, HttpsError, rolesOf }));
+Object.assign(exports, require("./paylasim-takvim.js")({ onCallK, HttpsError, logger, rolesOf, kova: () => admin.storage().bucket(BUCKET) }));
 Object.assign(exports, require("./admin-modu.js")({ db, FV, onCallK, HttpsError, logger, rolesOf, banli, fmRt, FM_SOHBET_MAX, DN }));
 Object.assign(exports, require("./dogum-gunu.js")({ db, FV, logger, onSchedule, onRequest, banli, mailAyari, otoAcik, seriGonder, ekipSeti }));
 Object.assign(exports, require("./widget.js")({ db, FTS, onRequest, logger }));
