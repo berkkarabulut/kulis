@@ -740,6 +740,9 @@ async function yasUyumlu(x, y, cache, dilim) {
 }
 // İtirafını silip yayında itirafı kalmayan üye eşleşemez (27 Aralık 2026): itiraf-durum.js
 const ITD = require("./itiraf-durum.js")({ db, FV, logger });
+// Avatar selfie'si (1 Ocak 2027): selfie.js
+const SLF = require("./selfie.js")({ db, FV, FTS, logger, onCallK, HttpsError, banli });
+Object.assign(exports, SLF.ex);
 Object.assign(exports, ITD.ex);
 Object.assign(exports, require("./cihaz.js")({ db, admin, FV, logger }).ex); // telefonun bildirimi tek hesaba gider
 // Benzer takma ad: i ile ı aynı sayılır (functions/benzer-ad.js). Ad alınınca ya da bırakılınca adIz kaydı yenilenir.
@@ -1612,11 +1615,19 @@ exports.icerikKaldir = onCallK("icerikKaldir", { enforceAppCheck: false, maxInst
       tx.delete(ref); if (yaz) yaz();
       return true;
     }
+    if (tur === "selfie") {
+      const ref = db.doc(`selfie/${kimlik(d.id, "selfie")}`), p = await tx.get(ref);
+      if (!p.exists) return false;
+      const x = p.data(), yaz = await haber(tx, x.uid, x.tur === "h" ? "Hikâyeniz" : "Selfie gönderiniz", x.m);
+      dn.push(["selfieSil", x.uid, [["Metin", x.m || "Yazısı yok"]]]);
+      tx.delete(ref); if (yaz) yaz();
+      return true;
+    }
     throw new HttpsError("invalid-argument", "tur");
   });
   // şikâyetten silindiyse şikâyet açık kalır, "silindi, karar bekliyor" görünür. İçerik zaten yoksa da işaretlenir ki ekip kapatabilsin.
   if (rid) {
-    const rr = db.doc(`reports/${rid}`), ad = { itiraf: "İtiraf silindi", yorum: "Yorum silindi", foto: "Fotoğraf silindi", profil: "Profil yazısı silindi" }[tur] || `${(Array.isArray(d.mids) ? new Set(d.mids).size : 1)} mesaj silindi`;
+    const rr = db.doc(`reports/${rid}`), ad = { itiraf: "İtiraf silindi", yorum: "Yorum silindi", foto: "Fotoğraf silindi", profil: "Profil yazısı silindi", selfie: "Selfie silindi" }[tur] || `${(Array.isArray(d.mids) ? new Set(d.mids).size : 1)} mesaj silindi`;
     await db.runTransaction(async tx => {
       const r = await tx.get(rr); if (!r.exists || !KRR.ACIK(r.get("status"))) return;
       const h = r.get("target"), by = r.get("by"), kes = engelle && tur === "mesaj" && by && h && by !== h && [by, h].sort().join("_") === String(d.cid);
@@ -2748,7 +2759,7 @@ async function arsivYokEt(ref) {
   await db.recursiveDelete(ref);
 }
 const YS = require("./yasal-sakla.js")({ db, admin, FV, FTS, logger, BUCKET, arsivYokEt, onDocumentDeleted });
-const SLB = require("./silme-bekle")({ db, admin, FV, FTS, logger }); // hesap silmede 90 gün bekleme
+const SLB = require("./silme-bekle")({ db, admin, FV, FTS, logger, selfieSil: SLF.sil }); // hesap silmede 90 gün bekleme
 Object.assign(exports, YS.ex);
 exports.sohbetTemizle = onDocumentDeleted({ document: "chats/{cid}", timeoutSeconds: 540, memory: "512MiB" }, async (event) => {
   const cid = event.params.cid, ref = db.collection(`chats/${cid}/messages`), c = (event.data && event.data.data()) || {};
@@ -3559,6 +3570,7 @@ exports.tanitimTik = onCallK("tanitimTik", { enforceAppCheck: false, maxInstance
 // - 24 saattir cevaplanmamış perde isteği: karşı tarafa bir kez "perde sırası sende"
 // - 3 günden eski, en az 30 mesajlı ama perdesi hiç açılmamış sohbet: iki tarafa bir kez "perdeyi açmaya ne dersiniz?"
 exports.perdeHatirlat = onSchedule({ schedule: "0 20 * * *", timeZone: "Europe/Istanbul", region: "europe-west1", timeoutSeconds: 300 }, async () => {
+  try { await SLF.suresiBiten(); } catch (e) { logger.warn("selfie-temizle", String(e && e.message)); } // 24 saati dolan selfie hikâyeleri
   // süresi dolan Kulis Hikâyeleri: belge silinir, dosya ve "görenler" kaydı hikayeTemizle ile gider
   try { const eski = await db.collection("hikayeler").where("bitis", "<", new Date()).limit(100).get(); await Promise.all(eski.docs.map(d => d.ref.delete().catch(() => {}))); } catch (e) { logger.warn("hikaye-temizle", String(e && e.message)); }
   const gun = 864e5, simdi = Date.now();

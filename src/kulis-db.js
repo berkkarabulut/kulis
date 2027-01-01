@@ -457,6 +457,7 @@ const KDB = {
     stopAll();
     const wipe = async q => { const s = await getDocs(q).catch(() => null); if (s) for (const d of s.docs) await deleteDoc(d.ref).catch(() => {}); };
     await wipe(query(collection(db, "posts"), where("uid", "==", uid)));
+    await wipe(query(collection(db, "selfie"), where("uid", "==", uid)));
     const an = await getDocs(collection(db, "users", uid, "anon")).catch(() => null);
     if (an) for (const d of an.docs) { await deleteDoc(doc(db, "posts", d.id)).catch(() => {}); await deleteDoc(d.ref).catch(() => {}); }
     await wipe(collection(db, "users", uid, "push"));
@@ -1114,6 +1115,15 @@ const KDB = {
     return EMU ? u.replace(/^http:\/\/(127\.0\.0\.1|localhost):9199/, "https://firebasestorage.googleapis.com") : u;
   },
   // ---------- Kulis Hikâyeleri (11 Aralık 2026) ----------
+  // ---- Avatar selfie'si (functions/selfie.js): gönderi ve 24 saatlik hikâye ----
+  listenSelfie(cb) {
+    stop("selfie");
+    unsubs.selfie = onSnapshot(query(collection(db, "selfie"), orderBy("ts", "desc"), limit(60)), s => cb(s.docs.map(d => { const x = d.data(); return { id: d.id, uid: x.uid, tur: x.tur, kod: x.kod, m: x.m || "", a: x.a || {}, b: x.b || 0, ts: ms(x.ts), bitis: x.bitis ? ms(x.bitis) : 0 }; })), e => console.warn("selfie", e && e.code));
+  },
+  async selfiePaylas(kod, m, tur) { return (await callFn("selfiePaylas", { kod, m, tur })).data; },
+  selfieSil(id) { return deleteDoc(doc(db, "selfie", id)); },
+  async selfieBegendim(ids) { const r = await Promise.all(ids.map(i => getDoc(doc(db, "selfie", i, "b", KDB.uid)).then(s => s.exists() ? i : null).catch(() => null))); return r.filter(Boolean); },
+  async selfieBegen(id, acik) { const b = writeBatch(db), r = doc(db, "selfie", id, "b", KDB.uid); acik ? b.set(r, { ts: serverTimestamp() }) : b.delete(r); b.update(doc(db, "selfie", id), { b: increment(acik ? 1 : -1) }); await b.commit(); },
   // hikayeler/{id}: yöneticinin attığı 24 saatlik hikâyeler. Dosya h/{uid}/... altında.
   // hikayeGor/{hid}/k/{uid}: kim gördü (kişi kendi kaydını bir kez yazar, sadece yönetici okur).
   listenHikayeler(cb) {
