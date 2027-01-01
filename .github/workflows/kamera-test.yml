@@ -27,3 +27,4 @@ jobs:
           for i in $(seq 1 30); do curl -sf -o /dev/null http://127.0.0.1:8765/ && break; sleep 1; done
           SITE=http://127.0.0.1:8765/ MOTOR=webkit node tests/site/kamera.mjs
           HEDEF_URL=http://127.0.0.1:8765/ MOTOR=webkit node tests/site/foto-net.mjs
+          HEDEF_URL=http://127.0.0.1:8765/ MOTOR=webkit node --import ./tests/site/perde-yok.mjs tests/site/avatar-yap.mjs

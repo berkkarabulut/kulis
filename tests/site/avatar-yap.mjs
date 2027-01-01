@@ -29,6 +29,15 @@ for (const [w, h, tema] of [[320, 568, "dark"], [393, 852, "light"], [844, 390, 
       const k0 = A.kodla(A.TABAN), red = ["", "y1", k0 + "0", k0.slice(0, -1), "y2" + k0.slice(2), k0.slice(0, 3) + "z" + k0.slice(4), k0.slice(0, -3) + "zzz", k0.toUpperCase(), "y1" + "z".repeat(65), null];
       return { n, kotu: [...new Set(kotu)].slice(0, 12), enUzun: Math.max(...uz), ort: Math.round(uz.reduce((a, b) => a + b) / uz.length), redKacan: red.filter(x => A.coz(x)) } });
     de("her parça ve 1500 karışık avatar: kod geri okunuyor, çizim sağlam", !r.kotu.length, JSON.stringify(r));
+    // sakal dokusu (karo + maske), takı ve el, resim olarak çizilince de görünüyor mu: iPhone motorunda da koşar (MOTOR=webkit). Küpe kulağa değmeli, kolye boyunda başlamalı.
+    const ciz = await p.evaluate(async () => { const A = AVY, E = { ...A.TABAN, f: 0, kirpik: 0, kas: 2, sac: 19, sacr: 0, kiyr: 1, ten: 2 };
+      const px = async s => { const i = new Image(); i.src = presetURI("preset:" + A.kodla(s)); await i.decode(); const k = document.createElement("canvas"); k.width = k.height = 400; const x = k.getContext("2d"); x.drawImage(i, 0, 0, 400, 400); return (X, Y, w = 8) => { const d = x.getImageData(X - w / 2, Y - w / 2, w, w).data; let t = 0; for (let j = 0; j < d.length; j += 4) t += d[j] + d[j + 1] + d[j + 2]; return t / (d.length / 4) } };
+      const yer = (x, y) => [Math.round(200 + (x - 200) * .95), Math.round(210 + (y - 200) * .95)], bos = await px(E), r = {};
+      for (const [ad, s, x, y] of [["dolgun", { sakal: 4 }, 200, 266], ["uzun", { sakal: 5 }, 200, 300], ["keci", { sakal: 6 }, 200, 272], ["top", { sakal: 7 }, 170, 258], ["pala", { biyik: 2 }, 180, 232]]) { const a = await px({ ...E, ...s }); r[ad] = Math.round(bos(...yer(x, y)) - a(...yer(x, y))) }
+      const kirli = await px({ ...E, sakal: 2 }); r.kirli = Math.round(bos(...yer(200, 262), 30) - kirli(...yer(200, 262), 30));
+      const kp = await px({ ...E, kupe: 1, ten: 9 }), kb = await px({ ...E, ten: 9 }); r.kupe = Math.round(kp(...yer(130, 204), 6) - kb(...yer(130, 204), 6));
+      const el = await px({ ...E, poz: 1 }); r.el = Math.round(Math.abs(el(...yer(330, 290), 10) - bos(...yer(330, 290), 10))); return r });
+    de("sakal, bıyık, küpe ve el resim olarak da çiziliyor", ["dolgun", "uzun", "keci", "top", "pala"].every(k => ciz[k] > 150) && ciz.kirli > 25 && ciz.kupe > 150 && ciz.el > 60, JSON.stringify(ciz));
     de("bozuk kodlar okunmuyor", !r.redKacan.length, r.redKacan.join());
     de("adres boyu makul", r.ort < 20000 && r.enUzun < 45000, `ortalama ${r.ort}, en uzun ${r.enUzun}`);
     const g = await p.evaluate(() => { const kod = "preset:" + AVY.kodla({ ...AVY.TABAN, poz: 2 }), boz = "preset:y1" + "z".repeat(65), bas = { n: "yapan", c: COLORS[1], s: signOf(5, 12), g: "Kadın", age: "25-34", bio: "" };
