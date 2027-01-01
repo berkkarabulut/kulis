@@ -409,8 +409,8 @@ function dsSor(v){
 }
 function dsGeri(v){
   const sa=dsSonAsistan();if(sa)sa.cevaplandi=true;
-  if(v==="1"){KDB.destekGeri&&KDB.destekGeri(true);DS.gecmis.push({k:"a",t:"Ne güzel! Başka bir sorun olursa buradayım.",tur:"bilgi",yerel:true});dsKaydet();dsCiz();return}
-  if(v==="x"){DS.gecmis.push({k:"a",t:"Tamam. Başka bir şey sormak istersen buradayım.",tur:"bilgi",yerel:true});dsKaydet();dsCiz();return}
+  if(v==="1"){KDB.destekGeri&&KDB.destekGeri(true);DS.gecmis.push({k:"a",t:"Ne güzel! Başka bir konu olursa buradayım.",tur:"bilgi",yerel:true});dsKaydet();dsCiz();return}
+  if(v==="x"){DS.gecmis.push({k:"a",t:"Tamam. Başka bir konu olursa buradayım.",tur:"bilgi",yerel:true});dsKaydet();dsCiz();return}
   KDB.destekGeri&&KDB.destekGeri(false);dsAktar("Asistanla çözülemedi");
 }
 function dsAktar(neden,hata){

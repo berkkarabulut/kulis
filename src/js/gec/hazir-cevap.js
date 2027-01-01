@@ -16,6 +16,8 @@ function hzBosKod(l,s){const t=hzKod(s)||"cevap";let k=t,i=2;while(l.some(x=>x.k
 function hzNorm(l){
   // panelde kayıtlı eski cevaplarda da adres info@ olsun (27 Aralık 2026)
   l=(Array.isArray(l)?l:[]).filter(x=>x&&x.t).map(x=>/kulistrinfo@gmail\.com/i.test(x.t)?{...x,t:String(x.t).replace(/info@kulistr\.com ya da kulistrinfo@gmail\.com/gi,"info@kulistr.com").replace(/kulistrinfo@gmail\.com/gi,"info@kulistr.com")}:x);
+  // panelde kayıtlı listede de kapanış cümlesi yeni hâliyle dursun (1 Ocak 2027)
+  l=l.map(x=>/başka bir şey olursa buradayız/i.test(x.t)?{...x,t:String(x.t).replace(/(başka bir) şey( olursa buradayız)/gi,"$1 konu$2")}:x);
   if(l.some(x=>x.k))return l.filter(x=>x.k).map(x=>({k:String(x.k),g:x.g||"Diğer",b:x.b||x.k,t:String(x.t),n:x.n||"",i:x.i||"",p:x.p?1:0}));
   const y=HZ_VARS.map(x=>({k:x[0],g:x[1],b:x[2],t:x[3],n:"",i:x[4]||"",p:x[5]?1:0}));
   l.forEach(x=>y.push({k:hzBosKod(y,x.b),g:"Diğer",b:String(x.b||"Cevap"),t:String(x.t),n:"",i:"",p:0}));
