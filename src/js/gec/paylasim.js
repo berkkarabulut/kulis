@@ -3,6 +3,7 @@
    İki panel de AYNI çizimi kullanır: ptHTML listeyi, ptAc izleme penceresini yapar. Pano bunlara YP_KOPRU üzerinden erişir.
    Liste ve dosya adresleri sunucudan gelir (KDB.adminPaylasim, functions/paylasim-takvim.js). Kaynağı pazarlama/takvim.json, nasıl doldurulduğu: bilgi/panel.md
    Kayıt: {g gün, s saat, t reels|hikaye|post, b ad, y paylaşım yazısı, d dosyalar, k kapak, ig Instagram kodu, n not, bos 1 = o saate daha bir şey konmadı}
+   Sitede giden bildirimler (t:"bildirim") de listededir: düzenli olanları sunucu ekler, tek seferlik olanlar takvim.json'dan gelir. d.duzen: kişisine göre gidenler.
    Pencere .ym-ort sınıfındadır: geri tuşu ve Esc kendiliğinden çalışır. */
 const PT_TUR=[["reels","Reels","Reels yok"],["hikaye","Hikâyeler","Hikâye yok"],["post","Postlar","Post yok"]];
 const PT={sc:null,gun:null};
@@ -22,6 +23,9 @@ const PT_CSS=`.pt{--p1:var(--s1,var(--yuzey));--p2:var(--s2,var(--yuzey2));--pl:
 .pt-k>b{display:block;margin-top:7px;font-size:14px;font-weight:600;line-height:1.3;overflow-wrap:anywhere}.pt-k>small{display:block;margin-top:1px;font-size:13px;color:var(--pm);font-variant-numeric:tabular-nums}
 .pt-y{margin:0;color:var(--pm);font-size:14.5px}.pt-n{margin:26px 0 0;color:var(--pm);font-size:13.5px;line-height:1.5;text-wrap:pretty}
 .pt-k:focus-visible .pt-r,.pt-g:focus-visible{outline:2px solid var(--pc);outline-offset:2px}
+.pt-bl{border:1px solid var(--pl);border-radius:12px;background:var(--p1);overflow:hidden}.pt-bl>*{display:flex;gap:12px;width:100%;padding:12px 14px;border-bottom:1px solid var(--pl)}.pt .pt-bl>button{border-bottom:1px solid var(--pl)}.pt .pt-bl>:last-child{border-bottom:0}
+.pt-bs{flex:none;width:44px;font-weight:600;font-size:14px;font-variant-numeric:tabular-nums;line-height:1.45}.pt-bi{flex:1;min-width:0;overflow-wrap:anywhere}.pt-bi b{display:block;font-weight:600;font-size:15px;line-height:1.35}.pt-bi span{display:block;margin-top:2px;font-size:14.5px;line-height:1.45;white-space:pre-line}.pt-bi small{display:block;margin-top:3px;font-size:13.5px;color:var(--pm)}.pt-bl img{flex:none;width:54px;height:72px;object-fit:cover;border-radius:8px}
+.pt-d{margin-top:10px;border:1px solid var(--pl);border-radius:12px;background:var(--p1);overflow:hidden}.pt-d summary{min-height:48px;padding:12px 14px;font-weight:600;font-size:15px;cursor:pointer}.pt-d .pt-bl{border:0;border-top:1px solid var(--pl);border-radius:0}.pt-d .pt-bs{width:76px}
 @media(min-width:700px){.pt-l{grid-template-columns:repeat(auto-fill,minmax(132px,1fr))}}`;
 const ptTarih=(g,o)=>new Date(g+"T12:00:00+03:00").toLocaleDateString("tr-TR",{timeZone:"Europe/Istanbul",...o});
 const ptBugun=()=>new Date(Date.now()+108e5).toISOString().slice(0,10);
@@ -34,14 +38,17 @@ function ptSec(l,gun){const g=[...new Set(l.map(x=>x.g))].sort(),b=ptBugun();ret
 function ptHTML(d,gun,olay){
   const l=(d&&Array.isArray(d.l)?d.l:[]).map((x,i)=>({...x,i}));
   if(!l.length)return `<style>${PT_CSS}</style><div class="pt"><p class="pt-y">Takvimde henüz paylaşım yok.</p></div>`;
-  const {g,s}=ptSec(l,gun),b=ptBugun(),bu=l.filter(x=>x.g===s).sort((x,y)=>x.s<y.s?-1:x.s>y.s?1:0),say=k=>l.filter(x=>x.g===k&&!x.bos).length,simdi=Date.now();
+  const {g,s}=ptSec(l,gun),b=ptBugun(),bu=l.filter(x=>x.g===s).sort((x,y)=>x.s<y.s?-1:x.s>y.s?1:0),say=k=>l.filter(x=>x.g===k&&!x.bos&&x.t!=="bildirim").length,simdi=Date.now();
   const kart=x=>{const im=ptUrl(x.k),v=x.t==="reels",n=(x.d||[]).length,var_=n||x.ig;
     return `<button class="pt-k" data-pt="${x.i}"${x.bos?" disabled":""}><span class="pt-r${x.t==="post"?" po":""}${im?"":" ys"}">${im?`<img src="${esc(im)}" alt="" loading="lazy">`:x.bos?"Bu saat boş":var_?"Instagram'da izle":"Görseli panelde yok"}${v&&im?'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.500v13l11-6.500z"/></svg>':""}${n>1?`<em>${n} görsel</em>`:""}</span><b>${esc(x.b)}</b><small>${esc(x.s)}${!x.bos&&ptAn(x)>simdi?", daha çıkmadı":""}</small></button>`};
-  const top=bu.filter(x=>!x.bos),sirada=top.find(x=>ptAn(x)>simdi);
+  const bl=bu.filter(x=>x.t==="bildirim"),hg=new Date(s+"T12:00:00Z").getUTCDay(),dz=s>=(d.bas||"9")?(d.duzen||[]).filter(x=>x[3]==null||x[3]===hg):[];
+  const bsat=x=>{const im=ptUrl(x.k),e=im?"button":"div";return `<${e} ${im?`data-pt="${x.i}"`:""}><span class="pt-bs">${esc(x.s)}</span><span class="pt-bi"><b>${esc(x.b)}</b>${x.y?`<span>${esc(x.y)}</span>`:""}${x.soru&&typeof todayQ==="function"?`<small>O akşamın sorusu: ${esc(todayQ(ptAn(x)+6e4).t)}</small>`:""}<small>${esc(x.kime||"")}${ptAn(x)>simdi?`${x.kime?", ":""}daha gitmedi`:""}</small></span>${im?`<img src="${esc(im)}" alt="" loading="lazy">`:""}</${e}>`};
+  const top=bu.filter(x=>!x.bos&&x.t!=="bildirim"),sirada=top.find(x=>ptAn(x)>simdi);
   setTimeout(ptKaydir,0);
   return `<style>${PT_CSS}</style><div class="pt"><div class="pt-s scroll" role="group" aria-label="Gün seç" data-pts="${s}">${g.map(k=>`<button class="pt-g" data-${olay}="${olay==="v2f"?"pt:":""}${k}" aria-pressed="${k===s}" aria-label="${ptTarih(k,{day:"numeric",month:"long",weekday:"long"})}, ${say(k)} paylaşım"><small>${k===b?"Bugün":ptTarih(k,{weekday:"short"})}</small><b>${+k.slice(8)}</b><i>${ptTarih(k,{month:"short"})}</i></button>`).join("")}</div>
-  <p class="pt-b">${ptTarih(s,{day:"numeric",month:"long",weekday:"long"})}</p><p class="pt-o">${top.length} paylaşım var.${s===b&&sirada?` Sıradaki, saat ${esc(sirada.s)}: ${esc(sirada.b)}`:""}</p>
+  <p class="pt-b">${ptTarih(s,{day:"numeric",month:"long",weekday:"long"})}</p><p class="pt-o">${top.length} paylaşım${bl.length?`, ${bl.length} bildirim`:""} var.${s===b&&sirada?` Sıradaki, saat ${esc(sirada.s)}: ${esc(sirada.b)}`:""}</p>
   ${PT_TUR.map(([k,ad,yok])=>{const y=bu.filter(x=>x.t===k);return `<section data-ptt="${k}"><h3 class="pt-h">${ad} <span>${y.filter(x=>!x.bos).length}</span></h3>${y.length?`<div class="pt-l">${y.map(kart).join("")}</div>`:`<p class="pt-y">${yok}.</p>`}</section>`}).join("")}
+  <section data-ptt="bildirim"><h3 class="pt-h">Sitede giden bildirimler <span>${bl.length}</span></h3>${bl.length?`<div class="pt-bl">${bl.map(bsat).join("")}</div>`:`<p class="pt-y">${s<(d.bas||"")?"Bu günün bildirimleri kayıtlı değil.":"Bildirim yok."}</p>`}${dz.length?`<details class="pt-d" data-d="ptdz"><summary>Kişisine göre gidenler (${dz.length})</summary><div class="pt-bl">${dz.map(x=>`<div><span class="pt-bs">${esc(x[0])}</span><span class="pt-bi"><b>${esc(x[1])}</b><small>${esc(x[2])}</small></span></div>`).join("")}</div></details>`:""}</section>
   <p class="pt-n">Saatler paylaşım planındaki saatlerdir. Panel, paylaşımın Instagram'da gerçekten çıkıp çıkmadığını kontrol etmez.${s<"2026-12-28"?" 28 Aralık'tan önceki günlerde sadece Reels'ler kayıtlı, hikâye ve postlar yok.":""} Liste en son ${d.guncel?ptTarih(d.guncel,{day:"numeric",month:"long"}):"—"} tarihinde güncellendi.</p></div>`}
 // Gün şeridi: gün değişince seçili gün ortaya gelir, ekran kendi yenilenince şerit elle kaydırıldığı yerde kalır
 function ptKaydir(){const f=$("#admYeni"),b=[document];try{if(f&&f.contentDocument)b.push(f.contentDocument)}catch(e){}
@@ -53,7 +60,7 @@ function ptKlasik(){
   if(!PT.yuk&&window.KDB&&KDB.adminPaylasim&&(!PT.d||Date.now()-PT.at>3e5)&&!(PT.hata&&Date.now()-PT.at<6e4)){PT.yuk=true;KDB.adminPaylasim().then(d=>{if(!d||!Array.isArray(d.l))throw 0;PT.d=d;PT.hata=false}).catch(()=>{PT.hata=true}).then(()=>{PT.yuk=false;PT.at=Date.now();yen()})}
   if(!PT.d)return `<p class="muted" style="font-size:14px;padding:18px 4px">${PT.hata?"Takvim şu an okunamadı. Bir dakika sonra yeniden dene.":"Yükleniyor…"}</p>`;
   setTimeout(()=>{document.querySelectorAll("#adm [data-ptg]").forEach(b=>b.onclick=()=>{ADM.ptGun=b.dataset.ptg;openAdminRemote()});document.querySelectorAll("#adm [data-pt]").forEach(b=>b.onclick=()=>ptAc(PT.d,+b.dataset.pt))},0);
-  return `<p class="ym-ara">Instagram ve Facebook'ta hangi gün ne çıkıyor. Dokun, izle.</p>`+ptHTML(PT.d,ADM.ptGun,"ptg")}
+  return `<p class="ym-ara">Instagram ve Facebook'ta hangi gün ne çıkıyor, sitede hangi bildirim gidiyor. Dokun, izle.</p>`+ptHTML(PT.d,ADM.ptGun,"ptg")}
 // ---- izleme penceresi: Reels'te video, postta yana kayan görseller, hikâyede tek görsel; altında paylaşım yazısı ----
 function ptAc(d,i){
   const x=d&&d.l&&d.l[i];if(!x||x.bos||$("#ptV"))return;

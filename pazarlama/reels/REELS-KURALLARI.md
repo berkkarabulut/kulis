@@ -16,3 +16,5 @@
 12. **Mesaj sesi hep bizimki.** Videoda mesaj geliyorsa `src/ses/mesaj.mp3` çalar. `gelen.mp3` ve `giden.mp3` arama zilidir, mesaj sesi diye kullanılmaz (27 Aralık, Mars videosunda karıştı, Berk yakaladı).
 13. **Okutma, göster.** Liste halinde yazı okutan video yapılmaz. Karakter konuşur, balon en fazla 3-4 kelimedir, olay görüntüyle anlaşılır (31 Aralık, "Son kullanma tarihi" bu yüzden elendi).
 14. **Kapanış cümlesinde kim, kime, ne belli olsun.** "Öyle söylüyor" gibi havada kalan laf yazılmaz (31 Aralık, Berk).
+
+**Planlanan her paylaşım panelin Paylaşım takvimine de girer** (Berk, 1 Ocak 2027). Nasıl: `bilgi/panel.md`, "Paylaşım takvimi".

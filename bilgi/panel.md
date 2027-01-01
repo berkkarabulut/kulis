@@ -84,8 +84,11 @@
 - Hangi gün hangi Reels, hikâye ve post var, dokununca oynar. İki panelde aynı çizim. Sadece yöneticiler görür. <!-- kod: src/js/gec/paylasim.js | function ptHTML -->
 - Saatler plandan gelir, Instagram'dan okunmaz. Panel paylaşımın gerçekten çıktığını bilmez. <!-- kod: src/js/gec/paylasim.js | gerçekten çıkıp çıkmadığını -->
 - Liste `pazarlama/takvim.json`. Dosyalar depoya konmaz (herkese açık), Google deposunda `paylasim/` altında durur; adresini sadece `adminPaylasim` verir. <!-- kod: functions/paylasim-takvim.js | paylasim/takvim.json -->
+- **Kural (Berk, 1 Ocak 2027): bundan sonra ne paylaşılacaksa orada gözükür.** Sitede gidecek bildirim ve görseller de girer. Takvime girmeyen paylaşım işi bitmiş sayılmaz.
+- Astrolog masası ve Kulis Saati bildirimleri kendiliğinden gelir, metni gönderen kodun listesinden okunur, bir hafta ilerisi görünür. Ayardan kapatılınca takvimden de kalkar. <!-- kod: functions/paylasim-takvim.js | function bildirimler -->
+- Tek seferlik bildirim, duyuru ya da site görseli elle girer: `t` bildirim, `b` başlık, `y` metin, `kime`, görseli varsa `d` ve `k`.
 - **Yeni Reels, hikâye ya da post planlanınca, günü değişince ya da iptal olunca takvim de güncellenir:**
   1. `pazarlama/takvim.json`'a satır: `g` gün, `s` saat, `t` reels / hikaye / post, `b` ad, `y` paylaşım yazısı, `d` dosyalar, `k` kapak, `ig` Instagram kodu. Saat boşsa `bos:1`. `guncel` tarihini değiştir.
   2. Video 720 piksel genişlik, crf 27, `+faststart`; görsel 1080 webp, kapak 300-360 webp. Ad: `20270106-1230-reels.mp4`, `20270106-1230-reels-k.webp`.
-  3. `node build/paylasim-kilitle.mjs KAYNAK GEÇİCİ/dosya`, `GEÇİCİ`yi ayrı, geçmişsiz bir dala gönder, `gh workflow run paylasim-yukle.yml --ref main -f is=yukle -f dal=DAL`, bitince dalı sil. <!-- kod: build/paylasim-kilitle.mjs | publicEncrypt -->
+  3. `node build/paylasim-kilitle.mjs KAYNAK GEÇİCİ/dosya`, `GEÇİCİ`yi ayrı, geçmişsiz bir dala gönder, `gh workflow run paylasim-yukle.yml --ref main -f is=yukle -f dal=DAL`, bitince dalı sil (oturum silmeye izin vermezse kalabilir, içindekiler kilitli). <!-- kod: build/paylasim-kilitle.mjs | publicEncrypt -->
   4. Liste ana daldayken `gh workflow run paylasim-yukle.yml --ref main -f is=takvim`. Sadece saat ya da ad değiştiyse tek bu adım yeter. Site derlemesi gerekmez. <!-- kod: build/paylasim-yukle.mjs | Takvim yazıldı -->

@@ -20,6 +20,7 @@
 | Sunucudaki işler ve saatleri (koddan üretilir) | `bilgi/sunucu-isleri.md` |
 | Panelin ekranları (koddan üretilir) | `bilgi/panel-ekranlari.md` |
 | Güncelleme başka şeyi bozmasın: yayından önce, sonra | `BOZMAMA-KURALLARI.md` |
+| **Reels, hikâye, post ya da site bildirimi planlandı, değişti, iptal oldu: panelin Paylaşım takvimine de girer** | `bilgi/panel.md`, "Paylaşım takvimi" |
 | Giriş ve kayıt kuralları | `GIRIS-KURALLARI.md` |
 | Sohbet kuralları | `SOHBET-KURALLARI.md` |
 | Mail kuralları | `MAIL-KURALLARI.md` |
