@@ -70,3 +70,5 @@
 **30 Aralık 20:30:** Avokado 27 Aralık akşamına çekildi, yerine Bahane Makinesi yapıldı.
 
 **31 Aralık:** 1-5 Ocak hazırlandı; Berk 31 Aralık 15:13'te hepsini beğendi (Reels, hikâye, post), Meta'da planlanacak. Takvimden çıkan ama kullanılmamış fikirler yedekte: Size özel fabrika ("mutlu yıllar" kolileri), Süpürgenin raporu (robot süpürge toka buluyor), Pazar hava durumu, 12 burç tek asansör. `ortak/skiaort.py`: skia ile kurulan videoların ortak balon, kapanış ve render parçaları.
+
+**1 Ocak 2027 (Berk onayı, takipçi planı; "günde 2" kuralının yerine):** Günde 1 Reels, hep 20:30. Bio artık "Her akşam 20:30'da yeni video" diyor, boş akşam bırakma. Sıra: 2 Üst komşu, 3 Yatağın altındaki, 4 03:10, 5 Yalan makinesi 2. bölüm, 6 Sır kasası, 7 Kahve falı, 8 Ses kaydı, 9 Bir şey yok. Yalan makinesi her salı dizi olarak gelir. Dizi bölümünün kapanışı takibe ve haftaya gelecek bölüme çağırır, diğer videolarınki uygulamaya. Sebep: 30 günde 4.593 profil ziyareti, toplam 97 takipçi; reklamsız en iyi üç Reels 1 takip getirdi. Tutanlar karakterli ve olaylı olanlar (yalan makinesi 1.802, teyze 1.444, Adı Merve 1.270), yazı okutanlar 150-200'de kaldı.
