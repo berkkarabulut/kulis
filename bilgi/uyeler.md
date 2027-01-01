@@ -18,6 +18,7 @@ Sohbetin ayrıntısı `SOHBET-KURALLARI.md`'de, giriş `GIRIS-KURALLARI.md`'de.
 - Kadın üyelere ve yöneticilere koltuk kartı (28 Aralık 2026): akışta 1. itirafın altında, kişi başına 3 kez, her gösterim 30 dakika sürer (sayfa yenilense de durur), çarpı hepsini bitirir; görüldü bilgisi izlenen hikâyeler listesine yazılır, başka cihazda görülen de sayılır. 31 Aralık 2026 00:30'da kendiliğinden kalkar. Sayı elle yazılı, resimdeki koltuk sayısıyla aynı olmalı. <!-- kod: src/js/h16-kadin-koltuk.js | const KK_ID= -->
 - Akışta herkes herkesin itirafını görür. Eşleş sadece kadın ile erkek arasında.
 - Eşleş: kaydırılan itiraf 1 hafta çıkmaz, eşleşilen kişi bir daha çıkmaz, eşleşme silinirse 30 gün eşleşme ve istek yok.
+- Gökyüzü sorusunun cevabı Eşleş kartı olmaz (1 Ocak 2027), akışta ve profilde durur. Günün sorusu cevabı Eşleş'te çıkar. <!-- kod: src/js/40-yonetici-paneli-sunucu.js | p.u!=="me"&&!p.gs --> Test: `tests/site/gokyuzu-cevap.mjs`
 - Yaş aralığı mesaj isteğini ve Eşleş'i iki yönlü etkiler, akışı etkilemez.
 - Yönetici, akışta ya da itiraf penceresinde anonim itirafın ya da anonim yorumun simgesine dokununca yazanın profili açılır. Moderatör ve üyede açılmaz, sunucu da cevap vermez. Bu bakış "Profiline bakanlar"a düşmez. Eşleş kartında ve panelin ekranlarında yoktur. <!-- kod: src/js/h17-anonim-yazan.js | R.admin!==true --> <!-- kod: functions/anonim-yazan.js | rolesOf(me)).admin --> Test: `tests/site/anonim-yazan.mjs`, `tests/sunucu/anonim-yazan.cjs`
 - Anonim itirafa gelen beğeni kendiliğinden eşleşme açmaz, yazan geri beğenirse açılır.

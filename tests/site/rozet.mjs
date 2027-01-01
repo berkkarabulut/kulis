@@ -97,7 +97,16 @@ await yaz("chats/" + cid(A, D), sohbet(D, "tanışalım mı", { status: "open", 
 kaydet("Hepsi okununca sayı 0", await olsun(0) && await simge(tel, 0), await kayit());
 { const l = await tel.evaluate(() => window._kaldir); kaydet("Okunan sohbetin bildirimi, sonunda hepsi kaldırıldı", l.includes("dm-" + cid(A, C)) && l.includes("hepsi"), l.join()) }
 // hiç bildirim almamış üyede boşuna kayıt açılmaz
-{ const p = await ac(await baglam({ viewport: { width: 390, height: 800 } }), B); await p.waitForTimeout(6000); kaydet("Hiç bildirim almamış üyeye kayıt açılmadı", await oku(`users/${B.uid}/senkron/rozet`) === null) }
+{ const p = await ac(await baglam({ viewport: { width: 390, height: 800 } }), B); await p.waitForTimeout(6000); kaydet("Hiç bildirim almamış üyeye kayıt açılmadı", await oku(`users/${B.uid}/senkron/rozet`) === null)
+  // çıkınca telefonun bildirim kaydı kalkar (1 Ocak 2027); öbür telefonununki durur
+  const K = t => `users/${B.uid}/push/${t}`, cik = () => p.evaluate(async () => { const t = Date.now(); await KDB.signOut(); return { ms: Date.now() - t, uid: KDB.uid || null, anahtar: localStorage.getItem("kulis_push") } });
+  await yaz(K("buTelefon"), { ua: "kulis-app iPhone", ts: simdi() }); await yaz(K("obur"), { ua: "kulis-app iPhone", ts: simdi() });
+  await p.evaluate(() => localStorage.setItem("kulis_push", "buTelefon"));
+  const c = await cik(); kaydet("Çıkınca bu telefonun bildirim kaydı silindi", await oku(K("buTelefon")) === null); kaydet("Öbür telefonun kaydı duruyor", await oku(K("obur")) !== null);
+  kaydet("Hesaptan çıkıldı, yeniden girince bildirim kendiliğinden açılsın diye anahtar cihazda", !c.uid && c.anahtar === "buTelefon", JSON.stringify(c)) }
+// internet yokken çıkış takılmaz
+{ const x = await baglam({ viewport: { width: 390, height: 800 } }), p = await ac(x, C); await p.waitForTimeout(3000); await p.evaluate(() => localStorage.setItem("kulis_push", "kopuk")); await x.setOffline(true);
+  const ms = await p.evaluate(async () => { const t = Date.now(); await Promise.race([KDB.signOut(), new Promise(r => setTimeout(r, 9000))]); return Date.now() - t }); kaydet("İnternet yokken çıkış 3 saniyeden kısa", ms < 3000, ms + " ms"); await x.close() }
 
 // service worker: bildirimle gelen sayı simgeye yazılır
 { const dinle = {}, yazilan = [], gosterilen = []; let acik = [];

@@ -741,6 +741,7 @@ async function yasUyumlu(x, y, cache, dilim) {
 // İtirafını silip yayında itirafı kalmayan üye eşleşemez (27 Aralık 2026): itiraf-durum.js
 const ITD = require("./itiraf-durum.js")({ db, FV, logger });
 Object.assign(exports, ITD.ex);
+Object.assign(exports, require("./cihaz.js")({ db, admin, FV, logger }).ex); // telefonun bildirimi tek hesaba gider
 // Benzer takma ad: i ile ı aynı sayılır (functions/benzer-ad.js). Ad alınınca ya da bırakılınca adIz kaydı yenilenir.
 exports.benzerAd = onDocumentWritten({ document: "nicks/{nick}", retry: true }, ev => ev.time && Date.now() - Date.parse(ev.time) > 864e5 ? null : require("./benzer-ad.js")({ db }).yenile((ev.data.after.exists ? ev.data.after : ev.data.before).ref.id)); // ev.params Türkçe harfi bozuk veriyor, ad belgenin kendisinden okunur
 // g: kişiye özel uyumun gökyüzü puanı (functions/uyum.js). Anonim itiraflar için dönmez.
