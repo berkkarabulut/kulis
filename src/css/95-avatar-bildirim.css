@@ -1,0 +1,7 @@
+/* Zildeki avatar duyurusu (j2-avatar-bildirim.js) */
+.nf-avb{align-items:flex-start;padding:14px 12px;border:1px solid rgba(var(--nar-rgb),.35)}
+.nf-avb-g{flex:none;position:relative;width:58px;height:70px}
+.nf-avb-g img{position:absolute;left:0;top:0;width:46px;height:46px;border-radius:50%}
+.nf-avb-g img+img{left:14px;top:26px;box-shadow:0 0 0 3px var(--sheet)}
+.nf-avb .nf-t b{display:block;font-size:16px;line-height:1.25;margin-bottom:4px}
+.nf-avb .nf-t i{display:block;font-style:normal;font-weight:700;color:var(--nar);margin-top:6px}
