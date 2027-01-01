@@ -21,7 +21,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { ad: "Site açılıyor, ekranlar", testler: "duman detayli" }
+          - { ad: "Site açılıyor, ekranlar", testler: "duman detayli uzun-kelime" }
           - { ad: "Giriş ve kayıt ekranları", testler: "kapi kayit-ekran kayit-sonu" }
           - { ad: "Yönetim panelleri", testler: "yeni-panel panel-v2 yonetim-kart" }
           - { ad: "Kodla giriş", testler: "kod-giris", emulator: "auth,firestore,functions" }
