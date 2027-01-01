@@ -287,7 +287,7 @@ const EL={"salla":{"d":"M22-147c-3 0-4 1-6 4-2 3-2 3-3 9-1 3-1 6-2 7 0 2 0 6-1 1
 const el3=(E,n,x,y,a=0,k=1,ayna=0)=>{const e=EL[n],T=`<g transform="translate(${x} ${y}) rotate(${a}) scale(${k/2})" fill-rule="evenodd">`,c=cizgi(E),r=a/57.2958,C=Math.cos(r),S=Math.sin(r),[wx,wy,dx,dy,w]=e.w,
  // bileğin yeri, kolun çıkış yönü ve kalınlığı modelden gelir: kol elden kopmaz
  B=[x+k*(wx*C-wy*S),y+k*(wx*S+wy*C),dx*C-dy*S,dx*S+dy*C,w*k];
- return[`<defs><path id="ed" d="${e.d}"/></defs>`+T+`<use href="#ed" fill="none" stroke="${c}" stroke-width="7"/></g>`,T+`<use href="#ed" fill="${E.t[1]}"/>`+avP(e.go,E.t[2],'opacity=".42"')+avP(e.pa,E.t[0],'opacity=".7"')+avP(e.ki,E.t[2],'opacity=".75"')+(e.ti?avP(e.ti,E.n):"")+avP(e.ic,c)+"</g>",B]};
+ return[`<defs><path id="ed" d="${e.d}"/></defs>`+T+`<use href="#ed" fill="none" stroke="${c}" stroke-width="7"/></g>`,T+`<use href="#ed" fill="${E.t[1]}"/>`+avP(e.go,kar(E.t[1],E.t[2],.42))+avP(e.pa,kar(E.t[1],E.t[0],.7))+avP(e.ki,kar(E.t[1],E.t[2],.8))+(e.ti?avP(e.ti,E.n):"")+avP(e.ic,c)+"</g>",B]};
 /* P: kolun başladığı yer (kadrajın dışı). Çıplak kolda el ile kol tek dış çizgiyi paylaşır */
 const kolel3=(E,P,[on,ust,[x,y,dx,dy,w]])=>{const u=Math.hypot(P[0]-x,P[1]-y)*.5,b=[x+dx*u,y+dy*u];
  if(!E.k)return on+ust+kol(E,[P,b,[x+dx*3,y+dy*3]],66,w+9);
