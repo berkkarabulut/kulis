@@ -21,6 +21,8 @@ function avatarYap(o,bitti){
   // bir tarafa özel parçalar; burada olmayan herkese açık
   const KADIN={kiy:["Askılı","Omuz açık"],sapka:["Fiyonk","Çiçek tacı"]};
   const izin=(k,i,f)=>k==="sac"?(f?A.SAC[i][1]!=="e":A.SAC[i][1]==="e"):!(KADIN[k]&&!f&&KADIN[k].includes(ad(({kiy:A.KIYAFET,sapka:A.SAPKA})[k][i])));
+  // ekrandaki sıra; kayıttaki numara değişmez. Burada olmayan liste kendi sırasıyla çıkar
+  const SIRA={sakal:[0,1,2,10,3,4,5,6,7,8,9]};
   const ortu=s=>A.SAC[s.sac][1]==="o",kad=s=>!!s.f;
   // bölüm: [anahtar, başlık, tür (g resimli, r renk, b yazılı, c çoklu), liste, {vb yakın görünüm, ayni, ozelsiz, kos}]
   const BOLUM={
@@ -49,6 +51,7 @@ function avatarYap(o,bitti){
   function bolum([k,b,t,l,x]){x=x||{};if(x.kos&&!x.kos(s))return"";let h;
     const bt=(i,icerik,sinif)=>`<button type="button"${sinif||""} data-k="${k}" data-i="${i}" aria-pressed="${s[k]===i}">${icerik}</button>`;
     if(t==="g"||t==="c"){const liste=t==="c"?l:l.map((y,i)=>[ad(y),i]).filter(y=>izin(k,y[1],s.f));
+      if(SIRA[k]&&t==='g')liste.sort((a,c)=>SIRA[k].indexOf(a[1])-SIRA[k].indexOf(c[1]));
       h=`<div class="ay-iz${x.vb?" yak":""}">${liste.map(([a,i])=>t==="c"?`<button type="button" data-k="det" data-c="${i}" aria-pressed="${s.det.includes(i)}"><i>${svg(dene(k,i,x.vb),x.vb)}</i>${a}</button>`:bt(i,`<i>${svg(dene(k,i,x.vb),x.vb)}</i>${a}`)).join("")}</div>`}
     else if(t==="b")h=`<div class="ay-cip">${l.map((y,i)=>bt(i,ad(y))).join("")}</div>`;
     else{const oz=typeof s[k]==="string";h=`<div class="ay-rk">${x.ayni?bt(-1,x.ayni,' class="yz"'):""}${l.map((c,i)=>c?bt(i,"",` style="background:${c}" aria-label="${b} ${i+1}"`):bt(0,"Yok",' class="yz"')).join("")}${x.ozelsiz?"":`<label class="${oz?"secili":""}" style="--k:${oz?s[k]:"var(--yuzey)"}"><span></span><input type="color" data-k="${k}" aria-label="${b}, kendi rengini seç" value="${oz?s[k]:"#ff8a65"}"></label>`}</div>`}
