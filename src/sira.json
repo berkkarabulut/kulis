@@ -89,7 +89,8 @@
   "86-asistan-cevap.css",
   "86-destek-uye.css",
   "87-kadin-koltuk.css",
-  "88-sikayet-uye.css", "89-yeni-yil.css", "90-dogum-gunu.css", "91-admin-modu.css", "92-paylasim.css", "93-ilk-soru.css"
+  "88-sikayet-uye.css", "89-yeni-yil.css", "90-dogum-gunu.css", "91-admin-modu.css", "92-paylasim.css", "93-ilk-soru.css",
+  "94-avatar-yap.css"
  ],
  "js": [
   "00-uyg-ilk.js",
@@ -97,6 +98,7 @@
   "02-veri.js",
   "03-hazir-gorseller.js",
   "04-avatarlar.js",
+  "04c-avatar-yap.js",
   "04a-harf-gokyuzu.js",
   "04b-uyum-kisi.js",
   "04-yardimci.js",
@@ -271,7 +273,7 @@
   "h16-destek-gorsel.js", "i1-yeni-yil.js",
   "h18-fm-android.js", "i2-dogum-gunu.js", "i3-sehir-kart.js", "i4-gokyuzu-bildirim.js", "i5-gokyuzu-cevap.js", "j1-admin-modu.js", "i6-ilk-soru.js"
  ],
- "gec": {"dogumgunu": ["gec/dogum-gunu.js"], "yeniyil": ["gec/yeni-yil.js"], 
+ "gec": {"avatar": ["gec/avatar-yap.js"], "dogumgunu": ["gec/dogum-gunu.js"], "yeniyil": ["gec/yeni-yil.js"], 
   "gokyuzu": [
    "gec/gokyuzu.js", "gec/gok-veri.js", "gec/gok.js"
   ],

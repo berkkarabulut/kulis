@@ -119,7 +119,7 @@ const UD_IC={foto:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" st
    Çizim satıra değil sayfaya bir kez yazılır (stil sınıfı): 500 üyelik listede aynı çizim yüzlerce kez tekrar etmesin.
    belge: kutunun çizileceği sayfa (Klasik Panel'de site, panoda iframe). Dönen: {k: sınıf, h: içi} */
 function uyeKutu(u,belge){u=u||{};belge=belge||document;
-  const g=okGorsel(u.av),ph=g&&AVATARS.some(a=>"preset:"+a.id===g)?g:null,c=okRenk(u.c)||"#7CC4FF",s=typeof u.s==="string"&&Z[u.s]?u.s:"koc",k=ph?"uk-"+ph.slice(7):"uk-"+c.slice(1).toLowerCase()+"-"+s;
+  const g=okGorsel(u.av),ph=g&&avatarVar(g)?g:null,c=okRenk(u.c)||"#7CC4FF",s=typeof u.s==="string"&&Z[u.s]?u.s:"koc",k=ph?"uk-"+ph.slice(7):"uk-"+c.slice(1).toLowerCase()+"-"+s;
   let st=belge.getElementById("ukStil");if(!st){st=belge.createElement("style");st.id="ukStil";st._v=new Set();belge.head.appendChild(st)}
   if(!st._v.has(k)){st._v.add(k);const t=ph?null:harfTon(c);
     st.appendChild(belge.createTextNode(ph?`.${k}{background:#1B2540 url("${presetURI(ph)}") center/cover}`:`.${k}{background:${harfGok(c,s,false)} center/cover;--k0:${t[0]};--k2:${t[2]};--k3:${t[3]}}`))}

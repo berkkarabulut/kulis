@@ -155,6 +155,9 @@ await t("2 dakikadan uzun ses reddedilir", () => msgAs(A, "ua", "ua_ub", { t: ""
 await t("Mesaja bilinmeyen alan eklenemez", () => msgAs(A, "ua", "ua_ub", { t: "x", hack: 1 }), false);
 await t("Yüklenen gerçek fotoğraf herkese açık profile konamaz (perde arkasında durur)", () => updateDoc(doc(A, "users/ua"), { av: stu("p", "ua") }), false);
 await t("Hazır avatar ve kapak kaydedilir", () => updateDoc(doc(A, "users/ua"), { av: "preset:k1", banner: "preset:b2" }), true);
+await t("Kendin yap avatarı kaydedilir", () => updateDoc(doc(A, "users/ua"), { av: "preset:y113001001101100c0020001000600200100000100500d000007002004004001003" }), true);
+await t("Kendin yap kodunda kod/adres olamaz", () => updateDoc(doc(A, "users/ua"), { av: "preset:y1<svg onload=alert(1)>aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" }), false);
+await t("Kendin yap kodu sınırsız uzayamaz", () => updateDoc(doc(A, "users/ua"), { av: "preset:y1" + "0".repeat(200) }), false);
 await t("Dışarıdan görsel bağlantısı profil fotoğrafı olamaz", () => updateDoc(doc(A, "users/ua"), { av: "https://kotu.site/x.jpg" }), false);
 await t("Başkasının dosyası kapak olamaz", () => updateDoc(doc(A, "users/ua"), { banner: stu("p", "ub") }), false);
 await t("Profil görseli kaldırılabilir", () => updateDoc(doc(A, "users/ua"), { av: null }), true);

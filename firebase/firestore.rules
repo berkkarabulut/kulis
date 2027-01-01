@@ -86,7 +86,7 @@ service cloud.firestore {
         && v.matches('https://firebasestorage[.]googleapis[.]com/v0/b/kulis-1647d[.]firebasestorage[.]app/o/' + dir + '%2F' + request.auth.uid + '%2F[^/?#]+[?]alt=media&token=[0-9a-f-]+');
     }
     // herkese açık profil görseli: boş ya da hazır görsel. Gerçek fotoğraflar perde arkasında (gizli/foto)
-    function img(v) { return v == null || (v is string && v.matches('preset:[a-z0-9]{1,8}')); }
+    function img(v) { return v == null || (v is string && v.matches('preset:([a-z0-9]{1,8}|y[a-z0-9]{40,90})')); }
     // profil rengi sadece #RRGGBB (sayfaya kod sızdırılmasın)
     function hexC(v) { return v is string && v.matches('#[0-9A-Fa-f]{6}'); }
     // itiraf/yorumdaki yazar özeti: sadece bilinen alanlar, güvenli değerler

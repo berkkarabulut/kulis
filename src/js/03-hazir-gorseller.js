@@ -12,11 +12,14 @@ const BANNERS=[
 const AVATARS=[];// insan avatarları 04-avatarlar.js'ten gelir
 /* Simge avatarlar (ay, güneş, kedi…) 24 Aralık 2026'da kaldırıldı, sadece insan avatarları var.
    Kaydında hâlâ simge duran üye baş harf kutusuyla görünür; kaydına dokunulmaz. */
-const avTemiz=v=>/^preset:a\d+$/.test(v||"")?null:v;
+// Kendin yap avatarı (04c-avatar-yap.js): "preset:y…" kısa kodu. Bozuksa ya da bu sürüm tanımıyorsa o da baş harfe düşer.
+const kendiAv=v=>/^preset:y/.test(v||"");
+const avTemiz=v=>/^preset:a\d+$/.test(v||"")||(kendiAv(v)&&!AVY.var(v.slice(7)))?null:v;
+const avatarVar=v=>/^preset:/.test(v||"")&&(kendiAv(v)?AVY.var(v.slice(7)):AVATARS.some(a=>"preset:"+a.id===v));
 
 const _pc={};
 function presetURI(ref){if(!ref||!ref.startsWith("preset:"))return ref;if(_pc[ref])return _pc[ref];const id=ref.slice(7);
-  const b=BANNERS.find(x=>x.id===id),a=AVATARS.find(x=>x.id===id);
+  const b=BANNERS.find(x=>x.id===id),ky=!b&&kendiAv(ref)?AVY.coz(id):null,a=ky?{svg:()=>AVY.ciz(ky)}:AVATARS.find(x=>x.id===id);
   const svg=b?`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 300" preserveAspectRatio="xMidYMid slice">${b.svg()}</svg>`:a?`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">${a.svg()}</svg>`:"";
   // avatarlar akışta çok tekrarlanır: sadece adreste sorun çıkaran işaretler kodlanır, adres üçte bir kısalır (hep src="..." içinde kullanılır)
   return _pc[ref]="data:image/svg+xml;charset=utf-8,"+(a?svg.replace(/"/g,"'").replace(/[%#<>&{}\n]/g,encodeURIComponent):encodeURIComponent(svg))}

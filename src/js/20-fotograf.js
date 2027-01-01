@@ -85,6 +85,8 @@ function pickPhoto(done,target,kind){
   photoInput.onchange=()=>{const f=photoInput.files[0];photoInput.value="";if(f)isle(f)};
   fotoKaynak(()=>photoInput.click(),isle,{yon:kind==="banner"?"environment":"user"});// g5-kamera.js
 }
+// "Kendin yap" kartındaki örnek yüzler
+const AY_ORNEK={k:"preset:y113001001101100c0020001000600200100000100500d000007002004004001003",e:"preset:y104001000200131e0000002000q00200100000100200d000001002004004001007"};
 function showEditProfile(focus){
   const me=state.me;
   const real0=me.real||{};
@@ -127,6 +129,7 @@ function showEditProfile(focus){
 
     <div class="ed-sec" id="secPhoto"><div class="ed-h"><b>${REMOTE?"Herkese görünen avatar":"Profil fotoğrafı"}</b>${draft.photo?`<button class="lnk" id="phx" style="height:28px">Kaldır</button>`:""}</div>
     ${tabs.length>1?`<div class="seg2" role="group" aria-label="Avatar türü" style="margin-bottom:10px">${tabs.map(k=>`<button data-avt="${k}" aria-pressed="${avTab===k}">${k}</button>`).join("")}</div>`:""}
+    <button type="button" class="ay-kart" id="avYapAc"><img src="${presetURI(kendiAv(draft.photo)?draft.photo:avTab==="Erkek"?AY_ORNEK.e:AY_ORNEK.k)}" alt=""><span><b>${kendiAv(draft.photo)?"Avatarını değiştir":"Kendin yap"}</b><small>${avTab==="Erkek"?"Saçını, sakalını, kıyafetini ve pozunu kendin seç":"Saçını, kıyafetini, takını ve pozunu kendin seç"}</small></span>${IC.edit||""}</button>
     <div class="picker av-izgara">
       ${REMOTE?"":`<button class="pk up round" id="phUp" aria-label="Kendi fotoğrafını yükle">${IC.camera}<span>Yükle</span>${state.premium?"":`<i class="pk-lock">${IC.lock}</i>`}</button>`}
       ${AVATARS.filter(a=>a.g===avTab).map(a=>`<button class="pk round" data-av="preset:${a.id}" aria-pressed="${draft.photo==="preset:"+a.id}" aria-label="Hazır görsel"><img src="${presetURI("preset:"+a.id)}" alt=""></button>`).join("")}
@@ -161,6 +164,7 @@ function showEditProfile(focus){
     const px=$("#phx");if(px)px.onclick=()=>{draft.photo=undefined;draw()};
     const bx=$("#bnx");if(bx)bx.onclick=()=>{draft.banner=undefined;draw()};
     $("#sheet").querySelectorAll("[data-av]").forEach(b=>b.onclick=()=>{draft.photo=b.dataset.av;draw()});
+    $("#avYapAc").onclick=()=>avatarYap({g:tabs.length===1?tabs[0]:null,photo:draft.photo},kod=>{draft.photo=kod;draw();const e=$("#secPhoto");if(e)e.scrollIntoView({block:"start"});toast("Avatarın hazır. Kaydetmeyi unutma.")});
     $("#sheet").querySelectorAll("[data-avt]").forEach(b=>b.onclick=()=>{avTab=b.dataset.avt;draw()});
     $("#sheet").querySelectorAll("[data-bn]").forEach(b=>b.onclick=()=>{draft.banner=b.dataset.bn;draw()});
     if(REMOTE)sehirBagla(sh,upd);
