@@ -15,6 +15,14 @@ function pfSayilar(){const mine=state.myPosts||[];let seri=0,ziy=0;try{seri=seri
 function pfItKart(p){const anon=!!(R.myAnon&&R.myAnon.has(p.id))||p.anon;const tur=p.cat==="soru"?"Günün sorusu":p.gs?"Gökyüzü sorusu":anon?"Anonim":"Adınla";
   return `<div class="pf-it ${karoRenk(p.id,anon?"":(state.me||{}).s)}"><small class="${tur==="Adınla"?"":"mavi"}">${tur}</small><button type="button" class="pf-it-m" data-open="${p.id}">${alinti(p,140)}</button>
     <span class="pf-it-a"><span>${reactTotal(p)} tepki · ${p.ago||""}</span><button type="button" data-share="${p.id}">Paylaş</button></span></div>`}
+/* 2 Ocak 2027: üye profiliyle (b4-profil-yeni.js pkTanit) aynı düzen. Burç, cinsiyet, şehir düz satır; sahne "Kurucu üye"nin yanında;
+   niyet, ilgi alanları ve şarkı başlıklı satırlarda. Burada satırlar dokununca düzenlenir, boş olan da çizilir ki üye doldurabilsin. */
+const PF_YER='<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s7-6.2 7-11.5a7 7 0 0 0-14 0C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>';
+function pfTanit(me,niy){
+  const l=typeof ilgiTemiz==="function"?ilgiTemiz(me.ilgi):[],s=typeof sarkiTemiz==="function"?sarkiTemiz(me.sarki):"";
+  const sat=(c,oz,ad,ic,bos)=>`<button type="button" class="${c}" ${oz}><span class="ad">${ad}</span><span class="ic${ic?"":" pf-doldur"}">${ic||bos}</span>${pfIc("sag",15)}</button>`;
+  return `<div class="pf-tanit">${typeof niyetDuzenle==="function"?sat("niy","data-pfniyet","Niyetin",niy.map(k=>`<i>${esc(NIYET_AD[k][3])}</i>`).join(""),"Niyetini seç"):""}${typeof ilgiDuzenle==="function"?sat("ilg",'id="ilgiDz"',"Sevdiklerin",l.map(k=>`<i>${esc(ILGI_AD[k])}</i>`).join(""),"İlgi alanlarını ekle")+sat("srk","data-pfsarki","Dinlediğin",s?`<i>${esc(s)}</i>`:"","Şarkını ekle"):""}</div>`;
+}
 function pfDuzen(){
   const w=$("#view .pro-wrap");if(!w||!state.me||w.dataset.pf)return;w.dataset.pf="1";w.classList.add("pf");
   const me=state.me,z=Z[me.s]||{g:"",n:""},mine=state.myPosts||[];
@@ -22,7 +30,6 @@ function pfDuzen(){
   const niy=typeof niyetTemiz==="function"?niyetTemiz(me.niyet):[];
   const cov=w.querySelector(".cover");
   ["#shKart","#mkSatir","#perdeCard"].forEach(i=>{const e=w.querySelector(i);if(e)e.remove()});
-  const ilgi=typeof ilgiBlok==="function"?ilgiBlok(me,true):"";
   const perdeVar=!!(me.real&&me.real.av);
   const gv=R.gorev,gvN=gv&&typeof gorevSay==="function"?gorevSay(gv):null;
   const beg=typeof begenenler==="function"?begenenler().length:0;
@@ -31,10 +38,10 @@ function pfDuzen(){
   const kutu=(id,ic,b,s,rozet,renk)=>`<button type="button" class="pf-kutu" id="${id}"><span class="pf-k-ic ${renk||""}">${pfIc(ic,20)}</span><b>${b}</b><small>${s}</small>${rozet?`<i>${rozet}</i>`:""}</button>`;
   const yeni=document.createElement("div");yeni.className="pf-icerik";
   yeni.innerHTML=`<div class="pf-bas"><div class="pf-av">${av("me",92,true)}<button class="cam" id="pfCam" aria-label="Profil görselini değiştir">${IC.camera}</button></div>
-      <div class="pf-ad"><h2>${esc(me.n)}${pb("me")}${dgb("me")}</h2><small>${R.acilis?"Kurucu üye":"Kulis üyesi"}</small></div></div>
-    <div class="pf-etiket">${z.n?`<span>${z.g} ${z.n}</span>`:""}<span>${esc(me.g||"")}</span>${sahne?`<button type="button" class="nar" id="pfSahneEt">${sahne}</button>`:""}${niy.map(k=>`<button type="button" class="mavi" data-pfniyet>${esc(NIYET_AD[k][3])}</button>`).join("")}${niy.length?"":(REMOTE&&typeof niyetDuzenle==="function"?`<button type="button" class="kesik" data-pfniyet>Niyetini seç</button>`:"")}${REMOTE&&SHR.v&&SHR.uid===R.uid?(SHR.v.il?`<button type="button" data-pfsehir>${esc(SHR.v.il)}${SHR.v.gor?"":" (gizli)"}</button>`:`<button type="button" class="kesik" data-pfsehir>Şehrini seç</button>`):""}</div>
+      <div class="pf-ad"><h2>${esc(me.n)}${pb("me")}${dgb("me")}</h2><span class="pf-alt"><small>${R.acilis?"Kurucu üye":"Kulis üyesi"}</small>${sahne?`<button type="button" class="pf-snh" id="pfSahneEt">${sahne}</button>`:""}</span></div></div>
+    <div class="pf-etiket">${z.n?`<span>${z.g} ${z.n}</span>`:""}${me.g?`<span>${esc(me.g)}</span>`:""}${REMOTE&&SHR.v&&SHR.uid===R.uid?(SHR.v.il?`<button type="button" data-pfsehir>${PF_YER}${esc(SHR.v.il)}${SHR.v.gor?"":" (gizli)"}</button>`:`<button type="button" class="pf-doldur" data-pfsehir>${PF_YER}Şehrini seç</button>`):""}</div>
     <p class="pf-bio">${me.bio?esc(me.bio):'<span class="muted">Profiline kendini anlatan tek bir cümle ekle.</span>'}</p>
-    <div class="pf-ilgi">${ilgi}</div>
+    ${REMOTE?pfTanit(me,niy):""}
     ${REMOTE?`<button type="button" class="pf-perde" id="pfPerde"><span class="pf-p-ic">${PERDE_IC}</span><span><b>Perde arkası</b><small>${perdeVar?"Gerçek fotoğrafını sadece perdeyi birlikte açtığın kişiler görür":"Gerçek fotoğrafını ekle, sadece perdeyi açtıkların görsün"}</small></span>${perdeVar?`<img src="${me.real.av}" alt="">`:`<em>Ekle</em>`}</button>`:""}
     <div class="pf-dugme"><button type="button" class="btn line" id="pfDuzenle">${pfIc("kalem",16)}Düzenle</button><button type="button" class="btn" id="pfPaylas">${pfIc("paylas",16)}Profilini paylaş</button></div>
     <div class="pf-sayi">${pfSayilar().map(([v,t,k])=>`<button type="button" ${k?`data-pk="${k}"`:""}><b>${v}</b><span>${t}</span></button>`).join("")}</div>
@@ -63,7 +70,7 @@ function pfDuzen(){
   yeni.querySelectorAll("[data-pfniyet]").forEach(b=>b.onclick=()=>niyetDuzenle());
   const se=q("#pfSahneEt");if(se)se.onclick=()=>{if(typeof sahneDetay==="function")sahneDetay()};
   const sk=yeni.querySelector("#shKart");if(sk)sk.onclick=()=>{if(!R.sahne){R.sahneHata=false;sahneYukle(true);return}sahneDetay()};
-  yeni.querySelectorAll("#ilgiDz").forEach(b=>{if(typeof ilgiDuzenle==="function")b.onclick=ilgiDuzenle});
+  yeni.querySelectorAll("#ilgiDz,[data-pfsarki]").forEach(b=>{if(typeof ilgiDuzenle==="function")b.onclick=ilgiDuzenle});
   const pa=q("#pfAna");if(pa)pa.onclick=()=>installApp();
   const bg=q("#pfBeg");if(bg)bg.onclick=()=>showBegenenler();
   const mkB=q("#pfMk");if(mkB)mkB.onclick=()=>showMektup();
