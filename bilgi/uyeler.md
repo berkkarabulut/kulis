@@ -34,6 +34,7 @@ Sohbetin ayrıntısı `SOHBET-KURALLARI.md`'de, giriş `GIRIS-KURALLARI.md`'de.
 - Hesabını silen 90 gün gizli bekler; aynı hesapla girerse her şey (üye numarası, takma ad, itiraf, sohbet) geri açılır. Dönmezse her akşam 19:40 işi kalıcı siler. "Beklemeden kalıcı sil" hemen siler. Kendisi silenin giriş kaydı da gider, banlınınki durur. Bekleyen hesap üye sayısında kalır. <!-- kod: functions/silme-bekle.js | BEKLE_GUN = 90 -->
 - Mesaj geçmişi buluttan silinmez. Hesap silinirse mesajları 2 yıl saklanır.
 - Gerçek fotoğraf perde arkasında durur, iki taraf da açınca görünür. Sınırsız ve ücretsiz.
+- Sohbetteki "Perde açık…" ve "… gündür her gün konuşuyorsunuz" yazılarını üye çarpıyla kaldırır. Sadece kendi ekranından ve o cihazdan gider; perde kapanıp yeniden açılırsa ya da serinin sonraki hedef gününde yazı yine çıkar. <!-- kod: src/js/24-sohbet.js | function sysKapat( --> Test: `tests/site/sohbet-yazi-kapat.mjs`
 - Gerçek profil fotoğrafı 800 piksele kadar saklanır (31 Aralık 2026'dan önce 320 idi, o gün öncesinde yüklenenler yeniden yüklenmeden netleşmez). Kırparken tamamı görünene kadar uzaklaşır, boşluğu bulanık hâli doldurur. Listelerde 384 piksellik kopya durur, asıl hâli büyütünce ve perde açılırken görünür. <!-- kod: src/js/20-fotograf.js | const PP_BOY=800 --> Test: `tests/site/foto-net.mjs`
 - "Son görülmemi göster" kapalıysa diğer üyeler göremez, o da başkalarınınkini göremez. Kulis ekibi görür. <!-- kod: src/js/27-ayarlar.js | Kulis ekibi görür. -->
 - Astrolog: üye başına günde 1 soru, soru başına 1 ek soru, ilk 1 saat kimse cevaplayamaz.

@@ -99,6 +99,7 @@ jobs:
               gokyuzu-bildirim
               avatar-bildirim
               yorum-begeni-zil
+              sohbet-yazi-kapat
               gokyuzu-cevap
               uzun-kelime
     steps:
