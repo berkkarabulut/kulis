@@ -96,7 +96,71 @@ if K in KH:
   sc.render.film_transparent=True
 alan((0,1.2,2.40),(0,.2,0),46,(1,.95,.86),2.6,.5)
 alan((0,-4.5,3.6),(0,0,.5),150,(1,.90,.80),2.4);alan((-3,-4,.8),(0,0,.5),40,(.70,.84,1),1.5);alan((0,.3,4.9),(0,.3,2.5),60,(1,.95,.88),2.5)
+
+# ---------- MUTFAK: dışarıdan çekim (ac, kapali, kisi) ----------
+MUT=K in('ac','kapali','kisi')
+if MUT:
+  [setattr(o,'hide_render',True) for o in KH['pizza']]
+  for o in list(sc.objects):
+    if o.type=='LIGHT':bpy.data.objects.remove(o)
+  wd.node_tree.nodes['Background'].inputs[0].default_value=(.035,.05,.11,1)
+  govde=mat('gv',Base_Color=(.62,.16,.13),Roughness=.25,Coat_Weight=.5);kr2=mat('kr2',Metallic=1,Base_Color=(.85,.82,.78),Roughness=.2)
+  for x in(-1,1):kutu((x*2.06,.35,1),(.24,3.0,7.3),govde,.08)
+  kutu((0,.35,4.62),(4.36,3.0,.30),govde,.08);kutu((0,.35,-2.55),(4.36,2.9,.30),govde,.08)
+  for x in(-1.7,1.7):kutu((x,-.7,-2.85),(.3,.3,.35),mat('ay%f'%x,Base_Color=(.05,.05,.06)),.03)
+  def kapi(l,r):
+    e=bpy.data.objects.new('kp',None);sc.collection.objects.link(e);e.location=(2.18,-1.18,1);e.rotation_euler=(0,0,r)
+    P_=[kutu((-2.18,-.16,0),(4.36,.32,7.36),govde,.14),kutu((-3.95,-.42,.5),(.13,.13,1.9),kr2,.05),kutu((-3.95,-.34,1.3),(.1,.2,.1),kr2,.02),kutu((-3.95,-.34,-.3),(.1,.2,.1),kr2,.02)]
+    P_+=[kutu((-1.5,-.335,1.3),(.72,.02,.72),mat('no',Base_Color=(.98,.84,.35),Roughness=.8),.0,(0,.08,0)),kure((-1.5,-.37,1.62),(.07,.05,.07),mat('mg',Base_Color=(.1,.35,.75),Roughness=.3)),kutu((-2.6,-.335,.9),(.8,.02,1.0),mat('ft',Base_Color=(.93,.92,.88),Roughness=.6),.0,(0,-.06,0)),kutu((-2.6,-.35,.97),(.66,.02,.72),mat('ft2',Base_Color=(.20,.45,.55),Roughness=.6),.0,(0,-.06,0)),kure((-2.6,-.37,1.40),(.07,.05,.07),mat('mg2',Base_Color=(.9,.35,.1),Roughness=.3))]
+    P_+=[kutu((-2.18,.10,z),(3.5,.5,.10),pl2,.03) for z in(-1.6,.2,1.9)]+[kutu((-2.18,.33,z+.28),(3.5,.05,.30),cam,.02) for z in(-1.6,.2,1.9)]
+    P_+=[sil((-3.0,.10,-1.0),.20,1.0,mat('s1',Base_Color=(.85,.25,.10),Roughness=.3),.04),sil((-2.3,.10,-1.05),.17,.9,mat('s2',Base_Color=(.90,.75,.15),Roughness=.3),.04),sil((-1.4,.10,.65),.2,.7,mat('s3',Base_Color=(.2,.45,.2),Roughness=.3),.04)]
+    for o in P_:o.parent=e
+  kapi(0,0 if K=='kapali' else math.radians(112))
+  du=gur(mat('du',Roughness=.8),3,(.22,.30,.38),(.27,.36,.45),.05);kutu((0,2.1,2),(40,.2,18),du,0)
+  zm=gur(mat('zm',Roughness=.35),2.2,(.23,.13,.08),(.34,.20,.12),.05);kutu((0,-8,-3.1),(40,30,.2),zm,0)
+  for i in range(-9,10):kutu((i*1.5,-8,-2.995),(.03,30,.012),mat('cz',Base_Color=(.10,.05,.03)),0)
+  dl=mat('dl',Base_Color=(.86,.80,.70),Roughness=.45);tz=mat('tz',Base_Color=(.42,.25,.15),Roughness=.4)
+  for x in(5.0,-5.0):
+    kutu((x,.6,-1.2),(4.6,2.8,3.6),dl,.06);kutu((x,.5,.72),(4.8,3.1,.24),tz,.05)
+    for u in(-1,1):kutu((x+u*1.12,-.84,-1.2),(2.0,.08,3.0),dl,.06);kutu((x+u*.3,-.95,-.2),(.10,.10,.6),kr2,.03)
+  kutu((5.0,1.2,5.2),(4.6,1.7,2.6),dl,.06);kutu((3.9,.30,4.6),(.1,.1,.6),kr2,.03)
+  # çaydanlık, bitki, pencere, saat
+  tornala((3.9,.1,.84),[(0,0),(.55,0),(.62,.25),(.5,.65),(.3,.78),(0,.80)],kr2);kure((3.9,.1,1.70),(.09,.09,.08),mat('ck',Base_Color=(.05,.05,.05)))
+  tornala((-3.5,.2,.84),[(0,0),(.32,0),(.42,.6),(.36,.6),(0,.55)],mat('sk',Base_Color=(.75,.36,.20),Roughness=.7))
+  yp=mat('yp',Base_Color=(.10,.36,.14),Roughness=.5)
+  for i in range(14):a=i*2.4;kure((-3.5+.30*math.cos(a),.2+.30*math.sin(a),1.75+.05*i),(.10,.05,.34),yp,(.5*math.sin(a),.7*math.cos(a),a))
+  pc=mat('pc',Base_Color=(.02,.03,.08),Emission_Color=(.10,.17,.42),Emission_Strength=1.0);kutu((-5.0,1.98,3.9),(3.0,.06,3.0),pc,0)
+  for x,z,a,b in((-5,2.4,3.3,.16),(-5,5.4,3.3,.16),(-6.5,3.9,.16,3.1),(-3.5,3.9,.16,3.1),(-5,3.9,.10,3.0),(-5,3.9,3.0,.10)):kutu((x,1.92,z),(a,.16,b),dl,.03)
+  kure((-4.3,1.93,4.7),(.38,.03,.38),mat('ayy',Base_Color=(0,0,0),Emission_Color=(1,.95,.80),Emission_Strength=4))
+  # battaniyeli kişi (sırtı dönük)
+  _on.update(o.name for o in sc.objects);X,Yk=-1.0,-4.6
+  bt=gur(mat('bt',Roughness=.95,Sheen_Weight=.6),2.5,(.16,.20,.50),(.22,.27,.62),.25,26);me=bpy.data.meshes.new('b');N=180;V=[];F=[]
+  pr=[(1.22,-2.72),(1.24,-2.2),(1.18,-1.4),(1.12,-.6),(1.08,.1),(1.02,.6),(.86,1.0),(.60,1.25),(.46,1.38)]
+  for j in range(41):
+    u=j/40*(len(pr)-1);i=min(int(u),len(pr)-2);q=u-i;R=pr[i][0]*(1-q)+pr[i+1][0]*q;Z=pr[i][1]*(1-q)+pr[i+1][1]*q;k=1-j/40
+    for n in range(N):a=2*math.pi*n/N;r_=R*(1+.055*k*math.sin(a*9+1.3*math.sin(a*2))+.025*math.sin(a*4+j*.12));V.append((X+r_*math.cos(a),Yk+r_*.80*math.sin(a),Z+(.10*math.sin(a*5) if j==0 else 0)))
+  for j in range(40):F+=[(j*N+n,j*N+(n+1)%N,(j+1)*N+(n+1)%N,(j+1)*N+n) for n in range(N)]
+  me.from_pydata(V,[],F);o=bpy.data.objects.new('b',me);sc.collection.objects.link(o);ekle(o,bt)
+  for i in range(26):  # yıldız desen
+    a=random.uniform(math.pi*1.02,math.pi*1.98);z=random.uniform(-2.4,.5);R=1.20 if z<-.8 else 1.09;kure((X+R*1.035*math.cos(a),Yk+R*.80*1.035*math.sin(a),z),(.075,.03,.075),mat('yd%d'%i,Base_Color=(.98,.82,.35),Roughness=.8),(0,0,a+math.pi/2))
+  torus((X,Yk,1.30),.50,.17,bt,(0,0,0),(1,.85,1))
+  tn=mat('tn',Base_Color=(.80,.52,.38),Roughness=.5,Subsurface_Weight=.1);sc_=gur(mat('sc',Roughness=.55),9,(.05,.025,.015),(.13,.065,.035),.6,30)
+  kure((X,Yk,2.05),(.70,.68,.78),tn);kure((X,Yk-.07,2.16),(.80,.76,.80),sc_)
+  for i in range(34):a=i*2.399;t=i/34;rr=math.sqrt(t);kure((X+.62*rr*math.cos(a),Yk-.25+.40*rr*math.sin(a),2.80-.45*t),(.085,.085,.30),sc_,(.9*rr*math.sin(a+1),.9*rr*math.cos(a),a))
+  for u in(-1,1):kure((X+u*.79,Yk+.05,2.0),(.10,.14,.20),tn);kure((X+u*.45,Yk-.25,-2.86),(.34,.58,.20),mat('tr%d'%u,Base_Color=(.90,.45,.50),Roughness=.95,Sheen_Weight=.7))
+  grup('kisi')
+  acik=K!='kapali'
+  if acik:
+    alan((0,1.2,2.40),(0,.2,0),150,(1,.95,.86),2.6,.5);alan((0,-.95,1.2),(-.4,-9,0),620,(1,.93,.80),3.2,5.5);alan((0,.3,4.3),(0,.3,2.5),80,(1,.95,.88),2.5)
+  alan((-9,-6,9),(0,-2,0),330 if acik else 520,(.45,.60,1),4);alan((7,-12,8),(0,-3,0),150 if acik else 230,(1,.70,.45),4)
+  alan((-5,1.6,4),(-3,-6,-2),60,(.5,.65,1),2)
+  if K!='kisi':[setattr(o,'hide_render' if K=='kapali' else 'visible_camera',K=='kapali') for o in KH['kisi']]
+  else:
+    for o in sc.objects:
+      if o.type=='MESH' and o not in KH['kisi']:o.visible_camera=False
+    sc.render.film_transparent=True
 c=bpy.data.cameras.new('c');c.sensor_fit='HORIZONTAL';c.angle=2*math.atan(1.6/9);o=bpy.data.objects.new('c',c);o.location=(0,-9.15,1.096);o.rotation_euler=(math.pi/2,0,0);sc.collection.objects.link(o);sc.camera=o;c.dof.use_dof=K in('bos','dolu','pizzali');c.dof.focus_distance=9.1;c.dof.aperture_fstop=.35
+if MUT:c.angle=math.radians(26.5);o.location=(2.6,-21,2.2);o.rotation_euler=(Vector((.15,0,.95))-o.location).to_track_quat('-Z','Y').to_euler();c.dof.use_dof=False
 sc.render.engine='CYCLES';sc.cycles.samples=S;sc.cycles.use_denoising=True;sc.cycles.max_bounces=7;sc.cycles.use_adaptive_sampling=True;sc.cycles.adaptive_threshold=.03;sc.view_settings.view_transform='AgX';sc.view_settings.look='AgX - Medium High Contrast';sc.view_settings.exposure=.35
 sc.render.resolution_x=1080;sc.render.resolution_y=1920;sc.render.resolution_percentage=PR;sc.render.image_settings.file_format='PNG';sc.render.image_settings.color_mode='RGBA'
 sc.render.filepath=O+K+'.png';bpy.ops.render.render(write_still=True)

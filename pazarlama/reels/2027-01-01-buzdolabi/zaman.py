@@ -1,8 +1,9 @@
-# (başla, bit, kim, balon, hece)
-SZ=[(-.2,1.35,'l',['Bize bakıyor!'],5),(1.55,2.65,'t',['Gülümseyin!'],4),(3.0,4.45,'i',['Yiyecek bir şey yok.'],7),
-(5.2,6.5,'t',['Ben neyim?!'],4),(6.75,7.95,'l',['Yine gelir.'],4),
-(8.75,9.75,'y',['Yine geldi!'],4),(10.3,11.6,'t',['Nefes almayın.'],5),
-(12.9,14.3,'y',['Doğurduk mu','sanıyor?'],6),(16.35,17.25,'l',['O ses ne?'],3),
-(19.3,20.7,'p',['Selam, yeni geldim.'],6),(21.1,22.8,'t',['Üç gündür buradayım!'],7),(24.0,25.2,'p',['Işık niye söndü?'],6)]
-ISIK=[(4.65,8.35),(12.1,18.0),(23.3,99)]   # karanlık aralıkları (kapı kapanır, açılır)
-GIR=(18.35,19.0);ZIL=15.2;J=25.5;JNG=26.0;BIT=33.6
+# (başla, bit, kim, balon, hece)  i: dolabı açan kişi (mutfak çekimi)
+SZ=[(-.2,1.9,'l',['Dolabı açtı!'],5),(2.2,4.4,'t',['Kesin beni seçecek.'],7),(5.1,7.4,'i',['Yiyecek bir şey yok.'],7),
+(8.7,10.6,'t',['Ben neyim?!'],4),(11.0,13.0,'l',['Birazdan yine açar.'],7),
+(15.7,17.4,'y',['Yine açtı!'],4),(17.7,19.5,'t',['Nefes almayın.'],5),(20.1,22.2,'i',['Hâlâ bir şey yok.'],6),
+(23.3,25.4,'y',['Doğuracak mıydık?'],6),(26.9,28.6,'l',['Kapı çaldı.'],4),
+(31.0,33.1,'p',['Selam, yeni geldim.'],6),(33.5,35.7,'t',['Üç gündür buradayım!'],7),(37.0,39.1,'p',['Işık niye söndü?'],6)]
+DIS=[(4.7,8.1),(13.3,15.45),(19.8,22.9)]   # mutfak çekimleri
+ISIK=[(7.55,14.95),(22.35,29.3),(36.1,99)]   # kapı kapalı
+GIR=(29.8,30.5);ZIL=25.8;J=39.7;JNG=40.6;BIT=48.2
