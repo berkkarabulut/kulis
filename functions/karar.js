@@ -163,10 +163,11 @@ function kur(d) {
     if (is === "kalan") {
       const uid = String(q.uid || ""); if (!UID.test(uid)) hata("invalid-argument", "uid");
       const [e, t, rol] = await Promise.all([db.doc(`destekEkip/${uid}`).get(), db.doc(`ekip/${uid}`).get(), rolesOf(me)]);
-      if (!e.exists || e.get("itiraz") !== true || !t.exists || !/^Kaldırılan/.test(t.get("neden") || "")) return { yok: true };
-      const ms = x => x && x.toMillis ? x.toMillis() : 0, bl = db.collection(`users/${uid}/notifs`), nid = e.get("itirazN"); let n = null;
+      if (!t.exists) return { yok: true };
+      const itz = e.exists && e.get("itiraz") === true; if (itz && !/^Kaldırılan/.test(t.get("neden") || "")) return { yok: true }; // uyarıya itiraz
+      const ms = x => x && x.toMillis ? x.toMillis() : 0, bl = db.collection(`users/${uid}/notifs`), nid = itz ? e.get("itirazN") : null; let n = null;
       if (nid) { const x = await bl.doc(nid).get(); n = x.exists ? x.data() : null; }
-      else { const son = ms(t.get("ozetAt")) || Date.now(); n = (await bl.where("type", "==", "kaldirildi").get()).docs.map(x => x.data()).filter(x => ms(x.ts) <= son).sort((a, b) => ms(b.ts) - ms(a.ts))[0] || null; } // hangi bildirimden yazdığı tutulmuyordu: yazmadan önceki son bildirim
+      else { const son = itz && ms(t.get("ozetAt")) || Date.now(), ilk = itz ? 0 : (ms(t.get("lastAt")) || Date.now()) - 7 * 864e5; n = (await bl.where("type", "==", "kaldirildi").get()).docs.map(x => x.data()).filter(x => ms(x.ts) <= son && ms(x.ts) >= ilk).sort((a, b) => ms(b.ts) - ms(a.ts))[0] || null; } // hangi bildirimden yazdığı tutulmuyordu: yazmadan önceki son bildirim. Destek balonundan yazanda son 7 günde kaldırılan
       if (!n || n.type !== "kaldirildi") return { yok: true };
       const kl = n.kal || {}, anon = /^Anonim/.test(kl.ne || ""), z = ms(n.ts); if (anon && !rol.admin) return { yok: true };
       let metin = String(kl.metin || ""); const k = { itiraf: "itirafSil", yorum: "yorumSil", profil: "profilSil" }[kl.tur];

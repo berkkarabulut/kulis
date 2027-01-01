@@ -80,6 +80,8 @@ const bek=ms=>new Promise(r=>setTimeout(r,ms));
     const kl=await bild(A,"kaldirildi"),ilk=kl.find(x=>/^Uzun/.test(x.kal.metin));r=await fn("destekAktar",A,{t:"Argo yok ki geri gelsin",g:[],itiraz:ilk.id});
     r=await is(D,"kalan",{uid:A});k("İtiraz: moderatör adıyla yazılanı okuyor, doğru yazı ve tamamı geliyor",r.result&&r.result.metin===uz&&r.result.anon===false&&r.result.tur==="itiraf",J(r));
     await db.doc("destekEkip/"+A).update({itirazN:admin.firestore.FieldValue.delete()});r=await is(D,"kalan",{uid:A});k("İtiraz: bildirimi kayıtlı olmayan eski talepte son kaldırılan geliyor",r.result&&/^Sonradan/.test(r.result.metin),J(r));
+    await db.doc("destekEkip/"+A).update({itiraz:false});await db.doc("ekip/"+A).update({neden:"Asistan çözemedi"});r=await is(D,"kalan",{uid:A});k("Destek balonundan yazanda da son kaldırılan yazısı geliyor",r.result&&/^Sonradan/.test(r.result.metin),J(r));
+    const LA=(await oku("ekip/"+A)).lastAt;await db.doc("ekip/"+A).update({lastAt:admin.firestore.Timestamp.fromMillis(Date.now()+9*864e5)});r=await is(D,"kalan",{uid:A});k("7 günden eski kaldırma balondan yazanda çıkmıyor",J(r.result)===J({yok:true}),J(r));await db.doc("ekip/"+A).update({lastAt:LA});
     for(const [ad,u] of [["üye",A],["girişsiz",null],["banlı moderatör",X]]){r=await is(u,"kalan",{uid:A});k("İtiraz: okuyamıyor: "+ad,!!r.error,J(r))}
     r=await is(Y,"kalan",{uid:B});k("İtiraz: uyarıya itirazda yazı dönmüyor",J(r.result)===J({yok:true}),J(r));k("İtiraz bilgisi üyenin okuduğu belgede yok",!/itirazN|Uzun bir itiraf/.test(J(await oku("ekip/"+A))));}
   await is(D,"kapat",{rid:id,sonuc:"kaldirildi",metin:ED});r=await fn("sikayetCevap",E,{nid:n[0].id,t:"geç kaldım"});k("Kapanan konuya cevap yazılamıyor",!!r.error&&/kapali/.test(J(r)));

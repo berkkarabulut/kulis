@@ -241,14 +241,15 @@ function krDmAc(uid){if($("#admYeni"))ypGomAc("destek",{dm:uid});else{ADM.tab="d
 const krDmEk=uid=>(R.dsEk||{})[uid]||{};
 const krKimde=e=>e.kimde?e.kimde===R.uid?"Sana aktarıldı":skIsim(e.kimde)+" bakıyor":"";
 // Kaldırılan yazısına itiraz eden üyenin ne yazdığı (1 Ocak 2027). Sunucudan bir kez okunur; gelince sadece kutu değişir, yarım cevap ve odak bozulmaz.
-const krKalVar=(uid,th)=>!!krDmEk(uid).itiraz&&/^Kaldırılan/.test(th.neden||""),krKalK=(uid,th)=>uid+":"+(krDmEk(uid).itirazN||cdMs(th.ozetAt)||""),KR_KAL={};
+// Destek balonundan yazanda da son 7 günde kaldırılan yazısı varsa çıkar; yoksa kutu hiç görünmez.
+const krKalItz=uid=>!!krDmEk(uid).itiraz,krKalVar=(uid,th)=>!!th.id&&(!krKalItz(uid)||/^Kaldırılan/.test(th.neden||"")),krKalK=(uid,th)=>uid+":"+(krKalItz(uid)?"i"+(krDmEk(uid).itirazN||cdMs(th.ozetAt)||""):"d"+Math.floor((cdMs(th.lastAt)||0)/36e5)),KR_KAL={};
 const KR_KALAD={itiraf:"itirafı",yorum:"yorumu",mesaj:"mesajı",foto:"gerçek fotoğrafı",astro:"astroloğa sorusu",profil:"hakkında yazısı"};
-function krKalIc(uid,th){const x=KR_KAL[krKalK(uid,th)];
+function krKalIc(uid,th){const x=KR_KAL[krKalK(uid,th)],itz=krKalItz(uid);if(!itz&&!(x&&x.tur))return "";
   if(!x||x.yuk)return `<p class="muted">Kaldırılan yazısı yükleniyor…</p>`;
   if(x.hata)return `<p>Kaldırılan yazısı okunamadı.</p><button type="button" class="kr-bt kk" data-krkal>Tekrar dene</button>`;
   if(!x.tur)return `<p class="muted">Kaldırılan yazısı burada açılamıyor.${R.admin?" Bildirimi silinmiş olabilir.":" Gerekirse bir yöneticiye aktar."}</p>`;
   const ad=x.soru?"cevabı (Günün sorusu)":(x.anon?"anonim ":"")+(KR_KALAD[x.tur]||"yazısı");
-  return `<p><b>Kaldırılan ${esc(ad)}</b></p>${x.metin?`<blockquote>${esc(x.metin)}</blockquote>`:`<p class="muted">${x.tur==="foto"?"Fotoğraf silindiği için gösterilemiyor.":/^Çocuk/.test(x.sebep)?"Çocuk güvenliği sebebiyle kaldırılan yazı burada gösterilmez.":"Yazısı kayıtta yok."}</p>`}<small>${x.sebep?`Sebep: ${esc(x.sebep)}. `:""}${x.ts?`Kaldırıldı: ${esc(new Date(x.ts).toLocaleString("tr-TR",{day:"numeric",month:"long",hour:"2-digit",minute:"2-digit"}))}`:""}</small>`}
+  return `<p><b>${itz?"Kaldırılan":"Son kaldırılan"} ${esc(ad)}</b></p>${x.metin?`<blockquote>${esc(x.metin)}</blockquote>`:`<p class="muted">${x.tur==="foto"?"Fotoğraf silindiği için gösterilemiyor.":/^Çocuk/.test(x.sebep)?"Çocuk güvenliği sebebiyle kaldırılan yazı burada gösterilmez.":"Yazısı kayıtta yok."}</p>`}<small>${x.sebep?`Sebep: ${esc(x.sebep)}. `:""}${x.ts?`Kaldırıldı: ${esc(new Date(x.ts).toLocaleString("tr-TR",{day:"numeric",month:"long",hour:"2-digit",minute:"2-digit"}))}`:""}</small>`}
 function krKalYukle(uid){const bul=()=>(R.ekipList||[]).find(x=>x.id===uid)||{},th=bul();if(!krKalVar(uid,th))return;const k=krKalK(uid,th),ciz=()=>{const e=$("#krKal"),t=bul();if(e&&ADM.dm===uid&&krKalVar(uid,t)){e.innerHTML=krKalIc(uid,t);bag()}},
   bag=()=>{const b=$("#krKal [data-krkal]");if(b)b.onclick=()=>{delete KR_KAL[k];krKalYukle(uid);ciz()}};bag();
   if(KR_KAL[k])return;KR_KAL[k]={yuk:true};KDB.sikayetIslem("kalan",{uid}).then(r=>{KR_KAL[k]=r&&typeof r==="object"?r:{yok:true}}).catch(()=>{KR_KAL[k]={hata:true}}).then(ciz)}
