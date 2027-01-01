@@ -217,7 +217,7 @@ for (const [cad, cihaz] of CIHAZLAR) {
 
   // başkasının profili: ortak ilgi
   await p.evaluate(u => showProfile(u), B.uid);
-  ok = await bekle(p, () => !!document.querySelector("#sheet .ilgi-blok .ilgi-c.ortak") && /Gidiyorum/.test(document.querySelector("#sheet .ilgi-blok").textContent), 6000);
+  ok = await bekle(p, () => !!document.querySelector("#sheet .tanit .ilg .ortak") && /Kahve/.test(document.querySelector("#sheet .tanit .ilg").textContent) && /Gidiyorum/.test((document.querySelector("#sheet .tanit .srk") || {}).textContent || ""), 6000);
   kaydet(on + "Başkasının profilinde ilgi alanları, şarkı ve ortak ilgi vurgusu", ok);
   await foto(p, cad + "-10-baskasinin-profili");
   await p.evaluate(() => closeSheet());
@@ -251,7 +251,7 @@ for (const [cad, cihaz] of CIHAZLAR) {
   await p.evaluate(() => closeSheet());
   // Ayşe'nin ilgi alanları Mert'te, ortak "müzik"
   await p.evaluate(u => showProfile(u), A.uid);
-  kaydet("Mert, Ayşe'nin ilgi alanlarını ve ortak 'Müzik'i görüyor", await bekle(p, () => [...document.querySelectorAll("#sheet .ilgi-c.ortak")].some(x => x.textContent === "Müzik"), 6000));
+  kaydet("Mert, Ayşe'nin ilgi alanlarını ve ortak 'Müzik'i görüyor", await bekle(p, () => [...document.querySelectorAll("#sheet .tanit .ilg .ortak")].some(x => x.textContent === "Müzik"), 6000));
   await p.evaluate(() => closeSheet());
   // perde: alttaki davet kartı kalktı (13 Aralık), yerine "Perdeyi aç" düğmesinin yanında kendi kendine kaybolan baloncuk
   await p.evaluate(u => { closeChat(); const i = state.chats.findIndex(c => c.u === u); openChat(i) }, C.uid);
