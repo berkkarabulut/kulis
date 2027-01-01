@@ -375,7 +375,14 @@ const KDB = {
     history.replaceState(null, "", location.pathname);
     return r.user;
   },
-  async signOut() { stopAll(); await signOut(auth); },
+  // Çıkınca bu telefonun bildirim kaydı da kalkar (1 Ocak 2027): eski hesabın bildirimi ve simgedeki sayısı telefona düşmeye devam ediyordu.
+  // Anahtar cihazda durur: yeniden girince refreshPush kendiliğinden kaydeder. İnternet yoksa çıkış 1,5 saniyeden fazla beklemez. Test: tests/site/rozet.mjs
+  async signOut() {
+    stopAll();
+    try { const t = localStorage.getItem("kulis_push"), u = auth.currentUser;
+      if (t && u) await Promise.race([deleteDoc(doc(db, "users", u.uid, "push", t)), new Promise(r => setTimeout(r, 1500))]); } catch (e) {}
+    await signOut(auth);
+  },
 
   // ---------- Profil ----------
   async getProfile(uid) {

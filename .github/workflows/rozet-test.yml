@@ -4,7 +4,7 @@ name: Simgedeki sayı testi (emülatörde)
 on:
   workflow_dispatch: {}
   push:
-    paths: ["src/**", "functions/index.js", "firebase/firestore.rules", "tests/sunucu/rozet.cjs", "tests/site/rozet.mjs", ".github/workflows/rozet-test.yml"]
+    paths: ["src/**", "functions/index.js", "functions/cihaz.js", "tests/sunucu/cihaz.cjs", "firebase/firestore.rules", "tests/sunucu/rozet.cjs", "tests/site/rozet.mjs", ".github/workflows/rozet-test.yml"]
 permissions: { contents: read }
 concurrency:
   group: rozet-${{ github.ref }}
@@ -37,3 +37,6 @@ jobs:
       - name: Sunucu
         if: always()
         run: npx -y firebase-tools@latest emulators:exec --only auth,firestore,database --project kulis-1647d "node tests/sunucu/rozet.cjs"
+      - name: Telefonun bildirimi tek hesaba gidiyor mu
+        if: always()
+        run: npx -y firebase-tools@latest emulators:exec --only auth,firestore,database --project kulis-1647d "node tests/sunucu/cihaz.cjs"
