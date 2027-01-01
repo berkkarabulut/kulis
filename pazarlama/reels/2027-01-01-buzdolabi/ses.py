@@ -13,21 +13,23 @@ def piz(a,b,akor,g=1.,sus=()):
     if i%8 in(3,7):o.nota('ViolinEnsPizz',K[-1]+12,t,.2,.45,.20*g,.25,.45)
     t+=B;i+=1
 C_=(48,60,64,67);F_=(41,60,65,69);G_=(43,59,62,67);Cm=(48,60,63,67);Ab=(44,60,63,68);Gk=(43,59,65,68)
-piz(0,2.9,[C_,F_],1.0)
-[o.nota('Glockenspiel',m,1.55+i*.09,.7,.4,.20,.2,.6) for i,m in enumerate((84,88,91))]
-for m in(67,66,65,64):o.nota('BassoonStac',m-12,3.7+(67-m)*.22,.2,.6,.42,0,.4)     # yüzler düşer
-piz(5.1,8.2,[Cm,Gk],.62)
-piz(8.5,10.0,[C_,F_],1.0)
-for n in(59,65,68,74):o.nota('ViolinEnsTrem' if n>60 else 'ViolaEnsTrem',n,10.1,2.0,.45,.15,0,.55,.15)  # nefes tutma
-for i in range(6):o.nota('ContrabassPizz',36,10.3+i*.3,.2,.5,.34,0,.3)
-piz(12.8,14.6,[Cm,Ab],.62)
-for i in range(4):o.nota('ContrabassPizz',(43,42,41,40)[i],15.95+i*.5,.3,.55,.42,0,.35)
-for n in(55,62,65,71):o.nota('ViolinEnsTrem' if n>60 else 'ViolaEnsTrem',n,17.3,1.1,.55,.17,0,.55,.1)
-piz(19.25,20.9,[F_,C_],.95)
-for t in(21.05,22.9):[o.nota('CelloEnsSpic' if n<60 else 'ViolinEnsSpic',n,t,.3,1.,.50,0,.5,.25) for n in(36,48,51,60,66,72)]
-piz(21.5,22.8,[Cm],.75)
-for i,n in enumerate((36,37,36,37,36)):o.nota('ContrabassPizz',n,23.75+i*.33,.3,.6,.50,0,.35)
-for n in(48,54,60,63):o.nota('ViolaEnsTrem',n,23.7,1.8,.5,.14,0,.55,.2)
+piz(0,4.9,[C_,F_,G_,C_],.95)
+[o.nota('Glockenspiel',m,2.9+i*.10,.7,.4,.18,.2,.6) for i,m in enumerate((84,88,91))]
+for i,m in enumerate((55,54,53,52,48)):o.nota('BassoonStac',m,6.6+i*.24,.22,.6,.40,0,.4)     # hayal kırıklığı
+piz(8.4,13.2,[Cm,Gk,Cm,Ab,Cm],.55)
+for i,n in enumerate((48,50,51,53,55,56,58,59)):o.nota('CelloEnsPizz',n,13.35+i*.16,.2,.55,.50,0,.35)   # paytak adımlar
+piz(15.5,17.6,[C_,F_],1.0)
+for n in(59,65,68,74):o.nota('ViolinEnsTrem' if n>60 else 'ViolaEnsTrem',n,17.6,2.1,.45,.15,0,.55,.15)
+for i in range(6):o.nota('ContrabassPizz',36,17.7+i*.33,.2,.5,.34,0,.3)
+for i,m in enumerate((55,54,53,52,48)):o.nota('BassoonStac',m,21.5+i*.22,.22,.6,.36,0,.4)
+piz(23.1,25.6,[Cm,Ab],.58)
+for i in range(4):o.nota('ContrabassPizz',(43,42,41,40)[i],26.75+i*.55,.3,.55,.42,0,.35)
+for n in(55,62,65,71):o.nota('ViolinEnsTrem' if n>60 else 'ViolaEnsTrem',n,28.6,1.5,.55,.17,0,.55,.1)
+piz(30.9,33.3,[F_,C_],.95)
+for t in(33.45,35.75):[o.nota('CelloEnsSpic' if n<60 else 'ViolinEnsSpic',n,t,.3,1.,.50,0,.5,.25) for n in(36,48,51,60,66,72)]
+piz(33.9,35.7,[Cm],.7)
+for i,n in enumerate((36,37,36,37,36,37)):o.nota('ContrabassPizz',n,36.7+i*.42,.3,.6,.50,0,.35)
+for n in(48,54,60,63):o.nota('ViolaEnsTrem',n,36.6,2.8,.5,.14,0,.55,.2)
 SM=dict(l=('ClarinetStac',[62,65,64,60,62],1.),t=('BassoonStac',[48,52,50,47,45,43,41],1.15),y=('FluteStac',[81,84,86,83,81,79],.9),p=('ClarinetStac',[74,77,79,76,79,81],.95),i=('BassoonStac',[36,38,36,35,34,33,31],1.3))
 for a,b,q,m,h in SZ:
   ins,N,g=SM[q]
@@ -40,10 +42,12 @@ def kapat(t):
 def ac(t):
   u=T(.22);M.add(st(bant(r.standard_normal(len(u)),500,3500)*np.sin(np.pi*u/.22)**2*.22),t-.12);u=T(.12);M.add(st(np.sin(2*np.pi*(150+500*u)*u*2)*np.exp(-u*30)*.30),t);M.add(st(bant(r.standard_normal(len(u)),2500,7000)*np.exp(-u*130)*.20),t+.10)
 for a,b in ISIK:kapat(a+.22);b<60 and ac(b)
+# terlik sesi
+for i in range(4):u=T(.13);M.add(st(bant(r.standard_normal(len(u)),250,2200)*np.sin(np.pi*u/.13)**2*.16),13.45+i*.31)
 # zil
 for d,f in((0,659.3),(.55,523.3)):u=T(1.6);M.add(st(sum(np.sin(2*np.pi*f*k*u)*a*np.exp(-u*(2.6+k*.7)) for k,a in((1,.20),(2,.07),(3.01,.035)))),ZIL+d)
 # kutu: sürtünme ve oturma
-u=T(.55);M.add(st(bant(r.standard_normal(len(u)),700,4200)*np.sin(np.pi*u/.55)*.13),GIR[0]);u=T(.3);M.add(st((np.sin(2*np.pi*105*u)*.45+bant(r.standard_normal(len(u)),300,1500)*.35)*np.exp(-u*20)),18.75)
+u=T(.55);M.add(st(bant(r.standard_normal(len(u)),700,4200)*np.sin(np.pi*u/.55)*.13),GIR[0]);u=T(.3);M.add(st((np.sin(2*np.pi*105*u)*.45+bant(r.standard_normal(len(u)),300,1500)*.35)*np.exp(-u*20)),30.25)
 # motor uğultusu
 n=int(BIT*SR);tt=np.arange(n)/SR;k=np.interp(tt,[0,.2,J,J+1.2],[1,1,1,0]);M.m[:n]+=st((np.sin(2*np.pi*100*tt)*.010+np.sin(2*np.pi*50*tt)*.012+bant(r.standard_normal(n),80,420)*.010)*k)
 M.yaz('muz.wav',-15);d=int(JNG*1000);ss_=round(BIT-JNG,2)
