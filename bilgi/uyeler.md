@@ -40,6 +40,9 @@ Sohbetin ayrıntısı `SOHBET-KURALLARI.md`'de, giriş `GIRIS-KURALLARI.md`'de.
 - Ücretsiz üyenin kalan hakkı ekranda hiç gösterilmez. Açılış döneminde herkes Premium gibi kullanır.
 - Kar ve yılbaşı görünümü 11 Aralık ile 7 Ocak arası.
 
+- Uyum yüzdesi (1 Ocak 2027): burç ve gökyüzü 30, ortak zevk 25 (aynı itiraflara tepki + ilgi alanı), saatler 20, birbirinin adlı itirafına tepki ve yorum 15, geliş nedeni 10. Üyeye soru sorulmaz (Berk). Bilinmeyen 50 sayılır, hiç etkileşim bilgisi olmayan çift en fazla %70. <!-- kod: src/js/04b-uyum-kisi.js | "Burç ve gökyüzü",gok,30 --> Test: `tests/site/uyum-kisi.mjs`
+- Uyumun izleri her gece 05:20'de yenilenir. Özel mesaj, anonim yazının sahibi, Eşleş beğenisi ve profile bakanlar kullanılmaz. Elle kurmak: `teshis.yml -f konu=uyum-iz-kur`. Gerçek sohbetlerle tutuyor mu: `-f konu=uyum-olc` (1 Ocak: en uyumsuz beşte birde sohbetlerin %12'si, en uyumluda %39'u 50 mesajı geçmiş; eski hesapta %20 ve %26). <!-- kod: functions/uyum-iz.js | 20 5 * * * --> Test: `tests/sunucu/uyum-iz.cjs`
+
 ## Gökyüzü kartları ve sohbet oyunları
 
 - Gökyüzü destesi 78 kart, kart başına 4 söz. Deste kişiye özel karılır, günde 4 kart çekilir; aynı kart ortalama 19 günde bir gelir ve yorumu değişmiş olur. <!-- kod: src/js/h3a-kart-deste.js | function destedenCek -->

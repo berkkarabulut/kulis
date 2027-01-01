@@ -82,7 +82,17 @@ for (const [cad, cihaz] of CIHAZLAR) for (const koyu of [true, false]) {
   kaydet(on + "İki taraf da aynı yüzdeyi görüyor", r.iki[0] === r.iki[1], r.iki.join("="));
   kaydet(on + "Sunucudan bozuk veri gelirse yok sayılıyor", r.bozuk.every(x => x === null)); kaydet(on + "Eşleş kartı ve eşleşme ekranı aynı yüzdeyi yazıyor, anonimde yazmıyor", r.kart.ad && r.kart.anon && r.mac, JSON.stringify([r.kart, r.mac]));
   r = await p.evaluate(async () => { state.tab = "kesfet"; sw.mode = "uyum"; render(); await uyu(300); scrollTo(0, 900); await uyu(150); const c = sec("#ksBody .row b"); yay("listenUsers"); yay("listenChats"); await uyu(300); return kay("#ksBody .row b", c) });
-  kaydet(on + "Liste okunurken yeni veri gelince ekran kaymıyor", Math.abs(r) <= 2, r + " px"); kaydet(on + "Sayfa hatası yok", !p._hata.length, p._hata.join(" | ").slice(0, 400));
+  kaydet(on + "Liste okunurken yeni veri gelince ekran kaymıyor", Math.abs(r) <= 2, r + " px"); 
+  // 1 Ocak 2027: sunucu etkileşim puanı gönderince yeni hesap ve kart
+  r = await p.evaluate(async () => { const ham = { u0: { s: 90, z: 80, i: 80, k: 1 }, u1: { s: 30, z: 45, i: null, k: 0 }, u2: { s: null, z: null, i: null, k: 0 }, u3: "bozuk", u4: { s: 900, z: "a", i: -1, k: "1" } }; UYK_G.set("u2", [96, "duygu"]); uyumIzYaz(ham);
+    const o = { p: Object.fromEntries(Object.keys(ham).map(k => [k, uyumKisi(k)])), eski: uyumDetay("u3").yeni === undefined, temiz: JSON.stringify(UYK_E.get("u4")), kart: {} };
+    for (const k of ["u0", "u1", "u2"]) { closeSheet(); await uyu(250); showProfile(k); await uyu(400); const c = document.querySelector("#uyumKart"); o.kart[k] = { t: c.textContent.replace(/\s+/g, " "), tas: c.scrollWidth - c.clientWidth, kes: [...c.querySelectorAll(".uyk span,.uyk b,li")].filter(e => e.scrollWidth > e.clientWidth + 1).length, ust: c.textContent.includes("%" + uyumKisi(k)), satir: [...c.querySelectorAll(".uyk span")].map(x => x.textContent) } }
+    const me = { ...state.me }, u = { ...U.u0 }, a = uyumKisi("u0"); state.me.s = u.s; state.me.ilgi = u.ilgi; state.me.niyet = u.niyet; U.u0.s = me.s; U.u0.ilgi = me.ilgi; U.u0.niyet = me.niyet; o.iki = [a, uyumKisi("u0")]; Object.assign(state.me, me); Object.assign(U.u0, u); return o });
+  kaydet(on + "Etkileşim: yakın çift yüksek, uzak çift düşük", r.p.u0 >= 80 && r.p.u0 <= 97 && r.p.u0 - r.p.u1 > 25, JSON.stringify(r.p));
+  kaydet(on + "Etkileşim: bilgisi olmayan kişi %70'i geçmiyor", r.p.u2 <= 70); kaydet(on + "Etkileşim: bozuk puan yok sayılıyor", r.eski && r.temiz === '{"s":null,"z":null,"i":null,"k":false}', r.temiz);
+  kaydet(on + "Etkileşim: iki taraf da aynı yüzdeyi görüyor", r.iki[0] === r.iki[1], r.iki.join("="));
+  kaydet(on + "Etkileşim kartı: taşma yok, burç satırı ilk sırada, yüzde aynı", Object.values(r.kart).every(c => c.tas <= 0 && !c.kes && c.ust && c.satir[0] === "Burç ve gökyüzü" && !/undefined|NaN|null/.test(c.t)) && !r.kart.u2.satir.includes("Saatleriniz"), JSON.stringify(r.kart));
+  kaydet(on + "Sayfa hatası yok", !p._hata.length, p._hata.join(" | ").slice(0, 400));
   await ctx.close();
 }
 await browser.close(); const h = sonuc.filter(x => !x.ok).length; console.log(h ? `\n${h} sorun` : `\n${sonuc.length} kontrol, hepsi geçti`); process.exit(h ? 1 : 0);
