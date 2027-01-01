@@ -1,0 +1,13 @@
+/* Kayıttan sonra ilk soru (i6-ilk-soru.js, 1 Ocak 2027) */
+.iks .cf{padding:22px 20px 12px}
+.iks .iks-h{margin:0;font-size:13.5px;font-weight:700;color:var(--nar);overflow-wrap:anywhere}
+.iks h2{margin:12px 0 8px;font-size:30px;line-height:1.15;text-wrap:balance;overflow-wrap:anywhere}
+.iks .muted{margin:0 0 14px;font-size:14.5px;line-height:1.5}
+.iks .box textarea{min-height:88px;font-size:19px}
+.iks .iks-k{display:flex;gap:10px;align-items:center;margin:12px 2px 14px;font-size:14px;line-height:1.45;color:var(--soluk)}
+.iks .iks-k b{color:var(--kagit)}.iks .iks-k .av{flex:none}.iks .iks-k span:last-child{min-width:0;overflow-wrap:anywhere}
+.iks .warn{margin:0 0 12px}
+.iks .iks-n{display:block;margin:6px auto 0;min-height:44px;padding:10px 20px;font-size:14.5px;color:var(--soluk)}
+/* çerez kutusu ekranın altındaki butonları örtmesin, ekran kapanınca geri gelir */
+body:has(#iks) #ckb:not(.zorla){display:none}
+@media (max-height:620px){.iks h2{font-size:26px;margin-top:8px}.iks .box textarea{min-height:64px}}
