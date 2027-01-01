@@ -37,6 +37,7 @@ jobs:
               ekran-goruntusu
               hesap-silme
               uzun-isim
+              yorum-yanit
           - ad: "Kayıt ve paneller"
             testler: |
               kayit-ekran

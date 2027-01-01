@@ -112,7 +112,7 @@ const HZ_VARS=[
  ["oneri","Zor durumlar","Öneri ya da istek","Öneriniz için teşekkür ederim, güzel fikir. Ekibe iletiyorum."],
  ["duzeldi","Kapanış","Sorun çözüldü mü","Şu an düzeldi mi, kontrol eder misiniz?"],
  ["baska","Kapanış","Başka soru var mı","Yardımcı olabileceğim başka bir konu var mı?"],
- ["rica","Kapanış","Kullanıcı teşekkür etti","Rica ederim, ne demek 😊 Başka bir şey olursa buradayız."],
+ ["rica","Kapanış","Kullanıcı teşekkür etti","Rica ederim, ne demek 😊 Başka bir konu olursa buradayız."],
  ["gorusuruz","Kapanış","Vedalaşma","Bize yazdığınız için teşekkür ederim. İyi günler dilerim."],
  ["kapat","Kapanış","Cevap gelmedi, kapatılıyor","Sizden cevap alamadığım için görüşmeyi şimdilik kapatıyorum. Sorun devam ederse tekrar yazmanız yeterli."],
  ["silindi","Ban ve mesaj silme","Mesaj silme","Bu mesaj, topluluk kurallarımız gereğince uygunsuz içerik barındırmaktadır. Ajitasyon, uyuşturucuya özendirme veya kişisel bilgilerin izinsiz paylaşılması gibi kurallara aykırı unsurlar nedeniyle silinmiştir.\nLütfen platform kurallarına uygun paylaşımlarda bulunun. Kulis Yönetimi."],

@@ -2,9 +2,9 @@
 function admName(id){if(!id)return "?";if(id===R.uid)return state.me.n;const u=(R.usersRaw||[]).find(x=>x.id===id);return u?u.n:(U[id]&&U[id].n)||id.slice(0,8)+"…"}
 function ekipMsgsHTML(msgs,staffView,uid){
   if(!msgs.length)return `<p class="muted" style="font-size:13.5px;text-align:center;padding:16px 4px">${staffView?"Henüz yazışma yok. İlk mesajı sen yaz.":"Henüz mesaj yok."}</p>`;
-  return msgs.map(m=>{const mine=staffView?m.staff:!m.staff;
+  return msgs.map((m,i)=>{const on=staffView&&msgs[i-1],ard=on&&!!on.staff===!!m.staff&&on.from===m.from&&(on.ad||"")===(m.ad||"")&&m.ts-on.ts<6e5;const mine=staffView?m.staff:!m.staff;
     const who=m.staff?(m.ad||`Kulis Destek Ekibi · ${m.role||"Destek"}`)+(staffView&&m.from===R.uid?" (sen)":""):(staffView?admName(uid):"Sen");
-    return `<div class="ek-m ${mine?"ek-sag":"ek-sol"} ${m.staff?"ek-ekip":""}"><small>${esc(who)} · ${new Date(m.ts).toLocaleString("tr-TR",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})}</small><div class="ek-b">${m.img?`<button type="button" class="ek-gor" data-ekfoto="${esc(m.img)}" aria-label="Ekran görüntüsünü büyüt"><img src="${esc(m.img)}" alt="Üyenin gönderdiği ekran görüntüsü" loading="lazy"></button>${m.c?`<small>${esc(m.c)}</small>`:""}`:esc(m.t).replace(/\n/g,"<br>")}</div></div>`}).join("")}
+    return `<div class="ek-m ${mine?"ek-sag":"ek-sol"} ${m.staff?"ek-ekip":""}${ard?" ek-ard":""}"><small>${esc(who)} · ${new Date(m.ts).toLocaleString("tr-TR",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})}</small><div class="ek-b">${m.img?`<button type="button" class="ek-gor" data-ekfoto="${esc(m.img)}" aria-label="Ekran görüntüsünü büyüt"><img src="${esc(m.img)}" alt="Üyenin gönderdiği ekran görüntüsü" loading="lazy"></button>${m.c?`<small>${esc(m.c)}</small>`:""}`:esc(m.t).replace(/\n/g,"<br>")}</div></div>`}).join("")}
 // kullanıcı tarafı: Mesajlar'daki sabit "Kulis Ekibi" sohbeti
 function openEkip(){
   let msgs=[];const draw=()=>{const box=$("#ekBox");if(!box)return;box.innerHTML=ekipMsgsHTML(msgs,false);box.scrollTop=box.scrollHeight};
