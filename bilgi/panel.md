@@ -20,6 +20,7 @@
 - Eşleşme: iki üyenin Eşleş'te birbirini beğenip sohbetin açılması. Mesaj isteği: hiç konuşmadığı birine gönderilen istek.
 - Siteyi açan ziyaretçi: üye girişi yapmadan açan cihaz, seçilen sürede bir kez sayılır.
 - Reklam linkinden üye: `?k=` kodlu linkle gelip üye olan.
+- Kendi Instagram'ımız (`ig`): profildeki linkten gelen. Linkte `?k=` yok, Instagram'ın eklediği `utm_content=link_in_bio` işaretinden tanınır (1 Ocak 2027'den beri, öncesi sayılmadı). Reklam kodu varsa o geçerlidir. <!-- kod: src/js/01-giris.js | link_in_bio -->
 - Gün hep Türkiye saatiyle başlar.
 - Yaş ortalaması panelde yok: `gh workflow run teshis.yml --ref main -f konu=yas` sayar (kadın, erkek, yaş grupları). Ekip, misafir ve resmi hesap girmez. Kayıtta tarih çarkı 12 Mart 1997'de hazır gelir, dokunmadan geçen o tarihte kalır. (31 Aralık 2026 sabahından beri tarih boş geliyor, üye kendisi seçiyor.) <!-- kod: build/teshis/yas.mjs | çarka dokunmayan (12.3.1997) -->
 
