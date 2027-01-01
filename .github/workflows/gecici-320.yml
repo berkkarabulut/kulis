@@ -1,0 +1,20 @@
+name: Gecici 320
+on: { push: { branches: [gokyuzu-320] } }
+permissions: { contents: read }
+jobs:
+  t:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: |
+          npm i --no-save --no-audit --no-fund esbuild@0.24.2 typescript@5.7.3 playwright@1.49.1 >/dev/null
+          npx playwright install --with-deps chromium >/dev/null 2>&1
+          node build/derle.mjs --out /tmp/g --min; cp -r veri icons /tmp/g/
+          (cd /tmp/g && nohup python3 -m http.server 8765 >/dev/null 2>&1 &) ; sleep 1
+          cd tests/site; mkdir -p /tmp/r
+          for i in 1 2; do GORUNTU=/tmp/r HEDEF_URL=http://127.0.0.1:8765/ node --import ./perde-yok.mjs gokyuzu-cevap.mjs || true; done
+      - uses: actions/upload-artifact@v4
+        with: { name: r, path: /tmp/r, retention-days: 1 }
