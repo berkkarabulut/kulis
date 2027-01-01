@@ -22,7 +22,7 @@ function avatarYap(o,bitti){
   const KADIN={kiy:["Askılı","Omuz açık"],sapka:["Fiyonk","Çiçek tacı"]};
   const izin=(k,i,f)=>k==="sac"?(f?A.SAC[i][1]!=="e":A.SAC[i][1]==="e"):!(KADIN[k]&&!f&&KADIN[k].includes(ad(({kiy:A.KIYAFET,sapka:A.SAPKA})[k][i])));
   // ekrandaki sıra; kayıttaki numara değişmez. Burada olmayan liste kendi sırasıyla çıkar
-  const SIRA={sakal:[0,1,2,10,3,4,5,6,7,8,9]};
+  const sirala=(k,f)=>k==='sakal'?[0,1,2,10,3,4,5,6,7,8,9]:k==='kupe'?(f?[0,1,2,3,4,15,16,17,5,18,19,6,20,8,7,10,9,11,12,13,14]:[0,9,10,2,7,8,4,11,12,13,14,1,3,5,6,16,15,17,18,19,20]):null;
   const ortu=s=>A.SAC[s.sac][1]==="o",kad=s=>!!s.f;
   // bölüm: [anahtar, başlık, tür (g resimli, r renk, b yazılı, c çoklu), liste, {vb yakın görünüm, ayni, ozelsiz, kos}]
   const BOLUM={
@@ -51,7 +51,7 @@ function avatarYap(o,bitti){
   function bolum([k,b,t,l,x]){x=x||{};if(x.kos&&!x.kos(s))return"";let h;
     const bt=(i,icerik,sinif)=>`<button type="button"${sinif||""} data-k="${k}" data-i="${i}" aria-pressed="${s[k]===i}">${icerik}</button>`;
     if(t==="g"||t==="c"){const liste=t==="c"?l:l.map((y,i)=>[ad(y),i]).filter(y=>izin(k,y[1],s.f));
-      if(SIRA[k]&&t==='g')liste.sort((a,c)=>SIRA[k].indexOf(a[1])-SIRA[k].indexOf(c[1]));
+      const si=sirala(k,s.f);if(si)liste.sort((a,c)=>si.indexOf(a[1])-si.indexOf(c[1]));
       h=`<div class="ay-iz${x.vb?" yak":""}">${liste.map(([a,i])=>t==="c"?`<button type="button" data-k="det" data-c="${i}" aria-pressed="${s.det.includes(i)}"><i>${svg(dene(k,i,x.vb),x.vb)}</i>${a}</button>`:bt(i,`<i>${svg(dene(k,i,x.vb),x.vb)}</i>${a}`)).join("")}</div>`}
     else if(t==="b")h=`<div class="ay-cip">${l.map((y,i)=>bt(i,ad(y))).join("")}</div>`;
     else{const oz=typeof s[k]==="string";h=`<div class="ay-rk">${x.ayni?bt(-1,x.ayni,' class="yz"'):""}${l.map((c,i)=>c?bt(i,"",` style="background:${c}" aria-label="${b} ${i+1}"`):bt(0,"Yok",' class="yz"')).join("")}${x.ozelsiz?"":`<label class="${oz?"secili":""}" style="--k:${oz?s[k]:"var(--yuzey)"}"><span></span><input type="color" data-k="${k}" aria-label="${b}, kendi rengini seç" value="${oz?s[k]:"#ff8a65"}"></label>`}</div>`}
@@ -75,7 +75,7 @@ function avatarYap(o,bitti){
     x.kiyr=rs(A.KUMAS.length);do x.kiyr2=rs(A.KUMAS.length);while(x.kiyr2===x.kiyr);x.ortur=rs(A.KUMAS.length);
     if(!ortu(x)&&san(.28)){x.sapka=sec(L("sapka",A.SAPKA).slice(1));x.sapkar=rs(A.KUMAS.length)}
     if(san(.3)){x.gozluk=1+rs(A.GOZLUK.length-1);x.gozlukr=rs(A.METAL.length)}
-    if(san(f?.55:.25))x.kupe=f?1+rs(7):sec([2,4,7,8]);if(san(f?.4:.15))x.kolye=1+rs(f?6:3);
+    if(san(f?.55:.25))x.kupe=f?sec([1,2,3,4,5,6,15,16,17,18,19,20]):sec([9,10,2,7,8,11,12,13,14]);if(san(f?.4:.15))x.kolye=1+rs(f?6:3);
     x.metal=rs(3);x.zeminr=rs(A.ZEMINR.length);x.sahne=san(.45)?rs(A.SAHNE.length):0;x.aci=rs(3);x.poz=san(.5)?rs(A.POZ.length):0;return x}
   const kirli=()=>A.kodla(s)!==ilk;
   function kapat(){if(kapali)return;kapali=true;clearTimeout(zam);document.removeEventListener("keydown",tus,true);w.remove()}
