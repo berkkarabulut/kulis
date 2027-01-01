@@ -41,9 +41,29 @@
 .kpr h2{margin:14px 0 0;font-family:var(--display);font-weight:500;font-size:27px;display:flex;align-items:center;gap:8px}
 .kpr .alt-ad{font-size:13px;color:var(--soluk);margin-top:2px}
 .kpr .bio{margin:10px 0 0;font-size:15px;line-height:1.45}
-.kpr .cips{display:flex;gap:6px;margin-top:10px;overflow-x:auto;scrollbar-width:none}
-.kpr .cips span{flex:none;padding:5px 11px;border-radius:10px;font-size:12.5px;background:rgba(var(--kagit-rgb),.06)}
-.kpr .cips .nar{color:var(--nar);background:rgba(var(--nar-rgb),.1)}
+/* 1 Ocak 2027: ad + sahne yan yana, altında burç · cinsiyet · şehir düz satır; niyet, ilgi, şarkı başlıklı satırlar */
+.kpr .kpr-ad{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;margin-top:14px}
+.kpr .kpr-ad h2{margin:0;min-width:0;overflow-wrap:anywhere}
+.kpr .snh{position:relative;flex:none;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:600;line-height:1.3;color:var(--nar);background:rgba(var(--nar-rgb),.1);border:1px solid rgba(var(--nar-rgb),.28)}
+.kpr .snh[role=button]{cursor:pointer}
+.kpr .snh[role=button]::after{content:"";position:absolute;inset:-10px -4px}
+.kpr .snh.rol{color:var(--kagit);background:rgba(var(--kagit-rgb),.06);border-color:var(--cizgi)}
+.kpr .cips{display:flex;flex-wrap:wrap;align-items:center;gap:2px 0;margin-top:8px;font-size:14px;font-weight:500;line-height:1.5}
+.kpr .cips span{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+.kpr .cips span:not(:last-child)::after{content:"";width:3px;height:3px;margin:0 9px 0 5px;border-radius:50%;background:var(--soluk)}
+.kpr .cips .yer svg{color:var(--nar);flex:none}
+.kpr .tanit{margin:14px 0 0;border-radius:18px;background:var(--yuzey);border:1px solid var(--cizgi)}
+.kpr .tanit>div{display:grid;grid-template-columns:82px minmax(0,1fr);gap:10px;padding:12px 14px}
+.kpr .tanit>div+div{border-top:1px solid var(--cizgi)}
+.kpr .tanit dt{font-size:13px;line-height:22px;color:var(--soluk)}
+.kpr .tanit dd{margin:0;font-size:14.5px;line-height:22px}
+.kpr .tanit dd span{white-space:nowrap}
+.kpr .tanit dd span:not(:last-child)::after{content:", ";white-space:pre-wrap;color:var(--kagit);font-weight:400}
+.kpr .tanit .niy dd{font-weight:600}
+.kpr .tanit .ortak{color:var(--nar);font-weight:600}
+.kpr .tanit .srk dd{display:flex;gap:7px}
+.kpr .tanit .srk svg{flex:none;margin-top:3px;color:var(--soluk)}
+.kpr .tanit .srk span{min-width:0;white-space:normal;overflow-wrap:anywhere;font-style:italic}
 .kpr .eylem{display:flex;gap:8px;margin-top:14px}
 .kpr .eylem .btn{flex:1;height:52px;margin:0;display:flex;align-items:center;justify-content:center;gap:8px}
 .kpr .sekme{display:flex;gap:22px;margin:22px 0 14px;border-bottom:1px solid var(--cizgi)}
