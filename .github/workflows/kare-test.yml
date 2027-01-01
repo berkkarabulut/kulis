@@ -21,3 +21,18 @@ jobs:
       - run: npm install --prefix functions --no-audit --no-fund
       - name: Senaryolar
         run: npx -y firebase-tools@latest emulators:exec --only auth,firestore,database,functions --project kulis-1647d "node tests/sunucu/kare.cjs"
+  ekran:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: |
+          npm i --no-save --no-audit --no-fund typescript@5.7.3
+          node build/derle.mjs --out dist
+          (cd tests/site && npm i --no-save --no-audit --no-fund playwright@latest && npx playwright install --with-deps chromium)
+      - run: |
+          (cd dist && python3 -m http.server 8765 --bind 127.0.0.1 >/dev/null 2>&1 &)
+          for i in $(seq 1 30); do curl -sf -o /dev/null http://127.0.0.1:8765/ && break; sleep 1; done
+          HEDEF_URL=http://127.0.0.1:8765/ node --import ./tests/site/perde-yok.mjs tests/site/kare.mjs
