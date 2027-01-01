@@ -1,2 +1,4 @@
 /* İtirafta Enter ile inilen satırlar her yerde aynen görünür (17 Aralık 2026). pre-line: satır sonları kalır, fazla boşluklar birleşir */
 .it blockquote,.swq,.kpr .kart q,.kp-it q,.mini q,.pf-l-m,.pf-it-m,.bs-it p,.it-q{white-space:pre-line}
+/* Boşluksuz upuzun yazı alt satıra kırılsın (1 Ocak 2027): bir üyenin boşluksuz satırı kartı delmiş, akış sağa sola kayıyordu. Normal yazıya etkisi yok. Test: tests/site/uzun-kelime.mjs */
+.it blockquote,.swq,.kpr .kart q,.kp-it q,.mini q,.pf-l-m,.pf-it-m,.bs-it p,.it-q,.cm p,.kpr .bio,.pf-bio,.nf-t{overflow-wrap:anywhere}

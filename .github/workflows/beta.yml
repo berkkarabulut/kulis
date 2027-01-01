@@ -92,6 +92,7 @@ jobs:
               gokyuzu-sahne
               gokyuzu-bildirim
               gokyuzu-cevap
+              uzun-kelime
     steps:
       - uses: actions/checkout@v4
         with:
