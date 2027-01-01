@@ -520,6 +520,8 @@ button,a,input,textarea,select,label{touch-action:manipulation}
 @keyframes wyDon{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){.web-yenile.donuyor svg{animation:none;opacity:.5}}
 @media (max-width:359px){.top-r{gap:3px}.top-r .icon-btn{width:31px;height:31px}.top-r .icon-btn svg{width:17px;height:17px}.top-r .prem-pill{padding:0 7px;font-size:11px;gap:4px}.top-r .prem-pill svg{width:13px;height:13px}}
+/* 1 Ocak 2027: 320 piksellik telefonda üst bar sığmıyor, zilin noktası sayfayı 1 piksel taşırıyordu. Test: gokyuzu-cevap */
+@media (max-width:344px){.top .brand{gap:7px}.top .brand-ic{width:32px;height:32px;border-radius:10px}}
 /* arama motorları için ana sayfanın düz metni (uygulama açılınca yerini ekran alır) */
 .seo-giris{max-width:560px;margin:24px auto;padding:0 18px;color:var(--soluk,#9fb2ac);font-size:15px;line-height:1.6}
 .seo-giris h1{font-family:var(--serif,Georgia,serif);font-style:italic;font-size:26px;color:inherit;margin-bottom:8px}
