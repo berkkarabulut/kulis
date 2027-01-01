@@ -5,6 +5,17 @@ const pcMi=()=>document.documentElement.classList.contains("pc");
 function isLockedIdx(c,i){return !state.premium&&i+(c&&c.ofs||0)>=FREE_LIMIT}
 function openChat(i){openIdx=i;if(pcMi())state.tab="mesajlar";/* PC'de sohbet listenin yanında durur, g6-pc.js */state.chats[i].unread=false;closeSheet();$("#chat").classList.add("open");drawChat();render()}
 function closeChat(){openIdx=-1;$("#chat").classList.remove("open");render()}
+// Sohbetteki bilgi yazılarını (perde açık, seri) üye çarpıyla kaldırır; sadece kendi ekranından gider, bu cihazda hatırlanır.
+// Kapatılan "o açılış" ya da "o gün"dür: perde kapanıp yeniden açılırsa ve serinin sonraki hedef gününde yazı yine çıkar. Test: tests/site/sohbet-yazi-kapat.mjs
+const SYS_LS="kulis_sys_kapat",sysAnahtar=(c,k)=>`${R.uid||""}|${c.id||c.u}|${k}`;
+const sysDeger=(c,k)=>k==="perde"?+(perdeOf(c.u)||{}).ts||0:`${(c.seri||{}).n}|${(c.seri||{}).gun}`;
+function sysKapali(c,k){const v=LS(SYS_LS,{})[sysAnahtar(c,k)];if(v==null)return false;const d=sysDeger(c,k);
+  return k==="perde"?Math.abs(v-d)<6e5:v===d}// perdeyi kabul eden telefonda önce kendi saati, sonra sunucu saati gelir: 10 dakikaya kadar aynı açılış
+function sysKapat(c,k){const o=LS(SYS_LS,{}),a=sysAnahtar(c,k);delete o[a];o[a]=sysDeger(c,k);
+  const l=Object.keys(o);l.slice(0,Math.max(0,l.length-300)).forEach(x=>delete o[x]);LSset(SYS_LS,o);drawChat()}
+const sysX=k=>`<button type="button" class="sys-x" data-sysx="${k}" aria-label="Bu yazıyı kaldır">${IC.close}</button>`;
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("#msgs [data-sysx]"),c=b&&state.chats[openIdx];if(c)sysKapat(c,b.dataset.sysx)});
+document.addEventListener("mousedown",e=>{if(e.target.closest&&e.target.closest("#msgs [data-sysx]"))e.preventDefault()});// yazarken basılırsa klavye kapanmasın
 function drawChat(){
   const c=state.chats[openIdx]; if(!c)return; const u=U[c.u];
   const used=Math.max(c.msgs.length,REMOTE?(c.srvN||0):0), left=Math.max(0,FREE_LIMIT-used), full=!state.premium&&used>=FREE_LIMIT;
@@ -14,7 +25,7 @@ function drawChat(){
    <div class="msgs" id="msgs">
      ${c.from?`<div class="origin"><small>${c.match?"Eşleştiniz. Bu itirafını beğenmiştin":"Bu itiraf üzerinden tanıştınız"}</small><q>“${esc(c.from)}”</q></div>`:`<div class="origin"><small>Profil üzerinden tanıştınız</small></div>`}
      ${c.msgs.map((m,i)=>{const lk=!m.me&&isLockedIdx(c,i);return msgHTML(m,lk)}).join("")}
-     ${REMOTE&&perdeState(c.u)==="acik"?`<div class="sys">🎭 Perde açık. Birbirinizin gerçek fotoğrafını görüyorsunuz.</div>`:""}
+     ${REMOTE&&perdeState(c.u)==="acik"&&!sysKapali(c,"perde")?`<div class="sys sys-kp"><span>🎭 Perde açık. Birbirinizin gerçek fotoğrafını görüyorsunuz.</span>${sysX("perde")}</div>`:""}
      ${perdeReqHTML(c)}
      ${c.status==="wait"?`<div class="sys">${esc(u.n)} isteğini henüz görmedi</div>`:""}
      ${c.typing?`<div class="typing"><i></i><i></i><i></i></div>`:""}

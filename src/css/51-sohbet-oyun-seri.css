@@ -12,6 +12,12 @@
 .sys.sseri-sys{display:flex;align-items:center;justify-content:center;gap:6px;color:#FF8FC2}
 .sseri-sys svg{width:14px;height:14px;flex:none}
 :root[data-theme="light"] .sys.sseri-sys{color:#D6337A}
+/* bilgi yazısını kaldıran çarpı (perde açık, seri) */
+.sys.sys-kp{display:flex;align-items:center;justify-content:center;gap:4px;max-width:100%}
+.sys-kp>span{min-width:0}
+.sys-x{position:relative;flex:none;width:28px;height:28px;margin:-6px 0;display:grid;place-items:center;padding:0;border:0;background:none;color:var(--soluk)}
+.sys-x::after{content:"";position:absolute;inset:-8px}
+.sys-kp .sys-x svg{width:14px;height:14px}
 .sseri-p{text-align:center;padding:4px 6px 6px}
 .sseri-p-ic{width:56px;height:56px;margin:0 auto 12px;border-radius:18px;background:var(--yuzey2);display:flex;align-items:center;justify-content:center;color:var(--soluk)}
 .sseri-p-ic svg{width:28px;height:28px}
