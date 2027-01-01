@@ -174,6 +174,7 @@ Durumlar: `dalda, testte` →
 | 161 | Destek kapanış metinleri "Başka bir konu olursa buradayız" | konu-metni | yayında (beta yeşil) | Berk 1 Ocak 22:56. gec/karar.js, gec/hazir-liste.js, gec/hazir-cevap.js (kayıtlı listede de), e2-destek.js, functions/destek.js. Yüklenecek: destekSor, destekKapandi. Kural yok. Etkilenebilir: destek talebini kapatma penceresi, hazır cevaplar, destek asistanı, talep kapandı bildirimi |
 | 162 | Sohbetteki perde ve seri yazılarına çarpı, üye kaldırabilsin | sohbet-yazi-kapat | yayında (beta yeşil) | Berk 1 Ocak 23:06. 24-sohbet.js, c1-sohbet-seri.js, 51-sohbet-oyun-seri.css. Sunucu, kural yok. Etkilenebilir: sohbet ekranı (mesaj listesi, perde, seri satırı) |
 | 163 | Yorum beğenilince sahibine bildirim, yanıtta "Yorumuna yanıt geldi" başlığı | yorum-begeni | testte | Berk 1 Ocak 22:56: "ok". Yeni functions/yorum-begeni.js, yanit.js, index.js'te başlık ve ayar eşlemesi. Yüklenecek: yorumBegeni, bildirimTelefona. Kural ve site değişmez. Etkilenebilir: zil listesi, telefon bildirimi, simgedeki sayı, Ayarlar'daki Tepkiler |
+| kare | Avatar selfie'si, üye hikâyesi, takip, sohbet çıkartması, panelde denetim | selfie | beta testinde | Berk 1 Ocak 23:49: "ok hacı al canlıya". Etkilenebilir: akış kartı, profil ekranları, sohbetteki GIF penceresi, itiraf sayan sunucu işleri, panelin Hikâyeler ekranı |
 `yayında` → `canlıda, bitti`
 
 ## Kurallar

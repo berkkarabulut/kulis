@@ -26,7 +26,7 @@
 - **Duyuru gönder** (`duyuru`) Üyelere bildirim ya da mail gönder. Göndermeden önce kendine dene.
 - **Gönderilenler** (`gecmis`) Şimdiye kadar gönderilen duyurular ve kaç kişinin dokunduğu.
 - **Otomatik mailler** (`oto`) Kendiliğinden giden mailler. Buradan açıp kapatırsın.
-- **Hikâyeler** (`hikaye`) Akış'ın üstünde 24 saat görünen fotoğraf ve videolar.
+- **Hikâyeler** (`hikaye`) Üyelerin paylaştığı hikâyeler, şikâyetliler üstte. Altında Kulis'in kendi hikâyeleri.
 - **Kulis FM** (`fm`) Yayını buradan açar, değiştirir, kapatırsın.
 - **Kural kartı** (`kural`) Akışın en üstünde duran sabit yazı. Üye kapatırsa o ay bir daha görmez.
 - **Yeni üyeler** (`yeniuye`) Kaç kişi üye oldu, kaçı geri geldi.

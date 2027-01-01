@@ -41,6 +41,18 @@ Sohbetin ayrıntısı `SOHBET-KURALLARI.md`'de, giriş `GIRIS-KURALLARI.md`'de.
 - Ücretsiz üyenin kalan hakkı ekranda hiç gösterilmez. Açılış döneminde herkes Premium gibi kullanır.
 - Kar ve yılbaşı görünümü 11 Aralık ile 7 Ocak arası.
 
+## Selfie, hikâye, takip, çıkartma (2 Ocak 2027)
+
+- Selfie: kendi yaptığı avatarla çekilir, fotoğraf yüklenmez. Avatarı yoksa önce avatar yaptırır. Günde 3. Akışta gönderi olarak durur; tepki, yorum, şikâyet itirafla aynı. İtiraf sayılmaz: itiraf şartını açmaz, seriye, kata ve Eşleş'e girmez. <!-- kod: functions/kare.js | GUNLUK = { s: 3, h: 10 } -->
+- Hikâye: profilde 24 saat durur, profil resmine dokununca açılır. Günde 10. Kim görsün: herkes, takipçiler ya da yakınlar. Konum yazıdır, telefonun yeri okunmaz. <!-- kod: functions/kare.js | kim === "y" -->
+- Kimin gördüğünü, tepkiyi ve soru cevaplarını sadece hikâyenin sahibi görür; cevaplar takma adla gider. Anket sonucunu oy veren ve sahibi görür.
+- Takip onay istemez, bildirim gitmez. Takipçi sayısını sadece kişinin kendisi görür, takipçisini sessizce çıkarabilir. Engelleyince takip iki yönde biter. Anonim itiraf takipçilere "onun" diye gitmez. <!-- kod: src/js/j3-kare.js | !p.anon&&(p.u==="me"||krTakipte(p.u)) -->
+- Akış sırasındaki "Takip ettiklerin" sadece onların ve kendi gönderilerini gösterir.
+- İtirafı olmayan üye selfie ve hikâye paylaşabilir, hikâye izleyebilir; oy, tepki ve cevap veremez. <!-- kod: src/js/j3-kare.js | function krIzin( -->
+- Sohbet çıkartması düz mesajdır ("Çıkartma: Âşık 😍"), sitede yazanın avatarıyla çizilir. GIF penceresinin en üstündedir. <!-- kod: src/js/j3-kare.js | const KR_CKA= -->
+- Günün sorusuna selfie girmez (Berk, 1 Ocak 2027). Meydan ve eşleşme sahnesi bekliyor.
+- Hepsini kapatmak: `config/genel.kare = false`. Hikâye ve takip 5 dakika içinde siteden gider, atılmış selfie'ler durur. <!-- kod: functions/kare.js | ge.get("kare") === false -->
+
 ## Gökyüzü kartları ve sohbet oyunları
 
 - Gökyüzü destesi 78 kart, kart başına 4 söz. Deste kişiye özel karılır, günde 4 kart çekilir; aynı kart ortalama 19 günde bir gelir ve yorumu değişmiş olur. <!-- kod: src/js/h3a-kart-deste.js | function destedenCek -->

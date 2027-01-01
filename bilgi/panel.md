@@ -66,6 +66,14 @@
 - Üye arama kutusu (iki panel): yazarken kutu yeniden çizilmez, çevresi yenilenir; kutu silinip yeniden çizilirse telefonda klavye kapanıp açılır, ekran seker. Liste kısalınca sayfa boyu korunur. Çarpı hepsini siler, klavye açık kalır. Test: `tests/site/panel-ara.mjs` <!-- kod: src/js/gec/admin.js | function admAraKoru(el,html) --> <!-- kod: src/js/gec/yonetim-yeni.html | id="uAraX" -->
 - Yönetici eklemeyi ve çıkarmayı sadece site sahibi yapar. Yönetici, moderatör ekleyip çıkarabilir. <!-- kod: src/js/gec/admin.js | Yönetici eklemeyi ve çıkarmayı sadece site sahibi yapar -->
 
+## Üye hikâyeleri (2 Ocak 2027)
+
+- İki panelde de Hikâyeler ekranının üstünde: yayındaki bütün üye hikâyeleri, yazıları, kaç kişinin gördüğü. Resme dokununca üyenin gördüğü gibi açılır. <!-- kod: src/js/gec/admin.js | function hkUyeHTML( -->
+- Şikâyet, Şikâyetler ekranına "Hikâyesi" diye düşer. 3 ayrı kişi şikâyet edince hikâye kendiliğinden gizlenir; "Sorun yok" denince geri açılır ve bir daha kendiliğinden gizlenmez. <!-- kod: functions/kare.js | n >= GIZLE && !s.get("tamam") -->
+- Şikâyetli hikâye süresi dolsa da ekip bakana kadar (en fazla 30 gün) panelde durur.
+- Ekip silince üyeye haber gider, kimin sildiği Denetim'e yazılır. Şikâyet edenin kim olduğu bu ekranda görünmez, Şikâyetler ekranındadır.
+- Yazılar paylaşılırken küfür ve iletişim bilgisi süzgecinden geçer. Kalemle çizilen yazıyı süzgeç okuyamaz, listede "Kalemle çizim var" yazar.
+
 ## Kulis FM: kim dinliyor
 
 - İsimli liste: girişli ve Kulis'e bağlı dinleyenler. "Radyoya toplam X bağlantı" radyo sunucusunun kendi sayısı, ikisi tutmayabilir. <!-- kod: src/js/b7-fm-kim.js | function fmKimListe -->
