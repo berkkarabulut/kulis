@@ -104,46 +104,38 @@ const SAC=[
 ["Kel","e",c=>({on:avS("M164 104C174 94 188 90 200 90","#fff",7,'opacity=".3"')})],
 ["Başörtüsü","o",c=>ortu("k10",c)],["Şal","o",c=>ortu("k5",c)]];
 function ortu(id,c){const o=KA(id);let on=o.on;if(id==="k5")on=on.replace("#5C3350","#000001");on=boya(on.replace("#000001","@@"),o.sac,c).replace("@@",koyu(c[1],.5));return{arka:boya(o.arka,o.sac,c),on,kulaksiz:1,ortu:1}}
-/* ---------- SAKAL / BIYIK (1 Ocak 2027, ikinci çizim) ----------
-   Sakal tek boya değil üç kattır: yarı saydam zemin, küçük bir karodan çoğaltılan ince kıl dokusu, kenarda tek tek kıllar.
-   Kenar maskeyle yumuşar. Kılların yeri sabit tohumdan gelir, her çizimde aynıdır; bir kez hesaplanıp saklanır. */
-const KIL={};
-const tohum=ad=>{let q=[...ad].reduce((t,c)=>t*31+c.charCodeAt(0)|0,7)>>>0||7;q=q%2147483646+1;return()=>(q=q*16807%2147483647)/2147483647};
-/* kıl karosu: en x boy, adet kıl, L uzunluk. Kenardan taşan kıl karşı kenardan da çizilir ki karo izi belli olmasın */
-function karo(ad,en,boy,adet,L,egri){const k="k"+ad;if(KIL[k])return KIL[k];const r=tohum(ad),p=["",""];for(let i=0;i<adet;i++){const x=r()*en,y=r()*boy,l=L*(.7+r()*.6),dx=(r()-.5)*l*.3,e=(r()-.5)*l*egri;
-  for(const X of [0,-en,en])for(const Y of [0,-boy]){if(x+X<-1||x+X>en+1||y+Y+l<.5)continue;p[i%2]+=`M${(x+X).toFixed(1)} ${(y+Y).toFixed(1)}`+(l>10?`q${(dx*.5+e).toFixed(1)} ${(l*.5).toFixed(0)} ${dx.toFixed(0)} ${l.toFixed(0)}`:`l${dx.toFixed(1)} ${l.toFixed(1)}`)}}return KIL[k]=p}
-/* kenar kılları: [x,y] noktalarından geçen çizgi boyunca; yon(u) kılın gideceği yön */
-function kenar(ad,nok,adet,L,yon,dag=2.5){const k="e"+ad+nok.join("|");if(KIL[k])return KIL[k];const r=tohum(ad);let p="";for(let i=0;i<adet;i++){const u=(i+r()*.8)/adet*(nok.length-1),j=Math.min(nok.length-2,Math.floor(u)),t=u-j,x=nok[j][0]+(nok[j+1][0]-nok[j][0])*t+(r()-.5)*dag,y=nok[j][1]+(nok[j+1][1]-nok[j][1])*t+(r()-.5)*dag,[a,b]=yon(x,y,r),l=L*(.6+r()*.7);
-  p+=`M${x.toFixed(1)} ${y.toFixed(1)}q${(a*l*.5+(r()-.5)*1.5).toFixed(1)} ${(b*l*.5).toFixed(1)} ${(a*l).toFixed(1)} ${(b*l).toFixed(1)}`}return KIL[k]=p}
-const DOKU={kisa:[26,22,40,6.5,.25,1],uzun:[28,32,34,15,.3,1.25],nokta:[34,31,76,1.9,.2,.9]};
-/* n ön ek; d şekil; y1-y2 üstte solarak başlama; o zemin koyuluğu; a kılın yatıklığı; tuy kenar yumuşaklığı */
-function killi(n,b,d,{y1=0,y2=1,o=.9,doku="kisa",a=7,tuy=3.2,ku=.5,ka=.45,delik}={}){const K=DOKU[doku],p=karo(doku,K[0],K[1],K[2],K[3],K[4]);
- return `<linearGradient id="${n}g" gradientUnits="userSpaceOnUse" x1="0" y1="${y1}" x2="0" y2="${y2}"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fff"/></linearGradient><pattern id="${n}p" width="${K[0]}" height="${K[1]}" patternUnits="userSpaceOnUse" patternTransform="rotate(${a} 200 240)">${avS(p[0],b[2],K[5],`opacity="${ku}"`)}${avS(p[1],acik(b[0],.14),K[5]*.85,`opacity="${ka}"`)}</pattern>`+
- `<mask id="${n}m" maskUnits="userSpaceOnUse" x="90" y="140" width="220" height="230"><g fill="none" stroke="url(#${n}g)"><path d="${d}" stroke-width="${tuy}" opacity=".22"/><path d="${d}" stroke-width="${tuy*.45}" opacity=".4"/></g><path d="${d}" fill="url(#${n}g)" fill-rule="evenodd"/>${delik||""}</mask>`+
- `<g mask="url(#${n}m)"><rect x="90" y="140" width="220" height="230" fill="${b[1]}" opacity="${o}"/><rect x="90" y="140" width="110.400" height="230" fill="url(#${n}p)"/>${ayna(`<rect x="90" y="140" width="110" height="230" fill="url(#${n}p)"/>`)}<path d="M232 170H310V370H214C236 320 246 260 232 170Z" fill="${b[2]}" opacity="${o*.3}"/></g>`}
-const YANAK=[[133,180],[135,192],[140,204],[147,213],[157,221],[170,226]],ters=l=>l.map(([x,y])=>[400-x,y]).reverse();
-const ic_=(x,y,r)=>[(x<200?.25:-.25)+(r()-.5)*.3,.95],dis_=(x,y,r)=>[(x-200)*.006+(r()-.5)*.35,1];
-const govdeS=(uz,sivri=0)=>{const t=283+uz;return `M132 176C133 199 141 212 156 221 170 228 184 225 200 226S230 228 244 221C259 212 267 199 268 176 271 212 ${271-uz*.12} 236 ${258-uz*.1} ${255+uz*.6} ${245-sivri} ${275+uz} ${222-sivri*.5} ${t} 200 ${t+sivri*.4}S${155+sivri} ${275+uz} ${142+uz*.1} ${255+uz*.6}C${129+uz*.12} 236 129 212 132 176Z`};
-const dudakAlti=(b,o=.28)=>avP("M186 259C192 256 208 256 214 259 212 268 206 272 200 272S188 268 186 259Z",b[2],`opacity="${o}"`);
-function dolu(n,b,uz,o,ek){const t=283+uz,w=i=>142+uz*.1+(58-uz*.1)*i,alt=[[138,240],[w(0),256+uz*.6],[w(.35),270+uz*.85],[w(.7),280+uz],[200,t]];
- return killi(n,b,govdeS(uz,ek.s||0),{y1:170,y2:206,o,...ek})+avS(kenar(n+"y",YANAK,26,6,ic_),b[1],1,'opacity=".8"')+ayna(avS(kenar(n+"y",YANAK,26,6,ic_),b[1],1,'opacity=".8"'))+
-  avS(kenar(n+"a",alt.concat(ters(alt).slice(1)),54,ek.L||6,dis_,4),b[1],1.1,'opacity=".9"')+dudakAlti(b)}
-const kirli=(n,b,o,ku)=>`<g clip-path="url(#f)">${killi(n,b,"M130 172C132 200 143 214 158 221 172 226 186 217 200 217S228 226 242 221C257 214 268 200 270 172V292H130Z",{y1:176,y2:226,o,doku:"nokta",a:5,tuy:12,ku,ka:ku*.35,delik:'<ellipse cx="200" cy="243" rx="19" ry="6" fill="#000"/>'})}</g>`;
-/* bıyık: kıllar burnun altından iki yana yatar */
-const biyikCiz=(n,b,d,yol,L=7,a=62)=>killi(n,b,d,{o:.94,a,tuy:2,ku:.5,ka:.5})+(yol?[0,1]:[]).map(i=>{const h=avS(kenar(n+"b",yol,20,L,(x,y,r)=>[-.85,.3+r()*.35],3),b[1],1.1,'opacity=".9"');return i?ayna(h):h}).join("")+avS("M200 227V232",b[2],1.4,'opacity=".45"');
-const FAV="M132 158C130 188 134 212 146 232 153 220 150 192 147 158Z";
-const SAKAL=[["Yok",()=>""],["Hafif kirli",b=>kirli("s",b,.1,.42)],["Kirli sakal",b=>kirli("s",b,.24,.72)],
-["Kısa sakal",b=>dolu("s",b,-5,.84,{ku:.55,L:4})],["Dolgun sakal",b=>dolu("s",b,13,.95,{L:7})],["Uzun sakal",b=>dolu("s",b,50,.96,{doku:"uzun",L:13,s:9,a:4})+
-  avS("M166 262C164 288 172 310 180 326M184 276C183 298 188 316 193 330M234 262C236 288 228 310 220 326M216 276C217 298 212 316 207 330",b[2],2,'opacity=".45"')+avS("M175 268C174 290 180 308 186 322M200 280C199 300 200 314 200 328",acik(b[0],.15),1.6,'opacity=".4"')],
-["Keçi sakalı",b=>killi("s",b,"M180 259C188 254 212 254 220 259 223 275 212 294 200 304 188 294 177 275 180 259Z",{o:.92,a:3})+avS(kenar("keca",[[179,262],[181,276],[189,292],[200,303],[211,292],[219,276],[221,262]],30,6,dis_),b[1],1.1,'opacity=".9"')],
-["Top sakal",b=>killi("s",b,"M164 243C162 223 180 219 200 224 220 219 238 223 236 243 238 268 222 286 200 286S162 268 164 243ZM175 241C176 253 188 260 200 260S224 253 225 241C214 234 206 234 200 235 194 234 186 234 175 241Z",{o:.88,a:6})+avS(kenar("topa",[[164,246],[166,262],[176,276],[200,286],[224,276],[234,262],[236,246]],34,5,dis_),b[1],1.1,'opacity=".9"')],
-["Favori",b=>{const h=killi("s",b,FAV+" M254 158C250 192 247 220 254 232 266 212 270 188 268 158Z",{y1:154,y2:178,o:.9,a:2,tuy:4}),k=avS(kenar("fava",[[149,184],[150,204],[147,224],[145,233]],14,6,(x,y,r)=>[.1+r()*.3,1]),b[1],1,'opacity=".85"');return h+k+ayna(k)}],
-["Çene altı",b=>killi("s",b,"M131 172C130 214 134 240 146 256 162 274 182 283 200 283S238 274 254 256C266 240 270 214 269 172L262 180C261 206 255 227 241 243 229 256 214 262 200 262S171 256 159 243C145 227 139 206 138 180Z",{y1:170,y2:206,o:.9,a:9})+avS(kenar("cena",[[140,206],[147,226],[160,243],[178,256],[200,262]],26,5,ic_),b[1],1,'opacity=".7"')+ayna(avS(kenar("cena",[[140,206],[147,226],[160,243],[178,256],[200,262]],26,5,ic_),b[1],1,'opacity=".7"'))+avS(kenar("cenb",[[138,240],[150,260],[172,276],[200,283],[228,276],[250,260],[262,240]],40,5,dis_),b[1],1.1,'opacity=".9"')]];
-const BIYIK=[["Yok",()=>""],["Klasik",b=>biyikCiz("b",b,"M200 227C191 220 176 223 166 237 176 241 190 239 200 234 210 239 224 241 234 237 224 223 209 220 200 227Z",[[170,233],[178,239],[192,237]],5)],
-["Pala",b=>biyikCiz("b",b,"M200 225C188 215 168 221 156 245 171 250 190 245 200 236 210 245 229 250 244 245 232 221 212 215 200 225Z",[[160,240],[168,247],[186,245]],7)],
-["İnce",b=>biyikCiz("b",b,"M199 229C191 226 182 228 174 235 183 235 192 234.500 199 232.500ZM201 229C209 226 218 228 226 235 217 235 208 234.500 201 232.500Z",null)],
-["Burma",b=>biyikCiz("b",b,"M200 226C188 218 172 224 162 237 155 243 146 238 149 227 140 238 146 251 160 249 176 247 190 241 200 235 210 241 224 247 240 249 254 251 260 238 251 227 254 238 245 243 238 237 228 224 212 218 200 226Z",[[168,246],[190,239]],4)+avS("M161 243C152 246 146 240 147 233M239 243C248 246 254 240 253 233",acik(b[0],.15),1.4,'opacity=".6"')],
-["Badem",b=>biyikCiz("b",b,"M199 227.500C192 224 183 226 179 234 186 236.500 194 235.500 199 232ZM201 227.500C208 224 217 226 221 234 214 236.500 206 235.500 201 232Z",null)]];
+/* ---------- SAKAL / BIYIK (1 Ocak 2027, üçüncü çizim) ----------
+   Saçla aynı dil: pürüzsüz şekil, açıktan koyuya geçiş, akış yönünde birkaç ince tel. Tek tek kıl çizilmez (Berk: "kötü", diken gibi duruyordu).
+   Yanak kenarı, altındaki yarı saydam gölgeyle yumuşar. Favoriler saçın altından başlar. */
+const gecis=(id,b)=>avL(id,[acik(b[0],.06),b[1],koyu(b[1],.28)],'x1=".05" y1="0" x2=".9" y2="1"');
+const teller=(l,c,o,w=2.6)=>`<g fill="${c}" opacity="${o}">${l.map(p=>`<path d="${uzuv(p,w*.5,w*.22,0,3).d}"/>`).join("")}</g>`;
+const iki=h=>h+ayna(h);
+const AGZ="M179 239C187 234 213 234 221 239 220 251 211 257 200 257S180 251 179 239Z";
+const ust_="C267 182 262 205 247 217 236 225 223 226 213 222 208 220 204 221 200 224 196 221 192 220 187 222 177 226 164 225 153 217 138 205 133 182 132 158Z";
+/* alt: çene çizgisinden ne kadar uzar; genis: yanlarda ne kadar dolgun */
+const sakalYol=(alt,g=0)=>`M132 158C${130-g} 196 ${132-g} 226 ${146-g} 249 ${158-g*.5} ${268+alt*.7} ${180-alt*.06} ${281+alt} 200 ${281+alt}S${242+g*.5} ${268+alt*.7} ${254+g} 249C${268+g} 226 ${270+g} 196 268 158`+ust_;
+const yanTel=alt=>[[[135,188],[137,224],[157,256+alt*.5]],[[142,206],[146,236],[169,268+alt*.7]],[[153,219],[158,246],[182,275+alt*.85]],[[167,227],[170,254],[192,279+alt]]];
+const yanTel2=alt=>[[[138,198],[142,232],[163,263+alt*.6]],[[148,214],[152,242],[176,272+alt*.75]],[[174,232],[177,258],[197,276+alt]]];
+const golgeS=(d,b,o=.2)=>`<g clip-path="url(#f)"><path d="${d}" fill="none" stroke="${b[1]}" stroke-width="7" opacity="${o*.45}"/><path d="${d}" fill="none" stroke="${b[1]}" stroke-width="3.4" opacity="${o*.8}"/></g>`;
+const govdeS=(b,d,ic,o=1)=>gecis("sg",b)+golgeS(d,b)+`<path d="${d}${AGZ}" fill-rule="evenodd" fill="url(#sg)" opacity="${o}"/>`+ic+avP("M194 256C198 254.500 202 254.500 206 256L203.500 267H196.500Z",b[1]);
+const kirli=(b,o)=>{const c=kar(b[1],"#50505C",.25),d=sakalYol(2),l=(y1,y2)=>`<linearGradient id="kg" gradientUnits="userSpaceOnUse" x1="0" y1="${y1}" x2="0" y2="${y2}"><stop offset="0" stop-color="${c}" stop-opacity="0"/><stop offset="1" stop-color="${c}"/></linearGradient>`;return l(178,236)+`<g clip-path="url(#f)"><g fill="none" stroke="url(#kg)"><path d="${d}" stroke-width="16" opacity="${o*.18}"/><path d="${d}" stroke-width="9" opacity="${o*.22}"/><path d="${d}" stroke-width="4" opacity="${o*.25}"/></g><path d="${d}${AGZ}" fill-rule="evenodd" fill="url(#kg)" opacity="${o}"/></g>`};
+const FAV="M132 154C129 184 131 210 144 230 153 222 153 200 146 182 140 170 135 162 132 154Z";
+const SAKAL=[["Yok",()=>""],["Hafif kirli",b=>kirli(b,.2)],["Kirli sakal",b=>kirli(b,.38)],
+["Kısa sakal",b=>govdeS(b,sakalYol(2),iki(teller(yanTel(2),koyu(b[1],.45),.45)+teller(yanTel2(2),acik(b[0],.22),.4,2.2)))],
+["Dolgun sakal",b=>govdeS(b,sakalYol(18,3),iki(teller(yanTel(18),koyu(b[1],.45),.5,3)+teller(yanTel2(18),acik(b[0],.22),.45,2.6)))],
+["Uzun sakal",b=>{const d="M132 158C126 196 126 226 136 254 143 276 151 296 163 313 166 311 168 309 170 307 174 318 181 328 189 335 191 332 192 330 193 327 195 335 197 341 200 346 203 341 205 335 207 327 208 330 209 332 211 335 219 328 226 318 230 307 232 309 234 311 237 313 249 296 257 276 264 254 274 226 274 196 268 158"+ust_;
+ return govdeS(b,d,iki(teller([[[134,190],[133,228],[152,282]],[[143,208],[143,250],[164,300]],[[155,220],[156,268],[178,318]],[[170,229],[170,276],[188,326]],[[186,268],[184,300],[197,336]]],koyu(b[1],.45),.5,3.4)+teller([[[138,200],[138,240],[157,288]],[[149,215],[150,260],[170,308]],[[163,226],[163,272],[184,320]],[[178,262],[177,296],[192,328]]],acik(b[0],.22),.45,2.8)))}],
+["Keçi sakalı",b=>gecis("sg",b)+avP("M195 255.500C198 254.500 202 254.500 205 255.500L203.500 261H196.500ZM182 264C189 259.500 211 259.500 218 264 223 276 214 297 200 309 186 297 177 276 182 264Z","url(#sg)")+teller([[[186,269],[186,284],[198,302]],[[200,262],[201,284],[201,304]],[[214,269],[214,284],[204,301]]],koyu(b[1],.45),.5)+teller([[[192,267],[191,284],[200,302]],[[207,267],[208,283],[203,300]]],acik(b[0],.22),.45,2.2)],
+["Top sakal",b=>{const d="M200 223C195 218 183 218 174 223 166 228 163 236 163 246 163 268 178 288 200 288S237 268 237 246C237 236 234 228 226 223 217 218 205 218 200 223Z";return govdeS(b,d,iki(teller([[[168,234],[163,258],[184,280]],[[176,228],[170,232],[167,242]],[[178,262],[184,272],[196,281]]],koyu(b[1],.45),.5)+teller([[[172,246],[172,264],[190,280]],[[194,226],[182,223],[173,229]]],acik(b[0],.22),.45,2.2)))}],
+["Favori",b=>gecis("sg",b)+golgeS(FAV+"M268 154C271 184 269 210 256 230 247 222 247 200 254 182 260 170 265 162 268 154Z",b,.14)+iki(avP(FAV,"url(#sg)")+teller([[[134,170],[134,200],[145,222]],[[141,168],[142,196],[147,216]]],koyu(b[1],.45),.45)+teller([[[138,172],[138,200],[146,220]]],acik(b[0],.22),.45,2.2))],
+["Çene altı",b=>{const d="M132 158C130 196 132 226 146 249 158 268 180 283 200 283S242 268 254 249C268 226 270 196 268 158 265 194 259 217 246 237 234 255 216 264 200 264S166 255 154 237C141 217 135 194 132 158Z";return gecis("sg",b)+golgeS(d,b,.16)+avP(d,"url(#sg)")+iki(teller([[[135,186],[137,222],[157,253]],[[149,242],[163,265],[192,277]]],koyu(b[1],.45),.45)+teller([[[138,200],[141,230],[162,256]],[[165,260],[178,271],[198,273]]],acik(b[0],.22),.4,2.2))}]];
+/* yarım bıyık çizilir, öbür yarısı aynası */
+const biyikC=(b,d,k,a)=>gecis("bg",b)+iki(avP(d,"url(#bg)")+teller(k,koyu(b[1],.45),.5,2.2)+teller(a,acik(b[0],.25),.5,2));
+const BIYIK=[["Yok",()=>""],["Klasik",b=>biyikC(b,"M200.500 225C195 220 185 219 178 223 171 227 167 234 162 240 174 243 190 242 200.500 236Z",[[[197,230],[184,228],[170,238]]],[[[194,226],[182,223],[173,231]]])],
+["Pala",b=>biyikC(b,"M200.500 223C193 216 180 216 171 222 162 229 157 239 151 248 168 252 189 248 200.500 237Z",[[[197,230],[180,228],[160,246]],[[197,234],[186,236],[172,246]]],[[[194,224],[178,220],[164,234]],[[196,232],[182,231],[168,244]]])],
+["İnce",b=>biyikC(b,"M198.500 228.500C191 226.500 182 228 172 236 182 235.500 191 234.500 198.500 232.500Z",[],[[[196,229.5],[187,229],[178,233]]])],
+["Burma",b=>biyikC(b,"M200.500 224C192 217 180 218 171 225 165 231 161 239 154 239 147 239 146 231 150 226 141 231 140 244 150 249 166 254 188 246 200.500 236Z",[[[197,231],[180,230],[164,242]],[[164,242],[152,249],[147,238]]],[[[194,225],[179,221],[169,231]],[[196,233],[182,236],[166,246]]])],
+["Badem",b=>biyikC(b,"M198.800 226.500C193 223.500 184 225 179 234.500 186 237.500 194 236.500 198.800 233Z",[[[196,232],[190,231],[184,235]]],[[[196,228],[190,226.5],[184,230]]])]];
 /* ---------- KIYAFET: c ana renk, e ikinci renk; iki:1 ikinci rengi kullanır ---------- */
 const GOV="M20 420C24 352 84 334 126 318L200 400 274 318C316 334 376 352 380 420Z",ICL="M126 314L176 420H224L274 314C250 346 150 346 126 314Z",GLG=k=>avP("M284 332C330 346 376 360 380 420L304 420Z",k,'opacity=".5"');
 const ceket=(c,ic)=>avP(ICL,ic)+avP("M20 420C24 350 84 332 124 318L176 420ZM380 420C376 350 316 332 276 318L224 420Z",c)+GLG(koyu(c,.4));
