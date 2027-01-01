@@ -1,4 +1,3 @@
-"use strict";
 // Yorum beğenisi bildirimi (1 Ocak 2027). Berk: "yorumumu beğendiler ama bildirimi gelmedi".
 // Yoruma 👍 gelince yorumun sahibine "nox yorumunu beğendi" düşer, dokununca itiraf yorumlarıyla açılır. Siteye dokunmaz, eski sürümlerde de çalışır.
 // - 👎 bildirim göndermez, kimin bastığı da söylenmez.
