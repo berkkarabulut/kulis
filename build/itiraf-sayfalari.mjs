@@ -24,7 +24,7 @@ async function veriAl() {
   // Ekibin işaretlediği itiraf ("sorun yok" denmediyse) ve yasaklı kelime geçen itiraf Google'a açık sayfaya çıkmaz (24 Aralık 2026)
   const isaretli = new Set((await db.collection("reports").where("ekip", "==", true).get()).docs.map(d => d.data()).filter(r => r.status !== "yoksayildi" && String(r.key).startsWith("p:")).map(r => r.key.slice(2)));
   const mre = (await db.doc("config/moderation").get()).get("re"), kotu = mre ? new RegExp(mre, "s") : null;
-  const hepsi = ps.docs.map(d => ({ id: d.id, ...d.data() })).filter(p => !isaretli.has(p.id) && !(kotu && kotu.test(String(p.t || "").toLocaleLowerCase("tr"))));
+  const hepsi = ps.docs.map(d => ({ id: d.id, ...d.data() })).filter(p => p.cat !== "selfie" && !isaretli.has(p.id) && !(kotu && kotu.test(String(p.t || "").toLocaleLowerCase("tr"))));
   // anonim itirafın gerçek yazarı anonOwners'ta: ban ve "Google'da çıkmasın" kontrolü onun üzerinden yapılır (yazar sayfada hiç görünmez)
   const anonlar = hepsi.filter(p => p.anon || p.uid === "anon");
   for (let k = 0; k < anonlar.length; k += 100) {

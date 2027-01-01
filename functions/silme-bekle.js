@@ -7,7 +7,7 @@
 // Test: tests/sunucu/askida.cjs
 const GUN = 864e5, BEKLE_GUN = 90, NOT_GUN = 30, TUR_BASI = 15;
 const NEDENLER = ["ara", "bildirim", "rahatsiz", "gizlilik", "kimse", "hata", "yeni", "baska"];
-module.exports = ({ db, admin, FV, FTS, logger, selfieSil }) => {
+module.exports = ({ db, admin, FV, FTS, logger }) => {
   const SB = { BEKLE_GUN };
   SB.iste = async (uid, d) => {
     const sil = FTS.fromMillis(Date.now() + BEKLE_GUN * GUN), neden = NEDENLER.includes(d && d.neden) ? d.neden : "baska";
@@ -39,7 +39,6 @@ module.exports = ({ db, admin, FV, FTS, logger, selfieSil }) => {
     });
     if (!u) return false;
     await sorguSil(db.collection("posts").where("uid", "==", uid));
-    if (selfieSil) await selfieSil(uid); // avatar selfie'leri
     await sorguSil(db.collection("likes").where("from", "==", uid));
     await sorguSil(db.collection("chats").where("members", "array-contains", uid)); // sohbetTemizle mesajları arşive taşır
     await sorguSil(db.collection("perde").where("members", "array-contains", uid));

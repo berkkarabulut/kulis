@@ -68,7 +68,7 @@ module.exports = ({ db, FV, FTS, logger, RTDB_URL }) => {
   ex.dnItiraf = onDocumentCreated("posts/{pid}", async ev => {
     const p = ev.data && ev.data.data(); if (!p || !taze(p.ts)) return; // askıdan dönen eski yazılar yeni sayılmaz
     if (p.anon) return canli("itiraf", "anonItiraf");
-    await canli("itiraf", p.cat === "soru" ? "soruCevap" : "itiraf", p.uid);
+    await canli("itiraf", p.cat === "soru" ? "soruCevap" : p.cat === "selfie" ? "selfie" : "itiraf", p.uid);
   });
   ex.dnItirafSil = onDocumentDeletedWithAuthContext("posts/{pid}", async ev => {
     const p = ev.data && ev.data.data(), kim = await kimOf(ev); if (!p || !kim) return; // sunucunun taşıdığı/sildiği yazı kaydedilmez

@@ -740,9 +740,6 @@ async function yasUyumlu(x, y, cache, dilim) {
 }
 // İtirafını silip yayında itirafı kalmayan üye eşleşemez (27 Aralık 2026): itiraf-durum.js
 const ITD = require("./itiraf-durum.js")({ db, FV, logger });
-// Avatar selfie'si (1 Ocak 2027): selfie.js
-const SLF = require("./selfie.js")({ db, FV, FTS, logger, onCallK, HttpsError, banli });
-Object.assign(exports, SLF.ex);
 Object.assign(exports, ITD.ex);
 Object.assign(exports, require("./cihaz.js")({ db, admin, FV, logger }).ex); // telefonun bildirimi tek hesaba gider
 // Benzer takma ad: i ile ı aynı sayılır (functions/benzer-ad.js). Ad alınınca ya da bırakılınca adIz kaydı yenilenir.
@@ -1015,7 +1012,7 @@ exports.adminAnonSayilari = onCallK("adminAnonSayilari", { enforceAppCheck: fals
   // Eski sürümü açık kalan panel tam=true göndermez, eskisi gibi düz liste alır.
   if (!req.data || req.data.tam !== true) return say;
   const adli = {};
-  (await db.collection("posts").select("uid", "anon").get()).docs.forEach(d => { const u = d.get("uid"); if (u && !d.get("anon")) adli[u] = (adli[u] || 0) + 1; });
+  (await db.collection("posts").select("uid", "anon", "cat").get()).docs.forEach(d => { const u = d.get("uid"); if (u && !d.get("anon") && d.get("cat") !== "selfie") adli[u] = (adli[u] || 0) + 1; });
   return { adli, anon: say };
 });
 // Yönetici: kendi adresine deneme maili (koşullara bakmadan)
@@ -1495,11 +1492,15 @@ exports.engelAynasi = onDocumentWritten("users/{uid}/blocks/{other}", async (eve
   const en = await db.doc(`users/${uid}/blocks/${other}`).get();
   if (en.exists) await ayna.set({ ts: FV.serverTimestamp(), ...(en.get("ekip") === true ? { ekip: true } : {}) }); // ekip: konuşmayı ekip kapattı (karar penceresi), "kaç kadın engelledi" sayısına girmez
   else await ayna.delete();
+  if (en.exists) await KARE.engel(uid, other).catch(e => logger.warn("takip-engel", { err: String(e && e.message) })); // takip iki yönde de biter
   await KADIN.dikkat(other).catch(e => logger.warn("dikkat", { err: String(e && e.message) })); // 2 farklı kadın engellediyse ekibe düşer (kadin.js)
 });
 // ---------------- Şikâyet sonucu ----------------
 // Yönetici/moderatör bir şikâyeti sonuçlandırınca şikâyet eden kişiye kısa bir bildirim gider (kimin ne yaptığı söylenmez).
 const KRR = require("./karar.js");
+// Avatar selfie'si, üye hikâyesi, takip (2 Ocak 2027): kare.js. Selfie posts'ta durur ama itiraf sayılmaz: sayan her yer itirafMi'ye bakar
+const KARE = require("./kare.js")({ db, FV, FTS, logger, onCallK, HttpsError, banli, banAktif, rolesOf, DN, KRR });
+const itirafMi = p => !p || p.cat !== "selfie";
 exports.sikayetSonucu = onDocumentUpdated("reports/{rid}", async (event) => {
   const a = event.data.before.data() || {}, b = event.data.after.data() || {};
   // açık = bekliyor ya da inceleniyor. Haber sadece açıktan kapanışa geçince gider; yeniden açılıp aynı sonuçla kapanırsa ikinci kez gitmez.
@@ -1615,19 +1616,11 @@ exports.icerikKaldir = onCallK("icerikKaldir", { enforceAppCheck: false, maxInst
       tx.delete(ref); if (yaz) yaz();
       return true;
     }
-    if (tur === "selfie") {
-      const ref = db.doc(`selfie/${kimlik(d.id, "selfie")}`), p = await tx.get(ref);
-      if (!p.exists) return false;
-      const x = p.data(), yaz = await haber(tx, x.uid, x.tur === "h" ? "Hikâyeniz" : "Selfie gönderiniz", x.m);
-      dn.push(["selfieSil", x.uid, [["Metin", x.m || "Yazısı yok"]]]);
-      tx.delete(ref); if (yaz) yaz();
-      return true;
-    }
     throw new HttpsError("invalid-argument", "tur");
   });
   // şikâyetten silindiyse şikâyet açık kalır, "silindi, karar bekliyor" görünür. İçerik zaten yoksa da işaretlenir ki ekip kapatabilsin.
   if (rid) {
-    const rr = db.doc(`reports/${rid}`), ad = { itiraf: "İtiraf silindi", yorum: "Yorum silindi", foto: "Fotoğraf silindi", profil: "Profil yazısı silindi", selfie: "Selfie silindi" }[tur] || `${(Array.isArray(d.mids) ? new Set(d.mids).size : 1)} mesaj silindi`;
+    const rr = db.doc(`reports/${rid}`), ad = { itiraf: "İtiraf silindi", yorum: "Yorum silindi", foto: "Fotoğraf silindi", profil: "Profil yazısı silindi" }[tur] || `${(Array.isArray(d.mids) ? new Set(d.mids).size : 1)} mesaj silindi`;
     await db.runTransaction(async tx => {
       const r = await tx.get(rr); if (!r.exists || !KRR.ACIK(r.get("status"))) return;
       const h = r.get("target"), by = r.get("by"), kes = engelle && tur === "mesaj" && by && h && by !== h && [by, h].sort().join("_") === String(d.cid);
@@ -1711,7 +1704,7 @@ exports.tepkiRekoru = onDocumentUpdated("posts/{pid}", async (event) => {
   let uid = b.uid;
   if (b.anon) { const o = await db.doc(`anonOwners/${event.params.pid}`).get().catch(() => null); uid = o && o.exists ? o.data().uid : null; }
   if (!uid || uid === "anon") return;
-  await db.collection(`users/${uid}/notifs`).add({ type: "kilometre", text: `İtirafına ${esik} kişi tepki verdi 🎉 Yorumlara bir bak.`, go: { post: event.params.pid }, ts: FV.serverTimestamp(), read: false });
+  await db.collection(`users/${uid}/notifs`).add({ type: "kilometre", text: `${itirafMi(b) ? "İtirafına" : "Selfie'ne"} ${esik} kişi tepki verdi 🎉 Yorumlara bir bak.`, go: { post: event.params.pid }, ts: FV.serverTimestamp(), read: false });
 });
 
 // Anonim itirafa yorum gelince sahibine bildirim. Tarayıcı anonim itirafın sahibini bilmediği (bilmemesi gerektiği) için
@@ -1749,7 +1742,7 @@ exports.senYokken = onSchedule({ schedule: "40 19 * * *", timeZone: "Europe/Ista
   const us = await db.collection("users")
     .where("lastSeen", "<=", FTS.fromMillis(simdi - 2 * G))
     .where("lastSeen", ">=", FTS.fromMillis(simdi - 6 * G)).limit(500).get();
-  const yeniItiraf = (await db.collection("posts").where("ts", ">=", FTS.fromMillis(simdi - 2 * G)).count().get()).data().count;
+  const yeniItiraf = (await db.collection("posts").where("ts", ">=", FTS.fromMillis(simdi - 2 * G)).select("cat").get()).docs.filter(d => d.get("cat") !== "selfie").length;
   let gitti = 0;
   for (const u of us.docs) {
     const uid = u.id;
@@ -1795,7 +1788,7 @@ exports.senYokken = onSchedule({ schedule: "40 19 * * *", timeZone: "Europe/Ista
       const ps = await db.collection("posts").where("ts", ">=", FTS.fromMillis(simdi - 3 * G)).limit(1000).get();
       const gunler = {};
       for (const p of ps.docs) {
-        const v = p.data(); if (!v.ts || String(v.t || "").trim().length < GOREV_ITIRAF_MIN) continue;
+        const v = p.data(); if (!v.ts || !itirafMi(v) || String(v.t || "").trim().length < GOREV_ITIRAF_MIN) continue;
         let uid = v.uid;
         if (!uid) { const o = await db.doc(`anonOwners/${p.id}`).get().catch(() => null); uid = o && o.exists ? o.data().uid : null; }
         if (!uid) continue;
@@ -2072,7 +2065,7 @@ async function vitrinHazirla() {
   const s = await db.collection("posts").orderBy("ts", "desc").limit(150).get();
   const sum = r => Object.values(r || {}).reduce((a, b) => a + (+b || 0), 0);
   const list = s.docs.map(d => ({ id: d.id, ...d.data() }))
-    .filter(p => typeof p.t === "string" && p.t.length >= 15 && p.cat !== "soru")
+    .filter(p => typeof p.t === "string" && p.t.length >= 15 && p.cat !== "soru" && itirafMi(p))
     .sort((a, b) => (sum(b.r) * 2 + (b.cm || 0)) - (sum(a.r) * 2 + (a.cm || 0)) || ((b.ts && b.ts.toMillis()) || 0) - ((a.ts && a.ts.toMillis()) || 0))
     .slice(0, 5)
     .map((p, i) => {
@@ -2459,7 +2452,7 @@ exports.sahneDurum = onCallK("sahneDurum", { enforceAppCheck: false, maxInstance
     db.collection("chats").where("members", "array-contains", uid).limit(500).get(),
     db.doc(`users/${uid}`).get()
   ]);
-  const hepsi = posts.docs.map(d => d.data());
+  const hepsi = posts.docs.map(d => d.data()).filter(itirafMi);
   if (!anon.empty) { const aps = await db.getAll(...anon.docs.map(a => db.doc(`posts/${a.id}`))); aps.forEach(p => { if (p.exists) hepsi.push(p.data()); }); }
   const gunItiraf = {}; let itiraf = 0, tepkiHam = 0, tepkiAlkis = 0;
   hepsi.forEach(v => {
@@ -2537,7 +2530,7 @@ exports.itirafAlkis = onCallK("itirafAlkis", { enforceAppCheck: false, maxInstan
   }
   // itirafı olmayan alkış veremez (bir kez doğrulanınca işaretlenir, tekrar okunmaz)
   if (!(vs0.exists && vs0.data().itirafVar)) {
-    const [p1, p2] = await Promise.all([db.collection("posts").where("uid", "==", uid).limit(1).get(), db.collection(`users/${uid}/anon`).limit(1).get()]);
+    const [p1, p2] = await Promise.all([db.collection("posts").where("uid", "==", uid).where("cat", "in", KARE.ITIRAF_CAT).limit(1).get(), db.collection(`users/${uid}/anon`).limit(1).get()]);
     if (p1.empty && p2.empty) throw new HttpsError("failed-precondition", "itirafsiz");
     await vRef.set({ itirafVar: true }, { merge: true });
   }
@@ -2759,7 +2752,7 @@ async function arsivYokEt(ref) {
   await db.recursiveDelete(ref);
 }
 const YS = require("./yasal-sakla.js")({ db, admin, FV, FTS, logger, BUCKET, arsivYokEt, onDocumentDeleted });
-const SLB = require("./silme-bekle")({ db, admin, FV, FTS, logger, selfieSil: SLF.sil }); // hesap silmede 90 gün bekleme
+const SLB = require("./silme-bekle")({ db, admin, FV, FTS, logger }); // hesap silmede 90 gün bekleme
 Object.assign(exports, YS.ex);
 exports.sohbetTemizle = onDocumentDeleted({ document: "chats/{cid}", timeoutSeconds: 540, memory: "512MiB" }, async (event) => {
   const cid = event.params.cid, ref = db.collection(`chats/${cid}/messages`), c = (event.data && event.data.data()) || {};
@@ -2843,6 +2836,7 @@ exports.hesapDosyaTemizle = onDocumentDeleted({ document: "users/{uid}", timeout
   try { const ab = await db.collection("askidaAnon").where("uid", "==", uid).get(); await Promise.all(ab.docs.map(d => d.ref.delete())); } catch (e) { logger.warn("hesapDosyaTemizle-askida", { uid, err: String(e && e.message) }); }
   await db.doc(`alkisKese/${uid}`).delete().catch(() => {});
   await ITD.sil(uid).catch(() => {});
+  await KARE.hesapSil(uid).catch(e => logger.warn("hesapDosyaTemizle-kare", { uid, err: String(e && e.message) })); // hikâyeleri ve takip listeleri
   await db.doc(`cihazKim/${uid}`).delete().catch(() => {}); // cihaz numaraları (yeniden.js)
   await Promise.all([`askida/${uid}`, `users/${uid}/private/silme`, `uyarilar/${uid}`, `destekEkip/${uid}`, `uyeSehir/${uid}`].map(p => db.doc(p).delete().catch(() => {})));
   // kendisi silenin e-postası giriş sisteminde kalmasın (27 Aralık 2026); banlının kaydı durur, yeniden üye olamasın
@@ -3240,7 +3234,7 @@ async function gorevHesapla(uid, g) {
   const ud = u.exists ? u.data() : {};
   // itiraf günleri: kendi adıyla ve anonim yazdıkları, en az 20 karakter
   const gunSet = new Set();
-  posts.docs.forEach(p => { const v = p.data(); if (v.ts && String(v.t || "").trim().length >= GOREV_ITIRAF_MIN) gunSet.add(trGun(v.ts.toMillis())) });
+  posts.docs.forEach(p => { const v = p.data(); if (v.ts && itirafMi(v) && String(v.t || "").trim().length >= GOREV_ITIRAF_MIN) gunSet.add(trGun(v.ts.toMillis())) });
   if (!anon.empty) {
     const aps = await db.getAll(...anon.docs.map(a => db.doc(`posts/${a.id}`)));
     aps.forEach(p => { if (!p.exists) return; const v = p.data(); if (v.ts && String(v.t || "").trim().length >= GOREV_ITIRAF_MIN) gunSet.add(trGun(v.ts.toMillis())) });
@@ -3337,7 +3331,7 @@ exports.haftaninItirafi = onSchedule({ schedule: "0 10 * * 1", timeZone: "Europe
   const s = await db.collection("posts").where("ts", ">=", bas).limit(1000).get();
   const top = r => Object.values(r || {}).reduce((x, y) => x + (+y || 0), 0);
   let en = null;
-  s.docs.forEach(d => { const x = d.data(); if (x.gizli) return; const p = top(x.r) + 2 * (x.cm || 0); if (!en || p > en.p) en = { d, p }; });
+  s.docs.forEach(d => { const x = d.data(); if (x.gizli || !itirafMi(x)) return; const p = top(x.r) + 2 * (x.cm || 0); if (!en || p > en.p) en = { d, p }; });
   if (!en || en.p < 3) { logger.info("haftanin: aday yok"); return; }
   const x = en.d.data();
   let uid = x.uid, g = x.a && x.a.g, n = x.a && x.a.n;
@@ -3570,8 +3564,8 @@ exports.tanitimTik = onCallK("tanitimTik", { enforceAppCheck: false, maxInstance
 // - 24 saattir cevaplanmamış perde isteği: karşı tarafa bir kez "perde sırası sende"
 // - 3 günden eski, en az 30 mesajlı ama perdesi hiç açılmamış sohbet: iki tarafa bir kez "perdeyi açmaya ne dersiniz?"
 exports.perdeHatirlat = onSchedule({ schedule: "0 20 * * *", timeZone: "Europe/Istanbul", region: "europe-west1", timeoutSeconds: 300 }, async () => {
-  try { await SLF.suresiBiten(); } catch (e) { logger.warn("selfie-temizle", String(e && e.message)); } // 24 saati dolan selfie hikâyeleri
   // süresi dolan Kulis Hikâyeleri: belge silinir, dosya ve "görenler" kaydı hikayeTemizle ile gider
+  try { await KARE.temizle(); } catch (e) { logger.warn("hikaye-temizle", String(e && e.message)); } // üye hikâyeleri (kare.js)
   try { const eski = await db.collection("hikayeler").where("bitis", "<", new Date()).limit(100).get(); await Promise.all(eski.docs.map(d => d.ref.delete().catch(() => {}))); } catch (e) { logger.warn("hikaye-temizle", String(e && e.message)); }
   const gun = 864e5, simdi = Date.now();
   const ist = await db.collection("perde").where("status", "==", "istek").limit(500).get();
@@ -4022,7 +4016,7 @@ async function seriGonder(m, uid, anahtar, metinAnahtari, ek, oz) {
   }
 }
 const itirafVarMi = async uid => {
-  const [p1, p2] = await Promise.all([db.collection("posts").where("uid", "==", uid).limit(1).get(), db.collection(`users/${uid}/anon`).limit(1).get()]);
+  const [p1, p2] = await Promise.all([db.collection("posts").where("uid", "==", uid).where("cat", "in", KARE.ITIRAF_CAT).limit(1).get(), db.collection(`users/${uid}/anon`).limit(1).get()]);
   return !p1.empty || !p2.empty;
 };
 // Hoş geldin: profil açıldıktan 1 saat sonra 1. mail; 3. gün (72-120 saat) hâlâ itiraf yoksa 2. mail
@@ -4103,6 +4097,7 @@ Object.assign(exports, require("./destek.js")({ db, FV, FTS, admin, onCallK, onD
 // Panel > Üyeler: mesaj sayıları ve gerçek fotoğraf denetimi (sadece yönetici)
 Object.assign(exports, require("./uye-denetim.js")({ db, FTS, onCallK, HttpsError, logger, rolesOf, fotoOku: (uid, alan) => gercekFotoOku(uid, false, alan), DN, gizliSon }));
 Object.assign(exports, require("./itiraf-kat.js")({ db, onCallK, HttpsError, logger, rolesOf }));
+Object.assign(exports, KARE.ex);
 Object.assign(exports, require("./anonim-yazan.js")({ db, onCallK, HttpsError, rolesOf }));
 Object.assign(exports, require("./paylasim-takvim.js")({ db, onCallK, HttpsError, logger, rolesOf, kova: () => admin.storage().bucket(BUCKET), metin: { KS_METIN, KS_OZEL, KS_ATLA, AM_METIN } }));
 Object.assign(exports, require("./admin-modu.js")({ db, FV, onCallK, HttpsError, logger, rolesOf, banli, fmRt, FM_SOHBET_MAX, DN }));

@@ -13,7 +13,7 @@ module.exports = ({ db, onCallK, HttpsError, logger, rolesOf, BEKLE = G }) => {
   async function ozet(once, son) {
     let q = posts.orderBy("ts"); if (once) q = q.where("ts", ">", once.ts);
     const [s, a, m, o] = await Promise.all([q.where("ts", "<=", son.ts).select("uid", "anon", "a.g", "cat", "r", "cm", "resmi").get(), ...["admins", "mods", "moderators"].map(x => db.doc("config/" + x).get())]);
-    const ekip = new Set([a, m, o].flatMap(d => (d.exists && d.get("uids")) || [])), l = s.docs.map(d => d.data()).filter(p => p.resmi !== true), n = l.length; if (!n) return null;
+    const ekip = new Set([a, m, o].flatMap(d => (d.exists && d.get("uids")) || [])), l = s.docs.map(d => d.data()).filter(p => p.resmi !== true && p.cat !== "selfie"), n = l.length; if (!n) return null;
     const say = f => l.filter(f).length, y = (x, t) => t ? Math.round(x * 100 / t) : 0, g = x => say(p => !p.anon && p.a && p.a.g === x), k = g("Kadın"), e = g("Erkek"), yr = p => +p.cm || 0;
     return { n, kadin: k + e ? y(k, k + e) : null, ekip: y(say(p => !p.anon && ekip.has(p.uid)), n), anon: y(say(p => p.anon), n), soru: y(say(p => p.cat === "soru"), n),
       tepki: Math.round(l.reduce((t, p) => t + tepki(p.r), 0) * 10 / n) / 10, yorum: Math.round(l.reduce((t, p) => t + yr(p), 0) * 10 / n) / 10, sessiz: y(say(p => !tepki(p.r) && !yr(p)), n) };
@@ -26,7 +26,7 @@ module.exports = ({ db, onCallK, HttpsError, logger, rolesOf, BEKLE = G }) => {
     }
   }
   async function hesapla() {
-    const simdi = Date.now(), [d, c, c5, rs] = await Promise.all([ref.get(), posts.count().get(), posts.where("ts", ">=", new Date(simdi - 5 * G)).count().get(), posts.where("resmi", "==", true).select("ts").get()]);
+    const simdi = Date.now(), [d, c, c5, rs] = await Promise.all([ref.get(), posts.count().get(), posts.where("ts", ">=", new Date(simdi - 5 * G)).count().get(), Promise.all([posts.where("resmi", "==", true).select("ts", "cat").get(), posts.where("cat", "==", "selfie").select("ts").get()]).then(([a, b]) => ({ docs: [...a.docs.filter(d => d.get("cat") !== "selfie"), ...b.docs].sort((x, y) => ms(x.get("ts")) - ms(y.get("ts"))) }))]); // avatar selfie'leri de sıraya girmez
     const K = (d.exists && d.get("k")) || {}, RS = rs.docs.map(x => ms(x.get("ts"))), toplam = c.data().count - RS.length, yeni = {}, l = [];
     // Kayıtlı kat, itiraflar silinip toplam altına düşse de listede kalır
     let i = 0;

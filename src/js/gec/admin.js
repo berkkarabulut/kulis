@@ -864,8 +864,24 @@ function silinenHTML(){
 }
 
 // ---- İletişim > Hikâyeler: Kulis Hikâyeleri buradan eklenir/silinir, kimlerin gördüğü buradan izlenir ----
+// Üye hikâyeleri (2 Ocak 2027, Berk: "nasıl denetleyeceğiz"): yayındakilerin hepsi ve şikâyetliler. Şikâyetli olan üstte durur, süresi dolsa da ekip bakana kadar kalır.
+// 3 ayrı kişi şikâyet edince hikâye üyelerden kendiliğinden gizlenir; "Sorun yok" denince geri açılır. Sunucu: functions/kare.js
+function hkUyeYukle(zorla){if(!KDB.kareIs||R.krPY||!zorla&&R.krP&&Date.now()-R.krPT<60e3)return;R.krPY=true;
+  KDB.kareIs("panel").then(async r=>{const l=(r.l||[]).map(h=>{let v;try{v=JSON.parse(h.v)}catch(e){return null}return {...h,...v,panel:1,alt:agoOf(h.ts),yz:v.og.flatMap(o=>[o.t==="yazi"||o.t==="emoji"||o.y?o.y:"",o.t==="cvp"?o.c:"",...(o.s||[])]).filter(Boolean)}}).filter(Boolean);
+    await krKisiler(l.map(h=>h.k));R.krP=l.sort((a,b)=>b.sk.length-a.sk.length||b.ts-a.ts);R.krPT=Date.now()}).catch(e=>{R.krPH=hataNeden(e);R.krPT=Date.now();R.krP=R.krP||[]}).finally(()=>{R.krPY=false;if($("#adm.open")&&ADM.tab==="hikaye")openAdminRemote()})}
+function hkUyeHTML(){hkUyeYukle();const l=R.krP;if(!l)return `<h3 class="hk-adm-h">Üye hikâyeleri</h3><p class="muted" style="font-size:14px;padding:6px 4px 14px">Yükleniyor…</p>`;
+  const kal=b=>{const m=Math.round((b-Date.now())/6e4);return m<=0?"süresi doldu":m>=60?Math.floor(m/60)+" sa kaldı":m+" dk kaldı"},sk=l.filter(h=>h.sk.length).length;
+  return `<h3 class="hk-adm-h">Üye hikâyeleri (${l.length})${sk?` · ${sk} şikâyetli`:""}</h3><p class="hint ym-ac">Resme dokununca hikâye üyenin gördüğü gibi açılır. 3 kişi şikâyet edince kendiliğinden gizlenir, siz "Sorun yok" deyince geri açılır.</p>${l.length?l.map(h=>`<div class="hk-adm-s hk-uye${h.sk.length?" sik":""}"><button class="hk-adm-k hk-uye-k" data-hkuac="${esc(h.id)}" aria-label="Hikâyeyi aç"><span data-krk="${esc((h.o||{}).v||"")}" data-kro="${esc(JSON.stringify({...h.o,v:0}))}" class="kr-f"></span></button>
+    <span class="hk-adm-b"><b>${esc((U[h.k]||{}).n||"Üye")}</b><small>${h.alt} · ${kal(h.bitis)} · ${h.n} kişi gördü${h.kim==="t"?" · sadece takipçiler":h.kim==="y"?" · sadece yakınlar":""}</small>${h.yz.length?`<small class="hk-uye-y">${esc(h.yz.join(" · ").slice(0,160))}</small>`:""}${h.cz&&h.cz.length?`<small>✏️ Kalemle çizim var</small>`:""}${h.sk.length?`<small class="hk-uye-s">🚩 ${h.gizli?"Gizlendi. ":""}${h.sk.length} şikâyet: ${esc([...new Set(h.sk)].join(", "))}</small>`:""}</span>
+    <span class="hk-uye-d">${h.sk.length?`<button class="btn line sm" data-hkutm="${esc(h.id)}">Sorun yok</button>`:""}<button class="btn line sm" data-hkusil="${esc(h.id)}">Sil</button></span></div>`).join(""):`<p class="muted" style="font-size:14px;padding:6px 4px 14px">${R.krPH?"Liste açılmadı. "+esc(R.krPH):"Şu an yayında üye hikâyesi yok."}</p>`}
+    <button class="dice" id="hkUyeY" style="margin:2px auto 18px;display:flex">Yenile</button>`}
+function hkUyeBagla(){const bul=id=>(R.krP||[]).find(h=>h.id===id),son=()=>{if($("#adm.open")&&ADM.tab==="hikaye")openAdminRemote()};
+  document.querySelectorAll("[data-hkuac]").forEach(b=>b.onclick=()=>{const h=bul(b.dataset.hkuac);if(!h)return;kareAc("panelIzle",h);const z=setInterval(()=>{const k=document.querySelector("#kareKutu");if(k&&k.hidden){clearInterval(z);son()}},700)});
+  document.querySelectorAll("[data-hkutm]").forEach(b=>b.onclick=async()=>{b.disabled=true;if(await krPanelTamam(bul(b.dataset.hkutm),toast)){toast("Tamam, hikâye yayında kalıyor");son()}else b.disabled=false});
+  document.querySelectorAll("[data-hkusil]").forEach(b=>b.onclick=async()=>{if(!confirm("Bu hikâye silinsin mi? Üyeye kurallara uymadığı yazılır."))return;b.disabled=true;if(await krHikSil(bul(b.dataset.hkusil),toast)){toast("Hikâye silindi, üyeye haber gitti");son()}else b.disabled=false});
+  const y=$("#hkUyeY");if(y)y.onclick=()=>{y.disabled=true;R.krPH="";hkUyeYukle(true)}}
 function hikayeAdmHTML(){
-  setTimeout(hikayeAdmBagla,0);
+  setTimeout(()=>{hikayeAdmBagla();hkUyeBagla()},0);
   const simdi=Date.now(),say=R.hkSay||{};
   const kalan=b=>{const m=Math.max(0,Math.round((b-simdi)/60000));return m>=60?Math.floor(m/60)+" sa "+(m%60)+" dk kaldı":m+" dk kaldı"};
   const satir=(h,sabit)=>`<div class="hk-adm-s"><button class="hk-adm-k" data-hkac="${esc(h.id)}" aria-label="Hikâyeyi aç">${h.kapak?`<img src="${esc(h.kapak)}" alt="" loading="lazy">`:h.tur==="video"?`<video src="${esc(h.url)}#t=0.5" muted playsinline preload="metadata"></video>`:`<img src="${esc(h.url)}" alt="" loading="lazy">`}</button>
@@ -874,7 +890,7 @@ function hikayeAdmHTML(){
     ${sabit?"":`<button class="btn line sm" data-hksil="${esc(h.id)}">Sil</button>`}</div>`;
   const ADLAR={kulis_fm:"Kulis FM · Çok yakında (eski)",kulis_fm_noel:"Kulis FM · Noel gecesi canlı",nasil_ana_ekran:"Ana ekrana ekle",nasil_bildirim:"Bildirimleri aç",nasil_profil:"Profili düzenle",nasil_eslesme:"Eşleşme nasıl olur",hk_itiraf:"İlk itiraf: neden mesaj atamıyorum",hk_eslesme:"Eşleşme nasıl olur",hk_perde:"Perde nasıl açılır",hk_oyun:"Sohbette oyunlar",hk_bildirim:"Bildirimleri aç"};
   const aktif=(typeof HK_LISTE!=="undefined"?HK_LISTE:[]).filter(h=>h.bitis>simdi);
-  return `<p class="hint ym-ac">Buradan attığın foto/video Akış'ın en üstünde "Kulis" çemberinde 24 saat görünür, sonra kendiliğinden silinir. Video en fazla 60 saniye ve 40 MB. Kimin gördüğünü sadece yöneticiler görür.</p>
+  return `${hkUyeHTML()}<h3 class="hk-adm-h">Kulis'in hikâyeleri</h3><p class="hint ym-ac">Buradan attığın foto/video Akış'ın en üstünde "Kulis" çemberinde 24 saat görünür, sonra kendiliğinden silinir. Video en fazla 60 saniye ve 40 MB. Kimin gördüğünü sadece yöneticiler görür.</p>
     <button class="btn" id="hkAdmEkle" style="width:100%;margin:4px 0 16px">+ Yeni hikâye ekle</button>
     <h3 class="hk-adm-h">Yayında (${aktif.length})</h3>
     ${aktif.length?aktif.map(h=>satir(h,false)).join(""):`<p class="muted" style="font-size:14px;padding:6px 4px 14px">Şu an yayında hikâye yok.</p>`}

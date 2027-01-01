@@ -24,7 +24,7 @@ function mapPost(p){
   const mine=p.uid===R.uid;if(!mine&&p.a){putUser(p.uid,p.a,true);if(U[p.uid]&&!U[p.uid]._tam)uyeTazele(p.uid)}
   return {id:p.id,feat:p.feat||0,u:mine?"me":p.uid,uid:p.uid,cat:p.cat,q:p.q||null,t:itMetin(p.t),ts:p.ts,ago:agoOf(p.ts),r:p.r||{bende:0,saril:0,yok:0},cm:R.cm[p.id]||[],cmCount:p.cm||0,al:typeof p.al==="number"&&p.al>0?p.al:0,today:dayKeyOf(Date.now())===dayKeyOf(p.ts)}}
 const dayKeyOf=ts=>{const d=new Date(ts);return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate()};
-function refreshStats(){const by={};R.posts.forEach(p=>{const k=p.uid;by[k]=by[k]||[0,0,0];by[k][0]++;by[k][2]+=reactTotal(p)});Object.keys(U).forEach(k=>{U[k].stat=by[k]||[0,0,0]})}
+function refreshStats(){const by={};R.posts.forEach(p=>{if(p.cat==="selfie")return;const k=p.uid;by[k]=by[k]||[0,0,0];by[k][0]++;by[k][2]+=reactTotal(p)});Object.keys(U).forEach(k=>{U[k].stat=by[k]||[0,0,0]})}
 /* ---- Ekranı yenile: sadece bulunduğun ekran tazelenir; sitenin yeni sürümü varsa aynı ekrana dönülerek yüklenir ---- */
 // derleme her yayında sayfaya yeni bir sürüm kodu yazar (<meta name="kulis-ver">)
 const pageVer=()=>{const m=document.querySelector('meta[name="kulis-ver"]');return m?m.content:""};

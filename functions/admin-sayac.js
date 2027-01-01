@@ -1,7 +1,7 @@
 // Admin karnesi: denetim kaydına düşen her ekip işini yapan kişinin kalıcı sayacına ekler (31 Aralık 2026).
 // Denetim kaydı 90 günde silindiği için sayı oradan okunmaz. adminSayac/{uid} = { ay: { "2026-12": { ban, uyari, silinen, sikayet, seb: {sebep: n} } }, top: aynısı, son: [son 8 iş] }
 // Aynı kayıt iki kez gelirse bir kez sayılır (denetim/{id}.say). Üye yazamaz ve okuyamaz, kuralı yok (kapalı).
-const TUR = { ban: "ban", uyar: "uyari", itirafSil: "silinen", yorumSil: "silinen", mesajSil: "silinen", fotoSil: "silinen", profilSil: "silinen", astroSil: "silinen", sikSonuc: "sikayet" };
+const TUR = { ban: "ban", uyar: "uyari", itirafSil: "silinen", yorumSil: "silinen", mesajSil: "silinen", fotoSil: "silinen", profilSil: "silinen", astroSil: "silinen", hikayeSil: "silinen", sikSonuc: "sikayet" };
 const ms = v => v && v.toMillis ? v.toMillis() : typeof v === "number" ? v : Date.now();
 const ayi = t => new Date(t + 3 * 36e5).toISOString().slice(0, 7);
 const detay = (d, a) => { const x = (d.d || []).find(y => y && y.a === a); return x ? String(x.v || "") : ""; };

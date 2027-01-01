@@ -39,7 +39,7 @@ function pkItiraflar(k){
   const el=(REMOTE?(R.mapped||[]):POSTS).filter(x=>x&&x.u===k&&!x.anon);
   const c=PK_CEP[k];const l=c?c.l:[];
   const m=new Map();[...l,...el].forEach(x=>m.set(x.id,x));
-  return [...m.values()].filter(x=>!(state.hidden&&state.hidden.has(x.id))).sort((a,b)=>reactTotal(b)-reactTotal(a)||(b.ts||0)-(a.ts||0));
+  return [...m.values()].filter(x=>x.cat!=="selfie"&&!(state.hidden&&state.hidden.has(x.id))).sort((a,b)=>reactTotal(b)-reactTotal(a)||(b.ts||0)-(a.ts||0));
 }
 function pkYukle(k,bitti){
   if(!REMOTE||!window.KDB||!KDB.kisiItiraflari){bitti(false);return}
