@@ -1,7 +1,7 @@
 // Şikâyet, "Bize anlat" ve canlı destek kararları (27 Aralık 2026). Panelin penceresi (src/js/gec/karar.js) burayı çağırır.
 // İstek (Berk): "canlı destekle şikâyet ayrılsın, kapanınca aynı yere düşsün; ban ya da uyarı şikâyeti kendiliğinden kapatsın; sebep seçilince metin hazır gelsin;
 // admin başka admine aktarabilsin; mesajı silinen desteğe yazınca bize gelsin."
-// - sikayetIslem (ekip): uyar, kapat, yaz (üyeye soru ya da cevap), aktar, ac, dmkapat, cevir, uye
+// - sikayetIslem (ekip): uyar, kapat, yaz (üyeye soru ya da cevap), aktar, ac, dmkapat, cevir, uye, kalan (itiraz edilen yazı)
 // - sikayetCevap (üye): ekibin sorusuna cevap. Cevap şikâyetin içine düşer, canlı desteğe karışmaz.
 // - Üyenin göreceği metni panel yollar; sunucu temizler, sonuna "Kulis Destek Ekibi" ekler. Kilit ekranında sebep yazmaz.
 // - Ekip notu, aktarma ve kimin baktığı üyenin okuyabildiği hiçbir belgeye yazılmaz: şikâyette reports, canlı destekte destekEkip/{uid} (ikisini de sadece ekip okur).
@@ -156,6 +156,26 @@ function kur(d) {
         tx.update(ref, { target: uid, hedefBy: me, oto: FV.delete(), hedefler: [...g, { by: me, u: uid, eski: hedefi(s.data()) || null, ts: Date.now() }].slice(-20) });
       });
       return { ok: true };
+    }
+
+    // canlı destekte itiraz ettiği yazı (1 Ocak 2027): ne yazmış, neden ve ne zaman kaldırılmış. Bildirimdeki kısa hâli, varsa denetim kaydındaki uzun hâli döner.
+    // Anonim yazı sadece yöneticiye döner. Moderatöre "yok" denir, yani yazının anonim olduğu da söylenmez.
+    if (is === "kalan") {
+      const uid = String(q.uid || ""); if (!UID.test(uid)) hata("invalid-argument", "uid");
+      const [e, t, rol] = await Promise.all([db.doc(`destekEkip/${uid}`).get(), db.doc(`ekip/${uid}`).get(), rolesOf(me)]);
+      if (!t.exists) return { yok: true };
+      const itz = e.exists && e.get("itiraz") === true; if (itz && !/^Kaldırılan/.test(t.get("neden") || "")) return { yok: true }; // uyarıya itiraz
+      const ms = x => x && x.toMillis ? x.toMillis() : 0, bl = db.collection(`users/${uid}/notifs`), nid = itz ? e.get("itirazN") : null; let n = null;
+      if (nid) { const x = await bl.doc(nid).get(); n = x.exists ? x.data() : null; }
+      else { const son = itz && ms(t.get("ozetAt")) || Date.now(), ilk = itz ? 0 : (ms(t.get("lastAt")) || Date.now()) - 7 * 864e5; n = (await bl.where("type", "==", "kaldirildi").get()).docs.map(x => x.data()).filter(x => ms(x.ts) <= son && ms(x.ts) >= ilk).sort((a, b) => ms(b.ts) - ms(a.ts))[0] || null; } // hangi bildirimden yazdığı tutulmuyordu: yazmadan önceki son bildirim. Destek balonundan yazanda son 7 günde kaldırılan
+      if (!n || n.type !== "kaldirildi") return { yok: true };
+      const kl = n.kal || {}, anon = /^Anonim/.test(kl.ne || ""), z = ms(n.ts); if (anon && !rol.admin) return { yok: true };
+      let metin = String(kl.metin || ""); const k = { itiraf: "itirafSil", yorum: "yorumSil", profil: "profilSil" }[kl.tur];
+      if (/…$/.test(metin) && k) {
+        const bas = metin.slice(0, -1).trim(), l = await db.collection("denetim").where("ts", ">=", new Date(z - 1e4)).where("ts", "<=", new Date(z + 18e4)).limit(100).get().catch(() => ({ docs: [] }));
+        for (const x of l.docs) { const v = x.data(), m = v.k === k && (anon ? !v.he : v.he === uid) && (v.d || []).find(y => y.a === "Metin"); if (m && String(m.v).startsWith(bas)) { metin = m.v; break; } }
+      }
+      return { tur: kl.tur || "", anon, soru: /^Günün sorusu/.test(kl.ne || ""), sebep: kl.sebep || "", metin, ts: z };
     }
 
     if (is === "uye") {

@@ -271,7 +271,7 @@ ${bilgi}`;
         durum: "bekl", kaynak, neden, bekAt: eski.durum === "bekl" && eski.bekAt ? eski.bekAt : FV.serverTimestamp(), ozet: gecmis, ozetAt: FV.serverTimestamp() }, { merge: true });
       tx.set(m, { from: uid, staff: false, t: ilk, ts: FV.serverTimestamp(), aktar: true });
       // ekibin göreceği bilgiler üyenin okuyabildiği ekip/{uid} belgesine değil buraya yazılır
-      tx.set(db.doc(`destekEkip/${uid}`), { uid, bag: bag || FV.delete(), itiraz: !!itiraz, acil: acil === true, kapNas: FV.delete(), kapNot: FV.delete(), kapBy: FV.delete(), kapAt: FV.delete(), sessiz: FV.delete(), ...(eski.durum === "kapali" || !t.exists ? { kimde: FV.delete(), aktarNot: FV.delete() } : {}) }, { merge: true });
+      tx.set(db.doc(`destekEkip/${uid}`), { uid, bag: bag || FV.delete(), itiraz: !!itiraz, itirazN: itiraz ? nid : FV.delete(), acil: acil === true, kapNas: FV.delete(), kapNot: FV.delete(), kapBy: FV.delete(), kapAt: FV.delete(), sessiz: FV.delete(), ...(eski.durum === "kapali" || !t.exists ? { kimde: FV.delete(), aktarNot: FV.delete() } : {}) }, { merge: true });
     });
     if (cokme && !acil && !itiraz) await db.doc(`hiz/destek_${uid}_${gunId()}`).set({ hataAktar: true, sil: ttl(2) }, { merge: true }).catch(() => {});
     await say({ aktar: 1 });

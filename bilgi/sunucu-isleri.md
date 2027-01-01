@@ -151,7 +151,7 @@ Saatler Türkiye saatidir.
 - **astroCevap** (`index.js:3749`)
 - **seriKurtar** (`index.js:3828`)
 - **sikayetIslem** (`karar.js:25`)
-- **sikayetCevap** (`karar.js:170`) üye: ekibin sorusuna cevap
+- **sikayetCevap** (`karar.js:190`) üye: ekibin sorusuna cevap
 - **adminMesajSayilari** (`uye-denetim.js:65`)
 - **adminKaynakKalan** (`uye-denetim.js:73`)
 - **adminKarsilik** (`uye-denetim.js:114`)

@@ -37,7 +37,7 @@ module.exports = ({ db, FV, FTS, logger, RTDB_URL }) => {
   async function kayit(k, o) {
     o = o || {};
     try {
-      const v = { k, ts: FV.serverTimestamp(), sil: FTS.fromMillis(Date.now() + KAYIT_GUN * G), d: (o.d || []).filter(x => x && x[1] !== "" && x[1] != null).map(([a, b]) => ({ a: kisa(a, 40), v: kisa(b, 400) })).slice(0, 8) };
+      const v = { k, ts: FV.serverTimestamp(), sil: FTS.fromMillis(Date.now() + KAYIT_GUN * G), d: (o.d || []).filter(x => x && x[1] !== "" && x[1] != null).map(([a, b]) => ({ a: kisa(a, 40), v: kisa(b, 500) })).slice(0, 8) };
       if (uidMi(o.by)) { v.by = o.by; v.byN = o.byN || await adOf(o.by); }
       if (uidMi(o.he)) { v.he = o.he; v.heN = o.heN || await adOf(o.he); }
       const c = db.collection("denetim"), ref = o.id ? c.doc(String(o.id).replace(/[^A-Za-z0-9_-]/g, "").slice(0, 80) || c.doc().id) : c.doc();
