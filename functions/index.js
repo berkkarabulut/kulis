@@ -45,9 +45,9 @@ function onCallK(ad, opts, fn) {
 }
 
 const SITE = "https://kulistr.com/";
-const TITLES = { ig: "Kulis Instagram'da 🎬", puan: "Kulis'i puanla ⭐", alkis: "Alkış 👏", astro: "Kulis Astroloğu 🔮", astromasa: "Kulis Astroloğu 🔮", dogum: "İyi ki doğdun 🎂", mektup: "Geçmişten bir mektup 💌", kulissaati: "Kulis Saati 🔴", haftanin: "Haftanın itirafı 👑", soru: "Yeni anonim soru", super: "Süper beğeni", dogrula: "Profil doğrulama", seri: "Seri bozulmasın 🔥", cm: "Yeni yorum", react: "İtirafına tepki", req: "Mesaj isteği", dm: "Yeni mesaj", match: "Eşleştiniz", like: "Biri seni beğendi", call: "Cevapsız arama", perde: "Perde", rapor: "Şikâyetiniz sonuçlandı", kaldirildi: "İçeriğiniz kaldırıldı", uyari: "Uyarı aldınız", ekipsoru: "Kulis Destek Ekibi size yazdı", kilometre: "İtirafın ilgi görüyor", duyuru: "Kulis", fm: "🔴 Kulis FM canlı", hatirla: "Kulis'te seni bekleyenler var" };
+const TITLES = { ig: "Kulis Instagram'da 🎬", puan: "Kulis'i puanla ⭐", alkis: "Alkış 👏", astro: "Kulis Astroloğu 🔮", astromasa: "Kulis Astroloğu 🔮", dogum: "İyi ki doğdun 🎂", mektup: "Geçmişten bir mektup 💌", kulissaati: "Kulis Saati 🔴", haftanin: "Haftanın itirafı 👑", soru: "Yeni anonim soru", super: "Süper beğeni", dogrula: "Profil doğrulama", seri: "Seri bozulmasın 🔥", cm: "Yeni yorum", cmbeg: "Yorumuna beğeni", react: "İtirafına tepki", req: "Mesaj isteği", dm: "Yeni mesaj", match: "Eşleştiniz", like: "Biri seni beğendi", call: "Cevapsız arama", perde: "Perde", rapor: "Şikâyetiniz sonuçlandı", kaldirildi: "İçeriğiniz kaldırıldı", uyari: "Uyarı aldınız", ekipsoru: "Kulis Destek Ekibi size yazdı", kilometre: "İtirafın ilgi görüyor", duyuru: "Kulis", fm: "🔴 Kulis FM canlı", hatirla: "Kulis'te seni bekleyenler var" };
 // bazı bildirim türleri ayarlarda başka bir anahtarla açılıp kapanır
-const TUR_AYAR = { dogum: "duyuru", ig: "duyuru", puan: "duyuru", astromasa: "hatirla", alkis: "react", mektup: "hatirla", kilometre: "react", super: "like", seri: "hatirla", kulissaati: "hatirla", haftanin: "react" };
+const TUR_AYAR = { dogum: "duyuru", cmbeg: "react", ig: "duyuru", puan: "duyuru", astromasa: "hatirla", alkis: "react", mektup: "hatirla", kilometre: "react", super: "like", seri: "hatirla", kulissaati: "hatirla", haftanin: "react" };
 
 // ---------------- Kullanıcı ayarları ----------------
 // users/{uid}/settings/main: n (bildirim türü -> açık/kapalı), quiet + qFrom/qTo (Türkiye saatiyle sessiz saatler)
@@ -187,6 +187,7 @@ exports.rozetDuzelt = onDocumentWritten("users/{uid}/senkron/rozet", async (even
 const crypto = require("crypto");
 const kodSinir = require("./kod-sinir.js");
 const posta = require("./posta.js");
+const yanit = require("./yanit.js");
 posta.kur(db);
 const MAIL_TUR = { dm: "mesaj", req: "mesaj", match: "begeni", like: "begeni", super: "begeni", cm: "yorum", soru: "soru", call: "arama", perde: "perde" };
 // Konular bilerek sade (20 Aralık 2026): kilit ekranında, ortak bilgisayarda "mesaj/yorum/beğeni" anlaşılmasın. Ayrıntı mailin içinde.
@@ -276,7 +277,8 @@ async function mailYedek(uid, n, st) {
     const au = await admin.auth().getUser(uid).catch(() => null);
     if (!au || !au.email || !au.emailVerified) return;
     if (!(await mailKota("islem"))) { logger.warn("mail-kota-doldu", { tur }); return; }
-    await mailGonder(m, au.email, MAIL_KONU[tur], MAIL_METIN[tur], kapatLinki(m, uid), { etiket: tur, baslik: MAIL_BASLIK[tur] });
+    const yz = yanit.mailYazi(n, MAIL_BASLIK[tur], MAIL_METIN[tur]);
+    await mailGonder(m, au.email, MAIL_KONU[tur], yz.metin, kapatLinki(m, uid), { etiket: tur, baslik: yz.baslik });
     logger.info("mail", { tur });
   } catch (e) { logger.warn("mail-hata", { hata: String(e.message || e).slice(0, 200) }); }
 }
@@ -1187,7 +1189,7 @@ exports.bildirimTelefona = onDocumentCreated("users/{uid}/notifs/{nid}", async (
   // dokununca bu bildirimin gösterdiği yere gitsin: site ?nf=<bildirim> ile açılır, bildirimin "go" bilgisine göre yönlenir
   const link = SITE + "?nf=" + encodeURIComponent(event.params.nid);
   // tel: kilit ekranında görünecek metin uygulamadakinden farklıysa (ör. içerik kaldırma sebebi kilit ekranına yazılmaz)
-  if (!n.from) { await sendPush(uid, { title: String(n.bas || "").slice(0, 60) || TITLES[n.type] || "Kulis", body: String(n.tel || n.text || "").slice(0, 180), link, tag: n.type || "kulis" }, n.type === "fm" ? 3 * 3600 : undefined, { art: 1 }); return; }
+  if (!n.from) { await sendPush(uid, { title: String(n.bas || "").slice(0, 60) || yanit.telBaslik(n, TITLES), body: String(n.tel || n.text || "").slice(0, 180), link, tag: n.type || "kulis" }, n.type === "fm" ? 3 * 3600 : undefined, { art: 1 }); return; }
   let who = "Biri";
   if (n.from) {
     const f = await db.doc(`users/${n.from}`).get().catch(() => null);
@@ -1196,7 +1198,7 @@ exports.bildirimTelefona = onDocumentCreated("users/{uid}/notifs/{nid}", async (
   // "Bildirimde mesaj içeriğini gizle" açıksa telefona sadece "sana mesaj gönderdi" gider (uygulama içinde içerik görünür)
   let metin = String(n.text || "");
   if (st.onizlemeGizle === true && (n.type === "dm" || n.type === "req")) metin = n.type === "req" ? "sana mesaj isteği gönderdi" : "sana yeni mesaj gönderdi";
-  await sendPush(uid, { title: TITLES[n.type] || "Kulis", body: `${who} ${metin}`.slice(0, 180), link, tag: n.type || "kulis" }, undefined, { art: 1 });
+  await sendPush(uid, { title: yanit.telBaslik(n, TITLES), body: `${who} ${metin}`.slice(0, 180), link, tag: n.type || "kulis" }, undefined, { art: 1 });
 });
 
 // ---------------- Mesaj bildirimi (WhatsApp gibi) ----------------
@@ -4100,6 +4102,7 @@ Object.assign(exports, require("./itiraf-kat.js")({ db, onCallK, HttpsError, log
 Object.assign(exports, KARE.ex);
 Object.assign(exports, require("./anonim-yazan.js")({ db, onCallK, HttpsError, rolesOf }));
 Object.assign(exports, require("./paylasim-takvim.js")({ db, onCallK, HttpsError, logger, rolesOf, kova: () => admin.storage().bucket(BUCKET), metin: { KS_METIN, KS_OZEL, KS_ATLA, AM_METIN } }));
+Object.assign(exports, require("./yorum-begeni.js")({ db, FV, logger }));
 Object.assign(exports, require("./admin-modu.js")({ db, FV, onCallK, HttpsError, logger, rolesOf, banli, fmRt, FM_SOHBET_MAX, DN }));
 Object.assign(exports, require("./dogum-gunu.js")({ db, FV, logger, onSchedule, onRequest, banli, mailAyari, otoAcik, seriGonder, ekipSeti }));
 Object.assign(exports, require("./widget.js")({ db, FTS, onRequest, logger }));
