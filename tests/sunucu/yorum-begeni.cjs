@@ -65,9 +65,9 @@ const A = "ayseayse0001", B = "burakburak01", C = "cemcemcem001", D = "denizdeni
   await db.doc("posts/itiraf000002/comments/y1").set({ t: "aynen öyle", ts: T, a: { n: "burak" }, uid: B, re: { id: "an2", n: "Anonim" } }); l = await cmGelsin(C);
   k("Anonim yoruma takma adla yanıt: sahibine geldi, yanıt sayılıyor", l.length === 1 && l[0].from === B && yanit.yanitMi(l[0]), l);
   await db.doc("posts/itiraf000002/comments/adliyorum02").set({ t: "yorum", ts: T, a: { n: "yon" }, uid: Y });
-  const ay = await (await fetch("http://127.0.0.1:5001/kulis-1647d/europe-west1/anonimYorum", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + await tok(B) }, body: JSON.stringify({ data: { pid: "itiraf000002", t: "bence de", re: { id: "adliyorum02" } } }) })).json();
+  const ay = await (await fetch("http://127.0.0.1:5001/kulis-1647d/europe-west1/anonimYorum", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + await tok(C) }, body: JSON.stringify({ data: { pid: "itiraf000002", t: "bence de", re: { id: "adliyorum02" } } }) })).json();
   l = ay.result ? await cmGelsin(Y) : [];
-  k("Adlı yoruma anonim yanıt: sahibine geldi, kimin yazdığı yok, yanıt sayılıyor", l.length === 1 && !l[0].from && yanit.yanitMi(l[0]) && !JSON.stringify(l[0]).includes(B), [ay, l]);
+  k("Adlı yoruma anonim yanıt: sahibine geldi, kimin yazdığı yok, yanıt sayılıyor", l.length === 1 && !l[0].from && yanit.yanitMi(l[0]) && !JSON.stringify(l[0]).includes(C), [ay, l]);
   const cm1 = text => ({ type: "cm", text });
   for (const t of ["yorumuna cevap verdi: “x”", "anonim yorumuna cevap verdi: “x”", "admin yorumuna cevap verdi: “x”", "Anonim biri yorumuna cevap verdi: “x”", "Kulis Admini - Berk yorumuna cevap verdi: “x”"])
     k("Başlık 'Yorumuna yanıt geldi': " + t, yanit.telBaslik(cm1(t), BAS) === "Yorumuna yanıt geldi" && yanit.mailYazi(cm1(t), "a", "b").baslik === "Yorumuna yanıt geldi");
