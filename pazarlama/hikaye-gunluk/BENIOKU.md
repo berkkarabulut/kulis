@@ -27,3 +27,5 @@ Planlama: Meta Business Suite, Hikaye oluştur. En çok 9 sekme açılıyor. Dos
 **Planlama sırası (28 Aralık'ta böyle bitti):** her sekmede Hikaye oluştur açılır, Berk görselleri seçer, önizlemeden hangi görsel hangi sekmede bakılır. Bütün sekmelerde "Planla" seçilir, 3 saniye beklenir, sayfa en alta kaydırılır, ancak ondan sonra tarih ve saat girilir (beklemeden girilince yazılmıyor). Planla'ya basınca takvim yenilenip her saatin iki kere (Facebook ve Instagram) göründüğüne bakılır.
 
 **Planlanan her paylaşım panelin Paylaşım takvimine de girer** (Berk, 1 Ocak 2027). Nasıl: `bilgi/panel.md`, "Paylaşım takvimi".
+
+**1 Ocak 2027 (Berk: "bağlı olanları kaydır"):** Reels günde 1'e inip günleri değişince Reels'e bağlı hikâyeler de kaydı, hepsi kendi videosunun akşamı 21:30'da: Dört çorap 1 Ocak (Kemal), "Bir şey yok" tutanağı 5 Ocak, Sır senedi 6 Ocak, Falını çiz 7 Ocak, En uzun ses kaydı 8 Ocak. Üstteki tabloda eski günleri yazar, doğrusu `../takvim.json`. Günü değişen Reels'in hikâyesi de taşınır: Meta'da İçerik, Hikayeler, Planlandı, hikâyeye dokun, üç nokta, "Hikayeyi yeniden planla" (Instagram ve Facebook ayrı ayrı).
