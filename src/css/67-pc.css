@@ -178,10 +178,9 @@ html.pc .pf-dugme .btn{height:42px;width:auto;padding:0 18px;font-size:14px;bord
 html.pc .pf-icerik>.pf-sayi{grid-column:2/4;grid-row:2;display:flex!important;flex-wrap:wrap;gap:8px 36px;background:none!important;border:0!important;padding:0!important;margin:18px 0 0!important;box-shadow:none!important}
 html.pc .pf-sayi button{width:auto!important;display:flex;flex-direction:row;align-items:baseline;gap:6px;border:0!important;padding:0!important}
 html.pc .pf-sayi button *{font-size:16px!important}
-html.pc .pf-icerik>.pf-bio{grid-column:2/4;grid-row:3;font-size:16px!important;margin:16px 0 0!important}
-html.pc .pf-icerik>.pf-etiket{grid-column:2/4;grid-row:4;margin:14px 0 0!important;justify-content:flex-start}
-html.pc .pf-icerik>.pf-ilgi{grid-column:2/4;grid-row:5;margin:10px 0 0!important}
-html.pc .pf-ilgi .ilgi-blok{align-items:flex-start;margin:0;max-width:none}
+html.pc .pf-icerik>.pf-bio{grid-column:2/4;grid-row:4;font-size:16px!important;margin:16px 0 0!important}
+html.pc .pf-icerik>.pf-etiket{grid-column:2/4;grid-row:3;margin:14px 0 0!important;justify-content:flex-start}
+html.pc .pf-icerik>.pf-tanit{grid-column:2/4;grid-row:5;margin:16px 0 0!important}
 html.pc .pf-icerik>.pf-perde{margin-top:28px}
 html.pc #pfAna{display:none}
 html.pc .pf-icerik>.pf-baslik{margin-top:36px!important}

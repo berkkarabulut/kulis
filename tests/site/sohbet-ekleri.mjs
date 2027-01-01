@@ -206,7 +206,7 @@ for (const [cad, cihaz] of CIHAZLAR) {
     await p.fill("#ilSarki", "Tarkan - Kuzu Kuzu");
     await foto(p, cad + "-8-ilgi-duzenle");
     await p.click("#ilKaydet");
-    ok = await bekle(p, () => !!document.querySelector(".ilgi-blok .ilgi-c") && /Kuzu Kuzu/.test(document.querySelector(".ilgi-blok").textContent), 6000);
+    ok = await bekle(p, () => document.querySelectorAll(".pf-tanit .ilg .ic i").length === 5 && /Kuzu Kuzu/.test(document.querySelector(".pf-tanit .srk").textContent), 6000);
     kaydet(on + "Profilde ilgi alanları ve şarkı görünüyor", ok);
     await p.waitForTimeout(800);
     const u = await oku("users/" + A.uid);
