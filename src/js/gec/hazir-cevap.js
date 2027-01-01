@@ -178,24 +178,40 @@ function cdAdBagla(){
   document.querySelectorAll("#adm [data-cdad]").forEach(b=>b.onclick=async()=>{const v=await adPencere(b.dataset.cdad,b.dataset.cdadn);if(v)toast("Destek adı kaydedildi")});
   document.querySelectorAll("#adm [data-ekfoto]").forEach(b=>b.onclick=()=>{zoomImg(b.dataset.ekfoto);const z=[...document.querySelectorAll(".cf-scrim")].pop();if(z)z.classList.add("ds-pen")})}
 function hzDmAcildi(uid){ADM.hzNot=null;ADM.hzSon=null;ADM.hzI=0;ADM.hzGizle=false;ADM.hzDuz=false;hzIsimAl().catch(()=>{})}
-// Geniş ekranda üç sütun ekrana tam otursun, sayfa değil sütunlar kaysın
-function hzBoy(){const k=document.querySelector("#adm .hzc-uc");if(!k)return;if(!hzGenis()){k.style.height="";return}
-  const a=$("#adm"),alt=a.querySelector(".adm-alt");k.style.height=Math.max(460,innerHeight-(k.getBoundingClientRect().top+a.scrollTop)-(alt?alt.offsetHeight:0)-14)+"px"}
+// Yazışma açıkken ekranın tamamı yazışmanın (1 Ocak 2027, Berk: "yazıları okuyamıyoruz, aralık çok kısa"): panelin başlığı, sekmeleri ve alt menüsü
+// gizlenir (#adm.hz-dm), boy ekrana tam oturur, sayfa değil sadece mesajlar kayar. Telefonda klavye açılınca panel klavyenin üstünde kalan yere oturur,
+// yer azsa (hz-kisa) bilgi ve öneriler klavye kapanana kadar çekilir.
+function hzBoy(){const a=$("#adm");if(!a)return;const k=a.querySelector(".hzc-uc"),vv=window.visualViewport,kl=k&&!hzGenis()&&vv&&Math.abs(vv.scale-1)<.02&&innerHeight-vv.height>100;
+  a.classList.toggle("hz-dm",!!k);a.style.top=kl?vv.offsetTop+"px":"";a.style.bottom=kl?"auto":"";a.style.height=kl?vv.height+"px":"";
+  a.classList.toggle("hz-kisa",!!k&&!hzGenis()&&!ADM.etkAc&&a.clientHeight<560);if(!k)return;
+  const ic=getComputedStyle(k.parentElement);k.style.height=Math.max(260,a.clientHeight-parseFloat(ic.paddingTop)-parseFloat(ic.paddingBottom))+"px"}
+// Mesaj kutusu: en alttaysa altta kalır, yukarıda eski mesaj okunuyorsa yerinden oynamaz; o sırada gelen mesajı "Yeni mesaj" butonu haber verir.
+const hzDipte=b=>b.scrollHeight-b.clientHeight-b.scrollTop<40;
+function hzKutuBagla(b,o){const y=o&&o.k;b._dip=!(y&&y.uid===b.dataset.uid);if(b._dip)b.scrollTop=b.scrollHeight;else b.scrollTop=y.top;
+  const yn=$("#ekYeni");if(yn){yn.hidden=b._dip||!y.yeni;yn.onclick=()=>{b._dip=true;b.scrollTop=b.scrollHeight;yn.hidden=true}}
+  b.onscroll=()=>{b._dip=hzDipte(b);if(b._dip&&yn)yn.hidden=true};
+  const dip=()=>{if(b._dip)b.scrollTop=b.scrollHeight};b.addEventListener("load",dip,true);if(window.ResizeObserver)new ResizeObserver(dip).observe(b);b._say=(ADM.dmMsgs||[]).length}
+function hzKutuGeldi(b,y,l){const yeni=l.length>(b._say||0),son=l[l.length-1];b._say=l.length;
+  if(b._dip!==false||(yeni&&son&&son.staff&&son.from===R.uid)){b._dip=true;b.scrollTop=b.scrollHeight;const e=$("#ekYeni");if(e)e.hidden=true}
+  else{b.scrollTop=y;const e=$("#ekYeni");if(e&&yeni)e.hidden=false}}
 function hazirBagla(){
   hazirYukle();const el=$("#adm");if(!el)return;
   if(!el._hz){el._hz=true;// tek dinleyici: liste, öneri ve menü yeniden çizilse de çalışır
     el.addEventListener("click",e=>{const k=e.target.closest("[data-hzk]");if(k)hzKoy(k.dataset.hzk);else if(e.target.closest("[data-hzduz]"))hzDuzenle()});
     el.addEventListener("mousedown",e=>{if(e.target.closest("[data-hzk],#hzBol"))e.preventDefault()});// telefonda klavye kapanmasın
     let gen=hzGenis();addEventListener("resize",()=>{if(!$("#adm.open"))return;if(gen!==hzGenis()){gen=hzGenis();if(ADM.dm||ADM.hzDuz){openAdminRemote();return}}hzBoy();hzMenuCiz();if(hzYaziyor())hzGor()});
+    if(window.visualViewport)["resize","scroll"].forEach(x=>visualViewport.addEventListener(x,()=>{if(ADM.dm&&!hzGenis()&&$("#adm.open.hz-dm"))hzBoy()}));
+    el.addEventListener("click",e=>{if(ADM.dm&&ADM.etkAc&&!e.target.closest(".cd-etk,[data-cdetac]")){ADM.etkAc=false;const x=el.querySelector(".kr-etk-p");if(x)x.remove();const c=el.querySelector("[data-cdetac]");if(c)c.setAttribute("aria-expanded","false");hzBoy()}});
     setInterval(()=>{if($("#adm.open")&&ADM.dm&&$("#hzSol"))hzCiz()},5000)}
   const a=$("#hzAra");if(a)a.oninput=()=>{ADM.hzAra=a.value;$("#hzList").innerHTML=hzListHTML();$("#hzList").scrollTop=0};
   const k=$("#hzKat");if(k)k.onchange=()=>{ADM.hzKat=k.value;ADM.hzAra="";if(a)a.value="";$("#hzList").innerHTML=hzListHTML();$("#hzList").scrollTop=0};
   const bl=$("#hzBol");if(bl)bl.onclick=()=>{const ei=$("#admEkIn"),v=ei.value;ADM.hzI=0;
     if(hzParca(v)!==null&&!ADM.hzGizle)hzYaz(v.replace(/\/[^\s/]*$/,""));else{ADM.hzGizle=false;if(hzParca(v)===null)hzYaz(v&&!/\s$/.test(v)?v+" /":v+"/")}hzMenuCiz()};
-  if(ADM.hzDuz)hzDuzBagla();else if(ADM.dm){hzBoy();const ei=$("#admEkIn");if(ei)hzBoyut(ei);hzCiz()}}
+  hzBoy();if(ADM.hzDuz)hzDuzBagla();else if(ADM.dm){const ei=$("#admEkIn");if(ei)hzBoyut(ei);hzCiz()}}
 // Panel kendini yenileyince yazılan alan ve imleç kaybolmasın
 const HZ_ALAN=["admEkIn","hzAra","hzDAra","hzfK","hzfB","hzfG","hzfT","hzfN"];
-function hzOdakAl(){const a=document.activeElement;return a&&HZ_ALAN.includes(a.id)?{id:a.id,s:a.selectionStart,e:a.selectionEnd,y:($("#hzList")||{}).scrollTop,d:($("#hzDList")||{}).scrollTop}:{y:($("#hzList")||{}).scrollTop,d:($("#hzDList")||{}).scrollTop}}
+function hzOdakAl(){const a=document.activeElement,b=$("#admEkBox"),yn=$("#ekYeni"),o={y:($("#hzList")||{}).scrollTop,d:($("#hzDList")||{}).scrollTop,k:b&&b._dip===false?{uid:b.dataset.uid,top:b.scrollTop,yeni:!!yn&&!yn.hidden}:null};
+  return a&&HZ_ALAN.includes(a.id)?{id:a.id,s:a.selectionStart,e:a.selectionEnd,...o}:o}
 function hzOdakVer(o){if(!o)return;const l=$("#hzList"),d=$("#hzDList");if(l&&o.y)l.scrollTop=o.y;if(d&&o.d)d.scrollTop=o.d;const e=o.id&&document.getElementById(o.id);if(!e)return;e.focus({preventScroll:true});try{e.setSelectionRange(o.s,o.e)}catch(x){}}
 
 /* ---------- düzenleme ekranı (sadece yönetici) ---------- */

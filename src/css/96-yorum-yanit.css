@@ -1,0 +1,30 @@
+/* Yorum yanıtları (1 Ocak 2027), js/j3-yorum-yanit.js. Üye yanıtı sade balon, admin yanıtı altın balon; ikisi de üstündeki yoruma çizgiyle bağlı */
+:root{--yy-g:#36425D;--yy-a:#927A54}:root[data-theme="light"]{--yy-g:#CAD6D2;--yy-a:#DDB877}
+#sheet #cmListe .cm{position:relative}
+#sheet #cmListe .cm:not(.cm-ic):not(.cm-adm) .cm-alt{margin-left:44px}
+#sheet #cmListe .cm-oy{gap:0;margin-left:-8px}
+#sheet #cmListe .cm-oy button{border-color:transparent;padding:0 8px}
+#sheet #cmListe .cm-oy button[aria-pressed=true]{border-color:rgba(var(--nar-rgb),.55)}
+#sheet #cmListe .cm.yy-kok{padding-bottom:10px}
+#sheet #cmListe .cm.yy-kok::after{content:"";position:absolute;left:19px;top:56px;bottom:0;border-left:2px solid var(--yy-g)}
+#sheet #cmListe .cm.cm-adm.yy-kok{margin-bottom:0}
+#sheet #cmListe .cm.cm-adm.yy-kok::after{display:none}
+/* yanıt balonu */
+#sheet #cmListe .cm.cm-ic{margin:0 0 10px 44px;padding:12px 12px 4px 14px;border:0;border-radius:6px 18px 18px 18px;background:rgba(var(--kagit-rgb),.055)}
+#sheet #cmListe .cm.cm-ic::before{content:"";position:absolute;z-index:1;left:-25px;top:0;width:19px;height:30px;border:solid var(--yy-c,var(--yy-g));border-width:0 0 2px 2px;border-bottom-left-radius:14px}
+#sheet #cmListe .cm.cm-ic:not(.yy-son)::after{content:"";position:absolute;left:-25px;top:0;bottom:-10px;border-left:2px solid var(--yy-g)}
+#sheet #cmListe .cm.cm-ic p{margin:10px 0 0}
+#sheet #cmListe .cm.cm-ic .cm-ack{margin-right:-6px}
+/* kime, neye yanıt */
+#sheet #cmListe .cm-to.yy{display:block;opacity:1;margin:10px 0 0;padding:7px 11px 8px;border-radius:10px;background:rgba(var(--kagit-rgb),.06);font-size:13px;line-height:1.35;color:var(--soluk)}
+.cm-to.yy b{display:flex;align-items:center;gap:6px;color:var(--kagit);font-weight:700}
+.cm-to.yy b svg{flex:none}.cm-to.yy b span,.yy-m{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.yy-m{display:block;margin-top:2px}
+/* admin yanıtı */
+#sheet #cmListe .cm.cm-adm{border:0;padding:12px 12px 4px 14px;background:linear-gradient(160deg,rgba(var(--am-rgb),.2),rgba(var(--am-rgb),.07) 70%)}
+#sheet #cmListe .cm.cm-adm.cm-ic{--yy-c:var(--yy-a)}
+#sheet #cmListe .cm.cm-adm:not(.cm-ic) p{margin-left:46px}#sheet #cmListe .cm.cm-adm:not(.cm-ic) .cm-alt{margin-left:46px}
+#sheet #cmListe .cm.cm-adm .cm-to.yy{background:rgba(var(--am-rgb),.13)}
+#sheet #cmListe .cm.cm-adm .cm-to.yy b{color:var(--am-yazi)}
+.yy-r{color:var(--am-yazi);font-weight:700}.yy-r::after{content:" ·"}
+@media (max-width:360px){#sheet #cmListe .cm.cm-ic{margin-left:32px}#sheet #cmListe .cm.cm-ic::before{left:-13px;width:10px}#sheet #cmListe .cm.cm-ic:not(.yy-son)::after{left:-13px}}

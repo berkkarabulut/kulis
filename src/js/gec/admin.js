@@ -234,12 +234,10 @@ function openAdminRemote(){
     <button class="dice" id="admReset" style="margin-top:8px">Varsayılan listeye dön</button>`;
   }
   if(ADM.hzDuz)body=hzDuzHTML();
-  else if(ADM.dm){const uid=ADM.dm,th=(R.ekipList||[]).find(x=>x.id===uid)||{},d=cdDurum(th),oz=Array.isArray(th.ozet)?th.ozet:[],ilk=oz.find(m=>m.k==="u");
+  else if(ADM.dm){const uid=ADM.dm,th=(R.ekipList||[]).find(x=>x.id===uid)||{},d=cdDurum(th);
     body=`<div class="adm-dm cd-dm hzc-uc${d==="kapali"?" kapali":""}">${hzGenis()?`<nav class="hzc-sol" id="hzSol" aria-label="Talepler"></nav>`:""}<div class="hzc-orta"><div class="cd-dm-ust"><button class="cd-geri" id="admDmBack" aria-label="Listeye dön">‹</button>${cdAv(uid,40)}<span class="cd-dm-ad"><b>${esc(admName(uid))}</b><small class="${d==="bekl"?cdRenk(th):""}">${d==="bekl"?`${esc(cdBekle(th))}'dır cevap bekliyor`:d==="kapali"?"Yazışma kapandı":"Cevap verildi, üyeden haber bekleniyor"}</small><small class="hzc-ad" id="hzAd"></small></span>${d==="kapali"?"":`<button class="cd-cozuldu hzc-coz" id="cdKapat">✓ Kapat</button>`}</div>
-      ${gom?`<details class="ym-gometk" ${ADM.etkAc?"open":""} ontoggle="ADM.etkAc=this.open"><summary>Etiketler${cdEtk(uid).length?": "+esc(cdEtk(uid).join(", ")):""}</summary>${cdEtkDmHTML(uid)}</details>`:cdEtkDmHTML(uid)}
       ${krDmHTML(uid,th)}
-      ${oz.length?`<div class="cd-ozet"><b>${th.kaynak==="asistan"?"Asistan çözemedi, sana aktarıldı":"Üye ekibe yazdı"}</b>${ilk?`<p><b>İlk sorusu:</b> ${esc(ilk.t)}</p>`:""}<details><summary>Asistanla konuşmasının tamamını gör (${oz.length} mesaj)</summary>${oz.map(m=>`<p class="${m.k==="u"?"u":""}"><b>${m.k==="u"?esc(admName(uid)):"Asistan"}:</b> ${esc(m.t)}</p>`).join("")}</details></div>`:""}
-      <div class="ek-box" id="admEkBox">${ekipMsgsHTML(ADM.dmMsgs||[],true,uid)}</div>
+      <div class="hzc-ekk"><div class="ek-box" id="admEkBox" data-uid="${esc(uid)}" tabindex="0" role="log" aria-label="Yazışma">${ekipMsgsHTML(ADM.dmMsgs||[],true,uid)}</div><button type="button" class="hzc-yeni" id="ekYeni" hidden>Yeni mesaj ↓</button></div>
       ${d==="kapali"?`<div class="cd-kapali"><b>Bu yazışma kapandı.</b><small>Üye yeniden yazarsa kendiliğinden açılır.</small><button class="btn line" id="cdYenidenAc">Talebi yeniden aç</button></div>`:`<div class="cd-yaz">
       ${hzYazHTML()}
       <p class="cd-not">Üye sadece destek adını görür, takma adını görmez.</p></div>`}</div>${hzGenis()&&d!=="kapali"?`<aside class="hzc-yan" id="hzYan" aria-label="Hazır cevaplar">${hzYanHTML()}</aside>`:""}</div>`}
@@ -257,19 +255,19 @@ function openAdminRemote(){
   {const yb=$("#admYeniBtn");if(yb)yb.onclick=()=>gorunumSec()}
   {const sy=$("#admSistem");if(sy)sy.onclick=()=>{if(ADM.dm){ADM.dm=null;KDB.stopEkipMsgs()}ADM.tab=aktifG.k==="sistem"?"ana":(ADM.son.sistem||"durum");ADM.open=null;openAdminRemote();el.scrollTop=0}}
   {const y=$("#admYenile");if(y)y.onclick=()=>{y.classList.add("donuyor");try{sessionStorage.setItem("kulis_adm_ac",ADM.tab||"uye")}catch(e){}location.reload()}}
-  const openDm=uid=>{ADM.dm=uid;ADM.dmMsgs=[];ADM.dmDraft="";ADM.dmFocus=true;hzDmAcildi(uid);el.scrollTop=0;KDB.listenEkipMsgs(uid,l=>{if(ADM.dm!==uid)return;ADM.dmMsgs=l;const box=$("#admEkBox"),gor=hzYaziyor()&&hzTasan()<=1;if(box){box.innerHTML=ekipMsgsHTML(l,true,uid);box.scrollTop=box.scrollHeight;cdAdBagla()}hzCiz();if(gor)hzGor();
+  const openDm=uid=>{ADM.dm=uid;ADM.dmMsgs=[];ADM.dmDraft="";ADM.dmFocus=true;ADM.krAc=ADM.etkAc=false;hzDmAcildi(uid);el.scrollTop=0;KDB.listenEkipMsgs(uid,l=>{if(ADM.dm!==uid)return;ADM.dmMsgs=l;const box=$("#admEkBox"),gor=hzYaziyor()&&hzTasan()<=1;if(box){const y=box.scrollTop;box.innerHTML=ekipMsgsHTML(l,true,uid);hzKutuGeldi(box,y,l);cdAdBagla()}hzCiz();if(gor)hzGor();
     const th=(R.ekipList||[]).find(x=>x.id===uid);if(th&&th.staffUnread)KDB.ekipRead(uid,true)});openAdminRemote()};
   ADM.dmAc=openDm;
   el.querySelectorAll("[data-admdm]").forEach(b=>b.onclick=()=>openDm(b.dataset.admdm));
   cdBagla();krBasla();krDmBagla(el);skBagla();
   el.querySelectorAll("[data-krkg]").forEach(b=>b.onclick=()=>{ADM.kpf=b.dataset.krkg;ADM.tab="kapanan";openAdminRemote();el.scrollTop=0});
   el.querySelectorAll("[data-ekt]").forEach(b=>b.onclick=()=>openDm(b.dataset.ekt));
-  const dmB=$("#admDmBack");if(dmB)dmB.onclick=()=>{ADM.dm=null;KDB.stopEkipMsgs();openAdminRemote()};
+  const dmB=$("#admDmBack");if(dmB)dmB.onclick=()=>{const yg=$("#ypGeri");if(yg){yg.click();return}ADM.dm=null;KDB.stopEkipMsgs();openAdminRemote()};
   hazirBagla();if(ADM.dm&&admY&&el.scrollTop!==admY)el.scrollTop=admY;/* kutu boyunu yeni aldı, sayfa eski yerine dönsün */hzOdakVer(hzOdak);
-  const eb=$("#admEkBox");if(eb)eb.scrollTop=eb.scrollHeight;if(hzGoruk)hzGor();
+  const eb=$("#admEkBox");if(eb)hzKutuBagla(eb,hzOdak);if(hzGoruk)hzGor();
   const ei=$("#admEkIn"),eg=$("#admEkGo");if(ei){ei.oninput=()=>{ADM.dmDraft=ei.value;hzYazildi(ei)};
     ei.onkeydown=e=>{if(hzTus(e))return;if(e.key==="Enter"&&!e.shiftKey&&!e.isComposing){e.preventDefault();eg.click()}};
-    if(ADM.dmFocus){ADM.dmFocus=false;ei.focus()}
+    if(ADM.dmFocus){ADM.dmFocus=false;if(hzGenis())ei.focus()/* telefonda klavye kendiliğinden açılıp yazışmayı kapatmasın */}
     eg.onclick=async()=>{const uid=ADM.dm;let v=ei.value.trim();if(!v||eg.disabled)return;eg.disabled=true;const a=await adHazir();v=hzMetin(v);if(!a||ADM.dm!==uid||hzGonderilmez(v)){const y=$("#admEkGo");if(y)y.disabled=false;return}KDB.ekipSend(uid,v,R.admin?"Yönetici":"Moderatör",a.ad?{ad:a.ad}:null).then(()=>{ADM.dmDraft="";const x=$("#admEkIn");if(x){x.value="";x.focus()}hzGitti();const y=$("#admEkGo");if(y)y.disabled=false}).catch(e=>{eg.disabled=false;toast("Gönderilemedi: "+(e.code||e.message))})}}
   el.querySelectorAll("[data-admgit]").forEach(b=>b.onclick=()=>{if(ADM.dm){ADM.dm=null;KDB.stopEkipMsgs()}const t=b.dataset.admgit;if(t.startsWith("dm:")){openDm(t.slice(3));return}ADM.tab=t;ADM.open=null;ADM.confirm=null;openAdminRemote();el.scrollTop=0});
   el.querySelectorAll("[data-admg]").forEach(b=>b.onclick=()=>{if(ADM.dm){ADM.dm=null;KDB.stopEkipMsgs()}const g=gruplar.find(x=>x.k===b.dataset.admg);const son=ADM.son[g.k];ADM.tab=g.k==="ana"||g.k==="gelen"?g.alt[0][0]:g.alt.some(([k])=>k===son)?son:g.alt[0][0];ADM.open=null;ADM.confirm=null;openAdminRemote();el.scrollTop=0});

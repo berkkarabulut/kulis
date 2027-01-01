@@ -45,13 +45,28 @@
   .hzc-uc{display:grid;grid-template-columns:230px minmax(0,1fr) 340px;gap:18px;min-height:0}.hzc-uc.kapali{grid-template-columns:230px minmax(0,1fr)}
   .hzc-sol{overflow-y:auto;scrollbar-width:thin;border-right:1px solid var(--cizgi);padding-right:12px}
   .hzc-orta{display:flex;flex-direction:column;min-width:0;min-height:0;overflow-y:auto;scrollbar-width:thin}
-  .hzc-orta>*{flex:none}#adm .hzc-orta .ek-box{flex:1 0 180px;max-height:none;min-height:180px}
+  .hzc-orta>*{flex:none}
   .hzc-yan{display:flex;flex-direction:column;gap:9px;min-height:0;border-left:1px solid var(--cizgi);padding-left:16px}
   .hzc-lst{flex:1;min-height:0;overflow-y:auto;scrollbar-width:thin;padding-right:6px}
   .hzc-bol{display:none}
   .hzc-menu button{grid-template-columns:118px minmax(0,1fr)}.hzc-menu i{grid-column:1}.hzc-menu b{grid-column:2}.hzc-menu small{grid-column:2}
 }
 @media (min-width:1300px){.hzc-uc{grid-template-columns:270px minmax(0,1fr) 390px}.hzc-uc.kapali{grid-template-columns:270px minmax(0,1fr)}}
+/* Yazışma açıkken ekran yazışmanın (1 Ocak 2027): boy hazir-cevap.js hzBoy'da */
+#adm.hz-dm{overscroll-behavior:contain}
+#adm.hz-dm .adm-in>:not(.hzc-uc){display:none}
+#adm.hz-dm .adm-in{min-height:0;padding-top:calc(10px + env(safe-area-inset-top));padding-bottom:calc(10px + env(safe-area-inset-bottom))}
+#adm.hz-dm .cd-geri{display:grid;width:44px;height:44px;margin-left:-8px}
+#adm.hz-dm .hzc-orta{display:flex;flex-direction:column;min-width:0;min-height:0;height:100%}#adm.hz-dm .hzc-orta>*{flex:none}
+#adm.hz-dm .cd-dm-ust{margin-bottom:8px}#adm.hz-dm .cd-dm-ad>*{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#adm.hz-dm .cd-not{display:none}#adm.hz-dm .cd-yaz{margin-top:8px}
+#adm.hz-dm .hzc-orta>.hzc-ekk{position:relative;flex:1 1 0;min-height:110px;display:flex}
+#adm.hz-dm .ek-box{flex:1;min-width:0;min-height:0;max-height:none;margin:0;padding:12px;gap:12px;overscroll-behavior:contain;scrollbar-width:thin}
+#adm.hz-dm .ek-box>:first-child{margin-top:auto}#adm.hz-dm .ek-m{max-width:min(86%,620px)}
+#adm.hz-dm .ek-b{font-size:15.5px;line-height:1.5;padding:9px 13px}#adm.hz-dm .ek-m>small{font-size:12px}
+#adm.hz-dm .ek-ard{margin-top:-7px}#adm.hz-dm .ek-ard>small{display:none}
+.hzc-yeni{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);min-height:40px;padding:0 16px;border-radius:99px;background:var(--nar);color:var(--on-nar);font-weight:700;font-size:14px;box-shadow:0 6px 20px rgba(0,0,0,.35)}.hzc-yeni[hidden]{display:none}
+#adm.hz-dm .hzc-on{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}#adm.hz-dm .hzc-on::-webkit-scrollbar{display:none}#adm.hz-dm .hzc-on button{flex:none;white-space:nowrap;min-height:40px}
+#adm.hz-kisa .kr-dm,#adm.hz-kisa .hzc-on{display:none}#adm.hz-kisa .hzc-sat textarea{max-height:96px!important}
 /* düzenleme */
 .hzc-ust{display:flex;gap:8px;margin-bottom:10px}.hzc-ust .btn{flex:1;padding:0 10px}
 .hzc-dl>.hint{margin:9px 2px}
