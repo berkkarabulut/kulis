@@ -97,6 +97,7 @@ jobs:
               gokyuzu-sahne
               gokyuzu-bildirim
               avatar-bildirim
+              sohbet-yazi-kapat
               gokyuzu-cevap
               uzun-kelime
     steps:

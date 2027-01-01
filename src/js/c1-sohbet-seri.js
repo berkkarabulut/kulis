@@ -40,8 +40,8 @@ function sohbetSeriEkran(){
   const b=$("#chatIn .chat-h .who b");
   if(b){const e=b.querySelector(".sseri");if(e)e.remove();const h=sohbetSeriRozet(c);if(h){const ad=b.querySelector(".ad");ad?ad.insertAdjacentHTML("afterend",h):b.insertAdjacentHTML("beforeend",h)}if(typeof durumSigdir==="function")durumSigdir()}
   const m=$("#msgs"),s=c.seri;
-  if(m&&s&&s.gun===trGun()&&SERI_HEDEF.includes(s.n)&&!m.querySelector(".sseri-sys")){
-    const y=m.querySelector(".typing");const h=`<div class="sys sseri-sys">${SERI_ATES}<span>${s.n} gündür her gün konuşuyorsunuz</span></div>`;
+  if(m&&s&&s.gun===trGun()&&SERI_HEDEF.includes(s.n)&&!m.querySelector(".sseri-sys")&&!sysKapali(c,"seri")){
+    const y=m.querySelector(".typing");const h=`<div class="sys sseri-sys sys-kp">${SERI_ATES}<span>${s.n} gündür her gün konuşuyorsunuz</span>${sysX("seri")}</div>`;
     y?y.insertAdjacentHTML("beforebegin",h):m.insertAdjacentHTML("beforeend",h)}
   sohbetSeriKopanSor(c);
 }
