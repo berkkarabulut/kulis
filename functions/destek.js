@@ -216,7 +216,7 @@ ${bilgi}`;
     }
     // 3) yapay zekâ yok ya da cevap veremedi: kalıbı uyan hazır cevap; emin değilsek yanlış kalıp vermeyiz
     if (/^(merhaba|selam|slm|mrb|sa|iyi (gunler|aksamlar|geceler)|gunaydin|hey)( .{0,12})?$/.test(sade(soru))) { const c = "Selam! Ne konuda takıldın, kısaca yazar mısın?"; await kayit(uid, soru, c, "selam", { durum: "sohbet" }); return { tur: "ai", n, cevap: c }; }
-    if (/^(cok )?(tesekkur|sag ?ol|eyvallah|tamam|ok)/.test(sade(soru))) { const c = "Rica ederim. Bir şey olursa yine yaz."; await kayit(uid, soru, c, "selam", { durum: "sohbet" }); return { tur: "ai", n, cevap: c }; }
+    if (/^(cok )?(tesekkur|sag ?ol|eyvallah|tamam|ok)/.test(sade(soru))) { const c = "Rica ederim. Başka bir konu olursa buradayım."; await kayit(uid, soru, c, "selam", { durum: "sohbet" }); return { tur: "ai", n, cevap: c }; }
     const e = hazirBul(soru, liste);
     if (e) { await Promise.all([say({ hazir: 1 }), kayit(uid, soru, e.c, "hazir", { id: e.id })]); return { tur: "hazir", id: e.id, cevap: e.c, git: e.git || null, n }; }
     const bc = "Bunu tam anlayamadım. Hangi ekrandasın ve ne yapınca oluyor, biraz açar mısın?";
@@ -328,7 +328,7 @@ ${bilgi}`;
     if (a.kapBy === event.params.uid) return; // üye kendi kapattı: bildirim gerekmez
     await say({ kapandi: 1 });
     const ek = await db.doc(`destekEkip/${event.params.uid}`).get().catch(() => null); if (ek && ek.exists && ek.get("sessiz") === true) return; // "Üyeye haber ver" kapalıydı
-    await sendPush(event.params.uid, { title: "Kulis Destek Ekibi", body: "Talebiniz kapatıldı. Cevabımızı okumak için dokunun. Başka bir sorun olursa bize yine yazabilirsiniz.", link: SITE + "?ekip=1", tag: "ekip" }).catch(() => {});
+    await sendPush(event.params.uid, { title: "Kulis Destek Ekibi", body: "Talebiniz kapatıldı. Cevabımızı okumak için dokunun. Başka bir konu olursa buradayız.", link: SITE + "?ekip=1", tag: "ekip" }).catch(() => {});
   });
 
   // yapay zekâ denemesi (tests/sunucu/destek-ai.cjs) aynı talimatı ve süzgeci kullansın; işlev değil, dışarı yüklenmez

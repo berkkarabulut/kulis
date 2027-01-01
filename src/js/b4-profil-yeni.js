@@ -81,6 +81,21 @@ function pkSayilar2(k){
   else if(u.katilis)r.push([Math.max(1,Math.floor((Date.now()-u.katilis)/864e5)),"gün",PKR_IC.gun]);
   return r;
 }
+/* ---- 1 Ocak 2027: tanıtım satırları ----
+   Eskiden burç, cinsiyet, şehir, sahne ve niyet aynı etiket sırasında duruyor, altına ilgi alanları yapışıyordu.
+   Artık her bilginin yeri ayrı: burç · cinsiyet · şehir adın altında düz satır (.cips), sahne adın yanında (.snh),
+   niyet, ilgi alanları ve şarkı kendi başlığıyla aşağıda. Boş olan satır hiç çizilmez.
+   Ortak ilgiler başta ve renkli; kaç tane olduğu uyum kartında yazdığı için burada tekrar edilmez. */
+const PK_YER='<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s7-6.2 7-11.5a7 7 0 0 0-14 0C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>';
+function pkTanit(u,niy){
+  const l=typeof ilgiTemiz==="function"?ilgiTemiz(u.ilgi):[],s=typeof sarkiTemiz==="function"?sarkiTemiz(u.sarki):"";
+  const benim=typeof ilgiTemiz==="function"?ilgiTemiz((state.me||{}).ilgi):[],ortak=l.filter(x=>benim.includes(x));
+  const sat=(c,ad,ic)=>`<div class="${c}"><dt>${ad}</dt><dd>${ic}</dd></div>`;
+  const h=(niy.length?sat("niy","Niyeti",niy.map(n=>`<span>${esc(NIYET_AD[n][3])}</span>`).join("")):"")
+    +(l.length?sat("ilg","Sevdikleri",[...ortak,...l.filter(x=>!ortak.includes(x))].map(x=>`<span${ortak.includes(x)?' class="ortak"':""}>${esc(ILGI_AD[x])}</span>`).join("")):"")
+    +(s?sat("srk","Dinlediği",`${NOTA}<span>${esc(s)}</span>`):"");
+  return h?`<dl class="tanit">${h}</dl>`:"";
+}
 showProfile=function(k){
   if(k==="me"){closeSheet();state.tab="ben";render();scrollTo(0,0);return}
   const u=U[k];if(!u||(typeof beniEngelledi==="function"&&beniEngelledi(k))){toast("Bu profil şu an açılamıyor");return}
@@ -91,7 +106,6 @@ showProfile=function(k){
   const sahne=REMOTE&&typeof u.sahne==="number"&&typeof SAHNE_AD!=="undefined"?SAHNE_AD[u.sahne]:null;
   const rol=REMOTE&&u.rol&&typeof sahneRol==="function"?sahneRol(u.rol):null;
   const niy=REMOTE&&typeof niyetTemiz==="function"?niyetTemiz(u.niyet):[];
-  const ilgi=REMOTE&&typeof ilgiBlok==="function"?ilgiBlok(u,false):"";
   const p=zU&&zB?uyumKisi(k):null;
   const ps=pkPerde(k),cevrimici=durum==="çevrimiçi";
   const gun=u.katilis?Math.max(1,Math.floor((Date.now()-u.katilis)/864e5)):0;
@@ -102,10 +116,10 @@ showProfile=function(k){
   PK.sekme="en";
   openSheet(`<div class="kpr" style="--acc:${u.c}">
     <div class="ust"><span class="av">${av(k,92,true)}${cevrimici?'<i class="on" aria-label="Çevrimiçi"></i>':""}</span>${sayiHTML()}</div>
-    <h2>${esc(u.n)}${pb(k)}${dgb(k)}</h2><div class="alt-ad">${esc(alt)}</div>
+    <div class="kpr-ad"><h2>${esc(u.n)}${pb(k)}${dgb(k)}</h2>${sahne?`<span class="snh" id="pkSahne" role="button" tabindex="0">${sahne}</span>`:""}${rol?`<span class="snh rol">${rol[2]} ${esc(rol[1])}</span>`:""}</div><div class="alt-ad">${esc(alt)}</div>
+    <div class="cips">${zU?`<span>${zU.g} ${zU.n}</span>`:""}${u.g&&u.g!=="Belirtmeyeyim"?`<span>${esc(u.g)}</span>`:""}${REMOTE&&u.sehir?`<span class="yer">${PK_YER}${esc(u.sehir)}</span>`:""}</div>
     ${u.bio?`<p class="bio">${esc(u.bio)}</p>`:""}
-    <div class="cips">${zU?`<span>${zU.g} ${zU.n}</span>`:""}${u.g&&u.g!=="Belirtmeyeyim"?`<span>${esc(u.g)}</span>`:""}${REMOTE&&u.sehir?`<span>${esc(u.sehir)}</span>`:""}${sahne?`<span class="nar" id="pkSahne" role="button" tabindex="0">${sahne}</span>`:""}${rol?`<span>${rol[2]} ${esc(rol[1])}</span>`:""}${niy.map(n=>`<span>${esc(NIYET_AD[n][3])}</span>`).join("")}</div>
-    ${ilgi?`<div class="pf-ilgi">${ilgi}</div>`:""}
+    ${REMOTE?pkTanit(u,niy):""}
     <div class="eylem">${chatIdx>=0?`<button class="btn" data-chat="${chatIdx}">${PK_MSJ}Sohbete git</button>`:`<button class="btn" data-dm="${k}" data-from="">${PK_MSJ}Özelden yaz</button>`}${REMOTE?`<button type="button" class="kpr-ikon ${ps==="acik"?"acik":"nar"}" id="pkPerde" aria-label="${perdeAd}" title="${perdeAd}">${PK_PERDE_IC}</button>`:""}<button type="button" class="kpr-ikon" data-block="${k}" aria-label="Engelle ya da şikâyet et">${PK_DAHA}</button></div>
     ${p!=null?uyumKart(k):""}
     ${REMOTE&&(R.admin||R.isMod)?`<button type="button" class="btn line wide yk-ac" id="ykAc">Yönetim: üyelik bilgisi ve ban</button>`:""}
