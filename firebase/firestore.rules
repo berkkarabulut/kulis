@@ -39,7 +39,12 @@ service cloud.firestore {
     // Küçük harfe çevirme sitedeki toLocaleLowerCase("tr") ile aynı. Bilinmeyen harf (emoji, başka alfabe) varsa bu kontrol atlanır, üyelik takılmaz.
     function nickId(n) { return n.replace('İ','i').replace('I','ı').replace('Ç','ç').replace('Ğ','ğ').replace('Ö','ö').replace('Ş','ş').replace('Ü','ü').lower(); }
     // 31 ve 69 geçemez, en fazla 3 rakam, sadece rakam olamaz (27 Aralık 2026): yeni alınan adda geçerli. Eskiden alınmış ad durur, sahibi profilini düzenlemeye devam eder.
-    function adBizden(n) { return !nickId(n).matches('(?s).*(kul[iı]s|moderat|yönetici|yonetici|yönetim|yonetim|destek ekib|31|69|([0-9].*){4}).*|admin|[0-9._-]*[0-9][0-9._-]*') || isMod(); }
+    // Şehir adı ve emoji (1 Ocak 2027): yeni alınan adda geçerli, sitedeki nickSehir ve nickIsaret ile aynı liste. Kısa il adları başka kelimenin içinde geçebilir, tek başına ya da ekiyle yazılınca sayılır.
+    function adSade(n) { return nickId(n).replace('\\p{Mn}','').replace('[ıî]','i').replace('ç','c').replace('ğ','g').replace('ö','o').replace('ş','s').replace('[üû]','u').replace('â','a'); }
+    function adKisaIl(s) { return s.matches('(?s)(.*[^a-z])?(agri|aydin|bolu|denizli|hatay|kars|kilis|mus|ordu|rize|siirt|tokat|usak|van|girne)(l[iu]|kizi?|oglu)?([^a-z].*)?'); }
+    function adSehir(s) { return adKisaIl(s) || adKisaIl(s.replace('[ ._-]','')) || s.replace('[ ._-]','').replace('0','o').replace('1','i').replace('3','e').replace('4','a').matches('(?s).*(adana|adiyaman|afyon|aksaray|amasya|ankara|antalya|ardahan|artvin|balikesir|bartin|batman|bayburt|bilecik|bingol|bitlis|burdur|bursa|canakkale|cankiri|corum|diyarbakir|duzce|edirne|elazig|erzincan|erzurum|eskisehir|antep|giresun|gumushane|hakkari|igdir|isparta|istanbul|izmir|izmit|maras|karabuk|karaman|kastamonu|kayseri|kirikkale|kirklareli|kirsehir|kocaeli|konya|kutahya|malatya|manisa|mardin|mersin|mugla|nevsehir|nigde|osmaniye|sakarya|adapazari|samsun|sinop|sivas|urfa|sirnak|tekirdag|trabzon|tunceli|yalova|yozgat|zonguldak|antakya|lefkosa|magusa).*'); }
+    function adHarf(n) { return n.matches('[\\p{L}\\p{Mn}\\p{Mc}\\p{Nd} ._-]*') && !n.matches('(?s).*[ツッヅ].*'); }
+    function adBizden(n) { return (!nickId(n).matches('(?s).*(kul[iı]s|moderat|yönetici|yonetici|yönetim|yonetim|destek ekib|31|69|([0-9].*){4}).*|admin|[0-9._-]*[0-9][0-9._-]*') && adHarf(n) && !adSehir(adSade(n))) || isMod(); }
     function adBenim(n) {
       return !n.matches('^[A-Za-z0-9çğıöşüÇĞİÖŞÜ._ -]+$')
         || (existsAfter(/databases/$(database)/documents/nicks/$(nickId(n)))
