@@ -240,11 +240,23 @@ function krBasla(){if(R.dsEkD||!KDB.destekEkipDinle)return;R.dsEkD=true;KDB.dest
 function krDmAc(uid){if($("#admYeni"))ypGomAc("destek",{dm:uid});else{ADM.tab="destek";openAdminRemote();if(ADM.dmAc)ADM.dmAc(uid)}}
 const krDmEk=uid=>(R.dsEk||{})[uid]||{};
 const krKimde=e=>e.kimde?e.kimde===R.uid?"Sana aktarıldı":skIsim(e.kimde)+" bakıyor":"";
+// Kaldırılan yazısına itiraz eden üyenin ne yazdığı (1 Ocak 2027). Sunucudan bir kez okunur; gelince sadece kutu değişir, yarım cevap ve odak bozulmaz.
+const krKalVar=(uid,th)=>!!krDmEk(uid).itiraz&&/^Kaldırılan/.test(th.neden||""),krKalK=(uid,th)=>uid+":"+(krDmEk(uid).itirazN||cdMs(th.ozetAt)||""),KR_KAL={};
+const KR_KALAD={itiraf:"itirafı",yorum:"yorumu",mesaj:"mesajı",foto:"gerçek fotoğrafı",astro:"astroloğa sorusu",profil:"hakkında yazısı"};
+function krKalIc(uid,th){const x=KR_KAL[krKalK(uid,th)];
+  if(!x||x.yuk)return `<p class="muted">Kaldırılan yazısı yükleniyor…</p>`;
+  if(x.hata)return `<p>Kaldırılan yazısı okunamadı.</p><button type="button" class="kr-bt kk" data-krkal>Tekrar dene</button>`;
+  if(!x.tur)return `<p class="muted">Kaldırılan yazısı burada açılamıyor.${R.admin?" Bildirimi silinmiş olabilir.":" Gerekirse bir yöneticiye aktar."}</p>`;
+  const ad=x.soru?"cevabı (Günün sorusu)":(x.anon?"anonim ":"")+(KR_KALAD[x.tur]||"yazısı");
+  return `<p><b>Kaldırılan ${esc(ad)}</b></p>${x.metin?`<blockquote>${esc(x.metin)}</blockquote>`:`<p class="muted">${x.tur==="foto"?"Fotoğraf silindiği için gösterilemiyor.":/^Çocuk/.test(x.sebep)?"Çocuk güvenliği sebebiyle kaldırılan yazı burada gösterilmez.":"Yazısı kayıtta yok."}</p>`}<small>${x.sebep?`Sebep: ${esc(x.sebep)}. `:""}${x.ts?`Kaldırıldı: ${esc(new Date(x.ts).toLocaleString("tr-TR",{day:"numeric",month:"long",hour:"2-digit",minute:"2-digit"}))}`:""}</small>`}
+function krKalYukle(uid){const bul=()=>(R.ekipList||[]).find(x=>x.id===uid)||{},th=bul();if(!krKalVar(uid,th))return;const k=krKalK(uid,th),ciz=()=>{const e=$("#krKal"),t=bul();if(e&&ADM.dm===uid&&krKalVar(uid,t)){e.innerHTML=krKalIc(uid,t);bag()}},
+  bag=()=>{const b=$("#krKal [data-krkal]");if(b)b.onclick=()=>{delete KR_KAL[k];krKalYukle(uid);ciz()}};bag();
+  if(KR_KAL[k])return;KR_KAL[k]={yuk:true};KDB.sikayetIslem("kalan",{uid}).then(r=>{KR_KAL[k]=r&&typeof r==="object"?r:{yok:true}}).catch(()=>{KR_KAL[k]={hata:true}}).then(ciz)}
 function krDmHTML(uid,th){const e=krDmEk(uid),oz=Array.isArray(th.ozet)?th.ozet:[],kap=cdDurum(th)==="kapali",r=e.bag&&krRep(e.bag);
   const neden=e.itiraz?`${th.neden||"Kaldırılan içeriğine itiraz etti"}. Bildirimdeki “Desteğe yaz” ile doğrudan bize yazdı.`:th.neden?th.neden+".":oz.length?"Asistan çözemedi, bize aktarıldı.":"Üye ekibe yazdı.";
-  return `<div class="kr-dm"><p><b>Neden burada?</b> ${esc(neden)}</p>${e.kimde?`<p><b>${esc(krKimde(e))}.</b>${e.aktarNot?` Not: ${esc(e.aktarNot)}`:""}</p>`:""}${kap&&(e.kapNas||e.kapNot)?`<p><b>Sonuç: ${esc(e.kapNas||"Kapandı")}.</b>${e.kapBy?` Kapatan: ${esc(e.kapBy===R.uid?"Sen":skIsim(e.kapBy))}.`:""}${e.kapNot?` Not: ${esc(e.kapNot)}`:""}</p>`:""}
+  return `<div class="kr-dm"><p><b>Neden burada?</b> ${esc(neden)}</p>${e.kimde?`<p><b>${esc(krKimde(e))}.</b>${e.aktarNot?` Not: ${esc(e.aktarNot)}`:""}</p>`:""}${kap&&(e.kapNas||e.kapNot)?`<p><b>Sonuç: ${esc(e.kapNas||"Kapandı")}.</b>${e.kapBy?` Kapatan: ${esc(e.kapBy===R.uid?"Sen":skIsim(e.kapBy))}.`:""}${e.kapNot?` Not: ${esc(e.kapNot)}`:""}</p>`:""}${krKalVar(uid,th)?`<div class="kr-kal" id="krKal">${krKalIc(uid,th)}</div>`:""}
     <div class="kr-dmb">${e.bag?`<button type="button" class="kr-bt kk" data-krdm="bag:${esc(e.bag)}">Bahse konu şikâyeti gör${r?": "+esc(skKisa(skListe(r).b,44)):""}</button>`:""}<button type="button" class="kr-bt kk" data-krdm="uye">Üye bilgisi</button>${kap?"":`<button type="button" class="kr-bt kk" data-krdm="devret">Aktar</button>${e.bag?"":`<button type="button" class="kr-bt kk" data-krdm="cevir">Şikâyete çevir</button>`}`}</div></div>`}
-function krDmBagla(el){el.querySelectorAll("[data-krdm]").forEach(b=>b.onclick=()=>{const[a,id]=b.dataset.krdm.split(":"),uid=ADM.dm;if(a==="bag")krAc(id);else if(a==="uye")krUye(uid);else krKarar(a,{dm:uid}).then(v=>{if(v)openAdminRemote()})})}
+function krDmBagla(el){if(ADM.dm)krKalYukle(ADM.dm);el.querySelectorAll("[data-krdm]").forEach(b=>b.onclick=()=>{const[a,id]=b.dataset.krdm.split(":"),uid=ADM.dm;if(a==="bag")krAc(id);else if(a==="uye")krUye(uid);else krKarar(a,{dm:uid}).then(v=>{if(v)openAdminRemote()})})}
 function krDmKapat(uid){return krKarar("kapat",{dm:uid}).then(v=>{if(!v)return false;ADM.dm=null;try{KDB.stopEkipMsgs()}catch(e){}openAdminRemote();return true})}
 
 /* ---- kapananlar: şikâyet, Bize anlat ve canlı destek aynı listede ---- */
