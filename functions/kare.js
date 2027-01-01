@@ -38,7 +38,7 @@ module.exports = ({ db, FV, FTS, logger, onCallK, HttpsError, banli, banAktif, r
   const TUR = {
     konum: o => ({ y: yazi(o.y, 40) }), etiket: o => ({ y: yazi(o.y, 30).replace(/[^\p{L}\p{N}_]/gu, "") }), burc: o => ({ y: yazi(o.y, 12) }), ayni: () => ({}), rad: () => ({}),
     saat: o => /^\d\d[:.]\d\d$/.test(o.y) ? { y: o.y } : hata("invalid-argument", "saat"), emoji: o => EMOJI.includes(o.y) ? { y: o.y } : hata("invalid-argument", "emoji"), av: o => ({ n: tam(o.n, 0, 15) }),
-    yazi: o => ({ y: yazi(o.y, 120), f: tam(o.f, 0, 3), c: RENK.includes(o.c) ? o.c : RENK[0], z: o.z ? 1 : 0 }), bahset: o => uidMi(o.k) ? { k: o.k } : hata("invalid-argument", "kisi"),
+    yazi: o => ({ y: yazi(o.y, 120), f: tam(o.f, 0, 3), c: RENK.includes(o.c) ? o.c : RENK[0], z: o.z ? 1 : 0 }), bahset: o => uidMi(o.u) ? { u: o.u } : hata("invalid-argument", "kisi"),
     anket: o => ({ y: yazi(o.y, 60), s: [0, 1].map(i => yazi((o.s || [])[i], 24)) }), test: o => ({ y: yazi(o.y, 60), s: [0, 1, 2].map(i => yazi((o.s || [])[i], 24)), d: tam(o.d, 0, 2) }),
     kay: o => ({ y: yazi(o.y, 60), em: yazi(o.em, 4) }), soru: o => ({ y: yazi(o.y, 60) }), sayac: o => ({ y: yazi(o.y, 40), b0: tam(o.b0, 1, 4e12) }), cvp: o => ({ y: yazi(o.y, 60), c: yazi(o.c, 120) }),
   };
@@ -125,7 +125,7 @@ module.exports = ({ db, FV, FTS, logger, onCallK, HttpsError, banli, banAktif, r
     },
     async paylas(uid, d) {
       const v = icerikAl(d.h), kim = ["h", "t", "y"].includes(d.kim) ? d.kim : "h"; await uyeMi(uid); await suz(yazilar(v));
-      for (const o of v.og) if (o.t === "bahset") { const [a, b] = await Promise.all([liste("takip", uid), liste("takip", o.k)]); if (!a.includes(o.k) || !b.includes(uid)) hata("failed-precondition", "bahset"); }
+      for (const o of v.og) if (o.t === "bahset") { const [a, b] = await Promise.all([liste("takip", uid), liste("takip", o.u)]); if (!a.includes(o.u) || !b.includes(uid)) hata("failed-precondition", "bahset"); }
       const s = JSON.stringify(v); if (s.length > 12e4) hata("invalid-argument", "buyuk");
       const ref = db.collection("hikaye").doc();
       const kalan = await db.runTransaction(async tx => { const yaz = await gunluk(tx, uid, "h"); tx.set(ref, { uid, kim, v: s, n: 0, ts: FV.serverTimestamp(), bitis: FTS.fromMillis(Date.now() + 864e5) }); return yaz(); });

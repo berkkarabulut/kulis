@@ -38,7 +38,7 @@ function krCoz(h){let v;try{v=JSON.parse(h.v)}catch(e){return null}const me=h.k=
 // açılışta, 5 dakikada bir, sekmeye dönünce. Hikâye izlenirken liste değişmez
 async function krYukle(zorla){if(!REMOTE||!window.KDB||!KDB.kareIs||!KDB.uid||!state.me||KR.yuk||!zorla&&(Date.now()-KR.an<5*60e3||krMesgul()))return;
   const u=KDB.uid;KR.yuk=true;try{const r=await KDB.kareIs("akis");if(KDB.uid!==u)return;KR.an=Date.now();if(r.kapali){if(KR.acik)kareKapat();return}
-    KR.tk=r.tk||[];KR.hk=(r.l||[]).map(krCoz).filter(Boolean).sort((a,b)=>a.ts-b.ts);await krKisiler([...KR.hk.map(h=>h.k),...KR.tk,...KR.hk.flatMap(h=>h.og.map(o=>o.k))]);KR.hk=KR.hk.filter(h=>h.k==="me"||U[h.k]);if(KDB.uid!==u)return;
+    KR.tk=r.tk||[];KR.hk=(r.l||[]).map(krCoz).filter(Boolean).sort((a,b)=>a.ts-b.ts);await krKisiler([...KR.hk.map(h=>h.k),...KR.tk,...KR.hk.flatMap(h=>h.og.map(o=>o.u))]);KR.hk=KR.hk.filter(h=>h.k==="me"||U[h.k]);if(KDB.uid!==u)return;
     if(!KR.acik)kareSiteAc();else if(!krMesgul())krTaze()}catch(e){KR.an=Date.now()-4*60e3;console.warn("kare",e&&(e.code||e.message))}finally{KR.yuk=false}}
 function krTakip(k){const i=KR.tk.indexOf(k),n=(userOf(k)||{}).n||"Üye",ac=i<0;if(ac)KR.tk.push(k);else KR.tk.splice(i,1);krTaze();
   KDB.kareIs("takip",{k,acik:ac}).then(()=>{toast(ac?`${n} artık "Takip ettiklerin" akışında`:`${n} takipten çıktı`);KR.an=0;krYukle()}).catch(e=>{const j=KR.tk.indexOf(k);if(ac&&j>=0)KR.tk.splice(j,1);if(!ac&&j<0)KR.tk.push(k);krTaze();toast(krNeden(e,"takip"))})}
@@ -135,7 +135,7 @@ function krCkGonder(c,i){const t="Çıkartma: "+KR_CKA[i],re=cevapAl(),om={me:tr
 {const vk=vKesfet;vKesfet=function(){const r=vk.apply(this,arguments);if(KR.acik&&KR.meydan)try{const h=$("#view .ks-head");if(h&&!$("#view .kr-my")){const b=document.createElement("button");b.type="button";b.className="kr-my";b.dataset.krm="1";b.innerHTML=`<span class="kr-my-i">${krIc("mey",22)}</span><span><b>Meydan</b><small>Köşe kafede 9 kişi oturuyor</small></span><span class="kr-my-a">${krAvatarli().slice(0,4).map(k=>av(k,30,true)).join("")}</span>`;h.before(b)}}catch(e){}return r}}
 
 document.addEventListener("click",e=>{if(!KR.acik)return;const b=e.target.closest("[data-krh],[data-krhe],[data-krs],[data-krsen],[data-krt],[data-krl],[data-krx],[data-kry],[data-krm]");if(!b)return;const d=b.dataset;e.preventDefault();e.stopPropagation();
-  if(d.krh)kareAc("izle",d.krh);else if(d.krhe)krAvatar(()=>kareAc("hikaye"));else if(d.krs){closeSheet();krAvatar(()=>kareAc("gonderi"))}
+  if(d.krh)kareAc("izle",d.krh);else if(d.krhe){krTakipciYukle();krAvatar(()=>kareAc("hikaye"))}else if(d.krs){closeSheet();krAvatar(()=>kareAc("gonderi"))}
   else if(d.krsen){const p=allPosts().find(x=>x.id===d.krsen);if(p)krAvatar(()=>kareAc("gonderi",p.kare))}else if(d.krt)krTakip(d.krt);else if(d.krl)krListe(d.krl==="1");else if(d.krm)kareAc("meydan");
   else if(d.kry){const k=d.kry,a=!KR.yakin.includes(k);if(a)KR.yakin.push(k);else KR.yakin=KR.yakin.filter(x=>x!==k);b.setAttribute("aria-pressed",a);KDB.kareIs("yakin",{k,acik:a}).catch(x=>{KR.tAn=0;toast(krNeden(x))})}
   else if(d.krx){const k=d.krx;if(d.krxt==="1"){KR.takipci=KR.takipci.filter(x=>x!==k);KR.yakin=KR.yakin.filter(x=>x!==k);KDB.kareIs("cikar",{k}).then(()=>toast("Takipçilerinden çıktı, haberi olmaz")).catch(x=>{KR.tAn=0;toast(krNeden(x))})}else krTakip(k);krListe(d.krxt==="1")}},true);
