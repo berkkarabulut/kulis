@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8"><title>Kulis selfie denemesi</title>
+<meta name="claude:search" content="Telefon ekranı gibi çalışan bir uygulama denemesi: çizgi avatarınla selfie çekip akışta paylaşırsın. Poz, yüz ifadesi, mekân ve filtre seçilir, kamera ekranında avatar göz kırpar, çekilen kare altına yazı eklenip akışa düşer. Açık nane yeşili akış, koyu kamera ekranı. Avatar kamera, selfie maker prototipi.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&family=Newsreader:ital,wght@0,500;0,600;1,400;1,500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#F0F7F4;--ink:#14201C;--sol:#5E6E68;--ye:#128A6B;--ye2:#1FA582;--kart:#fff;--ciz:#CFE0D9;--gece:#0B1014}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow:hidden}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}button:focus-visible,textarea:focus-visible{outline:3px solid #FFC46B;outline-offset:2px}
+#uyg{position:relative;max-width:480px;height:100dvh;margin:auto;overflow:hidden;background:var(--bg)}
+svg{display:block}.ik{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.btn{min-height:52px;padding:0 20px;border-radius:14px;background:linear-gradient(#22A886,#128A6B);color:#fff;font-weight:700;display:flex;gap:9px;align-items:center;justify-content:center}
+.btn.ac{background:transparent;color:var(--ink);border:1.5px solid var(--ciz)}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body><div id="uyg">
+
+<style>
+#akis{height:100%;overflow-y:auto;padding:calc(14px + env(safe-area-inset-top)) 16px 40px}
+#akis header{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}#akis h1{margin:0;font:italic 500 33px/1 Newsreader,serif}
+.kim{display:flex;gap:6px}.kim button{width:44px;height:44px;border-radius:50%;padding:3px;border:2.5px solid transparent}.kim button[aria-pressed=true]{border-color:var(--ye)}.kim i{display:block;height:100%;border-radius:50%;overflow:hidden}
+.giris{width:100%;display:grid;grid-template-columns:96px 1fr;gap:16px;align-items:center;text-align:left;background:#0F2B26;color:#F3FBF8;border-radius:20px;padding:14px;margin-bottom:8px}
+.giris>i{display:block;border-radius:12px;overflow:hidden;aspect-ratio:4/5;border:4px solid #fff;rotate:-4deg}.giris b{display:block;font:italic 500 27px/1.08 Newsreader,serif;margin-bottom:6px}.giris span span{display:block;font-size:14.5px;line-height:1.4;color:#B9D5CC}
+.not{font-size:13.5px;color:var(--sol);margin:0 2px 18px}
+article{margin-bottom:26px}.yz{display:flex;gap:11px;align-items:center;margin-bottom:10px}.yz>i{width:44px;height:44px;border-radius:50%;overflow:hidden;flex:none}.yz b{display:block;line-height:1.25}.yz small{font-size:13.5px;color:var(--sol)}.yz .ik{margin-left:auto;color:var(--sol)}
+.fo{display:block;position:relative;width:100%;border-radius:16px;overflow:hidden;background:#123;aspect-ratio:4/5}.fo>img,.fo>svg{width:100%;height:100%;display:block}
+.ayni{position:absolute;right:12px;bottom:12px;min-height:44px;padding:0 15px;border-radius:99px;background:rgba(9,16,20,.72);color:#fff;font-weight:700;font-size:14.5px;display:flex;gap:7px;align-items:center}
+.alt{margin:10px 2px 0;overflow-wrap:anywhere}.tp{display:flex;justify-content:space-between;margin-top:4px}.tp button{min-height:44px;display:flex;gap:7px;align-items:center;font-weight:600;font-size:14.5px}.tp [aria-pressed=true]{color:var(--ye)}.tp [aria-pressed=true] .ik{fill:currentColor;animation:zip .35s}
+.iti{border-radius:16px;min-height:250px;padding:30px 26px;display:flex;align-items:center;background:radial-gradient(90% 80% at 80% 20%,#8C4A5E,transparent),linear-gradient(140deg,#15142F,#2A1C47);color:#fff;font:500 25px/1.35 Newsreader,serif}
+.yeni{animation:gel .7s cubic-bezier(.2,.9,.3,1.1)}@keyframes gel{from{opacity:0;translate:0 -46px;scale:.9}}@keyframes zip{50%{scale:1.35}}
+</style>
+<main id="akis"><header><h1>Kulis</h1><div class="kim" role="group" aria-label="Deneme avatarı seç"></div></header>
+<button class="giris" id="ac"><i id="girisFoto"></i><span><b>Avatarınla selfie çek</b><span>Pozunu ver, mekânını seç, akışta paylaş. Yüzün görünmez.</span></span></button>
+<p class="not">Deneme ekranı. Sağ üstten avatar seçebilirsin. Kişiler ve sayılar örnek.</p><div id="liste"></div></main>
+
+<style>
+#kam{position:absolute;inset:0;background:var(--gece);color:#fff;display:flex;flex-direction:column;animation:cik .3s}@keyframes cik{from{translate:0 100%}}
+.kadraj{position:relative;flex:1;min-height:0;display:grid;place-items:center;padding:calc(8px + env(safe-area-inset-top)) 8px 0}
+#sah{position:relative;border-radius:20px;overflow:hidden;touch-action:none;flex:none;cursor:grab}
+#sah>div{position:absolute;inset:0}#sah svg{width:100%;height:100%}#av{position:absolute;inset:0;transform-origin:50% 100%;animation:nefes 4.2s ease-in-out infinite}@keyframes nefes{50%{transform:translateY(-.7%) rotate(.5deg) scale(1.006)}}
+#gozK{position:absolute;inset:0;visibility:hidden}#av.kirp #gozK{visibility:visible}#av.kirp #gozA{visibility:hidden}#gozA{position:absolute;inset:0}
+.ust{position:absolute;inset:calc(18px + env(safe-area-inset-top)) 18px auto;display:flex;justify-content:space-between;z-index:3;pointer-events:none}.ust>*{pointer-events:auto}
+.yu{min-width:46px;height:46px;border-radius:99px;background:rgba(8,12,16,.55);display:grid;place-items:center;padding:0 11px;font-weight:700}.yu[aria-pressed=true]{background:#FFC46B;color:#1b1206}.sag{display:flex;gap:8px}
+#say{display:grid;place-items:center;font:italic 500 150px/1 Newsreader,serif;text-shadow:0 4px 30px rgba(0,0,0,.5);pointer-events:none}#flas{background:#fff;opacity:0;pointer-events:none}.pat{animation:pat .5s}@keyframes pat{0%{opacity:1}100%{opacity:0}}
+.ipu{position:absolute;inset:auto 0 12px!important;text-align:center;font-size:13.5px;text-shadow:0 1px 5px #000;pointer-events:none;transition:opacity .5s}
+.sek{display:flex;justify-content:center;padding:6px 6px 0}.sek button{min-height:46px;padding:0 13px;color:#A9B4BA;font-weight:600}.sek [aria-selected=true]{color:#fff;box-shadow:inset 0 -3px #FFC46B}
+.ray{display:flex;align-items:flex-start;gap:10px;overflow-x:auto;padding:10px 14px 6px;scrollbar-width:none}.ray::-webkit-scrollbar{display:none}.ray button{flex:none;width:70px;font-size:13px;line-height:1.2;color:#C3CCD1;text-align:center}.ray i{display:block;width:70px;height:70px;border-radius:14px;overflow:hidden;border:3px solid transparent;margin-bottom:4px;background:#1C262C}.ray i svg{width:100%;height:100%}.ray [aria-pressed=true]{color:#fff}.ray [aria-pressed=true] i{border-color:#FFC46B}
+.dek{display:grid;grid-template-columns:1fr 84px 1fr;align-items:center;padding:6px 22px calc(14px + env(safe-area-inset-bottom))}.dek .yu:last-child{justify-self:end}.dek .yu{background:#1C262C;grid-auto-flow:column;gap:7px;font-size:14.5px}.dek .yu:first-child{justify-self:start}
+#cek{width:78px;height:78px;border-radius:50%;border:5px solid #fff;padding:5px;justify-self:center}#cek::before{content:"";display:block;height:100%;border-radius:50%;background:#fff;transition:scale .12s}#cek:active::before{scale:.86}
+@media(max-height:640px){.ray i{height:54px;width:54px}.ray button{width:58px}#cek{width:64px;height:64px}}
+</style>
+<section id="kam" hidden aria-label="Selfie kamerası"><div class="ust"><button class="yu" data-is="kapat" aria-label="Kapat"><svg class="ik" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div class="sag"><button class="yu" data-is="sure" aria-pressed="false">3 sn</button><button class="yu" data-is="yon" aria-pressed="false" aria-label="Aynala"><svg class="ik" viewBox="0 0 24 24"><path d="M12 3v18M9 7L3 17h6zM15 7l6 10h-6z"/></svg></button></div></div>
+<div class="kadraj"><div id="sah"><div id="arka"></div><div id="kay"><div id="av"><div id="gozA"></div><div id="gozK"></div></div></div><div id="isk"></div><p class="ipu">Sürükle, iki parmakla yaklaştır</p><div id="say"></div><div id="flas"></div></div></div>
+<div class="sek" role="tablist"></div><div class="ray"></div>
+<div class="dek"><button class="yu" data-is="sans"><svg class="ik" viewBox="0 0 24 24"><path d="M3 7h3c5 0 7 10 12 10h3M3 17h3c2 0 3.500-1.700 4.700-3.700M14 8.500C15 7.600 16.300 7 18 7h3M18 4l3 3-3 3M18 14l3 3-3 3"/></svg>Karıştır</button><button id="cek" aria-label="Çek"></button><button class="yu" data-is="sifir" aria-label="Kadrajı ortala"><svg class="ik" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><circle cx="12" cy="12" r="2"/></svg></button></div></section>
+
+<style>
+#pay{position:absolute;inset:0;background:var(--bg);overflow-y:auto;padding:calc(20px + env(safe-area-inset-top)) 20px calc(20px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:14px}
+#pay h2{margin:0;font:italic 500 32px/1.05 Newsreader,serif;text-align:center}.bas{align-self:center;height:min(50dvh,430px);aspect-ratio:4/5;background:#fff;padding:9px;border-radius:10px;box-shadow:0 18px 44px rgba(12,40,32,.25);animation:bas .6s cubic-bezier(.2,.9,.3,1.2);rotate:-2deg}.bas img{width:100%;height:100%;object-fit:cover;border-radius:4px;display:block}@keyframes bas{from{opacity:0;translate:0 70px;rotate:7deg;scale:.8}}
+#pay label{font-weight:600}#pay textarea{display:block;width:100%;margin-top:6px;border:1.5px solid var(--ciz);border-radius:14px;background:#fff;padding:12px 14px;font:16px/1.45 Figtree,sans-serif;color:var(--ink);resize:none}
+.onr{flex:none;display:flex;gap:8px;overflow-x:auto;scrollbar-width:none}.onr button{flex:none;min-height:44px;padding:0 15px;border-radius:99px;background:#DDEBE5;font-size:14.5px;font-weight:600}.iki{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:auto}.iki .btn{padding:0 8px}
+</style>
+<section id="pay" hidden aria-label="Paylaş"><h2>Güzel çıktın</h2><div class="bas"><img alt="Çektiğin selfie"></div><label>Altına bir şey yaz<textarea id="yazi" rows="2" maxlength="120" placeholder="İstersen boş bırak"></textarea></label><div class="onr"></div><div class="iki"><button class="btn ac" data-is="tekrar">Yeniden çek</button><button class="btn" data-is="paylas">Akışta paylaş</button></div></section>
+</div>
+<script src="avatar.js"></script><script src="sahneler.js"></script>
+<script>
+{const A=AVY,$=x=>document.querySelector(x),S=n=>A.SAC.findIndex(x=>x[0]===n),K=n=>A.KIYAFET.findIndex(x=>x[0]===n),P=n=>A.POZ.findIndex(x=>x[0]===n),e0={f:0,kirpik:0,kas:2};
+const KISI=[{sac:S("Perde kakül"),sacr:4,kiy:K("Hırka"),kiyr:6,kupe:2,kolye:1,zeminr:2},{...e0,sac:S("Yukarı taralı"),sacr:1,ten:4,sakal:3,biyik:1,kiy:K("Deri ceket"),kiyr:0,zeminr:6},{sac:S("Başörtüsü"),ortur:5,ten:2,kiy:K("Boğazlı kazak"),kiyr:7,zeminr:0},{...e0,sac:S("Kıvırcık üst"),sacr:0,ten:7,gozluk:1,gozlukr:0,kiy:K("Kapüşonlu"),kiyr:9,zeminr:7}].map(x=>({...A.TABAN,...x}));
+const IFADE=[["Gülümse",{agiz:1}],["Tebessüm",{agiz:0}],["Kahkaha",{agiz:4,goz:7}],["Göz kırp",{agiz:3,goz:9}],["Öpücük",{agiz:6,goz:8}],["Dil çıkar",{agiz:7,goz:9}],["Şaşkın",{agiz:8,kas:7,goz:1}],["Havalı",{agiz:3,gozluk:5,kas:9}],["Ciddi",{agiz:2,kas:6}],["Üzgün",{agiz:5,kas:8}]];
+// filtre: css ile canlı görüntü, aynı matrisle çekilen kare
+const FILTRE=[["Doğal",[]],["Sıcak",[["sepia",.28],["saturate",1.35]]],["Canlı",[["saturate",1.5],["contrast",1.08]]],["Soluk",[["saturate",.7],["contrast",.86],["brightness",1.1]]],["Eski film",[["sepia",.62],["contrast",.95],["brightness",1.04]]],["Siyah beyaz",[["saturate",0],["contrast",1.14]]]];
+const fcss=i=>FILTRE[i][1].map(([a,v])=>`${a}(${v})`).join(" ")||"none";
+let kim=1,d={poz:0,ifade:0,yer:0,fil:0,x:0,y:0,z:1,ayna:0},sure=0,sek="Poz",foto=null,mesgul=false;
+const avatar=(k,o,kapali)=>{const s={...KISI[k],...IFADE[o.ifade][1],poz:o.poz,kad:0,sahne:0,aci:o.poz?0:1};if(kapali)s.goz=8;
+ return A.ciz(s,true).replace(/<rect width="400" height="400" fill="url\(#\w*z\)"\/>/,"").replace(/<circle cx="150" cy="130" r="200" fill="url\(#\w*i\)"\/>/,"")};
+// poz seçilmemişse kameraya uzanan kol: telefonu tutan kol hissi
+const kol=(k)=>{const s=KISI[k],c=A.renk(KUMASR,s.kiyr),kk=A.kar(c,"#0a0610",.42),a=A.kar(c,"#0a0610",.18);return `<g stroke-linejoin="round"><path d="M44 352C20 352 -4 372 -22 404L-64 500H98C104 458 112 420 108 388 104 362 76 350 44 352Z" fill="${c}" stroke="${kk}" stroke-width="2.500"/><path d="M108 388C112 420 104 458 98 500H52C66 462 76 420 74 378 92 372 106 378 108 388Z" fill="${kk}" opacity=".35"/><path d="M-4 396C14 388 30 390 44 400M-20 430C6 420 30 424 48 438" fill="none" stroke="${kk}" stroke-width="3" opacity=".5" stroke-linecap="round"/></g>`};
+const KUMASR=A.KUMAS;
+const yerles=o=>`translate(${180+o.x} ${466+Math.max(o.y,0)}) scale(${o.ayna?-o.z:o.z} ${o.z}) ${o.poz?"":"rotate(-3)"}`;
+const govde=(k,o,kp)=>`<g transform="translate(-196 -396) scale(.98)"><g transform="scale(2)">${avatar(k,o,kp)}</g>${o.poz?"":kol(k)}</g>`;
+const isk=(o,n)=>`<defs><radialGradient id="${n}v" cx=".5" cy=".42" r=".75"><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".42"/></radialGradient><linearGradient id="${n}l" x1="1" y1="0" x2="0" y2=".8"><stop offset="0" stop-color="${SM[o.yer].i}" stop-opacity=".34"/><stop offset=".7" stop-color="${SM[o.yer].i}" stop-opacity=".05"/></linearGradient></defs><rect width="360" height="450" fill="url(#${n}l)"/><rect width="360" height="450" fill="url(#${n}v)"/>`;
+const sv=(h,a="")=>`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 450" ${a}>${h}</svg>`;
+let no=0;const tam=(k,o)=>{const n="f"+ ++no;return sv(SM[o.yer].c(n)+`<g transform="${yerles(o)}">${govde(k,o)}</g>`+isk(o,n),'preserveAspectRatio="xMidYMid slice"')};
+// ---- kamera
+function arka(){$("#arka").innerHTML=sv(SM[d.yer].c("c"+ ++no));$("#isk").innerHTML=sv(isk(d,"c"+no));$("#isk").style.pointerEvents="none"}
+function ben(){$("#gozA").innerHTML=sv(govde(kim,d));$("#gozK").innerHTML=sv(govde(kim,d,IFADE[d.ifade][1].goz===undefined||IFADE[d.ifade][1].goz===1));for(const s of document.querySelectorAll("#av svg")){s.setAttribute("overflow","visible");const g=s.firstElementChild,w=document.createElementNS("http://www.w3.org/2000/svg","g");w.setAttribute("class","yr");s.append(w);w.append(g)}yer()}
+function yer(){for(const g of document.querySelectorAll(".yr"))g.setAttribute("transform",yerles(d))}
+function boy(){const k=$('.kadraj'),c=getComputedStyle(k),w=k.clientWidth-16,h=k.clientHeight-parseFloat(c.paddingTop),e=Math.min(w,h*.8);$('#sah').style.cssText+=`;width:${e}px;height:${e*1.25}px`}
+addEventListener('resize',()=>$('#kam').hidden||boy());
+function filtre(){$("#sah").style.filter=fcss(d.fil)}
+const SEK={Poz:["poz",()=>A.POZ.map((p,i)=>[i?p[0]:"Selfie",sv(`<rect width="360" height="450" fill="#2C5A66"/><g transform="translate(180 470)">${govde(kim,{...d,poz:i})}</g>`,'preserveAspectRatio="xMidYMax slice"')])],"İfade":["ifade",()=>IFADE.map((f,i)=>[f[0],`<svg viewBox="92 128 176 176"><rect x="90" y="120" width="190" height="190" fill="#2C5A66"/><g transform="translate(180 452)">${govde(kim,{...d,poz:0,ifade:i})}</g></svg>`])],"Mekân":["yer",()=>SM.map(s=>[s.ad,sv(s.c("t"+ ++no),'preserveAspectRatio="xMidYMid slice"')])],Filtre:["fil",()=>FILTRE.map((f,i)=>[f[0],`<div style="height:100%;filter:${fcss(i)}">${sv(SM[d.yer].c("t"+ ++no)+`<g transform="translate(180 470)">${govde(kim,{...d,poz:0})}</g>`,'preserveAspectRatio="xMidYMid slice"')}</div>`])]};
+function ray(tut){const[k,f]=SEK[sek],r=$(".ray");$(".sek").innerHTML=Object.keys(SEK).map(s=>`<button role="tab" data-sek="${s}" aria-selected="${s===sek}">${s}</button>`).join("");r.innerHTML=f().map(([a,h],i)=>`<button data-k="${k}" data-i="${i}" aria-pressed="${d[k]===i}"><i>${h}</i>${a}</button>`).join("");const s=r.children[d[k]];r.scrollLeft=tut??(s.offsetLeft-r.clientWidth/2+35)}
+function kamera(o){Object.assign(d,{x:0,y:0,z:1},o);$("#kam").hidden=false;$("#pay").hidden=true;arka();ben();filtre();ray();boy();$(".ipu").style.opacity=1;setTimeout(()=>$(".ipu").style.opacity=0,3500)}
+setInterval(()=>{if($("#kam").hidden||mesgul)return;$("#av").classList.add("kirp");setTimeout(()=>$("#av").classList.remove("kirp"),130)},3100);
+// sürükle, iki parmakla ya da tekerlekle yaklaştır
+{const el=$("#sah"),pt=new Map();let uz=0;const olc=()=>360/el.clientWidth,z=v=>{d.z=Math.min(2,Math.max(.72,v));yer()};
+el.addEventListener("pointerdown",e=>{pt.set(e.pointerId,[e.clientX,e.clientY]);try{el.setPointerCapture(e.pointerId)}catch{}uz=0;$(".ipu").style.opacity=0});
+el.addEventListener("pointermove",e=>{const o=pt.get(e.pointerId);if(!o)return;pt.set(e.pointerId,[e.clientX,e.clientY]);if(pt.size===1){d.x=Math.max(-170,Math.min(170,d.x+(e.clientX-o[0])*olc()));d.y=Math.max(0,Math.min(210,d.y+(e.clientY-o[1])*olc()));yer()}else{const[a,b]=[...pt.values()],u=Math.hypot(a[0]-b[0],a[1]-b[1]);if(uz)z(d.z*u/uz);uz=u}});
+for(const t of["pointerup","pointercancel"])el.addEventListener(t,e=>{pt.delete(e.pointerId);uz=0});el.addEventListener("wheel",e=>{e.preventDefault();z(d.z*(1-e.deltaY*.0012))},{passive:false})}
+// ---- çekim
+let ses;function klik(f,t,g=.2){try{ses=ses||new AudioContext();const o=ses.createOscillator(),v=ses.createGain(),z=ses.currentTime;o.type="square";o.frequency.setValueAtTime(f,z);o.frequency.exponentialRampToValueAtTime(f/3,z+t);v.gain.setValueAtTime(g,z);v.gain.exponentialRampToValueAtTime(.001,z+t);o.connect(v).connect(ses.destination);o.start();o.stop(z+t)}catch{}}
+const M={brightness:v=>[[v,0,0,0],[0,v,0,0],[0,0,v,0]],contrast:v=>[[v,0,0,127.5*(1-v)],[0,v,0,127.5*(1-v)],[0,0,v,127.5*(1-v)]],saturate:s=>[[.213+.787*s,.715-.715*s,.072-.072*s,0],[.213-.213*s,.715+.285*s,.072-.072*s,0],[.213-.213*s,.715-.715*s,.072+.928*s,0]],sepia:a=>{const q=1-a;return[[.393+.607*q,.769-.769*q,.189-.189*q,0],[.349-.349*q,.686+.314*q,.168-.168*q,0],[.272-.272*q,.534-.534*q,.131+.869*q,0]]}};
+async function kare(o){const i=new Image();i.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(tam(kim,o).replace("<svg ",'<svg width="1080" height="1350" '));await i.decode();const c=document.createElement("canvas");c.width=1080;c.height=1350;const x=c.getContext("2d",{willReadFrequently:true});x.drawImage(i,0,0,1080,1350);
+ if(FILTRE[o.fil][1].length){const p=x.getImageData(0,0,1080,1350),q=p.data;for(const[a,v]of FILTRE[o.fil][1]){const m=M[a](v);for(let j=0;j<q.length;j+=4){const r=q[j],g=q[j+1],b=q[j+2];for(let n=0;n<3;n++)q[j+n]=m[n][0]*r+m[n][1]*g+m[n][2]*b+m[n][3]}}x.putImageData(p,0,0)}
+ try{await document.fonts.load("italic 500 54px Newsreader")}catch{}x.font="italic 500 54px Newsreader,serif";x.fillStyle="rgba(255,255,255,.88)";x.shadowColor="rgba(0,0,0,.5)";x.shadowBlur=12;x.fillText("Kulis",44,1302);return c.toDataURL("image/jpeg",.9)}
+const bekle=t=>new Promise(r=>setTimeout(r,t));
+async function cek(){if(mesgul)return;mesgul=true;try{if(sure)for(let i=3;i;i--){$("#say").textContent=i;klik(700,.07,.08);await bekle(850)}$("#say").textContent="";const o={...d},f=$("#flas");klik(1900,.06);setTimeout(()=>klik(1100,.08),75);f.classList.remove("pat");void f.offsetWidth;f.classList.add("pat");const[g]=await Promise.all([kare(o),bekle(420)]);foto={g,o};$("#pay img").src=g;$("#yazi").value="";$("#kam").hidden=true;$("#pay").hidden=false;$("#pay").scrollTop=0;
+ $(".onr").innerHTML=(ONERI[o.yer]||[]).map(t=>`<button data-on="${t}">${t}</button>`).join("")}finally{$("#say").textContent="";mesgul=false}}
+const ONERI=[["Sahneye beş dakika","Bugün böyle hissettim"],["Keşke gerçekten burada olsam","Denize hasret kaldım"],["Kahvemi aldım, dinliyorum","İkinci kahve, henüz ayılmadım"],["Uyku tutmayanlar burada mı?","Şehir uyudu, ben uyumadım"],["Pijamayla selfie serbest","Odamdan çıkmaya niyetim yok"],["Sesim kısıldı, değdi","En önden selam"],["Bu şehir insanı yoruyor ama güzel","Vapuru yine kaçırdım"],["Burnum dondu","Kar yağsın, okullar tatil olsun"]];
+// ---- akış
+const IK={kalp:'<path d="M12 20S4 15 4 9.200A4.200 4.200 0 0 1 12 7a4.200 4.200 0 0 1 8 2.200C20 15 12 20 12 20Z"/>',yorum:'<path d="M5 5h14v11H10l-5 4z"/>',sar:'<circle cx="12" cy="12" r="8"/><path d="M8.500 14c1 1.600 6 1.600 7 0M9 9.500v.5M15 9.500v.5"/>',kam:'<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.500"/>',uc:'<path d="M6 12h.01M12 12h.01M18 12h.01" stroke-width="3"/>'},ik=k=>`<svg class="ik" viewBox="0 0 24 24">${IK[k]}</svg>`;
+const kacan=t=>t.replace(/[&<>"']/g,c=>`&#${c.charCodeAt()};`),yuz=k=>A.ciz({...KISI[k],agiz:1},true).replace(/^/,'<svg viewBox="0 0 200 200">')+"</svg>";
+const post=[{k:0,ad:"gecekusu",alt:"Başak, 12 dk",o:{poz:P("Kahve içen"),ifade:1,yer:2,fil:1,x:0,y:0,z:1,ayna:0},y:"Üçüncü kahve. Kimse karışmasın.",b:14,c:3},{it:"Üniversiteyi bıraktığımı aileme hâlâ söyleyemedim. Her sabah çantamı alıp kütüphaneye gidiyorum.",k:3,ad:"kayipanahtar",alt:"Kova, 38 dk",b:41,c:17},{k:2,ad:"maviperde",alt:"Balık, 1 sa",o:{poz:P("Elleri kalp"),ifade:0,yer:6,fil:0,x:0,y:0,z:1,ayna:0},y:"Vapurdan selam",b:27,c:6}];
+function liste(){$("#liste").innerHTML=post.map((p,i)=>`<article class="${p.yeni?"yeni":""}"><div class="yz"><i>${yuz(p.k)}</i><span><b>${p.ad}</b><small>${p.alt}</small></span>${ik("uc")}</div>${p.it?`<div class="iti">${p.it}</div>`:`<div class="fo">${p.g?`<img src="${p.g}" alt="Selfie">`:tam(p.k,p.o)}${p.ben?"":`<button class="ayni" data-ayni="${i}">${ik("kam")}Sen de çek</button>`}</div>${p.y?`<p class="alt">${kacan(p.y)}</p>`:""}`}<div class="tp"><button data-beg="${i}" aria-pressed="${!!p.s}">${ik("kalp")}Beğen ${p.b+(p.s?1:0)||""}</button><button>${ik("sar")}Tepki ver</button><button>${ik("yorum")}Yorum ${p.c||""}</button></div></article>`).join("");post.forEach(p=>p.yeni=0)}
+function kimler(){$(".kim").innerHTML=KISI.map((_,i)=>`<button data-kim="${i}" aria-pressed="${i===kim}" aria-label="Avatar ${i+1}"><i>${yuz(i)}</i></button>`).join("");$("#girisFoto").innerHTML=tam(kim,{...d,poz:0,ifade:0,yer:1,fil:0,x:0,y:0,z:1,ayna:0})}
+const IS={kapat(){$("#kam").hidden=true},sure(b){sure=!sure;b.setAttribute("aria-pressed",sure)},yon(b){d.ayna=+!d.ayna;b.setAttribute("aria-pressed",!!d.ayna);yer()},sifir(){Object.assign(d,{x:0,y:0,z:1});yer()},
+ sans(){const r=(n,e)=>{let v;do v=Math.floor(Math.random()*n);while(v===e);return v};Object.assign(d,{poz:r(A.POZ.length,d.poz),ifade:r(IFADE.length,d.ifade),yer:r(SM.length,d.yer),fil:Math.random()<.6?0:r(FILTRE.length)});arka();ben();filtre();ray()},
+ tekrar(){kamera({x:d.x,y:d.y,z:d.z})},paylas(){post.unshift({k:kim,ad:"sen",alt:"şimdi",g:foto.g,o:foto.o,y:$("#yazi").value.trim(),b:0,c:0,ben:1,yeni:1});$("#pay").hidden=true;liste();$("#akis").scrollTo({top:$("#liste").offsetTop-16,behavior:"smooth"})}};
+document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const t=b.dataset;
+ if(b.id==="ac")kamera();else if(b.id==="cek")cek();else if(mesgul)return;else if(t.is)IS[t.is](b);else if(t.sek){sek=t.sek;ray()}
+ else if(t.k){const s=$(".ray").scrollLeft;d[t.k]=+t.i;t.k==="yer"?arka():t.k==="fil"?filtre():ben();for(const x of $(".ray").children)x.setAttribute("aria-pressed",x===b)}
+ else if(t.kim){kim=+t.kim;kimler()}else if(t.ayni){const o=post[t.ayni].o;kamera({poz:o.poz,ifade:o.ifade,yer:o.yer,fil:o.fil})}else if(t.beg){const p=post[t.beg];p.s=!p.s;liste()}else if(t.on)$("#yazi").value=t.on});
+window.claude?.hot?.snapshot?.(()=>({kim,d,post,y:$("#yazi").value}));const bas=v=>{if(v?.d){kim=v.kim;d=v.d;post.splice(0,post.length,...v.post)}kimler();liste()};
+window.claude?.hot?.ready?window.claude.hot.ready(bas):bas(window.claude?.hot?.data);}
+</script></body></html>
