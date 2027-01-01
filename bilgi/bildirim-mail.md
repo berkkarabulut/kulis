@@ -12,6 +12,7 @@ Türkiye saati. Tam liste `bilgi/sunucu-isleri.md`, mail kuralları `MAIL-KURALL
 - Pazartesi, çarşamba, cuma 20:30 Kulis Saati maili.
 - 21:00 Kulis Saati bildirimi, Günün sorusu da bu saatte değişir. <!-- kod: functions/index.js | exports.kulisSaati = onSchedule({ schedule: "0 21 * * *" -->
 - Bildirim maili kişi başı günde 1, son 5 dakikada sitede olana gitmez. <!-- kod: functions/index.js | if (simdi - ls < 5 * 60 * 1000) return; -->
+- Yorum beğenisi: 👍 gelince yorumun sahibine beğenenin takma adıyla bildirim gider, anonim yorumda da. 👎 gitmez, aynı kişi aynı yorum için ikinci kez gitmez, mail yoktur. Ayarlar'daki "Tepkiler" ile kapanır. 1 Ocak 2027 öncesi beğeniler bildirilmez. <!-- kod: functions/yorum-begeni.js | yorumBegeni: onDocumentWritten -->
 - Üye o sohbetin içindeyse o sohbetten bildirim gitmez.
 - Son görülmesini kapatan üyede gerçek giriş saatine bakılır. Saati hiç bilinmiyorsa geri çağırma maili gitmez. <!-- kod: functions/son-giris.js | const gercekSon = -->
 - Kaydı yarım kalana (girdi ama profil açmadı, ya da kod istedi ama girmedi) 1 saat sonra tek mail gider, yarım saatte bir bakılır. İkincisi gitmez. Hesabını silene gitmez. 21-27 Aralık'ta 67 mailden 3 kişi döndü. <!-- kod: functions/index.js | async function hatirlatmaAdaylari -->
