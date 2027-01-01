@@ -24,6 +24,7 @@ Sohbetin ayrıntısı `SOHBET-KURALLARI.md`'de, giriş `GIRIS-KURALLARI.md`'de.
 - Takma ad 15 günde en fazla 2 kez değişir.
 - Takma adda 31 ve 69 geçemez (kayıtta ve ad değiştirirken, sunucu da reddeder). Eskiden alınmış adlar durur. <!-- kod: src/js/32-kayit.js | const nickYasak -->
 - Takma adda en fazla 3 rakam olur, ad sadece rakamdan (nokta ve çizgiyle de) oluşamaz. Aynı üç yerde denetlenir, eski adlar durur. 27 Aralık'ta kurala uymayan eski adların sahiplerine tek bildirim gitti. <!-- kod: src/js/32-kayit.js | const nickSebep -->
+- Takma adda şehir adı (81 il, "urfa" gibi kısa halleri, ankara06, ankaralı, an.ka.ra) ve emoji ya da işaret olamaz: kayıtta ve ad değiştirirken, sunucu da reddeder. Kısa il adları (van, ordu, aydın...) başka kelimenin içinde serbest. Eskiden alınmış adlar durur. Liste iki yerde aynı kalmalı: site ve `firestore.rules` (adSehir). <!-- kod: src/js/32-kayit.js | const nickSehir= -->
 - Takma adda i ile ı aynı harf sayılır: biri varken öbürü "alınmış" der (kayıtta), sunucu da reddeder. 31 Aralık 2026'dan önce alınmış benzer adlar durur. Kaydı sunucu tutar: `adIz/{ad}`. <!-- kod: functions/benzer-ad.js | const iz = nick --> Test: `kurallar.test.mjs`, `tests/sunucu/benzer-ad.cjs`
 - Tikler: ✓ gitti, daha okunmadı. Mavi ✓✓ okundu. Gri ✓✓ gitti ama iki taraftan birinin okundu bilgisi kapalı. Ayar karşılıklı işler. <!-- kod: src/js/85-sohbet-listesi.js | function tikDurumu -->
 - Mesaj isteği sınırsız. İsteği açmak "görüldü" göndermez, reddedilince mesaj hemen silinir.
