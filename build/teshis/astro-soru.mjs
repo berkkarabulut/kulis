@@ -19,3 +19,13 @@ for (const s of ["astrosor", "astroek"]) for (const l of log(`resource.type="clo
 Object.keys(S).sort().forEach(k => console.log("ISTEK", k, S[k]));
 log(`resource.type="cloud_run_revision" AND resource.labels.service_name=("astrosor" OR "astroek") AND severity>=WARNING AND timestamp>="${bas}"`, 60, "value(timestamp,resource.labels.service_name,severity,jsonPayload.message,jsonPayload.fn,jsonPayload.err,textPayload)").forEach(l => console.log("UYARI", l.replace(/[A-Za-z0-9]{28}/g, "<uid>").replace(/\t+/g, " | ").slice(0, 260)));
 log(`resource.type="cloud_run_revision" AND resource.labels.service_name="astromasa" AND (jsonPayload.message:* OR severity>=WARNING) AND timestamp>="${bas}"`, 60, "value(timestamp,severity,jsonPayload)").reverse().forEach(l => console.log("MASA", l.replace(/[A-Za-z0-9]{28}/g, "<uid>").slice(0, 300)));
+// bugünkü sessizlik olağan mı: önceki günlerde 14:51-20:00 arası kaç soru gelmiş, gündüz en uzun aralar, aynı saatte sitede hareket var mı
+const sa = t => +TR(t).slice(11, 13) + +TR(t).slice(14, 16) / 60, bugun = gun(Date.now()), zm = L.map(x => ms(x.ts)).filter(t => gun(t) >= "2026-12-20"), ss = sa(Date.now());
+const gl = [...new Set(zm.map(gun))]; console.log("PENCERE 14:52-" + ss.toFixed(1), gl.map(g => g.slice(5) + ":" + zm.filter(t => gun(t) === g && sa(t) > 14.87 && sa(t) <= ss).length).join(" "));
+console.log("AYNI SAATE KADAR", gl.map(g => g.slice(5) + ":" + zm.filter(t => gun(t) === g && sa(t) <= ss).length).join(" "));
+const ara = []; for (let i = 1; i < zm.length; i++) if (gun(zm[i]) === gun(zm[i - 1]) && sa(zm[i - 1]) >= 9) ara.push([(zm[i] - zm[i - 1]) / 36e5, TR(zm[i - 1]).slice(5, 16), TR(zm[i]).slice(11, 16)]);
+console.log("GUNDUZ ARA", ara.sort((a, b) => b[0] - a[0]).slice(0, 8).map(a => a[0].toFixed(1) + "sa (" + a[1] + "→" + a[2] + ")").join(" | "));
+const t0 = Date.parse(bugun + "T14:52:00+03:00"), k = Object.values(kat), pen = g => { const b = Date.parse(g + "T14:52:00+03:00"), s = b + (Date.now() - t0); return k.filter(t => t >= b && t <= s).length; };
+console.log("YENI UYE aynı pencere", gl.map(g => g.slice(5) + ":" + pen(g)).join(" "));
+for (const c of ["posts", "itiraf", "confessions"]) { const s = await db.collection(c).where("ts", ">=", admin.firestore.Timestamp.fromMillis(t0)).get().catch(() => null); if (s) console.log("ITIRAF", c, "14:52'den beri", s.size); }
+for (const s of ["astrosor"]) log(`resource.type="cloud_run_revision" AND resource.labels.service_name="${s}" AND timestamp>="${new Date(t0 - 36e5).toISOString()}"`, 40, "value(timestamp,httpRequest.requestMethod,httpRequest.status,severity,jsonPayload.message)").forEach(l => console.log("SONISTEK", l.replace(/\t+/g, " | ")));
