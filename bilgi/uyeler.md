@@ -43,6 +43,8 @@ Sohbetin ayrıntısı `SOHBET-KURALLARI.md`'de, giriş `GIRIS-KURALLARI.md`'de.
 
 - Uyum yüzdesi (1 Ocak 2027): burç ve gökyüzü 30, ortak zevk 25 (aynı itiraflara tepki + ilgi alanı), saatler 20, birbirinin adlı itirafına tepki ve yorum 15, geliş nedeni 10. Üyeye soru sorulmaz (Berk). Bilinmeyen 50 sayılır, hiç etkileşim bilgisi olmayan çift en fazla %70. <!-- kod: src/js/04b-uyum-kisi.js | "Burç ve gökyüzü",gok,30 --> Test: `tests/site/uyum-kisi.mjs`
 - Uyumun izleri her gece 05:20'de yenilenir. Özel mesaj, anonim yazının sahibi, Eşleş beğenisi ve profile bakanlar kullanılmaz. Elle kurmak: `teshis.yml -f konu=uyum-iz-kur`. Gerçek sohbetlerle tutuyor mu: `-f konu=uyum-olc` (1 Ocak: en uyumsuz beşte birde sohbetlerin %12'si, en uyumluda %39'u 50 mesajı geçmiş; eski hesapta %20 ve %26). <!-- kod: functions/uyum-iz.js | 20 5 * * * --> Test: `tests/sunucu/uyum-iz.cjs`
+- Tepki, yorum ve yorum beğenisi sayıları gerçek kişi sayısıdır: telefondan yazılır, sunucu her değişiklikte sayıp tutmuyorsa düzeltir. 2 Ocak 2027'de 2155 itirafın hepsinde tutuyordu (`build/teshis/tepki-say.mjs`). <!-- kod: functions/index.js | async function tepkiSayDuzelt( -->
+
 ## Selfie, hikâye, takip, çıkartma (2 Ocak 2027)
 
 - Selfie: kendi yaptığı avatarla çekilir, fotoğraf yüklenmez. Avatarı yoksa önce avatar yaptırır. Günde 3. Akışta gönderi olarak durur; tepki, yorum, şikâyet itirafla aynı. İtiraf sayılmaz: itiraf şartını açmaz, seriye, kata ve Eşleş'e girmez. <!-- kod: functions/kare.js | GUNLUK = { s: 3, h: 10 } -->
