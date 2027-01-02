@@ -523,6 +523,9 @@ await t("Konu varken yönetici FM kanalını değiştirebilir", () => setDoc(doc
 await t("Konu varken açılış ayarı değişebilir", () => setDoc(doc(YON, "config/genel"), { acilis: false, updatedAt: Date.now() }, { merge: true }), true);
 await t("Yönetici konuyu istemciden yazamaz", () => setDoc(doc(ctx("umod"), "config/genel"), { fmKonu: "uydurma", updatedAt: Date.now() }, { merge: true }), false);
 await t("Yönetici yayın başlangıç anını istemciden yazamaz", () => setDoc(doc(ctx("umod"), "config/genel"), { fmBas: 1, updatedAt: Date.now() }, { merge: true }), false);
+await env.withSecurityRulesDisabled(c => setDoc(doc(c.firestore(), "config/genel"), { gorevKapali: true }, { merge: true }));
+await t("Görevler kapalıyken açılış ayarı ve FM değişebilir", () => setDoc(doc(YON, "config/genel"), { fm: "", acilis: false, updatedAt: Date.now() }, { merge: true }), true);
+await t("Görevleri istemci yeniden açamaz", () => setDoc(doc(YON, "config/genel"), { gorevKapali: false, updatedAt: Date.now() }, { merge: true }), false);
 await t("Üye konuyu okuyabilir (radyo penceresinde görünür)", () => getDoc(doc(ctx("ua"), "config/genel")), true);
 await t("Bildirim sayacı (config/fmBildirim) istemciden yazılamaz", () => setDoc(doc(YON, "config/fmBildirim"), { gun: "2000-01-01", sayi: 0, son: 0 }), false);
 await wait(1200);
