@@ -11,7 +11,8 @@ for (const [cad, c] of [["iPad yan", d(1180, 762)], ["iPad dik", d(820, 1180)], 
   const { ctx, p } = await ac({ ...c, colorScheme: "dark" }), on = `[${cad}] `, b = t => p.waitForTimeout(t), V = c.viewport; p.setDefaultTimeout(9000);
   const R = a => process.env.GORUNTU && p.screenshot({ path: `${process.env.GORUNTU}/boy-${cad.replace(/ /g, "")}-${a}.png` });
   const olc = k => p.evaluate(k => { const r = document.querySelector("#kareKutu").shadowRoot, q = s => { const z = r.querySelector(k + " " + s).getBoundingClientRect(); return { u: z.top, a: z.bottom, s: z.left, g: z.right, w: z.width, h: z.height } }, s = q(".sta"), a = q(".alan"), i = q(".sti"), alt = q(k === "#izl" ? ".iza" : ".sus-a"); return { s, a, alt, sigdi: s.u >= a.u - 1 && s.a <= a.a + 1 && s.s >= a.s - 1 && s.g <= a.g + 1, altta: s.a <= alt.u + 1 && alt.a <= innerHeight + 1, dolu: Math.abs(s.h - a.h) < 2 || Math.abs(s.w - a.w) < 2, oran: Math.abs(s.h / s.w - 16 / 9) < .02, ic: Math.abs(i.w - s.w) < 1.5 && Math.abs(i.h - s.h) < 1.5 } }, k);
-  const bak = async (ad, k) => { const o = await olc(k); say(on + ad, o.sigdi && o.altta && o.dolu && o.oran && o.ic, o) };
+  // yavaş makinede ekran geç çizilir: en çok 4 saniye beklenir, hiç düzelmeyen kart yine kırmızı. 200 ms'den geç düzelen süresiyle yazılır
+  const bak = async (ad, k) => { const t0 = Date.now(); let o, ok; do { o = await olc(k); ok = o.sigdi && o.altta && o.dolu && o.oran && o.ic; if (!ok) await b(50) } while (!ok && Date.now() - t0 < 4000); say(on + ad + (ok && Date.now() - t0 > 200 ? ` (${Date.now() - t0} ms)` : ""), ok, o) };
   const pay = (k, u, a) => p.evaluate(([k, u, a]) => { const e = document.querySelector("#kareKutu").shadowRoot.querySelector(k); e.style.paddingTop = u; e.style.paddingBottom = a }, [k, u, a]);
   const kapali = () => p.evaluate(() => document.querySelector("#kareKutu").hidden && !document.documentElement.classList.contains("kr-acik"));
   try {
