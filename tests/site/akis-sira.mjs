@@ -70,7 +70,7 @@ for (const [cad, cihaz] of CIHAZLAR) {
       const gun = 864e5; LSset("kulis_uye_ts_u_ben", Date.now()); vAkis(); o.ilkGun = kart().length;
       LSset("kulis_uye_ts_u_ben", Date.now() - 3 * gun); vAkis(); o.n = kart().length; o.yer = yer(); const e1 = document.querySelector(".rk");
       for (let i = 0; i < 5; i++) { vAkis(); render() } o.tek = kart().length; o.ayniOge = document.querySelector(".rk") === e1;
-      state.sort = "yeni"; vAkis(); o.yeni = yer(); state.sort = "hafta"; vAkis(); o.hafta = kart().length; state.sort = "populer"; state.cat = "ask"; vAkis(); o.kategori = kart().length; state.cat = "hepsi"; vAkis(); o.geri = yer();
+      state.sort = "yeni"; vAkis(); o.yeni = yer(); state.sort = "populer"; state.cat = "ask"; vAkis(); o.kategori = kart().length; state.cat = "hepsi"; vAkis(); o.geri = yer();
       state.tab = "mesaj"; render(); state.tab = "akis"; render(); o.sekme = yer(); const R0 = MSF.on; MSF.on = true; o.misafir = rkGoster(); MSF.on = R0;
       const a = document.querySelector(".rk-kart"), x = document.querySelector(".rk-x"), im = document.querySelector(".rk-res img"); o.href = a.href; o.hedef = a.target; o.gorunmeden = SAY.length;
       a.scrollIntoView({ block: "center" }); await olana(() => im.complete && im.naturalWidth > 0); o.resim = im.naturalWidth; await uyu(1700); o.gor = SAY.join();
@@ -88,7 +88,7 @@ for (const [cad, cihaz] of CIHAZLAR) {
       const g0 = RK.gun, asil = document.querySelector(".rk"); const ts = RK_REELS.map(x => x[3]); RK_REELS.forEach(x => { x[3] = "" }); o.boylar = RK_REELS.map((_, g) => { RK.gun = g + 1; const e = rkKur(); rkGorduIsle(); asil.after(e); const b = Math.round(e.getBoundingClientRect().height); e.remove(); return b }); RK_REELS.forEach((x, i) => { if (ts[i]) x[3] = ts[i]; else x.length = 3 }); sil(); RK.gun = g0; return o });
     await p.screenshot({ path: `/tmp/rk-${cad}.png` });
     kaydet(on + "Tanıtım kartı: üye olduğu gün yok, sonra 3. itirafın altında bir tane", r.ilkGun === 0 && r.n === 1 && r.yer === 3 && r.tek === 1 && r.ayniOge && r.yeni === 3 && r.geri === 3 && r.sekme === 3, JSON.stringify(r));
-    kaydet(on + "Tanıtım kartı: haftanın, kategori ve misafirde yok", r.hafta === 0 && r.kategori === 0 && r.misafir === false);
+    kaydet(on + "Tanıtım kartı: kategori ve misafirde yok", r.kategori === 0 && r.misafir === false);
     kaydet(on + "Tanıtım kartı: adres doğru, resim geliyor, taşma yok, butonlar parmağa yetiyor", /^https:\/\/www\.instagram\.com\/(reel\/[\w-]+|kulistrsohbet\/reels)\/$/.test(r.href) && r.takip === "https://www.instagram.com/kulistrsohbet/" && r.hedef === "_blank" && r.resim > 0 && r.tasma && r.boy && r.boyu <= 250, String(r.boyu));
     kaydet(on + "Reels şeridi: 3 video, kaydırınca sonuncu görünüyor, yazı kesilmiyor, çizimde kaydırdığın yerde kalıyor", r.sahteKalin === 0 && r.uc === 3 && r.kayar && r.sonGorunur && r.kesik === 0 && r.yerinde, JSON.stringify(r));
     kaydet(on + "Reels şeridi: hangi gün olursa olsun boyu 250 pikseli geçmiyor", r.boylar.length > 2 && r.boylar.every(b => b > 0 && b <= 250), r.boylar.join(" "));
@@ -119,7 +119,7 @@ for (const [cad, cihaz] of CIHAZLAR) {
       o.alkisDolu = await olana(() => { const b = document.querySelector(`#view [data-alkis="${uzak}"]`); return b && b.getAttribute("aria-pressed") === "true" }, 4000); await uyu(700); o.sonra = idler().every(x => sor().includes(x)); o.kez = Math.max(...Object.values(sor().reduce((a, x) => (a[x] = (a[x] || 0) + 1, a), {}))); scrollTo(0, 0); return o });
     kaydet(on + "Tepki sorma: açılışta sadece çizilen itiraflar soruluyor", r.hepsi && r.acilis > 0 && r.acilis <= 60 && r.acilis < r.toplam / 2, JSON.stringify(r)); kaydet(on + "Tepki sorma: çizilmemiş itiraf sorulmuyor, yeniden çizim tekrar sormuyor", !r.uzakSoruldu && r.tekrar === 0, `${r.uzakSoruldu} / ${r.tekrar}`);
     kaydet(on + "Tepki sorma: kaydırınca başka cihazdaki tepki ve alkış dolu geliyor", r.geldi && r.dolu && r.alkisDolu && r.sonra, JSON.stringify(r));
-    r = await p.evaluate(async () => { const o = {}, sor = () => S.cagri.filter(x => x.startsWith("benimTepkim:")).map(x => x.slice(12)); state.sort = "hafta"; scrollTo(0, 0); vAkis(); await uyu(300); TEPKI_SORULDU.clear(); const id = S.itiraf.map(x => x.id).find(x => !idler().includes(x)); S.tepki[id] = "bende"; { const q = S.itiraf.find(x => x.id === id); q.r = { ...q.r, bende: (q.r.bende || 0) + 1 }; yay("listenPosts") } state.react[id] = null; S.cagri = []; await uyu(200); showPost(id); o.dolu = await olana(() => { const b = document.querySelector(`#sheet [data-react="${id}:bende"]`); return b && b.getAttribute("aria-pressed") === "true" }, 5000); o.soruldu = sor().includes(id);
+    r = await p.evaluate(async () => { const o = {}, sor = () => S.cagri.filter(x => x.startsWith("benimTepkim:")).map(x => x.slice(12)); state.sort = "yeni"; scrollTo(0, 0); vAkis(); await uyu(300); TEPKI_SORULDU.clear(); const id = S.itiraf.map(x => x.id).find(x => !idler().includes(x)); S.tepki[id] = "bende"; { const q = S.itiraf.find(x => x.id === id); q.r = { ...q.r, bende: (q.r.bende || 0) + 1 }; yay("listenPosts") } state.react[id] = null; S.cagri = []; await uyu(200); showPost(id); o.dolu = await olana(() => { const b = document.querySelector(`#sheet [data-react="${id}:bende"]`); return b && b.getAttribute("aria-pressed") === "true" }, 5000); o.soruldu = sor().includes(id);
       // açık pencerede yorum yazarken başka cihazdaki tepki gelirse yazı ve klavye durur
       const t = document.querySelector("#cmIn"); t.focus(); t.value = "yarım yor"; t.dispatchEvent(new Event("input", { bubbles: true })); delete S.tepki[id]; const q = S.itiraf.find(x => x.id === id); q.r = { ...q.r, bende: Math.max(0, (q.r.bende || 0) - 1) }; yay("listenPosts"); o.bosaldi = await olana(() => { const b = document.querySelector(`#sheet [data-react="${id}:bende"]`); return b && b.getAttribute("aria-pressed") !== "true" }, 6000); const t2 = document.querySelector("#cmIn"); o.yazi = t2.value; o.odak = document.activeElement === t2; t2.value = "";
       closeSheet(); state.sort = "populer"; vAkis(); return o });
@@ -139,6 +139,20 @@ for (const [cad, cihaz] of CIHAZLAR) {
     kaydet(on + "Sıra: gördüğüm itirafa yeni yorumlar gelince geri yükseliyor", r.tekrar < r.gorulen, `${r.tekrar} < ${r.gorulen}`);
     kaydet(on + "Sıra: aynı kişi üst üste gelmiyor", r.ust === 0, String(r.ust)); kaydet(on + "Sıra: butonda Senin için yazıyor", r.ad === "Senin için", r.ad);
     kaydet(on + "\"Bugün en çok sarılan\" son 24 saatten", r.feat && r.feat !== r.eskiCokId, String(r.feat));
+  });
+  // 2 Ocak 2027: "Haftanın" listesi kalktı, haftanın en iyileri Senin için'e serpildi
+  await adim("hafta", async () => {
+    r = await p.evaluate(async () => { const o = {}, asil = JSON.stringify([S.itiraf, S.tepki, state.react, GOR.m]); state.tab = "akis"; state.cat = "hepsi"; state.sort = "populer"; GOR.m = {}; state.react = {}; S.tepki = {}; scrollTo(0, 0);
+      S.itiraf.forEach((x, i) => { x.r = { bende: 2, saril: 0, yok: 0 }; x.cm = 0; x.ts = Date.now() - (i + 1) * 6e5 });
+      const k = (i, saat, tep) => { const x = S.itiraf[i]; x.ts = Date.now() - saat * 36e5; x.r = { bende: tep, saril: 0, yok: 0 }; return x.id };
+      const iyi = [k(110, 120, 30), k(111, 130, 28), k(112, 140, 26)], gorulen = k(113, 125, 40), tepkili = k(114, 125, 40), gecen = k(115, 24 * 8, 90); GOR.m[gorulen] = [1, 0]; GOR.t = 1; GOR.u = R.uid; S.tepki[tepkili] = state.react[tepkili] = "bende";
+      yay("listenPosts"); await uyu(150); akSiraSifirla(); AKC.n = 200; render(); await uyu(100); let l = idler().filter(x => x !== SIRA.feat); o.iyi = iyi.map(x => l.indexOf(x)); o.geri = [gorulen, tepkili, gecen].map(x => l.indexOf(x)); o.cift = new Set(l).size === l.length && l.length >= 150;
+      GOR.m[iyi[0]] = [1, 0]; akSiraSifirla(); render(); await uyu(100); l = idler().filter(x => x !== SIRA.feat); o.sonra = iyi.map(x => l.indexOf(x));
+      document.querySelector("#auSira").click(); o.menu = [...document.querySelectorAll("#auMenu [data-au]")].map(x => x.dataset.au + ":" + x.getAttribute("aria-checked")).join(); document.querySelector('#auMenu [data-au="yeni"]').click(); await uyu(100); o.yeniAd = document.querySelector("#auSira").textContent.trim(); o.yeniIlk = idler()[0] === allPosts().slice().sort((a, b) => b.ts - a.ts)[0].id;
+      [S.itiraf, S.tepki, state.react, GOR.m] = JSON.parse(asil); state.sort = "populer"; yay("listenPosts"); await uyu(150); akSiraSifirla(); render(); return o });
+    kaydet(on + "Haftanın en iyileri Senin için'de 4., 9. ve 14. sırada", r.iyi.join() === "3,8,13" && r.cift, JSON.stringify(r));
+    kaydet(on + "Haftanın en iyileri: gördüğüm, tepki verdiğim ve 7 günü geçen öne çıkmıyor", r.geri.every(x => x > 20) && r.sonra[0] > 20 && r.sonra[1] === 3 && r.sonra[2] === 8, JSON.stringify(r));
+    kaydet(on + "Menü: önce Yeni, sonra Senin için; Haftanın yok, açılış Senin için", r.menu === "yeni:false,populer:true" && r.yeniAd === "Yeni" && r.yeniIlk, JSON.stringify(r));
   });
   await adim("sabit", async () => {
     r = await p.evaluate(async () => { const o = {}; scrollTo(0, 0); AKC.n = 20; render(); await uyu(100); SIRA.ilk = 1; const once = idler().slice(0, 12), id = once[1]; document.querySelector(`#view [data-react="${id}:bende"]`).click(); await uyu(900); o.ayni = idler().slice(0, 12).join() === once.join();

@@ -15,7 +15,7 @@ const kkKac=()=>{const g=hkGorOku();let n=0;for(let i=0;i<KK_KEZ;i++)if(g.has(kk
 const kkSuruyor=()=>{const f=Date.now()-(+LS(KK_SON,0)||0);return f>=0&&f<KK_SURE};// bu cihazdaki son gösterim daha bitmedi
 const KK={el:null,bitti:false,goruldu:false,t:0,kur:0,bek:0};
 function kkGoster(){
-  if(KK.bitti||Date.now()>=KK_BIT||!REMOTE||!R.uid||!kdAcik()||state.tab!=="akis"||state.cat!=="hepsi"||state.sort==="hafta"||(typeof ARA==="string"&&ARA)||(typeof MSF!=="undefined"&&MSF.on))return false;
+  if(KK.bitti||Date.now()>=KK_BIT||!REMOTE||!R.uid||!kdAcik()||state.tab!=="akis"||state.cat!=="hepsi"||(typeof ARA==="string"&&ARA)||(typeof MSF!=="undefined"&&MSF.on))return false;
   if(hkGorOku().has(KK_ID+"-x"))return false;// çarpıya bastı
   if(KK.goruldu||kkSuruyor())return true;
   if(kkKac()>=KK_KEZ)return false;

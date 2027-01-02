@@ -87,7 +87,7 @@ function krTara(){document.querySelectorAll("[data-krk]:not([data-krd])").forEac
 {let b=0;new MutationObserver(()=>{if(b)return;b=requestAnimationFrame(()=>{b=0;krTara()})}).observe(document.body,{childList:true,subtree:true})}
 
 /* ---- "Takip ettiklerin" ---- */
-function kareSiteAc(){if(KR.acik)return;KR.acik=true;if(!AU_SIRA.some(x=>x[0]==="takip"))AU_SIRA.splice(1,0,["takip","Takip ettiklerin","Sadece onların paylaştıkları"]);if(!krMesgul())rerender()}
+function kareSiteAc(){if(KR.acik)return;KR.acik=true;if(!AU_SIRA.some(x=>x[0]==="takip"))AU_SIRA.push(["takip","Takip ettiklerin","Sadece onların paylaştıkları"]);if(!krMesgul())rerender()}
 function kareKapat(){KR.acik=false;const i=AU_SIRA.findIndex(x=>x[0]==="takip");if(i>=0)AU_SIRA.splice(i,1);if(state.sort==="takip")state.sort="populer";rerender()}
 {const rs=remoteStartListeners;remoteStartListeners=function(){const r=rs.apply(this,arguments);if(KR.uid!==KDB.uid){KR.uid=KDB.uid;Object.assign(KR,{tk:[],takipci:null,yakin:[],hk:[],benim:[],an:0,tAn:0});setTimeout(()=>krYukle(true),1200)}return r}}
 setInterval(()=>{if(!document.hidden)krYukle()},60e3);document.addEventListener("visibilitychange",()=>{if(document.hidden)krGorYaz();else krYukle()});

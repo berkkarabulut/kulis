@@ -45,7 +45,7 @@ function akYama(){
 {const vAk=vAkis;vAkis=function(){
   const cizili=!!$("#view #akSon"),ayni=cizili&&AKC.imza===akImza();
   if(ayni&&AKC.hafif)return;
-  if(ayni&&scrollY>400&&state.sort!=="hafta"&&!(typeof MSF!=="undefined"&&MSF.on)){akYama();return}
+  if(ayni&&scrollY>400&&!(typeof MSF!=="undefined"&&MSF.on)){akYama();return}
   const geri=ayni&&scrollY>150?ekranCapa("#view article.it",akKimlik):null;
   const r=vAk.apply(this,arguments);if(geri)geri();akYetis();return r}}
 {const vMs=vMesajlar;vMesajlar=function(){

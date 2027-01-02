@@ -55,6 +55,7 @@ Sohbetin ayrıntısı `SOHBET-KURALLARI.md`'de, giriş `GIRIS-KURALLARI.md`'de.
 - Hikâye: profilde 24 saat durur, profil resmine dokununca açılır. Günde 10. Kim görsün: herkes, takipçiler ya da yakınlar. Konum yazıdır, telefonun yeri okunmaz. <!-- kod: functions/kare.js | kim === "y" -->
 - Kimin gördüğünü, tepkiyi ve soru cevaplarını sadece hikâyenin sahibi görür; cevaplar takma adla gider. Anket sonucunu oy veren ve sahibi görür.
 - Takip onay istemez, bildirim gitmez. Takipçi sayısını sadece kişinin kendisi görür, takipçisini sessizce çıkarabilir. Engelleyince takip iki yönde biter. Anonim itiraf takipçilere "onun" diye gitmez. <!-- kod: src/js/j3-kare.js | !p.anon&&(p.u==="me"||krTakipte(p.u)) -->
+- Akıştaki sıralama menüsü: Yeni, Senin için, Takip ettiklerin. Her açılış Senin için'le başlar. "Haftanın" 2 Ocak 2027'de kalktı: son 7 günün en iyi 10 itirafından görmediklerin Senin için'de her 5 karttan birine serpilir. <!-- kod: src/js/h6-akis-sira.js | function akHafta -->
 - Akış sırasındaki "Takip ettiklerin" sadece onların ve kendi gönderilerini gösterir.
 - İtirafı olmayan üye selfie ve hikâye paylaşabilir, hikâye izleyebilir; oy, tepki ve cevap veremez. <!-- kod: src/js/j3-kare.js | function krIzin( -->
 - Sohbet çıkartması düz mesajdır ("Çıkartma: Âşık 😍"), sitede yazanın avatarıyla çizilir. GIF penceresinin en üstündedir. <!-- kod: src/js/j3-kare.js | const KR_CKA= -->
