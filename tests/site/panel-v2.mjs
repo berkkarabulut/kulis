@@ -118,6 +118,7 @@ for(const [w,h,tema] of [[390,844,""],[320,640,"light"],[820,1180,"light"],[1280
    t=await ek("rk:r5");kaydet("Reklamdan kalanlar: gelen ve yeniden giren doğru",t.startsWith(`Bugünden önce gelen ${kk[1]} üyeden ${kk[2]} tanesi`)&&t.includes(`Gelen üye`)&&t.includes(` ${kk[0]} `),kk+" "+t.slice(0,200));
    t=await ek("reklamkalan");kaydet("Reklamdan kalanlar: az üye getirene karar yazmıyor, linksiz en altta",/Meta · Eşleşme Bölüm 2.{0,90}Az veri/.test(t)&&t.indexOf("Linksiz gelen")>t.indexOf("Az veri"),t.slice(0,500));
    t=await ek("donen");kaydet("Geri dönenler: giren, eski üye, süre ve dönüş sayıları doğru",t.includes("Bugün 181 üye girdi. 139 tanesi daha önce üye olmuştu, 42 tanesi o gün üye oldu")&&/142/.test(t)&&/11 dk/.test(t)&&/Ortalama 40 dk/.test(t)&&/1 sa 3 dk/.test(t)&&/348/.test(t)&&/%48/.test(t),t.slice(0,900));
+   {const k=await g2.evaluate(()=>[...document.querySelectorAll("#v2ic .v2t")].filter(x=>x.scrollWidth>x.clientWidth+1).map(x=>x.innerText.slice(0,40)));kaydet("Geri dönenler: hiçbir tablo yana kaymıyor",!k.length,k.join("|"))}
    t=await ek("karsilik");kaydet("Beğeni ve istekler: toplamlar doğru",t.includes("Gönderilen 120 beğeniden 96 tanesi karşılık bulmadı. 34 mesaj isteğinden 12 tanesi kabul edildi"),t.slice(0,300));
    t=await ek("karsilik/istek");kaydet("Mesaj istekleri kadın ve erkek ayrı",/Kadınların gönderdiği 4 istekten 3 tanesi, erkeklerin gönderdiği 30 istekten 9 tanesi kabul edildi/.test(t),t.slice(0,300));
    // günlük: arama yazarken imleç kaybolmuyor; harcama penceresi panelin üstünde açılıyor
