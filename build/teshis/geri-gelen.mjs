@@ -1,0 +1,23 @@
+// Salt okunur: N gün hiç girmeyip bugün dönen ve N gündür hâlâ girmeyen üye sayısı (Türkiye günü). Sadece sayı yazar.
+// Kaynak: users/{uid}/private/gorev.gunler (27 Kasım 2026'dan beri her giriş günü) + accessLogs + lastSeen + gizliSon. Ekip, misafir, resmi hesap ve silinmeyi bekleyenler girmez.
+import admin from "firebase-admin";
+admin.initializeApp({ projectId: "kulis-1647d", databaseURL: "https://kulis-1647d-default-rtdb.europe-west1.firebasedatabase.app" });
+const db = admin.firestore(), G = 864e5, gun = t => new Date(t + 3 * 36e5).toISOString().slice(0, 10), ms = v => v && v.toMillis ? v.toMillis() : +v || 0;
+const no = g => Date.parse(g) / G, bugun = no(gun(Date.now()));
+const ekip = new Set(); for (const b of ["admins", "mods"]) ((await db.doc("config/" + b).get()).get("uids") || []).forEach(u => ekip.add(u));
+const bekle = new Set((await db.collection("ayrilis").select("tur").get()).docs.filter(d => d.get("tur") === "bekle").map(d => d.id));
+let gz = {}; try { gz = (await admin.database().ref("gizliSon").get()).val() || {}; } catch (e) { console.log("GERI gizliSon okunamadı", String(e.code || "hata")); }
+const us = (await db.collection("users").select("createdAt", "lastSeen", "guest", "resmi", "g").get()).docs.filter(d => !d.get("guest") && !d.get("resmi") && d.id !== "kulismoderator" && !ekip.has(d.id) && !bekle.has(d.id) && ms(d.get("createdAt")));
+const M = new Map(us.map(d => [d.id, { g: d.get("g"), kay: no(gun(ms(d.get("createdAt")))), s: new Set() }]));
+for (const d of us) { const m = M.get(d.id); m.s.add(m.kay); for (const t of [ms(d.get("lastSeen")), +gz[d.id] || 0]) if (t) m.s.add(no(gun(t))); }
+let bos = 0;
+for (let i = 0; i < us.length; i += 200) { const l = us.slice(i, i + 200); (await db.getAll(...l.map(u => db.doc(`users/${u.id}/private/gorev`)), { fieldMask: ["gunler"] })).forEach((s, j) => { const a = s.exists && s.get("gunler"); if (!Array.isArray(a)) return void bos++; a.filter(x => /^\d{4}-\d\d-\d\d$/.test(x)).forEach(x => M.get(l[j].id).s.add(no(x))); }); }
+let log = 0; for (const d of (await db.collection("accessLogs").select("uid", "ts").get()).docs) { const m = M.get(d.get("uid")), t = ms(d.get("ts")); if (m && t) { m.s.add(no(gun(t))); log++; } }
+// dün: son tamamlanmış gün; ara = iki giriş arasındaki boş gün sayısı
+const ara = (m, D) => { if (!m.s.has(D)) return -1; let e = -1; for (const x of m.s) if (x < D && x > e) e = x; return e < 0 ? -1 : D - e - 1; };
+const L = [...M.values()], son = m => Math.max(...m.s);
+console.log("GERI saat", new Date(Date.now() + 3 * 36e5).toISOString().slice(0, 16), "| üye", L.length, "| gün listesi olmayan", bos, "| erişim kaydı", log, "| silinmeyi bekleyen", bekle.size);
+console.log("GERI bugün giren", L.filter(m => m.s.has(bugun)).length, "| bugün üye olan", L.filter(m => m.kay === bugun).length);
+const cins = l => `kadın ${l.filter(m => m.g === "k").length} erkek ${l.filter(m => m.g === "e").length}`;
+for (const n of [3, 5, 7, 10, 14, 20, 30]) { const d = L.filter(m => ara(m, bugun) >= n), y = L.filter(m => bugun - son(m) - 1 >= n); console.log(`GERI ${n}+ gün boş | bugün dönen ${d.length} (${cins(d)}) | hâlâ yok ${y.length} (${cins(y)}) | o kadar eski üye ${L.filter(m => bugun - m.kay - 1 >= n).length}`); }
+for (let D = bugun - 13; D <= bugun; D++) console.log("GERI gün", new Date(D * G).toISOString().slice(0, 10), "giren", L.filter(m => m.s.has(D)).length, "| 7+ sonrası dönen", L.filter(m => ara(m, D) >= 7).length, "| 10+ sonrası dönen", L.filter(m => ara(m, D) >= 10).length);
