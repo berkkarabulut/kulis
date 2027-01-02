@@ -1,8 +1,10 @@
 name: Astrolog taslağı, eski cevaplarla ölçüm
+# is=bekleyen: cevap bekleyen, taslağı olmayan sorulara taslak yazar (build/teshis/astro-bekleyen.mjs).
 # Eski soruları Gemini'ye yeniden yazdırır, verilen cevapla karşılaştırır. Sadece sayı yazar, hiçbir şey kaydetmez. Soruları Google'a gönderir: gizlilik metni bunu yazdıktan sonra koşulur.
 on:
   workflow_dispatch:
     inputs:
+      is: { description: "olc ya da bekleyen", required: false, default: "olc" }
       kac: { description: "kaç soru", required: false, default: "12" }
 permissions: { contents: read, id-token: write }
 jobs:
@@ -18,5 +20,5 @@ jobs:
           workload_identity_provider: projects/165708007413/locations/global/workloadIdentityPools/github/providers/github
           service_account: github-deploy@kulis-1647d.iam.gserviceaccount.com
       - run: npm install --prefix functions --no-audit --no-fund && npm i --no-save --no-audit --no-fund firebase-admin@13
-      - run: node build/teshis/astro-olc.mjs
+      - run: node build/teshis/astro-${{ inputs.is }}.mjs
         env: { GEMINI_KEY: "${{ secrets.GEMINI_KEY }}", KAC: "${{ inputs.kac }}" }
