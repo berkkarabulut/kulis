@@ -31,4 +31,26 @@ for (let K = B0; K <= bugun; K++) { const k = L.filter(m => m.kay === K), o = []
 const Y = L.filter(m => m.kay >= B0), E2 = Y.filter(m => m.kay < bugun); for (let D = B0; D <= bugun; D++) { const t = Y.filter(m => m.kay < D); console.log("GERI toplu", ad(D), "| o güne kadar üye", t.length, "| giren", t.filter(m => m.s.has(D)).length, "| o gün üye olan", Y.filter(m => m.kay === D).length); }
 console.log("GERI özet | 25'inden beri üye", Y.length, "| bugünden önce", E2.length, "| kayıt gününden sonra hiç girmeyen", E2.filter(m => son(m) === m.kay).length, "| her gün giren", E2.filter(m => { for (let D = m.kay; D < bugun; D++) if (!m.s.has(D)) return false; return true; }).length, "| dün ya da bugün giren", E2.filter(m => m.s.has(bugun) || m.s.has(bugun - 1)).length);
 for (let n = 1; n <= 7; n++) { const t = Y.filter(m => m.kay + n < bugun); console.log("GERI tutma", n, ". gün | bakılan", t.length, "| giren", t.filter(m => m.s.has(m.kay + n)).length); }
+// Dün 12:00'den şimdiye: giren, üye olan, bir şey yapan (itiraf, mesaj, yorum, tepki, Eşleş beğenisi). Mesajın sadece yazanı ve saati okunur, içeriği okunmaz.
+const S0 = Date.now(), OG = (bugun - 1) * G + 9 * 36e5, GB = bugun * G - 3 * 36e5, kay = new Map(us.map(d => [d.id, ms(d.get("createdAt"))])), giris = new Map(), is = { itiraf: [], mesaj: [], yorum: [], tepki: [], begeni: [] };
+const gekle = (u, t) => { if (M.has(u) && t) { if (!giris.has(u)) giris.set(u, []); giris.get(u).push(t); } };
+for (const d of (await db.collection("accessLogs").select("uid", "ts").get()).docs) gekle(d.get("uid"), ms(d.get("ts")));
+for (const d of us) { gekle(d.id, ms(d.get("lastSeen"))); gekle(d.id, +gz[d.id] || 0); }
+const topla = async (ad, q, f) => { try { for (const d of (await q.get()).docs) { const [u, t] = f(d); if (M.has(u) && t >= GB - 2 * G) { is[ad].push([u, t]); gekle(u, t); } } } catch (e) { console.log("AKTIF okunamadı", ad, String(e.code || "hata")); } };
+const sahip = new Map((await db.collection("anonOwners").select("uid").get()).docs.map(d => [d.id, d.get("uid")]));
+await topla("itiraf", db.collection("posts").select("uid", "ts"), d => [d.get("uid") || sahip.get(d.id), ms(d.get("ts"))]);
+await topla("mesaj", db.collectionGroup("messages").select("uid", "ts", "mod"), d => [d.get("mod") ? "" : d.get("uid"), ms(d.get("ts"))]);
+await topla("yorum", db.collectionGroup("comments").select("uid", "ts"), d => [d.get("uid"), ms(d.get("ts"))]);
+await topla("tepki", db.collectionGroup("reactions").select(), d => [d.id, d.createTime.toMillis()]);
+await topla("begeni", db.collection("likes").select("from", "ts"), d => [d.get("from"), ms(d.get("ts"))]);
+const rapor = (ad, kume, bas) => { const o = {}, hep = new Set(); for (const k in is) { const x = new Set(is[k].filter(([u, t]) => kume.has(u) && t >= bas && t <= S0).map(x => x[0])); o[k] = x.size; x.forEach(u => hep.add(u)); } console.log("AKTIF", ad, "| kişi", kume.size, "| bir şey yapan", hep.size, "| sadece bakan", kume.size - hep.size, JSON.stringify(o)); };
+const sec = f => new Set([...M].filter(([u, m]) => f(u, m)).map(x => x[0])), girdi = (u, a, b = S0) => (giris.get(u) || []).some(t => t >= a && t <= b);
+console.log("AKTIF saat", new Date(S0 + 3 * 36e5).toISOString().slice(0, 16), "pencere", new Date(OG + 3 * 36e5).toISOString().slice(0, 16));
+rapor("25 Aralık - 1 Ocak üyesi, bugün giren", sec((u, m) => m.kay >= B0 && m.kay < bugun && m.s.has(bugun)), GB);
+rapor("bugün giren herkes", sec((u, m) => m.s.has(bugun)), GB);
+rapor("dün 12'den beri giren herkes", sec(u => girdi(u, OG)), OG);
+rapor("dün 12'den beri giren, 25 Aralık öncesi üye", sec((u, m) => girdi(u, OG) && m.kay < B0), OG);
+rapor("dün 12'den beri giren, 25 Aralık - dün 12 arası üye", sec((u, m) => girdi(u, OG) && m.kay >= B0 && kay.get(u) < OG), OG);
+rapor("dün 12'den beri üye olan", sec(u => kay.get(u) >= OG), OG);
+for (const [a, b, n] of [[OG, OG + 6 * 36e5, "dün 12-18"], [OG + 6 * 36e5, GB, "dün 18-24"], [GB, GB + 12 * 36e5, "bugün 00-12"], [GB + 12 * 36e5, S0, "bugün 12-şimdi"]]) { const k = [...kay].filter(([, t]) => t >= a && t < b); console.log("AKTIF üye olan", n, k.length, "| en az 2 saat sonra yine görünen", k.filter(([u, t]) => girdi(u, t + 2 * 36e5)).length, "| bu dilimde giren", [...M.keys()].filter(u => girdi(u, a, b)).length); }
 process.exit(0); // gizliSon bağlantısı açık kalınca iş bitmiyor
