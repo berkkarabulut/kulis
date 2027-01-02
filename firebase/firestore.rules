@@ -1058,13 +1058,14 @@ service cloud.firestore {
           && (!('dur' in request.resource.data) || 'aud' in request.resource.data)
           && request.resource.data.ts == request.time && stamped('msgAt')
           // ücretsizde sohbet başına 30 mesaj (iki tarafın toplamı). Taraflardan birinde Premium varsa sınır yok.
-          // n0 (sayacın tabanı) ve pu (şu ana kadar sınırsız, ms) ile pm (kim ne zamana kadar Premium) sadece sunucudan gelir (sohbetHak): mesaj kuralı okuma sınırına yakın, Premium burada ayrıca okunmaz
+          // n0 (sayacın tabanı) ve pu (şu ana kadar sınırsız, ms) ile pm (kim ne zamana kadar Premium) sadece sunucudan gelir (sohbetHak): mesaj kuralı okuma sınırına yakın,
+          // premOk en sona konur, sadece izin yazılmamışsa okunur
           && chatAfter().get('n', 0) == get(/databases/$(database)/documents/chats/$(cid)).data.get('n', 0) + 1
           && (chatAfter().get('n', 0) - chatAfter().get('n0', 0) <= 30 || 'ss' in request.resource.data
-            || chatAfter().get('pu', 0) > request.time.toMillis() || acilisAcik())
+            || chatAfter().get('pu', 0) > request.time.toMillis() || premOk())
           // fotoğraf ve ses kaydını sadece Premium üye atar; karşı taraf görür ve dinler
           && (!('img' in request.resource.data || 'aud' in request.resource.data)
-            || chatAfter().get('pm', {}).get(request.auth.uid, 0) > request.time.toMillis() || acilisAcik());
+            || chatAfter().get('pm', {}).get(request.auth.uid, 0) > request.time.toMillis() || premOk());
         // moderatör bildirilen mesajı silebilir: içerik boşaltılır, "moderatör tarafından silindi" işareti kalır
         allow update: if isMod()
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['t','img','aud','dur','mod','g'])

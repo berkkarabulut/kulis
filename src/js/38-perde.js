@@ -160,7 +160,7 @@ function remoteStartListeners(){
         if(acikId)openIdx=state.chats.findIndex(c=>c.id===acikId);
         render()}catch(e){}})}
   });
-  setPremiumFrom(null);KDB.listenPremium(setPremiumFrom);playRestore();
+  setPremiumFrom(null);KDB.listenPremium(setPremiumFrom);if(KDB.listenDeneme)KDB.listenDeneme(denemeGeldi);playRestore();
   if(KDB.listenModeration)KDB.listenModeration(d=>{R.mod=d;if($("#adm.open")&&ADM.tab==="kelime")openAdminRemote()});
   const onReps=r=>{R.reports=r;if($("#adm.open")&&["sikayet","anlat","kapanan"].includes(ADM.tab))openAdminRemote();if(R.krT)R.krT()};
   const onEkL=l=>{R.ekipList=l;if($("#adm.open")&&ADM.tab==="destek"&&!ADM.dm)openAdminRemote()};

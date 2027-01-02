@@ -26,4 +26,5 @@ function acilisDinle(){
 let ACILIS_SON=false,SATIS_SON=false;// satış ancak ayar gerçekten okunup kapalı görülünce başlar (internet yokken sınır uygulanmaz)
 function acilisUygula(){const a=ACILIS_SON&&!R.deneme;KDB.sinirli=SATIS_SON||!!R.deneme;if(a===R.acilis)return;R.acilis=a;document.body.classList.toggle("acilis",a);
     if(typeof setPremiumFrom==="function")setPremiumFrom(R.lastPrem||null);render();if(openIdx>=0)drawChat()}
-{let basladi=false;const t=setInterval(()=>{if(basladi)return;if(REMOTE&&window.KDB&&KDB.listenGenel&&R.uid){basladi=true;clearInterval(t);acilisDinle();if(KDB.listenDeneme)KDB.listenDeneme(v=>{if(v===!!R.deneme)return;R.deneme=v;acilisUygula();setPremiumFrom(R.lastPrem||null);render()})}},1500)}
+{let basladi=false;const t=setInterval(()=>{if(basladi)return;if(REMOTE&&window.KDB&&KDB.listenGenel&&R.uid){basladi=true;clearInterval(t);acilisDinle();}},1500)}
+function denemeGeldi(v){if(v===!!R.deneme)return;R.deneme=v;acilisUygula();setPremiumFrom(R.lastPrem||null);render()}

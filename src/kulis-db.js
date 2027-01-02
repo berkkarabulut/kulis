@@ -241,11 +241,14 @@ function mkTazele(cid) { try { if (MK.dinle && MK.dinle.cid === cid) MK.dinle.ye
 // Premium sınırı (2 Ocak 2027). KDB.sinirli: satış açık (açılış dönemi kapalı). Sohbetin 30 mesajı dolduysa ya da fotoğraf/ses atılacaksa
 // sunucuya sorulur (sohbetHak): Premium varsa sohbete birkaç günlük izin yazar, yoksa { code: "sinir" } hatası döner ve site Premium ekranını açar.
 const SOH = {};
+// en fazla 4 saniye beklenir: bağlantı takılıysa mesaj sırada kalmasın
+const hakSor = (ad, v) => Promise.race([callFn(ad, v), new Promise((_, no) => setTimeout(() => no(new Error("zaman")), 4000))]);
 async function hakHazir(cid, medya) {
   const c = SOH[cid]; if (!KDB.sinirli || !cid || !c) return true;
   const s = Date.now() + 5000, u = KDB.uid;
   if (medya ? (c.pm || {})[u] > s : (c.n || 0) - (c.n0 || 0) < 30 || (c.pu || 0) > s) return true;
-  let r; try { r = await KDB.sohbetHak(cid); } catch (e) { return true; } // internet yoksa kural karar verir
+  if ((c.atla || 0) > Date.now()) return true;
+  let r; try { r = (await hakSor("sohbetHak", { cid })).data || {}; } catch (e) { c.atla = Date.now() + 60000; return true; } // sunucuya ulaşılamadı: kural karar verir
   if (r.pu) c.pu = r.pu; if (r.pm) c.pm = r.pm; if (r.n0 != null) c.n0 = r.n0;
   return medya ? !!(r.pm && r.pm[u] > s) : !!r.ok;
 }
@@ -1499,8 +1502,8 @@ const KDB = {
   // ---------- Premium (Google Play ve App Store) ----------
   sinirli: false,
   sohbetHak(cid) { return callFn("sohbetHak", { cid }).then(r => r.data || {}); },
-  async hakAl(tur, kime) { if (!KDB.sinirli) return; const r = await callFn("hakAl", { tur, kime }); if (!r.data || !r.data.ok) throw Object.assign(new Error("sinir"), { code: "sinir" }); },
-  listenDeneme(cb) { stop("deneme"); unsubs.deneme = onSnapshot(doc(db, "users", KDB.uid, "private", "deneme"), s => cb(s.exists() && s.data().acik === true), () => cb(false)); },
+  async hakAl(tur, kime) { if (!KDB.sinirli) return; let r; try { r = await hakSor("hakAl", { tur, kime }); } catch (e) { return; } /* sunucuya ulaşılamadı: kural karar verir */ if (!r.data || !r.data.ok) throw Object.assign(new Error("sinir"), { code: "sinir" }); },
+  listenDeneme(cb) { stop("deneme"); if (!KDB.uid) return; unsubs.deneme = onSnapshot(doc(db, "users", KDB.uid, "private", "deneme"), s => cb(s.exists() && s.data().acik === true), () => cb(false)); },
   listenPremium(cb) {
     stop("prem");
     unsubs.prem = onSnapshot(doc(db, "users", KDB.uid, "private", "premium"), s => cb(s.exists() ? s.data() : null), e => cb(null));
