@@ -2155,6 +2155,8 @@ async function davetAktif(uid) {
 exports.premiumBankaUygula = onDocumentWritten({ document: "config/genel", timeoutSeconds: 540 }, async (event) => {
   const once = event.data && event.data.before && event.data.before.exists ? event.data.before.data() : {};
   const sonra = event.data && event.data.after && event.data.after.exists ? event.data.after.data() : {};
+  // istek ve beğeni sınırları satış açıkken geçerli (firestore.rules hakVar)
+  if ((once.acilis === true) !== (sonra.acilis === true)) await db.doc("itirafDurum/_liste").set({ snr: sonra.acilis !== true }, { merge: true });
   if (!(once.acilis === true && sonra.acilis !== true)) return;
   // sohbetlerin 30 mesajlık sayacı bu andan başlar (premium-hak.js sohbetHak)
   await event.data.after.ref.set({ satisBas: Date.now() }, { merge: true });

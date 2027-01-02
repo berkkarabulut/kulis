@@ -474,7 +474,7 @@ await env.withSecurityRulesDisabled(async c => {
   const d = c.firestore();
   await setDoc(doc(d, "users/ue"), { n: "teste", g: "Erkek" }); await setDoc(doc(d, "users/uf"), { n: "testf", g: "Kadın" });
   await setDoc(doc(d, "chats/ue_uf"), { members: ["ue", "uf"], status: "open", reqBy: "ue", n: 29 });
-  await setDoc(doc(d, "chats/ua_ue"), { members: ["ua", "ue"], status: "open", reqBy: "ua", n: 40, pu: Date.now() + 864e5 });
+  await setDoc(doc(d, "chats/ua_ue"), { members: ["ua", "ue"], status: "open", reqBy: "ua", n: 40, pu: Date.now() + 864e5, pm: { ua: Date.now() + 864e5 } });
 });
 const yazA = (yol, v) => env.withSecurityRulesDisabled(c => setDoc(doc(c.firestore(), yol), v, { merge: true }));
 const medya = (k, uid) => ({ t: "", [k]: `https://firebasestorage.googleapis.com/v0/b/kulis-1647d.firebasestorage.app/o/m%2F${uid}%2Fa.jpg?alt=media&token=0000-1111`, ...(k === "aud" ? { dur: 3 } : {}) });
@@ -485,6 +485,7 @@ await t("Karşı taraf da 31. mesajı gönderemez (toplam sayılır)", () => msg
 await t("Sayaç artırmadan mesaj atılamaz (sınırı atlatma denemesi)", () => msgAs(E, "ue", "ue_uf", { t: "hile" }, true), false);
 await t("Sayaç geri alınamaz", () => updateDoc(doc(E, "chats/ue_uf"), { n: 0 }), false);
 await t("Üye sayacın tabanını yazamaz", () => updateDoc(doc(E, "chats/ue_uf"), { n0: 30 }), false);
+await t("Üye kendine fotoğraf izni yazamaz", () => updateDoc(doc(E, "chats/ue_uf"), { pm: { ue: 9e15 } }), false);
 await t("Üye kendine sınırsız sohbet yazamaz", () => updateDoc(doc(E, "chats/ue_uf"), { pu: 9e15 }), false);
 await wait(1200);
 await t("Sınırsız sohbette 41. mesaj gider", () => msgAs(A, "ua", "ua_ue", { t: "premium mesaj" }), true);
@@ -499,27 +500,30 @@ await t("Taban ilerleyince ücretsiz üye yeniden yazar", () => msgAs(E, "ue", "
 await yazA("chats/ue_uf", { n0: 0, pu: Date.now() - 1000 });
 await wait(1200);
 await t("Sınırsız süresi bitince 31. mesaj yine gitmez", () => msgAs(E, "ue", "ue_uf", { t: "bitti" }), false);
-await yazA("users/ue/private/premium", { active: true, until: Date.now() + 864e5, tier: "silver" }); await yazA("chats/ue_uf", { n0: 0, pu: Date.now() + 864e5 });
+await yazA("users/ue/private/premium", { active: true, until: Date.now() + 864e5, tier: "silver" }); await yazA("chats/ue_uf", { n0: 0, pu: Date.now() + 864e5, pm: { ue: Date.now() + 864e5 } });
 await t("Silver fotoğraf atar", () => msgAs(E, "ue", "ue_uf", medya("img", "ue")), true);
 await wait(1200);
 await t("Silver ses atar", () => msgAs(E, "ue", "ue_uf", medya("aud", "ue")), true);
 await t("Silver sesli arama başlatamaz", () => callAs(E, "ue", "uf"), false);
 await t("Silver görüntülü arama başlatamaz", () => callAs(E, "ue", "uf", "video"), false);
+await yazA("itirafDurum/_liste", { l: {}, snr: true });
 // istek ve beğeni: izin yoksa ücretsiz de Silver da gönderemez, Gold gönderir
 await yazA("users/uh1", { n: "h1", g: "Kadın" }); await yazA("users/uh2", { n: "h2", g: "Kadın" }); for (const u of ["ue", "uf", "uh1", "uh2"]) await yazA(`users/${u}/private/info`, { b: { d: 1, m: 1, y: 1996 } });
 const begenA = (d, ben, o) => setDoc(doc(d, "likes", ben + "_" + o), { from: ben, to: o, pid: null, ts: serverTimestamp() });
 const istekA = (d, ben, o) => { const b = writeBatch(d), m = [ben, o].sort(); b.set(doc(d, "chats", m.join("_")), { members: m, reqBy: ben, status: "wait", match: false, from: null, last: "selam", lastBy: ben, lastAt: serverTimestamp() }); b.set(rl(d, ben), { chAt: serverTimestamp() }, { merge: true }); return b.commit(); };
 await t("İzinsiz beğeni yazılamaz", () => begenA(E, "ue", "uh1"), false);
 await t("İzinsiz mesaj isteği yazılamaz", () => istekA(E, "ue", "uh1"), false);
-await t("Üye kendine izin yazamaz", () => setDoc(doc(E, "users/ue/private/hak"), { begeniK: "uh1" }), false);
-await yazA("users/ue/private/hak", { begeniK: "uh1", sohbetK: "uh1" });
+await t("Üye kendine izin yazamaz", () => setDoc(doc(E, "users/ue/meta/rl"), { begeniK: "uh1" }, { merge: true }), false);
+await yazA("users/ue/meta/rl", { begeniK: "uh1", sohbetK: "uh1" });
 await t("İzinli kişiye beğeni gider", () => begenA(E, "ue", "uh1"), true);
 await t("İzin başka kişiye geçmez (beğeni)", () => begenA(E, "ue", "uh2"), false);
 await t("İzinli kişiye mesaj isteği gider", () => istekA(E, "ue", "uh1"), true);
 await t("İzin başka kişiye geçmez (istek)", () => istekA(E, "ue", "uh2"), false);
+await yazA("itirafDurum/_liste", { snr: false });
+await t("Satış kapalıyken izinsiz beğenilir", () => begenA(E, "ue", "uh2"), true);
+await t("Satış kapalıyken izinsiz istek gider", () => istekA(E, "ue", "uh2"), true);
+await env.withSecurityRulesDisabled(c => deleteDoc(doc(c.firestore(), "itirafDurum/_liste")));
 await yazA("users/ue/private/premium", { active: true, until: Date.now() + 864e5, tier: "tam" });
-await t("Gold izinsiz beğenir", () => begenA(E, "ue", "uh2"), true);
-await t("Gold izinsiz istek atar", () => istekA(E, "ue", "uh2"), true);
 await t("Gold görüntülü arama başlatır", () => callAs(E, "ue", "uf", "video"), true);
 await env.withSecurityRulesDisabled(async c => { await setDoc(doc(c.firestore(), "users/uf/private/premium"), { active: true, until: Date.now() - 1000, tier: "tam" }); });
 await t("Süresi dolmuş premium arama başlatamaz", () => callAs(F, "uf", "ue"), false);
@@ -1373,17 +1377,16 @@ await t("Profil düzenleme hâlâ çalışır", () => updateDoc(doc(A, "users/ua
         if (bit) await setDoc(doc(x, "eslesBitis", cid), { members: m, until: Timestamp.fromMillis(Date.now() - Y) }); if (kur) await kur(x, a, b, m, cid); });
       try { await yap(d, a, b, m, cid); } catch (e) { red++; } }
     if (red) { fail++; console.log(`HATA Okuma sınırı: ${ad}, ${hal} -> 12 denemenin ${red} tanesi reddedildi`); } else console.log(`OK   Okuma sınırı: ${ad}, ${hal}`); } };
-  const kapali = async (x, a, b) => { await setDoc(doc(x, "config/genel"), { acilis: false }, { merge: true }); await setDoc(doc(x, `users/${a}/private/hak`), { sohbetK: b, begeniK: b }); };
-  const gold = async (x, a) => { await setDoc(doc(x, "config/genel"), { acilis: false }, { merge: true }); await setDoc(doc(x, `users/${a}/private/premium`), { active: true, until: Date.now() + Y, tier: "tam" }); };
-  const acik = x => setDoc(doc(x, "config/genel"), { acilis: true }, { merge: true });
-  for (const [hl, kur] of [["izinli ücretsiz", kapali], ["Gold", gold], ["açılış dönemi", acik]]) {
+  const satis = async (x, a, b) => { await setDoc(doc(x, "itirafDurum/_liste"), { snr: true }, { merge: true }); await setDoc(doc(x, `users/${a}/meta/rl`), { sohbetK: b, begeniK: b }); };
+  const acik = x => setDoc(doc(x, "itirafDurum/_liste"), { snr: false }, { merge: true });
+  for (const [hl, kur] of [["satış açık, izinli", satis], ["açılış dönemi", acik]]) {
   await dene("mesaj isteği, " + hl, kur, (d, a, b, m, cid) => { const w = writeBatch(d); w.set(doc(d, "chats", cid), { members: m, reqBy: a, status: "wait", match: false, from: null, last: "selam", lastBy: a, lastAt: serverTimestamp() }); w.set(rl(d, a), { chAt: serverTimestamp() }, { merge: true }); return w.commit(); });
   await dene("beğeni, " + hl, kur, (d, a, b) => setDoc(doc(d, "likes", a + "_" + b), { from: a, to: b, pid: null, ts: serverTimestamp() }));
   }
   await dene("eşleşme sohbeti", async (x, a, b) => { await setDoc(doc(x, "likes", a + "_" + b), { from: a, to: b, ts: 1 }); await setDoc(doc(x, "likes", b + "_" + a), { from: b, to: a, ts: 1 }); }, (d, a, b, m, cid) => setDoc(doc(d, "chats", cid), { members: m, reqBy: a, status: "open", match: true, from: null, last: null, lastBy: a, lastAt: serverTimestamp() }));
   await dene("kayıt, i'li ad", null, (d, a) => { const n = "ışıl" + a.replace(/\d+/, x => [...x].map(y => "abcdefghjk"[y]).join("")), u = "y" + a, f = ctx(u), z = writeBatch(f); z.set(doc(f, "users", u), { n, c: "#FF8A65", s: "koc", g: "Erkek", age: "25-29", bio: "", av: null, banner: null, guest: false, createdAt: serverTimestamp(), lastSeen: serverTimestamp() }); z.set(doc(f, "users", u, "private/info"), { ad: "x" }); z.set(doc(f, "users", u, "private/dogum"), { saat: null, il: "Ankara", yak: false, bilmiyor: true, ts: serverTimestamp() }); z.set(doc(f, "users", u, "private/onay_2026-12-24"), { surum: "2026-12-24", ts: serverTimestamp(), yol: "kayit" }); z.set(doc(f, "nicks", n), { uid: u }); return z.commit(); }, ["olağan"]);
   const mesaj = (d, a, b, m, cid) => { const w = writeBatch(d); w.set(doc(collection(d, "chats", cid, "messages")), { uid: a, t: "selam", ts: serverTimestamp() }); w.update(doc(d, "chats", cid), { last: "selam", lastBy: a, lastAt: serverTimestamp(), n: increment(1) }); w.set(rl(d, a), { msgAt: serverTimestamp() }, { merge: true }); return w.commit(); };
-  const acilis = v => async (x, a, b, m, cid) => { await setDoc(doc(x, "config/genel"), { acilis: v }, { merge: true }); await setDoc(doc(x, `users/${a}/private/premium`), { active: true, until: Date.now() + Y, tier: "tam" }); await setDoc(doc(x, "chats", cid), { members: m, status: "open", reqBy: b, n: 31, ...(v ? {} : { pu: Date.now() + Y }) }); };
+  const acilis = v => async (x, a, b, m, cid) => { await setDoc(doc(x, "config/genel"), { acilis: v }, { merge: true }); await setDoc(doc(x, `users/${a}/private/premium`), { active: true, until: Date.now() + Y, tier: "tam" }); await setDoc(doc(x, "chats", cid), { members: m, status: "open", reqBy: b, n: 31, ...(v ? {} : { pu: Date.now() + Y, pm: { [a]: Date.now() + Y } }) }); };
   await dene("mesaj, açılış dönemi", acilis(true), mesaj);
   const nb = (ty, tx) => (d, a, b) => { const w = writeBatch(d); w.set(doc(collection(d, "users", b, "notifs")), { from: a, type: ty, text: tx, go: null, read: false, ts: serverTimestamp() }); w.set(rl(d, a), { ntAt: serverTimestamp() }, { merge: true }); return w.commit(); };
   await dene("bildirim, mesaj isteği", async (x, a, b, m, cid) => setDoc(doc(x, "chats", cid), { members: m, reqBy: a, status: "wait" }), nb("req", "sana mesaj isteği gönderdi: “selam”"));

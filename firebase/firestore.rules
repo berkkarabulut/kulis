@@ -71,9 +71,10 @@ service cloud.firestore {
               && get(premPath()).data.get('until', 0) > request.time.toMillis())
         || staffOrReviewer();
     }
-    // Mesaj isteği ve beğeni sınırı (2 Ocak 2027): Gold sınırsız; diğerleri önce hakAl fonksiyonundan izin alır, izin o kişi için geçerlidir (functions/premium-hak.js)
-    function hakPath() { return /databases/$(database)/documents/users/$(request.auth.uid)/private/hak; }
-    function hakVar(k, kim) { return (exists(hakPath()) && get(hakPath()).data.get(k, '') == kim) || tierOk('tam'); }
+    // Mesaj isteği ve beğeni sınırı (2 Ocak 2027). Satış açıkken sunucu itirafDurum/_liste belgesine snr: true yazar; o zaman önce hakAl
+    // fonksiyonundan izin alınır, izin users/{uid}/meta/rl belgesinde durur ve sadece o kişi için geçerlidir (functions/premium-hak.js).
+    // İki belge de bu kurallarda zaten okunuyor: istek kuralı okuma sınırına yakın, yeni belge okutma.
+    function hakVar(k, kim) { return get(kilitListe()).data.get('snr', false) != true || getAfter(rlPath()).data.get(k, '') == kim || !exists(kilitListe()); }
     // paket: silver < tam (Gold: aramalar, sınırsız istek ve beğeni)
     function tierOk(need) {
       return acilisAcik() || (exists(premPath()) && get(premPath()).data.get('active', false) == true
@@ -284,6 +285,7 @@ service cloud.firestore {
             || (request.resource.data[k] == request.time
                 && (resource == null || !(k in resource.data) || request.time > resource.data[k] + duration.value(secs, 's')));
         }
+        function izinAyni(k) { return request.resource.data.get(k, '') == (resource == null ? '' : resource.data.get(k, '')); }
         // mesaj: iki mesaj arası en az 0,25 sn (21 Aralık 2026; eskiden 1 sn idi: hızlı yazınca mesajlar sırada bekliyordu)
         function tickMs(k, ms) {
           return !(k in request.resource.data)
@@ -293,7 +295,9 @@ service cloud.firestore {
         }
         allow read: if isMe(uid);
         allow create, update: if isMe(uid) && d == 'rl'
-          && request.resource.data.keys().hasOnly(['postAt','cmAt','ntAt','chAt','msgAt','errAt','callAt'])
+          && request.resource.data.keys().hasOnly(['postAt','cmAt','ntAt','chAt','msgAt','errAt','callAt','sohbetK','begeniK'])
+          // sohbetK, begeniK: istek ve beğeni izni, sadece sunucu yazar (hakAl)
+          && izinAyni('sohbetK') && izinAyni('begeniK')
           && tick('callAt', 10) && tick('postAt', 900) && tick('cmAt', 8) && tick('ntAt', 2) && tick('chAt', 0) && tickMs('msgAt', 250) && tick('errAt', 20);
       }
       // Bildirim anahtarları (telefon/tarayıcı): sadece sahibi
@@ -1052,12 +1056,13 @@ service cloud.firestore {
           && (!('dur' in request.resource.data) || 'aud' in request.resource.data)
           && request.resource.data.ts == request.time && stamped('msgAt')
           // ücretsizde sohbet başına 30 mesaj (iki tarafın toplamı). Taraflardan birinde Premium varsa sınır yok.
-          // n0 (sayacın tabanı) ve pu (şu ana kadar sınırsız, ms) sadece sunucudan gelir (sohbetHak): mesaj kuralı okuma sınırına yakın, Premium burada ayrıca okunmaz
+          // n0 (sayacın tabanı) ve pu (şu ana kadar sınırsız, ms) ile pm (kim ne zamana kadar Premium) sadece sunucudan gelir (sohbetHak): mesaj kuralı okuma sınırına yakın, Premium burada ayrıca okunmaz
           && chatAfter().get('n', 0) == get(/databases/$(database)/documents/chats/$(cid)).data.get('n', 0) + 1
           && (chatAfter().get('n', 0) - chatAfter().get('n0', 0) <= 30 || 'ss' in request.resource.data
             || chatAfter().get('pu', 0) > request.time.toMillis() || acilisAcik())
           // fotoğraf ve ses kaydını sadece Premium üye atar; karşı taraf görür ve dinler
-          && (!('img' in request.resource.data || 'aud' in request.resource.data) || premOk());
+          && (!('img' in request.resource.data || 'aud' in request.resource.data)
+            || chatAfter().get('pm', {}).get(request.auth.uid, 0) > request.time.toMillis() || acilisAcik());
         // moderatör bildirilen mesajı silebilir: içerik boşaltılır, "moderatör tarafından silindi" işareti kalır
         allow update: if isMod()
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['t','img','aud','dur','mod','g'])

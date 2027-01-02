@@ -1,6 +1,6 @@
 "use strict";
 // PREMIUM SINIRLARI (2 Ocak 2027). Açılış dönemi (config/genel.acilis) sürerken hiçbiri çalışmaz, herkes sınırsızdır.
-// Sayaçlar users/{uid}/private/hak belgesinde, sadece sunucu yazar. Kural (firestore.rules hakVar) istek ve beğeniyi buradaki son izne bakarak geçirir.
+// Sayaçlar users/{uid}/private/hak belgesinde, sadece sunucu yazar. Kural (firestore.rules hakVar) istek ve beğeniyi buradaki son izne (users/{uid}/meta/rl: sohbetK, begeniK) bakarak geçirir.
 const SINIR = { sohbet: { ucretsiz: ["ay", 3], silver: ["gun", 10] }, begeni: { ucretsiz: ["gun", 3], silver: ["gun", 10] } };
 const ASTRO = { ucretsiz: ["ay", 1], silver: ["ay", 1], tam: ["hafta", 1] };
 const MESAJ = 30, TR = 3 * 36e5;
@@ -16,16 +16,19 @@ module.exports = ({ db, FV, onCallK, HttpsError, acilisAcik, rolesOf, logger }) 
     const x = p.exists ? p.data() : {};
     return x.active === true && (x.until || 0) > Date.now() ? (x.tier === "silver" ? "silver" : "tam") : "ucretsiz";
   }
-  // Bir hak düşer. kime verilirse aynı kişi için ikinci kez düşmez ve izin olarak yazılır. true: geçti
+  // Bir hak düşer, kime verildiyse izin olarak yazılır (Gold ve ekipte hak düşmez, izin yine yazılır). Aynı kişi için ikinci kez düşmez. true: geçti
   async function kullan(uid, tur, kime) {
-    const pk = await paket(uid); if (pk === "acik" || pk === "tam") return true;
+    const pk = await paket(uid), rl = db.doc(`users/${uid}/meta/rl`), k = tur + "K";
+    if (pk === "acik" || pk === "tam") { await rl.set({ [k]: kime }, { merge: true }); return true; }
     const [birim, adet] = SINIR[tur][pk], dn = donem(birim), ref = db.doc(`users/${uid}/private/hak`);
     return db.runTransaction(async tx => {
-      const h = await tx.get(ref), d = h.exists ? h.data() : {}, k = tur + "K", a = tur + birim[0].toUpperCase() + birim.slice(1);
-      if (kime && d[k] === kime) return true;
-      const n = d[a] && d[a].d === dn ? d[a].n : 0;
-      if (n >= adet) return false;
-      tx.set(ref, { [a]: { d: dn, n: n + 1 }, ...(kime ? { [k]: kime } : {}), at: FV.serverTimestamp() }, { merge: true });
+      const h = await tx.get(ref), d = h.exists ? h.data() : {}, a = tur + birim[0].toUpperCase() + birim.slice(1);
+      if (d[k] !== kime) {
+        const n = d[a] && d[a].d === dn ? d[a].n : 0;
+        if (n >= adet) return false;
+        tx.set(ref, { [a]: { d: dn, n: n + 1 }, [k]: kime, at: FV.serverTimestamp() }, { merge: true });
+      }
+      tx.set(rl, { [k]: kime }, { merge: true });
       return true;
     });
   }
@@ -70,10 +73,11 @@ module.exports = ({ db, FV, onCallK, HttpsError, acilisAcik, rolesOf, logger }) 
     const ref = db.doc(`chats/${cid}`), c = await ref.get();
     if (!c.exists || !c.data().members.includes(uid)) throw new HttpsError("permission-denied", "sohbet");
     const [g, ...pr] = await db.getAll(db.doc("config/genel"), ...c.data().members.map(u => db.doc(`users/${u}/private/premium`)));
-    // iki taraftan birinde Premium varsa sohbet sınırsız: izin en fazla 3 günlük yazılır (iade edilen alım uzun süre açık kalmasın), bitince yeniden sorulur
-    let pu = Math.max(0, ...pr.map(p => p.exists && p.data().active === true ? p.data().until || 0 : 0));
-    if (pu <= Date.now() && (await rolesOf(uid)).mod) pu = Date.now() + 864e5;
-    if (pu > Date.now()) { pu = Math.min(pu, Date.now() + 3 * 864e5); await ref.update({ pu }); return { ok: true, pu }; }
+    // iki taraftan birinde Premium varsa sohbet sınırsız (pu), fotoğraf ve sesi Premium olan atar (pm). İzin en fazla 3 günlük yazılır
+    // (iade edilen alım uzun süre açık kalmasın), bitince yeniden sorulur
+    const s0 = Date.now(), pm = {}; c.data().members.forEach((u, i) => { const d = pr[i].exists ? pr[i].data() : {}; if (d.active === true && (d.until || 0) > s0) pm[u] = Math.min(d.until, s0 + 3 * 864e5); });
+    if (!pm[uid] && (await rolesOf(uid)).mod) pm[uid] = s0 + 864e5;
+    if (Object.keys(pm).length) { const pu = Math.max(...Object.values(pm)); await ref.update({ pu, pm }); return { ok: true, pu, pm }; }
     const bas = Math.max((g.exists && g.data().satisBas) || 0, ...pr.map(p => !p.exists ? 0 : (p.data().until || 0) <= Date.now() ? p.data().until || 0 : p.data().updatedAt ? p.data().updatedAt.toMillis() : 0));
     if (!bas || bas <= (c.data().n0t || 0)) return { ok: false };
     const say = (await ref.collection("messages").where("ts", ">=", new Date(bas)).count().get()).data().count;
