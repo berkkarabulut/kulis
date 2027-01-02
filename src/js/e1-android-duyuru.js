@@ -2,7 +2,7 @@
    Kulis Android uygulaması Google Play'de. d3-play-yonlendir.js'teki tam ekran ve ince bandın yanında:
    1. Android'den web'e giren ÜYEYE bir kez "Kulis artık Google Play'de" penceresi (cihaz başına bir kez,
       günlük pencere hakkı varsa, ekranda başka pencere yokken). iPhone, bilgisayar ve uygulamanın içi görmez.
-   2. Kurucu görevi: Android web'de "Ana ekrana ekle" yerine "Kulis'i telefonuna indir". Uygulama açılınca görev
+   2. Kurucu görevi: Android web'de Google Play'e götüren "Kulis uygulamasını indir". Uygulama açılınca görev
       zaten tamamlanıyor (57-kurucu-gorev.js, IN_APP).
    3. Uygulamanın içinde ilk açılışta bir kez "Uygulamaya hoş geldin" + bildirim izni (55-bildirim-iste ile çakışmaz).
    4. Yöneticinin "Android'liler" duyurusu (go.play): bildirime dokununca 1. penceredeki indirme ekranı açılır.
@@ -38,7 +38,7 @@ function playTanitUygun(){
 // 2) Kurucu görevi: Android web'de uygulamayı indirmek
 try{if(playWebAndroid()&&typeof GOREV_LISTE!=="undefined"){
   const g=GOREV_LISTE.find(x=>x.k==="anaEkran");
-  if(g){g.t="Kulis'i telefonuna indir";g.d="Google Play'den Kulis uygulamasını indir ve hesabınla bir kez gir. Görev kendiliğinden tamamlanır.";g.b="Google Play'den indir"}
+  if(g){g.t="Kulis uygulamasını indir";g.d="Google Play'den indir, hesabınla bir kez gir. Görev kendiliğinden tamamlanır.";g.b="Google Play'den indir"}
   const eski=gorevYap;
   gorevYap=function(k,btn){
     if(k==="anaEkran"&&playWebAndroid()){track("gorev_anaEkran");playTiklandi("gorev");location.href=playLink("gorev");return}
@@ -59,7 +59,7 @@ async function uygHosgeldin(){
     <img class="ad-ik" src="icons/icon-192.png" width="76" height="76" alt="">
     <h2>Uygulamaya hoş geldin</h2>
     <p class="muted">${acik?"Hesabın, itirafların ve sohbetlerin burada. Bildirimlerin de açık, kimse seni beklemeyecek.":"Hesabın, itirafların ve sohbetlerin burada. "+(sor?"Biri sana yazınca haberin olsun diye telefonun şimdi izin soracak. <b>İzin ver</b>'e dokunman yeterli.":"")}</p>
-    <div class="ad-kutu"><b>Kurucu görevi tamam</b><span>"Kulis'i telefonuna indir" görevin bitti.</span></div>
+    <div class="ad-kutu"><b>Kurucu görevi tamam</b><span>"Kulis uygulamasını indir" görevin bitti.</span></div>
     <div class="bs-b">${sor?`<button class="btn wide" id="adBild" type="button">Devam et</button>`:`<button class="btn wide" id="adBasla" type="button">Başla</button>`}</div></div>`);
   const b=$("#adBild");if(b)b.onclick=async()=>{closeSheet();await turnPushOn(null);track("uyg_hosgeldin_bildirim")};
   const s=$("#adSonra");if(s)s.onclick=()=>closeSheet();

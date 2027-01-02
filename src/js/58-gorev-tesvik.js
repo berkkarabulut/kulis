@@ -1,5 +1,5 @@
 /* ============ KURUCU GÖREVLERİNİ ÖNE ÇIKAR ============
-   1) Karşılama penceresi (bir kez)  2) Akışın üstünde "sıradaki görev" şeridi  3) Doğru anda dürtme (itiraf sonrası seri, biten görevde yeşil kutlama)
+   1) Karşılama penceresi (bir kez)  2) Akışın üstünde "sıradaki görev" şeridi  3) Doğru anda dürtme (itiraf sonrası kaç gün oldu, biten görevde yeşil kutlama)
    4) Üstteki "Ücretsiz" düğmesinde yeşil nokta. Kendiliğinden açılan pencere günde en fazla bir; her şey tek dokunuşla kapanır. */
 const gorevAktif=()=>REMOTE&&R.acilis&&state.me&&R.gorev&&!R.gorev.tamam;
 function gorevSiradaki(){const g=R.gorev;if(!g||!g.gorevler)return null;
@@ -29,7 +29,7 @@ function gorevKarsila(){
   const g=R.gorev;
   openSheet(`<div class="gk-p"><span class="gk-rozet" aria-hidden="true">${PK_IC.seri}</span>
     <h2>Kulis'in kurucularından ol</h2>
-    <p class="muted">Açılış döneminde katıldın, bu yüzden <b>Kurucu üye</b> rozetin hazır. 6 küçük görevi bitirirsen uygulamalar çıkınca <b>1 ay Premium</b> de senin.</p>
+    <p class="muted">Açılış döneminde katıldın, bu yüzden <b>Kurucu üye</b> rozetin hazır. 6 küçük görevi bitirirsen Premium başlayınca <b>1 ay Premium</b> de senin.</p>
     <ol class="gk-l">${GOREV_LISTE.map(x=>`<li class="${g.gorevler[x.k]?"ok":""}"><i aria-hidden="true"></i>${x.t}</li>`).join("")}</ol>
     <div class="bs-b"><button class="btn wide" id="gkBasla">Görevlere başla</button><button class="btn line wide" id="gkSonra">Sonra</button></div></div>`);
   $("#gkBasla").onclick=()=>{closeSheet();showGorevler()};$("#gkSonra").onclick=()=>{track("gorev_karsila_sonra");closeSheet()};
@@ -45,13 +45,13 @@ function gorevKarsila(){
   const p=$("#premPill");if(p)p.classList.toggle("gv-nokta",!!gorevAktif());
   if(!gorevAktif()||state.tab!=="akis"||LS("kulis_gv_serit","")===yerelGun()||$("#gvSerit"))return;
   const s=gorevSiradaki();if(!s)return;const v=$("#view");if(!v)return;const n=gorevSay(R.gorev);
-  v.insertAdjacentHTML("afterbegin",`<div class="gv-serit" id="gvSerit"><button class="gvs-a" id="gvsAc"><span class="gvs-h">${gorevHalka(n,6,34)}<b>${n}</b></span><span class="gvs-m"><b>Kurucu görevleri</b><small>Sıradaki: ${s.t}${s.k==="gun"?` (${Math.min(R.gorev.gunSay||0,15)}/15)`:""}</small></span></button>${s.b?`<button class="btn sm" id="gvsYap">${{profil:"Düzenle",anaEkran:"Ekle",bildirim:"Aç",itiraf:"Yaz",paylas:"Paylaş"}[s.k]||"Yap"}</button>`:""}<button class="gvs-x" id="gvsX" aria-label="Bugünlük gizle">${IC.close}</button></div>`);
+  v.insertAdjacentHTML("afterbegin",`<div class="gv-serit" id="gvSerit"><button class="gvs-a" id="gvsAc"><span class="gvs-h">${gorevHalka(n,6,34)}<b>${n}</b></span><span class="gvs-m"><b>Kurucu görevleri</b><small>Sıradaki: ${s.t}${s.k==="gun"?` (${Math.min(R.gorev.gunSay||0,15)}/15)`:""}</small></span></button>${s.b?`<button class="btn sm" id="gvsYap">${{profil:"Düzenle",anaEkran:"İndir",bildirim:"Aç",itiraf:"Yaz",paylas:"Paylaş"}[s.k]||"Yap"}</button>`:""}<button class="gvs-x" id="gvsX" aria-label="Bugünlük gizle">${IC.close}</button></div>`);
   $("#gvsAc").onclick=showGorevler;$("#gvsX").onclick=()=>{LSset("kulis_gv_serit",yerelGun());$("#gvSerit").remove();track("gorev_serit_kapat")};
   const y=$("#gvsYap");if(y)y.onclick=()=>gorevYap(s.k,y);
 }}
-// 3) itiraf yazınca seri dürtmesi
+// 3) itiraf yazınca görevin kaçıncı gününde olduğu
 {const t=setInterval(()=>{if(!window.KDB||!KDB.addPost)return;clearInterval(t);
   const sonra=()=>{if(!gorevAktif())return;setTimeout(()=>gorevGetir(null,true).then(g=>{if(!g||!g.gorevler||g.gorevler.itiraf)return;
-    const s=Math.max(1,Math.min(g.itirafSeri||1,2));gorevDurt(s===1?"İtiraf serisi başladı: 1/3 gün. Yarın da yaz!":"Seri 2/3 gün. Yarın bir itiraf daha, görev tamam!")}),2500)};
+    gorevDurt(gorevItirafGun(g)<2?"İtiraf görevi 1/3 gün. Başka bir gün yine yaz.":"İtiraf görevi 2/3 gün. Bir gün daha yaz, görev tamam!")}),2500)};
   for(const ad of ["addPost","anonPost"]){const f=KDB[ad];if(typeof f!=="function")continue;KDB[ad]=function(){return f.apply(KDB,arguments).then(r=>{sonra();return r})}}
 },1500)}

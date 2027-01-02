@@ -1,13 +1,14 @@
 /* ============ KURUCU GÖREVLERİ ============
-   Açılış döneminde 6 görevi bitirene, uygulamalar çıkınca 1 ay Premium. İlerlemeyi sunucu (gorevDurum) hesaplar;
-   cihaz sadece kendi görebildiği iki şeyi bildirir: Kulis ana ekrandan açıldı ve link paylaşıldı.
+   Açılış döneminde 6 görevi bitirene, Premium başlayınca 1 ay Premium. İlerlemeyi sunucu (gorevDurum) hesaplar;
+   cihaz sadece kendi görebildiği iki şeyi bildirir: Kulis uygulamadan (ya da ana ekrandan) açıldı ve link paylaşıldı.
+   Uygulama görevinin anahtarı eskiden kalma: anaEkran. Telefon tarayıcısında metni ve butonu e1 (Play) ve e11 (App Store) değiştirir.
    Profilim'de ilerleme kartı, dokununca yeşil tiklerle ilerleyen görev ekranı. */
 R.gorev=null;
 const GOREV_LISTE=[
-  {k:"profil",t:"Profilini tamamla",d:"Profil görseli ve kapak seç, hakkında kısmına kısa bir cümle yaz. Hazır görsel de seçebilirsin, kendi fotoğrafını da.",b:"Profili düzenle"},
-  {k:"anaEkran",t:"Kulis'i ana ekranına ekle",d:"Ana ekrana ekle, sonra Kulis'i bir kez oradan aç. Uygulama gibi tam ekran açılır.",b:"Ana ekrana ekle"},
+  {k:"profil",t:"Profilini tamamla",d:"Profil görseli ve kapak seç, hakkında kısmına kısa bir cümle yaz. Hazır görsel seçebilir, kendi avatarını yapabilir ya da fotoğrafını koyabilirsin.",b:"Profili düzenle"},
+  {k:"anaEkran",t:"Kulis uygulamasını indir",d:"App Store'dan ya da Google Play'den indir, hesabınla bir kez gir. Görev kendiliğinden tamamlanır.",b:"Uygulamayı indir"},
   {k:"bildirim",t:"Bildirimleri aç",d:"Biri sana yazınca ya da itirafına tepki gelince haberin olsun.",b:"Bildirimleri aç"},
-  {k:"itiraf",t:"3 gün üst üste itiraf yaz",d:"Art arda üç gün, her gün en az bir itiraf. Anonim itiraflar da sayılır.",b:"İtiraf et"},
+  {k:"itiraf",t:"3 farklı gün itiraf yaz",d:"Üst üste olması gerekmez. Anonim itiraflar da sayılır.",b:"İtiraf et"},
   {k:"gun",t:"15 farklı gün Kulis'e gir",d:"Üst üste olması gerekmez, açtığın her gün sayılır.",b:""},
   {k:"paylas",t:"Linkini paylaş ya da birini davet et",d:"Anonim soru linkini hikâyende paylaş ya da bir arkadaşını davet et.",b:"Linkimi paylaş"}];
 const GOREV_YESIL='#22B07D';
@@ -22,6 +23,8 @@ function gorevGetir(bildir,zorla){
     if(state.tab==="ben")render();if($("#gvIc"))gorevCiz();return g}).catch(()=>{gorevYukleniyor=null;return R.gorev});
   return gorevYukleniyor;
 }
+// itiraf yazılan farklı gün sayısı (eski sunucu cevabında sadece itirafSeri var)
+const gorevItirafGun=g=>Math.min(g&&(g.itirafGun??g.itirafSeri)||0,3);
 const gorevSay=g=>g?GOREV_LISTE.filter(x=>g.gorevler&&g.gorevler[x.k]).length:0;
 function gorevHalka(n,top,boy){const r=(boy-8)/2,c=2*Math.PI*r,o=c*(1-n/top);
   return `<svg class="gv-halka" width="${boy}" height="${boy}" viewBox="0 0 ${boy} ${boy}" aria-hidden="true"><circle cx="${boy/2}" cy="${boy/2}" r="${r}" fill="none" stroke="var(--cizgi)" stroke-width="6"/><circle cx="${boy/2}" cy="${boy/2}" r="${r}" fill="none" stroke="${GOREV_YESIL}" stroke-width="6" stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${o}" transform="rotate(-90 ${boy/2} ${boy/2})"/></svg>`}
@@ -34,14 +37,14 @@ function gorevAlt(k,g){
   if(!g)return "";
   if(k==="profil"&&Array.isArray(g.profilEksik)&&g.profilEksik.length){const ad={gorsel:"profil görseli",kapak:"kapak",cumle:"hakkında cümlesi"};return "Eksik: "+g.profilEksik.map(x=>ad[x]||x).join(", ")}
   if(k==="gun")return `${Math.min(g.gunSay||0,15)}/15 gün`;
-  if(k==="itiraf")return `En uzun itiraf serisi: ${Math.min(g.itirafSeri||0,3)}/3 gün`;
+  if(k==="itiraf")return `${gorevItirafGun(g)}/3 gün`;
   return "";
 }
 function gorevCiz(){
   const box=$("#gvIc");if(!box)return;const g=R.gorev,n=gorevSay(g);
   box.innerHTML=`<div class="gv-ust">${gorevHalka(n,6,84)}<div><b>${n}/6</b><span>${g&&g.tamam?"Tebrikler, hepsini bitirdin!":"görev tamam"}</span></div></div>
-    ${g&&g.tamam?`<div class="gv-odul">${IC.spark}<span><b>1 ay Premium hakkını kazandın.</b> Kulis uygulamaları mağazalara çıkıp Premium başladığında hesabına otomatik yüklenecek. Kurucu üye rozetin de hazır.</span></div>`
-      :`<p class="muted gv-acik">Altı görevin hepsini bitirene, uygulamalar çıkınca <b>1 ay Premium</b> hediye. Açılış döneminde katılan herkes ayrıca <b>Kurucu üye</b> rozeti alır.</p>`}
+    ${g&&g.tamam?`<div class="gv-odul">${IC.spark}<span><b>1 ay Premium hakkını kazandın.</b> Premium başladığında hesabına otomatik yüklenecek. Kurucu üye rozetin de hazır.</span></div>`
+      :`<p class="muted gv-acik">Altı görevin hepsini bitirene, Premium başlayınca <b>1 ay Premium</b> hediye. Açılış döneminde katılan herkes ayrıca <b>Kurucu üye</b> rozeti alır.</p>`}
     <ol class="gv-l">${GOREV_LISTE.map((x,i)=>{const ok=!!(g&&g.gorevler&&g.gorevler[x.k]),alt=gorevAlt(x.k,g);
       return `<li class="gv-g${ok?" ok":""}"><span class="gv-tik" aria-hidden="true">${ok?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>':i+1}</span>
         <div class="gv-m"><b>${x.t}</b><small>${ok?"Tamamlandı":x.d}</small>${!ok&&alt?`<em>${alt}</em>`:""}</div>
@@ -52,7 +55,7 @@ function gorevCiz(){
 function gorevYap(k,btn){
   track("gorev_"+k);
   if(k==="profil"){closeSheet();showEditProfile();return}
-  if(k==="anaEkran"){if(isStandalone()||IN_APP){gorevGetir("anaEkran");return}closeSheet();installApp();return}
+  if(k==="anaEkran"){if(isStandalone()||IN_APP){gorevGetir("anaEkran");return}closeSheet();openSheet(uygHTML());return}
   if(k==="bildirim"){turnPushOn(btn).then(()=>setTimeout(()=>gorevGetir(null,true),1500));return}
   if(k==="itiraf"){closeSheet();showConfess();return}
   if(k==="paylas"){closeSheet();soruPaylas();return}

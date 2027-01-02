@@ -70,7 +70,7 @@ function apsTanitPenceresi(yer){
 // 3) "Ana ekrana ekle" yerleri App Store'a
 try{if(apsIphoneWeb()){
   if(typeof GOREV_LISTE!=="undefined"){const g=GOREV_LISTE.find(x=>x.k==="anaEkran");
-    if(g){g.t="Kulis'i telefonuna indir";g.d="App Store'dan Kulis uygulamasını indir ve hesabınla bir kez gir. Görev kendiliğinden tamamlanır.";g.b="App Store'dan indir"}}
+    if(g){g.t="Kulis uygulamasını indir";g.d="App Store'dan indir, hesabınla bir kez gir. Görev kendiliğinden tamamlanır.";g.b="App Store'dan indir"}}
   if(typeof gorevYap==="function"){const eski=gorevYap;
     gorevYap=function(k,btn){if(k==="anaEkran"&&apsIphoneWeb()){track("gorev_anaEkran");apsGit("gorev");return}return eski(k,btn)}}
   installApp=function(){apsGit("ana_ekran")};

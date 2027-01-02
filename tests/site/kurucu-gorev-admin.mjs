@@ -91,7 +91,7 @@ for (const [cad, cihaz] of CIHAZLAR) {
   await p.click('[data-gvaf="yakin"]'); await p.waitForTimeout(400);
   a = await adlar(p);
   kaydet(on + "Yaklaşanlar: yakinci (4/6) ve uzun adlı (5/6)", a.length === 2 && a.includes("yakinci") && a.includes("cokuzuntakmaadlikisi"), a.join(","));
-  kaydet(on + "Yaklaşanlarda eksik notu (itiraf serisi) var", await p.evaluate(() => [...document.querySelectorAll("#adm .gva-not")].some(x => /itiraf serisi \d\/3/.test(x.textContent))));
+  kaydet(on + "Yaklaşanlarda eksik notu (itiraf günü) var", await p.evaluate(() => [...document.querySelectorAll("#adm .gva-not")].some(x => /itiraf \d\/3 gün/.test(x.textContent))));
   kaydet(on + "Uzun takma ad kartı taşırmıyor", await p.evaluate(() => [...document.querySelectorAll("#adm .gva-s")].every(s => s.scrollWidth <= s.clientWidth + 1)));
   { const t = await tasma(p); kaydet(on + "Yana taşma yok (yaklaşanlar)", t <= 2, t + "px"); }
   await foto(p, cad + "-2-yaklasanlar");

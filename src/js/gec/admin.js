@@ -828,7 +828,7 @@ async function dogrulamaKararVer(uid,onay,b){
 // Hazır cevaplar: hazir-cevap.js, hazir-liste.js, hazir-excel.js (24 Aralık 2026)
 
 // ---- Üyeler > Kurucu görevleri: kim 6 görevi bitirip 1 ay Premium'u hak etti, kim yaklaştı, kimde ne eksik ----
-const GV_ADM=[["profil","Profil"],["anaEkran","Ana ekran"],["bildirim","Bildirim"],["itiraf","3 gün itiraf"],["gun","15 gün giriş"],["paylas","Paylaşım"]];
+const GV_ADM=[["profil","Profil"],["anaEkran","Uygulama"],["bildirim","Bildirim"],["itiraf","3 gün itiraf"],["gun","15 gün giriş"],["paylas","Paylaşım"]];
 function gorevAdmHTML(){
   if(!R.gvAdm&&!R.gvAdmY&&KDB.adminGorevDurum){R.gvAdmY=true;KDB.adminGorevDurum().then(d=>{R.gvAdm=d||{liste:[]};R.gvAdmY=false;if($("#adm.open")&&ADM.tab==="gorev")openAdminRemote()}).catch(e=>{R.gvAdmY=false;R.gvAdm={liste:[],hata:1};toast("Liste okunamadı: "+(e.code||e.message))})}
   if(!R.gvAdm)return `<p class="muted" style="font-size:14px;padding:18px 4px">Yükleniyor… Herkesin görevleri tek tek sayılıyor, biraz sürebilir.</p>`;
@@ -845,7 +845,7 @@ function gorevAdmHTML(){
   const eksikNot=x=>{const n=[];const gv=x.gorevler||{};
     if(!gv.profil&&x.profilEksik&&x.profilEksik.length)n.push("profilde eksik: "+x.profilEksik.map(k=>({gorsel:"görsel",kapak:"kapak",cumle:"cümle"})[k]||k).join(", "));
     if(!gv.gun)n.push(`giriş ${Math.min(x.gunSay||0,15)}/15 gün`);
-    if(!gv.itiraf)n.push(`itiraf serisi ${Math.min(x.itirafSeri||0,3)}/3`);
+    if(!gv.itiraf)n.push(`itiraf ${Math.min(x.itirafGun??x.itirafSeri??0,3)}/3 gün`);
     return n.join(" · ")};
   const satir=x=>`<div class="gva-s${x.tamam?" ok":""}">
     <div class="gva-ust"><b>${esc(x.n||"?")}${x.ekip?` <em class="gva-e">ekip</em>`:""}${x.ban?` <span class="adm-ban">Banlı</span>`:""}</b>

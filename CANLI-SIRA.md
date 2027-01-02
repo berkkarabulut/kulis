@@ -188,6 +188,7 @@ Durumlar: `dalda, testte` →
 | donen-ek | Geri dönenler'e beş ek | donen-ek | canlıda, bitti (2 Ocak 15:50, sürüm a06601aba8; adminGeriDonen yüklü; uzun canlı test yeşil) | Berk 2 Ocak 15:21. functions/donen-uye.js, yonetim-v2.html (donen), admin.js (geriDonenHTML), panel-v2.mjs, uye-denetim.cjs. Etkilenebilir: V2 Geri dönenler, Klasik Panel Rakamlar > Büyüme |
 | selfie-cizim | Telefon resmi çizemeyince selfie, hikâye, çıkartma sessizce ölüyordu ("The source image cannot be decoded") | selfie-cizim | yayında | Berk 2 Ocak 16:19 ekran görüntüsü, 16:21 "ok". Sadece gec/kare.js (resimCoz, cizHata), yeni selfie-cizim.mjs. Etkilenebilir: selfie ve hikâye çekme, avatar çıkartmaları, Dışarıda paylaş, akıştaki selfie. Sunucu, kural yok |
 | donen-sade | Geri dönenler sade hali | donen-sade | yapılıyor | Berk 2 Ocak 16:43, 16:46: "ekip baksın anlaşılabilirse al canlıya". Sadece site. admin.js (gdOzet, geriDonenHTML, sekme), yonetim-yeni.js (köprüye gdOzet), yonetim-v2.html (donen ve ayrıntıları), panel-v2.mjs. Etkilenebilir: V2 Geri dönenler, Klasik Panel Rakamlar sekmeleri, Büyüme |
+| gorev-duzen | Kurucu görevleri: ana ekrana ekle yerine uygulamayı indir, 3 farklı gün itiraf, ödül metni | gorev-duzen | testte | Berk 2 Ocak 16:57, 17:03: "ok". 56, 57, 58, e1, e11 js, admin.js (GV_ADM, eksikNot), yonetim-v2.html (gvN), index.js (gorevDurum, adminGorevDurum, senYokken). Kural yok. Etkilenebilir: görev ekranı, akış şeridi, karşılama penceresi, uygulama hoş geldin penceresi, iki paneldeki Kurucu görevleri, 19:40 hatırlatması |
 
 `yayında` → `canlıda, bitti`
 

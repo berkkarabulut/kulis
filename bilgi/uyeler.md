@@ -124,3 +124,9 @@ Sohbetin ayrıntısı `SOHBET-KURALLARI.md`'de, giriş `GIRIS-KURALLARI.md`'de.
 - Profilim aynı düzende (2 Ocak 2027); niyet, ilgi ve şarkı satırına dokununca düzenleme açılır, boş olan "ekle" diye görünür. <!-- kod: src/js/a7-profilim.js | function pfTanit --> Test: `tests/site/profilim-kart.mjs`
 - Şehrin asıl kaydı `uyeSehir/{uid}` {il, gor, ts}. Herkesin okuduğu `users.sehir` sadece "gözüksün" denirse dolar; gizli şehri kullanan yeni iş bunu bozmamalı (sadece aynı şehirdekileri göstermek gizli şehri belli eder). <!-- kod: firebase/firestore.rules | match /uyeSehir/{uid} -->
 - "Nerede yaşıyorsun?" kartı (31 Aralık 2026): şehrini seçmemiş eski üyeye Kulis'e girip ekran 8 saniye boş kalınca çıkar, seçmeden kapanmaz (Berk, 14:27: mecbur). Sadece kayıt hata verirse ya da 12 saniye cevap gelmezse "Sonra dene" çıkar, 10 dakika sonra yeniden sorar. Bildirim izni sorulacaksa önce o. Bildirim ve mail gitmez. <!-- kod: src/js/i3-sehir-kart.js | sheetGuard=()=>!olmadi --> Test: `tests/site/sehir-kart.mjs`
+
+## Kurucu görevleri (2 Ocak 2027)
+
+- Altı görev, bir kez yapılır, günlük değildir: profil, uygulamayı indir, bildirim, 3 farklı gün itiraf, 15 farklı gün giriş, link ya da davet. Hepsini bitirene Premium başlayınca 1 ay hediye. <!-- kod: src/js/57-kurucu-gorev.js | Kulis uygulamasını indir --> Test: `tests/site/kurucu-gorev.mjs`
+- İtiraf günleri üst üste olmak zorunda değil, kısa yazılar sayılmaz. <!-- kod: functions/index.js | gunSet.size >= GOREV_ITIRAF_GUN -->
+- Uygulama görevi (kayıttaki adı `anaEkran`) Kulis uygulamadan ya da ana ekrandan bir kez açılınca tamamlanır, eski tikler durur. Bilgisayarda buton iki mağazayı gösterir. <!-- kod: src/js/57-kurucu-gorev.js | openSheet(uygHTML()) -->

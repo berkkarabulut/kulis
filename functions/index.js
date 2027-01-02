@@ -1801,11 +1801,11 @@ exports.senYokken = onSchedule({ schedule: "40 19 * * *", timeZone: "Europe/Ista
       seriGitti++;
     }
   } catch (e) { logger.warn("seri", String(e && e.message)); }
-  // Kurucu görevi: dün itiraf yazmış, bugün yazmamış, 3 günlük itiraf serisini henüz tamamlamamış olana hatırlatma (günde en fazla bir)
+  // Kurucu görevi: dün itiraf yazmış, bugün yazmamış, 3 farklı gün itiraf görevini henüz bitirmemiş olana hatırlatma (günde en fazla bir)
   let gorevGitti = 0;
   try {
     if (await acilisAcik()) {
-      const bugun = trGun(simdi), dun = trGun(simdi - G), evvel = trGun(simdi - 2 * G);
+      const bugun = trGun(simdi), dun = trGun(simdi - G);
       const ps = await db.collection("posts").where("ts", ">=", FTS.fromMillis(simdi - 3 * G)).limit(1000).get();
       const gunler = {};
       for (const p of ps.docs) {
@@ -1819,7 +1819,6 @@ exports.senYokken = onSchedule({ schedule: "40 19 * * *", timeZone: "Europe/Ista
         if (!set.has(dun) || set.has(bugun)) continue;
         const g = await db.doc(`users/${uid}/private/gorev`).get();
         if (g.exists && g.data().tamam) continue;
-        const seri = set.has(evvel) ? 2 : 1;
         const st = await settingsOf(uid);
         if (st.n && st.n.hatirla === false) continue;
         if (inQuiet(st)) continue;
@@ -1827,7 +1826,9 @@ exports.senYokken = onSchedule({ schedule: "40 19 * * *", timeZone: "Europe/Ista
         if (m.exists && m.data().gun === bugun) continue;
         const toks = await db.collection(`users/${uid}/push`).limit(1).get();
         if (toks.empty) continue;
-        await sendPush(uid, { title: "Kurucu görevi", body: seri === 2 ? "İtiraf serisi 2/3. Bugün bir itiraf daha yaz, görev tamam ✅" : "Dün itiraf yazdın, harika. Bugün de yaz, seri 2/3 olsun.", link: SITE + "?git=itiraf", tag: "gorev" }, 5 * 3600);
+        const r = await gorevHesapla(uid, g.exists ? g.data() : {});
+        if (r.gorevler.itiraf) continue;
+        await sendPush(uid, { title: "Kurucu görevi", body: r.itirafGun === 2 ? "İtiraf görevinde 2/3 gündesin. Bugün bir itiraf daha yaz, görev tamam ✅" : "Dün itiraf yazdın, harika. Bugün de yaz, 2/3 gün olsun.", link: SITE + "?git=itiraf", tag: "gorev" }, 5 * 3600);
         await db.doc(`users/${uid}/meta/gorevHatirla`).set({ gun: bugun });
         gorevGitti++;
       }
@@ -3214,10 +3215,10 @@ exports.gifAra = onCallK("gifAra", { enforceAppCheck: false, maxInstances: 5 }, 
 });
 
 // ---------------- Kurucu görevleri ----------------
-// Açılış döneminde 6 görevi bitirene, uygulamalar çıkınca 1 ay Premium. İlerlemeyi sunucu hesaplar, kullanıcı yazamaz.
+// Açılış döneminde 6 görevi bitirene, Premium başlayınca 1 ay Premium. İtiraf görevi 3 farklı gün ister, üst üste şartı 2 Ocak 2027'de kalktı. İlerlemeyi sunucu hesaplar, kullanıcı yazamaz.
 // users/{uid}/private/gorev: { gunler: ["2026-11-27", …], anaEkran, paylas, tamam, tamamTs }
 const trGun = (ms) => new Date(ms + 3 * 36e5).toISOString().slice(0, 10);
-const GOREV_GUN = 15, GOREV_ITIRAF_SERI = 3, GOREV_ITIRAF_MIN = 20;
+const GOREV_GUN = 15, GOREV_ITIRAF_GUN = 3, GOREV_ITIRAF_MIN = 20;
 exports.gorevDurum = onCallK("gorevDurum", { enforceAppCheck: false, maxInstances: 10 }, async (req) => {
   const uid = req.auth && req.auth.uid;
   if (!uid) throw new HttpsError("unauthenticated", "giris");
@@ -3277,12 +3278,12 @@ async function gorevHesapla(uid, g) {
     profil: profilEksik.length === 0,
     anaEkran: !!g.anaEkran,
     bildirim: !push.empty,
-    itiraf: enUzun >= GOREV_ITIRAF_SERI,
+    itiraf: gunSet.size >= GOREV_ITIRAF_GUN,
     gun: (g.gunler || []).length >= GOREV_GUN,
     paylas: !!g.paylas || davetSay > 0
   };
   const tamam = Object.values(gorevler).every(Boolean);
-  return { gorevler, profilEksik, gunSay: (g.gunler || []).length, itirafSeri: enUzun, tamam: tamam || !!g.tamam };
+  return { gorevler, profilEksik, gunSay: (g.gunler || []).length, itirafSeri: enUzun, itirafGun: gunSet.size, tamam: tamam || !!g.tamam };
 }
 
 // ---------------- Yönetici: Kurucu görevleri tablosu ----------------
@@ -3301,7 +3302,7 @@ exports.adminGorevDurum = onCallK("adminGorevDurum", { enforceAppCheck: false, t
         const gs = await db.doc(`users/${u.id}/private/gorev`).get(), g = gs.exists ? gs.data() : {};
         const r = await gorevHesapla(u.id, g);
         const gl = Array.isArray(g.gunler) ? g.gunler : [];
-        liste.push({ uid: u.id, n: u.data().n || "", gorevler: r.gorevler, profilEksik: r.profilEksik, gunSay: r.gunSay, itirafSeri: r.itirafSeri,
+        liste.push({ uid: u.id, n: u.data().n || "", gorevler: r.gorevler, profilEksik: r.profilEksik, gunSay: r.gunSay, itirafSeri: r.itirafSeri, itirafGun: r.itirafGun,
           tamam: r.tamam, tamamTs: g.tamamTs && g.tamamTs.toMillis ? g.tamamTs.toMillis() : null, sonGun: gl.length ? gl[gl.length - 1] : null });
       } catch (e) { logger.warn("adminGorevDurum", { uid: u.id, err: String(e && e.message) }); }
     }));

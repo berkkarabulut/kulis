@@ -20,12 +20,13 @@ async function cagir(ad,uid,data={}){const h={"content-type":"application/json"}
   // TAM: her şey tamam
   await db.doc(`users/${TAM}`).set({n:"tamamci",av:"a1",banner:"b1",bio:"merhaba ben",g:"Kadın"});
   await db.doc(`users/${TAM}/push/t1`).set({ua:"iPhone"});
-  for(let i=1;i<=3;i++)await db.collection("posts").add({uid:TAM,t:"bu bir deneme itirafıdır uzun yeterince",ts:TS.fromMillis(now-i*864e5)});
+  for(const i of [1,3,6])/* üst üste değil: 3 farklı gün yeter */await db.collection("posts").add({uid:TAM,t:"bu bir deneme itirafıdır uzun yeterince",ts:TS.fromMillis(now-i*864e5)});
   await db.doc(`users/${TAM}/private/gorev`).set({gunler:gunler(15),anaEkran:true,paylas:true});
   // YAK: 4/6 — itiraf serisi 1, gün 7
   await db.doc(`users/${YAK}`).set({n:"yakinci",av:"a1",banner:"b1",bio:"selam millet"});
   await db.doc(`users/${YAK}/push/t1`).set({ua:"Android"});
   await db.collection("posts").add({uid:YAK,t:"bu bir deneme itirafıdır uzun yeterince",ts:TS.fromMillis(now-864e5)});
+  await db.collection("posts").add({uid:YAK,t:"aynı gün yazılan ikinci itiraf, gün sayılmaz",ts:TS.fromMillis(now-864e5)});
   await db.doc(`users/${YAK}/private/gorev`).set({gunler:gunler(7),anaEkran:true,paylas:true});
   // BOS: hiçbir şey
   await db.doc(`users/${BOS}`).set({n:"bosta"});
@@ -39,10 +40,10 @@ async function cagir(ad,uid,data={}){const h={"content-type":"application/json"}
   const L=Object.fromEntries((r.j.result.liste||[]).map(x=>[x.uid,x]));
   kontrol("4 üye listede",Object.keys(L).length===4,String(Object.keys(L).length));
   kontrol("tamamci: Hak etti",L[TAM]&&L[TAM].tamam===true&&Object.values(L[TAM].gorevler).every(Boolean));
-  kontrol("tamamci: 15 gün / seri 3",L[TAM]&&L[TAM].gunSay===15&&L[TAM].itirafSeri===3);
+  kontrol("tamamci: 15 gün, üst üste olmayan 3 itiraf günü",L[TAM]&&L[TAM].gunSay===15&&L[TAM].itirafGun===3&&L[TAM].itirafSeri===1);
   const ys=L[YAK]?Object.values(L[YAK].gorevler).filter(Boolean).length:-1;
   kontrol("yakinci: 4/6, hak etmedi",ys===4&&L[YAK].tamam===false,"görev "+ys);
-  kontrol("yakinci: eksikler itiraf ve gün",L[YAK]&&!L[YAK].gorevler.itiraf&&!L[YAK].gorevler.gun&&L[YAK].gunSay===7);
+  kontrol("yakinci: eksikler itiraf ve gün",L[YAK]&&!L[YAK].gorevler.itiraf&&!L[YAK].gorevler.gun&&L[YAK].gunSay===7&&L[YAK].itirafGun===1);
   kontrol("bosta: 0/6, profil eksikleri listede",L[BOS]&&Object.values(L[BOS].gorevler).filter(Boolean).length===0&&L[BOS].profilEksik.length===3);
   kontrol("Takma adlar geliyor",L[TAM]&&L[TAM].n==="tamamci");
   kontrol("Gizli bilgi sızmıyor (e-posta yok)",!JSON.stringify(r.j).includes("@x.com"));
