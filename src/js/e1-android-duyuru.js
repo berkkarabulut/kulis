@@ -59,7 +59,7 @@ async function uygHosgeldin(){
     <img class="ad-ik" src="icons/icon-192.png" width="76" height="76" alt="">
     <h2>Uygulamaya hoş geldin</h2>
     <p class="muted">${acik?"Hesabın, itirafların ve sohbetlerin burada. Bildirimlerin de açık, kimse seni beklemeyecek.":"Hesabın, itirafların ve sohbetlerin burada. "+(sor?"Biri sana yazınca haberin olsun diye telefonun şimdi izin soracak. <b>İzin ver</b>'e dokunman yeterli.":"")}</p>
-    <div class="ad-kutu"><b>Kurucu görevi tamam</b><span>"Kulis uygulamasını indir" görevin bitti.</span></div>
+    ${R.gorevKapali?"":`<div class="ad-kutu"><b>Kurucu görevi tamam</b><span>"Kulis uygulamasını indir" görevin bitti.</span></div>`}
     <div class="bs-b">${sor?`<button class="btn wide" id="adBild" type="button">Devam et</button>`:`<button class="btn wide" id="adBasla" type="button">Başla</button>`}</div></div>`);
   const b=$("#adBild");if(b)b.onclick=async()=>{closeSheet();await turnPushOn(null);track("uyg_hosgeldin_bildirim")};
   const s=$("#adSonra");if(s)s.onclick=()=>closeSheet();

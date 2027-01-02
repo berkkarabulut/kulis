@@ -91,7 +91,7 @@ const BILGI = [
     c: "Şu an açılış dönemindeyiz, Kulis'te her şey ücretsiz: mesaj, arama ve eşleşmede sınır yok. Premium paketleri ileride açılacak. Açılış döneminde üye olanlar Kurucu üye rozeti alıyor.",
     k: ["premium", "ucret", "para", "fiyat", "abonelik", "ucretsiz", "bedava", "odeme"] },
   { id: "kurucu", git: "profil", s: "Kurucu görevleri nedir?",
-    c: "Kurucu görevleri Profilim > Sahnen'de. 6 görevin hepsini bitirenler, Premium satışı başlayınca 1 ay Premium kazanıyor. İlerlemen görev kartında yeşil tiklerle görünür.",
+    c: "Kurucu görevleri sona erdi. Altı görevi bitirenlere 1 ay Premium Gold verdik. Hediyen varsa Profilim > Sahnen'de \"Premium hediyen\" kutusunda görünür, Premium açıldığı gün başlar.",
     k: ["kurucu", "gorev", "gorevler", "rozet", "kurucu uye", "odul"] },
   { id: "davet", git: null, s: "Arkadaşımı davet edince ne kazanırım?",
     c: "Davet ettiğin kişi üye olunca 1 hafta Premium kazanır. O kişi 2 farklı gün Kulis'e girince sen de 1 hafta Premium kazanırsın, ayda en fazla 4 kez. Açılış döneminde bu haftalar biriktirilir, Premium başlayınca kullanılır.",

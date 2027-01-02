@@ -1813,7 +1813,7 @@ exports.senYokken = onSchedule({ schedule: "40 19 * * *", timeZone: "Europe/Ista
   // Kurucu görevi: dün itiraf yazmış, bugün yazmamış, 3 farklı gün itiraf görevini henüz bitirmemiş olana hatırlatma (günde en fazla bir)
   let gorevGitti = 0;
   try {
-    if (await acilisAcik()) {
+    if (await acilisAcik() && !(await gorevKapali())) {
       const bugun = trGun(simdi), dun = trGun(simdi - G);
       const ps = await db.collection("posts").where("ts", ">=", FTS.fromMillis(simdi - 3 * G)).limit(1000).get();
       const gunler = {};
@@ -3071,6 +3071,11 @@ async function acilisAcik() {
   const g = await db.doc("config/genel").get().catch(() => null);
   return !!(g && g.exists && g.data().acilis === true);
 }
+// Kurucu görevleri kapandı mı (2 Ocak 2027, kurucu-odul.js açar)
+async function gorevKapali() {
+  const g = await db.doc("config/genel").get().catch(() => null);
+  return !!(g && g.exists && g.data().gorevKapali === true);
+}
 async function premiumMu(uid) {
   if (await acilisAcik()) return true; // açılış döneminde herkes Kulis Tam
   const p = await db.doc(`users/${uid}/private/premium`).get();
@@ -3253,6 +3258,7 @@ exports.gorevDurum = onCallK("gorevDurum", { enforceAppCheck: false, maxInstance
   });
   if ((g.gunler || []).length >= 2) await davetAktif(uid).catch(e => logger.warn("davetAktif", { uid, err: String(e && e.message) }));
   const sonuc = await gorevHesapla(uid, g);
+  if (await gorevKapali()) return { ...sonuc, kapali: true };   // görevler sona erdi: gün sayımı ve davet sürer, yeni bitiren olmaz
   if (sonuc.tamam && !g.tamam) await ref.set({ tamam: true, tamamTs: FV.serverTimestamp() }, { merge: true });
   // söz verilen 1 ay kendiliğinden yazılır, kişi başı bir kez. Eskiden bitirene de siteyi ilk açışında.
   if (sonuc.tamam && !g.odul) await PHD.gorevOdul(uid, g.tamam ? g.tamamTs : null).catch(e => logger.warn("gorevOdul", { uid, err: String(e && e.message) }));
@@ -4142,6 +4148,8 @@ Object.assign(exports, KARE.ex);
 Object.assign(exports, require("./anonim-yazan.js")({ db, onCallK, HttpsError, rolesOf }));
 const PHD = require("./premium-hediye.js")({ db, FV, onCallK, onDocumentDeleted, HttpsError, logger, rolesOf, banAktif, DN });
 Object.assign(exports, PHD.ex);
+// Kurucu görevlerinin kapanışı, tek seferlik (2 Ocak 2027)
+Object.assign(exports, require("./kurucu-odul.js").kur({ db, FV, admin, onDocumentCreated, logger, gorevHesapla, gorevOdul: PHD.gorevOdul, banAktif, settingsOf, gizliSon, gercekSon, mailAyari, mailKota, mailGonder, kapatLinki, SITE }).ex);
 Object.assign(exports, require("./paylasim-takvim.js")({ db, onCallK, HttpsError, logger, rolesOf, kova: () => admin.storage().bucket(BUCKET), metin: { KS_METIN, KS_OZEL, KS_ATLA, AM_METIN } }));
 Object.assign(exports, require("./yorum-begeni.js")({ db, FV, logger }));
 Object.assign(exports, require("./tepki-veren.js")({ db, onCallK, HttpsError, logger, banAktif }));

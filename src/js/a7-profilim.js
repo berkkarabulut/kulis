@@ -6,6 +6,7 @@
    Önceki katmanların (sahne kartı, niyet, mektup, kurucu görevleri) işlevleri aynen kullanılır, sadece yerleşim yeni. */
 const PF_IC={kalem:'<path d="M4 20h4L19 9l-4-4L4 16z"/>',paylas:'<path d="M12 15V3M7 8l5-5 5 5"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/>',
   kalp:'<path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/>',zarf:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3.5 6.5L12 13l8.5-6.5"/>',
+  hediye:'<rect x="3.5" y="8" width="17" height="4" rx="1"/><path d="M5 12v8.5h14V12M12 8v12.5M12 8C9 8 7.5 6.800 7.5 5.300S9.200 3 10.300 4 12 8 12 8s.6-3 1.700-4 2.800-.2 2.800 1.300S15 8 12 8z"/>',
   gorev:'<circle cx="12" cy="12" r="9"/><path d="M8.5 12l2.5 2.5 4.5-5"/>',soru:'<circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.7M12 17h.01"/>',
   sag:'<path d="M9 6l6 6-6 6"/>',arti:'<path d="M12 5v14M5 12h14"/>',tel:'<rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/>'};
 const pfIc=(k,w=18)=>`<svg viewBox="0 0 24 24" width="${w}" height="${w}" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${PF_IC[k]}</svg>`;
@@ -51,7 +52,8 @@ function pfDuzen(){
       ${REMOTE&&typeof sahneKartHTML==="function"?`<div class="pf-sahne">${sahneKartHTML()}</div>`:""}
       ${kutu("pfBeg","kalp","Seni beğenenler",beg?`${beg} kişi itirafını beğendi`:"Henüz yok, itiraf yazdıkça gelir",beg||"","nar")}
       ${REMOTE?kutu("pfMk","zarf","Geleceğe mektup",mkYeni?`${mkYeni} mektubun açıldı`:mkKap?`${mkKap} mühürlü mektup`:"Gelecekteki sana bir mektup bırak",mkYeni?"Yeni":""):""}
-      ${REMOTE&&R.acilis?kutu("pfGv","gorev","Kurucu görevleri",gvN==null?"Görevlerine bak":gvN>=6?"Hepsi tamam, Premium hakkın hazır":`${gvN}/6 tamam`,gvN!=null&&gvN<6?`${gvN}/6`:"","yesil"):""}
+      ${REMOTE&&R.acilis&&R.hediyeGun>0?kutu("pfHd","hediye","Premium hediyen",`${hediyeSure(R.hediyeGun)} Gold, Premium açılınca başlar`,hediyeSure(R.hediyeGun),"yesil"):""}
+      ${REMOTE&&R.acilis&&!R.gorevKapali?kutu("pfGv","gorev","Kurucu görevleri",gvN==null?"Görevlerine bak":gvN>=6?"Hepsi tamam, Premium hakkın hazır":`${gvN}/6 tamam`,gvN!=null&&gvN<6?`${gvN}/6`:"","yesil"):""}
       ${REMOTE?kutu("pfSoru","soru","Anonim sorular",soruN?`${soruN} cevapsız soru`:"Linkini paylaş, sorsunlar",soruN||""):""}
     </div>
     <div class="pf-baslik"><h3>İtiraflarım</h3><span class="pf-sec"><button type="button" aria-pressed="true" id="pfBenim">Benim ${mine.length}</button><button type="button" aria-pressed="false" id="pfKay">Kaydettiklerim</button></span></div>
@@ -74,6 +76,7 @@ function pfDuzen(){
   const pa=q("#pfAna");if(pa)pa.onclick=()=>installApp();
   const bg=q("#pfBeg");if(bg)bg.onclick=()=>showBegenenler();
   const mkB=q("#pfMk");if(mkB)mkB.onclick=()=>showMektup();
+  const hdB=q("#pfHd");if(hdB)hdB.onclick=hediyePencere;if(typeof hediyeGetir==="function")hediyeGetir();
   const gvB=q("#pfGv");if(gvB)gvB.onclick=()=>showGorevler();
   const so=q("#pfSoru");if(so)so.onclick=()=>showSorular();
   const hp=q("#pfHepsi");if(hp)hp.onclick=pfHepsi;

@@ -26,14 +26,15 @@ module.exports = ({ db, FV, onCallK, onDocumentDeleted, HttpsError, logger, role
   };
   // Kurucu görevlerini bitirene 1 ay (gorevDurum çağırır). Kayıt adı sabit olduğu için ikinci kez yazılamaz.
   // eskiTs: görevleri bu iş çıkmadan önce bitirmişse bitirdiği an. O andan sonra ekip elle hediye ettiyse ödülü verilmiş sayılır.
-  const gorevOdul = async (uid, eskiTs) => {
+  // by: panelde sebep olarak görünür ("gorev" bitirdi, "eksik" bir görevi eksikti, "ekip" yönetici)
+  const gorevOdul = async (uid, eskiTs, by = "gorev") => {
     const hRef = db.doc(`premiumHediye/gorev_${uid}`), uRef = db.doc(`users/${uid}`), pRef = db.doc(`users/${uid}/private/premium`), bRef = db.doc(`premiumBanka/${uid}`), gRef = db.doc(`users/${uid}/private/gorev`), gun = ayGun(1);
     if (eskiTs && (await db.collection("premiumHediye").where("uid", "==", uid).get()).docs.some(d => d.data().by !== "gorev" && ms(d.data().ts) >= ms(eskiTs))) { await gRef.set({ odul: "elle" }, { merge: true }); return "elle"; }
     return db.runTransaction(async tx => {
       const [h, g, u, p, ban] = await tx.getAll(hRef, db.doc("config/genel"), uRef, pRef, db.doc(`bans/${uid}`));
       if (!h.exists) {
         if (!u.exists || u.data().guest || u.data().resmi || banAktif(ban)) return null;
-        tx.create(hRef, { uid, ay: 1, gun, by: "gorev", ts: FV.serverTimestamp(), nerede: gunYaz(tx, { g, p, uRef, pRef, bRef, gun }), bildirim: false });
+        tx.create(hRef, { uid, ay: 1, gun, by, ts: FV.serverTimestamp(), nerede: gunYaz(tx, { g, p, uRef, pRef, bRef, gun }), bildirim: false });
       }
       tx.set(gRef, { odul: "verildi" }, { merge: true });
       return "verildi";

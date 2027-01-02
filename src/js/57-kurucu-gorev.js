@@ -17,8 +17,8 @@ function gorevGetir(bildir,zorla){
   if(!REMOTE||!R.uid||!KDB.gorevDurum)return Promise.resolve(R.gorev);
   if(!bildir&&!zorla&&gorevYukleniyor)return gorevYukleniyor;
   if(!bildir&&!zorla&&R.gorev&&Date.now()-gorevSon<60e3)return Promise.resolve(R.gorev);
-  gorevYukleniyor=KDB.gorevDurum(bildir).then(g=>{if(!g){gorevYukleniyor=null;return R.gorev}/* boş cevapta yeniden çizim döngüsü olmasın */const once=R.gorev;R.gorev=g;gorevSon=Date.now();gorevYukleniyor=null;
-    if(once&&!once.tamam&&g.tamam)gorevKutla();
+  gorevYukleniyor=KDB.gorevDurum(bildir).then(g=>{if(!g){gorevYukleniyor=null;return R.gorev}/* boş cevapta yeniden çizim döngüsü olmasın */if(g.kapali)R.gorevKapali=true;const once=R.gorev;R.gorev=g;gorevSon=Date.now();gorevYukleniyor=null;
+    if(R.gorevKapali);else if(once&&!once.tamam&&g.tamam)gorevKutla();
     else if(once&&once.gorevler){const yeni=GOREV_LISTE.filter(x=>!once.gorevler[x.k]&&g.gorevler[x.k]);if(yeni.length&&typeof gorevYesil==="function")gorevYesil(yeni[0])}
     if(state.tab==="ben")render();if($("#gvIc"))gorevCiz();return g}).catch(()=>{gorevYukleniyor=null;return R.gorev});
   return gorevYukleniyor;
@@ -61,12 +61,13 @@ function gorevYap(k,btn){
   if(k==="paylas"){closeSheet();soruPaylas();return}
 }
 function showGorevler(){
+  if(R.gorevKapali){if(R.hediyeGun>0)hediyePencere();else toast("Kurucu görevleri sona erdi");return}
   openSheet(`<div class="sheet-head"><h2>Kurucu görevleri</h2></div><div id="gvIc"></div>`);gorevCiz();gorevGetir(null,true);track("gorev_ac");
 }
 function gorevKutla(){if(typeof gorevYesil==="function")gorevYesil(null,"Bütün kurucu görevlerini bitirdin! 1 ay Premium hakkın hazır 🎉");else toast("Bütün kurucu görevlerini bitirdin!");track("gorev_tamam")}
 // Profilim'e kart: kısayol kutucuklarının hemen altına
 {const r0=render;render=function(){r0.apply(this,arguments);
-  if(!REMOTE||!R.acilis||state.tab!=="ben"||!state.me)return;
+  if(!REMOTE||!R.acilis||R.gorevKapali||state.tab!=="ben"||!state.me)return;
   const row=$("#pkRow");if(!row||$("#gvKart"))return;row.insertAdjacentHTML("afterend",gorevKartHTML());
   $("#gvKart").onclick=showGorevler;if(!R.gorev)gorevGetir()}}
 // paylaşım ve davet düğmeleri görevi işaretler

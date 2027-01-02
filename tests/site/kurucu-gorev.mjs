@@ -22,10 +22,9 @@ for (const [cad, c, tema, magaza] of [["iPhone 13", cih("iPhone 13"), "dark", "a
     say(`[${cad}] eski yazılar yok, ödül "Premium başlayınca"`, !ESKI.test(d.t) && /Premium başlayınca 1 ay Premium/.test(d.t), d.t.slice(0, 400));
     say(`[${cad}] itiraf sayacı farklı günü gösteriyor (2/3)`, d.it === "2/3 gün", d.it); say(`[${cad}] taşma yok`, !d.tas, String(d.tas)); await foto("liste");
     say(`[${cad}] buton doğru mağazayı yazıyor`, d.btn === (magaza ? (/apple/.test(magaza) ? "App Store'dan indir" : "Google Play'den indir") : "Uygulamayı indir"), d.btn);
-    if (cad === "Pixel 7") { const g = await p.evaluate(async () => { let y = ""; playTiklandi = x => { y = x }; document.querySelector('[data-gv="anaEkran"]').click(); await uyu(400); return y + " " + playLink("gorev") }); say(`[${cad}] buton Google Play'e götürüyor`, /^gorev intent:.*com\.kulistr\.app/.test(g), g) }
-    else if (magaza) { let git = ""; await ctx.route(/apps\.apple\.com|play\.google\.com/, r => { git = r.request().url(); return r.fulfill({ status: 204, body: "" }) }); await p.click('[data-gv="anaEkran"]'); await p.waitForTimeout(700); say(`[${cad}] buton mağazaya götürüyor`, git.includes(magaza), git) }
+    if (cad !== "Pixel 7") { if (magaza) { let git = ""; await ctx.route(/apps\.apple\.com|play\.google\.com/, r => { git = r.request().url(); return r.fulfill({ status: 204, body: "" }) }); await p.click('[data-gv="anaEkran"]'); await p.waitForTimeout(700); say(`[${cad}] buton mağazaya götürüyor`, git.includes(magaza), git) }
     else { await p.click('[data-gv="anaEkran"]'); await p.waitForTimeout(500); const l = await p.evaluate(() => ({ h: [...document.querySelectorAll("#sheet .uyg-k")].map(a => a.href), t: document.querySelector("#sheet").textContent }));
-      say(`[${cad}] iki mağaza birden çıkıyor`, l.h.length === 2 && /play\.google/.test(l.h[0]) && /apps\.apple/.test(l.h[1]) && !ESKI.test(l.t), JSON.stringify(l)); await foto("magaza") }
+      say(`[${cad}] iki mağaza birden çıkıyor`, l.h.length === 2 && /play\.google/.test(l.h[0]) && /apps\.apple/.test(l.h[1]) && !ESKI.test(l.t), JSON.stringify(l)); await foto("magaza") } }
     // eski sunucu cevabı (itirafGun yok) da çalışır
     await kur(G({}, { itirafGun: undefined })); say(`[${cad}] eski sunucu cevabında sayaç 1/3`, await p.evaluate(() => document.querySelectorAll("#gvIc .gv-g")[3].querySelector("em").textContent) === "1/3 gün");
     await kur(HEPSI); const h = await p.evaluate(() => document.querySelector("#gvIc").textContent); say(`[${cad}] hepsi bitince ödül metni doğru`, /1 ay Premium hakkını kazandın/.test(h) && !ESKI.test(h), h.slice(0, 250)); await foto("bitti");
@@ -34,6 +33,20 @@ for (const [cad, c, tema, magaza] of [["iPhone 13", cih("iPhone 13"), "dark", "a
     say(`[${cad}] akıştaki şerit: uygulamayı indir, İndir`, s && /Kulis uygulamasını indir/.test(s.t) && /İndir/.test(s.t) && !ESKI.test(s.t) && s.sig, JSON.stringify(s)); await foto("serit");
     const u = await p.evaluate(async () => { const o = []; for (const n of [1, 2]) { __G = { ...__G, itirafGun: n }; await KDB.addPost({}); await uyu(3100); o.push(document.querySelector("#gvToast b")?.textContent || "") } return o });
     say(`[${cad}] itiraftan sonraki haber 1/3 ve 2/3`, /1\/3 gün/.test(u[0]) && /2\/3 gün/.test(u[1]), u.join(" | ")); await foto("haber");
+    // görevler sona erince: kutu, şerit, pencere kalkar; hediyesi olana "Premium hediyen" kutusu çıkar
+    for (const [gun, sure] of [[30, "1 ay"], [0, ""], [37, "37 gün"], [7, "1 hafta"]]) {
+      const z = await p.evaluate(async gun => { document.querySelector("#gvToast")?.remove(); closeSheet(); await uyu(300); KDB.premiumBekleyen = async () => gun; R.gorevKapali = true; R.hediyeTs = 0; R.hediyeGun = 0; localStorage.removeItem("kulis_gv_serit"); state.tab = "akis"; render(); const serit = !!document.querySelector("#gvSerit"); state.tab = "ben"; render(); await uyu(400); scrollTo(0, 0);
+        const h = document.querySelector("#pfHd"), kr = document.querySelector(".pf-izgara").getBoundingClientRect(), r = h && h.getBoundingClientRect(); h && h.scrollIntoView({ block: "center" });
+        return { serit, gv: !!document.querySelector("#pfGv,#gvKart"), h: h && h.textContent, tas: !!h && (r.right > kr.right + 1 || h.scrollWidth > h.clientWidth + 1) } }, gun);
+      if (gun === 30) await foto("hediye-kutu");
+      say(`[${cad}] görevler bitince, ${gun} gün hediye: kutu doğru`, !z.serit && !z.gv && !z.tas && (gun ? z.h && z.h.includes(sure) && /Premium hediyen/.test(z.h) : !z.h), JSON.stringify(z));
+      if (!gun) { const t = await p.evaluate(async () => { acilisPenceresi(); await uyu(350); const t = document.querySelector("#sheet").textContent; closeSheet(); await uyu(300); return t }); say(`[${cad}] açılış penceresinde görev sözü yok`, !/görev/i.test(t), t.slice(0, 200)); continue }
+      await p.click("#pfHd"); await p.waitForTimeout(450); const t = await p.evaluate(() => document.querySelector("#sheet").textContent);
+      if (gun === 30) await foto("hediye-pencere");
+      say(`[${cad}] ${sure}: hediye penceresi doğru`, t.includes(sure + " Premium Gold hediyen var") && !/mart|yakında|kart bilgi/i.test(t), t.slice(0, 250));
+    }
+    // en sonda: Play linkine basınca sayfa yarım kalıyor, sonraki dokunuşlar boşa gidiyor
+    if (cad === "Pixel 7") { const g = await p.evaluate(async () => { let y = ""; playTiklandi = x => { y = x }; gorevYap("anaEkran"); await uyu(400); return y + " " + playLink("gorev") }); say(`[${cad}] buton Google Play'e götürüyor`, /^gorev intent:.*com\.kulistr\.app/.test(g), g) }
     say(`[${cad}] sayfada hata yok`, !p._hata.length, p._hata.join(" | "));
   } catch (e) { say(`[${cad}] test yarıda kaldı`, false, String(e).slice(0, 500)) } finally { await ctx.close() }
 }

@@ -127,6 +127,8 @@ Sohbetin ayrıntısı `SOHBET-KURALLARI.md`'de, giriş `GIRIS-KURALLARI.md`'de.
 
 ## Kurucu görevleri (2 Ocak 2027)
 
+- Görevler `config/genel.gorevKapali` ile kapanır: üye kutusu, şerit ve pencereler kalkar, yeni bitiren ödül almaz, giriş günü sayımı sürer. Kapanışı ve hediyeleri `kurucu-odul.yml` (is=gonder) bir kez yapar. <!-- kod: functions/kurucu-odul.js | gorevKapali: true --> Test: `tests/sunucu/kurucu-odul.cjs`
+- Bekleyen Premium günleri (hediye, görev, davet) Profilim > Sahnen'deki "Premium hediyen" kutusunda görünür, Premium açılınca süre Ayarlar > Premium'a geçer. <!-- kod: src/js/56-acilis.js | function hediyePencere -->
 - Altı görev, bir kez yapılır, günlük değildir: profil, uygulamayı indir, bildirim, 3 farklı gün itiraf, 15 farklı gün giriş, link ya da davet. Hepsini bitirene Premium başlayınca 1 ay hediye. <!-- kod: src/js/57-kurucu-gorev.js | Kulis uygulamasını indir --> Test: `tests/site/kurucu-gorev.mjs`
 - İtiraf günleri üst üste olmak zorunda değil, kısa yazılar sayılmaz. <!-- kod: functions/index.js | gunSet.size >= GOREV_ITIRAF_GUN -->
 - Uygulama görevi (kayıttaki adı `anaEkran`) Kulis uygulamadan ya da ana ekrandan bir kez açılınca tamamlanır, eski tikler durur. Bilgisayarda buton iki mağazayı gösterir. <!-- kod: src/js/57-kurucu-gorev.js | openSheet(uygHTML()) -->
