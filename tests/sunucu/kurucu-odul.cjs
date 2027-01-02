@@ -9,11 +9,11 @@ let hata=0;const k=(ad,ok,not="")=>{console.log((ok?"✅ ":"❌ ")+ad+(!ok&&not!
 setTimeout(()=>{console.error("❌ 4 dakikada bitmedi");process.exit(1)},240e3);
 const al=async p=>{const d=await db.doc(p).get();return d.exists?d.data():null},id=n=>("ko"+n+"0000000000000000000000000000").slice(0,28);
 // kim: [görev sayısı 6/5/4, kaç gün önce girdi, ek]
-const U={tam:[6,0],tamuzak:[6,9],bes:[5,0],bessinir:[5,2.9],besuzak:[5,3.2],dort:[4,0],yontam:[6,0,{yon:1}],yonbos:[0,0,{yon:1}],bantam:[6,0,{ban:1}],banbes:[5,0,{ban:1}],yonban:[0,0,{yon:1,ban:1}],askida:[5,0,{u:{askida:true}}],silen:[5,0,{bekle:1}],misafir:[5,0,{u:{guest:true}}],mailsiz:[5,0,{s:{mailHaber:false}}],mailkapali:[6,0,{s:{mail:false}}],gizli:[5,8,{s:{songor:false},rt:1}],onceden:[6,0,{once:1}],elleli:[5,0,{elle:1}]};
+const U={tam:[6,0],tamuzak:[6,9],bes:[5,0],bessinir:[5,2.9],besuzak:[5,3.2],dort:[4,0],yontam:[6,0,{yon:1}],yonbos:[0,0,{yon:1}],yoniki:[2,9,{yon2:1}],yonbes:[5,0,{yon2:1}],modbos:[0,0,{mod:1}],bantam:[6,0,{ban:1}],banbes:[5,0,{ban:1}],yonban:[0,0,{yon:1,ban:1}],askida:[5,0,{u:{askida:true}}],silen:[5,0,{bekle:1}],misafir:[5,0,{u:{guest:true}}],mailsiz:[5,0,{s:{mailHaber:false}}],mailkapali:[6,0,{s:{mail:false}}],gizli:[5,8,{s:{songor:false},rt:1}],onceden:[6,0,{once:1}],elleli:[5,0,{elle:1}]};
 (async()=>{
   for(const g of ["gorev","eksik","ekip"]){const t=METIN[g],h=JSON.stringify(t);k(`Metin ${g}: tarih, ay, kart, "yazacağız" yok`,!/mart|şubat|nisan|yakında|kart bilgi|yazaca|yazdık|düğme|—/i.test(h),h);k(`Konu ${g}: yasak kelime yok, 80 harfi geçmiyor`,t.konu.length<=80&&!/bedava|ücretsiz|kazan(dın|din)?(?![a-zçğıöşü])|tıkla|kampanya/i.test(t.konu),t.konu)}
   k("Grup: 5/6 tam 3 gün içinde",grup({say:5,son:now-3*G+5},now)==="eksik"&&grup({say:5,son:now-3*G-5},now)===""&&grup({say:5,son:0},now)==="");
-  await db.doc("config/genel").set({acilis:true});await db.doc("config/mail").set({gizli:"x"});await db.doc("config/admins").set({uids:Object.keys(U).filter(n=>(U[n][2]||{}).yon).map(id)});
+  await db.doc("config/genel").set({acilis:true});await db.doc("config/mail").set({gizli:"x"});await db.doc("config/admins").set({uids:Object.keys(U).filter(n=>(U[n][2]||{}).yon).map(id)});await db.doc("config/mods").set({uids:["yoniki","yonbes"].map(id)});await db.doc("config/moderators").set({uids:[id("modbos")]});
   for(const [n,[s,g,e={}]] of Object.entries(U)){const u=id(n),gunler=Array.from({length:s>=6?15:6},(_,i)=>gun(i));
     await admin.auth().createUser({uid:u,email:n+"@gmail.com",emailVerified:true}).catch(()=>{});
     await db.doc("users/"+u).set({n,lastSeen:T.fromMillis(now-g*G),createdAt:T.fromMillis(now-20*G),...(s>=4?{av:"a",banner:"b",bio:"merhaba ben"}:{}),...(e.u||{})});
@@ -25,13 +25,13 @@ const U={tam:[6,0],tamuzak:[6,9],bes:[5,0],bessinir:[5,2.9],besuzak:[5,3.2],dort
     if(e.elle)await db.doc("premiumHediye/elle0000000000001").set({uid:u,ay:2,gun:61,by:id("yontam"),ts:T.now(),nerede:"banka"}).then(()=>db.doc("premiumBanka/"+u).set({gun:61,hediye:61}))}
   const kos=async is=>{const r=db.collection("kurucuOdul").doc();await r.set({is});await F.kurucuOdul.run({data:await r.get(),params:{id:r.id}});return (await r.get()).data()};
   let r=await kos("say");k("Sayım: kimseye bir şey yazmadı",!r.hata&&giden.length===0&&!mailler.length&&!(await al("premiumBanka/"+id("bes")))&&!(await al("config/genel")).gorevKapali,JSON.stringify(r));
-  k("Sayım doğru",r.sonuc.gorev===5&&r.sonuc.eksik>=4&&r.sonuc.ekip===1&&r.sonuc.ban===3,JSON.stringify(r.sonuc));const say=r.sonuc.gorev+r.sonuc.eksik+r.sonuc.ekip;
+  k("Sayım doğru",r.sonuc.gorev===5&&r.sonuc.eksik>=4&&r.sonuc.ekip===3&&r.sonuc.yoneticiToplam===4&&r.sonuc.ban===3,JSON.stringify(r.sonuc));const say=r.sonuc.gorev+r.sonuc.eksik+r.sonuc.ekip;
   r=await kos("gonder");console.log("   gönderim:",JSON.stringify(r));const nt=n=>al(`users/${id(n)}/notifs/kurucu_odul`),bn=async n=>((await al("premiumBanka/"+id(n)))||{}).gun||0;
   k("Herkes bir hediye, bir bildirim aldı",r.sonuc.hediye===say&&r.sonuc.bildirim===say&&!r.sonuc.hata);
   for(const n of ["tam","tamuzak","yontam","mailkapali","onceden"])k(n+": 1 ay, kazandın",await bn(n)===30&&(await nt(n)).bas===METIN.gorev.bas,await bn(n));
   for(const n of ["bes","bessinir","mailsiz"])k(n+": 1 ay, hediye ediyoruz",await bn(n)===30&&(await nt(n)).bas===METIN.eksik.bas,await bn(n));
-  k("elle 2 ay alan 5/6: üstüne 1 ay",await bn("elleli")===91,await bn("elleli"));k("yonbos: yönetici metni",await bn("yonbos")===30&&/ekibindesin/.test((await nt("yonbos")).text));
-  for(const n of ["besuzak","dort","bantam","banbes","yonban","askida","silen","misafir"])k(n+": almadı",await bn(n)===0&&!(await nt(n)));
+  k("elle 2 ay alan 5/6: üstüne 1 ay",await bn("elleli")===91,await bn("elleli"));for(const n of ["yoniki","yonbes"])k(n+": ikinci yönetici listesi de alır",await bn(n)===30&&/ekibindesin/.test((await nt(n)).text));k("yonbos: yönetici metni",await bn("yonbos")===30&&/ekibindesin/.test((await nt("yonbos")).text));
+  for(const n of ["besuzak","dort","modbos","bantam","banbes","yonban","askida","silen","misafir"])k(n+": almadı",await bn(n)===0&&!(await nt(n)));
   const kime=mailler.map(m=>m.to.split("@")[0]);k("Mail: kapatana gitmedi, ötekilere birer tane",!kime.includes("mailsiz")&&!kime.includes("mailkapali")&&["tam","bes","yonbos","onceden"].every(n=>kime.filter(x=>x===n).length===1),kime.join());
   k("Mailde çıkış linki ve hediye butonu var",mailler.every(m=>/^https:/.test(m.kapat)&&/Hediyeni gör/.test(m.html)&&/git=ben/.test(m.html)&&m.toplu));
   const a=mailler.length;r=await kos("gonder");k("İkinci çalıştırma: yeni hediye, bildirim, mail yok",await bn("tam")===30&&await bn("bes")===30&&r.sonuc.bildirim===0&&mailler.length===a,JSON.stringify(r.sonuc));

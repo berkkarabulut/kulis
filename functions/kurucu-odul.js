@@ -24,8 +24,8 @@ function grup(k, simdi) {
 module.exports = { grup, METIN, kur: ({ db, FV, admin, onDocumentCreated, logger, gorevHesapla, gorevOdul, banAktif, settingsOf, gizliSon, gercekSon, mailAyari, mailKota, mailGonder, kapatLinki, SITE }) => {
   const liste = async () => {
     const simdi = Date.now(), cf = async b => ((await db.doc("config/" + b).get()).get("uids")) || [];
-    const [yon, mod, ay, gz, us] = await Promise.all([cf("admins"), cf("mods"), db.collection("ayrilis").select("tur").get(), gizliSon(), db.collection("users").get()]);
-    const Y = new Set(yon), M = new Set(mod), bekle = new Set(ay.docs.filter(d => d.get("tur") === "bekle").map(d => d.id)), l = [], say = { ban: 0, moderator: 0 };
+    const [sahip, yon, mod, ay, gz, us] = await Promise.all([cf("admins"), cf("mods"), cf("moderators"), db.collection("ayrilis").select("tur").get(), gizliSon(), db.collection("users").get()]);
+    const Y = new Set([...sahip, ...yon]) /* yönetici iki listede durur, rolesOf ile aynı */, M = new Set(mod), bekle = new Set(ay.docs.filter(d => d.get("tur") === "bekle").map(d => d.id)), l = [], say = { ban: 0, moderator: 0 };
     const bir = async d => {
       const u = d.data(), uid = d.id;
       if (u.guest || u.resmi || u.askida || bekle.has(uid)) return;
