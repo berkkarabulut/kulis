@@ -22,8 +22,7 @@ function arIos(ne,o){if(AR_IOS.p)try{return Promise.resolve(AR_IOS.p[ne](o)).cat
 function hasFeat(f){
   if(!state.premium)return false;
   const t=state.tier||"tam";
-  if(f==="voice")return t!=="sohbet";
-  if(f==="video"||f==="tam")return t==="tam";
+  if(f==="voice"||f==="video"||f==="tam")return t==="tam";// "tam" = Premium Gold
   return true;
 }
 function callScr(){let el=$("#callscr");if(!el){el=document.createElement("div");el.id="callscr";el.className="callscr";el.setAttribute("role","dialog");el.setAttribute("aria-modal","true");document.body.appendChild(el)}return el}
@@ -296,7 +295,7 @@ async function startCallRemote(kind,c){
   // ekranda açık bir arama yoksa takılı kalmış eski durumu temizle ("zaten aramadasın" hatası)
   if((CALL.id||CALL.busy)&&(!$("#callscr.open")||(CALL.t0&&Date.now()-CALL.t0>RING_MS+30000)))callCleanup();
   if(CALL.id||CALL.busy){toast("Zaten bir aramadasın");return}
-  if(!hasFeat(type)){premiumGate(type==="video"?"Görüntülü arama":"Sesli arama",type==="video"?"Görüntülü arama Kulis Tam paketinde var.":"Sesli arama Sohbet + Ses ve Kulis Tam paketlerinde var.",()=>{});return}
+  if(!hasFeat(type)){premiumGate(type==="video"?"Görüntülü arama":"Sesli arama","Sesli ve görüntülü arama Premium Gold'da var. Seni arayan olursa Premium'suz da açabilirsin.",()=>{});return}
   if(c.status!=="open"){toast("Önce isteğin kabul edilmeli");return}
   if(!window.RTCPeerConnection||!navigator.mediaDevices){toast("Bu tarayıcı aramayı desteklemiyor");return}
   CALL.busy=true;CALL.hedef=c.u;CALL.t0=Date.now();const gen=CALL.gen=Math.random();

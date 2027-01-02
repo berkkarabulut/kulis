@@ -11,7 +11,7 @@ const anon = env.authenticatedContext("ux", { email_verified: false }).firestore
 await env.withSecurityRulesDisabled(async c => {
   const d = c.firestore();
   for (const [u, g] of [["ua", "Kadın"], ["ub", "Erkek"], ["uc", "Erkek"], ["ud", "Erkek"]]) await setDoc(doc(d, "users", u), { n: "test" + u, g });
-  await setDoc(doc(d, "chats/ua_ub"), { members: ["ua", "ub"], status: "open", reqBy: "ua" });
+  await setDoc(doc(d, "chats/ua_ub"), { members: ["ua", "ub"], status: "open", reqBy: "ua", pm: { ua: Date.now() + 864e5 } });
   await setDoc(doc(d, "chats/ua_uc"), { members: ["ua", "uc"], status: "wait", reqBy: "ua" });
   await setDoc(doc(d, "chats/ua_ud"), { members: ["ua", "ud"], status: "open", reqBy: "ua" });
   await setDoc(doc(d, "users/ud/blocks/ua"), { ts: 1 });

@@ -131,7 +131,7 @@ async function oyDavetEt(c,k){
   closeSheet();
   try{await KDB.oyunDavet(c.id,k,c.u,b.st,b.sira,`🎮 ${T.ad} oynamaya çağırdı`);track("oyun_davet_"+k);
     try{localStorage.setItem("kulis_oyun_gordu","1")}catch(e){}const ob=$("#oyB");if(ob)ob.classList.remove("yeni")}
-  catch(e){if(e&&e.code==="permission-denied"&&!state.premium&&(c.srvN||0)>=FREE_LIMIT){showPremium("sohbet");return}toast(writeErr(e,"mesaj"))}
+  catch(e){if(sinirMi(e)){showPremium("sohbet");return}toast(writeErr(e,"mesaj"))}
 }
 function oyMenu(c){
   if(!REMOTE){toast("Oyunlar canlı sürümde açık");return}

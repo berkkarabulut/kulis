@@ -106,7 +106,9 @@ jobs:
           /tmp/av/bin/python capacitor/ios-kaynak/apple-kayit.py hazirla
       - name: Bağımlılıklar
         working-directory: capacitor
-        run: npm install --no-audit --no-fund
+        run: |
+          npm install --no-audit --no-fund
+          python3 yamalar/satinalma.py
       - name: iOS projesini üret
         working-directory: capacitor
         env:
@@ -141,6 +143,8 @@ jobs:
           python3 - <<'PY'
           p = "ios/App/Podfile"; s = open(p).read(); a = "  # Add your Pods here"
           assert s.count(a) == 1 and "pod 'CapacitorFirebaseAuthentication', " in s, "Podfile şablonu değişmiş"
+          # satın alma eklentisi iOS 15 istiyor (Capacitor'ın kendi alt sınırı 14)
+          assert "platform :ios, '14.0'" in s, "Podfile iOS sürümü değişmiş"; s = s.replace("platform :ios, '14.0'", "platform :ios, '15.0'")
           open(p, "w").write(s.replace(a, "  pod 'CapacitorFirebaseAuthentication/Google', :path => '../../node_modules/@capacitor-firebase/authentication'"))
           PY
           (cd ios/App && rm -f Podfile.lock && pod install) # kilit dosyası GTMSessionFetcher 4 diyor, Google parçası 3 istiyor

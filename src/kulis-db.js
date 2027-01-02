@@ -238,8 +238,23 @@ function mkGeriGonder() {
   });
 }
 function mkTazele(cid) { try { if (MK.dinle && MK.dinle.cid === cid) MK.dinle.yeniden(); } catch (e) {} }
-function mkGonder(is, kayit, varYol) {
+// Premium sınırı (2 Ocak 2027). KDB.sinirli: satış açık (açılış dönemi kapalı). Sohbetin 30 mesajı dolduysa ya da fotoğraf/ses atılacaksa
+// sunucuya sorulur (sohbetHak): Premium varsa sohbete birkaç günlük izin yazar, yoksa { code: "sinir" } hatası döner ve site Premium ekranını açar.
+const SOH = {};
+async function hakHazir(cid, medya) {
+  const c = SOH[cid]; if (!KDB.sinirli || !cid || !c) return true;
+  const s = Date.now() + 5000, u = KDB.uid;
+  if (medya ? (c.pm || {})[u] > s : (c.n || 0) - (c.n0 || 0) < 30 || (c.pu || 0) > s) return true;
+  let r; try { r = await KDB.sohbetHak(cid); } catch (e) { return true; } // internet yoksa kural karar verir
+  if (r.pu) c.pu = r.pu; if (r.pm) c.pm = r.pm; if (r.n0 != null) c.n0 = r.n0;
+  return medya ? !!(r.pm && r.pm[u] > s) : !!r.ok;
+}
+function mkGonder(is, kayit, varYol, oda) {
   const calis = async () => {
+    if (!(await hakHazir(kayit ? kayit.cid : varYol ? varYol[0] : oda, !!varYol)) && !(kayit && kayit.ss)) {
+      if (kayit) { MK.bek = MK.bek.filter(x => x !== kayit); mkKaydet(); mkTazele(kayit.cid); }
+      throw Object.assign(new Error("sinir"), { code: "sinir" });
+    }
     for (let deneme = 0; ; deneme++) {
       // sunucu iki mesaj arasında 0,25 sn ister; onaydan 0,3 sn sonra sıradaki gider. Reddedilirse (eski kural 1 sn) 1,1 sn beklenir.
       // telefonun saati geri alınırsa (elle ya da kendiliğinden) fark büyür, mesaj o kadar bekliyordu: bekleme hiçbir zaman gereken aradan uzun olmaz (22 Aralık 2026)
@@ -1028,12 +1043,14 @@ const KDB = {
     stop("chats");
     try { mkYenidenGonder(); } catch (e) {}
     unsubs.chats = onSnapshot(query(collection(db, "chats"), where("members", "array-contains", KDB.uid)),
-      s => cb(s.docs.map(d => ({ id: d.id, ...d.data(), lastAt: ms(d.data().lastAt) }))), e => { console.warn("chats", e); yenidenDinle(() => KDB.listenChats(cb, _d + 1), _d); });
+      s => { s.docs.forEach(d => { const x = d.data(), e = SOH[d.id]; SOH[d.id] = { n: x.n, n0: x.n0, pu: Math.max(x.pu || 0, (e && e.pu) || 0), pm: { ...(e && e.pm), ...x.pm } }; });
+        cb(s.docs.map(d => ({ id: d.id, ...d.data(), lastAt: ms(d.data().lastAt) }))); }, e => { console.warn("chats", e); yenidenDinle(() => KDB.listenChats(cb, _d + 1), _d); });
   },
   async startChat(toUid, fromText, first) {
     const cid = chatId(KDB.uid, toUid), ref = doc(db, "chats", cid);
     const ex = await getDoc(ref).catch(() => null);
     if (ex && ex.exists()) { await KDB.sendMsg(cid, first); return cid; }
+    await KDB.hakAl("sohbet", toUid);
     // 1) isteği aç  2) ilk mesajı normal mesaj gibi gönder (sohbet sayacı n bir artar).
     // İkisini tek pakette yazmak, mesaj kuralındaki "önceki sayaç + 1" şartına takılıyordu (sohbet henüz yoktu) → 3-7 Aralık arası yeni istekler gitmedi.
     const b = writeBatch(db);
@@ -1189,7 +1206,7 @@ const KDB = {
   bekleyenVar(cid) { return MK.bek.some(x => x.cid === cid && (!x.sahip || x.sahip === KDB.uid)); },
   // ---- Sohbet oyunları (chats/{cid}/oyunlar) ----
   // Davet: oyun belgesi + sohbete davet kartı mesajı tek pakette gider (mesaj sayacı ve hız sınırı normal mesaj gibi).
-  oyunDavet(...a) { let id = null; return mkGonder(async () => { id = await KDB._oyunDavet(...a); }).then(() => id); },
+  oyunDavet(...a) { let id = null; return mkGonder(async () => { id = await KDB._oyunDavet(...a); }, null, null, a[0]).then(() => id); },
   async _oyunDavet(cid, k, to, st, sira, metin) {
     const b = writeBatch(db), g = doc(collection(db, "chats", cid, "oyunlar"));
     b.set(g, { k, by: KDB.uid, to, du: "davet", sira: sira || "", st: JSON.stringify(st || {}), kaz: "", v: 0, ts: serverTimestamp(), at: serverTimestamp() });
@@ -1479,16 +1496,21 @@ const KDB = {
   async setFm(fm) { await setDoc(doc(db, "config", "genel"), { fm: fm || "", updatedAt: Date.now() }, { merge: true }); }, // Kulis FM: "" kapalı, "cfm" / "tcs" yayın
   async setHerkesGorsun(acik) { await setDoc(doc(db, "config", "genel"), { herkesGorsun: !!acik, updatedAt: Date.now() }, { merge: true }); },
   async setAcilis(acik) { await setDoc(doc(db, "config", "genel"), { acilis: !!acik, updatedAt: Date.now(), ...(acik ? { acilisBas: Date.now() } : {}) }, { merge: true }); },
-  // ---------- Premium (Google Play) ----------
+  // ---------- Premium (Google Play ve App Store) ----------
+  sinirli: false,
+  sohbetHak(cid) { return callFn("sohbetHak", { cid }).then(r => r.data || {}); },
+  async hakAl(tur, kime) { if (!KDB.sinirli) return; const r = await callFn("hakAl", { tur, kime }); if (!r.data || !r.data.ok) throw Object.assign(new Error("sinir"), { code: "sinir" }); },
+  listenDeneme(cb) { stop("deneme"); unsubs.deneme = onSnapshot(doc(db, "users", KDB.uid, "private", "deneme"), s => cb(s.exists() && s.data().acik === true), () => cb(false)); },
   listenPremium(cb) {
     stop("prem");
     unsubs.prem = onSnapshot(doc(db, "users", KDB.uid, "private", "premium"), s => cb(s.exists() ? s.data() : null), e => cb(null));
   },
-  async verifyPurchase(productId, purchaseToken) {
+  // g: Google { productId, purchaseToken } ya da Apple { jws }
+  async verifyPurchase(g) {
     const t = await auth.currentUser.getIdToken();
     const r = await fetch("https://europe-west1-kulis-1647d.cloudfunctions.net/verifyPurchase", {
       method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + t },
-      body: JSON.stringify({ productId, purchaseToken })
+      body: JSON.stringify(g)
     });
     const j = await r.json().catch(() => ({}));
     if (!r.ok) throw Object.assign(new Error(j.error || "sunucu"), { code: j.error || r.status });
@@ -1537,9 +1559,9 @@ const KDB = {
   },
   oneCikar(pid) { return callFn("oneCikar", { pid }).then(r => r.data); },
   superBegen(to, pid) { return callFn("superBegen", { to, pid: pid || null }).then(r => r.data); },
-  async verifyProduct(productId, purchaseToken) {
+  async verifyProduct(g) {
     const tok = await auth.currentUser.getIdToken();
-    const r = await fetch("https://europe-west1-kulis-1647d.cloudfunctions.net/verifyProduct", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + tok }, body: JSON.stringify({ productId, purchaseToken }) });
+    const r = await fetch("https://europe-west1-kulis-1647d.cloudfunctions.net/verifyProduct", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + tok }, body: JSON.stringify(g) });
     const j = await r.json().catch(() => ({}));
     if (!r.ok) throw Object.assign(new Error(j.error || "sunucu"), { code: j.error || r.status });
     return j;
@@ -1620,6 +1642,7 @@ const KDB = {
     if (await KDB.eslesBekliyor(toUid)) return null; // yakın zamanda biten eşleşme: beğeni yazılmaz, eşleşme açılmaz
     // bu kişiyi daha önce (başka bir itirafından) beğendiysen kayıt zaten var: yeniden yazmak kuralda "değiştirme" sayılıp reddediliyordu
     const benim = await getDoc(doc(db, "likes", KDB.uid + "_" + toUid)).catch(() => null);
+    if (!benim || !benim.exists()) await KDB.hakAl("begeni", toUid);
     if (!benim || !benim.exists()) await setDoc(doc(db, "likes", KDB.uid + "_" + toUid), { from: KDB.uid, to: toUid, pid: pid || null, ts: serverTimestamp() });
     const back = await getDoc(doc(db, "likes", toUid + "_" + KDB.uid)).catch(() => null);
     if (!back || !back.exists()) {
