@@ -2,7 +2,7 @@
 <html lang="tr" data-v="12">
 <head>
 <meta charset="utf-8">
-<meta name="kulis-ver" content="6320c6dfb1">
+<meta name="kulis-ver" content="1430b11a53">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, interactive-widget=resizes-content">
 <title>Kulis: İtiraf & Sohbet | Takma adla itiraf et, tanış, sohbet et</title>
 <meta name="description" content="Kulis, takma adla ya da anonim itiraf edip seni anlayanlarla tanıştığın ücretsiz itiraf ve sohbet sitesi. Günlük burç yorumu, eşleşme, Kulis FM. Aramızda.">
@@ -34,7 +34,7 @@ window.KULIS_PC=function(){try{var n=navigator,u=n.userAgent,C=window.Capacitor;
 
 <script>
 // Hız: bu cihazda oturumu olan üye için sunucu bağlantısı dosyaları sayfanın geri kalanıyla aynı anda inmeye başlar
-(function(){try{if(!localStorage.getItem("kulis_hizli"))return;["./assets/kulis-db.67be7f4198.js"].concat(["app","auth","firestore","app-check"].map(function(m){return "https://www.gstatic.com/firebasejs/12.8.0/firebase-"+m+".js"})).forEach(function(h){var l=document.createElement("link");l.rel="modulepreload";l.href=h;document.head.appendChild(l)});
+(function(){try{if(!localStorage.getItem("kulis_hizli"))return;["./assets/kulis-db.0b2797f4d6.js"].concat(["app","auth","firestore","app-check"].map(function(m){return "https://www.gstatic.com/firebasejs/12.8.0/firebase-"+m+".js"})).forEach(function(h){var l=document.createElement("link");l.rel="modulepreload";l.href=h;document.head.appendChild(l)});
 // hesap doğrulaması bu adreslere gidiyor: bağlantı baştan açılır, sıra gelince beklenmez
 ["https://identitytoolkit.googleapis.com","https://securetoken.googleapis.com"].forEach(function(h){var l=document.createElement("link");l.rel="preconnect";l.crossOrigin="anonymous";l.href=h;document.head.appendChild(l)})}catch(e){}})();
 </script>
@@ -116,11 +116,11 @@ var Z={koc:"Koç",boga:"Boğa",ikizler:"İkizler",yengec:"Yengeç",aslan:"Aslan"
 var kart=function(p,st){if(p.kart!=null)return bk;var a=p.a||{},ad=p.anon?"Anonim":a.n||"",t=String(p.t);
 return'<article class="it"'+(st||"")+'><div class="it-top"><span class="who'+(p.anon?" anon-who":"")+'"><span class="av'+(p.anon?" anon-av":"")+'" style="width:36px;height:36px'+(p.anon?"":";background:"+(/^#[0-9a-f]{3,8}$/i.test(a.c)?a.c:"#FF8A65"))+'">'+(p.anon?"?":esc(ad.charAt(0).toLocaleUpperCase("tr")))+"</span><span><b>"+esc(ad)+"</b><small>"+(p.anon?"":(Z[a.s]||"Koç")+", ")+once(p.ts)+'</small></span></span><span class="ib"></span></div><blockquote class="'+(t.length>150?"long ":"")+(t.length>330?"cok":"")+'">'+esc(t)+'</blockquote><div class="erken-alt"></div></article>'};
 k.lastChild.innerHTML=(f?'<div class="feat"><div class="it" style="padding-top:12px"><div class="feat-tag"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l1.9 6.1L20 10l-6.1 1.9L12 18l-1.9-6.1L4 10l6.1-1.9z"/></svg>Bugün en çok sarılan</div>'+kart(f,' style="background:none;border:0;padding:0;margin:0"')+"</div></div>":"")+l.slice(0,2).map(function(p){return kart(p)}).join("")}).catch(function(){})}).catch(function(){})})();</script>
-<script src="assets/app.6577ca3b87.js"></script>
+<script src="assets/app.677a1a542e.js"></script>
 <script type="module">
 // Sunucu bağlantısı (Firebase, ~180 KB): oturumu olan hemen yükler; yeni gelen misafir için sayfa açıldıktan sonra
 // (ilk dokunuşta ya da 5 saniye sonra) yüklenir, böylece ilk açılış hızlanır.
-if(REMOTE){const y=window.__kdbYukle=()=>{if(!window.__kdbYuklendi){window.__kdbYuklendi=1;import("./assets/kulis-db.67be7f4198.js")}};
+if(REMOTE){const y=window.__kdbYukle=()=>{if(!window.__kdbYuklendi){window.__kdbYuklendi=1;import("./assets/kulis-db.0b2797f4d6.js")}};
   let o=false;try{o=Object.keys(localStorage).some(k=>k.startsWith("firebase:authUser"))||/[?&](oobCode|apiKey|emu)\b/.test(location.search)}catch(e){o=true}
   const bekle=()=>{["pointerdown","keydown"].forEach(t=>addEventListener(t,y,{once:true,capture:true}));setTimeout(y,5000)};
   if(o)y();else if(indexedDB.databases)indexedDB.databases().then(l=>l.some(d=>d.name==="firebaseLocalStorageDb")?y():bekle()).catch(y);else y()}
