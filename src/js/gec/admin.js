@@ -496,7 +496,7 @@ function istHTML(all,errs){
   }
   return ic};
   const T=ADM.tab,h=b=>`<h3 class="ym-h">${b}</h3>`;
-  const ic=T==="rk_buyume"?bolum("huni")+h("İlk adımlar")+bolum("ist_ilk")+h("Gün gün tablo")+bolum("ist_gun_tablo")
+  const ic=T==="rk_buyume"?bolum("huni")+h("İlk adımlar")+bolum("ist_ilk")+h("Gün gün tablo")+bolum("ist_gun_tablo")+geriDonenHTML()
     :T==="rk_reklam"?rkMaliyetHTML(H,basT)+kaynakKalanHTML()+h("Nereden geldiler")+bolum("ist_kay")+h("Kayıt yolu")+bolum("ist_huni")+h("Şehirler")+bolum("ist_sehir")
     :bolum(T)+(T==="ist_etk"?karsilikHTML():"");
   return seg+(hd||T==="ist_etk"?ic:"");
@@ -526,6 +526,21 @@ function karsilikHTML(){
   const s=(t,g,f)=>+(((d.ay[g]||{})[t]||{})[f])||0,sat=(ad,t,f)=>`<tr><td><b>${ad}</b></td><td>${s(t,"Kadın",f)}</td><td>${s(t,"Erkek",f)}</td></tr>`;
   return b+`<table class="hn-tab"><thead><tr><th>Gönderen</th><th>Kadın</th><th>Erkek</th></tr></thead><tbody>${sat("Beğeni","begeni","n")}${sat("Karşılık buldu","begeni","var")}${sat("Girdi, karşılık vermedi","begeni","girdi")}${sat("Mesaj isteği","istek","n")}${sat("Kabul edildi","istek","var")}${sat("Reddedildi","istek","red")}${sat("Girdi, cevap vermedi","istek","girdi")}</tbody></table>
     <p class="hint ym-not">"Girdi" satırları beğeniyi ya da isteği alan kişi içindir. Kimin kimi beğendiği görünmez. Reddedilenler 24 Aralık akşamından beri tutuluyor.</p>`}
+
+// Geri dönenler ve sitede geçen süre (2 Ocak 2027): tarih seçiminden etkilenmez. V2'deki "Geri dönenler" ekranıyla aynı veri.
+function geriDonenHTML(){
+  const d=R.geriDonen,b=`<h3 class="ym-h">Geri dönenler <span>bugün ve son 7 gün</span></h3>`;
+  if(!R.gdYuk&&KDB.adminGeriDonen&&(!d||Date.now()-(R.gdAt||0)>18e5)&&Date.now()-(R.gdAt||0)>6e4){R.gdYuk=true;R.gdAt=Date.now();KDB.adminGeriDonen().then(x=>{if(x)R.geriDonen=x}).catch(()=>{}).then(()=>{R.gdYuk=false;if($("#adm.open")&&ADM.tab==="rk_buyume")openAdminRemote()})}
+  if(!d||!d.gun)return b+`<p class="hint ym-not">${R.gdYuk?"Yükleniyor…":"Şu an okunamadı, bir dakika sonra yeniden denenir."}</p>`;
+  const yz=(x,t)=>x==null?"—":t?`${x} (%${Math.round(x*100/t)})`:x,dk=n=>n>=60?`${Math.floor(n/60)} sa${n%60?` ${n%60} dk`:""}`:`${n} dk`,gad=g=>new Date(g+"T12:00:00").toLocaleDateString("tr-TR",{timeZone:TRZ,day:"numeric",month:"short"}),
+    tab=(h,l)=>`<div class="ym-tab-kay"><table class="hn-tab"><thead><tr>${h.map(x=>`<th>${x}</th>`).join("")}</tr></thead><tbody>${l.map(r=>`<tr>${r.map((x,i)=>`<td>${i?x:`<b>${x}</b>`}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`,
+    x=d.gun[d.gun.length-1];
+  return b+tab(["Bugün girenler","Üye","Giren","Bir şey yapan"],x.d.map((z,i)=>[["Bugün üye olan","1-6 günlük","7-13 günlük","14 günden eski"][i],z[0],yz(z[1],z[0]),yz(z[2],z[1])]))
+    +tab(["Girmediği süre","Bugün dönen","Son 7 gün","Hâlâ yok"],d.uzak.map(z=>[z[0]+"+ gün",z[1],z[2],z[3]]))
+    +tab(["Geldiği gün","Üye","Ertesi gün","Dün","Bugün","Hiç dönmeyen"],d.kayit.slice().reverse().map(z=>[gad(z[0]),z[1],...[2,3,4,5].map(i=>yz(z[i],z[1]))]))
+    +tab(["Üye olduktan sonra","Bakılan","Giren"],d.tutma.map(z=>[z[0]+". gün",z[1],yz(z[2],z[1])]))
+    +tab(["Sitede geçen süre","Ortadaki üye","Ortalama"],d.gun.slice(-8).reverse().map(z=>[gad(z.g),dk(z.orta),dk(z.ort)]))
+    +`<p class="hint ym-not">Süre tahmindir: üyenin hareketlerine bakılır, 10 dakikadan uzun sessizlik çıkmış sayılır. Ekip, misafir ve silinmeyi bekleyen hesap sayılmaz. 30 dakikada bir yenilenir.</p>`}
 
 // Reklamdan gelen kalıyor mu (25 Aralık 2026): bütün zamanlar, tarih seçiminden etkilenmez. V2'deki "Reklamdan kalanlar" ekranıyla aynı veri ve kural.
 function kaynakKalanHTML(){

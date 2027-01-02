@@ -815,6 +815,8 @@ const KDB = {
   async adminKaynakKalan() { return ((await callFn("adminKaynakKalan", {})).data || {}).uye || {}; },
   // beğeniler ve mesaj istekleri karşılık buluyor mu: sadece toplam sayılar, kimin kimi beğendiği dönmez
   async adminKarsilik() { return (await callFn("adminKarsilik", {})).data || null; },
+  // geri dönenler ve sitede geçen süre: sadece toplam sayılar. İlk açılışta son günler hesaplandığı için uzun sürebilir.
+  async adminGeriDonen() { return (await callFn("adminGeriDonen", {}, { timeout: 300000 })).data || null; },
   // yönetici denetimi: perde arkasındaki gerçek fotoğraf ve kapak. Her açılış denetim kaydına yazılır.
   async adminUyeFoto(uid) { return (await callFn("adminUyeFoto", { uid })).data || {}; },
   // üye listesi için gerçek profil fotoğrafları: { uid: veri }. Fotoğrafı olmayan listede yok. Görülenler denetim kaydına yazılır.
