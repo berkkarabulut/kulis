@@ -529,7 +529,7 @@ function karsilikHTML(){
 
 // Geri dönenler ve sitede geçen süre (2 Ocak 2027): tarih seçiminden etkilenmez. V2'deki "Geri dönenler" ekranıyla aynı veri.
 function geriDonenHTML(){
-  const d=R.geriDonen,b=`<h3 class="ym-h">Geri dönenler <span>bugün ve son 7 gün</span></h3>`;
+  const d=R.geriDonen,b=`<h3 class="ym-h">Geri dönenler</h3>`;
   if(!R.gdYuk&&KDB.adminGeriDonen&&(!d||Date.now()-(R.gdAt||0)>18e5)&&Date.now()-(R.gdAt||0)>6e4){R.gdYuk=true;R.gdAt=Date.now();KDB.adminGeriDonen().then(x=>{if(x)R.geriDonen=x}).catch(()=>{}).then(()=>{R.gdYuk=false;if($("#adm.open")&&ADM.tab==="rk_buyume")openAdminRemote()})}
   if(!d||!d.gun)return b+`<p class="hint ym-not">${R.gdYuk?"Yükleniyor…":"Şu an okunamadı, bir dakika sonra yeniden denenir."}</p>`;
   const yz=(x,t)=>x==null?"—":t?`${x}<small>%${Math.round(x*100/t)}</small>`:x,dk=n=>n>=60?`${Math.floor(n/60)} sa${n%60?` ${n%60} dk`:""}`:`${n} dk`,gad=g=>new Date(g+"T12:00:00").toLocaleDateString("tr-TR",{timeZone:TRZ,day:"numeric",month:"short"}),
@@ -540,10 +540,10 @@ function geriDonenHTML(){
   return b+`<div class="seg3" role="radiogroup" aria-label="Süre" style="margin-bottom:12px">${[["bugun","Bugün"],["dun","Dün"],...(d.s24?[["s24","Son 24 saat"]]:[])].map(([k,n])=>`<button role="radio" data-gdper="${k}" aria-checked="${pr===k}" class="${pr===k?"on":""}">${n}</button>`).join("")}</div>`
     +tab([gn+" girenler","Üye","Giren","Bir şey yapan"],[...x.d.map((z,i)=>[[pr==="s24"?"Bu sürede üye olan":"O gün üye olan","1-6 günlük","7-13 günlük","14 günden eski"][i],z[0],yz(z[1],z[0]),yz(z[2],z[1])]),["Toplam",top(x.d,0),yz(gr,top(x.d,0)),yz(yp,gr)]])
     +(x.t?tab(["Ne yaptılar","Kişi"],[["Mesaj yazan",1],["İtiraf yazan",0],["Tepki veren",3],["Eşleş'te beğenen",4],["Yorum yazan",2],["Oyun, arama, selfie, astrolog",5]].map(([n,i])=>[n,yz(x.t[i],gr)])):"")
-    +(x.k?`<label class="hint ym-not" style="display:flex;justify-content:space-between;align-items:center;gap:8px">Şu günden beri üye olanlar<input id="gdTar" type="date" value="${bs}" min="${hp[0][0]}" max="${sonG}" style="width:auto;min-height:44px"></label>`+tab([gad(bs)+" gününden beri","Kişi"],[["Üye olan",top(sc,1)],[gn+" giren",yz(kt(0),top(sc,1))],[gn+" bir şey yapan",yz(kt(1),kt(0))],["Hiç dönmeyen",yz(top(hc,5),top(hc,1))]]):"")
+    +(x.k?`<label class="hint ym-not" style="display:flex;justify-content:space-between;align-items:center;gap:8px">Şu günden beri üye olanlar<input id="gdTar" type="date" value="${bs}" min="${hp[0][0]}" max="${sonG}" style="width:auto;min-height:44px;padding:8px 12px;border:1px solid rgba(128,128,128,.3);border-radius:10px;background:var(--sheet,transparent);color:inherit;font:inherit"></label>`+tab([gad(bs)+" gününden beri","Kişi"],[["Üye olan",top(sc,1)],[gn+" giren",yz(kt(0),top(sc,1))],[gn+" bir şey yapan",yz(kt(1),kt(0))],["Hiç dönmeyen",yz(top(hc,5),top(hc,1))]]):"")
     +tab(["Girmediği süre","Bugün dönen","Son 7 gün","Hâlâ yok"],d.uzak.map(z=>[z[0]+"+ gün",z[1],z[2],z[3]]))
     +tab(["Geldiği gün","Üye","Ertesi gün","Dün","Bugün","Dönmeyen"],hp.slice(R.gdHep?0:-8).reverse().map(z=>[gad(z[0]),z[1],...[2,3,4,5].map(i=>yz(z[i],z[1]))]))
-    +(!R.gdHep&&hp.length>8?`<button class="sec" id="gdHep" style="width:100%;margin-bottom:14px">Eski günleri göster</button>`:"")
+    +(!R.gdHep&&hp.length>8?`<button id="gdHep" style="width:100%;min-height:44px;margin-bottom:14px;border:1px solid rgba(128,128,128,.3);border-radius:12px;background:none;color:inherit;font-weight:600">Eski günleri göster</button>`:"")
     +(d.saat?tab(["Yeni üye saati","00-06","06-12","12-18","18-24"],d.saat.slice().reverse().map(z=>[gad(z[0]),...z.slice(1)])):"")
     +tab(["Üye olduktan sonra","Bakılan","Giren"],d.tutma.map(z=>[z[0]+". gün",z[1],yz(z[2],z[1])]))
     +tab(["Sitede geçen süre","Ortadaki üye","Ortalama"],d.gun.slice(-8).reverse().map(z=>[gad(z.g),dk(z.orta),dk(z.ort)]))
