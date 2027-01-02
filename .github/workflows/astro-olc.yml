@@ -22,4 +22,4 @@ jobs:
           service_account: github-deploy@kulis-1647d.iam.gserviceaccount.com
       - run: npm install --prefix functions --no-audit --no-fund && npm i --no-save --no-audit --no-fund firebase-admin@13
       - run: node build/teshis/astro-${{ inputs.is }}.mjs
-        env: { GEMINI_KEY: "${{ secrets.GEMINI_KEY }}", KAC: "${{ inputs.kac }}", YENILE: "${{ inputs.yenile }}" }
+        env: { GEMINI_KEY: "${{ secrets.GEMINI_KEY }}", GROQ_KEY: "${{ secrets.GROQ_KEY }}", KAC: "${{ inputs.kac }}", YENILE: "${{ inputs.yenile }}" }

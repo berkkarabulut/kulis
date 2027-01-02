@@ -1354,7 +1354,7 @@ function asTskBilgi(id){
   const o=(R.asTsk||{})[id];if(o&&o.u&&!o.t)return `<span class="as-tsk-uyari"><b>${esc(o.u)}</b> olabilir, Gemini taslak yazmadı. Dikkatle oku, cevabı sen yaz.</span>`;if(!o||!o.t)return `<span>Taslak otomatik kaydedilir, bütün ekip görür.</span>`;
   const sure=Math.max(0,Math.floor((Date.now()-(o.ts||Date.now()))/6e4)),zm=sure<1?"az önce":sure+" dk önce";
   if(o.by===R.uid)return `<span>✎ Taslağı sen yazdın · ${zm} · bütün ekip görür</span>`;
-  if(o.by==="gemini")return `<span>✎ Taslağı <b>Gemini</b> yazdı · ${zm} · okuyup gönder</span>`;
+  if(o.by==="gemini")return `<span>✎ Taslağı <b>${esc(o.n||"Gemini")}</b> yazdı · ${zm} · okuyup gönder</span>`;
   const simdi=Date.now()-(o.ts||0)<90e3;
   return `<span class="${simdi?"as-tsk-uyari":""}">✎ Taslağı <b>${esc(o.n||admName(o.by)||"ekipten biri")}</b> yazdı · ${zm}${simdi?" · <b>şu an yazıyor olabilir</b>, aynı anda düzenlemeyin":""}</span>`;
 }

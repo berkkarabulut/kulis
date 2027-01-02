@@ -55,11 +55,13 @@ jobs:
         env:
           GIPHY_KEY: ${{ secrets.GIPHY_KEY }}
           GEMINI_KEY: ${{ secrets.GEMINI_KEY }}
+          GROQ_KEY: ${{ secrets.GROQ_KEY }}
           SMTP_SIFRE: ${{ secrets.SMTP_SIFRE }}
           APNS_KEY_P8: ${{ secrets.APNS_KEY_P8 }}
         run: |
           : > functions/.env
           if [ -n "$GIPHY_KEY" ]; then printf 'GIPHY_KEY=%s\n' "$GIPHY_KEY" >> functions/.env; echo "GIPHY anahtarı eklendi"; else echo "GIPHY_KEY secret'ı yok, GIF araması kapalı kalacak"; fi
+          if [ -n "$GROQ_KEY" ]; then printf 'GROQ_KEY=%s\n' "$GROQ_KEY" >> functions/.env; echo "Groq anahtarı eklendi"; else echo "GROQ_KEY secret'ı yok, astrolog taslağında Groq yedeği kapalı"; fi
           if [ -n "$GEMINI_KEY" ]; then printf 'GEMINI_KEY=%s\n' "$GEMINI_KEY" >> functions/.env; echo "Destek asistanı anahtarı eklendi (uzunluk ${#GEMINI_KEY})"; else echo "GEMINI_KEY secret'ı yok, destek asistanı sadece hazır cevaplarla çalışacak"; fi
           if [ -n "$SMTP_SIFRE" ]; then printf 'SMTP_SIFRE_B64=%s\n' "$(printf '%s' "$SMTP_SIFRE" | base64 -w0)" >> functions/.env; echo "Hostinger mail şifresi eklendi, mailler Bildirim@kulistr.com'dan Hostinger ile gidecek"; else echo "SMTP_SIFRE secret'ı yok, mailler Brevo'dan gitmeye devam edecek"; fi
           if [ -n "$APNS_KEY_P8" ]; then printf 'APNS_KEY_P8_B64=%s\n' "$(printf '%s' "$APNS_KEY_P8" | base64 -w0)" >> functions/.env; echo "iPhone arama anahtarı eklendi"; else echo "APNS_KEY_P8 secret'ı yok, iPhone'da aramalar düz bildirim olarak gider"; fi

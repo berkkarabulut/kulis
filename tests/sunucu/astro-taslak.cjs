@@ -34,8 +34,9 @@ const sorun = [], k = (ad, ok, not) => { console.log((ok ? "✅ " : "❌ ") + ad
   if (process.env.EMU) {
     process.env.FIRESTORE_EMULATOR_HOST = "127.0.0.1:8080"; process.env.FIREBASE_AUTH_EMULATOR_HOST = "127.0.0.1:9099";
     const admin = require(path.join(KOK, "node_modules/firebase-admin")); admin.initializeApp({ projectId: "kulis-1647d" }); const db = admin.firestore(), TS = admin.firestore.FieldValue.serverTimestamp;
-    let gelen = [], bozuk = false, yavas = 0;
-    const sv = http.createServer((q, r) => { let g = ""; q.on("data", d => g += d).on("end", () => { gelen.push({ url: q.url, g }); setTimeout(() => { if (bozuk || /3\.8/.test(q.url)) { r.writeHead(429); return r.end('{"error":{"message":"kota"}}') } r.writeHead(200, { "content-type": "application/json" }); r.end(JSON.stringify({ candidates: [{ finishReason: "STOP", content: { parts: [{ text: "düşünce", thought: true }, { text: "Merhaba deniz, " + uz + "\n\n" + uz + "\n\nSevgiler,\nKulis Astroloğu" }] } }] })) }, yavas) }) }).listen(8799);
+    const SIRA = D.MODELLER.filter(m => !/^groq:/.test(m)).length; // Groq anahtarı yokken denenmez
+    let gemYok = false, gelen = [], bozuk = false, yavas = 0;
+    const sv = http.createServer((q, r) => { let g = ""; q.on("data", d => g += d).on("end", () => { gelen.push({ url: q.url, g }); setTimeout(() => { if (bozuk || (gemYok && /gemini/.test(q.url)) || /gemini-3\.8/.test(q.url)) { r.writeHead(429); return r.end('{"error":{"message":"kota"}}') } r.writeHead(200, { "content-type": "application/json" }); if (/openai/.test(q.url)) return r.end(JSON.stringify({ choices: [{ finish_reason: "stop", message: { content: "<think>plan</think>Merhaba deniz, GROQ " + uz + "\n\n" + uz + "\n\nSevgiler" } }] })); r.end(JSON.stringify({ candidates: [{ finishReason: "STOP", content: { parts: [{ text: "düşünce", thought: true }, { text: "Merhaba deniz, " + uz + "\n\n" + uz + "\n\nSevgiler,\nKulis Astroloğu" }] } }] })) }, yavas) }) }).listen(8799);
     await db.doc("_testGemini/ayar").set({ url: "http://127.0.0.1:8799" });
     const bek = async (f, n = 60) => { for (let i = 0; i < n; i++) { const v = await f(); if (v) return v; await new Promise(r => setTimeout(r, 500)) } return null }, oku = async id => (await db.doc("astroTaslak/" + id).get()).data();
     const T = ms => admin.firestore.Timestamp.fromMillis(ms);
@@ -59,8 +60,11 @@ const sorun = [], k = (ad, ok, not) => { console.log((ok ? "✅ " : "❌ ") + ad
     gelen = []; await db.doc("astro/tkAcil00000001").set({ ...S, metin: "Artık yaşamak istemiyorum, haritam ne diyor bana?", ts: TS(), son: TS() }); t = await bek(() => oku("tkAcil00000001"));
     k("Acil konuda Gemini'ye gidilmedi, uyarı düştü", t && t.t === "" && t.u === "Acil durum" && !gelen.length, JSON.stringify(t));
     await db.doc("astro/tkAcil00000001").delete(); k("Soru silinince taslağı da silindi", await bek(async () => !(await oku("tkAcil00000001"))));
-    bozuk = true; gelen = []; await db.doc("astro/tkBozuk0000001").set({ ...S, ts: TS(), son: TS() }); await bek(async () => gelen.length >= D.MODELLER.length * 2); await new Promise(r => setTimeout(r, 1000));
-    k("Gemini hiç cevap vermezse kutu boş kalır", gelen.length === D.MODELLER.length * 2 && !(await oku("tkBozuk0000001"))); bozuk = false;
+    bozuk = true; gelen = []; await db.doc("astro/tkBozuk0000001").set({ ...S, ts: TS(), son: TS() }); await bek(async () => gelen.length >= SIRA * 2); await new Promise(r => setTimeout(r, 1000));
+    k("Gemini hiç cevap vermezse kutu boş kalır", gelen.length === SIRA * 2 && !(await oku("tkBozuk0000001"))); bozuk = false;
+    gemYok = true; gelen = []; await db.doc("_testGemini/ayar").set({ groq: "gsk" }, { merge: true }); await db.doc("astro/tkGroq000000001").set({ ...S, ts: TS(), son: TS() }); t = await bek(() => oku("tkGroq000000001"));
+    k("Gemini'nin iyi modelleri düşünce Groq yazdı, adı göründü", t && t.by === "gemini" && t.n === "Groq" && /^Merhaba deniz\n\nGROQ/.test(t.t) && !/think|plan/.test(t.t) && gelen.length === 4 && /openai/.test(gelen[3].url) && /gpt-oss-120b/.test(gelen[3].g) && !/GIZLISORU|Zeynep/.test(gelen[3].g), JSON.stringify(t || gelen.map(x => x.url)));
+    gemYok = false; await db.doc("_testGemini/ayar").set({ url: "http://127.0.0.1:8799" });
     await db.doc("config/genel").set({ astroTaslak: false }, { merge: true }); gelen = []; await db.doc("astro/tkKapali000001").set({ ...S, ts: TS(), son: TS() }); await new Promise(r => setTimeout(r, 2500)); k("Ayardan kapatılınca yazmaz", !gelen.length && !(await oku("tkKapali000001")));
     sv.close();
   }

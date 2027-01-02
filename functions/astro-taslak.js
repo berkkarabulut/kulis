@@ -8,7 +8,8 @@
 // - Kapatmak için config/genel.astroTaslak = false. Modeller: config/genel.astroModeller. Gemini cevap vermezse kutu boş kalır, eskisi gibi elle yazılır.
 const { onDocumentWritten } = require("firebase-functions/v2/firestore");
 // 2 Ocak 2027 denemesi: 3.8 ve 3.7 en insan gibi yazan; yoğun saatte 503 veriyorlar, sondaki hafif modeller hep açık
-const MODELLER = ["gemini-3.8-flash", "gemini-3.7-flash", "gemini-3-flash-preview", "gemini-3.1-flash-lite", "gemini-3.5-flash-lite"];
+// "groq:" ile başlayanlar Groq'ta çalışır (ücretsiz yedek). GROQ_KEY yoksa hiç denenmez. Açmadan önce gizlilik metnine Groq eklenir.
+const MODELLER = ["gemini-3.8-flash", "gemini-3.7-flash", "gemini-3-flash-preview", "groq:openai/gpt-oss-120b", "groq:qwen/qwen3.8-27b", "gemini-3.1-flash-lite", "gemini-3.5-flash-lite"];
 const BURC = { koc: "Koç", boga: "Boğa", ikizler: "İkizler", yengec: "Yengeç", aslan: "Aslan", basak: "Başak", terazi: "Terazi", akrep: "Akrep", yay: "Yay", oglak: "Oğlak", kova: "Kova", balik: "Balık" };
 const KONU = { ask: "Aşk", is: "İş ve para", aile: "Aile", genel: "Genel", tarot: "Tarot" };
 const IMZA = "Sevgiler, Kulis Astroloğu", ESKI = Date.UTC(2027, 0, 2, 9), SINIR = 3000;
@@ -114,13 +115,27 @@ module.exports = ({ db, FV, logger }) => {
     return [...a.filter(y => y.konu === x.konu), ...a.filter(y => y.konu !== x.konu)].slice(0, 4).map(y => { const ad = String(y.n || ""); let t = diz(y.cevap.t, ad).split("\n\n").slice(1, -1).join("\n\n"); if (ad.length > 1) t = t.replace(new RegExp(`(?<![\\p{L}\\d])${kacir(ad)}(?![\\p{L}\\d])`, "giu"), "[isim]"); return adsiz(gizle(t)); });
   }
   // modeller sırayla; hepsi düşerse biraz bekleyip bir tur daha
-  async function yaz(x, once, ornek, key, modeller, kok, bekle = 20e3) {
+  // Groq (OpenAI uyumlu). Dakikada 8 bin token sınırı var: az örnek gönderilir, düzeltme turu yapılmaz.
+  async function groq(model, key, sistem, metin, kok) {
+    const ac = new AbortController(), zt = setTimeout(() => ac.abort(), 60e3);
+    try {
+      const r = await fetch(`${kok || "https://api.groq.com"}/openai/v1/chat/completions`, { method: "POST", signal: ac.signal, headers: { "content-type": "application/json", authorization: "Bearer " + key },
+        body: JSON.stringify({ model, max_completion_tokens: 3000, messages: [{ role: "system", content: sistem }, { role: "user", content: metin }], ...(/gpt-oss/.test(model) ? { reasoning_effort: "low", include_reasoning: false } : { reasoning_format: "hidden" }) }) });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) throw Object.assign(new Error((j.error && j.error.message) || "groq " + r.status), { durum: r.status });
+      const c = (j.choices || [])[0] || {}, txt = String((c.message || {}).content || "").replace(/<think>[\s\S]*?<\/think>/g, "").trim();
+      if (!txt || (c.finish_reason && c.finish_reason !== "stop")) throw new Error("bitmedi " + String(c.finish_reason || "bos"));
+      return txt;
+    } finally { clearTimeout(zt); }
+  }
+  async function yaz(x, once, ornek, key, modeller, kok, bekle = 20e3, gKey = process.env.GROQ_KEY || "") {
+    modeller = modeller.filter(m => gKey || !/^groq:/.test(m));
     const sistem = ornekSistem(ornek), metin = gizle(istem(x, once)) + "\n\n" + EK_KURAL, dustu = [];
     for (let tur = 0; tur < 2; tur++) {
       if (tur) await new Promise(r => setTimeout(r, bekle));
       for (const m of modeller) {
-        try { const t = diz(await gemini(m, key, sistem, metin, kok), x.n || ""), k = kusur(t, !!x.ek); if (k) { dustu.push(`${m}:${k}`); continue; }
-          const z = iz(t); if (z.length < 2) return { t, m, dustu };
+        try { const gr = /^groq:/.test(m), t = diz(gr ? await groq(m.slice(5), gKey, ornekSistem(ornek.slice(0, 2)), metin, kok) : await gemini(m, key, sistem, metin, kok), x.n || ""), k = kusur(t, !!x.ek); if (k) { dustu.push(`${m}:${k}`); continue; }
+          const z = iz(t); if (z.length < 2 || gr) return { t, m, dustu };
           // bir kez düzelttirilir; düzeltme bozuksa, daha iyi değilse ya da uzunluğu değiştirdiyse ilk hâli kalır
           try { const t2 = diz(await gemini(m, key, "", `Aşağıdaki cevapta bazı kalıplar yapay duruyor. Sadece onların geçtiği yerleri düzelt, yerine günlük bir söyleyiş bul. Geri kalan her şey aynı kalsın: uzunluk, paragraflar, cümle düzeni, kişiler, burç bilgisi. Kısaltma, yeni bilgi ekleme. Sadece düzeltilmiş cevabı yaz.\nDüzeltilecek kalıplar: ${[...new Set(z.map(s => `"${s.trim()}"`))].join(", ")}\n\nCEVAP:\n${t}`, kok), x.n || "");
             if (!kusur(t2, !!x.ek) && iz(t2).length < z.length && Math.abs(kelime(t2) - kelime(t)) <= kelime(t) * 0.08 && t2.split("\n\n").length === t.split("\n\n").length) return { t: t2, m: m + "+", dustu }; dustu.push("düzeltme:işe yaramadı"); } catch (e) { dustu.push(`düzeltme:${e.durum || "hata"}`); }
@@ -140,8 +155,8 @@ module.exports = ({ db, FV, logger }) => {
       if ((b && !ek) || a.durum !== "bekl") return;
       const g = ((await db.doc("config/genel").get().catch(() => null)) || { data: () => null }).data() || {};
       if (g.astroTaslak === false) return;
-      let key = process.env.GEMINI_KEY || "", kok = "", bekle;
-      if (process.env.FUNCTIONS_EMULATOR === "true") { const d = (await db.doc("_testGemini/ayar").get()).data(); if (!d) return; key = "deneme"; kok = d.url; bekle = 300; } // emülatör testinde gerçek Gemini'ye gidilmez
+      let key = process.env.GEMINI_KEY || "", kok = "", bekle, gKey;
+      if (process.env.FUNCTIONS_EMULATOR === "true") { const d = (await db.doc("_testGemini/ayar").get()).data(); if (!d) return; key = "deneme"; kok = d.url; bekle = 300; gKey = d.groq || ""; } // emülatör testinde gerçek Gemini'ye gidilmez
       if (!key) return;
       // soru hâlâ bekliyorsa ve ekipten kimse başlamadıysa yazılır
       const birak = veri => db.runTransaction(async tx => {
@@ -153,8 +168,8 @@ module.exports = ({ db, FV, logger }) => {
       if (neden) { await birak({ t: "", u: neden }); logger.info("astroTaslak", { id, sonuc: "acil" }); return; }
       const [gec, orn] = await Promise.all([db.collection("astro").where("uid", "==", a.uid).limit(60).get(), db.collection("astro").where("cevap.ts", "<", new Date(ESKI)).orderBy("cevap.ts", "desc").limit(60).get()]);
       const once = gec.docs.filter(d => d.id !== id && d.get("cevap")).map(d => d.data()).sort((p, r) => ms(r.ts) - ms(p.ts)).slice(0, 2);
-      const r = await yaz(a, once, ornekSec(orn.docs.map(d => d.data()), a), key, Array.isArray(g.astroModeller) && g.astroModeller.length ? g.astroModeller.map(String) : MODELLER, kok, bekle);
-      const kondu = r.t ? await birak({ t: r.t }) : false;
+      const r = await yaz(a, once, ornekSec(orn.docs.map(d => d.data()), a), key, Array.isArray(g.astroModeller) && g.astroModeller.length ? g.astroModeller.map(String) : MODELLER, kok, bekle, gKey);
+      const kondu = r.t ? await birak({ t: r.t, ...(/^groq:/.test(r.m) ? { n: "Groq" } : {}) }) : false;
       logger[r.t ? "info" : "warn"]("astroTaslak", { id, sonuc: !r.t ? "yazilamadi" : kondu ? "hazir" : "gerek-kalmadi", model: r.m, dustu: r.dustu });
     }),
   };

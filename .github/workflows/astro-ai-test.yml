@@ -1,11 +1,9 @@
 name: Astrolog taslağı testi (yapay zekâ)
-# Uydurma sorularla Gemini'nin yazdığı taslaklara bakar. Üye verisi okumaz. Gemini kotasından harcar.
+# Uydurma sorularla Gemini'nin yazdığı taslaklara bakar. Üye verisi okumaz. Günlük Gemini hakkından harcar, o yüzden sadece elle çalışır.
 on:
   workflow_dispatch:
     inputs:
       modeller: { description: "virgülle modeller (boşsa canlıdaki)", required: false, default: "" }
-  push:
-    paths: ["functions/astro-taslak.js", ".github/workflows/astro-ai-test.yml"]
 permissions: { contents: read }
 concurrency: { group: astro-ai, cancel-in-progress: true }
 jobs:
@@ -18,4 +16,4 @@ jobs:
         with: { node-version: 22 }
       - run: npm install --prefix functions --no-audit --no-fund
       - run: node tests/sunucu/astro-taslak.cjs
-        env: { GEMINI_KEY: "${{ secrets.GEMINI_KEY }}", MODELLER: "${{ inputs.modeller }}" }
+        env: { GEMINI_KEY: "${{ secrets.GEMINI_KEY }}", GROQ_KEY: "${{ secrets.GROQ_KEY }}", MODELLER: "${{ inputs.modeller }}" }
