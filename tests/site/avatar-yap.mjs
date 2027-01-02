@@ -38,6 +38,12 @@ for (const [w, h, tema] of [[320, 568, "dark"], [393, 852, "light"], [844, 390, 
       const kp = await px({ ...E, kupe: 1, ten: 9 }), kb = await px({ ...E, ten: 9 }); r.kupe = Math.round(kp(...yer(130, 204), 6) - kb(...yer(130, 204), 6));
       const el = await px({ ...E, poz: 1 }); r.el = Math.round(Math.abs(el(...yer(330, 290), 10) - bos(...yer(330, 290), 10))); return r });
     de("sakal, bıyık, küpe ve el resim olarak da çiziliyor", ["dolgun", "uzun", "keci", "top", "pala"].every(k => ciz[k] > 150) && ciz.kirli > 25 && ciz.kupe > 150 && ciz.el > 60, JSON.stringify(ciz));
+    // kıkırdak üyenin solunda (resimde sağ), tragus sağında (resimde sol); eski küpelerin sırası değişmez (kayıtlı kodlar numara tutar). Berk, 2 Ocak 2027
+    const pr = await p.evaluate(async () => { const A = AVY, E = { ...A.TABAN, f: 0, kirpik: 0, sac: 19, sacr: 0, ten: 9, metal: 1 };
+      const px = async s => { const i = new Image(); i.src = presetURI("preset:" + A.kodla(s)); await i.decode(); const k = document.createElement("canvas"); k.width = k.height = 400; const x = k.getContext("2d"); x.drawImage(i, 0, 0, 400, 400); return (X, Y) => { const d = x.getImageData(Math.round(200 + (X - 200) * .95) - 2, Math.round(210 + (Y - 200) * .95) - 2, 4, 4).data; let t = 0; for (let j = 0; j < d.length; j += 4) t += d[j] + d[j + 1] + d[j + 2]; return t / 16 } };
+      const bos = await px(E), r = { sira: A.KUPE.slice(0, 24).map(x => x[0]).join() };
+      for (const ad of ["Kıkırdak", "Tragus", "Kıkırdak ve tragus"]) { const a = await px({ ...E, kupe: A.KUPE.findIndex(x => x[0] === ad) }); r[ad] = [[274.9, 187], [127.2, 192.5]].map(([x, y]) => a(x, y) - bos(x, y) > 60 ? 1 : 0).join("") } return r });
+    de("kıkırdak solda, tragus sağda, eski küpelerin sırası aynı", pr["Kıkırdak"] === "10" && pr["Tragus"] === "01" && pr["Kıkırdak ve tragus"] === "11" && pr.sira === "Yok,İnci,Küçük halka,Büyük halka,Tek taş,Sallantılı,Püskül,Tek kulakta halka,Üçlü piercing,Siyah taş,Kalın halka,Tünel,Zincirli,Çubuk,Çivi,Çiçek,Yıldız,Kelebek,Sallantılı inci,Taşlı halka,Uzun zincir,Kıkırdak,Tragus,Kıkırdak ve tragus", JSON.stringify(pr));
     de("bozuk kodlar okunmuyor", !r.redKacan.length, r.redKacan.join());
     de("adres boyu makul", r.ort < 20000 && r.enUzun < 45000, `ortalama ${r.ort}, en uzun ${r.enUzun}`);
     const g = await p.evaluate(() => { const kod = "preset:" + AVY.kodla({ ...AVY.TABAN, poz: 2 }), boz = "preset:y1" + "z".repeat(65), bas = { n: "yapan", c: COLORS[1], s: signOf(5, 12), g: "Kadın", age: "25-34", bio: "" };
