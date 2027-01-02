@@ -31,7 +31,9 @@ jobs:
           java-version: 21
       - name: Bağımlılıklar
         working-directory: capacitor
-        run: npm install --no-audit --no-fund
+        run: |
+          npm install --no-audit --no-fund
+          python3 yamalar/satinalma.py
       - name: Android projesini üret
         working-directory: capacitor
         run: |

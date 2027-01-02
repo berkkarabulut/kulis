@@ -71,11 +71,15 @@ service cloud.firestore {
               && get(premPath()).data.get('until', 0) > request.time.toMillis())
         || staffOrReviewer();
     }
-    // paket: sohbet < ses (sesli arama) < tam (görüntülü arama dahil)
+    // Mesaj isteği ve beğeni sınırı (2 Ocak 2027). Satış açıkken sunucu itirafDurum/_liste belgesine snr: true yazar; o zaman önce hakAl
+    // fonksiyonundan izin alınır, izin users/{uid}/meta/rl belgesinde durur ve sadece o kişi için geçerlidir (functions/premium-hak.js).
+    // İki belge de bu kurallarda zaten okunuyor: istek kuralı okuma sınırına yakın, yeni belge okutma.
+    function hakVar(k, kim) { return get(kilitListe()).data.get('snr', false) != true || getAfter(rlPath()).data.get(k, '') == kim || !exists(kilitListe()); }
+    // paket: silver < tam (Gold: aramalar, sınırsız istek ve beğeni)
     function tierOk(need) {
       return acilisAcik() || (exists(premPath()) && get(premPath()).data.get('active', false) == true
               && get(premPath()).data.get('until', 0) > request.time.toMillis()
-              && (need == 'sohbet' || get(premPath()).data.get('tier', 'tam') in (need == 'ses' ? ['ses','tam'] : ['tam'])))
+              && (need == 'silver' || get(premPath()).data.get('tier', 'tam') == 'tam'))
         || staffOrReviewer();
     }
     function str(v, lo, hi) { return v is string && v.size() >= lo && v.size() <= hi; }
@@ -130,7 +134,7 @@ service cloud.firestore {
     function kilitListe() { return /databases/$(database)/documents/itirafDurum/_liste; }
     function kilitsiz(a, b) { return kilitYok(get(kilitListe()).data, a, b) || !exists(kilitListe()); }
     // d.l: yazıp silenler (iki yön de kapalı). d.y: hiç yazmamış olanlar, sadece kendileri yapamaz (a: işi yapan)
-    function kilitYok(d, a, b) { return !(a in d.l) && !(b in d.l) && !(a in d.get('y', {})); }
+    function kilitYok(d, a, b) { return !(a in d.get('l', {})) && !(b in d.get('l', {})) && !(a in d.get('y', {})); }
 
     // Ayarlar: yönetici listesi sadece Firebase panelinden; yasaklı kelimeler yönetici panelinden
     match /config/{doc} {
@@ -138,9 +142,10 @@ service cloud.firestore {
       allow read: if (signedIn() && doc != 'turn' && doc != 'mail' && doc != 'hazirCevap') || (doc == 'hazirCevap' && isMod()); // hazır cevapları moderatör de kullanır (24 Aralık 2026), sadece yönetici değiştirir
       // 13 Aralık 2026: panelin her yeri bütün yöneticilere açık (site ayarları, mail, ekip listeleri dahil)
       allow write: if (doc == 'genel' && isAdmin()
-          && request.resource.data.keys().hasOnly(['acilis','acilisBas','updatedAt','herkesGorsun','fm','fmKonu','fmBas','gorevKapali'])
-          // gorevKapali (kurucu-odul.js): sunucu yazar, yönetici diğer ayarları değiştirirken aynen kalır
+          && request.resource.data.keys().hasOnly(['acilis','acilisBas','updatedAt','herkesGorsun','fm','fmKonu','fmBas','satisBas','gorevKapali'])
+          // gorevKapali (kurucu-odul.js) ve satisBas (satışın başladığı an): sunucu yazar, yönetici diğer ayarları değiştirirken aynen kalır
           && (!('gorevKapali' in request.resource.data) || ('gorevKapali' in resource.data && request.resource.data.gorevKapali == resource.data.gorevKapali))
+          && (!('satisBas' in request.resource.data) || ('satisBas' in resource.data && request.resource.data.satisBas == resource.data.satisBas))
           // fmKonu/fmBas'ı fmYayin sunucu fonksiyonu yazar; istemci değiştiremez
           && (!('fmKonu' in request.resource.data) || ('fmKonu' in resource.data && request.resource.data.fmKonu == resource.data.fmKonu))
           && (!('fmBas' in request.resource.data) || ('fmBas' in resource.data && request.resource.data.fmBas == resource.data.fmBas))
@@ -192,7 +197,9 @@ service cloud.firestore {
         && request.resource.data.createdAt == request.time;
       // burç ve yaş aralığı sonradan değiştirilemez; cinsiyet sadece "Belirtmeyeyim"den bir kez seçilebilir
       allow update: if isMe(uid)
-        && changed().hasOnly(['n','c','bio','av','banner','lastSeen','g','ilgi','sarki','nA','nB','niyet','sehir'])
+        && changed().hasOnly(['n','c','bio','av','banner','lastSeen','g','ilgi','sarki','nA','nB','niyet','sehir','tg'])
+        // tg: Premium tacını gizle
+        && (!('tg' in changed()) || request.resource.data.tg is bool)
         // takma ad 15 günde en fazla 2 kez değişir: nB = son değişiklik, nA = ondan önceki. Üçüncü değişiklik için nA 15 günden eski olmalı.
         && (('n' in changed())
               ? (request.resource.data.nB == request.time
@@ -281,6 +288,7 @@ service cloud.firestore {
             || (request.resource.data[k] == request.time
                 && (resource == null || !(k in resource.data) || request.time > resource.data[k] + duration.value(secs, 's')));
         }
+        function izinAyni(k) { return request.resource.data.get(k, '') == (resource == null ? '' : resource.data.get(k, '')); }
         // mesaj: iki mesaj arası en az 0,25 sn (21 Aralık 2026; eskiden 1 sn idi: hızlı yazınca mesajlar sırada bekliyordu)
         function tickMs(k, ms) {
           return !(k in request.resource.data)
@@ -290,7 +298,9 @@ service cloud.firestore {
         }
         allow read: if isMe(uid);
         allow create, update: if isMe(uid) && d == 'rl'
-          && request.resource.data.keys().hasOnly(['postAt','cmAt','ntAt','chAt','msgAt','errAt','callAt'])
+          && request.resource.data.keys().hasOnly(['postAt','cmAt','ntAt','chAt','msgAt','errAt','callAt','sohbetK','begeniK'])
+          // sohbetK, begeniK: istek ve beğeni izni, sadece sunucu yazar (hakAl)
+          && izinAyni('sohbetK') && izinAyni('begeniK')
           && tick('callAt', 10) && tick('postAt', 900) && tick('cmAt', 8) && tick('ntAt', 2) && tick('chAt', 0) && tickMs('msgAt', 250) && tick('errAt', 20);
       }
       // Bildirim anahtarları (telefon/tarayıcı): sadece sahibi
@@ -866,7 +876,7 @@ service cloud.firestore {
       allow create: if signedIn() && request.resource.data.from == request.auth.uid
         && lid == request.auth.uid + '_' + request.resource.data.to
         && request.resource.data.ts == request.time
-        && kilitsiz(request.auth.uid, request.resource.data.to)
+        && kilitsiz(request.auth.uid, request.resource.data.to) && hakVar('begeniK', request.resource.data.to)
         && eslesSerbest(request.auth.uid < request.resource.data.to ? request.auth.uid + '_' + request.resource.data.to : request.resource.data.to + '_' + request.auth.uid);
       allow delete: if signedIn() && resource.data.from == request.auth.uid;
       allow update: if false;
@@ -888,7 +898,7 @@ service cloud.firestore {
         && kilitsiz(request.auth.uid, '')
         && request.resource.data.type in ['voice','video'] && request.resource.data.status == 'ring'
         && request.resource.data.offer is map && request.resource.data.ts == request.time
-        && tierOk(request.resource.data.type == 'video' ? 'tam' : 'ses')
+        && tierOk('tam')
         && exists(chatPath(request.auth.uid, request.resource.data.to))
         && get(chatPath(request.auth.uid, request.resource.data.to)).data.status == 'open'
         && !blockedBy(request.resource.data.to)
@@ -980,7 +990,7 @@ service cloud.firestore {
         && request.resource.data.reqBy == request.auth.uid
         && !blockedBy(other(request.resource.data.members))
         && !askida(other(request.resource.data.members))
-        && ((request.resource.data.status == 'wait' && kilitsiz(request.auth.uid, other(request.resource.data.members)) && istekSerbest(cid) && stamped('chAt') && istekAcik(yasAra(other(request.resource.data.members))))
+        && ((request.resource.data.status == 'wait' && hakVar('sohbetK', other(request.resource.data.members)) && kilitsiz(request.auth.uid, other(request.resource.data.members)) && istekSerbest(cid) && stamped('chAt') && istekAcik(yasAra(other(request.resource.data.members))))
             // eşleşme: iki taraf da birbirini beğendiyse sohbet direkt açık başlar (itirafsız kilidi beğenide denetlenir, burada ikinci kez okunmaz)
             || (request.resource.data.status == 'open' && request.resource.data.match == true && eslesSerbest(cid)
                 && dmMode(other(request.resource.data.members)) != 'kimse'
@@ -1048,9 +1058,15 @@ service cloud.firestore {
                 && request.resource.data.dur is number && request.resource.data.dur > 0 && request.resource.data.dur <= 120))
           && (!('dur' in request.resource.data) || 'aud' in request.resource.data)
           && request.resource.data.ts == request.time && stamped('msgAt')
-          // ücretsiz üyelikte sohbet başına 20 mesaj; sonrası premium
+          // ücretsizde sohbet başına 30 mesaj (iki tarafın toplamı). Taraflardan birinde Premium varsa sınır yok.
+          // n0 (sayacın tabanı) ve pu (şu ana kadar sınırsız, ms) ile pm (kim ne zamana kadar Premium) sadece sunucudan gelir (sohbetHak): mesaj kuralı okuma sınırına yakın,
+          // premOk en sona konur, sadece izin yazılmamışsa okunur
           && chatAfter().get('n', 0) == get(/databases/$(database)/documents/chats/$(cid)).data.get('n', 0) + 1
-          && (chatAfter().get('n', 0) <= 20 || 'ss' in request.resource.data || premOk());
+          && (chatAfter().get('n', 0) - chatAfter().get('n0', 0) <= 30 || 'ss' in request.resource.data
+            || chatAfter().get('pu', 0) > request.time.toMillis() || premOk())
+          // fotoğraf ve ses kaydını sadece Premium üye atar; karşı taraf görür ve dinler
+          && (!('img' in request.resource.data || 'aud' in request.resource.data)
+            || chatAfter().get('pm', {}).get(request.auth.uid, 0) > request.time.toMillis() || premOk());
         // moderatör bildirilen mesajı silebilir: içerik boşaltılır, "moderatör tarafından silindi" işareti kalır
         allow update: if isMod()
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['t','img','aud','dur','mod','g'])

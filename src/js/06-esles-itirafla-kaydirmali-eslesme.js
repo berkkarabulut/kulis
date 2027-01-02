@@ -15,7 +15,11 @@ const LIKED_ME=new Set(!REMOTE&&(()=>{try{return localStorage.getItem("arcana_de
 // karşı cins kuralı: erkeklere kadınlar, kadınlara erkekler görünür (cinsiyet belirtmeyen herkesi görür)
 const genderOk=uid=>{const t=state.me?swTarget():null;if(!t)return true;const u=U[uid];return !!u&&u.g===t};
 const swTarget=()=>state.me.g==="Kadın"?"Erkek":state.me.g==="Erkek"?"Kadın":null;
-const FREE_SWIPES=12;
+const FREE_SWIPES=12;// sadece demo; gerçek sınır sunucuda (beğeni)
+// beğeni hakkı bittiyse kart geri gelir ve Premium ekranı açılır
+function begeniSinir(c,e){if(!sinirMi(e)&&!/resource-exhausted/.test(String(e&&e.code)))return false;
+  const i=sw.hist.findIndex(h=>h.id===c.id);if(i>=0)sw.hist.splice(i,1);sw.done.delete(c.id);if(sw.zaman)delete sw.zaman[c.id];if(KDB.kaydirGeriAl){KDB.kaydirGeriAl(c.id);if(R.hafta)R.hafta.delete(c.id)}
+  sw.front=c.anon?null:c.u;if(state.tab==="kesfet"&&sw.mode==="eslesme")vEsles();showPremium("esles");return true}
 const sw={done:new Set(),zaman:{},hist:[],used:0,mode:"eslesme",matched:new Set(),front:null,busy:false};
 function swipePool(){
   if(!DEMO)return [];
@@ -36,9 +40,12 @@ function vUyumlu(){
   if(!people.length){$("#ksBody").innerHTML=`<p class="empty">Henüz başka üye yok. Arkadaşlarını davet et, burcuna en uyumlu kişiler burada sıralansın.</p><button class="btn wide" id="invK" style="margin-top:12px">${IC.share}Arkadaşını davet et</button>`;$("#invK").onclick=()=>showInvite();return}
   const sameSign=Object.keys(U).filter(k=>U[k].s===me.s&&(DEMO||genderOk(k))&&yasOk(k)&&!askidaMi({uid:k}));
   $("#ksBody").innerHTML=`<p class="muted" style="font-size:14px;margin-bottom:14px">Kulis'teki hareketlerinize, ortak yanlarınıza ve burçlarınıza göre sana en uyumlu kişiler. Profiline girip itiraflarını okuyabilir, özelden yazabilirsin.</p>
-   ${people.map(({k,p,d})=>{const u=U[k];return `<button class="row uy-satir" data-prof="${k}">${av(k,46)}<span class="t"><b>${esc(u.n)}${pb(k)}${dgb(k)}</b><div>${Z[u.s].n}${u.bio?", "+esc(u.bio):""}</div>${d?`<small class="uy-neden">${esc(d.neden[0])}</small>`:""}</span><span class="meta"><b>%${p}</b><span>uyum</span></span></button>`}).join("")}
+   ${people.map(({k,p,d},i)=>{const u=U[k];if(uyumPuslu(i,people.length))return `<button class="row uy-satir uy-pus" data-uypus aria-label="Yüzde ${p} uyumlu biri. Kim olduğunu görmek için Premium"><span class="uy-pa" style="--h:${(i*67+20)%360}"></span><span class="t"><b class="uy-pn" style="width:${92+(i*37)%70}px"></b><small class="uy-neden">Kim olduğunu Premium'la gör</small></span><span class="meta"><b>%${p}</b><span>uyum</span></span></button>`;return `<button class="row uy-satir" data-prof="${k}">${av(k,46)}<span class="t"><b>${esc(u.n)}${pb(k)}${dgb(k)}</b><div>${Z[u.s].n}${u.bio?", "+esc(u.bio):""}</div>${d?`<small class="uy-neden">${esc(d.neden[0])}</small>`:""}</span><span class="meta"><b>%${p}</b><span>uyum</span></span></button>`}).join("")}
    <p class="hint" style="margin-top:14px">${sameSign.length?`${Z[me.s].n} burcundan ${sameSign.length} kişi aktif.`:`Şu an ${Z[me.s].n} burcundan aktif kimse yok.`}</p>`;
+  $("#ksBody").querySelectorAll("[data-uypus]").forEach(b=>b.onclick=()=>showPremium("uyum"));
 }
+// Ücretsizde yüzdeler açık, kim oldukları kapalı; günde 1 kişi açık (ilk 7'den, her gün sıradaki). Adı ve avatarı sayfaya hiç yazılmaz.
+function uyumPuslu(i,n){if(!REMOTE||R.acilis||state.premium)return false;return i!==Math.floor((Date.now()+108e5)/864e5)%Math.min(7,n)}
 function swCard(c,back){
   const u=U[c.u],p=c.anon?0:uyumKisi(c.u);
   return `<div class="swc ${karoRenk(c.id,c.anon?"":u.s)}${back?" under":""}" ${back?'aria-hidden="true"':`id="swTop" tabindex="0" aria-label="${c.anon?"Anonim":esc(u.n)} itiraf. Sağ ok: bana dokundu, sol ok: geç."`} style="--acc:${u.c}">
@@ -50,13 +57,13 @@ function swCard(c,back){
 }
 function vEsles(){
   const body=$("#ksBody");if(!body)return;
-  const pool=swipePool(), out=!state.premium&&sw.used>=FREE_SWIPES;
+  const pool=swipePool(), out=!REMOTE&&!state.premium&&sw.used>=FREE_SWIPES;
   const tg=swTarget();
   if(!tg){body.innerHTML=`<div class="deck"><div class="swc end"><div class="cf-ic">${IC.spark}</div><h2>Önce cinsiyetini seç</h2><p class="muted">Eşleş'te kadınlar erkeklerin, erkekler kadınların itiraflarını görür. Kayıtta cinsiyetini belirtmediğin için seçmen gerekiyor. Bu seçim profilinde de görünür ve sonradan değiştirilemez.</p><div class="choice" style="width:100%;max-width:300px;display:grid;grid-template-columns:1fr 1fr;gap:8px"><button class="btn line" data-sg="Kadın">Kadın</button><button class="btn line" data-sg="Erkek">Erkek</button></div></div></div>`;
     body.querySelectorAll("[data-sg]").forEach(b=>b.onclick=()=>{state.me.g=b.dataset.sg;save();toast("Cinsiyetin kaydedildi");vEsles()});return}
   const likers=[...LIKED_ME].filter(k=>!sw.matched.has(k)&&U[k]&&!U[k].silindi&&U[k].g===tg&&!(typeof begenGecildi==="function"&&begenGecildi(k)));
-  const strip=likers.length?`<button class="likers" id="likers">${state.premium?likers.map(k=>`<span class="lk-av" data-lk="${k}">${av(k,34,true)}</span>`).join(""):`<span class="lk-stack">${likers.slice(0,4).map(k=>`<span class="lk-av blurred">${av(k,34,true)}</span>`).join("")}</span>`}
-     <span class="lk-t"><b>${likers.length} kişi seni beğendi</b><small>${state.premium?"Birine dokun, itirafı öne gelsin":"Kim olduklarını görmek için Premium"}</small></span>${state.premium?"":IC.lock}</button>`:"";
+  const strip=likers.length?`<button class="likers" id="likers">${begenGorur()?likers.map(k=>`<span class="lk-av" data-lk="${k}">${av(k,34,true)}</span>`).join(""):`<span class="lk-stack">${likers.slice(0,4).map(k=>`<span class="lk-av blurred">${REMOTE?"":av(k,34,true)}</span>`).join("")}</span>`}
+     <span class="lk-t"><b>${likers.length} kişi seni beğendi</b><small>${begenGorur()?"Birine dokun, itirafı öne gelsin":"Kim olduklarını görmek için Premium Gold"}</small></span>${begenGorur()?"":IC.lock}</button>`:"";
   let deck;
   if(out)deck=`<div class="swc end"><div class="cf-ic">${IC.lock}</div><h2>Bugünlük kartların bitti</h2><p class="muted">Yarın yeni itiraflar gelecek. Beklemek istemiyorsan Premium ile sınırsız kaydır, seni beğenenleri de gör.</p><button class="btn gold wide" id="swPrem">Premium ile devam et</button></div>`;
   else if(!pool.length&&!DEMO)deck=`<div class="swc end"><div class="cf-ic">${IC.spark}</div><h2>Henüz kaydıracak itiraf yok</h2><p class="muted">Yeni üyeler itiraf yazdıkça kartlar burada görünecek. Arkadaşlarını davet et, eşleşme şansın artsın.</p><button class="btn wide" id="swInv">${IC.share}Arkadaşını davet et</button></div>`;
@@ -65,7 +72,7 @@ function vEsles(){
   body.innerHTML=`${strip}
     <div class="deck" id="deck">${deck}</div>
     ${out||!pool.length?"":`<div class="sw-acts">
-      <button class="swb sm" id="swUndo" aria-label="Son kartı geri al">${UNDO}${state.premium?"":`<span class="lk">${IC.lock}</span>`}</button>
+      <button class="swb sm" id="swUndo" aria-label="Son kartı geri al">${UNDO}${begenGorur()?"":`<span class="lk">${IC.lock}</span>`}</button>
       <button class="swb no" id="swNo" aria-label="Geç">${IC.close.replace('width="18" height="18"','width="28" height="28"')}</button>
       <button class="swb yes" id="swYes" aria-label="Bana dokundu">${HEART}</button>
       <button class="swb sm" id="swProf" aria-label="Profiline bak">${IC.dm.replace('<svg','<svg width="20" height="20"').replace('M4 5h16v11H9l-5 4z','M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4.5 20c1.2-3.8 4-5.5 7.5-5.5s6.3 1.7 7.5 5.5')}</button>
@@ -112,14 +119,14 @@ function decide(c,like){
   if(REMOTE&&KDB.kaydir){KDB.kaydir(c.id);if(R.hafta)R.hafta.add(c.id)}
   if(sw.front===c.u)sw.front=null;
   let m=false;
-  if(REMOTE&&c.anon){vEsles();if(like&&KDB.anonBegen)KDB.anonBegen(c.id).then(async r=>{if(r&&r.cid&&r.uid){if(!U[r.uid]){const d=await KDB.userPub(r.uid);if(d)putUser(r.uid,d)}if(typeof anonTanYenile==="function")anonTanYenile();if(U[r.uid]){sw.matched.add(r.uid);track("eslesme");eslesmeGoster({u:r.uid,t:c.t},t0)}}}).catch(e=>toast("Beğeni iletilemedi. "+hataNeden(e)));return}
-  if(REMOTE){vEsles();if(like)KDB.like(c.u,c.id).then(cid=>{if(cid){if(typeof anonTanYenile==="function")anonTanYenile();sw.matched.add(c.u);sw.hist[sw.hist.length-1].match=true;track("eslesme");KDB.notify(c.u,"match","ile eşleştin",{chat:R.uid,kesfet:1});eslesmeGoster(c,t0)}}).catch(e=>toast("Beğeni kaydedilemedi. "+hataNeden(e)));return}
+  if(REMOTE&&c.anon){vEsles();if(like&&KDB.anonBegen)KDB.anonBegen(c.id).then(async r=>{if(r&&r.cid&&r.uid){if(!U[r.uid]){const d=await KDB.userPub(r.uid);if(d)putUser(r.uid,d)}if(typeof anonTanYenile==="function")anonTanYenile();if(U[r.uid]){sw.matched.add(r.uid);track("eslesme");eslesmeGoster({u:r.uid,t:c.t},t0)}}}).catch(e=>{if(!begeniSinir(c,e))toast("Beğeni iletilemedi. "+hataNeden(e))});return}
+  if(REMOTE){vEsles();if(like)KDB.like(c.u,c.id).then(cid=>{if(cid){if(typeof anonTanYenile==="function")anonTanYenile();sw.matched.add(c.u);sw.hist[sw.hist.length-1].match=true;track("eslesme");KDB.notify(c.u,"match","ile eşleştin",{chat:R.uid,kesfet:1});eslesmeGoster(c,t0)}}).catch(e=>{if(!begeniSinir(c,e))toast("Beğeni kaydedilemedi. "+hataNeden(e))});return}
   if(like&&LIKED_ME.has(c.u)&&!sw.matched.has(c.u)){sw.matched.add(c.u);sw.hist[sw.hist.length-1].match=true;m=true;track("eslesme");notify("match",c.u,"ile eşleştin",{chat:c.u,kesfet:1},Date.now(),true)}
   vEsles();
   if(m)showMatch(c);
 }
 function undoSwipe(){
-  if(REMOTE?!hasFeat("tam"):!state.premium){premiumGate("Son kartı geri al","Yanlışlıkla geçtiğin itirafı geri getirmek Premium ile açılır.",()=>vKesfet());return}
+  if(REMOTE?!hasFeat("tam"):!state.premium){premiumGate("Son kartı geri al","Yanlışlıkla geçtiğin itirafı geri getirmek Premium Gold ile açılır.",()=>vKesfet());return}
   const h=sw.hist[sw.hist.length-1];if(!h){toast("Geri alınacak kart yok");return}
   if(h.match){toast("Eşleşme geri alınamaz");return}
   sw.hist.pop();sw.done.delete(h.id);if(sw.zaman)delete sw.zaman[h.id];if(REMOTE&&KDB.kaydirGeriAl){KDB.kaydirGeriAl(h.id);if(R.hafta)R.hafta.delete(h.id)}sw.used=Math.max(0,sw.used-1);sw.front=h.u;vEsles();

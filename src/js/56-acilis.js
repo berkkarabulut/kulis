@@ -1,5 +1,5 @@
 /* ============ AÇILIŞ DÖNEMİ ============
-   Yönetici panelindeki anahtar config/genel.acilis'i açınca: herkes Kulis Tam gibi kullanır (sunucu kuralları da aynı anahtara bakar),
+   Yönetici panelindeki anahtar config/genel.acilis'i açınca: herkes Premium Gold gibi kullanır (sunucu kuralları da aynı anahtara bakar),
    Premium satış izleri gizlenir, yerine "açılış dönemi, ücretsiz" ve "uygulamalar yakında" bilgisi çıkar.
    Anahtar kapanınca her şey eski haline döner; Premium kodu silinmedi, sadece uyuyor. */
 R.acilis=false;R.gorevKapali=false;// gorevKapali: config/genel.gorevKapali, Kurucu görevleri sona erdi
@@ -40,7 +40,11 @@ function hediyePencere(){
 function acilisDinle(){
   KDB.listenGenel(d=>{if(typeof fmKonuGeldi==="function")fmKonuGeldi(d);if(typeof fmAyarGeldi==="function")fmAyarGeldi(d&&d.fm);const h=!!(d&&d.herkesGorsun===true);if(h!==R.herkesGorsun){R.herkesGorsun=h;if(typeof rerender==="function")rerender();else render()}
     const gk=!!(d&&d.gorevKapali===true);if(gk!==R.gorevKapali){R.gorevKapali=gk;R.hediyeTs=0;if(gk)document.querySelectorAll("#gvSerit,#gvToast").forEach(e=>e.remove());if(typeof rerender==="function")rerender();else render()}
-    const a=!!(d&&d.acilis===true);if(a===R.acilis)return;R.acilis=a;document.body.classList.toggle("acilis",a);
-    if(typeof setPremiumFrom==="function")setPremiumFrom(R.lastPrem||null);render();if(openIdx>=0)drawChat()});
+    ACILIS_SON=!!(d&&d.acilis===true);SATIS_SON=!!(d&&d.acilis===false);acilisUygula()});
 }
+// Deneme hesabı (users/{uid}/private/deneme): açılış döneminde de ücretsiz üye gibi sınırlı görür ve Premium satın alabilir. Mağaza incelemesi ve deneme alımı için.
+let ACILIS_SON=false,SATIS_SON=false;// satış ancak ayar gerçekten okunup kapalı görülünce başlar (internet yokken sınır uygulanmaz)
+function acilisUygula(){const a=ACILIS_SON&&!R.deneme;KDB.sinirli=SATIS_SON||!!R.deneme;if(a===R.acilis)return;R.acilis=a;document.body.classList.toggle("acilis",a);
+    if(typeof setPremiumFrom==="function")setPremiumFrom(R.lastPrem||null);render();if(openIdx>=0)drawChat()}
+function denemeGeldi(v){if(v===!!R.deneme)return;R.deneme=v;acilisUygula();setPremiumFrom(R.lastPrem||null);render()}
 {let basladi=false;const t=setInterval(()=>{if(basladi)return;if(REMOTE&&window.KDB&&KDB.listenGenel&&R.uid){basladi=true;clearInterval(t);acilisDinle()}},1500)}

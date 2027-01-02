@@ -73,7 +73,7 @@ function bsItiraf(sign){
   if(!l.length)return null;return l.sort((a,b)=>reactTotal(b)-reactTotal(a))[0]}
 const BS={sign:null,donem:"gun",uyum:null};
 function showBurcSayfa(sign,donem){
-  sign=sign||(state.me&&state.me.s)||"koc";donem=donem||"gun";BS.sign=sign;BS.donem=donem;
+  sign=sign||(state.me&&state.me.s)||"koc";donem=donem||"gun";if((donem==="hafta"||donem==="ay")&&burcKapali()){showPremium("burc");return}BS.sign=sign;BS.donem=donem;
   const z=Z[sign],benim=state.me&&state.me.s===sign,d=new Date();
   const sek=[["gun","Bugün"],["hafta","Bu hafta"],["ay","Bu ay"],["yil","2027"]];
   let govde="";

@@ -27,7 +27,7 @@ function dailyCard(){
 }
 function dots(n){return `<span class="dh-dots" aria-label="5 üzerinden ${n}">${[1,2,3,4,5].map(i=>`<i class="${i<=n?"on":""}"></i>`).join("")}</span>`}
 function showDaily(sign,donem){
-  sign=sign||state.me.s;donem=donem||"gun";const z=Z[sign],d=new Date();
+  sign=sign||state.me.s;donem=donem||"gun";if(donem!=="gun"&&burcKapali()){showPremium("burc");return}const z=Z[sign],d=new Date();
   const sek=`<div class="dh-sekme" role="tablist">${[["gun","Günlük"],["hafta","Haftalık"],["ay","Aylık"]].map(([k,l])=>`<button role="tab" data-dhd="${k}" aria-selected="${k===donem}">${l}</button>`).join("")}</div>`;
   const tarih=donem==="gun"?`${d.getDate()} ${AYLAR[d.getMonth()]} ${GUNLER[d.getDay()]}`:donem==="hafta"?haftaAraligi():`${AYLAR[d.getMonth()]} ${d.getFullYear()}`;
   let govde="";
@@ -55,3 +55,6 @@ function showDaily(sign,donem){
   $("#sheet").querySelectorAll("[data-dhd]").forEach(b=>b.onclick=()=>showDaily(sign,b.dataset.dhd));
 }
 
+
+// haftalık ve aylık burç yorumu Premium'da, günlük herkese açık
+function burcKapali(){return REMOTE&&!R.acilis&&!state.premium}

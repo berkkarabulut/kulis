@@ -13,6 +13,7 @@
 | Soru | Dosya |
 |---|---|
 | Panelde bu sayı ne, kim online sayılıyor, şikâyeti kapatınca ne gider | `bilgi/panel.md` |
+| Premium: paketler, sınırlar, satın alma, satışı açma | `bilgi/premium.md` |
 | Üye ne yapabilir: itiraf, eşleşme, mesaj, perde, ayarlar | `bilgi/uyeler.md` |
 | Hangi bildirim ya da mail ne zaman, kime gider | `bilgi/bildirim-mail.md` |
 | Nasıl test edilir, canlıya nasıl alınır, bilinen tuzaklar | `bilgi/canliya-alma.md` |

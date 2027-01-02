@@ -79,7 +79,7 @@ function asGonder(){
   if(!asGercek()&&asListe().filter(x=>x.durum==="bekl").length>=2){toast(asHata({message:"acik"}));return}
   b.disabled=true;b.textContent="Gönderiliyor…";
   const bitti=()=>{t.value="";AS.taslak="";try{localStorage.removeItem("kulis_astro_taslak")}catch(e){}b.textContent="Astroloğa gönder";asSayac();toast("Sorun astroloğa ulaştı. Cevap gelince haber vereceğiz.");try{track("astro_sor",{k:AS.konu})}catch(e){}};
-  if(asGercek())KDB.astroSor(AS.konu,metin).then(bitti).catch(e=>{b.disabled=false;b.textContent="Astroloğa gönder";toast(asHata(e))});
+  if(asGercek())KDB.astroSor(AS.konu,metin).then(bitti).catch(e=>{b.disabled=false;b.textContent="Astroloğa gönder";if(/\bhak\b/.test(String((e&&e.message)||""))){astroHakBitti();return}toast(asHata(e))});
   else{AS.demo.unshift({id:"d"+Date.now(),konu:AS.konu,metin,ts:Date.now(),son:Date.now(),durum:"bekl",okundu:true,cevap:null,ek:null,ekCevap:null});bitti();asCiz()}
 }
 function asEkGonder(id,v,b){
@@ -180,3 +180,7 @@ NIC.astro="spark";
 {let deneme=0;const t=setInterval(()=>{deneme++;if(asGercek()){asBasla();clearInterval(t)}else if(deneme>40)clearInterval(t)},1500)}
 // test/deneme için: deneme modunda cevap yaz
 window.__astroDemoCevap=(id,t)=>{const x=AS.demo.find(y=>y.id===id);if(!x)return false;if(!x.cevap){x.cevap={t,ts:Date.now()};x.durum="cevap"}else{x.ekCevap={t,ts:Date.now()};x.durum="kapali"}x.okundu=false;x.son=Date.now();asRozet();if(asAcik())asCiz();return true};
+
+// Paketteki soru hakkı bitti: tek tek alınır. Yazdığı soru kaybolmasın diye saklanır, alınca kendiliğinden geri gelir
+function astroHakBitti(){const t=$("#asIn"),m=t?t.value:"";track("astro_magaza");
+  krediMagaza("astroSoru","Astroloğa soru","Paketindeki soru hakkını kullandın. Alacağın soru istediğin zaman kullanılır, süresi geçmez. 24 saatte cevap gelmezse hakkın geri verilir.",()=>{showAstro("soru");const y=$("#asIn");if(y&&m){y.value=m;y.oninput&&y.oninput()}})}

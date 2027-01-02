@@ -32,7 +32,7 @@ async function showBegenenler(){
       <p class="muted" style="margin:-4px 0 14px">${n?`<b>${n} kişi</b> itirafına dokunup seni beğendi.`:"Henüz seni beğenen yok. İtiraf yazdıkça artacak."}</p>
       ${n?`<div class="bg-kilit" aria-hidden="true">${Array.from({length:Math.min(n,6)},(_,i)=>`<span class="bg-bulanik" style="--h:${(i*57)%360}"></span>`).join("")}</div>
       <button class="btn gold wide" id="bgPrem">Kim olduklarını gör</button>
-      <p class="hint" style="text-align:center;margin-top:10px">Kulis Tam ile seni beğenenleri görür, birine geri beğeni gönderip hemen eşleşirsin.</p>`:""}`);
+      <p class="hint" style="text-align:center;margin-top:10px">Premium Gold ile seni beğenenleri görür, birine geri beğeni gönderip hemen eşleşirsin.</p>`:""}`);
     const b=$("#bgPrem");if(b)b.onclick=()=>{track("begenen_premium");closeSheet();showPremiumRemote?showPremiumRemote("begenenler"):showPremium()};
     return;
   }

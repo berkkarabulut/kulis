@@ -140,7 +140,7 @@ function remoteStartListeners(){
       if(!U[other]){putUser(other,{});(R.sohbetEksik||(R.sohbetEksik=new Set())).add(other)}
       if(U[other].silindi)return;// hesabı silinmiş kişiyle kalan sohbet listede görünmez
       const o=R.chats[c.id]||(R.chats[c.id]={id:c.id,u:other,msgs:[]});
-      Object.assign(o,{u:other,from:c.from,status:c.status,match:!!c.match,reqBy:c.reqBy,lastBy:c.lastBy,lastAt:c.lastAt,last:c.last,srvN:c.n||0,ty:(c.ty||{})[other]||0,seenO:(c.seen||{})[other]||0,seenMe:(c.seen||{})[me]||0,seri:c.seri||null,ltp:c.ltp?{...c.ltp,at:c.ltp.at&&c.ltp.at.toMillis?c.ltp.at.toMillis():Date.now()}:null});
+      Object.assign(o,{u:other,from:c.from,status:c.status,match:!!c.match,reqBy:c.reqBy,lastBy:c.lastBy,lastAt:c.lastAt,last:c.last,srvN:c.n||0,n0:c.n0||0,pu:c.pu||0,ty:(c.ty||{})[other]||0,seenO:(c.seen||{})[other]||0,seenMe:(c.seen||{})[me]||0,seri:c.seri||null,ltp:c.ltp?{...c.ltp,at:c.ltp.at&&c.ltp.at.toMillis?c.ltp.at.toMillis():Date.now()}:null});
       // sohbet açık değilse listede sunucudaki son mesaj görünsün (önceden açılıp kapanan sohbette eski mesaj kalıyordu)
       const acikId=openIdx>=0&&state.chats[openIdx]?state.chats[openIdx].id:null;
       if(c.last!=null&&(!o.msgs.length||(acikId!==c.id&&(c.lastAt||0)>((o.msgs[o.msgs.length-1]||{}).ts||0)&&o.msgs[o.msgs.length-1].t!==c.last)))o.msgs=[{me:c.lastBy===me,t:c.last,ts:c.lastAt}];
@@ -160,7 +160,7 @@ function remoteStartListeners(){
         if(acikId)openIdx=state.chats.findIndex(c=>c.id===acikId);
         render()}catch(e){}})}
   });
-  setPremiumFrom(null);KDB.listenPremium(setPremiumFrom);playRestore();
+  setPremiumFrom(null);KDB.listenPremium(setPremiumFrom);if(KDB.listenDeneme)KDB.listenDeneme(denemeGeldi);playRestore();
   if(KDB.listenModeration)KDB.listenModeration(d=>{R.mod=d;if($("#adm.open")&&ADM.tab==="kelime")openAdminRemote()});
   const onReps=r=>{R.reports=r;if($("#adm.open")&&["sikayet","anlat","kapanan"].includes(ADM.tab))openAdminRemote();if(R.krT)R.krT()};
   const onEkL=l=>{R.ekipList=l;if($("#adm.open")&&ADM.tab==="destek"&&!ADM.dm)openAdminRemote()};

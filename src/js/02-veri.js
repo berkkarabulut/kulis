@@ -55,5 +55,5 @@ const POSTS=[
 const EXTRA_COMMENTS={gecekusu:[{on:"Kardeşimin harçlığını yıllardır ben veriyorum, annemler bilmiyor.",t:"Sen iyi bir ablasın, bunu bil."}],mavimerdiven:[{on:"Her sabah aynı kahveciye o kız için gidiyorum.",t:"Bir gün selam ver, en kötü kahve içmiş olursun."}]};
 
 const state={notifs:[],replied:new Set(),sort:"populer",hidden:new Set(),me:null,tab:"akis",cat:"hepsi",open:null,react:{},chats:[],requests:[],premium:false,myPosts:[],myComments:[],explore:"populer"};
-const FREE_LIMIT=20, FREE_CHATS=3;
+const FREE_LIMIT=30, FREE_CHATS=Infinity;// sohbet başına 30 mesaj (iki taraf toplam). Yeni sohbet ve beğeni sınırı sunucuda: hakAl (functions/premium-hak.js)
 
