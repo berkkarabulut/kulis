@@ -37,6 +37,9 @@ jobs:
         if: always()
         run: npx -y firebase-tools@latest emulators:exec --only auth,firestore,database,functions --project kulis-1647d "node tests/sunucu/premium-sure.cjs && node tests/sunucu/premium-hediye.cjs"
         env: { EKRAN_DIR: /tmp/gv-ekran, EKRAN_LOG: "1" }
+      - name: Premium satışı (Google, Apple, sınırlar, sohbet sayacı)
+        if: always()
+        run: npx -y firebase-tools@latest emulators:exec --only firestore --project kulis-1647d "node tests/sunucu/premium-satis.cjs"
       - name: Akşam hatırlatması
         if: always()
         run: npx -y firebase-tools@latest emulators:exec --only auth,firestore,database --project kulis-1647d "node tests/sunucu/gorev-hatirla.cjs"
