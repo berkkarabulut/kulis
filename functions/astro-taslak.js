@@ -69,11 +69,8 @@ function diz(ham, n) {
   v = v[0].toLocaleUpperCase("tr") + v.slice(1);
   return `Merhaba${n ? " " + n : ""}\n\n${v}\n\n${IMZA}`;
 }
-// (2 Ocak 2027) Berk: "metinler çok yapay zekâ, ChatGPT'ye göre." Ekibin 253 cevabının ölçüsü: 1650 harf, cümle başına 13 kelime, samimi ara söz cevap başına 0,5.
-// Gemini 2000 harf, 17 kelime, 2 ara söz yazıyordu. Ortak talimata dokunulmadı, bu kurallar sadece Gemini'ye gider.
-const EK_KURAL = `BU CEVAPTA ŞUNLARA DA UY (üsttekiyle çelişirse bunlar geçerli):
-- Uzunluk 220-250 kelime. 4-5 paragraf, hepsi aynı boyda olmasın. Ek soruda 120-150 kelime, 2-3 paragraf.
-- Cümleler kısa ve düz: çoğu 8-14 kelime, hiçbiri 22 kelimeyi geçmesin. Virgülle uzatma, nokta koy. Yüklem sonda olsun. Noktalı virgül ve iki nokta kullanma.
+// (2 Ocak 2027) Berk: "metinler çok yapay zekâ, ChatGPT'ye göre." Sadece yapay duran kalıplar ayıklanır. Kelime sayısı, paragraf düzeni ve cümle boyu Berk'e sorulmadan DEĞİŞMEZ.
+const EK_KURAL = `BU CEVAPTA ŞUNLARA DA UY (uzunluk, paragraf ve düzen yukarıda nasıl yazıyorsa öyle kalır):
 - "Bak", "açık konuşayım", "şöyle düşün", "açıkçası", "aslında" gibi ara sözlerden cevabın tamamında en fazla bir tane olsun, hiç olmasa da olur.
 - İlk cümlede soruyu tekrar etme, "merak ediyorsun", "çok iyi anlıyorum", "yormuş", "haklısın" deme. Anlattığı olaydan tek bir ayrıntıyı al ve onun hakkında düşündüğünü söyle.
 - Haritadan en fazla üç yerleşim kullan, hepsini peş peşe sayma. "X burcunda olduğu için Y'sin" kalıbını bir kereden fazla kurma. Her yerleşimi onun anlattığı olaya bağla: bu durumda ne yapıyor, ne söylüyor, nerede susuyor.
@@ -84,13 +81,11 @@ const EK_KURAL = `BU CEVAPTA ŞUNLARA DA UY (üsttekiyle çelişirse bunlar geç
 - Soruda iki isim varsa soranın kim olduğunu uydurma. Kesin belli değilse o isimle seslenme.`;
 // yapay zekâ izi: bulunan kalıplar. Çoksa Gemini'ye kendi yazdığı bir kez düzelttirilir.
 const IZ = /açık konuşayım|şöyle düşün|açıkçası|\b[Bb]ak[,:]|(?:çok|gayet) iyi anlıyorum|merak ediyorsun|belirsizli\S*|tetikle\S*|derinli[kğ]\S*|netli[kğ]\S*|somut\S*|süre[cç]\S*|dinami\S*|potansiyel\S*|farkındalı\S*|konfor alan\S*|enerji\S*|frekans\S*|kıvılcım\S*|topu \S+|kapı(?:lar)?\S* (?:aç|arala|kapa)\S*|merkezin\S*|gökyüzü (?:seni|sana)|bugün yapabileceğin|unutma ki|her şeyden önce|sadece \S+ değil|[^.!?\n]{3,60} değil, [^.!?\n]{3,}|;/gi;
-const cumleler = t => t.split("\n\n").slice(1, -1).join(" ").split(/[.!?…]+\s+/).filter(x => x.trim());
-function iz(t) { const c = cumleler(t), w = c.map(x => x.trim().split(/\s+/).length); return { kalip: t.match(IZ) || [], uzun: c.filter((_, i) => w[i] > 22), ort: w.reduce((a, b) => a + b, 0) / (w.length || 1) }; }
-const izPuan = z => z.kalip.length + z.uzun.length + Math.max(0, z.ort - 14);
+const iz = t => t.match(IZ) || [], kelime = t => t.split(/\s+/).length;
 // kusuru varsa adı döner, yoksa boş
 function kusur(t, ek) {
   const g = t.split("\n\n").slice(1, -1);
-  return !t || t.length < (ek ? 350 : 700) ? "kisa" : t.length > SINIR ? "uzun" : g.length < 2 ? "paragraf" : /\[(isim|e-posta|telefon|sayı|bağlantı)\]/.test(t) ? "maske" : /yapay zek[aâ]|dil modeli|gemini/i.test(t) ? "yapayzeka" : "";
+  return !t || t.length < (ek ? 350 : 800) ? "kisa" : t.length > SINIR ? "uzun" : g.length < 2 ? "paragraf" : /\[(isim|e-posta|telefon|sayı|bağlantı)\]/.test(t) ? "maske" : /yapay zek[aâ]|dil modeli|gemini/i.test(t) ? "yapayzeka" : "";
 }
 
 module.exports = ({ db, FV, logger }) => {
@@ -125,10 +120,10 @@ module.exports = ({ db, FV, logger }) => {
       if (tur) await new Promise(r => setTimeout(r, bekle));
       for (const m of modeller) {
         try { const t = diz(await gemini(m, key, sistem, metin, kok), x.n || ""), k = kusur(t, !!x.ek); if (k) { dustu.push(`${m}:${k}`); continue; }
-          const z = iz(t); if (izPuan(z) < 2) return { t, m, dustu };
-          // bir kez düzelttirilir; düzeltme bozuksa ya da daha iyi değilse ilk hâli kalır
-          try { const t2 = diz(await gemini(m, key, "", `Aşağıdaki cevabı bir insanın arkadaşına yazdığı gibi düzelt. Anlamı, kişileri, burç bilgisini ve paragraf sayısını koru. Yeni bilgi ekleme. Sadece düzeltilmiş cevabı yaz.\n${z.kalip.length ? `Şu kalıplar yapay duruyor, hiçbiri kalmasın, yerine günlük bir söyleyiş bul: ${[...new Set(z.kalip.map(s => `"${s.trim()}"`))].join(", ")}\n` : ""}${z.uzun.length ? `Şu cümleler uzun, her birini iki üç kısa cümleye böl: ${z.uzun.map(s => `"${s.trim()}"`).join(" / ")}\n` : ""}Cümlelerin çoğu 8-14 kelime olsun.\n\nCEVAP:\n${t}`, kok), x.n || "");
-            if (!kusur(t2, !!x.ek) && izPuan(iz(t2)) < izPuan(z)) return { t: t2, m: m + "+", dustu }; dustu.push("düzeltme:işe yaramadı"); } catch (e) { dustu.push(`düzeltme:${e.durum || "hata"}`); }
+          const z = iz(t); if (z.length < 2) return { t, m, dustu };
+          // bir kez düzelttirilir; düzeltme bozuksa, daha iyi değilse ya da uzunluğu değiştirdiyse ilk hâli kalır
+          try { const t2 = diz(await gemini(m, key, "", `Aşağıdaki cevapta bazı kalıplar yapay duruyor. Sadece onların geçtiği yerleri düzelt, yerine günlük bir söyleyiş bul. Geri kalan her şey aynı kalsın: uzunluk, paragraflar, cümle düzeni, kişiler, burç bilgisi. Kısaltma, yeni bilgi ekleme. Sadece düzeltilmiş cevabı yaz.\nDüzeltilecek kalıplar: ${[...new Set(z.map(s => `"${s.trim()}"`))].join(", ")}\n\nCEVAP:\n${t}`, kok), x.n || "");
+            if (!kusur(t2, !!x.ek) && iz(t2).length < z.length && Math.abs(kelime(t2) - kelime(t)) <= kelime(t) * 0.08 && t2.split("\n\n").length === t.split("\n\n").length) return { t: t2, m: m + "+", dustu }; dustu.push("düzeltme:işe yaramadı"); } catch (e) { dustu.push(`düzeltme:${e.durum || "hata"}`); }
           return { t, m, dustu }; }
         catch (e) { dustu.push(`${m}:${e.durum || String(e.message || e).slice(0, 60)}`); }
       }
@@ -163,6 +158,6 @@ module.exports = ({ db, FV, logger }) => {
       logger[r.t ? "info" : "warn"]("astroTaslak", { id, sonuc: !r.t ? "yazilamadi" : kondu ? "hazir" : "gerek-kalmadi", model: r.m, dustu: r.dustu });
     }),
   };
-  Object.defineProperty(ex, "_dene", { enumerable: false, value: { iz, izPuan, istem, adsiz, diz, kusur, yaz, acilMi, ornekSec, gizle, MODELLER } });
+  Object.defineProperty(ex, "_dene", { enumerable: false, value: { iz, istem, adsiz, diz, kusur, yaz, acilMi, ornekSec, gizle, MODELLER } });
   return ex;
 };
