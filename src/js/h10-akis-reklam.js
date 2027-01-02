@@ -15,6 +15,7 @@
 // üstteki not: metni Berk seçti (26 Aralık), aynen kalır.
 const RK_NOT="Bazı hikâyeler itiraf olarak kalmıyor, Reels oluyor. Instagram'a da bekliyoruz 🧡";
 const RK_ETIKET="Kulis'ten",RK_REELS=[
+  ["Dhs6sUbDMlz","corap","Kemal çamaşır makinesinden döndü, yanında puantiyeli bir çorap: “Kardeşim.”"],
   ["DhqV-0wjCrj","buzdolabi","Dolabı açıp “yiyecek bir şey yok” dedi. Üç gündür orada duran tencere bunu duydu.","2027-01-01T20:30+03:00"],
   ["Dhpe-4BkZ4z","merve","1 Ocak'ta “her gün gelecekmiş” dediler. 20 Ocak'ta ağırlıklar ağ bağlamış, Merve yok.","2027-01-01T12:30+03:00"],
   ["Dhn4DyugSt7","son-on","“Ona bu gece yazmayacağım.” Karar geri sayımda betondan sabun köpüğüne döndü.","2026-12-31T21:30+03:00"],
