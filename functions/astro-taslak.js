@@ -69,10 +69,28 @@ function diz(ham, n) {
   v = v[0].toLocaleUpperCase("tr") + v.slice(1);
   return `Merhaba${n ? " " + n : ""}\n\n${v}\n\n${IMZA}`;
 }
+// (2 Ocak 2027) Berk: "metinler çok yapay zekâ, ChatGPT'ye göre." Ekibin 253 cevabının ölçüsü: 1650 harf, cümle başına 13 kelime, samimi ara söz cevap başına 0,5.
+// Gemini 2000 harf, 17 kelime, 2 ara söz yazıyordu. Ortak talimata dokunulmadı, bu kurallar sadece Gemini'ye gider.
+const EK_KURAL = `BU CEVAPTA ŞUNLARA DA UY (üsttekiyle çelişirse bunlar geçerli):
+- Uzunluk 220-250 kelime. 4-5 paragraf, hepsi aynı boyda olmasın. Ek soruda 120-150 kelime, 2-3 paragraf.
+- Cümleler kısa ve düz: çoğu 8-14 kelime, hiçbiri 22 kelimeyi geçmesin. Virgülle uzatma, nokta koy. Yüklem sonda olsun. Noktalı virgül ve iki nokta kullanma.
+- "Bak", "açık konuşayım", "şöyle düşün", "açıkçası", "aslında" gibi ara sözlerden cevabın tamamında en fazla bir tane olsun, hiç olmasa da olur.
+- İlk cümlede soruyu tekrar etme, "merak ediyorsun", "çok iyi anlıyorum", "yormuş", "haklısın" deme. Anlattığı olaydan tek bir ayrıntıyı al ve onun hakkında düşündüğünü söyle.
+- Haritadan en fazla üç yerleşim kullan, hepsini peş peşe sayma. "X burcunda olduğu için Y'sin" kalıbını bir kereden fazla kurma. Her yerleşimi onun anlattığı olaya bağla: bu durumda ne yapıyor, ne söylüyor, nerede susuyor.
+- Mecaz yapma: top, kapı, köprü, terazi, duvar, sahne, kıvılcım, konfor alanı, enerji, frekans, akış, merkezinde kalmak yok.
+- "X değil, Y" ve "sadece X değil" kurma. Üçlü sıralama yapma ("uyum, zarafet ve huzur"). Karşındakini övme, ona sıfat yağdırma.
+- "Tetiklemek", "derinlik", "netlik", "somut", "süreç", "dinamik", "potansiyel", "belirsizlik", "farkındalık", "temponuz" gibi rapor kelimeleri yerine günlük kelime kullan.
+- Öneriyi "bugün yapabileceğin" diye anons etme. Ne yapacağını bir iki cümlede söyle ve bitir, arkasından ders çıkarma.
+- Soruda iki isim varsa soranın kim olduğunu uydurma. Kesin belli değilse o isimle seslenme.`;
+// yapay zekâ izi: bulunan kalıplar. Çoksa Gemini'ye kendi yazdığı bir kez düzelttirilir.
+const IZ = /açık konuşayım|şöyle düşün|açıkçası|\b[Bb]ak[,:]|(?:çok|gayet) iyi anlıyorum|merak ediyorsun|belirsizli\S*|tetikle\S*|derinli[kğ]\S*|netli[kğ]\S*|somut\S*|süre[cç]\S*|dinami\S*|potansiyel\S*|farkındalı\S*|konfor alan\S*|enerji\S*|frekans\S*|kıvılcım\S*|topu \S+|kapı(?:lar)?\S* (?:aç|arala|kapa)\S*|merkezin\S*|gökyüzü (?:seni|sana)|bugün yapabileceğin|unutma ki|her şeyden önce|sadece \S+ değil|[^.!?\n]{3,60} değil, [^.!?\n]{3,}|;/gi;
+const cumleler = t => t.split("\n\n").slice(1, -1).join(" ").split(/[.!?…]+\s+/).filter(x => x.trim());
+function iz(t) { const c = cumleler(t), w = c.map(x => x.trim().split(/\s+/).length); return { kalip: t.match(IZ) || [], uzun: c.filter((_, i) => w[i] > 22), ort: w.reduce((a, b) => a + b, 0) / (w.length || 1) }; }
+const izPuan = z => z.kalip.length + z.uzun.length + Math.max(0, z.ort - 14);
 // kusuru varsa adı döner, yoksa boş
 function kusur(t, ek) {
   const g = t.split("\n\n").slice(1, -1);
-  return !t || t.length < (ek ? 350 : 800) ? "kisa" : t.length > SINIR ? "uzun" : g.length < 2 ? "paragraf" : /\[(isim|e-posta|telefon|sayı|bağlantı)\]/.test(t) ? "maske" : /yapay zek[aâ]|dil modeli|gemini/i.test(t) ? "yapayzeka" : "";
+  return !t || t.length < (ek ? 350 : 700) ? "kisa" : t.length > SINIR ? "uzun" : g.length < 2 ? "paragraf" : /\[(isim|e-posta|telefon|sayı|bağlantı)\]/.test(t) ? "maske" : /yapay zek[aâ]|dil modeli|gemini/i.test(t) ? "yapayzeka" : "";
 }
 
 module.exports = ({ db, FV, logger }) => {
@@ -82,13 +100,13 @@ module.exports = ({ db, FV, logger }) => {
   const ms = v => (v && v.toMillis ? v.toMillis() : 0);
 
   async function gemini(model, key, sistem, metin, kok) {
-    const ac = new AbortController(), zt = setTimeout(() => ac.abort(), 45e3);
+    const ac = new AbortController(), zt = setTimeout(() => ac.abort(), 70e3);
     try {
       const r = await fetch(`${kok || "https://generativelanguage.googleapis.com"}/v1beta/models/${encodeURIComponent(model)}:generateContent`, { method: "POST", signal: ac.signal, headers: { "content-type": "application/json", "x-goog-api-key": key },
-        body: JSON.stringify({ ...(sistem ? { systemInstruction: { parts: [{ text: sistem }] } } : {}), contents: [{ role: "user", parts: [{ text: metin }] }], generationConfig: { maxOutputTokens: 8192, ...(/^gemini-[3-9]/.test(model) ? { thinkingConfig: { thinkingLevel: "low" } } : {}) },
+        body: JSON.stringify({ ...(sistem ? { systemInstruction: { parts: [{ text: sistem }] } } : {}), contents: [{ role: "user", parts: [{ text: metin }] }], generationConfig: { maxOutputTokens: 8192, ...(/^gemini-[3-9]/.test(model) ? { thinkingConfig: { thinkingLevel: /lite/.test(model) ? "low" : "medium" } } : {}) },
           safetySettings: ["HARM_CATEGORY_HARASSMENT", "HARM_CATEGORY_HATE_SPEECH", "HARM_CATEGORY_SEXUALLY_EXPLICIT", "HARM_CATEGORY_DANGEROUS_CONTENT"].map(category => ({ category, threshold: "BLOCK_ONLY_HIGH" })) }) });
       const j = await r.json().catch(() => ({}));
-      if (!r.ok) throw Object.assign(new Error((j.error && j.error.message) || "gemini " + r.status), { durum: r.status });
+      if (!r.ok) { const q = r.status === 429 && /FreeTier|free_tier/.test(JSON.stringify(j)) ? "429-ucretsiz-kota" : r.status; throw Object.assign(new Error((j.error && j.error.message) || "gemini " + r.status), { durum: q }); }
       const c = (j.candidates || [])[0] || {}, txt = ((c.content || {}).parts || []).filter(p => !p.thought).map(p => p.text || "").join("");
       if (!txt || (c.finishReason && c.finishReason !== "STOP")) throw new Error("bitmedi " + String(c.finishReason || (j.promptFeedback || {}).blockReason || "bos"));
       return txt;
@@ -102,11 +120,16 @@ module.exports = ({ db, FV, logger }) => {
   }
   // modeller sırayla; hepsi düşerse biraz bekleyip bir tur daha
   async function yaz(x, once, ornek, key, modeller, kok, bekle = 20e3) {
-    const sistem = ornekSistem(ornek), metin = gizle(istem(x, once)), dustu = [];
+    const sistem = ornekSistem(ornek), metin = gizle(istem(x, once)) + "\n\n" + EK_KURAL, dustu = [];
     for (let tur = 0; tur < 2; tur++) {
       if (tur) await new Promise(r => setTimeout(r, bekle));
       for (const m of modeller) {
-        try { const t = diz(await gemini(m, key, sistem, metin, kok), x.n || ""), k = kusur(t, !!x.ek); if (!k) return { t, m, dustu }; dustu.push(`${m}:${k}`); }
+        try { const t = diz(await gemini(m, key, sistem, metin, kok), x.n || ""), k = kusur(t, !!x.ek); if (k) { dustu.push(`${m}:${k}`); continue; }
+          const z = iz(t); if (izPuan(z) < 2) return { t, m, dustu };
+          // bir kez düzelttirilir; düzeltme bozuksa ya da daha iyi değilse ilk hâli kalır
+          try { const t2 = diz(await gemini(m, key, "", `Aşağıdaki cevabı bir insanın arkadaşına yazdığı gibi düzelt. Anlamı, kişileri, burç bilgisini ve paragraf sayısını koru. Yeni bilgi ekleme. Sadece düzeltilmiş cevabı yaz.\n${z.kalip.length ? `Şu kalıplar yapay duruyor, hiçbiri kalmasın, yerine günlük bir söyleyiş bul: ${[...new Set(z.kalip.map(s => `"${s.trim()}"`))].join(", ")}\n` : ""}${z.uzun.length ? `Şu cümleler uzun, her birini iki üç kısa cümleye böl: ${z.uzun.map(s => `"${s.trim()}"`).join(" / ")}\n` : ""}Cümlelerin çoğu 8-14 kelime olsun.\n\nCEVAP:\n${t}`, kok), x.n || "");
+            if (!kusur(t2, !!x.ek) && izPuan(iz(t2)) < izPuan(z)) return { t: t2, m: m + "+", dustu }; dustu.push("düzeltme:işe yaramadı"); } catch (e) { dustu.push(`düzeltme:${e.durum || "hata"}`); }
+          return { t, m, dustu }; }
         catch (e) { dustu.push(`${m}:${e.durum || String(e.message || e).slice(0, 60)}`); }
       }
     }
@@ -140,6 +163,6 @@ module.exports = ({ db, FV, logger }) => {
       logger[r.t ? "info" : "warn"]("astroTaslak", { id, sonuc: !r.t ? "yazilamadi" : kondu ? "hazir" : "gerek-kalmadi", model: r.m, dustu: r.dustu });
     }),
   };
-  Object.defineProperty(ex, "_dene", { enumerable: false, value: { istem, adsiz, diz, kusur, yaz, acilMi, ornekSec, gizle, MODELLER } });
+  Object.defineProperty(ex, "_dene", { enumerable: false, value: { iz, izPuan, istem, adsiz, diz, kusur, yaz, acilMi, ornekSec, gizle, MODELLER } });
   return ex;
 };
