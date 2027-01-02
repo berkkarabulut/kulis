@@ -1506,7 +1506,7 @@ function asDetayHTML(x){
   return `<div class="as-det">
     <div class="as-ust-bar"><button type="button" class="as-geri" data-asgeri>${IC.back||"‹"} Liste</button><span>${bekl?`<b>${sira}</b> / ${astroBekleyen().length} bekleyen`:"Cevaplanmış soru"}</span>${bekl?`<button type="button" class="as-atla" data-asatla="${x.id}">Atla ›</button>`:"<span class=\"as-bos-y\"></span>"}</div>
     ${kl?`<div class="as-uyari">${esc(x.bakan.n||"Ekipten biri")} şu an bu soruya bakıyor (${asSureYaz(Date.now()-x.bakan.ts)} önce açtı). Başka soruya geçebilirsin.</div>`:""}
-    ${(o=>bekl&&o&&o.u&&!o.t?`<div class="as-uyari as-acil"><b>${esc(o.u)}</b> olabilir, Gemini taslak yazmadı. Dikkatle oku, cevabı sen yaz.</div>`:"")((R.asTsk||{})[x.id])}
+    ${(o=>bekl&&o&&o.u&&!o.t?`<div class="as-uyari as-acil"><span><b>${esc(o.u)}</b> olabilir, Gemini taslak yazmadı. Dikkatle oku, cevabı sen yaz.</span></div>`:"")((R.asTsk||{})[x.id])}
     <div class="as-kisi">${asAvatar(x,"b")}<div class="as-kisi-m"><b>${esc(x.n||"Üye")}</b><small>${[x.g,x.yas!=null?x.yas+" yaş":"",gun!=null?`Kulis'te ${gun} gün`:"",itiraf?itiraf+" itiraf":""].filter(Boolean).join(" · ")}</small></div>${bekl?asSurePil(ms):""}</div>
     <div class="as-mini">${x.harita?`${mini("☉\uFE0E",h.gunes)}${mini("☽\uFE0E",h.ay)}${mini("↑",h.yukselen)}`:mini("☉\uFE0E",x.s)}</div>
     <div class="as-sek" role="tablist">${[["soru","Soru"],["harita","Harita"],["gecmis","Geçmiş"+(once.length?" · "+once.length:"")]].map(([k,a])=>`<button type="button" role="tab" data-assek="${k}" aria-selected="${sek===k}">${a}</button>`).join("")}</div>
