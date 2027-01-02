@@ -20,8 +20,8 @@ for (const [ad, cihaz] of [["iphone", devices["iPhone 13"]], ["pixel", devices["
   await page.evaluate(t => TSK({ q1: { t, by: "gemini", n: "Gemini", ts: Date.now() }, q2: { t: "", u: "Acil durum", by: "gemini", n: "Gemini", ts: Date.now() } }), T); await page.waitForTimeout(400);
   d = await oku(); k("taslak ekran açıkken geldi", d.v === T && /Gemini/.test(d.b) && !/aynı anda/.test(d.b) && !d.g && !d.y && /Merhaba ayışığı/.test(d.o), d);
   await page.screenshot({ path: `${CIKTI}/taslak-${ad}-1.png` });
-  if (ad !== "masaustu") { await page.tap(".as-yz-onz"); await page.waitForTimeout(700); await page.screenshot({ path: `${CIKTI}/taslak-${ad}-2.png` }); }
-  await page.evaluate(() => asAc("q2")); await page.waitForTimeout(300); d = await oku(); k("acil uyarısı", d.v === "" && /Acil durum/.test(d.b) && d.g && !d.y, d); await page.screenshot({ path: `${CIKTI}/taslak-${ad}-3.png` });
+  if (ad !== "masaustu") { await page.tap(".as-yz-onz"); await page.waitForTimeout(700); k("taslak baştan okunur", await page.evaluate(() => document.querySelector("#asCvp").scrollTop) === 0); await page.screenshot({ path: `${CIKTI}/taslak-${ad}-2.png` }); }
+  await page.evaluate(() => asAc("q2")); await page.waitForTimeout(300); d = await oku(); k("acil uyarısı", await page.evaluate(() => { const b = document.querySelector(".as-acil"), r = b && b.getBoundingClientRect(); return !!r && r.height > 10 && r.top >= 0 && r.bottom <= innerHeight }) && d.v === "" && /Acil durum/.test(d.b) && d.g && !d.y, d); await page.screenshot({ path: `${CIKTI}/taslak-${ad}-3.png` });
   await page.evaluate(() => asAc(null)); await page.waitForTimeout(300); const l = await page.evaluate(() => document.querySelector(".as-liste").textContent); k("listede Gemini ve acil etiketi", /Taslak: Gemini/.test(l) && /Acil durum/.test(l), l);
   await page.evaluate(() => asAc("q1")); await page.waitForTimeout(300); await page.evaluate(() => document.querySelector(".as-gon").click()); await page.waitForTimeout(300);
   const g = await page.evaluate(() => GIDEN); k("gönderilen metin aynen taslak", g.length === 1 && g[0][0] === "q1" && g[0][1] === T, g);

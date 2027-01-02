@@ -7,7 +7,8 @@
 // - Ekipten biri yazmaya başladıysa üstüne yazılmaz. Soru silinirse taslağı da silinir.
 // - Kapatmak için config/genel.astroTaslak = false. Modeller: config/genel.astroModeller. Gemini cevap vermezse kutu boş kalır, eskisi gibi elle yazılır.
 const { onDocumentWritten } = require("firebase-functions/v2/firestore");
-const MODELLER = ["gemini-3.8-flash", "gemini-3.7-flash", "gemini-3.5-flash", "gemini-3.5-flash-lite"];
+// 2 Ocak 2027 denemesi: 3.8 ve 3.7 en insan gibi yazan; yoğun saatte 503 veriyorlar, sondaki hafif modeller hep açık
+const MODELLER = ["gemini-3.8-flash", "gemini-3.7-flash", "gemini-3-flash-preview", "gemini-3.1-flash-lite", "gemini-3.5-flash-lite"];
 const BURC = { koc: "Koç", boga: "Boğa", ikizler: "İkizler", yengec: "Yengeç", aslan: "Aslan", basak: "Başak", terazi: "Terazi", akrep: "Akrep", yay: "Yay", oglak: "Oğlak", kova: "Kova", balik: "Balık" };
 const KONU = { ask: "Aşk", is: "İş ve para", aile: "Aile", genel: "Genel", tarot: "Tarot" };
 const IMZA = "Sevgiler, Kulis Astroloğu", ESKI = Date.UTC(2027, 0, 2, 9), SINIR = 3000;

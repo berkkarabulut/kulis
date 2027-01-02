@@ -44,6 +44,7 @@ const sorun = [], k = (ad, ok, not) => { console.log((ok ? "✅ " : "❌ ") + ad
     await db.doc("astro/tkSoru00000001").set({ ...S, ts: TS(), son: TS() });
     let t = await bek(() => oku("tkSoru00000001"));
     k("Soru gelince taslak düştü: selam, paragraflar, imza", t && t.by === "gemini" && /^Merhaba deniz\n\nBu cümle/.test(t.t) && /\n\nSevgiler, Kulis Astroloğu$/.test(t.t), JSON.stringify(t || gelen.length));
+    gelen = gelen.filter(x => /Üç aydır konuşuyoruz/.test(x.g)); // önceki testin soruları da aynı anda işleniyor olabilir
     k("İlk modelin kotası dolunca sıradaki model denendi", gelen.length === 2 && /3\.8/.test(gelen[0].url) && !/3\.8/.test(gelen[1].url), gelen.map(x => x.url).join());
     const g = (gelen[1] || {}).g || ""; k("Örnek cevap isimsiz gitti; başkasının sorusu, adı ve yeni cevaplar gitmedi", /ORNEKCEVAP/.test(g) && !/Zeynep|GIZLISORU|mavi|YENICEVAP/.test(g));
     k("Soru belgesine ve üyeye bir şey yazılmadı", !(await db.doc("astro/tkSoru00000001").get()).get("cevap") && (await db.collection("users/a/notifs").get()).empty);

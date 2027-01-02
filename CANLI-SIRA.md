@@ -178,6 +178,7 @@ Durumlar: `dalda, testte` →
 | kare | Avatar selfie'si, üye hikâyesi, takip, sohbet çıkartması, panelde denetim | selfie | canlıda (01:53, sürüm b2b1a85c1e), bitti | Berk 1 Ocak 23:49: "ok hacı al canlıya". Etkilenebilir: akış kartı, profil ekranları, sohbetteki GIF penceresi, itiraf sayan sunucu işleri, panelin Hikâyeler ekranı |
 | tepki-say | Tepki sayısını sunucu düzeltir | tepki-say | dalda | Berk 2 Ocak 09:14. Sadece sunucu, site değişmez. Etkilenebilir: akış kartındaki sayı, tepki kilometre taşı bildirimi, yorum sayısı düzeltmesi, haftanın itirafı, sahne |
 | 167 | Hikâyede "Kimler gördü" avatarını yapmamış üye yüzünden açılmıyordu | gorenler-avatarsiz | canlıda, bitti (08:52, sürüm 7754075a2f; sadece site; uzun canlı test yeşil). Kilitte mesaj-istekleri App Store penceresi yüzünden kırmızıydı, eski kodda da aynıydı, test düzeltildi | Berk 2 Ocak 08:11, 08:28: "ok". gec/kare.js (yuz), kare-stil.html (tek kural), kare.mjs testi. Etkilenebilir: hikâye izleme, görenler listesi, panelde üye hikâyesi. Sunucu, kural yok |
+| 168 | Astrolog cevabının taslağını Gemini yazar, ekip okuyup gönderir | astro-taslak | testte | Berk 2 Ocak 09:54. Yeni functions/astro-taslak.js; admin.js (asPrompt selam ve veda, asImzala, asTaslak, asTskBilgi, asSatir), yonetim-yeni.html (tek etiket), kulis-db.js (tek alan), gizlilik metni (Google satırı, Berk onaylayınca). Yüklenecek: astroTaslak. Kural yok. Etkilenebilir: Astrolog masası (iki panel), ortak taslak, gönderilen cevabın imzası |
 `yayında` → `canlıda, bitti`
 
 ## Kurallar
