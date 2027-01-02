@@ -218,7 +218,7 @@
         [
           "Kimlerle paylaşılır?",
           {
-            "once": "Takma adın, burcun, cinsiyetin, seçtiğin görseller ve paylaştığın içerikler diğer kullanıcılara görünür. Yaşadığın şehri diğer üyeler yalnızca “Profilimde gözüksün” seçeneğini açtığında görür. Adın, soyadın, e-postan, doğum tarihin, doğum saatin, doğum ilin ve yaşın hiçbir kullanıcıya gösterilmez; Kulis Astroloğu sorularını ve cevaplarını diğer üyeler görmez. Perde arkasındaki gerçek fotoğrafını ve kapağını, perdeyi birlikte açtığın kişiler dışında yalnızca denetim için Kulis yöneticileri görebilir. Verilerin, yanında yazan iş için aşağıdaki şirketlerle paylaşılabilir. Aramaların sesi ve görüntüsü hiçbirinde kaydedilmez. Özel mesajların içerik denetimine gönderilmez.",
+            "once": "Takma adın, burcun, cinsiyetin, seçtiğin görseller ve paylaştığın içerikler diğer kullanıcılara görünür. Bir itirafa tepki verdiğinde takma adın ve tepkin, o itirafın tepki verenler listesinde diğer üyelere görünür. Yaşadığın şehri diğer üyeler yalnızca “Profilimde gözüksün” seçeneğini açtığında görür. Adın, soyadın, e-postan, doğum tarihin, doğum saatin, doğum ilin ve yaşın hiçbir kullanıcıya gösterilmez; Kulis Astroloğu sorularını ve cevaplarını diğer üyeler görmez. Perde arkasındaki gerçek fotoğrafını ve kapağını, perdeyi birlikte açtığın kişiler dışında yalnızca denetim için Kulis yöneticileri görebilir. Verilerin, yanında yazan iş için aşağıdaki şirketlerle paylaşılabilir. Aramaların sesi ve görüntüsü hiçbirinde kaydedilmez. Özel mesajların içerik denetimine gönderilmez.",
             "tablo": [
               [
                 "Şirket",
