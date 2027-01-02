@@ -1359,9 +1359,9 @@ function asTskBilgi(id){
   return `<span class="${simdi?"as-tsk-uyari":""}">✎ Taslağı <b>${esc(o.n||admName(o.by)||"ekipten biri")}</b> yazdı · ${zm}${simdi?" · <b>şu an yazıyor olabilir</b>, aynı anda düzenlemeyin":""}</span>`;
 }
 function asTaslakBasla(){if(R.asTskD||!KDB.astroTaslakDinle)return;R.asTskD=true;
-  KDB.astroTaslakDinle(o=>{const es=R.asTsk||{};if(ADM.asOku)for(const id in o)if(o[id].by!==R.uid&&es[id]&&es[id].t!==o[id].t)delete ADM.asOku[id];R.asTsk=o;R.asTskY=true;
+  KDB.astroTaslakDinle(o=>{const es=R.asTsk||{};if(ADM.asOku)for(const id in o)if(o[id].by!==R.uid&&es[id]&&es[id].t!==o[id].t){delete ADM.asOku[id];if(ADM.asKay&&ADM.asKay.id===id)ADM.asKay=null}R.asTsk=o;R.asTskY=true;
     const t=document.getElementById("asCvp");
-    if(t&&document.activeElement!==t){const id=t.dataset.astxt,yeni=(o[id]&&o[id].t)||"";if(yeni&&t.value!==yeni&&!(ADM.asUzun&&ADM.asUzun[id])){t.value=yeni;t.dispatchEvent(new Event("input"))}}
+    if(t&&document.activeElement!==t){const id=t.dataset.astxt,yeni=(o[id]&&o[id].t)||"";if(yeni&&t.value!==yeni&&!(ADM.asUzun&&ADM.asUzun[id])){t.value=yeni;if(asOkuGerek(id)){t.scrollTop=0;ADM.asKay=null}t.dispatchEvent(new Event("input"))}}
     if(t){const b=document.getElementById("asTskBilgi");if(b)b.innerHTML=asTskBilgi(t.dataset.astxt)}
     if($("#adm.open")&&ADM.tab==="astro"&&!(document.activeElement&&document.activeElement.matches&&document.activeElement.matches("[data-astxt],#asAra")))openAdminRemote()})}
 function asSiradaki(haric){const atla=ADM.asAtla||(ADM.asAtla=new Set());return astroBekleyen().filter(x=>x.id!==haric&&!atla.has(x.id)&&!asKilitli(x)&&!asErken(x)).sort((a,b)=>asBekleme(b)-asBekleme(a))[0]||null}
