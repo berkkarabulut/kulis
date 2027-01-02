@@ -21,7 +21,7 @@ for (const [cad, c, tema] of CIHAZ) {
       Object.assign(I("p000"), { r: r(3, 2, 1), tv: x(["u5", "bende"], ["u7", "begen"], ["u9", "saril"], ["u11", "bende"], ["u13", "begen"], ["u15", "begen"]) });
       Object.assign(I("p001"), { r: r(1), tv: x(["u5", "begen"]) }); Object.assign(I("p002"), { r: r(1, 1), tv: x(["u5", "begen"], ["u7", "bende"]) });
       Object.assign(I("p003"), { r: r(900, 400), tv: x(["u2", "begen"], ["u4", "bende"], ["u7", "begen"]) }); Object.assign(I("p004"), { r: r(1), tv: x(["gec1", "begen"]) }); Object.assign(I("p005"), { r: r(1), tv: x(["silinmis", "begen"]) });
-      Object.assign(I("p006"), { r: r(2), tv: x(["u21", "begen"], ["u5", "begen"]) }); Object.assign(I("p007"), { r: r(0), tv: [] }); Object.assign(I("p008"), { r: r(1), anon: true, uid: "anon", tv: x(["u5", "begen"]) });
+      Object.assign(I("p006"), { r: r(2), tv: x(["u21", "begen"], ["u5", "begen"]) }); Object.assign(I("p007"), { r: r(0), tv: [] }); Object.assign(I("p008"), { r: r(1), anon: true, uid: "anon", a: { g: "Kadın" }, tv: x(["u5", "begen"]) });
       R.askida = new Set(["u21"]); S.tk = ["u9"]; S.tvn = 0;
       S.liste = { p000: [["u5", "bende"], ["u7", "begen"], ["u9", "saril"], ["u11", "bende"], ["u13", "begen"], ["u15", "begen"]], p008: [["u5", "begen"]], p003: Array.from({ length: 130 }, (_, i) => ["u" + i, ["begen", "bende", "saril", "guldum", "sevindim", "yok"][i % 6]]) };
       KDB.tepkiVerenler = async id => { S.tvn++; await uyu(60); if (S.tvHata) { S.tvHata = 0; throw new Error("x") } return S.liste[id] || [] };

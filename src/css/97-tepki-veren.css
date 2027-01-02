@@ -41,3 +41,4 @@
 .tv-hr .av{width:58px!important;height:58px!important;font-size:24px!important;box-shadow:0 0 0 3px var(--sheet,var(--murekkep))}
 .tv-hr .av+.av{margin-left:-16px}
 .tv-hr .av img{width:100%;height:100%;border-radius:50%}
+@media (max-width:359px){.tv-s{gap:5px}.tv-s button{padding:0 9px;gap:5px}}
