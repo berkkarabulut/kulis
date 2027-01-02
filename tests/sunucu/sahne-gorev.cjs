@@ -8,7 +8,7 @@ const G=864e5,now=Date.now(),id=n=>("sg"+n+"0000000000000000000000000000").slice
 const cagir=n=>F.sahneGorev.run({auth:{uid:id(n),token:{}},data:{}}),AV="preset:y113001001101100cb000009000600200100000100500d000007002004004001003";
 const uye=async(n,o={})=>{await db.doc("users/"+id(n)).set({n,av:AV,banner:"b",bio:"merhaba ben",ilgi:["muzik"],lastSeen:T.now(),...o});await db.doc("uyeSehir/"+id(n)).set({il:"Ankara"})};
 const itiraf=(n,i,o={})=>db.collection("posts").add({uid:id(n),t:"yeterince uzun bir deneme itirafı yazısı",cat:"kimse",ts:T.fromMillis(now-i*G),...o});
-const tam=async(n,i0=6,o={})=>{for(const i of [0,1,2,3,4])await itiraf(n,i,i<3?{cat:"soru",q:"soru "+i}:{});await db.doc("sahneGorev/"+id(n)).set({bas:bas(i0),tur:1,bitti:false,takipBas:["eski"],tepki:[0,1,2,3,4].map(gun),yorum:[0,1,2,3,4].map(gun),...o});await db.doc("takip/"+id(n)).set({l:["eski","y1","y2","y3"]});await db.collection("hikaye").add({uid:id(n),ts:T.fromMillis(now-36e5)})};
+const tam=async(n,i0=6,o={})=>{for(const i of [0,1,2,3,4])await itiraf(n,i,i<3?{cat:"soru",q:"soru "+i}:{});await db.doc("sahneGorev/"+id(n)).set({bas:bas(i0),tur:1,bitti:false,takipBas:["eski"],tepki:[0,1,2,3,4].map(gun),yorum:[0,1,2,3,4].map(gun),...o});await db.doc("takip/"+id(n)).set({l:["eski","y1","y2","y3"]});await db.collection("hikaye").add({uid:id(n),ts:T.fromMillis(now-30*36e5)})};
 (async()=>{
   await db.doc("config/admins").set({uids:[id("yon")]});await db.doc("config/genel").set({acilis:true});await uye("ali");
   k("Kurucu görevleri kapanmadan açılmaz",(await cagir("ali")).yok===true);await db.doc("config/genel").set({acilis:true,gorevKapali:true});
@@ -32,6 +32,7 @@ const tam=async(n,i0=6,o={})=>{for(const i of [0,1,2,3,4])await itiraf(n,i,i<3?{
   await uye("yaris");await tam("yaris");await Promise.all(Array.from({length:6},()=>cagir("yaris")));k("Aynı anda altı istekte tek ödül",(await al("premiumBanka/"+id("yaris"))).gun===7,await al("premiumBanka/"+id("yaris")));
   // 10 gün sonra yenilenir
   await db.doc("sahneGorev/"+id("tam")).set({bas:bas(10)},{merge:true});r=await cagir("tam");k("10 gün dolunca yenilenir, eski günler sayılmaz",r.tur===2&&!r.bitti&&r.gorevler.profil&&!r.gorevler.hikaye&&r.sayi.takip===0&&r.sayi.tepki===1&&r.sayi.itiraf===1,r);
+  await db.collection("hikaye").add({uid:id("tam"),ts:T.now()});k("Yeni dönemde bugün koyulan hikâye sayılır",(await cagir("tam")).gorevler.hikaye===true);
   await uye("dokuz");await db.doc("sahneGorev/"+id("dokuz")).set({bas:bas(9),tur:3});k("10. gün hâlâ aynı dönem",(await cagir("dokuz")).tur===3);
   // sınır
   await uye("dolu");await tam("dolu",6,{hafta:3});r=await cagir("dolu");k("4. hafta verilir, sınır dolar",r.hafta===4&&r.dolu&&/üst sınıra/.test((await al(`users/${id("dolu")}/notifs/sahne_1`)).text),r);await uye("dolu2");await tam("dolu2",6,{hafta:4});r=await cagir("dolu2");k("4 haftası olan 5.yi alamaz",r.dolu&&!r.bitti&&!(await al("premiumBanka/"+id("dolu2"))),r);
