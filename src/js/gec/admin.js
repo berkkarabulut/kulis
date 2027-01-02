@@ -1345,9 +1345,10 @@ function asTaslak(id,v){
   const b=document.getElementById("asTskBilgi");if(b)b.innerHTML=asTskBilgi(id);
 }
 function asTskBilgi(id){
-  const o=(R.asTsk||{})[id];if(!o||!o.t)return `<span>Taslak otomatik kaydedilir, bütün ekip görür.</span>`;
+  const o=(R.asTsk||{})[id];if(o&&o.u&&!o.t)return `<span class="as-tsk-uyari"><b>${esc(o.u)}</b> olabilir, Gemini taslak yazmadı. Dikkatle oku, cevabı sen yaz.</span>`;if(!o||!o.t)return `<span>Taslak otomatik kaydedilir, bütün ekip görür.</span>`;
   const sure=Math.max(0,Math.floor((Date.now()-(o.ts||Date.now()))/6e4)),zm=sure<1?"az önce":sure+" dk önce";
   if(o.by===R.uid)return `<span>✎ Taslağı sen yazdın · ${zm} · bütün ekip görür</span>`;
+  if(o.by==="gemini")return `<span>✎ Taslağı <b>Gemini</b> yazdı · ${zm} · okuyup gönder</span>`;
   const simdi=Date.now()-(o.ts||0)<90e3;
   return `<span class="${simdi?"as-tsk-uyari":""}">✎ Taslağı <b>${esc(o.n||admName(o.by)||"ekipten biri")}</b> yazdı · ${zm}${simdi?" · <b>şu an yazıyor olabilir</b>, aynı anda düzenlemeyin":""}</span>`;
 }
@@ -1359,6 +1360,7 @@ function asTaslakBasla(){if(R.asTskD||!KDB.astroTaslakDinle)return;R.asTskD=true
     if($("#adm.open")&&ADM.tab==="astro"&&!(document.activeElement&&document.activeElement.matches&&document.activeElement.matches("[data-astxt],#asAra")))openAdminRemote()})}
 function asSiradaki(haric){const atla=ADM.asAtla||(ADM.asAtla=new Set());return astroBekleyen().filter(x=>x.id!==haric&&!atla.has(x.id)&&!asKilitli(x)&&!asErken(x)).sort((a,b)=>asBekleme(b)-asBekleme(a))[0]||null}
 function asAc(id){const eski=ADM.asId;if(id!==eski){ADM.asSek="soru";ADM.asYzAcik=null;ADM.asAiAcik=null}if(eski&&eski!==id&&KDB.astroBirak)KDB.astroBirak(eski);ADM.asId=id;if(id){const x=(R.astroAdm||[]).find(y=>y.id===id);if(x&&x.durum==="bekl"&&!asKilitli(x)&&KDB.astroBak)KDB.astroBak(id,state.me&&state.me.n)}openAdminRemote();const el=$("#adm");if(el&&innerWidth<1000)el.scrollTop=0}
+// (2 Ocak 2027) Aynı talimatla taslağı sunucuda Gemini yazar: functions/astro-taslak.js istem(). Birini değiştirirsen öbürünü de değiştir.
 function asPrompt(x){
   const h=x.harita||{},B=k=>k&&typeof Z!=="undefined"&&Z[k]?Z[k].n:"bilinmiyor";
   const once=(R.astroAdm||[]).filter(y=>y.uid===x.uid&&y.id!==x.id&&y.cevap).slice(0,2);
@@ -1389,15 +1391,15 @@ function asPrompt(x){
     `- Sonunda bugünden yapabileceği küçük, somut bir şey öner.`,
     ``,`UZUNLUK: ${x.ek?"Bu bir ek soru: 2-3 paragraf, 160-200 kelime yaz, ilk cevabı tekrarlama.":"4-5 paragraf, 280-320 kelime."} Paragrafların arasında bir boş satır bırak. İmza dahil toplam 2500 karakteri (boşluklar dahil) kesinlikle geçme.`,
     ``,`SINIRLAR: Kesin hüküm verme ("kesin ayrıl", "kesin olacak" deme), umut ver ama gerçekçi ol. Sağlık, hukuk, para ve yatırımda (borsa, kripto, kumar) kesin tavsiye, tarih ya da rakam verme. Başlık, madde işareti ya da emoji kullanma.`,
-    ``,`BAŞLANGIÇ: "Merhaba ${x.n||""}," ya da "${x.n||""}, selam" gibi kısa ve doğal bir selamla başla; her cevapta aynı kalıbı kullanma. Cevabı her zaman tam olarak şu iki satırla bitir, başka hiçbir yere imza ya da ad yazma:`,`Sevgiler,`,`Kulis Astroloğu`);
+    ``,`BAŞLANGIÇ VE BİTİŞ: İlk satıra sadece "Merhaba ${x.n||""}" yaz, yanına başka bir şey ekleme. Bir boş satır bırak, cevaba yeni paragrafta başla. En sonda bir boş satır bırakıp tek satırda şunu yaz, başka hiçbir yere imza ya da ad yazma:`,`Sevgiler, Kulis Astroloğu`);
   return st.join("\n");
 }
-// (21 Aralık 2026) Her cevap tam bir kez "Sevgiler, / Kulis Astroloğu" ile biter: yapay zekâ yazmadıysa eklenir, iki kez yazdıysa teke iner.
+// (21 Aralık 2026) Her cevap tam bir kez "Sevgiler, Kulis Astroloğu" ile biter (2 Ocak 2027: tek satır): yapay zekâ yazmadıysa eklenir, iki kez yazdıysa teke iner.
 // Telefonda yapay zekâdan kopyalanan metinde paragraflar bazen özel karakterle (\u2029, \r) gelir ya da düz metinde hiç satır sonu olmaz: hepsi normal paragrafa çevrilir.
 // Panelde cevap sınırı 3000 karakter, yapay zekâdan en fazla 2500 karakter isteniyor. Hiçbir yerde metin kesilmez: sınırı aşarsa gönder kilitlenir, kaç karakter fazla olduğu yazar.
 const AS_SINIR=3000;
 function asParagraf(v){return String(v||"").replace(/\r\n?|[\u2028\u2029\u0085\u000b\u000c]/g,"\n").replace(/[ \t\u00a0]+\n/g,"\n").replace(/\n{3,}/g,"\n\n")}
-function asImzala(v){v=asParagraf(v).trim();for(let k=0;k<5;k++){const o=v;v=v.replace(/(\n|\s)*(sevgiler[,.!]?)?(\n|\s)*[-–—]?\s*kul[iİı]s astrolo(ğ|g)u[.!]?$/i,"").replace(/(\n|\s)*sevgiler[,.!]?$/i,"").trim();if(v===o)break}return v?v+"\n\nSevgiler,\nKulis Astroloğu":""}
+function asImzala(v){v=asParagraf(v).trim();for(let k=0;k<5;k++){const o=v;v=v.replace(/(\n|\s)*(sevgiler[,.!]?)?(\n|\s)*[-–—]?\s*kul[iİı]s astrolo(ğ|g)u[.!]?$/i,"").replace(/(\n|\s)*sevgiler[,.!]?$/i,"").trim();if(v===o)break}return v?v+"\n\nSevgiler, Kulis Astroloğu":""}
 // yapıştırılan HTML'den paragrafları çıkar (düz metinde satır sonu yoksa)
 function asHtmlMetin(h){const d=document.createElement("div");d.innerHTML=String(h||"").replace(/<(script|style)[\s\S]*?<\/\1>/gi,"");d.querySelectorAll("br").forEach(b=>b.replaceWith("\n"));d.querySelectorAll("p,div,li,h1,h2,h3,h4,blockquote").forEach(e=>{e.prepend("\n\n");e.append("\n\n")});return asParagraf(d.textContent).trim()}
 function asYapistirMetni(duz,html){const d=asParagraf(duz).trim();if(!html)return d;const h=asHtmlMetin(html),say=x=>(x.match(/\n/g)||[]).length;return h&&say(h)>say(d)&&h.replace(/\s/g,"").length>=d.replace(/\s/g,"").length*0.9?h:d}
@@ -1438,7 +1440,7 @@ function asSatir(x,secili){
   return `<button type="button" class="as-sat${secili?" sec":""}" data-asac="${x.id}">${asAvatar(x)}
     <span class="as-sat-m"><span class="as-sat-u"><b>${esc(x.n||"Üye")}</b><span>${asBurc(x.s)}</span>${bekl?asSurePil(ms):`<i class="as-pil">${x.durum==="kapali"?"kapandı":"cevaplandı"}</i>`}</span>
     <span class="as-sat-t">${esc((x.ek&&bekl?x.ek.t:x.metin)||"").slice(0,220)}</span>
-    <span class="as-sat-r"><em>${AS_KONU_ADM[x.konu]||"Genel"}</em>${x.ek&&bekl?`<em class="as-r-ek">Ek soru</em>`:""}${bekl&&R.asTsk&&R.asTsk[x.id]&&R.asTsk[x.id].t?`<em class="as-r-tsk">✎ ${esc(R.asTsk[x.id].by===R.uid?"Taslağın var":"Taslak: "+(R.asTsk[x.id].n||"ekip"))}</em>`:""}${asErken(x)?`<em class="as-r-kl" data-askalan="${x.id}">${asKalanYaz(x)} sonra açılır</em>`:""}${k?`<em class="as-r-kl">${esc(x.bakan.n||"Ekip")} bakıyor</em>`:""}${asTaslak(x.id)?`<em class="as-r-ts">Taslak var</em>`:""}</span></span></button>`;
+    <span class="as-sat-r"><em>${AS_KONU_ADM[x.konu]||"Genel"}</em>${x.ek&&bekl?`<em class="as-r-ek">Ek soru</em>`:""}${bekl&&R.asTsk&&R.asTsk[x.id]&&R.asTsk[x.id].t?`<em class="as-r-tsk">✎ ${esc(R.asTsk[x.id].by===R.uid?"Taslağın var":"Taslak: "+(R.asTsk[x.id].n||"ekip"))}</em>`:""}${bekl&&R.asTsk&&R.asTsk[x.id]&&R.asTsk[x.id].u&&!R.asTsk[x.id].t?`<em class="as-r-ek">${esc(R.asTsk[x.id].u)}</em>`:""}${asErken(x)?`<em class="as-r-kl" data-askalan="${x.id}">${asKalanYaz(x)} sonra açılır</em>`:""}${k?`<em class="as-r-kl">${esc(x.bakan.n||"Ekip")} bakıyor</em>`:""}${asTaslak(x.id)?`<em class="as-r-ts">Taslak var</em>`:""}</span></span></button>`;
 }
 function asListeHTML(){
   const l=R.astroAdm||[],bek=astroBekleyen(),f=ADM.asf||"hepsi",ara=(ADM.asAra||"").trim().toLocaleLowerCase("tr");
