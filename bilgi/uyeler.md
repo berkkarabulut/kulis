@@ -44,6 +44,10 @@ Sohbetin ayrıntısı `SOHBET-KURALLARI.md`'de, giriş `GIRIS-KURALLARI.md`'de.
 - Uyum yüzdesi (1 Ocak 2027): burç ve gökyüzü 30, ortak zevk 25 (aynı itiraflara tepki + ilgi alanı), saatler 20, birbirinin adlı itirafına tepki ve yorum 15, geliş nedeni 10. Üyeye soru sorulmaz (Berk). Bilinmeyen 50 sayılır, hiç etkileşim bilgisi olmayan çift en fazla %70. <!-- kod: src/js/04b-uyum-kisi.js | "Burç ve gökyüzü",gok,30 --> Test: `tests/site/uyum-kisi.mjs`
 - Uyumun izleri her gece 05:20'de yenilenir. Özel mesaj, anonim yazının sahibi, Eşleş beğenisi ve profile bakanlar kullanılmaz. Elle kurmak: `teshis.yml -f konu=uyum-iz-kur`. Gerçek sohbetlerle tutuyor mu: `-f konu=uyum-olc` (1 Ocak: en uyumsuz beşte birde sohbetlerin %12'si, en uyumluda %39'u 50 mesajı geçmiş; eski hesapta %20 ve %26). <!-- kod: functions/uyum-iz.js | 20 5 * * * --> Test: `tests/sunucu/uyum-iz.cjs`
 - Tepki, yorum ve yorum beğenisi sayıları gerçek kişi sayısıdır: telefondan yazılır, sunucu her değişiklikte sayıp tutmuyorsa düzeltir. 2 Ocak 2027'de 2155 itirafın hepsinde tutuyordu (`build/teshis/tepki-say.mjs`). <!-- kod: functions/index.js | async function tepkiSayDuzelt( -->
+- Tepki verenleri bütün üyeler görür (Berk, 2 Ocak 2027; eski tepkiler dahil): kartta tepkilerin altındaki satır, dokununca liste. Satırdaki son 6 kişi itirafın `tv` alanından gelir, sunucu yazar. Engelleşen, askıdaki, banlı ve silinen hesap listede çıkmaz. <!-- kod: functions/tepki-veren.js | const SATIR = 6 -->
+- Anonim itirafı yazan kendi itirafına tepki verirse satırda ve listede çıkmaz. Bu yüzden tepki kayıtları siteden okunamaz, kişi sadece kendininkini okur. <!-- kod: functions/tepki-veren.js | async function gizliYazan( -->
+- Akıştaki "Beğen" sadece tepkidir, eşleşme açmaz ve "Seni beğenenler"e düşmez. Eşleşme beğenisi Keşfet'te sağa kaydırmaktır. <!-- kod: src/js/06-esles-itirafla-kaydirmali-eslesme.js | if(like)KDB.like(c.u,c.id) -->
+- Adının göründüğünü her üye akışta bir kez haber penceresinden öğrenir (cihaz başına bir kez). <!-- kod: src/js/j4-tepki-veren.js | function tvHaberBak( -->
 
 ## Selfie, hikâye, takip, çıkartma (2 Ocak 2027)
 

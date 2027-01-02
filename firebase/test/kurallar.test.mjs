@@ -801,6 +801,13 @@ await t("Sayaç 2 artırılamaz", () => tepki(C, "uc", "guldum", null, 2), false
 await t("Bilinmeyen tepki türü reddedilir", () => tepki(C, "uc", "hack"), false);
 await t("Eski tepkiler hâlâ çalışır", () => tepki(C, "uc", "saril"), true);
 await t("'Beğen' (kalp) tepkisi verilir", () => tepki(D, "ud", "begen"), true);
+// 2 Ocak 2027: liste sunucudan gelir; anonim itirafın yazanı buradan bulunmasın
+await t("Kişi kendi tepkisini okur", () => getDoc(doc(D, "posts/pr1/reactions/ud")), true);
+await t("Kişi vermediği tepkiyi de sorabilir (belge yok)", () => getDoc(doc(B, "posts/pr1/reactions/ub")), true);
+await t("Başkasının tepkisi doğrudan okunamaz", () => getDoc(doc(B, "posts/pr1/reactions/ud")), false);
+await t("Tepkiler topluca okunamaz", () => getDocs(collection(B, "posts/pr1/reactions")), false);
+await t("Üye tepki verenler satırını yazamaz", () => updateDoc(doc(B, "posts/pr1"), { tv: [{ u: "ub", k: "begen" }] }), false);
+await t("İtirafın sahibi de satırı yazamaz", () => updateDoc(doc(D, "posts/eng1"), { tv: [] }), false);
 
 // ---- Mesaj düzenleme (15 dakika, sadece kendi yazı mesajı) ----
 await env.withSecurityRulesDisabled(async c => {
