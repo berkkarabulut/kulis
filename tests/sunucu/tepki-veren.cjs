@@ -47,3 +47,4 @@ const u = i => "tepkiuye" + String(i).padStart(4, "0"), Y = u(0);
   await db.doc("posts/eski").delete(); await db.doc(`posts/eski/reactions/${u(1)}`).delete(); await dur(3000); k("Silinen itiraf geri oluşmuyor", !(await db.doc("posts/eski").get()).exists);
   console.log(sorun.length ? "SORUN: " + sorun.length : "HEPSİ TEMİZ"); process.exit(sorun.length ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(2) });
+// Alan adları: u = üye, k = tepki türü
