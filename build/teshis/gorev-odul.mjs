@@ -23,7 +23,7 @@ const gz = (await admin.database().ref("gizliSon").get()).val() || {};
 const au = new Map(); let t; do { const r = await admin.auth().listUsers(1000, t); r.users.forEach(u => au.set(u.uid, u)); t = r.pageToken } while (t);
 const say = (o, k) => o[k] = (o[k] || 0) + 1, SELF = new Set(["selfie"]);
 const us = (await db.collection("users").get()).docs.filter(d => !d.get("guest") && !d.get("resmi") && d.id !== "kulismoderator" && !bekle.has(d.id));
-const R = { ban: {}, dag: {}, tam: {}, bes: {}, eksik: {}, eksikGun: {}, uzak: {}, kesisim: {} };
+const R = { neden: {}, ban: {}, dag: {}, tam: {}, bes: {}, eksik: {}, eksikGun: {}, uzak: {}, kesisim: {} };
 async function bir(d) {
   const id = d.id, v = d.data();
   const [go, push, posts, anon, ref, gf, st, md] = await Promise.all([db.doc(`users/${id}/private/gorev`).get(), db.collection(`users/${id}/push`).limit(1).get(), db.collection("posts").where("uid", "==", id).limit(300).get(), db.collection(`users/${id}/anon`).limit(100).get(), db.doc(`users/${id}/private/ref`).get(), db.doc(`users/${id}/gizli/foto`).get(), db.doc(`users/${id}/settings/main`).get(), db.doc(`mailDurum/${id}`).get()]);
@@ -41,6 +41,7 @@ async function bir(d) {
   if (grup) { say(grup, "uye"); if (hed.has(id)) say(grup, "hediyeAlmis"); if (!push.empty) say(grup, "bildirimAcik"); if (uzak) say(grup, "3gundurYok"); say(grup, v.g || "?") }
   if (tam && n < 6) say(R.tam, "sonradanEksilen");
   if (!tam && n === 5) { const x = Object.keys(k).find(q => !k[q]); say(R.eksik, x); if (x === "gun") say(R.eksikGun, ng) ; say(R.bes, now - ms(v.createdAt) < 14 * G ? "14gundenYeni" : "14gundenEski") }
+  if (uzak && !mail && !v.askida) say(R.neden, !a ? "girisKaydiYok" : a.disabled ? "hesapKapali" : !a.email ? "mailAdresiYok" : !a.emailVerified ? "adresDogrulanmamis" : s.mail === false ? "butunMailleriKapatmis" : "haberMailiniKapatmis");
   if (uzak) { const gn = Math.floor((now - son) / G); say(R.uzak, "toplam"); say(R.uzak, gn < 7 ? "3-6gun" : gn < 14 ? "7-13gun" : "14+gun"); if (mail) { say(R.uzak, "mailGidebilir"); say(R.uzak, "mail_" + (gn < 7 ? "3-6gun" : gn < 14 ? "7-13gun" : "14+gun")) } if (!push.empty) say(R.uzak, "bildirimAcik"); if (hed.has(id)) say(R.uzak, "hediyeAlmis") }
 }
 for (let i = 0; i < us.length; i += 20) await Promise.all(us.slice(i, i + 20).map(x => bir(x).catch(e => say(R, "hata"))));
