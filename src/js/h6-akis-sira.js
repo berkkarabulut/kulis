@@ -2,6 +2,8 @@
    Berk: "Twitter gibi yap." Eskiden her açılışta en çok tepki alan aynı itiraflar üstte duruyordu, 150 itiraftan eskisine ulaşılamıyordu.
    1) "Senin için" (eski adı Popüler, anahtarı hâlâ "populer"): konuşulan itiraf öne çıkar ama eskidikçe iner. Gördüğün, tepki verdiğin ve
       kendi itirafın geride kalır; gördüğün itirafa sonradan çok yorum geldiyse biraz geri yükselir. Aynı kişi üst üste gelmez.
+      Haftanın en iyileri (2 Ocak 2027, eski "Haftanın" listesi): son 7 günün en çok tepki ve yorum alan 10 itirafından görmediklerin
+      her 5 karttan birine serpilir (4., 9., 14. ...). Gördüğün bir daha öne çıkmaz.
    2) Sıra bir kez kurulur, okurken değişmez. Sayfa açılınca, aşağı çekip yenileyince, 15 dakikadan uzun ayrılıp dönünce yeniden kurulur.
       Bu arada gelen yeni itiraf en üste girer; aşağıdayken "3 yeni itiraf" butonu çıkar.
    3) Sona gelince daha eskiler yüklenir (KDB.eskiItiraflar), en başa kadar inilir. Eskiler canlı dinlenmez, Eşleş'e girmez.
@@ -36,14 +38,18 @@ function akPuan(p){
   const g=GOR.m[p.id];
   if(state.react[p.id])s*=.1;else if(g)s*=cmN(p)-(g[1]||0)>=3?.5:.12;
   return s}
+function akHafta(list){
+  const puan=p=>reactTotal(p)*2+cmN(p);
+  return list.filter(p=>p.ts&&Date.now()-p.ts<7*864e5&&puan(p)>=6).sort((a,b)=>puan(b)-puan(a)).slice(0,10).filter(p=>p.u!=="me"&&!GOR.m[p.id]&&!state.react[p.id]).map(p=>p.id)}
 function akSiraKur(list){
   gorYukle();SIRA.yer=new Map();SIRA.ust=0;SIRA.feat=null;
   const l=list.map(p=>({p,s:akPuan(p)})).sort((a,b)=>b.s-a.s||(b.p.ts||0)-(a.p.ts||0));
   // "Bugün en çok sarılan": gerçekten son 24 saatin itirafı ve daha görmediğin; yoksa hiç çıkmaz
   if(state.cat==="hepsi"&&l.length>2){let f=null;for(const {p} of l){if(p.u==="me"||GOR.m[p.id]||state.react[p.id]||(p.ts&&akYas(p)>24)||reactTotal(p)<3)continue;if(!f||reactTotal(p)>reactTotal(f))f=p}SIRA.feat=f&&f.id}
   // aynı kişi art arda gelmesin: son üç itirafta adı geçen varsa sıradaki ilk başka kişi öne alınır (en fazla 12 kişi ileri bakılır)
-  const kim=x=>x.p.anon||x.p.u==="me"?null:x.p.u,son=[];let i=0;
+  const kim=x=>x.p.anon||x.p.u==="me"?null:x.p.u,son=[],hafta=akHafta(list).filter(id=>id!==SIRA.feat);let i=0;
   while(l.length){let k=0;while(k<12&&k<l.length&&kim(l[k])&&son.includes(kim(l[k])))k++;if(k>=l.length||k>=12)k=0;
+    if(i%5===3)for(const id of hafta){const j=l.findIndex(x=>x.p.id===id);if(j>=0&&!(kim(l[j])&&son.includes(kim(l[j])))){k=j;break}}
     const [x]=l.splice(k,1);SIRA.yer.set(x.p.id,i++);son.push(kim(x));if(son.length>3)son.shift()}
   SIRA.alt=i}
 // list: çizilecek itiraflar. Dönen: {list, feat}. Kurulu sıra korunur; yeni gelen en üste, sonradan yüklenen eski en alta eklenir.
@@ -67,7 +73,7 @@ addEventListener("pagehide",gorKaydet);
 const akMisafir=()=>typeof MSF!=="undefined"&&MSF.on;
 function akYeniKapat(){const b=$("#akYeni");if(b)b.remove()}
 function akYeniBak(){
-  if(state.tab!=="akis"||state.sort==="hafta"||akMisafir()||!REMOTE||scrollY<600||(typeof ARA==="string"&&ARA)){akYeniKapat();return}
+  if(state.tab!=="akis"||akMisafir()||!REMOTE||scrollY<600||(typeof ARA==="string"&&ARA)){akYeniKapat();return}
   const n=akListe().filter(p=>p.u!=="me"&&!SIRA.bilinen.has(p.id)&&!(KDB.akisEskiMi&&KDB.akisEskiMi(p.id)===true)).length;
   if(!n){akYeniKapat();return}
   let b=$("#akYeni");if(!b){b=document.createElement("button");b.id="akYeni";b.type="button";b.className="ak-yeni";b.setAttribute("aria-live","polite");document.body.appendChild(b);
@@ -80,7 +86,7 @@ addEventListener("scroll",()=>{if($("#akYeni")&&(scrollY<600||state.tab!=="akis"
 
 /* ---- sona gelince daha eskiler ---- */
 const AKESK={is:false,bitti:false,hata:false};
-const eskAcik=()=>REMOTE&&!!state.me&&!akMisafir()&&!!R.postsHam&&!!window.KDB&&!!KDB.eskiItiraflar&&state.tab==="akis"&&state.sort!=="hafta";
+const eskAcik=()=>REMOTE&&!!state.me&&!akMisafir()&&!!R.postsHam&&!!window.KDB&&!!KDB.eskiItiraflar&&state.tab==="akis";
 function eskCiz(){
   const son=$("#view #akSon");if(!son)return;let k=$("#akEski");
   if(!eskAcik()||AKC.kalan.length||(!akListe().length&&AKESK.bitti)){if(k)k.remove();return}

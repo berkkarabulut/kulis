@@ -59,7 +59,7 @@ function rkResim(im){const ad=im.dataset.src;let n=0,z=0,bekler=false;
 const rkResimYine=()=>{if(RK.el)RK.el.querySelectorAll("img").forEach(i=>i.rkYine&&i.rkYine())};
 addEventListener("online",rkResimYine);
 function rkGoster(){
-  if(!RK_REELS.length||RK.kapali||!state.me||state.tab!=="akis"||state.cat!=="hepsi"||state.sort==="hafta"||(typeof ARA==="string"&&ARA)||(typeof MSF!=="undefined"&&MSF.on))return false;
+  if(!RK_REELS.length||RK.kapali||!state.me||state.tab!=="akis"||state.cat!=="hepsi"||(typeof ARA==="string"&&ARA)||(typeof MSF!=="undefined"&&MSF.on))return false;
   if(REMOTE&&R.admin)return true;
   const s=Date.now();if(s-(+LS(RK_KAPAT,0)||0)<14*864e5||s-(+LS(RK_TAKIP,0)||0)<30*864e5)return false;
   if(REMOTE){const t=+LS("kulis_uye_ts_"+R.uid,0)||0;if(!t){rkGunSor();return false}if(trGunNo(s)<=trGunNo(t))return false}

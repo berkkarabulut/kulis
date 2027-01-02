@@ -1,9 +1,10 @@
 /* ============ AKIŞ ÜSTÜ (13 Aralık 2026) ============
    - Popüler / Yeni / Haftanın üç düğme yerine tek seçmeli düğme (her açılışta Popüler).
+   - 2 Ocak 2027, site sahibi: menüde sıra Yeni, Senin için, Takip ettiklerin (j3-kare.js ekler). "Haftanın" kalktı, Senin için'e harmanlandı (h6-akis-sira.js).
    - Boşalan yere burç düğmesi: kişinin burcu + "Bugünün yorumu", dokununca burç yorumu açılır.
    - Üst barda burç ikonu kalktı, yerine Ayarlar dişlisi geldi. */
 state.sort="populer";// her açılışta "Senin için" (sırası: h6-akis-sira.js)
-const AU_SIRA=[["populer","Senin için","Görmediklerin ve çok konuşulanlar"],["yeni","Yeni","Az önce yazılanlar"],["hafta","Haftanın","Bu haftanın en iyileri"]];
+const AU_SIRA=[["yeni","Yeni","Az önce yazılanlar"],["populer","Senin için","Haftanın en iyileri burada"]];
 const AU_OK='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 const AU_ASAGI='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
 function akisUstKur(){
