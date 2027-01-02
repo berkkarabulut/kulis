@@ -27,3 +27,18 @@ yama("ios/Sources/NativePurchasesPlugin/NativePurchasesPlugin.swift",
      "                    await transaction.finish()\n                    try? await Task.sleep(nanoseconds: 500_000_000)\n",
      "                    try? await Task.sleep(nanoseconds: 500_000_000) // Kulis: alımı sunucu doğrulayınca site kapatır\n")
 print("Satın alma yaması tamam")
+# 3) iPhone: eklenti iOS 15 istiyor. Capacitor'ın hazır projesi 14 diyor ve "cap add ios" daha ilk adımda duruyordu; hazır projenin kendisi 15 yapılır.
+import io, re, tarfile
+T = "node_modules/@capacitor/cli/assets/ios-pods-template.tar.gz"
+with tarfile.open(T) as t: dosyalar = [(m, t.extractfile(m).read() if m.isfile() else None) for m in t.getmembers()]
+say = 0; cikti = io.BytesIO()
+with tarfile.open(fileobj=cikti, mode="w:gz") as t:
+    for m, v in dosyalar:
+        if v is not None and m.name.endswith(("Podfile", "project.pbxproj")):
+            y = v.replace(b"platform :ios, '14.0'", b"platform :ios, '15.0'").replace(b"IPHONEOS_DEPLOYMENT_TARGET = 14.0;", b"IPHONEOS_DEPLOYMENT_TARGET = 15.0;")
+            say += y != v; v = y; m.size = len(v)
+        t.addfile(m, io.BytesIO(v) if v is not None else None)
+if say: open(T, "wb").write(cikti.getvalue())
+icerik = b"".join(v for m, v in dosyalar if v is not None and m.name.endswith("Podfile"))
+if not say and b"'15.0'" not in icerik: raise SystemExit("HATA: Capacitor iOS hazır projesi beklenen halde değil")
+print("iOS alt sınırı 15")
