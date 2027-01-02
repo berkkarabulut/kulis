@@ -106,3 +106,8 @@ function showPremiumRemote(src){
   draw();
   if(satar)magazaFiyat().then(ok=>{const b=$("#buy");if(!b)return;if(ok)draw();else{b.textContent="Mağazaya ulaşılamadı, tekrar dene";b.disabled=false;b.onclick=()=>{closeSheet();showPremiumRemote(src)}}});
 }
+// Premium tacını gizleme (Ayarlar > Premium): users/{uid}.tg
+{const pu0=putUser;putUser=function(uid,d){const r=pu0.apply(this,arguments);try{if(uid&&U[uid]&&d&&typeof d==="object"){if("prem" in d)U[uid].prem=d.prem===true;if("tg" in d)U[uid].tg=d.tg===true}}catch(e){}return r}}
+{const re0=remoteEnterApp;remoteEnterApp=function(pub){const r=re0.apply(this,arguments);try{if(state.me)state.me.tg=!!(pub&&pub.tg===true)}catch(e){}return r}}
+function tacGizle(b){const v=b.getAttribute("aria-checked")!=="true",eski=!!state.me.tg;b.setAttribute("aria-checked",v);state.me.tg=!v;
+  KDB.updateProfile({tg:!v}).then(()=>render()).catch(()=>{state.me.tg=eski;b.setAttribute("aria-checked",!eski);toast("Kaydedilemedi, tekrar dene")})}

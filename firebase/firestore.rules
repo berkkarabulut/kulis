@@ -196,7 +196,9 @@ service cloud.firestore {
         && request.resource.data.createdAt == request.time;
       // burç ve yaş aralığı sonradan değiştirilemez; cinsiyet sadece "Belirtmeyeyim"den bir kez seçilebilir
       allow update: if isMe(uid)
-        && changed().hasOnly(['n','c','bio','av','banner','lastSeen','g','ilgi','sarki','nA','nB','niyet','sehir'])
+        && changed().hasOnly(['n','c','bio','av','banner','lastSeen','g','ilgi','sarki','nA','nB','niyet','sehir','tg'])
+        // tg: Premium tacını gizle
+        && (!('tg' in changed()) || request.resource.data.tg is bool)
         // takma ad 15 günde en fazla 2 kez değişir: nB = son değişiklik, nA = ondan önceki. Üçüncü değişiklik için nA 15 günden eski olmalı.
         && (('n' in changed())
               ? (request.resource.data.nB == request.time

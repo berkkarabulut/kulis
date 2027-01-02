@@ -77,6 +77,7 @@ for (const [w, h, tema, yer] of [[390, 844, "dark", "ios"], [320, 640, "light", 
   await p.evaluate(() => krediMagaza("astroSoru", "Astroloğa soru", "Paketindeki soru hakkını kullandın.")); await bek(400); r = await sh(); kaydet(`${B}: astrolog sorusu tek tek satılır`, /1 soru/.test(r.t) && /3 soru/.test(r.t) && /49,90/.test(r.t) && /abonelik değildir/.test(r.t) && r.tas <= 0, r); await foto("astro");
   // ayarlar
   await p.evaluate(() => { closeSheet(); R.ayarAc = "premium"; showSettings() }); await bek(400); r = await sh(); kaydet(`${B}: Ayarlar'da Premium satırı var`, /Premium'a geç/.test(r.t) && !/yakında/.test(r.t), r.t.slice(0, 300));
+  r = await p.evaluate(async () => { putUser("u1", { n: "kisi1", s: "koc", prem: true }); const a = isPrem("u1"); putUser("u1", { n: "kisi1", s: "koc", prem: true, tg: true }); const b = isPrem("u1"); setPremiumFrom({ active: true, until: Date.now() + 864e5, tier: "tam" }); const c = isPrem("me"); closeSheet(); showSettings(); document.querySelector("#ayTac").click(); await new Promise(r => setTimeout(r, 100)); return [a, b, c, isPrem("me"), document.querySelector("#ayTac").getAttribute("aria-checked")] }); kaydet(`${B}: taç gizlenince görünmez, Premium sürer`, r.join() === "true,false,true,false,false", r);
   kaydet(`${B}: sayfa hatası yok`, !hata.length, hata.slice(0, 3)); await ctx.close();
 }
 await b.close(); const k = sonuc.filter(x => !x).length; console.log(k ? `\n${k} SORUN` : `\nHepsi yeşil (${sonuc.length})`); process.exit(k ? 1 : 0);

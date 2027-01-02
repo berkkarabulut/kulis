@@ -62,7 +62,9 @@ def fiyatlar(nokta, esit, f):
 
 def gorsel(tur, iliski, tip, oid, dosya):
     v = M.api("GET", f"v1/{'subscriptions' if tip == 'subscriptions' else 'inAppPurchases'}/{oid}/appStoreReviewScreenshot" if tip == "subscriptions" else f"v2/inAppPurchases/{oid}/appStoreReviewScreenshot", sessiz=True)
-    if v.get("data"): return
+    if v.get("data"):
+        if v["data"]["attributes"].get("fileName") == dosya.name: return
+        yaz("eski görsel", "DELETE", f"v1/{tur}/{v['data']['id']}", None)
     b = dosya.read_bytes()
     r = yaz("inceleme görseli", "POST", f"v1/{tur}", {"data": {"type": tur, "attributes": {"fileName": dosya.name, "fileSize": len(b)}, "relationships": {iliski: {"data": {"type": tip, "id": oid}}}}})
     if not r: return
@@ -72,7 +74,7 @@ def gorsel(tur, iliski, tip, oid, dosya):
 
 
 def main(kur):
-    resim = M.KOK / "magaza/app-store/premium-inceleme.png"
+    resim = M.KOK / "magaza/app-store/premium-ekrani.png"
     ulkeler = [u["id"] for u in hepsi("v1/territories?limit=200")]
     app = {"data": {"type": "apps", "id": M.APP_ID}}; tl = [{"type": "territories", "id": u} for u in ulkeler]
     grup = next((g for g in hepsi(f"v1/apps/{M.APP_ID}/subscriptionGroups?limit=50") if g["attributes"]["referenceName"] == GRUP), None)
@@ -116,7 +118,7 @@ def main(kur):
             yaz("ad", "POST", "v1/inAppPurchaseLocalizations", {"data": {"type": "inAppPurchaseLocalizations", "attributes": {"name": ad, "description": ac, "locale": "tr"}, "relationships": {"inAppPurchaseV2": ben}}})
         if kur and "_hata" in M.api("GET", f"v2/inAppPurchases/{p['id']}/inAppPurchaseAvailability", sessiz=True):
             yaz("satış ülkeleri", "POST", "v1/inAppPurchaseAvailabilities", {"data": {"type": "inAppPurchaseAvailabilities", "attributes": {"availableInNewTerritories": True}, "relationships": {"inAppPurchase": ben, "availableTerritories": {"data": tl}}}})
-        pv = "_hata" not in M.api("GET", f"v2/inAppPurchases/{p['id']}/iapPriceSchedule", sessiz=True)
+        pv = bool((M.api("GET", f"v1/inAppPurchasePriceSchedules/{p['id']}/manualPrices?limit=5", sessiz=True) or {}).get("data"))
         ist = fiyatlar(lambda u: f"v2/inAppPurchases/{p['id']}/pricePoints?filter[territory]={u}&include=territory&limit=8000", lambda i: f"v1/inAppPurchasePricePoints/{i}/equalizations?include=territory&limit=8000", f)
         print("  fiyat planı", "var" if pv else "yok")
         if kur and not pv:

@@ -33,7 +33,7 @@ function akKartHTML(){
   if(n)return `<section class="as-akis cevap" aria-label="Kulis Astroloğu">
     <button type="button" class="as-akis-tam" data-akac="cevap"><span class="as-akis-i">${AS_IC}</span><span class="as-akis-m"><small>Kulis Astroloğu</small><b>Cevabın geldi</b><span>Sorunun yorumu hazır, okumak için dokun.</span></span><span class="as-giris-ok" aria-hidden="true">›</span></button></section>`;
   return `<section class="as-akis" aria-label="Kulis Astroloğu">
-    <div class="as-akis-ust"><span class="as-akis-i">${AS_IC}</span><span class="as-akis-m"><small>Kulis Astroloğu${m?` · <em>Üyelere ücretsiz</em>`:` · <em>Ücretsiz</em>`}</small><b>Derdini anlat, yıldızlara birlikte bakalım</b></span>
+    <div class="as-akis-ust"><span class="as-akis-i">${AS_IC}</span><span class="as-akis-m"><small>Kulis Astroloğu${m?` · <em>Üyelere ücretsiz</em>`:R.acilis?` · <em>Ücretsiz</em>`:""}</small><b>Derdini anlat, yıldızlara birlikte bakalım</b></span>
       ${m?"":`<button type="button" class="as-akis-x" data-akkapat aria-label="Bu kartı kapat">${IC.close}</button>`}</div>
     <p class="as-akis-p">Aşk, iş, aile ya da aklını kurcalayan başka bir şey… Burcuna ve doğum haritana bakıp sadece sana özel bir yorum yazıyoruz. Soru da cevap da sende kalır, kimse görmez.</p>
     <button type="button" class="as-akis-yaz" data-akac="yaz"><span>Aklındakini yaz…</span><i>Astroloğa sor</i></button>

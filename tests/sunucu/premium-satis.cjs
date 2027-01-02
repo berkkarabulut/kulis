@@ -142,5 +142,7 @@ const gunKal = p => p && Math.round((p.until - Date.now()) / G);
   await q("eski", {}); await q("taze", { ts: TS.now() }); await q("paketten", { hak: "paket" }); await q("eksoru", { ek: { t: "x" } }); await q("bitmis", { durum: "cevap" });
   k("24 saatte cevaplanmayan alınmış sorunun hakkı döner", (await HK.astroIade()) === 1 && (await al(`users/${T}/private/kredi`)).astroSoru === 1 && (await al("astro/eski")).iade === true);
   k("İkinci kez dönmez", (await HK.astroIade()) === 0 && (await al(`users/${T}/private/kredi`)).astroSoru === 1);
+  await db.doc("users/" + X).set({ prem: true }, { merge: true }); await db.doc(`users/${X}/private/premium`).set({ active: true, until: Date.now() - 1000 }); await db.doc("users/" + T).set({ prem: true }, { merge: true });
+  await OD.tacTemizle(); k("Süresi bitenin tacı iner, sürenin kalır", (await al("users/" + X)).prem === false && (await al("users/" + T)).prem === true);
   console.log(sorun.length ? `\n${sorun.length} SORUN: ${sorun.join(" | ")}` : "\nHepsi yeşil"); process.exit(sorun.length ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(1) });

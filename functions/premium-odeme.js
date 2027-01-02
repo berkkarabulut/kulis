@@ -187,6 +187,12 @@ module.exports = ({ db, FV, onRequest, admin, logger, say, playApi, elmaKok }) =
     }
     return n;
   }
-  return { ex, tazele, hakYaz, hakGeriAl };
+  // Süresi biten hediye, davet ve paketlerin tacı iner (users.prem). Günde bir kez, gece 4'te
+  async function tacTemizle() {
+    const q = await db.collection("users").where("prem", "==", true).limit(5000).get(); let n = 0;
+    for (const d of q.docs) { const p = await db.doc(`users/${d.id}/private/premium`).get(), x = p.exists ? p.data() : {}; if (x.active === true && (x.until || 0) > Date.now()) continue; await d.ref.update({ prem: false }).catch(() => {}); n++; }
+    return n;
+  }
+  return { ex, tazele, tacTemizle, hakYaz, hakGeriAl };
 };
 Object.assign(module.exports, { ABONELIK, SATIN_HAK, tierOf, hesapKimligi });

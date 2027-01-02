@@ -434,6 +434,8 @@ async function incelemeKoduGir(v, kod) {
   try { token = await admin.auth().createCustomToken(au.uid); }
   catch (e) { logger.error("inceleme-token", { hata: String(e.message || e).slice(0, 300) }); throw new HttpsError("internal", "token"); }
   await db.doc("incelemeGiris/ayar").set({ sonGiris: FV.serverTimestamp(), girisSay: FV.increment(1) }, { merge: true }).catch(() => {});
+  // mağaza incelemecisi açılış döneminde de Premium ekranını görsün ve deneme alımı yapabilsin (premium-odeme.js denemeMi)
+  await db.doc(`users/${au.uid}/private/deneme`).set({ acik: true }).catch(() => {});
   logger.info("inceleme-giris", { yeni });
   return { token, yeni };
 }
@@ -2588,6 +2590,7 @@ exports.mektupAc = onSchedule({ schedule: "every 30 minutes", timeZone: "Europe/
   if (!EMU_FN) await ALARM.nabiz().catch(e => logger.warn("nabiz", { err: String(e && e.message) })); // site açılıyor mu (en fazla ~50 sn)
   await DN.temizle(); // denetim kaydı 90 gün, canlı akış 7 gün
   await ODEME.tazele().catch(e => logger.warn("tazele", String(e && e.message))); // Google aboneliklerinin yenilenmesi
+  if (new Date(Date.now() + 3 * 36e5).getUTCHours() === 4) await ODEME.tacTemizle().catch(e => logger.warn("tacTemizle", String(e && e.message)));
   await HAK.astroIade().catch(e => logger.warn("astroIade", String(e && e.message))); // 24 saatte cevaplanmayan satın alınmış soru
   await banSuresiBitenler(); // süreli banların süresi dolanlar (ayrı zamanlayıcı açmamak için burada)
   const s = await db.collection("mektupSaati").where("ac", "<=", FTS.now()).limit(300).get();

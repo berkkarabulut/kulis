@@ -45,12 +45,13 @@ function showSettings(){
     ${grup("premium",AY_IC.tac,"Premium",state.premUntil?`${new Date(state.premUntil).toLocaleDateString("tr-TR")} tarihine kadar açık`:R.acilis?"Açılış dönemi, ücretsiz":"Abonelik ve iptal",`
       ${R.acilis&&!state.premUntil?`<div class="set-row"><span><b>Açılış dönemi: her şey ücretsiz</b><small>Mesaj, arama ve eşleşmede sınır yok. Açılışta katılanlara Kurucu üye rozeti, kurucu görevlerini bitirenlere de 1 ay Premium hediye.</small></span></div>`:""}
       ${!R.acilis?`<button class="set-row" id="ayPrem"><span><b>${state.premUntil?"Paketlere bak":"Premium'a geç"}</b><small>Silver ve Gold paketlerinde neler var, fiyatı ne kadar.</small></span></button>`:""}
+      ${state.premUntil?`<button class="set-row" id="ayTac" role="switch" aria-checked="${!state.me.tg}"><span><b>Premium tacını göster</b><small>Kapatırsan adının yanında taç görünmez, Premium'un sürer.</small></span><i class="tgl"><i></i></i></button>`:""}
       ${state.premUntil&&(IS_CAP||!IOS_UYG)?`<button class="set-row" id="ayAbone"><span><b>Aboneliğimi yönet / iptal et</b><small>${IOS_UYG?"Apple":"Android'de Google Play"} abonelik ayarları açılır. İptal edersen Premium dönem sonuna kadar sürer.</small></span></button>`:""}
       ${magaza()&&!R.acilis?`<button class="set-row" id="ayGeri"><span><b>Satın alımı geri yükle</b><small>Telefon değiştirdiysen ya da Premium'un görünmüyorsa.</small></span></button>`:""}`,acikGrup==="premium")}
     ${REMOTE?`<button class="set-row" id="girisKoduAl" style="margin-top:14px"><span><b>Başka cihazda giriş kodu</b><small>iPhone'da ana ekrandaki Kulis'e ya da başka bir telefona 6 haneli kodla gir. Google ve mail gerekmez.</small></span></button>`:""}
     <button class="btn wide" style="margin-top:18px" onclick="closeSheet()">Tamam</button>`);
   {const gk=$("#girisKoduAl");if(gk)gk.onclick=girisKoduGoster}
-  {const a=$("#ayPrem"),b=$("#ayAbone"),c=$("#ayGeri");if(a)a.onclick=()=>{closeSheet();showPremium("ayar")};if(b)b.onclick=aboneYonet;if(c)c.onclick=()=>playRestore(true)}
+  {const a=$("#ayPrem"),b=$("#ayAbone"),c=$("#ayGeri");if(a)a.onclick=()=>{closeSheet();showPremium("ayar")};const t=$("#ayTac");if(t)t.onclick=()=>tacGizle(t);if(b)b.onclick=aboneYonet;if(c)c.onclick=()=>playRestore(true)}
   // aynı anda tek grup açık kalsın, hangisinin açık olduğu hatırlansın
   $("#sheet").querySelectorAll(".ayar-grup").forEach(d=>d.addEventListener("toggle",()=>{if(!d.open)return;$("#sheet").querySelectorAll(".ayar-grup").forEach(x=>{if(x!==d)x.open=false})}));
   const save=d=>{R.settings=Object.assign({},R.settings||{},d);KDB.saveSettings(d).catch(e=>toast("Kaydedilemedi. "+hataNeden(e)));if("songor" in d){if(typeof durumGonder==="function")durumGonder();if(d.songor&&KDB.gizliSil)KDB.gizliSil();if(R.sinyal)R.sinyal()}};
