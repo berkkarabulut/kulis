@@ -179,6 +179,7 @@ Durumlar: `dalda, testte` →
 | tepki-say | Tepki sayısını sunucu düzeltir | tepki-say | sunucuda canlı (09:42), bitti | Berk 2 Ocak 09:14. Sadece sunucu, site değişmez. Etkilenebilir: akış kartındaki sayı, tepki kilometre taşı bildirimi, yorum sayısı düzeltmesi, haftanın itirafı, sahne |
 | selfie-yarim | iPad'de selfie'nin üst yarısı boş kalıyordu | selfie-yarim | testte | Berk 2 Ocak 09:47 videosu. Sadece site. Etkilenebilir: selfie'nin akıştaki, yorum penceresindeki, profildeki ve paneldeki resmi |
 | 167 | Hikâyede "Kimler gördü" avatarını yapmamış üye yüzünden açılmıyordu | gorenler-avatarsiz | canlıda, bitti (08:52, sürüm 7754075a2f; sadece site; uzun canlı test yeşil). Kilitte mesaj-istekleri App Store penceresi yüzünden kırmızıydı, eski kodda da aynıydı, test düzeltildi | Berk 2 Ocak 08:11, 08:28: "ok". gec/kare.js (yuz), kare-stil.html (tek kural), kare.mjs testi. Etkilenebilir: hikâye izleme, görenler listesi, panelde üye hikâyesi. Sunucu, kural yok |
+| avatar-tragus | Avatara kıkırdak ve tragus piercingi | avatar-tragus | testte | Berk 2 Ocak 10:03: "sitede yoksa ekleyelim". 04c-avatar-yap.js (listenin sonuna 3 küpe), gec/avatar-yap.js (sıra, karıştır). Etkilenebilir: avatar yapma ekranı, avatarın göründüğü her yer, selfie |
 `yayında` → `canlıda, bitti`
 
 ## Kurallar
