@@ -670,6 +670,7 @@ exports.anonBegen = onCallK("anonBegen", { enforceAppCheck: false, maxInstances:
   if (await ITD.yazamaz(a.uid)) throw new HttpsError("failed-precondition", "itirafsiz");
   const p = await db.doc(`posts/${pid}`).get();
   if (!p.exists || !p.data().anon) throw new HttpsError("not-found", "yok");
+  if (!(await HAK.kullan(a.uid, "begeni", pid))) throw new HttpsError("resource-exhausted", "begeni"); // yazara bakmadan önce: fark, yazarı ele verir
   const o = await db.doc(`anonOwners/${pid}`).get();
   const sahip = o.exists ? o.data().uid : null;
   if (!sahip || sahip === a.uid) return { ok: true };
@@ -1346,10 +1347,7 @@ exports.erisimKaydi = onCallK("erisimKaydi", { enforceAppCheck: false }, async (
 // ---------------- Google Play satın alma doğrulaması ----------------
 // Uygulama, Play'den aldığı purchaseToken'ı buraya yollar; token Google'a sorulur, gerçekse onaylanır ve premium yazılır.
 // Çalışan servis hesabının Play Console'da "Finansal verileri görüntüleme + Siparişleri ve abonelikleri yönetme" izni olmalı.
-const { magazadanSonra } = require("./premium-sure.js");
-const PACKAGE = "com.kulistr.app";
-const PRODUCTS = ["sohbet", "ses", "tam"].flatMap(t => ["haftalik", "aylik", "yillik"].map(p => `kulis_${t}_${p}`));
-const tierOf = id => (String(id).split("_")[1]) || "tam";
+// Ürünler, Apple ve Google doğrulaması: premium-odeme.js
 let publisher = null;
 function playApi() {
   if (!publisher) {
@@ -1358,49 +1356,6 @@ function playApi() {
   }
   return publisher;
 }
-exports.verifyPurchase = onRequest({ cors: ["https://kulistr.com", "https://www.kulistr.com"] }, async (req, res) => {
-  if (req.method !== "POST") return res.status(405).json({ error: "method" });
-  try {
-    const m = (req.get("authorization") || "").match(/^Bearer (.+)$/);
-    if (!m) return res.status(401).json({ error: "giris" });
-    const user = await admin.auth().verifyIdToken(m[1]);
-    if (!user.email_verified) return res.status(403).json({ error: "dogrulanmamis" });
-    const uid = user.uid;
-    const { productId, purchaseToken } = req.body || {};
-    if (!PRODUCTS.includes(productId) || typeof purchaseToken !== "string" || purchaseToken.length < 10 || purchaseToken.length > 4096)
-      return res.status(400).json({ error: "gecersiz" });
-    const jeton = require("crypto").createHash("sha256").update(purchaseToken).digest("hex"), tokenRef = db.collection("purchases").doc(jeton);
-    const prev = await tokenRef.get();
-    if (prev.exists && prev.data().uid !== uid) return res.status(409).json({ error: "baska_hesap" });
-    const api = playApi();
-    const { data: sub } = await api.purchases.subscriptionsv2.get({ packageName: PACKAGE, token: purchaseToken });
-    const item = (sub.lineItems || []).find(li => li.productId === productId) || (sub.lineItems || [])[0];
-    const until = item && item.expiryTime ? Date.parse(item.expiryTime) : 0;
-    const active = ["SUBSCRIPTION_STATE_ACTIVE", "SUBSCRIPTION_STATE_IN_GRACE_PERIOD", "SUBSCRIPTION_STATE_CANCELED"].includes(sub.subscriptionState) && until > Date.now();
-    if (sub.acknowledgementState === "ACKNOWLEDGEMENT_STATE_PENDING" && active) {
-      await api.purchases.subscriptions.acknowledge({ packageName: PACKAGE, subscriptionId: item.productId, token: purchaseToken, requestBody: {} });
-    }
-    const pid = item ? item.productId : productId;
-    const now = FV.serverTimestamp();
-    await tokenRef.set({ uid, productId: pid, state: sub.subscriptionState, until, updatedAt: now }, { merge: true });
-    // hediye, davet ve görevden gelen günler silinmez, paketin arkasına eklenir (premium-sure.js)
-    const pRef = db.doc(`users/${uid}/private/premium`);
-    const son = await db.runTransaction(async tx => {
-      const d = await tx.get(pRef), eski = d.exists ? d.data() : null;
-      const yeni = magazadanSonra(eski, { active, until, productId: pid, tier: tierOf(pid), state: sub.subscriptionState, jeton }, Date.now());
-      if (!yeni) return eski;
-      tx.set(pRef, { ...yeni, updatedAt: now });
-      tx.set(db.doc(`users/${uid}`), { prem: yeni.active }, { merge: true });
-      return yeni;
-    });
-    return res.json({ active: son.active, until: son.until, tier: son.tier });
-  } catch (e) {
-    logger.error("verifyPurchase", e);
-    const code = e && e.code === 404 ? 404 : 500;
-    return res.status(code).json({ error: code === 404 ? "bulunamadi" : "sunucu" });
-  }
-});
-
 // ---------------- Anonim itiraf ----------------
 const CATS = ["ask", "aile", "arkadas", "is", "okul", "kimse"];
 exports.anonimItiraf = onCallK("anonimItiraf", { enforceAppCheck: false }, async (req) => {
@@ -2125,8 +2080,10 @@ exports.misafirAkis = onCallK("misafirAkis", { enforceAppCheck: false, maxInstan
 // Hile engeli: davet linki sadece hesap ilk açılırken (1 saat içinde) geçerli, her kişi bir kez sayılır.
 const ODUL_GUN = 7, DAVET_AY_SINIR = 4;
 function premiumGunYaz(tx, uid, p, gun) {
-  const d = p.exists ? p.data() : {}, cur = (d.until || 0) > Date.now() ? d.until : Date.now();
-  tx.set(p.ref, { active: true, until: cur + gun * 864e5, productId: d.productId && d.productId !== "davet" ? d.productId : "davet", state: d.state && d.state !== "DAVET_ODULU" ? d.state : "DAVET_ODULU", updatedAt: FV.serverTimestamp() }, { merge: true });
+  const d = p.exists ? p.data() : {}, suren = d.active === true && (d.until || 0) > Date.now();
+  // süren paket değişmez, süresi uzar; süresi bitmişse kazanılan günler Gold olarak başlar
+  tx.set(p.ref, suren ? { until: d.until + gun * 864e5, updatedAt: FV.serverTimestamp() }
+    : { active: true, until: Date.now() + gun * 864e5, productId: "davet", tier: "tam", state: "DAVET_ODULU", updatedAt: FV.serverTimestamp() }, { merge: true });
   tx.set(db.doc(`users/${uid}`), { prem: true }, { merge: true });
 }
 async function premiumGunEkle(uid, gun, neden) {
@@ -2199,6 +2156,8 @@ exports.premiumBankaUygula = onDocumentWritten({ document: "config/genel", timeo
   const once = event.data && event.data.before && event.data.before.exists ? event.data.before.data() : {};
   const sonra = event.data && event.data.after && event.data.after.exists ? event.data.after.data() : {};
   if (!(once.acilis === true && sonra.acilis !== true)) return;
+  // sohbetlerin 30 mesajlık sayacı bu andan başlar (premium-hak.js sohbetHak)
+  await event.data.after.ref.set({ satisBas: Date.now() }, { merge: true });
   const s = await db.collection("premiumBanka").get();
   const aktar = async d => {
     try {
@@ -2626,6 +2585,8 @@ exports.alkisSirasi = onCallK("alkisSirasi", { enforceAppCheck: false, maxInstan
 exports.mektupAc = onSchedule({ schedule: "every 30 minutes", timeZone: "Europe/Istanbul", region: "europe-west1", timeoutSeconds: 120 }, async () => {
   if (!EMU_FN) await ALARM.nabiz().catch(e => logger.warn("nabiz", { err: String(e && e.message) })); // site açılıyor mu (en fazla ~50 sn)
   await DN.temizle(); // denetim kaydı 90 gün, canlı akış 7 gün
+  await ODEME.tazele().catch(e => logger.warn("tazele", String(e && e.message))); // Google aboneliklerinin yenilenmesi
+  await HAK.astroIade().catch(e => logger.warn("astroIade", String(e && e.message))); // 24 saatte cevaplanmayan satın alınmış soru
   await banSuresiBitenler(); // süreli banların süresi dolanlar (ayrı zamanlayıcı açmamak için burada)
   const s = await db.collection("mektupSaati").where("ac", "<=", FTS.now()).limit(300).get();
   for (const d of s.docs) {
@@ -3071,13 +3032,8 @@ async function acilisAcik() {
   const g = await db.doc("config/genel").get().catch(() => null);
   return !!(g && g.exists && g.data().acilis === true);
 }
-async function premiumMu(uid) {
-  if (await acilisAcik()) return true; // açılış döneminde herkes Kulis Tam
-  const p = await db.doc(`users/${uid}/private/premium`).get();
-  return p.exists && p.data().active === true && (p.data().until || 0) > Date.now();
-}
 async function krediHarca(uid, alan, sonAlan) {
-  const ref = db.doc(`users/${uid}/private/kredi`), prem = await premiumMu(uid);
+  const ref = db.doc(`users/${uid}/private/kredi`), prem = ["acik", "tam"].includes(await HAK.paket(uid)); // günlük ücretsiz hak Gold'da
   return db.runTransaction(async tx => {
     const k = await tx.get(ref), d = k.exists ? k.data() : {};
     const son = d[sonAlan] ? d[sonAlan].toMillis() : 0;
@@ -3126,39 +3082,12 @@ exports.superBegen = onCallK("superBegen", { enforceAppCheck: false }, async (re
   await say("super_" + kaynak);
   return { cid, kaynak };
 });
-// Tek seferlik ürünler (Google Play): satın alma doğrulanır, kredi eklenir, ürün tüketilir (tekrar alınabilsin diye)
-const KREDI_URUN = { kulis_one_cikar_1: { oneCikar: 1 }, kulis_one_cikar_3: { oneCikar: 3 }, kulis_super_begeni_5: { superBegeni: 5 } };
-exports.verifyProduct = onRequest({ cors: ["https://kulistr.com", "https://www.kulistr.com"] }, async (req, res) => {
-  if (req.method !== "POST") return res.status(405).json({ error: "method" });
-  try {
-    const m = (req.get("authorization") || "").match(/^Bearer (.+)$/);
-    if (!m) return res.status(401).json({ error: "giris" });
-    const user = await admin.auth().verifyIdToken(m[1]);
-    if (!user.email_verified) return res.status(403).json({ error: "dogrulanmamis" });
-    const uid = user.uid, { productId, purchaseToken } = req.body || {};
-    if (!KREDI_URUN[productId] || typeof purchaseToken !== "string" || purchaseToken.length < 10 || purchaseToken.length > 4096) return res.status(400).json({ error: "gecersiz" });
-    const api = playApi();
-    const { data: p } = await api.purchases.products.get({ packageName: PACKAGE, productId, token: purchaseToken });
-    if (p.purchaseState !== 0) return res.status(402).json({ error: "odenmedi" });
-    const tokenRef = db.collection("purchases").doc(require("crypto").createHash("sha256").update(purchaseToken).digest("hex"));
-    const eklendi = await db.runTransaction(async tx => {
-      const t = await tx.get(tokenRef);
-      if (t.exists && t.data().credited) { if (t.data().uid !== uid) throw Object.assign(new Error("baska_hesap"), { kod: 409 }); return false; }
-      const inc = {}; for (const [k, v] of Object.entries(KREDI_URUN[productId])) inc[k] = FV.increment(v);
-      tx.set(db.doc(`users/${uid}/private/kredi`), inc, { merge: true });
-      tx.set(tokenRef, { uid, productId, credited: true, orderId: p.orderId || null, updatedAt: FV.serverTimestamp() }, { merge: true });
-      return true;
-    });
-    if (p.consumptionState === 0) await api.purchases.products.consume({ packageName: PACKAGE, productId, token: purchaseToken }).catch(e => logger.warn("consume", String(e && e.message)));
-    if (eklendi) await say("urun_" + productId);
-    const k = await db.doc(`users/${uid}/private/kredi`).get();
-    return res.json({ eklendi, kredi: k.exists ? { oneCikar: k.data().oneCikar || 0, superBegeni: k.data().superBegeni || 0 } : {} });
-  } catch (e) {
-    if (e && e.kod === 409) return res.status(409).json({ error: "baska_hesap" });
-    logger.error("verifyProduct", e);
-    return res.status(e && e.code === 404 ? 404 : 500).json({ error: "sunucu" });
-  }
-});
+// ---------------- Premium satışı ve sınırları (2 Ocak 2027) ----------------
+const HAK = require("./premium-hak.js")({ db, FV, onCallK, HttpsError, acilisAcik, rolesOf, logger });
+Object.assign(exports, HAK.ex);
+// ELMA_KOK sadece emülatör testinde: testin kendi ürettiği sertifika Apple'ınki yerine geçer
+const ODEME = require("./premium-odeme.js")({ db, FV, onRequest, admin, logger, say, playApi: EMU_FN && process.env.PLAY_SAHTE ? require(process.env.PLAY_SAHTE) : playApi, elmaKok: (EMU_FN && process.env.ELMA_KOK) || undefined });
+Object.assign(exports, ODEME.ex);
 
 // ---------------- Selfie ile profil doğrulama ----------------
 // Kullanıcı uygulama içinden o an çekilmiş bir selfie gönderir (v/{uid}/...). Selfie herkese açık olmaz;
@@ -3749,7 +3678,8 @@ exports.astroSor = onCallK("astroSor", { enforceAppCheck: false, maxInstances: 5
   const l = eski.docs.map(d => d.data());
   if (l.filter(x => x.durum === "bekl").length >= 2) throw new HttpsError("resource-exhausted", "acik");
   const bugun = ackGun(), gunRef = db.doc(`astroGun/${a.uid}`);
-  if ((await gunRef.get()).get("gun") === bugun) throw new HttpsError("resource-exhausted", "gunluk");
+  const pk = await HAK.paket(a.uid); // açılış döneminde günde 1; satışta pakete göre (premium-hak.js ASTRO) ve satın alınan sorular
+  if (pk === "acik" && (await gunRef.get()).get("gun") === bugun) throw new HttpsError("resource-exhausted", "gunluk");
   const ud = u.data(), b = (p.exists && p.data().b) || null, dg = dgD.exists ? dgD.data() : null;
   let dogum = "", yas = null;
   if (b && b.d && b.m && b.y) {
@@ -3765,7 +3695,11 @@ exports.astroSor = onCallK("astroSor", { enforceAppCheck: false, maxInstances: 5
   });
   // aynı anda iki istek gelirse ikisi birden geçmesin: günlük hak ve soru tek işlemde yazılır
   await db.runTransaction(async tx => {
-    if ((await tx.get(gunRef)).get("gun") === bugun) throw new HttpsError("resource-exhausted", "gunluk");
+    const gd = await tx.get(gunRef), hk = []; for (const x of HAK.astroOku(a.uid, pk)) hk.push(await tx.get(x));
+    if (pk === "acik" && gd.get("gun") === bugun) throw new HttpsError("resource-exhausted", "gunluk");
+    const hak = HAK.astroDus(tx, a.uid, pk, hk);
+    if (!hak) throw new HttpsError("resource-exhausted", "hak");
+    veri.hak = hak;
     tx.set(gunRef, { gun: bugun, ts: FV.serverTimestamp() });
     tx.set(ref, veri);
     tx.set(astroArsivRef(ref.id), Object.assign(astroArsivVeri(veri), { del: astroArsivDel() }));
