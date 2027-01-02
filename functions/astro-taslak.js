@@ -77,10 +77,10 @@ const EK_KURAL = `BU CEVAPTA ŞUNLARA DA UY (uzunluk, paragraf ve düzen yukarı
 - Mecaz yapma: top, kapı, köprü, terazi, duvar, sahne, kıvılcım, konfor alanı, enerji, frekans, akış, merkezinde kalmak yok.
 - "X değil, Y" ve "sadece X değil" kurma. Üçlü sıralama yapma ("uyum, zarafet ve huzur"). Karşındakini övme, ona sıfat yağdırma.
 - "Tetiklemek", "derinlik", "netlik", "somut", "süreç", "dinamik", "potansiyel", "belirsizlik", "farkındalık", "temponuz" gibi rapor kelimeleri yerine günlük kelime kullan.
-- Öneriyi "bugün yapabileceğin" diye anons etme. Ne yapacağını bir iki cümlede söyle ve bitir, arkasından ders çıkarma.
+- Sondaki öneriyi anons etme: "somut önerim şu", "yapabileceğin en somut şey", "sana tavsiyem", "küçük bir adım atalım" gibi girişler yok, "somut" kelimesi hiç geçmesin. Ne yapacağını arkadaşına söyler gibi lafın içinde söyle ve bitir, arkasından ders çıkarma.
 - Soruda iki isim varsa soranın kim olduğunu uydurma. Kesin belli değilse o isimle seslenme.`;
 // yapay zekâ izi: bulunan kalıplar. Çoksa Gemini'ye kendi yazdığı bir kez düzelttirilir.
-const IZ = /açık konuşayım|şöyle düşün|açıkçası|\b[Bb]ak[,:]|(?:çok|gayet) iyi anlıyorum|merak ediyorsun|belirsizli\S*|tetikle\S*|derinli[kğ]\S*|netli[kğ]\S*|somut\S*|süre[cç]\S*|dinami\S*|potansiyel\S*|farkındalı\S*|konfor alan\S*|enerji\S*|frekans\S*|kıvılcım\S*|topu \S+|kapı(?:lar)?\S* (?:aç|arala|kapa)\S*|merkezin\S*|gökyüzü (?:seni|sana)|bugün yapabileceğin|unutma ki|her şeyden önce|sadece \S+ değil|[^.!?\n]{3,60} değil, [^.!?\n]{3,}|;/gi;
+const IZ = /açık konuşayım|şöyle düşün|açıkçası|\b[Bb]ak[,:]|(?:çok|gayet) iyi anlıyorum|merak ediyorsun|belirsizli\S*|tetikle\S*|derinli[kğ]\S*|netli[kğ]\S*|somut\S*|süre[cç]\S*|dinami\S*|potansiyel\S*|farkındalı\S*|konfor alan\S*|enerji\S*|frekans\S*|kıvılcım\S*|topu \S+|kapı(?:lar)?\S* (?:aç|arala|kapa)\S*|merkezin\S*|gökyüzü (?:seni|sana)|(?:bugün |şu an )?yapabileceğin(?: en)?[^.\n]{0,20}şey|önerim şu|(?:sana )?(?:tavsiyem|önerim)[,:]?|küçük bir adım at\S*|unutma ki|her şeyden önce|sadece \S+ değil|[^.!?\n]{3,60} değil, [^.!?\n]{3,}|;/gi;
 const iz = t => t.match(IZ) || [], kelime = t => t.split(/\s+/).length;
 // kusuru varsa adı döner, yoksa boş
 function kusur(t, ek) {
