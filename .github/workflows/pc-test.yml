@@ -32,10 +32,8 @@ jobs:
         run: |
           (cd dist && python3 -m http.server 8765 >/dev/null 2>&1 &)
           sleep 1
-          cp tests/site/pc.mjs tests/site/_pc.mjs
-          npx -y firebase-tools@latest emulators:exec --only auth,firestore,database --project kulis-1647d "node tests/site/_pc.mjs"
-          node tests/site/akis-sira.mjs
-          npx -y firebase-tools@latest emulators:exec --only auth,firestore,database --project kulis-1647d "node tests/site/akis-eski.mjs"
+          node --import ./tests/site/perde-yok.mjs tests/site/akis-sira.mjs
+          npx -y firebase-tools@latest emulators:exec --only auth,firestore,database --project kulis-1647d "node --import ./tests/site/perde-yok.mjs tests/site/akis-eski.mjs"
         env: { EKRAN_DIR: /tmp/pc-ekran }
       - uses: actions/upload-artifact@v4
         if: always()
