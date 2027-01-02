@@ -534,13 +534,20 @@ function geriDonenHTML(){
   if(!d||!d.gun)return b+`<p class="hint ym-not">${R.gdYuk?"Yükleniyor…":"Şu an okunamadı, bir dakika sonra yeniden denenir."}</p>`;
   const yz=(x,t)=>x==null?"—":t?`${x}<small>%${Math.round(x*100/t)}</small>`:x,dk=n=>n>=60?`${Math.floor(n/60)} sa${n%60?` ${n%60} dk`:""}`:`${n} dk`,gad=g=>new Date(g+"T12:00:00").toLocaleDateString("tr-TR",{timeZone:TRZ,day:"numeric",month:"short"}),
     tab=(h,l)=>`<div style="overflow-x:auto;margin-bottom:14px"><table class="hn-tab ym-etk"><thead><tr>${h.map(x=>`<th>${x}</th>`).join("")}</tr></thead><tbody>${l.map(r=>`<tr>${r.map((x,i)=>`<td>${i?x:`<b>${x}</b>`}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`,
-    x=d.gun[d.gun.length-1];
-  return b+tab(["Bugün girenler","Üye","Giren","Bir şey yapan"],x.d.map((z,i)=>[["Bugün üye olan","1-6 günlük","7-13 günlük","14 günden eski"][i],z[0],yz(z[1],z[0]),yz(z[2],z[1])]))
+    pr=R.gdPer==="s24"&&!d.s24?"bugun":R.gdPer||"bugun",x=pr==="s24"?d.s24:d.gun[d.gun.length-(pr==="dun"?2:1)]||d.gun[d.gun.length-1],gn={bugun:"Bugün",dun:"Dün",s24:"Son 24 saatte"}[pr],top=(l,i)=>l.reduce((t,z)=>t+z[i],0),
+    hp=d.hep||d.kayit,sonG=hp[hp.length-1][0],bs=R.gdTar&&R.gdTar>=hp[0][0]&&R.gdTar<=sonG?R.gdTar:hp[Math.max(0,hp.length-8)][0],sc=(pr==="dun"?hp.slice(0,-1):hp).filter(z=>z[0]>=bs),hc=hp.slice(0,-1).filter(z=>z[0]>=bs),kt=i=>sc.reduce((t,z)=>t+(((x.k||{})[z[0]]||[0,0])[i]),0),gr=top(x.d,1),yp=top(x.d,2);
+  setTimeout(()=>{document.querySelectorAll("[data-gdper]").forEach(e=>e.onclick=()=>{R.gdPer=e.dataset.gdper;openAdminRemote()});const t=$("#gdTar"),h=$("#gdHep");if(t)t.onchange=()=>{if(t.value){R.gdTar=t.value;openAdminRemote()}};if(h)h.onclick=()=>{R.gdHep=true;openAdminRemote()}},0);
+  return b+`<div class="seg3" role="radiogroup" aria-label="Süre" style="margin-bottom:12px">${[["bugun","Bugün"],["dun","Dün"],...(d.s24?[["s24","Son 24 saat"]]:[])].map(([k,n])=>`<button role="radio" data-gdper="${k}" aria-checked="${pr===k}" class="${pr===k?"on":""}">${n}</button>`).join("")}</div>`
+    +tab([gn+" girenler","Üye","Giren","Bir şey yapan"],[...x.d.map((z,i)=>[[pr==="s24"?"Bu sürede üye olan":"O gün üye olan","1-6 günlük","7-13 günlük","14 günden eski"][i],z[0],yz(z[1],z[0]),yz(z[2],z[1])]),["Toplam",top(x.d,0),yz(gr,top(x.d,0)),yz(yp,gr)]])
+    +(x.t?tab(["Ne yaptılar","Kişi"],[["Mesaj yazan",1],["İtiraf yazan",0],["Tepki veren",3],["Eşleş'te beğenen",4],["Yorum yazan",2],["Oyun, arama, selfie, astrolog",5]].map(([n,i])=>[n,yz(x.t[i],gr)])):"")
+    +(x.k?`<label class="hint ym-not" style="display:flex;justify-content:space-between;align-items:center;gap:8px">Şu günden beri üye olanlar<input id="gdTar" type="date" value="${bs}" min="${hp[0][0]}" max="${sonG}" style="width:auto;min-height:44px"></label>`+tab([gad(bs)+" gününden beri","Kişi"],[["Üye olan",top(sc,1)],[gn+" giren",yz(kt(0),top(sc,1))],[gn+" bir şey yapan",yz(kt(1),kt(0))],["Hiç dönmeyen",yz(top(hc,5),top(hc,1))]]):"")
     +tab(["Girmediği süre","Bugün dönen","Son 7 gün","Hâlâ yok"],d.uzak.map(z=>[z[0]+"+ gün",z[1],z[2],z[3]]))
-    +tab(["Geldiği gün","Üye","Ertesi gün","Dün","Bugün","Dönmeyen"],d.kayit.slice().reverse().map(z=>[gad(z[0]),z[1],...[2,3,4,5].map(i=>yz(z[i],z[1]))]))
+    +tab(["Geldiği gün","Üye","Ertesi gün","Dün","Bugün","Dönmeyen"],hp.slice(R.gdHep?0:-8).reverse().map(z=>[gad(z[0]),z[1],...[2,3,4,5].map(i=>yz(z[i],z[1]))]))
+    +(!R.gdHep&&hp.length>8?`<button class="sec" id="gdHep" style="width:100%;margin-bottom:14px">Eski günleri göster</button>`:"")
+    +(d.saat?tab(["Yeni üye saati","00-06","06-12","12-18","18-24"],d.saat.slice().reverse().map(z=>[gad(z[0]),...z.slice(1)])):"")
     +tab(["Üye olduktan sonra","Bakılan","Giren"],d.tutma.map(z=>[z[0]+". gün",z[1],yz(z[2],z[1])]))
     +tab(["Sitede geçen süre","Ortadaki üye","Ortalama"],d.gun.slice(-8).reverse().map(z=>[gad(z.g),dk(z.orta),dk(z.ort)]))
-    +`<p class="hint ym-not">Süre tahmindir: üyenin hareketlerine bakılır, 10 dakikadan uzun sessizlik çıkmış sayılır. Ekip, misafir ve silinmeyi bekleyen hesap sayılmaz. 30 dakikada bir yenilenir.</p>`}
+    +`<p class="hint ym-not">"Ne yaptılar" kişi sayısıdır, aynı üye birden çok satırda olabilir. Hiç dönmeyende bugün üye olanlar yok. Süre tahmindir: üyenin hareketlerine bakılır, 10 dakikadan uzun sessizlik çıkmış sayılır. Ekip, misafir ve silinmeyi bekleyen hesap sayılmaz. 30 dakikada bir yenilenir.</p>`}
 
 // Reklamdan gelen kalıyor mu (25 Aralık 2026): bütün zamanlar, tarih seçiminden etkilenmez. V2'deki "Reklamdan kalanlar" ekranıyla aynı veri ve kural.
 function kaynakKalanHTML(){

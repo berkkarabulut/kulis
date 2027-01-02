@@ -18,7 +18,7 @@
 - Yeni üye: seçilen tarihte hesabı açılan. Giren üye: seçilen sürede en az bir kez giren.
 - Mesajlaşan üye: en az bir mesaj gönderen. Birden çok gün seçilince her gün ayrı sayılır (3 gün yazan 3 eder). Ekip de sayılır.
 - Eşleşme: iki üyenin Eşleş'te birbirini beğenip sohbetin açılması. Mesaj isteği: hiç konuşmadığı birine gönderilen istek.
-- Geri dönenler (2 Ocak 2027): V2'de kendi ekranı, Klasik Panel'de Rakamlar > Büyüme'nin altı. "7+ gün" o kadar tam gün hiç girmeyip dönen demek. Bir şey yapan: itiraf, mesaj, istek, yorum, tepki, beğeni, oyun, arama, selfie, hikâye, astrolog sorusu. Silinmeyi bekleyenler sayılmaz. Sonuç 30 dakika saklanır, biten gün bir daha hesaplanmaz. <!-- kod: functions/donen-uye.js | const YAPAN = -->
+- Geri dönenler (2 Ocak 2027): V2'de kendi ekranı, Klasik Panel'de Rakamlar > Büyüme'nin altı. "7+ gün" o kadar tam gün hiç girmeyip dönen demek. Bir şey yapan: itiraf, mesaj, istek, yorum, tepki, beğeni, oyun, arama, selfie, hikâye, astrolog sorusu. Silinmeyi bekleyenler sayılmaz. "Ne yaptılar" kişi sayısıdır, satırlar toplanmaz. Son 24 saatte "giren", o arada hareketi görünen üyedir. Seçilen günden beri gelenler üye olduğu güne bakar. Sonuç 30 dakika saklanır, biten gün bir daha hesaplanmaz. <!-- kod: functions/donen-uye.js | const YAPAN = -->
 - Sitede geçen süre tahmindir: hareketler arası en fazla 10 dakikaysa arası sitede geçmiş sayılır, sessizce okuyanı eksik sayar. Ortalamayı çok duranlar şişirir, "ortadaki üye"ye bak (27 Aralık - 1 Ocak: ortalama 54-87, ortadaki 14-26 dakika). <!-- kod: functions/donen-uye.js | ARA = 10 * 6e4 -->
 - Siteyi açan ziyaretçi: üye girişi yapmadan açan cihaz, seçilen sürede bir kez sayılır.
 - Reklam linkinden üye: `?k=` kodlu linkle gelip üye olan.

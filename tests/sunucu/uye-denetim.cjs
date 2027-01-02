@@ -88,14 +88,19 @@ const eskit = () => db.doc("onbellek/uyeMesaj").update({ ts: Date.now() - 11 * 6
   { // geri dönenler ve sitede geçen süre (2 Ocak 2027)
     const H = require("../../functions/donen-uye.js"), TR = 3 * 36e5, B = H.no(Date.now()), t0 = (D, dk) => D * 864e5 - TR + dk * 6e4;
     k("Süre: 10 dakikayı geçen sessizlik sayılmıyor", H.sure([0, 5, 15, 26, 30].map(x => x * 6e4)) === 19 * 6e4);
-    const m = (kay, ...g) => ({ kay: B - kay, s: new Set([B - kay, ...g.map(x => B - x)]) });
+    const m = (kay, ...g) => ({ kay: B - kay, c: t0(B - kay, 700), s: new Set([B - kay, ...g.map(x => B - x)]) });
     const M = new Map([["a", m(20, 12, 0)], ["b", m(20, 9)], ["c", m(3, 2, 1, 0)], ["d", m(1)], ["e", m(0)]]), g = H.genel(M, B), uz = Object.fromEntries(g.uzak.map(x => [x[0], x.slice(1)]));
     k("11 boş günden sonra dönen 3, 7 ve 10 gün satırında; 14'te değil", uz[3][0] === 1 && uz[7][0] === 1 && uz[10][0] === 1 && uz[14][0] === 0, g.uzak);
     k("8 gündür girmeyen 3 ve 7 satırında, 10'da değil", uz[3][2] === 1 && uz[7][2] === 1 && uz[10][2] === 0, g.uzak);
     k("Kayıt gününe göre: 3 gün önce gelen üç gün de girmiş, dün gelen dönmemiş", JSON.stringify(g.kayit.find(x => x[0] === H.ad(B - 3))) === JSON.stringify([H.ad(B - 3), 1, 1, 1, 1, 0]) && g.kayit.find(x => x[0] === H.ad(B - 1))[5] === 1 && g.kayit.find(x => x[0] === H.ad(B))[2] === null, g.kayit);
     k("1. gün oranına bugün bitmediği için dün gelen girmiyor", JSON.stringify(g.tutma[0]) === "[1,3,1]", g.tutma);
-    const oz = H.gunOzet(M, B - 2, [["c", t0(B - 2, 600), true], ["c", t0(B - 2, 606), false], ["a", t0(B - 2, 700), false], ["yok", t0(B - 2, 1), true], ["c", t0(B - 1, 1), true]]);
+    const oz = H.gunOzet(M, B - 2, [["c", t0(B - 2, 600), 1], ["c", t0(B - 2, 603), 1], ["c", t0(B - 2, 606), 3], ["a", t0(B - 2, 700), -1], ["yok", t0(B - 2, 1), 1], ["c", t0(B - 1, 1), 0]]);
     k("Gün özeti: o günden sonra gelen sayılmıyor, yapan ve bakan ayrı", JSON.stringify(oz.d) === "[[0,0,0],[1,1,1],[0,0,0],[2,1,0]]" && oz.ort === 3 && oz.orta === 6, oz);
+    k("Ne yaptılar: kişi sayısı, aynı kişi iki mesajda bir kez; başka günün itirafı karışmıyor", JSON.stringify(oz.t) === "[0,1,0,1,0,0]", oz.t);
+    k("Kayıt gününe göre giren ve yapan", JSON.stringify(oz.k) === JSON.stringify({ [H.ad(B - 20)]: [1, 0], [H.ad(B - 3)]: [1, 1] }), oz.k);
+    const s0 = t0(B, 800) - 864e5, sn = H.gunOzet(M, B, [["d", s0 - 1, 1], ["c", s0 + 1, 1], ["e", t0(B, 700), -1]], s0);
+    k("Son 24 saat: sınırdan önceki hareket sayılmıyor, dün 11:40'ta üye olan yeni değil, bugünkü yeni", JSON.stringify(sn.d) === "[[1,1,0],[2,1,1],[0,0,0],[2,0,0]]", sn.d);
+    k("Yeni üye saati ve ilk üyeden beri bütün günler", JSON.stringify(g.saat.find(x => x[0] === H.ad(B - 1))) === JSON.stringify([H.ad(B - 1), 0, 1, 0, 0]) && g.hep.length === 21 && g.hep[0][1] === 2 && JSON.stringify(g.hep.slice(-8)) === JSON.stringify(g.kayit), [g.saat, g.hep[0]]);
     for (const c of ["users", "accessLogs", "ayrilis", "onbellek"]) await db.recursiveDelete(db.collection(c));
     const rt = require(path.join(__dirname, "../../functions/node_modules/firebase-admin/lib/database")).getDatabaseWithUrl("https://kulis-1647d-default-rtdb.europe-west1.firebasedatabase.app"), N = Date.now(), T = x => FTS.fromMillis(x), ta = (u, x, gun, ek = {}) => db.doc("users/" + u).set({ n: u, createdAt: T(N - x * 864e5), lastSeen: T(N - x * 864e5), ...ek }).then(() => db.doc(`users/${u}/private/gorev`).set({ gunler: gun.map(y => H.ad(B - y)) }));
     await rt.ref("denetim/akis").remove(); await rt.ref("gizliSon").remove();
@@ -104,6 +109,7 @@ const eskit = () => db.doc("onbellek/uyeMesaj").update({ ts: Date.now() - 11 * 6
     r = await cagir("adminGeriDonen", {}, U.yon); const s = r.result || {}, x = (s.gun || []).slice(-1)[0] || {};
     k("Canlı hesap: eski dönen yaptı, gizli üye girdi ama banlanmak 'yapan' değil, yeni üye bakan; ekip, misafir, silinmeyi bekleyen yok", JSON.stringify(x.d) === "[[1,1,0],[0,0,0],[2,1,0],[1,1,1]]", r);
     k("Canlı hesap: 7+ gün aradan dönen 2, hâlâ yok 1; son 6 gün ayrı satır", s.uzak && s.uzak[1].join() === "7,2,2,1" && s.gun.length === 7, r);
+    k("Canlı hesap: son 24 saat ve ne yaptıkları", s.s24 && JSON.stringify(s.s24.d) === "[[1,1,0],[0,0,0],[2,1,0],[1,1,1]]" && x.t.join() === "0,1,0,0,0,0" && s.saat.slice(-1)[0].slice(1).reduce((a, b) => a + b, 0) === 1, r);
     k("Cevapta hiçbir üye kimliği yok", !/eskidonen|gizliuye|yeniuye|kayipuye|silbekle/.test(JSON.stringify(r)), r);
     await ta("yeniuye00002", 0, [0]); r = await cagir("adminGeriDonen", {}, U.sahip); k("30 dakika saklanan sonuç dönüyor", r.result.gun.slice(-1)[0].d[0][0] === 1, r);
     const on = JSON.parse((await db.doc("onbellek/geriDonen").get()).get("j")); await db.doc("onbellek/geriDonen").update({ j: JSON.stringify({ ...on, at: N - 31 * 6e4 }) }); await rt.ref("denetim/akis").push().set({ t: "sohbet", k: "mesaj", u: "kayipuye0001", ts: N - 864e5 });
