@@ -329,3 +329,5 @@ select.dg-in{background-image:linear-gradient(45deg,transparent 50%,currentColor
   #adm.as-yaziyor .as-yz.tam .as-yz-soru{display:none}
   #adm.as-yaziyor .as-yz.tam #asCvp{font-size:15.5px;line-height:1.55;padding:14px 16px}
 }
+/* (2 Ocak 2027) taslak sonuna kadar okunmadan: Gönder soluk durur, basınca pencere açılır */
+#adm .as-gon.as-oku{background:var(--yuzey2,rgba(127,127,127,.16));color:var(--kagit);box-shadow:none;border:1px solid var(--cizgi)}

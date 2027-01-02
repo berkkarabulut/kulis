@@ -1341,11 +1341,15 @@ function asTaslak(id,v){
   if(v&&v.length>3000){uz[id]=v;const b=document.getElementById("asTskBilgi");if(b)b.innerHTML=asTskBilgi(id);return}delete uz[id];
   // metin değişmediyse yazan da değişmez: taslağı açıp bakan kişi üstüne geçmesin (2 Ocak 2027)
   if(v&&R.asTsk&&R.asTsk[id]&&R.asTsk[id].t===v)return;
+  if(v)asOkuGerek(id);else{if(ADM.asBsk)delete ADM.asBsk[id];if(ADM.asOku)delete ADM.asOku[id]}
   R.asTsk=R.asTsk||{};if(v)R.asTsk[id]={t:v,by:R.uid,n:(state.me&&state.me.n)||"Ekip",ts:Date.now()};else delete R.asTsk[id];
   const tm=ADM.asTskT||(ADM.asTskT={});clearTimeout(tm[id]);
   tm[id]=setTimeout(()=>{if(KDB.astroTaslakYaz)KDB.astroTaslakYaz(id,v||"",state.me&&state.me.n).catch(e=>console.warn("taslak",e))},v?1200:0);
   const b=document.getElementById("asTskBilgi");if(b)b.innerHTML=asTskBilgi(id);
 }
+// (2 Ocak 2027) Berk: "indirmeden gönderemezsin, okuduğuna emin olalım." Başkasının (Gemini ya da ekipten biri) yazdığı taslak sonuna kadar kaydırılmadan gönderilmez.
+// Kişinin kendi yazdığı cevapta aranmaz. Taslağa yeni metin gelirse yeniden okunur. Taslak temizlenince sıfırlanır.
+function asOkuGerek(id){const o=(R.asTsk||{})[id],b=ADM.asBsk||(ADM.asBsk={});if(!o||!o.t)return false;if(o.by!==R.uid)b[id]=1;return !!b[id]&&!(ADM.asOku||{})[id]}
 function asTskBilgi(id){
   const o=(R.asTsk||{})[id];if(o&&o.u&&!o.t)return `<span class="as-tsk-uyari"><b>${esc(o.u)}</b> olabilir, Gemini taslak yazmadı. Dikkatle oku, cevabı sen yaz.</span>`;if(!o||!o.t)return `<span>Taslak otomatik kaydedilir, bütün ekip görür.</span>`;
   const sure=Math.max(0,Math.floor((Date.now()-(o.ts||Date.now()))/6e4)),zm=sure<1?"az önce":sure+" dk önce";
@@ -1355,7 +1359,7 @@ function asTskBilgi(id){
   return `<span class="${simdi?"as-tsk-uyari":""}">✎ Taslağı <b>${esc(o.n||admName(o.by)||"ekipten biri")}</b> yazdı · ${zm}${simdi?" · <b>şu an yazıyor olabilir</b>, aynı anda düzenlemeyin":""}</span>`;
 }
 function asTaslakBasla(){if(R.asTskD||!KDB.astroTaslakDinle)return;R.asTskD=true;
-  KDB.astroTaslakDinle(o=>{R.asTsk=o;R.asTskY=true;
+  KDB.astroTaslakDinle(o=>{const es=R.asTsk||{};if(ADM.asOku)for(const id in o)if(o[id].by!==R.uid&&es[id]&&es[id].t!==o[id].t)delete ADM.asOku[id];R.asTsk=o;R.asTskY=true;
     const t=document.getElementById("asCvp");
     if(t&&document.activeElement!==t){const id=t.dataset.astxt,yeni=(o[id]&&o[id].t)||"";if(yeni&&t.value!==yeni&&!(ADM.asUzun&&ADM.asUzun[id])){t.value=yeni;t.dispatchEvent(new Event("input"))}}
     if(t){const b=document.getElementById("asTskBilgi");if(b)b.innerHTML=asTskBilgi(t.dataset.astxt)}
@@ -1557,14 +1561,17 @@ function astroAdmBagla(){
   el.querySelectorAll("[data-asmenu]").forEach(b=>b.onclick=e=>{e.stopPropagation();const m=yz&&yz.querySelector(".as-yz-menu");if(!m)return;m.hidden=!m.hidden;b.setAttribute("aria-expanded",String(!m.hidden))});
   if(yz&&!ADM.asMenuDis){ADM.asMenuDis=true;document.addEventListener("click",e=>{const m=document.querySelector("#adm .as-yz-menu");if(m&&!m.hidden&&!e.target.closest(".as-yz-menu,[data-asmenu]")){m.hidden=true;const b=document.querySelector("#adm [data-asmenu]");if(b)b.setAttribute("aria-expanded","false")}})}
   const t=$("#asCvp");asYzTam();
-  const durum=()=>{const v=t?t.value.trim():"",sx=t&&(R.astroAdm||[]).find(y=>y.id===t.dataset.astxt),erken=!!(sx&&asErken(sx));el.querySelectorAll("[data-asgo]").forEach(g=>g.disabled=v.length<5||erken||asImzala(v).length>AS_SINIR);const sy=$("#asSay");if(sy&&t){const n=asImzala(v).length;sy.textContent=n>AS_SINIR?`${n} / ${AS_SINIR} · ${n-AS_SINIR} karakter fazla, kısalt`:`${n} / ${AS_SINIR}`;sy.style.color=n>AS_SINIR?"var(--nar)":"";sy.style.fontWeight=n>AS_SINIR?"700":""}};
-  el.querySelectorAll("[data-asyzac]").forEach(b=>b.onclick=()=>{ac();if(t){const o=(R.asTsk||{})[t.dataset.astxt];t.scrollTop=o&&o.by==="gemini"?0:t.scrollHeight}});
+  const durum=()=>{const v=t?t.value.trim():"",sx=t&&(R.astroAdm||[]).find(y=>y.id===t.dataset.astxt),erken=!!(sx&&asErken(sx));const kapali=v.length<5||erken||asImzala(v).length>AS_SINIR,gerek=!kapali&&asOkuGerek(t.dataset.astxt);el.querySelectorAll("[data-asgo]").forEach(g=>{const ana=!!g.dataset.sonraki;g.disabled=kapali||(gerek&&!ana);if(ana&&g.classList.contains("as-oku")!==gerek){g.classList.toggle("as-oku",gerek);g.textContent=gerek?"Önce sonuna kadar oku":"Gönder ve sıradakine geç"}});const sy=$("#asSay");if(sy&&t){const n=asImzala(v).length;sy.textContent=n>AS_SINIR?`${n} / ${AS_SINIR} · ${n-AS_SINIR} karakter fazla, kısalt`:`${n} / ${AS_SINIR}`;sy.style.color=n>AS_SINIR?"var(--nar)":"";sy.style.fontWeight=n>AS_SINIR?"700":""}};
+  // taslak açık pencerede en alta inince okunmuş sayılır; panel kendini yenileyince kaldığı satır korunur
+  const okuBak=()=>{if(!t||!t.isConnected||!yz||!yz.classList.contains("acik"))return;if(asOkuGerek(t.dataset.astxt)&&t.clientHeight>40&&t.scrollTop+t.clientHeight>=t.scrollHeight-14){(ADM.asOku||(ADM.asOku={}))[t.dataset.astxt]=1;durum()}};
+  if(t){const ky=ADM.asKay;if(ky&&ky.id===t.dataset.astxt&&yz&&yz.classList.contains("acik"))t.scrollTop=ky.y;t.addEventListener("scroll",()=>{ADM.asKay={id:t.dataset.astxt,y:t.scrollTop};okuBak()},{passive:true});setTimeout(okuBak,450)}
+  el.querySelectorAll("[data-asyzac]").forEach(b=>b.onclick=()=>{ac();if(t){t.scrollTop=asOkuGerek(t.dataset.astxt)?0:t.scrollHeight;setTimeout(okuBak,450)}});
   if(t){t.onfocus=ac;t.onpaste=e=>{const cd=e.clipboardData;if(!cd)return;const m=asYapistirMetni(cd.getData("text/plain"),cd.getData("text/html"));if(!m)return;e.preventDefault();const a=t.selectionStart,z=t.selectionEnd;t.setRangeText(m,a,z,"end");t.dispatchEvent(new Event("input"))};t.oninput=()=>{asTaslak(t.dataset.astxt,t.value);durum()};t.onkeydown=e=>{if(e.key==="Escape"){e.preventDefault();e.stopPropagation();kapa();return}if((e.ctrlKey||e.metaKey)&&e.key==="Enter"){e.preventDefault();const g=el.querySelector('[data-asgo][data-sonraki]');if(g&&!g.disabled)g.click()}};durum()}
   el.querySelectorAll("[data-aststemiz]").forEach(b=>b.onclick=()=>{if(!t)return;t.value="";asTaslak(b.dataset.aststemiz,"");durum();const m=yz&&yz.querySelector(".as-yz-menu");if(m)m.hidden=true;toast("Taslak temizlendi")});
   el.querySelectorAll("[data-asyap]").forEach(b=>b.onclick=async()=>{if(!t)return;ac();let v="";try{const it=navigator.clipboard.read?await navigator.clipboard.read():null;let duz="",htm="";if(it)for(const x of it){if(!duz&&x.types.includes("text/plain"))duz=await (await x.getType("text/plain")).text();if(!htm&&x.types.includes("text/html"))htm=await (await x.getType("text/html")).text()}v=asYapistirMetni(duz,htm)}catch(e){}if(!v){try{v=asParagraf(await navigator.clipboard.readText()).trim()}catch(e){}}
     if(!v){t.focus();toast("Panoya erişilemedi, kutuya uzun basıp yapıştır");return}
     t.value=t.value.trim()?t.value.replace(/\s*$/,"\n\n")+v:v;asTaslak(t.dataset.astxt,t.value);durum();t.focus();t.setSelectionRange(t.value.length,t.value.length);toast("Yapıştırıldı")});
-  el.querySelectorAll("[data-asgo]").forEach(b=>b.onclick=()=>{const id=b.dataset.asgo;if(!t)return;if(t.value.trim().length<5)return;const v=asImzala(t.value);if(v.length>AS_SINIR){toast(`Cevap ${v.length-AS_SINIR} karakter fazla, biraz kısalt`);return}const sonraki=!!b.dataset.sonraki;
+  el.querySelectorAll("[data-asgo]").forEach(b=>b.onclick=()=>{const id=b.dataset.asgo;if(!t)return;if(t.value.trim().length<5)return;if(asOkuGerek(id)){ac();setTimeout(okuBak,450);toast("Taslağı sonuna kadar oku, sonra gönder");return}const v=asImzala(t.value);if(v.length>AS_SINIR){toast(`Cevap ${v.length-AS_SINIR} karakter fazla, biraz kısalt`);return}const sonraki=!!b.dataset.sonraki;
     el.querySelectorAll("[data-asgo]").forEach(g=>g.disabled=true);b.textContent="Gönderiliyor…";
     KDB.astroCevap(id,v).then(()=>{asTaslak(id,"");toast("Cevap gönderildi, kullanıcıya bildirim gitti");t.blur();
       const x=(R.astroAdm||[]).find(y=>y.id===id);if(x)x.durum=x.cevap?"kapali":"cevap";

@@ -82,7 +82,7 @@ const krFoto=(p,ek="",yatay)=>`<div class="kr-f${yatay?" yatay":""}"${yatay?` da
 // resimler ekrana yaklaşınca çizilir
 const KR_IO="IntersectionObserver" in window?new IntersectionObserver(l=>l.forEach(x=>{if(!x.isIntersecting)return;KR_IO.unobserve(x.target);krCiz(x.target)}),{rootMargin:"500px"}):null;
 async function krCiz(e){try{if(e.dataset.krc!=null){const g=await kareCikart(e.dataset.krk,+e.dataset.krc);if(g)e.innerHTML=`<img src="${g}" alt="Avatar çıkartması" width="150" height="150">`;return}
-  const r=await kareResim(e.dataset.krk,JSON.parse(e.dataset.kro),e.classList.contains("yatay"));if(!r||!r.h)return;const d=document.createElement("div");d.className="kr-r";d.style.filter=r.f==="none"?"":r.f;d.innerHTML=r.h;e.querySelectorAll(".kr-r").forEach(x=>x.remove());e.prepend(d)}catch(x){}}
+  const r=await kareResim(e.dataset.krk,JSON.parse(e.dataset.kro),e.classList.contains("yatay"),(g=>g<=400?400:g<=800?800:1080)(e.clientWidth*Math.min(3,devicePixelRatio||1)));if(!r||!(r.r||r.h))return;const d=document.createElement("div");d.className="kr-r";if(r.r){const i=new Image();i.alt="";i.src=r.r;try{await i.decode()}catch(x){}d.append(i)}else{d.style.filter=r.f==="none"?"":r.f;d.innerHTML=r.h}e.querySelectorAll(".kr-r").forEach(x=>x.remove());e.prepend(d)}catch(x){}}
 function krTara(){document.querySelectorAll("[data-krk]:not([data-krd])").forEach(e=>{e.dataset.krd=1;if(KR_IO)KR_IO.observe(e);else krCiz(e)})}
 {let b=0;new MutationObserver(()=>{if(b)return;b=requestAnimationFrame(()=>{b=0;krTara()})}).observe(document.body,{childList:true,subtree:true})}
 

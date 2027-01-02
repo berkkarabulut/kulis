@@ -22,7 +22,7 @@ function avatarYap(o,bitti){
   const KADIN={kiy:["Askılı","Omuz açık"],sapka:["Fiyonk","Çiçek tacı"]};
   const izin=(k,i,f)=>k==="sac"?(f?A.SAC[i][1]!=="e":A.SAC[i][1]==="e"):!(KADIN[k]&&!f&&KADIN[k].includes(ad(({kiy:A.KIYAFET,sapka:A.SAPKA})[k][i])));
   // ekrandaki sıra; kayıttaki numara değişmez. Burada olmayan liste kendi sırasıyla çıkar
-  const sirala=(k,f)=>k==='sakal'?[0,1,2,10,3,4,5,6,7,8,9]:k==='kupe'?(f?[0,1,2,3,4,15,16,17,5,18,19,6,20,8,7,10,9,11,12,13,14]:[0,9,10,2,7,8,4,11,12,13,14,1,3,5,6,16,15,17,18,19,20]):null;
+  const sirala=(k,f)=>k==='sakal'?[0,1,2,10,3,4,5,6,7,8,9]:k==='kupe'?(f?[0,1,2,3,4,15,16,17,5,18,19,6,20,8,21,22,23,7,10,9,11,12,13,14]:[0,9,10,2,7,8,21,22,23,4,11,12,13,14,1,3,5,6,16,15,17,18,19,20]):null;
   const ortu=s=>A.SAC[s.sac][1]==="o",kad=s=>!!s.f;
   // bölüm: [anahtar, başlık, tür (g resimli, r renk, b yazılı, c çoklu), liste, {vb yakın görünüm, ayni, ozelsiz, kos}]
   const BOLUM={
@@ -75,7 +75,7 @@ function avatarYap(o,bitti){
     x.kiyr=rs(A.KUMAS.length);do x.kiyr2=rs(A.KUMAS.length);while(x.kiyr2===x.kiyr);x.ortur=rs(A.KUMAS.length);
     if(!ortu(x)&&san(.28)){x.sapka=sec(L("sapka",A.SAPKA).slice(1));x.sapkar=rs(A.KUMAS.length)}
     if(san(.3)){x.gozluk=1+rs(A.GOZLUK.length-1);x.gozlukr=rs(A.METAL.length)}
-    if(san(f?.55:.25))x.kupe=f?sec([1,2,3,4,5,6,15,16,17,18,19,20]):sec([9,10,2,7,8,11,12,13,14]);if(san(f?.4:.15))x.kolye=1+rs(f?6:3);
+    if(san(f?.55:.25))x.kupe=f?sec([1,2,3,4,5,6,15,16,17,18,19,20,21,22,23]):sec([9,10,2,7,8,11,12,13,14,21,22,23]);if(san(f?.4:.15))x.kolye=1+rs(f?6:3);
     x.metal=rs(3);x.zeminr=rs(A.ZEMINR.length);x.sahne=san(.45)?rs(A.SAHNE.length):0;x.aci=rs(3);x.poz=san(.5)?rs(A.POZ.length):0;return x}
   const kirli=()=>A.kodla(s)!==ilk;
   function kapat(){if(kapali)return;kapali=true;clearTimeout(zam);document.removeEventListener("keydown",tus,true);w.remove()}
