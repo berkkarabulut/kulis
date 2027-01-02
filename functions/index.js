@@ -2195,7 +2195,9 @@ exports.premiumBankaUygula = onDocumentWritten("config/genel", async (event) => 
     try {
       if (gun > 0) {
         await premiumGunEkle(d.id, gun, "banka");
-        await bildirimBirak(d.id, d.id, `biriktirdiğin ${Math.round(gun / 7)} hafta Premium hesabına eklendi!`);
+        // panelden hediye edilen gün varsa (functions/premium-hediye.js) hafta değil gün yazılır
+        if (d.data().hediye > 0) await db.collection(`users/${d.id}/notifs`).add({ type: "hediye", bas: "Premium'un başladı 🎁", text: `Sana hediye ettiğimiz Premium başladı. Toplam ${gun} gün hesabında.`, go: null, read: false, ts: FV.serverTimestamp() }).catch(() => {});
+        else await bildirimBirak(d.id, d.id, `biriktirdiğin ${Math.round(gun / 7)} hafta Premium hesabına eklendi!`);
       }
       await d.ref.delete();
     } catch (e) { logger.warn("premiumBanka", { uid: d.id, err: String(e && e.message) }); }
@@ -4121,6 +4123,7 @@ Object.assign(exports, require("./donen-uye.js")({ db, FTS, onCallK, HttpsError,
 Object.assign(exports, require("./itiraf-kat.js")({ db, onCallK, HttpsError, logger, rolesOf }));
 Object.assign(exports, KARE.ex);
 Object.assign(exports, require("./anonim-yazan.js")({ db, onCallK, HttpsError, rolesOf }));
+Object.assign(exports, require("./premium-hediye.js")({ db, FV, onCallK, onDocumentDeleted, HttpsError, logger, rolesOf, banAktif, DN }).ex);
 Object.assign(exports, require("./paylasim-takvim.js")({ db, onCallK, HttpsError, logger, rolesOf, kova: () => admin.storage().bucket(BUCKET), metin: { KS_METIN, KS_OZEL, KS_ATLA, AM_METIN } }));
 Object.assign(exports, require("./yorum-begeni.js")({ db, FV, logger }));
 Object.assign(exports, require("./tepki-veren.js")({ db, onCallK, HttpsError, logger, banAktif }));

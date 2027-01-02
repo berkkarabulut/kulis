@@ -76,6 +76,15 @@
 - Ekip silince üyeye haber gider, kimin sildiği Denetim'e yazılır. Şikâyet edenin kim olduğu bu ekranda görünmez, Şikâyetler ekranındadır.
 - Yazılar paylaşılırken küfür ve iletişim bilgisi süzgecinden geçer. Kalemle çizilen yazıyı süzgeç okuyamaz, listede "Kalemle çizim var" yazar.
 
+## Premium hediyesi ve Premiumlar (2 Ocak 2027)
+
+- Yönetici bir üyeye 1 ile 12 ay arası Premium hediye eder. "Hediye et" butonu iki panelde de üye satırlarında, V2'de üye kartında, Kurucu görevleri'nde (hak eden etmeyen herkes) ve Premiumlar'da. Banlıda buton çıkmaz, sunucu da kabul etmez. Moderatör hediye edemez. <!-- kod: src/js/gec/premium-hediye.js | const phBtn= --> <!-- kod: functions/premium-hediye.js | if (banAktif(ban)) -->
+- Açılış dönemi sürerken hediye bekler (`premiumBanka`, hediyeden gelen kısmı `hediye` alanında), açılış dönemi kapatılınca kendiliğinden başlar ve üyeye haber gider. Açılış dönemi kapalıysa hemen başlar, süren Premium'un üstüne eklenir. Ay 365/12 günden hesaplanır: 1 ay 30, 12 ay 365 gün. <!-- kod: functions/premium-hediye.js | const nerede = --> <!-- kod: functions/index.js | Sana hediye ettiğimiz Premium başladı -->
+- Üyeye giden yazı pencerede hazır gelir, değiştirilebilir, bildirim kapatılabilir. Aynı istek iki kez gelirse hediye bir kez yazılır. Denetim kaydına "Premium hediye etti" düşer. <!-- kod: src/js/gec/premium-hediye.js | const phMetin= -->
+- Premiumlar ekranı (`premium`): hediye edilen, davetten kazanan ve satın alanlar; kaç ay, kim verdi, ne zaman bitiyor. <!-- kod: functions/premium-hediye.js | ex.adminPremiumlar = -->
+- Kurucu görevlerini bitirene 1 ay Premium kendiliğinden verilmez, bu butonla elle verilir. Test: `tests/site/premium-hediye.mjs`, `tests/sunucu/premium-hediye.cjs`
+- Premium satışı açılmadan düzeltilecek: hediyesi ya da davet günü olan üye satın alırsa `verifyPurchase` bitiş tarihini satın almanınkiyle değiştirir, kalan hediye günleri gider. <!-- kod: functions/index.js | set({ active, until, productId: pid, tier: tierOf(pid) -->
+
 ## Kulis FM: kim dinliyor
 
 - İsimli liste: girişli ve Kulis'e bağlı dinleyenler. "Radyoya toplam X bağlantı" radyo sunucusunun kendi sayısı, ikisi tutmayabilir. <!-- kod: src/js/b7-fm-kim.js | function fmKimListe -->

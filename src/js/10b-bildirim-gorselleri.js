@@ -15,7 +15,7 @@ const NGOR={
   esles:["#7A2160","#F06AA0",`<path d="M16 28.5s-6.8-4-6.8-9.2a3.9 3.9 0 0 1 6.8-2.4 3.9 3.9 0 0 1 6.8 2.4c0 5.2-6.8 9.2-6.8 9.2z" fill="#FFD0E3"/><path d="M26 31s-7.4-4.3-7.4-10a4.2 4.2 0 0 1 7.4-2.7 4.2 4.2 0 0 1 7.4 2.7c0 5.7-7.4 10-7.4 10z" fill="#D8336F" stroke="#FFE3EF" stroke-width="1.4"/><path d="M21.5 20.3a2.6 2.6 0 0 1 2.2-1.4" stroke="#fff" stroke-width="1.3" stroke-linecap="round" opacity=".75" fill="none"/><path d="M30.5 10l.5 1.3 1.3.5-1.3.5-.5 1.3-.5-1.3-1.3-.5 1.3-.5z" fill="#FFE3EF"/>`],
   kulis:["#141C38","#E86A4A",`<ellipse cx="21" cy="21" rx="14" ry="5.5" fill="none" stroke="#FFD9C9" stroke-opacity=".35" stroke-width="1" transform="rotate(-24 21 21)"/><circle cx="33" cy="16" r="1.4" fill="#FFE7A8"/><path d="M21 9.5c1.4 5.6 4.4 8.6 10 10-5.6 1.4-8.6 4.4-10 10-1.4-5.6-4.4-8.6-10-10 5.6-1.4 8.6-4.4 10-10z" fill="url(#ngYz)"/><circle cx="10.5" cy="29" r="1" fill="#FFE7A8" opacity=".8"/><circle cx="31" cy="29.5" r=".7" fill="#fff" opacity=".7"/><defs><linearGradient id="ngYz" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#FFD2BF"/></linearGradient></defs>`]
 };
-const NGOR_TUR={astro:"astro",astromasa:"astro",kulissaati:"saat",perde:"perde",soru:"soru",haftanin:"soru",fm:"yayin",kilometre:"rozet",super:"rozet",dogrula:"dogrula",match:"esles",like:"esles",alkis:"rozet"};
+const NGOR_TUR={astro:"astro",astromasa:"astro",kulissaati:"saat",perde:"perde",soru:"soru",haftanin:"soru",fm:"yayin",kilometre:"rozet",hediye:"rozet",super:"rozet",dogrula:"dogrula",match:"esles",like:"esles",alkis:"rozet"};
 function ngorTuru(n){
   const t=lowTR(String(n.text||""));
   if(/astrolog|burcun|haritan|yıldızlar|yildizlar/.test(t))return "astro";

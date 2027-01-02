@@ -79,6 +79,7 @@ function openAdminRemote(){
   astroAdmBasla();
   const gom=ADM.gom||null;
   let el=$("#adm");if(!el){el=document.createElement("div");el.id="adm";el.setAttribute("role","dialog");el.setAttribute("aria-label","Yönetici paneli");document.body.appendChild(el)}
+  phDinle(el);
   const now=Date.now(),today=dayStart(),all=admUsers();
   // sayılar sadece üyeler: ekip (yönetici), resmi hesap ve misafir sayılmaz. Yeni görünümle ve sunucu sayımıyla aynı kural (21 Ara 2026)
   const ekipU=new Set([...(R.owners||[]),...(R.mods||[])]),uyeS=all.filter(u=>!u.resmi&&!u.guest&&!ekipU.has(u.uid)&&u.created);
@@ -112,10 +113,10 @@ function openAdminRemote(){
     const row=u=>{const on=now-u.seen<ONLINE_MS,z=Z[u.s]||{g:"",n:""},kt=uyeKutu({...u,id:u.uid}),op=ADM.open===u.uid,pv=ADM.priv[u.uid];
       // rozet butonu herkesin kartında: site sahiplerinde ve kendi kartında da (25 Aralık 2026). Ban ve silme onlarda kapalı kalır.
       const rozB=`<button data-audg="${u.uid}">${admSvg('<circle cx="12" cy="12" r="9"/><path d="M9 12l2 2 4-4"/>')}${((R.usersRaw||[]).find(x=>x.id===u.uid)||{}).dg?"Rozeti kaldır":"Rozet ver"}</button>`;
-      return `<div class="au ${op?"op":""}"><button class="au-row" data-au="${u.uid}" aria-expanded="${op}">
+      return `<div class="au ${op?"op":""}"><div class="phS"><button class="au-row" data-au="${u.uid}" aria-expanded="${op}">
         <span class="au-av ${kt.k}">${kt.h}<i class="${on?"on":""}"></i></span>
         <span class="au-main"><b>${esc(u.n||"?")}${u.me?" <em>sen</em>":""}${u.gz?" "+GZ_YAZI:""}${u.prem?` <em class="pr">Premium</em>`:""}${u.dg?` <span class="dg" title="Doğrulanmış">✓</span>`:""}${R.bans&&R.bans.has(u.uid)?`<span class="adm-ban">Banlı${banKalan(u.uid)?" · "+banKalan(u.uid):""}</span>`:""}${bdVar(u.uid)===null?"":bdVar(u.uid)?` <span class="au-bd on" title="Bildirim ${esc(bdYazi(u.uid))}">🔔</span>`:` <span class="au-bd" title="Bildirim kapalı">🔕</span>`}</b><small>${z.g} ${z.n} · ${esc(u.g||"—")} · <span style="white-space:nowrap">${esc(u.age||"—")}</span></small></span>
-        <span class="au-side"><span class="${on?"au-on":""}">${on?"Şu an sitede":relTime(u.seen)}</span><small>${itYaz(u.uid)} itiraf${u.anon?` <span title="Anonim itiraf sayısı">(${u.anon} anonim)</span>`:""}</small>${msjSatir(u.uid,srt)}</span></button>
+        <span class="au-side"><span class="${on?"au-on":""}">${on?"Şu an sitede":relTime(u.seen)}</span><small>${itYaz(u.uid)} itiraf${u.anon?` <span title="Anonim itiraf sayısı">(${u.anon} anonim)</span>`:""}</small>${msjSatir(u.uid,srt)}</span></button>${phBtn(u.uid,u.n)}</div>
         ${op?`<div class="au-det">${uyeDenetHTML(u.uid,u.me)}
           <dl class="${ADM.gzAc===u.uid||u.me?"":"ym-gizli"}"><div><dt>Kayıt</dt><dd>${fmtDate(u.created)}</dd></div><div><dt>Son görülme</dt><dd>${on?"Şu an sitede":fmtDate(u.seen)}</dd></div>
           ${pv===undefined?`<div><dt>Gizli bilgiler</dt><dd class="muted">Yükleniyor…</dd></div>`:pv===null?`<div><dt>Gizli bilgiler</dt><dd class="muted">Görülemedi</dd></div>`:
@@ -199,6 +200,8 @@ function openAdminRemote(){
     body=dogrulamaHTML();
   } else if(ADM.tab==="rekorlar"){
     body=rekorHTML(uyeS,online.length);
+  } else if(ADM.tab==="premium"){
+    body=phKlasik();
   } else if(ADM.tab==="paylasim"){
     body=ptKlasik();
   } else if(ADM.tab==="itirafkat"){
@@ -565,7 +568,7 @@ const KAYNAK_AD=Object.fromEntries([...Array.from({length:12},(_,i)=>["b"+(i+1),
 // Menü (12 Aralık 2026, ekip önerisi): altta 5 düğme. Az bakılanlar "Daha fazla"da; harcama, ayar, yetki sadece site sahibinde.
 const ADM_GRUP=[
   {k:"ana",n:"Bugün",alt:[["ana","Bugün"]]},
-  {k:"uyeler",n:"Topluluk",alt:[["uye","Üyeler"],["mod","Ekip"],["gorev","Kurucu görevleri"],["kelime","Kelimeler"],["silinen","Silinenler"]]},
+  {k:"uyeler",n:"Topluluk",alt:[["uye","Üyeler"],["mod","Ekip"],["gorev","Kurucu görevleri"],["premium","Premiumlar"],["kelime","Kelimeler"],["silinen","Silinenler"]]},
   {k:"gelen",n:"Gelen",alt:[["gelen","Hepsi"],["sikayet","Şikâyet"],["anlat","Bize anlat"],["destek","Canlı destek"],["kapanan","Kapananlar"],["astro","Astrolog"],["dogru","Rozet"]]},
   {k:"duyuru",n:"Yayın",alt:[["duyuru","Duyuru"],["kural","Kural kartı"],["hikaye","Hikâyeler"],["paylasim","Paylaşım takvimi"],["fm","Kulis FM"],["oto","Otomatik"],["gecmis","Gönderilenler"]]},
   {k:"rakam",n:"Rakamlar",alt:[["rk_buyume","Büyüme"],["rekorlar","Rekorlar"],["itirafkat","İtiraf katları"],["ist_etk","Etkileşim"],["rk_reklam","Reklam"],["harcama","Harcamalar"],["servis","Abonelikler"]]},
@@ -820,7 +823,7 @@ const GV_ADM=[["profil","Profil"],["anaEkran","Ana ekran"],["bildirim","Bildirim
 function gorevAdmHTML(){
   if(!R.gvAdm&&!R.gvAdmY&&KDB.adminGorevDurum){R.gvAdmY=true;KDB.adminGorevDurum().then(d=>{R.gvAdm=d||{liste:[]};R.gvAdmY=false;if($("#adm.open")&&ADM.tab==="gorev")openAdminRemote()}).catch(e=>{R.gvAdmY=false;R.gvAdm={liste:[],hata:1};toast("Liste okunamadı: "+(e.code||e.message))})}
   if(!R.gvAdm)return `<p class="muted" style="font-size:14px;padding:18px 4px">Yükleniyor… Herkesin görevleri tek tek sayılıyor, biraz sürebilir.</p>`;
-  setTimeout(gorevAdmBagla,0);
+  setTimeout(gorevAdmBagla,0);phYukle();
   const ekipMi=id=>(R.mods||[]).includes(id)||(R.moderators||[]).includes(id)||(R.owners||[]).includes(id);
   const banMi=id=>!!(R.bans&&R.bans.has(id));
   const say=x=>GV_ADM.filter(([k])=>x.gorevler&&x.gorevler[k]).length;
@@ -835,14 +838,14 @@ function gorevAdmHTML(){
     if(!gv.gun)n.push(`giriş ${Math.min(x.gunSay||0,15)}/15 gün`);
     if(!gv.itiraf)n.push(`itiraf serisi ${Math.min(x.itirafSeri||0,3)}/3`);
     return n.join(" · ")};
-  const satir=x=>`<div class="gva-s${x.tamam?" ok":""}">
+  const satir=x=>`<div class="gva-s${x.tamam?" ok":""}"><div class="phS"><div class="gva-ic">
     <div class="gva-ust"><b>${esc(x.n||"?")}${x.ekip?` <em class="gva-e">ekip</em>`:""}${x.ban?` <span class="adm-ban">Banlı</span>`:""}</b>
       <span class="gva-n${x.tamam?" ok":""}">${x.tamam?"Hak etti"+(x.tamamTs?" · "+tarih(x.tamamTs):""):x.say+"/6"}</span></div>
     <div class="gva-cub" aria-hidden="true"><i style="width:${x.tamam?100:Math.round(x.say*100/6)}%"></i></div>
     <div class="gva-g">${GV_ADM.map(([k,ad])=>{const ok=!!(x.gorevler&&x.gorevler[k]);return `<span class="${ok?"ok":""}">${ok?"✓ ":""}${ad}<span class="sr-only">${ok?" tamam":" eksik"}</span></span>`}).join("")}</div>
     ${!x.tamam&&eksikNot(x)?`<small class="gva-not">${esc(eksikNot(x))}</small>`:""}
     ${x.tamam&&x.say<6?`<small class="gva-not gva-uyari">Görevleri bitirmişti ama şu an eksik: ${esc(GV_ADM.filter(([k])=>!(x.gorevler&&x.gorevler[k])).map(([,ad])=>ad).join(", "))}${x.gorevler&&!x.gorevler.bildirim?" (bildirimi kapatmış olabilir)":""}</small>`:""}
-    ${x.sonGun?`<small class="gva-not">Son giriş günü: ${tarih(Date.parse(x.sonGun+"T12:00:00Z"))}</small>`:""}</div>`;
+    ${x.sonGun?`<small class="gva-not">Son giriş günü: ${tarih(Date.parse(x.sonGun+"T12:00:00Z"))}</small>`:""}${phVerildi(x.uid)?`<small class="gva-not gva-hd">🎁 ${phVerildi(x.uid)}</small>`:""}</div>${phBtn(x.uid,x.n)}</div></div>`;
   return `<p class="hint ym-ac">Altı görevi bitiren üye, Premium satışı başlayınca 1 ay Premium alacak. Yaklaşan: 4 ya da 5 görevi bitmiş. "Ekip" yazanlar yönetici/moderatördür, banlılar Premium almamalı.</p>
     <div class="ym-kpi ym-3"><div class="ym-k"><small>Hak etti</small><b style="color:#22B07D">${hak.length}</b></div><div class="ym-k"><small>Yaklaşan</small><b>${yakin.length}</b></div><div class="ym-k"><small>Toplam</small><b>${l.length}</b></div></div>
     <input class="city-search" id="gvaQ" placeholder="Takma adla ara" value="${esc(ADM.gvq||"")}" autocomplete="off" style="margin:10px 0 8px">

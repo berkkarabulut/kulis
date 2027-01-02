@@ -1,0 +1,66 @@
+// Yönetim > Premium hediyesi ve Premiumlar ekranı (2 Ocak 2027): iki panelde "Hediye et" butonu doğru üyeye mi ait, ay seçimi, bildirim yazısı, hata, çift basma, liste, taşma.
+// Sahte veriyle çalışır. Elle: HEDEF_URL=http://localhost:8765/ CHROME=/usr/bin/google-chrome node --import ./perde-yok.mjs premium-hediye.mjs
+import { chromium } from "playwright";
+const SITE = process.env.HEDEF_URL || "https://kulistr.com/beta/", kaynak = new URL(SITE).origin, EKRAN = process.env.EKRAN_DIR, sonuc = [], bek = ms => new Promise(r => setTimeout(r, ms));
+const kaydet = (ad, ok, not = "") => { sonuc.push(ok); console.log(`${ok ? "✅" : "❌"} ${ad}${ok || !not ? "" : " — " + not}`) };
+const b = await chromium.launch(process.env.CHROME ? { executablePath: process.env.CHROME } : {});
+for (const [w, h, tema] of [[390, 844, "dark"], [320, 640, "light"], [820, 1180, "light"], [1280, 800, "dark"]]) {
+  const ctx = await b.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 2, locale: "tr-TR", timezoneId: "Europe/Istanbul", serviceWorkers: "block", ...(w < 600 ? { isMobile: true, hasTouch: true } : {}) });
+  await ctx.route("**/*", r => { const u = r.request().url(); if (/kulis-db/.test(u)) return r.fulfill({ status: 200, contentType: "text/javascript", body: "" }); return u.startsWith(kaynak) || /^(data|blob):/.test(u) ? r.continue() : r.abort() });
+  const p = await ctx.newPage(), hata = []; p.on("pageerror", e => { const t = String(e.stack || e); if (!/dynamically imported/.test(t)) hata.push(t.slice(0, 250)) });
+  await p.goto(SITE + "?_=" + Date.now(), { waitUntil: "load" }); await p.waitForFunction(() => typeof openAdminRemote === "function" && typeof R !== "undefined");
+  await p.evaluate(async tema => {
+    document.documentElement.setAttribute("data-theme", tema); const n = Date.now(), G = 864e5, bek = ms => new Promise(r => setTimeout(r, ms));
+    const US = Array.from({ length: 30 }, (_, i) => ({ id: "u" + i, n: i === 2 ? "cokuzuntakmaadliuye" : i === 3 ? "<img src=x>" : "uye" + i, g: i % 2 ? "Erkek" : "Kadın", s: Object.keys(Z)[i % 12], age: "25-29", c: "#7CC4FF", createdAt: n - (i + 1) * 30 * 36e5, lastSeen: n - i * 6e4 }));
+    window.HD = []; window.HAL = ""; window.PR = { acilis: true, ts: n, l: [{ uid: "u5", n: "uye5", bekleyen: 30, until: 0, davet: false, satin: false, ay: 1, v: [{ ay: 1, by: "u28", ts: n - G }] }, { uid: "u6", n: "uye6", bekleyen: 7, until: 0, davet: true, satin: false, ay: 0, v: [] }, { uid: "u7", n: "uye7", bekleyen: 0, until: n + 20 * G, davet: false, satin: true, ay: 0, v: [] }] };
+    const gv = t => ({ profil: t, anaEkran: t, bildirim: true, itiraf: t, gun: true, paylas: t });
+    const d = { tumUyeler: async () => US, uyeSayisi: async () => 30, istatistik: async () => [], adminPrivate: async () => ({}), adminPremiumlar: async () => { await bek(40); return JSON.parse(JSON.stringify(PR)) },
+      adminGorevDurum: async () => ({ ts: n, liste: US.map((u, i) => ({ uid: u.id, n: u.n, gorevler: gv(i < 8), profilEksik: [], gunSay: 15, itirafSeri: 3, tamam: i < 8, tamamTs: n, sonGun: "2027-01-01" })) }),
+      premiumHediye: async x => { HD.push(x); await bek(150); if (HAL === "ag") throw new Error("internal"); if (HAL === "ban") throw new Error("ban"); const e = PR.l.find(y => y.uid === x.uid) || (PR.l.push({ uid: x.uid, n: US.find(u => u.id === x.uid).n, bekleyen: 0, until: 0, ay: 0, v: [] }), PR.l[PR.l.length - 1]); e.ay += x.ay; e.bekleyen += x.ay * 30; e.v.unshift({ ay: x.ay, by: "u28", ts: Date.now() }); return { nerede: "banka", zaten: false } } };
+    window.KDB = new Proxy(d, { get: (o, k) => k === "then" ? undefined : k in o ? o[k] : typeof k === "string" ? () => { const s = Promise.resolve([]), f = () => {}; f.then = s.then.bind(s); f.catch = s.catch.bind(s); f.finally = s.finally.bind(s); return f } : undefined, set: (o, k, v) => (o[k] = v, true) });
+    R.admin = true; R.acilis = true; R.uid = "u29"; R.owners = ["u29"]; R.mods = []; R.usersRaw = US; US.forEach(u => putUser(u.id, u)); R.bans = new Set(["u4"]);
+    const e = document.querySelector("#onb"); if (e) e.hidden = true; document.querySelectorAll("#ckb,.ply-bant").forEach(x => x.remove());
+    try { localStorage.setItem("kulis_yeni_gorunum", "0") } catch (e) {} await openAdminRemote(); await bek(700);
+  }, tema);
+  const pen = () => p.evaluate(() => { const o = document.querySelector(".ym-ort"); if (!o) return null; const r = o.querySelector(".ym-pen").getBoundingClientRect(), g = s => o.querySelector(s), m = g("[data-phmt]"), e = document.elementFromPoint(innerWidth / 2, r.top + 30); return { t: o.innerText.replace(/\s+/g, " "), ay: [...o.querySelectorAll("[data-phay]")].map(x => x.textContent), sec: (g("[data-phay][aria-checked=true]") || {}).textContent, mt: m.value, gizli: m.hidden, ok: g("[data-phok]").textContent, kap: g("[data-phok]").disabled, ust: !!(e && e.closest(".ym-ort")), tas: g(".ym-pen").scrollWidth - g(".ym-pen").clientWidth, kucuk: [...o.querySelectorAll("button")].filter(x => x.getBoundingClientRect().height < 40).length } });
+  const bas = s => p.evaluate(s => document.querySelector(".ym-ort " + s).click(), s).then(() => bek(60)), vazgec = () => bas("[data-ympv]");
+  const pano = async () => { await p.evaluate(() => yeniPanelAc("2")); let f; for (let i = 0; i < 60; i++) { f = p.frames().find(x => x !== p.mainFrame() && x.parentFrame() === p.mainFrame()); if (f && await f.evaluate(() => !!document.querySelector("#v2oz b")).catch(() => false)) break; await bek(150) } return f };
+  const tara = f => f.evaluate(() => { const g = x => x.offsetParent !== null, l = [...document.querySelectorAll(".phB")].filter(g); return { n: l.length, uid: l.map(x => x.dataset.ph), kucuk: l.filter(x => { const r = x.getBoundingClientRect(); return r.width < 44 || r.height < 44 }).length, tas: document.documentElement.scrollWidth - innerWidth, dis: l.filter(x => x.getBoundingClientRect().right > innerWidth + 1).length, tikla: l.filter(x => x.closest("button:not(.phB)")).length, dar: [...document.querySelectorAll(".phS")].filter(x => g(x) && x.firstElementChild.scrollWidth > x.firstElementChild.clientWidth + 1).length, hep: document.body.innerText.replace(/\s+/g, " "), img: !!document.querySelector("img[src='x']") } });
+  for (const [ad, al] of [["Klasik", async () => p], ["Pano", pano]]) {
+    const f = await al(), B = `${w} ${ad}`, kl = ad === "Klasik", ekran = async s => { if (kl) await p.evaluate(s => { ADM.tab = s === "uyeler" ? "uye" : s; openAdminRemote() }, s); else await f.evaluate(s => V2T.git(s), s); await bek(500) };
+    const foto = async s => { if (EKRAN) await p.screenshot({ path: `${EKRAN}/ph-${ad}-${w}-${s}.png` }) };
+    const ac = uid => f.evaluate(uid => [...document.querySelectorAll(`[data-ph="${uid}"]`)].find(x => x.offsetParent !== null).click(), uid).then(() => bek(120));
+    await ekran("uyeler"); let r = await tara(f);
+    kaydet(`${B} Üyeler: banlı dışında herkesin yanında buton var`, r.n >= 28 && !r.uid.includes("u4") && new Set(r.uid).size === r.n, `${r.n}`);
+    kaydet(`${B} Üyeler: taşma yok, buton büyüklüğü yeterli, iç içe buton yok`, r.tas <= 0 && !r.dis && !r.kucuk && !r.tikla && !r.dar && !r.img, JSON.stringify([r.tas, r.dis, r.kucuk, r.tikla, r.dar, r.img])); await foto("uyeler");
+    // pencere
+    await p.evaluate(() => { HD.length = 0; HAL = "" }); await ac("u2"); let q = await pen();
+    kaydet(`${B}: pencere doğru üyeyle, 1-12 ay, 1 ay seçili`, q && q.t.includes("cokuzuntakmaadliuye") && q.ay.join() === [...Array(12)].map((_, i) => i + 1 + " ay").join() && q.sec === "1 ay" && /Sana 1 ay Kulis Premium/.test(q.mt) && /satışı başlayınca/.test(q.t), JSON.stringify(q));
+    kaydet(`${B}: pencere en üstte, taşmıyor`, q.ust && q.tas <= 0 && !q.kucuk, JSON.stringify([q.ust, q.tas, q.kucuk])); await foto("pencere");
+    kaydet(`${B}: butona basınca üye kartı açılmıyor`, kl ? await p.evaluate(() => !document.querySelector("#adm .au.op")) : await f.evaluate(() => document.querySelector("#ov").hidden));
+    await bas('[data-phay="7"]'); q = await pen(); kaydet(`${B}: ay değişince yazı ve buton değişiyor`, q.sec === "7 ay" && /Sana 7 ay/.test(q.mt) && q.ok === "7 ay hediye et");
+    await p.evaluate(() => { const m = document.querySelector("[data-phmt]"); m.value = "Kendi yazım"; m.dispatchEvent(new Event("input")) }); await bas('[data-phay="3"]'); q = await pen(); kaydet(`${B}: elle yazılan yazı ay değişince silinmiyor`, q.mt === "Kendi yazım" && q.ok === "3 ay hediye et");
+    await p.evaluate(() => { const o = document.querySelector("[data-phok]"); o.click(); o.click(); o.click() }); await bek(500);
+    let g = await p.evaluate(() => HD.splice(0)); kaydet(`${B}: üç kez basılınca tek istek gidiyor, bilgiler doğru, pencere kapanıyor`, g.length === 1 && g[0].uid === "u2" && g[0].ay === 3 && g[0].metin === "Kendi yazım" && /^[a-z0-9]{24}$/.test(g[0].id) && !(await pen()), JSON.stringify(g));
+    // bildirim kapalı
+    await ac("u8"); await bas("[data-phhb]"); q = await pen(); await bas("[data-phok]"); await bek(300); g = await p.evaluate(() => HD.splice(0)); kaydet(`${B}: bildirim kapatılınca yazı gizleniyor, boş gidiyor`, q.gizli && g.length === 1 && g[0].metin === "");
+    // hata: aynı id ve ayla yeniden denenir
+    await p.evaluate(() => { HAL = "ag" }); await ac("u9"); await bas('[data-phay="12"]'); await bas("[data-phok]"); await bek(300); q = await pen(); await bas('[data-phay="2"]'); await p.evaluate(() => { HAL = "" }); await bas("[data-phok]"); await bek(300); g = await p.evaluate(() => HD.splice(0));
+    kaydet(`${B}: internet koparsa pencere kalıyor, aynı istekle yeniden deniyor`, q && q.ok === "Yeniden dene" && !q.kap && g.length === 2 && g[0].id === g[1].id && g[1].ay === 12 && !(await pen()), JSON.stringify(g));
+    await p.evaluate(() => { HAL = "ban" }); await ac("u10"); await bas("[data-phok]"); await bek(300); kaydet(`${B}: sunucu banlı derse söylüyor`, !(await pen()) && await p.evaluate(() => /banlı, hediye edilemez/.test(document.body.innerText + [...document.querySelectorAll("#toast,.toast")].map(x => x.textContent).join()))); await p.evaluate(() => { HAL = ""; HD.length = 0 });
+    await ac("u11"); await vazgec(); await ac("u12"); kaydet(`${B}: vazgeçince hediye gitmiyor, yeniden açılıyor`, (await pen()).t.includes("uye12") && !(await p.evaluate(() => HD.length))); await vazgec();
+    // kurucu görevleri
+    await ekran("gorev"); await bek(300); r = await tara(f); kaydet(`${B} Kurucu görevleri: hak edenlerin yanında buton var, verilen yazıyor`, r.n === 7 && /1 ay hediye edildi/.test(r.hep) && r.tas <= 0 && !r.dis && !r.kucuk && !r.dar, JSON.stringify({ ...r, hep: "" })); await foto("gorev");
+    await f.evaluate(kl => (kl ? document.querySelector('[data-gvaf="hepsi"]') : document.querySelector('[data-v2f="gorev:hepsi"]')).click(), kl); await bek(300); r = await tara(f); kaydet(`${B} Kurucu görevleri: Hepsi'nde hak etmeyenlerde de var`, r.n === 29 && !r.uid.includes("u4"), `${r.n}`);
+    await f.evaluate(kl => (kl ? document.querySelector('[data-gvaf="hak"]') : document.querySelector('[data-v2f="gorev:hak"]')).click(), kl);
+    // premiumlar
+    await ekran("premium"); await bek(300); r = await tara(f);
+    kaydet(`${B} Premiumlar: hediye, davet ve satın alan listede, toplam doğru`, /cokuzuntakmaadliuye/.test(r.hep) && /uye5/.test(r.hep) && /30 gün bekliyor/.test(r.hep) && /veren: uye28/.test(r.hep) && /Davet ödülü var/.test(r.hep) && /Satın aldı/.test(r.hep) && /Premium açık/.test(r.hep) && !/undefined|NaN|\[object/.test(r.hep), r.hep.slice(0, 500));
+    kaydet(`${B} Premiumlar: taşma yok, buton var`, r.n >= 5 && r.tas <= 0 && !r.dis && !r.kucuk && !r.dar, JSON.stringify({ ...r, hep: "" })); await foto("premiumlar");
+    await f.evaluate(kl => document.querySelector(kl ? '[data-phf="satin"]' : '[data-v2f="premium:satin"]').click(), kl); await bek(300); r = await tara(f); kaydet(`${B} Premiumlar: süzgeç çalışıyor`, r.n === 1 && r.uid[0] === "u7"); await f.evaluate(kl => document.querySelector(kl ? '[data-phf="hepsi"]' : '[data-v2f="premium:hepsi"]').click(), kl); await bek(200);
+    await ac("u7"); await bas("[data-phok]"); await bek(700); r = await tara(f); kaydet(`${B} Premiumlar: hediye verilince liste kendiliğinden yenileniyor`, await f.evaluate(() => [...document.querySelectorAll(".ph-s")].some(x => /uye7/.test(x.innerText) && /1 ay hediye/.test(x.innerText)))); await p.evaluate(() => { HD.length = 0; PR.l = PR.l.filter(x => ["u5", "u6", "u7"].includes(x.uid)); const s = PR.l.find(x => x.uid === "u7"); s.ay = 0; s.v = []; s.bekleyen = 0; phYukle(true) }); await bek(200);
+    if (!kl) { await ekran("uyeler"); await f.evaluate(() => document.querySelector('[data-uye="u13"]').click()); await bek(400); const k = await f.evaluate(() => { const x = document.querySelector('#sh [data-ph="u13"]'); if (x) x.click(); return !!x }); await bek(150); q = await pen(); kaydet(`${B}: üye kartından da hediye ediliyor, pencere kartın üstünde`, k && q && q.ust && q.t.includes("uye13")); await foto("kart"); if (q) await vazgec() }
+  }
+  kaydet(`${w}: sayfada hata yok`, !hata.length, hata.join(" | ")); await ctx.close();
+}
+await b.close(); const k = sonuc.filter(x => !x).length; console.log(k ? `\n${k} SORUN` : `\nHepsi yeşil (${sonuc.length})`); process.exit(k ? 1 : 0);
