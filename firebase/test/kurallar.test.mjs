@@ -506,6 +506,9 @@ await wait(1200);
 await t("Silver ses atar", () => msgAs(E, "ue", "ue_uf", medya("aud", "ue")), true);
 await t("Silver sesli arama başlatamaz", () => callAs(E, "ue", "uf"), false);
 await t("Silver görüntülü arama başlatamaz", () => callAs(E, "ue", "uf", "video"), false);
+await yazA("itirafDurum/_liste", { snr: false });
+await t("Listede l alanı olmasa da mesaj gider", () => msgAs(E, "ue", "ue_uf", { t: "l yok" }), true);
+await wait(1200);
 await yazA("itirafDurum/_liste", { l: {}, snr: true });
 // istek ve beğeni: izin yoksa ücretsiz de Silver da gönderemez, Gold gönderir
 await yazA("users/uh1", { n: "h1", g: "Kadın" }); await yazA("users/uh2", { n: "h2", g: "Kadın" }); for (const u of ["ue", "uf", "uh1", "uh2"]) await yazA(`users/${u}/private/info`, { b: { d: 1, m: 1, y: 1996 } });

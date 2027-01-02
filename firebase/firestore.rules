@@ -134,7 +134,7 @@ service cloud.firestore {
     function kilitListe() { return /databases/$(database)/documents/itirafDurum/_liste; }
     function kilitsiz(a, b) { return kilitYok(get(kilitListe()).data, a, b) || !exists(kilitListe()); }
     // d.l: yazıp silenler (iki yön de kapalı). d.y: hiç yazmamış olanlar, sadece kendileri yapamaz (a: işi yapan)
-    function kilitYok(d, a, b) { return !(a in d.l) && !(b in d.l) && !(a in d.get('y', {})); }
+    function kilitYok(d, a, b) { return !(a in d.get('l', {})) && !(b in d.get('l', {})) && !(a in d.get('y', {})); }
 
     // Ayarlar: yönetici listesi sadece Firebase panelinden; yasaklı kelimeler yönetici panelinden
     match /config/{doc} {
