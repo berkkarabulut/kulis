@@ -506,6 +506,7 @@ await wait(1200);
 await t("Silver ses atar", () => msgAs(E, "ue", "ue_uf", medya("aud", "ue")), true);
 await t("Silver sesli arama başlatamaz", () => callAs(E, "ue", "uf"), false);
 await t("Silver görüntülü arama başlatamaz", () => callAs(E, "ue", "uf", "video"), false);
+await wait(1200);
 await yazA("itirafDurum/_liste", { snr: false });
 await t("Listede l alanı olmasa da mesaj gider", () => msgAs(E, "ue", "ue_uf", { t: "l yok" }), true);
 await wait(1200);
