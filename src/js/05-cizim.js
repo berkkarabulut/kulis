@@ -34,7 +34,7 @@ function postHTML(p,opts={}){
   return `<article class="it">
    <div class="it-top">${p.anon?`<span class="who anon-who"><span class="av anon-av" style="width:36px;height:36px">?</span><span><b>Anonim${p.u==="me"?" <em class=\"me-tag\">sen</em>":""}</b><small>${p.ago}</small></span></span>`:who(p.u,p.ago)}<span class="it-cat">${CATN[p.cat]||""}</span><button class="ib it-pay" data-share="${p.id}" aria-label="Hikâyede paylaş" title="Hikâyede paylaş">${IC.share}</button>${p.u==="me"?"":`<button class="ib it-bildir" data-report="p:${p.id}" aria-label="Bildir" title="Bildir">${IC.flag}</button>`}<button class="ib it-nokta" data-more="${p.id}" aria-label="Diğer seçenekler">${IC.more}</button></div>
    ${p.q?`<p class="it-q">${esc(p.q)}</p>`:""}<blockquote class="${long?"long ":""}${p.t.length>330?"cok ":""}${karoRenk(p.id,karoBurc(p))}" ${opts.full?"":`data-open="${p.id}"`}>${esc(p.t)}</blockquote>
-   <div class="it-foot"><div class="reacts">${tepkiSatiri(p,my)}${typeof alkisButon==="function"?alkisButon(p):""}</div></div>${sozSatiri(p,opts.full)}</article>`;
+   <div class="it-foot"><div class="reacts">${tepkiSatiri(p,my)}${typeof alkisButon==="function"?alkisButon(p):""}</div></div>${typeof tvSatir==="function"?tvSatir(p):""}${sozSatiri(p,opts.full)}</article>`;
 }
 const reactTotal=p=>Object.values(p.r).reduce((a,b)=>a+b,0);
 // Akış parça parça çizilir (22 Aralık 2026): 150 itirafın hepsi her değişiklikte baştan kuruluyordu, telefonda her seferinde

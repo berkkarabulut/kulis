@@ -98,7 +98,8 @@
   "94-avatar-yap.css",
   "95-avatar-bildirim.css",
   "96-yorum-yanit.css",
-  "96-kare.css"
+  "96-kare.css",
+  "97-tepki-veren.css"
  ],
  "js": [
   "00-uyg-ilk.js",
@@ -290,7 +291,8 @@
   "i6-ilk-soru.js",
   "j2-avatar-bildirim.js",
   "j3-yorum-yanit.js",
-  "j3-kare.js"
+  "j3-kare.js",
+  "j4-tepki-veren.js"
  ],
  "gec": {
   "avatar": [
