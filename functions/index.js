@@ -1698,12 +1698,28 @@ async function yorumSayDuzelt(pid) {
     return n;
   });
 }
+// Tepki sayısı (posts.r) da üyenin telefonundan yazılıyor: değişen türlerde gerçekte kaç kişi bastıysa o yazılır (2 Ocak 2027, Berk).
+// Sayı tutuyorsa hiçbir şey yazılmaz ve itiraf kilitlenmez; kilitli okuma sadece fark görülünce yapılır. Doğru sayıyı döndürür, itiraf silindiyse null. Test: tests/sunucu/guvenlik.cjs
+const tepkiFarki = (a, b) => [...new Set([...Object.keys(a || {}), ...Object.keys(b || {})])].filter(k => ((a || {})[k] || 0) !== ((b || {})[k] || 0));
+async function tepkiSayDuzelt(pid, turler) {
+  const ref = db.doc(`posts/${pid}`), sor = turler.map(t => ref.collection("reactions").where("k", "==", t).count());
+  const fark = async oku => {
+    const [p, ...c] = await Promise.all([oku(ref), ...sor.map(oku)]); if (!p.exists) return { r: null };
+    const r = { ...(p.data().r || {}) }, yaz = {}; turler.forEach((t, i) => { const n = c[i].data().count; if ((r[t] || 0) !== n) yaz["r." + t] = r[t] = n; });
+    return { r, yaz: Object.keys(yaz).length ? yaz : null };
+  };
+  const ilk = await fark(x => x.get()); if (!ilk.yaz) return ilk.r;
+  return db.runTransaction(async tx => { const s = await fark(x => tx.get(x)); if (s.yaz) { tx.update(ref, s.yaz); logger.info("tepkiSayDuzelt", { n: Object.keys(s.yaz).length }); } return s.r; });
+}
 exports.tepkiRekoru = onDocumentUpdated("posts/{pid}", async (event) => {
   const a = event.data.before.data() || {}, b = event.data.after.data() || {};
   if ((a.cm || 0) !== (b.cm || 0)) await yorumSayDuzelt(event.params.pid).then(n => { if (n != null) logger.info("yorumSayDuzelt", { n }); }).catch(e => logger.warn("yorumSayDuzelt", { err: String(e && e.message).slice(0, 200) }));
   if (a.t !== b.t && b.ed) await DN.canli("itiraf", b.anon ? "anonDuzen" : "duzen", b.anon ? null : b.uid);
   const top = r => Object.values(r || {}).reduce((x, y) => x + (+y || 0), 0);
-  const once = top(a.r), simdi = top(b.r);
+  const degisen = tepkiFarki(a.r, b.r);
+  let sayi = b.r; if (degisen.length) sayi = await tepkiSayDuzelt(event.params.pid, degisen).catch(e => { logger.warn("tepkiSayDuzelt", { err: String(e && e.message).slice(0, 200) }); return b.r; });
+  if (!sayi) return;
+  const once = top(a.r), simdi = Math.min(top(b.r), top(sayi)); // kutlama bildirimi de gerçek sayıya bakar
   const esik = ESIKLER.filter(e => once < e && simdi >= e).pop();
   if (!esik) return;
   let uid = b.uid;

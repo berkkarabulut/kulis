@@ -613,6 +613,7 @@ Bütününü okuma, kelimeyle ara: `grep -i "perde" bilgi/harita.md`. Dosyayı b
 - `build/teshis/sikayet.mjs` Şikâyetlerin yapısı: hangi tür, hangi durum, hangi alanlar dolu. Sadece okur; metin, isim ve kimlik yazmaz.
 - `build/teshis/soru-erken.mjs` Salt okunur: 29 Aralık 2026 soruErken bildirimi gitti mi, kaç kişiye. Sadece sayı yazdırır.
 - `build/teshis/tekil.mjs` 
+- `build/teshis/tepki-say.mjs` Salt okunur: itirafların ve yorumların üstündeki tepki sayısı gerçekten basan kişi sayısıyla aynı mı (2 Ocak 2027). Metin, ad, kimlik yazmaz; sadece sayı.
 - `build/teshis/uyeler.mjs` Son 21 günde her gün kaç yeni üye katıldı (sadece sayı, kişisel bilgi yazdırmaz). Türkiye saatine göre gün.
 - `build/teshis/uyum-iz-kur.mjs` Uyum izlerini hemen kurar (her gece 05:20'deki işin aynısı) ve aktif kadın-erkek çiftlerinde puanların doluluğunu basar. Sadece toplam sayı yazar.
 - `build/teshis/uyum-olc.mjs` Salt okunur (1 Ocak 2027): uyum yüzdesi gerçek sohbetlerle ne kadar tutuyor, hangi bilgi ne kadar dolu, yeni hesap nasıl dağılır. Ad, kimlik, doğum tarihi, mesaj YAZMAZ…
