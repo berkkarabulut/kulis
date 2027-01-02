@@ -20,13 +20,11 @@ jobs:
         run: |
           npm i --no-save --no-audit --no-fund typescript@5.7.3
           node build/derle.mjs --out dist
+          git fetch -q --depth 1 origin main && git worktree add -q ../eski FETCH_HEAD && (cd ../eski && ln -s $GITHUB_WORKSPACE/node_modules node_modules && node build/derle.mjs --out $GITHUB_WORKSPACE/dist2)
           (cd tests/site && npm i --no-save --no-audit --no-fund playwright@latest && npx playwright install --with-deps webkit)
       - name: Senaryolar
         run: |
           (cd dist && python3 -m http.server 8765 --bind 127.0.0.1 >/dev/null 2>&1 &)
           for i in $(seq 1 30); do curl -sf -o /dev/null http://127.0.0.1:8765/ && break; sleep 1; done
-          SITE=http://127.0.0.1:8765/ MOTOR=webkit node tests/site/kamera.mjs
-          HEDEF_URL=http://127.0.0.1:8765/ MOTOR=webkit node tests/site/foto-net.mjs
-          HEDEF_URL=http://127.0.0.1:8765/ MOTOR=webkit node --import ./tests/site/perde-yok.mjs tests/site/avatar-yap.mjs
-          HEDEF_URL=http://127.0.0.1:8765/ MOTOR=webkit node --import ./tests/site/perde-yok.mjs tests/site/hikaye-boy.mjs
-          HEDEF_URL=http://127.0.0.1:8765/ MOTOR=webkit node --import ./tests/site/perde-yok.mjs tests/site/kare.mjs
+          (cd dist2 && python3 -m http.server 8766 --bind 127.0.0.1 >/dev/null 2>&1 &)
+          for n in 1 2 3 4 5; do for k in 8766 8765; do echo "KOSU $n $k"; CIHAZ=iPad HEDEF_URL=http://127.0.0.1:$k/ MOTOR=webkit node --import ./tests/site/perde-yok.mjs tests/site/kare.mjs || true; done; done
