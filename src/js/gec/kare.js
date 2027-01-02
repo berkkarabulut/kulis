@@ -106,7 +106,9 @@ const yol=p=>"M"+p.map(a=>a.join(" ")).join("L")+(p.length<2?"l.1 0":"");
 const czm=h=>`<svg class="cz" viewBox="0 0 360 640">${(h.cz||[]).map(c=>{const p=(r,w,o)=>`<path d="${yol(c.p)}" fill="none" stroke="${r}" stroke-width="${w}" stroke-opacity="${o}" stroke-linecap="round" stroke-linejoin="round"/>`;return c.n?p(c.n,26,.16)+p(c.n,18,.28)+p(c.n,11,.85)+p("#fff",4.5,1):p(c.c,c.w,1)}).join("")}</svg>`;
 const sahne=(h,v)=>`<div class="sta"><div class="sti" style="background:${ZEM[h.zem||0]}"><div class="og foto" data-o="-1" style="${yer(h.fo)}">${X.hkG(h)}</div>${czm(h)}${(h.og||[]).map((o,i)=>`<div class="og" data-o="${i}" style="${yer(o)}">${cik(o,v,h)}</div>`).join("")}</div></div>`;
 const avDol=r=>r.querySelectorAll("img[data-av]:not([src])").forEach(e=>{const k=e.dataset.avk;if(KISI[k])cikart(k,+e.dataset.av).then(g=>{e.src=g})});
-const sig=a=>{goster();avDol(a);const s=a.querySelector(".sta");if(!s||!a.clientHeight)return;const k=Math.min(a.clientWidth/360,a.clientHeight/640);s.style.width=360*k+"px";s.style.height=640*k+"px";s.firstElementChild.style.transform=`scale(${k})`;s.dataset.k=k};
+// Ekranın boyu resize gelmeden ya da geldikten sonra da değişiyor (iPad'de döndürme, saat ve alt çizgi payı): kart eski boyda kalıp "Cevap yaz"ın üstüne biniyordu (Berk, 2 Ocak 2027). Alanın kendisi izlenir; kapanınca (boy 0) dokunulmaz, yoksa siyah perde geri açılır
+const gzl=new ResizeObserver(l=>{for(const{target:a}of l)if(!a.isConnected)gzl.unobserve(a);else if(a.clientHeight)sig(a)});
+const sig=a=>{goster();gzl.observe(a);avDol(a);const s=a.querySelector(".sta");if(!s||!a.clientHeight)return;const k=Math.min(a.clientWidth/360,a.clientHeight/640);s.style.width=360*k+"px";s.style.height=640*k+"px";s.firstElementChild.style.transform=`scale(${k})`;s.dataset.k=k};
 const YENI=()=>({fo:{x:180,yy:318,k:1,r:0},og:[],cz:[],zem:0});
 
 /* ---- süsleme ekranı */
@@ -212,8 +214,7 @@ function kur(x){X=x;$=x.$;esc=x.kacan;ik=x.ik;
  uyg().insertAdjacentHTML("beforeend",`<section id="myd" class="ekr" hidden aria-label="Meydan"></section>`);uyg().append($("#kam"),$("#pay"));uyg().insertAdjacentHTML("beforeend",`<section id="sus" hidden aria-label="Hikâyeni süsle"></section><section id="izl" hidden aria-label="Hikâye"></section><div id="kgt" hidden></div><div id="tst" role="status"></div>`);
  for(const i of["kam","pay"])$("#"+i).style.zIndex=4;surukle();izBag();
  KOK.addEventListener("click",e=>{if(e.target.id==="kgt")return kgKapa();const b=e.target.closest("[data-e]");if(b&&A[b.dataset.e])A[b.dataset.e](b.dataset.v,b)});
- KOK.addEventListener("submit",e=>{e.preventDefault();const f=e.target.dataset.f;if(F[f])F[f](Object.fromEntries(new FormData(e.target)),e.target)});
- addEventListener("resize",()=>{for(const a of KOK.querySelectorAll("#sus .alan,#izl .alan"))sig(a)})}
+ KOK.addEventListener("submit",e=>{e.preventDefault();const f=e.target.dataset.f;if(F[f])F[f](Object.fromEntries(new FormData(e.target)),e.target)})}
 return{kur,tost,duzenle,izle:k=>izle(k==="me"?"ben":k),panelIzle(h){V={g:[{a:h.k,k:h.k,o:[h]}],gi:0,oi:0,t:0,dur:0,son:performance.now()};$("#izl").hidden=false;izCiz();cancelAnimationFrame(V.r);don0()},ciz(h){if(V&&ogE()===h&&$("#kgt").hidden)izCiz()},sustur(){if(V)izKapa()},geri(){if(!$("#kgt").hidden){kgKapa();return true}if($(".yzk")){A.yzb();return true}if(ciz&&!$("#sus").hidden){A.czb();return true}if(!$("#sus").hidden){A.susk();return true}if(V){izKapa();return true}if(!$("#myd").hidden){meydanKapa();return true}return false},meydan,cikart,CS,disari,sakla:()=>V}})();
 EK.kur({$,sv,tam,govde,renkF,SM,POZ,IFADE,KISI,yuz,kacan,ik,hkG,kim:"me",kamera,nereSec,kare});
 KUTU._geri=()=>kareKur.x.geri();

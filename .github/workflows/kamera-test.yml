@@ -28,4 +28,5 @@ jobs:
           SITE=http://127.0.0.1:8765/ MOTOR=webkit node tests/site/kamera.mjs
           HEDEF_URL=http://127.0.0.1:8765/ MOTOR=webkit node tests/site/foto-net.mjs
           HEDEF_URL=http://127.0.0.1:8765/ MOTOR=webkit node --import ./tests/site/perde-yok.mjs tests/site/avatar-yap.mjs
+          HEDEF_URL=http://127.0.0.1:8765/ MOTOR=webkit node --import ./tests/site/perde-yok.mjs tests/site/hikaye-boy.mjs
           HEDEF_URL=http://127.0.0.1:8765/ MOTOR=webkit node --import ./tests/site/perde-yok.mjs tests/site/kare.mjs
