@@ -51,11 +51,27 @@ let no=0;const yeniId=()=>("abcdef0123456789abcd"+(1000+no++)),red=(r,k)=>r.st!=
   // hesap silinince kayıt kalmaz
   await db.doc("users/"+SIL).delete();
   kontrol("Silinen üyenin hediye kaydı ve günleri gider",await bekle(async()=>!(await al("premiumBanka/"+SIL))&&(await db.collection("premiumHediye").where("uid","==",SIL).get()).empty));
+  // Kurucu görevlerini bitirene 1 ay kendiliğinden yazılır (2 Ocak 2027)
+  const GY=kim("Gyn"),GE=kim("Gel"),GO=kim("Gon"),GB=kim("Gbt"),GS=kim("Gst"),tm=x=>TS.fromMillis(Date.now()-x);
+  for(const u of [GY,GE,GO,GB,GS])await db.doc("users/"+u).set({n:u.slice(0,6)});
+  const gv=(u,d)=>db.doc(`users/${u}/private/gorev`).set(d),G6={tamam:true,tamamTs:tm(2*G)};
+  await gv(GY,G6);await gv(GE,G6);await gv(GO,{tamam:true,tamamTs:tm(36e5)});await gv(GB,{});await gv(GS,G6);
+  await H(ADM,{uid:GE,ay:1});                                                     // bitirdikten sonra elle hediye almış
+  await db.doc("premiumHediye/eskihediye000000001").set({uid:GO,ay:2,gun:61,by:ADM,ts:tm(5*G),nerede:"banka"});   // bitirmeden önce, başka sebeple almış
+  await Promise.all([1,2,3].map(()=>cagir("gorevDurum",GY)));
+  kontrol("Görevleri bitirene 1 ay yazılır, aynı anda üç açılışta bir kez",(await al("premiumBanka/"+GY)).gun===30&&(await al("premiumHediye/gorev_"+GY)).by==="gorev",JSON.stringify(await al("premiumBanka/"+GY)));
+  await cagir("gorevDurum",GY);kontrol("Sonraki açılışlarda ikinci kez yazılmaz",(await al("premiumBanka/"+GY)).gun===30&&(await al(`users/${GY}/private/gorev`)).odul==="verildi");
+  await cagir("gorevDurum",GE);kontrol("Bitirdikten sonra elle hediye alana bir daha yazılmaz",(await al("premiumBanka/"+GE)).gun===30&&!(await al("premiumHediye/gorev_"+GE)));
+  await cagir("gorevDurum",GO);kontrol("Bitirmeden önce başka hediye alan hakkını alır",(await al("premiumBanka/"+GO)).gun===30&&!!(await al("premiumHediye/gorev_"+GO)));
+  await cagir("gorevDurum",GB);kontrol("Görevleri bitirmeyene yazılmaz",!(await al("premiumBanka/"+GB)));
+  await db.doc("bans/"+GS).set({reason:"Spam"});await cagir("gorevDurum",GS);kontrol("Banlıya yazılmaz, hakkı yanmaz",!(await al("premiumBanka/"+GS))&&!(await al(`users/${GS}/private/gorev`)).odul);
+  r=(await cagir("adminPremiumlar",ADM)).j.result;kontrol("Premiumlar ekranında görevden geldiği belli",r.l.find(x=>x.uid===GY).v[0].by==="gorev"&&r.l.find(x=>x.uid===GY).ay===1);
   // satış başlayınca hesaba geçer
   const t0=Date.now();await db.doc("config/genel").set({acilis:false});
   kontrol("Satış başlayınca banka boşalır",await bekle(async()=>(await db.collection("premiumBanka").get()).empty,40));
   const pa=await al(`users/${A}/private/premium`),pd=await al(`users/${D}/private/premium`);
   kontrol("Günler hesaba geçti",pa&&pa.active===true&&Math.abs(pa.until-t0-30*G)<6e4&&Math.abs(pd.until-t0-75*G)<6e4&&(await al("users/"+A)).prem===true,JSON.stringify(pa));
+  kontrol("Görev ödülü de hesaba bir kez geçti",Math.abs((await al(`users/${GY}/private/premium`)).until-t0-30*G)<6e4);
   kontrol("Başlayınca haber gider, gün yazar",await bekle(async()=>(await db.collection(`users/${A}/notifs`).get()).docs.some(d=>/Toplam 30 gün/.test(d.data().text))));
   // satış açıkken hediye: süren Premium'un üstüne biner, satın alınan paket değişmez
   r=await H(ADM,{uid:A,ay:3});kontrol("Satış açıkken doğrudan hesaba, üstüne ekler",r.j.result.nerede==="hesap"&&(await al(`users/${A}/private/premium`)).until===pa.until+91*G);

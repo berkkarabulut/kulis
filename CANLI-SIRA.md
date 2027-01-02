@@ -208,3 +208,4 @@ Durumlar: `dalda, testte` →
 8. `veri/gelistirme.json` ya da bu dosya çakışırsa iki tarafın satırlarını da koru.
 9. Dalına gönderirken `[skip ci]` yaz, sadece işinle ilgili testleri elle başlat (`gh workflow run X.yml --ref DALIN`). Yoksa her gönderim 25 küsur testi birden başlatır; GitHub aynı anda 20 iş koşturduğu için herkesi yavaşlatır. Kendi eski testlerini iptal et.
 10. Bitince satırını `canlıda, bitti (saat, sürüm)` yap.
+| premium-hak | Satın alınca hediye günleri silinmesin; kurucu görevlerini bitirene 1 ay kendiliğinden yazılsın | premium-hak | test ediliyor (2 Ocak) | Berk 2 Ocak 18:40: "ok bak bu işleri hallet". Yeni functions/premium-sure.js; index.js (verifyPurchase, premiumGunEkle, premiumBankaUygula, gorevDurum), premium-hediye.js (gorevOdul), gec/premium-hediye.js (veren satırı). Kural yok. Etkilenebilir: satın alma doğrulaması, davet ödülü, açılış dönemi kapanınca günlerin geçmesi, Kurucu görevleri, Premiumlar ekranı |
