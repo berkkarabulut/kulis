@@ -20,6 +20,7 @@
 - **Banlı üyeler** (`banli`) Kim, neden, ne zamana kadar banlı.
 - **Silinen üyeler** (`silinen`) Hesabını kendisi silen ya da ekibin sildiği üyeler.
 - **Kurucu görevleri** (`gorev`) Altı görevi bitiren, Premium satışı başlayınca 1 ay Premium alacak.
+- **Premiumlar** (`premium`) Premium hediye edilen, davetten kazanan ve satın alan üyeler.
 - **Ekip ve yetkiler** (`ekip`) Panele kim girebiliyor, son 7 günde kim ne iş yaptı.
 - **Denetim kaydı** (`kayit`) Ekipten kim, kime, ne yaptı. Satıra dokun, ayrıntısı açılsın.
 - **Yasaklı kelimeler** (`kelime`) Bu kelimeler itiraf, yorum, mesaj, takma ad ve profil yazısında engellenir.

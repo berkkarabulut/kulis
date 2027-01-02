@@ -825,6 +825,9 @@ const KDB = {
   async adminItirafSayilari() { return (await callFn("adminAnonSayilari", { tam: true })).data; },
   // 1., 100., 500., 1000. itiraf: kim yazdı, ne yazdı, kat nasıl doldu. Anonimin yazanı dönmez.
   async adminPaylasim() { return (await callFn("adminPaylasim", {})).data || null; },// Paylaşım takvimi: liste ve dosya adresleri (functions/paylasim-takvim.js), sadece yönetici
+  // Premium hediyesi (functions/premium-hediye.js): { uid, ay 1-12, id, metin (boşsa bildirim gitmez) }. Sadece yönetici
+  async premiumHediye(d) { return (await callFn("premiumHediye", d)).data || {}; },
+  async adminPremiumlar() { return (await callFn("adminPremiumlar", {})).data || null; },
   async adminItirafKat() { return (await callFn("adminItirafKat", {})).data || null; },
   // anonim itirafın ya da (cid verilirse) altındaki anonim yorumun yazanı: sadece yöneticiye döner (moderatöre de kapalı)
   // Admin modu (functions/admin-modu.js): is = ben | karne | ad | yorum | fm | duyuruKaldir. Sadece yönetici
@@ -1368,7 +1371,7 @@ const KDB = {
   // ---------- Davet ----------
   async refInfo() {
     const [s, b] = await Promise.all([getDoc(doc(db, "users", KDB.uid, "private", "ref")).catch(() => null), getDoc(doc(db, "premiumBanka", KDB.uid)).catch(() => null)]);
-    return { count: 0, ...(s && s.exists() ? s.data() : {}), bankaGun: b && b.exists() ? (b.data().gun || 0) : 0 };
+    return { count: 0, ...(s && s.exists() ? s.data() : {}), bankaGun: b && b.exists() ? Math.max(0, (b.data().gun || 0) - (b.data().hediye || 0)) : 0 }; // panelden hediye edilen günler davet ödülü sayılmaz
   },
 
   // ---------- Moderatörler ve öne çıkarma ----------

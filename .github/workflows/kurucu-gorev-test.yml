@@ -33,6 +33,9 @@ jobs:
           (cd dist && python3 -m http.server 8765 >/dev/null 2>&1 &)
           sleep 1
           npx -y firebase-tools@latest emulators:exec --only auth,firestore,database,functions --project kulis-1647d "node tests/sunucu/kurucu-gorev.cjs && node tests/site/kurucu-gorev-admin.mjs"
+      - name: Premium hediyesi (sunucu)
+        if: always()
+        run: npx -y firebase-tools@latest emulators:exec --only auth,firestore,database,functions --project kulis-1647d "node tests/sunucu/premium-hediye.cjs"
         env: { EKRAN_DIR: /tmp/gv-ekran, EKRAN_LOG: "1" }
       - name: Akşam hatırlatması
         if: always()

@@ -133,6 +133,14 @@ button.ym-sat:active{opacity:.7}
 .hn-tab.ym-etk th{font-size:11.5px}
 .hn-tab.ym-etk td small{display:block;font-size:11px}
 @media(max-width:370px){.hn-tab.ym-etk th,.hn-tab.ym-etk td{padding:7px 2px}.hn-tab.ym-etk{font-size:12px}}
+/* Premium hediyesi (gec/premium-hediye.js): satırın sağındaki buton ve hediye penceresi */
+.phS{display:flex;align-items:stretch}.phS>.au-row,.phS>.gva-ic{flex:1;min-width:0}
+.phB{flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;width:68px;min-height:52px;color:var(--nar);font-size:12.5px;font-weight:600;line-height:1.15;text-align:center}.phB svg{width:21px;height:21px}
+@media(max-width:345px){.phB{width:46px}.phB span{display:none}}
+.phB:focus-visible{outline:2px solid var(--nar);outline-offset:-3px}.gva-ic+.phB{margin:-4px -8px -4px 4px}.gva-not.gva-hd{color:#22B07D}
+.ph-ay{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:14px}.ph-ay button{min-height:46px;border-radius:12px;border:1px solid var(--cizgi);background:var(--yuzey);color:var(--kagit);font-size:15px;font-weight:600}.ph-ay [aria-checked=true]{background:var(--nar);border-color:var(--nar);color:var(--on-nar)}.ph-ay button:disabled{opacity:.6}
+.ph-hb{display:flex;align-items:center;gap:10px;min-height:44px;font-size:15px}.ph-hb input{width:20px;height:20px;accent-color:var(--nar)}
+.ph-mt{display:block;width:100%;box-sizing:border-box;margin:4px 0 14px;padding:12px;border:1px solid var(--cizgi);border-radius:12px;background:var(--yuzey);color:var(--kagit);font:16px/1.45 Figtree,system-ui,sans-serif;resize:vertical}.ph-mt[hidden]{display:none}
 /* Üyeler > Kurucu görevleri */
 .gva-s{border:1px solid var(--cizgi);border-radius:14px;padding:12px 14px;margin-bottom:8px;background:var(--kart,transparent)}
 .gva-s.ok{border-color:rgba(34,176,125,.55)}
