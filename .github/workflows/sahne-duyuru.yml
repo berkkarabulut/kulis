@@ -1,0 +1,22 @@
+name: Kulis Sahne Görevleri duyurusu (tek seferlik)
+# Önce is=say, sayılar doğruysa is=gonder. Görevleri görebilecek üyelere gerçek bildirim gider, aynı kişiye ikinci kez gitmez.
+on:
+  workflow_dispatch:
+    inputs:
+      is: { description: "say / gonder", default: "say" }
+permissions: { contents: read, id-token: write }
+jobs:
+  duyuru:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: projects/165708007413/locations/global/workloadIdentityPools/github/providers/github
+          service_account: github-deploy@kulis-1647d.iam.gserviceaccount.com
+      - run: npm i --no-save --no-audit --no-fund firebase-admin@13
+      - env: { IS: "${{ inputs.is }}" }
+        run: node build/teshis/sahne-duyuru.mjs

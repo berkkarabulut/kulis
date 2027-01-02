@@ -61,7 +61,7 @@ function gorevYap(k,btn){
   if(k==="paylas"){closeSheet();soruPaylas();return}
 }
 function showGorevler(){
-  if(R.gorevKapali){if(R.hediyeGun>0)hediyePencere();else toast("Kurucu görevleri sona erdi");return}
+  if(R.gorevKapali){if(typeof sgVar==="function"&&sgVar())showSahneGorev();else if(R.hediyeGun>0)hediyePencere();else toast("Kurucu görevleri sona erdi");return}
   openSheet(`<div class="sheet-head"><h2>Kurucu görevleri</h2></div><div id="gvIc"></div>`);gorevCiz();gorevGetir(null,true);track("gorev_ac");
 }
 function gorevKutla(){if(typeof gorevYesil==="function")gorevYesil(null,"Bütün kurucu görevlerini bitirdin! 1 ay Premium hakkın hazır 🎉");else toast("Bütün kurucu görevlerini bitirdin!");track("gorev_tamam")}

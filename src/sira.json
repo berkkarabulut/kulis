@@ -292,7 +292,8 @@
   "j2-avatar-bildirim.js",
   "j3-yorum-yanit.js",
   "j3-kare.js",
-  "j4-tepki-veren.js"
+  "j4-tepki-veren.js",
+  "j5-sahne-gorev.js"
  ],
  "gec": {
   "avatar": [

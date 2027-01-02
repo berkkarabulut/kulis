@@ -47,7 +47,7 @@ function onCallK(ad, opts, fn) {
 const SITE = "https://kulistr.com/";
 const TITLES = { ig: "Kulis Instagram'da 🎬", puan: "Kulis'i puanla ⭐", alkis: "Alkış 👏", astro: "Kulis Astroloğu 🔮", astromasa: "Kulis Astroloğu 🔮", dogum: "İyi ki doğdun 🎂", mektup: "Geçmişten bir mektup 💌", kulissaati: "Kulis Saati 🔴", haftanin: "Haftanın itirafı 👑", soru: "Yeni anonim soru", super: "Süper beğeni", dogrula: "Profil doğrulama", seri: "Seri bozulmasın 🔥", cm: "Yeni yorum", cmbeg: "Yorumuna beğeni", react: "İtirafına tepki", req: "Mesaj isteği", dm: "Yeni mesaj", match: "Eşleştiniz", like: "Biri seni beğendi", call: "Cevapsız arama", perde: "Perde", rapor: "Şikâyetiniz sonuçlandı", kaldirildi: "İçeriğiniz kaldırıldı", uyari: "Uyarı aldınız", ekipsoru: "Kulis Destek Ekibi size yazdı", kilometre: "İtirafın ilgi görüyor", duyuru: "Kulis", fm: "🔴 Kulis FM canlı", hatirla: "Kulis'te seni bekleyenler var" };
 // bazı bildirim türleri ayarlarda başka bir anahtarla açılıp kapanır
-const TUR_AYAR = { dogum: "duyuru", cmbeg: "react", ig: "duyuru", puan: "duyuru", astromasa: "hatirla", alkis: "react", mektup: "hatirla", kilometre: "react", super: "like", seri: "hatirla", kulissaati: "hatirla", haftanin: "react" };
+const TUR_AYAR = { dogum: "duyuru", sahne: "duyuru", cmbeg: "react", ig: "duyuru", puan: "duyuru", astromasa: "hatirla", alkis: "react", mektup: "hatirla", kilometre: "react", super: "like", seri: "hatirla", kulissaati: "hatirla", haftanin: "react" };
 
 // ---------------- Kullanıcı ayarları ----------------
 // users/{uid}/settings/main: n (bildirim türü -> açık/kapalı), quiet + qFrom/qTo (Türkiye saatiyle sessiz saatler)
@@ -2212,7 +2212,7 @@ exports.premiumBankaUygula = onDocumentWritten({ document: "config/genel", timeo
       const gun = (b && b.gun) || 0;
       if (gun <= 0) return;
       // hediye edilen gün varsa (functions/premium-hediye.js) hafta değil gün yazılır
-      if (b.hediye > 0) await db.collection(`users/${d.id}/notifs`).add({ type: "hediye", bas: "Premium'un başladı 🎁", text: `Sana hediye ettiğimiz Premium başladı. Toplam ${gun} gün hesabında.`, go: null, read: false, ts: FV.serverTimestamp() }).catch(() => {});
+      if (b.hediye > 0 || b.sahne > 0) await db.collection(`users/${d.id}/notifs`).add({ type: "hediye", bas: "Premium'un başladı 🎁", text: `Sana hediye ettiğimiz Premium başladı. Toplam ${gun} gün hesabında.`, go: null, read: false, ts: FV.serverTimestamp() }).catch(() => {});
       else await bildirimBirak(d.id, d.id, `biriktirdiğin ${Math.round(gun / 7)} hafta Premium hesabına eklendi!`);
     } catch (e) { logger.warn("premiumBanka", { uid: d.id, err: String(e && e.message) }); }
   };
@@ -4148,6 +4148,8 @@ Object.assign(exports, KARE.ex);
 Object.assign(exports, require("./anonim-yazan.js")({ db, onCallK, HttpsError, rolesOf }));
 const PHD = require("./premium-hediye.js")({ db, FV, onCallK, onDocumentDeleted, HttpsError, logger, rolesOf, banAktif, DN });
 Object.assign(exports, PHD.ex);
+// Kulis Sahne Görevleri (2 Ocak 2027)
+Object.assign(exports, require("./sahne-gorev.js")({ db, FV, admin, onCallK, onDocumentCreated, HttpsError, logger, banAktif, rolesOf, itirafMi }).ex);
 // Kurucu görevlerinin kapanışı, tek seferlik (2 Ocak 2027)
 Object.assign(exports, require("./kurucu-odul.js").kur({ db, FV, admin, onDocumentCreated, logger, gorevHesapla, gorevOdul: PHD.gorevOdul, banAktif, settingsOf, gizliSon, gercekSon, mailAyari, mailKota, mailGonder, kapatLinki, SITE }).ex);
 Object.assign(exports, require("./paylasim-takvim.js")({ db, onCallK, HttpsError, logger, rolesOf, kova: () => admin.storage().bucket(BUCKET), metin: { KS_METIN, KS_OZEL, KS_ATLA, AM_METIN } }));

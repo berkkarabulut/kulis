@@ -40,6 +40,9 @@ jobs:
       - name: Akşam hatırlatması
         if: always()
         run: npx -y firebase-tools@latest emulators:exec --only auth,firestore,database --project kulis-1647d "node tests/sunucu/gorev-hatirla.cjs"
+      - name: Kulis Sahne Görevleri
+        if: always()
+        run: npx -y firebase-tools@latest emulators:exec --only auth,firestore,database --project kulis-1647d "node tests/sunucu/sahne-gorev.cjs"
       - name: Görevlerin kapanışı
         if: always()
         run: npx -y firebase-tools@latest emulators:exec --only auth,firestore,database --project kulis-1647d "node tests/sunucu/kurucu-odul.cjs"

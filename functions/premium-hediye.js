@@ -73,7 +73,7 @@ module.exports = ({ db, FV, onCallK, onDocumentDeleted, HttpsError, logger, role
     const [hs, bs, us, g] = await Promise.all([db.collection("premiumHediye").get(), db.collection("premiumBanka").get(), db.collection("users").where("prem", "==", true).select("n").get(), db.doc("config/genel").get()]);
     const M = new Map(), al = uid => M.get(uid) || M.set(uid, { uid, n: "", bekleyen: 0, until: 0, davet: false, satin: false, ay: 0, v: [] }).get(uid);
     hs.docs.forEach(d => { const h = d.data(), x = al(h.uid); x.ay += h.ay; x.v.push({ ay: h.ay, by: h.by, ts: ms(h.ts) }); });
-    bs.docs.forEach(d => { const b = d.data(), x = al(d.id); x.bekleyen = b.gun || 0; x.davet = (b.gun || 0) > (b.hediye || 0); });
+    bs.docs.forEach(d => { const b = d.data(), x = al(d.id); x.bekleyen = b.gun || 0; x.sahne = Math.round((b.sahne || 0) / 7); x.davet = (b.gun || 0) > (b.hediye || 0) + (b.sahne || 0); });
     us.docs.forEach(d => al(d.id));
     const l = [...M.values()], son = [];
     for (let i = 0; i < l.length; i += 150) {
@@ -93,7 +93,7 @@ module.exports = ({ db, FV, onCallK, onDocumentDeleted, HttpsError, logger, role
   // Hesap silinince bekleyen günler ve hediye kayıtları da gider
   ex.premiumHediyeSil = onDocumentDeleted("users/{uid}", async (event) => {
     const uid = event.params.uid, s = await db.collection("premiumHediye").where("uid", "==", uid).get();
-    await Promise.all([db.doc(`premiumBanka/${uid}`).delete(), ...s.docs.map(d => d.ref.delete())]).catch(e => logger.warn("premiumHediyeSil", String(e && e.message).slice(0, 160)));
+    await Promise.all([db.doc(`premiumBanka/${uid}`).delete(), db.doc(`sahneGorev/${uid}`).delete(), ...s.docs.map(d => d.ref.delete())]).catch(e => logger.warn("premiumHediyeSil", String(e && e.message).slice(0, 160)));
   });
   return { ex, ayGun, gorevOdul };
 };

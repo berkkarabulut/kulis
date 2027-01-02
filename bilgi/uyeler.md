@@ -132,3 +132,9 @@ Sohbetin ayrıntısı `SOHBET-KURALLARI.md`'de, giriş `GIRIS-KURALLARI.md`'de.
 - Altı görev, bir kez yapılır, günlük değildir: profil, uygulamayı indir, bildirim, 3 farklı gün itiraf, 15 farklı gün giriş, link ya da davet. Hepsini bitirene Premium başlayınca 1 ay hediye. <!-- kod: src/js/57-kurucu-gorev.js | Kulis uygulamasını indir --> Test: `tests/site/kurucu-gorev.mjs`
 - İtiraf günleri üst üste olmak zorunda değil, kısa yazılar sayılmaz. <!-- kod: functions/index.js | gunSet.size >= GOREV_ITIRAF_GUN -->
 - Uygulama görevi (kayıttaki adı `anaEkran`) Kulis uygulamadan ya da ana ekrandan bir kez açılınca tamamlanır, eski tikler durur. Bilgisayarda buton iki mağazayı gösterir. <!-- kod: src/js/57-kurucu-gorev.js | openSheet(uygHTML()) -->
+
+## Kulis Sahne Görevleri (2 Ocak 2027)
+
+- 10 günde yedi görev: profil (kendi avatarı, kapak, şehir, ilgi, cümle), 5 ayrı gün itiraf, tepki ve yorum (en az 10 harf), 3 ayrı gün Günün sorusu, 1 hikâye, 3 yeni takip. Kendi itirafına tepki sayılmaz. <!-- kod: functions/sahne-gorev.js | HEDEF = { itiraf: 5 --> Test: `tests/sunucu/sahne-gorev.cjs`, `tests/site/sahne-gorev.mjs`
+- 10 gün üyenin görevleri ilk gördüğü gün başlar, dolunca yenilenir. Bitirene 1 hafta Premium Gold kendiliğinden yazılır, en fazla 4 hafta birikir. <!-- kod: functions/sahne-gorev.js | SURE = 10, EN_COK = 4 -->
+- Panelden ya da kapanıştan Premium hediyesi olan görmez; yönetici görür ama ödül almaz. Açılış dönemi bitince (Premium satışı) kendiliğinden kapanır, elle kapatmak: `config/genel.sahneGorev = false`. <!-- kod: functions/sahne-gorev.js | g.sahneGorev !== false -->

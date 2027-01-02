@@ -105,6 +105,7 @@ jobs:
               sohbet-yazi-kapat
               gokyuzu-cevap
               kurucu-gorev
+              sahne-gorev
               uzun-kelime
     steps:
       - uses: actions/checkout@v4

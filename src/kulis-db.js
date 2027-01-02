@@ -1370,10 +1370,11 @@ const KDB = {
 
   // ---------- Davet ----------
   // bekleyen Premium günlerinin hepsi: hediye, görev, davet (Profilim > Premium hediyen)
+  sahneGorev() { if (IS_TEST || EMU0) return Promise.reject(new Error("test")); return callFn("sahneGorev", {}).then(r => r.data); },
   async premiumBekleyen() { const b = await getDoc(doc(db, "premiumBanka", KDB.uid)); return b.exists() ? Math.max(0, b.data().gun || 0) : 0; },
   async refInfo() {
     const [s, b] = await Promise.all([getDoc(doc(db, "users", KDB.uid, "private", "ref")).catch(() => null), getDoc(doc(db, "premiumBanka", KDB.uid)).catch(() => null)]);
-    return { count: 0, ...(s && s.exists() ? s.data() : {}), bankaGun: b && b.exists() ? Math.max(0, (b.data().gun || 0) - (b.data().hediye || 0)) : 0 }; // panelden hediye edilen günler davet ödülü sayılmaz
+    return { count: 0, ...(s && s.exists() ? s.data() : {}), bankaGun: b && b.exists() ? Math.max(0, (b.data().gun || 0) - (b.data().hediye || 0) - (b.data().sahne || 0)) : 0 }; // panelden hediye edilen günler davet ödülü sayılmaz
   },
 
   // ---------- Moderatörler ve öne çıkarma ----------

@@ -53,6 +53,7 @@ function pfDuzen(){
       ${kutu("pfBeg","kalp","Seni beğenenler",beg?`${beg} kişi itirafını beğendi`:"Henüz yok, itiraf yazdıkça gelir",beg||"","nar")}
       ${REMOTE?kutu("pfMk","zarf","Geleceğe mektup",mkYeni?`${mkYeni} mektubun açıldı`:mkKap?`${mkKap} mühürlü mektup`:"Gelecekteki sana bir mektup bırak",mkYeni?"Yeni":""):""}
       ${REMOTE&&R.acilis&&R.hediyeGun>0?kutu("pfHd","hediye","Premium hediyen",`${hediyeSure(R.hediyeGun)} Gold, Premium açılınca başlar`,hediyeSure(R.hediyeGun),"yesil"):""}
+      ${typeof sgVar==="function"&&sgVar()?kutu("pfSg","gorev","Kulis Sahne Görevleri",R.sg.bitti?"Hepsi tamam, 1 hafta Gold kazandın":R.sg.dolu?"4 hafta Gold topladın":`1 hafta Premium Gold kazan, ${sgKalan().toLocaleLowerCase("tr")}`,`${sgSay()}/7`,"yesil"):""}
       ${REMOTE&&R.acilis&&!R.gorevKapali?kutu("pfGv","gorev","Kurucu görevleri",gvN==null?"Görevlerine bak":gvN>=6?"Hepsi tamam, Premium hakkın hazır":`${gvN}/6 tamam`,gvN!=null&&gvN<6?`${gvN}/6`:"","yesil"):""}
       ${REMOTE?kutu("pfSoru","soru","Anonim sorular",soruN?`${soruN} cevapsız soru`:"Linkini paylaş, sorsunlar",soruN||""):""}
     </div>
@@ -77,6 +78,7 @@ function pfDuzen(){
   const bg=q("#pfBeg");if(bg)bg.onclick=()=>showBegenenler();
   const mkB=q("#pfMk");if(mkB)mkB.onclick=()=>showMektup();
   const hdB=q("#pfHd");if(hdB)hdB.onclick=hediyePencere;if(typeof hediyeGetir==="function")hediyeGetir();
+  const sgB=q("#pfSg");if(sgB)sgB.onclick=()=>showSahneGorev();if(typeof sgGetir==="function")sgGetir();
   const gvB=q("#pfGv");if(gvB)gvB.onclick=()=>showGorevler();
   const so=q("#pfSoru");if(so)so.onclick=()=>showSorular();
   const hp=q("#pfHepsi");if(hp)hp.onclick=pfHepsi;
