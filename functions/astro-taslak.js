@@ -81,10 +81,10 @@ module.exports = ({ db, FV, logger }) => {
   const ms = v => (v && v.toMillis ? v.toMillis() : 0);
 
   async function gemini(model, key, sistem, metin, kok) {
-    const ac = new AbortController(), zt = setTimeout(() => ac.abort(), 75e3);
+    const ac = new AbortController(), zt = setTimeout(() => ac.abort(), 45e3);
     try {
       const r = await fetch(`${kok || "https://generativelanguage.googleapis.com"}/v1beta/models/${encodeURIComponent(model)}:generateContent`, { method: "POST", signal: ac.signal, headers: { "content-type": "application/json", "x-goog-api-key": key },
-        body: JSON.stringify({ ...(sistem ? { systemInstruction: { parts: [{ text: sistem }] } } : {}), contents: [{ role: "user", parts: [{ text: metin }] }], generationConfig: { maxOutputTokens: 8192 },
+        body: JSON.stringify({ ...(sistem ? { systemInstruction: { parts: [{ text: sistem }] } } : {}), contents: [{ role: "user", parts: [{ text: metin }] }], generationConfig: { maxOutputTokens: 8192, ...(/^gemini-[3-9]/.test(model) ? { thinkingConfig: { thinkingLevel: "low" } } : {}) },
           safetySettings: ["HARM_CATEGORY_HARASSMENT", "HARM_CATEGORY_HATE_SPEECH", "HARM_CATEGORY_SEXUALLY_EXPLICIT", "HARM_CATEGORY_DANGEROUS_CONTENT"].map(category => ({ category, threshold: "BLOCK_ONLY_HIGH" })) }) });
       const j = await r.json().catch(() => ({}));
       if (!r.ok) throw Object.assign(new Error((j.error && j.error.message) || "gemini " + r.status), { durum: r.status });

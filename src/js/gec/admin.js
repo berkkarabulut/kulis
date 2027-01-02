@@ -1339,6 +1339,8 @@ function asTaslak(id,v){
   try{if(v)localStorage.setItem("kulis_astro_cvp_"+id,v);else localStorage.removeItem("kulis_astro_cvp_"+id)}catch(e){}
   // 3000'i aşan taslak kesilmez: sadece bu cihazda durur (ortak taslağa yazılmaz), kısaltılınca yine ortak taslağa gider
   if(v&&v.length>3000){uz[id]=v;const b=document.getElementById("asTskBilgi");if(b)b.innerHTML=asTskBilgi(id);return}delete uz[id];
+  // metin değişmediyse yazan da değişmez: taslağı açıp bakan kişi üstüne geçmesin (2 Ocak 2027)
+  if(v&&R.asTsk&&R.asTsk[id]&&R.asTsk[id].t===v)return;
   R.asTsk=R.asTsk||{};if(v)R.asTsk[id]={t:v,by:R.uid,n:(state.me&&state.me.n)||"Ekip",ts:Date.now()};else delete R.asTsk[id];
   const tm=ADM.asTskT||(ADM.asTskT={});clearTimeout(tm[id]);
   tm[id]=setTimeout(()=>{if(KDB.astroTaslakYaz)KDB.astroTaslakYaz(id,v||"",state.me&&state.me.n).catch(e=>console.warn("taslak",e))},v?1200:0);
