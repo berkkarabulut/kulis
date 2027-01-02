@@ -427,7 +427,8 @@ function remoteInit(){
         if(site){const m=c+" "+(err&&err.message||"");if(/permission-denied|\bban\b/.test(m)){showBanned(err&&err.details||null);return}
           if(/unavailable/.test(m)&&/\b(ag|zaman)\b/.test(m)){toast("İnternet bağlantın koptu. Tekrar dene.");return}
           if(!/already-exists/.test(m)&&!/resource-exhausted/.test(m)){console.warn("apple-site",err);appleSiteVazgec();return}
-          if(/resource-exhausted/.test(m)){toast("Çok fazla deneme oldu. Biraz sonra tekrar dene ya da e-postayla gir.");return}}
+          if(/resource-exhausted/.test(m)){toast("Çok fazla deneme oldu. Biraz sonra tekrar dene ya da e-postayla gir.");return}
+          appleZatenUye(err.eposta);return}
         if(c==="auth/account-exists-with-different-credential"||/already-exists/.test(c)){toast("Bu e-postayla zaten üyesin. Önceki yöntemle (Google ya da e-posta) gir.");return}
         if(c==="auth/network-request-failed"){toast("İnternet bağlantın koptu. Tekrar dene.");return}
         // Apple'da takılan da Google'daki gibi e-postayla kod ekranına geçer, teknik yazıyla bırakılmaz (29 Ara 2026)

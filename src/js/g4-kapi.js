@@ -34,6 +34,13 @@ function APPLE_SITE(){try{if(Date.now()-(+localStorage.getItem("kulis_apple_kapa
 const AW={yuk:null,nonce:"",durum:"",bekle:0};
 function appleSiteVazgec(){try{localStorage.setItem("kulis_apple_kapali",String(Date.now()))}catch(e){}
   Object.assign(ob,{provider:"eposta",codeSent:false,kod:"",kodRef:null,step:0});drawOnb();$("#onb").scrollTop=0;toast("Apple girişi şu an açılmadı. E-postanı yaz, kod gönderelim, hemen girersin.")}
+// Apple'daki e-posta Kulis'te Google'la ya da mail koduyla kayıtlı (2 Ocak 2027): eskiden 3 saniyelik bir yazı çıkıyordu, görmeyen kişi Apple'a basıp duruyordu. Artık e-posta
+// ekranı açılır, adresi yazılı gelir, sebebi ekranda kalır; gelen kod onu aynı hesaba sokar. Kod kendiliğinden gönderilmez, Apple butonu gizlenmez. Kapı değişmez: kaydı yarım
+// kalmış kişi kodla kaldığı yerden sürdürür. iPhone uygulaması bu yolu kullanmaz. Test: tests/site/kapi.mjs
+const appleEposta=j=>{try{const m=JSON.parse(atob(String(j).split(".")[1].replace(/-/g,"+").replace(/_/g,"/"))).email;return typeof m==="string"&&m.includes("@")&&kimOk(m)?m.trim().toLowerCase():""}catch(e){return ""}};
+function appleZatenUye(em){
+  Object.assign(ob,{provider:"eposta",kim:em||"",codeSent:false,kod:"",kodRef:null,step:0});drawOnb();$("#onb").scrollTop=0;
+  const l=$("#onbIn .kp-form>.lead");if(l)l.innerHTML="Apple hesabındaki e-postayla <b>zaten üyesin</b>. Kod gönderelim, yazınca hesabına girersin. Google ile üye olduysan geri dönüp Google'ı da seçebilirsin."}
 const awRast=()=>[...crypto.getRandomValues(new Uint8Array(24))].map(x=>x.toString(16).padStart(2,"0")).join("");
 async function awYenile(){
   const n=awRast(),d=awRast(),h=[...new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(n)))].map(x=>x.toString(16).padStart(2,"0")).join("");
@@ -48,7 +55,7 @@ function appleWebGir(){
       if(a.state!==durum)throw Object.assign(new Error("durum"),{code:"apple/durum"});
       const ad=r.user&&r.user.name;if(ad){if(!ob.ad)ob.ad=String(ad.firstName||"").trim().slice(0,30);if(!ob.soyad)ob.soyad=String(ad.lastName||"").trim().slice(0,30)}
       remoteLoading(true);if(!window.KDB)await new Promise(ok=>addEventListener("kdb-ready",ok,{once:true}));
-      try{return await KDB.appleWeb(a.id_token,nonce)}catch(e){remoteLoading(false);throw e}})
+      try{return await KDB.appleWeb(a.id_token,nonce)}catch(e){remoteLoading(false);if(e&&/already-exists/.test(e.code))e.eposta=appleEposta(a.id_token);throw e}})
     .catch(e=>{const c=e&&(e.code||e.error)||"";if(/popup_closed_by_user|user_cancelled|user_trigger_new_signin_flow/.test(c))throw Object.assign(new Error("iptal"),{code:"auth/popup-closed-by-user"});
       if(/popup_blocked/.test(c))throw Object.assign(new Error("engel"),{code:"auth/popup-blocked"});throw e&&e.code?e:Object.assign(new Error(String(c||(e&&e.message)||"hata")),{code:String(c||(e&&e.message)||"apple/hata")})})
     .finally(()=>{awYenile().catch(()=>{AW.yuk=null})})}
