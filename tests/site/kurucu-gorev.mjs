@@ -34,11 +34,12 @@ for (const [cad, c, tema, magaza] of [["iPhone 13", cih("iPhone 13"), "dark", "a
     const u = await p.evaluate(async () => { const o = []; for (const n of [1, 2]) { __G = { ...__G, itirafGun: n }; await KDB.addPost({}); await uyu(3100); o.push(document.querySelector("#gvToast b")?.textContent || "") } return o });
     say(`[${cad}] itiraftan sonraki haber 1/3 ve 2/3`, /1\/3 gün/.test(u[0]) && /2\/3 gün/.test(u[1]), u.join(" | ")); await foto("haber");
     // görevler sona erince: kutu, şerit, pencere kalkar; hediyesi olana "Premium hediyen" kutusu çıkar
-    for (const [gun, sure] of [[30, "1 ay"], [0, ""], [37, "37 gün"], [7, "1 hafta"]]) {
+    for (const [gun, sure] of [[30, "1 ay"], [0, ""], [37, "1 ay 1 hafta"], [58, "1 ay 4 hafta"], [7, "1 hafta"]]) {
       const z = await p.evaluate(async gun => { document.querySelector("#gvToast")?.remove(); closeSheet(); await uyu(300); KDB.premiumBekleyen = async () => gun; R.gorevKapali = true; R.hediyeTs = 0; R.hediyeGun = 0; localStorage.removeItem("kulis_gv_serit"); state.tab = "akis"; render(); const serit = !!document.querySelector("#gvSerit"); state.tab = "ben"; render(); await uyu(400); scrollTo(0, 0);
         const h = document.querySelector("#pfHd"), kr = document.querySelector(".pf-izgara").getBoundingClientRect(), r = h && h.getBoundingClientRect(); h && h.scrollIntoView({ block: "center" });
         return { serit, gv: !!document.querySelector("#pfGv,#gvKart"), h: h && h.textContent, tas: !!h && (r.right > kr.right + 1 || h.scrollWidth > h.clientWidth + 1) } }, gun);
       if (gun === 30) await foto("hediye-kutu");
+      if (gun === 37) await foto("hediye-kutu-37");
       say(`[${cad}] görevler bitince, ${gun} gün hediye: kutu doğru`, !z.serit && !z.gv && !z.tas && (gun ? z.h && z.h.includes(sure) && /Premium hediyen/.test(z.h) : !z.h), JSON.stringify(z));
       if (!gun) { const t = await p.evaluate(async () => { acilisPenceresi(); await uyu(350); const t = document.querySelector("#sheet").textContent; closeSheet(); await uyu(300); return t }); say(`[${cad}] açılış penceresinde görev sözü yok`, !/görev/i.test(t), t.slice(0, 200)); continue }
       await p.click("#pfHd"); await p.waitForTimeout(450); const t = await p.evaluate(() => document.querySelector("#sheet").textContent);
@@ -50,4 +51,6 @@ for (const [cad, c, tema, magaza] of [["iPhone 13", cih("iPhone 13"), "dark", "a
     say(`[${cad}] sayfada hata yok`, !p._hata.length, p._hata.join(" | "));
   } catch (e) { say(`[${cad}] test yarıda kaldı`, false, String(e).slice(0, 500)) } finally { await ctx.close() }
 }
+{ const { ctx, p } = await ac({ viewport: { width: 1280, height: 900 } }), B = { 7: "1 hafta", 14: "2 hafta", 28: "4 hafta", 30: "1 ay", 37: "1 ay 1 hafta", 51: "1 ay 3 hafta", 60: "2 ay", 61: "2 ay", 67: "2 ay 1 hafta", 68: "2 ay 1 hafta", 91: "3 ay", 365: "12 ay", 372: "12 ay 1 hafta", 10: "10 gün", 40: "40 gün" };
+  const d = await p.evaluate(b => Object.keys(b).map(n => [n, hediyeSure(+n)]), B), y = d.filter(([n, v]) => v !== B[n]); say("Süre yazıları: 37 gün 1 ay 1 hafta, 61 gün 2 ay", !y.length, JSON.stringify(y)); await ctx.close() }
 await browser.close(); console.log(hata ? `❌ ${hata} sorun` : "✅ hepsi temiz"); process.exit(hata ? 1 : 0);

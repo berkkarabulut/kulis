@@ -22,7 +22,11 @@ function acilisPenceresi(){
 {const pill=$("#premPill");if(pill){const eski=pill.onclick;pill.onclick=e=>{if(R.acilis){acilisPenceresi();return}eski&&eski.call(pill,e)}}}
 /* Premium hediyen: bekleyen günler (hediye, görev, davet). Profilim'deki kutu ve açılan pencere. Premium açılınca süre Ayarlar > Premium'da görünür. */
 R.hediyeGun=0;R.hediyeTs=0;
-const hediyeSure=n=>n%30===0?`${n/30} ay`:n%7===0?`${n/7} hafta`:`${n} gün`;
+// 30: 1 ay, 37: 1 ay 1 hafta, 14: 2 hafta. Sunucu n ayı 30n ile 365n/12 gün arasında yazar (60 da 61 de 2 ay). Tam haftaya oturmayan "40 gün" diye kalır.
+function hediyeSure(n){
+  for(let ay=Math.floor(n/30);ay>=0;ay--)for(let t=ay*30;t<=Math.round(ay*365/12);t++){const k=n-t;
+    if(k>=0&&k<=28&&k%7===0)return [ay?`${ay} ay`:"",k?`${k/7} hafta`:""].filter(Boolean).join(" ")}
+  return `${n} gün`}
 function hediyeGetir(){if(!REMOTE||!R.uid||!window.KDB||!KDB.premiumBekleyen||Date.now()-R.hediyeTs<6e4)return;R.hediyeTs=Date.now();
   Promise.resolve(KDB.premiumBekleyen()).then(n=>{n=+n||0;if(n===R.hediyeGun)return;R.hediyeGun=n;if(state.tab==="ben")render()}).catch(()=>{})}
 function hediyePencere(){
