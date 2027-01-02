@@ -52,8 +52,12 @@ for(const t of["pointerup","pointercancel"])el.addEventListener(t,e=>{pt.delete(
 let nere="g";const nereSec=n=>{nere=n;for(const b of KOK.querySelectorAll("[data-yer2]"))b.setAttribute("aria-checked",b.dataset.yer2===n);$("#gonder").textContent=n==="h"?"Hikâyeyi süsle":"Akışta paylaş"};
 let ses;function klik(f,t,g=.2){try{ses=ses||new AudioContext();const o=ses.createOscillator(),v=ses.createGain(),z=ses.currentTime;o.type="square";o.frequency.setValueAtTime(f,z);o.frequency.exponentialRampToValueAtTime(f/3,z+t);v.gain.setValueAtTime(g,z);v.gain.exponentialRampToValueAtTime(.001,z+t);o.connect(v).connect(ses.destination);o.start();o.stop(z+t)}catch{}}
 const M={brightness:v=>[[v,0,0,0],[0,v,0,0],[0,0,v,0]],contrast:v=>[[v,0,0,127.5*(1-v)],[0,v,0,127.5*(1-v)],[0,0,v,127.5*(1-v)]],saturate:s=>[[.213+.787*s,.715-.715*s,.072-.072*s,0],[.213-.213*s,.715+.285*s,.072-.072*s,0],[.213-.213*s,.715-.715*s,.072+.928*s,0]],sepia:a=>{const q=1-a;return[[.393+.607*q,.769-.769*q,.189-.189*q,0],[.349-.349*q,.686+.314*q,.168-.168*q,0],[.272-.272*q,.534-.534*q,.131+.869*q,0]]}};
-async function kare(o,k=kim){const i=new Image();i.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(tam(k,o).replace("<svg ",'<svg width="1080" height="1350" '));await i.decode();const c=document.createElement("canvas");c.width=1080;c.height=1350;const x=c.getContext("2d",{willReadFrequently:true});x.drawImage(i,0,0,1080,1350);
- if(FILTRE[o.fil][1].length){const p=x.getImageData(0,0,1080,1350),q=p.data;for(const[a,v]of FILTRE[o.fil][1]){const m=M[a](v);for(let j=0;j<q.length;j+=4){const r=q[j],g=q[j+1],b=q[j+2];for(let n=0;n<3;n++)q[j+n]=m[n][0]*r+m[n][1]*g+m[n][2]*b+m[n][3]}}x.putImageData(p,0,0)}
+// çizimi tek parça resme döker (w×h), renk filtresi içine işlenir
+async function dok(s,w,h,fil){const i=new Image();i.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(s.replace("<svg ",`<svg width="${w}" height="${h}" `));await i.decode();const c=document.createElement("canvas");c.width=w;c.height=h;const x=c.getContext("2d",{willReadFrequently:true});x.drawImage(i,0,0,w,h);
+ if(FILTRE[fil][1].length){const p=x.getImageData(0,0,w,h),q=p.data;for(const[a,v]of FILTRE[fil][1]){const m=M[a](v);for(let j=0;j<q.length;j+=4){const r=q[j],g=q[j+1],b=q[j+2];for(let n=0;n<3;n++)q[j+n]=m[n][0]*r+m[n][1]*g+m[n][2]*b+m[n][3]}}x.putImageData(p,0,0)}return[c,x]}
+// Akış, itiraf penceresi, profil ve paneldeki selfie tek resimdir. Çizim hâlinde dururken iPad kaydırılan pencerede sadece alt yarısını boyuyordu (Berk, 2 Ocak 2027, video)
+const rsB=new Map();async function resimF(k,o,g,w){o=NO(o);const a=JSON.stringify([k,o,g,w]);if(rsB.has(a))return rsB.get(a);const s=dok(tam(k,o,g),w,Math.round(w*(g?9/16:5/4)),o.fil).then(([c])=>c.toDataURL("image/jpeg",.88));rsB.set(a,s);if(rsB.size>40)rsB.delete(rsB.keys().next().value);s.catch(()=>rsB.delete(a));return s}
+async function kare(o,k=kim){const[c,x]=await dok(tam(k,o),1080,1350,o.fil);
  try{await document.fonts.load("italic 500 54px Newsreader")}catch{}x.font="italic 500 54px Newsreader,serif";x.fillStyle="rgba(255,255,255,.88)";x.shadowColor="rgba(0,0,0,.5)";x.shadowBlur=12;x.fillText("Kulis",44,1302);return c.toDataURL("image/jpeg",.9)}
 const bekle=t=>new Promise(r=>setTimeout(r,t));
 async function cek(){if(mesgul)return;mesgul=true;try{if(sure)for(let i=3;i;i--){$("#say").textContent=i;klik(700,.07,.08);await bekle(850)}$("#say").textContent="";const o={...d},f=$("#flas");klik(1900,.06);setTimeout(()=>klik(1100,.08),75);f.classList.remove("pat");void f.offsetWidth;f.classList.add("pat");const[g]=await Promise.all([kare(o),bekle(420)]);foto={g,o};if(nere==="h"){$("#kam").hidden=true;EK.duzenle(foto);return}$("#pay img").src=g;$("#yazi").value="";$("#kam").hidden=true;$("#pay").hidden=false;$("#pay").scrollTop=0;
@@ -214,9 +218,9 @@ return{kur,tost,duzenle,izle:k=>izle(k==="me"?"ben":k),panelIzle(h){V={g:[{a:h.k
 EK.kur({$,sv,tam,govde,renkF,SM,POZ,IFADE,KISI,yuz,kacan,ik,hkG,kim:"me",kamera,nereSec,kare});
 KUTU._geri=()=>kareKur.x.geri();
 return kareKur.x={gonderi(o){nereSec("g");kamera(o?(({poz,ifade,yer,fil})=>({poz,ifade,yer,fil}))(NO(o)):{})},hikaye(){nereSec("h");kamera({})},izle:EK.izle,ciz:EK.ciz,sustur:EK.sustur,panelIzle:EK.panelIzle,geri(){EK.geri()||(!$("#pay").hidden?IS.tekrar():$("#kam").hidden||IS.kapat())},meydan:EK.meydan,
- resim:(k,o,g)=>KISI[k]?tam(k,o,g):"",hik:h=>hkG(h),fil:o=>fcss(NO(o).fil),cikart:(k,i)=>KISI[k]?EK.cikart(k,i):Promise.resolve(""),sayi:EK.CS.length,disari:p=>kare(NO(p.kare),p.kare.v||p.u).then(g=>EK.disari(g,p.t,false))};
+ resim:(k,o,g)=>KISI[k]?tam(k,o,g):"",resimF:(k,o,g,w)=>KISI[k]?resimF(k,o,g,w):"",hik:h=>hkG(h),fil:o=>fcss(NO(o).fil),cikart:(k,i)=>KISI[k]?EK.cikart(k,i):Promise.resolve(""),sayi:EK.CS.length,disari:p=>kare(NO(p.kare),p.kare.v||p.u).then(g=>EK.disari(g,p.t,false))};
 }
 function kareAc(ne,v){kareKur()[ne](v)}
-function kareResim(k,o,g){const x=kareKur();return{h:x.resim(k,o,g),f:x.fil(o)}}
+async function kareResim(k,o,g,w){const x=kareKur();try{const r=await x.resimF(k,o,g,w||720);return r?{r}:null}catch(e){return{h:x.resim(k,o,g),f:x.fil(o)}}}
 function kareSinir(){kareKur();return{poz:SFC.POZ.length,ifade:SFC.IFADE.length,yer:SM.length,fil:6}}
 function kareCikart(k,i){return kareKur().cikart(k,i)}
