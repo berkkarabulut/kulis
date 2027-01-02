@@ -47,7 +47,7 @@
 - **Kaybolanlar** (`kayip`) 3 gündür girmeyen üyeler ve kaçına bildirim gönderebileceğimiz.
 - **İtiraflara ilgi** (`itirafilgi`) Yazılan itiraf tepki ya da yorum alıyor mu. Karşılıksız kalan üye bir daha yazmaz.
 - **Hafta hafta kalanlar** (`hafta`) Hangi hafta gelen üyeler kaldı. Kötü haftada reklam ya da site değişmiş olabilir.
-- **Geri dönenler** (`donen`) Girenler hep yeni üye mi, eskiler de geliyor mu. Giren ne yapıyor, ne kadar kalıyor.
+- **Geri dönenler** (`donen`) Gelen üye kalıyor mu, girince ne yapıyor, ne kadar duruyor.
 - **Kalabalık saatler** (`saat`) Üyeler en çok kaçta yazıyor. Duyuruyu ve etkinliği o saatlere koy.
 - **Müdavimler** (`mudavim`) En az 7 farklı gün gelen üyeler. Kulis'i ayakta tutanlar ve Premium alma ihtimali en yüksek olanlar.
 - **24 saatte dönüş** (`soz`) Üyelere 24 saat içinde döneceğimizi söylüyoruz. Tutuyor muyuz, son 30 gün.
