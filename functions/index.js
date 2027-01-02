@@ -4122,6 +4122,7 @@ Object.assign(exports, KARE.ex);
 Object.assign(exports, require("./anonim-yazan.js")({ db, onCallK, HttpsError, rolesOf }));
 Object.assign(exports, require("./paylasim-takvim.js")({ db, onCallK, HttpsError, logger, rolesOf, kova: () => admin.storage().bucket(BUCKET), metin: { KS_METIN, KS_OZEL, KS_ATLA, AM_METIN } }));
 Object.assign(exports, require("./yorum-begeni.js")({ db, FV, logger }));
+Object.assign(exports, require("./tepki-veren.js")({ db, onCallK, HttpsError, logger, banAktif }));
 Object.assign(exports, require("./astro-taslak.js")({ db, FV, logger })); // astrolog cevap taslağını Gemini yazar
 Object.assign(exports, require("./admin-modu.js")({ db, FV, onCallK, HttpsError, logger, rolesOf, banli, fmRt, FM_SOHBET_MAX, DN }));
 Object.assign(exports, require("./dogum-gunu.js")({ db, FV, logger, onSchedule, onRequest, banli, mailAyari, otoAcik, seriGonder, ekipSeti }));

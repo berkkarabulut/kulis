@@ -1,0 +1,44 @@
+/* ===== Tepki verenler (2 Ocak 2027, açıklama: js/j4-tepki-veren.js) ===== */
+.tv{display:flex;align-items:center;gap:9px;width:100%;min-height:44px;margin:2px 0 4px;padding:0 4px;text-align:left;font-size:13.5px;line-height:19px;font-weight:500;color:var(--soluk);border-radius:12px}
+.tv-r{display:flex;flex:none}
+.tv-r .av{flex:none;box-shadow:0 0 0 2px var(--yuzey)}
+.tv-r .av+.av{margin-left:-9px}
+.tv-r .av img{width:100%;height:100%;object-fit:cover;border-radius:50%}
+.tv-y{flex:1;min-width:0;display:flex;gap:.3em;white-space:nowrap}
+.tv-a{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.tv-k{flex:none}
+.tv b{font-weight:700;color:var(--kagit)}
+.tv-o{flex:none;opacity:.8}
+@media (hover:hover){.tv:hover{background:rgba(var(--nar-rgb),.07)}}
+/* liste */
+.tv-s{display:flex;flex-wrap:wrap;gap:7px;padding:12px 0 6px}
+.tv-s button{display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:0 13px;border-radius:14px;border:1px solid var(--cizgi);color:var(--soluk);font-size:14px;font-weight:700}
+.tv-s svg{width:20px;height:20px}
+.tv-s button[aria-pressed="true"]{background:rgba(var(--nar-rgb),.16);border-color:rgba(var(--nar-rgb),.5);color:var(--kagit)}
+.tv-n{margin:6px 0;padding:11px 14px;border-radius:14px;background:var(--yuzey);color:var(--soluk);font-size:13.5px;line-height:1.45}
+.tv-ul{list-style:none;margin:0;padding:0 0 8px}
+.tv-i{display:flex;align-items:center;gap:10px;min-height:68px;border-bottom:1px solid var(--cizgi)}
+.tv-i:last-child{border-bottom:0}
+.tv-p{flex:1;min-width:0;min-height:60px;display:flex;align-items:center;gap:13px;padding:0;text-align:left;color:inherit;opacity:1}
+.tv-av{position:relative;flex:none;display:block}
+.tv-av i{position:absolute;right:-4px;bottom:-3px;width:23px;height:23px;display:grid;place-items:center;border-radius:50%;border:2px solid var(--sheet,var(--murekkep));background:#FF8A65;color:#2A0F05}
+.tv-av i svg{width:14px;height:14px;stroke-width:2.2}
+.tv-av i.begen svg{fill:currentColor;width:12px;height:12px}
+.tv-m{min-width:0;display:block}
+.tv-m b{display:block;font-size:15.5px;line-height:21px;color:var(--kagit);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tv-m small{display:block;font-size:13px;line-height:18px;color:var(--soluk)}
+.tv-t{flex:none;min-height:44px;padding:0 14px;border-radius:13px;border:1px solid transparent;background:rgba(var(--nar-rgb),.18);color:var(--kagit);font-size:14px;font-weight:700}
+.tv-t.var{background:none;border-color:var(--cizgi);color:var(--soluk)}
+.tv-b{padding:26px 6px 30px;text-align:center;color:var(--soluk)}
+.tv-b .btn{margin-top:12px}
+.tv-d{margin:4px 0 14px;text-align:center;color:var(--soluk);font-size:13.5px}
+/* bir kerelik haber */
+.tv-h{text-align:center;padding:12px 4px 4px}
+.tv-h h2{font-size:24px;line-height:1.25;margin:0 0 10px;text-wrap:balance}
+.tv-h p{margin:0 0 10px;color:var(--soluk);font-size:15px;line-height:1.5}
+.tv-h .btn{margin-top:12px}
+.tv-hr{display:flex;justify-content:center;margin:6px 0 16px}
+.tv-hr .av{width:58px!important;height:58px!important;font-size:24px!important;box-shadow:0 0 0 3px var(--sheet,var(--murekkep))}
+.tv-hr .av+.av{margin-left:-16px}
+.tv-hr .av img{width:100%;height:100%;border-radius:50%}
+@media (max-width:359px){.tv-s{gap:5px}.tv-s button{padding:0 9px;gap:5px}}

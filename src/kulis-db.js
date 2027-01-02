@@ -635,6 +635,7 @@ const KDB = {
   },
   async benimOylarim(pid, cids) { const r = await Promise.all(cids.map(c => getDoc(doc(db, "posts", pid, "comments", c, "oy", KDB.uid)).then(s => [c, s.exists() ? s.data().k : null]).catch(() => [c, undefined]))); return Object.fromEntries(r.filter(x => x[1] !== undefined)); },
   async anonBegen(pid) { return (await callFn("anonBegen", { pid })).data; },
+  async tepkiVerenler(pid) { return (await callFn("tepkiVerenler", { pid })).data.l || []; },
   async benimTepkim(pid) { const s = await getDoc(doc(db, "posts", pid, "reactions", KDB.uid)); return s.exists() ? s.data().k || null : null; },
   // (22 Aralık 2026) cihazlar arası aynı: alkışladıklarım, zilde görülen son an, gizlediklerim, izlediğim hikâyeler
   async benimAlkisim(pid) { const s = await getDoc(doc(db, "posts", pid, "alkis", KDB.uid)); return s.exists() ? s.data().n || 0 : 0; },
