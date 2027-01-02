@@ -1,7 +1,7 @@
 /* ============ KURUCU GÖREVLERİNİ ÖNE ÇIKAR ============
    1) Karşılama penceresi (bir kez)  2) Akışın üstünde "sıradaki görev" şeridi  3) Doğru anda dürtme (itiraf sonrası kaç gün oldu, biten görevde yeşil kutlama)
    4) Üstteki "Ücretsiz" düğmesinde yeşil nokta. Kendiliğinden açılan pencere günde en fazla bir; her şey tek dokunuşla kapanır. */
-const gorevAktif=()=>REMOTE&&R.acilis&&state.me&&R.gorev&&!R.gorev.tamam;
+const gorevAktif=()=>REMOTE&&R.acilis&&!R.gorevKapali&&state.me&&R.gorev&&!R.gorev.tamam;
 function gorevSiradaki(){const g=R.gorev;if(!g||!g.gorevler)return null;
   return GOREV_LISTE.find(x=>!g.gorevler[x.k]&&x.b)||GOREV_LISTE.find(x=>!g.gorevler[x.k])||null}
 // yeşil kutlama/dürtme kutusu (toast'tan büyük, düğmeli)

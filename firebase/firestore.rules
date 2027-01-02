@@ -142,8 +142,9 @@ service cloud.firestore {
       allow read: if (signedIn() && doc != 'turn' && doc != 'mail' && doc != 'hazirCevap') || (doc == 'hazirCevap' && isMod()); // hazır cevapları moderatör de kullanır (24 Aralık 2026), sadece yönetici değiştirir
       // 13 Aralık 2026: panelin her yeri bütün yöneticilere açık (site ayarları, mail, ekip listeleri dahil)
       allow write: if (doc == 'genel' && isAdmin()
-          && request.resource.data.keys().hasOnly(['acilis','acilisBas','updatedAt','herkesGorsun','fm','fmKonu','fmBas','satisBas'])
-          // satisBas: satışın başladığı an, sunucu yazar
+          && request.resource.data.keys().hasOnly(['acilis','acilisBas','updatedAt','herkesGorsun','fm','fmKonu','fmBas','satisBas','gorevKapali'])
+          // gorevKapali (kurucu-odul.js) ve satisBas (satışın başladığı an): sunucu yazar, yönetici diğer ayarları değiştirirken aynen kalır
+          && (!('gorevKapali' in request.resource.data) || ('gorevKapali' in resource.data && request.resource.data.gorevKapali == resource.data.gorevKapali))
           && (!('satisBas' in request.resource.data) || ('satisBas' in resource.data && request.resource.data.satisBas == resource.data.satisBas))
           // fmKonu/fmBas'ı fmYayin sunucu fonksiyonu yazar; istemci değiştiremez
           && (!('fmKonu' in request.resource.data) || ('fmKonu' in resource.data && request.resource.data.fmKonu == resource.data.fmKonu))

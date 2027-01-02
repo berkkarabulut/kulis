@@ -1389,6 +1389,8 @@ const KDB = {
   listenMyAnon(cb) { stop("anon"); unsubs.anon = onSnapshot(collection(db, "users", KDB.uid, "anon"), s => cb(s.docs.map(d => d.id)), e => cb([])); },
 
   // ---------- Davet ----------
+  // bekleyen Premium günlerinin hepsi: hediye, görev, davet (Profilim > Premium hediyen)
+  async premiumBekleyen() { const b = await getDoc(doc(db, "premiumBanka", KDB.uid)); return b.exists() ? Math.max(0, b.data().gun || 0) : 0; },
   async refInfo() {
     const [s, b] = await Promise.all([getDoc(doc(db, "users", KDB.uid, "private", "ref")).catch(() => null), getDoc(doc(db, "premiumBanka", KDB.uid)).catch(() => null)]);
     return { count: 0, ...(s && s.exists() ? s.data() : {}), bankaGun: b && b.exists() ? Math.max(0, (b.data().gun || 0) - (b.data().hediye || 0)) : 0 }; // panelden hediye edilen günler davet ödülü sayılmaz
