@@ -36,3 +36,4 @@ jobs:
           (cd dist && python3 -m http.server 8765 --bind 127.0.0.1 >/dev/null 2>&1 &)
           for i in $(seq 1 30); do curl -sf -o /dev/null http://127.0.0.1:8765/ && break; sleep 1; done
           HEDEF_URL=http://127.0.0.1:8765/ node --import ./tests/site/perde-yok.mjs tests/site/kare.mjs
+          HEDEF_URL=http://127.0.0.1:8765/ node --import ./tests/site/perde-yok.mjs tests/site/hikaye-boy.mjs

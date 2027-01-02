@@ -54,6 +54,7 @@ Sohbetin ayrıntısı `SOHBET-KURALLARI.md`'de, giriş `GIRIS-KURALLARI.md`'de.
 
 - Selfie: kendi yaptığı avatarla çekilir, fotoğraf yüklenmez. Avatarı yoksa önce avatar yaptırır. Günde 3. Akışta gönderi olarak durur; tepki, yorum, şikâyet itirafla aynı. İtiraf sayılmaz: itiraf şartını açmaz, seriye, kata ve Eşleş'e girmez. <!-- kod: functions/kare.js | GUNLUK = { s: 3, h: 10 } -->
 - Hikâye: profilde 24 saat durur, profil resmine dokununca açılır. Günde 10. Kim görsün: herkes, takipçiler ya da yakınlar. Konum yazıdır, telefonun yeri okunmaz. <!-- kod: functions/kare.js | kim === "y" -->
+- Hikâye kartının boyu, durduğu alan değiştikçe yeniden hesaplanır (pencere olayına güvenilmez, iPad'de kart cevap kutusuna biniyordu). <!-- kod: src/js/gec/kare.js | const gzl=new ResizeObserver -->
 - Kimin gördüğünü, tepkiyi ve soru cevaplarını sadece hikâyenin sahibi görür; cevaplar takma adla gider. Anket sonucunu oy veren ve sahibi görür.
 - Takip onay istemez, bildirim gitmez. Takipçi sayısını sadece kişinin kendisi görür, takipçisini sessizce çıkarabilir. Engelleyince takip iki yönde biter. Anonim itiraf takipçilere "onun" diye gitmez. <!-- kod: src/js/j3-kare.js | !p.anon&&(p.u==="me"||krTakipte(p.u)) -->
 - Akıştaki sıralama menüsü: Yeni, Senin için, Takip ettiklerin. Her açılış Senin için'le başlar. "Haftanın" 2 Ocak 2027'de kalktı: son 7 günün en iyi 10 itirafından görmediklerin Senin için'de her 5 karttan birine serpilir. <!-- kod: src/js/h6-akis-sira.js | function akHafta -->
