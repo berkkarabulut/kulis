@@ -1,0 +1,26 @@
+// Satın alma ile hediye günlerinin birbirini silmediği (functions/premium-sure.js). Emülatör istemez: node tests/sunucu/premium-sure.cjs
+const { kalanHediye, magazadanSonra } = require("../../functions/premium-sure.js");
+const G = 864e5, S = 1e12, sorun = [], k = (ad, a, b) => { const ok = JSON.stringify(a) === JSON.stringify(b); console.log((ok ? "✅ " : "❌ ") + ad + (ok ? "" : ` — ${JSON.stringify(a)} ≠ ${JSON.stringify(b)}`)); if (!ok) sorun.push(ad) };
+const al = (gun, o = {}) => ({ active: true, until: S + gun * G, productId: "kulis_sohbet_aylik", tier: "sohbet", state: "SUBSCRIPTION_STATE_ACTIVE", jeton: "a", ...o });
+const bit = (o = {}) => al(-1, { active: false, state: "SUBSCRIPTION_STATE_EXPIRED", ...o });
+const gun = (p, t = S) => p && (p.until - t) / G;
+const hediye = g => ({ active: true, until: S + g * G, productId: "hediye", tier: "tam", state: "HEDIYE" });
+k("Hiç kaydı olmayan satın alır", gun(magazadanSonra(null, al(30), S)), 30);
+let p = magazadanSonra(hediye(20), al(30), S);
+k("20 gün hediyesi olan 1 ay alınca 50 gün olur", [gun(p), p.productId, p.tier], [50, "kulis_sohbet_aylik", "sohbet"]);
+k("Davet günleri de silinmez", gun(magazadanSonra({ ...hediye(7), productId: "davet", tier: undefined, state: "DAVET_ODULU" }, al(30), S)), 37);
+k("Aynı satın alma yeniden doğrulanınca gün çoğalmaz", gun(magazadanSonra(magazadanSonra(p, al(30), S), al(30), S)), 50);
+k("10 gün sonra yeniden doğrulanınca da aynı", gun(magazadanSonra(p, al(30), S + 10 * G)), 50);
+k("Abonelik yenilenince hediye yine arkada durur", gun(magazadanSonra(p, al(60), S + 29 * G)), 80);
+k("Paket bitmiş, hediyeden 5 gün yenmiş, sonra yenilenmiş: kalan 15 gün durur", gun(magazadanSonra(p, al(65), S + 35 * G)), 80);
+k("Süren aboneliğe hediye eklenince paket bitişi değişmez", kalanHediye({ ...p, until: p.until + 30 * G }, S) / G, 50);
+let q = magazadanSonra(p, bit(), S + 31 * G);
+k("Paket bitince kalan hediye Kulis Tam olarak sürer", [q.active, gun(q, S + 31 * G), q.tier, q.productId], [true, 19, "tam", "hediye"]);
+k("Biten satın alma ikinci kez doğrulanınca hediye azalmaz", gun(magazadanSonra(q, bit(), S + 31 * G), S + 31 * G), 19);
+q = magazadanSonra(p, bit(), S + 2 * G);
+k("İade edilirse paket gider, 20 gün hediye kalır", [q.active, gun(q, S + 2 * G)], [true, 20]);
+k("Hediyesi olmayanın paketi bitince kapanır", magazadanSonra(magazadanSonra(null, al(30), S), bit(), S + 31 * G).active, false);
+k("Hediyesi bitmiş olana gün eklenmez", gun(magazadanSonra(hediye(-3), al(30), S)), 30);
+k("Eski aboneliğin bitişi yeni aboneliği kapatmaz", magazadanSonra(magazadanSonra(null, al(30, { jeton: "b" }), S), bit({ jeton: "a" }), S), null);
+k("Eski kayıt (paket bitişi yazılmamış) hediye sanılmaz", kalanHediye({ active: true, until: S + 10 * G, productId: "kulis_tam_aylik" }, S), 0);
+console.log(sorun.length ? `\n${sorun.length} SORUN` : "\nHepsi yeşil"); process.exit(sorun.length ? 1 : 0);

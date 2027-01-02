@@ -79,11 +79,11 @@
 ## Premium hediyesi ve Premiumlar (2 Ocak 2027)
 
 - Yönetici bir üyeye 1 ile 12 ay arası Premium hediye eder. "Hediye et" butonu iki panelde de üye satırlarında, V2'de üye kartında, Kurucu görevleri'nde (hak eden etmeyen herkes) ve Premiumlar'da. Banlıda buton çıkmaz, sunucu da kabul etmez. Moderatör hediye edemez. <!-- kod: src/js/gec/premium-hediye.js | const phBtn= --> <!-- kod: functions/premium-hediye.js | if (banAktif(ban)) -->
-- Açılış dönemi sürerken hediye bekler (`premiumBanka`, hediyeden gelen kısmı `hediye` alanında), açılış dönemi kapatılınca kendiliğinden başlar ve üyeye haber gider. Açılış dönemi kapalıysa hemen başlar, süren Premium'un üstüne eklenir. Ay 365/12 günden hesaplanır: 1 ay 30, 12 ay 365 gün. <!-- kod: functions/premium-hediye.js | const nerede = --> <!-- kod: functions/index.js | Sana hediye ettiğimiz Premium başladı -->
+- Açılış dönemi sürerken hediye bekler (`premiumBanka`, hediyeden gelen kısmı `hediye` alanında), açılış dönemi kapatılınca kendiliğinden başlar ve üyeye haber gider. Açılış dönemi kapalıysa hemen başlar, süren Premium'un üstüne eklenir. Ay 365/12 günden hesaplanır: 1 ay 30, 12 ay 365 gün. <!-- kod: functions/premium-hediye.js | const gunYaz = --> <!-- kod: functions/index.js | Sana hediye ettiğimiz Premium başladı -->
 - Üyeye giden yazı pencerede hazır gelir, değiştirilebilir, bildirim kapatılabilir. Aynı istek iki kez gelirse hediye bir kez yazılır. Denetim kaydına "Premium hediye etti" düşer. <!-- kod: src/js/gec/premium-hediye.js | const phMetin= -->
 - Premiumlar ekranı (`premium`): hediye edilen, davetten kazanan ve satın alanlar; kaç ay, kim verdi, ne zaman bitiyor. <!-- kod: functions/premium-hediye.js | ex.adminPremiumlar = -->
-- Kurucu görevlerini bitirene 1 ay Premium kendiliğinden verilmez, bu butonla elle verilir. Test: `tests/site/premium-hediye.mjs`, `tests/sunucu/premium-hediye.cjs`
-- Premium satışı açılmadan düzeltilecek: hediyesi ya da davet günü olan üye satın alırsa `verifyPurchase` bitiş tarihini satın almanınkiyle değiştirir, kalan hediye günleri gider. <!-- kod: functions/index.js | set({ active, until, productId: pid, tier: tierOf(pid) -->
+- Kurucu görevlerini bitirene 1 ay Premium kendiliğinden yazılır, kişi başı bir kez (`premiumHediye/gorev_{uid}`, veren `gorev`). Bu iş çıkmadan bitirmiş olana siteyi ilk açışında yazılır; bitirdikten sonra elle hediye almışsa yazılmaz. <!-- kod: functions/premium-hediye.js | const gorevOdul = --> Test: `tests/site/premium-hediye.mjs`, `tests/sunucu/premium-hediye.cjs`
+- Hediyesi, davet ya da görev günü olan üye satın alınca günleri silinmez, aldığı paketin arkasına eklenir. Paket bitince kalan günler Kulis Tam olarak sürer. `paketUntil` mağazadan alınan paketin, `until` toplamın bitişidir. <!-- kod: functions/premium-sure.js | function magazadanSonra --> Test: `tests/sunucu/premium-sure.cjs`
 
 ## Kulis FM: kim dinliyor
 

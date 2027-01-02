@@ -1346,6 +1346,7 @@ exports.erisimKaydi = onCallK("erisimKaydi", { enforceAppCheck: false }, async (
 // ---------------- Google Play satın alma doğrulaması ----------------
 // Uygulama, Play'den aldığı purchaseToken'ı buraya yollar; token Google'a sorulur, gerçekse onaylanır ve premium yazılır.
 // Çalışan servis hesabının Play Console'da "Finansal verileri görüntüleme + Siparişleri ve abonelikleri yönetme" izni olmalı.
+const { magazadanSonra } = require("./premium-sure.js");
 const PACKAGE = "com.kulistr.app";
 const PRODUCTS = ["sohbet", "ses", "tam"].flatMap(t => ["haftalik", "aylik", "yillik"].map(p => `kulis_${t}_${p}`));
 const tierOf = id => (String(id).split("_")[1]) || "tam";
@@ -1368,7 +1369,7 @@ exports.verifyPurchase = onRequest({ cors: ["https://kulistr.com", "https://www.
     const { productId, purchaseToken } = req.body || {};
     if (!PRODUCTS.includes(productId) || typeof purchaseToken !== "string" || purchaseToken.length < 10 || purchaseToken.length > 4096)
       return res.status(400).json({ error: "gecersiz" });
-    const tokenRef = db.collection("purchases").doc(require("crypto").createHash("sha256").update(purchaseToken).digest("hex"));
+    const jeton = require("crypto").createHash("sha256").update(purchaseToken).digest("hex"), tokenRef = db.collection("purchases").doc(jeton);
     const prev = await tokenRef.get();
     if (prev.exists && prev.data().uid !== uid) return res.status(409).json({ error: "baska_hesap" });
     const api = playApi();
@@ -1382,9 +1383,17 @@ exports.verifyPurchase = onRequest({ cors: ["https://kulistr.com", "https://www.
     const pid = item ? item.productId : productId;
     const now = FV.serverTimestamp();
     await tokenRef.set({ uid, productId: pid, state: sub.subscriptionState, until, updatedAt: now }, { merge: true });
-    await db.doc(`users/${uid}/private/premium`).set({ active, until, productId: pid, tier: tierOf(pid), state: sub.subscriptionState, updatedAt: now });
-    await db.doc(`users/${uid}`).set({ prem: active }, { merge: true });
-    return res.json({ active, until, tier: tierOf(pid) });
+    // hediye, davet ve görevden gelen günler silinmez, paketin arkasına eklenir (premium-sure.js)
+    const pRef = db.doc(`users/${uid}/private/premium`);
+    const son = await db.runTransaction(async tx => {
+      const d = await tx.get(pRef), eski = d.exists ? d.data() : null;
+      const yeni = magazadanSonra(eski, { active, until, productId: pid, tier: tierOf(pid), state: sub.subscriptionState, jeton }, Date.now());
+      if (!yeni) return eski;
+      tx.set(pRef, { ...yeni, updatedAt: now });
+      tx.set(db.doc(`users/${uid}`), { prem: yeni.active }, { merge: true });
+      return yeni;
+    });
+    return res.json({ active: son.active, until: son.until, tier: son.tier });
   } catch (e) {
     logger.error("verifyPurchase", e);
     const code = e && e.code === 404 ? 404 : 500;
@@ -2115,18 +2124,17 @@ exports.misafirAkis = onCallK("misafirAkis", { enforceAppCheck: false, maxInstan
 // açılış kapanınca (config/genel.acilis false olunca) hesaplara eklenir.
 // Hile engeli: davet linki sadece hesap ilk açılırken (1 saat içinde) geçerli, her kişi bir kez sayılır.
 const ODUL_GUN = 7, DAVET_AY_SINIR = 4;
+function premiumGunYaz(tx, uid, p, gun) {
+  const d = p.exists ? p.data() : {}, cur = (d.until || 0) > Date.now() ? d.until : Date.now();
+  tx.set(p.ref, { active: true, until: cur + gun * 864e5, productId: d.productId && d.productId !== "davet" ? d.productId : "davet", state: d.state && d.state !== "DAVET_ODULU" ? d.state : "DAVET_ODULU", updatedAt: FV.serverTimestamp() }, { merge: true });
+  tx.set(db.doc(`users/${uid}`), { prem: true }, { merge: true });
+}
 async function premiumGunEkle(uid, gun, neden) {
   if (await acilisAcik()) {
     await db.doc(`premiumBanka/${uid}`).set({ gun: FV.increment(gun), son: neden, updatedAt: FV.serverTimestamp() }, { merge: true });
     return "banka";
   }
-  const premRef = db.doc(`users/${uid}/private/premium`);
-  await db.runTransaction(async tx => {
-    const p = await tx.get(premRef);
-    const cur = p.exists && (p.data().until || 0) > Date.now() ? p.data().until : Date.now();
-    tx.set(premRef, { active: true, until: cur + gun * 864e5, productId: p.exists && p.data().productId && p.data().productId !== "davet" ? p.data().productId : "davet", state: p.exists && p.data().state && p.data().state !== "DAVET_ODULU" ? p.data().state : "DAVET_ODULU", updatedAt: FV.serverTimestamp() }, { merge: true });
-    tx.set(db.doc(`users/${uid}`), { prem: true }, { merge: true });
-  });
+  await db.runTransaction(async tx => premiumGunYaz(tx, uid, await tx.get(db.doc(`users/${uid}/private/premium`)), gun));
   return "hesap";
 }
 const bildirimBirak = (to, from, text) => db.collection(`users/${to}/notifs`).add({ from, type: "like", text, go: null, read: false, ts: FV.serverTimestamp() }).catch(() => {});
@@ -2186,23 +2194,29 @@ async function davetAktif(uid) {
     : "davetinle gelip Kulis'te 2. gününü tamamladı. 1 hafta Premium kazandın!");
 }
 // Açılış dönemi kapanınca biriken Premium günlerini hesaplara ekle
-exports.premiumBankaUygula = onDocumentWritten("config/genel", async (event) => {
+// Bir üyenin günleri tek işlemde bankadan hesaba geçer: yarıda kalırsa ne kaybolur ne iki kez eklenir, yeniden çalışınca kalanlardan sürer.
+exports.premiumBankaUygula = onDocumentWritten({ document: "config/genel", timeoutSeconds: 540 }, async (event) => {
   const once = event.data && event.data.before && event.data.before.exists ? event.data.before.data() : {};
   const sonra = event.data && event.data.after && event.data.after.exists ? event.data.after.data() : {};
   if (!(once.acilis === true && sonra.acilis !== true)) return;
   const s = await db.collection("premiumBanka").get();
-  for (const d of s.docs) {
-    const gun = d.data().gun || 0;
+  const aktar = async d => {
     try {
-      if (gun > 0) {
-        await premiumGunEkle(d.id, gun, "banka");
-        // panelden hediye edilen gün varsa (functions/premium-hediye.js) hafta değil gün yazılır
-        if (d.data().hediye > 0) await db.collection(`users/${d.id}/notifs`).add({ type: "hediye", bas: "Premium'un başladı 🎁", text: `Sana hediye ettiğimiz Premium başladı. Toplam ${gun} gün hesabında.`, go: null, read: false, ts: FV.serverTimestamp() }).catch(() => {});
-        else await bildirimBirak(d.id, d.id, `biriktirdiğin ${Math.round(gun / 7)} hafta Premium hesabına eklendi!`);
-      }
-      await d.ref.delete();
+      const b = await db.runTransaction(async tx => {
+        const [x, p] = await tx.getAll(d.ref, db.doc(`users/${d.id}/private/premium`));
+        if (!x.exists) return null;
+        if ((x.data().gun || 0) > 0) premiumGunYaz(tx, d.id, p, x.data().gun);
+        tx.delete(d.ref);
+        return x.data();
+      });
+      const gun = (b && b.gun) || 0;
+      if (gun <= 0) return;
+      // hediye edilen gün varsa (functions/premium-hediye.js) hafta değil gün yazılır
+      if (b.hediye > 0) await db.collection(`users/${d.id}/notifs`).add({ type: "hediye", bas: "Premium'un başladı 🎁", text: `Sana hediye ettiğimiz Premium başladı. Toplam ${gun} gün hesabında.`, go: null, read: false, ts: FV.serverTimestamp() }).catch(() => {});
+      else await bildirimBirak(d.id, d.id, `biriktirdiğin ${Math.round(gun / 7)} hafta Premium hesabına eklendi!`);
     } catch (e) { logger.warn("premiumBanka", { uid: d.id, err: String(e && e.message) }); }
-  }
+  };
+  for (let i = 0; i < s.docs.length; i += 10) await Promise.all(s.docs.slice(i, i + 10).map(aktar));
 });
 
 // ---------------- Arama aktarma sunucusu (TURN) ----------------
@@ -3240,6 +3254,8 @@ exports.gorevDurum = onCallK("gorevDurum", { enforceAppCheck: false, maxInstance
   if ((g.gunler || []).length >= 2) await davetAktif(uid).catch(e => logger.warn("davetAktif", { uid, err: String(e && e.message) }));
   const sonuc = await gorevHesapla(uid, g);
   if (sonuc.tamam && !g.tamam) await ref.set({ tamam: true, tamamTs: FV.serverTimestamp() }, { merge: true });
+  // söz verilen 1 ay kendiliğinden yazılır, kişi başı bir kez. Eskiden bitirene de siteyi ilk açışında.
+  if (sonuc.tamam && !g.odul) await PHD.gorevOdul(uid, g.tamam ? g.tamamTs : null).catch(e => logger.warn("gorevOdul", { uid, err: String(e && e.message) }));
   return sonuc;
 });
 
@@ -4124,7 +4140,8 @@ Object.assign(exports, require("./donen-uye.js")({ db, FTS, onCallK, HttpsError,
 Object.assign(exports, require("./itiraf-kat.js")({ db, onCallK, HttpsError, logger, rolesOf }));
 Object.assign(exports, KARE.ex);
 Object.assign(exports, require("./anonim-yazan.js")({ db, onCallK, HttpsError, rolesOf }));
-Object.assign(exports, require("./premium-hediye.js")({ db, FV, onCallK, onDocumentDeleted, HttpsError, logger, rolesOf, banAktif, DN }).ex);
+const PHD = require("./premium-hediye.js")({ db, FV, onCallK, onDocumentDeleted, HttpsError, logger, rolesOf, banAktif, DN });
+Object.assign(exports, PHD.ex);
 Object.assign(exports, require("./paylasim-takvim.js")({ db, onCallK, HttpsError, logger, rolesOf, kova: () => admin.storage().bucket(BUCKET), metin: { KS_METIN, KS_OZEL, KS_ATLA, AM_METIN } }));
 Object.assign(exports, require("./yorum-begeni.js")({ db, FV, logger }));
 Object.assign(exports, require("./tepki-veren.js")({ db, onCallK, HttpsError, logger, banAktif }));

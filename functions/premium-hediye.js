@@ -14,6 +14,31 @@ module.exports = ({ db, FV, onCallK, onDocumentDeleted, HttpsError, logger, role
     return me;
   };
   const ex = {};
+  // Günleri açılış döneminde bankaya, satış açıkken doğrudan hesaba yazar
+  const gunYaz = (tx, { g, p, uRef, pRef, bRef, gun }) => {
+    if (g.exists && g.data().acilis === true) { tx.set(bRef, { gun: FV.increment(gun), hediye: FV.increment(gun), son: "hediye", updatedAt: FV.serverTimestamp() }, { merge: true }); return "banka"; }
+    const e = p.exists ? p.data() : {}, suren = e.active === true && (e.until || 0) > Date.now();
+    // süren satın alma ya da davet kaydının paketi değişmez; süresi bitmişse hediye Kulis Tam olarak başlar
+    tx.set(pRef, suren ? { until: e.until + gun * GUN, updatedAt: FV.serverTimestamp() }
+      : { active: true, until: Date.now() + gun * GUN, productId: "hediye", tier: "tam", state: "HEDIYE", updatedAt: FV.serverTimestamp() }, { merge: true });
+    tx.set(uRef, { prem: true }, { merge: true });
+    return "hesap";
+  };
+  // Kurucu görevlerini bitirene 1 ay (gorevDurum çağırır). Kayıt adı sabit olduğu için ikinci kez yazılamaz.
+  // eskiTs: görevleri bu iş çıkmadan önce bitirmişse bitirdiği an. O andan sonra ekip elle hediye ettiyse ödülü verilmiş sayılır.
+  const gorevOdul = async (uid, eskiTs) => {
+    const hRef = db.doc(`premiumHediye/gorev_${uid}`), uRef = db.doc(`users/${uid}`), pRef = db.doc(`users/${uid}/private/premium`), bRef = db.doc(`premiumBanka/${uid}`), gRef = db.doc(`users/${uid}/private/gorev`), gun = ayGun(1);
+    if (eskiTs && (await db.collection("premiumHediye").where("uid", "==", uid).get()).docs.some(d => d.data().by !== "gorev" && ms(d.data().ts) >= ms(eskiTs))) { await gRef.set({ odul: "elle" }, { merge: true }); return "elle"; }
+    return db.runTransaction(async tx => {
+      const [h, g, u, p, ban] = await tx.getAll(hRef, db.doc("config/genel"), uRef, pRef, db.doc(`bans/${uid}`));
+      if (!h.exists) {
+        if (!u.exists || u.data().guest || u.data().resmi || banAktif(ban)) return null;
+        tx.create(hRef, { uid, ay: 1, gun, by: "gorev", ts: FV.serverTimestamp(), nerede: gunYaz(tx, { g, p, uRef, pRef, bRef, gun }), bildirim: false });
+      }
+      tx.set(gRef, { odul: "verildi" }, { merge: true });
+      return "verildi";
+    });
+  };
   // Yönetici: üyeye Premium hediye et
   ex.premiumHediye = onCallK("premiumHediye", { enforceAppCheck: false, maxInstances: 3 }, async (req) => {
     const me = await yonetici(req), d = req.data || {}, uid = d.uid, ay = d.ay, id = d.id;
@@ -30,15 +55,7 @@ module.exports = ({ db, FV, onCallK, onDocumentDeleted, HttpsError, logger, role
       }
       if (!u.exists || u.data().guest || u.data().resmi) throw new HttpsError("not-found", "uye");
       if (banAktif(ban)) throw new HttpsError("failed-precondition", "ban");
-      const nerede = g.exists && g.data().acilis === true ? "banka" : "hesap";
-      if (nerede === "banka") tx.set(bRef, { gun: FV.increment(gun), hediye: FV.increment(gun), son: "hediye", updatedAt: FV.serverTimestamp() }, { merge: true });
-      else {
-        const e = p.exists ? p.data() : {}, suren = e.active === true && (e.until || 0) > Date.now();
-        // süren satın alma ya da davet kaydının paketi değişmez; süresi bitmişse hediye Kulis Tam olarak başlar
-        tx.set(pRef, suren ? { until: e.until + gun * GUN, updatedAt: FV.serverTimestamp() }
-          : { active: true, until: Date.now() + gun * GUN, productId: "hediye", tier: "tam", state: "HEDIYE", updatedAt: FV.serverTimestamp() }, { merge: true });
-        tx.set(uRef, { prem: true }, { merge: true });
-      }
+      const nerede = gunYaz(tx, { g, p, uRef, pRef, bRef, gun });
       tx.create(hRef, { uid, ay, gun, by: me, ts: FV.serverTimestamp(), nerede, bildirim: !!metin });
       if (metin) tx.create(db.doc(`users/${uid}/notifs/hediye_${id}`), { type: "hediye", bas: "Kulis'ten sana hediye 🎁", text: metin, tel: `Sana ${ay} ay Kulis Premium hediye ettik. Ayrıntısı Kulis'te.`, go: null, ts: FV.serverTimestamp(), read: false });
       return { nerede, zaten: false, heN: u.data().n || "" };
@@ -77,5 +94,5 @@ module.exports = ({ db, FV, onCallK, onDocumentDeleted, HttpsError, logger, role
     const uid = event.params.uid, s = await db.collection("premiumHediye").where("uid", "==", uid).get();
     await Promise.all([db.doc(`premiumBanka/${uid}`).delete(), ...s.docs.map(d => d.ref.delete())]).catch(e => logger.warn("premiumHediyeSil", String(e && e.message).slice(0, 160)));
   });
-  return { ex, ayGun };
+  return { ex, ayGun, gorevOdul };
 };
