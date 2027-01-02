@@ -5,6 +5,7 @@ on:
   workflow_dispatch:
     inputs:
       is: { description: "olc ya da bekleyen", required: false, default: "olc" }
+      yenile: { description: "1: Gemini taslaklarını yeniden yaz", required: false, default: "" }
       kac: { description: "kaç soru", required: false, default: "12" }
 permissions: { contents: read, id-token: write }
 jobs:
@@ -21,4 +22,4 @@ jobs:
           service_account: github-deploy@kulis-1647d.iam.gserviceaccount.com
       - run: npm install --prefix functions --no-audit --no-fund && npm i --no-save --no-audit --no-fund firebase-admin@13
       - run: node build/teshis/astro-${{ inputs.is }}.mjs
-        env: { GEMINI_KEY: "${{ secrets.GEMINI_KEY }}", KAC: "${{ inputs.kac }}" }
+        env: { GEMINI_KEY: "${{ secrets.GEMINI_KEY }}", KAC: "${{ inputs.kac }}", YENILE: "${{ inputs.yenile }}" }
